@@ -270,12 +270,14 @@ public final class ResearchStoreR30R1 {
     }
     public static ResearchWriteQueueR27.Batch paired(PairedReplayRunnerR30R1 runner,long now){
         if(!runner.complete())throw new IllegalStateException("INCOMPLETE_STUDY_CANNOT_PUBLISH");
+        if(runner.protocol!=PairedReplayRunnerR30R1.Protocol.RETRAIN_REMOVED)throw new IllegalArgumentException("R06_MASK_RESEARCH_ONLY");
         ResearchGainR30R1 g=runner.gain();ResearchGainR30R1.Estimate e=g.estimate();ResearchAdviceR30R1 advice=runner.advice();ResearchContractR30R1 c=runner.contract;
         ResearchWriteQueueR27.Batch b=paired(c,e,advice,runner.without.fullJson(),runner.without.policyHash(),now);
         String run=c.key("PAIRED_COMPONENT_ANALYSIS_V1|"+e.analysisContractHash+'|'+advice.componentPath);
-        Map<String,Object> details=new LinkedHashMap<>();details.put("runId",run);details.put("loss",runner.lossR31().name());details.put("checkpoint",runner.snapshot());details.put("blocks",g.blocks());details.put("sourceContract",PairedReplayRunnerR30R1.contractJson(c));details.put("mean",e.meanBlockGain);details.put("lower95",e.lower95);details.put("upper95",e.upper95);details.put("status",e.status);details.put("counterfactualHash",runner.without.policyHash());details.put("componentPath",runner.path);details.put("parent",runner.parent.fullJson());details.put("supported",e.supported());details.put("missingIssues",e.missingIssues);details.put("completeBlocks",e.completeBlocks);details.put("excludedTailIssues",e.excludedTailIssues);details.put("evaluatedIssues",e.evaluatedIssues);
+        Map<String,Object> details=new LinkedHashMap<>();details.put("runId",run);details.put("protocol",runner.protocol.name());details.put("loss",runner.lossR31().name());details.put("checkpoint",runner.snapshot());details.put("blocks",g.blocks());details.put("sourceContract",PairedReplayRunnerR30R1.contractJson(c));details.put("mean",e.meanBlockGain);details.put("lower95",e.lower95);details.put("upper95",e.upper95);details.put("status",e.status);details.put("counterfactualHash",runner.without.policyHash());details.put("componentPath",runner.path);details.put("parent",runner.parent.fullJson());details.put("supported",e.supported());details.put("missingIssues",e.missingIssues);details.put("completeBlocks",e.completeBlocks);details.put("excludedTailIssues",e.excludedTailIssues);details.put("evaluatedIssues",e.evaluatedIssues);
         b.add("UPDATE r30r1_analysis_run SET summary_json=? WHERE run_id=?",JsonR27.write(details),run);
         b.add("UPDATE r30r1_research_measure SET payload_json=? WHERE run_id=? AND measure_key=?",JsonR27.write(details),run,runner.path);
+        PruneLinkR24.append(b,c,run,details,e.analysisContractHash);
         int count=g.blocks().size();if(count>0&&count<=64){List<String> cols=new ArrayList<>();double[][] values=new double[1][count];long[][] support=new long[1][count];for(int i=0;i<count;i++){Map<String,Object> block=g.blocks().get(i);cols.add("block:"+block.get("fromOrdinal"));Object mean=block.get("meanGain");if(mean instanceof Number){values[0][i]=((Number)mean).doubleValue();support[0][i]=((Number)block.get("presentIssues")).longValue();}}
             MatrixTensorR30R1.Tensor tensor=new MatrixTensorR30R1.Tensor("COUNTERFACTUAL",c.role.name(),c.datasetHash,c.policyHash,runnerIssue(c.throughOrdinal),runnerIssue(c.throughOrdinal+1),c.sourceRevision,Collections.singletonList(runner.path),cols,values,support,details);MatrixTensorR30R1.append(b,tensor,now);
             Map<String,Object> receipt=new LinkedHashMap<>();receipt.put("status","PRODUCED");receipt.put("matrixId","R930:COUNTERFACTUAL");receipt.put("matrixHash",tensor.hash);receipt.put("runId",run);receipt.put("role",c.role.name());receipt.put("sourceRevision",c.sourceRevision);receipt.put("exactMeasuredChildHash",runner.without.policyHash());receipt.put("qualityEffective",null);
@@ -287,20 +289,64 @@ public final class ResearchStoreR30R1 {
     public static boolean currentSource(String sourceCommit,String summaryJson){if(!com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(sourceCommit))return false;Object parsed=JsonR27.parse(summaryJson);if(!(parsed instanceof Map))return false;Object contract=((Map<?,?>)parsed).get("sourceContract");return contract instanceof Map&&FrozenConfirmationR30.currentSemantics().equals(((Map<?,?>)contract).get("abi"));}
     static boolean stale(Throwable failure){for(Throwable t=failure;t!=null&&t.getCause()!=t;t=t.getCause())if(t instanceof StaleResearch)return true;return false;}
     public static final class StaleResearch extends IllegalStateException {StaleResearch(){super("RESEARCH_CONSUME_STALE");}}
-    public static final class Ready {public final String proposal;public final PolicySpecR27 child;Ready(String proposal,PolicySpecR27 child){this.proposal=proposal;this.child=child;}}
-    @SuppressWarnings("unchecked") public static List<Ready> ready(SQLiteDatabase db,EvalContextR27 ctx,int generation,int limit){
-        List<Ready> out=new ArrayList<>();long revision=ResearchInputPinR30R1.revision(db,ctx.data.datasetHash);
-        try(Cursor c=db.rawQuery("SELECT p.proposal_id,p.payload_json,p.payload_hash,r.summary_json FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.state='READY' AND p.kind='PRUNE_COMPONENT' AND r.role='SELECT' AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? ORDER BY p.created_at,p.proposal_id LIMIT "+Math.min(4,Math.max(0,limit)),new String[]{ctx.data.datasetHash,String.valueOf(revision),com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26})){
-            while(c.moveToNext()){
-                if(!StatsR27.sha256(c.getString(1)).equals(c.getString(2)))throw new IllegalStateException("PROPOSAL_PAYLOAD_HASH");Map<String,Object> p=(Map<String,Object>)JsonR27.parse(c.getString(1)),summary=(Map<String,Object>)JsonR27.parse(c.getString(3));ResearchContractR30R1 source=PairedReplayRunnerR30R1.contractParse((Map<?,?>)summary.get("sourceContract"));if(!FrozenConfirmationR30.currentSemantics().equals(source.abi))continue;source.requireAdvice(ctx.data.ordinals[ctx.data.size()-1]+1,System.currentTimeMillis());
-                PolicySpecR27 parent=PolicySpecR27.parse((String)summary.get("parent")),child=PolicySpecR27.parse((String)p.get("candidate"));String path=(String)p.get("componentPath");
-                if(!source.policyHash.equals(parent.policyHash())||!child.policyHash().equals(p.get("candidateHash"))||!child.policyHash().equals(DirectedResearchPolicyR30R1.counterfactualR31(parent,path,generation).policyHash()))throw new IllegalStateException("UNMEASURED_COUNTERFACTUAL_SUBSTITUTION");
-                out.add(new Ready(c.getString(0),child.withMeta(new PolicySpecR27.Meta(child.meta==null?"I09":child.meta.idea,"MEASURED_PRUNE",Collections.singletonList(parent.policyHash()),generation,0,"PROPOSAL:"+c.getString(0)))));
+    public static final class Ready {public final String proposal;public final PolicySpecR27 child;final String arm;
+        Ready(String proposal,PolicySpecR27 child){this(proposal,child,null);}
+        Ready(String proposal,PolicySpecR27 child,String arm){this.proposal=proposal;this.child=child;this.arm=arm;}}
+    public static List<Ready> ready(SQLiteDatabase db,EvalContextR27 ctx,int generation,int limit){
+        return ready(db,ctx,generation,limit,null);
+    }
+    static List<Ready> ready(SQLiteDatabase db,EvalContextR27 ctx,int generation,int limit,ResearchWriteQueueR27.Batch audit){
+        List<Ready> out=new ArrayList<>();
+        long revision=ResearchInputPinR30R1.revision(db,ctx.data.datasetHash);
+        int wanted=Math.min(4,Math.max(0,limit));
+        if(wanted==0)return out;
+        String sql="SELECT p.proposal_id,p.payload_json,p.payload_hash,r.summary_json,p.run_id FROM r30r1_proposal p "+
+                "JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.state='READY' AND p.kind='PRUNE_COMPONENT' "+
+                "AND EXISTS(SELECT 1 FROM r30r1_research_measure x WHERE x.run_id=p.run_id AND x.kind='COMPONENT_VIEW_LINK' "+
+                "AND x.measure_key='R06' AND x.block_id='RETRAIN_REMOVED') AND r.role='SELECT' AND r.status='COMMITTED' "+
+                "AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND r.through_ordinal<? "+
+                "AND length(CAST(p.payload_json AS BLOB))<=262144 AND length(CAST(r.summary_json AS BLOB))<=1048576 "+
+                "ORDER BY p.created_at,p.proposal_id LIMIT 12";
+        long decision=Math.addExact(ctx.data.ordinals[ctx.data.size()-1],1L);
+        try(Cursor c=db.rawQuery(sql,new String[]{ctx.data.datasetHash,Long.toString(revision),
+                com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,Long.toString(decision)})){
+            while(out.size()<wanted&&c.moveToNext()){
+                CooperativeContinuationR26.poll();
+                try{
+                    String proposal=c.getString(0),payload=c.getString(1),original=c.getString(3),run=c.getString(4);
+                    PruneLinkR24.check(StatsR27.sha256(payload).equals(c.getString(2)),"PROPOSAL_PAYLOAD_HASH");
+                    Map<String,Object> p=PruneLinkR24.decode(payload),summary=PruneLinkR24.decode(original);
+                    PruneLinkR24.check(run.equals(summary.get("runId"))&&PruneLinkR24.PROTOCOL.equals(summary.get("protocol")),"RUN");
+                    ResearchContractR30R1 source=PairedReplayRunnerR30R1.contractParse(PruneLinkR24.map(summary.get("sourceContract")));
+                    long now=System.currentTimeMillis();
+                    if(!FrozenConfirmationR30.currentSemantics().equals(source.abi)||source.availableAt>now)continue;
+                    PruneLinkR24.check(source.role==ResearchContractR30R1.Role.SELECT&&source.throughOrdinal<decision&&
+                            ctx.data.datasetHash.equals(source.datasetHash)&&source.sourceRevision==revision,"INPUT");
+                    source.requireAdvice(decision,now);
+                    PolicySpecR27 parent=PolicySpecR27.parse(PruneLinkR24.text(summary,"parent"));
+                    PolicySpecR27 child=PolicySpecR27.parse(PruneLinkR24.text(p,"candidate"));
+                    String path=PruneLinkR24.text(p,"componentPath");
+                    PruneLinkR24.check(source.policyHash.equals(parent.policyHash())&&child.policyHash().equals(p.get("candidateHash"))&&
+                            child.policyHash().equals(DirectedResearchPolicyR30R1.counterfactualR31(parent,path,generation).policyHash()),
+                            "UNMEASURED_COUNTERFACTUAL_SUBSTITUTION");
+                    String arm=PruneLinkR24.prepare(db,ctx,proposal,p,original,summary,generation,now);
+                    out.add(new Ready(proposal,child.withMeta(new PolicySpecR27.Meta(child.meta==null?"I09":child.meta.idea,
+                            "MEASURED_PRUNE",Collections.singletonList(parent.policyHash()),generation,0,"PROPOSAL:"+proposal)),arm));
+                }catch(IllegalArgumentException|IndexOutOfBoundsException|ClassCastException invalid){
+                    // Only an invalid object is quarantined. Capacity, cancellation, SQLite and stale-input faults propagate.
+                    if(audit!=null)audit.add("UPDATE r30r1_proposal SET state='REJECTED',reason=? WHERE proposal_id=? "+
+                                    "AND run_id=? AND payload_hash=? AND state='READY' AND kind='PRUNE_COMPONENT'",
+                            "R06_INVALID_ORIGINAL:"+invalid.getClass().getSimpleName(),c.getString(0),c.getString(4),c.getString(2));
+                }
             }
-        }return out;
+        }
+        return out;
     }
     /** Invoke on the SAME batch that writes the child policy, pending generation and evolution cursor. */
     public static void consume(ResearchWriteQueueR27.Batch batch,String proposal,String child,int generation,String consumer,long now){
+        consume(batch,proposal,child,generation,consumer,now,null);
+    }
+    static void consume(ResearchWriteQueueR27.Batch batch,String proposal,String child,int generation,String consumer,long now,String arm){
         ResearchContractR30R1.sha(proposal);ResearchContractR30R1.sha(child);
         FirstBirthR24 witness=new FirstBirthR24(proposal,child,generation);
         batch.guardBefore(db->{try(Cursor c=db.rawQuery("SELECT p.state,p.payload_json,p.payload_hash,r.role,r.source_revision,r.source_commit,r.summary_json,r.dataset_hash FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.proposal_id=?",new String[]{proposal})){if(!c.moveToFirst()||!"READY".equals(c.getString(0))||ResearchInputPinR30R1.revision(db,c.getString(7))!=c.getLong(4))throw new StaleResearch();if(!com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(c.getString(5)))throw new StaleResearch();Object sourceSummary=JsonR27.parse(c.getString(6));if(!(sourceSummary instanceof Map)||!(((Map<?,?>)sourceSummary).get("sourceContract") instanceof Map)||!FrozenConfirmationR30.currentSemantics().equals(((Map<?,?>)((Map<?,?>)sourceSummary).get("sourceContract")).get("abi")))throw new StaleResearch();if(!"SELECT".equals(c.getString(3))||!StatsR27.sha256(c.getString(1)).equals(c.getString(2)))return -1;Object p=JsonR27.parse(c.getString(1));
@@ -315,7 +361,8 @@ public final class ResearchStoreR30R1 {
         batch.after=db->{try(Cursor c=db.rawQuery("SELECT spec_json,state FROM r27_policy WHERE policy_hash=?",new String[]{child})){if(!c.moveToFirst()||!"BORN".equals(c.getString(1))||!PolicySpecR27.parse(c.getString(0)).policyHash().equals(child))throw new IllegalStateException("RESEARCH_CONSUMPTION_REQUIRES_ACTUAL_BORN_CHILD");}
             try(Cursor source=db.rawQuery("SELECT run_id,payload_json FROM r30r1_proposal WHERE proposal_id=?",new String[]{proposal})){if(!source.moveToFirst())throw new StaleResearch();Map<?,?> payload=(Map<?,?>)JsonR27.parse(source.getString(1));java.util.Set<String> runs=new java.util.LinkedHashSet<>();runs.add(source.getString(0));if(payload.get("sourceRuns") instanceof java.util.List)for(Object run:(java.util.List<?>)payload.get("sourceRuns"))runs.add(ResearchContractR30R1.sha(String.valueOf(run)));if(runs.size()>4)throw new IllegalStateException("RESEARCH_SOURCE_REFERENCE_BUDGET");for(String run:runs){try(Cursor proof=db.rawQuery("SELECT dataset_hash,role,source_revision,source_commit,summary_json,from_ordinal,through_ordinal FROM r30r1_analysis_run WHERE run_id=? AND status='COMMITTED'",new String[]{run})){if(!proof.moveToFirst()||!"SELECT".equals(proof.getString(1))||!currentSource(proof.getString(3),proof.getString(4)))throw new StaleResearch();ResearchInputPinR30R1.require(db,proof.getString(0),proof.getLong(2));Map<String,Object> link=new LinkedHashMap<>();link.put("proposalId",proposal);link.put("childPolicyHash",child);link.put("consumer",consumer);link.put("generation",generation);link.put("receiptHash",receipt);link.put("scope","ACTUAL_ORIGINAL_BORN_CHILD_SAME_TRANSACTION_NOT_QUALITY_PROOF");
                 witness.attach(db,run,receipt,link);
-                ResearchConsumptionStoreR31.completeWithin(db,run,proposal,child,generation,consumer,payload,proof.getString(4),link);db.execSQL("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{run,"CONSUMED_BY:"+proposal,"RESEARCH_SOURCE_CONSUMPTION",child,"ORIGINAL_BIRTH_GATE_RECEIPT",proof.getLong(5),proof.getLong(6),0,null,null,null,JsonR27.write(link)});
+                Map<?,?> action=PruneLinkR24.action(db,run,proposal,child,generation,payload,proof.getString(4),arm,link);
+                ResearchConsumptionStoreR31.completeWithin(db,run,proposal,child,generation,consumer,action,proof.getString(4),link);db.execSQL("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{run,"CONSUMED_BY:"+proposal,"RESEARCH_SOURCE_CONSUMPTION",child,"ORIGINAL_BIRTH_GATE_RECEIPT",proof.getLong(5),proof.getLong(6),0,null,null,null,JsonR27.write(link)});
                 MatrixUseR24.verifyPersistentLink(db,run,proposal,child,link);
             }}}
             // Grouped evolution writes project staged rows. The original callback still knows the exact child

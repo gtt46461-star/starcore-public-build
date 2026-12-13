@@ -116,15 +116,55 @@ public final class ImprovementStoreR31 {
         }
     }
 
+    /** Compile only the expected DDL and address list once. Definitions,
+     * archive ownership and quota are read again on every call. */
+    private static final class ExpectedSchema {
+        final Map<String,String> expected=new LinkedHashMap<>();
+        final String query;
+        static final String[] GUARDS=guards();
+        static final ExpectedSchema CORE=new ExpectedSchema(false),FROZEN=new ExpectedSchema(true);
+        ExpectedSchema(boolean frozen){
+            List<String> required=new ArrayList<>(Arrays.asList(DDL));
+            if(frozen)Collections.addAll(required,GUARDS);
+            List<String> names=new ArrayList<>();
+            for(String sql:required){
+                String token=" IF NOT EXISTS ";int start=sql.indexOf(token);
+                int from=start+token.length(),end=from;
+                while(end<sql.length()&&sql.charAt(end)!=' '&&sql.charAt(end)!='(')end++;
+                String key=sql.substring(from,end);
+                if(start<0||!key.matches("[A-Za-z0-9_]+")||expected.put(key,sql.substring(0,start)+" "+sql.substring(from))!=null)
+                    throw new IllegalArgumentException("IMPROVEMENT_INVALID_SCHEMA_NAME");
+                names.add("'"+key+"'");
+            }
+            query="SELECT name,sql FROM sqlite_master WHERE name IN ("+String.join(",",names)+")";
+        }
+    }
+    private static boolean frozenInstalled(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name='r27_live_frozen'",null)){
+            return c.moveToFirst();
+        }
+    }
     public static boolean ready(SQLiteDatabase db){
-        Map<String,String> expected=new LinkedHashMap<>();StringBuilder names=new StringBuilder();
-        List<String> required=new ArrayList<>(Arrays.asList(DDL));Collections.addAll(required,sourceGuardsR31(db));
-        for(String sql:required){String tail=sql.substring(sql.indexOf("IF NOT EXISTS ")+14),name=tail.split("[ (]",2)[0];expected.put(name,sql.replaceFirst(" IF NOT EXISTS "," "));if(names.length()>0)names.append(',');names.append('\'').append(name).append('\'');}
-        try(Cursor c=db.rawQuery("SELECT name,sql FROM sqlite_master WHERE name IN ("+names+")",null)){while(c.moveToNext()){String sql=expected.remove(c.getString(0));if(sql==null||!sql.equals(c.getString(1)))return false;}}
-        if(!expected.isEmpty())return false;try(Cursor c=db.rawQuery("SELECT used_bytes FROM r31_improvement_quota WHERE singleton=1",null)){return c.moveToFirst()&&c.getLong(0)>=0&&c.getLong(0)<=MAX_BYTES;}
+        boolean yield=CooperativeContinuationR26.installed()&&!db.inTransaction();
+        if(yield)CooperativeContinuationR26.poll();
+        ExpectedSchema layout=frozenInstalled(db)?ExpectedSchema.FROZEN:ExpectedSchema.CORE;
+        Set<String> names=new HashSet<>();
+        if(yield)CooperativeContinuationR26.poll();
+        try(Cursor c=db.rawQuery(layout.query,null)){
+            while(c.moveToNext()){
+                String key=c.getString(0),sql=layout.expected.get(key);
+                if(sql==null||!names.add(key)||!sql.equals(c.getString(1)))return false;
+            }
+        }
+        if(names.size()!=layout.expected.size())return false;
+        try(Cursor c=db.rawQuery("SELECT used_bytes FROM r31_improvement_quota WHERE singleton=1",null)){
+            return c.moveToFirst()&&c.getLong(0)>=0&&c.getLong(0)<=MAX_BYTES;
+        }
     }
     public static String[] sourceGuardsR31(SQLiteDatabase db){
-        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name='r27_live_frozen'",null)){if(!c.moveToFirst())return new String[0];}
+        return frozenInstalled(db)?ExpectedSchema.GUARDS.clone():new String[0];
+    }
+    private static String[] guards(){
         List<String> guards=new ArrayList<>();for(String op:new String[]{"INSERT","UPDATE","DELETE"}){
             String condition="UPDATE".equals(op)?registeredOriginal("OLD")+" OR "+registeredOriginal("NEW"):registeredOriginal("DELETE".equals(op)?"OLD":"NEW");
             guards.add("CREATE TRIGGER IF NOT EXISTS r31_improvement_frozen_"+op.toLowerCase(Locale.ROOT)+" AFTER "+op+" ON r27_live_frozen WHEN ("+condition+") BEGIN UPDATE r31_improvement_quota SET source_revision=source_revision+1 WHERE singleton=1; END");

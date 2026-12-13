@@ -1860,11 +1860,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "86df0145f87d8d2dd275c4a78787d8a49304938f2a771a8da1277e5fcf8b86d1",
+      "after_sha256": "2cea551a781ddd0032d0254fffe85bb25b049094fcdd59d751c271aefb91b2cb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
       "reviewer": "Codex REV24"
     },
     {
@@ -4776,11 +4776,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "21aa2b3ed985e73ef6aecfc6948bfad730a1f568a49db3a91c7156e8600f9da5",
+      "after_sha256": "714fbcb6908cdccaf150ba09b75a7986310d5029f282fc2dcabe8c367af6f064",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
       "reviewer": "Codex REV24"
     },
     {
@@ -5451,11 +5451,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ddbfa7e17ff6a2a0d8a508473c197a26c58e1abf4edfd1cdf957db0d8ad27f60",
+      "after_sha256": "e85bc6bc8876b536a6f6d37d9751bbb4ce9cff606eaecf9d5a24492543bdf44e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
       "reviewer": "Codex REV24"
     },
     {
@@ -6594,6 +6594,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "85d4a2a8df5280d63dfb3750c3329320069cc6a15ebdbbc3a58910fa5d35d237",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PruneLinkR24.java",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e31d25e399a9ee6dbb9f330941b262d8c02cafa8c7c5d9052087994cf75127b4",
       "before_role": "",
       "before_sha256": "",
@@ -7053,11 +7062,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "0e0a93e37c6ff0462bda1f4a229ac4de4ba32e439f8eef9eba6d111f5e59c7de",
+      "after_sha256": "bc91c9c16f9a836db5415a4ac224221b430892de8cddbe3ffeb68e14f912a6c4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
       "reviewer": "Codex REV24"
     },
     {
@@ -7287,12 +7296,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "03f04d9b496144c35057793b88e9a6e9003b21024e41bcea54dadbe8865193e6",
+      "after_sha256": "7ff70f046a04620b1425e2c94ea0b64bfe3aea0d35f0c22d5880a0d9c7b62ca6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchMeasureKindR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -7404,11 +7413,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "76dc176ac4a1ec1da2799d614eab635208c9467edc51dc3a03b4c7ad75757d34",
+      "after_sha256": "99b4b19c43e97e57f77995b2bf48fd4834d7d758c9380581cbcd0fe2514e0e37",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
       "reviewer": "Codex REV24"
     },
     {
@@ -7530,11 +7539,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b561d0b8dce231e83bdec05b1d254d6f37fc0fe6de570d57293ba7dbe2fcc4a",
+      "after_sha256": "8d8586aea52fc4538d18131fa481e4a001b45012101137911fbe1b292e7897cd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
       "reviewer": "Codex REV24"
     },
     {
@@ -8519,7 +8528,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a4de846ea056f23c9fa3d62a2e98e0b10cf88d8559423a70dab2486c5115326e",
+  "current_controlled_roles_sha256": "7df6213837836d27e493005d4ac702717c6d64dc90dbf1d873ad776b1a7b9f98",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12925,11 +12934,17 @@
       "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PruneLinkR24.java",
+      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ce6868b2705b3aab3bcd470aa83d276c0c8f2c930369bc65aa7cf50c14fa662d",
+  "reviewed_input_provenance_sha256": "92c5c88b486da6db515f74ef7735708d3086e2823de42de997db20277eb70c40",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

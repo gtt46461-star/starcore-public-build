@@ -39,19 +39,29 @@ final class ReportResearchConsumptionR343 {
 
     static String oversize(String... columns){List<String> parts=new ArrayList<>();for(String c:columns)parts.add("coalesce(length("+c+"),0)>"+MAX_CELL_CHARS);return "("+String.join(" OR ",parts)+") AS oversized";}
 
-    static final String BORN_SQL="SELECT m.run_id AS run,"+bounded("m.payload_json","payload")
+    private static final String BORN_BASE="SELECT m.run_id AS run,"+bounded("m.payload_json","payload")
         +",r.source_commit AS source,r.dataset_hash AS dataset,r.source_revision AS revision,r.role AS role,"
         +bounded("r.summary_json","original")+",c.proposal_id AS proposal,c.child_policy_hash AS child,c.source_generation AS generation,"
         +"c.consumer_version AS consumer,c.receipt_hash AS receipt,c.consumed_at AS consumed_at,p.state AS proposal_state,"
         +bounded("p.payload_json","proposal_payload")+",p.payload_hash AS proposal_hash,"
         +bounded("s.spec_json","policy_spec")+",s.dataset_hash AS policy_dataset,s.birth_generation AS policy_generation,"
+        +"(SELECT x.payload_json FROM r30r1_research_measure x WHERE x.run_id=r.run_id AND x.measure_key='R06' AND x.kind='COMPONENT_VIEW_LINK'"
+        +" AND x.block_id='RETRAIN_REMOVED' AND x.parent_hash=r.policy_hash AND x.from_ordinal=r.from_ordinal AND x.to_ordinal=r.through_ordinal"
+        +" AND x.evaluated_calendar_issues=0 AND x.mean_gain IS NULL AND x.lower95 IS NULL AND x.upper95 IS NULL AND length(x.payload_json)<4096) AS arm_address,"
+        +"z.measure_key AS arm_path,z.evaluated_calendar_issues AS arm_n,z.mean_gain AS arm_mean,z.lower95 AS arm_lo,z.upper95 AS arm_hi,"
+        +"r.contract_hash AS arm_contract,"+bounded("pr.spec_json","arm_parent")+","
         +viewKeys()+","+oversize("m.payload_json","r.summary_json","p.payload_json","s.spec_json")
         +" FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id"
         +" LEFT JOIN r30r1_consume c ON m.measure_key='CONSUMED_BY:'||c.proposal_id AND m.parent_hash=c.child_policy_hash"
         +" LEFT JOIN r30r1_proposal p ON p.proposal_id=c.proposal_id"
         +" LEFT JOIN r27_policy s ON s.policy_hash=c.child_policy_hash"
-        +" WHERE m.kind='RESEARCH_SOURCE_CONSUMPTION' AND r.source_commit=? AND r.status='COMMITTED'"
-        +" ORDER BY r.recorded_at DESC,m.run_id,m.measure_key LIMIT "+(MAX_ROWS+1);
+        +" LEFT JOIN r30r1_research_measure z ON z.run_id=r.run_id AND z.parent_hash=r.policy_hash"
+        +" AND z.kind='ATOM_PAIRED_GAIN' AND z.block_id='REGISTERED_CALENDAR_BLOCKS' AND length(z.measure_key)<256"
+        +" AND z.from_ordinal=r.from_ordinal AND z.to_ordinal=r.through_ordinal AND z.payload_json=r.summary_json"
+        +" AND z.measure_key=(SELECT CASE WHEN count(*)=1 THEN min(y.measure_key) END FROM r30r1_research_measure y WHERE y.run_id=r.run_id AND y.kind='ATOM_PAIRED_GAIN')"
+        +" LEFT JOIN r27_policy pr ON pr.policy_hash=z.parent_hash AND pr.dataset_hash=r.dataset_hash"
+        +" WHERE m.kind='RESEARCH_SOURCE_CONSUMPTION' AND r.source_commit=? AND r.status='COMMITTED'";
+    static final String BORN_SQL=BORN_BASE+" ORDER BY r.recorded_at DESC,m.run_id,m.measure_key LIMIT "+(MAX_ROWS+1);
     static final String ACTION_SQL="SELECT a.consume_key AS action_key,a.source_run AS run,a.view_id AS view,a.action_kind AS kind,"
         +"a.role AS role,a.dataset_hash AS dataset,a.source_revision AS revision,a.source_commit AS source,a.source_abi AS abi,"
         +"a.input_hash AS input,a.product_hash AS product,a.before_hash AS before_hash,a.after_hash AS after_hash,"
@@ -68,6 +78,26 @@ final class ReportResearchConsumptionR343 {
         out.put("maximumRowsPerKind",MAX_ROWS);out.put("maximumCellChars",MAX_CELL_CHARS);out.put("maximumTotalCharsPerKind",MAX_TOTAL_CHARS);
         out.put("born",read(db,true));out.put("nonBorn",read(db,false));return out;
     }
+    private static Map<String,Object> readRow(Cursor c){
+        Map<String,Object> row=map();
+        for(int i=0;i<c.getColumnCount();i++){
+            String key=c.getColumnName(i);
+            Object value=c.isNull(i)?null:c.getType(i)==Cursor.FIELD_TYPE_INTEGER?c.getLong(i):c.getString(i);
+            if(!c.isNull(i)&&("arm_mean".equals(key)||"arm_lo".equals(key)||"arm_hi".equals(key)))value=c.getDouble(i);
+            row.put(key,value);
+        }
+        return row;
+    }
+    static Map<String,Object> armReceipt(SQLiteDatabase db,String run,String proposal){
+        try(Cursor c=db.rawQuery(BORN_BASE+" AND m.run_id=? AND c.proposal_id=? LIMIT 2",
+                new String[]{BuildConfig.SOURCE_COMMIT_R26,run,proposal})){
+            require(c.moveToFirst(),"R06_RECEIPT_ABSENT");
+            Map<String,Object> row=readRow(c);
+            require(!c.moveToNext()&&num(row,"oversized")==0&&!viewKeysPartial(row),"R06_RECEIPT_UNAVAILABLE");
+            equal("R06",validateBorn(row),"R06_RECEIPT");
+            return row;
+        }
+    }
     static Map<String,Object> read(SQLiteDatabase db,boolean born){
         MatrixUseR24.Counts matrix=new MatrixUseR24.Counts();
         Map<String,Object> out=map();Map<String,Long> counts=new LinkedHashMap<>();
@@ -76,10 +106,8 @@ final class ReportResearchConsumptionR343 {
         try(Cursor c=db.rawQuery(born?BORN_SQL:ACTION_SQL,new String[]{BuildConfig.SOURCE_COMMIT_R26})){
             while(c.moveToNext()){
                 if(scanned==MAX_ROWS){complete=false;out.put("limitReason","ROW_BOUND");break;}
-                scanned++;Map<String,Object> row=map();for(int i=0;i<c.getColumnCount();i++){
-                    Object value=c.isNull(i)?null:c.getType(i)==Cursor.FIELD_TYPE_INTEGER?c.getLong(i):c.getString(i);row.put(c.getColumnName(i),value);
-                    if(value instanceof String)chars+=((String)value).length();
-                }
+                scanned++;Map<String,Object> row=readRow(c);
+                for(Object value:row.values())if(value instanceof String)chars+=((String)value).length();
                 if(chars>MAX_TOTAL_CHARS){complete=false;out.put("limitReason","CHAR_BOUND");break;}
                 if(num(row,"oversized")!=0||viewKeysPartial(row)){oversized++;complete=false;continue;}
                 try{
@@ -134,6 +162,21 @@ final class ReportResearchConsumptionR343 {
         equal("POSITION:"+policy.position,typed.get("target"),"TARGET_IDENTITY");equal(row.get("dataset"),typed.get("datasetHash"),"TYPED_DATASET");
         require(num(typed,"latestLabelOrdinal")==num(contract,"through"),"LABEL_ORDINAL");
         Map<String,Object> product=json(row,"proposal_payload");
+        if("R06".equals(view)){
+            String address=str(row,"arm_address");
+            Map<String,Object> original=json(row,"original");
+            equal(PolicySpecR27.parse(str(row,"arm_parent")).policyHash(),before,"ORIGINAL_ARM_PARENT");
+            require(num(original,"evaluatedIssues")==num(row,"arm_n"),"ORIGINAL_ARM_SUPPORT");
+            require(JsonR27.num(original.get("mean"))==JsonR27.num(row.get("arm_mean"))&&
+                    JsonR27.num(original.get("lower95"))==JsonR27.num(row.get("arm_lo"))&&
+                    JsonR27.num(original.get("upper95"))==JsonR27.num(row.get("arm_hi")),"ORIGINAL_ARM_INTERVAL");
+            equal(product.get("componentPath"),row.get("arm_path"),"ORIGINAL_COMPONENT_MEASURE");
+            equal(product.get("analysisContractHash"),row.get("arm_contract"),"ORIGINAL_ANALYSIS");
+            equal(StatsR27.sha256(address),link.get("componentIndexR24"),"ORIGINAL_COMPONENT_DIGEST");
+            Map<String,Object> prep=object(link.get(PruneLinkR24.KEY));
+            equal(prep.get("decisionOrdinal"),typed.get("decisionOrdinal"),"ORIGINAL_DECISION");
+            PruneLinkR24.verify(str(row,"run"),proposal,child,(int)num(row,"generation"),product,str(row,"original"),address,prep,policy);
+        }
         if(policy.meta!=null&&policy.meta.parents.isEmpty()&&
                 (product.containsKey("actionContractR31")||"R03".equals(view)||LagResearchR24.MATRIX.equals(view)))
             FirstBirthR24.verify(row,product,link,policy);

@@ -17,7 +17,7 @@ public final class RepairAnalysisAndroidFixture {
  // The on-device fixture has no background Health service. Service the
  // same durable outbox between real writes, just as the production worker
  // must do. Each original write still gets one attempt and the same guard.
- static void write(DbStore store,ResearchWriteQueueR27.Batch b){
+ public static void serviceBetweenR24(DbStore store){
   if(WriterHoldFaultsR31.deferResearch()){
    Map<String,Object> before=WriterHoldFaultsR31.snapshot();
    int turns=R26PublicationDeviceTest.serviceControlBacklogR24(store);
@@ -26,5 +26,8 @@ public final class RepairAnalysisAndroidFixture {
       ||!Objects.equals(before.get("capacityLoss"),after.get("capacityLoss")))throw new AssertionError("RESEARCH_HEALTH_RECEIPT_LOST");
    System.out.println("R24_MATRIX_HEALTH "+turns+" pending="+before.get("totalPendingOriginals")+" after="+after.get("totalPendingOriginals"));
   }
+ }
+ static void write(DbStore store,ResearchWriteQueueR27.Batch b){
+  serviceBetweenR24(store);
   store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_REPAIR_SYNTHETIC_PRODUCTION_ANALYSIS",db->{ResearchWriteQueueR27.execute(db,b,"R30_REPAIR_SYNTHETIC_PRODUCTION_ANALYSIS");return 0;});}
 }

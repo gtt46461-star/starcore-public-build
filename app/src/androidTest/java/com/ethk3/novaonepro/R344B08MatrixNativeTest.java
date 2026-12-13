@@ -620,7 +620,9 @@ public final class R344B08MatrixNativeTest {
                             MatrixTensorR30R1.Tensor t=outcome.tensor;
                             ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
                             MatrixTensorR30R1.append(batch,t,1);
+                            RepairAnalysisAndroidFixture.serviceBetweenR24(store);
                             assertTrue(queue.submit("MATRIX_TYPED",batch,()->false));
+                            RepairAnalysisAndroidFixture.serviceBetweenR24(store);
                             assertTrue(queue.submit("MATRIX_TYPED",batch,()->false));
                             try(Cursor q=read.rawQuery("SELECT a.payload_json,a.matrix_hash,a.bundle_hash,r.summary_json,m.payload_json,"
                                     +"r.source_commit,r.role,r.source_revision FROM research_matrix_snapshot_r930 a "

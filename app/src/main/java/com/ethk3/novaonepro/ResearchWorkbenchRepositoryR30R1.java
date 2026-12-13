@@ -105,6 +105,10 @@ final class ResearchWorkbenchRepositoryR30R1 {
                     if (!JsonR27.write(source.get(key)).equals(JsonR27.write(frame.get(key))))
                         throw new IllegalStateException("R06_ORIGINAL_PROJECTION_CHANGED:" + key);
                 }
+                if(BuildConfig.SOURCE_COMMIT_R26.equals(producer)){
+                    frame.put("armR24",com.ethk3.novaonepro.strategyv2.PruneLinkR24.details(
+                            db,c.getString(6),c.getString(7),c.getString(3),frame));
+                }
             } else if (!c.getString(7).equals(original.frameHash) || !spec.id.equals(source.get("viewId"))
                     || !matchesOriginalFrame(c.getString(7), frame)) {
                 throw new IllegalStateException("RESEARCH_CACHE_NOT_BOUND_TO_ORIGINAL");
@@ -198,7 +202,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
         List<Point> points=new ArrayList<>();List<Edge> edges=new ArrayList<>();
         if("R06".equals(s.id)&&f.containsKey("mean")){
             long n=f.get("evaluatedIssues") instanceof Number?((Number)f.get("evaluatedIssues")).longValue():-1;
-            points.add(new Point(String.valueOf(f.get("componentPath")),number(f.get("mean")),number(f.get("lower95")),number(f.get("upper95")),n,"研究配对贡献；"+f.get("reason")+"；proposal="+f.get("proposalId")));
+            points.add(new Point(String.valueOf(f.get("componentPath")),number(f.get("mean")),number(f.get("lower95")),number(f.get("upper95")),n,f.containsKey("armR24")?String.valueOf(f.get("armR24")):"历史配对贡献 · "+f.get("reason")+" · 提案 "+f.get("proposalId")));
         }else{
             Object raw=f.get("points");if(!(raw instanceof List))return missing(s,"INSUFFICIENT_ANALYSIS_FRAME","缺少points；生产者须输出对象级分析结果");
             if(((List<?>)raw).size()>MAX_POINTS)throw new IllegalArgumentException("RESEARCH_FRAME_REQUIRES_PAGINATION");

@@ -7653,6 +7653,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchDenominatorR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PruneLinkR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {
