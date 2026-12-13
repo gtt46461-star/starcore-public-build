@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dc0a9a8076a63b694d7126ea8e22e2e3ed26e82e46f8dff82f5b65458576cf7f",
+      "after_sha256": "c94111d40164f4340c70eb1267d646c356d9aef832b94685d559121fd63629b0",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -1167,11 +1167,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f007a36dfa780fcf8af9da1a0eab305ead11a7ec60ecd1b221ec6a8f7c0dfda",
+      "after_sha256": "dde42bfdfb5b44b545d80072ce8b8caea851111b64e6d8d9d6dfe4aed4172643",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/OriginalResearchDialogR24.java",
-      "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -1860,11 +1860,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2cea551a781ddd0032d0254fffe85bb25b049094fcdd59d751c271aefb91b2cb",
+      "after_sha256": "2925c7105cfffc7755ca91b24648f0ec6eab4c209472fbc01c894eedf728a9e1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -4776,11 +4776,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "714fbcb6908cdccaf150ba09b75a7986310d5029f282fc2dcabe8c367af6f064",
+      "after_sha256": "724bff57a830abc7d16a0a47b3a40d836633de49f775ce0da424e80a0742a5a1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -4848,11 +4848,29 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "6fae67b26b3e6ad4301af4027cb99d2f76bbb24e4045b55d92c699305f8b9dfe",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertPageR24.java",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "bf16b57c12f4c69422cbb539d5ea647016fd043e58e4f88cc13dfeb6ecad9c61",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertProposalsR27.java",
       "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "dfd50d46f7f72c6aa8b7c88a5d1f4fc33b1e4cc756df81d380f9af21cdd45734",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertTraceR24.java",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -5033,6 +5051,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyF21KernelR26.java",
       "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ed7a80a486aa5f42ada1bcbce100b9063ecd5b55ed235fb030e2b5264a99b4cb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyLoadR24.java",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -6342,11 +6369,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "236df056ca75ec68faf4c7ef0f1c82c8d643ec01e75cd06cb7ed4125b9c680cd",
+      "after_sha256": "e4323c324a358af3549c8b8b16c0432bb49538dff5435d7e574e83af10e2bbe0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
-      "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -7152,11 +7179,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6624701f9875e338e736b646a6472ce433bb0e7c68cf51794debda9ac0fabe5d",
+      "after_sha256": "bea7eeee6d5b02062ae6b20bbc946e426eb69a636f56c1741ae9baaee4a33662",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -7314,11 +7341,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7c342b2963dd8f0a70e04c95952eeaa8357faa889540ed55354dd11c8f6ba53b",
+      "after_sha256": "988be944836667e8a2e06114e1d0998fbb6fdf8950abd09c78aa73050f6c9087",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -7539,11 +7566,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8d8586aea52fc4538d18131fa481e4a001b45012101137911fbe1b292e7897cd",
+      "after_sha256": "f8ae3f18d79372b36ca4a209e808d9a1a1fa01c5a07677cad35f056bd67bb79d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -7584,11 +7611,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "76eeb9b34ccb9abb0147df48176b04e6fccbd09ed9fff9c7e5cc61c4c08b80ae",
+      "after_sha256": "77dfd70b91ad49957a8a236f3fafe75d3fe391877202c49b396f6539b459c40e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24"
     },
     {
@@ -8528,7 +8555,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7df6213837836d27e493005d4ac702717c6d64dc90dbf1d873ad776b1a7b9f98",
+  "current_controlled_roles_sha256": "c5ce51983bbaba0cba20865119ce7da66e52f6f4b6e0609938db3d3ab605a2fb",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12940,11 +12967,29 @@
       "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertPageR24.java",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertTraceR24.java",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyLoadR24.java",
+      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "92c5c88b486da6db515f74ef7735708d3086e2823de42de997db20277eb70c40",
+  "reviewed_input_provenance_sha256": "064acbab10c2eb254c79840ea3ce10f61e34f07e07e4dbed22a7b55ea9dbc8e8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -55,7 +55,7 @@ final class OriginalResearchDialogR24 {
         LinearLayout query=row();
         filter=new EditText(activity);filter.setSingleLine(true);filter.setTextSize(13);
         filter.setHintTextColor(Color.rgb(145,171,186));filter.setTextColor(Color.WHITE);
-        filter.setHint(is("R02")?"窗口/终点，如 32/3":is("R11")?"任务、策略、实验或数据集":is("R14")?"策略、模型、调用或目标序号":"策略、证书、授权、期号或交易号");
+        filter.setHint(is("R09")?"专家编号、子策略哈希或处方行号":is("R02")?"窗口/终点，如 32/3":is("R11")?"任务、策略、实验或数据集":is("R14")?"策略、模型、调用或目标序号":"策略、证书、授权、期号或交易号");
         if(is("R02"))frame.addView(activity.text("窗口 8、32、128、512 · 终点 1 奇数  2 大号  3 原位重复。默认 32/3。仅作误差对照。",12));
         query.addView(filter,flex());search=button("查原件");query.addView(search);frame.addView(query);
         LinearLayout nav=row();prev=button("上一页");next=button("下一页");Button all=button("全部");
@@ -223,6 +223,24 @@ final class OriginalResearchDialogR24 {
         return "第 "+val(p,"position")+" 位 "+val(p,"numbers")+" · "+("1".equals(val(p,"hit"))?"命中":"未中");
     }
     static String describe(Map<?,?> r){
+        if(r.containsKey("prescriptionRow")){
+            String outcome;
+            switch(val(r,"audit")){
+                case "NO_PROGRAM":outcome="仅提出假设，无执行程序";break;
+                case "NOT_BORN":case "REJECTED":outcome="未通过出生门 · "+val(r,"gateReason");break;
+                case "WAITING_LINEAGE":outcome="缺少同代谱系";break;
+                case "PENDING_OR_MISSING_GATE":outcome="尚未找到出生门记录";break;
+                case "ORIGINAL_PAIR":outcome="已核对父子程序与出生凭据";break;
+                case "HISTORICAL_PAIR_WITHOUT_GATE_PROOF":outcome="旧配对，缺原出生凭据";break;
+                default:outcome="暂不可归因 · "+val(r,"audit");
+            }
+            return "第 "+val(r,"generation")+" 代 · "+val(r,"expert")+" · 处方 "+val(r,"prescriptionRow")+
+                    "\n"+outcome+"\n失败簇 "+val(r,"failureCluster")+"\n假设 "+val(r,"hypothesis")+"\n改动 "+
+                    val(r,"structuralChange")+"\n反证 "+val(r,"refutation")+
+                    (r.get("scores")==null?"":"\n开发记录 "+val(r,"training"))+
+                    (r.get("parentHash")==null?"":"\n父 "+val(r,"parentHash"))+
+                    (r.get("childHash")==null?"":"\n子 "+val(r,"childHash"));
+        }
         if(r.containsKey("structureTarget")){
             String title=r.get("issue")==null?"序号 "+val(r,"structureTarget"):val(r,"issue")+" 期";
             switch(val(r,"status")){

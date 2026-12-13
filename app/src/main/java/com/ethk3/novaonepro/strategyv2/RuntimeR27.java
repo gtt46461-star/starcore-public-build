@@ -816,10 +816,14 @@ public final class RuntimeR27 implements AutoCloseable {
     }
 
     EvolutionLoopR27 restoreOrCreate(ResearchPoolR27.Worker w) {
+        CooperativeContinuationR26.poll();
+        FamilyLoadR24.obtain(true);
+        CooperativeContinuationR26.poll();
         EvolutionLoopR27.Config cfg = new EvolutionLoopR27.Config(); cfg.seed = System.currentTimeMillis();
         try (Cursor c = w.ro.rawQuery("SELECT snapshot,dataset_hash FROM r27_evolution_cursor WHERE loop IN (?,?) ORDER BY CASE loop WHEN ? THEN 0 ELSE 1 END LIMIT 1", new String[] {LOOP,"MAIN",LOOP})) {
             if (c.moveToFirst()) {
                 final String originalSnapshot=EvolutionPublicationStoreR31.resolveSnapshot(w.ro,c.getString(0));
+                CooperativeContinuationR26.poll();
                 try { return EvolutionLoopR27.restore(originalSnapshot, cfg, evoCache, null, System::currentTimeMillis); }
                 catch (RuntimeException mismatch) {
                     if(!evoCache.data.datasetHash.equals(c.getString(1))){

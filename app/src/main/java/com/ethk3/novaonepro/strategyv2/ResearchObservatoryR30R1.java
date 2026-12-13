@@ -95,11 +95,7 @@ public final class ResearchObservatoryR30R1 {
  static long scalar(SQLiteDatabase db,String sql){try(Cursor c=db.rawQuery(sql,null)){return c.moveToFirst()?c.getLong(0):0;}}
  static Map<String,Object> stored(String view,EvalContextR27 c,SQLiteDatabase db,RuntimeR27 rt){Map<String,Object> f=header(view,c);SortedSet<Long> matchedOrdinals=new TreeSet<>();
   if(view.equals("R09")){
-   List<String[]> pairs=new ArrayList<>();try(Cursor q=db.rawQuery("SELECT e.expert,p.spec_json,a.spec_json FROM r27_expert_proposal e JOIN r27_policy p ON p.policy_hash=e.policy_hash JOIN r27_lineage l ON l.child_hash=p.policy_hash JOIN r27_policy a ON a.policy_hash=l.parent_hash WHERE p.dataset_hash=? AND a.dataset_hash=? ORDER BY e.generation DESC,e.expert,p.policy_hash,a.policy_hash LIMIT 16",new String[]{c.data.datasetHash,c.data.datasetHash})){while(q.moveToNext())pairs.add(new String[]{q.getString(0),q.getString(1),q.getString(2)});}
-   Set<String> seen=new HashSet<>();for(String[] original:pairs){PolicySpecR27 child=PolicySpecR27.parse(original[1]),parent=PolicySpecR27.parse(original[2]);String key=original[0]+"|"+parent.policyHash()+"|"+child.policyHash();if(!seen.add(key)||child.position!=parent.position||!ResearchStudyTaskR30R1.supported(child)||!ResearchStudyTaskR30R1.supported(parent))continue;
-    ResearchGainR30R1 gain=FusionStudyR30R1.gain(parent,child,c);gain.addMatchedOrdinalsR24(matchedOrdinals);Map<String,Object> row=point(key,null,0,"Expert credit uses original same-target SELECT paired loss; proposal/birth counts confer no credit");estimate(row,gain,1);row.put("expert",original[0]);row.put("parentHash",parent.policyHash());row.put("childHash",child.policyHash());row.put("actualAst",child.ast.toString());row.put("position",child.position);points(f).add(row);if(points(f).size()>=4)break;
-   }
-   f.put("recordedExpertProposals",scalar(db,"SELECT count(*) FROM r27_expert_proposal"));f.put("denominator","BOUNDED_ORIGINAL_PARENT_CHILD_SELECT_PAIRS;AUDIT_EXPERTS_RETAINED_WITHOUT_FAKE_CHILDREN");
+   new ExpertPageR24(db).evaluate(c,f,matchedOrdinals);
   }else if(view.equals("R10")){
    try(Cursor q=db.rawQuery("SELECT l.child_hash,l.parent_hash,p.spec_json,a.spec_json FROM r27_lineage l JOIN r27_policy p ON p.policy_hash=l.child_hash JOIN r27_policy a ON a.policy_hash=l.parent_hash WHERE p.dataset_hash=? ORDER BY l.created_at DESC,l.child_hash,l.parent_hash LIMIT 16",new String[]{c.data.datasetHash})){java.util.Set<String> seen=new java.util.HashSet<>();while(q.moveToNext()&&points(f).size()<4){String identity=q.getString(0)+":"+q.getString(1);if(!seen.add(identity))continue;PolicySpecR27 child=PolicySpecR27.parse(q.getString(2)),parent=PolicySpecR27.parse(q.getString(3));if(!child.policyHash().equals(q.getString(0))||!parent.policyHash().equals(q.getString(1))
         ||child.meta==null||child.meta.operator==null||child.meta.idea==null||parent.position!=child.position||!ResearchStudyTaskR30R1.supported(parent)||!ResearchStudyTaskR30R1.supported(child))continue;ResearchGainR30R1 g=FusionStudyR30R1.gain(parent,child,c);g.addMatchedOrdinalsR24(matchedOrdinals);Map<String,Object> row=point(identity,null,0,"原父子同目标SELECT十分类proper score；固定64期块，所有温度只TRAIN拟合；不继承证书");estimate(row,g,1);row.put("parentHash",parent.policyHash());row.put("childHash",child.policyHash());
@@ -144,7 +140,7 @@ public final class ResearchObservatoryR30R1 {
   if(view.equals("R09")||view.equals("R10"))ResearchDenominatorR24.paired(f,matchedOrdinals);
   if (points(f).isEmpty()) {
    f.put("status", "INSUFFICIENT");
-   f.put("reason", "NO_ORIGINAL_RECEIPTS_YET");
+   f.put("reason", "R09".equals(view)&&((Number)f.get("recordedExpertProposals")).longValue()>0?"NO_COMPARABLE_PAIR_ON_THIS_PAGE":"NO_ORIGINAL_RECEIPTS_YET");
   }
   if (MISSING_REAL_RECEIPT_SOURCE.equals(f.get("settlementAttributionScope"))) {
    f.put("reason", MISSING_REAL_RECEIPT_SOURCE);
@@ -400,7 +396,7 @@ public final class ResearchObservatoryR30R1 {
  static String sourceWatermarkR335(SQLiteDatabase db,String view){
   String sql;
   switch(view){
-   case "R09":sql="SELECT count(*)||':'||coalesce(max(rowid),0) FROM r27_expert_proposal";break;
+   case "R09":return new ExpertPageR24(db).address();
    case "R10":sql="SELECT count(*)||':'||coalesce(max(rowid),0) FROM r27_lineage";break;
    case "R11":sql="SELECT count(*)||':'||coalesce(max(completed_at),0) FROM r30_frozen_confirm";break;
    case "R14":sql="SELECT (SELECT count(*)||':'||coalesce(max(recorded_at),0) FROM r34_atomnet_optimizer_step)||':'||(SELECT count(*)||':'||coalesce(max(rowid),0) FROM r30_model_surface)"
@@ -463,7 +459,7 @@ public final class ResearchObservatoryR30R1 {
     long started=System.nanoTime();Map<String,Object> frame=formal!=null?formal:stored(spec.id,c,w.ro,rt);if(frame==null)frame=compute(spec.id,c,owned.policies,revision,failureArm);
     frame.put("dependencyR24",identity);frame.put("studentHashR24",students);frame.put("receiptHashR24",receipt);
     frame.put("isolatedStudentFailures",owned.rejectedPolicies);if(spec.id.equals("R15"))frame.put("modelReplayPerformance",ModelReplayStudyR30R1.summary(w.ro));
-    b=productR335(w.ro,spec.id,spec.measure,c,revision,frame,System.nanoTime()-started,now);appendHeadR335(b,spec.id,identity,frame,now);if(failureArm!=null)failureArm.advance(b,now);owned.appendScan(b,now);cursor.advance(b,(index+1)%count,now);
+    b=productR335(w.ro,spec.id,spec.measure,c,revision,frame,System.nanoTime()-started,now);appendHeadR335(b,spec.id,identity,frame,now);if(failureArm!=null)failureArm.advance(b,now);if("R09".equals(spec.id))ExpertPageR24.advance(b,frame,now);owned.appendScan(b,now);cursor.advance(b,(index+1)%count,now);
     b.add("INSERT OR REPLACE INTO r27_chart_cache VALUES(?,?,?,?)",PANEL,spec.id,identity,now);
     b.add("DELETE FROM r27_chart_cache WHERE panel_id=? AND key=?",SCHEDULER_R335,"SOURCE_ERROR_"+spec.id);
     ResearchStoreR30R1.appendOwnedProgress(b,-1,new ResearchStoreR30R1.Facts(c.split.selectTo,c.split.selectTo,0L,null,c.data.ordinals[c.split.selectTo-1],StatsR27.sha256(identity+"|"+spec.id)));

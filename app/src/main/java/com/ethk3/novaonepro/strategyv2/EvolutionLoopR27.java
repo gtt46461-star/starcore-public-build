@@ -53,11 +53,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     public interface Clock { long now(); }
 
-    public static final IdeaFamilyR27[] FAMILIES = {new IdeaI00RandomBaselineR27(), new IdeaI01FrequencyReversionR27(), new IdeaI02GapCycleR27(), new IdeaI03TransitionChainR27(),
-            new IdeaI04CrossPositionR27(), new IdeaI05PermutationConsistencyR27(), new IdeaI06RegimeSwitchR27(), new IdeaI07FragmentRetrievalR27(), new IdeaI08NeuralRepresentationR27(),
-            new IdeaI09SymbolicFormulaR27(), new IdeaI10FailureRepairR27(), new IdeaI11ComplementaryEnsembleR27(), new IdeaI12LegacyAssetR27(), new IdeaI13SelectorOnlyR27(),
-            new SetIntersectionPolicyR30(), StructureGeneratorRegistryR30.ALL[0], StructureGeneratorRegistryR30.ALL[1], StructureGeneratorRegistryR30.ALL[2],
-            StructureGeneratorRegistryR30.ALL[3], StructureGeneratorRegistryR30.ALL[4], StructureGeneratorRegistryR30.ALL[5]};
+    public static final IdeaFamilyR27[] FAMILIES = FamilyLoadR24.obtain(false);
 
     /** A population member; its trace is transient and rebuilt deterministically when missing. */
     public static final class Member implements IslandModelR27.Member {
@@ -65,7 +61,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         transient ReplayEvaluatorR27.Trace trace;
         public String island() { return island; } public double selectU() { return u; } public String hash() { return spec.policyHash(); }
     }
-    static final class Pending { PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
+    static final class Pending { PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24,expertTicketR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
 
     // ------------------------------------------------------------------ state
     public final Config cfg; private Sink sink; private final Clock clock;
@@ -143,7 +139,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(extra!=null)for(Map<String,Object> row:(List<Map<String,Object>>)extra)
             DiscoveryDutyR24.register(batch,row);
     }
-    void commitResearchAdmissions(ResearchWriteQueueR27.Batch batch,long now){for(Pending p:pending)if(p.researchProposal!=null){
+    void commitResearchAdmissions(ResearchWriteQueueR27.Batch batch,long now){
+        for(Pending p:pending)if(p.expertTicketR24!=null){
+            ExpertTraceR24.gate(batch,p.expertTicketR24,ctx.data.datasetHash,generation,
+                    p.spec.policyHash(),p.state,p.reason,now);
+        }
+        for(Pending p:pending)if(p.researchProposal!=null){
         if("BORN".equals(p.state))ResearchStoreR30R1.consume(batch,p.researchProposal,p.spec.policyHash(),generation,"ORIGINAL_BIRTH_GATE_R30_REPAIR1",now,p.componentPreparationR24);
         else batch.add("UPDATE r30r1_proposal SET state=?,reason=? WHERE proposal_id=? AND state='READY'","RESEARCH_STALE".equals(p.state)?"STALE":"REJECTED",p.state+":"+p.reason,p.researchProposal);
     }
@@ -394,10 +395,16 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         for (int i = fusionAttempt == null ? 0 : 1; i < fu; i++) { PolicySpecR27 c = FusionOpsR27.fuse(archive.members(), ctx, rng, generation,researchContext); if (c != null) births.add(c); }
         Map<String,Integer> selectedExperts=new LinkedHashMap<>();
+        Map<Integer,String> expertTickets=new LinkedHashMap<>();
         for (int i = 0; i < ex; i++) {
             String e = researchContext==null?ExpertProposalsR27.EXPERTS[rng.nextInt(16)][0]:researchContext.expertR335(rng);
             selectedExperts.merge(e,1,Integer::sum);
-            for (ExpertProposalsR27.Proposal p : ExpertProposalsR27.propose(e, ic, rng)) { sink.expert(p, generation); if (p.spec != null) births.add(p.spec); }
+            int ordinal=0;
+            for (ExpertProposalsR27.Proposal p : ExpertProposalsR27.propose(e,ic,rng)) {
+                String ticket=ExpertTraceR24.issue(p,ctx.data.datasetHash,generation,i,ordinal++,researchContext);
+                sink.expert(p,generation);
+                if(p.spec!=null){expertTickets.put(births.size(),ticket);births.add(p.spec);}
+            }
         }
         genStats.put("generatedByFamilyR344",generatedByFamily);
         genStats.put("selectedExpertsR344",selectedExperts);
@@ -406,7 +413,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
-        for (PolicySpecR27 s : births) { Pending p = new Pending(); p.spec = s; p.structural = s != null && (s.meta == null || MutationOpsR27.structural(s.meta.operator)); for(ResearchStoreR30R1.Ready r:directedResearch)if(s==r.child){p.researchProposal=r.proposal;if(r.arm!=null)p.componentPreparationR24=PruneLinkR24.budget(r.arm,creation.sliceCostUnits);break;}pending.add(p); }
+        int birthIndex=0;
+        for (PolicySpecR27 s : births) { Pending p = new Pending(); p.spec = s; p.expertTicketR24=expertTickets.get(birthIndex++); p.structural = s != null && (s.meta == null || MutationOpsR27.structural(s.meta.operator)); for(ResearchStoreR30R1.Ready r:directedResearch)if(s==r.child){p.researchProposal=r.proposal;if(r.arm!=null)p.componentPreparationR24=PruneLinkR24.budget(r.arm,creation.sliceCostUnits);break;}pending.add(p); }
         directedResearch=Collections.emptyList();
         count("attempts", births.size());
         genStats.put("submittedProposals",(long)births.size());
@@ -1128,7 +1136,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (Map.Entry<Integer, EliteArchiveR27.Elite> e : archive.snapshot().entrySet()) { Map<String, Object> x = new LinkedHashMap<>(); x.put("cell", (long) e.getKey()); x.put("spec", e.getValue().spec.fullJson()); x.put("u", e.getValue().u); x.put("tau", e.getValue().tau); arc.add(x); }
         s.put("archive", arc);
         List<Object> pend = new ArrayList<>();
-        if(persistPending)for (Pending p : pending) { CooperativeContinuationR26.poll(); Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", pendingSpecJson(p)); x.put("state", p.state); x.put("reason", p.reason); x.put("tau", fin(p.tau)); x.put("structural", p.structural);x.put("researchProposal",p.researchProposal);if(p.componentPreparationR24!=null)x.put(PruneLinkR24.KEY,p.componentPreparationR24); pend.add(x); }
+        if(persistPending)for (Pending p : pending) { CooperativeContinuationR26.poll(); Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", pendingSpecJson(p)); x.put("state", p.state); x.put("reason", p.reason); x.put("tau", fin(p.tau)); x.put("structural", p.structural);x.put("researchProposal",p.researchProposal);if(p.expertTicketR24!=null)x.put(ExpertTraceR24.FIELD,p.expertTicketR24);if(p.componentPreparationR24!=null)x.put(PruneLinkR24.KEY,p.componentPreparationR24); pend.add(x); }
         s.put("pending", pend);
         List<Object> lv = new ArrayList<>(); for (PolicySpecR27 p : live) { Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", p.fullJson()); x.put("tau", liveTau.get(p.policyHash())); lv.add(x); }
         s.put("live", lv);
@@ -1182,7 +1190,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         p.reason=original.reason;
         p.tau=Double.isFinite(original.tau)?original.tau:Double.NaN;
         p.structural=original.structural;
-        p.researchProposal=original.researchProposal;p.componentPreparationR24=original.componentPreparationR24;
+        p.expertTicketR24=original.expertTicketR24;p.researchProposal=original.researchProposal;p.componentPreparationR24=original.componentPreparationR24;
         p.sig=original.sig==null?null:original.sig.clone();
         p.trace=original.trace;
         return p;
@@ -1238,7 +1246,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }else for (Object o : (List<Object>) s.get("pending")) { CooperativeContinuationR26.poll();
             Map<String, Object> x = (Map<String, Object>) o; Pending p = new Pending(); p.spec = spec(x.get("spec")); p.state = (String) x.get("state"); p.reason = (String) x.get("reason");
             if ("BORN".equals(p.state)) { BirthGateR27.Verdict v = l.gate.check(p.spec); p.sig = v.ok ? v.signature : new int[0]; }
-            p.tau = x.get("tau") == null ? Double.NaN : JsonR27.num(x.get("tau")); p.structural = (Boolean) x.get("structural");p.researchProposal=x.get("researchProposal") instanceof String?(String)x.get("researchProposal"):null;p.componentPreparationR24=(String)x.get(PruneLinkR24.KEY); l.pending.add(p);
+            p.tau = x.get("tau") == null ? Double.NaN : JsonR27.num(x.get("tau")); p.structural = (Boolean) x.get("structural");p.expertTicketR24=(String)x.get(ExpertTraceR24.FIELD);p.researchProposal=x.get("researchProposal") instanceof String?(String)x.get("researchProposal"):null;p.componentPreparationR24=(String)x.get(PruneLinkR24.KEY); l.pending.add(p);
         }
         for (Object o : (List<Object>) s.get("live")) { Map<String, Object> x = (Map<String, Object>) o; PolicySpecR27 sp = spec(x.get("spec")); l.live.add(sp); l.liveTau.put(sp.policyHash(), JsonR27.num(x.get("tau"))); }
         for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("counters")).entrySet()) l.counters.get(e.getKey())[0] = ((Number) e.getValue()).longValue();
