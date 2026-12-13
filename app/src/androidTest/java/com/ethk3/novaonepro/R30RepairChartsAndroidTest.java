@@ -19,7 +19,7 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public final class R30RepairChartsAndroidTest {
- static Object field(Object o,String name){try{Field f=o.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new AssertionError(e);}}
+ public static Object field(Object o,String name){try{Field f=o.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(o);}catch(Exception e){throw new AssertionError(e);}}
  static LinearLayout cards(ResearchWorkbenchActivityR30R1 a){return(LinearLayout)field(a,"content");}
  static void group(ResearchWorkbenchActivityR30R1 a,int g){try{Field f=a.getClass().getDeclaredField("group");f.setAccessible(true);f.setInt(a,g);Method m=a.getClass().getDeclaredMethod("load");m.setAccessible(true);m.invoke(a);}catch(Exception e){throw new AssertionError(e);}}
  static void ready(Instrumentation i,ResearchWorkbenchActivityR30R1 a,int g){long until=SystemClock.elapsedRealtime()+20000;AtomicBoolean done=new AtomicBoolean();do{i.runOnMainSync(()->done.set(cards(a).getChildCount()==6&&String.format(Locale.ROOT,"R%02d",g*6+1).equals(cards(a).getChildAt(0).getTag())&&!((TextView)field(a,"status")).getText().toString().startsWith("读取已")));if(done.get())return;SystemClock.sleep(80);}while(SystemClock.elapsedRealtime()<until);throw new AssertionError("WORKBENCH_GROUP_NOT_READY:"+g);}

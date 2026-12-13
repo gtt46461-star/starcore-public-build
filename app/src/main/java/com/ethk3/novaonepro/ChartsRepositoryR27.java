@@ -57,7 +57,7 @@ final class ChartsRepositoryR27 {
                     int index = java.util.Arrays.asList(com.ethk3.novaonepro.strategyv2.ReportChartsR30.IDS).indexOf(id);
                     return snapshotPanelR30(snapshot(cancel), index);
                 case LEGACY_R83:
-                    if (history == null) history = new ChartsRepositoryR83.ReadContext(db, cancel);
+                    if (history == null) history = new ChartsRepositoryR83.ReadContext();
                     Panel chart = ChartsRepositoryR83.loadPanel(id, db, cancel, history);
                     if (!id.equals("r83_brier20")) return chart;
                     return new Panel(PAGE, "短期波动（仅参考）：滚动20期Brier", chart.kind, chart.source, chart.window,

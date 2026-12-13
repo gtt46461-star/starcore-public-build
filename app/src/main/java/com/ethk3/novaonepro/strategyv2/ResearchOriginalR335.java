@@ -19,6 +19,10 @@ public final class ResearchOriginalR335 {
     public String lagHashR24(){return (String)headR24.get(LagResearchR24.DIGEST);}
     final Map<String,Object> headR24=new LinkedHashMap<>();
     final Map<String,Object> displayR24=new LinkedHashMap<>();
+    Map<String,Object> expandedArchive;
+    public Map<String,Object> display(Map<String,Object> cache){
+        return expandedArchive==null?cache:new LinkedHashMap<>(expandedArchive);
+    }
     // Capture only projection inputs on display reads. The digest still covers all streamed data.
     private static final class Selected extends Writer {
         final StringBuilder value=new StringBuilder();

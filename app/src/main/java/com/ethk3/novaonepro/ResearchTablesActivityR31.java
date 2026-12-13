@@ -14,6 +14,7 @@ import java.util.concurrent.*;
 /** Actual bounded, cancellable, read-only consumer of all sixteen logical views. */
 @android.annotation.SuppressLint("SetTextI18n")
 public final class ResearchTablesActivityR31 extends Activity {
+    private String readTimingR24="";
     private static final int TEXT_CHUNK_CHARS = 2048;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler ui=new Handler(Looper.getMainLooper());
@@ -140,24 +141,38 @@ public final class ResearchTablesActivityR31 extends Activity {
         long pageOffset=offset;
         String expected=browseVersion;
         hasMore=false;
-        CancellationSignal signal=new CancellationSignal();cancellation=signal;timeout=signal::cancel;ui.postDelayed(timeout,5000);
         showContents(id+" · 读取第 "+(pageOffset+1)+" 行起的20行…");
+        CancellationSignal signal=new CancellationSignal();cancellation=signal;
+        final Runnable deadline=signal::cancel;
+        timeout=deadline;
+        long start=android.os.SystemClock.elapsedRealtime();
+        if(!ui.postDelayed(deadline,5000))signal.cancel();
         pending=worker.submit(()->{
             String result;Map<String,Object> page=null;
+            StringBuilder timing=new StringBuilder(id);
+            java.util.function.Consumer<String> clock=phase->timing.append(" ").append(phase)
+                    .append("=").append(android.os.SystemClock.elapsedRealtime()-start);
+            clock.accept("START");
             try{
                 File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,signal);
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)) {
-                    page=TableWindowR24.read(db,id,filters,pageOffset,20,expected,signal);
+                    clock.accept("OPEN");
+                    page=TableWindowR24.read(db,id,filters,pageOffset,20,expected,signal,clock);
+                    clock.accept("FORMAT");
                     result=describe(page);
                 }
                 signal.throwIfCanceled();
             }catch(TableWindowR24.Changed changed){page=null;result="来源或顺序已变化。点“读取”从首行重新核对。";}
              catch(OperationCanceledException cancelled){page=null;result="读取已取消或超过 5 秒。点“读取”重试。";}
              catch(Exception error){page=null;result="READ_ERROR · "+error.getClass().getSimpleName()+" · "+error.getMessage();}
+            ui.removeCallbacks(deadline);
+            if(android.os.SystemClock.elapsedRealtime()-start>=5000)signal.cancel();
+            clock.accept("END");
             final String rendered=result;final Map<String,Object> completed=page;
             ui.post(()->{
                 if(request!=epoch||!started||isFinishing())return;
+                readTimingR24=timing.toString();
                 if(timeout!=null)ui.removeCallbacks(timeout);
                 timeout=null;cancellation=null;pending=null;
                 if(completed==null||signal.isCanceled()){

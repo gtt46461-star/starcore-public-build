@@ -28,22 +28,73 @@ final class ChartsRepositoryR83 {
 
     /** R31-B09-C01/C02: shared inputs of one page read; a failed draw read fails only the panels that use draws. */
     static final class ReadContext {
-        final int position; final List<String> drawIssues = new ArrayList<>(); final List<int[]> draws; final RuntimeException drawFailure;
-        ReadContext(SQLiteDatabase db, CancellationSignal cancel) {
-            position = latestPosition(db, cancel); List<int[]> d = null; RuntimeException failure = null;
-            try { d = draws(db, cancel, drawIssues); } catch (android.os.OperationCanceledException canceled) { throw canceled; } catch (RuntimeException failed) { failure = failed; }
-            draws = d; drawFailure = failure;
+        final List<String> drawIssues = new ArrayList<>();
+        List<int[]> draws;
+        RuntimeException drawFailure, positionFailure;
+        int position;
+        boolean positionRead;
+
+        // Page reads are serial. Retire this context on every refresh or source switch.
+        ReadContext() {}
+        // Existing source-audit callers explicitly request the shared draw sample.
+        ReadContext(SQLiteDatabase db, CancellationSignal cancel) { readDraws(db, cancel); }
+
+        private void readDraws(SQLiteDatabase db, CancellationSignal cancel) {
+            if (draws != null || drawFailure != null) return;
+            List<String> complete = new ArrayList<>();
+            try {
+                List<int[]> rows = draws(db, cancel, complete);
+                if (cancel != null) cancel.throwIfCanceled();
+                draws = rows;
+                drawIssues.addAll(complete);
+            } catch (android.os.OperationCanceledException timeout) {
+                drawFailure = timeout;
+                throw timeout;
+            } catch (RuntimeException failed) {
+                drawFailure = failed;
+            }
+        }
+
+        private Panel require(String id, SQLiteDatabase db, CancellationSignal cancel) {
+            if (cancel != null) cancel.throwIfCanceled();
+            if (!ChartRegistryR31.R83_DRAW_INPUT.contains(id)) return null;
+            readDraws(db, cancel);
+            if (drawFailure != null) return blocked(id, "draws", drawFailure);
+            if ("r83_omission_heat".equals(id)) return null;
+            if (!positionRead) {
+                positionRead = true;
+                try {
+                    position = latestPosition(db, cancel);
+                } catch (android.os.OperationCanceledException timeout) {
+                    positionFailure = timeout;
+                    throw timeout;
+                } catch (RuntimeException failed) {
+                    positionFailure = failed;
+                }
+            }
+            if (positionFailure != null) return blocked(id, SHADOW, positionFailure);
+            if (position < 1 || position > 10)
+                return new Panel(PAGE, id, "STATUS", SHADOW, "", "暂无有效预测位置，待位置记录到达后刷新。遗漏热图仍可独立读取。",
+                        "WAITING_POSITION", null, null);
+            return null;
+        }
+
+        private Panel blocked(String id, String source, RuntimeException reason) {
+            boolean timeout = reason instanceof android.os.OperationCanceledException;
+            return new Panel(PAGE, id, "STATUS", source, "", source + " 共享输入" +
+                    (timeout ? "读取超时" : "读取失败") + "，刷新后重新读取。" + reason.getClass().getSimpleName(),
+                    timeout ? "READ_TIMEOUT" : "READ_ERROR", null, null);
         }
     }
     /** The 12 mounted R83 panels by stable id; retired builders (lineage, evolution events, mainline weight) never run. */
     static List<Panel> load(SQLiteDatabase db, CancellationSignal cancel) {
-        List<Panel> out = new ArrayList<>(); ReadContext ctx = new ReadContext(db, cancel);
+        List<Panel> out = new ArrayList<>(); ReadContext ctx = new ReadContext();
         for (String id : ChartRegistryR31.R83_VISIBLE) out.add(loadPanel(id, db, cancel, ctx));
         return out;
     }
     static Panel loadPanel(String id, SQLiteDatabase db, CancellationSignal cancel, ReadContext ctx) {
-        if (ChartRegistryR31.R83_DRAW_INPUT.contains(id) && ctx.drawFailure != null)
-            return new Panel(PAGE, id, "STATUS", "draws", "", "开奖输入读取失败：" + ctx.drawFailure.getClass().getSimpleName() + "；仅影响依赖开奖序列的图，不按0处理。", "READ_ERROR", null, null);
+        Panel blocked = ctx.require(id, db, cancel);
+        if (blocked != null) return blocked;
         int position = ctx.position;
         switch (id) {
             case "r83_algorithm_all": return safe("逐期观察榜 · 影子已结", () -> r27AlgorithmBoard(db, cancel));
@@ -123,10 +174,7 @@ final class ChartsRepositoryR83 {
     private static int latestPosition(SQLiteDatabase db, CancellationSignal cancel) {
         try (Cursor c = db.rawQuery("SELECT position FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
                 + " WHERE position BETWEEN 1 AND 10 ORDER BY target_issue DESC LIMIT 1", null, cancel)) {
-            return c.moveToFirst() ? c.getInt(0) : 1;
-        } catch (android.os.OperationCanceledException cancelled) { throw cancelled;
-        } catch (RuntimeException missing) {
-            return 1;
+            return c.moveToFirst() ? c.getInt(0) : 0;
         }
     }
 

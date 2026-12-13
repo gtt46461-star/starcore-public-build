@@ -40,7 +40,7 @@ public final class VisualProofR24 {
                 "AND r.role=? AND r.contract_hash=? AND m.measure_key=? AND m.kind=? AND m.block_id=?";
         ResearchContractR30R1 contract=PairedReplayRunnerR30R1.contractParse(PruneLinkR24.map(original.fields.get("sourceContract")));
         require(dataset.equals(contract.datasetHash)&&producer.equals(contract.sourceCommit)&&role.equals(contract.role.name()),"OWNER");
-        Map<String,Object> expected;
+        Map<String,Object> expected,machine=null;
         try(Cursor c=db.rawQuery(sql,new String[]{run,producer,dataset,role,input,key,kind,block},cancel)){
             require(c.moveToFirst(),"MISSING_MEASURE");
             require(contract.policyHash.equals(c.getString(0))&&contract.fromOrdinal==c.getLong(1)&&
@@ -60,6 +60,7 @@ public final class VisualProofR24 {
                 }
                 frame.put("windowScope",scope(role));frame.put("runId",run);frame.put("originalMachineFrameSha256",input);
                 frame.put("machineMeasure",spec.measure);frame.put("computationNs",original.fields.get("computationNs"));
+                machine=frame;
                 expected=ResearchFrameBoundR30R1.project(frame);
             }
             require(!c.moveToNext(),"DUPLICATE_MEASURE");
@@ -71,6 +72,10 @@ public final class VisualProofR24 {
             // An archived projection may have fewer display metadata fields. Only accept
             // the old representation when its complete visible point set still agrees.
             Map<?,?> previous=PruneLinkR24.map(JsonR27.parse(payload));
+            if(!JsonR27.write(previous.get("points")).equals(JsonR27.write(expected.get("points")))){
+                original.expandedArchive=expected;
+                expected=ResearchFrameBoundR30R1.project(machine,true);
+            }
             for(String name:new String[]{"points","edges","matrixRows","matrixColumns","series",
                     "viewId","datasetHash","role","runId","fromOrdinal","throughOrdinal","reason","status"}){
                 require(JsonR27.write(expected.get(name)).equals(JsonR27.write(previous.get(name))),"LEGACY_"+name);

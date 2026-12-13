@@ -125,10 +125,14 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setTag(id);
-        card.addView(text(panel.title, 17));
+        TextView heading=text(panel.title,17);
+        ChartHeadingR17.attach(heading,id,panel);
+        card.addView(heading);
         card.addView(text(stateText(panel.status) + (panel.reasonCode.isEmpty()?"":" · "+panel.reasonCode) + "\n" + panel.window, 12));
         if (panel.lag!=null)card.addView(new LagGraphR24(this,panel.lag));
         else if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
+        if(!panel.canDraw())card.addView(text("暂无可绘数据 · "+panel.source+"\n"+
+                panel.note.split("\\n",2)[0]+"\n点击分组重读，或展开下方来源。",13));
         Button source = new Button(this);
         source.setText("查看来源与分析口径");
         source.setOnClickListener(v -> showDetails(panel));

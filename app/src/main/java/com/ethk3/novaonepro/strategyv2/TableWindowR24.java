@@ -124,16 +124,23 @@ public final class TableWindowR24 {
     }
     public static Map<String,Object> read(SQLiteDatabase db,String id,Map<String,String> filters,
             long offset,int size,String expected,CancellationSignal signal){
+        return read(db,id,filters,offset,size,expected,signal,null);
+    }
+    public static Map<String,Object> read(SQLiteDatabase db,String id,Map<String,String> filters,
+            long offset,int size,String expected,CancellationSignal signal,java.util.function.Consumer<String> progress){
         if(signal==null)signal=new CancellationSignal();
         signal.throwIfCanceled();
+        if(progress!=null)progress.accept("MANIFEST");
         Map<String,String> bound=filters==null?Collections.emptyMap():new TreeMap<>(filters);
         ResearchTableAdaptersR30R1.page(id,bound,offset,size);
         if(offset>0&&expected==null)throw new Changed();
         String first=scan(db,id,bound,signal);
         if(expected!=null&&first!=null&&!expected.equals(first))throw new Changed();
         String pageBefore=first==null?boundary(db,id,bound,offset,size,signal):null;
+        if(progress!=null)progress.accept("QUERY");
         Map<String,Object> result=new LinkedHashMap<>(ResearchTableAdaptersR30R1.readPageR31(db,id,bound,offset,size,signal));
         signal.throwIfCanceled();
+        if(progress!=null)progress.accept("VERIFY");
         if(first==null){
             String here=liveVersion(pageBefore,result);
             if(expected!=null&&!expected.equals(here))throw new Changed();

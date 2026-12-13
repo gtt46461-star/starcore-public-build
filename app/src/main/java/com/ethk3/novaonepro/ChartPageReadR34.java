@@ -17,10 +17,14 @@ final class ChartPageReadR34 {
         CancellationSignal item = new CancellationSignal();
         Runnable deadline = item::cancel;
         page.setOnCancelListener(item::cancel);
-        timer.postDelayed(deadline, timeoutMs);
+        long started = android.os.SystemClock.elapsedRealtime();
         try {
+            if (timeoutMs <= 0 || !timer.postDelayed(deadline, timeoutMs))
+                throw new OperationCanceledException();
             item.throwIfCanceled();
             T value = reader.run(item);
+            page.throwIfCanceled();
+            if (android.os.SystemClock.elapsedRealtime() - started >= timeoutMs) item.cancel();
             item.throwIfCanceled();
             return value;
         } finally {
@@ -36,8 +40,14 @@ final class ChartPageReadR34 {
             return read(page, timer, timeoutMs, reader);
         } catch (OperationCanceledException stopped) {
             page.throwIfCanceled();
+            if ("READ_TIMEOUT".equals(timedOut.status)) return timedOut;
             return new ResearchVisualDataR82.Panel(timedOut.page,timedOut.title,timedOut.kind,
                     timedOut.source,timedOut.window,timedOut.note,"READ_TIMEOUT",null,null);
+        } catch (RuntimeException failure) {
+            page.throwIfCanceled();
+            return new ResearchVisualDataR82.Panel(timedOut.page,timedOut.title,timedOut.kind,
+                    timedOut.source,timedOut.window,"读取失败，刷新重试。" + failure.getClass().getSimpleName(),
+                    "READ_ERROR",null,null);
         }
     }
 }

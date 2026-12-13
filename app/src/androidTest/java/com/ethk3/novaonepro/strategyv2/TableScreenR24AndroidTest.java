@@ -39,12 +39,13 @@ public final class TableScreenR24AndroidTest {
                 ListView list=r.findViewWithTag("r24_table_list");
                 String text=list.getVisibility()==View.VISIBLE&&list.getCount()>0?
                         list.getItemAtPosition(0).toString():((TextView)r.findViewWithTag("r24_table_rows")).getText().toString();
-                detail.setLength(0);detail.append(applied).append(" ").append(text,0,Math.min(text.length(),150));
+                String measurement=String.valueOf(com.ethk3.novaonepro.R30RepairChartsAndroidTest.field(a,"readTimingR24"));
+                detail.setLength(0);detail.append(measurement).append(" ").append(applied).append(" ").append(text,0,Math.min(text.length(),150));
                 if(applied.contains(scope)&&text.contains(content)){
                     assertEquals(prev,button(r,"上一页").isEnabled());assertEquals(next,button(r,"下一页").isEnabled());ok.set(true);
                 }
             });
-            if(ok.get())return;
+            if(ok.get()){System.out.println("R24_TABLE_SCREEN "+detail.toString().split(" · ")[0]);return;}
             SystemClock.sleep(100);
         }while(SystemClock.elapsedRealtime()<deadline);
         fail("unexpected cursor "+detail);

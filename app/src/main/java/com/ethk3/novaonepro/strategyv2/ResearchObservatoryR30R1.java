@@ -27,7 +27,7 @@ public final class ResearchObservatoryR30R1 {
    StructureStudyR30R1.Product product=StructureStudyR30R1.compute(c,ResearchContractR30R1.Role.SELECT);Map<String,Object> original=(Map<String,Object>)JsonR27.parse(view.equals("R01")?product.statePayload:product.errorPayload);f.putAll(original);
    for(Object o:(List<?>)original.get("cells")){Map<String,Object> cell=(Map<String,Object>)o;String label="W"+cell.get("window")+":"+cell.get("target")+(cell.containsKey("position")?":P"+cell.get("position"):"");Map<String,Object> p=point(label,cell.get(view.equals("R01")?"value":"meanPairedGain"),cell.get(view.equals("R01")?"supportCalendarIssues":"calendarIssues") instanceof Number?((Number)cell.get(view.equals("R01")?"supportCalendarIssues":"calendarIssues")).longValue():0,JsonR27.write(cell));p.put("lower",cell.get("lower95"));p.put("upper",cell.get("upper95"));points(f).add(p);}
    if(view.equals("R01")){List<Object> ordered=new ArrayList<>();List<String> rowNames=new ArrayList<>(),columns=new ArrayList<>();for(int pos=1;pos<=10;pos++)columns.add("P"+pos);for(int window:StructureStudyR30R1.WINDOWS)for(String target:StructureStudyR30R1.TARGETS){rowNames.add("W"+window+":"+target);for(int pos=1;pos<=10;pos++)for(Object o:points(f))if(((Map<?,?>)o).get("label").equals("W"+window+":"+target+":P"+pos))ordered.add(o);}f.put("points",ordered);f.put("matrixRows",rowNames);f.put("matrixColumns",columns);}
-   else {TreeMap<Long,List<Object>> byBlock=new TreeMap<>();List<String> series=new ArrayList<>();int at=0;for(Object o:(List<?>)original.get("cells")){Map<String,Object> cell=(Map<String,Object>)o;series.add("W"+cell.get("window")+":"+cell.get("target"));for(Object raw:(List<?>)cell.get("blocks")){Map<?,?> block=(Map<?,?>)raw;long start=((Number)block.get("fromOrdinal")).longValue();List<Object> values=byBlock.computeIfAbsent(start,k->new ArrayList<>(Collections.nCopies(12,null)));if(Boolean.TRUE.equals(block.get("included")))values.set(at,block.get("meanGain"));}at++;}List<Object> rows=new ArrayList<>();for(Map.Entry<Long,List<Object>> e:byBlock.entrySet()){Map<String,Object> row=point("ordinal:"+e.getKey(),e.getValue().get(0),64,"固定64期块；缺失/尾块断线；各系列 aggregate CI与loss目标见原cells");row.put("stack",e.getValue());rows.add(row);}f.put("points",rows);f.put("series",series);f.put("xAxis","PREDECLARED_CALENDAR_BLOCK_START_ORDINAL");}
+   else SeriesWindowR24.attach(f,original);
    return f;
   }
   if(view.equals("R03")){
@@ -91,6 +91,7 @@ public final class ResearchObservatoryR30R1 {
     row.put("details","同位置三号码预测残差相关 · 两父出手 "+row.get("bothAct")+" · 仅 A 出手 "+row.get("leftOnlyAct")+
             " · 仅 B 出手 "+row.get("rightOnlyAct")+" · 都弃权 "+row.get("bothPass")+" · 缺结果 "+row.get("absentResultIssues")+" · 预测缺失 "+row.get("unavailableForecastRows")+
             " · 同时出手且都失手 "+row.get("bothActFailed")+"。互补仅供提出融合。");
+    row.put("position",ps.get(i).position);
     row.put("parentA",ps.get(i).policyHash());row.put("parentB",ps.get(j).policyHash());points(f).add(row);}if(points(f).isEmpty())return blocked(f,"TWO_SAME_TARGET_PARENTS_REQUIRED");List<String> pairs=new ArrayList<>();for(Object o:points(f))pairs.add(String.valueOf(((Map<?,?>)o).get("label")));f.put("matrixRows",Collections.singletonList("同目标父策略对残差相关"));f.put("matrixColumns",pairs);return f;
   }
   if(view.equals("R13")){

@@ -28,7 +28,7 @@ final class ResearchCardsR24 {
         for(Point x:p.points){
             s.append(x.label).append('/').append(x.details).append('/').append(x.n).append('/')
                     .append(x.value).append('/').append(x.lower).append('/').append(x.upper).append('/')
-                    .append(x.open).append('/').append(x.expected).append('/').append(Arrays.toString(x.stack));
+                    .append(x.open).append('/').append(x.expected).append('/').append(x.supported).append('/').append(Arrays.toString(x.stack));
         }
         for(Edge e:p.edges)s.append('/').append(e.from).append('/').append(e.to).append('/').append(e.label);
         return StatsR27.sha256(s.toString());

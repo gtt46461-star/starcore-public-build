@@ -25,7 +25,11 @@ public final class JsonR27 {
             CooperativeContinuationR26.poll();checkpoint[0]=b.length()+2048;
         }
         if (v == null) b.append("null");
-        else if (v instanceof String) str((String) v, b);
+        else if (v instanceof String) {
+            String text=(String)v;
+            if(checkpoint==null||text.length()<512)str(text,b);
+            else cursorString(text,b);
+        }
         else if (v instanceof Boolean) b.append(v);
         else if (v instanceof Integer || v instanceof Long) b.append(v);
         else if (v instanceof Number) { double d = ((Number) v).doubleValue(); if (!Double.isFinite(d)) throw new IllegalArgumentException("R27_JSON_NONFINITE"); if (d == Math.rint(d) && Math.abs(d) < 1e15) b.append((long) d).append(".0"); else b.append(Double.toString(d)); }
@@ -52,6 +56,31 @@ public final class JsonR27 {
                 default: if (c < 0x20) b.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c)); else b.append(c);
             }
         }
+        b.append('"');
+    }
+
+    // An entire nested control population may be a single escaped string.
+    // These checkpoints are private to the evolution codec. Keep the exact
+    // escaping, including lone UTF-16 code units and lower-case hex digits.
+    private static void cursorString(String s,StringBuilder b){
+        b.append('"');
+        int start=0;
+        for(int i=0;i<s.length();i++){
+            if((i&1023)==0)CooperativeContinuationR26.poll();
+            char ch=s.charAt(i);
+            if(ch>=32&&ch!='"'&&ch!='\\')continue;
+            if(i>start)b.append(s,start,i);
+            start=i+1;
+            b.append('\\');
+            switch(ch){
+                case '"':case '\\':b.append(ch);break;
+                case '\n':b.append('n');break;
+                case '\r':b.append('r');break;
+                case '\t':b.append('t');break;
+                default:b.append("u00").append(Character.forDigit(ch>>>4,16)).append(Character.forDigit(ch&15,16));
+            }
+        }
+        if(start<s.length())b.append(s,start,s.length());
         b.append('"');
     }
 
@@ -101,6 +130,10 @@ public final class JsonR27 {
         if (c == '"') {
             StringBuilder b = new StringBuilder(); at[0]++;
             while (true) {
+                if(at.length>1&&at[0]>=at[1]){
+                    CooperativeContinuationR26.poll();
+                    at[1]=at[0]+1024;
+                }
                 char d = s.charAt(at[0]++);
                 if (d == '"') return b.toString();
                 if (d == '\\') {

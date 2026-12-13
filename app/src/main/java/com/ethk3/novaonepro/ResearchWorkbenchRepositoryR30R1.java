@@ -105,6 +105,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
             String producer = c.getString(8);
             ResearchOriginalR335 original=VisualProofR24.verify(db,spec,frameId,payload,c.getString(2),c.getString(6),
                     producer,c.getString(3),c.getString(4),c.getString(7),cancel);
+            frame=original.display(frame);
             Map<?,?> source = original.fields;
             if ("R06".equals(spec.id)) {
                 for (String key : Arrays.asList("sourceContract", "mean", "lower95", "upper95", "componentPath",
@@ -232,7 +233,45 @@ final class ResearchWorkbenchRepositoryR30R1 {
             if(((List<?>)raw).size()>MAX_POINTS)throw new IllegalArgumentException("RESEARCH_FRAME_REQUIRES_PAGINATION");
             for(Object row:(List<?>)raw){Map<String,Object> p=(Map<String,Object>)row;long n=p.get("n") instanceof Number?((Number)p.get("n")).longValue():-1;
                 double[] stack=null;if(p.get("stack") instanceof List){List<?> v=(List<?>)p.get("stack");if(v.size()>12)throw new IllegalArgumentException("RESEARCH_SERIES_LIMIT");stack=new double[v.size()];for(int i=0;i<stack.length;i++)stack[i]=number(v.get(i));}
-                points.add(new Point(String.valueOf(p.get("label")),number(p.get("value")),number(p.get("lower")),number(p.get("upper")),n,String.valueOf(p.get("details")),number(p.get("open")),number(p.get("expected")),stack));
+                String evidence=p.get("details") instanceof String?(String)p.get("details"):"";
+                if("R02".equals(s.id)&&p.get("seriesCountsR24") instanceof List){
+                    List<?> counts=(List<?>)p.get("seriesCountsR24"),names=(List<?>)f.get("series");
+                    long start=((Number)p.get("blockStartR24")).longValue(),end=((Number)p.get("blockEndR24")).longValue();
+                    if(stack==null||stack.length!=counts.size()||stack.length!=names.size())
+                        throw new IllegalArgumentException("R02_DIMENSION_CHANGED");
+                    StringBuilder table=new StringBuilder("\n日历序号 ").append(start).append(" 至 ").append(end);
+                    for(int k=0;k<stack.length;k++){
+                        table.append('\n').append(k+1).append(" ").append(names.get(k)).append(" · ");
+                        Object count=counts.get(k);
+                        if(count==null)table.append("没有该窗口记录");
+                        else{
+                            table.append("支持 ").append(count).append("/").append(end-start+1);
+                            if(!Double.isFinite(stack[k]))table.append(end-start+1<64?" · 不足 64 期的尾块":" · 缺少完整观测");
+                        }
+                    }
+                    evidence+=table.toString();
+                }
+                if("R12".equals(s.id)){
+                    String label=String.valueOf(p.get("label"));
+                    if(p.containsKey("parentA")&&p.containsKey("parentB")){
+                        if(!label.equals(p.get("parentA")+"/"+p.get("parentB")))throw new IllegalArgumentException("R12_PARENTS");
+                        evidence+="\n位置 "+(p.get("position")==null?"未记录":p.get("position"))+" · "+role+" · 数据集 "+dataset+
+                                "\n父 A "+p.get("parentA")+"\n父 B "+p.get("parentB")+
+                                "\n共同失误 "+p.get("bothMiss")+" · 至少一方失误 "+p.get("eitherMiss")+
+                                "\n仅 A 命中 "+p.get("leftOnlyHit")+" · 仅 B 命中 "+p.get("rightOnlyHit")+
+                                "\n共同出手时仅 A 救回 "+p.get("rescuedByLeft")+" · 仅 B 救回 "+p.get("rescuedByRight")+
+                                "\n原件 "+run;
+                    }else evidence+="\n旧记录，缺少可独立核对的双亲字段。";
+                }
+                Boolean support=null;
+                if ("R13".equals(s.id)) {
+                    support=p.get("supported") instanceof Boolean?(Boolean)p.get("supported"):null;
+                    double loss=number(p.get("binaryBrier"));
+                    evidence+="\n事件 "+f.getOrDefault("event","未记录")+" · 位置 "+f.getOrDefault("position","未记录")
+                            +" · "+role+"\n事前出手 "+n+" · 命中 "+(p.get("hitCount")==null?"未记录":p.get("hitCount"))
+                            +"\n样本支持 "+(support==null?"未记录":support?"满足":"不足")+" · Brier "+(Double.isFinite(loss)?loss:"未记录");
+                }
+                points.add(new Point(String.valueOf(p.get("label")),number(p.get("value")),number(p.get("lower")),number(p.get("upper")),n,evidence,number(p.get("open")),number(p.get("expected")),stack,support));
             }
             if(f.get("edges") instanceof List){List<?> rows=(List<?>)f.get("edges");if(rows.size()>MAX_EDGES)throw new IllegalArgumentException("RESEARCH_EDGE_PAGINATION");for(Object row:rows){Map<?,?> e=(Map<?,?>)row;edges.add(new Edge(String.valueOf(e.get("from")),String.valueOf(e.get("to")),String.valueOf(e.get("label"))));}}
         }

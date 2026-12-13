@@ -197,9 +197,12 @@ public final class ChartsActivityR83 extends Activity {
             params.bottomMargin = dp(10);
             TextView head = text(panel.title, 16, ink);
             head.setTypeface(null, Typeface.BOLD);
+            ChartHeadingR17.attach(head, id, panel);
             card.addView(head);
             card.addView(text(panel.window + (panel.reasonCode.isEmpty()?"":"｜"+statusText(panel.status)+" · "+panel.reasonCode), 12, muted));
             if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
+            else if (!"status".equals(id)) card.addView(text("暂无可绘数据 · " + statusText(panel.status)
+                    + "\n来源 " + panel.source + " · 来源更新后点刷新图表重读。", 12, muted));
             card.addView(text("怎么看：" + panel.note, 12, muted));
             charts.addView(card, params);
         }
@@ -289,6 +292,7 @@ public final class ChartsActivityR83 extends Activity {
         if (status.startsWith("EMPTY_NEEDS_20")) return "需要至少20次已结算样本";
         if (status.startsWith("EMPTY_NEEDS_SETTLED_ACTIONS")) return "等待出手结算";
         if (status.startsWith("EMPTY_NEEDS_SETTLED_P")) return "等待带概率的已结算预测";
+        if (status.equals("READ_TIMEOUT")) return "读取超时";
         if (status.startsWith("EMPTY")) return "暂无数据，随运行自动积累";
         if (status.equals("READ_ERROR")) return "读取失败";
         if (status.equals("INSUFFICIENT")) return "样本不足（INSUFFICIENT），不画假线";

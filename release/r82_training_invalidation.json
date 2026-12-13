@@ -320,13 +320,22 @@
       "reviewer": "Codex SU1 source integration"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "5010ba74f851c54d4528834bbe2b4fe3c662703a0ddbf5bc2856e782ee8a0670",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartHeadingR17.java",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "NUMERIC",
-      "after_sha256": "b8d268aa7aa0ce32c16bc15357cabbec35868383fe709eba9d57fdff0e3746c7",
+      "after_sha256": "35495cb26088830bf73b38274c7dede0b2e90a636fecdb30f8e96abbd813c97e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartPageReadR34.java",
-      "rationale": "Return an explicit timeout with no default measurements on the isolated chart read deadline.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -339,29 +348,29 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "70186c774990ad64eb6077770e6eadd841c0c631cd58e35457010e6250749885",
+      "after_sha256": "c94ad26d1cdf41af9ba4d17f54e148374611baeee052122a4f885a489518af55",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Bind separate formula statistics to selection scores frozen observations and reconciled authorized receipts",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e1977bb4f91c92bb4296d7fa94a62087ff1fc0d4d32bf2ccab842b412a0f0c70",
+      "after_sha256": "6912a17a3a432749f7e2969484d1a7d3ad1ef6d7269f71ebf1832646430ed2a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "Reserve existing R26 and R27 continuation capacity and retain legitimate chart history. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "80fc5752cfda3abfc53adf367cda6f37e5db2472ada74270549f338a7509b8dc",
+      "after_sha256": "1487e9267fc8e53c53c150e2d0a8746e1cd5c18c214366c26bdb2411b22515f1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java",
-      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -1698,11 +1707,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0a4ed6e781003f91b5dcc280dedd0e4a6bc3379f75733a79414708a19693c2b4",
+      "after_sha256": "bfc0a7eddddb9b69e0de6972b474a91c944f69fb307087208ed75e032515021a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCardsR24.java",
-      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -1887,11 +1896,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "502d5acc76b6c4ba48068f392c32787b2dc540808175fd52ba46322681ea2fbe",
+      "after_sha256": "0657953a0cb934e1c9c2df3bbf47df7b95e55df5e60f25beb3ad00f0c9352a09",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
-      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -1905,11 +1914,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "ea4920c9778843928e254933235781a330a04eb256128c5a545985f42acdaf85",
+      "after_sha256": "68f766d361e5edd1cc6be221917d001f733521de71c0d11c70142a3143f62c5d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -1932,20 +1941,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6df7ca60dcc3b53368061d69729a6a881302b311e609971020b4eabe90c1ae71",
+      "after_sha256": "48bc232812f405e8c09d852e3068fab75facc856cc0ab2f567f7431e047db7bb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9fabe3a911d39e41ac7c0f2571f7ef14c21c624491ac9bef9cd590baa9e532f2",
+      "after_sha256": "8fad059fffe9dac9857ad020ae07c9900d8f861bbd5b5c04dfe4df233efb72f0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -3354,11 +3363,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "b22553afb9a5cf02b4fdfa7eb1cffb76a647b37378a7ebcdfcc66c78f4ed698a",
+      "after_sha256": "cbaf7eb047bebef02f0e9207ca238e010393dd13f6ca9828ec3ecf4b22a7be17",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -4893,11 +4902,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7b1356805b4ed056dcaf66cccd3a43249e26f18f43e7daafd15c5ff8b1410228",
+      "after_sha256": "fd2c45f935f32b05bd1c0adb5fc46b90c11fb6513b371232d66dca8be6684ea6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -5739,11 +5748,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "79349ca580408099a30c41d87f1505c553ab0215aa68ab28ce7e9487bbbee7d8",
+      "after_sha256": "b418f3195eb903ad2feb2ea559f6af0e157dc9b784fc0e7b2dffc6bc0da58208",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/JsonR27.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -6486,12 +6495,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "082b4391ad133b86fa989e72de1d4d6cea61fc2cd0108ee1f0deeddf1a2c29f3",
+      "after_sha256": "3a47c7df331012c1a301e0a5ae1dab736ca0c76b2e5ba07d6db26a85316aab34",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NullEvolutionR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7494,11 +7503,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb31765f6b8b7acdfbe6e27d73f1cad5a88dcb1a576b29fbc33584ad2786c390",
+      "after_sha256": "1b9730eecedfb419d295b0978002dc55083aead33360178daff9dbaa7e7e90c2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java",
-      "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -7575,20 +7584,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b1364336c127475ab367533d64aed5cb923da618d11faafd0c6cd613d0e4ca75",
+      "after_sha256": "b4baf6b2aeae14a1f23583b2febcc24ddecb65e2018a45617ed3788a87df586c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c4d4c5f63c537378146c3c18ed242595239a1238b1bbef2a3565be6c4e20cac2",
+      "after_sha256": "1d2029c6f6fb8be8c8f9d0ff24230864393d2485c7a5ffcd63cff53382b38f0f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -7923,6 +7932,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SequentialQualificationR27.java",
       "rationale": "Apply a contiguous registered ordinal guard without altering the original mathematical betting, alpha or legacy replay rules.",
       "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "47b7ed5ff37db574bbfbd077d4a16e3a733c2ba12e7b9f34872014b289b0a520",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SeriesWindowR24.java",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8304,11 +8322,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db6eed6c6b689372c831b4382fce4e8ef4c1941e0b4a7c7e8ccacaeb2a9975f0",
+      "after_sha256": "f2b0ec0bc0600d7a4379c4985e88dcbb6fea43fcf2b19b0b3a0738816cc777f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableWindowR24.java",
-      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8529,11 +8547,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "236fec78fdb33dcf11a01fb2a6b8bb9d341f89c806e981d68f0e1dbf406e38e3",
+      "after_sha256": "bca85d8d8133a432ed57e02c5726380752192a5596a1ac70b591bc9e020347ef",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/VisualProofR24.java",
-      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8834,7 +8852,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "887792511158e5c05e2b686d48a31114d1263d6d5a78670d7e6f2007860c82cb",
+  "current_controlled_roles_sha256": "de1cf5c9856165ec4c020aa9465f5dedf9b2978086a33975342e0e7cba7a44c3",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13438,11 +13456,23 @@
       "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartHeadingR17.java",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SeriesWindowR24.java",
+      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ec4364776579085c5c27eb5a089e84e27066887e835a9277cdff49d07ad76f15",
+  "reviewed_input_provenance_sha256": "fc083e84fed5fcc635fb7fc21b74c3537ae0847702d9f73b8c35409c98490c45",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

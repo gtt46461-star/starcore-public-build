@@ -50,7 +50,7 @@ public final class EvolutionPublicationStoreR31 {
                 return c.moveToFirst();
             }
         }
-        public String hash(){return StatsR27.sha256(JsonR27.write(Arrays.asList(loop,exists,generation,step,dataset,rng,snapshot,updatedAt)));}
+        public String hash(){return StatsR27.sha256(JsonR27.writeCursorR24(Arrays.asList(loop,exists,generation,step,dataset,rng,snapshot,updatedAt)));}
     }
     private static final class Value {
         final int sequence,argument,chunk;final byte[] bytes;final String hash;

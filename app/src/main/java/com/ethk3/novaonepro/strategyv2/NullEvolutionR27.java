@@ -60,10 +60,10 @@ public final class NullEvolutionR27 {
     }
     public String snapshot() {
         if (fullSnapshot == null) return null;
-        Map<String,Object> m = new LinkedHashMap<>(json()); m.put("loopSnapshot",fullSnapshot); return JsonR27.write(m);
+        Map<String,Object> m = new LinkedHashMap<>(json()); m.put("loopSnapshot",fullSnapshot); return JsonR27.writeCursorR24(m);
     }
     @SuppressWarnings("unchecked") public void restoreFull(String text) {
-        if (text == null) return; Map<String,Object> m = (Map<String,Object>)JsonR27.parse(text);
+        if (text == null) return; Map<String,Object> m = (Map<String,Object>)JsonR27.parseCursorR24(text);
         fullSnapshot = (String)m.get("loopSnapshot"); births = (int)JsonR27.num(m.get("acceptedBirths")); survivors = (int)JsonR27.num(m.get("survivors"));
         receipts.clear(); for (Map.Entry<String,Object> e : ((Map<String,Object>)m.get("receipts")).entrySet()) receipts.put(e.getKey(),((Number)e.getValue()).longValue());
         lastGeneration = new LinkedHashMap<>((Map<String,Object>)m.get("lastGeneration"));
