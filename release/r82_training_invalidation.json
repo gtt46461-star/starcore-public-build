@@ -1086,11 +1086,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "588aa4d831534d4573f6f97d51ea2ae4a00e213253f95653a70eb80ef812c04a",
+      "after_sha256": "d9e025422fff75a78849c959e1656d8a9bcd5189791d7fe83180d4cc72ded000",
       "before_role": "NUMERIC",
       "before_sha256": "623e77e276f89b4faa552977e24171dac812c24caf2808c65913292d931eda22",
       "path": "app/src/main/java/com/ethk3/novaonepro/Models.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -2373,11 +2373,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae4176d7a1f194329d70de7a19fa4e3b325597c26ba5f1fabb53e7069f2edb2f",
+      "after_sha256": "f31a3d69abee53b56ad57472dc1773c9679120e4310e09219f4a4e868e96d49e",
       "before_role": "NUMERIC",
       "before_sha256": "4f652dffe99bd19a0aa23ee67bbdc57029cc6af23b8da5839fb827a2ce926590",
       "path": "app/src/main/java/com/ethk3/novaonepro/TargetIssueResolver.java",
-      "rationale": "REV24 W06 Preserve exact UTC and policy bytes during history import and yield a pre-SQL timeout without advancing the verified seed or family",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -2409,11 +2409,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "92afaadac94f45f795528a126245f2554b1c609acea808bd2b6cc259d80a5d2d",
+      "after_sha256": "4ec1ac4dbb36367effcfa49d69f5c71dd46ffd7fc1d9f982b2adcdd7d5865674",
       "before_role": "NUMERIC",
       "before_sha256": "8fc863712efb7846b9fc5d3e4b8ef0dfecdcd898e15ebdfa7a66fe9d56f280b5",
       "path": "app/src/main/java/com/ethk3/novaonepro/UiFormatter.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -2643,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "558a6b2fb2da68bb29a76fee0dd0f3f9a4adec3807d447ef4617269b5c32b43c",
+      "after_sha256": "9cf8f30652e7b01828f335bf808e7ed5c1a69007e22b47f3f9e7ef7d34d3cc7b",
       "before_role": "NUMERIC",
       "before_sha256": "a53ff9573353c01f12febeb988c0a81be7adbb94b8fdf37d4459298513b6f82d",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomEvaluatorCP4.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -2657,6 +2657,15 @@
       "before_sha256": "4a148348b7630d0b7e0cfbc8788023f6721f5f1009b55635e63ea3e490c6dcce",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomRegimePolicyCP12.java",
       "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3c06d53bd779caf800e8fa3d3cb505d26b53172b3c7580602d9e9bad2e605a3d",
+      "before_role": "NUMERIC",
+      "before_sha256": "81ace6410904da52df6f7529f45e23e36c8d528cb4fe16262c9b1e0402d14dc8",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomWindowCP4.java",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -2931,11 +2940,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "609e9d0d7f8a1b00006a7311cc736b680b38a89e95c4bad56a748775f0af5707",
+      "after_sha256": "2780f7943c90f64d83967ea50ceaacc6881b2ceea17cba213224c6be5afb7a2e",
       "before_role": "NUMERIC",
       "before_sha256": "1b6dc08f343c0ba0c1de77c2473b4016da4a5864402f2b783b0c4cd86145c38f",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixHistoricalDrawCP12.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -2945,6 +2954,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixLatencyR24.java",
       "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ae4e32258d63f871ffea5072dcae3c9a6867e273a8f3ae5034abe83ed27499b8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixOfflineR24.java",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -2967,11 +2985,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d653e6f5d6a50dbc1fb51c48acb39463d62e6b54c71d80b8d155538a6497cd0",
+      "after_sha256": "f24e75bcf0c9b2cd5eabff44bfb7639c629ab8ee34c424c86b2f3fa04ed4d338",
       "before_role": "NUMERIC",
       "before_sha256": "0c42044af5cc5b016171f90078cc5f6c6e3d7d1e29443c5f78b4436ca47221b0",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixProjectionCP12.java",
-      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -3003,11 +3021,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7e86b311e7973e451d3dc33136a30687453a1164eeb6352280b9672ecd8d63c",
+      "after_sha256": "3f797e6739f71f9c62e623135ab6d27c0cd9888f558aabb387289fef3ee2c018",
       "before_role": "NUMERIC",
       "before_sha256": "3776b6ed4a07a3baac1d4c794c30ea354130c8d7feba88935dbde16178d2d956",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSnapshotBusR952.java",
-      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -3030,6 +3048,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "958ae8e6b26e61b2707dfee1a4c383951e14273cd950e78a2d93388226ca183f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixStepsR24.java",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6b6d6120983e9193011d95bb6e1c3af7873bef7e1d2efe7da47bb7ebb8f1f011",
       "before_role": "",
       "before_sha256": "",
@@ -3039,11 +3066,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8aaf4723018387526017417923b1cdcb8fe24813c654414894deae129ea3214",
+      "after_sha256": "94024cfae3f3e7c7857bbd13647eee8bb094c93c6a14e2d0b6f50bcfee2673b6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixWarmR24.java",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d7e6f7062054f4eb2b62d0481034f6da1bb0bec4472cce9d95ffcba154ad2504",
       "before_role": "NUMERIC",
       "before_sha256": "41be1172e65042b61de41ec3ba486816578b480577da12d9042c0e5791a5507c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MemoryBudgetCP4.java",
-      "rationale": "REV24 W06 Bound retry parsing to the exact CP8 inputs and enforce a second source and atom identity check in the original freeze transaction",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -3138,12 +3174,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a373ef0eda66541a2fbb53017228ec55e7bc318376e6c98f720fcff5f1435bee",
+      "after_sha256": "2c524a77ca4d6832543a49c0b93080557a070619599c8a8825513cfda82f3164",
       "before_role": "NUMERIC",
       "before_sha256": "69e393355dfd40b53e19ef4eb97f9c32773aa90473739c97a06681452a2c0ff2",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PITSnapshotContractR952.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4911,11 +4947,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "598a6675627eee76c43333ec49a513f8e4b871ea5348dc6b8950b096bdd58884",
+      "after_sha256": "5eb3a1b889d369a713edb696a1cd4808e63b88999f67c3571536996406d6ba21",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W07 Stop costly family expansion only after the original full input denominator proves the candidate already fails",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24"
     },
     {
@@ -5739,12 +5775,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d17ac21e6cfee02b06e3ad07ce2ec195649f6c2e91056c9b58ad97a5e6d32aa0",
+      "after_sha256": "35097a51c0e81469dd74b2dcc49f42e6f64be2c2f33d1022cc682ef8950c24d1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MemoryBudgetR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8186,7 +8222,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a77b9461c74270c8a0ef15c860fc3a51792371002453472950bf770a4d867121",
+  "current_controlled_roles_sha256": "7e2c495791598a4895cf39b4fded62ca0784fbf49aceb84712bebe52e6b2da45",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12388,11 +12424,29 @@
       "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixOfflineR24.java",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixStepsR24.java",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixWarmR24.java",
+      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "493d08009757761a43ef9273357eded462969aa341d68e979cb737c718b8e857",
+  "reviewed_input_provenance_sha256": "20b1be57bda6607f24ec1c5d46fb007e8797bbaa30e7afcc8ecd54977fd879cc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

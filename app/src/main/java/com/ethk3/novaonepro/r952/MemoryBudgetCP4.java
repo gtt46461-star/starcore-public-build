@@ -2,7 +2,7 @@ package com.ethk3.novaonepro.r952;
 import java.util.*;
 /** Conservative bytes include object/array overhead; reserve before allocation, evict only unpinned immutable values. */
 public final class MemoryBudgetCP4 {
- public final long limit;private long used;
+ public final long limit;private long used,peak;
  public MemoryBudgetCP4(long limit){if(limit<0)throw new IllegalArgumentException("MEMORY_LIMIT");this.limit=limit;}
  // Optional SCDEV pages share the existing hard limit. An active caller
  // holds its ordinary parser or graph reservation; unreferenced entries
@@ -49,12 +49,18 @@ public final class MemoryBudgetCP4 {
   else if(old.present!=result.present||Double.doubleToLongBits(old.value)!=Double.doubleToLongBits(result.value)
           ||!Objects.equals(old.reason,result.reason))throw new IllegalStateException("R24_ATOM_REPLAY_DRIFT");
  }
+ synchronized boolean replaceMatrixWorkR24(String key,Object next,long bytes){
+  if(!key.startsWith("R24_PREFIX_PROGRESS/"))throw new IllegalArgumentException("MATRIX_PREFIX_WORK_KEY");
+  Reusable previous=reusable.remove(key);
+  if(previous!=null){used-=previous.bytes;retained-=previous.bytes;}
+  return next==null||rememberR24(key,next,bytes);
+ }
  synchronized boolean rememberR24(String key,Object item,long bytes){
   long ceiling=Math.min(2L<<20,limit/4);
   if(bytes<128||bytes>ceiling||bytes>limit-(used-retained))return false;
   if(reusable.containsKey(key))return true;
   evictReusable(Math.min(ceiling-bytes,limit-(used-retained)-bytes));
-  reusable.put(key,new Reusable(item,bytes));used+=bytes;retained+=bytes;return true;
+  reusable.put(key,new Reusable(item,bytes));used+=bytes;peak=Math.max(peak,used);retained+=bytes;return true;
  }
  /** A single client-owned slot. Charge it like any other evictable
   * parse. A successful lookup never exempts an active reader from
@@ -78,9 +84,10 @@ public final class MemoryBudgetCP4 {
  public synchronized boolean reserve(long bytes){
   if(bytes<0||bytes>limit-(used-retained))return false;
   if(bytes>limit-used)evictReusable(limit-(used-retained)-bytes);
-  used+=bytes;return true;
+  used+=bytes;peak=Math.max(peak,used);return true;
  }
  public synchronized void release(long bytes){if(bytes<0||bytes>used-retained)throw new IllegalStateException("MEMORY_ACCOUNTING");used-=bytes;}
+ public synchronized long peakReservedR24(){return peak;}
  public synchronized long used(){return used;}
  /** Reserve before allocation; the returned token owns exactly one release. */
  public Lease acquire(long bytes){if(bytes<0)throw new IllegalArgumentException("MEMORY_RESERVATION");if(!reserve(bytes))throw new IllegalStateException("ALGORITHM_MEMORY_BUDGET");return new Lease(this,bytes);}

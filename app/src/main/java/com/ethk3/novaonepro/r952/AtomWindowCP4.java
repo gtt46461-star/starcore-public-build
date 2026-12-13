@@ -57,7 +57,14 @@ public final class AtomWindowCP4 implements AutoCloseable {
   }
  }
  public static double entropy(double[] c){double n=0,h=0;for(double x:c)n+=x;if(n==0)throw new Missing("EMPTY");for(double x:c)if(x>0){double p=x/n;h-=p*Math.log(p);}return h;}
- public static double[] probabilities(double[] c,double alpha){double n=alpha*c.length;for(double x:c)n+=x;if(n<=0)throw new Missing("EMPTY");double[]p=new double[c.length];for(int i=0;i<c.length;i++)p[i]=(c[i]+alpha)/n;return p;}
+ public static double[] probabilities(double[] c,double alpha){
+  double[] p=new double[c.length];probabilitiesR24(c,alpha,p);return p;
+ }
+ static void probabilitiesR24(double[] c,double alpha,double[] dest){
+  if(c.length!=dest.length)throw new IllegalArgumentException("WINDOW_BIN_WIDTH");
+  double n=alpha*c.length;for(double x:c)n+=x;if(n<=0)throw new Missing("EMPTY");
+  for(int i=0;i<c.length;i++)dest[i]=(c[i]+alpha)/n;
+ }
  public static double js(double[]p,double[]q){return MatrixMetricsCP11.js(p,q);}
  public final class Window {
   public final int count,lag; private final long bytes;private boolean ready;
@@ -80,6 +87,10 @@ public final class AtomWindowCP4 implements AutoCloseable {
   }
   private void require(){if(!ready)rebuild();if(!ready)throw new Missing("INSUFFICIENT_HISTORY");}
   public double[] counts(){require();return bins.clone();}
+  void copyCountsR24(double[] dest){
+   if(dest.length!=bins.length)throw new IllegalArgumentException("WINDOW_BIN_WIDTH");
+   require();System.arraycopy(bins,0,dest,0,bins.length);
+  }
   public double[] jointCounts(){require();if(lag<1)throw new IllegalStateException("LAG_REQUIRED");return joint.clone();}
   public double frequency(int d){require();return bins[d]/count;}
   public double numericMean(){require();double s=0;for(int d=0;d<10;d++)s+=d*bins[d];return s/count;}

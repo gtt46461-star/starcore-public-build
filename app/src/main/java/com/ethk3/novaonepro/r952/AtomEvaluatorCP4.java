@@ -73,12 +73,37 @@ public final class AtomEvaluatorCP4 {
 
  /** A single pass for all five channels. Both the model and the receipt use the same ordering and arithmetic. */
  static double[] regimeScoresR24(AtomWindowCP4 d,int w){
-    double[] c=d.window(w,0).counts(),old=d.window(2*w,0).counts();for(int i=0;i<10;i++)old[i]-=c[i];double h=AtomWindowCP4.entropy(c)/Math.log(10),j=AtomWindowCP4.js(AtomWindowCP4.probabilities(c,.5),AtomWindowCP4.probabilities(old,.5)),corr;
-    try{corr=d.window(w-1,1).digitCorrelation();}catch(AtomWindowCP4.Missing m){if(!m.getMessage().equals("ZERO_VARIANCE"))throw m;corr=0;}
-    double[] logits={2*(1-h),2*h,2*Math.max(0,corr),2*Math.max(0,-corr),4*j};
-    double sum=0;
-    for(int i=0;i<logits.length;i++){logits[i]=Math.exp(logits[i]);sum+=logits[i];}
-    for(int i=0;i<logits.length;i++)logits[i]/=sum;
-    return logits;
+  return new RegimeScoresR24(d,w).compute();
+ }
+ /** Scratch belongs to one rolling window and never escapes an online step.
+  * Copying the ten counts into private storage preserves the frozen bins. */
+ static final class RegimeScoresR24 {
+  private final AtomWindowCP4.Window recent,both,lagged;
+  private final double[] current=new double[10],prior=new double[10],logits=new double[5];
+  RegimeScoresR24(AtomWindowCP4 window,int w){
+   recent=window.window(w,0);both=window.window(2*w,0);lagged=window.window(w-1,1);
+  }
+  int best(){
+   compute();int winner=0;
+   for(int i=1;i<logits.length;i++)if(logits[i]>logits[winner])winner=i;
+   return winner;
+  }
+  private double[] compute(){
+   recent.copyCountsR24(current);both.copyCountsR24(prior);
+   for(int i=0;i<10;i++)prior[i]-=current[i];
+   double h=AtomWindowCP4.entropy(current)/Math.log(10);
+   AtomWindowCP4.probabilitiesR24(current,.5,current);
+   AtomWindowCP4.probabilitiesR24(prior,.5,prior);
+   double j=AtomWindowCP4.js(current,prior),corr;
+   try{corr=lagged.digitCorrelation();}catch(AtomWindowCP4.Missing m){
+    if(!m.getMessage().equals("ZERO_VARIANCE"))throw m;corr=0;
+   }
+   logits[0]=2*(1-h);logits[1]=2*h;logits[2]=2*Math.max(0,corr);
+   logits[3]=2*Math.max(0,-corr);logits[4]=4*j;
+   double sum=0;
+   for(int i=0;i<logits.length;i++){logits[i]=Math.exp(logits[i]);sum+=logits[i];}
+   for(int i=0;i<logits.length;i++)logits[i]/=sum;
+   return logits;
+  }
  }
 }

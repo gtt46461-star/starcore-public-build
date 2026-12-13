@@ -1,6 +1,5 @@
 package com.ethk3.novaonepro.r952;
 
-import com.ethk3.novaonepro.Models;
 import com.ethk3.novaonepro.TypedAtomMoleculeGraphR930;
 import com.ethk3.novaonepro.TargetIssueResolver;
 import com.ethk3.novaonepro.RuntimeMemoryGuardR811;
@@ -12,14 +11,40 @@ import java.util.regex.*;
 public final class MatrixHistoricalDrawCP12 {
  private MatrixHistoricalDrawCP12(){}
  private static final Pattern PART=Pattern.compile("position:([1-9]|10)(?:\\|sourcePosition:([1-9]|10))?(?:\\|lag:([1-9][0-9]{0,3}))?(?:\\|regime:([0-4])\\|regimePolicy:([0-9a-f]{64}))?");
- private interface Prefix {int size();String target();String issue(int i);long time(int i);int digit(int i,int p);}
- private static final class Partition {final int position,source,lag,regime;Partition(MatrixBindingsCP12.Ref ref,int p){Matcher m=PART.matcher(ref.partition(p));need(m.matches(),"DRAW_MATRIX_PARTITION");position=Integer.parseInt(m.group(1));source=m.group(2)==null?position:Integer.parseInt(m.group(2));lag=m.group(3)==null?0:Integer.parseInt(m.group(3));regime=m.group(4)==null?-1:Integer.parseInt(m.group(4));if(ref.type==MatrixProjectionCP12.Type.TransitionMatrix||ref.type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix)need(lag>0,"DRAW_MATRIX_LAG_REQUIRED");if(ref.type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix){
-   need(regime>=0&&AtomRegimePolicyCP12.POLICY_HASH.equals(m.group(5)),"DRAW_MATRIX_REGIME_POLICY");
-   need(ref.metric.startsWith("row"+regime+"_")||ref.metric.startsWith("rowCounts"+regime+"_"),"DRAW_MATRIX_REGIME_AXIS");
-  }else need(regime<0,"DRAW_MATRIX_REGIME_UNEXPECTED");}}
- public static boolean isDrawRefCP12(MatrixBindingsCP12.Ref ref){switch(ref.type){case FrequencyMatrix:case OmissionMatrix:case TransitionMatrix:case ConditionalTransitionMatrix:case DriftMatrix:return PART.matcher(ref.partition(1)).matches();default:return false;}}
- public static int minimumHistoryCP12(MatrixBindingsCP12.Ref ref){if(!isDrawRefCP12(ref))return 0;Partition p=new Partition(ref,1);int width=ref.type==MatrixProjectionCP12.Type.DriftMatrix?2*ref.window:ref.window;int total=width+Math.max(p.lag,ref.type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix?100:0);
-  need(total<=5000,"MATRIX_WINDOW_PLUS_WARMUP_OR_LAG_EXCEEDS_5000");return total;}
+ interface Prefix {int size();String target();String issue(int i);long time(int i);int digit(int i,int p);}
+ static final class Partition {
+  final int position,source,lag,regime;
+  Partition(MatrixBindingsCP12.Ref ref,int p){
+   this(ref.type,ref.partition(p));
+   if(regime>=0)need(ref.metric.startsWith("row"+regime+"_")||ref.metric.startsWith("rowCounts"+regime+"_"),"DRAW_MATRIX_REGIME_AXIS");
+  }
+  Partition(MatrixProjectionCP12.Type type,String partition){
+   Matcher m=PART.matcher(partition);need(m.matches(),"DRAW_MATRIX_PARTITION");
+   position=Integer.parseInt(m.group(1));source=m.group(2)==null?position:Integer.parseInt(m.group(2));
+   lag=m.group(3)==null?0:Integer.parseInt(m.group(3));regime=m.group(4)==null?-1:Integer.parseInt(m.group(4));
+   if(type==MatrixProjectionCP12.Type.TransitionMatrix||type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix)
+    need(lag>0,"DRAW_MATRIX_LAG_REQUIRED");
+   if(type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix)
+    need(regime>=0&&AtomRegimePolicyCP12.POLICY_HASH.equals(m.group(5)),"DRAW_MATRIX_REGIME_POLICY");
+   else need(regime<0,"DRAW_MATRIX_REGIME_UNEXPECTED");
+  }
+  int required(MatrixProjectionCP12.Type type,int window){
+   int width=type==MatrixProjectionCP12.Type.DriftMatrix?2*window:window;
+   int total=width+Math.max(lag,regime>=0?100:0);
+   need(total<=5000,"MATRIX_WINDOW_PLUS_WARMUP_OR_LAG_EXCEEDS_5000");
+   return total;
+  }
+ }
+ static boolean drawable(MatrixProjectionCP12.Type t){
+  switch(t){
+   case FrequencyMatrix:case OmissionMatrix:case TransitionMatrix:case ConditionalTransitionMatrix:case DriftMatrix:return true;
+   default:return false;
+  }
+ }
+ public static boolean isDrawRefCP12(MatrixBindingsCP12.Ref ref){return drawable(ref.type)&&PART.matcher(ref.partition(1)).matches();}
+ public static int minimumHistoryCP12(MatrixBindingsCP12.Ref ref){
+  return isDrawRefCP12(ref)?new Partition(ref,1).required(ref.type,ref.window):0;
+ }
  public static int requiredHistoryCP12(Object canonicalMatrixRefs){int maximum=0;for(Object raw:CandidateAstR952.array(canonicalMatrixRefs)){MatrixBindingsCP12.Ref ref=new MatrixBindingsCP12.Ref(new FeatureManifestR952.MatrixRef(CandidateAstR952.object(raw)));maximum=Math.max(maximum,minimumHistoryCP12(ref));}return maximum;}
  public static int requiredHistoryCP12(FeatureManifestR952 manifest){int maximum=0;for(FeatureManifestR952.MatrixRef raw:manifest.matrixSpecRefs)maximum=Math.max(maximum,minimumHistoryCP12(new MatrixBindingsCP12.Ref(raw)));return maximum;}
  public static boolean requiresStoredReceiptsCP12(CandidateCompilerR952.Program program){return requiresStoredReceiptsCP12(program.ast,program.manifest);}
@@ -31,36 +56,35 @@ public final class MatrixHistoricalDrawCP12 {
  }
  static MatrixSnapshotBusR952.CheckpointCP4 checkpointFromPitCP12(
           MatrixBindingsCP12.Ref ref,int position,final PITSnapshotContractR952 pit){
-  // Read each defensive copy once while hashing all ten numbers. Never retain a mutable global cache.
-  return project(ref,position,new Prefix(){
-   private Models.Draw row;private int current=-1;
+  new Partition(ref,position); // Also enforce the requested metric axis on every cache hit.
+  MatrixProjectionCP12.Spec spec=new MatrixProjectionCP12.Spec(ref.type,ref.partition(position),ref.window,ref.manifest);
+  return MatrixWarmR24.capture(spec,pit,Long.MAX_VALUE,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());
+ }
+ static MatrixSnapshotBusR952.CheckpointCP4 replayR24(MatrixProjectionCP12.Spec spec,
+          final PITSnapshotContractR952 pit,long deadline){
+  return project(spec,new Prefix(){
    public int size(){return pit.history.size();}
    public String target(){return pit.targetIssue;}
-   private Models.Draw get(int i){
-    if(i<0||i>=size())throw new IllegalArgumentException("DRAW_MATRIX_TARGET_LABEL_FORBIDDEN");
-    if(i!=current){row=pit.history.get(size()-1-i);current=i;}
-    return row;
+   private int index(int i){
+    need(i>=0&&i<size(),"DRAW_MATRIX_TARGET_LABEL_FORBIDDEN");
+    return size()-1-i;
    }
-   public String issue(int i){return get(i).issue;}
-   public long time(int i){return get(i).openTime;}
-   public int digit(int i,int p){return get(i).getNumberAtPosition(p)-1;}
-  });
+   public String issue(int i){return pit.issueAtR24(index(i));}
+   public long time(int i){return pit.openAtR24(index(i));}
+   public int digit(int i,int p){return pit.numberAtR24(index(i),p)-1;}
+  },deadline);
  }
  private static final class Selected {final double value;final boolean present;Selected(double v,boolean p){value=v;present=p;}}
  private static Selected select(MatrixBindingsCP12.Ref ref,int position,Prefix prefix,MatrixSnapshotBusR952.CheckpointCP4 cp){MatrixProjectionCP12.Spec spec=new MatrixProjectionCP12.Spec(ref.type,ref.partition(position),ref.window,ref.manifest);Map<String,double[]> metrics=MatrixProjectionCP12.metrics(MatrixProjectionCP12.decode(spec,cp.payload()));int[] source=ref.metricSourceCP13(position);String metric=MatrixBindingsCP12.resolveMetricCP12(ref.metric,prefix.digit(prefix.size()-source[1],source[0]));String[] pieces=metric.split("~",-1);double[] values=metrics.get(pieces[0]);int index=pieces.length==2?Integer.parseInt(pieces[1]):0;boolean present=values!=null&&index<values.length;return new Selected(present?values[index]:0,present);}
  private static MatrixSnapshotBusR952.CheckpointCP4 project(MatrixBindingsCP12.Ref ref,int position,Prefix prefix){
-  need(isDrawRefCP12(ref),"DRAW_MATRIX_TYPE");int required=minimumHistoryCP12(ref);need(required<=5000&&prefix.size()>=required,"WAIT_MATRIX_HISTORY");Partition p=new Partition(ref,position);MatrixProjectionCP12.Spec spec=new MatrixProjectionCP12.Spec(ref.type,ref.partition(position),ref.window,ref.manifest);MatrixProjectionCP12.State state=MatrixProjectionCP12.empty(spec);int width=ref.type==MatrixProjectionCP12.Type.DriftMatrix?2*ref.window:ref.window;int first=prefix.size()-width;
-  String proof=MatrixProjectionCP12.hash("CP12_DRAW_MATRIX_PREFIX_V1|"+ref.manifest+'|'+prefix.target()+'|'+ref.partition(position));String previous=null;for(int i=prefix.size()-required;i<prefix.size();i++){String issue=prefix.issue(i);need(issue.compareTo(prefix.target())<0&&(previous==null||TargetIssueResolver.exact(previous,issue).valid),"DRAW_MATRIX_PIT_SEQUENCE");StringBuilder row=new StringBuilder(proof).append('|').append(issue).append('|').append(prefix.time(i));for(int j=1;j<=10;j++){int d=prefix.digit(i,j);need(d>=0&&d<=9,"DRAW_MATRIX_DIGIT");row.append('|').append(d);}proof=MatrixProjectionCP12.hash(row.toString());previous=issue;}need(TargetIssueResolver.exact(previous,prefix.target()).valid,"DRAW_MATRIX_TARGET_GAP");
-  AtomWindowCP4 ring=null;try{if(ref.type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix){ring=new AtomWindowCP4(RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());for(int i=first-100;i<first;i++)ring.append(MatrixSourceRouterCP12.issueOrdinal(prefix.issue(i)),prefix.digit(i,p.position));}
-   for(int i=first;i<prefix.size();i++){long ordinal=MatrixSourceRouterCP12.issueOrdinal(prefix.issue(i));int regime=p.regime;if(ring!=null){int best=0;
-     double[] scores=AtomEvaluatorCP4.regimeScoresR24(ring,50);
-     for(int j=1;j<scores.length;j++)if(scores[j]>scores[best])best=j;
-     regime=best;}
-    if(ring==null||regime==p.regime){int actual=prefix.digit(i,p.position),prior=p.lag==0?actual:prefix.digit(i-p.lag,p.source);MatrixProjectionCP12.apply(state,ordinal,new MatrixProjectionCP12.Sample(ordinal,0,ref.type==MatrixProjectionCP12.Type.TransitionMatrix||ref.type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix?prior:actual,actual,ref.type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix?regime:actual,0,0,0,0,0),null);}else MatrixProjectionCP12.advanceThroughCP12(state,ordinal);
-    if(ring!=null)ring.append(ordinal,prefix.digit(i,p.position));
-   }
-  }finally{if(ring!=null)ring.close();}
-  String through=prefix.issue(prefix.size()-1);String receipt=MatrixProjectionCP12.hash("CP12_DRAW_MATRIX_REPLAY|"+proof+'|'+spec.matrixId+'|'+through);return new MatrixSnapshotBusR952.CheckpointCP4(ref.type.name(),spec.partition,ref.window,ref.manifest,MatrixProjectionCP12.SCHEMA_HASH,0,through,receipt,state.samples(),MatrixProjectionCP12.encode(state));
+  need(isDrawRefCP12(ref),"DRAW_MATRIX_TYPE");
+  new Partition(ref,position);
+  return project(new MatrixProjectionCP12.Spec(ref.type,ref.partition(position),ref.window,ref.manifest),
+                 prefix,Long.MAX_VALUE);
+ }
+ private static MatrixSnapshotBusR952.CheckpointCP4 project(MatrixProjectionCP12.Spec spec,Prefix prefix,long end){
+  MatrixStepsR24.Page page=MatrixStepsR24.advance(spec,prefix,null,5000,end,false);
+  return MatrixStepsR24.finish(spec,prefix,page,end);
  }
  private static void need(boolean value,String code){if(!value)throw new IllegalArgumentException(code);}
 }

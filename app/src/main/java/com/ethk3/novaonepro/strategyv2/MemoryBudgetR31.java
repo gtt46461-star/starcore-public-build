@@ -235,21 +235,44 @@ public final class MemoryBudgetR31 {
         if(lease.allocatedPrimitive!=null){if(lease.allocatedPrimitive.get()!=array)throw new IllegalStateException("R31_MEMORY_ALLOCATION_ALREADY_RECORDED");return;}
         lease.allocatedPrimitive=new WeakReference<>(array);lease.allocatedPayloadBytes=payload;lease.allocatedAtNanos=System.nanoTime();
     }
-    private synchronized void allocatedOwnedPrimitiveGraph(Lease lease,Object root,Collection<Object> arrays){
+    private void checkGraphLease(Lease lease){
         if(lease.closed)throw new IllegalStateException("R31_MEMORY_CLOSED_ALLOCATION");
-        if(lease.kind!=Kind.MODEL&&lease.kind!=Kind.REALTIME)throw new IllegalArgumentException("R31_MODEL_PRIVATE_GRAPH_OWNER_REQUIRED");
-        if(root==null||root.getClass().isArray()||arrays==null||arrays.size()>200000)throw new IllegalArgumentException("R31_MODEL_PRIVATE_GRAPH_BOUND");
+        if(lease.kind!=Kind.MODEL&&lease.kind!=Kind.REALTIME)
+            throw new IllegalArgumentException("R31_MODEL_PRIVATE_GRAPH_OWNER_REQUIRED");
         if(lease.allocatedPrimitive!=null)throw new IllegalStateException("R31_MEMORY_ALLOCATION_ALREADY_RECORDED");
-        IdentityHashMap<Object,Boolean> seen=new IdentityHashMap<>();long payload=0;
+    }
+
+    /** Keep the entire reservation pending while inspecting private arrays.
+     * No monitor or partial heap credit survives across a cooperative pause. */
+    private void allocatedOwnedPrimitiveGraph(Lease lease,Object root,Collection<Object> arrays){
+        long ceiling;
+        synchronized(this){checkGraphLease(lease);ceiling=lease.bytes;}
+        if(root==null||root.getClass().isArray()||arrays==null||arrays.size()>200000)
+            throw new IllegalArgumentException("R31_MODEL_PRIVATE_GRAPH_BOUND");
+        IdentityHashMap<Object,Boolean> seen=new IdentityHashMap<>();
+        long payload=0;
+        int count=0;
         for(Object array:arrays){
-            if(array==null||!array.getClass().isArray()||!array.getClass().getComponentType().isPrimitive()||seen.put(array,Boolean.TRUE)!=null)throw new IllegalArgumentException("R31_MODEL_PRIVATE_PRIMITIVE_WITNESS");
-            Class<?> component=array.getClass().getComponentType();int width=component==double.class||component==long.class?8:component==int.class||component==float.class?4:component==short.class||component==char.class?2:1;
-            payload=Math.addExact(payload,Math.multiplyExact((long)java.lang.reflect.Array.getLength(array),width));
-            if(payload>lease.bytes)throw new IllegalArgumentException("R31_MEMORY_ALLOCATION_EXCEEDS_RESERVATION");
+            if(++count>200000)throw new IllegalArgumentException("R31_MODEL_PRIVATE_GRAPH_BOUND");
+            if((count&63)==0)CooperativeContinuationR26.poll();
+            Class<?> component=array==null?null:array.getClass().getComponentType();
+            if(component==null||!component.isPrimitive()||seen.put(array,Boolean.TRUE)!=null)
+                throw new IllegalArgumentException("R31_MODEL_PRIVATE_PRIMITIVE_WITNESS");
+            int width=component==double.class||component==long.class?8:
+                    component==int.class||component==float.class?4:component==short.class||component==char.class?2:1;
+            // An array length is a nonnegative int. This product fits in a long.
+            long size=(long)java.lang.reflect.Array.getLength(array)*width;
+            if(size>ceiling-payload)throw new IllegalArgumentException("R31_MEMORY_ALLOCATION_EXCEEDS_RESERVATION");
+            payload+=size;
         }
-        // The model has already been constructed. A future probe must start after this marker
-        // before its primitive payload can be covered by measured heap instead of a promise.
-        lease.allocatedPrimitive=new WeakReference<>(root);lease.allocatedPayloadBytes=payload;lease.allocatedPrimitiveGraph=true;lease.allocatedAtNanos=System.nanoTime();
+        synchronized(this){
+            checkGraphLease(lease);
+            if(payload>lease.bytes)throw new IllegalArgumentException("R31_MEMORY_ALLOCATION_EXCEEDS_RESERVATION");
+            lease.allocatedPrimitive=new WeakReference<>(root);
+            lease.allocatedPayloadBytes=payload;
+            lease.allocatedPrimitiveGraph=true;
+            lease.allocatedAtNanos=System.nanoTime();
+        }
     }
     private long pendingJavaBytes(Lease lease){
         // A probe sampled before allocation must still count the whole promise. This also closes

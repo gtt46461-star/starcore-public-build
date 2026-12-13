@@ -46,16 +46,13 @@ public final class UiFormatter {
         return "下一期目标：" + issue(targetIssue);
     }
 
+    private static final String[] DRAW_TEXT_R24={"00","01","02","03","04","05","06","07","08","09","10"};
     public static String number(int number) {
         if (number < AppConfig.MIN_NUMBER || number > AppConfig.MAX_NUMBER) {
             return "--";
         }
 
-        if (number < 10) {
-            return "0" + number;
-        }
-
-        return String.valueOf(number);
+        return number>=0&&number<DRAW_TEXT_R24.length?DRAW_TEXT_R24[number]:String.valueOf(number);
     }
 
     public static String numberPlain(int number) {

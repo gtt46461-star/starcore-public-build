@@ -33,7 +33,7 @@ public final class MatrixProjectionCP12 {
         public final long ordinal; public final int flags,a,b,c,maskA,maskB; public final double x,y,z;
         public Sample(long ordinal,int flags,int a,int b,int c,int maskA,int maskB,double x,double y,double z) {
             need(ordinal>=0&&(flags&~255)==0&&a>=0&&a<=255&&b>=0&&b<=255&&c>=0&&c<=255&&maskA>=0&&maskA<=1023&&maskB>=0&&maskB<=1023,"MATRIX_SAMPLE");
-            finite(x,y,z);this.ordinal=ordinal;this.flags=flags;this.a=a;this.b=b;this.c=c;this.maskA=maskA;this.maskB=maskB;this.x=x;this.y=y;this.z=z;
+            finite(x);finite(y);finite(z);this.ordinal=ordinal;this.flags=flags;this.a=a;this.b=b;this.c=c;this.maskA=maskA;this.maskB=maskB;this.x=x;this.y=y;this.z=z;
         }
         public boolean has(int flag){return (flags&flag)!=0;}
     }
@@ -81,7 +81,11 @@ public final class MatrixProjectionCP12 {
         }
         state.through=sourceOrdinal;
         if(state.spec.type==Type.DriftMatrix)driftRepartition(state);
-        need(state.ring.size()<=MAX_RING,"MATRIX_RING_BOUND");for(double v:state.s)finite(v);
+        need(state.ring.size()<=MAX_RING,"MATRIX_RING_BOUND");
+        // Transition counters have no exposed mutator. delta validates each
+        // changed counter (including eviction) and decode checks every cell.
+        if(state.spec.type!=Type.TransitionMatrix&&state.spec.type!=Type.ConditionalTransitionMatrix)
+            for(double v:state.s)finite(v);
     }
     /** Proven draw watermark with no applicable conditional observation; does not create a numeric sample. */
     public static void advanceThroughCP12(State state,long sourceOrdinal){
@@ -97,8 +101,8 @@ public final class MatrixProjectionCP12 {
     private static int fields(Type t){switch(t){case TransitionMatrix:return 100;case ConditionalTransitionMatrix:return 500;case CoOccurrenceMatrix:return 4;case FrequencyMatrix:return 10;case OmissionMatrix:return 30;case AtomTargetMatrix:return 27;case AtomRegimeMatrix:return 5;case CandidateWindowMatrix:return 34;case CandidateErrorMatrix:return 12;case CandidateSimilarityMatrix:return 2;case CandidateDiversityMatrix:return 9;case ParentChildMatrix:return 3;case DriftMatrix:return 20;case ConfidenceMatrix:return 32;case LatencyMatrix:return 1;case TeacherMatrix:return 3;case RuleHealthMatrix:return 13;case FreezeMatrix:return 0;case FailureMatrix:return 7;case ResidualMatrix:return 9;default:throw new AssertionError(t);}}
     private static void delta(State st,Sample r,int sign){double[] s=st.s;double ha=r.has(HIT_A)?1:0,hb=r.has(HIT_B)?1:0,ra=ha-r.x,rb=hb-r.y;
         switch(st.spec.type){
-        case TransitionMatrix:s[r.a*10+r.b]+=sign;break;
-        case ConditionalTransitionMatrix:s[r.c*100+r.a*10+r.b]+=sign;break;
+        case TransitionMatrix:finite(s[r.a*10+r.b]+=sign);break;
+        case ConditionalTransitionMatrix:finite(s[r.c*100+r.a*10+r.b]+=sign);break;
         case CoOccurrenceMatrix:s[(int)(2*ha+hb)]+=sign;break;
         case FrequencyMatrix:s[r.a]+=sign;break;
         case OmissionMatrix:{ArrayDeque<Long> q=st.occurrences[r.a];int k=r.a*3;
@@ -131,8 +135,10 @@ public final class MatrixProjectionCP12 {
     private static void driftRepartition(State st){long split=st.through-st.spec.window+1;
         while(!st.recentDrift.isEmpty()&&st.recentDrift.peekFirst().ordinal<split){Sample old=st.recentDrift.removeFirst();st.s[10+old.c]--;st.s[old.c]++;}}
     private static int bin(double p){return Math.min(9,(int)Math.floor(p*10));}
+    private static final String[] REGIME_AXIS={"|regime:0|regimePolicy:","|regime:1|regimePolicy:",
+            "|regime:2|regimePolicy:","|regime:3|regimePolicy:","|regime:4|regimePolicy:"};
     private static boolean matchesRegimeR24(Spec spec,Sample r){
-        return spec.partition.contains("|regime:"+r.c+"|regimePolicy:");
+        return r.c<REGIME_AXIS.length&&spec.partition.contains(REGIME_AXIS[r.c]);
     }
     private static void validate(Type t,Sample r){
         if(t==Type.TransitionMatrix||t==Type.ConditionalTransitionMatrix)need(r.a<10&&r.b<10,"TRANSITION_DIGIT");
@@ -246,7 +252,10 @@ public final class MatrixProjectionCP12 {
     private static int lossStreak(ArrayDeque<Sample> rows){long[] o=new long[rows.size()];int[] h=new int[rows.size()];int i=0;for(Sample r:rows){o[i]=r.ordinal;h[i++]=r.has(OBSERVED)?(r.has(HIT_A)?1:0):-1;}return MatrixMetricsCP11.maxLossStreak(o,h);}
     private static double sum(double[] a){double s=0;for(double x:a)s+=x;return s;}
     private static void put(Map<String,double[]> m,String key,double value){finite(value);m.put(key,new double[]{value});}
-    public static byte[] encode(State st){try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream out=new DataOutputStream(bytes);
+    public static byte[] encode(State st){try{
+        // Exact byte count for SCM4 records, bounded headroom for freeze bindings.
+        int capacity=37+9*st.s.length+43*st.ring.size()+136*st.components.size();
+        ByteArrayOutputStream bytes=new ByteArrayOutputStream(Math.min(capacity,MAX_BYTES));DataOutputStream out=new DataOutputStream(bytes);
         out.writeInt(0x53434D34);out.writeShort(1);out.writeShort(st.spec.type.ordinal());out.writeShort(st.spec.window);out.writeLong(st.through);
         // One statistics entry; typed FreezeMatrix component values remain UTF8 hashes.
         out.writeInt(1);out.writeShort(5);out.write("state".getBytes(StandardCharsets.UTF_8));out.writeShort(0);out.writeShort(st.s.length+st.components.size());
@@ -277,6 +286,7 @@ public final class MatrixProjectionCP12 {
     public static String bytesHash(byte[] bytes){try{byte[] h=MessageDigest.getInstance("SHA-256").digest(bytes);StringBuilder s=new StringBuilder(64);for(byte v:h){s.append(Character.forDigit((v>>>4)&15,16));s.append(Character.forDigit(v&15,16));}return s.toString();}catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);}}
     public static String hash(String s){return bytesHash(s.getBytes(StandardCharsets.UTF_8));}
     private static boolean hashOk(String s){return s!=null&&s.matches("[0-9a-f]{64}");}
+    private static void finite(double value){need(Double.isFinite(value),"NON_FINITE_MATRIX_STATISTIC");}
     private static void finite(double... values){for(double v:values)need(Double.isFinite(v),"NON_FINITE_MATRIX_STATISTIC");}
     private static void need(boolean condition,String code){if(!condition)throw new IllegalArgumentException(code);}
 }

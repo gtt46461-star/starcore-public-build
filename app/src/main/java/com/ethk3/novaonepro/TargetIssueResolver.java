@@ -158,12 +158,9 @@ public final class TargetIssueResolver {
             if (ch < '0' || ch > '9') return null;
         }
         String date = issue.substring(0, 8);
-        int sequence;
-        try {
-            sequence = Integer.parseInt(issue.substring(8));
-        } catch (Throwable e) {
-            return null;
-        }
+        // All twelve ASCII digits are checked above, so four digits cannot overflow.
+        int sequence=0;
+        for(int i=8;i<12;i++)sequence=10*sequence+(issue.charAt(i)-'0');
         if (sequence < 1 || sequence > ISSUES_PER_DAY || !validDate(date)) return null;
         return new ParsedIssue(date, sequence);
     }

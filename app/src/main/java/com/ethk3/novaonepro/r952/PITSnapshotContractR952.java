@@ -10,11 +10,31 @@ import java.util.*;
 public final class PITSnapshotContractR952 {
     public final String targetIssue,snapshotHash,firstIssue,lastIssue;
     public final List<Models.Draw> history;
+    // Aliases of the immutable, bounded arrays behind the defensive List.
+    private final String[] matrixIssues;
+    private final long[] matrixOpens,matrixFetches;
+    private final byte[] matrixNumbers;
+    String issueAtR24(int i){return matrixIssues[i];}
+    long openAtR24(int i){return matrixOpens[i];}
+    int numberAtR24(int i,int position){return matrixNumbers[10*i+position-1];}
+    String visiblePrefixR24(int required,long end){
+        if(required<1||required>matrixIssues.length||required>5000)throw new IllegalArgumentException("WAIT_MATRIX_HISTORY");
+        // Fixed-width newest-first records. A fetch correction changes reuse identity
+        // even though the old R958 recipe intentionally omits provider timestamps.
+        java.nio.ByteBuffer packed=java.nio.ByteBuffer.allocate(required*34);
+        for(int i=0;i<required;i++){
+            if((i&31)==0)MatrixWarmR24.check(end);
+            packed.putLong(Long.parseLong(matrixIssues[i])).putLong(matrixOpens[i]).putLong(matrixFetches[i])
+                    .put(matrixNumbers,i*10,10);
+        }
+        return MatrixProjectionCP12.bytesHash(packed.array());
+    }
     private PITSnapshotContractR952(String target,ArrayList<Models.Draw> rows,String hash) {
         targetIssue=target;snapshotHash=hash;
         firstIssue=rows.get(rows.size()-1).issue;lastIssue=rows.get(0).issue;
         final int count=rows.size();final String[] issues=new String[count];final long[] opens=new long[count],fetches=new long[count];final byte[] numbers=new byte[count*10];
         for(int i=0;i<count;i++){Models.Draw row=rows.get(i);issues[i]=row.issue;opens[i]=row.openTime;fetches[i]=row.fetchTime;for(int n=0;n<10;n++)numbers[i*10+n]=(byte)row.numbers[n];}
+        matrixIssues=issues;matrixOpens=opens;matrixFetches=fetches;matrixNumbers=numbers;
         history=Collections.unmodifiableList(new AbstractList<Models.Draw>() {
             public Models.Draw get(int i){if(i<0||i>=count)throw new IndexOutOfBoundsException();Models.Draw row=new Models.Draw();row.issue=issues[i];row.openTime=opens[i];row.fetchTime=fetches[i];row.sourceLine="";for(int n=0;n<10;n++)row.numbers[n]=numbers[i*10+n];return row;}
             public int size(){return count;}
@@ -50,10 +70,10 @@ public final class PITSnapshotContractR952 {
             rows.add(row);
         }
         Collections.sort(rows,new Comparator<Models.Draw>(){public int compare(Models.Draw a,Models.Draw b){return b.issue.compareTo(a.issue);}});
-        StringBuilder text=new StringBuilder("R958_PIT_V2|").append(target);String previous=null;
+        StringBuilder text=new StringBuilder(32+43*rows.size()).append("R958_PIT_V2|").append(target);String previous=null;
         for(Models.Draw row:rows){
             if(row.issue.equals(previous))throw new IllegalArgumentException("R958_PIT_DUPLICATE_SOURCE");
-            text.append('|').append(row.issue).append(':').append(row.numbersText());previous=row.issue;
+            text.append('|').append(row.issue).append(':');row.appendNumbersR24(text);previous=row.issue;
         }
         String hash=V51ChecksumEngine.sha256(text.toString());
         if(expectedHash!=null&&!hash.equals(expectedHash))throw new IllegalArgumentException("FROZEN_PIT_HASH");

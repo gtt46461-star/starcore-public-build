@@ -44,6 +44,7 @@ public final class MatrixSnapshotBusR952 {
             matrixId=V51ChecksumEngine.sha256("MATRIX_CP4|"+type+'|'+partition+'|'+window+'|'+manifest);
             payloadHash=bytesHashCP4(bytes);
         }
+        int payloadLengthR24(){return payload.length;}
         public byte[] payload(){return payload.clone();}
     }
     /** A null return means absent/too-new checkpoint; caller schedules bounded PIT replay, never uses future data. */
@@ -265,6 +266,7 @@ public final class MatrixSnapshotBusR952 {
             }
             // Alternate a bounded discovery quantum with consumption-first pulses; both retain progress.
             if(!registrationFirst[0])worked|=MatrixRegistrationR75.drain(store,phaseDeadline);
+            if(registrationFirst[0])MatrixWarmR24.warm(store,phaseDeadline-50_000_000L);
             return worked;
         }
     }

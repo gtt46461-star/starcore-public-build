@@ -1898,12 +1898,18 @@ public final class Models {
 
         public String numbersText() {
             if (numbers == null || numbers.length != AppConfig.NUMBER_COUNT) return "";
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new StringBuilder(3*numbers.length);
+            appendNumbersR24(sb);
+            return sb.toString();
+        }
+
+        /** Identical R958 wire without a temporary String per draw in long prefixes. */
+        public void appendNumbersR24(StringBuilder sb) {
+            if (numbers == null || numbers.length != AppConfig.NUMBER_COUNT) return;
             for (int i = 0; i < numbers.length; i++) {
-                if (i > 0) sb.append(",");
+                if (i > 0) sb.append(',');
                 sb.append(UiFormatter.number(numbers[i]));
             }
-            return sb.toString();
         }
 
         public String toOpenCodeText() {
