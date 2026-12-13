@@ -6297,11 +6297,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad6d6726bbc2b984e33d7e20024f4c786b35fa31d9a3d3af2ab7fca003460a30",
+      "after_sha256": "cad31d3bd6e811f272e0cad332e01a4c501f5f6496128ea95b44283a3098e98a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelReplayStudyR30R1.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W08 Guard drift requests per original window and capture verified research actions refusals and readonly projections",
       "reviewer": "Codex REV24"
     },
     {
@@ -13229,7 +13229,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4b18944d59d1bcb0f88b3066c9970da9f45eadec0a74b735013704e9ea68a67e",
+  "reviewed_input_provenance_sha256": "7667ae2d6abf5d4e1e6a98a0613b2e05afbadfdc3485f7b28001cc65d861e38c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

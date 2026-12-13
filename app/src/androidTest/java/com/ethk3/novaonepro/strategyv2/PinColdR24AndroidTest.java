@@ -56,6 +56,7 @@ public final class PinColdR24AndroidTest {
                 int[] p=ReplayDatasetR27.randomPermutation(rng);
                 // Repeated local positions are planted only to test the window chooser.
                 if(mode==1&&i%8!=0)for(int j=0;j<10;j++)p[j]=j+1;
+                if(mode==2&&i>=n-256)for(int j=0;j<10;j++)p[j]=j+1;
                 if(controlledPeerSignal&&previous!=-1&&i%8!=0){
                     for(int j=0;j<10;j++)if(p[j]==previous){p[j]=p[0];p[0]=previous;break;}
                 }

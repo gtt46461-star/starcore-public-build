@@ -9,24 +9,68 @@ public final class ModelReplayStudyR30R1 {
   String head=RuntimeR27.latestIssue(worker.ro);if(head==null)return false;long target=Math.addExact(com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(head),2),now=System.currentTimeMillis();
   OnlineResearchWindowR30R1.Window window=OnlineResearchWindowR30R1.find(worker.ro,state.datasetHash,target);if(window==null)return false;
   ModelSurfaceProviderR30.FrozenModelRef older=previous(worker.ro,current,target,now);if(older==null)return false;
-  long revision=ResearchInputPinR30R1.revision(worker.ro,state.datasetHash);String run,original;
-  try(Cursor q=worker.ro.rawQuery("SELECT r.run_id,CASE WHEN length(CAST(r.summary_json AS BLOB))<=524288 THEN r.summary_json END FROM r30r1_analysis_run r JOIN r30r1_research_measure m ON m.run_id=r.run_id WHERE m.measure_key='R15' AND m.kind='DRIFT_REPLAY_VALUE' AND r.role='SELECT' AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT 1",new String[]{state.datasetHash,Long.toString(revision),com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26})){if(!q.moveToFirst())return false;run=q.getString(0);original=q.getString(1);}
-  if(original==null)return false;
-  Map<String,Object> source=(Map<String,Object>)JsonR27.parse(original);if(!ResearchStoreR30R1.currentSource(com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,original)||!(source.get("frame") instanceof Map)||!(source.get("sourceContract") instanceof Map))return false;
+  ReplayDatasetR27 data=rt.evoData;
+  if(data==null||!state.datasetHash.equals(data.datasetHash))data=rt.pendingData;
+  if(data==null||!state.datasetHash.equals(data.datasetHash))return false;
+  ResearchWriteQueueR27.Batch batch=planR24(worker.ro,data,target,now,window,current,older);
+  if(batch==null)return false;
+  try{RuntimeR27.submit(worker,"SELECT_REPLAY_REQUEST",batch);}catch(IllegalStateException stale){if(QualificationInboxR29.precondition(stale)||ResearchStoreR30R1.stale(stale))return false;throw stale;}return true;
+ }
+
+ /** Only one collection request can own a preregistered window, even if the
+  * observatory publishes another analysis while the writer is queued. */
+ private static boolean requestedR24(SQLiteDatabase db,String key){
+  try(Cursor c=db.rawQuery("SELECT 1 FROM r30r1_research_measure WHERE measure_key=? AND kind='SELECT_REPLAY_REQUEST' LIMIT 1",
+          new String[]{key})){return c.moveToFirst();}
+ }
+ private static String driftSourceR24(SQLiteDatabase db,String dataset,long revision,String[] text){
+  try(Cursor c=db.rawQuery("SELECT r.run_id,CASE WHEN length(CAST(r.summary_json AS BLOB))<=262144 "+
+        "AND r.summary_json=m.payload_json THEN r.summary_json END FROM r30r1_analysis_run r "+
+        "JOIN r30r1_research_measure m ON m.run_id=r.run_id WHERE m.measure_key='R15' "+
+        "AND m.kind='DRIFT_REPLAY_VALUE' AND r.role='SELECT' AND r.status='COMMITTED' "+
+        "AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? "+
+        "ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT 1",new String[]{dataset,Long.toString(revision),
+        com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26})){
+   if(!c.moveToFirst()||c.isNull(1))return null;
+   if(text!=null)text[0]=c.getString(1);
+   return c.getString(0);
+  }
+ }
+ @SuppressWarnings("unchecked") static ResearchWriteQueueR27.Batch planR24(SQLiteDatabase dbRead,
+        ReplayDatasetR27 data,long target,long now,OnlineResearchWindowR30R1.Window window,
+        ModelSurfaceProviderR30.FrozenModelRef current,ModelSurfaceProviderR30.FrozenModelRef older){
+  if(window==null||window.registeredAt>=now||target<window.first||target>window.last||data==null
+        ||current==null||older==null||older.modelHash.equals(current.modelHash)
+        ||current.trainedThroughOrdinal>=target||older.trainedThroughOrdinal>=target
+        ||older.availableAt>current.availableAt||current.availableAt>now)return null;
+  String dataset=data.datasetHash,key="SELECT_REPLAY_REQUEST:"+window.id;
+  if(requestedR24(dbRead,key))return null;
+  long revision=ResearchInputPinR30R1.revision(dbRead,dataset);
+  String[] text=new String[1];
+  String run=driftSourceR24(dbRead,dataset,revision,text),original=text[0];
+  String commit=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
+  if(run==null||!ResearchStoreR30R1.currentSource(commit,original))return null;
+  Map<String,Object> source=(Map<String,Object>)JsonR27.parse(original);
+  if(!"R15".equals(source.get("viewId"))||!(source.get("frame") instanceof Map)
+       ||!(source.get("sourceContract") instanceof Map))return null;
   Map<?,?> frame=(Map<?,?>)source.get("frame"),contract=(Map<?,?>)source.get("sourceContract");
-  ReplayDatasetR27 sourceData=rt.evoData;
-  if(sourceData==null||!state.datasetHash.equals(sourceData.datasetHash))sourceData=rt.pendingData;
-  if(sourceData==null||!state.datasetHash.equals(sourceData.datasetHash)||!DriftWindowR24.requests(frame,sourceData))return false;
-  String key="SELECT_REPLAY_REQUEST:"+window.id;
-  // The original request is the idempotency owner. Retrying a completed request never invents another application.
-  try(Cursor q=worker.ro.rawQuery("SELECT payload_json FROM r30r1_research_measure WHERE run_id=? AND measure_key=? AND kind='SELECT_REPLAY_REQUEST'",new String[]{run,key})){if(q.moveToFirst())return false;}
-  ResearchActionPolicyR33.Source evidence=new ResearchActionPolicyR33.Source("R15",run,state.datasetHash,String.valueOf(contract.get("abi")),String.valueOf(contract.get("source")),String.valueOf(contract.get("role")),String.valueOf(source.get("inputHash")),StatsR27.sha256(original),revision,((Number)contract.get("through")).longValue(),((Number)contract.get("available")).longValue());
+  String input=StatsR27.sha256(JsonR27.write(frame));
+  if(!input.equals(source.get("inputHash"))||!input.equals(contract.get("input"))
+        ||!run.equals(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R15|"+revision+"|"+input+"|"+commit))
+        ||!dataset.equals(contract.get("dataset"))||!"SELECT".equals(contract.get("role"))
+        ||!(contract.get("through") instanceof Number)||((Number)contract.get("through")).longValue()>=target
+        ||!(contract.get("available") instanceof Number)||((Number)contract.get("available")).longValue()>now
+        ||!(contract.get("revision") instanceof Number)||((Number)contract.get("revision")).longValue()!=revision
+        ||!DriftWindowR24.requests(frame,data))return null;
+  ResearchActionPolicyR33.Source evidence=new ResearchActionPolicyR33.Source("R15",run,dataset,String.valueOf(contract.get("abi")),String.valueOf(contract.get("source")),String.valueOf(contract.get("role")),String.valueOf(source.get("inputHash")),StatsR27.sha256(original),revision,((Number)contract.get("through")).longValue(),((Number)contract.get("available")).longValue());
   Map<String,Object> request=new LinkedHashMap<>();request.put("version","R335_SELECT_DRIFT_REQUEST1");request.put("sourceRun",run);request.put("windowId",window.id);request.put("windowRegisteredAt",window.registeredAt);request.put("firstRequestedOrdinal",target);request.put("lastRegisteredOrdinal",window.last);request.put("currentModelHashAtRequest",current.modelHash);request.put("previousModelHashAtRequest",older.modelHash);request.put("comparisonModelSelection","ORIGINAL_LAST_COMMITTED_MODEL_AND_LATEST_CAUSAL_PREVIOUS_PER_TARGET");request.put("state","BOUND_TO_PREREGISTERED_ONLINE_PAIR_COLLECTION");request.put("inputDriftIsPerformanceDegradation",false);request.put("modelOrOptimizerReset",false);request.put("qualificationReset",false);request.put("consumer","Original AtomNet forecast pair freeze -> ModelReplayStudy.settle -> original replayPolicy gate");
-  String after=JsonR27.write(request);ResearchActionStoreR33.Plan action=new ResearchActionStoreR33.Plan(evidence,"REPLAY_PLAN_CREATED",key,"null",after,1,target,now,state.datasetHash,revision);
-  ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();batch.guardBefore(db->{OnlineResearchWindowR30R1.Window exact=OnlineResearchWindowR30R1.find(db,state.datasetHash,target);return exact!=null&&window.id.equals(exact.id)&&window.registeredAt==exact.registeredAt?0:-1;});
+  String after=JsonR27.write(request);ResearchActionStoreR33.Plan action=new ResearchActionStoreR33.Plan(evidence,"REPLAY_PLAN_CREATED",key,"null",after,1,target,now,dataset,revision);
+  ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();batch.guardBefore(db->{OnlineResearchWindowR30R1.Window exact=OnlineResearchWindowR30R1.find(db,dataset,target);return exact!=null&&window.id.equals(exact.id)&&window.registeredAt==exact.registeredAt
+       &&window.first==exact.first&&window.last==exact.last&&!requestedR24(db,key)
+       &&run.equals(driftSourceR24(db,dataset,revision,null))?0:-1;});
   batch.add("INSERT INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,key,"SELECT_REPLAY_REQUEST",current.modelHash,"ORIGINAL_PREDECLARED_MODEL_PAIR_WINDOW",target,window.last,0,null,null,null,after);
   ResearchActionStoreR33.append(batch,action,db->{try(Cursor q=db.rawQuery("SELECT payload_json FROM r30r1_research_measure WHERE run_id=? AND measure_key=? AND kind='SELECT_REPLAY_REQUEST'",new String[]{run,key})){return q.moveToFirst()?q.getString(0):"null";}});
-  try{RuntimeR27.submit(worker,"SELECT_REPLAY_REQUEST",batch);}catch(IllegalStateException stale){if(QualificationInboxR29.precondition(stale)||ResearchStoreR30R1.stale(stale))return false;throw stale;}return true;
+  return batch;
  }
  public static Map<String,Object> freeze(OnlineResearchWindowR30R1.Window window,ModelSurfaceProviderR30.Pit pit,ModelSurfaceProviderR30.Surface current,ModelSurfaceProviderR30.FrozenModelRef previous){window.require(pit.targetOrdinal,pit.preparedAt);if(previous.modelHash.equals(current.modelHash))throw new IllegalArgumentException("MODEL_PAIR_NOT_DISTINCT");ModelSurfaceProviderR30.Surface older=ModelSurfaceProviderR30.predict(pit,previous);if(!older.historyHash.equals(current.historyHash)||older.targetOrdinal!=current.targetOrdinal||older.position!=current.position||older.frozenAt!=current.frozenAt
     ||older.featureAvailableAt!=current.featureAvailableAt||older.featureThroughOrdinal!=current.featureThroughOrdinal
