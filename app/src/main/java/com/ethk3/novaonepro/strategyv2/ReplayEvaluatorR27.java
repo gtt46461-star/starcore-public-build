@@ -292,12 +292,12 @@ public final class ReplayEvaluatorR27 {
     /** Labels permuted within each segment over [from,to) (shuffled-label control, docs/05 5.7). Rows elsewhere keep real labels. */
     public static int[][] shuffledLabels(ReplayDatasetR27 d, int from, int to, long seed) {
         int[][] l = new int[d.size()][];
-        for (int t = 0; t < d.size(); t++) l[t] = d.draws[t];
+        System.arraycopy(d.draws,0,l,0,d.size());
         StatsR27.SplitMix rng = new StatsR27.SplitMix(seed);
         int s = from;
         while (s < to) {
-            int e = s; while (e < to && d.segment[e] == d.segment[s]) e++;
-            for (int i = e - 1; i > s; i--) { int j = s + rng.nextInt(i - s + 1); int[] x = l[i]; l[i] = l[j]; l[j] = x; }
+            int e = s; while (e < to && d.segment[e] == d.segment[s]) { if((e&255)==0) CooperativeContinuationR26.poll(); e++; }
+            for (int i = e - 1; i > s; i--) { if((i&255)==0) CooperativeContinuationR26.poll(); int j = s + rng.nextInt(i - s + 1); int[] x = l[i]; l[i] = l[j]; l[j] = x; }
             s = e;
         }
         return l;

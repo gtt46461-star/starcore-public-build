@@ -139,8 +139,12 @@ public final class ReplayDatasetR27 {
     /** Same rows with a different label sequence (used by tests and the shuffled-label control). */
     public ReplayDatasetR27 withDraws(int[][] replacement) {
         if (replacement.length != size()) throw new IllegalArgumentException("R27_REPLAY_SHAPE");
-        for (int[] p : replacement) if (!legal(p)) throw new IllegalArgumentException("R27_REPLAY_ILLEGAL_PERMUTATION");
-        int[][] owned=new int[replacement.length][];for(int i=0;i<owned.length;i++)owned[i]=replacement[i].clone();
+        int[][] owned=new int[replacement.length][];
+        for(int i=0;i<owned.length;i++){
+            if((i&127)==0)CooperativeContinuationR26.poll();
+            if(!legal(replacement[i]))throw new IllegalArgumentException("R27_REPLAY_ILLEGAL_PERMUTATION");
+            owned[i]=replacement[i].clone();
+        }
         return new ReplayDatasetR27(owned,issues.clone(),ordinals.clone(),rejectedRows,openTimeR31.clone(),knownAtR31.clone(),readerAbiR31.clone(),knowledgeScopeR31.clone(),provenanceRecordedR31.clone());
     }
 

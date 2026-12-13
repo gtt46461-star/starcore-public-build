@@ -357,12 +357,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "74450ceb0b746b0ba73e174f3e046086d87a8bd9c5f757ba045b2489f6bbbc4e",
+      "after_sha256": "80fc5752cfda3abfc53adf367cda6f37e5db2472ada74270549f338a7509b8dc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java",
-      "rationale": "Use the bounded canonical shadow settlement reader for trends and simulation, verify one exact position and K3 match for each exploration row, and expose missing, malformed and ambiguous sources.",
-      "reviewer": "R34.1 B11 observed chart role and source state defect"
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -731,6 +731,15 @@
       "before_sha256": "eb1e99dcba9f5d8d44e96ba7714250968803d31451f82348961c1b9de0b54143",
       "path": "app/src/main/java/com/ethk3/novaonepro/FixedResearchWindowR932.java",
       "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9e59c557d077a42cd15f1df22bf0e73baced7f5425b75ad85fed1ce243998c10",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FormulaWindowR24.java",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
       "reviewer": "Codex REV24"
     },
     {
@@ -4794,11 +4803,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b512dc1836084e413b2250ba22ee5a9d9a66aba6bfb0dd19b1982b383bcd2a0",
+      "after_sha256": "61bc3608b54998eab2c940133e06a6c42df3a3215b8da1312363f87096ce3f06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Slice replay scoring and reuse halving utilities while verifying seeded research counterfactuals",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
       "reviewer": "Codex REV24"
     },
     {
@@ -5195,6 +5204,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCatalogR24.java",
       "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "340cae94416d2fc2fedb0f2218366c0b8858fcfced66432eae028b9cc7aee084",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
       "reviewer": "Codex REV24"
     },
     {
@@ -6477,11 +6495,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a30e0db054ce1a01c981505b234f89f28251c28b38099ebf704a213cb1be8159",
+      "after_sha256": "e3ff5aea7b5d5f29da95c40459c59b3170920d9390da2f11e5a7e172edf44e4b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorBudgetR24.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
       "reviewer": "Codex REV24"
     },
     {
@@ -7080,20 +7098,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "22f850e5d3e07b583b9344738b125f5f3d6956ef820e967bb24452e4721d9482",
+      "after_sha256": "f43e32941d695de1d4bb3838f77da66bec63198275e3ec319fc42e1e337ea92c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
-      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73674d60d4d96a4095aa14a8d5098407fe5b276766243dca722aedf68bdccd3a",
+      "after_sha256": "0147276fe51c904929196e0b21fe632f2be70f4adfea92db8ac7d7920a4d9f99",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
       "reviewer": "Codex REV24"
     },
     {
@@ -8699,7 +8717,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "bcefb2cf392b830032f997a9b3cd936772bf11d72dbe85e0f966687c9ae21d1d",
+  "current_controlled_roles_sha256": "a90c0f0874c21d1d6b8c17ae6caaafcc4a2d53f5d1d8de8d123ebba4670a6196",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13225,11 +13243,23 @@
       "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FormulaWindowR24.java",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
+      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7667ae2d6abf5d4e1e6a98a0613b2e05afbadfdc3485f7b28001cc65d861e38c",
+  "reviewed_input_provenance_sha256": "13c3ff17b176bd4b70c50e88e7bb5aba29df2a4620ce764d6b1a5a3ce6df43a7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -71,8 +71,10 @@ final class OperatorBudgetR24 {
         }
         // Only a fresh explicitly restricted operator set is a constrained
         // experiment. Never infer the enabled set from a restored vector.
+        boolean disabled=false;
+        for(double value:before)if(value==0){disabled=true;break;}
         boolean restricted=firstAllocation&&suggested==null&&!supported&&!response
-                &&Arrays.stream(before).anyMatch(v->v==0);
+                &&disabled;
         double[] raw=restricted?before.clone():suggested==null?fixed.clone():suggested.clone();
         for(int i=0;i<OPS.length;i++)raw[i]*=costs[i];
         double uniform=restricted?0:EXPLORE;

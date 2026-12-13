@@ -46,7 +46,7 @@ final class ChartsRepositoryR83 {
             return new Panel(PAGE, id, "STATUS", "draws", "", "开奖输入读取失败：" + ctx.drawFailure.getClass().getSimpleName() + "；仅影响依赖开奖序列的图，不按0处理。", "READ_ERROR", null, null);
         int position = ctx.position;
         switch (id) {
-            case "r83_algorithm_all": return safe("全部算法逐期实盘榜", () -> r27AlgorithmBoard(db, cancel));
+            case "r83_algorithm_all": return safe("逐期观察榜 · 影子已结", () -> r27AlgorithmBoard(db, cancel));
             case "r83_algorithm_rank": return archivedPanel(db,cancel,"旧R908冻结观察事后榜",() -> algorithmBoard(db,cancel),
                     DbHelper.TABLE_R908_ALGORITHM_PREDRAW,DbHelper.TABLE_R908_ALGORITHM_GENOME);
             case "r83_best_curve": return archivedPanel(db,cancel,"事后最佳累计命中率",() -> bestAlgorithmCurve(db,cancel),
@@ -419,6 +419,10 @@ final class ChartsRepositoryR83 {
         }
         int m = EvidenceAccountingR31.multipleTestingCount(fullCandidates, rows.size());
         double zBonf = normalQuantile(1 - 0.05 / m);
+        boolean scores;
+        try(Cursor c=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('r27_policy','r27_replay_score')",null,cancel)){
+            scores=c.moveToFirst()&&c.getInt(0)==2;
+        }
         int observers = 0;
         int scheduled = com.ethk3.novaonepro.strategyv2.LiveShadowsR27.scheduledPolicyCount(db, cancel);
         for (Object[] r : rows) {
@@ -427,34 +431,45 @@ final class ChartsRepositoryR83 {
             if (status.startsWith("OBSERVE")) observers++;
             double[] w = wilson(k, n);
             double lowerBonf = wilsonLower(k, n, zBonf);
-            String family = "", describe = "";
-            try { com.ethk3.novaonepro.strategyv2.PolicySpecR27 spec = com.ethk3.novaonepro.strategyv2.PolicySpecR27.parse((String) r[2]);
-                family = spec.meta == null || spec.meta.idea == null ? "" : spec.meta.idea; describe = spec.describeZh(); }
-            catch (RuntimeException unparsable) { describe = "（规格无法解析）"; }
-            StringBuilder replay = new StringBuilder();
-            try (Cursor c = db.rawQuery("SELECT split,n_sched,n_act,hits FROM r27_replay_score WHERE policy_hash=? ORDER BY computed_at DESC LIMIT 6", new String[] {base}, cancel)) {
-                java.util.HashSet<String> seen = new java.util.HashSet<>();
-                while (c.moveToNext()) {
-                    if (!seen.add(c.getString(0))) continue;
-                    int na = c.getInt(2);
-                    replay.append(replay.length() == 0 ? "" : "；").append(splitZh(c.getString(0))).append(" ").append(c.getInt(1)).append("期，出手").append(na)
-                            .append(na == 0 ? "" : "，命中" + pct(c.getInt(3) / (double) na));
-                }
+            String family = "", describe;
+            try {
+                com.ethk3.novaonepro.strategyv2.FormulaDescriptionR24 formula=
+                        com.ethk3.novaonepro.strategyv2.FormulaDescriptionR24.read(base,(String)r[2]);
+                family=formula.origin;
+                describe="位置 "+formula.position+" · "+formula.recipe+"\n"+formula.expression;
+            } catch (RuntimeException malformed) {
+                describe="无法校验原公式，仅列冻结记录";
             }
+            StringBuilder replay = new StringBuilder();
+            // Keep scores inside the original policy's dataset. Historical
+            // labels must never be pooled across imports or selection roles.
+            if(scores&&base.matches("[0-9a-f]{64}"))
+                try (Cursor c = db.rawQuery("SELECT r.split,r.n_sched,r.n_act,r.hits,r.dataset_hash FROM r27_replay_score r "
+                        +"JOIN r27_policy p ON p.policy_hash=r.policy_hash AND p.dataset_hash=r.dataset_hash "
+                        +"WHERE p.policy_hash=? AND r.n_sched>=r.n_act AND r.hits BETWEEN 0 AND r.n_act ORDER BY r.split",
+                        new String[] {base}, cancel)) {
+                    while(c.moveToNext()){
+                        int na=c.getInt(2);
+                        replay.append(replay.length()==0?"":" · ").append(splitZh(c.getString(0))).append(" ")
+                                .append(c.getInt(1)).append("期，出手").append(na)
+                                .append(na==0?"":"，命中"+pct(c.getInt(3)/(double)na));
+                    }
+                }
             String label = familyZh(family) + "·" + base.substring(0, Math.min(6, base.length()));
-            String verdict = lowerBonf > BREAK_EVEN ? "多重比较校正后仍显著优于保本" : w[0] > BREAK_EVEN ? "单看显著，但同时观察" + m + "个算法时可能只是运气" : "仍在随机波动范围内";
+            String verdict = lowerBonf > BREAK_EVEN ? "影子区间下沿高于保本线，仍需独立验证" : "未由此区间证明超过保本线";
+            long net=actHits*FormulaWindowR24.WIN+(acts-actHits)*FormulaWindowR24.MISS;
             points.add(new Point(label, k / (double) n, w[0], w[1], n, label + "｜" + statusZh(status) + "\n" + describe
-                    + "\n逐期实盘（" + r[8] + "—" + r[9] + "）：每期都预测，共" + n + "期，命中" + k + "期 = " + pct(k / (double) n) + "，95%区间 " + pct(w[0]) + "–" + pct(w[1])
-                    + "\n其中按自身规则出手 " + acts + " 期" + (acts == 0 ? "" : "，命中 " + actHits + "（" + pct(actHits / (double) acts) + "）")
+                    + "\n逐期影子（" + r[8] + "—" + r[9] + "）：每期都预测，共" + n + "期，命中" + k + "期 = " + pct(k / (double) n) + "，95%区间 " + pct(w[0]) + "–" + pct(w[1])
+                    + "\n其中按自身规则出手 " + acts + " 期" + (acts == 0 ? "" : "，命中 " + actHits + "（" + pct(actHits / (double) acts) + "），单注模拟净额 "+String.format(Locale.ROOT,"%+.2f",net/100.0))
                     + "\n历史回放训练：" + (replay.length() == 0 ? "尚未记录" : replay.toString()) + "（用于训练/挑选，不作证明）"
                     + "\n同时观察" + m + "个算法，校正后下沿 " + pct(lowerBonf) + "；需高于保本 " + pct(BREAK_EVEN) + "。结论：" + verdict));
         }
         points.sort((a, b) -> Double.compare(b.value, a.value));
         String status = points.isEmpty() ? emptyAlgorithmBoardStatus(db, cancel, scheduled) : "READY";
-        return new Panel(PAGE, "全部算法逐期实盘榜（每期冻结·开奖结算）", "BAR", "r27_live_frozen", rows.size() + "个算法有结算（其中观察" + observers + "个），当前每期跟踪" + scheduled + "个",
-                "进化出的最好" + com.ethk3.novaonepro.strategyv2.RuntimeR27.OBSERVE_CAP + "个算法和通过留出检验的影子，每一期开奖前都冻结预测、开奖后结算，"
-                        + "并在最多一万期历史上回放训练。柱=逐期命中率（随机30%），竖线=95%区间。同时看" + m + "个算法，最好的那个偏高是正常的；"
-                        + "多重比较校正后下沿仍高于" + pct(BREAK_EVEN) + "才算真优势。观察算法不参与真实出手，资格与证书规则不变。",
+        return new Panel(PAGE, "逐期观察榜 · 影子已结（每期冻结·开奖结算）", "BAR", "r27_live_frozen", rows.size() + "个算法有结算（其中观察" + observers + "个），当前每期跟踪" + scheduled + "个",
+                "按冻结记录中已结期数取前 60 项，按影子命中率展示。柱高包含未出手的有效预测，竖线为 95% 区间。"
+                        + "逐期观察共 "+m+" 项，点选可看各自出手与模拟净额。正式出手另见公式统计。"
+                        + "保本线 "+pct(BREAK_EVEN)+"。历史训练和影子表现均不能授予正式资格。",
                 status, points, null);
     }
 

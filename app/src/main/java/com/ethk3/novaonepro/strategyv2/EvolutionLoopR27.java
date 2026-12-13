@@ -237,7 +237,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public long counter(String k) { return counters.get(k)[0]; }
 
     // ------------------------------------------------------------------ steps
-    public void runGeneration() { do step(); while (step != 1); }
+    public void runGeneration() { do { CooperativeContinuationR26.poll(); step(); } while (step != 1); }
 
     public void step() {
         enterUseR31();try {
@@ -310,6 +310,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     void stepBirth() {
+        CooperativeContinuationR26.poll();
         proposalGrantR24=ExecutionGrantR24.origin();
         IdeaFamilyR27.Context ic = ideaContext(); int total = (int) Math.floor(cfg.births * (1 - cfg.creationPressure));
         OperatorBudgetR24 picks=new OperatorBudgetR24(generation,ctx.data.datasetHash,
@@ -926,6 +927,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         genStats.put("behaviorProbeSetHash", probes.hash); genStats.put("behaviorProbeCount", (long)probes.rows.length);
         genStats.put("behaviorProbeStatus", probes.ready() ? "READY" : "INSUFFICIENT");
         for (Member m : population) {
+            CooperativeContinuationR26.poll();
             m.cell = cellOf(m);
             if (probes.ready()) archive.offer(m.cell, m.spec, m.u, m.tau, fingerprints.get(m.hash()),
                     (signature, kept, dropped) -> sink.behaviorDuplicate(new BehaviorSignatureR30.Duplicate(probes, signature, kept, dropped, "ARCHIVE")));
@@ -939,7 +941,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 population.remove(i); gate.unregister(m.hash()); removed++; sink.policy(m.spec, "RETIRED", "R3:POPULATION_CAP_WORST_H_SELECT", generation, ctx.data.datasetHash);
                 releaseRetiredR31(m);
             }
-        for (SuccessiveHalvingR27.Candidate c : r.retired) { Member transientMember = new Member(); transientMember.spec = c.spec; releaseRetiredR31(transientMember); }
+        for (SuccessiveHalvingR27.Candidate c : r.retired) { CooperativeContinuationR26.poll(); Member transientMember = new Member(); transientMember.spec = c.spec; releaseRetiredR31(transientMember); }
         // Released bytes depend on cache warmth (differs after a restore), so they are diagnostics, not generation stats.
         staticBranch = resultR24(staticBranch,true);
         onlineBranch = resultR24(onlineBranch,true);
@@ -954,6 +956,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if (!population.isEmpty() && population.get(0).u > bestSelectSeen + 1e-12) { bestSelectSeen = population.get(0).u; generationsWithoutSelectImprovement = 0; }
         else generationsWithoutSelectImprovement++;
         // Negative control generation and the I00 random-baseline champion for this generation.
+        CooperativeContinuationR26.poll();
         if (cfg.nullControl) nullEvolution.generation(ctx.cache, ctx.split, FAMILIES, Math.max(4, (int) Math.round(cfg.births * cfg.nullShare)), rng, generation, 26);
         if (cfg.nullControl) genStats.put("nullPipelineR30",nullEvolution.json());
         i00Generation();

@@ -35,6 +35,8 @@ public final class R335HotHistoryAndChartsTest {
             ResearchVisualDataR82.Panel settled=ChartsRepositoryR83.loadPanel(chart,db,signal,ctx);
             assertEquals("READY",settled.status);
             assertEquals(1,settled.points.size());
+            assertTrue(settled.title,settled.title.contains("影子"));
+            assertFalse(settled.title.contains("实盘"));
             assertTrue(settled.points.get(0).details.contains("逐期观察中"));
             db.execSQL("DELETE FROM r27_live_frozen");
             db.execSQL("DELETE FROM r27_live_shadow");
