@@ -573,6 +573,7 @@ public final class ReportExportServiceCP4 extends Service {
                     active.onIndexSection("读取运行故障样本");
                     r30Source.put("runtimeFaultHotColdR335",RuntimeFaultOriginalStoreR335.reportSample(copy,getFilesDir()));
                     r30Source.put("checkpointCasSource",checkpointSource.observation());
+                    r30Source.put("chartVisitsR24",ChartVisitsR24.read(getApplicationContext()));
                     File r30Previous=new File(new File(getFilesDir(),"r30"),"last_successful_report_summary.json");
                     if(r30Previous.isFile())try{r30Source.put("previousSuccessfulReport",com.ethk3.novaonepro.strategyv2.JsonR27.parse(ReportJobJournalCP12.readAtomic(r30Previous,1024*1024)));}
                     catch(Exception unreadablePrevious){java.util.Map<String,Object> previousFailure=new java.util.LinkedHashMap<>();previousFailure.put("readStatus","UNKNOWN_PREVIOUS_SUMMARY_UNREADABLE");previousFailure.put("failureType",unreadablePrevious.getClass().getSimpleName());r30Source.put("previousSuccessfulReport",previousFailure);}

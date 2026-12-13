@@ -33,7 +33,7 @@ public final class ChartCacheR27 {
 
     public static final String FRAME_SCHEMA_R31="R31_CHART_FRAME_V1";
     public static void sealR31(Map<String,Object> panel,String issue,long now) {
-        panel.put("frameSchema",FRAME_SCHEMA_R31);panel.put("buildVersionCode",(long)BuildConfig.VERSION_CODE);panel.put("sourceIssue",issue);panel.put("capturedAt",now);
+        panel.put("frameSchema",FRAME_SCHEMA_R31);panel.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);panel.put("buildVersionCode",(long)BuildConfig.VERSION_CODE);panel.put("sourceIssue",issue);panel.put("capturedAt",now);
         panel.remove("payloadSha256");panel.put("payloadSha256",StatsR27.sha256(JsonR27.write(panel)));
     }
     public static String validateR31(Map<String,Object> panel,String latestIssue,long updatedAt,long now) {
@@ -56,7 +56,11 @@ public final class ChartCacheR27 {
         Object hash = original.remove("payloadSha256");
         if (!(hash instanceof String) || !hash.equals(StatsR27.sha256(JsonR27.write(original))))
             return "READ_ERROR_FRAME_HASH";
-        if (updatedAt > now + 5000L) return "UNKNOWN_CLOCK_EPOCH";
+        if (updatedAt > now + 5000L || updatedAt<=0) return "UNKNOWN_CLOCK_EPOCH";
+        if (panel.containsKey("objectId") && (!(panel.get("capturedAt") instanceof Number)||
+                ((Number)panel.get("capturedAt")).longValue()!=updatedAt))return "READ_ERROR_FRAME_TIME";
+        if (panel.containsKey("sourceCommit")&&!BuildConfig.SOURCE_COMMIT_R26.equals(panel.get("sourceCommit")))
+            return "HISTORICAL_BUILD_FRAME";
         if (build < BuildConfig.VERSION_CODE) return "HISTORICAL_BUILD_FRAME";
         if (now - updatedAt > 90000L || latestIssue == null || !latestIssue.equals(panel.get("sourceIssue")))
             return "STALE_SOURCE_WATERMARK";
@@ -92,10 +96,14 @@ public final class ChartCacheR27 {
         try { b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('report','ranking',?,?)", JsonR27.write(ranking(db)), now); } catch (RuntimeException e) { }
         try { b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('report','action_surface',?,?)", JsonR27.write(actionSurface(db)), now); } catch (RuntimeException e) { }
         String sourceIssue="UNKNOWN";try(Cursor issue=db.rawQuery("SELECT max(issue) FROM draws WHERE dirty=0",null)){if(issue.moveToFirst()&&!issue.isNull(0))sourceIssue=issue.getString(0);}
-        for(Map<String,Object> panel:panels)sealR31(panel,sourceIssue,now);
+        for(int i=0;i<panels.size();i++){
+            Map<String,Object> p=panels.get(i);
+            p.put("objectId",PANELS[i]);
+            sealR31(p,sourceIssue,now);
+        }
         for (int i = 0; i < panels.size(); i++) b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES(?,?,?,?)", PANELS[i], "panel", JsonR27.write(panels.get(i)), now);
         ReportR27.R30Input snapshot=ReportSnapshotR30.captureChartsR31(db);
-        Map<String,Object> packet=ReportChartsR30.displayPacketR31(snapshot);sealR31(packet,sourceIssue,now);
+        Map<String,Object> packet=ReportChartsR30.displayPacketR31(snapshot);packet.put("objectId","r30-charts/snapshot");sealR31(packet,sourceIssue,now);
         b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30-charts','snapshot',?,?)",JsonR27.write(packet),now);
         Map<String,Object> chartFacts=new LinkedHashMap<>();chartFacts.put("commonMetrics",snapshot.facts);chartFacts.put("snapshotWatermark",snapshot.watermark);
         b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30-charts','facts-r31',?,?)",JsonR27.write(chartFacts),now);

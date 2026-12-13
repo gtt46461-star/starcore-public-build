@@ -59,6 +59,22 @@ public final class TableWindowR24 {
         }
         String finish(){flush();return StatsR27.sha256(hash.digest());}
     }
+    // Start the worker and initialise the cursor codec while the controls are inflated.
+    public static void prepareReader(){
+        Digest digest=new Digest();
+        digest.text(JsonR27.write(Collections.emptyMap()));digest.finish();
+    }
+    // Only a dedicated read-only handle without connection pooling has a comparable
+    // data_version. The inter-page identity always remains the typed content digest.
+    private static Long version(SQLiteDatabase db,CancellationSignal signal){
+        try{
+            if(!db.isReadOnly()||db.isWriteAheadLoggingEnabled())return null;
+            try(Cursor c=db.rawQuery("PRAGMA data_version",null,signal)){
+                return c.moveToFirst()&&!c.isNull(0)?c.getLong(0):null;
+            }
+        }catch(android.os.OperationCanceledException cancelled){throw cancelled;}
+        catch(RuntimeException|LinkageError unsupported){return null;}
+    }
     private static String scan(SQLiteDatabase db,String id,Map<String,String> filters,CancellationSignal signal){
         Digest digest=new Digest();
         digest.text(id);
@@ -134,6 +150,7 @@ public final class TableWindowR24 {
         Map<String,String> bound=filters==null?Collections.emptyMap():new TreeMap<>(filters);
         ResearchTableAdaptersR30R1.page(id,bound,offset,size);
         if(offset>0&&expected==null)throw new Changed();
+        Long opening=version(db,signal);
         String first=scan(db,id,bound,signal);
         if(expected!=null&&first!=null&&!expected.equals(first))throw new Changed();
         String pageBefore=first==null?boundary(db,id,bound,offset,size,signal):null;
@@ -153,11 +170,14 @@ public final class TableWindowR24 {
             if(!pageBefore.equals(boundary(db,id,bound,offset,size,signal)))throw new Changed();
             result.put("paginationConsistency","LIVE_PAGES_BOUND_TO_PREVIOUS_PREVIEW_NO_GLOBAL_SNAPSHOT");
         }else{
-            if(!first.equals(scan(db,id,bound,signal)))throw new Changed();
+            boolean sameConnection=opening!=null&&opening.equals(version(db,signal));
+            if(!sameConnection&&!first.equals(scan(db,id,bound,signal)))throw new Changed();
             if(offset>0&&!Boolean.TRUE.equals(result.get("totalKnown")))throw new Changed();
             result.put("browseVersion",first);
             if(Boolean.TRUE.equals(result.get("hasMore")))result.put("nextBrowseVersion",first);
-            result.put("paginationConsistency","ORDERED_SOURCE_AND_FILTER_SHA256_BEFORE_AND_AFTER");
+            result.put("paginationConsistency",sameConnection?
+                    "ORDERED_SOURCE_AND_FILTER_SHA256_VERIFIED_SINGLE_READER_VERSION":
+                    "ORDERED_SOURCE_AND_FILTER_SHA256_BEFORE_AND_AFTER");
         }
         result.remove("receiptSha256");
         result.put("receiptSha256",StatsR27.sha256(JsonR27.write(result)));

@@ -167,6 +167,9 @@ public final class ReportSnapshotR30 {
             lifecycle.put("replayKnowledgeR31",lifecycleReadR31(()->ReplayKnowledgeStoreR31.report(db),lifecyclePinnedRead));
             lifecycle.put("startupCheckpointR31",lifecycleReadR31(()->StartupCheckpointIdentityR31.report(db),lifecyclePinnedRead));
             data.put("researchHeadAuthorityR24",lifecycleReadR31(()->ResearchHeadR24.capture(db),lifecyclePinnedRead));
+            data.put("chartReadbackR24",com.ethk3.novaonepro.ChartReadbackR24.capture(db,cancellation,
+                    own||immutableCounts!=null,data.get("researchHeadAuthorityR24"),
+                    source==null?null:source.get("chartVisitsR24")));
             data.put("lifecycleEvidenceR31",lifecycle);
             data.put("fieldFollowupR34",FieldFollowupR34.capture(db,cancellation,source));
             Q08EvidenceReaderR325.capture(db,data,lifecyclePinnedRead,cancellation);

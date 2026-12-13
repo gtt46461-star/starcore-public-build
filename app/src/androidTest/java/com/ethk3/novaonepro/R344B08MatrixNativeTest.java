@@ -187,7 +187,7 @@ public final class R344B08MatrixNativeTest {
                     panels.put("negative",example("negative","LINE","READY",List.of(negative),List.of()));
                     panels.put("graph",example("graph","GRAPH","READY",List.of(zero,negative),
                             List.of(new Edge("zero","negative","visible"),new Edge("zero","absent","missing endpoint"))));
-                    java.lang.reflect.Method add=page.getClass().getDeclaredMethod("addPanel",String.class,Panel.class);
+                    java.lang.reflect.Method add=page.getClass().getDeclaredMethod("makeCard",String.class,Panel.class,String.class);
                     add.setAccessible(true);
                     LinearLayout cards=R30RepairChartsAndroidTest.cards(page);
                     List<Map<String,Object>> facts=new ArrayList<>();
@@ -195,7 +195,7 @@ public final class R344B08MatrixNativeTest {
                         String id=entry.getKey();Panel panel=entry.getValue();
                         R30GalleryCaptureR30.onMain(ui,()->{
                             cards.removeAllViews();
-                            try{add.invoke(page,id,panel);}catch(ReflectiveOperationException e){throw new AssertionError(e);}
+                            try{cards.addView((android.view.View)add.invoke(page,id,panel,null));}catch(ReflectiveOperationException e){throw new AssertionError(e);}
                         });
                         R30GalleryCaptureR30.Frame frame=R30GalleryCaptureR30.capture(ui,cards,0,id,panel.title);
                         try {

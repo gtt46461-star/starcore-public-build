@@ -149,7 +149,7 @@ final class ResearchArchiveR24 {
         if(p!=null){
             frame.addView(activity.text(p.title+" · "+p.window,14));
             if(p.lag!=null)frame.addView(new LagGraphR24(activity,p.lag));
-            else if(p.canDraw())frame.addView(new ResearchChartViewR82(activity,p));
+            else if(p.canDraw())frame.addView(ChartMountR24.create(activity,p));
             if(p.intersection!=null){
                 Button b=new Button(activity);b.setText("核对双路、交集及每期出手");
                 b.setOnClickListener(v->detail=IntersectionDialogR24.show(activity,p.intersection));

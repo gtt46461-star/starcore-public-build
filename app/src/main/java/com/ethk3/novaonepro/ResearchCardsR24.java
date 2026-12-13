@@ -20,20 +20,6 @@ final class ResearchCardsR24 {
         }catch(OperationCanceledException canceled){stop.throwIfCanceled();return null;}
         catch(RuntimeException incompatible){return null;}
     }
-    private static String identity(Panel p){
-        StringBuilder s=new StringBuilder();
-        for(String text:new String[]{p.title,p.window,p.kind,p.status,p.note,p.source})
-            s.append(text.length()).append('/').append(text);
-        s.append(p.matrixRows).append(p.matrixColumns).append(p.series).append(p.refs);
-        for(Point x:p.points){
-            s.append(x.label).append('/').append(x.details).append('/').append(x.n).append('/')
-                    .append(x.value).append('/').append(x.lower).append('/').append(x.upper).append('/')
-                    .append(x.open).append('/').append(x.expected).append('/').append(x.supported).append('/').append(Arrays.toString(x.stack));
-        }
-        for(Edge e:p.edges)s.append('/').append(e.from).append('/').append(e.to).append('/').append(e.label);
-        return StatsR27.sha256(s.toString());
-    }
-
     ResearchCardsR24(SQLiteDatabase db,int group,Handler ui,CancellationSignal stop,
                      ResearchCardsR24 previous,boolean force){
         ResearchPageStampR24 before=probe(db,group,ui,stop);
@@ -50,7 +36,7 @@ final class ResearchCardsR24 {
             Panel timeout=ResearchWorkbenchRepositoryR30R1.missing(spec,"READ_TIMEOUT","本图读取超时，可重新选择本组重试。");
             Panel data=ChartPageReadR34.panel(stop,ui,5000,item->page.read(spec,item),timeout);
             panels.put(spec.id,data);
-            displays.put(spec.id,identity(data));
+            displays.put(spec.id,ChartVisitsR24.digest(data));
         }
         stamp=probe(db,group,ui,stop);
         independent=before==null||stamp==null||stamp.uncertain||before.uncertain;
@@ -61,7 +47,7 @@ final class ResearchCardsR24 {
                 Panel waiting=ResearchWorkbenchRepositoryR30R1.missing(spec,"WAITING_ANALYSIS",
                         "核对过程中原件已更新，等待读取新一页。");
                 panels.put(spec.id,waiting);
-                displays.put(spec.id,identity(waiting));
+                displays.put(spec.id,ChartVisitsR24.digest(waiting));
             }
         }
         stop.throwIfCanceled();

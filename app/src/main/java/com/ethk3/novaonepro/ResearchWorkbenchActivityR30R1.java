@@ -34,8 +34,9 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         Button tables=new Button(this);tables.setText("查看16张研究逻辑表");tables.setOnClickListener(v->startActivity(new android.content.Intent(this,ResearchTablesActivityR31.class)));root.addView(tables);
         status=text("等待读取已提交分析……",13);root.addView(status);ScrollView scroll=new ScrollView(this);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
     }
+    private ChartVisitsR24.Page observations;
     @Override protected void onStart(){super.onStart();active=true;load();}
-    @Override protected void onStop(){active=false;cancel();if(archive!=null){archive.dismiss();archive=null;}if(originals!=null){originals.dismiss();originals=null;}if(details!=null){details.dismiss();details=null;}super.onStop();}
+    @Override protected void onStop(){active=false;if(observations!=null)observations.retire();cancel();if(archive!=null){archive.dismiss();archive=null;}if(originals!=null){originals.dismiss();originals=null;}if(details!=null){details.dismiss();details=null;}super.onStop();}
     @Override protected void onDestroy(){cancel();worker.shutdownNow();ui.removeCallbacksAndMessages(null);super.onDestroy();}
     @Override protected void onSaveInstanceState(Bundle out){out.putInt("group",group);super.onSaveInstanceState(out);}
     static String stateText(String state){if("HISTORICAL_WINDOW".equals(state))return "当前等待，以下为同版本历史帧";if("HISTORICAL_ABI".equals(state))return "历史版本 · 已核对保留的展示字段";if(state==null)return "状态未取得";if("READ_TIMEOUT".equals(state))return "本图读取超时，可重新选择本组重试。";if(state.startsWith("READ_ERROR"))return "读取失败，原数据保留";if(state.startsWith("WAITING"))return "等待已提交的分析产物";if(state.startsWith("BLOCKED"))return "所需源数据或依赖尚未满足";if(state.startsWith("INSUFFICIENT"))return "样本或分析证据不足";if(state.startsWith("MEASURED")||state.equals("COMMITTED"))return "已有分析记录，效果仍需独立验证";return "分析状态："+state+"；有效性另行验证";}
@@ -48,6 +49,8 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         cancellation=null;future=null;
     }
     private void load(){
+        if(observations!=null)observations.retire();
+        observations=new ChartVisitsR24.Page(this,"research-"+group);
         if(loadedGroup!=group){
             loadedGroup=group;
             page=null;
@@ -110,7 +113,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
                 continue;
             }
             if(position<content.getChildCount())content.removeViewAt(position);
-            try{content.addView(makeCard(id,entry.getValue()),position);}
+            try{content.addView(makeCard(id,entry.getValue(),next.displays.get(id)),position);}
             catch(RuntimeException failure){
                 TextView failed=text(entry.getValue().title+" 本图显示失败 "+failure.getClass().getSimpleName(),13);
                 failed.setTag(id);
@@ -121,7 +124,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         }
     }
 
-    private LinearLayout makeCard(String id,Panel panel) {
+    private LinearLayout makeCard(String id,Panel panel,String signature) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setTag(id);
@@ -129,8 +132,12 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         ChartHeadingR17.attach(heading,id,panel);
         card.addView(heading);
         card.addView(text(stateText(panel.status) + (panel.reasonCode.isEmpty()?"":" · "+panel.reasonCode) + "\n" + panel.window, 12));
-        if (panel.lag!=null)card.addView(new LagGraphR24(this,panel.lag));
-        else if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
+        ResearchChartViewR82.Observer observer=frame->{
+            if(active&&page!=null&&Objects.equals(signature,page.displays.get(id))&&observations!=null)
+                observations.observe(id,signature,frame);
+        };
+        if(panel.lag!=null)card.addView(new LagGraphR24(this,panel.lag,observer));
+        else if(panel.canDraw())card.addView(ChartMountR24.create(this,panel,observer));
         if(!panel.canDraw())card.addView(text("暂无可绘数据 · "+panel.source+"\n"+
                 panel.note.split("\\n",2)[0]+"\n点击分组重读，或展开下方来源。",13));
         Button source = new Button(this);

@@ -142,7 +142,7 @@ final class OriginalResearchDialogR24 {
         String state="EMPTY".equals(frame.get("status"))?"完整查询没有匹配记录。":
                 "SOURCE_UNAVAILABLE".equals(frame.get("status"))?"缺少原始凭据表，结算情况未知。":"";
         scope.setText(panel.window+"\n"+state);
-        if(panel.canDraw())body.addView(new ResearchChartViewR82(activity,panel));
+        if(panel.canDraw())body.addView(ChartMountR24.create(activity,panel));
         if(frame.get("recomputed") instanceof Map){
             Map<?,?> m=(Map<?,?>)frame.get("recomputed");
             body.addView(activity.text("历史确认 · 平均效用差 "+val(m,"meanDifference")+"  下界 "+val(m,"lowerBound")

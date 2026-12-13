@@ -15,6 +15,12 @@ import java.util.*;
 public final class ResearchOriginalR335 {
     public final Map<String,Object> fields = new HashMap<>();
     public String originalHash, frameHash;
+    public Boolean eligibleForResearchR24(){
+        if(Boolean.TRUE.equals(headR24.get("formalReadOnly")))return false;
+        Object usable=headR24.get("usableResearchProduct");
+        if(usable instanceof Boolean)return (Boolean)usable;
+        return fields.get("supported") instanceof Boolean?(Boolean)fields.get("supported"):null;
+    }
     public String intersectionHashR24(){return (String)headR24.get(IntersectionRowsR24.DIGEST);}
     public String lagHashR24(){return (String)headR24.get(LagResearchR24.DIGEST);}
     final Map<String,Object> headR24=new LinkedHashMap<>();

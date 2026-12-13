@@ -29,7 +29,9 @@ public final class ResearchTablesActivityR31 extends Activity {
     private final ArrayDeque<Long> pageStarts = new ArrayDeque<>();
     private final List<String> ids=new ArrayList<>(ResearchTableAdaptersR30R1.ids());
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state);if(state!=null){offset=state.getLong("offset",0);filterIdentity=state.getString("filterIdentity","");
+        super.onCreate(state);
+        worker.execute(TableWindowR24::prepareReader);
+        if(state!=null){offset=state.getLong("offset",0);filterIdentity=state.getString("filterIdentity","");
             appliedRole=state.getString("appliedRole","");
             browseVersion=state.getString("browseVersion");
             long[] restored=state.getLongArray("pageStarts");
@@ -146,8 +148,9 @@ public final class ResearchTablesActivityR31 extends Activity {
         final Runnable deadline=signal::cancel;
         timeout=deadline;
         long start=android.os.SystemClock.elapsedRealtime();
-        if(!ui.postDelayed(deadline,5000))signal.cancel();
         pending=worker.submit(()->{
+            long acquiring=SystemClock.elapsedRealtime();
+            if(!ui.postDelayed(deadline,5000))signal.cancel();
             String result;Map<String,Object> page=null;
             StringBuilder timing=new StringBuilder(id);
             java.util.function.Consumer<String> clock=phase->timing.append(" ").append(phase)
@@ -158,16 +161,19 @@ public final class ResearchTablesActivityR31 extends Activity {
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,signal);
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)) {
                     clock.accept("OPEN");
-                    page=TableWindowR24.read(db,id,filters,pageOffset,20,expected,signal,clock);
+                    ui.removeCallbacks(deadline);
+                    if(SystemClock.elapsedRealtime()-acquiring>=5000)signal.cancel();
+                    signal.throwIfCanceled();
+                    page=ChartPageReadR34.read(signal,ui,5000,
+                            part->TableWindowR24.read(db,id,filters,pageOffset,20,expected,part,clock));
                     clock.accept("FORMAT");
                     result=describe(page);
                 }
                 signal.throwIfCanceled();
             }catch(TableWindowR24.Changed changed){page=null;result="来源或顺序已变化。点“读取”从首行重新核对。";}
-             catch(OperationCanceledException cancelled){page=null;result="读取已取消或超过 5 秒。点“读取”重试。";}
+             catch(OperationCanceledException cancelled){page=null;result="读取已取消，或打开、查询任一步骤超过 5 秒。点“读取”重试。";}
              catch(Exception error){page=null;result="READ_ERROR · "+error.getClass().getSimpleName()+" · "+error.getMessage();}
             ui.removeCallbacks(deadline);
-            if(android.os.SystemClock.elapsedRealtime()-start>=5000)signal.cancel();
             clock.accept("END");
             final String rendered=result;final Map<String,Object> completed=page;
             ui.post(()->{
@@ -176,7 +182,7 @@ public final class ResearchTablesActivityR31 extends Activity {
                 if(timeout!=null)ui.removeCallbacks(timeout);
                 timeout=null;cancellation=null;pending=null;
                 if(completed==null||signal.isCanceled()){
-                    showContents(completed==null?rendered:"读取已取消或超过 5 秒。点“读取”重试。");
+                    showContents(completed==null?rendered:"读取已取消，或打开、查询任一步骤超过 5 秒。点“读取”重试。");
                     applied.setText(selected+" · 未核实");
                     return;
                 }

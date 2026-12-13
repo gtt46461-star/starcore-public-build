@@ -7793,6 +7793,26 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SeriesWindowR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartMountR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartReadbackR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartVisitsR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/HeatGridR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/PlotMarksR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

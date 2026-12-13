@@ -15,6 +15,24 @@ public final class ReportObjectIndexR30 {
         r.put("nextAction","按代码绑定和返修卡恢复缺失输入；记录真实分析产物、消费回执、配对反证后分别验证六状态");return r;
     }
     static Map<String,Object> category(int expected,List<Object> rows){Map<String,Object> r=new LinkedHashMap<>();r.put("expected",expected);r.put("total",rows.size());r.put("shown",rows.size());r.put("omitted",Math.max(0,expected-rows.size()));r.put("coverageScope","COMPLETE_METADATA_INDEX_NOT_FULL_PAYLOAD_OR_PRODUCT_PASS_RATE");r.put("objects",rows);return r;}
+    private static void chartObservation(Map<String,Object> row,Map<String,Object> data,Map<String,Object> watermark){
+        String id=String.valueOf(row.get("objectId"));
+        Map<String,Object> observation=map(map(data.get("chartReadbackR24")).get(id));
+        row.put("historicalProducedByIndex",row.get("produced"));
+        row.put("produced",null);row.put("shown",null);
+        if(!com.ethk3.novaonepro.ChartReadbackR24.SCHEMA.equals(observation.get("schema"))||
+                !id.equals(observation.get("id"))||
+                !com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(observation.get("observedBy"))||
+                !Objects.equals(watermark.get("sourceCommit"),observation.get("observedBy")))return;
+        row.put("chartObservationR24",observation);
+        row.put("shown",observation.get("shown"));
+        row.put("retainedFrameCensusR24",observation.get("retained"));
+        if(!Boolean.TRUE.equals(observation.get("verifiedSource")))return;
+        row.put("produced",observation.get("produced"));
+        if(Boolean.TRUE.equals(row.get("produced"))){
+            row.put("inputAvailable",true);row.put("notProducedReason",null);
+        }
+    }
     public static Map<String,Object> build(Map<String,Object> facts,Map<String,Object> watermark,Map<String,Object> data){
         Map<String,Object> out=new LinkedHashMap<>();out.put("schemaVersion",SCHEMA);out.put("sourceSnapshot",watermark.get("factsReadAt"));out.put("sourceCommit",watermark.get("sourceCommit"));
         Map<String,Map<String,Object>> caches=new LinkedHashMap<>();for(Object x:list(data.get("chartObjectIndex"))){Map<String,Object> r=map(x);caches.put(String.valueOf(r.get("panel_id")),r);}
@@ -22,11 +40,11 @@ public final class ReportObjectIndexR30 {
             Map<String,Object> r=state(id,"LEGACY_CHART",d,true,null,direct?Boolean.TRUE:null,stored==null?null:Boolean.TRUE);
             ChartRegistryR31.Entry chart=ChartRegistryR31.find(id);
             r.put("role",chart.role);r.put("sourceScope",chart.scope);r.put("sourceOwner",chart.sourceOwner);
-            r.put("runtimeReference",stored);r.put("lifecycleVerification","NOT_RUN_CURRENT_REPAIR_ANDROID");old.add(r);}
+            r.put("runtimeReference",stored);r.put("lifecycleVerification","NOT_RUN_CURRENT_REPAIR_ANDROID");chartObservation(r,data,watermark);old.add(r);}
         out.put("legacyCharts",category(29,old));
         Map<String,Map<String,Object>> frames=new LinkedHashMap<>();for(Object x:list(data.get("repairFrameIndex"))){Map<String,Object> row=map(x);frames.put(String.valueOf(row.get("view_id")),row);}
         List<Object> research=new ArrayList<>();for(Object x:list(JsonR27.parse(RESEARCH_CHARTS))){Map<String,Object> d=map(x);String id=String.valueOf(d.get("id"));Map<String,Object> frame=frames.get(id);boolean bound=MatrixRegistryR30.declared("com.ethk3.novaonepro.strategyv2.ResearchGraphSpecsR30R1","group");
-            Number produced=number(facts.get("researchProduced:"+id));Map<String,Object> consumption=ReportResearchConsumptionR343.view(data,id);Map<String,Object> r=state(id,"RESEARCH_CHART",d,bound,bound,null,produced==null?null:produced.longValue()>0);r.put("currentSourceProducedFrames",produced);r.put("consumed",ReportResearchConsumptionR343.consumed(consumption));r.put("actualSourceConsumptionReceipts",consumption.get("bornExact"));r.put("actualSourceNonBornActionReceipts",consumption.get("nonBornExact"));r.put("currentSourceNonBornActionRows",facts.get("researchConsumed:"+id));r.put("consumptionEvidenceR343",consumption);r.put("consumptionScope","Validated retained BORN and non-BORN receipts kept separate; bounded incomplete counts remain unknown; no effectiveness or REAL authority");r.put("runtimeReference",frame);r.put("notProducedReason",frame==null?"等待本图算法的真实有界分析产物；登记合同或空面板不算完成":null);research.add(r);}
+            Number produced=number(facts.get("researchProduced:"+id));Map<String,Object> consumption=ReportResearchConsumptionR343.view(data,id);Map<String,Object> r=state(id,"RESEARCH_CHART",d,bound,bound,null,produced==null?null:produced.longValue()>0);r.put("currentSourceProducedFrames",produced);r.put("consumed",ReportResearchConsumptionR343.consumed(consumption));r.put("actualSourceConsumptionReceipts",consumption.get("bornExact"));r.put("actualSourceNonBornActionReceipts",consumption.get("nonBornExact"));r.put("currentSourceNonBornActionRows",facts.get("researchConsumed:"+id));r.put("consumptionEvidenceR343",consumption);r.put("consumptionScope","Validated retained BORN and non-BORN receipts kept separate; bounded incomplete counts remain unknown; no effectiveness or REAL authority");r.put("runtimeReference",frame);r.put("notProducedReason",frame==null?"等待本图算法的真实有界分析产物；登记合同或空面板不算完成":null);chartObservation(r,data,watermark);research.add(r);}
         out.put("researchCharts",category(18,research));
         Map<String,Map<String,Object>> stats=new LinkedHashMap<>();for(Object x:list(data.get("matrixObjectIndex"))){Map<String,Object> row=map(x);stats.put("R930:"+row.get("kind"),row);}
         List<Object> matrices=new ArrayList<>();for(MatrixRegistryR30.Definition d:MatrixRegistryR30.all()){
@@ -93,6 +111,14 @@ public final class ReportObjectIndexR30 {
                 if(kind.equals("CAPABILITY")&&id.startsWith("MATRIX:")){Map<String,Object> original=canonicalMatrices.get(id.substring(7));if(original!=null){Map<String,Object> alias=new LinkedHashMap<>();alias.put("id",id);alias.put("canonicalObjectReference","R30_REPORT.json#/objectIndex/matrices/objects[objectId="+id.substring(7)+"]");matrixAliases.put(id.substring(7),alias);alias.put("counterScope","ALIAS_OF_CANONICAL_MATRIX_NOT_AN_ADDITIONAL_PRODUCER");alias.put("retainedCount",original.get("retainedCount"));row.put("runtimeEvidenceR33",alias);for(String key:new String[]{"inputAvailable","produced","consumed"})row.put(key,original.get(key));}}
                 Number current=number(row.get("currentSourceProducedFrames"));Map<String,Object> reference=map(row.get("runtimeReference"));
                 Boolean committed=current==null?null:current.longValue()>0;
+                Boolean hasValues=null;
+                if("LEGACY_CHART".equals(kind)||"RESEARCH_CHART".equals(kind)){
+                    committed=null;
+                    if(row.get("produced") instanceof Boolean){
+                        committed=Boolean.TRUE;
+                        hasValues=(Boolean)row.get("produced");
+                    }
+                }
                 // A retained hash has no current-source execution identity. Preserve it as inventory,
                 // never let an old matrix/frame override an observed current-source zero.
                 row.put("retainedOriginalHashPresent",reference.get("latestOriginalHash") instanceof String
@@ -104,7 +130,7 @@ public final class ReportObjectIndexR30 {
                 boolean consumerApplicable=!"LEGACY_CHART".equals(kind)
                         && !("RESEARCH_CHART".equals(kind)
                             && ResearchResultContractR31.consumptionKindOf(id)==ResearchResultContractR31.ConsumptionKind.FORMAL_READ_ONLY);
-                Map<String,Object> layers=layersR31(new ObjectFactsR31(id,kind,card,implemented,null,committed,null,consumed,null,consumerApplicable));
+                Map<String,Object> layers=layersR31(new ObjectFactsR31(id,kind,card,implemented,null,committed,hasValues,consumed,null,consumerApplicable));
                 layers.put("sourceSnapshot",ReportEvidenceProjectionR33.snapshot(watermark));layers.put("originalReference",reference);layers.put("inputAvailable",row.get("inputAvailable"));layers.put("deployment",row.get("callable"));
                 if ("CAPABILITY".equals(kind)) {
                     Map<String,Object> stages = capabilityStagesR344(id,row);

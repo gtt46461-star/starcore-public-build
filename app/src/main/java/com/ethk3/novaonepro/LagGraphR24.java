@@ -20,8 +20,10 @@ final class LagGraphR24 extends LinearLayout {
     final Button next,previous,targetLabel;
     final Button[] tabs=new Button[LAGS.length];
 
-    LagGraphR24(Context c,Window window){
-        super(c);this.window=window;
+    private final com.ethk3.novaonepro.r952.ResearchChartViewR82.Observer observer;
+    LagGraphR24(Context c,Window window){this(c,window,null);}
+    LagGraphR24(Context c,Window window,com.ethk3.novaonepro.r952.ResearchChartViewR82.Observer observer){
+        super(c);this.window=window;this.observer=observer;
         setOrientation(VERTICAL);
         setBackgroundColor(0xff122335);
         int inset=dp(10);setPadding(inset,inset,inset,inset);
@@ -95,6 +97,30 @@ final class LagGraphR24 extends LinearLayout {
     final class Plot extends View {
         final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
         int rendered;
+        private final Rect clip=new Rect();
+        private int mask,drawnPage;
+        private long serial;
+        private boolean posted;
+        private final Runnable report=()->{
+            posted=false;
+            if(observer==null||mask==0||drawnPage!=lag*10+target||!isAttachedToWindow()||!isShown()||
+                    !hasWindowFocus()||getWindowVisibility()!=VISIBLE||!getLocalVisibleRect(clip))return;
+            int visible=0;float x=Math.min(getWidth()*.43f,dp(122));
+            for(int i=1;i<=10;i++)if((mask&(1<<i))!=0&&clip.contains((int)x,(int)((i-.5f)*getHeight()/10)))visible++;
+            if(visible>0)observer.onFrame(new com.ethk3.novaonepro.r952.ResearchChartViewR82.Frame(
+                    serial,drawnPage,Integer.bitCount(mask),visible,""));
+        };
+        private final android.view.ViewTreeObserver.OnScrollChangedListener moved=this::observe;
+        private void observe(){if(!posted&&observer!=null&&isAttachedToWindow()){posted=true;postOnAnimation(report);}}
+        @Override protected void onAttachedToWindow(){
+            super.onAttachedToWindow();getViewTreeObserver().addOnScrollChangedListener(moved);
+        }
+        @Override protected void onDetachedFromWindow(){
+            removeCallbacks(report);posted=false;mask=0;
+            if(getViewTreeObserver().isAlive())getViewTreeObserver().removeOnScrollChangedListener(moved);
+            super.onDetachedFromWindow();
+        }
+        @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)observe();}
         Plot(Context c){super(c);setClickable(true);}
         private void segment(Canvas c,float x,float y,float tx,float ty){
             float angle=(float)Math.atan2(ty-y,tx-x);
@@ -104,7 +130,7 @@ final class LagGraphR24 extends LinearLayout {
         }
         @Override protected void onDraw(Canvas c){
             int w=getWidth(),h=getHeight();float x=Math.min(w*.43f,dp(122)),tx=w-dp(48);
-            ink.setTextSize(dp(13));rendered=0;
+            ink.setTextSize(dp(13));rendered=0;serial++;mask=0;drawnPage=lag*10+target;
             for(int i=1;i<=10;i++){
                 float y=(i-.5f)*h/10;
                 Edge e=window.edge(i,target,lag);
@@ -116,11 +142,13 @@ final class LagGraphR24 extends LinearLayout {
                 ink.setColor(color);
                 String value=i==target?"对照":!e.supported?"未知":String.format(Locale.ROOT,"%+.3f",e.effect);
                 c.drawText("P"+i+"  "+value,dp(6),y+dp(5),ink);
-                if(!e.supported||e.effect==0)continue;
+                if(!e.supported)continue;
+                c.drawCircle(x,y,dp(2),ink);mask|=1<<i;
+                if(e.effect==0)continue;
                 ink.setStrokeWidth(i==source?dp(3):dp(1));ink.setAlpha(i==source?255:144);
                 segment(c,x,y,tx,h*.5f+(i-5.5f)*dp(7));rendered++;
             }
-            ink.setColor(Color.WHITE);c.drawText("P"+target,tx+dp(7),h*.5f+dp(4),ink);
+            ink.setColor(Color.WHITE);c.drawText("P"+target,tx+dp(7),h*.5f+dp(4),ink);observe();
         }
         @Override public boolean performClick(){super.performClick();return true;}
         @Override public boolean onTouchEvent(MotionEvent event){

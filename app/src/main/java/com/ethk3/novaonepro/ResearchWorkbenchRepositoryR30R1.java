@@ -89,6 +89,10 @@ final class ResearchWorkbenchRepositoryR30R1 {
 
     static Panel readFrame(SQLiteDatabase db, ResearchGraphSpecsR30R1.Spec spec,
             String frameId, CancellationSignal cancel, Map<String,Object> head) {
+        return readOriginal(db,spec,frameId,cancel,head,null);
+    }
+    static Panel readOriginal(SQLiteDatabase db,ResearchGraphSpecsR30R1.Spec spec,String frameId,
+            CancellationSignal cancel,Map<String,Object> head,Map<String,Object> evidence){
         String sql = "SELECT c.view_id,CASE WHEN length(CAST(c.payload_json AS BLOB))<=262144 THEN c.payload_json END,c.payload_hash,r.dataset_hash,r.role,r.through_ordinal,"
                 + "c.run_id,r.contract_hash,r.source_commit FROM r30r1_chart_cache c "
                 + "JOIN r30r1_analysis_run r ON r.run_id=c.run_id WHERE c.view_id=? AND c.frame_id=? AND r.status='COMMITTED'";
@@ -106,6 +110,12 @@ final class ResearchWorkbenchRepositoryR30R1 {
             ResearchOriginalR335 original=VisualProofR24.verify(db,spec,frameId,payload,c.getString(2),c.getString(6),
                     producer,c.getString(3),c.getString(4),c.getString(7),cancel);
             frame=original.display(frame);
+            if(evidence!=null){
+                evidence.put("run",c.getString(6));evidence.put("frame",frameId);
+                evidence.put("original",original.originalHash);
+                evidence.put("eligible",original.eligibleForResearchR24());
+                evidence.put("projection",frame.get("status"));
+            }
             Map<?,?> source = original.fields;
             if ("R06".equals(spec.id)) {
                 for (String key : Arrays.asList("sourceContract", "mean", "lower95", "upper95", "componentPath",

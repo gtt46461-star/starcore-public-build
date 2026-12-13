@@ -330,11 +330,29 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "52676a435131d4048d1be8e97b3f254a8a21228b0d582cbc96e45028b112c92d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartMountR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "35495cb26088830bf73b38274c7dede0b2e90a636fecdb30f8e96abbd813c97e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartPageReadR34.java",
       "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f8c12df20378b9ef0b2c5b0df1c49454c667efb63e528564df8e3245872e7dd3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartReadbackR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -347,21 +365,30 @@
       "reviewer": "R34.1 B11 observed chart role and source state defect"
     },
     {
-      "after_role": "PRESENTATION",
-      "after_sha256": "c94ad26d1cdf41af9ba4d17f54e148374611baeee052122a4f885a489518af55",
+      "after_role": "NUMERIC",
+      "after_sha256": "1d34b728629c355e21137563b0369f98b783b5683cc0bec8c9dc4931df91e25a",
       "before_role": "",
       "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartVisitsR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6912a17a3a432749f7e2969484d1a7d3ad1ef6d7269f71ebf1832646430ed2a9",
+      "after_sha256": "2a1d6cbc598f506db5afc38958f6fab0984a3f104e17cc7c7641aca30a147071",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "6244fedc605b847dee9bacb9de7426448e3262a9da0eec73d6a44a696dcacb10",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -537,12 +564,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "19d50b73bb9291bbaf685c6d1515fe495a436eef97b2079b643f8bb0e839f6b8",
+      "after_sha256": "a2a2d34703d8ca39204bbc706f55eefa4776150589b4e8949573726057d2e763",
       "before_role": "NUMERIC",
       "before_sha256": "26654ee106d05dd4a772d03c076fc7d5554d5bbd3c3a487319793f44a99082af",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningActivity.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -933,11 +960,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8010c6fb850b3e0aa082a834fa54f9097572d7951b157ffe3a4d58f0bad4036d",
+      "after_sha256": "af078bf76193155c34f0a3df18790d923836236c1151c073adf50bb060780a69",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LagGraphR24.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -1131,12 +1158,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "79ba4e67d3385617837a85d31227ca26265544b5266562e3f728b4f785676ba2",
+      "after_sha256": "966fe89a55646548ff978df45fbe828f917c3b5e765168ba30300b40ff4a9ff5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/MatrixBrowserActivityR82.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1230,11 +1257,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c5fc4964445ef6d7b8eb8cb31e9cda5169bcdaefcce6fc9e6195c7270764ff29",
+      "after_sha256": "e6d3abe57c3faf29330381efcaaa5f0b1faab9a1b5e4b14c0b80886ed5f370f6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/OriginalResearchDialogR24.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -1491,12 +1518,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e487855da715e89945a853f7a3b9dc617c2e73cf4bd21030a1fa9de8282b51fb",
+      "after_sha256": "0b18e8530984d83310bcdcf33f826bb7152e2abcb14be2d8db08d8891948df1c",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "R344-020/021 append optional durable business owner receipts and process-scoped failure and memory observations via the original bounded report collector.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1689,11 +1716,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6742b2a2da7291a54d9a2742010f822febeaea4e94f73ef7dffcf0691dabf9a8",
+      "after_sha256": "098d58d15a277fde0cfe54298281b1199f29742390e63168b8b565f51c045d53",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchArchiveR24.java",
-      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -1707,11 +1734,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bfc0a7eddddb9b69e0de6972b474a91c944f69fb307087208ed75e032515021a",
+      "after_sha256": "ae3aa913193bba7ecc5277c776867770396a3d547e4ef014395de15cc3e97fe5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCardsR24.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -1896,11 +1923,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "0657953a0cb934e1c9c2df3bbf47df7b95e55df5e60f25beb3ad00f0c9352a09",
+      "after_sha256": "5eabe589750db082321e152f643543887feec23cc7f84bc43a964ddff6b8d91a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -1941,20 +1968,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "48bc232812f405e8c09d852e3068fab75facc856cc0ab2f567f7431e047db7bb",
+      "after_sha256": "c761fc1aa4b781afd2ca9883a4958af2177d104e9d263864f619f0540e7f3d91",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8fad059fffe9dac9857ad020ae07c9900d8f861bbd5b5c04dfe4df233efb72f0",
+      "after_sha256": "1735db52d90b614ec953c9b08b99b6f3d0b26b20d8f498f6432048dc87cadd41",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -2967,6 +2994,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "4b3d603d2dea3dd81f561a5f2846f4de4f53867f3ce308742d138e83b559b274",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/HeatGridR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "aa3a7d7299373783cae8d0539888a9f67ed98877fbe9bf2b7f1e3707ee812738",
       "before_role": "NUMERIC",
       "before_sha256": "79cc54b0202bc6f1c488e6df35ca85e62d1c502e501f9eb6ef5533c6b5bfac5a",
@@ -3327,6 +3363,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0c5af223c728e5f5ff21a4d895529f8338d81eb29d4ca8dfa7619846297cdacc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/PlotMarksR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "4db96d01ff6945feb1bba413198c056e94d63491eaede5db67d9d14ac42a074e",
       "before_role": "",
       "before_sha256": "",
@@ -3363,11 +3408,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "cbaf7eb047bebef02f0e9207ca238e010393dd13f6ca9828ec3ecf4b22a7be17",
+      "after_sha256": "fd960bf93b317d2a2db76b06992b51a0ee7fa77e692ac526d69375f8cc0cc6cd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -4281,12 +4326,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b4150152f45c9346ad2b07c0c1df8f1cb3c40ed4b5c655093f5dde9fe15698cb",
+      "after_sha256": "0000cd0f218f5fb50d707d8ea81aef990ad1c62d4f970740c97b186ceb886a3c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "Reserve existing R26 and R27 continuation capacity and retain legitimate chart history. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "POLICY",
@@ -7296,11 +7341,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f487899cee0824cb2faea5ccdfd72d7b22964963caf1802952628107a56cd374",
+      "after_sha256": "a72258319abc664f1324848a82be897aa3175fb62c22d5cc17ac8025825b635c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
-      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -7341,11 +7386,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "847536bd2e84e5655fab0664bbe93d1a56e5d912f82f0f988f4191c39447f4c7",
+      "after_sha256": "fd01f7cc09957838e99a3f944a4113fbe6fdf43b71fd229339072ed8d607dffc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -7593,11 +7638,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1d2029c6f6fb8be8c8f9d0ff24230864393d2485c7a5ffcd63cff53382b38f0f",
+      "after_sha256": "69e0d6e14d7b408afb5882edf917a243e9d59799c7ce83a00d9d3c6589e116eb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -8322,11 +8367,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2b0ec0bc0600d7a4379c4985e88dcbb6fea43fcf2b19b0b3a0738816cc777f4",
+      "after_sha256": "c083af9fd5d04515322ab485853abd5979043731e66040faf372efdc94d86b0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableWindowR24.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24"
     },
     {
@@ -8852,7 +8897,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "de1cf5c9856165ec4c020aa9465f5dedf9b2978086a33975342e0e7cba7a44c3",
+  "current_controlled_roles_sha256": "b79aecbbbc067c608f728475e279c9e52959c34761a6581331b809e3a9232446",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13468,11 +13513,41 @@
       "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartMountR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartReadbackR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartVisitsR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/HeatGridR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/PlotMarksR24.java",
+      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fc083e84fed5fcc635fb7fc21b74c3537ae0847702d9f73b8c35409c98490c45",
+  "reviewed_input_provenance_sha256": "0272a133995d13325a91dac58a310f90ad4e2fd667f97ea02a363060db0901a5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

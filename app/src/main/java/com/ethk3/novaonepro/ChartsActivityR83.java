@@ -40,6 +40,7 @@ public final class ChartsActivityR83 extends Activity {
     private volatile Thread historyImportThreadR31;
     private CancellationSignal pending;
     private long generation;
+    private ChartVisitsR24.Page observations;
     private final int ink = Color.rgb(229, 239, 250), muted = Color.rgb(165, 184, 205);
 
     private int dp(float n) {
@@ -105,6 +106,7 @@ public final class ChartsActivityR83 extends Activity {
     @Override
     protected void onStop() {
         generation++;
+        if(observations!=null)observations.retire();
         if (pending != null) pending.cancel();
         if (future != null) future.cancel(true);
         super.onStop();
@@ -127,6 +129,8 @@ public final class ChartsActivityR83 extends Activity {
         final CancellationSignal cancel = new CancellationSignal();
         pending = cancel;
         final long epoch = ++generation;
+        if(observations!=null)observations.retire();
+        final ChartVisitsR24.Page session=observations=new ChartVisitsR24.Page(this,"statistics");
         status.setText("正在后台读取图表数据……");
         final File file = getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
         future = worker.submit(() -> {
@@ -149,6 +153,7 @@ public final class ChartsActivityR83 extends Activity {
                                 item -> page.read(id, item), timedOut);
                         if ("READ_TIMEOUT".equals(panel.status)) timeouts++;
                         final int n = ++count, late = timeouts;
+                        String signature=ChartVisitsR24.digest(panel);
                         ui.post(() -> {
                             if (epoch != generation || isFinishing()) return;
                             if (n == 1) {
@@ -156,7 +161,7 @@ public final class ChartsActivityR83 extends Activity {
                                 drawablePanels = 0;
                             }
                             try {
-                                addPanel(id, panel);
+                                addPanel(id, panel,session,signature);
                                 if (panel.canDraw()) drawablePanels++;
                             }
                             catch (RuntimeException failure) {
@@ -184,7 +189,7 @@ public final class ChartsActivityR83 extends Activity {
         });
     }
 
-    private void addPanel(String id, Panel panel) {
+    private void addPanel(String id, Panel panel,ChartVisitsR24.Page session,String signature) {
         {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -200,7 +205,7 @@ public final class ChartsActivityR83 extends Activity {
             ChartHeadingR17.attach(head, id, panel);
             card.addView(head);
             card.addView(text(panel.window + (panel.reasonCode.isEmpty()?"":"｜"+statusText(panel.status)+" · "+panel.reasonCode), 12, muted));
-            if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
+            if (panel.canDraw()) card.addView(ChartMountR24.create(this, panel,frame->session.observe(id,signature,frame)));
             else if (!"status".equals(id)) card.addView(text("暂无可绘数据 · " + statusText(panel.status)
                     + "\n来源 " + panel.source + " · 来源更新后点刷新图表重读。", 12, muted));
             card.addView(text("怎么看：" + panel.note, 12, muted));

@@ -34,6 +34,7 @@ final class ChartsRepositoryR27 {
         private boolean snapshotLoaded;
         private Map<String,Object> frame;
         private ChartsRepositoryR83.ReadContext history;
+        final Map<String,Object> observation=new java.util.LinkedHashMap<>();
 
         Page(SQLiteDatabase db) { this.db = db; }
 
@@ -46,13 +47,20 @@ final class ChartsRepositoryR27 {
         }
 
         Panel read(String id, CancellationSignal cancel) {
+            observation.clear();
             ChartRegistryR31.Entry entry = ChartRegistryR31.find(id);
+            observation.put("owner",entry.sourceOwner);observation.put("id",id);
+            observation.put("group",entry.group.name());
+            if(entry.group==ChartRegistryR31.Group.LEGACY_STATUS||entry.group==ChartRegistryR31.Group.LEGACY_SNAPSHOT){
+                Map<String,Object> packet=snapshot(cancel);
+                if(packet!=null)identity(packet,observation);
+            }
             switch (entry.group) {
                 case LEGACY_STATUS:
                     Map<String,Object> current = snapshot(cancel);
                     return current == null ? headline(db, cancel) : headlineSnapshotR30(current);
                 case LEGACY_CACHED:
-                    return cached(db, cancel, id);
+                    return cached(db, cancel, id,observation);
                 case LEGACY_SNAPSHOT:
                     int index = java.util.Arrays.asList(com.ethk3.novaonepro.strategyv2.ReportChartsR30.IDS).indexOf(id);
                     return snapshotPanelR30(snapshot(cancel), index);
@@ -77,8 +85,8 @@ final class ChartsRepositoryR27 {
         try (Cursor c = db.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id='mainline' AND key='choice'", null, cancel)) {
             if (c.moveToFirst()) {
                 Map<?, ?> m = (Map<?, ?>) JsonR27.parse(c.getString(0));
-                long q = ((Number) m.get("qualified")).longValue();status="READY";
-                text = "当前合格策略：" + q + "个；主链：" + m.get("choice") + (q == 0 ? "；最接近合格：" + m.get("nearest") : "");
+                long q = ((Number) m.get("qualified")).longValue();status="HISTORICAL_UNVERIFIED";
+                text = "旧记录，当前资格未核实。曾登记策略 " + q + "个；主链：" + m.get("choice") + (q == 0 ? "；最接近合格：" + m.get("nearest") : "");
             }
         } catch (android.os.OperationCanceledException cancelled) { throw cancelled; } catch (RuntimeException schemaPending) { status="READ_ERROR";text = "资格原件读取失败："+schemaPending.getClass().getSimpleName()+"；不能按0或健康处理。"; }
         return new Panel(PAGE, "研究状态", "STATUS", "r27_chart_cache", "", text, status, null, null);
@@ -86,6 +94,17 @@ final class ChartsRepositoryR27 {
 
     @SuppressWarnings("unchecked")
     static Panel cached(SQLiteDatabase db, CancellationSignal cancel, String id) {
+        return cached(db,cancel,id,new java.util.LinkedHashMap<>());
+    }
+    private static void identity(Map<String,Object> source,Map<String,Object> into){
+        for(String k:new String[]{"frameSchema","buildVersionCode","sourceCommit","sourceIssue","capturedAt",
+                "payloadSha256","objectId","seriesVersion","sourceCount","originalRowsSha256","firstEndpoint","lastEndpoint",
+                "pageCount","pointCount","rawRead","rawValid","rawRejected","firstRejection"})
+            if(source.get(k) instanceof Number||source.get(k) instanceof String&&String.valueOf(source.get(k)).length()<180)
+                into.put(k,source.get(k));
+    }
+    @SuppressWarnings("unchecked")
+    static Panel cached(SQLiteDatabase db,CancellationSignal cancel,String id, Map<String,Object> evidence){
         try (Cursor c = db.rawQuery("SELECT payload_json,updated_at FROM r27_chart_cache WHERE panel_id=? AND key='panel'", new String[] {id}, cancel)) {
             if (!c.moveToFirst()) return new Panel(PAGE, id, "STATUS", "r27_chart_cache", "", "等待研究线程生成本图（每30秒刷新）。", "INSUFFICIENT", null, null);
             // R31-B09-C03: validate the frame before expanding it; a too large, unparsable or non-object frame fails only this chart.
@@ -96,6 +115,10 @@ final class ChartsRepositoryR27 {
             Map<String, Object> m = (Map<String, Object>) parsed;
             String latest=null;try(Cursor issue=db.rawQuery("SELECT max(issue) FROM draws WHERE dirty=0",null,cancel)){if(issue.moveToFirst())latest=issue.getString(0);}
             String invalid=ChartCacheR27.validateForDisplayR31(m,latest,c.getLong(1),System.currentTimeMillis());
+            if(invalid==null||verifiedHistory(invalid,m,latest)){
+                identity(m,evidence);
+                if(m.containsKey("objectId")&&!id.equals(m.get("objectId")))invalid="READ_ERROR_FRAME_ID";
+            }
             boolean historical=verifiedHistory(invalid,m,latest);
             if(invalid!=null&&!historical)return new Panel(PAGE,id,"STATUS","r27_chart_cache","",invalid+"；等待真实源帧重新生成。",invalid,null,null);
             List<Point> pts = new ArrayList<>();
