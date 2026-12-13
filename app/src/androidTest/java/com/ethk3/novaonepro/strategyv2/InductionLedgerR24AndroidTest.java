@@ -22,6 +22,7 @@ public class InductionLedgerR24AndroidTest {
         for(String sql:RuntimeSchemaR26.DDL)
             if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_evolution("))db.execSQL(sql);
         db.execSQL(BehaviorSignatureR30.DDL);
+        FormulaCatalogR24.install(db);
     }
     private static ReplayDatasetR27 fixture(){
         ReplayDatasetR27 d=ReplayDatasetR27.synthetic(3000,2352L,null);
@@ -58,7 +59,11 @@ public class InductionLedgerR24AndroidTest {
                     try(EvolutionLoopR27 loop=stage==1?new EvolutionLoopR27(cfg,cache,sink,()->777L)
                             :EvolutionLoopR27.restore(before,cfg,cache,sink,()->777L)){
                         assertEquals(stage,loop.step);
-                        if(stage==3)loop.revalidateResearchAdmissions(db);
+                        if(stage==3){
+                            apply(db,FormulaCatalogR24.prepareImport(db).batch);
+                            loop.revalidateResearchAdmissions(db);
+                            loop.bindCatalogR24(db,sink.batch);
+                        }
                         loop.step();
                         String bytes=loop.snapshot();
                         assertEquals(JsonR27.write(JsonR27.parse(bytes)),JsonR27.writeCursorR24(JsonR27.parseCursorR24(bytes)));
@@ -95,6 +100,10 @@ public class InductionLedgerR24AndroidTest {
                 assertEquals("0",value(db,"SELECT verified FROM r27_generation"));
                 String saved=value(db,"SELECT spec_json FROM r27_policy WHERE policy_hash='"+policy+"'");
                 assertEquals(policy,PolicySpecR27.parse(saved).policyHash());
+                assertEquals(policy,new FormulaCatalogR24(db).program(PolicySpecR27.parse(saved)));
+                assertEquals(new FormulaMechanismR24(PolicySpecR27.parse(saved)).strategy,
+                        value(db,"SELECT strategy FROM r24_formula_catalog WHERE policy='"+policy+"'"));
+                assertEquals("64",value(db,"SELECT length(actions) FROM r24_formula_catalog WHERE policy='"+policy+"'"));
                 assertEquals("0",value(db,"SELECT count(*) FROM r27_live_shadow"));
                 System.out.println("R24_INDUCTION_STORED TEST_ONLY "+policy+" "+receipt.get("feedback")
                         +" "+receipt.get("result")+" "+receipt.get("relation")

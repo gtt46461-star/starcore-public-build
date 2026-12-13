@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_4", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_5", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final long SCRATCH=2L<<20;
@@ -430,6 +430,9 @@ final class SymbolicInductionR24 {
         if(a<=0||b<=0)return result.stop("CHRONOLOGICAL_REVERSAL");
         if(a+b<StrictMath.log(1.0+tested))return result.stop("WEAK_INTERNAL_GAIN");
         if(weakest<=0)return result.stop("REDUNDANT_TERM");
+        FormulaMechanismR24 relation=new FormulaMechanismR24(p);
+        relation.describe(paper);
+        if(!relation.substantive)return result.stop("DESCRIPTORS_ARE_CONTROLS");
         result.proposal=p;
         return result.stop("SEND_TO_BIRTH_GATE");
     }

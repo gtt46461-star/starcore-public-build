@@ -492,6 +492,13 @@ public final class RuntimeR27 implements AutoCloseable {
                         &&(expectedEvolutionCursor.step==1L||expectedEvolutionCursor.dataset.equals(evoCache.data.datasetHash));
                 if(!auditedInvalidation)return waitingForExactPinR344(expectedEvolutionCursor.dataset,sourceState.name());
             }
+            if(expectedEvolutionCursor.exists&&expectedEvolutionCursor.step==3){
+                FormulaCatalogR24.Page page=FormulaCatalogR24.prepareImport(w.ro);
+                if(page!=null){
+                    submit(w,"FORMULA_UPGRADE_R24",page.batch,false,page.end.seal);
+                    return ResearchPoolR27.Outcome.progress(1,expectedEvolutionCursor.generation*10+3);
+                }
+            }
             EvolutionLoopR27 committed=evo;
             final boolean restoredObserverBoundaryR31=committed==null;
             if (committed == null) {
@@ -553,7 +560,10 @@ public final class RuntimeR27 implements AutoCloseable {
                 }
             }
             if(stepBefore==2){loop.stageObserverLearningR24(w.ro);loop.directedResearch=ResearchStoreR30R1.ready(w.ro,loop.context(),loop.generation,4);loop.researchContext=ResearchContextR30R1.read(w.ro,loop.context(),loop.typedRuleScanR17);}
-            if(stepBefore==3)loop.revalidateResearchAdmissions(w.ro);
+            if(stepBefore==3){
+                loop.revalidateResearchAdmissions(w.ro);
+                loop.bindCatalogR24(w.ro,sink.batch);
+            }
             EvolutionEvaluationR24 calculations=EvolutionEvaluationR24.open(w.ro,calculationsR24,expectedEvolutionCursor,loop.context());
             loop.evaluations=calculations;
             try{loop.step();if(calculations!=null)calculations.reservePublicationTime();}
@@ -575,7 +585,7 @@ public final class RuntimeR27 implements AutoCloseable {
                     }
                 }finally{if(restoredObserverBoundaryR31&&evo!=committed)committed.close();}
                 return ResearchPoolR27.Outcome.progress(calculations.prepared(),expectedEvolutionCursor.generation*10+stepBefore);
-            }finally{loop.evaluations=null;}
+            }finally{loop.evaluations=null;loop.catalogR24=null;}
             ResearchWriteQueueR27.Batch b = sink.batch;
             final String preservedLegacy=recoveredLegacyCursor;
             if(preservedLegacy!=null){String id=StatsR27.sha256("LEGACY_CURSOR_RECOVERY|"+preservedLegacy);Map<String,Object> original=new LinkedHashMap<>();original.put("originalSnapshot",preservedLegacy);original.put("reason","Original input snapshot unavailable after tail movement; preserve models/RNG/exposure and restart development at boundary; do not reconstruct old formal outcomes");b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",id,selectedData.datasetHash,StatsR27.sha256("LEGACY_CURSOR_RECOVERY"),"SELECT",BuildConfig.SOURCE_COMMIT_R26,0,0,0,StatsR27.sha256(preservedLegacy),"LEGACY_CURSOR_BOUNDARY_RECOVERY",JsonR27.write(original),System.currentTimeMillis());}

@@ -1,0 +1,89 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
+
+/**
+ * A deliberately conservative taxonomy, separate from policy identity.
+ * A new program is not necessarily a new structure. A new structure has
+ * no standing as an effective strategy until its own paired evaluation.
+ * Source and window choices, coefficient changes and fitted thresholds
+ * cannot mint families. Nor can a classification, lagged pick, recency,
+ * or any recombination of just those features.
+ */
+final class FormulaMechanismR24 {
+    static final String KEY="R24_RELATION_GRAPH_1";
+    final String relation,idea,strategy;
+    final boolean substantive;
+    FormulaMechanismR24(PolicySpecR27 spec){
+        Node ast=spec.ast;
+        substantive=hasRelation(ast)&&spec.rule!=PolicySpecR27.Rule.RANDOM;
+        if(!substantive){relation="DESCRIPTOR_OR_CONTROL";idea=strategy="";return;}
+        relation=describe(ast,true);
+        idea=HashingSU1.fields(KEY,"IDEA",relation);
+        strategy=HashingSU1.fields(KEY,"STRATEGY",idea,describe(ast,false));
+    }
+    private static boolean hasRelation(Node node){
+        switch(node.op){
+            case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
+            case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
+            case "knn":return true;
+            // Fixed/opaque families remain operable. Their contents
+            // cannot be attributed to a newly discovered expression.
+            case "family":case "model_surface":return false;
+            default:for(Node child:node.kids)if(hasRelation(child))return true;
+        }
+        return false;
+    }
+    static String describe(Node n,boolean broad){
+        if(n.leaf()){
+            switch(n.op){
+                case "trans1":case "trans2":return "CONDITIONAL_TRANSITION";
+                case "crosscond":return broad?"CONDITIONAL_TRANSITION":"CROSS_CONDITION";
+                case "freq":case "freqnb":case "fdecay":case "bigsmall":case "oddeven":
+                case "sumbucket":case "regime":case "neighbor":return "DESCRIPTOR";
+                case "gap":case "gaprank":case "meangap":return "AGE";
+                case "cross":case "repeat":return "LAG_INDICATOR";
+                case "family":case "model_surface":return "FIXED_INPUT";
+                case "c":return "";
+                default:return n.op;
+            }
+        }
+        switch(n.op){
+            case "neg":case "softmax":case "rank":case "zscore":case "sigmoid":
+            case "tanh":case "log1p":case "sqrt":return describe(n.kids[0],broad);
+            case "if":{
+                String gate=describe(n.kids[0],broad);
+                String x=describe(n.kids[2],broad),y=describe(n.kids[3],broad);
+                // Sign and branch ordering do not change the hypothesis.
+                return "SPLIT("+gate+","+(x.compareTo(y)<0?x+","+y:y+","+x)+")";
+            }
+            case "adapt":return "ONLINE("+describe(n.kids[0],broad)+")";
+        }
+        String op=operator(n);
+        SortedSet<String> parts=new TreeSet<>();
+        for(Node k:n.kids)collect(k,op,parts,broad);
+        if(parts.isEmpty())return "";
+        if(n.kids.length>1&&parts.size()==1)return parts.first();
+        return op+"("+String.join(",",parts)+")";
+    }
+    private static String operator(Node n){
+        switch(n.op){
+            case "mix":case "sub":case "add":return "CONTRAST";
+            case "min":case "max":return "ENVELOPE";
+            case "mul":return "INTERACTION";
+            default:return n.op;
+        }
+    }
+    private static void collect(Node k,String op,SortedSet<String> into,boolean broad){
+        if(k.kids.length==2&&operator(k).equals(op)&&!"div".equals(op)){
+            for(Node child:k.kids)collect(child,op,into,broad);
+        }else{
+            String s=describe(k,broad);if(!s.isEmpty())into.add(s);
+        }
+    }
+    void describe(Map<String,Object> m){
+        m.put("taxonomy",KEY);m.put("mechanism",relation);m.put("hasRelation",substantive);
+        m.put("ideaKey",idea);m.put("strategyKey",strategy);
+    }
+}

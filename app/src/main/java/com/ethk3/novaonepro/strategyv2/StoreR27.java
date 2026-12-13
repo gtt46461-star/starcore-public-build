@@ -141,6 +141,7 @@ public final class StoreR27 {
             recordPolicy(spec,state,reason,generation,datasetHash,FormulaIdentityR341.origin(spec),false);
         }
 
+        @Override public void catalog(FormulaCatalogR24.Entry row){row.append(batch);}
         @Override public void admitted(PolicySpecR27 spec,String reason,int generation,String datasetHash,
                 String category,boolean behaviorNovel) {
             recordPolicy(spec,"BORN",reason,generation,datasetHash,category,behaviorNovel);

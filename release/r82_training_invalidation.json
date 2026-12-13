@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "15bc62ee1f352d0685fc75201609acc8c839ce5f6362dabac9403175ec110e50",
+      "after_sha256": "d22cbc135c58382c021e0c393076a907123fa0971f07bdf309d2c4dcc2003c81",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -4488,11 +4488,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5796f7b2c1f8916a034252e4464e193225da9c96b3130e46988cdee4610a54f8",
+      "after_sha256": "36e89e26d9a394ec588490298c89a0d59636a6548dd983a085ee5a333d3e7332",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -4803,11 +4803,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6fbab44772681bd8ac1f660c0569a74a32daf65de30fa7714dee2d531ba78a94",
+      "after_sha256": "950dee48b2716bf1b5af3903a1205e3a1f13f6be98e012b2b6e85e7272996670",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCatalogR24.java",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f2cd7d8ee211afa49c529975ff01730ab67f72e718c890dfb2ee8517d8f5a5b3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "81383646e7daaef36e0323abc8faf2e87765a45608b5694f4846292a38c5c812",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -5136,11 +5154,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d0748c26a1d608bdd4cf9c6fc4e1bd498eb074c368a589be44edac0b73b744d0",
+      "after_sha256": "896d818b6f795fb90f52044508e6ce78279a3095637fcb70640fe625410336a1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -7026,11 +7044,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "457485b1748cd91f4fcf295aa59977ff0b57b8bf71d093c659b3806a5e81de74",
+      "after_sha256": "824682767013f443d5a7e506c0ea1a70ca00927e7013c5da7c1f9d9379728731",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -7341,11 +7359,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ce90e34e452beebca5a8eb9bcb1107a8d11d02086925424fa5bf4af971bbfcc",
+      "after_sha256": "f82040f22ecba5e98875f2108d9d7c8d22672bac5c9871ee5cc946a8c6d654be",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "REV24 W07 Keep a single grouped birth preflight with detached guards and verify stale archive rollback through the original policy sink",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -7503,11 +7521,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e8bc093f88c223fa9aa6dfba867d7d8b12ade006d3cfd8c50abf8a2b37228e9c",
+      "after_sha256": "361f9729effce2ca1ee6cfc116ab03aadb74b12e88eda814c0f0b8e5011d4d8e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24"
     },
     {
@@ -8006,7 +8024,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "e6d96d66dc45f81d745642a28add1d1a29b5b5c0c0879bbfa770a29a4b7fa714",
+  "current_controlled_roles_sha256": "3d84aa73f1eae1ec3042463f3a9bece493711561506d289bdcd5710a83946987",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12136,11 +12154,23 @@
       "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCatalogR24.java",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
+      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6a09603fcba3ca808980b49347b01df8f4ab9d8b466b124cf3c23f3a67a39ac5",
+  "reviewed_input_provenance_sha256": "b8a751032726609e257702627a8945258292cd1d6e51d85f2f0cf600dbf9d071",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

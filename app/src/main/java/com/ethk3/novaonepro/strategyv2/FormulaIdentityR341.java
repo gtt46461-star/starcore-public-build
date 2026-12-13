@@ -39,11 +39,20 @@ public final class FormulaIdentityR341 {
     }
 
     static String normalizedPolicy(PolicySpecR27 spec) {
+        return StatsR27.sha256(JsonR27.write(Arrays.asList(VERSION, CURRENT.numerical, CURRENT.feature, normalizedModel(spec))));
+    }
+    // Compare programs with identical meaning under this compiler even
+    // if their original receipts came from different application builds.
+    // This key never replaces a signed policy ID or a numerical ABI.
+    static String programR24(PolicySpecR27 spec) {
+        return StatsR27.sha256(JsonR27.write(Arrays.asList("R24_PROGRAM_1",normalizedModel(spec))));
+    }
+    private static Map<String,Object> normalizedModel(PolicySpecR27 spec){
         Map<String, Object> executable = spec.executable();
         Map<String, Object> model = new LinkedHashMap<>();
         model.put("ast", spec.rule == PolicySpecR27.Rule.RANDOM ? spec.ast.toString() : normalize(spec.ast).toString());
         executable.put("model", model);
-        return StatsR27.sha256(JsonR27.write(Arrays.asList(VERSION, CURRENT.numerical, CURRENT.feature, executable)));
+        return executable;
     }
 
     private static PolicyAstR27.Node normalize(PolicyAstR27.Node node) {

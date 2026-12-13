@@ -36,6 +36,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
      * call is keyed (policy hash / edge key / generation) so a repeated step cannot duplicate a record. */
     public interface Sink {
         void policy(PolicySpecR27 spec, String state, String reason, int generation, String datasetHash);
+        default void catalog(FormulaCatalogR24.Entry row){throw new IllegalStateException("R24_CATALOG_SINK_REQUIRED");}
         default void admitted(PolicySpecR27 spec, String reason, int generation, String datasetHash,
                 String category, boolean behaviorNovel) {
             policy(spec,"BORN",reason,generation,datasetHash);
@@ -93,6 +94,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private transient TypedDeliveryR24 typedDeliveryR24;
     List<ResearchStoreR30R1.Ready> directedResearch=Collections.emptyList();
     private Set<String> recordedBirthCandidates = Collections.emptySet();
+    transient FormulaCatalogR24 catalogR24;
+    void bindCatalogR24(android.database.sqlite.SQLiteDatabase read,ResearchWriteQueueR27.Batch batch){
+        if(step!=3)throw new IllegalStateException("R24_CATALOG_PHASE");
+        catalogR24=new FormulaCatalogR24(read);
+        catalogR24.protect(batch);
+    }
     void stageObserverLearningR24(android.database.sqlite.SQLiteDatabase db){
         if(step!=2)throw new IllegalStateException("R24_RESEARCH_READ_PHASE");
         induction.readObserver(db,ctx);
@@ -408,14 +415,23 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         return publishTrialR24(trial.update("gate","MISSING_PROPOSAL"));
     }
 
+    private static void recordEquivalentR24(List<Map<String,Object>> samples,String axis,String first,String alias,String scope){
+        if(samples.size()>=256)return;
+        Map<String,Object> row=new LinkedHashMap<>();
+        row.put("matchedBy",axis);row.put("kept",first);row.put("declined",alias);row.put("scope",scope);
+        samples.add(row);
+    }
+
     void stepGate() {
         Set<String> existing = new HashSet<>();
         Map<String,PolicySpecR27> parentPrograms = new HashMap<>();
-        Set<String> existingShapes = new HashSet<>();
+        Set<String> existingShapes = new HashSet<>(), localStrategies=new HashSet<>();
+        List<Map<String,Object>> priorEquivalents=new ArrayList<>();
         for (Member m : population) {
             existing.add(m.hash());
             parentPrograms.put(m.hash(),m.spec);
             existingShapes.add(FormulaIdentityR341.structure(m.spec));
+            localStrategies.add(new FormulaMechanismR24(m.spec).strategy);
         }
         for (PolicySpecR27 member : archive.members()) parentPrograms.putIfAbsent(member.policyHash(),member);
         Set<String> seenThisGen = new HashSet<>();
@@ -472,6 +488,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 p.state="DUPLICATE_BEHAVIOR";p.reason="EXECUTABLE_EQUIVALENT_IN_GENERATION";
                 dup++;creation.record(familyR31,"duplicate",1);continue;
             }
+            if(catalogR24!=null){
+                String prior=catalogR24.program(p.spec);
+                if(prior!=null){
+                    p.state="DUPLICATE_BEHAVIOR";p.reason="LIBRARY_EXECUTABLE_EQUIVALENT:"+prior;
+                    dup++;creation.record(familyR31,"duplicate",1);
+                    recordEquivalentR24(priorEquivalents,"EXECUTABLE",prior,h,"");
+                    continue;
+                }
+            }
             BirthGateR27.Verdict v = gate.checkCandidate(p.spec,evaluations);
             if (!v.ok && v.reason == BirthGateR27.Reason.DUPLICATE) {
                 p.state="DUPLICATE_BEHAVIOR";p.reason=v.detail;
@@ -482,6 +507,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if (p.spec.meta != null && p.spec.meta.parents.size() == 1 && !"LEGACY_SEED".equals(p.spec.meta.operator)) {
                 int[] parentSig = gate.signatureOf(p.spec.meta.parents.get(0));
                 if (parentSig != null && gate.sameTarget(p.spec.meta.parents.get(0),p.spec.position) && Arrays.equals(parentSig, v.signature)) { p.state = "NO_OP"; p.reason = "SIGNATURE_EQUALS_PARENT"; noop++; creation.record(familyR31, "duplicate", 1); continue; }
+            }
+            if(catalogR24!=null){
+                String prior=catalogR24.duplicate(gate.evidenceScopeR31(),p.spec.position,v.signature);
+                if(prior!=null){
+                    p.state="DUPLICATE_BEHAVIOR";p.reason="LIBRARY_SAME_PROBE_ACTIONS:"+prior;
+                    dup++;creation.record(familyR31,"duplicate",1);
+                    recordEquivalentR24(priorEquivalents,"ACTION_SEQUENCE",prior,h,gate.evidenceScopeR31());
+                    continue;
+                }
             }
             String d = gate.duplicateOf(v.signature,p.spec.position);double localSimilarity=Double.NaN;
             if(d==null)for(Pending sibling:bornThisGeneration)if(sibling.spec.position==p.spec.position||sibling.sig.length==0&&v.signature.length==0){double similarity=BirthGateR27.jaccard(sibling.sig,v.signature);if(similarity>=BirthGateR27.DUPLICATE_JACCARD){d=sibling.spec.policyHash();localSimilarity=similarity;break;}}
@@ -525,11 +559,26 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     }
                 }
             }
+            FormulaMechanismR24 kind=new FormulaMechanismR24(p.spec);
+            FormulaCatalogR24.Entry entry=new FormulaCatalogR24.Entry(p.spec,kind,gate.evidenceScopeR31(),p.sig);
+            boolean firstIdea=false,firstStrategy=false;
+            if(catalogR24!=null){
+                firstIdea=catalogR24.firstIdea(entry);
+                firstStrategy=catalogR24.firstStrategy(entry);
+                sink.catalog(entry);
+            }
+            if(!kind.substantive&&category.startsWith("ROOT_PROPOSAL"))category="DESCRIPTOR_OR_CONTROL";
             p.structural=(category.startsWith("ROOT_PROPOSAL")||category.startsWith("STRUCTURAL_PROPOSAL"))
-                    && supportedBehavior && existingShapes.add(shape);
+                    && kind.substantive && supportedBehavior && existingShapes.add(shape)
+                    && localStrategies.add(kind.strategy) && (catalogR24==null||firstStrategy);
             if(p.structural)structural++;
             if(supportedBehavior)behavioral++;
             Map<String,Object> evidence=new LinkedHashMap<>();
+            kind.describe(evidence);
+            evidence.put("libraryChecked",catalogR24!=null);
+            evidence.put("earliestIdeaRecord",firstIdea);evidence.put("earliestStrategyRecord",firstStrategy);
+            evidence.put("structuralCandidate",p.structural);evidence.put("effectiveFamilyConfirmed",false);
+            evidence.put("program",entry.program);evidence.put("actionSequence",entry.actions);
             evidence.put("policy",h);evidence.put("executable",executable);evidence.put("structure",shape);
             evidence.put("probeScope",gate.evidenceScopeR31());evidence.put("probeSupport",v.behavior.supported);
             evidence.put("probabilityHash",v.behavior.probabilitySha256);evidence.put("decisionHash",v.behavior.decisionSha256);
@@ -555,6 +604,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         genStats.put("parentCohortHashes",new ArrayList<>(parents));
         genStats.put("researchInfluencedBirths", (long) researchInfluencedR31); researchInfluencedR31 = 0;
         genStats.put("formulaBirthProbe",formulaEvidence);
+        genStats.put("priorEquivalenceR24",priorEquivalents);
         if(researchContext!=null)genStats.put("isolatedResearchSources",researchContext.isolatedSourcesR341());
         genStats.put("probeActingDistinctBirths",(long)behavioral);
         genStats.put("probeAbstainingDistinctBirths",(long)(bornThisGeneration.size()-behavioral));
