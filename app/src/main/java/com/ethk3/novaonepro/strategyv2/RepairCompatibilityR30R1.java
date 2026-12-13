@@ -4,7 +4,7 @@ import java.util.*;
 public final class RepairCompatibilityR30R1 {
  private RepairCompatibilityR30R1(){}public static final String ACTIVE="ACTIVE_REPAIR1",OBSERVE="OBSERVE_REPAIR1",OBSERVE_RETIRED="OBSERVE_REPAIR1_RETIRED";
  public static boolean active(String status){return "ACTIVE".equals(status)||ACTIVE.equals(status);}
- public static boolean requiresNewParser(PolicySpecR27 p){for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast))if(n.op.startsWith("set_intersection"))return true;return false;}
+ public static boolean requiresNewParser(PolicySpecR27 p){for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast))if(n.op.startsWith("set_intersection")||PermutationLearnerR24.supports(n.op))return true;return false;}
  public static String activeStatus(PolicySpecR27 p){return requiresNewParser(p)?ACTIVE:"ACTIVE";}
  public static String observerStatus(PolicySpecR27 p){return requiresNewParser(p)?OBSERVE:"OBSERVE";}
  /** Preserve the original JSON separately at the caller before using this explicit development-boundary recovery. */

@@ -255,6 +255,12 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
         task.endNanos = 0; task.checkpoint();
     }
     public static boolean installed() { return CURRENT.get() != null; }
+    /** Monotonic elapsed clock on this worker excluding time parked by the
+     * scheduler. No wall clock, ownership, lease or writer timeout uses it. */
+    static long computeClockR24(){
+        CooperativeContinuationR26<?> task=CURRENT.get();
+        return System.nanoTime()-(task==null?0:task.pausedNanos());
+    }
     public static final class Critical implements AutoCloseable {
         private final CooperativeContinuationR26<?> task;
         private final Thread owner = Thread.currentThread();

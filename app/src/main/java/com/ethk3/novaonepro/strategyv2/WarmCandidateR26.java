@@ -49,6 +49,7 @@ public final class WarmCandidateR26 {
             db.execSQL("UPDATE r26_foundry SET status=?,snapshot=CASE WHEN ?='ABANDONED_NUMERICAL_ABI' THEN X'' ELSE snapshot END"
                     +" WHERE campaign_id=? AND status='RUNNING' AND coalesce(numerical_abi,'')=? AND snapshot_hash=? AND source_through=?",
                     new Object[]{row[4],row[4],row[0],row[1],row[2],Long.parseLong(row[3])});
+            QualificationFoundryR24.interrupted(db,row[0],System.currentTimeMillis());
         }
     }
     public static final class PreparedPreservationR31 implements AutoCloseable {

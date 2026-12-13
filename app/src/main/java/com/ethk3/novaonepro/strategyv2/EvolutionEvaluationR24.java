@@ -83,7 +83,7 @@ public final class EvolutionEvaluationR24 {
             if(!c.moveToFirst())return null;
         }
         return new EvolutionEvaluationR24(db,memory,cursor,ResearchInputPinR30R1.revision(db,cursor.dataset),
-                ctx,PAGE,System.nanoTime()+TIME_NS);
+                ctx,PAGE,CooperativeContinuationR26.computeClockR24()+TIME_NS);
     }
     private static void require(boolean ok,String code){
         if(!ok)throw new IllegalStateException("R24_CALCULATION_"+code);
@@ -187,7 +187,7 @@ public final class EvolutionEvaluationR24 {
         }catch(IOException invalid){throw new IllegalStateException("R24_CALCULATION_DECODE",invalid);}
     }
     private void checkCapacity(){
-        if(!pending.isEmpty()&&(pending.size()>=limit||bytes>=262144||System.nanoTime()>=until))
+        if(!pending.isEmpty()&&(pending.size()>=limit||bytes>=262144||CooperativeContinuationR26.computeClockR24()>=until))
             throw new Pause();
     }
     private void add(String key,Object value,byte[] encoded){
@@ -224,7 +224,7 @@ public final class EvolutionEvaluationR24 {
         return hash(spec.policyHash(),configuration,spec.ast.modelPositions==0?"FIXED":memory.modelSession);
     }
     void reservePublicationTime(){
-        if(!pending.isEmpty()&&System.nanoTime()>=until)throw new Pause();
+        if(!pending.isEmpty()&&CooperativeContinuationR26.computeClockR24()>=until)throw new Pause();
     }
     int prepared(){return pending.size();}
     int covered(){return committed.size()+prepared();}

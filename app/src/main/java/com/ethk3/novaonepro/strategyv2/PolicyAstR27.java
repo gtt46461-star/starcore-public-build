@@ -21,6 +21,8 @@ public final class PolicyAstR27 {
     static final Map<String, Integer> ARITY = new HashMap<>();
     static {
         Object[][] leaves = {
+            {"perm_route",1,Type.PROB},{"renewal_odds",1,Type.PROB},
+            {"expert_share",1,Type.PROB},{"route_mlp",1,Type.PROB},
             {"freq", 2, Type.PROB}, {"fdecay", 2, Type.PROB}, {"freqnb", 2, Type.PROB}, {"gap", 1, Type.RISK}, {"gaprank", 1, Type.RISK},
             {"meangap", 2, Type.RISK}, {"trans1", 0, Type.PROB}, {"trans2", 0, Type.PROB}, {"cross", 2, Type.FLAG}, {"crosscond", 1, Type.PROB},
             {"repeat", 0, Type.FLAG}, {"neighbor", 1, Type.FLAG}, {"oddeven", 2, Type.PROB}, {"bigsmall", 2, Type.PROB}, {"sumbucket", 0, Type.PROB},
@@ -176,6 +178,7 @@ public final class PolicyAstR27 {
             case "ema": case "mix": if (n.param < 0 || n.param > 1) return "RANGE:ALPHA"; break;
             case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": if (!pos(n.ints[0]) || !window(n.ints[1])) return "RANGE:" + n.op; break;
             case "fdecay": if (!pos(n.ints[0]) || Arrays.binarySearch(FeatureCacheR27.HALF_LIVES, n.ints[1]) < 0) return "RANGE:fdecay"; break;
+            case "perm_route": case "renewal_odds": case "expert_share": case "route_mlp":
             case "model_surface": case "gap": case "gaprank": case "crosscond": case "neighbor": if (!pos(n.ints[0])) return "RANGE:" + n.op; break;
             case "cross": if (!pos(n.ints[0])) return "RANGE:cross"; if (n.ints[1] < 1) return "CAUSAL:LAG_" + n.ints[1]; if (n.ints[1] > 3) return "RANGE:LAG"; break;
             case "regime": if (!window(n.ints[0])) return "RANGE:regime"; break;
@@ -195,7 +198,7 @@ public final class PolicyAstR27 {
     // ------------------------------------------------------------------ evaluation
     /** Vectorized PIT evaluation for target position tp: returns double[T*10] (NaN = unavailable). */
     public static double[] eval(Node n, FeatureCacheR27 f, int tp) {
-        if(!LEAVES.containsKey(n.op))try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){return scores.copyForPublicCaller();}
+        if(!LEAVES.containsKey(n.op)||PermutationLearnerR24.supports(n.op))try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){return scores.copyForPublicCaller();}
         double[] values=evalNode(n,f,tp);
         if(n.modelPositions!=0){if(LEAVES.containsKey(n.op))values=values.clone();f.maskMissingModelRows(values,n.modelPositions);}
         return values;
@@ -253,16 +256,28 @@ public final class PolicyAstR27 {
 
     private static ScopedScoresR31 evalScopedR31(Node n, FeatureCacheR27 f, int tp, boolean critical,
                                                   int[][] labels, int to) {
+        return evalScopedR31(n,f,tp,critical,labels,to,false);
+    }
+    private static ScopedScoresR31 evalScopedR31(Node n,FeatureCacheR27 f,int tp,boolean critical,
+                                                  int[][] labels,int to,boolean freezeUpdates) {
         CooperativeContinuationR26.poll();ScopedScoresR31 result=null;ScopedScoresR31[] k=new ScopedScoresR31[n.kids.length];boolean complete=false;
         try{
             if(LEAVES.containsKey(n.op)){
                 int a=n.ints.length>0?n.ints[0]:0,b=n.ints.length>1?n.ints[1]:0;if(n.op.equals("regime")){b=a;a=0;}
+                if(PermutationLearnerR24.supports(n.op)){
+                    // Never share learned tensors between a shuffled-label null,
+                    // the training prefix, the development slice and a live read.
+                    result=f.scratchPoolR31().borrow(critical);
+                    f.permutationIntoR24(n.op,tp,a,labels,to,critical,freezeUpdates,result.values);
+                    complete=true;return result;
+                }
                 if(n.op.equals("family")){result=f.scratchPoolR31().borrow(critical);f.familyIntoR31(tp,a,result.values,critical);complete=true;return result;}
                 SharedFeatureStoreR31.Reader reader=f.acquireLeafR31(n.op,tp,a,b,critical);result=reader==null?ScopedScoresR31.legacy(f.leafWithPriorityR31(n.op,tp,a,b,critical)):new ScopedScoresR31(reader);
                 if(n.modelPositions!=0){ScopedScoresR31 copy=f.scratchPoolR31().borrow(critical);System.arraycopy(result.values,0,copy.values,0,copy.values.length);result.close();result=copy;}
             }else{
                 int inputs = n.op.equals("adapt") ? 1 : k.length;
-                for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to);
+                boolean freezeChild=freezeUpdates||n.op.equals("adapt")&&n.kids[2].param==0;
+                for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to,freezeChild);
                 result = f.scratchPoolR31().borrow(critical);
                 double[] scores = result.values;
                 switch (n.op) {
@@ -557,6 +572,10 @@ public final class PolicyAstR27 {
             case "cross": return "第" + n.ints[0] + "位滞后" + n.ints[1] + "期号码";
             case "crosscond": return "第" + n.ints[0] + "位→本位条件转移";
             case "repeat": return "上期本位重复";
+            case "perm_route": return "排列位置迁移（来源第"+n.ints[0]+"位）";
+            case "renewal_odds": return "等待时间与再现概率（参照第"+n.ints[0]+"位）";
+            case "expert_share": return "逐期损失加权（参照第"+n.ints[0]+"位）";
+            case "route_mlp": return "位置迁移残差网络（来源第"+n.ints[0]+"位）";
             case "neighbor": return "第" + n.ints[0] + "位上期邻号";
             case "oddeven": return "第" + n.ints[0] + "位奇偶同类率";
             case "bigsmall": return "第" + n.ints[0] + "位大小同类率";

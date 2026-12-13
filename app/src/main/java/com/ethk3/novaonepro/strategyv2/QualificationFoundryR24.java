@@ -453,18 +453,53 @@ public final class QualificationFoundryR24 {
     static Contract pending(SQLiteDatabase db,String campaign){
         if(!installedR26(db))return null;
         try(Cursor c=db.rawQuery("SELECT p.id,p.case_id,p.owner_proof,p.stage,p.hypothesis,p.source,p.revision,"
-                +"p.first,p.last,p.opening,p.offset,p.expected,p.programs,p.contract,w.status"
+                +"p.first,p.last,p.opening,p.offset,p.expected,p.programs,p.contract,w.status,p.version"
                 +" FROM "+ARM+" a JOIN "+PLAN+" p ON a.trial=p.id JOIN "+WORK+" w ON p.id=w.trial"
                 +" WHERE a.campaign=? AND a.arm='FULL' AND p.engine=? AND w.status IN (?,?)",
                 new String[]{campaign,R26,SCORING,TRAIN})){
             if(!c.moveToFirst())return null;
             Original o=read(db,c.getString(1),c.getString(2),c.getString(14));
             Contract t=new Contract(o,R26,c.getString(3),c.getString(4),c.getString(5),c.getLong(6),c.getLong(7),
-                    c.getLong(8),c.getLong(9),c.getInt(10),c.getInt(11),c.getString(12),c.getString(13));
+                    c.getLong(8),c.getLong(9),c.getInt(10),c.getInt(11),c.getString(12),c.getString(13),c.getString(15));
             require(t.id.equals(c.getString(0))&&!c.moveToNext(),"UNEXPECTED_FOUNDRY_OWNER");
             t.check(db);
             return t;
         }
+    }
+    /** Abandonment must not strand a permanent training obligation. Keep
+     * every partial program and all its receipts. Only the original stage is
+     * requeued, never a promoted state or an assumed positive outcome. */
+    static void interrupted(SQLiteDatabase db,String campaign,long at){
+        Contract t=pending(db,campaign);
+        if(t==null)return;
+        String cause;
+        try(Cursor c=db.rawQuery("SELECT status FROM r26_foundry WHERE campaign_id=? AND snapshot_hash=?",
+                new String[]{campaign,t.source})){
+            require(c.moveToFirst(),"MISSING_TRIAL_SOURCE");
+            cause=c.getString(0);
+            if("RUNNING".equals(cause)||"DONE".equals(cause))return;
+        }
+        Map<String,Object> m=new LinkedHashMap<>();
+        m.put("campaign",campaign);m.put("role",ROLE);m.put("gain",false);m.put("reason",cause);
+        String prior="";
+        if(RECHECK.equals(t.stage)){
+            try(Cursor c=db.rawQuery("SELECT p.id FROM "+PLAN+" p JOIN "+RESULT+" r USING(id)"
+                    +" WHERE p.case_id=? AND p.owner_proof=? AND r.proof=? AND r.state=?",
+                    new String[]{t.o.id,t.o.proof,(String)obj(t.contract).get("priorResult"),RECHECK})){
+                require(c.moveToFirst(),"MISSING_SCREEN_ORIGINAL");prior=c.getString(0);
+            }
+        }
+        end(db,t,SCREEN.equals(t.stage)?SCORING:TRAIN,"EXPIRED_BEFORE_TRAINING",cause,m,at);
+        advance(db,t.o,"EXPIRED_BEFORE_TRAINING",t.stage,"FRESH_SNAPSHOT_REQUIRED",t.hypothesis,prior,at);
+    }
+    /** A dedicated archived study cannot join shadow admission until its
+     * receipt is complete. A pre-existing canonical seed retains its own
+     * pathway. The ordinary shadow owner still preregisters a fresh window. */
+    static String shadowFilter(SQLiteDatabase db){
+        return installedR26(db)?" AND (instr(a.operation,'"+SCHEMA+"')=0 OR EXISTS(SELECT 1 FROM "+ARM+
+                " q JOIN "+RESULT+" r ON q.trial=r.id JOIN "+WORK+" w ON q.trial=w.trial"
+                +" WHERE q.campaign=a.campaign_id AND q.policy=a.policy_hash AND q.arm='EDIT'"
+                +" AND r.state='"+READY+"' AND w.status=r.state)) ":"";
     }
     static void prepareFinish(SQLiteDatabase db,ModelPublicationR31.Plan p,String campaign,String outcomes){
         Contract t=pending(db,campaign);

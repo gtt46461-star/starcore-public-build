@@ -51,8 +51,9 @@ public final class QualificationFoundryR24AndroidTest {
                 ResearchDutyR24.verifyCutoff(root,FoundryCampaignR26.Snapshot.decode(s.encode()));
                 db.execSQL("INSERT INTO r26_foundry VALUES(?,?,?,?,'RUNNING',?,?,?)",
                         new Object[]{campaign,snapshot,s.through,s.encode(),now,ABI,s.ordinal[0]});
+                String existing=value(db,"SELECT count(*) FROM r24_qualification_trial");
                 if(!arms.isEmpty())reject("QUALIFICATION_ARM",()->tx(db,()->QualificationFoundryR24.publish(db,p,root,row)));
-                assertEquals("0",value(db,"SELECT count(*) FROM r24_qualification_trial"));
+                assertEquals(existing,value(db,"SELECT count(*) FROM r24_qualification_trial"));
                 reject("ATTEMPT_CHANGED",()->tx(db,()->QualificationFoundryR24.publish(db,p,root,
                         new Object[]{id,row[1],row[2],"{}"})));
                 for(StructuralProposalR26.Proposal a:arms){
@@ -112,6 +113,71 @@ public final class QualificationFoundryR24AndroidTest {
             String state=value(db,"SELECT status FROM "+WORK);
             assertTrue(state,Arrays.asList(NO_GAIN_TEST,READY).contains(state));
             System.out.println("R24_QUALIFICATION_R26 pairs=200 state="+state+" role=SELECT");
+        }
+    }
+    @Test public void expiredBeforeScoringRestartRetainsPriorAndShieldsLivePool()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            original(db,COVERAGE,FamilyRegistryR26.genome("F01"));
+            Run first=new Run(db,20000001);first.birth(db,true);
+            String query="SELECT count(*) FROM r26_candidate a WHERE 1=1 "+shadowFilter(db);
+            assertEquals("0",value(db,query));
+            tx(db,()->interrupted(db,first.campaign,first.now+1));
+            assertEquals(TRAIN,value(db,"SELECT status FROM "+WORK));
+            tx(db,()->{
+                db.execSQL("UPDATE r26_foundry SET status='EXPIRED_RETENTION',snapshot=X''");
+                interrupted(db,first.campaign,first.now+2);interrupted(db,first.campaign,first.now+3);
+            });
+            assertEquals(ADAPT,value(db,"SELECT status FROM "+WORK));
+            assertEquals("EXPIRED_BEFORE_TRAINING",value(db,"SELECT state FROM r24_qualification_result"));
+            Run second=new Run(db,20001001);second.birth(db,true);
+            assertEquals(2,second.arms.size());
+            assertEquals("2",value(db,"SELECT count(*) FROM r24_qualification_trial"));
+            assertEquals(TRAIN,value(db,"SELECT status FROM "+WORK));
+            assertEquals("0",value(db,query));
+        }
+    }
+    /** Deliberately manufactured contrasting masks exercise the *positive*
+     * branch and timing boundaries, without representing any trained result. */
+    @Test public void injectedContrastsRequireIndependentLaterRetestAndNoDirectGrant()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            List<ModelGenomeSU2.Member> members=Arrays.asList(FamilyRegistryR26.genome("F01").members.get(0),
+                    FamilyRegistryR26.genome("F02").members.get(0));
+            original(db,PAIR,new ModelGenomeSU2(members,"STATIC",true,"MASS",1,.2,false));
+            Run r=new Run(db,20000001);r.birth(db,true);
+            for(int a=0;a<3;a++){
+                boolean positive=a==1;
+                String key=r.arms.get(a).genome.key();
+                String trial=tracker(db,r.campaign,key);
+                for(int start=300;start<N;start+=16){
+                    int end=Math.min(start+16,N);
+                    String fake=sha256("controlled receipt "+key+end);
+                    List<HypothesisStoreR31.Sample> block=new ArrayList<>();
+                    for(int n=start;n<end;n++){
+                        int x=r.s.draws[n][0]-1;
+                        int mask=1<<((x+2)%10)|1<<((x+3)%10)|1<<((x+(positive?0:4))%10);
+                        ModelLiveSU2.Decision d=new ModelLiveSU2.Decision(n,1,mask,true,.3,.3);
+                        block.add(new HypothesisStoreR31.Sample(n,r.s.ordinal[n],d,positive));
+                    }
+                    tx(db,()->{
+                        db.execSQL("INSERT INTO r26_checkpoint_receipt VALUES(?,?,?,'',?,?,'EXPOSED_HISTORY',?)",
+                                new Object[]{fake,key,r.campaign,end,fake,r.now});
+                        page(db,r.campaign,key,trial,block,r.s,fake);
+                        db.execSQL("UPDATE r26_candidate SET status='SCREEN_DONE',cursor=?,checkpoint_hash=?,"
+                                +"state_hash=?,service_cpu_ms=1 WHERE policy_hash=?",new Object[]{end,fake,fake,key});
+                    });
+                }
+            }
+            r.seal(db);
+            assertEquals(RECHECK,value(db,"SELECT status FROM "+WORK));
+            assertEquals("0",value(db,"SELECT count(*) FROM r31_hypothesis_registry"));
+            new Run(db,20000101).birth(db,false);
+            new Run(db,20000201).birth(db,false); // first ordinal is new, time is not
+            Run retest=new Run(db,20001001);retest.birth(db,true);
+            assertEquals(TRAIN,value(db,"SELECT status FROM "+WORK));
+            assertEquals("1",value(db,"SELECT count(*) FROM r31_hypothesis_binding"));
+            assertTrue(value(db,"SELECT payload FROM r31_hypothesis_registry").contains("MEMBER_0_"));
+            assertEquals("0",value(db,"SELECT count(*) FROM r31_hypothesis_outcome"));
+            assertEquals("0",value(db,"SELECT count(*) FROM r26_candidate a WHERE 1=1 "+shadowFilter(db)));
         }
     }
     static final String NO_GAIN_TEST="TRAINED_NO_GAIN";

@@ -143,7 +143,9 @@ public final class R343TypedRuleDonorAndroidTest {
 
     /** Continue an original committed post-birth cursor. This case refuses
      * to rebuild a dataset, move the gate cursor, or invent a prior birth. */
-    @Test public void resumePublishedGateR24()throws Exception{
+    @Test public void resumePublishedGateR24()throws Exception{resumeGateR24(false);}
+    @Test public void resumeWithResearchPoolR24()throws Exception{resumeGateR24(true);}
+    private void resumeGateR24(boolean cooperative)throws Exception{
         com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
             try{
@@ -159,7 +161,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 int pages;
                 try(RuntimeR27 owner=new RuntimeR27(store,TEST_OWNER)){
                     step(store,owner,owner.new DatasetTask());
-                    pages=driveOriginalR24(store,owner);
+                    pages=driveOriginalR24(store,owner,cooperative);
                 }
                 EvolutionPublicationStoreR31.CursorState after=
                         EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
@@ -183,12 +185,15 @@ public final class R343TypedRuleDonorAndroidTest {
     }
 
     static int driveOriginalR24(DbStore store,RuntimeR27 owner)throws Exception{
+        return driveOriginalR24(store,owner,false);
+    }
+    private static int driveOriginalR24(DbStore store,RuntimeR27 owner,boolean cooperative)throws Exception{
         RuntimeR27.EvolutionTask generation=owner.new EvolutionTask();
         int bound=20+2*new EvolutionLoopR27.Config().births;
         int pages=0;
         while(pages<bound&&count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP)==0){
             long start=android.os.SystemClock.elapsedRealtime();
-            ResearchPoolR27.Outcome result=step(store,owner,generation);
+            ResearchPoolR27.Outcome result=cooperative?researchSlicesR24(store,owner,generation):step(store,owner,generation);
             pages++;
             EvolutionPublicationStoreR31.CursorState state=
                     EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
@@ -198,6 +203,42 @@ public final class R343TypedRuleDonorAndroidTest {
         return pages;
     }
 
+    /** Same task stack, 200 ms slicing, fence, boot and deadline checks as
+     * ResearchPoolR27. No clock override and no claim after ownership loss. */
+    static ResearchPoolR27.Outcome researchSlicesR24(DbStore store,RuntimeR27 owner,
+                                                     ResearchPoolR27.Task task)throws Exception{
+        R344B05CheckpointNativeTest.drainWriter(store);
+        ResearchPoolR27.Worker worker=owner.pool().new Worker(store.readable(),"R24-COOPERATIVE");
+        RuntimeCoordinatorR26.Claim claim=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                RuntimeCoordinatorR26.controlContextR31("R344_B05_CASE_CLAIM"),
+                db->RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",null));
+        assertNotNull(claim);
+        PreparedTaskR30R1 runner=new PreparedTaskR30R1(task,worker,claim);
+        try{
+            for(int i=0;i<2400;i++){
+                ResearchPoolR27.Outcome result=runner.slice(200);
+                boolean parked="COOPERATIVE_PREPARED_STEP".equals(result.reason);
+                RuntimeCoordinatorR26.Claim next=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        RuntimeCoordinatorR26.controlContextR31("R344_B05_CASE_CLAIM"),db->{
+                    RuntimeCoordinatorR26.requireFence(db,claim);
+                    RuntimeCoordinatorR26.releaseLeaseR31(db,claim,0,parked);
+                    if(!parked)return claim;
+                    return RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",claim);
+                });
+                assertTrue("Retained ownership of the parked task",next==claim);
+                if(!parked){
+                    assertTrue(runner.awaitTermination(5000));
+                    System.out.println("R24_COOPERATIVE_SLICES "+(i+1));
+                    return result;
+                }
+                runner.claim=next;
+            }
+            throw new AssertionError("R24_SLICE_PROGRESS_BOUND");
+        }finally{
+            if(!runner.isTerminated()){runner.close();runner.awaitTermination(5000);}
+            ResearchPoolR27.clearTaskHelperCancellationR31(claim);
+        }
+    }
     @Test public void resumeColdOwnerAfterRemovalR24()throws Exception{
         com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);

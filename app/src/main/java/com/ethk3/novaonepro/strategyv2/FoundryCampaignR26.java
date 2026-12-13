@@ -169,7 +169,7 @@ public final class FoundryCampaignR26 {
         }
         final String id=campaign;
         // Snapshots cannot pin raw history indefinitely beyond the rolling retention window.
-        if(latestOrdinal-Snapshot.decode(snapshotBytes).ordinal[0]>=5000){try(WarmCandidateR26.PreparedPreservationR31 warm=WarmCandidateR26.preparePreservationR31(store.readable(),Collections.singletonList(id))){store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_CAMPAIGN_EXPIRE",db->{RuntimeCoordinatorR26.requireFence(db,claims.get());db.execSQL("UPDATE r26_foundry SET status='EXPIRED_RETENTION',snapshot=X'' WHERE campaign_id=?",new Object[]{id});WarmCandidateR26.applyPreparedPreservationR31(db,warm);RuntimeCoordinatorR26.requireFence(db,claims.get());return 0;});}return 0;}
+        if(latestOrdinal-Snapshot.decode(snapshotBytes).ordinal[0]>=5000){try(WarmCandidateR26.PreparedPreservationR31 warm=WarmCandidateR26.preparePreservationR31(store.readable(),Collections.singletonList(id))){store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_CAMPAIGN_EXPIRE",db->{RuntimeCoordinatorR26.requireFence(db,claims.get());db.execSQL("UPDATE r26_foundry SET status='EXPIRED_RETENTION',snapshot=X'' WHERE campaign_id=?",new Object[]{id});QualificationFoundryR24.interrupted(db,id,System.currentTimeMillis());WarmCandidateR26.applyPreparedPreservationR31(db,warm);RuntimeCoordinatorR26.requireFence(db,claims.get());return 0;});}return 0;}
         String text=null,key=null,parentHash="",expectedStateHash="";byte[] state=null;int cursor=0,dn=0,dk=0,vn=0,vk=0;double loss=0;
         String teacherSource=TeacherLedgerR24.boundSource(r,FamilyRegistryR26.legacyBinding());
         String teacherOrder = teacherSource!=null
@@ -341,7 +341,7 @@ public final class FoundryCampaignR26 {
     private static void finish(DbStore store,Supplier<RuntimeCoordinatorR26.Claim> claims,String campaign,long through){
         SortedMap<HistoryRankR32, HistoryParentR32> best = new TreeMap<>();
         String query = "SELECT policy_hash,canonical_text,dev_n,dev_k,val_n,val_k FROM r26_candidate "
-                + "WHERE campaign_id=? AND status='DONE' AND dev_n>0 AND val_n>0 "
+                + "WHERE campaign_id=? AND status='DONE' AND instr(operation,'R24_ARCHIVED_QUALIFICATION_STUDY')=0 AND dev_n>0 AND val_n>0 "
                 + "AND dev_k BETWEEN 0 AND dev_n AND val_k BETWEEN 0 AND val_n";
         try (Cursor c = store.readable().rawQuery(query, new String[]{campaign})) {
             while (c.moveToNext()) {
@@ -368,7 +368,7 @@ public final class FoundryCampaignR26 {
                         "", "EXPOSED_HISTORY_DEV_SELECT_MIN_WILSON_R32; RESEARCH_ONLY");
                 ModelStoreSU2.prepareGenomeR31(plan, pick, campaign, through, parent.devRate, parent.selectRate, "RESEARCH");
                 String key = parent.genome.key();
-                try (Cursor c = r.rawQuery("SELECT attempt_id FROM r26_evolution WHERE campaign_id=? AND policy_hash=? AND category<>'MEASUREMENT_ONLY' ORDER BY attempt_id",
+                try (Cursor c = r.rawQuery("SELECT attempt_id FROM r26_evolution WHERE campaign_id=? AND policy_hash=? AND category<>'MEASUREMENT_ONLY' AND instr(operation,'R24_ARCHIVED_QUALIFICATION_STUDY')=0 ORDER BY attempt_id",
                         new String[]{campaign, key})) {
                     while (c.moveToNext()) plan.put("ACCEPTED", c.getString(0), c.getString(0), key);
                 }

@@ -34,11 +34,16 @@ final class QualificationTrialR24 {
         final long revision,first,last,opening;
         Contract(Original o,String engine,String stage,String hypothesis,String source,long revision,long first,
                  long last,long opening,int offset,int n,String programs,String contract){
+            this(o,engine,stage,hypothesis,source,revision,first,last,opening,offset,n,programs,contract,
+                    BuildConfig.SOURCE_COMMIT_R26);
+        }
+        Contract(Original o,String engine,String stage,String hypothesis,String source,long revision,long first,
+                 long last,long opening,int offset,int n,String programs,String contract,String version){
             this.o=o;this.engine=engine;this.stage=stage;this.hypothesis=hypothesis;this.source=source;
             this.revision=revision;this.first=first;this.last=last;this.opening=opening;this.offset=offset;this.n=n;
             this.programs=programs;this.contract=contract;
-            version=BuildConfig.SOURCE_COMMIT_R26;
-            require(o.end<=first&&o.revealed<opening&&n>0&&last-first+1==n&&offset>=0
+            this.version=version;
+            require(version.matches("[a-f0-9]{40}")&&o.end<=first&&o.revealed<opening&&n>0&&last-first+1==n&&offset>=0
                     &&ResearchDutyR24.hex(hypothesis)&&!programs.isEmpty()&&!contract.isEmpty(),"TRIAL_BOUNDARY");
             id=hash(ADAPTER,o.id,engine,stage,hypothesis,source,revision,version);
             proof=hash(id,o.proof,first,last,opening,offset,n,programs,contract,ROLE);

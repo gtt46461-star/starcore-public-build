@@ -561,9 +561,19 @@ public final class RuntimeR27 implements AutoCloseable {
                 // Drop the private fork and its uncommitted sink. A fresh
                 // claim reruns all stateful admissions from the same cursor.
                 loop.close();
-                if(restoredObserverBoundaryR31&&evo!=committed)committed.close();
-                submit(w,"EVOLUTION_CALCULATION_"+stepBefore,calculations.prepare(),false,calculations.identity());
-                calculations.accepted();
+                // Cache only the unmodified, already durable cursor after
+                // successful page publication. Never keep the draft fork.
+                try{
+                    CooperativeContinuationR26.poll();
+                    submit(w,"EVOLUTION_CALCULATION_"+stepBefore,calculations.prepare(),false,calculations.identity());
+                    calculations.accepted();
+                    if(restoredObserverBoundaryR31&&committed.step==stepBefore&&committed.generation==genBefore
+                            &&committed.context().cache==selectedCache&&!w.cancelled()){
+                        synchronized(RuntimeR27.this){
+                            if(evo==null&&evoCache==selectedCache&&!stoppedR341)evo=committed;
+                        }
+                    }
+                }finally{if(restoredObserverBoundaryR31&&evo!=committed)committed.close();}
                 return ResearchPoolR27.Outcome.progress(calculations.prepared(),expectedEvolutionCursor.generation*10+stepBefore);
             }finally{loop.evaluations=null;}
             ResearchWriteQueueR27.Batch b = sink.batch;

@@ -84,17 +84,17 @@ public final class BirthGateR27 {
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
         long state = 160L;
-        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
+        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
         // Measure time spent evaluating the policy. The worker yields its permit entirely during a
         // scheduled pause. Real delays while the evaluation is running still count against the limit.
         BudgetTokenSU1 budget = ExecutionBudgetR26.current();
-        long started = budget == null ? System.nanoTime() : budget.activeNanos();
+        long started = budget == null ? CooperativeContinuationR26.computeClockR24() : budget.activeNanos();
         PolicyAstR27.ScopedScoresR31 s;
         try { s = PolicyAstR27.evalLabeledR24(ast, cache, spec.position, cache.data.draws, probeTo); }
         catch (RuntimeException e) { propagateRuntimeDependencyR31(e);return reject(Reason.RANGE, "EVAL:" + e.getClass().getSimpleName() + ":" + e.getMessage()); }
         try(PolicyAstR27.ScopedScoresR31 scoped=s){
-        long finished = budget == null ? System.nanoTime() : budget.activeNanos();
+        long finished = budget == null ? CooperativeContinuationR26.computeClockR24() : budget.activeNanos();
         double perPeriodMs = (finished - started) / 1e6 / Math.max(1, cache.data.size());
         if (perPeriodMs > costLimitMs) return reject(Reason.COST, "predictMsPerPeriod=" + perPeriodMs);
         ReplayEvaluatorR27.Trace tr = ReplayEvaluatorR27.runBirthProbeR341(spec, s, cache.data, probeFrom, probeTo);

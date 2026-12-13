@@ -156,7 +156,7 @@ public final class ReplayEvaluatorR27 {
     private static Trace run(PolicySpecR27 spec, double[] scores, ReplayDatasetR27 data, int[][] labels, double temperature, int from, int to,boolean capture) {
         checkEvolutionRangeR30(to);
         // A plain array does not bind the labels which trained the two branches.
-        if (BranchUpdateR24.present(spec.ast)) {
+        if (BranchUpdateR24.present(spec.ast)||PermutationLearnerR24.present(spec.ast)) {
             try (FeatureCacheR27 f = new FeatureCacheR27(data);
                  PolicyAstR27.ScopedScoresR31 in = PolicyAstR27.evalLabeledR24(spec.ast, f, spec.position, labels, to)) {
                 return runInputR31(spec, in, data, labels, temperature, from, to, capture);

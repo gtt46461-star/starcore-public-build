@@ -25,7 +25,7 @@ public final class EvalContextR27 implements AutoCloseable {
 
     public double[] scores(PolicySpecR27 s) {
         // Unlike stationary scores, these depend on labels and on the permitted endpoint.
-        if (BranchUpdateR24.present(s.ast)) {
+        if (BranchUpdateR24.present(s.ast)||PermutationLearnerR24.present(s.ast)) {
             try (PolicyAstR27.ScopedScoresR31 input = borrowScoresR24(s, split.selectTo)) {
                 return input.copyForPublicCaller();
             }
