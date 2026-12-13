@@ -50,6 +50,12 @@ final class ResearchWorkbenchRepositoryR30R1 {
 
         Panel read(ResearchGraphSpecsR30R1.Spec spec, CancellationSignal cancel) {
             try {
+                if(OriginalResearchR24.supports(spec.id)){
+                    if(cancel!=null)cancel.throwIfCanceled();
+                    Map<String,Object> source=new OriginalResearchR24.Reader(db,spec.id,"","R11".equals(spec.id)?8:3).read(0);
+                    if(cancel!=null)cancel.throwIfCanceled();
+                    return originalPanel(spec,source);
+                }
                 if (frameIds == null) frameIds = pin(cancel);
                 String frame = frameIds.get(spec.id);
                 Map<String,Object> head=heads.read(spec,cancel);
@@ -121,6 +127,23 @@ final class ResearchWorkbenchRepositoryR30R1 {
             }
             return panel;
         }
+    }
+
+    static Panel originalPanel(ResearchGraphSpecsR30R1.Spec s,Map<String,Object> frame){
+        String role="R11".equals(s.id)?"历史确认":"R14".equals(s.id)?"模型观察":"授权交易核对";
+        String table="R11".equals(s.id)?"r30_frozen_confirm / r30_confirm_trace":
+                "R14".equals(s.id)?"r34_atomnet_optimizer_step / r30_model_call":"r30r1_proposal / r974_exact_real_receipt";
+        Panel base=panel(s,frame,"逐行见原始记录",role,-1,String.valueOf(frame.get("snapshot")));
+        String label="R11".equals(s.id)?"确认任务":"R14".equals(s.id)?"调用机会":"提案路径";
+        if(frame.get("recomputed")!=null)label="历史配对";
+        if(frame.get("publishedSteps")!=null&&!frame.containsKey("callAttempts"))label="训练步";
+        String window=label+" "+frame.get("totalRows")+" 条 · 第 "+frame.get("page")+" / "+frame.get("pageCount")+" 页";
+        if(frame.containsKey("callAttempts"))window+=" · 本页回读 "+frame.get("pageReadBack")+" / "+frame.get("pageRows");
+        if(frame.containsKey("distinctReceiptTrades"))window+=" · 交易原件 "+
+                (frame.get("distinctReceiptTrades")==null?"缺源":frame.get("distinctReceiptTrades"));
+        return new Panel(base.page,base.title,base.kind,table,window,
+                "原表只读 · "+role+"。各页使用同一读取连接。\n"+base.note,
+                base.status,base.points,base.edges,base.refs,base.series);
     }
 
     private static String sourceNote(Map<String,Object> head){

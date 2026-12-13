@@ -7,6 +7,8 @@ import android.os.*;
 import android.widget.*;
 import com.ethk3.novaonepro.r952.ResearchChartViewR82;
 import java.io.File;
+import com.ethk3.novaonepro.strategyv2.OriginalResearchR24;
+import com.ethk3.novaonepro.strategyv2.ResearchGraphSpecsR30R1;
 import java.util.*;
 import java.util.concurrent.*;
 import static com.ethk3.novaonepro.ResearchVisualDataR82.*;
@@ -15,6 +17,7 @@ import static com.ethk3.novaonepro.ResearchVisualDataR82.*;
 @android.annotation.SuppressLint("SetTextI18n")
 public final class ResearchWorkbenchActivityR30R1 extends Activity {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();private final Handler ui=new Handler(Looper.getMainLooper());
+    private OriginalResearchDialogR24 originals;
     private CancellationSignal cancellation;private Future<?> future;
     private LinearLayout content;private TextView status;private long epoch;private int group;private android.app.AlertDialog details;
     TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.rgb(225,237,246));t.setPadding(16,12,16,12);return t;}
@@ -26,7 +29,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         status=text("等待读取已提交分析……",13);root.addView(status);ScrollView scroll=new ScrollView(this);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
     }
     @Override protected void onStart(){super.onStart();load();}
-    @Override protected void onStop(){cancel();if(details!=null){details.dismiss();details=null;}super.onStop();}
+    @Override protected void onStop(){cancel();if(originals!=null){originals.dismiss();originals=null;}if(details!=null){details.dismiss();details=null;}super.onStop();}
     @Override protected void onDestroy(){cancel();worker.shutdownNow();ui.removeCallbacksAndMessages(null);super.onDestroy();}
     @Override protected void onSaveInstanceState(Bundle out){out.putInt("group",group);super.onSaveInstanceState(out);}
     static String stateText(String state){if(state==null)return "状态未取得";if("READ_TIMEOUT".equals(state))return "本图读取超时，可重新选择本组重试。";if(state.startsWith("READ_ERROR"))return "读取失败，原数据保留";if(state.startsWith("WAITING"))return "等待已提交的分析产物";if(state.startsWith("BLOCKED"))return "所需源数据或依赖尚未满足";if(state.startsWith("INSUFFICIENT"))return "样本或分析证据不足";if(state.startsWith("MEASURED")||state.equals("COMMITTED"))return "已有分析记录，效果仍需独立验证";return "分析状态："+state+"；有效性另行验证";}
@@ -85,6 +88,16 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         source.setText("查看来源与分析口径");
         source.setOnClickListener(v -> showDetails(panel));
         card.addView(source);
+        if(OriginalResearchR24.supports(id)){
+            Button rows=new Button(this);rows.setText("逐页核对原始记录");
+            rows.setOnClickListener(v->{
+                for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL)if(id.equals(spec.id)){
+                    if(originals!=null)originals.dismiss();
+                    originals=new OriginalResearchDialogR24(this,spec);originals.show();break;
+                }
+            });
+            card.addView(rows);
+        }
         content.addView(card);
     }
 }

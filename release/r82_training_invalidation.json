@@ -1149,6 +1149,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "005b0173bc0551af07a5f1e2ce50a852026046bb5ecc9f06ea489ba302883de2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginalResearchDialogR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "62e0f6c69eab63c8c927e3ae858a4ba62c5e134a1809b550e10c993c3be765b2",
       "before_role": "",
       "before_sha256": "",
@@ -1689,12 +1698,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0bfe25e6f6430e3d88aafae29112758259e6853eadce42a4f8998275efd9c891",
+      "after_sha256": "a8b3ef0fcbab7c8c1102713828590d9436707e44361cb4c14d24c057c3402434",
       "before_role": "NUMERIC",
       "before_sha256": "3f6fe316df2b5dd7b314de5cceaeb52b77ef0a743141b96449c2cf8106341584",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchMainlineContributionAuditR922.java",
-      "rationale": "Require canonical wall-clock order, authoritative draw visibility, original trade time and the existing exact terminal digest before reporting settled REAL attribution.",
-      "reviewer": "STARCORE R34.2 B09 source review"
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1824,20 +1833,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3864d0a0bbf947ec978155bf85ab3104e7e6867e56bbbbc10fecc5bc53b29104",
+      "after_sha256": "283dcf912c7cfb14a8b12a105ef7923bf3ebdfae64e0d3782472d736dabd8359",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "Present chart source state per recorded panel without drawing unknown or stale series as valid current data. R344-039 use the registered research view identity and shared drawable predicate.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8c9231047e2fb16521b815499f9427f9ef6598baa76284dee5d8654f7d3fbf9",
+      "after_sha256": "a4109a29d3a4e1c067dcfc5808cd872d2a5cff6c33e0a37459c3e0dd2a2ead1f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -2688,12 +2697,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "fffa1ec53da9fe3ebae8b502bab4451247e3b1d6574dac7bc89311140601d964",
+      "after_sha256": "46a8b50701adbd6ec0bd7b51651173daca8bdae081e250ff3b4cb5b87bc66a9d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ChartGeometryR82.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3237,12 +3246,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e175e981204697f35b51003ec042e476f9292b35c3797f46ca1fa4833612cc8d",
+      "after_sha256": "b22553afb9a5cf02b4fdfa7eb1cffb76a647b37378a7ebcdfcc66c78f4ed698a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-039 share eligibility and reliability coordinates between rendering and selection.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4146,11 +4155,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "90b80d7bfff295329978aaec8e8526010270c1d29a3f6ad450a7da7f4d36ddff",
+      "after_sha256": "c5b000be6fda3ed1e36d78cf24ff3b11d345d815eadbe3d24b8d3bb1565f4ae8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
-      "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -4341,6 +4350,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmReadStoreR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e61f5b100d6d7d45851e761c8ad4020959b5d742a83538e03db4bbdaae4a617f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationReadR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4740,6 +4758,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "7ff91574317c71102c08804c4bf8b6fc0c089c40e09e024bbf2c36e45dfa1f40",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExactGraphR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "5e56dd7e6d6be8f1bb9bac79786a564a8be6c9c64d4d6e67c5b8947116486c32",
       "before_role": "",
       "before_sha256": "",
@@ -5073,12 +5100,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e145b2d70f63db742e3cc0a9b670982e5db63a1b820552792c6a5a75efd64f3b",
+      "after_sha256": "1d9122624cefc2a81662750a76332ca6e96388ab0425922f77a3abe4897238cb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "Read back the original storage key and packet scope, quarantine mismatched originals without allowing another confirmation look.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6072,12 +6099,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a77ca1a0549cc426df1e4403e00367592b2320470e054aaebcebe378d539ccc",
+      "after_sha256": "c23c19e93396126d680e817a39757419b260ddf9ac66ac6c7142940b5ba4bc47",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
-      "rationale": "R34-B09 execute on the chosen immutable weights and only on the visible archived pre-draw context",
-      "reviewer": "R34 B09"
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6095,6 +6122,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralFamilyR26.java",
       "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5bd403b8c64944a061488595abfc1433a6d8feeb07c4aa2488f49fb7a2c743c8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralReadR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6195,6 +6231,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OptimizerStateSU1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b7ef02c5a2d953321b6e6f069d9db0437c6038ac603d2b98313c14f3d5e04f05",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7134,11 +7179,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fef8bd40cc3c4f12232e85b4f7dff70d5cd50b3a57fa42452b0ea329438b0509",
+      "after_sha256": "d0b5d10e3564b2fe73d416b9450a19d693c23215bb0c2a321ec10f172f0cffec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -7161,11 +7206,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f2602bb13cab89f01b86c4a7532493a0148cd15afc54600a4935d7375f1302b",
+      "after_sha256": "85b1d02d101d3938e54bf92bcf272483e49f793c5fad0160b96d23aa37b923ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchProvenanceGraphR30R1.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -8330,7 +8375,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "192a37bf4f8b8b057e3220dc61ad1bde618ca5d2b1bb6a7202a2eacab755e53d",
+  "current_controlled_roles_sha256": "1716827fb1bea2c87b3b065506c8c10c39e53659648e7008022268f4be1b817c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12616,11 +12661,41 @@
       "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginalResearchDialogR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationReadR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExactGraphR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralReadR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
+      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8700aacf27f13c98ac8c1fe6cfb2af85a7d8675b9d4f42fbc8a0e84edd6ea811",
+  "reviewed_input_provenance_sha256": "26f355e7f558f6edda50cd5a5fee9422b4511f173b985d086fe2b09169e0daaf",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

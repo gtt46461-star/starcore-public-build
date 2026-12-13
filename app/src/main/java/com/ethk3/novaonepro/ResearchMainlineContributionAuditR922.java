@@ -93,10 +93,35 @@ public final class ResearchMainlineContributionAuditR922 {
 
     /** Resolve original rank, canonical authorization and real settlement identities. */
     public static List<Map<String,Object>> exactRealAttributionR34(SQLiteDatabase db,int limit){
+        return attribution(db,Math.max(1,Math.min(100,limit)),null);
+    }
+
+    /** Look up exactly the issue keys selected on this page, never the most recent trade for a policy. */
+    public static Map<String,Map<String,Object>> exactAtTargetsR24(SQLiteDatabase db,java.util.Set<String> issues){
+        if(issues==null||issues.size()>80)throw new IllegalArgumentException("R24_ATTRIBUTION_LIMIT");
+        Map<String,Map<String,Object>> result=new LinkedHashMap<>();
+        if(issues.isEmpty())return result;
+        for(String issue:issues)if(!TargetIssueResolver.isValid(issue))throw new IllegalArgumentException("R24_ATTRIBUTION_ISSUE");
+        for(Map<String,Object> row:attribution(db,issues.size()+1,issues)){
+            String key=(String)row.get("targetIssue");
+            if(!issues.contains(key)||result.put(key,row)!=null)
+                throw new IllegalStateException("R24_ATTRIBUTION_AMBIGUOUS");
+        }
+        return result;
+    }
+
+    private static List<Map<String,Object>> attribution(SQLiteDatabase db,int limit,java.util.Set<String> issues){
         List<Map<String,Object>> results=new ArrayList<>();
+        List<String> args=new ArrayList<>();args.add(V51Repository.GAME_CODE);
+        String where="";
+        if(issues!=null){
+            where=" AND e.target_issue IN("+String.join(",",java.util.Collections.nCopies(issues.size(),"?"))+")";
+            args.addAll(issues);
+        }
+        args.add(Integer.toString(limit));
         String sql="SELECT e.target_issue,e.candidate_id,e.model_hash,e.certificate_hash,e.proof_hash,e.authorization_hash,"
             +"t._id,s.record_hash,t.settled,t.actual_number,t.hit,t.pnl,t.result,s.settlement_hash,q.draw_hash,q.settlement_hash,"
-            +"s.commit_at,d.open_time,d.first_seen_at,t.settled_at,t.settle_time"
+            +"s.commit_at,d.open_time,d.first_seen_at,t.settled_at,t.settle_time,t.position,t.n1,t.n2,t.n3,e.action_hash"
             +" FROM r974_exact_real_receipt e JOIN "+DbHelper.TABLE_TRADES+" t"
             +" ON t._id=e.trade_id AND t.target_issue=e.target_issue AND t.authorization_id=e.authorization_hash"
             +" JOIN "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" s ON s.target_issue=e.target_issue AND s.authorization_hash=e.authorization_hash"
@@ -107,8 +132,8 @@ public final class ResearchMainlineContributionAuditR922 {
             +" LEFT JOIN draws d ON d.issue=e.target_issue AND d.dirty=0"
             +" WHERE s.game_code=? AND s.pre_draw_frozen=1 AND s.decision_action='BET' AND t.action='BET' AND t.stat_scope='REAL_TRADE'"
             +" AND t.position=s.position AND t.n1=s.n1 AND t.n2=s.n2 AND t.n3=s.n3 AND r.applied=1"
-            +" ORDER BY e.target_issue DESC LIMIT ?";
-        try(Cursor c=BudgetedQueryR927.query(db,sql,new String[]{V51Repository.GAME_CODE,Integer.toString(Math.max(1,Math.min(100,limit)))})){
+            +where+" ORDER BY e.target_issue DESC,e.trade_id DESC LIMIT ?";
+        try(Cursor c=BudgetedQueryR927.query(db,sql,args.toArray(new String[0]))){
             while(c.moveToNext()){
                 Map<String,Object> row=new LinkedHashMap<>();
                 row.put("targetIssue",c.getString(0));row.put("policy",c.getString(1));row.put("modelHash",c.getString(2));
@@ -125,7 +150,13 @@ public final class ResearchMainlineContributionAuditR922 {
                 row.put("frozenCommitWallMs",committed>0?committed:null);
                 row.put("drawFirstSeenWallMs",firstSeen>0?firstSeen:null);
                 row.put("tradeSettledWallMs",settledAt>0?settledAt:null);
-                if(settled){row.put("hit",c.getInt(10));row.put("pnl",c.getDouble(11));row.put("settlementHash",c.getString(15));}
+                row.put("position",c.getInt(21));row.put("numbers",java.util.Arrays.asList(c.getInt(22),c.getInt(23),c.getInt(24)));
+                row.put("actionHash",c.getString(25));
+                if(settled){
+                    row.put("actualNumber",c.getInt(9));row.put("hit",c.getInt(10));
+                    row.put("pnl",c.isNull(11)||!Double.isFinite(c.getDouble(11))?null:c.getDouble(11));
+                    row.put("settlementHash",c.getString(15));
+                }
                 results.add(row);
             }
         }

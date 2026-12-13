@@ -85,11 +85,18 @@ public final class CheckpointArtifactsR26 {
     /** Versioned references resolve at the actual consumer. Legacy inline codec bytes remain unchanged.
      * Never infer a snapshot's checkpoint directory or create an absent directory while reading. */
     public static byte[] resolveSerializedR31(SQLiteDatabase db,byte[] value){
+        return serialized(db,value,true);
+    }
+    /** Original chart readers have no recovery authority, even on a worker handle. */
+    static byte[] readOnlyOriginalR24(SQLiteDatabase db,byte[] value){
+        return serialized(db,value,false);
+    }
+    private static byte[] serialized(SQLiteDatabase db,byte[] value,boolean recovery){
         if(!reference(value))return value;
         try{CheckpointArtifactsR26 files=forDatabaseR31(db);long rootLength=ColdCheckpointR324.rawSize(files.root,referenceHash(value));try(MemoryBudgetR31.Lease rootRead=readReservationR31("root-read",2*rootLength+65536)){byte[] root=files.resolve(value);if(!ChunkedCheckpointR26.isManifest(root))return root;
             long raw;try(DataInputStream header=new DataInputStream(new ByteArrayInputStream(root))){header.readInt();raw=header.readLong();}if(raw<1||raw>64L<<20)throw new IOException("R31_ARTIFACT_SERIALIZED_BOUND");
             try(MemoryBudgetR31.Lease read=readReservationR31("serialized-read",3*raw+3L*262144+65536);InputStream input=ChunkedCheckpointR26.open(root,files.readStore());ByteArrayOutputStream bytes=new ByteArrayOutputStream((int)raw)){byte[] buffer=new byte[32768];int n;while((n=input.read(buffer))!=-1){if((long)bytes.size()+n>raw)throw new IOException("R31_ARTIFACT_SERIALIZED_BOUND");bytes.write(buffer,0,n);}return bytes.toByteArray();}}
-        }catch(IOException failure){if(!(failure instanceof InterruptedIOException)&&!db.isReadOnly())CheckpointRecoveryR335.request(referenceHash(value),CheckpointRecoveryR335.currentOwner());String m=String.valueOf(failure.getMessage());throw new ArtifactReadR31(failure instanceof FileNotFoundException||m.contains("MISSING")||m.contains("NOT_REGISTERED")?"DEPENDENCY":"INTEGRITY",failure);}
+        }catch(IOException failure){if(recovery&&!(failure instanceof InterruptedIOException)&&!db.isReadOnly())CheckpointRecoveryR335.request(referenceHash(value),CheckpointRecoveryR335.currentOwner());String m=String.valueOf(failure.getMessage());throw new ArtifactReadR31(failure instanceof FileNotFoundException||m.contains("MISSING")||m.contains("NOT_REGISTERED")?"DEPENDENCY":"INTEGRITY",failure);}
     }
     static void syncDirectory(File directory)throws IOException {
         java.io.FileDescriptor fd=null;

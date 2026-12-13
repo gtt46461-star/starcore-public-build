@@ -7573,6 +7573,26 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixFreezeR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginalResearchDialogR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationReadR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExactGraphR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralReadR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

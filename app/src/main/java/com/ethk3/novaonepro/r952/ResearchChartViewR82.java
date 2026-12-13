@@ -51,7 +51,44 @@ public final class ResearchChartViewR82 extends View {
  private void legend(Canvas c,String[] names,int[] colors){float x=dp(56);for(int i=0;i<names.length;i++){pen.setColor(colors[i%colors.length]);c.drawRect(x,dp(10),x+dp(10),dp(20),pen);text(c,names[i],x+dp(13),dp(19),muted,10);pen.setTextSize(dp(10));x+=dp(20)+pen.measureText(names[i]);if(x>getWidth()-dp(40))break;}}
 
  private void heat(Canvas c){if(!panel.matrixRows.isEmpty()&&!panel.matrixColumns.isEmpty()){float left=dp(110),top=dp(44),size=Math.min((getWidth()-left-dp(18))/panel.matrixColumns.size(),dp(26));double[] values=new double[panel.points.size()];for(int i=0;i<values.length;i++)values[i]=panel.points.get(i).value;double[] range=ChartGeometryR82.range(values);for(int row=0;row<panel.matrixRows.size();row++){text(c,brief(panel.matrixRows.get(row),17),dp(3),top+(row+.7f)*size,muted,9);for(int col=0;col<panel.matrixColumns.size();col++){double v=values[row*panel.matrixColumns.size()+col];float level=finite(v)?(float)((v-range[0])/(range[1]-range[0])):0;pen.setColor(finite(v)?Color.rgb((int)(32+30*level),(int)(70+130*level),(int)(105+125*level)):Color.rgb(47,52,62));c.drawRect(left+col*size,top+row*size,left+(col+1)*size-dp(1),top+(row+1)*size-dp(1),pen);if(finite(v))drawnDataElements++;}}for(int col=0;col<panel.matrixColumns.size();col++)text(c,brief(panel.matrixColumns.get(col),8),left+col*size,top-dp(8),muted,9);text(c,"灰格=未知；点格查看原对象、支持期和区间",dp(8),getHeight()-dp(14),muted,11);return;}float size=Math.min((getWidth()-dp(32))/10f,dp(26));double[] values=new double[panel.points.size()];for(int i=0;i<values.length;i++)values[i]=panel.points.get(i).value;double[] r=ChartGeometryR82.range(values);for(int i=0;i<values.length;i++){double v=values[i];float x=dp(16)+(i%10)*size,y=dp(20)+(i/10)*size,level=finite(v)?(float)((v-r[0])/(r[1]-r[0])):0;pen.setColor(finite(v)?Color.rgb((int)(32+30*level),(int)(70+130*level),(int)(105+125*level)):Color.rgb(47,52,62));c.drawRect(x,y,x+size-dp(1),y+size-dp(1),pen);if(finite(v))drawnDataElements++;}text(c,"灰格=未知；色阶按当前面板范围",dp(16),getHeight()-dp(14),muted,11);}
- private void graph(Canvas c){List<String> names=new ArrayList<>();for(Point p:panel.points)names.add(p.label);nodes.clear();nodes.putAll(panel.source.startsWith("r30r1_research_measure/")?ChartGeometryR82.researchGraph(names,getWidth(),getHeight()):ChartGeometryR82.graph(names,getWidth(),getHeight()));pen.setStrokeWidth(dp(1));for(Edge e:panel.edges){float[] f=nodes.get(e.from),t=nodes.get(e.to);if(f==null||t==null)continue;boolean solid=!panel.title.contains("谱系")||e.label.startsWith("VERIFIED");pen.setPathEffect(solid?null:new android.graphics.DashPathEffect(new float[]{dp(4),dp(4)},0));pen.setColor(solid?Color.rgb(84,218,172):Color.rgb(73,113,155));c.drawLine(f[0],f[1],t[0],t[1],pen);drawnDataElements++;pen.setPathEffect(null);double a=Math.atan2(t[1]-f[1],t[0]-f[0]);float x=t[0]-(float)Math.cos(a)*dp(7),y=t[1]-(float)Math.sin(a)*dp(7);for(double da:new double[]{-.45,.45})c.drawLine(x,y,x-(float)Math.cos(a+da)*dp(7),y-(float)Math.sin(a+da)*dp(7),pen);}for(Map.Entry<String,float[]> e:nodes.entrySet()){float[] p=e.getValue();pen.setColor(green);c.drawCircle(p[0],p[1],dp(5),pen);drawnDataElements++;text(c,brief(e.getKey(),10),Math.max(dp(4),Math.min(getWidth()-dp(92),p[0]+dp(7))),p[1],muted,10);}}
+ private boolean originalPathsR24(){
+  return "research-workbench".equals(panel.page)&&(panel.source.startsWith("r34_atomnet_optimizer_step /")
+          ||panel.source.startsWith("r30r1_proposal /"));
+ }
+ private void originalPathsR24(Canvas c,List<String> names){
+  nodes.putAll(ChartGeometryR82.originalPaths(names,getWidth(),getHeight()));
+  int columns=1;
+  for(Point point:panel.points){
+   if(point.label.startsWith("2 "))columns=Math.max(columns,2);
+   if(point.label.startsWith("3 "))columns=3;
+  }
+  int maxText=Math.max(1,getWidth()/columns-dp(12));
+  pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(1.3f));
+  for(Edge edge:panel.edges){
+   float[] a=nodes.get(edge.from),b=nodes.get(edge.to);
+   if(a==null||b==null)continue;
+   pen.setColor(Color.rgb(83,158,177));float x=b[0],end=b[1]-dp(14);
+   c.drawLine(a[0],a[1]+dp(14),x,end,pen);
+   c.drawLine(x,end,x-dp(3),end-dp(4),pen);c.drawLine(x,end,x+dp(3),end-dp(4),pen);
+   drawnDataElements++;
+  }
+  pen.setTextSize(dp(11));
+  for(Point point:panel.points){
+   float[] xy=nodes.get(point.label);if(xy==null)continue;
+   boolean waiting=point.label.contains("缺")||point.label.contains("待")||point.label.contains("未验证")
+           ||point.label.contains("观察结算")&&!finite(point.value);
+   int tone=waiting?Color.rgb(244,189,106):green;
+   float x=xy[0],y=xy[1],half=maxText*.5f;
+   pen.setStyle(Paint.Style.FILL);pen.setColor(waiting?Color.rgb(64,49,39):Color.rgb(23,58,70));
+   c.drawRoundRect(x-half,y-dp(13),x+half,y+dp(13),dp(5),dp(5),pen);
+   String label=point.label.replace("REAL","正式");
+   if(pen.measureText(label)>maxText-dp(4))
+    label=label.substring(0,pen.breakText(label,true,Math.max(0,maxText-dp(16)),null))+"…";
+   text(c,label,x-pen.measureText(label)*.5f,y+dp(4),tone,11);
+   drawnDataElements++;
+  }
+ }
+ private void graph(Canvas c){List<String> names=new ArrayList<>();for(Point p:panel.points)names.add(p.label);nodes.clear();if(originalPathsR24()){originalPathsR24(c,names);return;}nodes.putAll(panel.source.startsWith("r30r1_research_measure/")?ChartGeometryR82.researchGraph(names,getWidth(),getHeight()):ChartGeometryR82.graph(names,getWidth(),getHeight()));pen.setStrokeWidth(dp(1));for(Edge e:panel.edges){float[] f=nodes.get(e.from),t=nodes.get(e.to);if(f==null||t==null)continue;boolean solid=!panel.title.contains("谱系")||e.label.startsWith("VERIFIED");pen.setPathEffect(solid?null:new android.graphics.DashPathEffect(new float[]{dp(4),dp(4)},0));pen.setColor(solid?Color.rgb(84,218,172):Color.rgb(73,113,155));c.drawLine(f[0],f[1],t[0],t[1],pen);drawnDataElements++;pen.setPathEffect(null);double a=Math.atan2(t[1]-f[1],t[0]-f[0]);float x=t[0]-(float)Math.cos(a)*dp(7),y=t[1]-(float)Math.sin(a)*dp(7);for(double da:new double[]{-.45,.45})c.drawLine(x,y,x-(float)Math.cos(a+da)*dp(7),y-(float)Math.sin(a+da)*dp(7),pen);}for(Map.Entry<String,float[]> e:nodes.entrySet()){float[] p=e.getValue();pen.setColor(green);c.drawCircle(p[0],p[1],dp(5),pen);drawnDataElements++;text(c,brief(e.getKey(),10),Math.max(dp(4),Math.min(getWidth()-dp(92),p[0]+dp(7))),p[1],muted,10);}}
  @Override public boolean onTouchEvent(MotionEvent e){if(e.getAction()!=MotionEvent.ACTION_UP)return true;try{select(e);}catch(RuntimeException failure){return true;}return performClick();}
  private void select(MotionEvent e){if(panel.points.isEmpty())return;if(panel.kind.equals("GRAPH")){double best=Double.POSITIVE_INFINITY;for(int i=0;i<panel.points.size();i++){float[] xy=nodes.get(panel.points.get(i).label);if(xy==null)continue;double d=Math.pow(e.getX()-xy[0],2)+Math.pow(e.getY()-xy[1],2);if(d<best){best=d;selected=i;}}}else if(panel.kind.equals("HEATMAP")&&!panel.matrixRows.isEmpty()){float left=dp(110),top=dp(44),size=Math.min((getWidth()-left-dp(18))/panel.matrixColumns.size(),dp(26));int col=Math.max(0,Math.min(panel.matrixColumns.size()-1,(int)((e.getX()-left)/size))),row=Math.max(0,Math.min(panel.matrixRows.size()-1,(int)((e.getY()-top)/size)));selected=row*panel.matrixColumns.size()+col;}else if(panel.kind.equals("HEATMAP")){float size=Math.min((getWidth()-dp(32))/10f,dp(26));int col=Math.max(0,Math.min(9,(int)((e.getX()-dp(16))/size))),row=Math.max(0,(int)((e.getY()-dp(20))/size));selected=Math.min(panel.points.size()-1,row*10+col);}else if(panel.kind.equals("RELIABILITY")){double best=Double.POSITIVE_INFINITY;for(int i=0;i<panel.points.size();i++){double x=Panel.reliabilityPrediction(panel.points.get(i)),d=Math.abs(e.getX()-(dp(56)+x*(getWidth()-dp(74))));if(finite(x)&&d<best){best=d;selected=i;}}}else selected=ChartGeometryR82.nearest(e.getX(),panel.points.size(),dp(56),getWidth()-dp(18));}
  @Override public boolean performClick(){super.performClick();try{if(getWindowToken()!=null)details();}catch(RuntimeException failure){/* BadToken/stale window: no dialog */}return true;}

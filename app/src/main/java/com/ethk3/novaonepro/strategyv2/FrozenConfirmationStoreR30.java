@@ -77,7 +77,13 @@ public final class FrozenConfirmationStoreR30 {
         }
     }
     /** A process may restart after draws have advanced. Confirmation uses the exact committed snapshot. */
-    @SuppressWarnings("unchecked") public static EvalContextR27 context(SQLiteDatabase ro, FrozenConfirmationR30.Task task) {
+    public static EvalContextR27 context(SQLiteDatabase ro, FrozenConfirmationR30.Task task) {
+        ReplayDatasetR27 data=originalDataset(ro,task);
+        FeatureCacheR27 cache=new FeatureCacheR27(data);ModelSurfaceStoreR30.bindHistorical(ro,cache);
+        return new EvalContextR27(cache,SplitR27.of(data,null),null);
+    }
+
+    @SuppressWarnings("unchecked") static ReplayDatasetR27 originalDataset(SQLiteDatabase ro, FrozenConfirmationR30.Task task) {
         try (Cursor c = ro.rawQuery("SELECT payload,payload_hash FROM r30_confirm_dataset WHERE dataset_hash=?",new String[]{task.datasetHash})) {
             if (!c.moveToFirst()) throw new IllegalStateException("R30_CONFIRM_DATASET_MISSING");
             byte[] payload = c.getBlob(0);
@@ -92,12 +98,11 @@ public final class FrozenConfirmationStoreR30 {
                     data=ReplayDatasetR27.of(rows);
                 }
                 if (!data.datasetHash.equals(task.datasetHash)) throw new IllegalStateException("R30_CONFIRM_DATASET_CONTENT_MISMATCH");
-                FeatureCacheR27 cache=new FeatureCacheR27(data);ModelSurfaceStoreR30.bindHistorical(ro,cache);
-                return new EvalContextR27(cache,SplitR27.of(data,null),null);
+                return data;
             } catch (java.io.IOException e) { throw new IllegalStateException("R30_CONFIRM_DATASET_CORRUPT",e); }
         }
     }
-    private static byte[] datasetBytes(ReplayDatasetR27 data) {
+    static byte[] datasetBytes(ReplayDatasetR27 data) {
         List<Object> rows = new ArrayList<>();
         for(int t=0;t<data.size();t++) { List<Object> row=new ArrayList<>();row.add(data.issues[t]);row.add(data.ordinals[t]);for(int n:data.draws[t])row.add((long)n);rows.add(row); }
         try (ByteArrayOutputStream out=new ByteArrayOutputStream()) {
@@ -105,7 +110,7 @@ public final class FrozenConfirmationStoreR30 {
             return out.toByteArray();
         } catch(java.io.IOException e) { throw new IllegalStateException("R30_CONFIRM_DATASET_ENCODE",e); }
     }
-    private static String hexHash(byte[] bytes) {
+    static String hexHash(byte[] bytes) {
         try { byte[] hash=java.security.MessageDigest.getInstance("SHA-256").digest(bytes);StringBuilder b=new StringBuilder();for(byte v:hash)b.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return b.toString(); }
         catch(java.security.NoSuchAlgorithmException e) { throw new AssertionError(e); }
     }
@@ -246,8 +251,11 @@ public final class FrozenConfirmationStoreR30 {
                 (long)trace.k3[t*3],(long)trace.k3[t*3+1],(long)trace.k3[t*3+2]));
         m.put("rows",rows); return JsonR27.write(m);
     }
-    @SuppressWarnings("unchecked") private static ReplayEvaluatorR27.Trace decode(String text) {
+    private static ReplayEvaluatorR27.Trace decode(String text) { return decode(text,-1); }
+    @SuppressWarnings("unchecked") static ReplayEvaluatorR27.Trace decode(String text,int expectedRows) {
         Map<String,Object> m = (Map<String,Object>)JsonR27.parse(text);
+        if(expectedRows>=0&&(JsonR27.num(m.get("n"))!=expectedRows||JsonR27.num(m.get("from"))<0
+                ||JsonR27.num(m.get("to"))>expectedRows))throw new IllegalArgumentException("R11_TRACE_SIZE");
         ReplayEvaluatorR27.Trace trace = new ReplayEvaluatorR27.Trace((int)JsonR27.num(m.get("n")),(int)JsonR27.num(m.get("from")),(int)JsonR27.num(m.get("to")),(int)JsonR27.num(m.get("position")),JsonR27.num(m.get("temperature")));
         List<Object> rows = (List<Object>)m.get("rows");
         if (rows.size() != trace.to - trace.from) throw new IllegalStateException("R30_CONFIRM_TRACE_ROWS");

@@ -90,7 +90,7 @@ public final class R344SettlementProjectionTest {
                 + sha("R36_REAL|42|" + draw + "|" + actual + "|" + hit) + "|COMPLETED");
     }
 
-    private static void prepareRows(SQLiteDatabase db) {
+    static void prepareRows(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE r974_exact_real_receipt(target_issue,candidate_id,model_hash,certificate_hash,proof_hash,authorization_hash,trade_id,action_hash)");
         db.execSQL("CREATE TABLE " + TRADE + "(_id,target_issue,authorization_id,settled,actual_number,hit,pnl,result,settled_at,settle_time,action,stat_scope,position,n1,n2,n3)");
         db.execSQL("CREATE TABLE " + SHADOW + "(target_issue,authorization_hash,bundle_hash,contract_hash,record_hash,settlement_hash,commit_at,game_code,pre_draw_frozen,decision_action,position,n1,n2,n3)");

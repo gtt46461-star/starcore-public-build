@@ -22,6 +22,23 @@ public final class ModelSurfaceStoreR30 {
         final Map<Long,ModelSurfaceProviderR30.Surface> rows=new HashMap<>();final Map<Long,String> blocked=new HashMap<>();
         final Map<String,ModelSurfaceProviderR30.FrozenModelRef> models=new HashMap<>();
         void bind(FeatureCacheR27 cache){cache.bindModelSurfaces(ModelSurfaceProviderR30.source(rows,blocked));}
+
+        // Store every available live position once for the batch. A stored surface
+        // has no consumer until an actual AST access is tied to a frozen decision.
+        private java.lang.ref.WeakReference<ResearchWriteQueueR27.Batch> written;
+        private long targetWritten=Long.MIN_VALUE;
+        void preserve(ResearchWriteQueueR27.Batch batch,int row,long target){
+            if(written!=null&&written.get()==batch&&target==targetWritten)return;
+            Set<String> saved=new HashSet<>();
+            for(int pos=1;pos<=10;pos++){
+                ModelSurfaceProviderR30.Surface s=rows.get(ModelSurfaceProviderR30.key(row,pos));
+                if(s==null)continue;
+                if(s.targetOrdinal!=target||s.position!=pos||!models.containsKey(s.modelHash))
+                    throw new ModelSurfaceProviderR30.Blocked("R24_SURFACE_CROSS_TARGET");
+                surface(batch,s,saved.add(s.modelHash)?models.get(s.modelHash):null);
+            }
+            written=new java.lang.ref.WeakReference<>(batch);targetWritten=target;
+        }
     }
     static Prepared archived(SQLiteDatabase ro,ReplayDatasetR27 data){
         Prepared p=new Prepared();if(data.size()==0)return p;
@@ -80,11 +97,16 @@ public final class ModelSurfaceStoreR30 {
         return p;
     }
     static void calls(ResearchWriteQueueR27.Batch b,String policy,PolicySpecR27 spec,long target,FeatureCacheR27 cache,Prepared prepared,boolean valid,String reason){
-        int count=Integer.bitCount(spec.ast.modelPositions);if(count==0)return;Set<String> addedModels=new HashSet<>();int row=cache==null?-1:cache.data.size()-1;long now=System.currentTimeMillis();
+        int count=Integer.bitCount(spec.ast.modelPositions);if(count==0)return;int row=cache==null?-1:cache.data.size()-1;long now=System.currentTimeMillis();
         for(int pos=1;pos<=10;pos++)if((spec.ast.modelPositions&(1<<(pos-1)))!=0){
             ModelSurfaceProviderR30.Surface s=cache==null?null:cache.modelSurface(row,pos);
             if(valid&&s!=null){
-                surface(b,s,prepared==null||!addedModels.add(s.modelHash)?null:prepared.models.get(s.modelHash));
+                if(prepared==null)surface(b,s,null);
+                else{
+                    if(prepared.rows.get(ModelSurfaceProviderR30.key(row,pos))!=s)
+                        throw new ModelSurfaceProviderR30.Blocked("R24_SURFACE_CALL_DRIFT");
+                    prepared.preserve(b,row,target);
+                }
                 b.add("INSERT OR IGNORE INTO r30_model_call SELECT ?,?,?,?,?,'MATCHED','',?,?,?,frozen_at FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=? AND status='FROZEN'",
                         "MATCHED:"+policy+":"+target+":"+pos,policy,s.modelHash,target,pos,s.probabilityHash,count,now,policy,target);
             }else{

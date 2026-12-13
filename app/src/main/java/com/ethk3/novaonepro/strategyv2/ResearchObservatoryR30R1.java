@@ -95,36 +95,11 @@ public final class ResearchObservatoryR30R1 {
               q.getLong(8),(String)failure.get("inputHash"));
     }points(f).add(row);}}f.put("explorationFloor",.25);f.put("familyPermanentlyDisabled",false);
   }else if(view.equals("R11")){
-   f.put("role","CONFIRM");
-   f.put("formalReadOnly",true);
-   f.put("series",Collections.singletonList("历史CONFIRM同期父子收益"));
-   try(Cursor q=db.rawQuery("SELECT task_key,policy_hash,state,verified,registration_state,registration_experiment_id,result_json,dataset_hash FROM r30_frozen_confirm ORDER BY completed_at DESC,created_at DESC,task_key LIMIT 80",null)){
-    boolean hasPair=false;
-    while(q.moveToNext()){
-     Map<String,Object> row=confirmationPointR11(q);
-     hasPair|=row.get("value")!=null;
-     points(f).add(row);
-    }
-    if(!hasPair&&!points(f).isEmpty()){
-     f.put("status","INSUFFICIENT");
-     f.put("reason","NO_ORIGINAL_HISTORICAL_PAIRED_VALUE");
-    }
-   }
+   ConfirmationReadR24.page(db,f,null,0,10);
   }else if(view.equals("R14")){
-   f.put("role","FUTURE");f.put("formalReadOnly",true);f.put("consumption",ModelSurfaceStoreR30.report(db));
-   try(Cursor q=db.rawQuery("SELECT g.publication_id,g.source_key,g.role,g.gradient_norm,g.parameter_change,g.state_hash,p.model_hash"
-       +" FROM r34_atomnet_optimizer_step g JOIN r31_atomnet_publication p ON p.publication_id=g.publication_id"
-       +" AND p.state_hash=g.state_hash WHERE p.status='PUBLISHED' ORDER BY g.recorded_at DESC,g.publication_id LIMIT 24",null)){
-    while(q.moveToNext()){
-     Map<String,Object> row=point(q.getString(1),q.getDouble(4),1,"已提交的实际权重变化，预测消费原键见同帧 consumption");
-     row.put("publication",q.getString(0));row.put("trainingRole",q.getString(2));row.put("gradientNorm",q.getDouble(3));
-     row.put("stateHash",q.getString(5));row.put("modelHash",q.getString(6));points(f).add(row);
-    }
-   }
-   for(String table:new String[]{"r30_model_artifact","r30_model_surface","r30_model_call"})
-    points(f).add(point(table,scalar(db,"SELECT count(*) FROM "+table),-1,"历史原表保留水位；实际调用按模型与冻结果身份读取"));
+   NeuralReadR24.page(db,f,null,0,8);NeuralReadR24.steps(db,f,null,0,8,false);
+   f.put("consumption",ModelSurfaceStoreR30.report(db));
    f.put("gradientSource","r34_atomnet_optimizer_step/r31_atomnet_publication");
-   f.put("qualifyingQualityState","INDEPENDENT_FUTURE_MEASURE_REQUIRED");
   }else if(view.equals("R16")){
    List<Map<String,Object>> costs=rt==null?Collections.emptyList():rt.pool.researchCosts();
    f.put("actualTaskCpu",costs);
@@ -143,24 +118,7 @@ public final class ResearchObservatoryR30R1 {
    budgetRowsR19(f,costs,progress);
    f.put("admittedResearchChildren",scalar(db,"SELECT count(*) FROM r30r1_consume"));f.put("pendingResearchProposals",scalar(db,"SELECT count(*) FROM r30r1_proposal WHERE state='READY'"));f.put("explorationFloor",.25);
   }else if(view.equals("R18")){
-   f.put("role","FUTURE");f.put("formalReadOnly",true);
-   Map<String,Map<String,Object>> actual=new LinkedHashMap<>();
-   boolean receiptTablePresent;
-   try (Cursor schema = db.rawQuery("SELECT 1 FROM main.sqlite_master WHERE type='table' AND name=?",
-           new String[]{"r974_exact_real_receipt"})) {
-    receiptTablePresent = schema.moveToFirst();
-   }
-   if (receiptTablePresent) {
-    for (Map<String,Object> receipt : com.ethk3.novaonepro.ResearchMainlineContributionAuditR922.exactRealAttributionR34(db,80)) {
-     actual.putIfAbsent(String.valueOf(receipt.get("policy")), receipt);
-    }
-   }
-   String attributionUnavailable = receiptTablePresent
-           ? "NO_EXACT_ORIGINAL_POLICY_AUTHORIZATION_AND_SETTLEMENT_KEY" : MISSING_REAL_RECEIPT_SOURCE;
-   f.put("settlementAttributionScope", receiptTablePresent
-           ? "EXACT_REAL_DECISION_AND_AUTHORITATIVE_DRAW_READBACK" : MISSING_REAL_RECEIPT_SOURCE);
-   f.put("naturalQualityState","EVALUATE_INDEPENDENT_REGISTERED_FUTURE_RECEIPTS");
-   try(Cursor q=db.rawQuery("SELECT p.run_id,p.proposal_id,c.child_policy_hash,s.state,f.task_key,f.state,f.verified,f.registration_experiment_id,k.status,e.state FROM r30r1_proposal p LEFT JOIN r30r1_consume c ON c.proposal_id=p.proposal_id LEFT JOIN r27_policy s ON s.policy_hash=c.child_policy_hash LEFT JOIN r30_frozen_confirm f ON f.policy_hash=c.child_policy_hash LEFT JOIN r27_certificate k ON k.policy_hash=f.registration_experiment_id LEFT JOIN r27_eprocess e ON e.policy_hash=f.registration_experiment_id ORDER BY p.created_at DESC,p.proposal_id,f.task_key LIMIT 80",null)){while(q.moveToNext()){Map<String,Object> row=point(q.getString(1),q.isNull(2)?0:1,1,"逐真实外键；无child/确认/资格则链停在对应段，不能按同一期归因REAL");row.put("analysisRun",q.getString(0));row.put("proposal",q.getString(1));row.put("childHash",q.getString(2));row.put("admissionState",q.getString(3));row.put("confirmationTask",q.getString(4));row.put("confirmationState",q.getString(5));row.put("verified",q.isNull(6)?null:q.getInt(6));row.put("experiment",q.getString(7));row.put("certificateStatus",q.getString(8));row.put("sequentialState",q.getString(9));Map<String,Object> receipt=actual.get(MainlineFreezeProofR31.PREFIX+q.getString(7));row.put("realAuthorization",receipt==null?null:receipt.get("authorizationHash"));row.put("attributedRealSettlement",receipt);row.put("attributionReason",receipt==null?attributionUnavailable:"MATCHED_ORIGINAL_POLICY_MODEL_AUTHORIZATION_AND_TRADE_KEYS");points(f).add(row);}}f.put("uniqueRealOwner","DecisionGateEngine_AND_SettlementEngine");f.put("naturalQuality","NOT_PROVEN");
+   ExactGraphR24.page(db,f,null,0,10);
   }else return null;
   ResearchProvenanceGraphR30R1.project(view,f,db);
   if (points(f).isEmpty()) {
@@ -172,7 +130,7 @@ public final class ResearchObservatoryR30R1 {
   }
   return f;
  }
- private static Map<String,Object> confirmationPointR11(Cursor q){
+ static Map<String,Object> confirmationPointR11(Cursor q){
   String task=q.getString(0),child=q.getString(1),state=q.getString(2),experiment=q.getString(5),raw=q.getString(6);
   String dataset=q.getString(7);
   Map<String,Object> row=point(task,null,-1,"");
@@ -422,7 +380,9 @@ public final class ResearchObservatoryR30R1 {
    case "R09":sql="SELECT count(*)||':'||coalesce(max(rowid),0) FROM r27_expert_proposal";break;
    case "R10":sql="SELECT count(*)||':'||coalesce(max(rowid),0) FROM r27_lineage";break;
    case "R11":sql="SELECT count(*)||':'||coalesce(max(completed_at),0) FROM r30_frozen_confirm";break;
-   case "R14":sql="SELECT (SELECT count(*)||':'||coalesce(max(recorded_at),0) FROM r34_atomnet_optimizer_step)||':'||(SELECT count(*)||':'||coalesce(max(rowid),0) FROM r30_model_surface)";break;
+   case "R14":sql="SELECT (SELECT count(*)||':'||coalesce(max(recorded_at),0) FROM r34_atomnet_optimizer_step)||':'||(SELECT count(*)||':'||coalesce(max(rowid),0) FROM r30_model_surface)"
+           +"||':'||(SELECT count(*)||':'||coalesce(max(rowid),0)||':'||coalesce(max(called_at),0) FROM r30_model_call)"
+           +"||':'||(SELECT coalesce(max(settled_at),0)||':'||count(CASE WHEN hit>=0 THEN 1 END) FROM r27_live_frozen)";break;
    case "R17":sql="SELECT count(*)||':'||coalesce(max(rowid),0) FROM r30r1_research_measure WHERE kind='FAILURE_MEMORY'";break;
    default:return Arrays.asList("R01","R02","R03","R04","R05","R07","R08","R12","R13","R15").contains(view)?"DATASET_AND_POLICIES":Long.toString(Math.floorDiv(ResearchStoreR30R1.calendar(db),64));
   }
@@ -462,7 +422,8 @@ public final class ResearchObservatoryR30R1 {
     EvalContextR27 c=owned.context;long revision=owned.revision;StringBuilder ids=new StringBuilder();for(PolicySpecR27 p:owned.policies)ids.append(p.policyHash());
     Map<String,Object> formal=spec.id.equals("R18")?stored(spec.id,c,w.ro,rt):null;
     String receipts = formal == null ? sourceWatermarkR335(w.ro,spec.id)
-            : StatsR27.sha256(JsonR27.write(Arrays.asList(formal.get("settlementAttributionScope"), formal.get("sourceRecords"))));
+            : StatsR27.sha256(JsonR27.write(Arrays.asList(formal.get("settlementAttributionScope"),formal.get("totalRows"),
+                    formal.get("distinctReceiptTrades"),formal.get("sourceRecords"))));
     String students=StatsR27.sha256(ids.toString()),receipt=StatsR27.sha256(receipts);
     String identity=ResearchHeadR24.key(spec.id,c.data.datasetHash,revision,students,receipt);
     boolean decided=false;try(Cursor q=w.ro.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id=? AND key=?",new String[]{PANEL,spec.id})){decided=q.moveToFirst()&&identity.equals(q.getString(0));}
