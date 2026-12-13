@@ -50,12 +50,14 @@ public class FreezeTimingR24AndroidTest {
                 assertTrue(settle(db).isEmpty());
                 assertEquals(ok?1:0,value(db,"SELECT count(*) FROM r27_live_frozen WHERE hit>=0"));
                 assertEquals(ok?1:0,value(db,"SELECT count(*) FROM r29_freeze_verdict_r24 WHERE actual>0"));
+                long consumed=consume(db).consumed;
+                assertEquals(ok?1:0,consumed);
                 java.util.List<CalibrationRowsR27.Row> validation=new java.util.ArrayList<>();
                 LiveShadowsR27.futureCalibrationR24(db,ID,1,validation);
                 assertEquals(1,validation.size());var item=validation.get(0);
                 assertEquals(ok,item.evaluationPresent);assertEquals(ok?1:-1,item.hit);
                 if(ok){assertEquals(BASE+open,item.openTime);assertEquals(BASE+returned,item.frozenAt);}
-                assertEquals(ok?1:0,consume(db).consumed);
+                assertEquals(0,consume(db).consumed);
             }
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 assertEquals(ok,FreezeReturnR24.one(db,ID,ORD).valid());

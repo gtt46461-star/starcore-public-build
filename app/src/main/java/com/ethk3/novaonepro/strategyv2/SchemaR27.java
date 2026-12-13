@@ -142,6 +142,7 @@ public final class SchemaR27 {
         IssueTimelineR30.ensureEventSchema(db); // old physical timeline retained; event receipts use the existing cache namespace
         for (String[] c : COLUMNS) if (tableExists(db, c[0])) column(db, c[0], c[1], c[2]);
         ConfirmationQueueR24.ensure(db);
+        CalibrationVersionR24.ensure(db);
         if (tableExists(db, "r26_task")) {
             long now = System.currentTimeMillis();
             db.execSQL("UPDATE r26_task SET registered_at=? WHERE registered_at=0", new Object[] {now});

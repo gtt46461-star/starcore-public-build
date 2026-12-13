@@ -96,20 +96,36 @@ public final class CalibrationRowsR27 {
         List<Row> all=new ArrayList<>(unique.values());all.sort(java.util.Comparator.comparingLong((Row row)->row.ordinal).thenComparingInt(row->row.position));
         int totalFuture=0;for(Row row:all)if(row.source.equals("FUTURE"))totalFuture++;
         java.util.ArrayDeque<Row> prior=new java.util.ArrayDeque<>();java.util.Set<String> sources=new java.util.TreeSet<>();int cursor=0,futureSeen=0;
+        // Reuse the estimator only while the actual 120-row deque is unchanged.
+        // The last Row is a unique object after deduplication. A changed past
+        // label in another call can never hit this invocation-local cache.
+        Row fittedThrough=null;
+        double[] ab=null;double fitLow=0,fitHigh=0;String hash=null;
         for(int i=0;i<all.size();i++){
+            if((i&15)==0)CooperativeContinuationR26.poll();
             Row row=all.get(i);if(!row.source.equals("FUTURE"))continue;
             if(futureSeen++<Math.max(0,totalFuture-5000))continue;
             while(cursor<i&&all.get(cursor).ordinal<row.ordinal-EMBARGO){Row candidate=all.get(cursor++);if("REPLAY".equals(candidate.source))prior.addLast(candidate);while(prior.size()>FIT)prior.removeFirst();}
             r.fitRows=Math.max(r.fitRows,prior.size());if(prior.size()<FIT)continue;
-            List<Row> fit=new ArrayList<>(prior);long through=fit.get(fit.size()-1).ordinal;
-            if(through>=row.ordinal-EMBARGO)throw new IllegalStateException("R30_CALIBRATION_FUTURE_FIT");
-            // Canonical accumulation preserves the same likelihood while identical histograms get identical
-            // floating-point sums. Otherwise a constant 0.30 can oscillate across an ECE bin boundary.
-            List<Row> estimatorRows=new ArrayList<>(fit);estimatorRows.sort(java.util.Comparator.comparingDouble((Row q)->q.score).thenComparingInt(q->q.hit));
-            double[] ab=platt(estimatorRows);double p=sigmoid(ab[0]*row.score+ab[1]),lo=Double.POSITIVE_INFINITY,hi=Double.NEGATIVE_INFINITY;
-            StringBuilder identity=new StringBuilder("R30_ROLLING_PLATT_120_EMBARGO1|").append(Double.toHexString(ab[0])).append('|').append(Double.toHexString(ab[1]));
-            for(Row q:fit){sources.add(q.source);double fp=sigmoid(ab[0]*q.score+ab[1]);lo=Math.min(lo,fp);hi=Math.max(hi,fp);identity.append('|').append(q.ordinal).append(':').append(q.position).append(':').append(Double.toHexString(q.score)).append(':').append(q.hit);}
-            r.a=ab[0];r.b=ab[1];r.evaluations.add(new Evaluation(row,through,fit.size(),p,lo,hi,StatsR27.sha256(identity.toString())));
+            Row end=prior.getLast();
+            if(end.ordinal>=row.ordinal-EMBARGO)throw new IllegalStateException("R30_CALIBRATION_FUTURE_FIT");
+            if(fittedThrough!=end){
+                List<Row> estimatorRows=new ArrayList<>(prior);
+                estimatorRows.sort(java.util.Comparator.comparingDouble((Row q)->q.score).thenComparingInt(q->q.hit));
+                ab=platt(estimatorRows);
+                fitLow=Double.POSITIVE_INFINITY;fitHigh=Double.NEGATIVE_INFINITY;
+                StringBuilder identity=new StringBuilder("R30_ROLLING_PLATT_120_EMBARGO1|")
+                        .append(Double.toHexString(ab[0])).append('|').append(Double.toHexString(ab[1]));
+                for(Row q:prior){
+                    sources.add(q.source);
+                    double fp=sigmoid(ab[0]*q.score+ab[1]);fitLow=Math.min(fitLow,fp);fitHigh=Math.max(fitHigh,fp);
+                    identity.append('|').append(q.ordinal).append(':').append(q.position).append(':')
+                            .append(Double.toHexString(q.score)).append(':').append(q.hit);
+                }
+                hash=StatsR27.sha256(identity.toString());fittedThrough=end;
+            }
+            double p=sigmoid(ab[0]*row.score+ab[1]);
+            r.a=ab[0];r.b=ab[1];r.evaluations.add(new Evaluation(row,end.ordinal,prior.size(),p,fitLow,fitHigh,hash));
         }
         r.validationRows=r.evaluations.size();r.fitSource=String.join("+",sources);double[] p=new double[r.validationRows],raw=new double[r.validationRows];int[] y=new int[p.length];long supported=0;
         Map<Integer,List<Integer>> strata=new java.util.TreeMap<>();

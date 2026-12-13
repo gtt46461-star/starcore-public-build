@@ -54,6 +54,7 @@ public final class ResearchInputPinR30R1 {
     }
 
     private static LoadState pinSourceState(SQLiteDatabase db,String hash,boolean strict) {
+        if(CooperativeContinuationR26.installed()&&!db.inTransaction())CooperativeContinuationR26.poll();
         requireReady(db);
         return readOwnerR24(db,hash,strict,null);
     }

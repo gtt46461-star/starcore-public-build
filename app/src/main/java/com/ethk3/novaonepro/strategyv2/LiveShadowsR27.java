@@ -492,23 +492,62 @@ public final class LiveShadowsR27 {
     /** Keep all due rows in the exclusion ledger. Only the immutable live label
      * of this prediction can be a validation row, including after hot eviction. */
     static void futureCalibrationR24(SQLiteDatabase db,String policy,int position,List<CalibrationRowsR27.Row> rows){
-        try(Cursor c=db.rawQuery(FreezeReturnR24.SELECT+
-                " WHERE f.policy_hash=? ORDER BY f.target_ordinal DESC LIMIT 5000",new String[]{policy})){
+        readValidationR24(db,policy,position,ClosedSegmentR24.read(db,policy),rows,false);
+    }
+    /** The chart may show paid and unpaid forecasts. A calibrator is published
+     * only from the ordered intersection with the contiguous receipt prefix. */
+    static String readValidationR24(SQLiteDatabase db,String policy,int position,ClosedSegmentR24 paid,
+            List<CalibrationRowsR27.Row> rows,boolean publication){
+        String sql=ClosedSegmentR24.ROWS+" WHERE f.policy_hash=?";
+        String[] args={policy};
+        long expected=0;
+        if(publication){
+            if(paid==null||paid.n<=0)return null;
+            expected=Math.min(5000L,paid.n);
+            sql+=" AND f.target_ordinal BETWEEN ? AND ?";
+            args=new String[]{policy,String.valueOf(paid.through-expected+1),String.valueOf(paid.through)};
+        }
+        sql+=" ORDER BY f.target_ordinal DESC LIMIT 5000";
+        StringBuilder refs=new StringBuilder("R24_PAID_VALIDATION_1");
+        long count=0;
+        LiveInputR24 scope=publication?new LiveInputR24(db):null;
+        List<FreezeReturnR24.Fact> page=new ArrayList<>();
+        try(Cursor c=db.rawQuery(sql,args)){
             while(c.moveToNext()){
                 CooperativeContinuationR26.poll();
                 var fact=new FreezeReturnR24.Fact(c);
                 var f=fact.f;
                 boolean matched=LiveInputR24.exact(f.issue,f.ordinal)&&position==f.pos;
-                boolean legal=matched&&fact.calendar&&fact.valid()&&f.frozen;
+                boolean verified=matched&&paid!=null&&paid.matches(fact,c);
+                if(publication&&(!verified||f.ordinal!=paid.through-count))return null;
+                boolean legal=verified&&f.frozen;
                 double score=Double.NaN;
                 if(legal){
                     double[] p=StoreR27.unpack(f.raw);
                     score=p[f.a-1]+p[f.b-1]+p[f.c-1];
                 }
+                if(publication){
+                    page.add(fact);
+                    if(page.size()==32&&!currentValidationR24(db,scope,page))return null;
+                    refs.append('|').append(f.ordinal).append(':').append(fact.proof).append(':').append(fact.verdict.seal)
+                            .append(':').append(c.getString(39)).append(':').append(c.getString(44)).append(':').append(c.getLong(45));
+                }
                 rows.add(new CalibrationRowsR27.Row(f.issue,"FUTURE",legal?fact.end.wall:0,
                         legal?fact.verdict.opened:0,score,legal?f.hit:-1,position,legal,matched,f.ordinal,f.act==1));
+                count++;
             }
         }
+        if(!page.isEmpty()&&!currentValidationR24(db,scope,page))return null;
+        return count==expected?StatsR27.sha256(refs.toString()):null;
+    }
+    private static boolean currentValidationR24(SQLiteDatabase db,LiveInputR24 scope,List<FreezeReturnR24.Fact> page){
+        CooperativeContinuationR26.poll();
+        List<String> issues=new ArrayList<>();
+        for(var x:page)issues.add(x.f.issue);
+        var rows=scope.page(db,issues);
+        for(var x:page)if(!x.same(rows.get(x.f.issue)))return false;
+        page.clear();
+        return true;
     }
     static long lastCalibration;
     static ResearchPoolR27.Outcome calibrate(RuntimeR27 rt, ResearchPoolR27.Worker w) throws Exception {
@@ -519,19 +558,7 @@ public final class LiveShadowsR27 {
         int calibrationAt=Math.min(rt.calibrationIndexR30,Math.max(0,calibrationPolicies.size()-1));
         List<Shadow> calibrationSlice=calibrationPolicies.isEmpty()?java.util.Collections.emptyList():calibrationPolicies.subList(calibrationAt,calibrationAt+1);
         for (Shadow s : calibrationSlice) {
-            final long calibrationRevision=SchemaR27.liveSourceRevision(w.ro);
-            List<CalibrationRowsR27.Row> rows = new ArrayList<>();
-            ReplayEvaluatorR27.Trace tr = ctx.selectTrace(s.spec, s.tau);
-            for (int t = ctx.split.selectFrom; t < ctx.split.selectTo; t++) if (!tr.skipped[t]&&tr.act[t])
-                rows.add(new CalibrationRowsR27.Row(ctx.data.issues[t], "REPLAY", 0, 0, tr.pHit[t], tr.hit[t], s.spec.position, true, true,calibrationOrdinalR30(ctx.data.issues[t])));
-            futureCalibrationR24(w.ro,s.id,s.spec.position,rows);
-            CalibrationRowsR27.Result r = CalibrationRowsR27.fitRolling(rows);
-            if(calibrationRevision>=0)b.guardBefore(db->{if(SchemaR27.liveSourceRevision(db)!=calibrationRevision)throw new IllegalStateException("CALIBRATION_SOURCE_CHANGED");return 0;});
-            b.add("INSERT OR REPLACE INTO r27_calibration(policy_hash,method,fit_source,fit_rows,validation_rows,excluded_late,excluded_gap,a,b,ece,ece_by_stratum,state,reason,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                    s.id, r.method, r.fitSource, r.fitRows, r.validationRows, r.excludedLate, r.excludedGap, f(r.a), f(r.b), f(r.ece), JsonR27.write(r.eceByStratum), r.state, r.reason, System.currentTimeMillis());
-            Map<String,Object> quality=new LinkedHashMap<>(r.quality);quality.put("policyHash",s.id);quality.put("datasetHash",ctx.data.datasetHash);quality.put("state",r.state);quality.put("reason",r.reason);
-            List<Object> evaluations=new ArrayList<>();for(CalibrationRowsR27.Evaluation e:r.evaluations)evaluations.add(e.json());quality.put("rollingEvaluations",evaluations);
-            b.add("INSERT OR REPLACE INTO r27_chart_cache VALUES('calibration-r30',?,?,?)",s.id,JsonR27.write(quality),System.currentTimeMillis());
+            CalibrationVersionR24.append(w.ro,b,s,ctx);
             n++;
         }
         if (n > 0) RuntimeR27.submit(w, "CALIBRATION", b);

@@ -4227,12 +4227,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7cebe37ca9fcd89d0fd16482f3ef1640628e0b6e156f1a85e0c93ee2989fe0b0",
+      "after_sha256": "27121f4f829727f14d781b0110854cb141613c3666a579eb301133a15bf0056d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationRowsR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4251,6 +4251,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationSU2.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "76b2538eee70c3a3ddab52f452ce9a58a767a2dce868c7e3982921749f85bf3a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4584,6 +4593,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChunkedWriterR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "960c8485b465a359989e6bf73000557f1aede257c88bf2ba107dfac1d04a0aef",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ClosedSegmentR24.java",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6171,11 +6189,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d1e50c723cc1822d89f1efb6ba83ee3ff00a57b2aed2b78c716be372c8788164",
+      "after_sha256": "1dc22bc3a0e6ea08a3a5f59244ba63e199a52456dceb331ee00d8e8142593d32",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
       "reviewer": "Codex REV24"
     },
     {
@@ -6270,11 +6288,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8f162045627348a580080c505e09b1943f76ad23111af20b8e8bb68d0820eb8",
+      "after_sha256": "c1637a0b64357834a710ccdf0d33063042c0b06cc2c46e5d62adbedd7b2e3b74",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
       "reviewer": "Codex REV24"
     },
     {
@@ -7854,11 +7872,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6955c5e74312a3a7f608e4756f7adf54b6db499ac45743deefd015df2ad9c3a5",
+      "after_sha256": "9e3d6a05be4dabb776ee5e04bbc93b7946f0b0ccd3cfd82f8d96682f38f4d5ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
       "reviewer": "Codex REV24"
     },
     {
@@ -8106,11 +8124,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0ec5a5b4a5725483b1ecf61b94ab21bb2b54134884072e92a0f30f174fd245da",
+      "after_sha256": "7bc6587eeb3c50511aded2125e37fc7cac286abe85f260c30e6dbb5878a3c02a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
       "reviewer": "Codex REV24"
     },
     {
@@ -8151,11 +8169,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d51a7cb2a9dd99595e897a62cb5d66dd310b3ddf51fa6d2e8d06bc77599a956",
+      "after_sha256": "82f18d629b7ada12c4e8f401c313c6cc68825ca5fcc6aa6e78afd392f2178b35",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
       "reviewer": "Codex REV24"
     },
     {
@@ -9176,7 +9194,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "fc4bdc3808acbc9a153e2e31671aac1a8077911ff805c25963f5dd3ab394d22f",
+  "current_controlled_roles_sha256": "feedeacba8f804e96c14121b90b1bb7fb11e35417ec943f5e7d757094665939e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14008,11 +14026,23 @@
       "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ClosedSegmentR24.java",
+      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b5198865a451d307cd531d0c67821759fa789b00f9abfa2db68b3fc07821006a",
+  "reviewed_input_provenance_sha256": "b88a0ab7142d4b9bb61b2923d515a2af401e2f62a50bb3d74bb6fbccacd38f26",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

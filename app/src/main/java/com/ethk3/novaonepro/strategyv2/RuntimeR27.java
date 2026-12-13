@@ -531,7 +531,12 @@ public final class RuntimeR27 implements AutoCloseable {
                 try{refreshObservers(w,committed);refreshed=true;}
                 finally{if(!refreshed&&evo!=committed)committed.close();}
             }
+            // A large population can use the remainder of this compute slice.
+            // Release it before checking the source schema and the pin. The
+            // original publication checks still run under the write fence.
+            CooperativeContinuationR26.poll();
             EvolutionLoopR27 loop=committed.preparedForkR30();
+            CooperativeContinuationR26.poll();
             TypedDeliveryR24 invalidatedTransfers=null;
             if(ResearchInputPinR30R1.invalid(w.ro,loop.context().data.datasetHash)){
                 if(pendingCache==null||ResearchInputPinR30R1.invalid(w.ro,pendingCache.data.datasetHash))return ResearchPoolR27.Outcome.idle("DEPENDENCY(CORRECTED_REPLAY_DATASET)",0,-1);
