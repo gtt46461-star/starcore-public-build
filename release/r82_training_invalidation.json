@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d22cbc135c58382c021e0c393076a907123fa0971f07bdf309d2c4dcc2003c81",
+      "after_sha256": "5c43830b6b5daa872ecde49073b945b7ed222c1e550c055b684cbdd1d69d7a77",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -4389,6 +4389,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "ad80c42a0cb270569dbf5709f96f2e424700b3ec6c050b5b8d25ab74dbf945cf",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryDutyR24.java",
+      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "26b22c7deef36ba4e66c15d00027e1052b56156ac7a7cceb91960cea3a4bab28",
       "before_role": "",
       "before_sha256": "",
@@ -4506,11 +4515,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9b51af7f892384305f6d91d657e46fbc12d09ae07be67f77345872380bbb7efa",
+      "after_sha256": "f700387e2fb88191cf554d72a350485ef02b40c17bc13eee5c8de7fae5ab60f0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -5172,11 +5181,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a43f9d59dbf22a6c08699964a88688fe9c05602814fe09e17f75e29d05320c0e",
+      "after_sha256": "a9ecb3021ba056994dc06ada7c2b9f477211beffc5054a7d46855696a8f9e971",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -5874,11 +5883,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9a5e4a2cdcfb16ab9ba03e49ed4ce0cdb2f08563a7c91cab2ce0e4e29a474d17",
+      "after_sha256": "56eee9391e82ec53a1cf458312dda6cc58947fa1e0d96ac752a0786460e602e5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverResidualR24.java",
-      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -7062,11 +7071,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "824682767013f443d5a7e506c0ea1a70ca00927e7013c5da7c1f9d9379728731",
+      "after_sha256": "eaac3430d9d3355e993f969f2dda1bd8f1ecc66aae61ac9bd8486e4105d5fc60",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -8042,7 +8051,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "732a237c8628e90e700622d8de71944366573a0b5c8df3689256575455ac8089",
+  "current_controlled_roles_sha256": "e588260015d0a3b4c8ad0c487d5bd5166953e2531da3820e6bf110fa11568c26",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12196,11 +12205,17 @@
       "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryDutyR24.java",
+      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "27628c3f3e0c363b0b40619c08b9997274ea33476cebbe1b5a30cccb6b2b965e",
+  "reviewed_input_provenance_sha256": "dacba5101d9472bdd21c5cc99d279de04923e71886e3b5dfac4839aa6387719f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

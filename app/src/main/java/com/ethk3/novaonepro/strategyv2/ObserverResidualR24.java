@@ -16,17 +16,17 @@ final class ObserverResidualR24 {
     final Map<String,Object> audit=new LinkedHashMap<>();
     final String base,id;
     final int position;
-    final long end,cut;
+    final long begin,end,cut;
     private String witness;
     private PolicySpecR27 policy;
     private int[][] missed;
     private int count;
     private String negative;
-    private ObserverResidualR24(String source,int position,long through,long before){
-        base=source;id=RuntimeR27.observerId(source);this.position=position;end=through;cut=before;
+    private ObserverResidualR24(String source,int position,long start,long through,long before){
+        base=source;id=RuntimeR27.observerId(source);this.position=position;begin=start;end=through;cut=before;
         audit.put("schema",ABI);audit.put("scope","RESEARCH_OBSERVER_FIT_PREFIX");
         audit.put("owner",source);audit.put("observer",id);audit.put("position",position);
-        audit.put("through",through);audit.put("before",before);
+        audit.put("from",start);audit.put("through",through);audit.put("before",before);
     }
     private ObserverResidualR24 finish(String state){audit.put("state",state);return this;}
     String problem(){return negative;}
@@ -51,7 +51,7 @@ final class ObserverResidualR24 {
         int stop=rows[rows.length*2/3-1];
         long through=ctx.data.ordinals[stop],at=ctx.data.openTimeR31[stop+1]-LiveShadowsR27.FREEZE_MARGIN_MS;
         if(at<=0)return null;
-        return new ObserverResidualR24(source,position,through,at).collect(db,ctx,consumed);
+        return new ObserverResidualR24(source,position,ctx.data.ordinals[ctx.split.trainFrom+3],through,at).collect(db,ctx,consumed);
     }
     private static final String OWNER=
             "SELECT s.spec_json,s.temperature FROM r27_live_shadow s WHERE s.policy_hash=? AND s.base_policy=?"
@@ -62,7 +62,7 @@ final class ObserverResidualR24 {
     private static final String ORIGINAL=
             "SELECT target_ordinal,target_issue,position,frozen_at,deadline_at,settled_at,hit,n1,n2,n3,"
             +" CASE WHEN length(probabilities)=80 THEN probabilities ELSE NULL END FROM r27_live_frozen"
-            +" WHERE policy_hash=? AND target_ordinal<=? AND act=1 AND status='FROZEN'"
+            +" WHERE policy_hash=? AND target_ordinal BETWEEN ? AND ? AND act=1 AND status='FROZEN'"
             +" AND settled_at>0 AND settled_at<? ORDER BY target_ordinal DESC LIMIT "+CAP;
     private static final class Row {
         final long ordinal,frozen,deadline,settled;
@@ -83,7 +83,7 @@ final class ObserverResidualR24 {
     }
     private List<Row> rows(SQLiteDatabase db){
         List<Row> out=new ArrayList<>();
-        try(Cursor c=db.rawQuery(ORIGINAL,new String[]{id,Long.toString(end),Long.toString(cut)})){
+        try(Cursor c=db.rawQuery(ORIGINAL,new String[]{id,Long.toString(begin),Long.toString(end),Long.toString(cut)})){
             while(c.moveToNext())out.add(new Row(c));
         }
         return out;
@@ -161,6 +161,11 @@ final class ObserverResidualR24 {
         negative=SymbolicInductionR24.idea(policy.ast);
         audit.put("suppressedRelation",negative);
         return finish("INVESTIGATE_MISSES");
+    }
+    void withhold(String reason){
+        witness=null;negative=null;missed=null;count=0;
+        audit.remove("suppressedRelation");audit.remove("missedSources");
+        finish(reason);
     }
     void guard(ResearchWriteQueueR27.Batch batch){
         if(witness==null)return;

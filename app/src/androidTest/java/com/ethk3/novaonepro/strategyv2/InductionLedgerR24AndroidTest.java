@@ -23,6 +23,7 @@ public class InductionLedgerR24AndroidTest {
             if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_evolution("))db.execSQL(sql);
         db.execSQL(BehaviorSignatureR30.DDL);
         FormulaCatalogR24.install(db);
+        DiscoveryDutyR24.install(db);
     }
     private static ReplayDatasetR27 fixture(){
         ReplayDatasetR27 d=ReplayDatasetR27.synthetic(3000,2352L,null);
@@ -64,7 +65,10 @@ public class InductionLedgerR24AndroidTest {
                             loop.revalidateResearchAdmissions(db);
                             loop.bindCatalogR24(db,sink.batch);
                         }
+                        if(stage==2)loop.stageObserverLearningR24(db);
                         loop.step();
+                        if(stage==2)loop.stageResearchHypotheses(sink.batch,777L);
+                        if(stage==5)loop.registerResearchSurvivorsR24(sink.batch);
                         String bytes=loop.snapshot();
                         assertEquals(JsonR27.write(JsonR27.parse(bytes)),JsonR27.writeCursorR24(JsonR27.parseCursorR24(bytes)));
                         Map<String,Object> snapshot=asMap(JsonR27.parse(bytes));
@@ -101,6 +105,9 @@ public class InductionLedgerR24AndroidTest {
                 String saved=value(db,"SELECT spec_json FROM r27_policy WHERE policy_hash='"+policy+"'");
                 assertEquals(policy,PolicySpecR27.parse(saved).policyHash());
                 assertEquals(policy,new FormulaCatalogR24(db).program(PolicySpecR27.parse(saved)));
+                DiscoveryDutyR24 duty=DiscoveryDutyR24.oldest(db,1,0);
+                assertEquals(policy,duty.base);assertEquals(receipt.get("feedback"),duty.origin);
+                assertEquals("AWAIT_OBSERVER_ROSTER",duty.state);
                 assertEquals(new FormulaMechanismR24(PolicySpecR27.parse(saved)).strategy,
                         value(db,"SELECT strategy FROM r24_formula_catalog WHERE policy='"+policy+"'"));
                 assertEquals("64",value(db,"SELECT length(actions) FROM r24_formula_catalog WHERE policy='"+policy+"'"));

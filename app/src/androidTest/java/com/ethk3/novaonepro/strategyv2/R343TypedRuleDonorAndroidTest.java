@@ -231,9 +231,10 @@ public final class R343TypedRuleDonorAndroidTest {
                     System.out.println("R24_COOPERATIVE_SLICES "+(i+1));
                     return result;
                 }
+                if(i%100==50)System.out.println("R24_COOPERATIVE_SAMPLE "+i+" "+runner.continuation.snapshot().stack);
                 runner.claim=next;
             }
-            throw new AssertionError("R24_SLICE_PROGRESS_BOUND");
+            throw new AssertionError("R24_SLICE_PROGRESS_BOUND "+runner.continuation.snapshot().stack);
         }finally{
             if(!runner.isTerminated()){runner.close();runner.awaitTermination(5000);}
             ResearchPoolR27.clearTaskHelperCancellationR31(claim);

@@ -135,6 +135,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
         }
     }
+    @SuppressWarnings("unchecked")
+    void registerResearchSurvivorsR24(ResearchWriteQueueR27.Batch batch){
+        if(step!=6)throw new IllegalStateException("R24_DISCOVERY_RECEIPT_PHASE");
+        DiscoveryDutyR24.register(batch,(Map<String,Object>)genStats.get(InductionLedgerR24.KEY));
+        Object extra=genStats.get(DiscoveryCohortR24.KEY);
+        if(extra!=null)for(Map<String,Object> row:(List<Map<String,Object>>)extra)
+            DiscoveryDutyR24.register(batch,row);
+    }
     void commitResearchAdmissions(ResearchWriteQueueR27.Batch batch,long now){for(Pending p:pending)if(p.researchProposal!=null){
         if("BORN".equals(p.state))ResearchStoreR30R1.consume(batch,p.researchProposal,p.spec.policyHash(),generation,"ORIGINAL_BIRTH_GATE_R30_REPAIR1",now);
         else batch.add("UPDATE r30r1_proposal SET state=?,reason=? WHERE proposal_id=? AND state='READY'","RESEARCH_STALE".equals(p.state)?"STALE":"REJECTED",p.state+":"+p.reason,p.researchProposal);

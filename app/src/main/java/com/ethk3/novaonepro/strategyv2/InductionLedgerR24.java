@@ -13,13 +13,20 @@ final class InductionLedgerR24 {
     private final String[] previous=new String[10];
     private final String[] accounts=new String[10],consumed=new String[10];
     private transient ObserverResidualR24 feedback;
+    private transient DiscoveryDutyR24 obligation;
     void readObserver(android.database.sqlite.SQLiteDatabase db,EvalContextR27 c){
         int slot=axis()-1;
-        feedback=ObserverResidualR24.read(db,c,accounts[slot],slot+1,consumed[slot]);
+        obligation=DiscoveryDutyR24.oldest(db,slot+1,offset);
+        feedback=obligation==null?ObserverResidualR24.read(db,c,accounts[slot],slot+1,consumed[slot]):
+                obligation.read(db,c,next);
     }
     void bind(ResearchWriteQueueR27.Batch batch){
-        if(feedback!=null&&active()&&pending.containsKey("observation"))feedback.guard(batch);
-        feedback=null;
+        if(feedback!=null&&active()&&pending.containsKey("observation")
+                &&object(pending.get("fit")).containsKey("primaryLag")){
+            feedback.guard(batch);
+            if(obligation!=null)obligation.consume(batch,feedback,pending);
+        }
+        feedback=null;obligation=null;
     }
     private final LinkedHashSet<String> weak=new LinkedHashSet<>();
     private final LinkedHashMap<String,String> branches=new LinkedHashMap<>();
@@ -45,7 +52,7 @@ final class InductionLedgerR24 {
         // Do not erase a tried graph or give a corrected record extra
         // chances. Its pre-correction preferences cannot guide the next fit.
         Arrays.fill(exclude,0);Arrays.fill(previous,null);weak.clear();
-        feedback=null;Arrays.fill(consumed,null);Arrays.fill(accounts,null);
+        feedback=null;obligation=null;Arrays.fill(consumed,null);Arrays.fill(accounts,null);
     }
     boolean tracks(PolicySpecR27 p){
         return active()&&p!=null&&p.meta!=null&&OP.equals(p.meta.operator)
@@ -194,7 +201,9 @@ final class InductionLedgerR24 {
         verdict.put("feedback",link);
         if(ran){
             previous[seat]=link;
-            if(verdict.containsKey("readback"))consumed[seat]=(String)verdict.get("readback");
+            if(verdict.containsKey("readback")
+                    &&Objects.equals(accounts[seat],object(verdict.get("observation")).get("owner")))
+                consumed[seat]=(String)verdict.get("readback");
             if(alive&&!verdict.get("candidate").equals(accounts[seat])){
                 accounts[seat]=(String)verdict.get("candidate");
                 consumed[seat]=null;
