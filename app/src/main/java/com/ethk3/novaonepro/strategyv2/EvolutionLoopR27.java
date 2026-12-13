@@ -93,6 +93,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private transient TypedDeliveryR24 typedDeliveryR24;
     List<ResearchStoreR30R1.Ready> directedResearch=Collections.emptyList();
     private Set<String> recordedBirthCandidates = Collections.emptySet();
+    void stageObserverLearningR24(android.database.sqlite.SQLiteDatabase db){
+        if(step!=2)throw new IllegalStateException("R24_RESEARCH_READ_PHASE");
+        induction.readObserver(db,ctx);
+    }
     Set<String> admissionInputsR24(){
         Set<String> candidates = new HashSet<>();
         for (Pending candidate : pending) {
@@ -110,6 +114,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
         for(Pending p:pending)if(p.researchProposal!=null){CooperativeContinuationR26.poll();try(android.database.Cursor c=db.rawQuery("SELECT p.state,r.source_revision,r.source_commit,r.summary_json FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.proposal_id=?",new String[]{p.researchProposal})){if(!c.moveToFirst()||!"READY".equals(c.getString(0))||ResearchInputPinR30R1.invalid(db,ctx.data.datasetHash)||ResearchInputPinR30R1.revision(db,ctx.data.datasetHash)!=c.getLong(1)||!ResearchStoreR30R1.currentSource(c.getString(2),c.getString(3))){p.state="RESEARCH_STALE";p.reason="SOURCE_OR_PROPOSAL_CHANGED_BEFORE_ORIGINAL_GATE";}}}}
     void stageResearchHypotheses(ResearchWriteQueueR27.Batch b,long now){
+        induction.bind(b);
         if(researchContext==null)return;
         researchContext.appendBudgetReceipt(b,generation,ctx.data.ordinals[ctx.split.selectFrom],ctx.data.ordinals[ctx.split.selectTo-1]);
         for(Pending p:pending)if(p.researchProposal==null){

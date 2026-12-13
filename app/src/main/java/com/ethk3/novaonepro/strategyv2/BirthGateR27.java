@@ -100,6 +100,7 @@ public final class BirthGateR27 {
         ReplayEvaluatorR27.Trace tr = ReplayEvaluatorR27.runBirthProbeR341(spec, s, cache.data, probeFrom, probeTo);
         int available = 0; double[] z = new double[10], p = new double[10];
         for (int t = probeFrom; t < probeTo; t++) {
+            if((t&31)==0)CooperativeContinuationR26.poll();
             if (tr.skipped[t]) {
                 // A declared abstention has complete, checked inputs but no K3 forecast. It is not missing input.
                 if(SetIntersectionPolicyR30.exact(spec)&&t>=spec.ast.ints[1]&&cache.data.consecutive(t,spec.ast.ints[1])){

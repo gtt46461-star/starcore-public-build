@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_2", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_3", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final long SCRATCH=2L<<20;
@@ -32,8 +32,8 @@ final class SymbolicInductionR24 {
         // the full causal prefix for the input columns, all pair probes,
         // forward extensions, and a final executable readback.
         long joins=(MAX_BASE*(MAX_BASE-1)/2L+WIDTH*MAX_BASE*(terms-2))*JOIN.length;
-        return c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(terms+1L))
-                +MAX_ROWS*(joins+MAX_BASE+256);
+        return c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
+                +MAX_ROWS*(joins+MAX_BASE+256+3L*MAX_BASE*MAX_BASE);
     }
     static int[] sample(EvalContextR27 c){
         int[] row=new int[MAX_ROWS];int n=0;
@@ -93,6 +93,7 @@ final class SymbolicInductionR24 {
     private final List<Column> bases=new ArrayList<>();
     private final double[] work;
     private final List<Column> layer=new ArrayList<>();
+    private ConditionalModelTreeR24.Fit tree;
     private int tested;
     private final Set<String> discouraged;
     private final List<Map<String,Object>> path=new ArrayList<>();
@@ -112,10 +113,12 @@ final class SymbolicInductionR24 {
     }
     static Result infer(EvalContextR27 c,int target,int generation,long serial,int terms,
                         int depth,Set<String> discouraged,CreationBudgetR31 budget){
-        return infer(c,target,generation,serial,terms,depth,discouraged,budget,0);
+        return infer(c,target,generation,serial,terms,depth,discouraged,budget,0,0);
     }
     static Result infer(EvalContextR27 c,int target,int generation,long serial,int terms,
-                        int depth,Set<String> discouraged,CreationBudgetR31 budget,int excludedLag){
+                        int depth,Set<String> discouraged,CreationBudgetR31 budget,int excludedLag,int preferredLag){
+        if(preferredLag<0||preferredLag>3||preferredLag>0&&preferredLag==excludedLag)
+            throw new IllegalArgumentException("R24_REPAIR_LAG");
         if(excludedLag<0||excludedLag>3)throw new IllegalArgumentException("R24_INDUCTION_LAG");
         if(!pos(target)||terms<2||terms>MAX_TERMS||serial<0||depth<1)
             throw new IllegalArgumentException("R24_INDUCTION_INPUT");
@@ -136,11 +139,11 @@ final class SymbolicInductionR24 {
             if(!budget.reserveComparisonR24(ISLAND,units))return r.stop("INSUFFICIENT_BUDGET");
             r.paper.put("reservedCost",units);
             SymbolicInductionR24 solver=new SymbolicInductionR24(c,sample,target,generation,serial,terms,depth,discouraged,r);
-            solver.excludedLag=excludedLag;
+            solver.excludedLag=excludedLag;solver.preferredLag=preferredLag;
             return solver.search();
         }
     }
-    private int excludedLag;
+    private int excludedLag,preferredLag;
     private void atoms(){
         Channels a=new Channels(ctx,row,fit,target);
         paper.put("lagPositionCounts",Arrays.asList(a.counts));
@@ -152,6 +155,8 @@ final class SymbolicInductionR24 {
             divergence.add(gain);
             if(gain>best&&lag!=excludedLag){best=gain;base=lag;}
         }
+        paper.put("unassistedLag",base);
+        if(preferredLag!=0)base=preferredLag;
         int source=a.informative(base,false);
         paper.put("deviationFromUniformNats",divergence);
         paper.put("excludedLag",excludedLag);paper.put("primaryLag",base);
@@ -292,6 +297,11 @@ final class SymbolicInductionR24 {
      * still binds all actual source slots, signs, and executable semantics. */
     static String idea(Node n){
         if(n.leaf())return n.op;
+        if(n.op.equals("if")){
+            String a=idea(n.kids[2]),b=idea(n.kids[3]);
+            return "split("+idea(n.kids[0])+","+(a.compareTo(b)<=0?a+","+b:b+","+a)+")";
+        }
+        if(n.op.equals("mul")&&n.kids[0].op.equals("c"))return idea(n.kids[1]);
         if(n.op.equals("neg")||n.op.equals("zscore"))return idea(n.kids[0]);
         List<String> children=new ArrayList<>();
         collect(n,operator(n),children);
@@ -314,6 +324,7 @@ final class SymbolicInductionR24 {
     private double evidence(Column c){
         double[] x=oriented(c);
         double cost=c.count*StrictMath.log(MAX_BASE)+(c.count-1)*StrictMath.log(2*JOIN.length);
+        if(tree!=null&&tree.function==c)cost=tree.cost;
         return fit*StrictMath.log(10)-loss(x,temperature(x),0,fit)-cost;
     }
     private double priority(Column c){
@@ -381,10 +392,15 @@ final class SymbolicInductionR24 {
         paper.put("vetoGainNats",Arrays.asList(a,b));paper.put("vetoFullRows",n);
         List<Map<String,Object>> removals=new ArrayList<>();
         double weakest=Double.POSITIVE_INFINITY;
-        for(int i=0;i<bases.size();i++)if((leader.used&(1L<<i))!=0){
-            CooperativeContinuationR26.poll();
+        List<ConditionalModelTreeR24.Control> probes=new ArrayList<>();
+        if(tree!=null&&leader==tree.function)probes.addAll(tree.controls);
+        else for(int i=0;i<bases.size();i++)if((leader.used&(1L<<i))!=0){
             Column base=bases.get(i);
-            Node reduced=drop(leader.expression,base.expression);
+            probes.add(new ConditionalModelTreeR24.Control(base.expression.toString(),drop(leader.expression,base.expression)));
+        }
+        for(ConditionalModelTreeR24.Control control:probes){
+            CooperativeContinuationR26.poll();
+            Node reduced=control.reduced;
             if(reduced==null)throw new IllegalStateException("R24_EMPTY_ABLATION");
             PolicySpecR27 ablation=make(reduced);
             double[] r=read(ablation);
@@ -400,7 +416,7 @@ final class SymbolicInductionR24 {
             double advantage=loss(r,use,fit,row.length)-dev;
             weakest=Math.min(weakest,advantage);
             Map<String,Object> test=new LinkedHashMap<>();
-            test.put("removed",base.expression.toString());
+            test.put("removed",control.reason);
             test.put("remaining",(negate?op("neg",reduced):reduced).toString());
             test.put("fitTemperature",use);test.put("margin",margin(r,use));
             test.put("fullGainNats",advantage);test.put("n",n);
@@ -431,6 +447,20 @@ final class SymbolicInductionR24 {
             step.put("gradientScore",layer.get(0).score);step.put("priority",top);step.put("chosen",leader.oriented().toString());
             path.add(step);
         }
+        if(terms==MAX_TERMS){
+            Map<String,Object> branch=new LinkedHashMap<>();
+            ConditionalModelTreeR24 model=new ConditionalModelTreeR24(bases,y,fit,limit,0);
+            tree=model.grow(branch);
+            tested+=model.evaluations();
+            branch.put("evaluated",model.evaluations());
+            if(tree!=null){
+                double score=priority(tree.function);
+                branch.put("priority",score);
+                if(score>top){top=score;leader=tree.function;}
+            }
+            paper.put("conditional",branch);
+        }
+        paper.put("model",leader==null?"NONE":tree!=null&&leader==tree.function?"CONDITIONAL_NEWTON":"INTERACTION");
         paper.put("search",path);paper.put("tested",tested);
         if(leader==null)return result.stop("EMPTY_BEAM");
         if(top<=0){

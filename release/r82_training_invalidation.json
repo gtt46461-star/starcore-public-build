@@ -3660,11 +3660,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "89edda1195b9fc7fb7733370d9a56ff934db85cd786829dd3b5ec3684e667f44",
+      "after_sha256": "fd59ea2d3849f4b8a03f57e15a6bf343542619ee31c30c452e580948fbfbab93",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
       "reviewer": "Codex REV24"
     },
     {
@@ -4119,6 +4119,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "c86e7df3ca17a66a162ae9d0ff902c639dc89679df2df5ab51053722b9282230",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConditionalModelTreeR24.java",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6221f6888201f3f4e13f53e8155b5372b608a3596bf12db1e4831d6910eb0d0c",
       "before_role": "",
       "before_sha256": "",
@@ -4479,11 +4488,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "61118534785b532b9eff2de5faa92a1b04736d44c899c7083eecf6550797827a",
+      "after_sha256": "5796f7b2c1f8916a034252e4464e193225da9c96b3130e46988cdee4610a54f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
       "reviewer": "Codex REV24"
     },
     {
@@ -4794,11 +4803,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "15a4c355b2a590d11b4dd80e09bb6b915d6580e75fcef15353c860e78a20cc57",
+      "after_sha256": "d0e2002799ac828a0455cae32c3273bd6b9db8cb6cf1b1a340c14ee65e86cee6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
       "reviewer": "Codex REV24"
     },
     {
@@ -5127,11 +5136,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "03f157a152b38e0b5102b1dfb2fb5f648d560f2120d19a269fdf27dfcef8075a",
+      "after_sha256": "632fbd7ec1d6d1303dbf38520ad8fae403144ffa5e6ea81a0930848ea8ad90cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W07 Fit refusal margins on pretest training rows and persist full induction decisions through SQLite restarts",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
       "reviewer": "Codex REV24"
     },
     {
@@ -5826,6 +5835,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverPublicationStoreR31.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9a5e4a2cdcfb16ab9ba03e49ed4ce0cdb2f08563a7c91cab2ce0e4e29a474d17",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverResidualR24.java",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7008,11 +7026,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e6ebedd0b5b6ffeda334a5f9091693e82d9265eee0318ec75c12d2fd51b2e69",
+      "after_sha256": "457485b1748cd91f4fcf295aa59977ff0b57b8bf71d093c659b3806a5e81de74",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
       "reviewer": "Codex REV24"
     },
     {
@@ -7485,11 +7503,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2c2e7c1fb3bad5823add00c4d52198a4bebac7cc046ef9510919f9bd0d19a10e",
+      "after_sha256": "5d5682de49e91e736502539109e6438148276e79ede223aba1733c1a2f2b2d09",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W07 Fit refusal margins on pretest training rows and persist full induction decisions through SQLite restarts",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
       "reviewer": "Codex REV24"
     },
     {
@@ -7979,7 +7997,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d4db4803cbe68e091d2338db416dda03571cd8c77897e86773b827e78c920dda",
+  "current_controlled_roles_sha256": "b4b7608b91a404c1be9a8305859dfeeacda2834ca63874751ea05287ee264779",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12091,11 +12109,23 @@
       "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConditionalModelTreeR24.java",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverResidualR24.java",
+      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8562f1929069c385a21abf234b09d7c6a9a1819b2cc1ae03d0bffabc37fa0311",
+  "reviewed_input_provenance_sha256": "5eef5e076455e11f9351f1b1215257970f1f2e87add272ea61db9a49d51c28f2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

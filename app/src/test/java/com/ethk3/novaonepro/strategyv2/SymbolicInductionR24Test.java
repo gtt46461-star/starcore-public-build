@@ -174,4 +174,33 @@ public class SymbolicInductionR24Test {
             assertEquals(11L,ledger.snapshot().get("next"));assertTrue(((List<?>)ledger.snapshot().get("negative")).isEmpty());
         }
     }
+
+    static ReplayDatasetR27 regime(int width){
+        ReplayDatasetR27 d=ReplayDatasetR27.synthetic(3000,944245L,null);
+        StatsR27.SplitMix random=new StatsR27.SplitMix(71022);
+        int[][] x=new int[d.size()][];
+        for(int t=0;t<d.size();t++){
+            int[] a=x[t]=d.draws[t].clone();
+            if(t<32||!random.chance(.94))continue;
+            int positives=0;
+            for(int t0=t-32;t0<t;t0++)if(width==0?x[t0][0]%2==1:x[t0][0]>5)positives++;
+            int left=x[t-1][1],right=x[t-1][2];
+            boolean high=positives>16;
+            boolean l=positives!=16&&high==(width==0?left%2==1:left>5);
+            boolean r=positives==16||high!=(width==0?right%2==1:right>5);
+            if(!l&&!r)continue;
+            int target=l&&(!r||random.chance(.5))?left:right;
+            int j=0;while(a[j]!=target)j++;
+            a[j]=a[0];a[0]=target;
+        }
+        return d.withDraws(x);
+    }
+    @Test public void aFittedSplitAndItsLeafProgramsRequireAllBranches(){
+        for(int mode=0;mode<=1;mode++){
+            Result r=run(regime(mode));
+            System.out.println("R24_ABLATE_REGIME "+mode+" "+JsonR27.write(r.paper));
+            assertEquals("CONDITIONAL_NEWTON",r.paper.get("model"));
+            assertNotNull(r.proposal);
+        }
+    }
 }

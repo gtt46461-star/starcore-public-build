@@ -187,26 +187,60 @@ public final class FormulaIdentityR341 {
         }
     }
 
+    /** Same canonical JSON bytes as the original two lists. Keep only a
+     * short prefix of rows, not one list object for every probe and ten
+     * hexadecimal strings for every prediction. */
+    private static final class Digest {
+        final StringBuilder buffer=new StringBuilder(4096);
+        final java.security.MessageDigest sha;
+        Digest(String dataset,int position){
+            try{sha=java.security.MessageDigest.getInstance("SHA-256");}
+            catch(java.security.NoSuchAlgorithmException absent){throw new AssertionError(absent);}
+            buffer.append('[').append(JsonR27.write(dataset)).append(',').append(position);
+        }
+        void flush(){
+            sha.update(buffer.toString().getBytes(StandardCharsets.UTF_8));buffer.setLength(0);
+        }
+        void number(double value){
+            long bits=Double.doubleToLongBits(value);
+            buffer.append('"');
+            int top=60;
+            while(top>0&&(bits>>>top)==0)top-=4;
+            for(int bit=top;bit>=0;bit-=4)buffer.append("0123456789abcdef".charAt((int)(bits>>>bit)&15));
+            buffer.append('"');
+        }
+        String finish(){
+            buffer.append(']');flush();
+            for(byte b:sha.digest())buffer.append(Character.forDigit((b>>4)&15,16)).append(Character.forDigit(b&15,16));
+            return buffer.toString();
+        }
+    }
     static Behavior fingerprint(ReplayEvaluatorR27.Trace probe, ReplayDatasetR27 input, int start, int end) {
-        List<Object> probabilities = new ArrayList<>(), decisions = new ArrayList<>();
-        probabilities.add(input.datasetHash); decisions.add(input.datasetHash);
-        probabilities.add(probe.position); decisions.add(probe.position);
-        int supported = 0;
-        for (int row = start; row < end; row++) {
-            if (probe.skipped[row]) {
-                probabilities.add(Arrays.asList(input.ordinals[row], "MISSING"));
-                decisions.add(Arrays.asList(input.ordinals[row], "MISSING"));
+        Digest probabilities=new Digest(input.datasetHash,probe.position),decisions=new Digest(input.datasetHash,probe.position);
+        StringBuilder p=probabilities.buffer,d=decisions.buffer;
+        int supported=0;
+        for(int row=start;row<end;row++){
+            if(((row-start)&15)==0){
+                probabilities.flush();decisions.flush();
+                CooperativeContinuationR26.poll();
+            }
+            p.append(",[").append(input.ordinals[row]).append(',');
+            d.append(",[").append(input.ordinals[row]).append(',');
+            if(probe.skipped[row]){
+                p.append("\"MISSING\"]");d.append("\"MISSING\"]");
                 continue;
             }
             supported++;
-            double[] values = probe.probabilityRows[row];
-            List<String> exact = new ArrayList<>(10);
-            for (double probability : values) exact.add(Long.toHexString(Double.doubleToLongBits(probability)));
-            probabilities.add(Arrays.asList(input.ordinals[row], exact));
-            decisions.add(Arrays.asList(input.ordinals[row], probe.act[row], probe.k3[row * 3],
-                    probe.k3[row * 3 + 1], probe.k3[row * 3 + 2]));
+            p.append('[');
+            double[] values=probe.probabilityRows[row];
+            for(int j=0;j<values.length;j++){
+                if(j>0)p.append(',');
+                probabilities.number(values[j]);
+            }
+            p.append("]]");
+            d.append(probe.act[row]).append(',').append(probe.k3[row*3]).append(',')
+                    .append(probe.k3[row*3+1]).append(',').append(probe.k3[row*3+2]).append(']');
         }
-        return new Behavior(StatsR27.sha256(JsonR27.write(probabilities)),
-                StatsR27.sha256(JsonR27.write(decisions)), supported);
+        return new Behavior(probabilities.finish(),decisions.finish(),supported);
     }
 }

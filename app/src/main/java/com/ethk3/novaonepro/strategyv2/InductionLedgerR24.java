@@ -11,6 +11,16 @@ final class InductionLedgerR24 {
     static final String KEY="symbolicInductionR24", ABI="R24_DATA_INDUCTION_1";
     private final int[] exclude=new int[10];
     private final String[] previous=new String[10];
+    private final String[] accounts=new String[10],consumed=new String[10];
+    private transient ObserverResidualR24 feedback;
+    void readObserver(android.database.sqlite.SQLiteDatabase db,EvalContextR27 c){
+        int slot=(int)(next%10);
+        feedback=ObserverResidualR24.read(db,c,accounts[slot],slot+1,consumed[slot]);
+    }
+    void bind(ResearchWriteQueueR27.Batch batch){
+        if(feedback!=null&&active()&&pending.containsKey("observation"))feedback.guard(batch);
+        feedback=null;
+    }
     private final LinkedHashSet<String> weak=new LinkedHashSet<>();
     private final LinkedHashMap<String,String> branches=new LinkedHashMap<>();
     private long next;
@@ -28,6 +38,7 @@ final class InductionLedgerR24 {
         // Do not erase a tried graph or give a corrected record extra
         // chances. Its pre-correction preferences cannot guide the next fit.
         Arrays.fill(exclude,0);Arrays.fill(previous,null);weak.clear();
+        feedback=null;Arrays.fill(consumed,null);Arrays.fill(accounts,null);
     }
     boolean tracks(PolicySpecR27 p){
         return active()&&p!=null&&p.meta!=null&&OP.equals(p.meta.operator)
@@ -41,13 +52,25 @@ final class InductionLedgerR24 {
         if(remaining<4||c.labels!=c.data.draws)return null;
         require(pending==null);
         int seat=(int)(next%10);
-        Result r=infer(c,seat+1,generation,next,MAX_TERMS,depth,weak,budget,exclude[seat]);
+        Set<String> pressure=new LinkedHashSet<>(weak);
+        if(feedback!=null&&feedback.problem()!=null)pressure.add(feedback.problem());
+        int preferred=feedback==null?0:feedback.recoveryLag(exclude[seat]);
+        Result r=infer(c,seat+1,generation,next,MAX_TERMS,depth,pressure,budget,exclude[seat],preferred);
         Map<String,Object> m=new LinkedHashMap<>();
         m.put("version",ABI);m.put("source",c.data.datasetHash);m.put("role","EXPOSED_DEVELOPMENT");
         m.put("cursor",next);m.put("axis",seat+1);m.put("generation",generation);
         m.put("selectFrom",c.split.selectFrom);m.put("selectTo",c.split.selectTo);
         m.put("previous",previous[seat]);m.put("previousLag",exclude[seat]);
         m.put("negativePrior",new ArrayList<>(weak));
+        if(feedback!=null){
+            m.put("observation",feedback.audit);
+            m.put("preferredLag",preferred);
+            if(feedback.input()!=null&&r.paper.containsKey("primaryLag")){
+                m.put("readback",feedback.input());
+                m.put("priorChanged",pressure.size()!=weak.size());
+                m.put("lagChanged",preferred!=0&&integer(r.paper.get("unassistedLag"))!=integer(r.paper.get("primaryLag")));
+            }
+        }
         m.put("fit",r.paper);
         if(r.proposal!=null){
             PolicySpecR27 s=r.proposal;
@@ -71,7 +94,7 @@ final class InductionLedgerR24 {
     private void ablate(EvalContextR27 c,EvolutionLoopR27.Pending proposed,CreationBudgetR31 budget,
                         EvolutionEvaluationR24 pages,Map<String,Object> obs){
         List<Map<String,Object>> fit=(List<Map<String,Object>>)object(pending.get("fit")).get("leaveOneOut");
-        require(fit!=null&&fit.size()>=2&&fit.size()<=MAX_TERMS);
+        require(fit!=null&&fit.size()>=2&&fit.size()<=ConditionalModelTreeR24.MAX_CONTROLS);
         List<PolicySpecR27> controls=new ArrayList<>();
         long units=0;
         for(Map<String,Object> arm:fit){
@@ -153,7 +176,14 @@ final class InductionLedgerR24 {
         verdict.put("excludeNext",exclude[seat]);verdict.put("nextPrior",new ArrayList<>(weak));
         String link=sha(verdict);
         verdict.put("feedback",link);
-        if(ran)previous[seat]=link;
+        if(ran){
+            previous[seat]=link;
+            if(verdict.containsKey("readback"))consumed[seat]=(String)verdict.get("readback");
+            if(alive&&!verdict.get("candidate").equals(accounts[seat])){
+                accounts[seat]=(String)verdict.get("candidate");
+                consumed[seat]=null;
+            }
+        }
         if(verdict.containsKey("strategyFamily")&&object(verdict.get("paired")).get("candidate")!=null){
             String branch=(String)verdict.get("strategyFamily");
             branches.remove(branch);branches.put(branch,link);
@@ -169,6 +199,8 @@ final class InductionLedgerR24 {
         x.put("version",ABI);x.put("next",next);x.put("exclude",exclude.clone());
         x.put("previous",new ArrayList<>(Arrays.asList(previous)));
         x.put("negative",new ArrayList<>(weak));
+        x.put("accounts",new ArrayList<>(Arrays.asList(accounts)));
+        x.put("consumed",new ArrayList<>(Arrays.asList(consumed)));
         List<Object> seen=new ArrayList<>();
         for(Map.Entry<String,String> o:branches.entrySet())seen.add(Arrays.asList(o.getKey(),o.getValue()));
         x.put("branches",seen);x.put("trial",pending==null?null:new LinkedHashMap<>(pending));
@@ -188,6 +220,15 @@ final class InductionLedgerR24 {
             require(lags[i]>=0&&lags[i]<=3&&(prev.get(i)==null||proof(prev.get(i))));
             s.exclude[i]=lags[i];s.previous[i]=(String)prev.get(i);
         }
+        if(x.containsKey("accounts")){
+            List<String> accounts=(List<String>)x.get("accounts"),consumed=(List<String>)x.get("consumed");
+            require(accounts.size()==10&&consumed.size()==10);
+            for(int i=0;i<10;i++){
+                require(accounts.get(i)==null||proof(accounts.get(i)));
+                require(consumed.get(i)==null||accounts.get(i)!=null&&proof(consumed.get(i)));
+                s.accounts[i]=accounts.get(i);s.consumed[i]=consumed.get(i);
+            }
+        }
         for(String relation:(List<String>)x.get("negative"))require(s.weak.add(relation)&&s.weak.size()<=12);
         for(List<String> pair:(List<List<String>>)x.get("branches")){
             require(pair.size()==2&&proof(pair.get(0))&&proof(pair.get(1))&&s.branches.size()<96);
@@ -204,7 +245,7 @@ final class InductionLedgerR24 {
                 &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
         Map<String,Object> fit=object(m.get("fit"));
         boolean prior="R24_SYMBOLIC_INDUCTION_1".equals(fit.get("version"));
-        require((VERSION.equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
+        require((VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));

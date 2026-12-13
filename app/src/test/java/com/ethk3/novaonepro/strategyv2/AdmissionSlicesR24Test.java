@@ -38,4 +38,47 @@ public class AdmissionSlicesR24Test {
             }
         }
     }
+    static FormulaIdentityR341.Behavior legacy(ReplayEvaluatorR27.Trace probe, ReplayDatasetR27 input, int start, int end) {
+        List<Object> probabilities = new ArrayList<>(), decisions = new ArrayList<>();
+        probabilities.add(input.datasetHash); decisions.add(input.datasetHash);
+        probabilities.add(probe.position); decisions.add(probe.position);
+        int supported = 0;
+        for (int row = start; row < end; row++) {
+            if (probe.skipped[row]) {
+                probabilities.add(Arrays.asList(input.ordinals[row], "MISSING"));
+                decisions.add(Arrays.asList(input.ordinals[row], "MISSING"));
+                continue;
+            }
+            supported++;
+            double[] values = probe.probabilityRows[row];
+            List<String> exact = new ArrayList<>(10);
+            for (double probability : values) exact.add(Long.toHexString(Double.doubleToLongBits(probability)));
+            probabilities.add(Arrays.asList(input.ordinals[row], exact));
+            decisions.add(Arrays.asList(input.ordinals[row], probe.act[row], probe.k3[row * 3],
+                    probe.k3[row * 3 + 1], probe.k3[row * 3 + 2]));
+        }
+        return new FormulaIdentityR341.Behavior(StatsR27.sha256(JsonR27.write(probabilities)),
+                StatsR27.sha256(JsonR27.write(decisions)), supported);
+    }
+
+    @Test public void streamingMatchesOriginalDigestAcrossSkippedSubnormalAndFullProbes(){
+        ReplayDatasetR27 d=ReplayDatasetR27.synthetic(2224,849L,null);
+        StatsR27.SplitMix r=new StatsR27.SplitMix(811L);
+        ReplayEvaluatorR27.Trace t=new ReplayEvaluatorR27.Trace(d.size(),0,d.size(),6,1,true);
+        for(int i=0;i<d.size();i++){
+            t.probabilityRows[i]=new double[10];
+            if(i%7==0)continue;
+            t.skipped[i]=false;t.act[i]=r.chance(.29);
+            t.k3[3*i]=1;t.k3[3*i+1]=r.nextInt(4)+2;t.k3[3*i+2]=8;
+            for(int j=0;j<10;j++)t.probabilityRows[i][j]=Double.longBitsToDouble(r.nextLong());
+            t.probabilityRows[i][0]=0;t.probabilityRows[i][1]=-0.0;t.probabilityRows[i][2]=Double.MIN_VALUE;
+        }
+        for(int n:new int[]{0,1,15,16,17,499,500,2048,2223}){
+            FormulaIdentityR341.Behavior a=legacy(t,d,1,n+1);
+            FormulaIdentityR341.Behavior b=FormulaIdentityR341.fingerprint(t,d,1,n+1);
+            assertEquals(a.supported,b.supported);
+            assertEquals(a.probabilitySha256,b.probabilitySha256);
+            assertEquals(a.decisionSha256,b.decisionSha256);
+        }
+    }
 }
