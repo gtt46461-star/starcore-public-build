@@ -18,7 +18,7 @@ final class GenerationProbeR24 {
     }
     private static void record(String filename,Object event){
         try{
-            Files.writeString(path(filename),JsonR27.write(event)+"\n",StandardCharsets.UTF_8,
+            Files.write(path(filename),(JsonR27.write(event)+"\n").getBytes(StandardCharsets.UTF_8),
                     StandardOpenOption.CREATE,StandardOpenOption.APPEND);
         }catch(IOException error){throw new AssertionError(error);}
     }

@@ -103,17 +103,12 @@ public final class BirthGateR27 {
         try(PolicyAstR27.ScopedScoresR31 scoped=s){
         if (perPeriodMs > costLimitMs) return reject(Reason.COST, "predictMsPerPeriod=" + perPeriodMs);
         ReplayEvaluatorR27.Trace tr = ReplayEvaluatorR27.runBirthProbeR341(spec, s, cache.data, probeFrom, probeTo);
-        int available = 0; double[] z = new double[10], p = new double[10];
+        int available = SetIntersectionPolicyR30.exact(spec)
+                ? SetIntersectionPolicyR30.abstentionsR24(spec,cache,probeFrom,probeTo,tr.skipped) : 0;
+        double[] z = new double[10], p = new double[10];
         for (int t = probeFrom; t < probeTo; t++) {
             if((t&31)==0)CooperativeContinuationR26.poll();
-            if (tr.skipped[t]) {
-                // A declared abstention has complete, checked inputs but no K3 forecast. It is not missing input.
-                if(SetIntersectionPolicyR30.exact(spec)&&t>=spec.ast.ints[1]&&cache.data.consecutive(t,spec.ast.ints[1])){
-                    java.util.Map<String,Object> support=SetIntersectionPolicyR30.support(spec,cache,t);
-                    if(("ABSTAIN_INTERSECTION_LT3".equals(support.get("status"))||"ABSTAIN_CONDITION".equals(support.get("status")))&&Integer.valueOf(0).equals(support.get("filledNumbers")))available++;
-                }
-                continue;
-            }
+            if (tr.skipped[t]) continue;
             available++;
             if (!ReplayEvaluatorR27.standardizeScopedR31(s, t, z)) return reject(Reason.OUTPUT, "NONFINITE_SCORE@" + t);
             if(SetIntersectionPolicyR30.exact(spec))s.copyRow(t,p);else ReplayEvaluatorR27.softmax(z, spec.temperature, null, p);

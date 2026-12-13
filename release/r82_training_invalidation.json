@@ -3669,11 +3669,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4720e4f1092a6b5a8cdba43f2130961619d631dcfba4453c3bd14a47d437489a",
+      "after_sha256": "8170d8ac7649ca35f6c6029bc59f87e566992111bc44b4b33e6e001f11c31a95",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W07 Stop costly family expansion only after the original full input denominator proves the candidate already fails",
+      "rationale": "REV24 W07 Scan strict intersection abstentions through one bounded reader per input and verify against the full support records",
       "reviewer": "Codex REV24"
     },
     {
@@ -7224,12 +7224,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "07fff0058670dde229c8f91e621bbb88d7b02c3595d90bf469bca88e462de2a2",
+      "after_sha256": "6f5f6af30f8739467cd1969108e408999c8413b99446fa4860ad59ff06f0c540",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SetIntersectionPolicyR30.java",
-      "rationale": "R335 B05 精确源码复核：SetIntersectionPolicyR30.java。R02可信配对窗口优先；R01支持度≥200非平坦且真实允许窗口可改变候选；R04同目标短长窗进入实际spec；保留25%探索和原固定K3不足弃权。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W07 Scan strict intersection abstentions through one bounded reader per input and verify against the full support records",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -12230,7 +12230,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2bae834a4b4f1543b94ee7e55ff28bece9e19a8d65da21042dbb59c70feed308",
+  "reviewed_input_provenance_sha256": "25c4be48b28210bca4ff63f34cba455421633ead8a44899b3632da3b4d60eee1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
