@@ -17,7 +17,7 @@ public final class OriginalResearchR24 {
             return c.getLong(0);
         }
     }
-    static String version(SQLiteDatabase db){
+    public static String version(SQLiteDatabase db){
         return number(db,"PRAGMA data_version")+"|"+number(db,"PRAGMA schema_version")+"|"+number(db,"SELECT total_changes()");
     }
     public static final class Reader {
@@ -51,6 +51,10 @@ public final class OriginalResearchR24 {
             if(n!=Math.min(count-from,limit)||pages!=-1&&pageCount!=pages)throw new Changed();
             pages=pageCount;
             page.put("page",index+1);page.put("pageCount",pages);
+            // Unlike data_version, the content address can be compared across
+            // independent connections, including an exported copy.
+            page.put("originalPageSha256",StatsR27.sha256(JsonR27.write(Arrays.asList(
+                    "DIRECT_RESEARCH_PAGE_1",view,filter,limit,page))));
             page.put("snapshot",StatsR27.sha256(JsonR27.write(Arrays.asList(view,filter,owner,count))));
             return page;
         }

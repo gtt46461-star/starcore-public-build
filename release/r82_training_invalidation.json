@@ -1680,12 +1680,30 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "6742b2a2da7291a54d9a2742010f822febeaea4e94f73ef7dffcf0691dabf9a8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchArchiveR24.java",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "04c70a1184edf563ee099b826dfddb2bfcd6fd45ae86186c6f3f2f0875511527",
       "before_role": "NUMERIC",
       "before_sha256": "02b1e5f6eb00093454b928f2e312560bc753ec81ea50d8e121514431a253eeae",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCaptureQueueR946.java",
       "rationale": "Reopen the same fenced CP12 capture lane when the canonical write makes a still-legal snapshot durably available, and keep the original bounded priority for other research work.",
       "reviewer": "STARCORE R34.3-173 construction correction R343-017"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0a4ed6e781003f91b5dcc280dedd0e4a6bc3379f75733a79414708a19693c2b4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCardsR24.java",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1806,6 +1824,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "43cc229443a9329a885e5d8a80dd014129087596a14cd0d424600c3fc7b79f8d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPageStampR24.java",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "4305f546335dbc4fc4f139a2f85d29f0d2a52e987fe65995d2decdfee74859db",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
@@ -1905,20 +1932,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "76ddab782067fe56551d13a02acaf8b4e5dc5bfd6d7eae6bd4508d6d5b7c7a4e",
+      "after_sha256": "6df7ca60dcc3b53368061d69729a6a881302b311e609971020b4eabe90c1ae71",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "af4bd3a93ce4f8b1416d386721a95d4ee1ef4988228b49544b2535b253368a22",
+      "after_sha256": "9fabe3a911d39e41ac7c0f2571f7ef14c21c624491ac9bef9cd590baa9e532f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24"
     },
     {
@@ -6576,11 +6603,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7bdf2aa45038e3a86507c2619fea7ef07a0fdee3d0a92852555e2e79ee955cc4",
+      "after_sha256": "d1f5d45849dfb3738899928c44a033cf7419f3eb092e6ce755dc544816eb3490",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24"
     },
     {
@@ -7260,11 +7287,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c72d589eace47b3bd0b5bbc66cfd52eba6566433b3b33d452186f1513718db4d",
+      "after_sha256": "f487899cee0824cb2faea5ccdfd72d7b22964963caf1802952628107a56cd374",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
-      "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24"
     },
     {
@@ -8277,11 +8304,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3641bd7523ef0b1b17ac621529b5f42fc021c8f089e175f36d6cce745692259c",
+      "after_sha256": "db6eed6c6b689372c831b4382fce4e8ef4c1941e0b4a7c7e8ccacaeb2a9975f0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableWindowR24.java",
-      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24"
     },
     {
@@ -8502,11 +8529,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "56bd0eaa08b727872272ff0c1404e6c4e5266e56ba35bb3917d6732abcddec15",
+      "after_sha256": "236fec78fdb33dcf11a01fb2a6b8bb9d341f89c806e981d68f0e1dbf406e38e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/VisualProofR24.java",
-      "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
       "reviewer": "Codex REV24"
     },
     {
@@ -8807,7 +8834,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "796d34cb6676ef171acef7c331c9bd1927a212e7767b668464106ac99a4549e4",
+  "current_controlled_roles_sha256": "887792511158e5c05e2b686d48a31114d1263d6d5a78670d7e6f2007860c82cb",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13393,11 +13420,29 @@
       "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchArchiveR24.java",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchCardsR24.java",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPageStampR24.java",
+      "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aba6c146790294c1a1c4bb7aea6a12afcfd6e25c59fe127ab4275c881677727c",
+  "reviewed_input_provenance_sha256": "ec4364776579085c5c27eb5a089e84e27066887e835a9277cdff49d07ad76f15",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

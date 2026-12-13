@@ -15,24 +15,39 @@ import java.util.*;
 public final class TableWindowR24 {
     static final int MAX_MANIFEST_ROWS=20000,MAX_MANIFEST_BYTES=16*1024*1024;
     private TableWindowR24(){}
-    private static final class Digest {
+    static final class Digest {
         final MessageDigest hash;
+        private final byte[] buffer=new byte[8192];
+        private int used;
         int bytes;
         Digest(){
             try{hash=MessageDigest.getInstance("SHA-256");}
             catch(NoSuchAlgorithmException unavailable){throw new IllegalStateException(unavailable);}
         }
+        private void flush(){
+            if(used>0)hash.update(buffer,0,used);
+            used=0;
+        }
+        void type(int code){
+            if(used==buffer.length)flush();
+            buffer[used++]=(byte)code;
+        }
         void number(long v){
-            for(int k=56;k>=0;k-=8)hash.update((byte)(v>>>k));
+            if(buffer.length-used<8)flush();
+            for(int k=56;k>=0;k-=8)buffer[used++]=(byte)(v>>>k);
             bytes+=8;
         }
         void data(byte[] raw){
-            number(raw.length);hash.update(raw);bytes+=raw.length;
+            number(raw.length);
+            if(raw.length>buffer.length-used)flush();
+            if(raw.length>=buffer.length)hash.update(raw);
+            else{System.arraycopy(raw,0,buffer,used,raw.length);used+=raw.length;}
+            bytes+=raw.length;
         }
         void text(String s){data(s.getBytes(StandardCharsets.UTF_8));}
         void cell(Cursor c,int i){
             int type=c.getType(i);
-            hash.update((byte)type);
+            type(type);
             switch(type){
                 case Cursor.FIELD_TYPE_NULL:break;
                 case Cursor.FIELD_TYPE_INTEGER:number(c.getLong(i));break;
@@ -42,7 +57,7 @@ public final class TableWindowR24 {
                 default:throw new IllegalStateException("UNSUPPORTED_TABLE_CELL");
             }
         }
-        String finish(){return StatsR27.sha256(hash.digest());}
+        String finish(){flush();return StatsR27.sha256(hash.digest());}
     }
     private static String scan(SQLiteDatabase db,String id,Map<String,String> filters,CancellationSignal signal){
         Digest digest=new Digest();

@@ -50,9 +50,9 @@ final class ResearchWorkbenchRepositoryR30R1 {
 
         Panel read(ResearchGraphSpecsR30R1.Spec spec, CancellationSignal cancel) {
             try {
-                if(OriginalResearchR24.supports(spec.id)&&!"R16".equals(spec.id)&&!"R09".equals(spec.id)){
+                if(VisualProofR24.direct(spec.id)){
                     if(cancel!=null)cancel.throwIfCanceled();
-                    Map<String,Object> source=new OriginalResearchR24.Reader(db,spec.id,"","R11".equals(spec.id)?8:3).read(0);
+                    Map<String,Object> source=VisualProofR24.firstPage(db,spec.id);
                     if(cancel!=null)cancel.throwIfCanceled();
                     return originalPanel(spec,source);
                 }
@@ -87,7 +87,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
         }
     }
 
-    private static Panel readFrame(SQLiteDatabase db, ResearchGraphSpecsR30R1.Spec spec,
+    static Panel readFrame(SQLiteDatabase db, ResearchGraphSpecsR30R1.Spec spec,
             String frameId, CancellationSignal cancel, Map<String,Object> head) {
         String sql = "SELECT c.view_id,CASE WHEN length(CAST(c.payload_json AS BLOB))<=262144 THEN c.payload_json END,c.payload_hash,r.dataset_hash,r.role,r.through_ordinal,"
                 + "c.run_id,r.contract_hash,r.source_commit FROM r30r1_chart_cache c "
@@ -133,18 +133,21 @@ final class ResearchWorkbenchRepositoryR30R1 {
             }
             Panel panel = panel(spec, frame, c.getString(3), c.getString(4), c.getLong(5), c.getString(6));
             boolean current=Boolean.TRUE.equals(head.get("verified"));
+            boolean archive=Boolean.TRUE.equals(head.get("archive"));
             if(current&&(!c.getString(6).equals(head.get("source_run"))||!c.getString(7).equals(head.get("input_hash"))))
                 throw new IllegalStateException("RESEARCH_HEAD_REPLACED");
             if (!BuildConfig.SOURCE_COMMIT_R26.equals(producer)) {
                 Panel previous = new Panel(panel.page, panel.title, panel.kind, panel.source, panel.window,
-                        "历史帧 " + producer + "。本版本暂无已提交帧。\n" + panel.note, "HISTORICAL_ABI",
+                        "历史帧 " + producer + (archive?" · 手动查阅":"。本版本暂无已提交帧。") + "\n" + panel.note, "HISTORICAL_ABI",
                         panel.points, panel.edges, panel.refs, panel.series);
                 panel = new Panel(previous, panel.matrixRows, panel.matrixColumns);
             }
             if(BuildConfig.SOURCE_COMMIT_R26.equals(producer)&&!"R06".equals(spec.id)){
-                String note=current?sourceNote(head):"历史帧，当前原因待观察。";
+                String note=(current?sourceNote(head):archive?"手动查阅保存的历史帧。":"当前在等待。以下为历史帧，当前原因待观察。")
+                        +"\n数据集 "+c.getString(3)+" · "+c.getString(4)+" · 截至 "+c.getLong(5)
+                        +"\n原始记录 "+c.getString(6)+"\n展示帧 "+frameId+" · ORIGINAL_RECOMPUTED_R24";
                 Panel labeled=new Panel(panel.page,panel.title,panel.kind,panel.source,panel.window,
-                        note+"\n"+panel.note,panel.status,panel.points,panel.edges,panel.refs,panel.series);
+                        note+"\n"+panel.note,current?panel.status:"HISTORICAL_WINDOW",panel.points,panel.edges,panel.refs,panel.series);
                 panel=new Panel(labeled,panel.matrixRows,panel.matrixColumns);
                 if("R04".equals(spec.id)&&original.intersectionHashR24()!=null){
                     panel=new Panel(panel,panel.matrixRows,panel.matrixColumns,null,
@@ -179,7 +182,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
         if(frame.containsKey("distinctReceiptTrades"))window+=" · 交易原件 "+
                 (frame.get("distinctReceiptTrades")==null?"缺源":frame.get("distinctReceiptTrades"));
         return new Panel(base.page,base.title,base.kind,table,window,
-                "原表只读 · "+role+"。各页使用同一读取连接。\n"+base.note,
+                "原表只读 · "+role+"。页内容摘要 "+frame.get("originalPageSha256")+"。\n"+base.note,
                 base.status,base.points,base.edges,base.refs,base.series);
     }
 

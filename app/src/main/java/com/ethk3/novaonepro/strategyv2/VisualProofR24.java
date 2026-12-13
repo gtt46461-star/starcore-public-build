@@ -171,14 +171,33 @@ public final class VisualProofR24 {
         }
     }
 
+    public static boolean direct(String id){
+        return "R11".equals(id)||"R14".equals(id)||"R18".equals(id);
+    }
+    public static Map<String,Object> firstPage(SQLiteDatabase db,String id){
+        if(!direct(id))throw new IllegalArgumentException("REQUIRES_DIRECT_RESEARCH_SOURCE");
+        return new OriginalResearchR24.Reader(db,id,"","R11".equals(id)?8:3).read(0);
+    }
+
     public static Map<String,Object> audit(SQLiteDatabase db,ResearchGraphSpecsR30R1.Spec spec,Map<String,Object> head){
         Map<String,Object> out=new LinkedHashMap<>();
         out.put("projectionVersion","ORIGINAL_RECOMPUTED_R24");
         out.put("verified",false);
         out.put("view",spec.id);
         try{
-            if(Arrays.asList("R11","R14","R18").contains(spec.id)){
-                out.put("status","DIRECT_ORIGINAL_READER");return out;
+            if(direct(spec.id)){
+                Map<String,Object> page=firstPage(db,spec.id);
+                out.put("source_commit",BuildConfig.SOURCE_COMMIT_R26);
+                out.put("authority","DIRECT_ORIGINAL_READER");
+                for(String k:Arrays.asList("originalPageSha256","scope","role","page","pageCount","pageRows",
+                        "totalRows","reason","callAttempts","pageReadBack","distinctReceiptTrades","denominator",
+                        "settlementAttributionScope","naturalQuality","formalReadOnly"))
+                    if(page.containsKey(k))out.put(k,page.get(k));
+                out.put("sourceState",page.get("status"));
+                boolean available="READY".equals(page.get("status"))||"EMPTY".equals(page.get("status"));
+                out.put("verified",available);
+                out.put("status",available?"DIRECT_ORIGINAL_PAGE_READ":"DIRECT_ORIGINAL_INCOMPLETE");
+                return out;
             }
             boolean component="R06".equals(spec.id);
             if(!component&&(!Boolean.TRUE.equals(head.get("verified"))||head.get("source_run")==null)){

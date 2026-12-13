@@ -15,7 +15,10 @@ public class ResearchHeadR24AndroidTest {
     static final String VIEW="R05",MISSING="ORIGINAL_SELECT_FAILURE_PARENT_REQUIRED";
     static final ResearchGraphSpecsR30R1.Spec spec=ResearchGraphSpecsR30R1.ALL.get(4);
     public static ReplayDatasetR27 create(SQLiteDatabase db)throws Exception{
-        ReplayDatasetR27 data=PinColdR24AndroidTest.create(db,1400,false);
+        return create(db,1400);
+    }
+    public static ReplayDatasetR27 create(SQLiteDatabase db,int length)throws Exception{
+        ReplayDatasetR27 data=PinColdR24AndroidTest.create(db,length,false);
         for(String sql:ResearchActionSchemaR33.DDL)db.execSQL(sql);
         for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_evolution_cursor("))db.execSQL(sql);
         return data;

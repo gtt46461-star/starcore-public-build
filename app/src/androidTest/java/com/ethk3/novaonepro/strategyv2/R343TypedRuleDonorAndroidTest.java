@@ -222,6 +222,28 @@ public final class R343TypedRuleDonorAndroidTest {
         return pages;
     }
 
+    // A missed Health turn before entering SQL has no business effect.
+    // Retry only the control transition, and fail on lost ownership or on
+    // any uncertain outcome. The computation itself is never re-entered.
+    private static RuntimeCoordinatorR26.Claim serveLeaseR24(DbStore store,ResearchPoolR27.Task task,
+            RuntimeCoordinatorR26.Claim claim,boolean parked)throws InterruptedException{
+        for(int attempt=0;;attempt++){
+            try{
+                return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        RuntimeCoordinatorR26.controlContextR31("R344_B05_CASE_CLAIM"),db->{
+                    RuntimeCoordinatorR26.requireFence(db,claim);
+                    RuntimeCoordinatorR26.releaseLeaseR31(db,claim,0,parked);
+                    return parked?RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",claim):claim;
+                });
+            }catch(com.ethk3.novaonepro.DatabaseCoordinator.WriteRejectedR31 failure){
+                if(attempt>=2||!"BEFORE_SQL".equals(failure.phase())||
+                        !ResearchPoolR27.retryRolledBackLock(failure))throw failure;
+                System.out.println("R24_LEASE_BACKOFF "+failure.getMessage());
+                Thread.sleep(80L*(attempt+1));
+            }
+        }
+    }
+
     /** Same task stack, 200 ms slicing, fence, boot and deadline checks as
      * ResearchPoolR27. No clock override and no claim after ownership loss. */
     static ResearchPoolR27.Outcome researchSlicesR24(DbStore store,RuntimeR27 owner,
@@ -237,13 +259,7 @@ public final class R343TypedRuleDonorAndroidTest {
             for(int i=0;i<2400;i++){
                 ResearchPoolR27.Outcome result=runner.slice(200);
                 boolean parked="COOPERATIVE_PREPARED_STEP".equals(result.reason);
-                RuntimeCoordinatorR26.Claim next=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
-                        RuntimeCoordinatorR26.controlContextR31("R344_B05_CASE_CLAIM"),db->{
-                    RuntimeCoordinatorR26.requireFence(db,claim);
-                    RuntimeCoordinatorR26.releaseLeaseR31(db,claim,0,parked);
-                    if(!parked)return claim;
-                    return RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",claim);
-                });
+                RuntimeCoordinatorR26.Claim next=serveLeaseR24(store,task,claim,parked);
                 assertTrue("Retained ownership of the parked task",next==claim);
                 if(!parked){
                     assertTrue(runner.awaitTermination(5000));

@@ -276,6 +276,19 @@ public class MatrixAuthorityR24AndroidTest {
                             new Object[]{PANEL,KIND,JsonR27.write(hint),1});
                     assertTrue(MatrixAuthorityR24.canSkip(db,KIND,INPUT,hint,dataset.datasetHash,revision));
                     assertFalse(MatrixAuthorityR24.canSkip(db,KIND,INPUT,hint,dataset.datasetHash,revision+1));
+                    Map<String,Object> reversed=new LinkedHashMap<>(hint);
+                    assertNotEquals(INPUT,t.hash);
+                    reversed.put("matrixHash",hint.get("inputIdentity"));
+                    reversed.put("inputIdentity",hint.get("matrixHash"));
+                    assertFalse(MatrixAuthorityR24.canSkip(db,KIND,INPUT,reversed,dataset.datasetHash,revision));
+                    assertFalse(MatrixAuthorityR24.canSkip(db,KIND,t.hash,reversed,dataset.datasetHash,revision));
+                    reversed.put("matrixHash",t.hash);
+                    assertFalse(MatrixAuthorityR24.canSkip(db,KIND,t.hash,reversed,dataset.datasetHash,revision));
+                    // Even a consistent pointer to a real output for a sibling is rejected.
+                    reversed.put("matrixHash",flow.hash);reversed.put("inputIdentity",INPUT);
+                    reversed.put("originalResearchRun",MatrixTensorR30R1.researchRun(flow));
+                    assertFalse(MatrixAuthorityR24.canSkip(db,KIND,INPUT,reversed,dataset.datasetHash,revision));
+                    assertTrue(MatrixAuthorityR24.canSkip(db,KIND,INPUT,hint,dataset.datasetHash,revision));
                 }
                 try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                     assertEquals(JsonR27.parse(t.payload),MatrixAuthorityR24.reopen(db,KIND,t.hash,SOURCE,null));

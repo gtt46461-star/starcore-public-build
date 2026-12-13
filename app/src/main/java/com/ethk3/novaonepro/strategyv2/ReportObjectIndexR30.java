@@ -145,7 +145,8 @@ public final class ReportObjectIndexR30 {
             row.put("retainedFrameReference",row.get("runtimeReference"));
             boolean verified=Boolean.TRUE.equals(visual.get("verified"))
                     &&Objects.equals(watermark.get("sourceCommit"),visual.get("source_commit"))
-                    &&view.equals(visual.get("view"))&&(current||"R06".equals(view));
+                    &&view.equals(visual.get("view"))&&(current||"R06".equals(view)||
+                            VisualProofR24.direct(view)&&"DIRECT_ORIGINAL_PAGE_READ".equals(visual.get("status")));
             row.put("verifiedCurrentDisplay",verified);
             row.put("runtimeReference",verified?visual:null);
             if("DISPLAY_REJECTED".equals(visual.get("status")))row.put("displayRejection",visual.get("reason"));
