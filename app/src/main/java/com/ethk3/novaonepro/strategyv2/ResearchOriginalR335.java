@@ -15,6 +15,10 @@ import java.util.*;
 public final class ResearchOriginalR335 {
     public final Map<String,Object> fields = new HashMap<>();
     public String originalHash, frameHash;
+    final Map<String,Object> headR24=new LinkedHashMap<>();
+    private static final Set<String> HEAD_R24=new HashSet<>(Arrays.asList("role","datasetHash","viewId",
+            "fromOrdinal","throughOrdinal","reason","status","formalReadOnly","usableResearchProduct",
+            "dependencyR24","studentHashR24","receiptHashR24"));
     private static final Set<String> PROJECTIONS = new HashSet<>(Arrays.asList("sourceContract","viewId",
             "inputHash","computationNs","mean","lower95","upper95","componentPath","counterfactualHash",
             "status","evaluatedIssues"));
@@ -30,6 +34,9 @@ public final class ResearchOriginalR335 {
         return s.toString();
     }
     private static void canonical(JsonReader in, Writer out, CancellationSignal cancel) throws IOException {
+        canonical(in,out,cancel,null);
+    }
+    private static void canonical(JsonReader in,Writer out,CancellationSignal cancel,Map<String,Object> head) throws IOException {
         if (cancel!=null) cancel.throwIfCanceled();
         switch (in.peek()) {
             case BEGIN_OBJECT:
@@ -40,7 +47,15 @@ public final class ResearchOriginalR335 {
                         if(previous.compareTo(key)>=0) throw new IOException("UNORDERED_OR_DUPLICATE_FRAME_KEY");
                         out.write(',');
                     }
-                    out.write(JsonR27.write(key)); out.write(':'); canonical(in,out,cancel); previous=key;
+                    out.write(JsonR27.write(key)); out.write(':');
+                    if(head!=null&&HEAD_R24.contains(key)){
+                        if(in.peek()==JsonToken.BEGIN_ARRAY||in.peek()==JsonToken.BEGIN_OBJECT)throw new IOException("HEAD_NOT_SCALAR");
+                        StringWriter v=new StringWriter();
+                        canonical(in,v,cancel);
+                        out.write(v.toString());
+                        head.put(key,JsonR27.parse(v.toString()));
+                    }else canonical(in,out,cancel);
+                    previous=key;
                 }
                 in.endObject(); out.write('}'); return;
             case BEGIN_ARRAY:
@@ -84,7 +99,7 @@ public final class ResearchOriginalR335 {
                             public void write(byte[] bytes,int start,int length){sha.update(bytes,start,length);}
                         };
                         Writer writer=new BufferedWriter(new OutputStreamWriter(sink,StandardCharsets.UTF_8));
-                        canonical(reader,writer,cancel); writer.flush(); result.frameHash=hex(sha.digest());
+                        canonical(reader,writer,cancel,result.headR24); writer.flush(); result.frameHash=hex(sha.digest());
                     } else if(PROJECTIONS.contains(key)) {
                         if(result.fields.containsKey(key)) throw new IOException("DUPLICATE_ORIGINAL_FIELD");
                         StringWriter value=new StringWriter(); canonical(reader,value,cancel);

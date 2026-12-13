@@ -490,7 +490,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
     }
     static ResourceBudget readResourceBudgetR24(SQLiteDatabase db,String session){
         String commit=BuildConfig.SOURCE_COMMIT_R26;
-        String sql="SELECT r.run_id,r.summary_json,r.contract_hash,r.from_ordinal,r.through_ordinal,m.measure_key,r.recorded_at "
+        String sql="SELECT r.run_id,r.summary_json,r.contract_hash,r.from_ordinal,r.through_ordinal,m.measure_key,r.recorded_at,r.dataset_hash,r.source_revision,r.policy_hash "
                 +"FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id "
                 +"WHERE ((m.kind='MATRIX_RESOURCE_EFFICIENCY' AND m.measure_key='MATRIX:RESOURCE_EFFICIENCY') "
                 +"OR (m.kind='RESEARCH_BUDGET' AND m.measure_key='R16')) AND r.role='SELECT' AND r.status='COMMITTED' "
@@ -507,6 +507,16 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 if(!"R16".equals(source.get("viewId"))||!"R16".equals(frame.get("viewId"))
                         ||!"SELECT".equals(frame.get("role"))||!StatsR27.sha256(JsonR27.write(frame)).equals(input))
                     return emptyResourceR24();
+                if(!StatsR27.sha256("RESEARCH_OBSERVATORY_SOURCE_ONLY").equals(q.getString(9))
+                        ||!q.getString(7).equals(frame.get("datasetHash"))||!input.equals(source.get("inputHash"))
+                        ||!StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R16|"+q.getLong(8)+'|'+input+'|'+commit).equals(run))
+                    return emptyResourceR24();
+                ResearchContractR30R1 contract=new ResearchContractR30R1(q.getString(7),q.getString(9),
+                        FrozenConfirmationR30.currentSemantics(),commit,input,ResearchContractR30R1.Role.SELECT,
+                        q.getLong(3),q.getLong(4),q.getLong(6),q.getLong(8));
+                if(!JsonR27.write(PairedReplayRunnerR30R1.contractJson(contract)).equals(JsonR27.write(source.get("sourceContract")))
+                        ||MatrixContractR24.number(frame.get("fromOrdinal"))!=q.getLong(3)
+                        ||MatrixContractR24.number(frame.get("throughOrdinal"))!=q.getLong(4))return emptyResourceR24();
                 raw=frame.get("actualTaskCpu");
             }else{
                 if(!MatrixAuthorityR24.run(input,commit).equals(run))return emptyResourceR24();
@@ -514,6 +524,9 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 raw=MatrixContractR24.map(frame.get("details")).get("actualTaskCosts");
             }
             if(!(raw instanceof List))return emptyResourceR24();
+            // Reject a mixed or malformed persisted ledger before selecting a session.
+            try{ResearchObservatoryR30R1.budgetCostsR19(raw);}
+            catch(IllegalArgumentException corrupt){return emptyResourceR24();}
             Map<String,Integer> selected=resourceQuantums((List<?>)raw,session);
             return selected.isEmpty()?emptyResourceR24():new ResourceBudget(run,q.getLong(3),q.getLong(4),selected);
         }

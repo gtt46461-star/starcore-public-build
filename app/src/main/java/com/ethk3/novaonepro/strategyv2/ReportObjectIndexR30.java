@@ -133,14 +133,26 @@ public final class ReportObjectIndexR30 {
         String view="MATRIX".equals(kind)&&id.startsWith("R930:")?"MATRIX:"+id.substring(5):id;
         Map<String,Object> exact=new LinkedHashMap<>();
         exact.put("currentSourceCommit",watermark.get("sourceCommit"));
-        for(Object raw:list(data.get("researchCurrentHeadsR342"))){
-            Map<String,Object> head=map(raw);
-            if(view.equals(head.get("view_id"))){
-                exact.put("latestDependencyHead",head);
-                Object reason=head.get("reason");
-                if(!Boolean.TRUE.equals(row.get("produced"))&&reason instanceof String&&!((String)reason).isEmpty())
-                    row.put("notProducedReason",reason);
-                break;
+        Map<String,Object> receipt=map(data.get("researchHeadAuthorityR24"));
+        Map<String,Object> head=map(map(receipt.get("value")).get(view));
+        boolean current="READ_OK_NOT_A_HEALTH_VERDICT".equals(receipt.get("status"))
+                &&Boolean.TRUE.equals(head.get("verified"))&&view.equals(head.get("view_id"))
+                &&Objects.equals(watermark.get("sourceCommit"),head.get("source_commit"))
+                &&Objects.equals(FrozenConfirmationR30.currentSemantics(),head.get("abi"));
+        exact.put("currentReasonScope",current?head.get("authority"):"CURRENT_REASON_UNKNOWN");
+        if(current){
+            exact.put("latestDependencyHead",head);
+            if(!Boolean.TRUE.equals(row.get("produced"))&&head.get("reason") instanceof String&&!head.get("reason").equals(""))
+                row.put("notProducedReason",head.get("reason"));
+        }else{
+            if("RESEARCH_CHART".equals(kind)&&!Boolean.TRUE.equals(row.get("produced")))
+                row.put("notProducedReason","CURRENT_REASON_UNKNOWN");
+            for(Object raw:list(data.get("researchCurrentHeadsR342"))){
+                Map<String,Object> previous=map(raw);
+                if(view.equals(previous.get("view_id"))){
+                    exact.put("historicalDependencyHead",previous);
+                    break;
+                }
             }
         }
         for(Object raw:list(data.get("researchCurrentActionsR342"))){

@@ -229,8 +229,9 @@ public final class RuntimeR27 implements AutoCloseable {
         final String inputHash=HashingSU1.text(JsonR27.write(input));
         final String operatorVersion="R31_RESEARCH_WRITE_V1|"+BuildConfig.SOURCE_WORKTREE_SHA256_R31;
         final String commitKey=HashingSU1.text(claim.task+"|"+op+"|"+inputHash+"|"+sequence+"|"+operatorVersion);
-        final ResearchWriteQueueR27.ImmutableBatch prepared=b.prepareR31(op,commitKey,claim.task,
-                claim.owner,claim.fence,inputHash,sequence,operatorVersion);
+        final ResearchWriteQueueR27.ImmutableBatch prepared=op.startsWith("EVOLUTION_STAGING_")
+                ?b.prepareEvolutionR24(op,commitKey,claim.task,claim.owner,claim.fence,inputHash,sequence,operatorVersion)
+                :b.prepareR31(op,commitKey,claim.task,claim.owner,claim.fence,inputHash,sequence,operatorVersion);
         final byte[] preparedIdentity=prepared.payloadHash.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         CommitEnvelopeR30R1 envelope=new CommitEnvelopeR30R1(commitKey,claim.fence,0,preparedIdentity);
         for(;;){
@@ -561,8 +562,11 @@ public final class RuntimeR27 implements AutoCloseable {
             }
             if(stepBefore==2){loop.stageObserverLearningR24(w.ro);loop.directedResearch=ResearchStoreR30R1.ready(w.ro,loop.context(),loop.generation,4);loop.researchContext=ResearchContextR30R1.read(w.ro,loop.context(),loop.typedRuleScanR17);}
             if(stepBefore==3){
+                CooperativeContinuationR26.poll();
                 loop.revalidateResearchAdmissions(w.ro);
+                CooperativeContinuationR26.poll();
                 loop.bindCatalogR24(w.ro,sink.batch);
+                CooperativeContinuationR26.poll();
             }
             EvolutionEvaluationR24 calculations=EvolutionEvaluationR24.open(w.ro,calculationsR24,expectedEvolutionCursor,loop.context());
             loop.evaluations=calculations;

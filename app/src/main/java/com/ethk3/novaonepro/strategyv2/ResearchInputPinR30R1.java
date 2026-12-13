@@ -42,9 +42,16 @@ public final class ResearchInputPinR30R1 {
 
     private static LoadState pinSourceState(SQLiteDatabase db,String hash,boolean strict) {
         requireReady(db);
+        return readOwnerR24(db,hash,strict,null);
+    }
+    // Revision, invalidation and physical deletion all refer to the same pin.
+    // Reopening a second SELECT after correction can otherwise validate a
+    // newer pin and return the revision of an older one.
+    private static LoadState readOwnerR24(SQLiteDatabase db,String hash,boolean strict,long[] revision) {
+        if(CooperativeContinuationR26.installed()&&!db.inTransaction())CooperativeContinuationR26.poll();
         String sql="SELECT p.run_id,p.contract_hash,NOT ("+validRunSql("p")+"),"
-                +ResearchSourceJournalR31.deleteTouchesSql("p")+" FROM r30r1_analysis_run p"
-                +" WHERE p.dataset_hash=? AND p.status='INPUT_DATASET_PINNED' ORDER BY p.source_revision DESC LIMIT 1";
+                +ResearchSourceJournalR31.deleteTouchesSql("p")+",p.source_revision FROM r30r1_analysis_run p"
+                +" WHERE p.dataset_hash=? AND p.status='INPUT_DATASET_PINNED' ORDER BY p.source_revision DESC,p.run_id DESC LIMIT 1";
         final String run,contract;
         final boolean deleted;
         try(Cursor c=db.rawQuery(sql,new String[]{hash})) {
@@ -53,6 +60,7 @@ public final class ResearchInputPinR30R1 {
             run=c.getString(0);
             contract=c.getString(1);
             deleted=c.getInt(3)!=0;
+            if(revision!=null)revision[0]=c.getLong(4);
         }
         // A physical history deletion can be repaired only with the exact immutable origin.
         return deleted && !(strict?verifyOriginalRecovery(db,run,contract):originalRecoveryValid(db,run,contract))
@@ -160,14 +168,25 @@ public final class ResearchInputPinR30R1 {
     }
     static long admittedRevisionR341(SQLiteDatabase db,String dataset){
         requireReady(db);
-        try(Cursor c=db.rawQuery("SELECT run_id,source_revision FROM r30r1_analysis_run WHERE dataset_hash=? AND status=?"
-                +" ORDER BY source_revision DESC,run_id DESC LIMIT 1",new String[]{dataset,STATUS})){
-            if(c.moveToFirst()&&runValid(db,c.getString(0)))return c.getLong(1);
-        }
-        throw new ResearchStoreR30R1.StaleResearch();
+        long[] owner={-1};
+        if(readOwnerR24(db,dataset,false,owner)!=LoadState.READY)throw new ResearchStoreR30R1.StaleResearch();
+        return owner[0];
     }
-    /** Legacy evidence without a pin retains its original conservative global-revision guard. New runtime always pins. */
-    public static long revision(SQLiteDatabase db,String dataset){try(Cursor c=db.rawQuery("SELECT source_revision FROM r30r1_analysis_run WHERE dataset_hash=? AND status=? ORDER BY source_revision DESC LIMIT 1",new String[]{dataset,STATUS})){if(c.moveToFirst()){if(invalid(db,dataset)||!triggersValid(db))throw new ResearchStoreR30R1.StaleResearch();return c.getLong(0);}}return SchemaR27.liveSourceRevision(db);}
+    /** Legacy evidence without a pin retains its original conservative global-revision guard. */
+    public static long revision(SQLiteDatabase db,String dataset){
+        if(triggersValid(db)){
+            long[] owner={-1};
+            LoadState state=readOwnerR24(db,dataset,false,owner);
+            if(state==LoadState.READY)return owner[0];
+            if(state!=LoadState.PIN_NOT_FOUND)throw new ResearchStoreR30R1.StaleResearch();
+        }else{
+            try(Cursor c=db.rawQuery("SELECT 1 FROM r30r1_analysis_run WHERE dataset_hash=? AND status=? LIMIT 1",
+                    new String[]{dataset,STATUS})){
+                if(c.moveToFirst())throw new com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31("RESEARCH_INPUT_PIN","R31_SOURCE_JOURNAL");
+            }
+        }
+        return SchemaR27.liveSourceRevision(db);
+    }
     public static void require(SQLiteDatabase db,String dataset,long revision){if(!SchemaR27.liveSourceTriggersValid(db)||revision(db,dataset)!=revision)throw new ResearchStoreR30R1.StaleResearch();}
     public static void append(ResearchWriteQueueR27.Batch b,ReplayDatasetR27 d,long sourceRevision,long now){
         if(d.size()==0||d.size()>10000||sourceRevision<0)throw new IllegalArgumentException("PIN_INPUT_BOUNDARY");

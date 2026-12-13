@@ -52,6 +52,7 @@ public final class ResearchActionStoreR33 {
     String original=q.getString(3);if(original.length()>262144)throw new IllegalStateException("ACTION_ORIGINAL_BOUND");
     Map<?,?> root=(Map<?,?>)JsonR27.parse(original),contract=(Map<?,?>)root.get("sourceContract");
     if(s.view.startsWith("MATRIX:")) {
+     MatrixAuthorityR24.requireOriginal(db,s.run,s.view.substring(7),s.inputHash,q.getString(3));
      if(!s.inputHash.equals(root.get("matrixHash")))throw new IllegalStateException("ACTION_MATRIX_HASH_MISMATCH");
      try(Cursor matrix=db.rawQuery("SELECT 1 FROM research_matrix_snapshot_r930 WHERE matrix_hash=? AND snapshot_hash=? AND kind=? AND role=? AND bundle_hash=? AND source_revision=? AND present_cells>0",new String[]{s.inputHash,s.inputHash,s.view.substring(7),s.role,s.dataset,Long.toString(s.revision)})){
       if(!matrix.moveToFirst())throw new IllegalStateException("ACTION_MATRIX_ORIGINAL_MISSING");

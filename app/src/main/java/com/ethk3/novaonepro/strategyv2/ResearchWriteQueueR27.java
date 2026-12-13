@@ -111,23 +111,25 @@ public final class ResearchWriteQueueR27 {
         }
         return copy;
     }
-    private static long bindBytesR31(Object[] args) {
+    static long bindBytesR31(Object[] args) {
         long size=0;if(args!=null)for(Object arg:args){if(arg instanceof byte[])size+=((byte[])arg).length;else if(arg instanceof String)size+=((String)arg).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;else size+=8;}
         return size;
     }
     private static final java.util.regex.Pattern DDL_HEADER_R24=java.util.regex.Pattern.compile(
             "(?s)^(CREATE|ALTER|DROP|VACUUM|REINDEX|ATTACH|DETACH)\\b.*");
     private static boolean ddlR31(String sql) {
+        // Prepared DML dominates staging. Do not uppercase its column names or payload expressions.
+        if(sql.startsWith("INSERT ")||sql.startsWith("UPDATE ")||sql.startsWith("DELETE ")||sql.startsWith("REPLACE "))return false;
         String canonical=sql.trim().toUpperCase(java.util.Locale.ROOT);
         return DDL_HEADER_R24.matcher(canonical).matches()||canonical.startsWith("PRAGMA ");
     }
     private static String hashR31(String operation,String task,String input,long sequence,String version,List<Op> ops,boolean before,boolean after,boolean mayYield) {
         try {
             java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
-            java.io.DataOutputStream out=new java.io.DataOutputStream(new java.security.DigestOutputStream(new java.io.OutputStream(){
+            java.io.DataOutputStream out=new java.io.DataOutputStream(new java.io.BufferedOutputStream(new java.security.DigestOutputStream(new java.io.OutputStream(){
                 @Override public void write(int value){}
                 @Override public void write(byte[] bytes,int offset,int length){}
-            },digest));
+            },digest),8192));
             writeTextR31(out,"R31_IMMUTABLE_BATCH_V1");writeTextR31(out,operation);writeTextR31(out,task);writeTextR31(out,input);out.writeLong(sequence);writeTextR31(out,version);out.writeBoolean(before);out.writeBoolean(after);out.writeInt(ops.size());
             int index=0;
             for(Op op:ops){

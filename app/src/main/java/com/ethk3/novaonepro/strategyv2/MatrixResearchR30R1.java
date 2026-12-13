@@ -93,6 +93,8 @@ public final class MatrixResearchR30R1 {
             r.put("presentCells",o.tensor.presentCells);r.put("totalCells",o.tensor.cells);
             r.put("originalResearchRun",MatrixTensorR30R1.researchRun(o.tensor));
         }
+        r.put("sourceCommitR24",com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26);
+        r.put("semanticsR24",FrozenConfirmationR30.currentSemantics());
         r.put("costNs",costNs);r.put("qualityEffective",null);return r;
     }
     /** True when this kind was already decided for the same dependency key (no repeated waiting job). */
@@ -122,6 +124,10 @@ public final class MatrixResearchR30R1 {
             ReplayEvaluatorR27.Trace trace=ReplayEvaluatorR27.selectTraceWithProbabilities(policy,ctx,ctx.temperature(policy));
             rows="STUDENT_ERROR".equals(kind)?Collections.singletonList(policy.policyHash()):Arrays.asList("LOW_PREDRAW_CONFIDENCE","MEDIUM_PREDRAW_CONFIDENCE","HIGH_PREDRAW_CONFIDENCE");
             cols="STUDENT_ERROR".equals(kind)?Arrays.asList("K3_HIT","K3_MISS","TEN_CLASS_BRIER"):"FEEDBACK".equals(kind)?Arrays.asList("K3_HIT","K3_MISS"):labels("actualNumber",10);
+            if(!"RESIDUAL_MECHANISM".equals(kind)){
+                more.put(ActLedgerR24.KEY,ActLedgerR24.create(policy,ctx,trace,revision));
+                more.put("diagnosticPopulationR24","LAST_256_AVAILABLE_AND_PASS_INCLUDING_NON_ACTIONS");
+            }
             double[] confidenceSum=new double[3];long[] confidenceN=new long[3];
             v=new double[rows.size()][cols.size()];n=new long[rows.size()][cols.size()];
             for(int t=from;t<to;t++)if(!trace.skipped[t]){
@@ -198,6 +204,7 @@ public final class MatrixResearchR30R1 {
             if(outcome.tensor!=null)outcome=new OutcomeR31(outcome.status,outcome.tensor.scheduledR24(input),outcome.reason);
             MatrixTensorR30R1.Tensor tensor=outcome.tensor;long now=System.currentTimeMillis();Map<String,Object> receipt=receiptR31(def.id,input,ctx.data.datasetHash,revision,outcome,previous,System.nanoTime()-started);
             ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();if(tensor!=null)MatrixTensorR30R1.append(b,tensor,now);
+            else MatrixAuthorityR24.appendWait(b,ctx,receipt,now);
             b.add("INSERT OR REPLACE INTO r27_chart_cache VALUES(?,?,?,?)",PANEL,def.kind,JsonR27.write(receipt),now);
             owned.appendScan(b,now);cursor.advance(b,(index+1)%definitions.size(),now);
             final MatrixTensorR30R1.Tensor preparedTensor=tensor;

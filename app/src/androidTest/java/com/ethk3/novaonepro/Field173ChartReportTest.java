@@ -75,9 +75,11 @@ public final class Field173ChartReportTest {
                     checks.equal(expected, researchChart.get("actualSourceNonBornActionReceipts"), "Export non-BORN receipts");
                     Map<?, ?> evidence = (Map<?, ?>) researchChart.get("researchEvidenceR342");
                     if (populateSource) {
-                        Map<?, ?> head = (Map<?, ?>) evidence.get("latestDependencyHead");
+                        checks.equal(null,evidence.get("latestDependencyHead"),"R06 has no observatory producer");
+                        Map<?, ?> head = (Map<?, ?>) evidence.get("historicalDependencyHead");
                         checks.equal("WAITING_SOURCE", head.get("state"), "Existing waiting reason is retained");
-                        checks.equal("WAITING_FOR_EXACT_RESEARCH_INPUT", researchChart.get("notProducedReason"),
+                        checks.equal("WAITING_FOR_EXACT_RESEARCH_INPUT",head.get("reason"),"Legacy reason preserved as history");
+                        checks.equal("CURRENT_REASON_UNKNOWN", researchChart.get("notProducedReason"),
                                 "Waiting head is distinguished from a produced frame");
                     } else {
                         checks.equal(null, evidence.get("latestDependencyHead"), "No synthetic in-memory registration");
@@ -164,7 +166,9 @@ public final class Field173ChartReportTest {
                                 view + " finite values require separate evidence");
                         checks.equal("NOT_PASS", layers.get("status"), view + " status without measured finite values");
                         if (FORMAL.contains(view)) {
-                            Map<?, ?> head = (Map<?, ?>) exact.get("latestDependencyHead");
+                            checks.equal(null,exact.get("latestDependencyHead"),view+" no current source pin");
+                            checks.equal("CURRENT_REASON_UNKNOWN",exact.get("currentReasonScope"),view+" unverified head");
+                            Map<?, ?> head = (Map<?, ?>) exact.get("historicalDependencyHead");
                             checks.equal("FORMAL_READ_ONLY", head.get("state"), view + " retained formal head");
                             checks.equal("NOT_APPLICABLE", layers.get("consumed"), view + " optimizer is inapplicable");
                             checks.equal("NOT_APPLICABLE", layers.get("effective"), view + " optimizer quality is inapplicable");

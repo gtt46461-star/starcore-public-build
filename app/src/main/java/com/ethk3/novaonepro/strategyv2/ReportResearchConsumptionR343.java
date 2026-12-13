@@ -42,7 +42,7 @@ final class ReportResearchConsumptionR343 {
     static final String BORN_SQL="SELECT m.run_id AS run,"+bounded("m.payload_json","payload")
         +",r.source_commit AS source,r.dataset_hash AS dataset,r.source_revision AS revision,r.role AS role,"
         +bounded("r.summary_json","original")+",c.proposal_id AS proposal,c.child_policy_hash AS child,c.source_generation AS generation,"
-        +"c.consumer_version AS consumer,c.receipt_hash AS receipt,p.state AS proposal_state,"
+        +"c.consumer_version AS consumer,c.receipt_hash AS receipt,c.consumed_at AS consumed_at,p.state AS proposal_state,"
         +bounded("p.payload_json","proposal_payload")+",p.payload_hash AS proposal_hash,"
         +bounded("s.spec_json","policy_spec")+",s.dataset_hash AS policy_dataset,s.birth_generation AS policy_generation,"
         +viewKeys()+","+oversize("m.payload_json","r.summary_json","p.payload_json","s.spec_json")
@@ -68,7 +68,8 @@ final class ReportResearchConsumptionR343 {
         out.put("maximumRowsPerKind",MAX_ROWS);out.put("maximumCellChars",MAX_CELL_CHARS);out.put("maximumTotalCharsPerKind",MAX_TOTAL_CHARS);
         out.put("born",read(db,true));out.put("nonBorn",read(db,false));return out;
     }
-    private static Map<String,Object> read(SQLiteDatabase db,boolean born){
+    static Map<String,Object> read(SQLiteDatabase db,boolean born){
+        MatrixUseR24.Counts matrix=new MatrixUseR24.Counts();
         Map<String,Object> out=map();Map<String,Long> counts=new LinkedHashMap<>();
         for(ResearchGraphSpecsR30R1.Spec view:ResearchGraphSpecsR30R1.ALL)counts.put(view.id,0L);
         int scanned=0,invalid=0,oversized=0,chars=0,otherBorn=0;boolean complete=true;Set<String> seen=new HashSet<>();List<Object> errors=new ArrayList<>();
@@ -86,6 +87,9 @@ final class ReportResearchConsumptionR343 {
                     // Retain their raw count separately; never attribute them to an arbitrary chart.
                     if(born&&json(row,"payload").containsKey("typedRule")){otherBorn++;continue;}
                     String view=born?validateBorn(row):validateAction(row);
+                    if(born&&view.startsWith("MATRIX:")){
+                        try{matrix.add(db,row,view);}catch(RuntimeException unknown){matrix.unresolved++;throw unknown;}
+                    }
                     String key=born?str(object(json(row,"payload").get("resultContractR31")),"consumeKey"):str(row,"action_key");
                     if(seen.add(key))counts.put(view,counts.getOrDefault(view,0L)+1L);
                 }catch(RuntimeException rejected){invalid++;if(errors.size()<8){Map<String,Object> e=map();e.put("run",row.get("run"));e.put("reason",reason(rejected));errors.add(e);}}
@@ -93,6 +97,7 @@ final class ReportResearchConsumptionR343 {
             out.put("status",complete?(invalid==0?"READ_OK":"INVALID_OR_UNVALIDATED_RECEIPTS_PRESENT"):"PARTIAL_VALIDATION");
         }catch(RuntimeException unavailable){complete=false;out.put("status","UNKNOWN_SOURCE_UNAVAILABLE");out.put("reason",reason(unavailable));}
         out.put("complete",complete);out.put("scannedRows",scanned);out.put("invalidOrUnvalidatedRows",invalid);out.put("oversizedRows",oversized);out.put("rejections",errors);
+        if(born)matrix.finish(db,out);
         out.put("validatedReceiptLowerBoundsByView",counts);out.put("exactValidatedReceiptsByView",complete?counts:null);
         out.put("unvalidatedTypedRuleRowsOutsideChartViews",otherBorn);out.put("qualityEffective",null);out.put("originalExecutionReplayed",false);return out;
     }

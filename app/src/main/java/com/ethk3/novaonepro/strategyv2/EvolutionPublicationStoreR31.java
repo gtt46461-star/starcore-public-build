@@ -99,13 +99,29 @@ public final class EvolutionPublicationStoreR31 {
             current.add("INSERT OR IGNORE INTO r31_evolution_publication(publication_id,loop,task_id,owner_epoch,fence,source_commit,old_cursor_hash,payload_hash,op_count,value_count,logical_bytes,reserved_bytes,old_snapshot_bytes,snapshot_bytes,snapshot_hash,dataset_hash,generation,step,rng_state,envelope_json,state,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'PREPARING',?)",id,loop,task,owner,fence,source,oldCursorHash,payloadHash,rows.size(),values.size(),logicalBytes,reservedBytes,oldSnapshotBytes,snapshotBytes,snapshotHash,targetDataset,targetGeneration,targetStep,targetRng,JsonR27.write(envelope),preparedAt);
             List<ResearchWriteQueueR27.Op> operations=new ArrayList<>();
             for(Row row:rows){if((row.sequence&31)==0)CooperativeContinuationR26.poll();Object[] args=new Object[30];args[0]=id;args[1]=row.sequence;args[2]=row.kind;args[3]=row.chunkMask;args[4]=row.blobMask;System.arraycopy(row.args,0,args,5,row.args.length);System.arraycopy(row.keys,0,args,25,4);args[29]=row.hash;operations.add(new ResearchWriteQueueR27.Op("INSERT OR IGNORE INTO r31_evolution_op(publication_id,op_seq,kind,chunk_mask,blob_mask"+ARG_COLUMNS+",key0,key1,key2,key3,row_hash) SELECT "+slots(30)+" FROM r31_evolution_publication WHERE publication_id=? AND state='PREPARING'",append(args,id)));}
-            for(Value value:values)operations.add(new ResearchWriteQueueR27.Op("INSERT OR IGNORE INTO r31_evolution_value(publication_id,op_seq,arg_index,chunk_seq,payload,chunk_hash) SELECT ?,?,?,?,?,? FROM r31_evolution_publication WHERE publication_id=? AND state='PREPARING'",id,value.sequence,value.argument,value.chunk,value.bytes,value.hash,id));
+            int filled=0;
+            for(Value value:values){
+                if((filled++&31)==0)CooperativeContinuationR26.poll();
+                operations.add(new ResearchWriteQueueR27.Op("INSERT OR IGNORE INTO r31_evolution_value(publication_id,op_seq,arg_index,chunk_seq,payload,chunk_hash) SELECT ?,?,?,?,?,? FROM r31_evolution_publication WHERE publication_id=? AND state='PREPARING'",id,value.sequence,value.argument,value.chunk,value.bytes,value.hash,id));
+            }
             long currentBytes=bindBytes(current.ops.get(0));
-            for(ResearchWriteQueueR27.Op op:operations){long added=bindBytes(op);if(current.ops.size()>=64||currentBytes+added>bindLimit){finishStage(result,current);current=new ResearchWriteQueueR27.Batch();currentBytes=0;}current.ops.add(op);currentBytes+=added;}
-            if(!current.ops.isEmpty())finishStage(result,current);return Collections.unmodifiableList(result);
+            int scanned=0;
+            for(ResearchWriteQueueR27.Op op:operations){
+                if((scanned++&15)==0)CooperativeContinuationR26.poll();
+                long added=bindBytes(op);
+                if(current.ops.size()>=64||currentBytes+added>bindLimit){
+                    finishStage(result,current,currentBytes);
+                    current=new ResearchWriteQueueR27.Batch();currentBytes=0;
+                }
+                current.ops.add(op);currentBytes+=added;
+            }
+            if(!current.ops.isEmpty())finishStage(result,current,currentBytes);
+            return Collections.unmodifiableList(result);
         }
-        private void finishStage(List<ResearchWriteQueueR27.Batch> result,ResearchWriteQueueR27.Batch batch){
-            ResearchWriteQueueR27.ImmutableBatch size=batch.prepareR31(ABI,"size",task,owner,fence,id,0,ABI);if(size.opCount>64||size.bindBytes>bindLimit)throw new Capacity("STAGING_SLICE_TOO_LARGE");
+        private void finishStage(List<ResearchWriteQueueR27.Batch> result,ResearchWriteQueueR27.Batch batch,long bytes){
+            // Same measurement used by ImmutableBatch. The guarded batch is frozen and
+            // hashed once in submit, with its real key, sequence and both guards installed.
+            if(batch.ops.isEmpty()||batch.ops.size()>64||bytes<0||bytes>bindLimit)throw new Capacity("STAGING_SLICE_TOO_LARGE");
             batch.guardBefore(db->{if(completeMatch(db)){currentTaskFence(db);return 0;}owned(db);CursorState now=CursorState.capture(db,loop);if(!sameCursor(now,old))throw new Stale();return 0;});
             batch.guardAfter(db->{try(Cursor c=db.rawQuery("SELECT owner_epoch,fence,payload_hash,state FROM r31_evolution_publication WHERE publication_id=?",new String[]{id})){if(!c.moveToFirst()||!owner.equals(c.getString(0))||fence!=c.getLong(1)||!payloadHash.equals(c.getString(2))||!("PREPARING".equals(c.getString(3))||"COMPLETE".equals(c.getString(3))&&completeMatch(db)))throw new Stale();}return 0;});result.add(batch);
         }
@@ -216,7 +232,9 @@ public final class EvolutionPublicationStoreR31 {
     }
     private static void chunks(List<Value> values,int op,int argument,byte[] bytes){for(int offset=0,sequence=0;offset<bytes.length;offset+=CHUNK_BYTES,sequence++)values.add(new Value(op,argument,sequence,Arrays.copyOfRange(bytes,offset,Math.min(bytes.length,offset+CHUNK_BYTES))));}
     private static Object[] append(Object[] args,Object value){Object[] copy=Arrays.copyOf(args,args.length+1);copy[args.length]=value;return copy;}
-    private static long bindBytes(ResearchWriteQueueR27.Op op){long bytes=0;if(op.args!=null)for(Object value:op.args)bytes+=value instanceof String?utf8Bytes((String)value):value instanceof byte[]?((byte[])value).length:8;return bytes;}
+    private static long bindBytes(ResearchWriteQueueR27.Op op){
+        return ResearchWriteQueueR27.bindBytesR31(op.args);
+    }
     private static String slots(int count){String[] values=new String[count];Arrays.fill(values,"?");return String.join(",",values);}
     private static long scalar(SQLiteDatabase db,String sql,String... args){try(Cursor c=db.rawQuery(sql,args)){if(!c.moveToFirst())throw new IllegalStateException("R31_EVOLUTION_COUNT_MISSING");return c.getLong(0);}}
     private static boolean cellEquals(Cursor c,int column,Object value){if(value==null)return c.isNull(column);if(c.isNull(column))return false;if(value instanceof byte[])return Arrays.equals((byte[])value,c.getBlob(column));if(value instanceof Double||value instanceof Float)return Double.doubleToRawLongBits(((Number)value).doubleValue())==Double.doubleToRawLongBits(c.getDouble(column));if(value instanceof Number)return ((Number)value).longValue()==c.getLong(column);if(value instanceof Boolean)return ((Boolean)value?1:0)==c.getLong(column);return value.equals(c.getString(column));}

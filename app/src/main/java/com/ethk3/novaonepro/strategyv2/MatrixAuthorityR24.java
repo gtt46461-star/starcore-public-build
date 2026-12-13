@@ -26,6 +26,18 @@ final class MatrixAuthorityR24 {
     static String run(String matrixHash,String source){
         return StatsR27.sha256("MATRIX_TYPED_ORIGINAL_RUN1|"+matrixHash+'|'+source);
     }
+    // The original was parsed and replayed before preparing the proposal.
+    // Recheck the immutable bytes and indexed owner in the BORN transaction.
+    static void requireOriginal(SQLiteDatabase db,String run,String kind,String digest,String original){
+        equal(run(digest,CURRENT),run,"BIRTH_RUN");
+        try(Cursor q=db.rawQuery("SELECT s.payload_json,r.summary_json,s.analysis_run_id"+JOIN+
+                " AND r.source_commit=? AND s.present_cells>0",new String[]{run,digest,kind,MatrixTensorR30R1.VERSION,CURRENT})){
+            check(q.moveToFirst(),"BIRTH_SNAPSHOT");
+            equal(digest,StatsR27.sha256(q.getString(0)),"BIRTH_DIGEST");
+            equal(original,q.getString(1),"BIRTH_ORIGINAL");
+            if(!kind.equals("COUNTERFACTUAL"))equal(run,q.getString(2),"BIRTH_OWNER");
+        }
+    }
     private static final String READ="SELECT s.payload_json,s.target_issue,s.max_source_issue,s.input_hash,"
         +"s.present_cells,s.analysis_run_id,r.dataset_hash,r.policy_hash,r.role,r.source_commit,r.source_revision,"
         +"r.from_ordinal,r.through_ordinal,r.summary_json,r.recorded_at"+JOIN;
@@ -83,6 +95,10 @@ final class MatrixAuthorityR24 {
         check(number(frame.get("sourceRevision"))==revision&&recorded<=prepared,"ACTIVE_REVISION");
         long through=number(frame.get("inputThroughOrdinal"));
         check(through<=ctx.data.ordinals[ctx.split.selectTo-1],"FUTURE");
+        if(kind.equals("FEEDBACK")||kind.equals("STUDENT_ERROR")){
+            Map<?,?> m=map(map(frame.get("details")).get(ActLedgerR24.KEY));
+            ActLedgerR24.require(m,ctx.data.datasetHash,hash(frame.get("policyHash")),revision,CURRENT,ctx);
+        }
         if(detailsCalendar(frame)){
             Map<?,?> d=map(frame.get("details"));
             int start=MatrixResearchR30R1.STUDENT_KINDS_R31.contains(kind)
@@ -96,16 +112,54 @@ final class MatrixAuthorityR24 {
     private static boolean detailsCalendar(Map<?,?> frame){
         return map(frame.get("details")).containsKey("calendarIssues");
     }
+    private static final String OBSERVATION="MATRIX_OBSERVATION_R24";
+    private static String waitingFrame(Map<?,?> receipt){
+        Map<String,Object> fields=new LinkedHashMap<>();
+        for(String name:Arrays.asList("matrixId","inputIdentity","datasetHash","sourceRevision","role","producerVersion",
+                "status","statusR31","reason","sourceCommitR24","semanticsR24","windowStartR24","windowEndR24"))
+            fields.put(name,receipt.get(name));
+        return JsonR27.write(fields);
+    }
+    static void appendWait(ResearchWriteQueueR27.Batch b,EvalContextR27 ctx,Map<String,Object> receipt,long at){
+        receipt.put("windowStartR24",ctx.data.ordinals[ctx.split.selectFrom]);
+        receipt.put("windowEndR24",ctx.data.ordinals[ctx.split.selectTo-1]);
+        String original=waitingFrame(receipt);
+        String hash=StatsR27.sha256(original);
+        receipt.put("waitingObservationR24",hash);
+        b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",hash,ctx.data.datasetHash,
+                StatsR27.sha256(OBSERVATION),receipt.get("role"),CURRENT,receipt.get("sourceRevision"),
+                receipt.get("windowStartR24"),receipt.get("windowEndR24"),hash,OBSERVATION,original,at);
+    }
+    static boolean waiting(SQLiteDatabase db,String kind,Map<?,?> receipt,String dataset,long revision){
+        String hash=hash(receipt.get("waitingObservationR24"));
+        String frame=waitingFrame(receipt);
+        if(!("R930:"+kind).equals(receipt.get("matrixId"))||!CURRENT.equals(receipt.get("sourceCommitR24"))
+                ||!FrozenConfirmationR30.currentSemantics().equals(receipt.get("semanticsR24"))
+                ||!MatrixTensorR30R1.VERSION.equals(receipt.get("producerVersion"))
+                ||!dataset.equals(receipt.get("datasetHash"))||revision!=number(receipt.get("sourceRevision"))
+                ||receipt.get("matrixHash")!=null||!hash.equals(StatsR27.sha256(frame)))return false;
+        try(Cursor c=db.rawQuery("SELECT from_ordinal,through_ordinal,role,summary_json FROM r30r1_analysis_run r "
+                +"WHERE run_id=? AND status=? AND source_commit=? AND dataset_hash=? AND source_revision=? "
+                +"AND contract_hash=run_id AND policy_hash=? AND ("+ResearchInputPinR30R1.validRunSql("r")+")",
+                new String[]{hash,OBSERVATION,CURRENT,dataset,String.valueOf(revision),StatsR27.sha256(OBSERVATION)})){
+            return c.moveToFirst()&&c.getLong(0)==number(receipt.get("windowStartR24"))
+                    &&c.getLong(1)==number(receipt.get("windowEndR24"))&&c.getString(2).equals(receipt.get("role"))
+                    &&frame.equals(c.getString(3));
+        }
+    }
     static boolean canSkip(SQLiteDatabase db,String kind,String identity,Map<?,?> receipt,String dataset,long revision){
-        if(!MatrixResearchR30R1.decidedR31(receipt,identity)||!MatrixTensorR30R1.VERSION.equals(receipt.get("producerVersion"))
+        if(!MatrixResearchR30R1.decidedR31(receipt,identity)||!CURRENT.equals(receipt.get("sourceCommitR24"))
+                ||!FrozenConfirmationR30.currentSemantics().equals(receipt.get("semanticsR24"))||!MatrixTensorR30R1.VERSION.equals(receipt.get("producerVersion"))
                 ||!dataset.equals(receipt.get("datasetHash"))||!("R930:"+kind).equals(receipt.get("matrixId")))return false;
         try{
             if(revision!=number(receipt.get("sourceRevision")))return false;
             if("WAITING_STUDENT".equals(receipt.get("statusR31"))){
                 return MatrixResearchR30R1.STUDENT_KINDS_R31.contains(kind)
-                        &&"MATRIX_ORIGINAL_STUDENT_UNAVAILABLE".equals(receipt.get("reason"));
+                        &&"MATRIX_ORIGINAL_STUDENT_UNAVAILABLE".equals(receipt.get("reason"))
+                        &&waiting(db,kind,receipt,dataset,revision);
             }
-            if(!"PRODUCED".equals(receipt.get("statusR31")))return false;
+            if(!"PRODUCED".equals(receipt.get("statusR31"))||!"PRODUCED".equals(receipt.get("status"))
+                    ||receipt.get("reason")!=null)return false;
             String matrix=hash(receipt.get("matrixHash"));
             equal(run(matrix,CURRENT),receipt.get("originalResearchRun"),"RECEIPT_RUN");
             Map<?,?> frame=reopen(db,kind,matrix,CURRENT,null);

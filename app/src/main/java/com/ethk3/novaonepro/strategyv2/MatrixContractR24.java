@@ -114,6 +114,13 @@ final class MatrixContractR24 {
         rows=axis(data.get("rows"));cols=axis(data.get("columns"));
         h=rows.size();w=cols.size();
         details=map(data.get("details"));
+        if("FEEDBACK".equals(kind)||"STUDENT_ERROR".equals(kind)){
+            equal("LAST_256_AVAILABLE_AND_PASS_INCLUDING_NON_ACTIONS",details.get("diagnosticPopulationR24"),"ACT_POPULATION");
+            Map<?,?> original=map(details.get(ActLedgerR24.KEY));
+            ActLedgerR24.require(original,dataset,policy,revision,(String)data.get("sourceCommitR24"),null);
+            equal(details.get("position"),original.get("position"),"ACT_POSITION");
+            check(number(original.get("throughOrdinal"))==through,"ACT_THROUGH");
+        }
         if(details.containsKey("unitR31"))equal(unit(kind),details.get("unitR31"),"UNIT");
         if(details.containsKey("role"))equal(role,details.get("role"),"DETAIL_ROLE");
         if(details.containsKey("formalLabelsRead"))check(number(details.get("formalLabelsRead"))==0,"FORMAL_LEAK");

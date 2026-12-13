@@ -1833,12 +1833,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "177e87510c21eb328cfbf60c270cfb9d2007b36f273077a9f7dba81ca3198117",
+      "after_sha256": "b8c9231047e2fb16521b815499f9427f9ef6598baa76284dee5d8654f7d3fbf9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "Pin the six immutable frame identities without loading payloads. Query the best committed frame once per requested view, then authenticate each selected body with its true source and existing R06 and digest checks.",
-      "reviewer": "R34 B12-117"
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3552,6 +3552,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "5366935203724d6414b39ea7ce6e37f377264a7bf8b1e39169256b6d905f2bc0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActLedgerR24.java",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "00fce7cc665d809b190312bab63fe9b1e33ddf639fb815d9b2df4b02f7afff06",
       "before_role": "",
       "before_sha256": "",
@@ -4677,11 +4686,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a25f952c04bf5d2b15498c0fb63164c32231d9dee67a7b226c54d7f3e7b5d96b",
+      "after_sha256": "079ab5c4d392db27f536125203bb3621a127603eef33d18913cbe97bceb3af7a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -4704,11 +4713,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "678c34b589c1e95e23306df0195ae2c46cd1bc37042664c17413c0e2859c2dbc",
+      "after_sha256": "c92f9cdad541234fecf977b2a673d255f56972b7bfd3e07d953ac5ee3e081286",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5703,11 +5712,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f9aa6a5db051956e72de7eafaa1122fe3480dfd634a8e324bc03fd239f6601f",
+      "after_sha256": "fc5cab1eaba809b141236e30771678fafbddb12ce714da9bd442cfe764919362",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAuthorityR24.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5721,11 +5730,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb66acdda6cfe21b12e58755578bc75d0eff976e68569e2ba5e6f77d809d1e3e",
+      "after_sha256": "3ddff98a2c63ad857397fbac42f946cdd2f1e78ef25cbf0f45f075a576ce11d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContractR24.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5766,20 +5775,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2dfae4b37259e43065ec93672d2b706d77c1c5d9680209a43fc89663bd436e7f",
+      "after_sha256": "13e8d95649a77b4af5f9432a73b3967bb1bc7b8e70e2a3e58bf64bfeadbdb5ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryStoreR30.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2948c5f4807ed0e87d9b2230c08d6a704e0074bb9dea3745a34e91106501a6d3",
+      "after_sha256": "d85728c15d2895dc985a824ac71ce36630ffd7d57e17d0d266c232e63516f6ec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5816,6 +5825,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java",
       "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f409a9d5f1b7d0a8cbdaaa637adf19e0db4033b191418910df1451d27763217c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixUseR24.java",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -6810,11 +6828,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "41e581923514053651e08ae98409f7ba2477e360ec7890101b8bdc2c7d2d7f66",
+      "after_sha256": "f13998f7614b25f4cd6cd06e71a52aed70edd856258adead486aebb01b4b0d01",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
-      "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -6846,20 +6864,20 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "b45bcd6ad91d7b7221d23d1e3af38121f4498e65268a57fe1e092df113856177",
+      "after_sha256": "bf512cedaf9058ea188f5e12a5a77782ad2589df2c638ac8c66217573ef28e29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "Read-only original research receipt validation; separates consumption counts and grants no quality or REAL authority.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6170c10b97f247501ba05fa2c60916784b033dbfc20fcac18ae22faeea5ef111",
+      "after_sha256": "2f258dac89b6c2efb8616b2489bb65756fc07b856d1660d4411f8b2c27496837",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -6882,12 +6900,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "150553e90941929fd27dd262cb856ce4b1518a94eba8c19227eef27ceac7b38c",
+      "after_sha256": "4526bfb6adb39e1e32d3effb1d3ebfbe8f3f897ccb4984a57b5ab205e6a81631",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchActionStoreR33.java",
-      "rationale": "R335 B05 精确源码复核：ResearchActionStoreR33.java。固定原priors+确切父子/数据/revision去重信用+25%探索，原stepBirth使用；原发布事务after从真实完整evolution cursor解析OP/FAMILY/EXPERT后态再写r33 receipt，未变化不计应用。；report真实读取r33 action原件，kind/view/role分组全量保留行计数，最近20件核after/product hash及先后顺序；样本验证数不冒充全量有效数，不合并BORN或质量。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6918,20 +6936,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8d905cf50ea3e55b5650ab82ae24a447b0090d862200a41d6773a8ab12b2f837",
+      "after_sha256": "a5c1b9a98e8acf18dc3358fce2812a90b61806949de6a49958d0c86eaa9970e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0750b4eaecae75e9fe50d737c2bf5d4691e31a7e1ff2105fe7941336f8bc4f36",
+      "after_sha256": "fd57ba447d22b1ecdb9d4d2a8be9f76e8046bfc2fc75ceb88a8be8c98ee75ae4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -6999,12 +7017,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "474240701350b67212e12b41f36f8678b206d6ed359b5203cea5a814e5d6ece2",
+      "after_sha256": "337fd0bbd32f23267a958bfe84d5f29ba50e821f9a0165dc1e940a5817598554",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7023,6 +7041,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchGraphSpecsR30R1.java",
       "rationale": "R335 实际源码审查：把R08机制多样性图的实际角色改为TRAIN，与producer原件和消费合同一致；其它开发图保持SELECT，R11/R14/R18等正式只读角色不被改作训练。 新规则按原R82机制生成；旧DEV/模型/标签保留，但无任何旧规则资格、证书或自然成绩继承。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "434f278e60b7f0fac1f91fa84d498b54cdd01dde01f428a0090048c169233ff6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchHeadR24.java",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "POLICY",
@@ -7044,11 +7071,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d33517ca0be18de132c27629ba89d74ea020a01ed26c2095a601b418b54ec5dc",
+      "after_sha256": "6995ffe0fdf07b052c2adc5b58e4fadac1f08719e63e0659f5b4489fdf56be3b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "REV24 W07 Read the exact source and its original once on cold restore, revalidate every current journal and test continuation after cursor publication",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -7071,29 +7098,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a81e00a9281ee85e177ef4e631f1c5132f5d2f17382e539bef1c984c82a0282d",
+      "after_sha256": "fef8bd40cc3c4f12232e85b4f7dff70d5cd50b3a57fa42452b0ea329438b0509",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "49ebfc13660c9a085115a925c5f0589ec5c625c344b307a299cec8b279e8a8c0",
+      "after_sha256": "f822ccdc17c1054f962a195bffaedc5e78a336bea27a27366348d66f1b5d39a0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "R34-B11 verify each stored summary against its exact source while preserving a display-only historical read",
-      "reviewer": "R34 B11"
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ebb0be8575708d0264e2d8ec55dc45e4ddb9e1b4048b3fa2fe38d551a4b4d782",
+      "after_sha256": "4c41e460aca47cdde2e10f318ec476541c11b427234a714ee080d261a52b3b8e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -7161,11 +7188,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c6773e32b835efaf1f23f3e4cdada42793489d7ee9d8a1ce6be22ea8ad15c191",
+      "after_sha256": "783d0441fe5670acc5688e69306efd5b4097d847390c166d89eadb64b955716e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -7206,11 +7233,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "41c5672423dcfe12290d919e636101d19b529a0c1ba7348815604f81440bf039",
+      "after_sha256": "0f5f4a5e1dce2900a63c50ba45284340bd160b4ab20e89018a58154d767f15aa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -7287,11 +7314,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eaac3430d9d3355e993f969f2dda1bd8f1ecc66aae61ac9bd8486e4105d5fc60",
+      "after_sha256": "475683be08bfbd574e305259df60ebf1417d686f9520e48e1ffa45a938fad1a0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24"
     },
     {
@@ -8267,7 +8294,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3c06b5d0690f93f9de5662170192a0f11d18e03cb9c9cc35f7057bd6b0ae8e3c",
+  "current_controlled_roles_sha256": "c47b3ca2301caac115d3524a71f74509bfcac879e3fb411340a9cbcd03f3d60a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12517,11 +12544,29 @@
       "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActLedgerR24.java",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixUseR24.java",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchHeadR24.java",
+      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "63d7d67980a931269c0b3a17e1709576adc93c5d380aafa255471089df1d3881",
+  "reviewed_input_provenance_sha256": "fe9bfe1e2b5808e14f5c8f937056ece37b1daafe9f7223661692f6710319c3ea",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

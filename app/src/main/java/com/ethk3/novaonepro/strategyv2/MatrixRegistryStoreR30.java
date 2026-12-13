@@ -54,8 +54,13 @@ public final class MatrixRegistryStoreR30 {
         try(Cursor c=db.rawQuery("SELECT key,payload_json FROM r27_chart_cache WHERE panel_id=?",new String[]{MatrixResearchR30R1.PANEL})){while(c.moveToNext()){@SuppressWarnings("unchecked") Map<String,Object> q=(Map<String,Object>)JsonR27.parse(c.getString(1));receipts.put(c.getString(0),q);}}catch(RuntimeException unavailable){}
         Map<String,Long> typedCounts=new HashMap<>();try(Cursor c=db.rawQuery("SELECT kind,count(*) FROM research_matrix_snapshot_r930 WHERE producer_version=? AND payload_json IS NOT NULL GROUP BY kind",new String[]{MatrixTensorR30R1.VERSION})){while(c.moveToNext())typedCounts.put(c.getString(0),c.getLong(1));}catch(RuntimeException unavailable){}
         Map<String,Map<String,Object>> consumers=new HashMap<>();boolean consumerSource=false;
-        try(Cursor c=db.rawQuery("SELECT m.kind,count(DISTINCT m.matrix_hash),count(DISTINCT c.proposal_id),max(c.consumed_at) FROM research_matrix_snapshot_r930 m JOIN r30r1_proposal p ON p.run_id=m.analysis_run_id JOIN r30r1_consume c ON c.proposal_id=p.proposal_id GROUP BY m.kind",null)){consumerSource=true;while(c.moveToNext()){Map<String,Object> q=new LinkedHashMap<>();q.put("consumedSnapshotCount",c.getLong(1));q.put("exactChildReceipts",c.getLong(2));q.put("lastConsumedAt",c.getLong(3));consumers.put(c.getString(0),q);}}catch(RuntimeException missing){}
+        Map<String,Object> evidence=ReportResearchConsumptionR343.read(db,true);
+        Object byKind=evidence.get("matrixReferencesByKindR24");
+        if(byKind instanceof Map)for(Map.Entry<?,?> e:((Map<?,?>)byKind).entrySet())
+            consumers.put((String)e.getKey(),ReportResearchConsumptionR343.object(e.getValue()));
+        consumerSource=Boolean.TRUE.equals(evidence.get("proposalScanCompleteR24"))&&Integer.valueOf(0).equals(evidence.get("consumedProposalSourcesPendingR24"))&&Boolean.TRUE.equals(evidence.get("complete"))&&"READ_OK".equals(evidence.get("status"));
         try(Cursor c=db.rawQuery("SELECT sum(consumed_actions),max(last_consumed_at),max(input_through_ordinal),max(available_at) FROM su2_matrix_snapshot",null)){if(c.moveToFirst()&&su2!=null){su2.put("consumedActions",c.isNull(0)?null:c.getLong(0));su2.put("lastConsumedAt",c.isNull(1)?null:c.getLong(1));su2.put("inputThroughOrdinal",c.isNull(2)?null:c.getLong(2));su2.put("availableAt",c.isNull(3)?null:c.getLong(3));}}catch(RuntimeException oldSchema){}
+        ResearchHeadR24.Reader owner=new ResearchHeadR24.Reader(db);
         List<Object> rows=new ArrayList<>();long linked=0,recorded=0;
         for(MatrixRegistryR30.Definition d:MatrixRegistryR30.all()){
             Map<String,Object> r=d.json();boolean links=MatrixRegistryR30.declared(d.producerClass,d.producerMethod);for(String m:d.consumerMethods)links&=MatrixRegistryR30.declared(d.consumerClass,m);
@@ -67,9 +72,14 @@ public final class MatrixRegistryStoreR30 {
             r.put("evidenceState",n!=null&&n>0?"RECORDED_UNVALIDATED":unavailable!=null?"BLOCKED_SOURCE":"NOT_RUN");
             r.put("notProducedReason",unavailable!=null?unavailable:n!=null&&n>0?null:"NO_RETAINED_PRODUCTION_SNAPSHOT");
             r.put("bindingReason",links?null:"DECLARED_PRODUCER_OR_CONSUMER_METHOD_UNAVAILABLE");r.put("qualityEffective",null);
-            Map<String,Object> receipt=receipts.get(d.kind);r.put("productionReceipt",receipt);r.put("typedSnapshotCount",typedCounts.getOrDefault(d.kind,0L));
+            Map<String,Object> retained=receipts.get(d.kind);
+            Map<String,Object> receipt=owner.matrix(d.kind,retained)?retained:null;
+            r.put("historicalOrUnprovenReceiptR24",receipt==null?retained:null);
+            r.put("productionReceipt",receipt);r.put("typedSnapshotCount",typedCounts.getOrDefault(d.kind,0L));
             r.put("staticBindingStatus",links?"TRACEABLE":"UNVERIFIED_BINDINGS");r.put("runtimeSnapshotStatus",receipt==null?r.get("evidenceState"):receipt.get("status"));r.put("qualityStatus","UNKNOWN_NOT_VALIDATED");
-            r.put("inputAvailable",receipt==null?null:!"BLOCKED_DEPENDENCY".equals(receipt.get("status")));r.put("produced",n==null?null:n>0);Map<String,Object> used=consumers.get(d.kind);if(used!=null)r.putAll(used);Object actionUse=d.namespace.equals("SU2")&&su2!=null?su2.get("consumedActions"):null;Boolean consumed=null;if(used!=null)consumed=Boolean.TRUE;else if(actionUse instanceof Number)consumed=Boolean.valueOf(((Number)actionUse).longValue()>0);else if(d.namespace.equals("R930")&&consumerSource)consumed=Boolean.FALSE;r.put("consumed",consumed);r.put("consumptionReason",Boolean.TRUE.equals(consumed)?"ACTUAL_SOURCE_LINKED_ALGORITHM_RECEIPT":consumed==null?"EXACT_CONSUMPTION_SOURCE_UNAVAILABLE":"NO_EXACT_CHILD_CONSUMPTION_RECEIPT");r.put("effective",null);
+            r.put("inputAvailable",receipt==null?null:!"BLOCKED_DEPENDENCY".equals(receipt.get("status")));r.put("retainedSnapshotPresent",n==null?null:n>0);
+            r.put("produced",d.namespace.equals("SU2")?r.get("retainedSnapshotPresent")
+                    :receipt==null?null:"PRODUCED".equals(receipt.get("statusR31")));Map<String,Object> used=consumers.get(d.kind);if(used!=null)r.putAll(used);Object actionUse=d.namespace.equals("SU2")&&su2!=null?su2.get("consumedActions"):null;Boolean consumed=null;if(used!=null&&((Number)used.get("exactChildReceipts")).longValue()>0)consumed=Boolean.TRUE;else if(actionUse instanceof Number)consumed=Boolean.valueOf(((Number)actionUse).longValue()>0);else if(d.namespace.equals("R930")&&consumerSource)consumed=Boolean.FALSE;r.put("consumed",consumed);r.put("consumptionReason",Boolean.TRUE.equals(consumed)?"ACTUAL_SOURCE_LINKED_ALGORITHM_RECEIPT":consumed==null?"EXACT_CONSUMPTION_SOURCE_UNAVAILABLE":"NO_EXACT_CHILD_CONSUMPTION_RECEIPT");r.put("effective",null);
             if(receipt!=null&&receipt.get("reason")!=null)r.put("notProducedReason",receipt.get("reason"));
             if(n!=null&&n>0)recorded++;rows.add(r);
         }

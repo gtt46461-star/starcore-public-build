@@ -70,10 +70,14 @@ public final class EvolutionEvaluationR24 {
         size=ctx.data.size();from=ctx.split.trainFrom;to=ctx.split.selectTo;
         scope=hash(STEP,BuildConfig.SOURCE_COMMIT_R26,expected,dataset,revision,phase,size,from,to,
                 ctx.data.provenanceHashR31,ctx.cache.modelSourceVersion());
+        CooperativeContinuationR26.poll();
         memory.begin(scope);
         try(Cursor c=db.rawQuery("SELECT program,proof FROM "+TABLE+" WHERE scope=? AND owner_cursor=? AND dataset=?"
                 +" AND revision=? AND phase=?",new String[]{scope,expected,dataset,Long.toString(revision),Integer.toString(phase)})){
-            while(c.moveToNext())committed.put(c.getString(0),c.getString(1));
+            while(c.moveToNext()){
+                if((committed.size()&31)==0)CooperativeContinuationR26.poll();
+                committed.put(c.getString(0),c.getString(1));
+            }
         }
         memory.entries.keySet().retainAll(committed.keySet());
     }

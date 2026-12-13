@@ -24,9 +24,11 @@ final class ResearchWorkbenchRepositoryR30R1 {
         final List<ResearchGraphSpecsR30R1.Spec> specs;
         private Map<String,String> frameIds;
         private String waiting;
+        private final ResearchHeadR24.Reader heads;
 
         Page(SQLiteDatabase db, int group) {
             this.db = db;
+            heads = new ResearchHeadR24.Reader(db);
             specs = ResearchGraphSpecsR30R1.group(group);
         }
 
@@ -50,13 +52,21 @@ final class ResearchWorkbenchRepositoryR30R1 {
             try {
                 if (frameIds == null) frameIds = pin(cancel);
                 String frame = frameIds.get(spec.id);
+                Map<String,Object> head=heads.read(spec,cancel);
+                if(Boolean.TRUE.equals(head.get("verified"))){
+                    if(head.get("source_run")==null)
+                        return missing(spec,"WAITING_ANALYSIS",sourceNote(head));
+                    try(Cursor q=db.rawQuery("SELECT frame_id FROM r30r1_chart_cache WHERE view_id=? AND run_id=? "
+                            +"ORDER BY updated_at DESC,frame_id LIMIT 1",new String[]{spec.id,(String)head.get("source_run")},cancel)){
+                        if(!q.moveToFirst())return missing(spec,"WAITING_ANALYSIS",sourceNote(head)+"\n展示投影待恢复");
+                        frame=q.getString(0);
+                    }
+                }
                 if (frame == null) {
-                    String reason = viewSourceError(db, spec.id, cancel);
-                    if (reason != null) return missing(spec, "BLOCKED_SOURCE", reason);
                     if (waiting == null) waiting = producerStatus(db, cancel);
                     return missing(spec, "WAITING_ANALYSIS", waiting);
                 }
-                return readFrame(db, spec, frame, cancel);
+                return readFrame(db, spec, frame, cancel, head);
             } catch (OperationCanceledException stopped) {
                 throw stopped;
             } catch (RuntimeException failure) {
@@ -66,7 +76,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
     }
 
     private static Panel readFrame(SQLiteDatabase db, ResearchGraphSpecsR30R1.Spec spec,
-            String frameId, CancellationSignal cancel) {
+            String frameId, CancellationSignal cancel, Map<String,Object> head) {
         String sql = "SELECT c.view_id,c.payload_json,c.payload_hash,r.dataset_hash,r.role,r.through_ordinal,"
                 + "c.run_id,r.contract_hash,r.source_commit FROM r30r1_chart_cache c "
                 + "JOIN r30r1_analysis_run r ON r.run_id=c.run_id WHERE c.view_id=? AND c.frame_id=? AND r.status='COMMITTED'";
@@ -94,29 +104,33 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 throw new IllegalStateException("RESEARCH_CACHE_NOT_BOUND_TO_ORIGINAL");
             }
             Panel panel = panel(spec, frame, c.getString(3), c.getString(4), c.getLong(5), c.getString(6));
+            boolean current=Boolean.TRUE.equals(head.get("verified"));
+            if(current&&(!c.getString(6).equals(head.get("source_run"))||!c.getString(7).equals(head.get("input_hash"))))
+                throw new IllegalStateException("RESEARCH_HEAD_REPLACED");
             if (!BuildConfig.SOURCE_COMMIT_R26.equals(producer)) {
                 Panel previous = new Panel(panel.page, panel.title, panel.kind, panel.source, panel.window,
                         "历史帧 " + producer + "。本版本暂无已提交帧。\n" + panel.note, "HISTORICAL_ABI",
                         panel.points, panel.edges, panel.refs, panel.series);
                 panel = new Panel(previous, panel.matrixRows, panel.matrixColumns);
             }
+            if(BuildConfig.SOURCE_COMMIT_R26.equals(producer)&&!"R06".equals(spec.id)){
+                String note=current?sourceNote(head):"历史帧，当前原因待观察。";
+                Panel labeled=new Panel(panel.page,panel.title,panel.kind,panel.source,panel.window,
+                        note+"\n"+panel.note,panel.status,panel.points,panel.edges,panel.refs,panel.series);
+                panel=new Panel(labeled,panel.matrixRows,panel.matrixColumns);
+            }
             return panel;
         }
     }
 
-    private static String viewSourceError(SQLiteDatabase db,String view,CancellationSignal cancel) {
-        try(Cursor c=db.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id='r335-research-scheduler' AND key=?",
-                new String[]{"SOURCE_ERROR_"+view},cancel)){
-            if(c.moveToFirst()){
-                Map<?,?> row=(Map<?,?>)JsonR27.parse(c.getString(0));
-                if(BuildConfig.SOURCE_COMMIT_R26.equals(row.get("source")) && view.equals(row.get("viewId")))
-                    return String.valueOf(row.get("reason"));
-            }
-        }catch(OperationCanceledException e){throw e;}catch(RuntimeException e){return "图表调度台账读取失败 "+e.getMessage();}
-        return null;
+    private static String sourceNote(Map<String,Object> head){
+        return head.get("state")+" "+head.get("reason")+"\n依据 "+head.get("authority")
+                +" · "+head.get("role")+" · "+head.get("from_ordinal")+"–"+head.get("through_ordinal")
+                +" · 修订 "+head.get("source_revision")+" · 更新 "+new java.util.Date(((Number)head.get("observed_at")).longValue());
     }
+
     private static String producerStatus(SQLiteDatabase db,CancellationSignal cancel) {
-        StringBuilder reason=new StringBuilder("本版本尚无这项分析的已提交产物。");
+        StringBuilder reason=new StringBuilder("当前原因待观察。以下是任务状态。");
         try(Cursor tasks=db.rawQuery("SELECT task_id,status,blocked_reason,cursor,last_progress FROM r26_task "
                 +"WHERE task_id IN ('r27-replay-dataset','r27-observatory-r1','r27-evolution') ORDER BY task_id",null,cancel)){
             while(tasks.moveToNext()) reason.append("\n").append(tasks.getString(0)).append(" ").append(tasks.getString(1))
