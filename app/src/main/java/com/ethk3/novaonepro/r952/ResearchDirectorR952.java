@@ -564,15 +564,19 @@ public final class ResearchDirectorR952 {
             if(!c.moveToFirst()||!p.selectionSourceIssue.equals(c.getString(0))||!TargetIssueResolver.next(p.selectionSourceIssue).targetIssue.equals(c.getString(1))||!child.expectedActionEvidenceHash.equals(c.getString(2))
                     ||!V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|"+child.actionId+'|'+c.getString(0)+'|'+c.getString(1)+'|'+c.getString(2)).equals(c.getString(3)))throw new IllegalStateException("REGISTER_SELECTION_BOUNDARY_CAS");
         }
-        try(Cursor c=db.rawQuery("SELECT state,evidence_hash,parent_hashes_json,action_type FROM research_action_v2 WHERE action_id=?",new String[]{child.actionId})){
+        try(Cursor c=db.rawQuery("SELECT state,evidence_hash,parent_hashes_json,action_type,proposal_json FROM research_action_v2 WHERE action_id=?",new String[]{child.actionId})){
             if(!c.moveToFirst()||!"PROPOSED".equals(c.getString(0))||!child.expectedActionEvidenceHash.equals(c.getString(1))
                     ||!parents.equals(c.getString(2))||"HOLD".equals(c.getString(3)))throw new IllegalStateException("REGISTER_ACTION_CAS");
+            if("NEW_FAMILY".equals(c.getString(3))||c.getString(4).contains("\"family_selection_r24\""))
+                FamilyHistoryR24.requireAction(db,child.actionId,c.getString(4));
         }
         try(Cursor c=db.rawQuery("SELECT candidate_id,ast,structural_hash FROM r952_candidate WHERE structural_hash=?",new String[]{p.ast.structuralHash})){
             if(c.moveToFirst()){
                 if(!p.ast.canonical.equals(c.getString(1)))throw new IllegalStateException("REGISTER_HASH_COLLISION");
                 db.execSQL("UPDATE research_action_v2 SET state='NO_OP',child_id=?,last_error='EXISTING_STRUCTURE_NO_NEW_GENERATION' WHERE action_id=? AND state='PROPOSED' AND evidence_hash=?",new Object[]{c.getString(0),child.actionId,child.expectedActionEvidenceHash});
-                if(changed(db)!=1)throw new IllegalStateException("REGISTER_NO_OP_CAS");return "NO_OP:"+c.getString(0);
+                if(changed(db)!=1)throw new IllegalStateException("REGISTER_NO_OP_CAS");
+                FamilyHistoryR24.terminal(db,child.actionId,null);
+                return "NO_OP:"+c.getString(0);
             }
         }
         // Ordered creation admission: exact genome above, then canonical semantic program.
@@ -580,7 +584,9 @@ public final class ResearchDirectorR952 {
         try(Cursor duplicate=db.rawQuery("SELECT candidate_id FROM r952_candidate WHERE semantic_hash=?",new String[]{p.ast.semanticHashCP12})){
             if(duplicate.moveToFirst()){
                 db.execSQL("UPDATE research_action_v2 SET state='NO_OP',child_id=?,last_error='EXISTING_SEMANTIC_PROGRAM_NO_NEW_GENERATION' WHERE action_id=? AND state='PROPOSED' AND evidence_hash=?",new Object[]{duplicate.getString(0),child.actionId,child.expectedActionEvidenceHash});
-                if(changed(db)!=1)throw new IllegalStateException("REGISTER_SEMANTIC_NO_OP_CAS");return "NO_OP:"+duplicate.getString(0);
+                if(changed(db)!=1)throw new IllegalStateException("REGISTER_SEMANTIC_NO_OP_CAS");
+                FamilyHistoryR24.terminal(db,child.actionId,null);
+                return "NO_OP:"+duplicate.getString(0);
             }
         }
         if(!trainingQueueHasCapacityR65(db))throw new DevelopmentProductionCP12.Wait("TRAIN_INPUT_CAPACITY");

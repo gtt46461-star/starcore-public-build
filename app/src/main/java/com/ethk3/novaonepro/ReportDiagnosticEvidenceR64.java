@@ -106,6 +106,7 @@ public final class ReportDiagnosticEvidenceR64 {
                     "r24_rule_stream", "r24_rule_work", "r24_seed_index", "r24_rule_turn", "r24_program_agenda", "r24_lease_clock", "r24_feedback_scan", "r24_feedback_input",
                     "r24_champion_comparison_attempt", "r24_finding_observation", "r24_finding_ack", "r24_deferred_finding",
                     "r24_finding_work", "r24_peer_search", "r24_peer_verdict", "r24_peer_withdrawal",
+                    "r24_family_member_event", "r24_family_terminal", "r24_family_cut", "r24_family_choice",
                     "r24_legacy_handoff", "r24_scdev_block", "r24_training_input_scan", "r24_feature_page_proof", "r24_prepared_turn", "r24_replay_manifest", "r24_numerical_slice", "r24_fit_evidence", "r24_fit_use",
                     "r24_screen_plan", "r24_screen_score", "r24_screen_clock", "r24_screen_timing",
                     "r24_screen_compare", "r24_screen_loss", "r24_screen_retire", "r24_screen_route", "r24_screen_turn",

@@ -75,7 +75,7 @@ final class PeerSearchR24 {
         if(!"1".equals(read(db,"SELECT 1 FROM sqlite_master WHERE type='trigger'"
                 +" AND name='cp12_revision_research_formal_observation_cp12_insert'")))
             throw new Pending("PEER_SOURCE_JOURNAL_WAIT");
-        long cut=Long.parseLong(gen);String id=job(s);
+        long cut=FamilyHistoryR24.peerCut(db,s,Long.parseLong(gen));String id=job(s);
         db.execSQL("INSERT INTO "+JOBS+" VALUES(?,?,?,?,?,?,?,'','','','','','',2,0,0,'SCANNING',?,?,?)",
                 new Object[]{id,s.hash,s.fingerprint,s.life,s.position,s.issue,cut,h(id+"|"+cut),BuildConfig.SOURCE_COMMIT_R26,now});
         Scan fresh=load(db,s);

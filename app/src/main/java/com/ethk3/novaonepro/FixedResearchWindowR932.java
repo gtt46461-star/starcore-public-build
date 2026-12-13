@@ -163,13 +163,18 @@ public final class FixedResearchWindowR932 {
                     && !store.coordinatorR36().runAtomicWrite("R948_CHALLENGE_SETTLE_PAGE",new DatabaseCoordinator.WriteRunnable(){public void run(SQLiteDatabase db){PairedResearchChallengeR932.settle(db,draw);}}))throw new IllegalStateException("R948_CHALLENGE_SETTLE_COMMIT_FAILED");
             boolean ok=!hasPending(store.readable(),PAIR,"candidate_hit",issue)
                     || store.coordinatorR36().runAtomicWrite("R932_FIXED_PAIR_SETTLE",new DatabaseCoordinator.WriteRunnable(){public void run(SQLiteDatabase db){
-                try(Cursor c=db.rawQuery("SELECT p.window_id,p.position,p.n1,p.n2,p.n3,c.position,c.n1,c.n2,c.n3 FROM "+PAIR+" p JOIN "+WINDOW+" w ON w.window_id=p.window_id JOIN "+CHAMPION+" c ON c.target_issue=p.target_issue AND c.bundle_hash=w.champion_hash AND c.prediction_hash=p.champion_prediction_hash WHERE p.target_issue=? AND p.candidate_hit=-1 ORDER BY p.window_id LIMIT 16",new String[]{draw.issue})) {
+                try(Cursor c=db.rawQuery("SELECT p.window_id,p.position,p.n1,p.n2,p.n3,c.position,c.n1,c.n2,c.n3,p.candidate_hash FROM "+PAIR+" p JOIN "+WINDOW+" w ON w.window_id=p.window_id JOIN "+CHAMPION+" c ON c.target_issue=p.target_issue AND c.bundle_hash=w.champion_hash AND c.prediction_hash=p.champion_prediction_hash WHERE p.target_issue=? AND p.candidate_hit=-1 ORDER BY p.window_id LIMIT 16",new String[]{draw.issue})) {
                     int completed=0;
                     while(c.moveToNext()) {
                         try{ResearchWorkBudgetR927.checkpoint();}catch(ResearchWorkBudgetR927.Yield y){if(completed==0)throw y;break;}
                         int hit=draw.hitStrictPositionK3(c.getInt(1),c.getInt(2),c.getInt(3),c.getInt(4))?1:0;
                         int base=draw.hitStrictPositionK3(c.getInt(5),c.getInt(6),c.getInt(7),c.getInt(8))?1:0;
-                        db.execSQL("UPDATE "+PAIR+" SET candidate_hit=?,champion_hit=?,settled_at=? WHERE window_id=? AND target_issue=? AND candidate_hit=-1",new Object[]{hit,base,System.currentTimeMillis(),c.getString(0),draw.issue});completed++;
+                        long settled=System.currentTimeMillis();
+                        db.execSQL("UPDATE "+PAIR+" SET candidate_hit=?,champion_hit=?,settled_at=? WHERE window_id=? AND target_issue=? AND candidate_hit=-1",
+                                new Object[]{hit,base,settled,c.getString(0),draw.issue});
+                        if(!"1".equals(FindingWorkR24.read(db,"SELECT changes()")))throw new IllegalStateException("R24_SETTLEMENT_CAS");
+                        FamilyHistoryR24.capture(db,c.getString(9),c.getString(0),draw.issue,settled);
+                        completed++;
                     }
                 }
             }});if(!ok)throw new IllegalStateException("R932_PAIR_SETTLE_COMMIT_FAILED");
