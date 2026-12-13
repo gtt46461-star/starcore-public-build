@@ -243,7 +243,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
     private double[] computeBuiltinR31(String kind,int tp,int a,int b){
         switch (kind) {
             case "set_intersection": return exactIntersection(tp,a,b);
-            case "set_intersection_when_repeat": {double[] out=exactIntersection(tp,a,b);if(privateFillR31()){try(SharedFeatureStoreR31.Reader state=privateDependencyR31("regime",tp,0,b)){for(int row=0;row<data.size();row++)if(row<b||!data.causal.consecutive(row,b)||!Double.isFinite(state.doubleAt(row*10))||state.doubleAt(row*10)<=.1)java.util.Arrays.fill(out,row*10,row*10+10,Double.NaN);}}else{double[] state=leaf("regime",tp,0,b);for(int row=0;row<data.size();row++)if(row<b||!data.causal.consecutive(row,b)||!Double.isFinite(state[row*10])||state[row*10]<=.1)java.util.Arrays.fill(out,row*10,row*10+10,Double.NaN);}return out;}
+            case "set_intersection_when_repeat": {double[] out=exactIntersection(tp,a,b);if(privateFillR31()){try(SharedFeatureStoreR31.Reader state=privateDependencyR31("regime",tp,0,b)){for(int row=0;row<data.size();row++){if((row&31)==0)CooperativeContinuationR26.poll();if(row<b||!data.causal.consecutive(row,b)||!Double.isFinite(state.doubleAt(row*10))||state.doubleAt(row*10)<=.1)java.util.Arrays.fill(out,row*10,row*10+10,Double.NaN);}}}else{double[] state=leaf("regime",tp,0,b);for(int row=0;row<data.size();row++){if((row&31)==0)CooperativeContinuationR26.poll();if(row<b||!data.causal.consecutive(row,b)||!Double.isFinite(state[row*10])||state[row*10]<=.1)java.util.Arrays.fill(out,row*10,row*10+10,Double.NaN);}}return out;}
             case "freq": return freq(a, b);
             case "fdecay": return decay(a, b);
             case "freqnb": return neighborFreq(a, b);
@@ -327,9 +327,26 @@ public final class FeatureCacheR27 implements AutoCloseable {
     /** freqnb(src,W): mean occurrence share at the two neighbouring positions of src. */
     double[] neighborFreq(int src, int w) {
         int left = src == 1 ? 10 : src - 1, right = src == 10 ? 1 : src + 1;
-        if(privateFillR31()){try(SharedFeatureStoreR31.Reader l=privateDependencyR31("freq",0,left,w);SharedFeatureStoreR31.Reader r=privateDependencyR31("freq",0,right,w)){double[] v=leafOutputR31(l.length(),false);for(int i=0;i<v.length;i++)v[i]=0.5*(l.doubleAt(i)+r.doubleAt(i));return v;}}
+        if(privateFillR31()){
+            try(SharedFeatureStoreR31.Reader l=privateDependencyR31("freq",0,left,w);
+                SharedFeatureStoreR31.Reader r=privateDependencyR31("freq",0,right,w)){
+                double[] v=leafOutputR31(l.length(),false);
+                if(v.length!=r.length())throw new IllegalArgumentException("FREQUENCY_SHAPE");
+                // Readers retain the two owners. Pause only between short
+                // copies, outside both reader monitors. No extra full array.
+                l.copyTo(v,0);
+                for(int start=0;start<v.length;start+=256){
+                    CooperativeContinuationR26.poll();
+                    r.meanIntoR24(v,start,Math.min(256,v.length-start));
+                }
+                return v;
+            }
+        }
         double[] l = leaf("freq", 0, left, w), r = leaf("freq", 0, right, w), v = leafOutputR31(l.length,false);
-        for (int i = 0; i < v.length; i++) v[i] = 0.5 * (l[i] + r[i]);
+        for(int i=0;i<v.length;i++){
+            if((i&255)==0)CooperativeContinuationR26.poll();
+            v[i]=0.5*(l[i]+r[i]);
+        }
         return v;
     }
 
@@ -352,11 +369,24 @@ public final class FeatureCacheR27 implements AutoCloseable {
 
     /** meangap(src,W): mean inter-arrival of n at src within the window, scaled 1/30 and capped at 1. */
     double[] meanGap(int src, int w) {
-        if(privateFillR31()){try(SharedFeatureStoreR31.Reader f=privateDependencyR31("freq",0,src,w)){double[] v=leafOutputR31(f.length(),false);for(int t=0;t<t();t++){int len=data.causal.available(t,w);for(int k=0;k<10;k++){double x=f.doubleAt(t*10+k);v[t*10+k]=Double.isNaN(x)?Double.NaN:Math.min(1.0,len/(x*len+1.0)/30.0);}}return v;}}
-        double[] f = leaf("freq", 0, src, w), v = leafOutputR31(f.length,false);
-        for (int t = 0; t < t(); t++) {
-            int len = data.causal.available(t,w);
-            for (int k = 0; k < 10; k++) { double x = f[t * 10 + k]; v[t * 10 + k] = Double.isNaN(x) ? Double.NaN : Math.min(1.0, len / (x * len + 1.0) / 30.0); }
+        double[] v;
+        if(privateFillR31()){
+            try(SharedFeatureStoreR31.Reader f=privateDependencyR31("freq",0,src,w)){
+                v=leafOutputR31(f.length(),false);
+                f.copyTo(v,0);
+            }
+        }else{
+            double[] f=leaf("freq",0,src,w);
+            v=leafOutputR31(f.length,false);
+            System.arraycopy(f,0,v,0,f.length);
+        }
+        for(int t=0;t<t();t++){
+            if((t&31)==0)CooperativeContinuationR26.poll();
+            int len=data.causal.available(t,w);
+            for(int k=0;k<10;k++){
+                double x=v[t*10+k];
+                v[t*10+k]=Double.isNaN(x)?Double.NaN:Math.min(1.0,len/(x*len+1.0)/30.0);
+            }
         }
         return v;
     }
@@ -367,6 +397,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
         for (double[] row : c) Arrays.fill(row, 1.0);
         double[] tot = new double[10]; Arrays.fill(tot, 10.0);
         for (int t = 0; t < n; t++) {
+            if((t&31)==0)CooperativeContinuationR26.poll();
             if((t&31)==0)CooperativeContinuationR26.poll();
             if(data.causal.reset(t)){for(double[] r:c)Arrays.fill(r,1.0);Arrays.fill(tot,10.0);}
             if (data.causal.consecutive(t, lag)) {
@@ -388,6 +419,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
 
     private void fillCrossRowsR344(double[] values,int src,int lag,int start) {
         for(int row=start;row<t();row++){
+            if((row&31)==0)CooperativeContinuationR26.poll();
             int begin=row*10;
             Arrays.fill(values,begin,begin+10,Double.NaN);
             if(data.causal.consecutive(row,lag)){
@@ -417,7 +449,9 @@ public final class FeatureCacheR27 implements AutoCloseable {
     /** neighbor(src): indicator that n is cyclically adjacent (±1) to the number at src in row t-1. */
     double[] neighbor(int src) {
         int n = t(); double[] v = nan();
-        for (int t = 0; t < n; t++) if (data.causal.consecutive(t, 1)) {
+        for (int t = 0; t < n; t++) {
+            if((t&31)==0)CooperativeContinuationR26.poll();
+            if(!data.causal.consecutive(t,1))continue;
             int x = data.draws[t - 1][src - 1];
             for (int k = 1; k <= 10; k++) { int d = Math.abs(k - x); v[t * 10 + k - 1] = d == 1 || d == 9 ? 1 : 0; }
         }
@@ -519,7 +553,10 @@ public final class FeatureCacheR27 implements AutoCloseable {
             synchronized(fresh){all=fresh.advance(data);}
         }
         int n = t(); double[] v = target==null?new double[n * 10]:target;
-        for (int t = 0; t < n; t++) System.arraycopy(all, t * 100 + (tp - 1) * 10, v, t * 10, 10);
+        for(int t=0;t<n;t++){
+            if((t&31)==0)CooperativeContinuationR26.poll();
+            System.arraycopy(all,t*100+(tp-1)*10,v,t*10,10);
+        }
         return v;
         }finally{st.endUseR31();}
     }
@@ -756,6 +793,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
     double[] randomUniform(int seed) {
         int n = t(); double[] v = leafOutputR31(n*10,false);
         for (int t = 0; t < n; t++) for (int k = 0; k < 10; k++) {
+            if(k==0&&(t&31)==0)CooperativeContinuationR26.poll();
             long z = (data.ordinals[t] * 0x9E3779B97F4A7C15L) ^ ((long) seed * 0xBF58476D1CE4E5B9L) ^ (k * 0x94D049BB133111EBL);
             z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L; z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL; z ^= z >>> 31;
             v[t * 10 + k] = (z >>> 11) * 0x1.0p-53;

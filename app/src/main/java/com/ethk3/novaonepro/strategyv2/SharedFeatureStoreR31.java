@@ -52,6 +52,13 @@ public final class SharedFeatureStoreR31 implements AutoCloseable {
         public synchronized Type type(){return open().type;}
         public synchronized long storageIdentity(){return open().id;}
         public synchronized long privateBackingIdentityR31(){return open().backing.id;}
+        synchronized void meanIntoR24(double[] output,int offset,int count){
+            Entry e=typed(Type.DOUBLE);
+            if(offset<0||count<0||count>256||output.length!=e.length||offset>e.length-count)
+                throw new IllegalArgumentException("R24_FEATURE_MEAN_PAGE");
+            double[] values=(double[])e.values;
+            for(int i=offset;i<offset+count;i++)output[i]=.5*(output[i]+values[i]);
+        }
         public synchronized double doubleAt(int index){return ((double[])typed(Type.DOUBLE).values)[index];}
         public synchronized float floatAt(int index){return ((float[])typed(Type.FLOAT).values)[index];}
         public synchronized int intAt(int index){return ((int[])typed(Type.INT).values)[index];}

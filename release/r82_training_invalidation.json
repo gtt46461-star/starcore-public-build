@@ -4947,11 +4947,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5eb3a1b889d369a713edb696a1cd4808e63b88999f67c3571536996406d6ba21",
+      "after_sha256": "be3482a602ca86577339bff0a124abb7c75021988c114b6116dfa43617574443",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5703,11 +5703,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4effc768e67b35cb8dbd3228ed85e56e9f0e4260352a36daf965c16582428d25",
+      "after_sha256": "5f9aa6a5db051956e72de7eafaa1122fe3480dfd634a8e324bc03fd239f6601f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAuthorityR24.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5721,11 +5721,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b16caab0b11c6a60ffb20eabf8e53c69c29272c1fed51c8b599966e54901ec5b",
+      "after_sha256": "bb66acdda6cfe21b12e58755578bc75d0eff976e68569e2ba5e6f77d809d1e3e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContractR24.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b42b5cb6344b786faf42d511f2f8ba6182bf730e9587b84e0b3d14ae1d341ee5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixCounterR24.java",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5739,11 +5748,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5eb557e23ed67fc875eccf5e055d87ec059c313495a8b7ab0411d611ebfc51f8",
+      "after_sha256": "4418a9e7d8d4a6e8455caa465f9b17eda8c866fb46e8d1423c6a21cb6b303714",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixEvidenceR30R1.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5790,6 +5799,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-038 match the original same-genome matrix at the recorded freeze time, stop before unsettled eligible actions, and count only actions covered by retained history.",
       "reviewer": "STARCORE B08 REV4"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1dad4127849b9d2292bf013d72e3f1c788fdbc262c17301b39fc2c229f10575a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTemporalR24.java",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5964,11 +5982,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a81633347ede9aa5522af5c9fcffc6a176f5c5262234858e2252d3287e65b69",
+      "after_sha256": "4bd43c40b1afc85043a873b4d1d0c33eeb2a0bd3d790686f88086ecc764690c8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelReplayStudyR30R1.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24"
     },
     {
@@ -5991,11 +6009,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "167f8141fba5b3b88b779c689c35c64757fe8fb05984f7fb50f0e2212baa0960",
+      "after_sha256": "62abb4ad2e4fa46b2a945b88d8c29c92f441811b19b14c3f6b8ba76ac389ebd4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceProviderR30.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24"
     },
     {
@@ -6099,11 +6117,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e8e14565c118f5419d5d1f396e0f18429c762ea1f09d70ee17c348f81dbfb0f1",
+      "after_sha256": "84596c5cf16042e017aa783c7c37327e8bf1fb30e9fa47a19fe5dc97a1bcfd2c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OnlineResearchWindowR30R1.java",
-      "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
       "reviewer": "Codex REV24"
     },
     {
@@ -7071,12 +7089,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "693d89b066d03b743555ffe60d13d9b88ea78c81bbb21a753b5ee288f10252ff",
+      "after_sha256": "ebb0be8575708d0264e2d8ec55dc45e4ddb9e1b4048b3fa2fe38d551a4b4d782",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "R344-017 binds the outcome and control counters from real task attempts to their current source and owner inside the existing telemetry transaction.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7449,12 +7467,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6899e7c5b8e2223f9013a3b2d184a05ebc935479a185ef7ec540825f8aa3659f",
+      "after_sha256": "73d6e2d863ae0c1b88bcbf9adcc55bb22673d4c98bc592e90e870912fc348aac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SharedFeatureStoreR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8249,7 +8267,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b9ac28e28bef2db7c4079fc5a1853874c6a41f295a24b6c8ab5881f60dff4d99",
+  "current_controlled_roles_sha256": "3c06b5d0690f93f9de5662170192a0f11d18e03cb9c9cc35f7057bd6b0ae8e3c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12487,11 +12505,23 @@
       "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixCounterR24.java",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTemporalR24.java",
+      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ae5dcab96c8f3b3ea034f89600805bc3558d5eb363dc3d849625069eb478401f",
+  "reviewed_input_provenance_sha256": "63d7d67980a931269c0b3a17e1709576adc93c5d380aafa255471089df1d3881",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

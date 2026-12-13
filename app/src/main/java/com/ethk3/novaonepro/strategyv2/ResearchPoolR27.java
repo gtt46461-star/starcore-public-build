@@ -482,13 +482,41 @@ public final class ResearchPoolR27 implements AutoCloseable {
     }
     @SuppressWarnings("unchecked") private void refreshResourceBudget(SQLiteDatabase db){
         long now=SystemClock.elapsedRealtime(),before=lastResourceRead.get();if(now-before<60000||!lastResourceRead.compareAndSet(before,now))return;
-        try(Cursor q=db.rawQuery("SELECT r.run_id,r.summary_json,r.contract_hash,r.from_ordinal,r.through_ordinal FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (m.kind='MATRIX_RESOURCE_EFFICIENCY' OR (m.kind='RESEARCH_BUDGET' AND m.measure_key='R16')) AND r.role='SELECT' AND r.status='COMMITTED' AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT 1",new String[]{com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26})){
-            if(!q.moveToFirst()||!ResearchStoreR30R1.currentSource(com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,q.getString(1))){resourceBudget=new ResourceBudget(null,0,0,java.util.Collections.emptyMap());return;}
-            java.util.Map<String,Object> source=(java.util.Map<String,Object>)JsonR27.parse(q.getString(1));if(!(source.get("frame") instanceof java.util.Map)||!StatsR27.sha256(JsonR27.write(source.get("frame"))).equals(q.getString(2)))throw new IllegalStateException("RESOURCE_SOURCE_HASH");
-            java.util.Map<?,?> frame=(java.util.Map<?,?>)source.get("frame");Object detail=frame.get("details"),raw="R16".equals(source.get("viewId"))?frame.get("actualTaskCpu"):detail instanceof java.util.Map?((java.util.Map<?,?>)detail).get("actualTaskCosts"):null;
-            if(!(raw instanceof java.util.List)){resourceBudget=new ResourceBudget(null,0,0,java.util.Collections.emptyMap());return;}
-            java.util.Map<String,Integer> selected=resourceQuantums((java.util.List<?>)raw,session);resourceBudget=selected.isEmpty()?new ResourceBudget(null,0,0,java.util.Collections.emptyMap()):new ResourceBudget(q.getString(0),q.getLong(3),q.getLong(4),selected);
+        try{resourceBudget=readResourceBudgetR24(db,session);
         }catch(RuntimeException unavailable){Error fatal=FailureDispositionR31.processFatalCause(unavailable);if(fatal!=null)throw fatal;if(MatrixResearchR30R1.isStorageFaultR31(unavailable)||FailureDispositionR31.classify(unavailable).disposition!=FailureDispositionR31.Disposition.FAULT)throw unavailable;resourceBudget=new ResourceBudget(null,0,0,java.util.Collections.emptyMap());android.util.Log.w("STARCORE_R30","resource original rejected; original bounded 200 ms default restored",unavailable);}
+    }
+    private static ResourceBudget emptyResourceR24(){
+        return new ResourceBudget(null,0,0,java.util.Collections.emptyMap());
+    }
+    static ResourceBudget readResourceBudgetR24(SQLiteDatabase db,String session){
+        String commit=BuildConfig.SOURCE_COMMIT_R26;
+        String sql="SELECT r.run_id,r.summary_json,r.contract_hash,r.from_ordinal,r.through_ordinal,m.measure_key,r.recorded_at "
+                +"FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id "
+                +"WHERE ((m.kind='MATRIX_RESOURCE_EFFICIENCY' AND m.measure_key='MATRIX:RESOURCE_EFFICIENCY') "
+                +"OR (m.kind='RESEARCH_BUDGET' AND m.measure_key='R16')) AND r.role='SELECT' AND r.status='COMMITTED' "
+                +"AND m.payload_json=r.summary_json AND m.parent_hash=r.policy_hash AND m.from_ordinal=r.from_ordinal "
+                +"AND m.to_ordinal=r.through_ordinal AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") "
+                +"ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT 1";
+        try(Cursor q=db.rawQuery(sql,new String[]{commit})){
+            if(!q.moveToFirst()||!ResearchStoreR30R1.currentSource(commit,q.getString(1))
+                    ||q.getLong(6)<=0||q.getLong(6)>System.currentTimeMillis())return emptyResourceR24();
+            String run=q.getString(0),input=q.getString(2);Object raw;
+            if("R16".equals(q.getString(5))){
+                Map<?,?> source=MatrixContractR24.map(JsonR27.parse(q.getString(1)));
+                Map<?,?> frame=MatrixContractR24.map(source.get("frame"));
+                if(!"R16".equals(source.get("viewId"))||!"R16".equals(frame.get("viewId"))
+                        ||!"SELECT".equals(frame.get("role"))||!StatsR27.sha256(JsonR27.write(frame)).equals(input))
+                    return emptyResourceR24();
+                raw=frame.get("actualTaskCpu");
+            }else{
+                if(!MatrixAuthorityR24.run(input,commit).equals(run))return emptyResourceR24();
+                Map<?,?> frame=MatrixAuthorityR24.reopen(db,"RESOURCE_EFFICIENCY",input,commit,q.getString(1));
+                raw=MatrixContractR24.map(frame.get("details")).get("actualTaskCosts");
+            }
+            if(!(raw instanceof List))return emptyResourceR24();
+            Map<String,Integer> selected=resourceQuantums((List<?>)raw,session);
+            return selected.isEmpty()?emptyResourceR24():new ResourceBudget(run,q.getLong(3),q.getLong(4),selected);
+        }
     }
     private void recordResourceUse(SQLiteDatabase db,String task,long now,ResourceBudget budget,int actualQuantum){
         if(budget==null||budget.run==null||!budget.quantums.containsKey(task))return;if(actualQuantum<100||actualQuantum>200)throw new IllegalStateException("RESOURCE_EXECUTED_QUANTUM");
@@ -496,9 +524,28 @@ public final class ResearchPoolR27 implements AutoCloseable {
         db.execSQL("INSERT OR IGNORE INTO r30r1_research_measure SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM r30r1_analysis_run r WHERE r.run_id=? AND r.role='SELECT' AND r.status='COMMITTED' AND ("+ResearchInputPinR30R1.validRunSql("r")+"))",new Object[]{budget.run,"QUANTUM_APPLIED:"+session+":"+task+":"+actualQuantum,"RESOURCE_QUANTUM_APPLICATION",StatsR27.sha256(task),"CURRENT_ORIGINAL_POOL_SESSION",budget.from,budget.through,0,null,null,null,JsonR27.write(receipt),budget.run});
     }
 
-    private final java.util.Map<String,long[]> researchCpu=new java.util.LinkedHashMap<>();
-    private void recordResearchCost(String task,long cpu){synchronized(researchCpu){long[] v=researchCpu.computeIfAbsent(task,k->new long[2]);v[0]+=Math.max(0,cpu);v[1]++;}}
-    public java.util.List<java.util.Map<String,Object>> researchCosts(){java.util.List<java.util.Map<String,Object>> out=new java.util.ArrayList<>();synchronized(researchCpu){for(java.util.Map.Entry<String,long[]> e:researchCpu.entrySet()){java.util.Map<String,Object> r=new java.util.LinkedHashMap<>();r.put("task",e.getKey());r.put("session",session);r.put("actualContinuationCpuNs",e.getValue()[0]);r.put("quanta",e.getValue()[1]);r.put("cpuClockResolutionNs",1000000L);r.put("scope","PROCESS_OBSERVED_TASK_CPU_EXCLUDES_WRITER_AND_UNOBSERVED_PROCESSES_NOT_PER_POLICY_CPU");out.add(r);}}return out;}
+    static final class TaskCostsR24 {
+        static final String SCOPE="PROCESS_OBSERVED_TASK_CPU_EXCLUDES_WRITER_AND_UNOBSERVED_PROCESSES_NOT_PER_POLICY_CPU";
+        private final java.util.Map<String,long[]> cpuByTask=new java.util.LinkedHashMap<>();
+        synchronized void record(String task,long cpu){
+            if(task==null||task.isEmpty()||cpu<0)throw new IllegalArgumentException("TASK_CPU_SAMPLE");
+            long[] v=cpuByTask.computeIfAbsent(task,k->new long[2]);
+            v[0]=Math.addExact(v[0],cpu);v[1]=Math.incrementExact(v[1]);
+        }
+        synchronized List<Map<String,Object>> snapshot(String session){
+            List<Map<String,Object>> out=new ArrayList<>();
+            for(Map.Entry<String,long[]> e:cpuByTask.entrySet()){
+                Map<String,Object> r=new java.util.LinkedHashMap<>();
+                r.put("task",e.getKey());r.put("session",session);
+                r.put("actualContinuationCpuNs",e.getValue()[0]);r.put("quanta",e.getValue()[1]);
+                r.put("cpuClockResolutionNs",1000000L);r.put("scope",SCOPE);out.add(r);
+            }
+            return out;
+        }
+    }
+    private final TaskCostsR24 researchCpu=new TaskCostsR24();
+    private void recordResearchCost(String task,long cpu){researchCpu.record(task,cpu);}
+    public List<Map<String,Object>> researchCosts(){return researchCpu.snapshot(session);}
     private static final java.util.concurrent.atomic.AtomicLong TELEMETRY_DROPPED_R31 = new java.util.concurrent.atomic.AtomicLong();
     private static final java.util.concurrent.atomic.AtomicLong RECEIPTS_FAILED_R31 = new java.util.concurrent.atomic.AtomicLong();
     private static final java.util.concurrent.atomic.AtomicLong FAULT_SAMPLES_DROPPED_R31 = new java.util.concurrent.atomic.AtomicLong();

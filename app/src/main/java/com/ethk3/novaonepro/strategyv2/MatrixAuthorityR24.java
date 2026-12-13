@@ -53,7 +53,10 @@ final class MatrixAuthorityR24 {
             equal(v.role,c.getString(8),"OWNER_ROLE");
             check(c.getLong(10)==v.revision&&c.getLong(11)==v.through&&c.getLong(12)==v.through,"OWNER_REVISION");
             check(c.getLong(14)>0,"OBSERVED_AT");
+            if(kind.equals("COUNTERFACTUAL")||kind.equals("COUNTER_EVIDENCE")||kind.equals("CAUSAL_SUPPORT"))
+                MatrixCounterR24.reopen(db,v,source,c.getLong(14));
             if(kind.equals("EVOLUTION_CREDIT"))MatrixCreditR24.reopen(db,v,source,c.getLong(14));
+            if(kind.equals("TEMPORAL_PRECEDENCE"))MatrixTemporalR24.reopen(db,v,source,c.getLong(14));
             Map<?,?> record=map(JsonR27.parse(summary));
             equal(summary,JsonR27.write(record),"RUN_CANONICAL");
             equal(matrix,record.get("matrixHash"),"ORIGINAL_MATRIX");

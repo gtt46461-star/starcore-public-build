@@ -51,10 +51,11 @@ public final class ModelSurfaceProviderR30 {
     }
     public static final class Surface {
         public final String modelHash,historyHash,probabilityHash;
+        final String inputDigestR24;
         public final long targetOrdinal,trainedThroughOrdinal,modelAvailableAt,featureThroughOrdinal,featureAvailableAt,preparedAt,frozenAt,deadlineAt;
         public final int position;private final double[] p;
-        private Surface(String model,String history,double[] probabilities,long target,long through,long available,long featureThrough,long featureAt,int pos,long prepared,long frozen,long deadline){
-            modelHash=model;historyHash=history;p=probabilities.clone();targetOrdinal=target;trainedThroughOrdinal=through;modelAvailableAt=available;
+        private Surface(String model,String history,double[] probabilities,String inputDigest,long target,long through,long available,long featureThrough,long featureAt,int pos,long prepared,long frozen,long deadline){
+            modelHash=model;historyHash=history;p=probabilities.clone();inputDigestR24=inputDigest;targetOrdinal=target;trainedThroughOrdinal=through;modelAvailableAt=available;
             featureThroughOrdinal=featureThrough;featureAvailableAt=featureAt;position=pos;preparedAt=prepared;frozenAt=frozen;deadlineAt=deadline;
             probabilityHash=StatsR27.sha256(Storeless.bytes(p));validate(this);
         }
@@ -73,11 +74,11 @@ public final class ModelSurfaceProviderR30 {
                 throw new Blocked("FEATURE_POSITION_MISMATCH");
         }
         double[] p=NumberRankerAdapterR30.probabilities(net,pit.inputs);
-        return new Surface(model.modelHash,pit.historyHash,p,pit.targetOrdinal,model.trainedThroughOrdinal,model.availableAt,pit.featureThroughOrdinal,pit.featureAvailableAt,pit.position,pit.preparedAt,pit.frozenAt,pit.deadlineAt);
+        return new Surface(model.modelHash,pit.historyHash,p,StatsR27.sha256(Storeless.bytes(pit.inputs)),pit.targetOrdinal,model.trainedThroughOrdinal,model.availableAt,pit.featureThroughOrdinal,pit.featureAvailableAt,pit.position,pit.preparedAt,pit.frozenAt,pit.deadlineAt);
     }
     /** Only the database adapter uses archived, pre-deadline probability receipts; it must verify history and hash. */
     static Surface archived(String model,String history,double[] probabilities,long target,long through,long available,long featureThrough,long featureAt,int pos,long prepared,long frozen,long deadline){
-        return new Surface(model,history,probabilities,target,through,available,featureThrough,featureAt,pos,prepared,frozen,deadline);
+        return new Surface(model,history,probabilities,null,target,through,available,featureThrough,featureAt,pos,prepared,frozen,deadline);
     }
     static void validate(Surface s){
         if(s.modelHash==null||!s.modelHash.matches("[0-9a-f]{64}")||s.historyHash==null||s.historyHash.isEmpty()||s.modelAvailableAt<=0||s.featureAvailableAt<=0)throw new Blocked("MISSING_PROVENANCE");

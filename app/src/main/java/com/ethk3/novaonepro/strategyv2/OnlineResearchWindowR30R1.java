@@ -103,19 +103,24 @@ public final class OnlineResearchWindowR30R1 {
         }
     }
     /** Register before collection, with one issue excluded for an in-flight HTTP request. */
-    public static void register(ResearchPoolR27.Worker worker,String dataset)throws Exception{
-        String head=RuntimeR27.latestIssue(worker.ro);if(head==null)return;
-        long ordinal=TargetIssueResolver.sequenceOrdinalSU1(head),first=ordinal+2,last=first+1439,now=System.currentTimeMillis(),open=RuntimeR27.latestOpen(worker.ro);
-        if(open<=0||now>=open+120000-5000)return; // A stale head cannot prove a future collection window.
-        if(find(worker.ro,dataset,first)!=null)return;
-        long revision=SchemaR27.liveSourceRevision(worker.ro);if(revision<0)return;
+    static String registrationR24(long first){
+        final long last=Math.addExact(first,1439),ordinal=first-2;
         Map<String,Object> contract=new LinkedHashMap<>();contract.put("version",VERSION);contract.put("owner",AtomNetSessionR30.OWNER);contract.put("role","ONLINE_RESEARCH");contract.put("fromOrdinal",first);contract.put("throughOrdinal",last);contract.put("registeredBeforeCollecting",true);contract.put("excludedInFlightOrdinal",ordinal+1);contract.put("source","new canonical draws collected after this registration; never formal confirmation or qualification tables");contract.put("qualityEligible",false);
         contract.put("firstCalibrationOrdinal",first);contract.put("lastCalibrationOrdinal",first+719);
         contract.put("checkStartsAt",first+720);contract.put("confidence",AtomReliabilityR24.ABI);
         contract.put("featureManifest",AtomInputPlanR23.MANIFEST);
         contract.put("calibration","POSITION_AND_SELECTED_DECILE_MIN30_BETA_3_7");
         contract.put("gapPolicy","OLDEST_OWED_WAIT_KEEP_COMPLETE_MODEL");
-        String json=JsonR27.write(contract),hash=HashingSU1.text(json),id=HashingSU1.fields(VERSION,dataset,hash,BuildConfig.SOURCE_COMMIT_R26);
+        return JsonR27.write(contract);
+    }
+
+    public static void register(ResearchPoolR27.Worker worker,String dataset)throws Exception{
+        String head=RuntimeR27.latestIssue(worker.ro);if(head==null)return;
+        long ordinal=TargetIssueResolver.sequenceOrdinalSU1(head),first=ordinal+2,last=first+1439,now=System.currentTimeMillis(),open=RuntimeR27.latestOpen(worker.ro);
+        if(open<=0||now>=open+120000-5000)return; // A stale head cannot prove a future collection window.
+        if(find(worker.ro,dataset,first)!=null)return;
+        long revision=SchemaR27.liveSourceRevision(worker.ro);if(revision<0)return;
+        String json=registrationR24(first),hash=HashingSU1.text(json),id=HashingSU1.fields(VERSION,dataset,hash,BuildConfig.SOURCE_COMMIT_R26);
         ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
         batch.guardBefore(db->head.equals(RuntimeR27.latestIssue(db))&&revision==SchemaR27.liveSourceRevision(db)&&System.currentTimeMillis()<open+120000-5000?0:-1);
         // Explicit column names avoid pretending that a collection contract is a completed analysis.

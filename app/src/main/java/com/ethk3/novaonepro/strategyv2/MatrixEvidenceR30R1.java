@@ -34,19 +34,39 @@ public final class MatrixEvidenceR30R1 {
   }return null;
  }
  static List<String> programs(List<PolicySpecR27> ps){List<String> out=new ArrayList<>();for(PolicySpecR27 p:ps)out.add(p.fullJson());return out;}
+ static MatrixTensorR30R1.Tensor efficiencyR24(EvalContextR27 c,long revision,List<Map<String,Object>> costs){
+   String kind="RESOURCE_EFFICIENCY";
+   Map<String,Object> details=new LinkedHashMap<>();
+   if(costs.isEmpty())return null;
+   if(costs.size()>64)costs=costs.subList(0,64);
+   List<String> rows=new ArrayList<>();
+   double[][] v=new double[costs.size()][4];long[][] n=new long[costs.size()][4];
+   for(int i=0;i<costs.size();i++){
+      Map<String,Object> cost=costs.get(i);
+      rows.add(String.valueOf(cost.get("task")));
+      v[i][0]=MatrixContractR24.number(cost.get("actualContinuationCpuNs"))/1000000.;
+      v[i][1]=MatrixContractR24.number(cost.get("quanta"));
+      n[i][0]=n[i][1]=MatrixContractR24.number(cost.get("quanta"));
+   }
+   details.put("actualTaskCosts",costs);
+   details.put("missingResources","Per-task memory and queue wait are not measured; no values fabricated");
+   details.put("unitScope","Actual current-session continuation CPU milliseconds and quanta; not per-policy CPU or an independent issue count");
+   return tensor(kind,c,revision,rows,Arrays.asList("ACTUAL_CPU_MS","OBSERVED_QUANTA","MEMORY_BYTES_UNKNOWN","QUEUE_WAIT_MS_UNKNOWN"),v,n,details);
+  }
  @SuppressWarnings("unchecked") public static MatrixTensorR30R1.Tensor stored(String kind,SQLiteDatabase db,EvalContextR27 c,long revision,RuntimeR27 runtime){
   Map<String,Object> details=new LinkedHashMap<>();if(kind.equals("CAUSAL_SUPPORT")||kind.equals("COUNTER_EVIDENCE")){
-   List<String> labels=new ArrayList<>();List<Map<String,Object>> rows=new ArrayList<>();try(Cursor q=db.rawQuery("SELECT m.parent_hash,m.measure_key,m.payload_json,r.run_id FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE m.kind='ATOM_PAIRED_GAIN' AND r.role='SELECT' AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? ORDER BY r.recorded_at DESC LIMIT 8",new String[]{c.data.datasetHash,String.valueOf(revision),com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26})){while(q.moveToNext()){Map<String,Object> p=(Map<String,Object>)JsonR27.parse(q.getString(2));if(!(p.get("blocks") instanceof List))continue;if(kind.equals("COUNTER_EVIDENCE")&&(!(p.get("upper95") instanceof Number)||((Number)p.get("upper95")).doubleValue()>=0))continue;labels.add(q.getString(0)+":"+q.getString(1));p.put("sourceRun",q.getString(3));p.remove("checkpoint");rows.add(p);}}if(rows.isEmpty())return null;
+   List<Map<String,Object>> rows=MatrixCounterR24.sources(db,c,revision,kind.equals("COUNTER_EVIDENCE"));
+   if(rows.isEmpty())return null;
+   List<String> labels=new ArrayList<>();
+   for(Map<String,Object> row:rows)labels.add(((Map<?,?>)row.get("sourceContract")).get("policy")+":"+row.get("componentPath"));
    if(kind.equals("CAUSAL_SUPPORT")){double[][] v=new double[rows.size()][3];long[][] n=new long[rows.size()][3];for(int i=0;i<rows.size();i++){Map<String,Object> p=rows.get(i);Map<?,?> contract=(Map<?,?>)p.get("sourceContract");PolicySpecR27 parent=PolicySpecR27.parse((String)p.get("parent"));boolean exact=DirectedResearchPolicyR30R1.counterfactualR31(parent,(String)p.get("componentPath"),0).policyHash().equals(p.get("counterfactualHash"));v[i][0]=contract!=null&&"SELECT".equals(contract.get("role"))?1:0;v[i][1]=exact?1:0;v[i][2]=((Number)p.get("completeBlocks")).doubleValue();n[i][0]=n[i][1]=1;n[i][2]=((Number)p.get("evaluatedIssues")).longValue();}details.put("sourceReceipts",rows);details.put("intervalScope","PER_COMPONENT_PROTOCOL_AND_LOSS_NO_POOLED_INTERVAL");List<String> losses=new ArrayList<>();for(Map<String,Object> receipt:rows)losses.add(String.valueOf(receipt.get("loss")));details.put("lossByRow",losses);details.put("meaning","Checks the actual controlled ablation assumptions; does not identify natural causality");return tensor(kind,c,revision,labels,Arrays.asList("RESEARCH_ROLE_PROVED","EXACT_MEASURED_CHILD","COMPLETE_CALENDAR_BLOCKS"),v,n,details);}
    int columns=0;for(Map<String,Object> p:rows)columns=Math.max(columns,Math.min(16,((List<?>)p.get("blocks")).size()));double[][] v=new double[rows.size()][columns];long[][] n=new long[rows.size()][columns];List<String> cols=new ArrayList<>();for(int k=0;k<columns;k++)cols.add("REGISTERED_BLOCK_SLOT:"+k);for(int i=0;i<rows.size();i++){List<?> blocks=(List<?>)rows.get(i).get("blocks");for(int k=0;k<Math.min(columns,blocks.size());k++){Map<?,?> block=(Map<?,?>)blocks.get(k);if(Boolean.TRUE.equals(block.get("included"))&&block.get("meanGain") instanceof Number){v[i][k]=((Number)block.get("meanGain")).doubleValue();n[i][k]=((Number)block.get("presentIssues")).longValue();}}}details.put("sourceReceipts",rows);details.put("intervalScope","PER_COMPONENT_PROTOCOL_AND_LOSS_NO_POOLED_INTERVAL");List<String> losses=new ArrayList<>();for(Map<String,Object> receipt:rows)losses.add(String.valueOf(receipt.get("loss")));details.put("lossByRow",losses);details.put("scope","Negative complete-block source component evidence; per-row block boundaries remain in original receipts");return tensor(kind,c,revision,labels,cols,v,n,details);
   }
   if(kind.equals("EVOLUTION_CREDIT"))return MatrixCreditR24.tensor(db,c,revision);
   if(kind.equals("RESOURCE_EFFICIENCY")){
-   if(runtime==null)return null;List<Map<String,Object>> costs=runtime.pool.researchCosts();if(costs.isEmpty())return null;if(costs.size()>64)costs=costs.subList(0,64);List<String> rows=new ArrayList<>();double[][] v=new double[costs.size()][4];long[][] n=new long[costs.size()][4];for(int i=0;i<costs.size();i++){Map<String,Object> cost=costs.get(i);rows.add(String.valueOf(cost.get("task")));v[i][0]=((Number)cost.get("actualContinuationCpuNs")).doubleValue()/1000000;v[i][1]=((Number)cost.get("quanta")).doubleValue();n[i][0]=n[i][1]=((Number)cost.get("quanta")).longValue();}details.put("actualTaskCosts",costs);details.put("missingResources","Per-task memory and queue wait are not measured; no values fabricated");details.put("unitScope","Actual current-session continuation CPU milliseconds and quanta; not per-policy CPU or an independent issue count");return tensor(kind,c,revision,rows,Arrays.asList("ACTUAL_CPU_MS","OBSERVED_QUANTA","MEMORY_BYTES_UNKNOWN","QUEUE_WAIT_MS_UNKNOWN"),v,n,details);
+   return runtime==null?null:efficiencyR24(c,revision,runtime.pool.researchCosts());
   }
-  if(kind.equals("TEMPORAL_PRECEDENCE")){
-   ResearchInputPinR30R1.requireReady(db);
-   try(Cursor q=db.rawQuery("SELECT m.payload_json,m.from_ordinal,r.run_id,r.dataset_hash,r.source_revision FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE m.kind='MODEL_PAIR_FROZEN' AND r.role='ONLINE_RESEARCH' AND r.status='ONLINE_MODEL_ROLE_REGISTERED' AND ("+ResearchInputPinR30R1.validRunSql("r")+") ORDER BY m.from_ordinal DESC LIMIT 1",null)){if(!q.moveToFirst())return null;Map<String,Object> p=ModelReplayStudyR30R1.verified(q.getString(0));long frozen=((Number)p.get("frozenAt")).longValue(),deadline=((Number)p.get("deadlineAt")).longValue();double[][] v={{frozen-((Number)p.get("currentAvailableAt")).longValue(),deadline-frozen},{frozen-((Number)p.get("previousAvailableAt")).longValue(),deadline-frozen}};long[][] n={{1,1},{1,1}};details.put("originalReceipt",p);details.put("sourceRun",q.getString(2));long target=q.getLong(1);return new MatrixTensorR30R1.Tensor(kind,"ONLINE_RESEARCH",q.getString(3),(String)p.get("currentModelHash"),TargetIssueResolver.fromSequenceOrdinalSU1(target-1),TargetIssueResolver.fromSequenceOrdinalSU1(target),q.getLong(4),Arrays.asList("CURRENT_MODEL","PREVIOUS_MODEL"),Arrays.asList("AVAILABLE_BEFORE_FREEZE_MS","FREEZE_BEFORE_DEADLINE_MS"),v,n,details);}
-  }return null;
+  if(kind.equals("TEMPORAL_PRECEDENCE"))return MatrixTemporalR24.tensor(db,c.data.datasetHash,revision);
+  return null;
  }
 }

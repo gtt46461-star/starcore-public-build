@@ -343,11 +343,16 @@ final class MatrixContractR24 {
                         cols,"RESOURCE_AXES");
                 List<?> tasks=list(details.get("actualTaskCosts"));
                 check(tasks.size()==h,"TASKS");
+                Object session=null;
                 for(int i=0;i<h;i++){
                     Map<?,?> task=map(tasks.get(i));
                     equal(rows.get(i),task.get("task"),"TASK");
+                    if(i==0)session=task.get("session");
+                    check(session instanceof String&&!((String)session).isEmpty()&&session.equals(task.get("session")),"TASK_SESSION");
+                    equal(ResearchPoolR27.TaskCostsR24.SCOPE,task.get("scope"),"TASK_SCOPE");
+                    check(number(task.get("cpuClockResolutionNs"))==1000000L,"TASK_CLOCK");
                     long q=number(task.get("quanta")),cpu=number(task.get("actualContinuationCpuNs"));
-                    check(q>=0&&counts[i][0]==q&&counts[i][1]==q&&cpu>=0&&counts[i][2]==0&&counts[i][3]==0,"TASK_SUPPORT");
+                    check(q>0&&counts[i][0]==q&&counts[i][1]==q&&cpu>=0&&counts[i][2]==0&&counts[i][3]==0,"TASK_SUPPORT");
                     if(q>0){near(values[i][0],cpu/1000000.);near(values[i][1],q);}
                 }
                 break;
@@ -400,6 +405,8 @@ final class MatrixContractR24 {
         dimensions(Arrays.asList("CURRENT_MODEL","PREVIOUS_MODEL"),"AVAILABLE_BEFORE_FREEZE_MS","FREEZE_BEFORE_DEADLINE_MS");
         hash(details.get("sourceRun"));
         Map<?,?> source=map(details.get("originalReceipt"));
+        hash(details.get("registrationHash"));
+        MatrixTemporalR24.receipt(source,hash(details.get("sourceRun")),through+1);
         equal(policy,hash(source.get("currentModelHash")),"CURRENT_MODEL_HASH");
         long frozen=number(source.get("frozenAt")),deadline=number(source.get("deadlineAt"));
         check(frozen>0&&deadline>frozen,"FREEZE_TIME");
