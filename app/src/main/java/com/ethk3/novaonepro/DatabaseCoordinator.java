@@ -1780,7 +1780,17 @@ public final class DatabaseCoordinator {
             if(!table[1].isEmpty())for(String column:table[1].split(",")){schemaIdentifierR31(column);if(!columns.contains(column))throw new SchemaPendingR31(operation,"MISSING_COLUMN:"+table[0]+":"+column);}
         }
     }
-    private static void schemaIdentifierR31(String value){if(value==null||!value.matches("[A-Za-z_][A-Za-z0-9_]*"))throw new IllegalArgumentException("R31_SCHEMA_IDENTIFIER");}
+    // Same ASCII identifier grammar as the schema contract. This runs for
+    // every required column, including during the final transaction guard.
+    public static boolean schemaNameR24(String value){
+        if(value==null||value.isEmpty())return false;
+        for(int i=0;i<value.length();i++){
+            char c=value.charAt(i);
+            if(!(c=='_'||c>='A'&&c<='Z'||c>='a'&&c<='z'||i>0&&c>='0'&&c<='9'))return false;
+        }
+        return true;
+    }
+    private static void schemaIdentifierR31(String value){if(!schemaNameR24(value))throw new IllegalArgumentException("R31_SCHEMA_IDENTIFIER");}
     public static void requireTransactionSchemaR31(SQLiteDatabase db,String operation){
         requireSchemaObjectsR31(db,operation,new String[][]{{DbHelper.TABLE_B03_TRANSACTION_AUDIT,
                 "idempotency_key,operation,game_code,target_issue,transaction_hash,status,error_detail,created_at"}},new String[0][]);

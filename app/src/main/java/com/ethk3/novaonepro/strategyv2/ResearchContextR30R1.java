@@ -78,6 +78,17 @@ public final class ResearchContextR30R1 {
      Map<String,Object> frame=(Map<String,Object>)body;
      if(!("R08".equals(view)?"TRAIN":"SELECT").equals(frame.get("role"))||!context.data.datasetHash.equals(frame.get("datasetHash")))continue;
      if(Boolean.FALSE.equals(frame.get("usableResearchProduct")))continue;
+     if("R10".equals(view)){
+      if(rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]||rows.getLong(7)!=context.data.ordinals[context.split.selectTo-1]
+          ||rows.getLong(6)!=rows.getLong(10)||rows.getLong(7)!=rows.getLong(11)||!rows.getString(8).equals(rows.getString(12))
+          ||!"OPERATOR_GAIN_COST".equals(rows.getString(9))||rows.getLong(5)>preparedAtR24)
+       throw new IllegalArgumentException("CREDIT_OWNER");
+      MatrixCreditR24.checkSource(db,context.data.datasetHash,revision,BuildConfig.SOURCE_COMMIT_R26,run,
+          rows.getString(4),rows.getLong(6),rows.getLong(7),rows.getLong(5),frame);
+     }
+     if(view.startsWith("MATRIX:")){
+      MatrixAuthorityR24.action(db,context,view,run,original,rows.getString(4),revision,rows.getLong(5),preparedAtR24);
+     }
      if("R01".equals(view)||"R02".equals(view)){
       if(rows.getLong(6)!=rows.getLong(10)||rows.getLong(7)!=rows.getLong(11)||!rows.getString(8).equals(rows.getString(12)))
        throw new IllegalArgumentException("WINDOW_MEASURE_OWNER");
@@ -228,7 +239,11 @@ public final class ResearchContextR30R1 {
  @SuppressWarnings("unchecked") public int[] cross(StatsR27.SplitMix r,int target){Map<String,Object> frame=frames.get("MATRIX:CROSS_POSITION_FLOW");boolean matrix=frame!=null;if(frame==null)frame=frames.get("R03");if(frame==null||r.chance(.25))return null;Object raw=matrix?frame:frame.get("directedLag");if(!(raw instanceof Map))return null;Map<String,Object> tensor=(Map<String,Object>)raw;List<?> values=(List<?>)tensor.get("values"),support=(List<?>)tensor.get("support");if(values==null||support==null||target<1||target>10)return null;List<int[]> eligible=new ArrayList<>();List<?> row=(List<?>)values.get(target-1),n=(List<?>)support.get(target-1);for(int source=1;source<=10;source++)for(int k=0;k<2;k++){int at=(source-1)*4+k;if(row.get(at) instanceof Number&&n.get(at) instanceof Number&&((Number)n.get(at)).longValue()>=200&&((Number)row.get(at)).doubleValue()>0)eligible.add(new int[]{source,k+1});}if(eligible.isEmpty())return null;use(matrix?"MATRIX:CROSS_POSITION_FLOW":"R03");return eligible.get(r.nextInt(eligible.size()));}
  @SuppressWarnings("unchecked") public PolicyAstR27.Node molecule(StatsR27.SplitMix r){Map<String,Object> frame=frames.get("R07");if(frame==null||r.chance(.25))return null;for(Object o:(List<?>)frame.get("points")){Map<String,Object> p=(Map<String,Object>)o;if(p.get("lower") instanceof Number&&((Number)p.get("lower")).doubleValue()>0&&p.get("parent") instanceof String){PolicySpecR27 parent=PolicySpecR27.parse((String)p.get("parent"));if(parent.ast.depth()<=3&&parent.ast.size()<=16){use("R07");return parent.ast;}}}return null;}
  private Map<String,Object> budgetReceipt;
- @SuppressWarnings("unchecked") private Map<String,Object> budgetFrame(){Map<String,Object> matrix=frames.get("MATRIX:EVOLUTION_CREDIT");if(matrix!=null&&matrix.get("details") instanceof Map){Object rows=((Map<?,?>)matrix.get("details")).get("pairedChildren");if(rows instanceof List){Map<String,Object> f=new LinkedHashMap<>();f.put("points",rows);return f;}}return frames.get("R10");}
+ @SuppressWarnings("unchecked") private Map<String,Object> budgetFrame(){Map<String,Object> matrix=frames.get("MATRIX:EVOLUTION_CREDIT");if(matrix!=null&&matrix.get("details") instanceof Map){Object rows=((Map<?,?>)matrix.get("details")).get("pairedChildren");if(rows instanceof List){Map<String,Object> f=new LinkedHashMap<>();f.put("points",rows);return f;}}Map<String,Object> raw=frames.get("R10");if(raw==null)return null;
+  Map<String,Object> derived=new LinkedHashMap<>();
+  derived.put("points",MatrixCreditR24.select(MatrixContractR24.list(raw.get("points"))));
+  return derived;
+ }
  private String budgetRun(){return runs.containsKey("MATRIX:EVOLUTION_CREDIT")?runs.get("MATRIX:EVOLUTION_CREDIT"):runs.get("R10");}
  @SuppressWarnings("unchecked") public double[] weights(double[] prior){
   Map<String,Object> f=budgetFrame();if(f==null||!(f.get("points") instanceof List))return prior;

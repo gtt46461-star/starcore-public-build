@@ -167,7 +167,11 @@ final class EvolutionPublicationSqlR31 {
             for (ResearchWriteQueueR27.Op op : ops)
                 sourceRows.computeIfAbsent(op.sql,key -> new ArrayList<>()).add(op);
             shapes=new ArrayList<>();kinds=new ArrayList<>();Map<String,Integer> bySql=new LinkedHashMap<>(),last=new HashMap<>();List<Set<Integer>> edges=new ArrayList<>();
-            for(ResearchWriteQueueR27.Op op:ops){Integer kind=bySql.get(op.sql);if(kind==null){kind=shapes.size();bySql.put(op.sql,kind);shapes.add(new Shape(read,op.sql,sourceRows.get(op.sql)));edges.add(new LinkedHashSet<>());}Shape shape=shapes.get(kind);shape.validate(op);String key=shape.key(op);Integer prior=last.put(key,kind);if(prior!=null&&!prior.equals(kind))edges.get(prior).add(kind);kinds.add(kind);}
+            int checked=0;
+            final boolean canPause=CooperativeContinuationR26.installed()&&!read.inTransaction();
+            for(ResearchWriteQueueR27.Op op:ops){
+                if(canPause&&((checked++&7)==0||!bySql.containsKey(op.sql)))CooperativeContinuationR26.poll();
+                Integer kind=bySql.get(op.sql);if(kind==null){kind=shapes.size();bySql.put(op.sql,kind);shapes.add(new Shape(read,op.sql,sourceRows.get(op.sql)));edges.add(new LinkedHashSet<>());}Shape shape=shapes.get(kind);shape.validate(op);String key=shape.key(op);Integer prior=last.put(key,kind);if(prior!=null&&!prior.equals(kind))edges.get(prior).add(kind);kinds.add(kind);}
             for(int child=0;child<shapes.size();child++)for(int parent=0;parent<shapes.size();parent++)if(child!=parent&&!shapes.get(child).verb.equals("UPDATE")&&!shapes.get(parent).verb.equals("UPDATE")&&shapes.get(child).foreignTables.contains(shapes.get(parent).table))edges.get(parent).add(child);
             int[] degree=new int[shapes.size()];for(Set<Integer> group:edges)for(int target:group)degree[target]++;ordered=new ArrayList<>();Set<Integer> used=new HashSet<>();
             while(ordered.size()<shapes.size()){Integer next=null;for(int i=0;i<shapes.size();i++)if(!used.contains(i)&&degree[i]==0){next=i;break;}if(next==null)throw unsupported("NONCOMMUTING_OWNER_STATEMENT_CYCLE");used.add(next);ordered.add(next);for(int target:edges.get(next))degree[target]--;}
@@ -203,6 +207,6 @@ final class EvolutionPublicationSqlR31 {
     static int questionCount(String text){int count=0;boolean quote=false;for(int i=0;i<text.length();i++){char c=text.charAt(i);if(c=='\''){if(quote&&i+1<text.length()&&text.charAt(i+1)=='\''){i++;continue;}quote=!quote;}else if(c=='?'&&!quote)count++;}if(quote)throw unsupported("UNBALANCED_SQL");return count;}
     static List<String> split(String text){List<String> out=new ArrayList<>();boolean quote=false;int depth=0,start=0;for(int i=0;i<text.length();i++){char c=text.charAt(i);if(c=='\''){if(quote&&i+1<text.length()&&text.charAt(i+1)=='\''){i++;continue;}quote=!quote;}else if(!quote){if(c=='(')depth++;else if(c==')')depth--;else if(c==','&&depth==0){out.add(text.substring(start,i).trim());start=i+1;}}}if(quote||depth!=0)throw unsupported("SQL_LIST");out.add(text.substring(start).trim());return out;}
     static String literal(String value){value=value.trim();if(value.matches("-?[0-9]+(?:\\.[0-9]+)?")||value.equalsIgnoreCase("NULL"))return value;if(value.length()>=2&&value.charAt(0)=='\''&&value.charAt(value.length()-1)=='\'')return value.substring(1,value.length()-1).replace("''", "'");throw unsupported("NON_LITERAL_OWNER_SQL:"+value);}
-    static void identifier(String name){if(!name.matches("[a-zA-Z_][a-zA-Z0-9_]*"))throw unsupported("IDENTIFIER");}
+    static void identifier(String name){if(!com.ethk3.novaonepro.DatabaseCoordinator.schemaNameR24(name))throw unsupported("IDENTIFIER");}
     static IllegalStateException unsupported(String reason){return new IllegalStateException("R31_EVOLUTION_OWNER_PLAN_REQUIRED:"+reason);}
 }

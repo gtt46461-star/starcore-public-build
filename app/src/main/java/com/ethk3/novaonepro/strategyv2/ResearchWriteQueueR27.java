@@ -56,7 +56,14 @@ public final class ResearchWriteQueueR27 {
         /** Snapshot once, before yielding. Guards must capture immutable owner-prepared inputs. */
         public ImmutableBatch prepareR31(String operation,String commitKey,String taskId,String ownerEpoch,
                 long fence,String inputSnapshot,long chunkSeq,String operatorVersion) {
-            return new ImmutableBatch(operation,commitKey,taskId,ownerEpoch,fence,inputSnapshot,chunkSeq,operatorVersion,this);
+            return new ImmutableBatch(operation,commitKey,taskId,ownerEpoch,fence,inputSnapshot,chunkSeq,operatorVersion,this,false);
+        }
+        // Evolution may freeze a large logical envelope ahead of staging. No
+        // writer, task queue lock or cursor is held here. Other callers keep
+        // atomic preparation (including callers inside an existing write).
+        ImmutableBatch prepareEvolutionR24(String operation,String commitKey,String taskId,String ownerEpoch,
+                long fence,String inputSnapshot,long chunkSeq,String operatorVersion){
+            return new ImmutableBatch(operation,commitKey,taskId,ownerEpoch,fence,inputSnapshot,chunkSeq,operatorVersion,this,true);
         }
     }
 
@@ -69,19 +76,22 @@ public final class ResearchWriteQueueR27 {
         private final List<Op> ops;
         private final Map<Integer,ResearchStoreR30R1.PreparedObject> researchObjects = new java.util.HashMap<>();
         private final DatabaseCoordinator.WriteCallable<Integer> before,after;
-        private ImmutableBatch(String operation,String key,String task,String owner,long fence,String input,long seq,String version,Batch batch) {
+        private ImmutableBatch(String operation,String key,String task,String owner,long fence,String input,long seq,String version,Batch batch,boolean mayYield) {
             if(operation==null||operation.isEmpty()||batch==null)throw new IllegalArgumentException("R31_PREPARED_BATCH_REQUIRED");
             this.operation=operation;commitKey=key;
             List<Op> copy=new ArrayList<>();long bytes=0;boolean ddl=false;
-            for(Op op:batch.ops){Op frozen=new Op(op.sql,op.args);copy.add(frozen);bytes+=bindBytesR31(frozen.args);ddl|=ddlR31(frozen.sql);}
+            for(Op op:batch.ops){
+                if(mayYield&&(copy.size()&15)==0)CooperativeContinuationR26.poll();
+                Op frozen=new Op(op.sql,op.args);copy.add(frozen);bytes+=bindBytesR31(frozen.args);ddl|=ddlR31(frozen.sql);}
             for(int i=0;i<copy.size();i++){
+                if(mayYield&&(i&15)==0)CooperativeContinuationR26.poll();
                 Op op=copy.get(i);
                 ResearchStoreR30R1.PreparedObject object=ResearchStoreR30R1.PreparedObject.from(op.sql,op.args);
                 if(object!=null)researchObjects.put(i,object);
             }
             ops=java.util.Collections.unmodifiableList(copy);before=batch.before;after=batch.after;opCount=copy.size();bindBytes=bytes;containsDdl=ddl;
             long cap=Math.min(262144L,Runtime.getRuntime().maxMemory()/512L);overInitialBudget=opCount>64||bindBytes>cap;
-            payloadHash=hashR31(operation,task,input,seq,version,ops,before!=null,after!=null);
+            payloadHash=hashR31(operation,task,input,seq,version,ops,before!=null,after!=null,mayYield);
             identityR31=new DatabaseCoordinator.CommitIdentityR31(key,payloadHash,task,owner,fence,input,seq,version);
             RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();
             if (claim!=null && claim.task.equals(task) && claim.owner.equals(owner) && claim.fence==fence
@@ -105,20 +115,28 @@ public final class ResearchWriteQueueR27 {
         long size=0;if(args!=null)for(Object arg:args){if(arg instanceof byte[])size+=((byte[])arg).length;else if(arg instanceof String)size+=((String)arg).getBytes(java.nio.charset.StandardCharsets.UTF_8).length;else size+=8;}
         return size;
     }
+    private static final java.util.regex.Pattern DDL_HEADER_R24=java.util.regex.Pattern.compile(
+            "(?s)^(CREATE|ALTER|DROP|VACUUM|REINDEX|ATTACH|DETACH)\\b.*");
     private static boolean ddlR31(String sql) {
         String canonical=sql.trim().toUpperCase(java.util.Locale.ROOT);
-        return canonical.matches("(?s)^(CREATE|ALTER|DROP|VACUUM|REINDEX|ATTACH|DETACH)\\b.*")||canonical.startsWith("PRAGMA ");
+        return DDL_HEADER_R24.matcher(canonical).matches()||canonical.startsWith("PRAGMA ");
     }
-    private static String hashR31(String operation,String task,String input,long sequence,String version,List<Op> ops,boolean before,boolean after) {
+    private static String hashR31(String operation,String task,String input,long sequence,String version,List<Op> ops,boolean before,boolean after,boolean mayYield) {
         try {
             java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
-            java.io.DataOutputStream out=new java.io.DataOutputStream(new java.security.DigestOutputStream(new java.io.OutputStream(){@Override public void write(int value){}},digest));
+            java.io.DataOutputStream out=new java.io.DataOutputStream(new java.security.DigestOutputStream(new java.io.OutputStream(){
+                @Override public void write(int value){}
+                @Override public void write(byte[] bytes,int offset,int length){}
+            },digest));
             writeTextR31(out,"R31_IMMUTABLE_BATCH_V1");writeTextR31(out,operation);writeTextR31(out,task);writeTextR31(out,input);out.writeLong(sequence);writeTextR31(out,version);out.writeBoolean(before);out.writeBoolean(after);out.writeInt(ops.size());
-            for(Op op:ops){writeTextR31(out,op.sql);out.writeInt(op.args==null?-1:op.args.length);if(op.args!=null)for(Object arg:op.args){
+            int index=0;
+            for(Op op:ops){
+                if(mayYield&&(index++&15)==0)CooperativeContinuationR26.poll();
+                writeTextR31(out,op.sql);out.writeInt(op.args==null?-1:op.args.length);if(op.args!=null)for(Object arg:op.args){
                 if(arg==null)out.writeByte(0);else if(arg instanceof byte[]){out.writeByte(1);byte[] data=(byte[])arg;out.writeInt(data.length);out.write(data);}
                 else {out.writeByte(2);writeTextR31(out,arg.getClass().getName());writeTextR31(out,String.valueOf(arg));}
             }}
-            out.close();StringBuilder hex=new StringBuilder(64);for(byte value:digest.digest())hex.append(String.format(java.util.Locale.ROOT,"%02x",value&255));return hex.toString();
+            out.close();return RecoverySourceR24.hex(digest.digest());
         }catch(java.io.IOException|java.security.NoSuchAlgorithmException unavailable){throw new IllegalStateException("R31_BATCH_HASH_FAILED",unavailable);}
     }
     private static void writeTextR31(java.io.DataOutputStream out,String value)throws java.io.IOException {

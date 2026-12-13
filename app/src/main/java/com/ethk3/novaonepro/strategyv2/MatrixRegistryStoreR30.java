@@ -30,7 +30,8 @@ public final class MatrixRegistryStoreR30 {
                     if(!StatsR27.sha256(content).equals(c.getString(0)))throw new IllegalStateException("MATRIX_ORIGINAL_PAYLOAD_HASH");
                     row.put("state",current.equals(commit)?"CURRENT_SOURCE":"HISTORICAL_ABI");
                     row.put("matrixHash",c.getString(0));row.put("sourceCommit",commit);row.put("analysisRunId",c.getString(3));
-                    row.put("payload",JsonR27.parse(content));
+                    row.put("payload",current.equals(commit)
+                            ?MatrixAuthorityR24.reopen(db,definition.kind,c.getString(0),commit,null):JsonR27.parse(content));
                 }
             }catch(RuntimeException unavailable){
                 if(unavailable instanceof android.os.OperationCanceledException)throw unavailable;

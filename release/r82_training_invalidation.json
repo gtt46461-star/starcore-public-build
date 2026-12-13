@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5c43830b6b5daa872ecde49073b945b7ed222c1e550c055b684cbdd1d69d7a77",
+      "after_sha256": "d04060ecb51b625a3002797723dce2e6768b3870514059ba87569b5817171847",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -4695,20 +4695,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "811da9e7731035e476a054279fe7329af9a9dbcb3e3ffc783468d97338016ea0",
+      "after_sha256": "db27a5de023693573249fc8a2d34919fe18d719c8a7b403b23bb40ae4c223f76",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W07 Keep a single grouped birth preflight with detached guards and verify stale archive rollback through the original policy sink",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9f1e6ddc654d186f36eed72170bd1bfd79c68c7e38c75432c7d3b474dd307cb9",
+      "after_sha256": "678c34b589c1e95e23306df0195ae2c46cd1bc37042664c17413c0e2859c2dbc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -5703,6 +5703,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "4effc768e67b35cb8dbd3228ed85e56e9f0e4260352a36daf965c16582428d25",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAuthorityR24.java",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b5271c7c1d7af5d89974287bdef57d4fef25d58315d739746ff125d7e790cc33",
       "before_role": "",
       "before_sha256": "",
@@ -5712,12 +5721,30 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d81b074b5765cde6c39a44738fed7c2a59028c4ba707482aecdc78dab4bc42ed",
+      "after_sha256": "b16caab0b11c6a60ffb20eabf8e53c69c29272c1fed51c8b599966e54901ec5b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContractR24.java",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "24fe988f31c1d2e11fce111a18ed3e2ebfdf4c351d5fc8c173cf1988a67fad76",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixCreditR24.java",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5eb557e23ed67fc875eccf5e055d87ec059c313495a8b7ab0411d611ebfc51f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixEvidenceR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5730,21 +5757,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ebab875b0bbf142f93cbf1941c056b3e9f13c54953641c996c96645f3a81ad9a",
+      "after_sha256": "2dfae4b37259e43065ec93672d2b706d77c1c5d9680209a43fc89663bd436e7f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryStoreR30.java",
-      "rationale": "R34-B11 export both original SU2 factor matrices and digest-checked R930 tensors from the immutable report copy",
-      "reviewer": "R34 B11"
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b118a921d0eac483ee53eee70642ae0f88c8561cada3ba8a0c5dba09121d2f97",
+      "after_sha256": "2948c5f4807ed0e87d9b2230c08d6a704e0074bb9dea3745a34e91106501a6d3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixResearchR30R1.java",
-      "rationale": "Reject a mismatched produced kind or registered shape, isolate local source faults and expose real axis and publication evidence. R344-038 continue the registered matrix rotation on available source-only inputs.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5766,12 +5793,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67fac1464516e3b3a65697f15aa82fb556707d68fa03e551e955aea5a9869145",
+      "after_sha256": "87b4777295a90c78dc211272d2a53128c8224d7462cbf1f12c73470d629378e6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTensorR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6882,11 +6909,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8f095e09c8437e80696eb4aff96bc4b81a113aaa56838d941cde227461ec3846",
+      "after_sha256": "0750b4eaecae75e9fe50d737c2bf5d4691e31a7e1ff2105fe7941336f8bc4f36",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -7026,12 +7053,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25a98a6ea92e3bc248ac035039540f53fdbb11e1473ecf65dcafd0caaf2a7ff5",
+      "after_sha256": "a81e00a9281ee85e177ef4e631f1c5132f5d2f17382e539bef1c984c82a0282d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "Signed Android chart execution found that the R18 overview queries the exact REAL receipt table before that optional source is installed. Preserve the explicit missing-source reason and available lineage, refresh when the source appears, and retain the exact attribution joins when the source is installed. R344-042 display only original verified historical pair values and recorded bounds; R344-036 isolate student waits in the observatory rotation; R344-041 read exact paired operator costs without changing AST or natural metrics.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7161,11 +7188,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2212541df9f88e6ef6c0c37dac4e0a8fca0d932796053a07e370dc51ac294f93",
+      "after_sha256": "41c5672423dcfe12290d919e636101d19b529a0c1ba7348815604f81440bf039",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -8222,7 +8249,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7e2c495791598a4895cf39b4fded62ca0784fbf49aceb84712bebe52e6b2da45",
+  "current_controlled_roles_sha256": "b9ac28e28bef2db7c4079fc5a1853874c6a41f295a24b6c8ab5881f60dff4d99",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12442,11 +12469,29 @@
       "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAuthorityR24.java",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContractR24.java",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixCreditR24.java",
+      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "20b1be57bda6607f24ec1c5d46fb007e8797bbaa30e7afcc8ecd54977fd879cc",
+  "reviewed_input_provenance_sha256": "ae5dcab96c8f3b3ea034f89600805bc3558d5eb363dc3d849625069eb478401f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

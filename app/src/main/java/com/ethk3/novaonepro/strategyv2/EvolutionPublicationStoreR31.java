@@ -58,16 +58,22 @@ public final class EvolutionPublicationStoreR31 {
             this.memory=memory;
             if(claim==null||!"r27-evolution".equals(claim.task)||loop==null||!loop.equals(old.loop)||source==null||promotions<0||promotions>32)throw new IllegalArgumentException("R31_EVOLUTION_OWNER_INPUT");
             this.loop=loop;this.owner=claim.owner;this.task=claim.task;fence=claim.fence;this.source=source;this.old=old;oldCursorHash=old.hash();
-            requireSchema(read);bindLimit=Math.min(262144L,Runtime.getRuntime().maxMemory()/512L);if(bindLimit<16384)throw new Capacity("BIND_CAPACITY_TOO_SMALL");
+            CooperativeContinuationR26.poll();
+            requireSchema(read);
+            CooperativeContinuationR26.poll();
+            bindLimit=Math.min(262144L,Runtime.getRuntime().maxMemory()/512L);if(bindLimit<16384)throw new Capacity("BIND_CAPACITY_TOO_SMALL");
             original=new ResearchWriteQueueR27.Batch();for(ResearchWriteQueueR27.Op op:logical.ops)original.ops.add(new ResearchWriteQueueR27.Op(op.sql,op.args));original.before=logical.before;original.after=logical.after;
-            ResearchWriteQueueR27.ImmutableBatch immutable=original.prepareR31(ABI,"prepared",task,owner,fence,oldCursorHash,0,ABI);
+            ResearchWriteQueueR27.ImmutableBatch immutable=original.prepareEvolutionR24(ABI,"prepared",task,owner,fence,oldCursorHash,0,ABI);
             payloadHash=immutable.payloadHash;originalOps=immutable.opCount;if(originalOps>MAX_OPS||immutable.bindBytes>MAX_LOGICAL_BYTES)throw new Capacity("OWNER_LOGICAL_ENVELOPE:"+originalOps+":"+immutable.bindBytes);
             logicalBytes=(int)immutable.bindBytes;id=StatsR27.sha256(ABI+'|'+loop+'|'+oldCursorHash+'|'+payloadHash+'|'+source+'|'+owner+'|'+fence);
             int cursor=-1;String snapshot=null;for(int i=0;i<original.ops.size();i++)if(original.ops.get(i).sql.startsWith("INSERT OR REPLACE INTO r27_evolution_cursor(")){if(cursor>=0)throw new IllegalArgumentException("R31_EVOLUTION_MULTIPLE_CURSORS");cursor=i;snapshot=(String)original.ops.get(i).args[5];if(!loop.equals(original.ops.get(i).args[0]))throw new IllegalArgumentException("R31_EVOLUTION_CURSOR_LOOP");}
             if(cursor<0||snapshot==null)throw new IllegalArgumentException("R31_EVOLUTION_CURSOR_REQUIRED");
             snapshotBytes=snapshot.getBytes(StandardCharsets.UTF_8).length;snapshotHash=StatsR27.sha256(snapshot);preparedAt=System.currentTimeMillis();
             ResearchWriteQueueR27.Op cursorOp=original.ops.get(cursor);targetDataset=(String)cursorOp.args[3];targetGeneration=((Number)cursorOp.args[1]).longValue();targetStep=((Number)cursorOp.args[2]).longValue();targetRng=((Number)cursorOp.args[4]).longValue();Object[] cursorArgs=cursorOp.args.clone();cursorArgs[5]=SNAPSHOT_PREFIX+id;original.ops.set(cursor,new ResearchWriteQueueR27.Op(cursorOp.sql,cursorArgs));
-            plan=new EvolutionPublicationSqlR31.Plan(read,original.ops);if(plan.shapes.size()>MAX_SHAPES)throw new Capacity("OWNER_SQL_SHAPES:"+plan.shapes.size());
+            CooperativeContinuationR26.poll();
+            plan=new EvolutionPublicationSqlR31.Plan(read,original.ops);
+            CooperativeContinuationR26.poll();
+            if(plan.shapes.size()>MAX_SHAPES)throw new Capacity("OWNER_SQL_SHAPES:"+plan.shapes.size());
             rows=new ArrayList<>();values=new ArrayList<>();chunks(values,-1,0,snapshot.getBytes(StandardCharsets.UTF_8));chunks(values,-2,0,old.snapshot.getBytes(StandardCharsets.UTF_8));
             int consume=0;for(int sequence=0;sequence<original.ops.size();sequence++){
                 if((sequence&15)==0)CooperativeContinuationR26.poll();
@@ -78,7 +84,9 @@ public final class EvolutionPublicationStoreR31 {
                 rows.add(new Row(sequence,plan.kinds.get(sequence),args,plan.shapes.get(plan.kinds.get(sequence)).lookup(op),chunkMask,blobMask));
             }
             oldSnapshotBytes=utf8Bytes(old.snapshot);reservedBytes=logicalBytes+oldSnapshotBytes+1024L*rows.size()+256L*values.size();
+            CooperativeContinuationR26.poll();
             Map<String,Object> capacity=capacitySnapshot(read);
+            CooperativeContinuationR26.poll();
             if(((Number)capacity.get("manifestRows")).longValue()>=MAX_PRIVATE_MANIFESTS)throw new Capacity("BLOCKED_PROTECTED_MANIFEST_DEBT");
             if(((Number)capacity.get("scratchRowsAndReservations")).longValue()+rows.size()+values.size()>MAX_PRIVATE_SCRATCH_ROWS||((Number)capacity.get("scratchEncodedBytesAndReservations")).longValue()+reservedBytes>MAX_PRIVATE_SCRATCH_BYTES)throw new Capacity("WAITING_PRIVATE_SCRATCH_CLEANUP:"+JsonR27.write(capacity));
             if(((Number)capacity.get("checkpointPayloadBytesAndReservations")).longValue()+snapshotBytes+oldSnapshotBytes>MAX_PRIVATE_CHECKPOINT_BYTES)throw new Capacity("BLOCKED_PROTECTED_BYTES:"+JsonR27.write(capacity));
@@ -200,7 +208,12 @@ public final class EvolutionPublicationStoreR31 {
     private static void currentTaskFence(SQLiteDatabase db){RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();if(claim==null||!"r27-evolution".equals(claim.task))throw new Stale();RuntimeCoordinatorR26.requireFence(db,claim);}
     static boolean sameCursor(CursorState a,CursorState b){return a.loop.equals(b.loop)&&a.exists==b.exists&&a.generation==b.generation&&a.step==b.step&&a.rng==b.rng&&a.updatedAt==b.updatedAt&&a.dataset.equals(b.dataset)&&a.snapshot.equals(b.snapshot);}
     private static void requireSchema(SQLiteDatabase db){com.ethk3.novaonepro.DatabaseCoordinator.requireSchemaObjectsR31(db,ABI,new String[][]{{"r31_evolution_publication","publication_id,loop,owner_epoch,fence,payload_hash,reserved_bytes,old_snapshot_bytes,snapshot_bytes,snapshot_hash,dataset_hash,generation,step,rng_state,envelope_json,state"},{"r31_evolution_op","publication_id,op_seq,kind,chunk_mask,blob_mask,a0,a19,key0,key3,row_hash"},{"r31_evolution_value","publication_id,op_seq,arg_index,chunk_seq,payload,chunk_hash"}},new String[0][]);for(String trigger:new String[]{"r31_evolution_manifest_immutable","r31_evolution_manifest_protected","r31_evolution_op_immutable","r31_evolution_value_immutable","r31_evolution_op_protected","r31_evolution_value_protected"})try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?",new String[]{trigger})){if(!c.moveToFirst())throw new IllegalStateException("R31_EVOLUTION_IMMUTABILITY_TRIGGER_MISSING:"+trigger);String expected=null;for(String ddl:DDL)if(ddl.startsWith("CREATE TRIGGER IF NOT EXISTS "+trigger+" "))expected=ddl;if(expected==null||!canonicalDdl(expected).equals(canonicalDdl(c.getString(0))))throw new IllegalStateException("R31_EVOLUTION_IMMUTABILITY_TRIGGER_MISMATCH:"+trigger);}}
-    private static String canonicalDdl(String ddl){return ddl.replace(" IF NOT EXISTS "," ").trim().replaceAll("\\s+"," ");}
+    private static String canonicalDdl(String ddl){
+        String text=ddl.replace(" IF NOT EXISTS "," ").trim();
+        if(text.indexOf("  ")<0&&text.indexOf('\t')<0&&text.indexOf('\n')<0&&text.indexOf('\r')<0
+                &&text.indexOf('\f')<0&&text.indexOf(11)<0)return text;
+        return text.replaceAll("\\s+"," ");
+    }
     private static void chunks(List<Value> values,int op,int argument,byte[] bytes){for(int offset=0,sequence=0;offset<bytes.length;offset+=CHUNK_BYTES,sequence++)values.add(new Value(op,argument,sequence,Arrays.copyOfRange(bytes,offset,Math.min(bytes.length,offset+CHUNK_BYTES))));}
     private static Object[] append(Object[] args,Object value){Object[] copy=Arrays.copyOf(args,args.length+1);copy[args.length]=value;return copy;}
     private static long bindBytes(ResearchWriteQueueR27.Op op){long bytes=0;if(op.args!=null)for(Object value:op.args)bytes+=value instanceof String?utf8Bytes((String)value):value instanceof byte[]?((byte[])value).length:8;return bytes;}

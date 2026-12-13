@@ -34,7 +34,7 @@ public final class MatrixResearchR30R1 {
         OutcomeR31(StatusR31 status,MatrixTensorR30R1.Tensor tensor,String reason){this.status=status;this.tensor=tensor;this.reason=reason==null?"":reason;}
     }
     public interface ProducerR31{MatrixTensorR30R1.Tensor produce()throws Exception;}
-    /** Dependency key: dataset, source revision, kind, policy set and measured version. An unchanged key is never re-run. */
+    /** Dependency key: dataset, source revision, kind, policy set and measured version. A matching hint still requires its original receipt. */
     public static String dependencyKeyR31(String datasetHash,long revision,String kind,String policySetHash,long measuredVersion,String sourceCommit){
         return StatsR27.sha256("R31_MATRIX_DEPENDENCY_V1|"+datasetHash+"|"+revision+"|"+kind+"|"+policySetHash+"|"+measuredVersion+"|"+sourceCommit);
     }
@@ -73,6 +73,8 @@ public final class MatrixResearchR30R1 {
                 return new OutcomeR31(StatusR31.INVALID,null,"MATRIX_REGISTERED_SHAPE_MISMATCH");
         }
         if(t.presentCells==0)return new OutcomeR31(StatusR31.INSUFFICIENT,null,"MATRIX_NO_SUPPORTED_CELL");
+        try{MatrixContractR24.verify(t);}
+        catch(IllegalArgumentException invalid){return new OutcomeR31(StatusR31.INVALID,null,invalid.getMessage());}
         return new OutcomeR31(StatusR31.PRODUCED,t,"");
     }
     static boolean isStorageFaultR31(Throwable t){IdentityHashMap<Throwable,Boolean> seen=new IdentityHashMap<>();for(Throwable c=t;c!=null&&seen.size()<16&&seen.put(c,Boolean.TRUE)==null;c=c.getCause()){String n=c.getClass().getName();if(n.startsWith("android.database.sqlite.")||n.equals("java.sql.SQLException"))return true;}return false;}
@@ -99,6 +101,8 @@ public final class MatrixResearchR30R1 {
     static MatrixTensorR30R1.Tensor build(String kind,EvalContextR27 ctx,PolicySpecR27 policy,long revision){
         int from=Math.max(ctx.split.selectFrom,ctx.split.selectTo-256),to=ctx.split.selectTo;
         if(from>=to)throw new IllegalArgumentException("MATRIX_SELECT_EMPTY");
+        if(SOURCE_ONLY_KINDS_R31.contains(kind))policy=null;
+        if(ctx.labels!=ctx.data.draws)throw new IllegalArgumentException("TYPED_MATRIX_ORIGINAL_SELECT");
         ReplayDatasetR27 d=ctx.data;String through=d.issues[to-1],target=TargetIssueResolver.next(through).targetIssue;
         double[][] v;long[][] n;List<String> rows,cols;Map<String,Object> more=new LinkedHashMap<>();
         more.put("fromOrdinal",d.ordinals[from]);more.put("throughOrdinal",d.ordinals[to-1]);more.put("calendarIssues",(long)(to-from));more.put("formalRowsRead",0L);
@@ -128,6 +132,8 @@ public final class MatrixResearchR30R1 {
                 else for(int j=0;j<10;j++){v[condition][j]+=(j==actual?1:0)-probabilities[j];n[condition][j]++;}
             }
             for(int r=0;r<v.length;r++)for(int c=0;c<v[r].length;c++)if(n[r][c]>0)v[r][c]/=n[r][c];
+            more.put("confidenceCutsR24",MatrixContractR24.CUTS);
+            more.put("confidenceCountsR24",Arrays.asList(confidenceN[0],confidenceN[1],confidenceN[2]));
             more.put("estimator","STUDENT_ERROR".equals(kind)?"SAME_TARGET_HIT_MISS_AND_NORMALIZED_TEN_CLASS_BRIER":"FEEDBACK".equals(kind)?"PREDRAW_CONFIDENCE_CONDITIONED_K3_ERROR":"PREDRAW_CONFIDENCE_CONDITIONED_TEN_CLASS_RESIDUAL");List<Object> confidenceMeans=new ArrayList<>();for(int bin=0;bin<3;bin++)confidenceMeans.add(confidenceN[bin]==0?null:confidenceSum[bin]/confidenceN[bin]);more.put("confidenceBinMeanProbability",confidenceMeans);more.put("position",policy.position);more.put("conditionScope","FROZEN_BEFORE_LABEL_FROM_CAUSAL_REPLAY");
         }else return null;
         // R31-B08-C02: unit, axes, support, calendar span, role and semantics travel with the tensor; association is
@@ -182,12 +188,14 @@ public final class MatrixResearchR30R1 {
                     Object saved=JsonR27.parse(c.getString(0));if(saved instanceof Map)previous=(Map<?,?>)saved;
                 }catch(IllegalArgumentException malformedHint){previous=null;}
             }
-            if(decidedR31(previous,input)){
+            if((policies.isEmpty()||previous!=null&&"PRODUCED".equals(previous.get("statusR31")))
+                    &&MatrixAuthorityR24.canSkip(w.ro,def.kind,input,previous,ctx.data.datasetHash,revision)){
                 cursor.scan(w,owned,(index+1)%definitions.size(),null,null);
                 return ResearchPoolR27.Outcome.idle("WAITING_NEW_MATRIX_SOURCE_PAGE",0,-1);
             }
             long started=System.nanoTime();
             OutcomeR31 outcome=produceOrdinary(def.kind,ctx,policies,revision,w.ro,rt);
+            if(outcome.tensor!=null)outcome=new OutcomeR31(outcome.status,outcome.tensor.scheduledR24(input),outcome.reason);
             MatrixTensorR30R1.Tensor tensor=outcome.tensor;long now=System.currentTimeMillis();Map<String,Object> receipt=receiptR31(def.id,input,ctx.data.datasetHash,revision,outcome,previous,System.nanoTime()-started);
             ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();if(tensor!=null)MatrixTensorR30R1.append(b,tensor,now);
             b.add("INSERT OR REPLACE INTO r27_chart_cache VALUES(?,?,?,?)",PANEL,def.kind,JsonR27.write(receipt),now);
