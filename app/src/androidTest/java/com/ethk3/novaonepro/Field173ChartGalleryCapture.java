@@ -432,22 +432,20 @@ public final class Field173ChartGalleryCapture {
         String prediction = DbHelper.TABLE_R908_ALGORITHM_PREDRAW;
         switch (id) {
             case "r83_algorithm_all":
-                countR83(db, evidence, "r27_live_frozen", "POLICY_GROUPS_LIMIT_60",
-                        "SELECT s.policy_hash FROM r27_live_shadow s JOIN r27_live_frozen f ON f.policy_hash=s.policy_hash"
-                                + " AND f.status='FROZEN' AND f.hit>=0 GROUP BY s.policy_hash ORDER BY COUNT(f.target_ordinal) DESC LIMIT 60");
+                countR83(db,evidence,"r27_live_frozen","UNIQUE_POLICY_ISSUE_ROLE_GROUPS_AFTER_60",ChartsRepositoryR83.BOARD_R24);
                 return;
             case "r83_algorithm_rank":
-                countR83(db, evidence, prediction, "GENOME_GROUPS_LIMIT_60",
-                        "SELECT g.genome_id FROM " + genome + " g JOIN " + prediction + " p"
-                                + " ON p.genome_id=g.genome_id AND p.hit_label>=0 GROUP BY g.genome_id"
-                                + " ORDER BY COUNT(p.target_issue) DESC LIMIT 60");
-                return;
             case "r83_best_curve":
-                countR83(db, evidence, prediction, "SETTLED_ROWS_OF_ORIGINAL_SELECTED_GENOME",
-                        "SELECT target_issue FROM " + prediction + " WHERE hit_label>=0 AND genome_id=("
-                                + "SELECT p.genome_id FROM " + prediction + " p LEFT JOIN " + genome + " g ON g.genome_id=p.genome_id"
-                                + " WHERE p.hit_label>=0 GROUP BY p.genome_id HAVING COUNT(*)>=20"
-                                + " ORDER BY 1.0*SUM(CASE WHEN p.hit_label=1 THEN 1 ELSE 0 END)/COUNT(*) DESC LIMIT 1)");
+                LegacyGenomeWindowR24 legacy=new LegacyGenomeWindowR24(db,null);
+                evidence.put("sourceRows",scalar(db,"SELECT count(*) FROM "+prediction));
+                evidence.put("filterScope","R908_VERIFIED_EPOCH_WINDOW_ORIGINAL_DIAGNOSTIC");
+                evidence.put("legacyMissingProofTables",legacy.absent);
+                evidence.put("legacyRejected",legacy.rejected);
+                evidence.put("legacyGroups",legacy.versions);
+                evidence.put("legacySmall",legacy.small);
+                if(legacy.absent.isEmpty())evidence.put("filterRows","r83_algorithm_rank".equals(id)?legacy.top.size():
+                        legacy.best==null?0:legacy.best.n);
+                else evidence.put("traceError","SOURCE_NOT_PRESENT "+legacy.absent);
                 return;
             case "r83_action_candles":
             case "r83_all_hit":

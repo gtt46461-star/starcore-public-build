@@ -384,11 +384,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "9993b7f74a201ea99244412483f62dde3807af5c22ecad63d57185167fa5cd9b",
+      "after_sha256": "e2de76fe6a060d90eeb571a83019838140bb0fe6e21995ba63a341dc4b11fa9b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -402,11 +402,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "f0a697fb437506de15a784d50105876b3a5cae0ddfee3e696e295a7a9316773f",
+      "after_sha256": "96854a66589bb479948dc2e2821750ba48c75930d774a5fca17d92f800c1c741",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -798,11 +798,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f756a778364c43beade06bf7a6307ac737f14f45f5019a28b6a098a7bb2bc5c6",
+      "after_sha256": "99f3ee7acb095e102f630743cd530ac1d09a7e92c00d5f719766522001f9304c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W08 Bind separate formula statistics to selection scores frozen observations and reconciled authorized receipts",
+      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -879,11 +879,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "66e2f43788b73f73707e962e38e7086493bac3fb7334c0e38ccb00b02bc3fd7e",
+      "after_sha256": "e73fa2b65d813251b866018042c7aa1813d147d64f3a1d201fbd2dd673850604",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/GenerationDialogR24.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -1046,6 +1046,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyFlowR24.java",
       "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "80eec3d2ecb714d596541aff92482198059d0d1387aa9c4d66bb9111d44a0501",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyGenomeWindowR24.java",
+      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -9095,7 +9104,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "06e2cc2e816496169cbb2a98c2a324595f9986c09c56279bf76fa5603933cd5c",
+  "current_controlled_roles_sha256": "2422128ca65abe2cf7c36381e360d013918745a028d2c15147625e3877eacf7c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13873,11 +13882,17 @@
       "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LegacyGenomeWindowR24.java",
+      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b20a248a82afa96c56c9304f0fbbe2db23ceeeff570087fa91fe2a5dd2da8698",
+  "reviewed_input_provenance_sha256": "e1a15aaba572d65df606fa002de4f6c1ef482b50ca5083b0e3d2d8fe850c731d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

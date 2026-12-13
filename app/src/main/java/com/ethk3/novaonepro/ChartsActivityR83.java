@@ -245,6 +245,13 @@ public final class ChartsActivityR83 extends Activity {
             else if (!"status".equals(id)) card.addView(text("暂无可绘数据 · " + statusText(panel.status)
                     + "\n来源 " + panel.source + " · 来源更新后点刷新图表重读。", 12, muted));
             card.addView(text("怎么看：" + panel.note, 12, muted));
+            if("r83_algorithm_all".equals(id)||"r83_best_curve".equals(id)){
+                Button formal=new Button(this);
+                formal.setText("单独核查正式出手与结算原件");
+                formal.setOnClickListener(v->startActivity(new android.content.Intent(this,FormulaStatisticsActivityR24.class)
+                        .putExtra("openFormalAccount",true)));
+                card.addView(formal);
+            }
             if("p16_capability_coverage_r30".equals(id)){
                 Button records=new Button(this);records.setText("查看每个家族、专家、模型与矩阵的运行记录");
                 records.setOnClickListener(v->openCoverageR24());

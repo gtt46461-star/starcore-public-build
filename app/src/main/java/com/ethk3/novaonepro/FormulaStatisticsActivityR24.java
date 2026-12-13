@@ -59,6 +59,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     }
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
+        if(state==null&&getIntent()!=null&&getIntent().getBooleanExtra("openFormalAccount",false))domain=Domain.REAL;
         if(state!=null){
             domain=Domain.valueOf(state.getString("domain",domain.name()));money=state.getBoolean("money",true);
             only=state.getString("only","");after=state.getString("after","");earlier=state.getString("earlier","");

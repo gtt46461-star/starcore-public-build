@@ -474,20 +474,38 @@ final class ChartsRepositoryR83 {
      * was trained/selected on. With M strategies watched at once the best one is lucky by chance, so the bar for
      * "real edge" uses a Bonferroni-corrected lower bound.
      */
+    /** Count issues once per immutable policy. A duplicate is a conflict, even with the same label.
+     * Pick the 60 most observed policies before sorting their bars within each role. */
+    static final String BOARD_R24 =
+            "WITH issues AS (SELECT f.policy_hash,f.target_issue,min(f.hit) hit,min(f.act) act FROM r27_live_frozen f"+
+            " WHERE f.status='FROZEN' AND f.hit<>-1 GROUP BY f.policy_hash,f.target_issue"+
+            " HAVING count(*)=1 AND min(f.hit) IN (0,1) AND min(f.act) IN (0,1)),"+
+            " totals AS (SELECT i.policy_hash,count(*) n,sum(i.hit) wins,sum(i.act) actions,sum(i.hit*i.act) actwins,"+
+            " min(i.target_issue) first_issue,max(i.target_issue) last_issue FROM issues i"+
+            " JOIN r27_live_shadow s ON s.policy_hash=i.policy_hash GROUP BY i.policy_hash)"+
+            " SELECT s.policy_hash,s.base_policy,s.spec_json,s.status,t.n,t.wins,t.actions,t.actwins,"+
+            " t.first_issue,t.last_issue,(SELECT count(*) FROM totals) FROM totals t"+
+            " JOIN r27_live_shadow s ON s.policy_hash=t.policy_hash ORDER BY t.n DESC,t.policy_hash LIMIT 60";
+
+    static int boardRoleR24(String status){
+        if(status.startsWith("ACTIVE"))return 0;
+        if(status.startsWith("OBSERVE"))return 1;
+        if(status.startsWith("CONTROL"))return 2;
+        return 3;
+    }
+    static final String[] BOARD_ROLES_R24={"冻结影子","观察","对照","旧角色"};
     private static Panel r27AlgorithmBoard(SQLiteDatabase db, CancellationSignal cancel) {
         List<Point> points = new ArrayList<>();
+        List<List<Point>> byRole=new ArrayList<>();
+        for(int i=0;i<BOARD_ROLES_R24.length;i++)byRole.add(new ArrayList<>());
         List<Object[]> rows = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT s.policy_hash,s.base_policy,s.spec_json,s.status,COUNT(f.target_ordinal),"
-                + "SUM(CASE WHEN f.hit=1 THEN 1 ELSE 0 END),SUM(CASE WHEN f.act=1 THEN 1 ELSE 0 END),SUM(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),"
-                + "MIN(f.target_issue),MAX(f.target_issue) FROM r27_live_shadow s JOIN r27_live_frozen f ON f.policy_hash=s.policy_hash"
-                + " AND f.status='FROZEN' AND f.hit>=0 GROUP BY s.policy_hash ORDER BY COUNT(f.target_ordinal) DESC LIMIT 60", null, cancel)) {
-            while (c.moveToNext())
-                rows.add(new Object[] {c.getString(0), c.getString(1), c.getString(2), c.getString(3), c.getInt(4), c.getInt(5), c.getInt(6), c.getInt(7), c.getString(8), c.getString(9)});
-        }
-        // R31-B09-C04: the multiple-comparison budget is the full candidate set, not the LIMIT shown on screen.
-        int fullCandidates = rows.size();
-        try (Cursor c = db.rawQuery("SELECT COUNT(DISTINCT s.policy_hash) FROM r27_live_shadow s JOIN r27_live_frozen f ON f.policy_hash=s.policy_hash AND f.status='FROZEN' AND f.hit>=0", null, cancel)) {
-            if (c.moveToFirst()) fullCandidates = c.getInt(0);
+        int fullCandidates=0;
+        try(Cursor c=db.rawQuery(BOARD_R24,null,cancel)){
+            while(c.moveToNext()){
+                fullCandidates=c.getInt(10);
+                rows.add(new Object[] {c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getInt(4),
+                        c.getInt(5),c.getInt(6),c.getInt(7),c.getString(8),c.getString(9)});
+            }
         }
         int m = EvidenceAccountingR31.multipleTestingCount(fullCandidates, rows.size());
         double zBonf = normalQuantile(1 - 0.05 / m);
@@ -495,12 +513,11 @@ final class ChartsRepositoryR83 {
         try(Cursor c=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('r27_policy','r27_replay_score')",null,cancel)){
             scores=c.moveToFirst()&&c.getInt(0)==2;
         }
-        int observers = 0;
         int scheduled = com.ethk3.novaonepro.strategyv2.LiveShadowsR27.scheduledPolicyCount(db, cancel);
         for (Object[] r : rows) {
             String id = (String) r[0], base = r[1] == null || ((String) r[1]).isEmpty() ? id : (String) r[1], status = (String) r[3];
             int n = (Integer) r[4], k = (Integer) r[5], acts = (Integer) r[6], actHits = (Integer) r[7];
-            if (status.startsWith("OBSERVE")) observers++;
+            int role=boardRoleR24(status);
             double[] w = wilson(k, n);
             double lowerBonf = wilsonLower(k, n, zBonf);
             String family = "", describe;
@@ -527,20 +544,26 @@ final class ChartsRepositoryR83 {
                                 .append(na==0?"":"，命中"+pct(c.getInt(3)/(double)na));
                     }
                 }
-            String label = familyZh(family) + "·" + base.substring(0, Math.min(6, base.length()));
+            String label = BOARD_ROLES_R24[role]+" · "+familyZh(family) + "·" + base.substring(0, Math.min(6, base.length()));
             String verdict = lowerBonf > BREAK_EVEN ? "影子区间下沿高于保本线，仍需独立验证" : "未由此区间证明超过保本线";
             long net=actHits*FormulaWindowR24.WIN+(acts-actHits)*FormulaWindowR24.MISS;
-            points.add(new Point(label, k / (double) n, w[0], w[1], n, label + "｜" + statusZh(status) + "\n" + describe
+            byRole.get(role).add(new Point(label, k / (double) n, w[0], w[1], n, label + "｜" + statusZh(status)+"\n策略 "+id+"\n母策略 "+base + "\n" + describe
                     + "\n逐期影子（" + r[8] + "—" + r[9] + "）：每期都预测，共" + n + "期，命中" + k + "期 = " + pct(k / (double) n) + "，95%区间 " + pct(w[0]) + "–" + pct(w[1])
                     + "\n其中按自身规则出手 " + acts + " 期" + (acts == 0 ? "" : "，命中 " + actHits + "（" + pct(actHits / (double) acts) + "），单注模拟净额 "+String.format(Locale.ROOT,"%+.2f",net/100.0))
                     + "\n历史回放训练：" + (replay.length() == 0 ? "尚未记录" : replay.toString()) + "（用于训练/挑选，不作证明）"
-                    + "\n同时观察" + m + "个算法，校正后下沿 " + pct(lowerBonf) + "；需高于保本 " + pct(BREAK_EVEN) + "。结论：" + verdict));
+                    + "\n全池校正分母 " + m + "，下沿 " + pct(lowerBonf) + "；需高于保本 " + pct(BREAK_EVEN) + "。结论：" + verdict));
         }
-        points.sort((a, b) -> Double.compare(b.value, a.value));
+        StringBuilder groupCounts=new StringBuilder();
+        for(int role=0;role<byRole.size();role++){
+            List<Point> group=byRole.get(role);
+            group.sort((a,b)->Double.compare(b.value,a.value));
+            points.addAll(group);
+            if(role!=3||!group.isEmpty())groupCounts.append(" · ").append(BOARD_ROLES_R24[role]).append(" ").append(group.size());
+        }
         String status = points.isEmpty() ? emptyAlgorithmBoardStatus(db, cancel, scheduled) : "READY";
-        return new Panel(PAGE, "逐期观察榜 · 影子已结（每期冻结·开奖结算）", "BAR", "r27_live_frozen", rows.size() + "个算法有结算（其中观察" + observers + "个），当前每期跟踪" + scheduled + "个",
-                "按冻结记录中已结期数取前 60 项，按影子命中率展示。柱高包含未出手的有效预测，竖线为 95% 区间。"
-                        + "逐期观察共 "+m+" 项，点选可看各自出手与模拟净额。正式出手另见公式统计。"
+        return new Panel(PAGE, "逐期观察榜 · 影子已结（每期冻结·开奖结算）", "BAR", "r27_live_frozen", "已结全池 "+fullCandidates+" 项，展示 "+rows.size()+groupCounts+"，当前每期跟踪"+scheduled+"个",
+                "按有效已结期数取前 60 项，再在每一栏按命中率排序。柱高包含未出手的有效预测，竖线为 95% 区间。"
+                        + "校正分母 "+fullCandidates+" 项，点选可看模拟净额。正式出手另栏核对。"
                         + "保本线 "+pct(BREAK_EVEN)+"。历史训练和影子表现均不能授予正式资格。",
                 status, points, null);
     }
@@ -601,68 +624,14 @@ final class ChartsRepositoryR83 {
     }
 
     /** Live record of every active invented algorithm from its own frozen pre-draw rows. */
-    private static Panel algorithmBoard(SQLiteDatabase db, CancellationSignal cancel) {
-        List<Point> points = new ArrayList<>();
-        int algorithms = 0;
-        try (Cursor c = db.rawQuery("SELECT g.genome_id,g.display_name_zh,g.status,COUNT(p.target_issue),SUM(CASE WHEN p.hit_label=1 THEN 1 ELSE 0 END),g.dev_n,g.dev_hit_rate FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_GENOME + " g JOIN " + DbHelper.TABLE_R908_ALGORITHM_PREDRAW
-                + " p ON p.genome_id=g.genome_id AND p.hit_label>=0 GROUP BY g.genome_id ORDER BY COUNT(p.target_issue) DESC LIMIT 60", null, cancel)) {
-            while (c.moveToNext()) {
-                algorithms++;
-                int n = c.getInt(3), k = c.getInt(4);
-                double[] w = wilson(k, n);
-                double needed = BREAK_EVEN + 1.96 * Math.sqrt(BASELINE * (1 - BASELINE) / n);
-                String name = c.getString(1) == null || c.getString(1).isEmpty() ? c.getString(0) : c.getString(1);
-                String verdict = w[0] > BREAK_EVEN ? "描述区间下沿高于保本；未经多重选择校正" : "描述区间未高于保本";
-                points.add(new Point(shortName(name), k / (double) n, w[0], w[1], n, name + "｜" + c.getString(2) + "\n原主链冻结观察 " + k + "/" + n + " = "
-                        + pct(k / (double) n) + "，95%区间 " + pct(w[0]) + "–" + pct(w[1]) + "\n在" + n + "期样本下需≥" + pct(needed) + "为旧描述性正态参照；不授资格，结论："
-                        + verdict + (c.getInt(5) > 0 ? "\n挑选时的历史开发回放：" + c.getInt(5) + "期 " + pct(c.getDouble(6)) + "（用于挑选，不作证明；与实盘差距即过拟合程度）" : "\n挑选时的历史开发回放：该旧算法未登记回放期数（R908旧记录缺字段，不是0命中）")
-                        + "\n120期需≥" + pct(BREAK_EVEN + 1.96 * Math.sqrt(0.21 / 120)) + "，300期需≥" + pct(BREAK_EVEN + 1.96 * Math.sqrt(0.21 / 300))));
-            }
-        }
-        points.sort((a, b) -> Double.compare(b.value, a.value));
-        return new Panel(PAGE, "旧R908冻结观察事后榜（非REAL资金榜）", "BAR", DbHelper.TABLE_R908_ALGORITHM_PREDRAW, algorithms + "个算法",
-                "旧链R908：只有被主链当期选中并冻结的算法才有记录，所以期数少；全部算法的逐期成绩看上一张图。每根柱是一个算法的真实命中率，竖线是95%区间。同时观察" + algorithms
-                        + "个算法时存在选择偏差，逐项95%区间不是同时区间。按原status逐项显示；不与新R30角色合并，不作证书或真实盈利证明。", points.isEmpty() ? "EMPTY" : "READY", points, null);
+    private static Panel algorithmBoard(SQLiteDatabase db,CancellationSignal cancel) {
+        return new LegacyGenomeWindowR24(db,cancel).rank();
+    }
+    private static Panel bestAlgorithmCurve(SQLiteDatabase db,CancellationSignal cancel) {
+        return new LegacyGenomeWindowR24(db,cancel).curve(db,cancel);
     }
 
-    private static Panel bestAlgorithmCurve(SQLiteDatabase db, CancellationSignal cancel) {
-        String best = null, name = "";
-        try (Cursor c = db.rawQuery("SELECT p.genome_id,COALESCE(g.display_name_zh,p.genome_id),COUNT(*),SUM(CASE WHEN p.hit_label=1 THEN 1 ELSE 0 END) FROM "
-                + DbHelper.TABLE_R908_ALGORITHM_PREDRAW + " p LEFT JOIN " + DbHelper.TABLE_R908_ALGORITHM_GENOME
-                + " g ON g.genome_id=p.genome_id WHERE p.hit_label>=0 GROUP BY p.genome_id HAVING COUNT(*)>=20 ORDER BY 1.0*SUM(CASE WHEN p.hit_label=1 THEN 1 ELSE 0 END)/COUNT(*) DESC LIMIT 1",
-                null, cancel)) {
-            if (c.moveToFirst()) {
-                best = c.getString(0);
-                name = c.getString(1);
-            }
-        }
-        List<Point> points = new ArrayList<>();
-        if (best != null) {
-            List<String> issues = new ArrayList<>();
-            List<Integer> hits = new ArrayList<>();
-            try (Cursor c = db.rawQuery("SELECT target_issue,hit_label FROM " + DbHelper.TABLE_R908_ALGORITHM_PREDRAW
-                    + " WHERE genome_id=? AND hit_label>=0 ORDER BY target_issue", new String[] {best}, cancel)) {
-                while (c.moveToNext()) {
-                    issues.add(c.getString(0));
-                    hits.add(c.getInt(1) == 1 ? 1 : 0);
-                }
-            }
-            int step = Math.max(1, (hits.size() + MAX_POINTS - 1) / MAX_POINTS), k = 0;
-            for (int i = 0; i < hits.size(); i++) {
-                k += hits.get(i);
-                if ((i + 1) % step != 0 && i != hits.size() - 1) continue;
-                double[] w = wilson(k, i + 1);
-                points.add(new Point(issues.get(i), k / (double) (i + 1), w[0], w[1], i + 1,
-                        "截至" + issues.get(i) + "累计" + k + "/" + (i + 1) + "=" + pct(k / (double) (i + 1)) + "，区间下沿" + pct(w[0])));
-            }
-        }
-        return new Panel(PAGE, "事后最佳累计命中率：" + shortName(name), "LINE", DbHelper.TABLE_R908_ALGORITHM_PREDRAW, points.isEmpty() ? "" : "共" + points.get(points.size() - 1).n + "期",
-                "按同一批已结算结果事后挑最高者，存在选择偏差；不是事前冠军曲线，不证明自然优势或REAL盈利。保留原曲线供诊断；有效性仍需冻结新身份后的独立确认。",
-                points.isEmpty() ? "EMPTY_NEEDS_20_SETTLED" : "READY", points, null);
-    }
-
-    private static String shortName(String name) {
+    static String shortName(String name) {
         if (name == null) return "";
         int dot = name.indexOf('·');
         String head = dot > 0 ? name.substring(0, dot) : name;

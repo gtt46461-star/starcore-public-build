@@ -105,6 +105,72 @@ public final class ChartScopeR24AndroidTest {
             assertTrue(chart(db,"brier20").points.isEmpty());
         }
     }
+    @Test public void mostObservedSixtyAreChosenBeforeSortingAndControlsStaySeparate(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r27_live_shadow(policy_hash TEXT PRIMARY KEY,base_policy TEXT,spec_json TEXT,status TEXT)");
+            db.execSQL("CREATE TABLE r27_live_frozen(policy_hash TEXT,target_ordinal INTEGER,target_issue TEXT,status TEXT,hit INTEGER,act INTEGER)");
+            for(int k=0;k<=60;k++){
+                String id="alg"+(100+k);
+                String role=k==5?"CONTROL_NULL":k==6?"OBSERVE_REPAIR1":"ACTIVE_REPAIR1";
+                db.execSQL("INSERT INTO r27_live_shadow VALUES(?,'','{}',?)",new Object[]{id,role});
+                int n=k==60?1:k==7?3:2;
+                for(int i=0;i<n;i++)db.execSQL("INSERT INTO r27_live_frozen VALUES(?,?,?,'FROZEN',?,1)",
+                        new Object[]{id,i,issue(i+2),k==60||k==5?1:0});
+            }
+            db.execSQL("INSERT INTO r27_live_frozen VALUES('alg107',7,?,'FROZEN',1,1)",new Object[]{issue(2)});
+            db.execSQL("INSERT INTO r27_live_frozen VALUES('alg160',1,?,'FROZEN',2,1)",new Object[]{issue(3)});
+            Panel p=chart(db,"algorithm_all");
+            assertEquals(p.window,60,p.points.size());assertTrue(p.window,p.window.contains("全池 61"));
+            assertTrue(p.points.get(58).label.startsWith("观察"));
+            assertTrue(p.points.get(59).label.startsWith("对照"));
+            for(Point pt:p.points){
+                assertEquals(2,pt.n);
+                assertTrue(pt.details.contains("校正分母 61"));
+                assertFalse(pt.details.contains("alg160"));
+            }
+        }
+    }
+    @Test public void epochResetQuarantineMissingProofAndSmallDenominatorsStaySeparate(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            String g=LegacyGenomeWindowR24.G,p=LegacyGenomeWindowR24.P,h=AlgorithmProofRecoveryR948.HEAD;
+            String a=CandidateExecutionAuditR932.TABLE,c=ResearchCaptureLedgerR932.TABLE,q=AlgorithmProofRecoveryR948.QUARANTINE;
+            db.execSQL("CREATE TABLE "+g+"(genome_id TEXT PRIMARY KEY,display_name_zh,status,dev_n,dev_hit_rate,structural_hash,generation,trained_until_issue,earliest_use_issue)");
+            db.execSQL("CREATE TABLE "+p+"(genome_id TEXT,target_issue TEXT,position,n1,n2,n3,actual_number,hit_label,record_hash,outcome_hash,frozen_at,settled_at,PRIMARY KEY(genome_id,target_issue))");
+            db.execSQL("CREATE TABLE "+h+"(genome_id TEXT PRIMARY KEY,status,epoch_start_issue)");
+            db.execSQL("CREATE TABLE "+a+"(candidate_key,target_issue,prediction_hash,action_count)");
+            db.execSQL("CREATE TABLE "+c+"(candidate_key,target_issue,record_hash,frozen,full1200)");
+            db.execSQL("INSERT INTO "+h+" VALUES('alpha','RESET_CLEAN',?)",new Object[]{issue(21)});
+            db.execSQL("INSERT INTO "+g+" VALUES('alpha','A','WATCH',10,.5,?,8,'','')",new Object[]{hash("structure")});
+            for(int i=1;i<=39;i++){
+                String target=issue(i),record=hash("r908"+i);
+                int right=i<21?1:0,actual=right==1?1:4;
+                String result=hash("R908_ALG_OUTCOME|"+record+"|"+actual+"|"+right);
+                db.execSQL("INSERT INTO "+p+" VALUES('alpha',?,1,1,2,3,?,?,?,?,10,30)",new Object[]{target,actual,right,record,result});
+                db.execSQL("INSERT INTO "+a+" VALUES('algorithm:alpha',?,?,1200)",new Object[]{target,record});
+                db.execSQL("INSERT INTO "+c+" VALUES('algorithm:alpha',?,?,1,1)",new Object[]{target,record});
+            }
+            assertEquals("SOURCE_NOT_PRESENT",chart(db,"algorithm_rank").status);
+            db.execSQL("CREATE TABLE "+q+"(genome_id TEXT,invalid_issue TEXT,reason TEXT)");
+            Panel r=chart(db,"algorithm_rank"),curve=chart(db,"best_curve");
+            assertEquals(r.window,1,r.points.size());assertEquals(20,r.points.get(0).n);
+            assertTrue(r.points.get(0).details.contains("重置前"));
+            assertEquals(curve.window,20,curve.points.size());assertEquals(1,curve.points.get(19).value,0);
+            Page shortWindow=LegacyGenomeWindowR24.page(db,true,"alpha",0,null,null);
+            assertTrue(shortWindow.body,shortWindow.body.contains("重置后"));
+            assertEquals(19,shortWindow.axes.get(0).points.size());
+            assertEquals(0,shortWindow.axes.get(0).points.get(18).value,0);
+            db.execSQL("INSERT INTO "+q+" VALUES('alpha',?,'WRONG_PROOF')",new Object[]{issue(2)});
+            assertTrue(chart(db,"best_curve").points.isEmpty());
+            db.execSQL("UPDATE "+a+" SET action_count=1199 WHERE target_issue=?",new Object[]{issue(25)});
+            db.execSQL("UPDATE "+p+" SET outcome_hash='wrong' WHERE target_issue=?",new Object[]{issue(26)});
+            db.execSQL("UPDATE "+c+" SET full1200=0 WHERE target_issue=?",new Object[]{issue(27)});
+            Page rejected=LegacyGenomeWindowR24.page(db,true,"alpha",0,null,null);
+            assertTrue(rejected.body,rejected.body.contains("无效或缺证 4"));
+            assertEquals(16,rejected.axes.get(1).points.size());
+            try{LegacyGenomeWindowR24.page(db,true,"alpha",0,shortWindow.anchor,null);fail("stale evidence");}
+            catch(IllegalStateException changed){assertEquals("SOURCE_CHANGED",changed.getMessage());}
+        }
+    }
     @Test public void gapsBreakTrajectoriesAndOmissionHasOnlyAnObservedLowerBound(){
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             schema(db);

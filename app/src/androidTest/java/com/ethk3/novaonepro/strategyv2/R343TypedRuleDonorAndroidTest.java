@@ -245,6 +245,44 @@ public final class R343TypedRuleDonorAndroidTest {
         }
     }
 
+    // AutoFetchService services Health independently of the computation pool.
+    // An inline drain can otherwise strand a parked task's 30 s lease during
+    // file verification on software emulation. All writer arbitration is real.
+    private static final class HealthTurnR24 implements AutoCloseable {
+        final DbStore store;
+        java.util.concurrent.FutureTask<Void> pending;
+        final java.util.concurrent.ExecutorService executor=java.util.concurrent.Executors
+                .newSingleThreadExecutor(command->new Thread(command,"R24-Original-Health"));
+        HealthTurnR24(DbStore store){this.store=store;}
+        void offer(int index)throws Exception{
+            if(pending!=null){
+                if(!pending.isDone())return;
+                join();
+            }
+            if(!WriterHoldFaultsR31.historyDrainDueR24())return;
+            pending=new java.util.concurrent.FutureTask<>(()->{
+                long started=android.os.SystemClock.elapsedRealtime();
+                WriterHoldFaultsR31.drainControlSliceR32(store);
+                Map<String,Object> state=WriterHoldFaultsR31.snapshot();
+                assertEquals(0,((Number)state.get("capacityLoss")).longValue());
+                assertEquals(0,((Number)state.get("spoolLossCount")).longValue());
+                System.out.println("R24_HEALTH_TURN at="+index+" queued="+state.get("totalPendingOriginals")+
+                        " elapsedMs="+(android.os.SystemClock.elapsedRealtime()-started)+" result="+state.get("drainStatus"));
+                return null;
+            });
+            executor.execute(pending);
+        }
+        void join()throws Exception {
+            if(pending==null)return;
+            pending.get();
+            pending=null;
+        }
+        @Override public void close()throws Exception {
+            executor.shutdown();
+            join();
+        }
+    }
+
     /** Same task stack, 200 ms slicing, fence, boot and deadline checks as
      * ResearchPoolR27. No clock override and no claim after ownership loss. */
     static ResearchPoolR27.Outcome researchSlicesR24(DbStore store,RuntimeR27 owner,
@@ -256,7 +294,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 db->RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",null));
         assertNotNull(claim);
         PreparedTaskR30R1 runner=new PreparedTaskR30R1(task,worker,claim);
-        try{
+        try(HealthTurnR24 health=new HealthTurnR24(store)){
             for(int i=0;i<2400;i++){
                 ResearchPoolR27.Outcome result=runner.slice(200);
                 boolean parked="COOPERATIVE_PREPARED_STEP".equals(result.reason);
@@ -267,17 +305,9 @@ public final class R343TypedRuleDonorAndroidTest {
                     System.out.println("R24_COOPERATIVE_SLICES "+(i+1));
                     return result;
                 }
-                // No Android poll service runs in this isolated runner. Use the same durable
-                // Health drain, after the claim transaction and while the computation is parked.
-                // The next slice still proves its task fence and every admission rule.
-                if(WriterHoldFaultsR31.historyDrainDueR24()){
-                    WriterHoldFaultsR31.drainControlSliceR32(store);
-                    Map<String,Object> state=WriterHoldFaultsR31.snapshot();
-                    assertEquals(0,((Number)state.get("capacityLoss")).longValue());
-                    assertEquals(0,((Number)state.get("spoolLossCount")).longValue());
-                    System.out.println("R24_HEALTH_TURN at="+i+" queued="+state.get("totalPendingOriginals")+
-                            " result="+state.get("drainStatus"));
-                }
+                // No poll service in instrumentation. Avoid an artificial dependency
+                // from the pool heartbeat on independent outbox I/O.
+                health.offer(i);
                 if(i%100==50)System.out.println("R24_COOPERATIVE_SAMPLE "+i+" "+runner.continuation.snapshot().stack);
                 runner.claim=next;
             }
