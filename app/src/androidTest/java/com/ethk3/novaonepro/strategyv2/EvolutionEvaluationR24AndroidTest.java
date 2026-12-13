@@ -119,6 +119,36 @@ public final class EvolutionEvaluationR24AndroidTest {
         double tau=ctx.temperature(p);
         return new EvolutionLoopR27.ReplayResultR31(tau,ctx.selectTrace(p,tau),10);
     }
+    @Test public void multiRowPageLimitsPayloadAndRechecksObsoleteIdentitiesUnderTheWriter()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,3200,false);install(db);
+            for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_evolution_cursor("))db.execSQL(sql);
+            db.execSQL("INSERT INTO r27_evolution_cursor VALUES(?,0,4,?,123,'fixed',20)",new Object[]{LOOP,d.datasetHash});
+            for(int i=1;i<=7;i++)db.execSQL("INSERT INTO "+TABLE+" VALUES('prior',?,4,'obsolete','past',2,zeroblob(20000),'x',?)",
+                    new Object[]{Integer.toString(i),i});
+            try(FeatureCacheR27 c=new FeatureCacheR27(d);EvalContextR27 ctx=new EvalContextR27(c,SplitR27.of(d,null),null)){
+                CursorState cursor=CursorState.capture(db,LOOP);
+                EvolutionEvaluationR24 batch=new EvolutionEvaluationR24(db,new Memory(),cursor,
+                        ResearchInputPinR30R1.revision(db,d.datasetHash),ctx,PAGE,Long.MAX_VALUE);
+                try{
+                    for(int i=1;i<=10;i++){PolicySpecR27 p=program(i);batch.replay(p,()->actual(ctx,p));}
+                    fail();
+                }catch(Pause reached){assertTrue(batch.prepared()>=2&&batch.prepared()<10);}
+                ResearchWriteQueueR27.Batch page=batch.prepare();
+                assertEquals(2,page.ops.size());
+                db.execSQL("DELETE FROM "+TABLE+" WHERE rowid=1");
+                db.execSQL("INSERT INTO "+TABLE+"(rowid,scope,program,phase,owner_cursor,dataset,revision,value,proof,completed) "+
+                        "VALUES(1,'new','a',4,'replacement','other',2,X'01','x',9)");
+                apply(db,page);
+                assertEquals("1",value(db,"SELECT count(*) FROM "+TABLE+" WHERE scope='new'"));
+                assertEquals("4",value(db,"SELECT count(*) FROM "+TABLE+" WHERE scope='prior'"));
+                assertTrue(Long.parseLong(value(db,"SELECT sum(length(value)) FROM "+TABLE+" WHERE dataset!='past' AND scope!='new'"))<=WRITE_PAGE);
+                try{apply(db,page);fail();}catch(RuntimeException expected){}
+                assertEquals(Integer.toString(batch.prepared()),value(db,"SELECT count(*) FROM "+TABLE+" WHERE dataset!='past' AND scope!='new'"));
+                assertTrue(cursor.currentR24(db));
+            }
+        }
+    }
     @Test public void selectReplayTraceReopensExactlyAndStaleCommitRollsBack()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             ReplayDatasetR27 data=schema(db);

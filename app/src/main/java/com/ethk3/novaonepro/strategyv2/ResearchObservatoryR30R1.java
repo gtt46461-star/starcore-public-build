@@ -61,17 +61,39 @@ public final class ResearchObservatoryR30R1 {
    return points(f).isEmpty()?blocked(f,"NO_LEGAL_WINDOWED_LEAF_REPLACEMENT"):f;
   }
   if(view.equals("R07")){
-   PolicySpecR27 p=null;if(ps.size()==1)for(PolicySpecR27 x:ps)if(x.ast.op.equals("add")&&x.ast.kids.length==2){p=x;break;}if(p==null){outer:for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(ps.get(i).position==ps.get(j).position&&!ps.get(i).policyHash().equals(ps.get(j).policyHash())){
-    PolicySpecR27 a=ps.get(i),b=ps.get(j);PolicySpecR27 candidate=a.withAst(PolicyAstR27.op("add",a.ast,b.ast),new PolicySpecR27.Meta("I11","RESEARCH_MOLECULE_PROBE",Arrays.asList(a.policyHash(),b.policyHash()),Math.max(a.meta==null?0:a.meta.generation,b.meta==null?0:b.meta.generation),0,"Unqualified same-target two-component hypothesis; four-arm SELECT research only"));
-    if(FailureProfileR30.legal(candidate)&&candidate.ast.depth()<=6&&candidate.ast.size()<=64){p=candidate;f.put("parentOrigin","UNQUALIFIED_RESEARCH_COMPOSITION_FROM_TWO_ORIGINAL_PARENTS");break outer;}
-   }}if(p==null)for(PolicySpecR27 original:ps)if(original.ast.op.equals("add")&&original.ast.kids.length==2){p=original;break;}if(p==null)return blocked(f,"LEGAL_TWO_COMPONENT_ADD_PARENT_REQUIRED");PolicySpecR27 a=p.withAst(p.ast.kids[0],p.meta),b=p.withAst(p.ast.kids[1],p.meta);if(!FailureProfileR30.legal(a)||!FailureProfileR30.legal(b))return blocked(f,"SINGLE_ARMS_MUST_RETAIN_TYPED_POLICY_CONTRACT");ReplayEvaluatorR27.Trace ab=FusionStudyR30R1.trace(p,c),ta=FusionStudyR30R1.trace(a,c),tb=FusionStudyR30R1.trace(b,c);ResearchGainR30R1 synergy=new ResearchGainR30R1(c.data.ordinals[c.split.selectFrom],c.data.ordinals[c.split.selectTo-1],64,4,200);double[] sums=new double[4];int n=0;double[] uniform=new double[10];Arrays.fill(uniform,.1);
-   for(int t=c.split.selectFrom;t<c.split.selectTo;t++){if((t&31)==0)CooperativeContinuationR26.poll();int y=c.data.draws[t][p.position-1];double la=FusionStudyR30R1.loss(ta.probabilityRows[t],y),lb=FusionStudyR30R1.loss(tb.probabilityRows[t],y),lab=FusionStudyR30R1.loss(ab.probabilityRows[t],y),l0=FusionStudyR30R1.loss(uniform,y);if(!Double.isFinite(la)||!Double.isFinite(lb)||!Double.isFinite(lab))continue;synergy.add(c.data.ordinals[t],.5+(la+lb-lab-l0)/4,.5);sums[0]+=l0;sums[1]+=la;sums[2]+=lb;sums[3]+=lab;n++;}Map<String,Object> row=point(p.policyHash(),null,n,"协同=L_A+L_B-L_AB-L_none；同一目标/期，原更新器，所有温度仅TRAIN拟合");estimate(row,synergy,4);row.put("parent",p.fullJson());row.put("aHash",a.policyHash());row.put("bHash",b.policyHash());row.put("abHash",p.policyHash());row.put("nodeCost",p.ast.size());row.put("fourArmLossSums",sums);f.put("matrixRows",Collections.singletonList("A:"+a.policyHash().substring(0,8)));f.put("matrixColumns",Collections.singletonList("B:"+b.policyHash().substring(0,8)));row.put("formalRowsRead",0);points(f).add(row);return f;
+   PolicySpecR27 p=null;List<PolicySpecR27> sources=null;
+   if(ps.size()>1){
+    outer:for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++){
+     PolicySpecR27 a=ps.get(i),b=ps.get(j);
+     if(a.position!=b.position||a.policyHash().equals(b.policyHash()))continue;
+     PolicySpecR27 candidate=a.withAst(PolicyAstR27.op("add",a.ast,b.ast),new PolicySpecR27.Meta("I11","RESEARCH_MOLECULE_PROBE",
+             Arrays.asList(a.policyHash(),b.policyHash()),Math.max(a.meta==null?0:a.meta.generation,b.meta==null?0:b.meta.generation),
+             0,"Unqualified same-target two-component hypothesis; four-arm SELECT research only"));
+     if(FailureProfileR30.legal(candidate)&&candidate.ast.depth()<=6&&candidate.ast.size()<=64){
+      p=candidate;sources=Arrays.asList(a,b);
+      f.put("parentOrigin","UNQUALIFIED_RESEARCH_COMPOSITION_FROM_TWO_ORIGINAL_PARENTS");break outer;
+     }
+    }
+   }
+   if(p==null)for(PolicySpecR27 x:ps)if("add".equals(x.ast.op)&&x.ast.kids.length==2){
+    p=x;sources=Collections.singletonList(x);break;
+   }
+   if(p==null)return blocked(f,"LEGAL_TWO_COMPONENT_ADD_PARENT_REQUIRED");
+   MoleculeProofR24 proof=new MoleculeProofR24(p,sources);
+   if(!FailureProfileR30.legal(proof.a)||!FailureProfileR30.legal(proof.b))return blocked(f,"SINGLE_ARMS_MUST_RETAIN_TYPED_POLICY_CONTRACT");
+   f.put("matrixRows",Collections.singletonList("A:"+proof.a.policyHash().substring(0,8)));
+   f.put("matrixColumns",Collections.singletonList("B:"+proof.b.policyHash().substring(0,8)));
+   points(f).add(proof.measure(c));return f;
   }
   if(view.equals("R08")){
    int end=c.split.trainTo;f.put("role","TRAIN");f.put("fromOrdinal",c.data.ordinals[Math.max(0,end-BirthGateR27.PROBE)]);f.put("throughOrdinal",c.data.ordinals[end-1]);BirthGateR27 gate=new BirthGateR27(c.cache,end);List<int[]> signatures=new ArrayList<>();for(PolicySpecR27 p:ps){BirthGateR27.Verdict v=gate.check(p);Map<String,Object> row=point(p.policyHash(),v.ok?(double)v.signature.length:null,Math.min(500,end),"原固定TRAIN探针的决策签名；不等质量");row.put("position",p.position);row.put("idea",p.meta==null?null:p.meta.idea);row.put("signatureHash",v.ok?StatsR27.sha256(Arrays.toString(v.signature)):null);row.put("gateReason",v.ok?"ACCEPTED_ORIGINAL_GATE":v.reason+":"+v.detail);points(f).add(row);signatures.add(v.ok?v.signature:null);}for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(signatures.get(i)!=null&&signatures.get(j)!=null&&(ps.get(i).position==ps.get(j).position||signatures.get(i).length==0&&signatures.get(j).length==0)){Map<String,Object> edge=map();edge.put("from",ps.get(i).policyHash());edge.put("to",ps.get(j).policyHash());edge.put("label","Jaccard="+BirthGateR27.jaccard(signatures.get(i),signatures.get(j)));((List<Object>)f.get("edges")).add(edge);}return f;
   }
   if(view.equals("R12")){
-   for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(ps.get(i).position==ps.get(j).position&&!SetIntersectionPolicyR30.exact(ps.get(i))&&!SetIntersectionPolicyR30.exact(ps.get(j))){FusionStudyR30R1.Pair pair=FusionStudyR30R1.pair(ps.get(i),ps.get(j),c);Map<String,Object> row=point(ps.get(i).policyHash()+"/"+ps.get(j).policyHash(),Double.isFinite(pair.residualCorrelation)?pair.residualCorrelation:null,pair.n,"同目标十分类残差与共同失败；候选融合必须另测独立SELECT增益");row.putAll(pair.json());row.put("parentA",ps.get(i).policyHash());row.put("parentB",ps.get(j).policyHash());points(f).add(row);}if(points(f).isEmpty())return blocked(f,"TWO_SAME_TARGET_PARENTS_REQUIRED");List<String> pairs=new ArrayList<>();for(Object o:points(f))pairs.add(String.valueOf(((Map<?,?>)o).get("label")));f.put("matrixRows",Collections.singletonList("同目标父策略对残差相关"));f.put("matrixColumns",pairs);return f;
+   for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(ps.get(i).position==ps.get(j).position&&!SetIntersectionPolicyR30.exact(ps.get(i))&&!SetIntersectionPolicyR30.exact(ps.get(j))){FusionStudyR30R1.Pair pair=FusionStudyR30R1.pair(ps.get(i),ps.get(j),c);Map<String,Object> row=point(ps.get(i).policyHash()+"/"+ps.get(j).policyHash(),Double.isFinite(pair.residualCorrelation)?pair.residualCorrelation:null,pair.n,"同位置三号码命中概率与结果的残差相关，互补仅供提出融合");row.putAll(pair.json());
+    row.put("details","同位置三号码预测残差相关 · 两父出手 "+row.get("bothAct")+" · 仅 A 出手 "+row.get("leftOnlyAct")+
+            " · 仅 B 出手 "+row.get("rightOnlyAct")+" · 都弃权 "+row.get("bothPass")+" · 缺结果 "+row.get("missingCalendarIssues")+
+            " · 同时出手且都失手 "+row.get("bothActFailed")+"。互补仅供提出融合。");
+    row.put("parentA",ps.get(i).policyHash());row.put("parentB",ps.get(j).policyHash());points(f).add(row);}if(points(f).isEmpty())return blocked(f,"TWO_SAME_TARGET_PARENTS_REQUIRED");List<String> pairs=new ArrayList<>();for(Object o:points(f))pairs.add(String.valueOf(((Map<?,?>)o).get("label")));f.put("matrixRows",Collections.singletonList("同目标父策略对残差相关"));f.put("matrixColumns",pairs);return f;
   }
   if(view.equals("R13")){
    if(first==null)return blocked(f,"ORIGINAL_SELECT_STUDENT_REQUIRED");

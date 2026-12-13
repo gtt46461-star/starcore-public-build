@@ -25,7 +25,14 @@ public final class FusionStudyR30R1 {
         public final int n,bothMiss,eitherMiss,leftOnlyHit,rightOnlyHit;
         public final long expected;
         public final double residualCorrelation;
+        private final int[] actionCounts;
+        final static int BOTH_ACT=0,LEFT_ACT=1,RIGHT_ACT=2,BOTH_PASS=3,JOINT_FAILED=4,
+                RESCUED_BY_LEFT=5,RESCUED_BY_RIGHT=6;
         Pair(int n,long expected,int both,int either,int leftOnly,int rightOnly,double correlation){
+            this(n,expected,both,either,leftOnly,rightOnly,correlation,null);
+        }
+        private Pair(int n,long expected,int both,int either,int leftOnly,int rightOnly,double correlation,int[] actions){
+            actionCounts=actions;
             this.n=n;this.expected=expected;bothMiss=both;eitherMiss=either;
             leftOnlyHit=leftOnly;rightOnlyHit=rightOnly;residualCorrelation=correlation;
         }
@@ -40,7 +47,15 @@ public final class FusionStudyR30R1 {
             m.put("bothMiss",bothMiss);m.put("eitherMiss",eitherMiss);
             m.put("leftOnlyHit",leftOnlyHit);m.put("rightOnlyHit",rightOnlyHit);
             m.put("commonFailureRate",eitherMiss==0?null:bothMiss/(double)eitherMiss);
-            m.put("complementaryResearchOnly",complementary());return m;
+            m.put("complementaryResearchOnly",complementary());
+            m.put("residualUnit","K3_HIT_PROBABILITY_MINUS_HIT_ON_MATCHED_FORECASTS");
+            if(actionCounts!=null){
+                m.put("bothAct",actionCounts[BOTH_ACT]);m.put("leftOnlyAct",actionCounts[LEFT_ACT]);
+                m.put("rightOnlyAct",actionCounts[RIGHT_ACT]);m.put("bothPass",actionCounts[BOTH_PASS]);
+                m.put("bothActFailed",actionCounts[JOINT_FAILED]);m.put("rescuedByLeft",actionCounts[RESCUED_BY_LEFT]);
+                m.put("rescuedByRight",actionCounts[RESCUED_BY_RIGHT]);
+            }
+            return m;
         }
     }
 
@@ -49,6 +64,7 @@ public final class FusionStudyR30R1 {
         ReplayEvaluatorR27.Trace x=trace(left,context),y=trace(right,context);
         double dot=0,xx=0,yy=0,sx=0,sy=0;
         int paired=0,both=0,either=0,leftOnly=0,rightOnly=0;
+        int[] actions=new int[7];
         long expected=context.split.selectFrom<context.split.selectTo
             ?context.data.ordinals[context.split.selectTo-1]-context.data.ordinals[context.split.selectFrom]+1:0;
         for(int row=context.split.selectFrom;row<context.split.selectTo;row++){
@@ -60,6 +76,14 @@ public final class FusionStudyR30R1 {
             paired++;
             dot+=u*v;xx+=u*u;yy+=v*v;sx+=u;sy+=v;
             boolean leftMiss=x.hit[row]==0,rightMiss=y.hit[row]==0;
+            if(x.act[row]&&y.act[row]){
+                actions[Pair.BOTH_ACT]++;
+                if(leftMiss&&rightMiss)actions[Pair.JOINT_FAILED]++;
+                if(!leftMiss&&rightMiss)actions[Pair.RESCUED_BY_LEFT]++;
+                if(leftMiss&&!rightMiss)actions[Pair.RESCUED_BY_RIGHT]++;
+            }else if(x.act[row])actions[Pair.LEFT_ACT]++;
+            else if(y.act[row])actions[Pair.RIGHT_ACT]++;
+            else actions[Pair.BOTH_PASS]++;
             if(leftMiss&&rightMiss)both++;
             if(leftMiss||rightMiss)either++;
             if(!leftMiss&&rightMiss)leftOnly++;
@@ -71,7 +95,7 @@ public final class FusionStudyR30R1 {
             if(left.policyHash().equals(right.policyHash()))correlation=1;
             else if(vx>0&&vy>0)correlation=Math.max(-1,Math.min(1,(dot-sx*sy/paired)/Math.sqrt(vx*vy)));
         }
-        return new Pair(paired,expected,both,either,leftOnly,rightOnly,correlation);
+        return new Pair(paired,expected,both,either,leftOnly,rightOnly,correlation,actions);
     }
 
     static Map<String,Object> componentAblationR341(PolicySpecR27 full,PolicySpecR27 reduced,EvalContextR27 context){
@@ -163,10 +187,18 @@ public final class FusionStudyR30R1 {
         Map<String,Object> evidence=new LinkedHashMap<>();
         for(int i=0;i<comparisons.length;i++){
             ResearchGainR30R1.Estimate estimate=comparisons[i].estimate();
-            if(!estimate.supported()||estimate.incompleteFullBlocks!=0||estimate.lower95<=0)return null;
+            if(!estimate.supported()||estimate.missingIssues!=0||estimate.incompleteFullBlocks!=0||estimate.lower95<=0)return null;
             evidence.put(i<parents.size()?parents.get(i).policyHash():"equalProbabilityAverage",
                 java.util.Arrays.asList(estimate.evaluatedIssues,estimate.meanBlockGain,estimate.lower95,estimate.analysisContractHash));
         }
+        Map<String,Object> controls=new LinkedHashMap<>();
+        for(int i=0;i<parents.size();i++)controls.put(parents.get(i).policyHash(),inputs.get(i).temperature);
+        evidence.put("frozenParentTemperatures",controls);evidence.put("candidateTemperature",candidate.temperature);
+        evidence.put("trainingThrough",c.data.ordinals[c.split.trainTo-1]);
+        evidence.put("sourceDataset",c.data.datasetHash);evidence.put("targetPosition",child.position);
+        evidence.put("candidateProgram",child.policyHash());evidence.put("candidateNodes",child.ast.size());
+        evidence.put("completeBlocks",comparisons[0].estimate().completeBlocks);
+        evidence.put("independentQualification",false);
         return evidence;
     }
 }

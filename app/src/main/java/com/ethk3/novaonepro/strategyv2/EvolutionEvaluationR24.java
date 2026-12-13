@@ -20,6 +20,9 @@ public final class EvolutionEvaluationR24 {
     public static final String STEP="R24_EVOLUTION_WORK_1";
     static final String TABLE="r24_evolution_calculation";
     static final int PAGE=24,MAX_BYTES=524288,MAX_ROWS=5000;
+    // A replay stores a 36-byte header, 20 final doubles and at most
+    // 30 bytes per target. Reserve the next result before running it.
+    static final int WRITE_PAGE=128*1024,RECLAIM_PAGE=64*1024;
     static final long TIME_NS=4_000_000_000L;
     public static void install(SQLiteDatabase db){
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(scope TEXT,program TEXT,phase INTEGER NOT NULL,"
@@ -200,7 +203,7 @@ public final class EvolutionEvaluationR24 {
         }catch(IOException invalid){throw new IllegalStateException("R24_CALCULATION_DECODE",invalid);}
     }
     private void checkCapacity(){
-        if(!pending.isEmpty()&&(pending.size()>=limit||bytes>=262144||CooperativeContinuationR26.computeClockR24()>=until))
+        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?196+30*(to-from):8192)>WRITE_PAGE||CooperativeContinuationR26.computeClockR24()>=until))
             throw new Pause();
     }
     private void add(String key,Object value,byte[] encoded){
@@ -265,13 +268,29 @@ public final class EvolutionEvaluationR24 {
             ResearchInputPinR30R1.require(w,input,inputRevision);
             return 0;
         });
-        // Old cursors are disposable. A bounded reclamation page must never
-        // remove values still needed by another retry of this cursor.
-        b.add("DELETE FROM "+TABLE+" WHERE rowid IN (SELECT rowid FROM "+TABLE+
-                " WHERE owner_cursor<>? ORDER BY completed LIMIT 32)",expected);
+        // Choose the completed obsolete records before taking the writer.
+        // Never scan a long live prefix, hash programs or inspect BLOBs in
+        // the transaction. Recheck each identity and protect the live cursor.
+        List<Object> stale=new ArrayList<>();int reclaimed=0;
+        try(Cursor q=db.rawQuery("SELECT rowid,scope,program,length(value) FROM "+TABLE+
+                " WHERE owner_cursor<>? ORDER BY completed,rowid LIMIT 16",new String[]{expected})){
+            while(q.moveToNext()){
+                CooperativeContinuationR26.poll();
+                int payload=q.getInt(3);
+                if(!stale.isEmpty()&&reclaimed+payload>RECLAIM_PAGE)break;
+                stale.add(q.getLong(0));stale.add(q.getString(1));stale.add(q.getString(2));
+                reclaimed+=payload;
+            }
+        }
+        if(!stale.isEmpty()){
+            String where=String.join(" OR ",Collections.nCopies(stale.size()/3,"(rowid=? AND scope=? AND program=?)"));
+            stale.add(expected);
+            b.add("DELETE FROM "+TABLE+" WHERE ("+where+") AND owner_cursor<>?",stale.toArray());
+        }
         long now=System.currentTimeMillis();
-        for(Entry e:pending.values())b.add("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?)",
-                scope,e.policy,phase,expected,dataset,revision,e.bytes,e.proof,now);
+        List<Object> args=new ArrayList<>(pending.size()*9);
+        for(Entry e:pending.values())Collections.addAll(args,scope,e.policy,phase,expected,dataset,revision,e.bytes,e.proof,now);
+        b.add("INSERT INTO "+TABLE+" VALUES"+String.join(",",Collections.nCopies(pending.size(),"(?,?,?,?,?,?,?,?,?)")),args.toArray());
         return b;
     }
     void accepted(){memory.entries.putAll(pending);}

@@ -10,6 +10,10 @@ public final class IdeaI09SymbolicFormulaR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "自动写出可读公式（ramped half-and-half）"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(ctx!=null&&ctx.research!=null){
+            PolicySpecR27 measured=ctx.research.moleculeHypothesisR24(ctx,r);
+            if(measured!=null)return measured;
+        }
         int tp = IdeaFamilyR27.Grow.pos(r);
         PolicyAstR27.Node ast = IdeaFamilyR27.Grow.tree(KINDS, tp, 1 + r.nextInt(ctx == null ? 4 : Math.max(1, Math.min(4, ctx.maxDepth - 1))), r.chance(0.5), ctx, r);
         return IdeaFamilyR27.Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", gen(ctx), r.state, "自动写出可读公式（ramped half-and-half）"));

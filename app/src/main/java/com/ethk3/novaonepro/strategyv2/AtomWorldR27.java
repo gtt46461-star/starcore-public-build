@@ -149,12 +149,19 @@ public final class AtomWorldR27 {
         IdeaFamilyR27.Context ic = new IdeaFamilyR27.Context(); ic.leafWeight = new java.util.HashMap<>();
         for (String k : ks) { int tp = 1; double mi = 0; try { mi = DerivedAtomR27.mutualInformation(k, k.equals("knn") ? 3 : 1, k.equals("knn") ? 20 : 32, ctx.cache, tp, ctx.split.trainFrom, Math.min(ctx.split.trainTo, ctx.split.trainFrom + 1500)); } catch (RuntimeException shapeMismatch) { } ic.leafWeight.put(k, 1 + 100 * mi); }
         long revision=ResearchInputPinR30R1.revision(w.ro,ctx.data.datasetHash);
-        String input=HashingSU1.fields("R31_MOLECULE_INPUT_V1",ctx.data.datasetHash,Integer.toString(generation),Long.toString(evo.rng.state),Long.toString(revision),JsonR27.write(new java.util.TreeMap<>(lw)),JsonR27.write(new java.util.TreeMap<>(ic.leafWeight)));
+        ResearchContextR30R1 research=ResearchContextR30R1.readForCandidates(w.ro,ctx,null,
+                ActionScopeR24.candidates(evo),System.currentTimeMillis(),true);
+        int target=research.moleculeTargetR24(ks);
+        String input=HashingSU1.fields("R24_MOLECULE_INPUT_2",research.moleculeOwnerR24(),Integer.toString(target),ctx.data.datasetHash,Integer.toString(generation),Long.toString(evo.rng.state),Long.toString(revision),JsonR27.write(new java.util.TreeMap<>(lw)),JsonR27.write(new java.util.TreeMap<>(ic.leafWeight)));
         AtomPublicationStoreR31.Input source=AtomPublicationStoreR31.open(w,"MOLECULES",ctx.data.datasetHash,input,generation,revision,ctx.data.ordinals[ctx.data.size()-1]);
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = source.computedAt; int survived = 0;
         List<PolicyAstR27.Node> keep = new ArrayList<>();
         for (int i = 0; i < 32; i++) {
-            int tp = 1 + r.nextInt(10); PolicyAstR27.Node mol = DerivedAtomR27.molecule(ks, tp, r, ic);
+            // One slot may try the proven compound at its own target.
+            // All other slots preserve unconstrained exploration.
+            ic.research=i==0&&target!=0?research:null;
+            int tp=ic.research!=null?target:1+r.nextInt(10);
+            PolicyAstR27.Node mol=DerivedAtomR27.molecule(ks,tp,r,ic);
             PolicySpecR27 s = new PolicySpecR27(mol, tp, PolicySpecR27.Rule.QUANTILE, 0, 0.15, 1.0, true, 0.01, 0.01,
                     IdeaFamilyR27.meta("I09","DERIVED_MOLECULE",generation,r.state,"Typed compound evaluated on the same development slice"));
             String state, reason; Double gain = null;AtomScoreR27.Contribution paired=new AtomScoreR27.Contribution();
@@ -175,8 +182,10 @@ public final class AtomWorldR27 {
                     ResearchGainR30R1.Estimate beyondLeft=FusionStudyR30R1.gain(left,s,ctx).estimate();
                     ResearchGainR30R1.Estimate beyondRight=FusionStudyR30R1.gain(right,s,ctx).estimate();
                     reason += ",removeRight="+beyondLeft.meanBlockGain+",removeLeft="+beyondRight.meanBlockGain;
-                    if(!beyondLeft.supported()||!beyondRight.supported()){
+                    if (!beyondLeft.supported()||!beyondRight.supported()){
                         state="RETIRED";reason+=",R342_PAIR_SUPPORT_MISSING";
+                    }else if(!MoleculeProofR24.exceeds(beyondLeft,beyondRight)){
+                        state="RETIRED";reason+=",PAIRED_PARENT_ADVANTAGE_UNPROVEN";
                     }else {
                         survived++; keep.add(mol);
                     }
@@ -187,6 +196,7 @@ public final class AtomWorldR27 {
                 if(fatal!=null)throw fatal;
                 state = "REJECTED"; reason = e.getClass().getSimpleName() + ":" + e.getMessage();
             }
+            if(ic.research!=null&&research.moleculeUsedR24())reason="R07 "+research.moleculeOwnerR24()+" "+reason;
             String moleculeHash=StatsR27.sha256(mol+"@"+tp);contribution(b,"MOLECULE:"+moleculeHash,ctx.data.datasetHash,ctx.split.selectFrom,ctx.split.selectTo,paired,now);
             b.add("INSERT OR IGNORE INTO r27_molecule(molecule_hash,definition,generation,state,select_gain,reason,created_at) VALUES(?,?,?,?,?,?,?)", StatsR27.sha256(mol + "@" + tp), mol.toString() + "@" + tp, generation, state, gain, reason, now);
         }

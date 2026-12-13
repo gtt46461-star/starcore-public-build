@@ -58,6 +58,8 @@ public final class ResearchContextR30R1 {
   List<Object> ablations=new ArrayList<>();Map<String,Object> recipe=ablationRecipesR31.get(child.policyHash());if(recipe!=null)ablations.add(ResearchConsumptionStoreR31.ablation(child,recipe,ctx,budget));action.put("ablations",ablations);action.put("ablationState",recipe==null?"UNSUPPORTED_SOURCE_REPLAY_ADAPTER_OR_ROUND_BUDGET":"RECORDED_SELECT_COUNTERFACTUAL");
   for(String run:refs){
    String view=(String)views.get(run);
+   if("R07".equals(view))
+    action.put(MoleculeProofR24.KEY,MoleculeProofR24.bind(child,frames.get(view)));
    if("R17".equals(view))
     action.put(MemoryProofR24.KEY,MemoryProofR24.selected(child,frames.get(view)).get(MemoryProofR24.KEY));
    if("R03".equals(view)||LagResearchR24.MATRIX.equals(view)){
@@ -80,14 +82,18 @@ public final class ResearchContextR30R1 {
   return readForCandidates(db,context,scanR17,null,System.currentTimeMillis());
  }
  private final Map<String,Object> selectionR24=new LinkedHashMap<>();
- @SuppressWarnings("unchecked") static ResearchContextR30R1 readForCandidates(SQLiteDatabase db,EvalContextR27 context,String scanR17,List<PolicySpecR27> parents,long preparedAtR24){
+ static ResearchContextR30R1 readForCandidates(SQLiteDatabase db,EvalContextR27 context,String scanR17,List<PolicySpecR27> parents,long preparedAtR24){
+  return readForCandidates(db,context,scanR17,parents,preparedAtR24,false);
+ }
+ @SuppressWarnings("unchecked") static ResearchContextR30R1 readForCandidates(SQLiteDatabase db,EvalContextR27 context,String scanR17,
+       List<PolicySpecR27> parents,long preparedAtR24,boolean moleculeOnly){
   long revision=ResearchInputPinR30R1.revision(db,context.data.datasetHash);
   ResearchContextR30R1 result=new ResearchContextR30R1(context.data.datasetHash,revision);
   result.actionOrdinalR335=Math.addExact(context.data.ordinals[context.data.size()-1],1);
   ActionScopeR24 scope=new ActionScopeR24(db,context.data,revision,parents,preparedAtR24);
   result.isolatedSourcesR341.putAll(scope.rejected);result.selectionR24.putAll(scope.audit);
   List<String> args=new ArrayList<>(Arrays.asList(context.data.datasetHash,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26));
-  String sql="SELECT m.measure_key,length(CAST(m.payload_json AS BLOB)),r.run_id,length(CAST(r.summary_json AS BLOB)),r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash,m.rowid,m.evaluated_calendar_issues FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=("+scope.selection(args,"SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' AND nr.recorded_at<=? ORDER BY nr.recorded_at DESC,nr.rowid DESC,nr.run_id DESC LIMIT 1")+") ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
+  String sql="SELECT m.measure_key,length(CAST(m.payload_json AS BLOB)),r.run_id,length(CAST(r.summary_json AS BLOB)),r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash,m.rowid,m.evaluated_calendar_issues FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE "+(moleculeOnly?"m.measure_key='R07' AND ":"")+"(r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=("+scope.selection(args,"SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' AND nr.recorded_at<=? ORDER BY nr.recorded_at DESC,nr.rowid DESC,nr.run_id DESC LIMIT 1")+") ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
   args.add(Long.toString(preparedAtR24));
   try(Cursor rows=db.rawQuery(sql,args.toArray(new String[0]))){
    while(rows.moveToNext()){
@@ -131,6 +137,16 @@ public final class ResearchContextR30R1 {
       MatrixContractR24.equal(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R09|"+revision+'|'+rows.getString(4)+'|'+BuildConfig.SOURCE_COMMIT_R26),
               run,"R09_ORIGINAL_RUN");
       ExpertPageR24.validate(db,context,frame);
+     }
+     if("R07".equals(view)){
+      if(!"MOLECULE_SYNERGY".equals(rows.getString(9))||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]
+          ||rows.getLong(7)!=context.data.ordinals[context.split.selectTo-1]||rows.getLong(6)!=rows.getLong(10)
+          ||rows.getLong(7)!=rows.getLong(11)||!rows.getString(8).equals(rows.getString(12))
+          ||rows.getLong(5)<=0||rows.getLong(5)>preparedAtR24)
+       throw new IllegalArgumentException("R07_OWNER");
+      MatrixContractR24.equal(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R07|"+revision+'|'+rows.getString(4)+'|'+BuildConfig.SOURCE_COMMIT_R26),
+              run,"R07_ORIGINAL_RUN");
+      MoleculeProofR24.validate(db,context,frame);
      }
      if("R17".equals(view)){
       if(!MemoryProofR24.KIND.equals(rows.getString(9))||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]
@@ -180,6 +196,7 @@ public final class ResearchContextR30R1 {
     }
    }
   }
+  if(moleculeOnly)return result;
   if(context.split.selectTo>context.split.trainFrom){
    long start=context.data.ordinals[context.split.trainFrom];
    long end=context.data.ordinals[context.split.selectTo-1];
@@ -327,7 +344,38 @@ public final class ResearchContextR30R1 {
   use(view);
   return new int[]{chosen[0],chosen[1]};
  }
- @SuppressWarnings("unchecked") public PolicyAstR27.Node molecule(StatsR27.SplitMix r){Map<String,Object> frame=frames.get("R07");if(frame==null||r.chance(.25))return null;for(Object o:(List<?>)frame.get("points")){Map<String,Object> p=(Map<String,Object>)o;if(p.get("lower") instanceof Number&&((Number)p.get("lower")).doubleValue()>0&&p.get("parent") instanceof String){PolicySpecR27 parent=PolicySpecR27.parse((String)p.get("parent"));if(parent.ast.depth()<=3&&parent.ast.size()<=16){use("R07");return parent.ast;}}}return null;}
+ private MoleculeProofR24 measuredMoleculeR24(int position){
+  Map<String,Object> frame=frames.get(MoleculeProofR24.VIEW);
+  if(frame==null)return null;
+  Map<?,?> point=MoleculeProofR24.point(frame);
+  if(!MoleculeProofR24.supported(point))return null;
+  MoleculeProofR24 measured=MoleculeProofR24.reopen(point);
+  return position==0||position==measured.combined.position?measured:null;
+ }
+ String moleculeOwnerR24(){return runs.getOrDefault("R07","");}
+ int moleculeTargetR24(String[] legal){
+  MoleculeProofR24 measured=measuredMoleculeR24(0);
+  if(measured==null)return 0;
+  List<String> allowed=Arrays.asList(legal);
+  for(PolicyAstR27.Node node:PolicyAstR27.nodes(measured.combined.ast))
+   if(node.leaf()&&!"c".equals(node.op)&&!allowed.contains(node.op))return 0;
+  return measured.combined.position;
+ }
+ boolean moleculeUsedR24(){return used.contains(moleculeOwnerR24());}
+ public PolicyAstR27.Node molecule(StatsR27.SplitMix r){return molecule(0,r);}
+ PolicyAstR27.Node molecule(int position,StatsR27.SplitMix r){
+  MoleculeProofR24 measured=measuredMoleculeR24(position);
+  if(measured==null||r.chance(.25))return null;
+  use(MoleculeProofR24.VIEW);return measured.combined.ast;
+ }
+ PolicySpecR27 moleculeHypothesisR24(IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){
+  if(ctx.evaluation==null||!datasetHash.equals(ctx.evaluation.data.datasetHash))return null;
+  MoleculeProofR24 measured=measuredMoleculeR24(0);
+  if(measured==null||r.chance(.5))return null;
+  PolicySpecR27 child=measured.propose(ctx,r);
+  if(child!=null)use(MoleculeProofR24.VIEW);
+  return child;
+ }
  private Map<String,Object> budgetReceipt;
  @SuppressWarnings("unchecked") private Map<String,Object> budgetFrame(){Map<String,Object> matrix=frames.get("MATRIX:EVOLUTION_CREDIT");if(matrix!=null&&matrix.get("details") instanceof Map){Object rows=((Map<?,?>)matrix.get("details")).get("pairedChildren");if(rows instanceof List){Map<String,Object> f=new LinkedHashMap<>();f.put("points",rows);return f;}}Map<String,Object> raw=frames.get("R10");if(raw==null)return null;
   Map<String,Object> derived=new LinkedHashMap<>();
@@ -479,7 +527,7 @@ public final class ResearchContextR30R1 {
  private long support(Map<String,Object> m,int row,int column){List<?> rows=axis(m,"support");if(row<0||row>=rows.size())return 0;List<?> values=(List<?>)rows.get(row);return column>=0&&column<values.size()&&values.get(column) instanceof Number?((Number)values.get(column)).longValue():0;}
  public int position(StatsR27.SplitMix r,int fallback){Map<String,Object> m=frames.get("MATRIX:NUMBER_POSITION_COMPATIBILITY");if(m==null||r.chance(.25))return fallback;double best=-1;List<Integer> positions=new ArrayList<>();for(int p=0;p<10;p++){double deviation=0;boolean known=true;for(int k=0;k<10;k++){double value=cell(m,k,p);if(!Double.isFinite(value)||support(m,k,p)<200){known=false;break;}deviation+=(value-.1)*(value-.1);}if(known){if(deviation>best+1e-12){positions.clear();best=deviation;}if(Math.abs(deviation-best)<1e-12)positions.add(p+1);}}if(positions.isEmpty()||best<=1e-12)return fallback;/* R31-B08-C04: a flat (no-signal) frame is no product, not a random consumption */use("MATRIX:NUMBER_POSITION_COMPATIBILITY");return positions.get(r.nextInt(positions.size()));}
  public List<PolicySpecR27> fusionParents(List<PolicySpecR27> archive,StatsR27.SplitMix r){String kind=frames.containsKey("MATRIX:ALGORITHM_COMPLEMENTARITY")&&(!frames.containsKey("MATRIX:TEACHER_DIVERSITY")||r.chance(.5))?"MATRIX:ALGORITHM_COMPLEMENTARITY":"MATRIX:TEACHER_DIVERSITY";Map<String,Object> m=frames.get(kind);if(r.chance(.25))return archive;if(m==null)return fusionFrameParentsR335(archive,r);Map<String,PolicySpecR27> policies=new HashMap<>();for(PolicySpecR27 p:archive)policies.put(p.policyHash(),p);List<?> rows=axis(m,"rows"),cols=axis(m,"columns");List<List<PolicySpecR27>> eligible=new ArrayList<>();for(int i=0;i<rows.size();i++)for(int j=0;j<cols.size();j++){if(i==j)continue;double correlation=cell(m,i,j);PolicySpecR27 a=policies.get(String.valueOf(rows.get(i))),b=policies.get(String.valueOf(cols.get(j)));if(a!=null&&b!=null&&a.position==b.position&&support(m,i,j)>=200&&Double.isFinite(correlation)&&(kind.equals("MATRIX:TEACHER_DIVERSITY")?correlation>.01:correlation>.2))eligible.add(Arrays.asList(a,b));}if(eligible.isEmpty())return fusionFrameParentsR335(archive,r);use(kind);return eligible.get(r.nextInt(eligible.size()));}
- private List<PolicySpecR27> fusionFrameParentsR335(List<PolicySpecR27> archive,StatsR27.SplitMix r){Map<String,Object> f=frames.get("R12");if(f==null||!(f.get("points") instanceof List))return archive;Map<String,PolicySpecR27> byHash=new HashMap<>();for(PolicySpecR27 p:archive)byHash.put(p.policyHash(),p);List<List<PolicySpecR27>> eligible=new ArrayList<>();for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;PolicySpecR27 a=byHash.get(row.get("parentA")),b=byHash.get(row.get("parentB"));Object n=row.get("n"),corr=row.get("residualCorrelation");if(a!=null&&b!=null&&!a.policyHash().equals(b.policyHash())&&a.position==b.position&&n instanceof Number&&((Number)n).longValue()>=200&&corr instanceof Number&&Double.isFinite(((Number)corr).doubleValue())&&Math.abs(((Number)corr).doubleValue())<=1&&Math.abs(((Number)corr).doubleValue())<FusionOpsR27.MAX_CORRELATION)eligible.add(Arrays.asList(a,b));}if(eligible.isEmpty())return archive;use("R12");return eligible.get(r.nextInt(eligible.size()));}
+ private List<PolicySpecR27> fusionFrameParentsR335(List<PolicySpecR27> archive,StatsR27.SplitMix r){Map<String,Object> f=frames.get("R12");if(f==null||!(f.get("points") instanceof List))return archive;Map<String,PolicySpecR27> byHash=new HashMap<>();for(PolicySpecR27 p:archive)byHash.put(p.policyHash(),p);List<List<PolicySpecR27>> eligible=new ArrayList<>();for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;PolicySpecR27 a=byHash.get(row.get("parentA")),b=byHash.get(row.get("parentB"));Object n=row.get("n"),corr=row.get("residualCorrelation");if(Boolean.TRUE.equals(row.get("complementaryResearchOnly"))&&a!=null&&b!=null&&!a.policyHash().equals(b.policyHash())&&a.position==b.position&&n instanceof Number&&((Number)n).longValue()>=200&&corr instanceof Number&&Double.isFinite(((Number)corr).doubleValue())&&Math.abs(((Number)corr).doubleValue())<=1&&Math.abs(((Number)corr).doubleValue())<FusionOpsR27.MAX_CORRELATION)eligible.add(Arrays.asList(a,b));}if(eligible.isEmpty())return archive;use("R12");return eligible.get(r.nextInt(eligible.size()));}
  public PolicySpecR27 premiseHypothesis(IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){if(r.chance(.25))return null;String source=frames.containsKey("MATRIX:FORWARD_REASONING")?"MATRIX:FORWARD_REASONING":"MATRIX:EVIDENCE_TEACHER";Map<String,Object> m=frames.get(source);if(m==null)return null;Object programs=details(m).get(source.equals("MATRIX:FORWARD_REASONING")?"programsAndPremises":"teacherPrograms");if(!(programs instanceof List)||((List<?>)programs).isEmpty())return null;int index=r.nextInt(((List<?>)programs).size());PolicySpecR27 base=PolicySpecR27.parse(String.valueOf(((List<?>)programs).get(index)));if(ctx.champion!=null&&base.position!=ctx.champion.position)return null;if(source.equals("MATRIX:FORWARD_REASONING")&&(cell(m,index,0)!=1||cell(m,index,1)<.8||cell(m,index,2)<.9))return null;
   Map<String,Object> contradiction=frames.get("MATRIX:CONTRADICTION"),invariance=frames.get("MATRIX:INVARIANCE"),reverse=frames.get("MATRIX:REVERSE_REASONING");int at=contradiction==null?-1:axis(contradiction,"rows").indexOf(base.policyHash());if(at>=0&&(cell(contradiction,at,0)!=0||cell(contradiction,at,2)>0))return null;int transform=invariance==null?-1:axis(invariance,"rows").indexOf(base.policyHash());if(transform>=0&&(cell(invariance,transform,0)<1-1e-12||cell(invariance,transform,1)<1-1e-12))return null;if(reverse==null||!Integer.valueOf(base.position).equals(details(reverse).get("targetPosition") instanceof Number?((Number)details(reverse).get("targetPosition")).intValue():null))return null;int src=((Number)details(reverse).get("sourcePosition")).intValue();double nonuniform=0;for(int y=0;y<10;y++)for(int x=0;x<10;x++)if(support(reverse,y,x)>=20){double value=cell(reverse,y,x);if(Double.isFinite(value))nonuniform+=Math.abs(value-.1);}if(nonuniform<=.1)return null;
   PolicyAstR27.Node ast=PolicyAstR27.op("mix",.5,PolicyAstR27.op("zscore",base.ast),PolicyAstR27.op("zscore",PolicyAstR27.leaf("crosscond",src)));PolicySpecR27 child=new PolicySpecR27(ast,base.position,base.rule,base.threshold,base.rate,1,true,base.lr,base.forget,IdeaFamilyR27.meta("I10","RESEARCH_PREMISE_HYPOTHESIS",ctx.generation,r.state,"Executable premise/reverse-association hypothesis; research screening only, independent confirmation required",base.policyHash()));if(!FailureProfileR30.legal(child)||ast.depth()>ctx.maxDepth)return null;use(source);use("MATRIX:REVERSE_REASONING");if(at>=0)use("MATRIX:CONTRADICTION");if(transform>=0)use("MATRIX:INVARIANCE");return annotate(child);}
