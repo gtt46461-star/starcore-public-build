@@ -6,7 +6,7 @@ import static org.junit.Assert.*;
 import static com.ethk3.novaonepro.strategyv2.PermutationLearnerR24.*;
 
 public final class PermutationLearnerR24Test {
-    static final List<String> KINDS=Arrays.asList(ROUTE,RISK,SHARE,NET);
+    static final List<String> KINDS=Arrays.asList(ROUTE,RISK,SHARE,NET,TemporalMatrixR24.MATCH,TemporalMatrixR24.PATH);
     static double[] steady(){double[] p=new double[10];Arrays.fill(p,.1);return p;}
     static PolicySpecR27 spec(String kind,int target,int source){
         return new PolicySpecR27(PolicyAstR27.leaf(kind,source),target,PolicySpecR27.Rule.QUANTILE,0,.25,3,true,
@@ -94,7 +94,7 @@ public final class PermutationLearnerR24Test {
                 System.out.println("R24_PERMUTATION_OWNER kind="+kind+" rows="+used+
                         " passes=5 groupNanos="+(System.nanoTime()-start)+" policy="+p.policyHash());
             }
-            assertEquals(4,actions.size());
+            assertEquals(6,actions.size());
         }
     }
     @Test public void unknownEndLateGapAndNullLabelsAreNotMixed(){
@@ -135,7 +135,8 @@ public final class PermutationLearnerR24Test {
         for(String law:KINDS){
             double[] on=new double[8000],off=new double[8000],ablation=new double[8000];
             Cut cut=NET.equals(law)?Cut.NO_NEURAL:ROUTE.equals(law)?Cut.NO_ROUTE:
-                    SHARE.equals(law)?Cut.NO_SHARE:Cut.NO_RISK;
+                    SHARE.equals(law)?Cut.NO_SHARE:RISK.equals(law)?Cut.NO_RISK:
+                    TemporalMatrixR24.MATCH.equals(law)?Cut.NO_ASSIGNMENT:Cut.NO_CONTEXT;
             fill(d,law,3,8,Cut.FULL,on);fill(d,law,3,8,cut,ablation);fill(d,law,3,8,Cut.NO_UPDATE,off);
             int changed=0;double total=0;
             for(int i=320;i<800;i++){

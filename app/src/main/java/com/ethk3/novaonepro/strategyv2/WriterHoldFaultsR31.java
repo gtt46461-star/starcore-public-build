@@ -126,7 +126,7 @@ public final class WriterHoldFaultsR31 {
             elapsed = ((Number) row.get("elapsed")).longValue();
             bytes = 2048L + 2L * details.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
             payload = HashingSU1.fields(id, details, outcome, boot, Long.toString(wall), Long.toString(elapsed));
-            if (!id.matches("[a-f0-9]{64}") || bytes > ENTRY_RESERVATION / 2 || wall <= 0 || elapsed < 0
+            if (!ID_R24.matcher(id).matches() || bytes > ENTRY_RESERVATION / 2 || wall <= 0 || elapsed < 0
                     || !payload.equals(row.get("payload"))) throw new IOException("R342_FAULT_OUTBOX_EVENT_IDENTITY");
         }
 
@@ -199,6 +199,15 @@ public final class WriterHoldFaultsR31 {
     }
 
     /** The business writer has been released before these bounded, independent file operations. */
+    private static final java.util.regex.Pattern SESSION_R24=java.util.regex.Pattern.compile("[a-f0-9-]{36}");
+    private static final java.util.regex.Pattern ID_R24=java.util.regex.Pattern.compile("[a-f0-9]{64}");
+    // Retain the exact V1 bytes. A formatter used to reparse the
+    // pattern and locale on every append and readback under the file lock.
+    static String eventFileNameR24(long wall,String id){
+        if(wall<=0||id==null||!ID_R24.matcher(id).matches())throw new IllegalArgumentException("WRITER_SPOOL_NAME");
+        String stamp=Long.toString(wall);
+        return "0000000000000000000".substring(stamp.length())+stamp+"-"+id+".evt";
+    }
     private static final class DurableSpool {
         static final int MAX_FILES = 2048;
         static final int MAX_EVENT_BYTES = 8192;
@@ -219,13 +228,13 @@ public final class WriterHoldFaultsR31 {
             return files;
         }
         static String name(Event event) {
-            return String.format(java.util.Locale.ROOT, "%019d-%s.evt", event.wall, event.id);
+            return eventFileNameR24(event.wall,event.id);
         }
         static Event reopen(File file) throws IOException {
             try {
                 Map<?,?> envelope = (Map<?,?>) JsonR27.parse(ReportJobJournalCP12.readAtomic(file, MAX_EVENT_BYTES));
                 String session = (String) envelope.get("session");
-                if (session == null || !session.matches("[a-f0-9-]{36}")) throw new IOException("WRITER_SPOOL_SESSION");
+                if (session == null || !SESSION_R24.matcher(session).matches()) throw new IOException("WRITER_SPOOL_SESSION");
                 String body = (String) envelope.get("body");
                 if (!HashingSU1.fields(session, body).equals(envelope.get("sha256"))) throw new IOException("WRITER_SPOOL_HASH");
                 Event event = new Event((Map<?,?>) JsonR27.parse(body), session);
@@ -664,7 +673,7 @@ public final class WriterHoldFaultsR31 {
             Map<?, ?> body = (Map<?, ?>) JsonR27.parse(wire);
             String session = (String) body.get("session");
             List<?> rows = (List<?>) body.get("rows");
-            if (session == null || !session.matches("[a-f0-9-]{36}") || rows.isEmpty() || rows.size() > DRAIN_ROWS) {
+            if (session == null || !SESSION_R24.matcher(session).matches() || rows.isEmpty() || rows.size() > DRAIN_ROWS) {
                 throw new IOException("R342_FAULT_OUTBOX_BATCH_BOUND");
             }
             java.util.Set<String> distinct = new java.util.HashSet<>();

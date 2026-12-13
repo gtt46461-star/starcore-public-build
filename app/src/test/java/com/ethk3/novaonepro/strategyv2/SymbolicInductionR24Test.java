@@ -195,12 +195,69 @@ public class SymbolicInductionR24Test {
         }
         return d.withDraws(x);
     }
+    @Test public void coarseControlCanBeReconstructedButIsNotOfferedForDiscovery(){
+        for(int mode=0;mode<=1;mode++){
+            ReplayDatasetR27 d=regime(mode);
+            Result discovered=run(d);
+            String search=String.valueOf(discovered.paper.get("atoms"));
+            for(String c:Arrays.asList("oddeven","bigsmall","freq","sumbucket"))assertFalse(search,search.contains(c));
+            // Legacy fixture still tests the original solver, completely
+            // outside production generation, against two elementary splits.
+            try(FeatureCacheR27 f=new FeatureCacheR27(d);
+                EvalContextR27 c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+                int[] rows=sample(c),y=new int[rows.length];
+                for(int i=0;i<y.length;i++)y[i]=d.draws[rows[i]][0]-1;
+                List<Column> raw=new ArrayList<>();
+                for(PolicyAstR27.Node leaf:Arrays.asList(PolicyAstR27.leaf(mode==0?"oddeven":"bigsmall",1,32),
+                        PolicyAstR27.leaf("cross",2,1),PolicyAstR27.leaf("cross",3,1))){
+                    PolicyAstR27.Node n=PolicyAstR27.op("zscore",leaf);
+                    double[] x=new double[10*y.length];
+                    try(PolicyAstR27.ScopedScoresR31 scores=c.borrowScoresR24(executable(n,1,0,0,"legacy"),rows[y.length-1]+1)){
+                        for(int k=0;k<x.length;k++)x[k]=scores.at(rows[k/10]*10+k%10);
+                    }
+                    raw.add(new Column(n,x,1L<<raw.size(),false,0));
+                }
+                ConditionalModelTreeR24.Fit legacy=new ConditionalModelTreeR24(raw,y,y.length*2/3,6,0).grow(new LinkedHashMap<>());
+                assertNotNull(legacy);assertTrue(legacy.controls.size()>=4);
+                assertTrue(legacy.function.expression.toString().contains(mode==0?"oddeven":"bigsmall"));
+            }
+        }
+    }
+    static ReplayDatasetR27 relational(int mode){
+        ReplayDatasetR27 d=ReplayDatasetR27.synthetic(3000,944245L,null);
+        StatsR27.SplitMix random=new StatsR27.SplitMix(71022);
+        int[][] x=new int[d.size()][];
+        double[] prob=new double[10];
+        int[][] pair=new int[11][10];int lag=mode+1;
+        for(int t=0;t<d.size();t++){
+            int[] a=x[t]=d.draws[t].clone();
+            if(t>=lag)for(int j=0;j<10;j++)prob[j]=pair[x[t-lag][0]][j];
+            if(t>=32&&random.chance(.94)){
+                int left=x[t-1][1],right=x[t-1][2];
+                // Both arms are indispensable. Routing depends on rank
+                // in the exposed prefix, independent of number encoding.
+                int rankL=0,rankR=0;
+                for(double v:prob){if(v<prob[left-1])rankL++;if(v<prob[right-1])rankR++;}
+                boolean l=rankL<5;
+                boolean r=rankR>=5;
+                if(l||r){
+                    int want=l&&(!r||random.chance(.5))?left:right;
+                    int j=0;while(a[j]!=want)j++;
+                    a[j]=a[0];a[0]=want;
+                }
+            }
+            if(t>=lag)pair[x[t-lag][0]][a[0]-1]++;
+        }
+        return d.withDraws(x);
+    }
     @Test public void aFittedSplitAndItsLeafProgramsRequireAllBranches(){
         for(int mode=0;mode<=1;mode++){
-            Result r=run(regime(mode));
+            Result r=run(relational(mode));
             System.out.println("R24_ABLATE_REGIME "+mode+" "+JsonR27.write(r.paper));
             assertEquals("CONDITIONAL_NEWTON",r.paper.get("model"));
             assertNotNull(r.proposal);
+            assertTrue(r.proposal.ast.toString().contains(mode==0?"trans1":"trans2"));
+            assertEquals(4,((List<?>)r.paper.get("leaveOneOut")).size());
         }
     }
 }

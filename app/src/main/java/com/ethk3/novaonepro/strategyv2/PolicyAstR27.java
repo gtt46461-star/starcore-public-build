@@ -23,6 +23,7 @@ public final class PolicyAstR27 {
         Object[][] leaves = {
             {"perm_route",1,Type.PROB},{"renewal_odds",1,Type.PROB},
             {"expert_share",1,Type.PROB},{"route_mlp",1,Type.PROB},
+            {"slot_match",1,Type.PROB},{"path_lift",1,Type.PROB},
             {"freq", 2, Type.PROB}, {"fdecay", 2, Type.PROB}, {"freqnb", 2, Type.PROB}, {"gap", 1, Type.RISK}, {"gaprank", 1, Type.RISK},
             {"meangap", 2, Type.RISK}, {"trans1", 0, Type.PROB}, {"trans2", 0, Type.PROB}, {"cross", 2, Type.FLAG}, {"crosscond", 1, Type.PROB},
             {"repeat", 0, Type.FLAG}, {"neighbor", 1, Type.FLAG}, {"oddeven", 2, Type.PROB}, {"bigsmall", 2, Type.PROB}, {"sumbucket", 0, Type.PROB},
@@ -178,7 +179,7 @@ public final class PolicyAstR27 {
             case "ema": case "mix": if (n.param < 0 || n.param > 1) return "RANGE:ALPHA"; break;
             case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": if (!pos(n.ints[0]) || !window(n.ints[1])) return "RANGE:" + n.op; break;
             case "fdecay": if (!pos(n.ints[0]) || Arrays.binarySearch(FeatureCacheR27.HALF_LIVES, n.ints[1]) < 0) return "RANGE:fdecay"; break;
-            case "perm_route": case "renewal_odds": case "expert_share": case "route_mlp":
+            case "perm_route": case "renewal_odds": case "expert_share": case "slot_match": case "path_lift": case "route_mlp":
             case "model_surface": case "gap": case "gaprank": case "crosscond": case "neighbor": if (!pos(n.ints[0])) return "RANGE:" + n.op; break;
             case "cross": if (!pos(n.ints[0])) return "RANGE:cross"; if (n.ints[1] < 1) return "CAUSAL:LAG_" + n.ints[1]; if (n.ints[1] > 3) return "RANGE:LAG"; break;
             case "regime": if (!window(n.ints[0])) return "RANGE:regime"; break;
@@ -575,6 +576,8 @@ public final class PolicyAstR27 {
             case "perm_route": return "排列位置迁移（来源第"+n.ints[0]+"位）";
             case "renewal_odds": return "等待时间与再现概率（参照第"+n.ints[0]+"位）";
             case "expert_share": return "逐期损失加权（参照第"+n.ints[0]+"位）";
+            case "slot_match": return "多尺度排列互斥匹配（参照第"+n.ints[0]+"位）";
+            case "path_lift": return "复合路径相对一阶迁移的增益（参照第"+n.ints[0]+"位）";
             case "route_mlp": return "位置迁移残差网络（来源第"+n.ints[0]+"位）";
             case "neighbor": return "第" + n.ints[0] + "位上期邻号";
             case "oddeven": return "第" + n.ints[0] + "位奇偶同类率";

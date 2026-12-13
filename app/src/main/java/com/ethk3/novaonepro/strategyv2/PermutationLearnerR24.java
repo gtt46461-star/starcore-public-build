@@ -3,7 +3,7 @@ package com.ethk3.novaonepro.strategyv2;
 import java.util.Arrays;
 
 /**
- * Four causal predictors. A state predicts a single position for the next
+ * Causal predictors. A state predicts a single position for the next
  * permutation. Only a visible successor can settle that prediction. Rebuilds
  * start at the pinned left boundary or the most recent discontinuity.
  *
@@ -15,12 +15,13 @@ final class PermutationLearnerR24 {
     static final String ROUTE="perm_route", RISK="renewal_odds", SHARE="expert_share", NET="route_mlp";
     static final String ABI="R24_PERMUTATION_STREAM_1";
     static final int WARM=12;
-    enum Cut { FULL, NO_UPDATE, NO_ROUTE, NO_RISK, NO_SHARE, NO_NEURAL }
+    enum Cut { FULL, NO_UPDATE, NO_ROUTE, NO_RISK, NO_SHARE, NO_NEURAL, NO_CONTEXT, NO_ASSIGNMENT, NO_SPAN_ADAPT }
     private final int target,source;
     private final boolean useRoute,useRisk,useShare;
     private final String law;
     private final Cut cut;
     private final Network network;
+    private final TemporalMatrixR24 matrix;
     private int n;
     private int context;
     private final int[] last=new int[10],inverse=new int[10],distance=new int[10],bins=new int[10];
@@ -31,7 +32,7 @@ final class PermutationLearnerR24 {
     private int adaptations;
     private double movement;
     static boolean supports(String kind){
-        return ROUTE.equals(kind)||RISK.equals(kind)||SHARE.equals(kind)||NET.equals(kind);
+        return ROUTE.equals(kind)||RISK.equals(kind)||SHARE.equals(kind)||NET.equals(kind)||TemporalMatrixR24.supports(kind);
     }
     static boolean present(PolicyAstR27.Node node){
         if(supports(node.op))return true;
@@ -43,7 +44,8 @@ final class PermutationLearnerR24 {
             throw new IllegalArgumentException("R24_PERMUTATION_DOMAIN");
         this.target=target-1;this.source=source-1;this.law=law;this.cut=cut;
         useShare=SHARE.equals(law);
-        useRoute=!RISK.equals(law);
+        matrix=TemporalMatrixR24.supports(law)?new TemporalMatrixR24(law,this.target,this.source,cut):null;
+        useRoute=matrix==null&&!RISK.equals(law);
         useRisk=RISK.equals(law)||useShare;
         network=NET.equals(law)&&cut!=Cut.NO_NEURAL?new Network():null;
         clear();
@@ -55,6 +57,7 @@ final class PermutationLearnerR24 {
         Arrays.fill(exposed,0);Arrays.fill(arrivals,0);
         Arrays.fill(weights,.25);Arrays.fill(forecast,.1);
         if(network!=null)network.clear();
+        if(matrix!=null)matrix.clear();
     }
     private int riskBin(int k){
         // log2(age+1), with a separate stratum for last seen at source.
@@ -63,6 +66,7 @@ final class PermutationLearnerR24 {
     }
     /** Prepare P(y[t] | revealed rows strictly before t). */
     private void predict(){
+        if(matrix!=null){matrix.copy(last,forecast);return;}
         if(useRoute){
             // KT smoothing for unconditional slot mass. A short row of the
             // conditional table backs off to that learned mass, not a hard K3.
@@ -134,7 +138,10 @@ final class PermutationLearnerR24 {
         }
         if(label<1||label>10)throw new IllegalArgumentException("R24_TRAINING_LABEL");
         int y=label-1;
-        if(n>0&&cut!=Cut.NO_UPDATE)settle(y);
+        if(cut!=Cut.NO_UPDATE){
+            if(matrix!=null)matrix.reveal(draw,inverse,y);
+            if(n>0)settle(y);
+        }
         context=n==0?-1:inverse[draw[source]-1];
         for(int k=0;k<10;k++){
             distance[k]=k==draw[target]-1?0:distance[k]+1;

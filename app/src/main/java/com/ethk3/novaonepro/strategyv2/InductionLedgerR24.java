@@ -245,7 +245,7 @@ final class InductionLedgerR24 {
                 &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
         Map<String,Object> fit=object(m.get("fit"));
         boolean prior="R24_SYMBOLIC_INDUCTION_1".equals(fit.get("version"));
-        require((VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
+        require((VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));

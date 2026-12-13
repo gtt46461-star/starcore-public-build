@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_3", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_4", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final long SCRATCH=2L<<20;
@@ -164,8 +164,12 @@ final class SymbolicInductionR24 {
         for(int p=1;p<=10;p++)leaves.add(leaf("cross",p,base));
         for(int lag=1;lag<=3;lag++)if(lag!=base)for(boolean depleted:new boolean[]{false,true})
             leaves.add(leaf("cross",a.informative(lag,depleted),lag));
-        leaves.add(leaf("freq",target,32));leaves.add(leaf("gap",target));
-        leaves.add(leaf("oddeven",target,32));leaves.add(leaf("bigsmall",target,32));
+        // Pure frequency and coarse classes are controls, not discoverable
+        // families. Fit the dictionary on causal relational signals.
+        leaves.add(leaf("trans2"));leaves.add(leaf("gap",target));
+        leaves.add(leaf(TemporalMatrixR24.MATCH,source));leaves.add(leaf(TemporalMatrixR24.PATH,source));
+        paper.put("slotEvidenceSpans",Arrays.asList(32,128,512));
+        paper.put("anchorSlot",source);
         leaves.add(leaf("crosscond",source));leaves.add(leaf("trans1"));
         for(String law:PermutationSearchR24.LAWS)leaves.add(leaf(law,source));
         if(leaves.size()>MAX_BASE)throw new IllegalStateException("R24_INDUCTION_COLUMN_CAP");

@@ -4749,11 +4749,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d79ea18a2b4e7fce43a78ecb81682b2cf0b512a591abdd34e36c8ad04d98e123",
+      "after_sha256": "c93ce214172cca1fc56169a420336d981423eb55a605eccb03bd96d0bdae75ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -4803,11 +4803,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d0e2002799ac828a0455cae32c3273bd6b9db8cb6cf1b1a340c14ee65e86cee6",
+      "after_sha256": "6fbab44772681bd8ac1f660c0569a74a32daf65de30fa7714dee2d531ba78a94",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -4983,11 +4983,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5385b6c528ef79b4036c2ec5abe8f685870ad8361d6397dd27f904f1c4062152",
+      "after_sha256": "6601f7bf583df8e3d6206e7d4106c1b2295ba3f48b2e547f01f2dab752ae6809",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -5136,11 +5136,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "632fbd7ec1d6d1303dbf38520ad8fae403144ffa5e6ea81a0930848ea8ad90cc",
+      "after_sha256": "d0748c26a1d608bdd4cf9c6fc4e1bd498eb074c368a589be44edac0b73b744d0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -5919,11 +5919,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0e80d701cb6714b017c0e1b297efa708445ed7426918eb0759206822442c927b",
+      "after_sha256": "1c81e0e7dbdcfa7034f9fa3c55a132c783f48cd161f82ff7bdfb69c96c3df6d5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -5973,11 +5973,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "14b7627b854dfad56ab1c7ae4b011e6b732a7a6ddec5f3c30e1f2faba4d380fa",
+      "after_sha256": "6989ee4c22a3b5eed0ae33bbff4af93aa84e73f6fa6d3107c8f37a8fbc0973a4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -6945,12 +6945,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e63b663362fd331cb9b5c56a57bd71cb81d014ca693d32c8a06d79600ee66f2",
+      "after_sha256": "2212541df9f88e6ef6c0c37dac4e0a8fca0d932796053a07e370dc51ac294f93",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "R344-015 and R344-016 retain the immutable batch through precise admission failures and carry its typed fair ticket to the sole coordinator; R344-017 records actual newly committed objects. Counts actual keyed preparations separately from the publication compiler sizing its internal SQL.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7503,11 +7503,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d5682de49e91e736502539109e6438148276e79ede223aba1733c1a2f2b2d09",
+      "after_sha256": "e8bc093f88c223fa9aa6dfba867d7d8b12ade006d3cfd8c50abf8a2b37228e9c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -7580,6 +7580,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TeacherTraceR24.java",
       "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0fc381968b0642594ad0e5d8a654b4e537556b8701f9012b8a6231ac3f221eb4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TemporalMatrixR24.java",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -7764,11 +7773,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6948c5490363b7e4f50e9b4e42b529ade0fd5f82ceca755becf9d685793b20f",
+      "after_sha256": "36b11efca29387caaae946cec5c66172deaad40c663453c50ba9d4c800f0e3ed",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
       "reviewer": "Codex REV24"
     },
     {
@@ -7997,7 +8006,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b4b7608b91a404c1be9a8305859dfeeacda2834ca63874751ea05287ee264779",
+  "current_controlled_roles_sha256": "e6d96d66dc45f81d745642a28add1d1a29b5b5c0c0879bbfa770a29a4b7fa714",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12121,11 +12130,17 @@
       "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TemporalMatrixR24.java",
+      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5eef5e076455e11f9351f1b1215257970f1f2e87add272ea61db9a49d51c28f2",
+  "reviewed_input_provenance_sha256": "6a09603fcba3ca808980b49347b01df8f4ab9d8b466b124cf3c23f3a67a39ac5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -175,6 +175,11 @@ public final class ResearchWriteQueueR27 {
         if(store==null)throw new IllegalStateException("R31_DURABLE_BATCH_REQUIRES_DATABASE");
         if(phase!=null && (freezeWrite || !phase.operation.equals(operation)))
             throw new IllegalArgumentException("DATASET_SERVICE_PREPARED_PHASE_MISMATCH");
+        // Inventory and snapshot work may have consumed this compute
+        // slice. Stop only before taking a turn, starting a writer
+        // deadline or entering a critical section. The existing writer
+        // limits and exactly-once receipt still cover the entire attempt.
+        if(!freezeWrite&&CooperativeContinuationR26.installed())CooperativeContinuationR26.poll();
         try (DatabaseCoordinator.ReplayDatasetTurnR344 turn=phase==null?null:
                 DatabaseCoordinator.prepareReplayDatasetR344(phase,batch.identityR31)) {
             return submitAttemptR31(cancelled,freezeWrite,"HISTORY_IMPORT_R31".equals(operation),turn,()->{
