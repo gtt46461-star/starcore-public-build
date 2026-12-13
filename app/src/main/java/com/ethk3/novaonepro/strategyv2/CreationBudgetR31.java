@@ -126,6 +126,10 @@ public final class CreationBudgetR31 {
     }
     /** Mean net gain once supported; the exploration prior (0) while sparse. */
     public double operatorCredit(String op) { double[] c = operator.get(op); return c == null || c[1] < MIN_CREDIT_SUPPORT ? 0 : c[0] / c[1]; }
+    double operatorFactorR24(String op) {
+        return operatorSupport(op)<MIN_CREDIT_SUPPORT ? 1 :
+                1 + Math.max(-.5, Math.min(2, operatorCredit(op) * 10));
+    }
     public long operatorSupport(String op) { double[] c = operator.get(op); return c == null ? 0 : (long) c[1]; }
     public long duplicateCreditRefusals() { return duplicateCreditRefusals; }
 
@@ -134,7 +138,7 @@ public final class CreationBudgetR31 {
     public double[] weighted(double[] prior, String[] ops) {
         if (prior.length != ops.length) throw new IllegalArgumentException("R31_OPERATOR_WEIGHT_SHAPE");
         double[] raw = prior.clone(); boolean changed = false;
-        for (int i = 0; i < ops.length; i++) if (operatorSupport(ops[i]) >= MIN_CREDIT_SUPPORT) { raw[i] *= 1 + Math.max(-.5, Math.min(2, operatorCredit(ops[i]) * 10)); changed = true; }
+        for (int i = 0; i < ops.length; i++) if (operatorSupport(ops[i]) >= MIN_CREDIT_SUPPORT) { raw[i] *= operatorFactorR24(ops[i]); changed = true; }
         if (!changed) return prior;
         double sum = 0; for (double w : raw) sum += Math.max(.001, w);
         double[] out = new double[raw.length]; for (int i = 0; i < out.length; i++) out[i] = .25 / out.length + .75 * Math.max(.001, raw[i]) / sum;

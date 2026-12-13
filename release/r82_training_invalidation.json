@@ -4416,11 +4416,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fef29250abed5665b28308db639b492e4e0543cb4e8eeeb5ed046f3b03d8fc96",
+      "after_sha256": "cca4976568802dea0d02e8d2cc113a9e0daba8f71ac0fb1c1aba95c85ada2d05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
       "reviewer": "Codex REV24"
     },
     {
@@ -4731,11 +4731,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2cc6ee73a89e32d0d955d524e25f05713d986bc73f2ab54a8d56cc041a275621",
+      "after_sha256": "21aa2b3ed985e73ef6aecfc6948bfad730a1f568a49db3a91c7156e8600f9da5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
+      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
       "reviewer": "Codex REV24"
     },
     {
@@ -6216,6 +6216,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "46bac7c7aedbcb015370d7e94b4db9b75bed0608fe10bed1384334a3b2dae3cc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorBudgetR24.java",
+      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "eada19efd3c40c41419822f66ab9b7f9e598c0eeb2139c70c255c49289de30ca",
       "before_role": "",
       "before_sha256": "",
@@ -6963,12 +6972,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9703b24e1ed665d7ed7717803f42fe5db6eb8e7465d8f24d658a8d5ab9f8ed3",
+      "after_sha256": "887075e8409b6c39fcb3a5dd4d7acde733ddcc4b68206dd3c679cb559f92ec07",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchActionPolicyR33.java",
-      "rationale": "R335 B05 精确源码复核：ResearchActionPolicyR33.java。固定原priors+确切父子/数据/revision去重信用+25%探索，原stepBirth使用；原发布事务after从真实完整evolution cursor解析OP/FAMILY/EXPERT后态再写r33 receipt，未变化不计应用。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7026,11 +7035,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fd57ba447d22b1ecdb9d4d2a8be9f76e8046bfc2fc75ceb88a8be8c98ee75ae4",
+      "after_sha256": "cb9e3b0b4a6a9e21434a676da9f1a00aaf98296d88d392d6a92c39f5c32ad9d3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
       "reviewer": "Codex REV24"
     },
     {
@@ -8375,7 +8384,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1716827fb1bea2c87b3b065506c8c10c39e53659648e7008022268f4be1b817c",
+  "current_controlled_roles_sha256": "894f903b3f9c21bbc6f1fb11f55c8c6e0559ee1797cc4edce2a83c1ac3342ed7",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12691,11 +12700,17 @@
       "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorBudgetR24.java",
+      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "26f355e7f558f6edda50cd5a5fee9422b4511f173b985d086fe2b09169e0daaf",
+  "reviewed_input_provenance_sha256": "3a0f15f08c1eb514aba727dbe7f9a243946b3ddb3a45af0bf0f8f58491b89f26",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

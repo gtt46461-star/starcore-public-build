@@ -1,0 +1,167 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+
+/** A single mutation lottery per generation. The previous vector is a
+ * readback value only. Relative evidence, local net credit and the response
+ * to the preceding cohort are all applied before mixing in exploration. */
+final class OperatorBudgetR24 {
+    static final String KEY = "mutationBudgetR24";
+    static final String VERSION = "BEFORE_UNIFORM_V1";
+    static final double EXPLORE = .25;
+    static final String[] OPS = MutationOpsR27.OPS;
+
+    static Map<String,Object> request(int generation,String dataset,Object split,long births,long inert) {
+        if(births<1||births>Integer.MAX_VALUE||inert<0||inert>births||10*inert<=3*births)return null;
+        Map<String,Object> source=new LinkedHashMap<>();
+        source.put("datasetHash",dataset);
+        source.put("split",split);
+        source.put("generation",(long)generation);
+        source.put("births",births);
+        source.put("noOp",inert);
+        Map<String,Object> result=new LinkedHashMap<>();
+        result.put("code","NO_OP_OVER_30");
+        result.put("source",source);
+        result.put("inputHash",StatsR27.sha256(JsonR27.write(source)));
+        result.put("applyAt",generation+1L);
+        result.put("operators",Arrays.asList("M_CONST","M_WINDOW"));
+        return result;
+    }
+
+    static boolean applies(Map<String,Object> request,int generation,String dataset,Object split) {
+        if(request==null||generation<1||!(request.get("source") instanceof Map))return false;
+        Map<?,?> src=(Map<?,?>)request.get("source");
+        if(!(src.get("births") instanceof Number)||!(src.get("noOp") instanceof Number))return false;
+        Map<String,Object> expected=request(generation-1,dataset,split,
+            ((Number)src.get("births")).longValue(),((Number)src.get("noOp")).longValue());
+        return expected!=null&&JsonR27.write(expected).equals(JsonR27.write(request));
+    }
+
+    final double[] probabilities;
+    final Map<String,Object> record=new LinkedHashMap<>();
+    final Map<String,Long> calls=new LinkedHashMap<>();
+    final List<Map<String,Object>> trials=new ArrayList<>();
+
+    private static double[] mixed(double[] mass,double exploration) {
+        double sum=0;
+        for(double value:mass){
+            if(value<0||!Double.isFinite(value))throw new IllegalArgumentException("OPERATOR_MASS");
+            sum+=value;
+        }
+        if(!(sum>0)||!Double.isFinite(sum))throw new IllegalArgumentException("OPERATOR_TOTAL");
+        double[] result=new double[OPS.length];
+        for(int i=0;i<result.length;i++)
+            result[i]=exploration/result.length+(1-exploration)*mass[i]/sum;
+        return result;
+    }
+
+    OperatorBudgetR24(int generation,String dataset,Object split,CreationBudgetR31 creation,
+                      ResearchContextR30R1 research,double[] before,Map<String,Object> request,
+                      boolean firstAllocation){
+        double[] fixed=MutationOpsR27.defaultWeights();
+        double[] suggested=research==null?null:research.relativeOperatorsR24(before);
+        boolean response=applies(request,generation,dataset,split);
+        double[] costs=new double[OPS.length];
+        List<Long> support=new ArrayList<>();
+        boolean supported=false;
+        for(int i=0;i<OPS.length;i++){
+            support.add(creation.operatorSupport(OPS[i]));
+            costs[i]=creation.operatorFactorR24(OPS[i]);
+            supported|=support.get(i)>=CreationBudgetR31.MIN_CREDIT_SUPPORT;
+        }
+        // Only a fresh explicitly restricted operator set is a constrained
+        // experiment. Never infer the enabled set from a restored vector.
+        boolean restricted=firstAllocation&&suggested==null&&!supported&&!response
+                &&Arrays.stream(before).anyMatch(v->v==0);
+        double[] raw=restricted?before.clone():suggested==null?fixed.clone():suggested.clone();
+        for(int i=0;i<OPS.length;i++)raw[i]*=costs[i];
+        double uniform=restricted?0:EXPLORE;
+        double[] control=mixed(raw,uniform);
+        if(response){raw[0]*=.7;raw[1]*=.7;}
+        probabilities=mixed(raw,uniform);
+        record.put("version",VERSION);
+        record.put("operators",Arrays.asList(OPS));
+        record.put("fixedPriors",fixed);
+        record.put("previousCursor",before.clone());
+        record.put("researchRelative",suggested);
+        record.put("sourceRun",suggested==null?null:research.operatorRunR24());
+        record.put("localSupport",support);
+        record.put("netCreditFactors",costs);
+        record.put("generation",(long)generation);
+        record.put("request",request);
+        record.put("responseApplied",response);
+        record.put("explorationMass",uniform);
+        record.put("control",control);
+        record.put("actual",probabilities);
+        record.put("pickHash",StatsR27.sha256(JsonR27.write(probabilities)));
+        record.put("trials",trials);
+        if(suggested!=null)research.operatorAllocationR24(record);
+    }
+
+    String pick(StatsR27.SplitMix rng) {
+        String chosen=MutationOpsR27.pick(probabilities,rng);
+        calls.merge(chosen,1L,Long::sum);
+        return chosen;
+    }
+
+    void proposal(String chosen,int slot,PolicySpecR27 candidate) {
+        Map<String,Object> row=new LinkedHashMap<>();
+        row.put("picked",chosen);
+        row.put("slot",candidate==null?-1L:(long)slot);
+        row.put("producedBy",candidate==null||candidate.meta==null?null:candidate.meta.operator);
+        row.put("result",candidate==null?"NO_PROPOSAL":"AWAIT_GATE");
+        trials.add(row);
+    }
+
+    static boolean readback(Map<?,?> stats,String run,int generation,String actual){
+        Object raw=stats.get(KEY);
+        if(!(raw instanceof Map))return false;
+        Map<?,?> report=(Map<?,?>)raw;
+        if(!VERSION.equals(report.get("version"))||!run.equals(report.get("sourceRun"))
+            ||!Long.valueOf(generation).equals(report.get("generation"))
+            ||!actual.equals(JsonR27.write(report.get("actual")))
+            ||!StatsR27.sha256(actual).equals(report.get("pickHash"))
+            ||!(report.get("trials") instanceof List))return false;
+        Map<String,Long> counted=new TreeMap<>();
+        List<?> trials=(List<?>)report.get("trials");
+        if(trials.isEmpty()||!Long.valueOf(trials.size()).equals(report.get("draws")))return false;
+        for(Object row:trials){
+            if(!(row instanceof Map))return false;
+            Object op=((Map<?,?>)row).get("picked");
+            if(!Arrays.asList(OPS).contains(op))return false;
+            counted.merge((String)op,1L,Long::sum);
+        }
+        return counted.equals(stats.get("operatorCallsR24"));
+    }
+
+    void publish(Map<String,Object> stats) {
+        record.put("draws",(long)trials.size());
+        stats.put(KEY,record);
+        stats.put("operatorCallsR24",calls);
+    }
+
+    @SuppressWarnings("unchecked")
+    static void closeGate(Map<String,Object> stats,List<EvolutionLoopR27.Pending> pending) {
+        Object raw=stats.get(KEY);
+        if(!(raw instanceof Map))return;
+        Map<String,Object> report=new LinkedHashMap<>((Map<String,Object>)raw);
+        List<Map<String,Object>> rows=new ArrayList<>();
+        Map<String,Long> admitted=new LinkedHashMap<>();
+        for(Map<String,Object> trial:(List<Map<String,Object>>)report.get("trials")){
+            Map<String,Object> row=new LinkedHashMap<>(trial);
+            int slot=((Number)row.get("slot")).intValue();
+            if(slot>=0){
+                EvolutionLoopR27.Pending child=pending.get(slot);
+                row.put("result",child.state);
+                if("BORN".equals(child.state)){
+                    row.put("childHash",child.spec.policyHash());
+                    admitted.merge((String)row.get("picked"),1L,Long::sum);
+                }else row.put("reason",child.reason);
+            }
+            rows.add(row);
+        }
+        report.put("trials",rows);
+        report.put("admitted",admitted);
+        stats.put(KEY,report);
+    }
+}

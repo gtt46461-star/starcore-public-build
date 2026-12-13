@@ -47,7 +47,11 @@ public final class ResearchActionPolicyR33 {
   * A minimum exploration mass always remains; birth counts or missing bounds confer no credit.
   * Reapplying the same evidence computes the same weights from fixed priors (no compounding). */
  public static Map<String,Double> weights(Map<String,Double> priors,List<Credit> credits,String target,long minimumSupport,double explorationMass) {
-  if(priors.isEmpty()||minimumSupport<1||!Double.isFinite(explorationMass)||explorationMass<=0||explorationMass>1)throw new IllegalArgumentException("WEIGHT_INPUT");
+  if(explorationMass<=0)throw new IllegalArgumentException("WEIGHT_INPUT");
+  return relativeR24(priors,credits,target,minimumSupport,explorationMass);
+ }
+ static Map<String,Double> relativeR24(Map<String,Double> priors,List<Credit> credits,String target,long minimumSupport,double explorationMass){
+  if(priors.isEmpty()||minimumSupport<1||!Double.isFinite(explorationMass)||explorationMass<0||explorationMass>1)throw new IllegalArgumentException("WEIGHT_INPUT");
   Map<String,Double> raw=new TreeMap<>();for(Map.Entry<String,Double> e:priors.entrySet()){double p=e.getValue();if(!Double.isFinite(p)||p<=0)throw new IllegalArgumentException("PRIOR_WEIGHT");raw.put(e.getKey(),p);}
   Map<String,Credit> seen=new HashMap<>();Map<String,Long> score=new HashMap<>();
   for(Credit c:credits){if(!raw.containsKey(c.object)||!Objects.equals(target,c.target)||c.support<minimumSupport||c.lower==null||c.upper==null||!Double.isFinite(c.lower)||!Double.isFinite(c.upper)||c.lower>c.upper)continue;

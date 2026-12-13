@@ -160,6 +160,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public final Map<String, long[]> counters = new LinkedHashMap<>();
     public final Map<String, Integer> familySurvivors = new HashMap<>();
     public double[] opWeights = MutationOpsR27.defaultWeights();
+    private Map<String,Object> operatorRequestR24;
+    private boolean firstAllocationR24=true;
+    private boolean operatorScaleR24;
     public int gateMaxDepth = BirthGateR27.MAX_DEPTH, depthCooldown, generationsWithoutVerified;
     public Map<String, Object> lastRecord = new LinkedHashMap<>();
     public List<PolicySpecR27> legacySeeds = Collections.emptyList();
@@ -234,9 +237,24 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Object> creationBefore = creation.json();
         Map<String,Object> inductionBefore = step==2||induction.active()?induction.snapshot():null;
         Map<String,Object> scheduleBefore = step==2||permutation.active()?permutation.snapshot():null;
+        double[] operatorBefore=opWeights;
+        boolean scaleBefore=operatorScaleR24,firstBefore=firstAllocationR24;
+        long rngBefore=rng.state;
+        Map<String,Object> requestBefore=operatorRequestR24;
+        Map<String,Object> statsBefore=step==2?new LinkedHashMap<>(genStats):null;
+        int pendingBefore=pending.size();
         try { stepSwitchR31(); }
         catch (RuntimeException | Error unfinished) {
             creation = CreationBudgetR31.restore(creationBefore);
+            operatorRequestR24=requestBefore;
+            if(statsBefore!=null){
+                opWeights=operatorBefore;
+                operatorScaleR24=scaleBefore;
+                firstAllocationR24=firstBefore;
+                rng.state=rngBefore;
+                genStats.clear();genStats.putAll(statsBefore);
+                if(pending.size()>pendingBefore)pending.subList(pendingBefore,pending.size()).clear();
+            }
             if(inductionBefore!=null)induction=DiscoveryCohortR24.restore(inductionBefore);
             if(scheduleBefore!=null)permutation=PermutationSearchR24.restore(scheduleBefore);
             throw unfinished;
@@ -278,9 +296,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     void stepBirth() {
         IdeaFamilyR27.Context ic = ideaContext(); int total = (int) Math.floor(cfg.births * (1 - cfg.creationPressure));
-        if(researchContext!=null)opWeights=researchContext.weights(opWeights);
-        // R31-B07-C03: supported net operator credit modulates this generation's picks only (no compounding of opWeights).
-        double[] pickWeights = creation.weighted(opWeights, MutationOpsR27.OPS);
+        OperatorBudgetR24 picks=new OperatorBudgetR24(generation,ctx.data.datasetHash,
+            ctx.split.describe(),creation,researchContext,opWeights,operatorRequestR24,firstAllocationR24);
+        opWeights=picks.probabilities;
+        operatorScaleR24=true;
+        firstAllocationR24=false;
+        operatorRequestR24=null;
         // Every registered main family gets the minimum; a bonus (≤4× minimum) follows recent survivors.
         int familyCount = FAMILIES.length - 1;
         int minTotal = cfg.minPerFamily * familyCount, bonusPool = Math.max(0, Math.min(total / 4, total - minTotal));
@@ -335,9 +356,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             IdeaFamilyR27 fam = family(p.island);
             PolicySpecR27 c = rng.chance(0.3) && fam != null ? fam.mutate(p.spec, rng, ic) : null;
             if (c == null) {
-                String operation = MutationOpsR27.pick(pickWeights, rng);
+                String operation = picks.pick(rng);
                 PruneStudyR24 study = "M_PRUNE".equals(operation) ? new PruneStudyR24(p.spec,ctx) : null;
                 c = MutationOpsR27.mutate(p.spec,operation,rng,ic,study);
+                picks.proposal(operation,pending.size()+births.size(),c);
                 if (study != null && (c == null || "M_PRUNE".equals(c.meta.operator))) {
                     Map<String,Object> result = study.report();
                     pruneStudies.putIfAbsent(StatsR27.sha256(JsonR27.write(result)),result);
@@ -345,6 +367,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
             if (c != null) births.add(c);
         }
+        picks.publish(genStats);
         if (!pruneStudies.isEmpty()) genStats.put("pairedPruningR24",pruneStudies);
         // One bounded slot from each existing allocation. No new draws on the old RNG
         // when no compatible parents exist. In particular, no synthetic parent is minted.
@@ -656,6 +679,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         count("uniquePolicies", seenThisGen.size()); count("structuralCandidates", structural);
         // The serialized historical counter includes the one distinct all-HOLD signature.
         // Evidence of actionable discovery is reported separately and attached to each birth.
+        OperatorBudgetR24.closeGate(genStats,pending);
         count("behaviorNovel",bornThisGeneration.size());
         staticBranch = resultR24(staticBranch,false);
         onlineBranch = resultR24(onlineBranch,false);
@@ -949,6 +973,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Object> cs = new LinkedHashMap<>(); for (String k : COUNTERS) cs.put(k, counters.get(k)[0]); rec.put("counters", cs);
         rec.put("population", (long) population.size()); rec.put("archiveCells", (long) archive.filled()); rec.put("live", (long) live.size());
         rec.put("diagnosis", diagnose());
+        if(operatorRequestR24!=null)rec.put("nextMutationRequestR24",operatorRequestR24);
         lastRecord = rec;
         sink.generation(rec);
     }
@@ -1059,7 +1084,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         List<Object> out = new ArrayList<>();
         long births = num(genStats.get("births")), rej = num(genStats.get("rejected")), noop = num(genStats.get("noOp"));
         if (births > 0 && rej * 2 > births) out.add("出生拒绝率>50%：按拒绝原因告警 " + genStats.get("rejectReasons"));
-        if (births > 0 && noop * 10 > births * 3) { out.add("NO_OP比例>30%：降低M_CONST/M_WINDOW权重"); opWeights[0] = Math.max(0.2, opWeights[0] * 0.7); opWeights[1] = Math.max(0.2, opWeights[1] * 0.7); }
+        operatorRequestR24=OperatorBudgetR24.request(generation,ctx.data.datasetHash,ctx.split.describe(),births,noop);
+        if(operatorRequestR24!=null)out.add("NO_OP比例>30%，下一代申请下调改常数和改窗口的可分配份额");
         if (generationsWithoutSelectImprovement >= 20) {
             out.add("选择段停滞：最近" + generationsWithoutSelectImprovement + "代H_SELECT收益未提高");
             Member ch = find(champion);
@@ -1108,6 +1134,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         s.put("live", lv);
         Map<String, Object> cs = new LinkedHashMap<>(); for (String k : COUNTERS) cs.put(k, counters.get(k)[0]); s.put("counters", cs);
         Map<String, Object> fs = new LinkedHashMap<>(); for (Map.Entry<String, Integer> e : familySurvivors.entrySet()) fs.put(e.getKey(), (long) e.getValue()); s.put("familySurvivors", fs);
+        if(operatorRequestR24!=null)s.put("nextMutationRequestR24",operatorRequestR24);
+        if(operatorScaleR24)s.put("operatorScaleR24",OperatorBudgetR24.VERSION);
         s.put("opWeights", opWeights); s.put("gateMaxDepth", (long) gateMaxDepth); s.put("depthCooldown", (long) depthCooldown); s.put("noVerified", (long) generationsWithoutVerified);
         s.put("noSelectImprovement",(long)generationsWithoutSelectImprovement); s.put("bestSelectSeen",fin(bestSelectSeen));
         s.put("frozenConfirmation",pendingConfirmation == null ? null : pendingConfirmation.json());
@@ -1215,6 +1243,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (Object o : (List<Object>) s.get("live")) { Map<String, Object> x = (Map<String, Object>) o; PolicySpecR27 sp = spec(x.get("spec")); l.live.add(sp); l.liveTau.put(sp.policyHash(), JsonR27.num(x.get("tau"))); }
         for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("counters")).entrySet()) l.counters.get(e.getKey())[0] = ((Number) e.getValue()).longValue();
         for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("familySurvivors")).entrySet()) l.familySurvivors.put(e.getKey(), (int) JsonR27.num(e.getValue()));
+        l.firstAllocationR24=false;
+        l.operatorScaleR24=OperatorBudgetR24.VERSION.equals(s.get("operatorScaleR24"));
+        if(s.get("nextMutationRequestR24") instanceof Map)
+            l.operatorRequestR24=(Map<String,Object>)s.get("nextMutationRequestR24");
         List<Object> w = (List<Object>) s.get("opWeights"); for (int i = 0; i < w.size(); i++) l.opWeights[i] = JsonR27.num(w.get(i));
         l.gateMaxDepth = (int) JsonR27.num(s.get("gateMaxDepth")); l.gate.setMaxDepth(l.gateMaxDepth); l.depthCooldown = (int) JsonR27.num(s.get("depthCooldown")); l.generationsWithoutVerified = (int) JsonR27.num(s.get("noVerified"));
         if (cache.data.datasetHash.equals(s.get("datasetHash"))) {
