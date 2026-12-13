@@ -4,18 +4,18 @@ import java.util.*;
 public final class ResearchTableAdaptersR30R1 {
  private ResearchTableAdaptersR30R1(){}private static final Map<String,String> SQL=new LinkedHashMap<>();
  static {
-  SQL.put("T01","SELECT run_id,dataset_hash,policy_hash,role,source_commit,source_revision,from_ordinal,through_ordinal,contract_hash,status,summary_json FROM r30r1_analysis_run ORDER BY recorded_at DESC,run_id");
-  SQL.put("T02","SELECT atom_id,dataset_hash,n_select,missing_rate,state,definition,computed_at FROM r31_atom_score_visible ORDER BY atom_id");
+  SQL.put("T01","SELECT run_id,dataset_hash,policy_hash,role,source_commit,source_revision,from_ordinal,through_ordinal,contract_hash,status,summary_json,recorded_at FROM r30r1_analysis_run ORDER BY recorded_at DESC,run_id");
+  SQL.put("T02","SELECT atom_id,dataset_hash,n_select,missing_rate,state,definition,computed_at FROM r31_atom_score_visible ORDER BY atom_id,dataset_hash,computed_at,definition");
   SQL.put("T03","SELECT policy_hash,target_issue,target_ordinal,position,probabilities,frozen_at,deadline_at,hit,settled_at,'FUTURE_READ_ONLY' AS role FROM r27_live_frozen ORDER BY target_ordinal DESC,policy_hash");
   SQL.put("T04","SELECT run_id,measure_key,kind,parent_hash,from_ordinal,to_ordinal,payload_json FROM r30r1_research_measure WHERE kind IN ('FAILURE_PRESCRIPTION','FAILURE_MEMORY','STRUCTURE_FORECAST_ERROR') ORDER BY run_id,measure_key");
   SQL.put("T05","SELECT run_id,measure_key,parent_hash,from_ordinal,to_ordinal,evaluated_calendar_issues,mean_gain,lower95,upper95,payload_json FROM r30r1_research_measure WHERE kind='ATOM_PAIRED_GAIN' ORDER BY run_id,measure_key");
   SQL.put("T06","SELECT run_id,measure_key,parent_hash,payload_json FROM r30r1_research_measure WHERE kind='MOLECULE_SYNERGY' ORDER BY run_id,measure_key");
-  SQL.put("T07","SELECT dataset_hash,probe_set_hash,signature,kept_policy,dropped_policy,stage,recorded_at FROM r30_behavior_dup ORDER BY recorded_at DESC,kept_policy,dropped_policy");
-  SQL.put("T08","SELECT generation,expert,proposal_json,policy_hash,recorded_at FROM r27_expert_proposal ORDER BY generation DESC,expert,policy_hash");
+  SQL.put("T07","SELECT dataset_hash,probe_set_hash,signature,kept_policy,dropped_policy,stage,recorded_at FROM r30_behavior_dup ORDER BY recorded_at DESC,kept_policy,dropped_policy,dataset_hash,probe_set_hash,signature,stage");
+  SQL.put("T08","SELECT generation,expert,proposal_json,policy_hash,recorded_at FROM r27_expert_proposal ORDER BY generation DESC,expert,policy_hash,proposal_json");
   // R31-B08-C05: R10 writes OPERATOR_GAIN_COST (ResearchMeasureKindR31); pre-R31 names are listed only as HISTORICAL rows.
-  SQL.put("T09","SELECT r.run_id,r.role,r.policy_hash,m.measure_key,m.kind,CASE m.kind "+unitCases(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED,ResearchMeasureKindR31.RESEARCH_BUDGET)+" ELSE 'HISTORICAL_UNIT_UNVERIFIED' END AS unit,CASE WHEN m.kind IN ("+ResearchMeasureKindR31.sqlList(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED,ResearchMeasureKindR31.RESEARCH_BUDGET)+") THEN 'CURRENT' ELSE 'HISTORICAL' END AS tier,m.mean_gain,m.payload_json FROM r30r1_analysis_run r JOIN r30r1_research_measure m ON m.run_id=r.run_id WHERE m.kind IN ("+ResearchMeasureKindR31.sqlList(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED,ResearchMeasureKindR31.RESEARCH_BUDGET)+",'OPERATOR_COST','PARENT_CHILD_GAIN') ORDER BY r.recorded_at DESC,m.measure_key,r.run_id");
+  SQL.put("T09","SELECT r.run_id,r.role,r.policy_hash,m.measure_key,m.kind,CASE m.kind WHEN 'RESEARCH_BUDGET' THEN 'UNKNOWN_BUDGET_UNIT' "+unitCases(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED)+" ELSE 'HISTORICAL_UNIT_UNVERIFIED' END AS unit,CASE WHEN m.kind IN ("+ResearchMeasureKindR31.sqlList(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED,ResearchMeasureKindR31.RESEARCH_BUDGET)+") THEN 'CURRENT' ELSE 'HISTORICAL' END AS tier,m.mean_gain,m.payload_json FROM r30r1_analysis_run r JOIN r30r1_research_measure m ON m.run_id=r.run_id WHERE m.kind IN ("+ResearchMeasureKindR31.sqlList(ResearchMeasureKindR31.OPERATOR_GAIN_COST,ResearchMeasureKindR31.PARENT_CHILD_PAIRED,ResearchMeasureKindR31.RESEARCH_BUDGET)+",'OPERATOR_COST','PARENT_CHILD_GAIN') ORDER BY r.recorded_at DESC,m.measure_key,r.run_id");
   SQL.put("T10","SELECT run_id,measure_key,parent_hash,payload_json FROM r30r1_research_measure WHERE kind='FUSION_COMPLEMENTARITY' ORDER BY run_id,measure_key");
-  SQL.put("T11","SELECT target_ordinal,position,model_hash,history_hash,probabilities,probability_hash,trained_through_ordinal,model_available_at,feature_through_ordinal,frozen_at,deadline_at FROM r30_model_surface ORDER BY target_ordinal DESC,position,model_hash");
+  SQL.put("T11","SELECT target_ordinal,position,model_hash,history_hash,probabilities,probability_hash,trained_through_ordinal,model_available_at,feature_through_ordinal,frozen_at,deadline_at FROM r30_model_surface ORDER BY target_ordinal DESC,position,model_hash,history_hash");
   SQL.put("T12","SELECT key AS policy_hash,payload_json,updated_at FROM r27_chart_cache WHERE panel_id='calibration-r30' ORDER BY key");
   SQL.put("T13","SELECT task_key,policy_hash,dataset_hash,block_id,state,verified,registration_state,registration_experiment_id,packet_json,result_json,'FORMAL_READ_ONLY' AS role FROM r30_frozen_confirm ORDER BY created_at DESC,task_key");
   SQL.put("T14","SELECT p.*,t.lane,t.status,t.blocked_reason FROM r30r1_task_progress p LEFT JOIN r26_task t ON t.task_id=p.task_id ORDER BY p.task_id");
@@ -53,6 +53,7 @@ public final class ResearchTableAdaptersR30R1 {
   // Count retained logical rows independently of the active filter. Only an original
   // run/build key can attribute a row to this APK; other views keep that field unknown.
   String evidence;
+  boolean t09Origin=false;
   String evidenceScope="NO_ORIGINAL_BUILD_KEY";
   switch(id){
    case "T01": evidence="retained_row.source_commit=?";break;
@@ -66,9 +67,10 @@ public final class ResearchTableAdaptersR30R1 {
       hasRun|="run_id".equals(name);hasSource|="source_commit".equals(name);
      }
     }
-    if(hasRun&&hasSource)
+    if(hasRun&&hasSource){
+     t09Origin="T09".equals(id);
      evidence="EXISTS(SELECT 1 FROM r30r1_analysis_run origin WHERE origin.run_id=retained_row.run_id AND origin.source_commit=?)";
-    else evidenceScope="ORIGINAL_RUN_SOURCE_COLUMNS_UNAVAILABLE";
+    }else evidenceScope="ORIGINAL_RUN_SOURCE_COLUMNS_UNAVAILABLE";
     break;
    default:evidence=null;
   }
@@ -83,7 +85,8 @@ public final class ResearchTableAdaptersR30R1 {
   String filtered=filterCount==0?"":" CROSS JOIN (SELECT count(*) AS total FROM ("+countSql+")) n";
   if(filterCount>0)args.addAll(Arrays.asList(query.args).subList(0,filterCount));
   Collections.addAll(args,query.args);
-  String together="SELECT "+(filterCount==0?"r.total":"n.total")+",p.*,r.total AS all_retained,r.current_rows "
+  String origin=t09Origin?",(SELECT origin.source_commit FROM r30r1_analysis_run origin WHERE origin.run_id=p.run_id) AS source_commit":"";
+  String together="SELECT "+(filterCount==0?"r.total":"n.total")+",p.*"+origin+",r.total AS all_retained,r.current_rows "
       +"FROM "+retained+filtered+" LEFT JOIN ("+rowSql+") p ON 1";
   String[] bindings=args.toArray(new String[0]);
   out.put("totalRetained",null);out.put("currentSourceRows",null);
@@ -127,7 +130,12 @@ public final class ResearchTableAdaptersR30R1 {
      break;
     }
     if("T09".equals(id) && row.get("payload_json") instanceof String) {
-     try { projectMeasure(row); }
+     try {
+      row.put("metricProtocolTier",row.get("tier"));
+      row.put("buildAttribution",row.get("source_commit")==null?"UNAVAILABLE":
+           com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(row.get("source_commit"))?"SAME_SOURCE_COMMIT":"OTHER_SOURCE_COMMIT");
+      projectMeasure(row);
+     }
      catch (IllegalArgumentException invalid) {
       projectionFailure=invalid.getMessage();row.put("projectionError",projectionFailure);
      }
@@ -168,10 +176,27 @@ public final class ResearchTableAdaptersR30R1 {
   String payload=(String)row.get("payload_json");
   if ("RESEARCH_BUDGET".equals(kind) && String.valueOf(row.get("measure_key")).startsWith("BUDGET_APPLIED_GENERATION:")) {
    row.put("objects",ResearchMeasureProjectionR31.appliedBudget((String)row.get("run_id"),(String)row.get("role"),payload));
+   row.put("unit","OPERATOR_WEIGHT");
+   row.put("legacyUnit",ResearchMeasureKindR31.RESEARCH_BUDGET.unit);
+   row.put("scope","OPERATOR_WEIGHTS_NOT_EXECUTION_GRANTS");
    row.put("valueSource","payload_json.beforeWeights / afterWeights (mutation operator order)");
   } else if ("OPERATOR_GAIN_COST".equals(kind) || "PARENT_CHILD_PAIRED".equals(kind) || "RESEARCH_BUDGET".equals(kind)) {
    List<Object> objects=new ArrayList<>();
-   for (ResearchMeasureProjectionR31.ObjectRow object:ResearchMeasureProjectionR31.projectObjects(kind,payload)) objects.add(object.json());
+   for (ResearchMeasureProjectionR31.ObjectRow object:ResearchMeasureProjectionR31.projectObjects(kind,payload)) {
+    if ("RESEARCH_BUDGET".equals(kind)) {
+     row.put("unit",object.unit);
+     row.put("legacyUnit",object.kind.unit);
+    }
+    objects.add(object.json());
+   }
+   if("RESEARCH_BUDGET".equals(kind)) {
+    Map<?,?> source=(Map<?,?>)JsonR27.parse(payload);
+    if(!"R16".equals(row.get("measure_key")))throw new IllegalArgumentException("R16_KEY_MISMATCH");
+    Map<?,?> frame=(Map<?,?>)source.get("frame");
+    row.put("unit",ResearchMeasureProjectionR31.unitFor(ResearchMeasureKindR31.RESEARCH_BUDGET,frame));
+    row.put("legacyUnit",ResearchMeasureKindR31.RESEARCH_BUDGET.unit);
+    row.put("budgetEvidence",TaskCostUnitsR24.fromFrame(frame));
+   }
    row.put("objects",objects);
    row.put("valueSource","payload_json.frame.points; top-level NULL is not zero");
   }

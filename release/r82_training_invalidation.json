@@ -1860,12 +1860,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "7fbc0b6216cc80c1d7e384f099aa2d73e1e853a9a861d138b58f20ca8bb90d84",
+      "after_sha256": "502d5acc76b6c4ba48068f392c32787b2dc540808175fd52ba46322681ea2fbe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
-      "rationale": "R335 B05 精确源码复核：ResearchTablesActivityR31.java。查size+1确定真实hasMore；独立COUNT匹配过滤；读取期间data_version变更返回RETRY；byte截断使用实际shown前进；UI保存view/role/offset并在onStart恢复，epoch/超时清理防旧响应覆盖。 旧SQLite空PRAGMA按能力不可用明示，维持实时读页，不假0不抛缺版本阻断全部表。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。 R344-039 remember the page boundaries returned for the selected query.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6180,11 +6180,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "35097a51c0e81469dd74b2dcc49f42e6f64be2c2f33d1022cc682ef8950c24d1",
+      "after_sha256": "8b163176e80d61e68c563189087b091094f678951d4bfe643b86d0065d1a355c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MemoryBudgetR31.java",
-      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
       "reviewer": "Codex REV24"
     },
     {
@@ -7530,12 +7530,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "4c5d35cd041baad8c1079e4a0add4e73b40229c4911799f4ea26865321e4f9ca",
+      "after_sha256": "a06e5baf04a039b408938c10a7975620e5ed14b3829b8a32c60c03ad3ca117e2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchMeasureProjectionR31.java",
-      "rationale": "Read generation-budget receipts using their original SELECT run, version and per-operator before/after weights. Preserve malformed evidence and paginate through other valid rows.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7557,11 +7557,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "04d23270541f8c69b211816468c4c4c1416e08a59c061bf6bee35b0e6de9b24f",
+      "after_sha256": "b18d46393900ac3c324f89d6a7349b75f5c0ec39cdab41cda13c4b3d0b6f7189",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
       "reviewer": "Codex REV24"
     },
     {
@@ -7656,12 +7656,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24e1b731dba2f6d9022ddb6ee09b1d88f6f5a19a6a31ebff63b48079327b0b05",
+      "after_sha256": "666f2a5eca4adb4019e5bccb1fe8f99b7fee831f34e06b4e8c5fd19bc984fd8c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchTableAdaptersR30R1.java",
-      "rationale": "Expose same-statement page and count, offset, filter digest and unknown denominator states on real SQL read failures. R344-039 distinguish retained logical rows, directly attributable build sources, filtered total and returned rows on the same SQLite statement. Sources without an original build key remain unknown.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7944,11 +7944,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73d6e2d863ae0c1b88bcbf9adcc55bb22673d4c98bc592e90e870912fc348aac",
+      "after_sha256": "54c002f4679ce3aa6d52e792444edfa93cb9b8079c78625202aaa76b0ca696f5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SharedFeatureStoreR31.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
       "reviewer": "Codex REV24"
     },
     {
@@ -8268,12 +8268,30 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3641bd7523ef0b1b17ac621529b5f42fc021c8f089e175f36d6cce745692259c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableWindowR24.java",
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b6bb04a90ce24343eedf58240b05f6e464a4534cd5ef47d34832e36dc046639d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TaskContinuationR26.java",
       "rationale": "R34-B06 invoke the new handler on the existing fenced runtime owner",
       "reviewer": "R34 B06"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "32f7edc5774dddad76a071385ca652acf3a9d576bcf192fd370e48e52b40dea0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TaskCostUnitsR24.java",
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8771,7 +8789,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "637f5fee85da93611c71429a9609e77d8584317f1c7cb488ddf9df09493795b3",
+  "current_controlled_roles_sha256": "aa4416d29ee6e2686bef18109702e3ba10979faacf3f8de030f3b0f7c9596af7",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13333,11 +13351,23 @@
       "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableWindowR24.java",
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TaskCostUnitsR24.java",
+      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5ec88f62413beb5840b79068a66ecaa625f2ec1555107b9f6479f7d7daa858f8",
+  "reviewed_input_provenance_sha256": "5b13d5f9b1cc3d9111d264b9487987efc5abe036a7df0ef8505c0c174fc5c22b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

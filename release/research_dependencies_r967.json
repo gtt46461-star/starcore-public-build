@@ -5504,7 +5504,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "35097a51c0e81469dd74b2dcc49f42e6f64be2c2f33d1022cc682ef8950c24d1",
+      "dynamic_review_sha256": "8b163176e80d61e68c563189087b091094f678951d4bfe643b86d0065d1a355c",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MemoryBudgetR31.java",
       "rationale": "SU1 explicit source review; independent research identity, no inheritance of historical qualification.",
       "role": "NUMERIC"
@@ -7756,6 +7756,14 @@
     },
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoryWindowR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TableWindowR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TaskCostUnitsR24.java",
       "role": "NUMERIC"
     }
   ],

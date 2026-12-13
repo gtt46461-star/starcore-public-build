@@ -368,7 +368,62 @@ public final class MemoryBudgetR31 {
         private static void rethrowProcessFatal(Throwable failure){for(int depth=0;failure!=null&&depth<32;depth++,failure=failure.getCause()){if(failure instanceof VirtualMachineError)throw(VirtualMachineError)failure;if(failure instanceof ThreadDeath)throw(ThreadDeath)failure;if(failure instanceof LinkageError)throw(LinkageError)failure;}}
         private static long pid(){try{return Long.parseLong(new File("/proc/self").getCanonicalFile().getName());}catch(IOException|NumberFormatException unavailable){return -1;}}
         private static String processName(){try(InputStream in=new FileInputStream("/proc/self/cmdline")){byte[] buffer=new byte[192];int length=in.read(buffer);if(length<=0)return "UNKNOWN";int end=0;while(end<length&&buffer[end]!=0)end++;return new String(buffer,0,end,java.nio.charset.StandardCharsets.UTF_8);}catch(IOException unavailable){return "UNKNOWN";}}
-        private static long[] procMemory(){long pss=-1,rss=-1;for(String path:new String[]{"/proc/self/smaps_rollup","/proc/self/status"})try(BufferedReader reader=new BufferedReader(new FileReader(path))){String line;int chars=0;while((line=reader.readLine())!=null&&(chars+=line.length())<=65536){if(line.startsWith("Pss:"))pss=kib(line);if(line.startsWith("Rss:")||rss<0&&line.startsWith("VmRSS:"))rss=kib(line);}}catch(IOException|NumberFormatException unavailable){/* unknown remains -1 */}return new long[]{pss,rss};}
+        private static long[] procMemory(){
+            long[] result={-1,-1};
+            try(InputStream input=new FileInputStream("/proc/self/smaps_rollup")){
+                procFieldsR24(input,false,result);
+            }catch(IOException|SecurityException unavailable){/* optional per-process observations */}
+            if(result[1]<0)try(InputStream input=new FileInputStream("/proc/self/status")){
+                procFieldsR24(input,true,result);
+            }catch(IOException|SecurityException unavailable){/* retain unknown */}
+            return result;
+        }
+
+        /** Read only complete Pss/Rss or VmRSS records. No decoder, regex, or second proc read
+         * when the rollup already supplied RSS. A permission failure is never a zero sample. */
+        static void procFieldsR24(InputStream input,boolean status,long[] result)throws IOException{
+            byte[] block=new byte[1024],line=new byte[96];
+            int used=0,remaining=65536;
+            while(remaining>0){
+                int count=input.read(block,0,Math.min(block.length,remaining));
+                if(count<=0)break;
+                remaining-=count;
+                for(int k=0;k<count;k++){
+                    byte b=block[k];
+                    if(b!='\n'){
+                        if(used<line.length)line[used]=b;
+                        used++;
+                        continue;
+                    }
+                    if(used>0&&used<=line.length){
+                        if(status){
+                            if(result[1]<0)result[1]=fieldR24(line,used,"VmRSS:");
+                        }else if(line[0]=='P'&&result[0]<0)result[0]=fieldR24(line,used,"Pss:");
+                        else if(line[0]=='R'&&result[1]<0)result[1]=fieldR24(line,used,"Rss:");
+                        if(result[1]>=0&&(status||result[0]>=0))return;
+                    }
+                    used=0;
+                }
+            }
+        }
+        private static long fieldR24(byte[] line,int count,String key){
+            if(count<key.length()+3)return -1;
+            for(int i=0;i<key.length();i++)if(line[i]!=key.charAt(i))return -1;
+            int at=key.length();
+            while(at<count&&(line[at]==' '||line[at]=='\t'))at++;
+            int start=at;
+            long value=0;
+            while(at<count&&line[at]>='0'&&line[at]<='9'){
+                int digit=line[at++]-'0';
+                if(value>(Long.MAX_VALUE/1024L-digit)/10L)return -1;
+                value=value*10+digit;
+            }
+            if(at==start||at>=count||line[at]!=' '&&line[at]!='\t')return -1;
+            while(at<count&&(line[at]==' '||line[at]=='\t'))at++;
+            if(at+2>count||line[at++]!='k'||line[at++]!='B')return -1;
+            while(at<count&&(line[at]==' '||line[at]=='\t'||line[at]=='\r'))at++;
+            return at==count?value*1024L:-1;
+        }
         /** Post-collection heap occupancy, observed and never requested here. HotSpot: heap pools after the
          * most recent completed collection (GcInfo). ART: the first sample after the runtime GC count advanced.
          * Without any collector observation the raw used heap remains the basis. Result is clamped to raw used:
@@ -423,6 +478,5 @@ public final class MemoryBudgetR31 {
                 postGcBytes=bestBytes;postGcAtNanos=now-Math.max(0,uptime-bestEnd)*1_000_000L;basis="HOTSPOT_HEAP_POOLS_AFTER_LATEST_GC";
             }
         }
-        private static long kib(String line){String[] parts=line.trim().split("\\s+");long value=Long.parseLong(parts[1]);return value<0||value>Long.MAX_VALUE/1024?-1:value*1024;}
     }
 }

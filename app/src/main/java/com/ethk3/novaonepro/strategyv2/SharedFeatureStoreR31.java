@@ -131,7 +131,10 @@ public final class SharedFeatureStoreR31 implements AutoCloseable {
         validOwner(owner);if(length<0)throw new IllegalArgumentException("R31_FEATURE_LENGTH");long needed=272L+8L*length;Production production;
         synchronized(this){if(closed)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.CLOSED_LEASE);if(needed>capacityBytes)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);production=reserve(Type.DOUBLE,length,needed,true,false);if(production==null)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);}
         boolean allocated=false;try{
-            if(production.backing==null){MemoryBudgetR31.Admission admission=memory.tryAcquire("private-shared-work:"+storeId,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.FEATURE_CACHE,needed,cancel);if(!admission.acquired()){synchronized(this){finish(production,false);production=null;if(!closed&&admission.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)production=reserve(Type.DOUBLE,length,needed,true,true);}if(production==null)throw new MemoryBudgetR31.CapacityWait(admission.reason);}else production.lease=admission.lease;}
+            if(production.backing==null){
+                // Never suspend while holding the store or the memory admission monitor.
+                CooperativeContinuationR26.poll();
+                MemoryBudgetR31.Admission admission=memory.tryAcquire("private-shared-work:"+storeId,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.FEATURE_CACHE,needed,cancel);if(!admission.acquired()){synchronized(this){finish(production,false);production=null;if(!closed&&admission.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)production=reserve(Type.DOUBLE,length,needed,true,true);}if(production==null)throw new MemoryBudgetR31.CapacityWait(admission.reason);}else production.lease=admission.lease;}
             if(cancel!=null&&cancel.getAsBoolean())throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.CANCELLED);
             if(production.backing==null){double[] values=new double[length];production.lease.allocatedPrimitiveArrayR31(values);production.lease.closeWhenPrivateBackingCollectedR31(values);synchronized(this){production.backing=new Backing(Type.DOUBLE,length,needed,++nextBackingId,values,production.lease,true);backingAllocations++;allocated=true;}}
             Arrays.fill((double[])production.backing.values,Double.NaN);
@@ -143,7 +146,10 @@ public final class SharedFeatureStoreR31 implements AutoCloseable {
         synchronized(this){if(closed)return denied(MemoryBudgetR31.WaitReason.CLOSED_LEASE);Entry old=entries.get(key);if(old!=null)return existing(old,type,length,owner);if(needed>capacityBytes)return denied(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);production=reserve(type,length,needed,reusable,false);if(production==null)return denied(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);}
         boolean adopted=false;
         try{
-            if(production.backing==null){MemoryBudgetR31.Admission admission=memory.tryAcquire(reusable?"private-feature-backing:"+storeId:owner,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.FEATURE_CACHE,needed,cancel);
+            if(production.backing==null){
+                // Never suspend while holding the store or the memory admission monitor.
+                CooperativeContinuationR26.poll();
+                MemoryBudgetR31.Admission admission=memory.tryAcquire(reusable?"private-feature-backing:"+storeId:owner,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.FEATURE_CACHE,needed,cancel);
                 if(!admission.acquired()){
                     synchronized(this){finish(production,false);production=null;if(!closed&&reusable&&admission.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)production=reserve(type,length,needed,true,true);}
                     if(production==null)return denied(admission.reason);

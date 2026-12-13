@@ -17,14 +17,22 @@ public final class ResearchMeasureProjectionR31 {
     public static final class ObjectRow {
         public final String label, parentHash, childHash, operator, originalSha256; public final Double value, lower, upper; public final long n;
         public final Long nodeCost; public final Object perObjectCpuNs; public final ResearchMeasureKindR31 kind; public final String unit;
-        ObjectRow(ResearchMeasureKindR31 kind, String label, Double value, Double lower, Double upper, long n, Long nodeCost, Object cpu, String parent, String child, String operator, String sha) {
-            this.kind = kind; this.unit = kind.unit; this.label = label; this.value = value; this.lower = lower; this.upper = upper; this.n = n; this.nodeCost = nodeCost;
+        ObjectRow(ResearchMeasureKindR31 kind, String label, Double value, Double lower, Double upper, long n, Long nodeCost, Object cpu, String parent, String child, String operator, String sha, String actualUnit) {
+            this.kind = kind; this.unit = actualUnit; this.label = label; this.value = value; this.lower = lower; this.upper = upper; this.n = n; this.nodeCost = nodeCost;
             this.perObjectCpuNs = cpu; this.parentHash = parent; this.childHash = child; this.operator = operator; this.originalSha256 = sha;
         }
         public Map<String, Object> json() {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("kind", kind.name()); m.put("unit", unit); m.put("label", label); m.put("value", value); m.put("lower", lower); m.put("upper", upper); m.put("n", n);
             m.put("nodeCost", nodeCost); m.put("perObjectCpuNs", perObjectCpuNs); m.put("parentHash", parentHash); m.put("childHash", childHash); m.put("operator", operator);
+            if (kind == ResearchMeasureKindR31.RESEARCH_BUDGET) {
+                m.put("legacyUnit", kind.unit);
+                if (CPU_MS.equals(unit)||UNKNOWN_BUDGET_UNIT.equals(unit)) {
+                    m.put("pendingWork",CPU_MS.equals(unit)&&n>=0?n:null);
+                    m.put("originalCounter",n<0?null:n);
+                    m.put("n",null);
+                }
+            }
             m.put("originalPayloadSha256", originalSha256);
             return m;
         }
@@ -37,6 +45,15 @@ public final class ResearchMeasureProjectionR31 {
         return d;
     }
 
+    static final String CPU_MS = "SESSION_TASK_CPU_MS";
+    static final String UNKNOWN_BUDGET_UNIT = "UNKNOWN_BUDGET_UNIT";
+    static String unitFor(ResearchMeasureKindR31 kind, Map<?,?> frame) {
+        if (kind != ResearchMeasureKindR31.RESEARCH_BUDGET) return kind.unit;
+        if (Collections.singletonList("本会话计算CPU毫秒").equals(frame.get("series"))
+                && frame.get("actualTaskCpu") instanceof List) return CPU_MS;
+        return UNKNOWN_BUDGET_UNIT;
+    }
+
     /** Object rows of one stored measure (kind column + payload_json). */
     @SuppressWarnings("unchecked")
     public static List<ObjectRow> projectObjects(String kindColumn, String payloadJson) {
@@ -46,7 +63,32 @@ public final class ResearchMeasureProjectionR31 {
         Map<String, Object> source = (Map<String, Object>) parsed;
         if (kind.viewId != null && !kind.viewId.equals(source.get("viewId"))) throw new IllegalArgumentException("R31_PROJECTION_VIEW_KIND_MISMATCH:" + source.get("viewId") + "/" + kind);
         if (!(source.get("frame") instanceof Map)) throw new IllegalArgumentException("R31_PROJECTION_SCHEMA:NO_FRAME");
-        Object points = ((Map<String, Object>) source.get("frame")).get("points");
+        Map<?,?> frame = (Map<?,?>)source.get("frame");
+        String unit = unitFor(kind,frame);
+        Map<String,Double> costs = new HashMap<>();
+        Set<String> projectedTasks=new HashSet<>();
+        String session=null;boolean previousSessionUnknown=false;
+        if (CPU_MS.equals(unit)) for (Object raw : (List<?>)frame.get("actualTaskCpu")) {
+            if (!(raw instanceof Map)) throw new IllegalArgumentException("R16_CPU_ROW");
+            Map<?,?> cost = (Map<?,?>)raw;
+            Object measured=cost.get("actualContinuationCpuNs");
+            if(!(measured instanceof Long||measured instanceof Integer))
+                throw new IllegalArgumentException("R16_CPU_CLOCK");
+            Object sid=cost.get("session");
+            if(sid==null){
+                if(session!=null)throw new IllegalArgumentException("R16_CPU_MIXED_SESSION");
+                previousSessionUnknown=true;
+            }else{
+                if(!(sid instanceof String)||((String)sid).isEmpty()||previousSessionUnknown
+                        ||session!=null&&!session.equals(sid))throw new IllegalArgumentException("R16_CPU_MIXED_SESSION");
+                session=(String)sid;
+            }
+            Double ns = number(measured,"actualContinuationCpuNs");
+            if (!(cost.get("task") instanceof String) || ((String)cost.get("task")).trim().isEmpty() || ns == null || ns < 0 ||
+                    costs.put((String)cost.get("task"),ns/1000000.0) != null)
+                throw new IllegalArgumentException("R16_CPU_SOURCE");
+        }
+        Object points = frame.get("points");
         if (!(points instanceof List)) throw new IllegalArgumentException("R31_PROJECTION_SCHEMA:NO_POINTS");
         String sha = StatsR27.sha256(payloadJson); List<ObjectRow> out = new ArrayList<>();
         for (Object o : (List<Object>) points) {
@@ -54,11 +96,22 @@ public final class ResearchMeasureProjectionR31 {
             Map<String, Object> p = (Map<String, Object>) o;
             Long nodeCost = p.get("nodeCost") == null ? null : ((Number) p.get("nodeCost")).longValue();
             Object cpu = p.get("perObjectCpuNs") instanceof Number ? (Object) ((Number) p.get("perObjectCpuNs")).longValue() : UNKNOWN;
-            long n = p.get("n") instanceof Number ? ((Number) p.get("n")).longValue() : 0;
+            long n = p.get("n") instanceof Number ? ((Number) p.get("n")).longValue() : CPU_MS.equals(unit)?-1:0;
+            if (CPU_MS.equals(unit)) {
+                if(!(p.get("label") instanceof String)||!projectedTasks.add((String)p.get("label")))
+                    throw new IllegalArgumentException("R16_CPU_TASK_ID");
+                if(p.get("n")!=null&&(!(p.get("n") instanceof Long||p.get("n") instanceof Integer)||n< -1))
+                    throw new IllegalArgumentException("R16_INVALID_PENDING");
+                if(n>=0&&p.get("progressSession")!=null&&!Objects.equals(session,p.get("progressSession")))
+                    throw new IllegalArgumentException("R16_PROGRESS_SESSION");
+                if (!Objects.equals(costs.get(p.get("label")),number(p.get("value"),"value")))
+                    throw new IllegalArgumentException("R16_CPU_VALUE_MISMATCH");
+                if (p.get("unit")!=null && !CPU_MS.equals(p.get("unit")))
+                    throw new IllegalArgumentException("R16_CPU_UNIT_MISMATCH");
+            } else validateUnits(kind,p);
             out.add(new ObjectRow(kind, String.valueOf(p.get("label")), number(p.get("value"), "value"), number(p.get("lower"), "lower"), number(p.get("upper"), "upper"), n, nodeCost, cpu,
                     p.get("parentHash") instanceof String ? (String) p.get("parentHash") : null, p.get("childHash") instanceof String ? (String) p.get("childHash") : null,
-                    p.get("operator") instanceof String ? (String) p.get("operator") : null, sha));
-            validateUnits(kind, p);
+                    p.get("operator") instanceof String ? (String) p.get("operator") : null, sha, unit));
         }
         return Collections.unmodifiableList(out);
     }

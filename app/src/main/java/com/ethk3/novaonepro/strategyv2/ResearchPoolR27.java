@@ -240,9 +240,10 @@ public final class ResearchPoolR27 implements AutoCloseable {
                             ExecutionGrantR24 slice=current.beginGrant(grant,memoryPressureR31,limit,thermalReason);
                             int quantum=slice==null?(memoryPressureR31?100:200):slice.granted;
                             actualQuantumR335=quantum;
+                            long observedFrom=SystemClock.elapsedRealtime();
                             try{outcome=current.slice(quantum);}finally{
                                 actualNs=current.lastCpuNanos;
-                                if(actualNs>=0)recordResearchCost(task.id(),actualNs);
+                                if(actualNs>=0)researchCpu.recordWindow(task.id(),actualNs,observedFrom,SystemClock.elapsedRealtime());
                                 if(slice!=null)slice.finish(current.lastCpuNanos,outcome,null,System.currentTimeMillis());
                                 if(current.done()&&!current.failedR31){current.awaitTermination(50);if(current.isTerminated()){clearTaskHelperCancellationR31(current.claim);synchronized(this){prepared.remove(task.id(),current);}}}
                             }
@@ -630,9 +631,17 @@ public final class ResearchPoolR27 implements AutoCloseable {
     static final class TaskCostsR24 {
         static final String SCOPE="PROCESS_OBSERVED_TASK_CPU_EXCLUDES_WRITER_AND_UNOBSERVED_PROCESSES_NOT_PER_POLICY_CPU";
         private final java.util.Map<String,long[]> cpuByTask=new java.util.LinkedHashMap<>();
+        synchronized void recordWindow(String task,long cpu,long from,long through){
+            if(from<0||through<from)throw new IllegalArgumentException("TASK_CPU_INTERVAL");
+            record(task,cpu);
+            long[] v=cpuByTask.get(task);
+            if(v[1]==1)v[2]=from;
+            v[3]=through;
+            v[4]++;
+        }
         synchronized void record(String task,long cpu){
             if(task==null||task.isEmpty()||cpu<0)throw new IllegalArgumentException("TASK_CPU_SAMPLE");
-            long[] v=cpuByTask.computeIfAbsent(task,k->new long[2]);
+            long[] v=cpuByTask.computeIfAbsent(task,k->new long[5]);
             v[0]=Math.addExact(v[0],cpu);v[1]=Math.incrementExact(v[1]);
         }
         synchronized List<Map<String,Object>> snapshot(String session){
@@ -641,13 +650,16 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 Map<String,Object> r=new java.util.LinkedHashMap<>();
                 r.put("task",e.getKey());r.put("session",session);
                 r.put("actualContinuationCpuNs",e.getValue()[0]);r.put("quanta",e.getValue()[1]);
+                if(e.getValue()[4]==e.getValue()[1]){
+                    r.put("observedFromElapsedMs",e.getValue()[2]);
+                    r.put("observedThroughElapsedMs",e.getValue()[3]);
+                }
                 r.put("cpuClockResolutionNs",1000000L);r.put("scope",SCOPE);out.add(r);
             }
             return out;
         }
     }
     private final TaskCostsR24 researchCpu=new TaskCostsR24();
-    private void recordResearchCost(String task,long cpu){researchCpu.record(task,cpu);}
     public List<Map<String,Object>> researchCosts(){return researchCpu.snapshot(session);}
     private static final java.util.concurrent.atomic.AtomicLong TELEMETRY_DROPPED_R31 = new java.util.concurrent.atomic.AtomicLong();
     private static final java.util.concurrent.atomic.AtomicLong RECEIPTS_FAILED_R31 = new java.util.concurrent.atomic.AtomicLong();
