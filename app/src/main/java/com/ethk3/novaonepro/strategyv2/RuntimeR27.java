@@ -488,6 +488,16 @@ public final class RuntimeR27 implements AutoCloseable {
     final class EvolutionTask implements ResearchPoolR27.Task {
         public String id() { return "r27-evolution"; }
         public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w) throws Exception {
+            // An already-paid window may receive its last settlement even
+            // when the next evolution dataset has not been materialised yet.
+            if(ImprovementDebtR24.due(w.ro)&&ImprovementStoreR31.ready(w.ro)){
+                ImprovementStoreR31.advanceDueR24(w.ro,(operation,paired)->{
+                    try{submit(w,operation,paired);}catch(InterruptedException cancelled){
+                        Thread.currentThread().interrupt();
+                        throw new java.util.concurrent.CancellationException("R24_PAIR_RECHECK_INTERRUPTED");
+                    }
+                });
+            }
             final EvolutionPublicationStoreR31.CursorState expectedEvolutionCursor=EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP);
             ResearchInputPinR30R1.LoadState sourceState=expectedEvolutionCursor.exists
                     ?ResearchInputPinR30R1.currentSourceState(w.ro,expectedEvolutionCursor.dataset):null;

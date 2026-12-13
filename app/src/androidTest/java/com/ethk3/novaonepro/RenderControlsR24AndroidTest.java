@@ -33,6 +33,9 @@ public final class RenderControlsR24AndroidTest {
 
     @Test public void allHeadersHaveIconsAndPreserveMissingStatus(){
         ui(context->{
+            TextView fallback=new TextView(context);
+            ChartHeadingR17.attach(fallback,"interval",new Panel("test","interval","STATUS","source","","","WAITING_SOURCE",null,null));
+            assertEquals("interval",fallback.getText().toString());
             Set<String> seen=new HashSet<>();
             for(ChartRegistryR31.Entry entry:ChartRegistryR31.all()){
                 String id=entry.id;

@@ -56,7 +56,7 @@ final class ChartHeadingR17 {
         Header spec = lookup(id);
         boolean noTitle = panel.title.isEmpty() || id.equals(panel.title);
         String caption = noTitle ? spec.title : panel.title;
-        if (!caption.startsWith(id + " ")) caption = id + "  " + caption;
+        if (!id.equals(caption) && !caption.startsWith(id + " ")) caption = id + "  " + caption;
         title.setText(caption);
         title.setContentDescription(caption + "，" + (panel.canDraw() ? "有可绘数据" : "状态 " + panel.status));
         float density = title.getResources().getDisplayMetrics().density;

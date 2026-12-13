@@ -348,11 +348,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5010ba74f851c54d4528834bbe2b4fe3c662703a0ddbf5bc2856e782ee8a0670",
+      "after_sha256": "edab4cff0b6090654b4726321c504014cf67412d63a1fa08ad98a4d4f172d7ff",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartHeadingR17.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
       "reviewer": "Codex REV24"
     },
     {
@@ -5892,11 +5892,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e85bc6bc8876b536a6f6d37d9751bbb4ce9cff606eaecf9d5a24492543bdf44e",
+      "after_sha256": "6ad22759bf4b8fe2f860d0168c27f9c2878640471b11485d8b6aae0f591f8b15",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementDebtR24.java",
+      "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bf587560c5d646d412d3a4d6e1de99b3bf470dde791609457400742ccfbfe8f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
       "reviewer": "Codex REV24"
     },
     {
@@ -8061,11 +8070,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2fdd2888c51424b542251478bd705b3c18105b1438e35b8682a8052e92438923",
+      "after_sha256": "4719712f5019d67404481581c8e4e99255baf76a260fd03570b4bf8ebd983909",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
       "reviewer": "Codex REV24"
     },
     {
@@ -9131,7 +9140,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7c7a5de31691f3600752def9a7db2411047f49cb4ce63624bd03b5eeb7246287",
+  "current_controlled_roles_sha256": "5d9b13e582eab7ba1e0ee29584c170008ce158fd6090441d126819ee82a4b52b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13933,11 +13942,17 @@
       "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementDebtR24.java",
+      "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e904e4b90f3fe86e2e40517cfff0bcfe0e8903a94bdda89b031666d460cec69f",
+  "reviewed_input_provenance_sha256": "71aa9ff53ea9e34f94ef8ef1404039b19b7b4f5162bd67024d404c1c4948fafe",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

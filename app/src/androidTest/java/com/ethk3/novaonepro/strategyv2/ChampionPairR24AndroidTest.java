@@ -53,7 +53,9 @@ public final class ChampionPairR24AndroidTest {
         db.execSQL("INSERT INTO draws VALUES(?,?,?,0,1,2,3,4,5,6,7,8,9,10)",new Object[]{issue,opened,known});
     }
     static SQLiteDatabase open(){
-        SQLiteDatabase db=SQLiteDatabase.create(null);
+        return createFixtureR24(SQLiteDatabase.create(null));
+    }
+    static SQLiteDatabase createFixtureR24(SQLiteDatabase db){
         ChampionPairR24.install(db);
         for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_live_shadow(")
                 ||sql.startsWith("CREATE TABLE IF NOT EXISTS r27_live_frozen("))db.execSQL(sql);
