@@ -29,6 +29,27 @@ public final class ReplayDatasetR27 {
     public final boolean legacyIdentityR31;
     public final String provenanceHashR31;
 
+    // A staged page is decoded, validated and joined again before publication.
+    // Keep the wire format and every identity check. Avoid compiling per-row
+    // ICU expressions on the final, leased publication pass.
+    private static final long EPOCH_ORDINAL=java.time.LocalDate.of(2020,1,1).toEpochDay()*1440L;
+    static boolean readerToken(String s) {
+        if(s==null||s.length()<1||s.length()>128)return false;
+        for(int i=0;i<s.length();i++){
+            char c=s.charAt(i);
+            if(!(c>='a'&&c<='z'||c>='A'&&c<='Z'||c>='0'&&c<='9'||c=='_'||c=='.'||c=='-'))return false;
+        }
+        return true;
+    }
+    private static int digits(String issue,int from,int end){
+        int n=0;
+        for(int i=from;i<end;i++){
+            int d=issue.charAt(i)-'0';
+            if(d<0||d>9)throw new IllegalArgumentException("R27_ISSUE_FORMAT:"+issue);
+            n=10*n+d;
+        }
+        return n;
+    }
     public static final class Row {
         public final String issue; public final long ordinal; public final int[] numbers;
         public final long openTime,knownAt;public final String readerAbi,knowledgeScope;public final boolean provenanceRecorded;
@@ -36,8 +57,8 @@ public final class ReplayDatasetR27 {
         public Row(String issue,long ordinal,int[] numbers){this(issue,ordinal,numbers,-1,-1,"LEGACY_UNRECORDED","LEGACY_KNOWN_AT_UNKNOWN",false);}
         public Row(String issue,long ordinal,int[] numbers,long openTime,long knownAt,String readerAbi,String knowledgeScope){this(issue,ordinal,numbers,openTime,knownAt,readerAbi,knowledgeScope,true);}
         private Row(String issue,long ordinal,int[] numbers,long openTime,long knownAt,String readerAbi,String knowledgeScope,boolean recorded){
-            if(readerAbi==null||knowledgeScope==null||!readerAbi.matches("[A-Za-z0-9_.-]{1,128}")||!knowledgeScope.matches("[A-Za-z0-9_.-]{1,128}"))throw new IllegalArgumentException("R31_REPLAY_READER_IDENTITY");
-            if(recorded&&(issue==null||!issue.matches("\\d{12}")||ordinal!=ordinalOf(issue)-java.time.LocalDate.of(2020,1,1).toEpochDay()*1440L))throw new IllegalArgumentException("R31_REPLAY_CANONICAL_CALENDAR");
+            if(!readerToken(readerAbi)||!readerToken(knowledgeScope))throw new IllegalArgumentException("R31_REPLAY_READER_IDENTITY");
+            if(recorded&&(issue==null||issue.length()!=12||ordinal!=ordinalOf(issue)-EPOCH_ORDINAL))throw new IllegalArgumentException("R31_REPLAY_CANONICAL_CALENDAR");
             if(!recorded&&(openTime>0||knownAt>0||!"LEGACY_UNRECORDED".equals(readerAbi)||!"LEGACY_KNOWN_AT_UNKNOWN".equals(knowledgeScope)))throw new IllegalArgumentException("R31_REPLAY_LEGACY_PROVENANCE_CONFLICT");
             this.issue=issue;this.ordinal=ordinal;this.numbers=numbers;this.openTime=openTime>0?openTime:-1;this.knownAt=knownAt>0?knownAt:-1;this.readerAbi=readerAbi;this.knowledgeScope=knowledgeScope;provenanceRecorded=recorded;
         }
@@ -152,7 +173,7 @@ public final class ReplayDatasetR27 {
     public static ReplayDatasetR27 originalBytesR31(byte[] bytes){
         if(bytes==null||bytes.length>MAX_ORIGINAL_BYTES_R31)throw new IllegalArgumentException("R31_REPLAY_ORIGINAL_BYTE_BOUND");
         try{java.io.DataInputStream in=new java.io.DataInputStream(new java.io.ByteArrayInputStream(bytes));if(in.readInt()!=ORIGINAL_MAGIC_R31||in.readInt()!=1)throw new java.io.IOException("READER_VERSION");int n=in.readInt();if(n<0||n>10000)throw new java.io.IOException("ROW_BOUND");String dataset=in.readUTF(),provenance=in.readUTF();
-            java.util.List<java.util.List<String>> dictionaries=new ArrayList<>();for(int d=0;d<2;d++){int count=in.readInt();if(count<0||count>128)throw new java.io.IOException("DICTIONARY_BOUND");java.util.List<String> dictionary=new ArrayList<>();for(int j=0;j<count;j++){String value=in.readUTF();if(!value.matches("[A-Za-z0-9_.-]{1,128}"))throw new java.io.IOException("READER_IDENTITY");dictionary.add(value);}dictionaries.add(dictionary);}
+            java.util.List<java.util.List<String>> dictionaries=new ArrayList<>();for(int d=0;d<2;d++){int count=in.readInt();if(count<0||count>128)throw new java.io.IOException("DICTIONARY_BOUND");java.util.List<String> dictionary=new ArrayList<>();for(int j=0;j<count;j++){String value=in.readUTF();if(!readerToken(value))throw new java.io.IOException("READER_IDENTITY");dictionary.add(value);}dictionaries.add(dictionary);}
             java.util.List<Row> rows=new ArrayList<>();for(int i=0;i<n;i++){if((i&63)==0)ExecutionBudgetR26.poll();String issue=in.readUTF();long ordinal=in.readLong();int[] numbers=new int[10];for(int p=0;p<10;p++)numbers[p]=in.readUnsignedByte();long opened=in.readLong(),known=in.readLong();int reader=in.readUnsignedByte(),scope=in.readUnsignedByte();boolean recorded=in.readBoolean();if(reader>=dictionaries.get(0).size()||scope>=dictionaries.get(1).size())throw new java.io.IOException("READER_DICTIONARY_INDEX");rows.add(new Row(issue,ordinal,numbers,opened,known,dictionaries.get(0).get(reader),dictionaries.get(1).get(scope),recorded));}
             ReplayDatasetR27 result=of(rows);if(in.read()!=-1||result.rejectedRows!=0||result.size()!=n||!dataset.equals(result.datasetHash)||!provenance.equals(result.provenanceHashR31))throw new java.io.IOException("ORIGINAL_IDENTITY");return result;
         }catch(java.io.IOException invalid){throw new IllegalArgumentException("R31_REPLAY_ORIGINAL_DECODE",invalid);}
@@ -174,9 +195,9 @@ public final class ReplayDatasetR27 {
 
     /** Ordinal of a yyyyMMddNNNN issue (1440 issues per UTC day); only differences are used. */
     public static long ordinalOf(String issue) {
-        if (issue == null || !issue.matches("\\d{12}")) throw new IllegalArgumentException("R27_ISSUE_FORMAT:" + issue);
-        java.time.LocalDate day = java.time.LocalDate.of(Integer.parseInt(issue.substring(0, 4)), Integer.parseInt(issue.substring(4, 6)), Integer.parseInt(issue.substring(6, 8)));
-        int n = Integer.parseInt(issue.substring(8));
+        if (issue == null || issue.length()!=12) throw new IllegalArgumentException("R27_ISSUE_FORMAT:" + issue);
+        int y=digits(issue,0,4),m=digits(issue,4,6),d=digits(issue,6,8),n=digits(issue,8,12);
+        java.time.LocalDate day = java.time.LocalDate.of(y,m,d);
         if (n < 1 || n > 1440) throw new IllegalArgumentException("R27_ISSUE_RANGE:" + issue);
         return day.toEpochDay() * 1440L + n;
     }

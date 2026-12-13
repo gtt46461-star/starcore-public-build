@@ -9,5 +9,12 @@ echo 'e7c2a48e8515ba1f49fa637d57b4e2f590b3f5bd97407ac699c3aa5efb1204a9  slf4j-ap
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
 cp="$vendor/slf4j-api-2.0.13.jar:$vendor/slf4j-nop-2.0.13.jar:$vendor/sqlite-jdbc-3.46.1.0.jar:${HOST_CASE_CP:?}"
+# Optional host-only Android JSON implementation. Android SDK stubs
+# intentionally throw at runtime. Do not place the whole framework on this CP.
+if [[ -n "${HOST_JSON_ANDROID_JAR:-}" ]];then
+  echo "7d7c075c4194778786c3e00e7aaa4f44feb6a5be68c0b194f5043a762c3f0927  $HOST_JSON_ANDROID_JAR" | sha256sum -c -
+  (cd "$out";unzip -q "$HOST_JSON_ANDROID_JAR" 'org/json/*.class')
+  cp="$out:$cp"
+fi
 mapfile -t sources < <(find "$directory" -type f -name '*.java')
 javac -encoding UTF-8 -proc:none -cp "$cp" -d "$out" "${sources[@]}"

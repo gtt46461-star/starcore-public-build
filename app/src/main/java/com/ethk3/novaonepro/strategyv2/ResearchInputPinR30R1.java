@@ -171,8 +171,23 @@ public final class ResearchInputPinR30R1 {
     }
     private static void append(ResearchWriteQueueR27.Batch b,ReplayDatasetR27 d,long sourceRevision,long now,PinPublicationR31.Scope scope,boolean managed,ResearchSourceJournalR31.DatasetRead captured){
         try{
-        PinSnapshotProofR31.prepare();Map<String,Object> payload=new LinkedHashMap<>();StringBuilder raw=new StringBuilder();for(int i=0;i<d.size();i++){if((i&63)==0)ExecutionBudgetR26.poll();if(!ReplayDatasetR27.legal(d.draws[i])||!TargetIssueResolver.isValid(d.issues[i])||TargetIssueResolver.sequenceOrdinalSU1(d.issues[i])!=d.ordinals[i])throw new IllegalArgumentException("PIN_CANONICAL_ISSUE");raw.append(d.issues[i]).append(':');for(int n:d.draws[i])raw.append((char)('a'+n-1));raw.append('\n');}
-        byte[] original=d.legacyIdentityR31?raw.toString().getBytes(StandardCharsets.UTF_8):d.originalBytesR31();
+        PinSnapshotProofR31.prepare();
+        Map<String,Object> payload=new LinkedHashMap<>();
+        StringBuilder raw=d.legacyIdentityR31?new StringBuilder(d.size()*24):null;
+        for(int i=0;i<d.size();i++){
+            if((i&63)==0)ExecutionBudgetR26.poll();
+            if(!ReplayDatasetR27.legal(d.draws[i])||!TargetIssueResolver.isValid(d.issues[i])
+                    ||TargetIssueResolver.sequenceOrdinalSU1(d.issues[i])!=d.ordinals[i])
+                throw new IllegalArgumentException("PIN_CANONICAL_ISSUE");
+            // Only legacy originals use the text encoding. The typed bytes
+            // still bind the two clocks and reader dictionaries directly.
+            if(raw!=null){
+                raw.append(d.issues[i]).append(':');
+                for(int n:d.draws[i])raw.append((char)('a'+n-1));
+                raw.append('\n');
+            }
+        }
+        byte[] original=raw!=null?raw.toString().getBytes(StandardCharsets.UTF_8):d.originalBytesR31();
         String encoded;try{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(GZIPOutputStream zip=new GZIPOutputStream(bytes)){zip.write(original);}encoded=Base64.getEncoder().encodeToString(bytes.toByteArray());}catch(IOException e){throw new IllegalStateException(e);}
         SplitR27 split=SplitR27.of(d,null);payload.put("schema",d.legacyIdentityR31?VERSION:VERSION_R31);if(!d.legacyIdentityR31)payload.put("provenance",d.provenanceR31());payload.put("datasetHash",d.datasetHash);payload.put("rows",d.size());payload.put("compressedOriginalRows",encoded);payload.put("rawHash",StatsR27.sha256(original));payload.put("split",split.describe());payload.put("trainTo",split.trainTo);payload.put("selectTo",split.selectTo);payload.put("holdoutTo",split.holdoutTo);payload.put("formalRowsRole","ORIGINAL_CONFIRM_AND_OPEN_RETAINED_FOR_RECOVERY_ONLY_NOT_SHARED_OPTIMIZATION");payload.put("firstIssue",d.issues[0]);payload.put("lastIssue",d.issues[d.size()-1]);
         ExecutionBudgetR26.poll();String json=JsonR27.write(payload),hash=StatsR27.sha256(json);decode(d.datasetHash,sourceRevision,json,hash,now); // Validate the frozen bytes/roles outside the writer, not mutable caller arrays.

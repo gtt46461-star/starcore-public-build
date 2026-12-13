@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ced2ddaf6c112099f581c8d0a099c61a2165a6b6259efc599f6856e749edfe33",
+      "after_sha256": "3c300daed9aaf984bb67c095ae43372680808c26a633da410cddd719ca136eba",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
       "reviewer": "Codex REV24"
     },
     {
@@ -696,6 +696,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
       "rationale": "R344-018/022 bind monotonic markers to the immutable received body. Hoist request formatting and binding preparation, share one transaction read, retain the first committed response, and discard a conflicting retry only after cold readback of the winner.",
       "reviewer": "STARCORE B04 REV4"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "800788cab1765ffc344dc8a142b322b72c202191e3c8048bd13c30faa96b8542",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FindingWorkR24.java",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1131,6 +1140,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2e1779ea820bcc6f60a47457ec14c591081ecca8762df840b3a4f16cbef48b87",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PeerSearchR24.java",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "de4b0487ca2d7da0bdf133a697129038b349ea25f42a9ccd48392bf94be6d3d6",
       "before_role": "",
       "before_sha256": "",
@@ -1347,11 +1365,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db589b382c653a859a4354713b1453432a7b569bad77e78c6450820a6773ffe1",
+      "after_sha256": "0f584022aeb5f00e18e33b99e494df1d094ca4f5adbb351808cf679ea9118f3a",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W06 Freeze the AtomNet ten-class calibration cohort and separate selected K3, frequency and shadow abstention outcomes",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
       "reviewer": "Codex REV24"
     },
     {
@@ -1608,11 +1626,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c94516d204bc32b2d0967a21c64c3f3e34d28fe2fe073e4cbbd7cd471848c2b8",
+      "after_sha256": "bd42adabceb53410f0b3e09c8b7623df639fcf5326dac687f4653eff2577aee7",
       "before_role": "NUMERIC",
       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
-      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
       "reviewer": "Codex REV24"
     },
     {
@@ -6144,11 +6162,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "14e2a6dc429c5a6f49be5f7bd4572be0d1ca77744bf0156b5e4e3c2a04016909",
+      "after_sha256": "22f850e5d3e07b583b9344738b125f5f3d6956ef820e967bb24452e4721d9482",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayDatasetR27.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
       "reviewer": "Codex REV24"
     },
     {
@@ -6477,11 +6495,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ab92f93e35a4cf28759fdbea0093ae97270fe4762a8a49663764c41f0cbec49",
+      "after_sha256": "5e44e7cc90e6f805d0466e52537df73f92294168f5dbe76581ce0bcf130065fa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "REV24 W07 Admit unparented paired learners on clean imports and replay exact 541 boundaries without displacing existing cohorts or hiding damaged source inputs",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
       "reviewer": "Codex REV24"
     },
     {
@@ -7619,7 +7637,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7a3f244020e54a1c66a909535cf9355bc8f3286404a47c8a0cc00dcca6334b21",
+  "current_controlled_roles_sha256": "a01d26d9d8f1b417f1d2c16ead8d8a5f4eb6f762cd129224602415a0e74d235d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11497,11 +11515,23 @@
       "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FindingWorkR24.java",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/PeerSearchR24.java",
+      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ac79dc5cd446cb79f4b5e3b75a329651d40ed5524e4549842453f2a6a0235568",
+  "reviewed_input_provenance_sha256": "a2486f5bafde86eba46ea8aa4de34c9fa346590caa725510da483bbc3e56f7c4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

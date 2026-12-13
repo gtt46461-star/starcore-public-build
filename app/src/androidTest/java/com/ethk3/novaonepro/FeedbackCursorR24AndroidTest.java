@@ -60,7 +60,7 @@ public final class FeedbackCursorR24AndroidTest {
         db.execSQL("CREATE TABLE "+ResearchPlatformStoreR929.TABLE_CERTIFICATE+"(certificate_hash TEXT PRIMARY KEY,state,reason,updated_at)");
         db.execSQL("CREATE TABLE "+ResearchPlatformStoreR929.TABLE_CERT_GATE+"(certificate_hash,gate_id,source_hash)");
         db.execSQL("CREATE TABLE "+ResearchPlatformStoreR929.TABLE_REVOCATION+"(certificate_hash TEXT PRIMARY KEY,reason,revoked_at)");
-        ResearchFeedbackCP12.schemaCP12(db);FeedbackCursorR24.index(db);
+        ResearchFeedbackCP12.schemaCP12(db);FeedbackCursorR24.index(db);FindingWorkR24.install(db);PeerSearchR24.install(db);
     }
     static final class Original {
         final CandidateAstR952 ast=new CandidateAstR952(CandidateAstR952.Operator.POSITION_FREQUENCY,1,20);

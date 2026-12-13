@@ -105,10 +105,16 @@ public final class R343TypedRuleDonorAndroidTest {
     }
 
     public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinReopenR24(){
+        return pinFlowR24(false);
+    }
+    @Test public void resumeExactStagedDatasetAfterReopenR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run(pinFlowR24(true));
+    }
+    static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinFlowR24(boolean staged){
         return (app,checks)-> {
             DbStore store = new DbStore(app);
             try {
-                String dataset = publishPinnedCursor(store);
+                String dataset = publishPinnedCursor(store,staged);
                 ResearchInputPinR30R1.Pin pin = ResearchInputPinR30R1.load(store.readable(), dataset);
                 assertNotNull(pin);
                 long before = projections(store);
@@ -441,6 +447,9 @@ public final class R343TypedRuleDonorAndroidTest {
     }
 
     private static String publishPinnedCursor(DbStore store)throws Exception {
+        return publishPinnedCursor(store,false);
+    }
+    private static String publishPinnedCursor(DbStore store,boolean staged)throws Exception {
         com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_CASE_SCHEMA"),db->{
             RuntimeSchemaR26.ensure(db);
@@ -450,7 +459,38 @@ public final class R343TypedRuleDonorAndroidTest {
         });
         com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->false);
         int inputRows = 3 * SplitR27.BLOCK + 64;
-        assertEquals(inputRows,R344B05CheckpointNativeTest.saveHistory(store,canonicalHistory(inputRows)));
+        ReplayDatasetBuildR341 original=staged?ReplayDatasetBuildR341.read(store.readable()):null;
+        if(original==null){
+            assertEquals(inputRows,R344B05CheckpointNativeTest.saveHistory(store,canonicalHistory(inputRows)));
+            if(staged){
+                try(RuntimeR27 staging=new RuntimeR27(store,TEST_OWNER)){
+                    RuntimeR27.DatasetTask task=staging.new DatasetTask();
+                    for(int page=0;page<15;page++){
+                        step(store,staging,task);
+                        original=ReplayDatasetBuildR341.read(store.readable());
+                        if(original!=null&&original.complete())break;
+                    }
+                }
+                // Restart the worker. DbStore.close does not close the process singleton.
+            }
+        }
+        String expected=null;
+        if(staged){
+            // If a prior process left a complete preparation in this sandbox,
+            // never replace its rows, times or progression with a fresh fixture.
+            ReplayDatasetBuildR341 retained=ReplayDatasetBuildR341.read(store.readable());
+            assertNotNull(retained);assertNotNull(original);assertEquals(original.raw,retained.raw);
+            assertTrue(retained.complete());assertEquals(inputRows,retained.rows);
+            assertEquals(0L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
+            ReplayDatasetR27 d=retained.assemble(store.readable());
+            List<com.ethk3.novaonepro.Models.Draw> generated=canonicalHistory(inputRows);
+            for(int i=0;i<inputRows;i++){
+                assertEquals(generated.get(i).issue,d.issues[i]);
+                org.junit.Assert.assertArrayEquals(generated.get(i).numbers,d.draws[i]);
+            }
+            expected=d.datasetHash;
+            System.out.println("R24_STAGED pages="+retained.pages+" rows="+retained.rows+" expected="+expected);
+        }
         try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
             RuntimeR27.DatasetTask dataset=runtime.new DatasetTask();
             String published=null;
@@ -462,6 +502,7 @@ public final class R343TypedRuleDonorAndroidTest {
             }
             assertNotNull("The production DatasetTask persisted its fixed original. Last result: " + last.reason
                     + " / " + last.cursor + " / " + last.latest,published);
+            if(staged)assertEquals(expected,published);
             assertEquals(1L,step(store,runtime,runtime.new EvolutionTask()).units);
             EvolutionPublicationStoreR31.CursorState state=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
             assertEquals(published,state.dataset);
