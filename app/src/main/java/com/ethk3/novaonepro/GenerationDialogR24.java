@@ -27,6 +27,7 @@ final class GenerationDialogR24 {
     private String lastFilter;
     private boolean oldLoop;
     enum Source {
+        CALIBRATION("核对各版本概率箱与逐期原件","影子模型的概率校准","输入版本、位置或原件标识","逐期核对冻结与结算"),
         GENERATION("查看全部代次与确认原件","历史留出与确认记录","输入代号、完整策略或数据集标识","查旧循环 MAIN"),
         COHORT("按出生代次查询家族、存活与回放成本","出生同期群与回放成本","输入 G 代次或出生原件关键词","查旧循环 MAIN"),
         TRAIN("查看训练运行、优化步与分轴损失","十分类与 K3 训练记录","输入运行标识或片段，留空查看全部","查训练分段与旧留出"),
@@ -40,6 +41,7 @@ final class GenerationDialogR24 {
         }
         static Source[] actions(String id){
             switch(id){
+                case "r83_calibration":return new Source[]{CALIBRATION};
                 case "p06_idea_survival":return new Source[]{COHORT};
                 case "p10_train_holdout_loss":return new Source[]{TRAIN};
                 case "p11_eprocess":return new Source[]{QUALIFICATION};
@@ -104,6 +106,7 @@ final class GenerationDialogR24 {
                 GenerationWindowR24.Page rows=ChartPageReadR34.read(signal,ui,15000,
                         local->{
                             switch(source){
+                                case CALIBRATION:return ShadowCalibrationR24.page(db,old,key,pageIndex,anchor,local);
                                 case HEALTH:return com.ethk3.novaonepro.strategyv2.HealthWindowR24.read(db,key,local);
                                 case QUALIFICATION:return com.ethk3.novaonepro.strategyv2.QualificationWindowR24.page(db,key,pageIndex,anchor,local);
                                 case TRAIN:return com.ethk3.novaonepro.strategyv2.TrainingWindowR24.page(db,old,key,pageIndex,anchor,local);

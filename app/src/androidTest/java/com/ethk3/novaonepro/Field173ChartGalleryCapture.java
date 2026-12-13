@@ -453,27 +453,27 @@ public final class Field173ChartGalleryCapture {
             case "r83_all_hit":
             case "r83_act_hit":
                 boolean explore = !"r83_all_hit".equals(id);
-                String join = explore ? " JOIN " + ExplorationLaneR83.TABLE + " e ON e.target_issue=o.target_issue" : "";
-                String paired = explore
-                        ? "sum(CASE WHEN e.position=o.position AND e.n1=o.n1 AND e.n2=o.n2 AND e.n3=o.n3 THEN 1 ELSE 0 END)"
-                        : "count(*)";
-                String filters = " WHERE o.pre_draw_frozen=1 AND o.settled=1 AND o.hit_label IN (0,1)"
-                        + (explore ? " AND e.action='EXPLORE'" : "");
                 int limit = "r83_action_candles".equals(id) ? 600 : 139;
-                countR83(db, evidence, shadow, "UNIQUE_MATCHING_SHADOW_PAIRS_AFTER_ORIGINAL_BOUNDED_QUERY",
-                        "SELECT target_issue FROM (SELECT o.target_issue,count(*) AS joined," + paired + " AS paired FROM "
-                                + shadow + " o" + join + filters + " GROUP BY o.target_issue ORDER BY o.target_issue DESC LIMIT "
-                                + limit + ") WHERE joined=1 AND paired=1");
+                ChartsRepositoryR83.ShadowSettlements pairs=ChartsRepositoryR83.shadowSettlements(db,null,explore,limit);
+                evidence.put("sourceRows",scalar(db,"SELECT count(*) FROM "+shadow));
+                evidence.put("filterScope","FROZEN_K3_RECHECKED_ON_ACTUAL_"+limit);
+                evidence.put("filterRows",pairs.hits.size());
+                evidence.put("rejectedPairCount",pairs.rejectedPairs);
+                evidence.put("explorationCalendar",pairs.coverage);
                 return;
             case "r83_calibration":
-                countR83(db, evidence, shadow, "VALID_SETTLED_PROBABILITY_ROWS_LIMIT_2000",
-                        "SELECT selected_hit_p FROM " + shadow + " WHERE settled=1 AND hit_label>=0"
-                                + " AND selected_hit_p>0 AND selected_hit_p<=1 ORDER BY target_issue DESC LIMIT 2000");
+                int[] counts=ShadowCalibrationR24.counts(db,null);
+                evidence.put("sourceRows",scalar(db,"SELECT count(*) FROM "+shadow));
+                evidence.put("filterScope","FROZEN_SHADOW_PAIRED_OOS_BY_ABI_LANE_ROLE_POSITION_2000");
+                String[] names={"settledInspected","filterRows","validBins","badLabels","unpaired","badProbability","probabilityMissing","unknownAbi"};
+                for(int j=0;j<names.length;j++) evidence.put(names[j],counts[j]);
                 return;
             case "r83_brier20":
-                countR83(db, evidence, AtomicToolWorldR943.CONTEXT, "LEGACY_ATOMIC_VALID_SETTLEMENTS_LIMIT_139",
-                        "SELECT target_issue FROM " + AtomicToolWorldR943.CONTEXT + " WHERE hit>=0"
-                                + " AND network_probability>=0 AND network_probability<=1 ORDER BY target_issue DESC LIMIT 139");
+                AtomicBrierR24.Values sample=new AtomicBrierR24.Values(db,null);
+                evidence.put("sourceRows",scalar(db,"SELECT count(*) FROM "+AtomicToolWorldR943.CONTEXT));
+                evidence.put("filterScope","ATOMIC_REHASH_AND_DRAW_CHECK_139");
+                evidence.put("filterRows",sample.losses.size());
+                evidence.put("rejectedPairCount",sample.rejected);
                 return;
             default:
                 if (!ChartRegistryR31.R83_DRAW_INPUT.contains(id)) throw new IllegalStateException("UNMAPPED_R83_PANEL:" + id);

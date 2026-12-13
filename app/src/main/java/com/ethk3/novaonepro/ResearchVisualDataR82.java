@@ -16,10 +16,16 @@ public final class ResearchVisualDataR82 {
         /** R27: optional per-point component values (stacked bars / multi-line series); null when unused. */
         public final double[] stack;
         public final Boolean supported;
+        public final boolean breakBefore;
         public Point(String label, double value, double lower, double upper, long n, String details, double open, double expected, double[] stack) {
             this(label,value,lower,upper,n,details,open,expected,stack,null);
         }
         public Point(String label, double value, double lower, double upper, long n, String details, double open, double expected, double[] stack, Boolean supported) {
+            this(label,value,lower,upper,n,details,open,expected,stack,supported,false);
+        }
+        public Point(String label, double value, double lower, double upper, long n, String details,
+                     double open, double expected, double[] stack, Boolean supported, boolean breakBefore) {
+            this.breakBefore=breakBefore;
             this.supported=supported;
             this.label=safe(label); this.value=value; this.lower=lower; this.upper=upper;
             if(n < -1)throw new IllegalArgumentException("sample n"); this.n=n; this.details=safe(details); this.open=open; this.expected=expected; this.stack=stack==null?null:stack.clone();
@@ -32,7 +38,7 @@ public final class ResearchVisualDataR82 {
         }
         public Point(String label, double value, double lower, double upper, long n, String details, double open, double expected) {
             this.label=safe(label); this.value=value; this.lower=lower; this.upper=upper;
-            if(n < -1)throw new IllegalArgumentException("sample n"); this.n=n; this.details=safe(details); this.open=open; this.expected=expected; this.stack=null;this.supported=null;
+            if(n < -1)throw new IllegalArgumentException("sample n"); this.n=n; this.details=safe(details); this.open=open; this.expected=expected; this.stack=null;this.supported=null;this.breakBefore=false;
         }
     }
     public static final class Edge {

@@ -230,6 +230,22 @@ public final class WriterHoldFaultsR31 {
         return damaged;
     }
 
+    // Check every byte of the new envelope while still under the spool lock.
+    // Page recovery and preexisting files still require the independent V1 decoder.
+    static void verifyWrittenR24(java.io.InputStream in, byte[] wire) throws IOException {
+        if (wire.length == 0 || wire.length > DurableSpool.MAX_EVENT_BYTES)
+            throw new IOException("WRITER_SPOOL_EVENT_BOUND");
+        byte[] actual = new byte[wire.length];
+        int offset = 0;
+        while (offset < actual.length) {
+            int read = in.read(actual, offset, actual.length - offset);
+            if (read <= 0) throw new IOException("WRITER_SPOOL_READBACK");
+            offset += read;
+        }
+        if (in.read() != -1 || !java.util.Arrays.equals(actual, wire))
+            throw new IOException("WRITER_SPOOL_READBACK");
+    }
+
     private static final class DurableSpool {
         static final int MAX_FILES = 2048;
         static final int MAX_EVENT_BYTES = 8192;
@@ -280,12 +296,15 @@ public final class WriterHoldFaultsR31 {
                     envelope.put("body", body);
                     envelope.put("sha256", HashingSU1.fields(event.processSession, body));
                     String wire = JsonR27.write(envelope);
-                    if (wire.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_EVENT_BYTES)
-                        throw new IOException("WRITER_SPOOL_EVENT_BOUND");
+                    byte[] encoded = wire.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    if (encoded.length > MAX_EVENT_BYTES) throw new IOException("WRITER_SPOOL_EVENT_BOUND");
+                    if (!SESSION_R24.matcher(event.processSession).matches()) throw new IOException("WRITER_SPOOL_SESSION");
                     ReportJobJournalCP12.writeAtomic(file, wire);
+                    try (java.io.InputStream readback = new android.util.AtomicFile(file).openRead()) {
+                        verifyWrittenR24(readback, encoded);
+                    }
                     count++;
-                }
-                if (!reopen(file).payload.equals(event.payload)) throw new IOException("WRITER_SPOOL_READBACK");
+                } else if (!reopen(file).payload.equals(event.payload)) throw new IOException("WRITER_SPOOL_READBACK");
                 pending = count;
             }
         }

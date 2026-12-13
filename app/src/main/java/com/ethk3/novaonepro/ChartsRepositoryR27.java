@@ -67,10 +67,7 @@ final class ChartsRepositoryR27 {
                 case LEGACY_R83:
                     if (history == null) history = new ChartsRepositoryR83.ReadContext();
                     Panel chart = ChartsRepositoryR83.loadPanel(id, db, cancel, history);
-                    if (!id.equals("r83_brier20")) return chart;
-                    return new Panel(PAGE, "短期波动（仅参考）：滚动20期Brier", chart.kind, chart.source, chart.window,
-                            "纯噪声下滚动20期Brier即可在0.11—0.35摆动（docs/01 E）；不能用来判断“越学越准”。请看上方图A/图B。",
-                            chart.status, chart.points, chart.edges);
+                    return chart;
                 default:
                     throw new IllegalStateException("R31_CHART_GROUP_NOT_ON_LEGACY_PAGE:" + id);
             }

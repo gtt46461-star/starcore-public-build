@@ -183,7 +183,7 @@ public final class GenerationWindowR24 {
         Page(String anchor,String body,int index,int count){
             this(anchor,body,index,count,Collections.emptyList());
         }
-        Page(String anchor,String body,int index,int count,List<com.ethk3.novaonepro.ResearchVisualDataR82.Panel> axes){
+        public Page(String anchor,String body,int index,int count,List<com.ethk3.novaonepro.ResearchVisualDataR82.Panel> axes){
             this.anchor=anchor;this.body=body;this.index=index;this.count=count;
             this.axes=Collections.unmodifiableList(new ArrayList<>(axes));
         }

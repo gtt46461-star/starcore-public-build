@@ -159,11 +159,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "042fdf07a4c9092cc5c3f08f3a4475281065b50f90cf8beb88b5dc5029a478e4",
+      "after_sha256": "ff76954cce85f0545bb2951de2cd534b3080500aa3930b5b58448af2e16b8bf3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AtomicBrierR24.java",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "641ede4c38ba2a11b7754a995101b511aa6efce48dd9eba2436524c1a7093a7a",
       "before_role": "NUMERIC",
       "before_sha256": "d4b6752c7701f9540c25278dd9a908361cae754e00a375e4193f7de4922f7475",
       "path": "app/src/main/java/com/ethk3/novaonepro/AtomicToolWorldR943.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -384,20 +393,20 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "93c593ccbfd661b479906d1bda36732994002eff0312ed2b44bbf262d0808754",
+      "after_sha256": "9fd49135aa0e4bce45558652fa05161cfdd6cc0b74b45f97a908c4f8de92bf34",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "1487e9267fc8e53c53c150e2d0a8746e1cd5c18c214366c26bdb2411b22515f1",
+      "after_sha256": "f0a697fb437506de15a784d50105876b3a5cae0ddfee3e696e295a7a9316773f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -870,11 +879,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b5868359db352cb338db1ca6aa3e9f8847ecc360675ecdfb3d1a6d85617d6228",
+      "after_sha256": "66e2f43788b73f73707e962e38e7086493bac3fb7334c0e38ccb00b02bc3fd7e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/GenerationDialogR24.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -1950,11 +1959,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "68f766d361e5edd1cc6be221917d001f733521de71c0d11c70142a3143f62c5d",
+      "after_sha256": "4ce39048fb58ccdd475c3ea9cbb5a280f1d2baa7ff7099354d913987d647d3ca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -2333,6 +2342,15 @@
       "before_sha256": "1e7182d2aa6d1f8d9d6a9b624363e3d97594de4a8c9f98addb64810320222920",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementTaskStoreR36.java",
       "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "078d839adaafac5706e0b560a32a904cf3831203296893c68f24d576b700c03a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowCalibrationR24.java",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -3417,11 +3435,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "7d812359aa7ec160df2de7858e1359ce2ea87c4389fa9082580e63d7ee0cf4bd",
+      "after_sha256": "f0831cd1676962269fe9b078e6120bc14234ea69ee1542c0fbe183938446ba7c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -5586,11 +5604,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "598dfe5b266f2188d45376ebe2d25656fbcb3bbaf31cf89f0198739f34449b50",
+      "after_sha256": "8ade244c60435f84e7045cc9e6e5d55e76ddd84316612eee4571cc84e3fc740a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationWindowR24.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -8007,11 +8025,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7055f41b9da3a116d32ebefbb0ed0961cf0c58379277feb462cd17980ed36d2",
+      "after_sha256": "4a7de906bebadec115cf34b89e024f873135468e58bbe145185a7999c72cca5f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -8835,11 +8853,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40c6788459691fe235484a1c9c36f2c5d772263f11f7ddc47868f78e9ba77bae",
+      "after_sha256": "ad63ce79ddfac6b32b4b910cdee4fec4d100ff0b6cec6c1e4abb88e6b9479df3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
       "reviewer": "Codex REV24"
     },
     {
@@ -9077,7 +9095,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "90bedd708221fc03680bf2dc49bdd24e7b7d29a522f3d26a987895b45c4f3bc1",
+  "current_controlled_roles_sha256": "06e2cc2e816496169cbb2a98c2a324595f9986c09c56279bf76fa5603933cd5c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13843,11 +13861,23 @@
       "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AtomicBrierR24.java",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowCalibrationR24.java",
+      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "331314e3ad3df535a36ac6cd614daf26a6aacc4d855538903b738603bc0e3fb2",
+  "reviewed_input_provenance_sha256": "b20a248a82afa96c56c9304f0fbbe2db23ceeeff570087fa91fe2a5dd2da8698",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

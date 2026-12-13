@@ -221,7 +221,7 @@ public final class AtomicToolWorldR943 {
     private static boolean drawn(SQLiteDatabase db,String target){try(Cursor c=db.rawQuery("SELECT 1 FROM "+DbHelper.TABLE_DRAWS+" WHERE issue>=? LIMIT 1",new String[]{target})){return c.moveToFirst();}}
     // Context/coordinates, time, graph, operators, statistics, memory, uncertainty/action.
     static int toolGroup(int atom){int g=atom/20;return g<=1?0:g<=6?g-1:6;}
-    private static String recordHash(String issue,String base,int position,int a,int b,int c,double[] values,double[] probabilities,double p,double[] ablation,String network,String until){
+    static String recordHash(String issue,String base,int position,int a,int b,int c,double[] values,double[] probabilities,double p,double[] ablation,String network,String until){
         return V51ChecksumEngine.sha256(VERSION+'|'+issue+'|'+base+'|'+position+'|'+a+'|'+b+'|'+c+'|'+network+'|'+until+'|'+Arrays.toString(values)+'|'+Arrays.toString(probabilities)+'|'+Double.toHexString(p)+'|'+Arrays.toString(ablation));
     }
     static byte[] pack(double[] x){try{ByteArrayOutputStream b=new ByteArrayOutputStream();DataOutputStream d=new DataOutputStream(b);for(double v:x){if(!Double.isFinite(v))throw new IllegalArgumentException("ATOMIC_NONFINITE");d.writeDouble(v);}d.close();return b.toByteArray();}catch(IOException e){throw new IllegalStateException(e);}}

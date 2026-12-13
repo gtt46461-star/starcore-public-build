@@ -236,7 +236,8 @@ public final class RuntimeR27 implements AutoCloseable {
         CommitEnvelopeR30R1 envelope=new CommitEnvelopeR30R1(commitKey,claim.fence,0,preparedIdentity);
         // Immutable, no writer or service slot yet. Never start a large
         // transaction at the very end of a computation turn.
-        if(CooperativeContinuationR26.installed()&&op.startsWith("EVOLUTION_STAGING_"))
+        if(CooperativeContinuationR26.installed()
+                && (op.startsWith("EVOLUTION_STAGING_") || op.startsWith("EVOLUTION_STEP_")))
             CooperativeContinuationR26.yieldPreparedWrite();
         for(;;){
             if(w.cancelled()||Thread.currentThread().isInterrupted())throw new InterruptedException("R27_CANCELLED");

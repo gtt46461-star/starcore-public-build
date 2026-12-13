@@ -110,11 +110,11 @@ final class ChartsRepositoryR83 {
                     () -> hitTrend(db, cancel, true), EXPLORATION, SHADOW);
             case "r83_number_candles": return safe("第" + position + "位置号码K线", () -> numberCandles(ctx.draws, ctx.drawIssues, position));
             case "r83_number_line": return safe("第" + position + "位置号码轨迹", () -> numberLine(ctx.draws, ctx.drawIssues, position));
-            case "r83_omission_heat": return safe("号码遗漏热力图", () -> omissionHeat(ctx.draws));
-            case "r83_hot_cold": return safe("第" + position + "位置冷热号", () -> hotCold(ctx.draws, position));
+            case "r83_omission_heat": return safe("号码遗漏热力图", () -> omissionHeat(ctx.draws, ctx.drawIssues));
+            case "r83_hot_cold": return safe("第" + position + "位置冷热号", () -> hotCold(ctx.draws, ctx.drawIssues, position));
             case "r83_calibration": return safe("预测概率校准", () -> calibration(db, cancel));
             case "r83_brier20": return archivedPanel(db,cancel,"短期波动（滚动20期Brier）",() -> networkBrier(db,cancel),
-                    AtomicToolWorldR943.CONTEXT);
+                    AtomicToolWorldR943.CONTEXT,DrawDependencyInputCP12.SOURCE);
             default: throw new IllegalArgumentException("R31_R83_PANEL_NOT_MOUNTED:" + id);
         }
     }
@@ -185,7 +185,14 @@ final class ChartsRepositoryR83 {
                 null, cancel)) {
             while (c.moveToNext()) {
                 int[] n = new int[10];
-                for (int i = 0; i < 10; i++) n[i] = c.getInt(i + 1);
+                int mask = 0;
+                for (int i = 0; i < 10; i++) {
+                    n[i] = c.getInt(i + 1);
+                    if (c.getType(i + 1) != Cursor.FIELD_TYPE_INTEGER || n[i] < 1 || n[i] > 10
+                            || n[i] != c.getLong(i + 1) || (mask & (1 << n[i])) != 0)
+                        throw new IllegalStateException("R24_DRAW_PERMUTATION");
+                    mask |= 1 << n[i];
+                }
                 rows.add(0, n);
                 issues.add(0, c.getString(0));
             }
@@ -193,10 +200,11 @@ final class ChartsRepositoryR83 {
         return rows;
     }
 
-    private static final class ShadowSettlements {
+    static final class ShadowSettlements {
         final List<String> issues = new ArrayList<>();
         final List<Integer> hits = new ArrayList<>();
         int rejectedPairs;
+        String coverage = "";
 
         String status(List<Point> points, String empty) {
             if (rejectedPairs != 0) return "PARTIAL_SHADOW_PAIRING";
@@ -204,24 +212,50 @@ final class ChartsRepositoryR83 {
         }
 
         String scope() {
-            return "最近" + hits.size() + "次已结算影子；重复或不匹配的期数 " + rejectedPairs;
+            return coverage + "最近" + hits.size() + "次已结算影子；重复或不匹配的期数 " + rejectedPairs;
         }
     }
 
-    private static ShadowSettlements shadowSettlements(SQLiteDatabase db, CancellationSignal cancel,
+    // The denominator is the latest available draw calendar, including issues with no action.
+    // It is separate from the rolling window of matched actions.
+    private static String explorationCoverage(SQLiteDatabase db, CancellationSignal cancel) {
+        try (Cursor has=db.rawQuery("SELECT 1 FROM sqlite_master WHERE name='draws' AND type IN ('table','view')",null,cancel)) {
+            if (!has.moveToFirst()) return "无开奖日历，覆盖未知。";
+        }
+        String sql = "WITH cal AS (SELECT DISTINCT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 600) "
+                + "SELECT count(*),sum(matched) FROM (SELECT c.issue,CASE WHEN count(*)=1 AND "
+                + "o.pre_draw_frozen=1 AND o.settled=1 AND o.hit_label IN (0,1) AND e.action='EXPLORE' "
+                + "AND e.position=o.position AND e.n1=o.n1 AND e.n2=o.n2 AND e.n3=o.n3 "
+                + "AND o.actual_number BETWEEN 1 AND 10 AND o.hit_label=(o.actual_number IN(o.n1,o.n2,o.n3)) "
+                + "THEN 1 ELSE 0 END AS matched FROM cal c LEFT JOIN "+SHADOW+" o ON c.issue=o.target_issue "
+                + "LEFT JOIN "+EXPLORATION+" e ON c.issue=e.target_issue GROUP BY c.issue)";
+        try (Cursor row=db.rawQuery(sql,null,cancel)) {
+            if (!row.moveToFirst()||row.getInt(0)==0) return "开奖日历为空，覆盖未知。";
+            return "最近有效开奖日历的已结探索覆盖 "+row.getInt(1)+"/"+row.getInt(0)+"（"
+                    +pct(row.getDouble(1)/row.getInt(0))+"）。";
+        }
+    }
+
+    static ShadowSettlements shadowSettlements(SQLiteDatabase db, CancellationSignal cancel,
             boolean explorationOnly, int limit) {
         String join = explorationOnly ? " JOIN " + EXPLORATION + " e ON e.target_issue=o.target_issue" : "";
         String paired = explorationOnly
                 ? "sum(CASE WHEN e.position=o.position AND e.n1=o.n1 AND e.n2=o.n2 AND e.n3=o.n3 THEN 1 ELSE 0 END)"
                 : "count(*)";
         String action = explorationOnly ? " AND e.action='EXPLORE'" : "";
-        String sql = "SELECT o.target_issue,min(o.hit_label),count(*)," + paired + " FROM " + SHADOW + " o" + join
-                + " WHERE o.pre_draw_frozen=1 AND o.settled=1 AND o.hit_label IN (0,1)" + action
+        String sql = "SELECT o.target_issue,min(o.hit_label),count(*)," + paired
+                + ",o.actual_number,o.position,o.n1,o.n2,o.n3 FROM " + SHADOW + " o" + join
+                + " WHERE o.pre_draw_frozen=1 AND o.settled=1" + action
                 + " GROUP BY o.target_issue ORDER BY o.target_issue DESC LIMIT ?";
         ShadowSettlements result = new ShadowSettlements();
         try (Cursor cursor = db.rawQuery(sql, new String[]{Integer.toString(limit)}, cancel)) {
             while (cursor.moveToNext()) {
-                if (cursor.getInt(2) != 1 || cursor.getInt(3) != 1) {
+                int label=cursor.getInt(1),actual=cursor.getInt(4),pos=cursor.getInt(5);
+                int a=cursor.getInt(6),b=cursor.getInt(7),d=cursor.getInt(8);
+                if (cursor.getInt(2) != 1 || cursor.getInt(3) != 1 || pos<1 || pos>10
+                        || !DecisionGateEngine.b12K3(a,b,d) || actual<1 || actual>10
+                        || cursor.getType(1)!=Cursor.FIELD_TYPE_INTEGER || cursor.getLong(1)!=label
+                        || label!=(actual==a||actual==b||actual==d?1:0)) {
                     result.rejectedPairs++;
                     continue;
                 }
@@ -229,6 +263,7 @@ final class ChartsRepositoryR83 {
                 result.hits.add(cursor.getInt(1));
             }
         }
+        if (explorationOnly) result.coverage=explorationCoverage(db,cancel);
         Collections.reverse(result.issues);
         Collections.reverse(result.hits);
         return result;
@@ -280,11 +315,27 @@ final class ChartsRepositoryR83 {
                 data.status(points, "EMPTY_NEEDS_20_SETTLED"), points, null);
     }
 
+    private static boolean adjacent(List<String> issues, int index) {
+        if (index == 0) return false;
+        return TargetIssueResolver.exact(issues.get(index - 1), issues.get(index)).valid;
+    }
+
+    private static String drawWindow(List<String> issues, int start, boolean hasPosition) {
+        int gaps = 0, unknown = 0;
+        for (int i = start; i < issues.size(); i++) {
+            if (i > start && !adjacent(issues, i)) gaps++;
+            if (!TargetIssueResolver.isValid(issues.get(i))) unknown++;
+        }
+        return "有效观测 " + (issues.size() - start) + " 条，断点 " + gaps + "，期号无法核实 " + unknown
+                + (hasPosition ? "。位置来自最近有效影子记录" : "");
+    }
+
     private static Panel numberCandles(List<int[]> draws, List<String> issues, int position) {
         List<Point> points = new ArrayList<>();
         int per = Math.max(5, (draws.size() + MAX_POINTS - 1) / MAX_POINTS);
-        for (int i = 0; i < draws.size(); i += per) {
-            int end = Math.min(draws.size(), i + per), high = 0, low = 11;
+        for (int i = 0; i < draws.size();) {
+            int end = i + 1, high = 0, low = 11;
+            while (end < draws.size() && end < i + per && adjacent(issues, end)) end++;
             double sum = 0;
             for (int j = i; j < end; j++) {
                 int v = draws.get(j)[position - 1];
@@ -295,10 +346,12 @@ final class ChartsRepositoryR83 {
             int open = draws.get(i)[position - 1], close = draws.get(end - 1)[position - 1];
             points.add(new Point(issues.get(end - 1), close, low, high, end - i, issues.get(i) + "—" + issues.get(end - 1) + "：开" + open
                     + " 收" + close + " 高" + high + " 低" + low + " 均" + fmt(sum / (end - i)), open));
+            i = end;
         }
-        return new Panel(PAGE, "第" + position + "位置号码K线（每" + per + "期一根）", "CANDLE", "draws", "最近" + draws.size() + "期",
-                "号码1–10的开/收/高/低。看该位置号码区间是否偏大或偏小、波动是否收窄；它描述走势，不单独证明下一期可预测。",
-                points.isEmpty() ? "EMPTY" : "READY", points, null);
+        return new Panel(PAGE, "第" + position + "位置号码K线（每根至多" + per + "期）", "CANDLE", "draws",
+                drawWindow(issues, 0, true) + "。断点分段，取最后 " + Math.min(points.size(), MAX_POINTS) + " 根 / 共 " + points.size() + " 根",
+                "号码 1–10 的开、收、高、低仅描述已开奖数据。",
+                points.isEmpty() ? "EMPTY" : "READY", points.subList(Math.max(0, points.size() - MAX_POINTS), points.size()), null);
     }
 
     private static Panel numberLine(List<int[]> draws, List<String> issues, int position) {
@@ -306,71 +359,60 @@ final class ChartsRepositoryR83 {
         int start = Math.max(0, draws.size() - MAX_POINTS);
         for (int i = start; i < draws.size(); i++) {
             int v = draws.get(i)[position - 1];
-            points.add(new Point(issues.get(i), v, Double.NaN, Double.NaN, 1, issues.get(i) + "期第" + position + "位置开出" + v));
+            boolean gap = i > start && !adjacent(issues, i);
+            points.add(new Point(issues.get(i), v, Double.NaN, Double.NaN, 1, issues.get(i) + "期第" + position
+                    + "位置开出" + v + (gap ? "，与上一条不连续" : ""), Double.NaN, Double.NaN, null, null, gap));
         }
-        return new Panel(PAGE, "第" + position + "位置号码轨迹（最近120期）", "LINE", "draws", "最近" + points.size() + "期",
-                "当前预测所在位置的逐期开奖号码，用来对照出号是否追着热区、是否在震荡区间内。", points.isEmpty() ? "EMPTY" : "READY", points, null);
+        return new Panel(PAGE, "第" + position + "位置号码轨迹（最近120期）", "LINE", "draws", drawWindow(issues, start, true),
+                "仅连接可核实的连续期，同一浏览位置不随历史预测切换。", points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
-    private static Panel omissionHeat(List<int[]> draws) {
+    private static Panel omissionHeat(List<int[]> draws, List<String> issues) {
+        int start = Math.max(0, draws.size() - 1);
+        while (start > 0 && adjacent(issues, start)) start--;
+        int continuous = draws.size() - start;
         List<Point> points = new ArrayList<>();
         if (!draws.isEmpty()) {
             for (int position = 1; position <= 10; position++) {
                 for (int number = 1; number <= 10; number++) {
                     int miss = -1;
-                    for (int i = draws.size() - 1; i >= 0; i--) {
+                    for (int i = draws.size() - 1; i >= start; i--) {
                         if (draws.get(i)[position - 1] == number) {
                             miss = draws.size() - 1 - i;
                             break;
                         }
                     }
-                    points.add(new Point("位置" + position + "·号码" + number, miss < 0 ? Double.NaN : miss, Double.NaN, Double.NaN, draws.size(),
-                            "第" + position + "位置号码" + number + (miss < 0 ? "在窗口内未出现" : "已遗漏" + miss + "期")));
+                    points.add(new Point("位置" + position + "·号码" + number, miss < 0 ? Double.NaN : miss, Double.NaN, Double.NaN, continuous,
+                            "第" + position + "位置号码" + number + (miss < 0 ? "末段未出现，至少遗漏 " + continuous
+                                    + " 次。此前" + (start > 0 ? "有断档" : "超出窗口") + "，确切期数未知" : "已遗漏" + miss + "期")));
                 }
             }
         }
-        return new Panel(PAGE, "号码遗漏热力图（行=位置1–10，列=号码1–10）", "HEATMAP", "draws", "最近" + draws.size() + "期",
-                "颜色越亮遗漏越久。点格子看具体遗漏期数；长遗漏不代表马上会出（每期独立），用于发现异常偏离。",
+        return new Panel(PAGE, "号码遗漏热力图（行=位置1–10，列=号码1–10）", "HEATMAP", "draws", drawWindow(issues, 0, false) + "。末段 " + continuous + " 条",
+                "仅从最新观测回溯至首个断点。无确切值的格子可点看遗漏下界。",
                 points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
-    private static Panel hotCold(List<int[]> draws, int position) {
+    private static Panel hotCold(List<int[]> draws, List<String> issues, int position) {
         List<Point> points = new ArrayList<>();
         int start = Math.max(0, draws.size() - 100), n = draws.size() - start;
         if (n > 0) {
             int[] counts = new int[11];
             for (int i = start; i < draws.size(); i++) counts[draws.get(i)[position - 1]]++;
-            for (int number = 1; number <= 10; number++)
-                points.add(new Point("号码" + number, counts[number] - n / 10.0, Double.NaN, Double.NaN, n,
-                        "近" + n + "期出现" + counts[number] + "次，期望" + fmt(n / 10.0) + "次"));
+            for (int number = 1; number <= 10; number++) {
+                double[] interval = wilson(counts[number], n);
+                points.add(new Point("号码" + number, counts[number] - n / 10.0, n*(interval[0]-.10), n*(interval[1]-.10), n,
+                        "出现 " + counts[number] + " / " + n + "，期望 " + fmt(n / 10.0) + " 次，基率 10%，观测 "
+                                + pct(counts[number] / (double)n) + "，Wilson 95% 区间 "
+                                + pct(interval[0]) + "–" + pct(interval[1])));
+            }
         }
-        return new Panel(PAGE, "第" + position + "位置冷热号（近100期，相对期望次数）", "BAR", "draws", "最近" + n + "期",
-                "柱子向上=比期望多（热），向下=少（冷）。偏离在±5以内基本属于正常随机波动。", points.isEmpty() ? "EMPTY" : "READY", points, null);
+        return new Panel(PAGE, "第" + position + "位置冷热号（近100期，相对期望次数）", "BAR", "draws", drawWindow(issues, start, true),
+                "柱高是出现次数减去随机期望。区间见明细，仅供描述，不能作为出手信号。", points.isEmpty() ? "EMPTY" : "READY", points, null);
     }
 
     private static Panel calibration(SQLiteDatabase db, CancellationSignal cancel) {
-        int[] n = new int[10], hit = new int[10];
-        double[] sumP = new double[10];
-        try (Cursor c = db.rawQuery("SELECT selected_hit_p,hit_label FROM " + DbHelper.TABLE_R35_SHADOW_OBSERVATION
-                + " WHERE settled=1 AND hit_label>=0 AND selected_hit_p>0 AND selected_hit_p<=1 ORDER BY target_issue DESC LIMIT 2000", null, cancel)) {
-            while (c.moveToNext()) {
-                double p = c.getDouble(0);
-                int b = Math.min(9, (int) (p * 10));
-                n[b]++;
-                sumP[b] += p;
-                hit[b] += c.getInt(1) == 1 ? 1 : 0;
-            }
-        }
-        List<Point> points = new ArrayList<>();
-        for (int b = 0; b < 10; b++) {
-            if (n[b] == 0) continue;
-            double[] w = wilson(hit[b], n[b]);
-            double mean = sumP[b] / n[b];
-            points.add(new Point("箱" + (b + 1), hit[b] / (double) n[b], w[0], w[1], n[b],
-                    "预测概率均值" + fmt(mean) + "，实际命中" + hit[b] + "/" + n[b], Double.NaN, mean));
-        }
-        return new Panel(PAGE, "预测概率校准（对角线=说多少中多少）", "RELIABILITY", DbHelper.TABLE_R35_SHADOW_OBSERVATION, "最近2000次已结算",
-                "点在对角线下方=软件把概率说高了，不能按显示概率下注；贴近对角线才说明概率可信。", points.isEmpty() ? "EMPTY_NEEDS_SETTLED_P" : "READY", points, null);
+        return ShadowCalibrationR24.panel(db,cancel);
     }
 
     private static Panel mainlineWeight(SQLiteDatabase db, CancellationSignal cancel) {
@@ -407,25 +449,7 @@ final class ChartsRepositoryR83 {
     }
 
     private static Panel networkBrier(SQLiteDatabase db, CancellationSignal cancel) {
-        List<String> issues = new ArrayList<>();
-        List<double[]> rows = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT target_issue,network_probability,hit FROM " + AtomicToolWorldR943.CONTEXT
-                + " WHERE hit>=0 AND network_probability>=0 AND network_probability<=1 ORDER BY target_issue DESC LIMIT 139", null, cancel)) {
-            while (c.moveToNext()) {
-                issues.add(0, c.getString(0));
-                rows.add(0, new double[] {c.getDouble(1), c.getInt(2)});
-            }
-        }
-        List<Point> points = new ArrayList<>();
-        int window = 20;
-        for (int i = window - 1; i < rows.size(); i++) {
-            double brier = 0;
-            for (int j = i - window + 1; j <= i; j++) brier += Math.pow(rows.get(j)[0] - rows.get(j)[1], 2);
-            brier /= window;
-            points.add(new Point(issues.get(i), brier, Double.NaN, Double.NaN, window, "截至" + issues.get(i) + "近20期Brier " + fmt(brier) + "（随机基线0.21）"));
-        }
-        return new Panel(PAGE, "旧ABI神经预测误差（滚动20期Brier）", "LINE", AtomicToolWorldR943.CONTEXT, "最近" + rows.size() + "期已结算",
-                "仅旧AtomicToolWorld冻结K3二元概率；不混入R30十位置模型。20期为描述窗口，0.21为常数0.30参照；曲线下降不能证明自然优势或训练有效。新模型逐hash链与独立配对见R14/R15。", points.isEmpty() ? "EMPTY_NEEDS_20_SETTLED" : "READY", points, null);
+        return AtomicBrierR24.load(db,cancel);
     }
 
     private static Panel lineage(SQLiteDatabase db, CancellationSignal cancel) {
@@ -649,7 +673,7 @@ final class ChartsRepositoryR83 {
         return String.format(Locale.ROOT, "%.1f%%", 100.0 * v);
     }
 
-    private static double[] wilson(int k, int n) {
+    static double[] wilson(int k, int n) {
         if (n <= 0) return new double[] {Double.NaN, Double.NaN};
         double z = 1.96, p = k / (double) n, d = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4.0 * n * n));
         return new double[] {(c - m) / d, (c + m) / d};
