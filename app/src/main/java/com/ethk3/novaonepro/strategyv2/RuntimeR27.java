@@ -661,6 +661,7 @@ public final class RuntimeR27 implements AutoCloseable {
         List<String> policies=new ArrayList<>();
         String predicate=null,dataset=null;
         for(int i=0;i<ops.size();i++) {
+            if((i&31)==0)CooperativeContinuationR26.poll();
             ResearchWriteQueueR27.Op archive=ops.get(i);
             if(!archive.sql.startsWith(BIRTH_SELECT_R344)) continue;
             String where=archive.sql.substring(BIRTH_SELECT_R344.length());
@@ -679,6 +680,7 @@ public final class RuntimeR27 implements AutoCloseable {
             List<ResearchWriteQueueR27.Op> prepared=new ArrayList<>(ops.size());
             java.util.Set<String> seen=new java.util.HashSet<>();
             for(int i=0;i<ops.size();i++) {
+                if((i&31)==0)CooperativeContinuationR26.poll();
                 ResearchWriteQueueR27.Op op=ops.get(i);
                 if(!op.sql.startsWith(BIRTH_SELECT_R344)) { prepared.add(op); continue; }
                 ResearchWriteQueueR27.Op update=ops.get(++i);

@@ -93,20 +93,29 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private transient TypedDeliveryR24 typedDeliveryR24;
     List<ResearchStoreR30R1.Ready> directedResearch=Collections.emptyList();
     private Set<String> recordedBirthCandidates = Collections.emptySet();
-    void revalidateResearchAdmissions(android.database.sqlite.SQLiteDatabase db){
+    Set<String> admissionInputsR24(){
         Set<String> candidates = new HashSet<>();
         for (Pending candidate : pending) {
+            // An import may contain the entire cold generation. Hash each
+            // graph independently, outside any cursor or write transaction.
+            CooperativeContinuationR26.poll();
             if (BirthGateR27.candidateContract(candidate.spec).ok) candidates.add(candidate.spec.policyHash());
         }
-        recordedBirthCandidates = StoreR27.recordedPolicies(db, candidates, ctx.data.datasetHash);
+        CooperativeContinuationR26.poll();
+        return candidates;
+    }
+    void revalidateResearchAdmissions(android.database.sqlite.SQLiteDatabase db){
+        recordedBirthCandidates = StoreR27.recordedPolicies(db, admissionInputsR24(), ctx.data.datasetHash);
         typedDeliveryR24=typedTicketR24.isEmpty()?null:
                 new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
-        for(Pending p:pending)if(p.researchProposal!=null){try(android.database.Cursor c=db.rawQuery("SELECT p.state,r.source_revision,r.source_commit,r.summary_json FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.proposal_id=?",new String[]{p.researchProposal})){if(!c.moveToFirst()||!"READY".equals(c.getString(0))||ResearchInputPinR30R1.invalid(db,ctx.data.datasetHash)||ResearchInputPinR30R1.revision(db,ctx.data.datasetHash)!=c.getLong(1)||!ResearchStoreR30R1.currentSource(c.getString(2),c.getString(3))){p.state="RESEARCH_STALE";p.reason="SOURCE_OR_PROPOSAL_CHANGED_BEFORE_ORIGINAL_GATE";}}}}
+        for(Pending p:pending)if(p.researchProposal!=null){CooperativeContinuationR26.poll();try(android.database.Cursor c=db.rawQuery("SELECT p.state,r.source_revision,r.source_commit,r.summary_json FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.proposal_id=?",new String[]{p.researchProposal})){if(!c.moveToFirst()||!"READY".equals(c.getString(0))||ResearchInputPinR30R1.invalid(db,ctx.data.datasetHash)||ResearchInputPinR30R1.revision(db,ctx.data.datasetHash)!=c.getLong(1)||!ResearchStoreR30R1.currentSource(c.getString(2),c.getString(3))){p.state="RESEARCH_STALE";p.reason="SOURCE_OR_PROPOSAL_CHANGED_BEFORE_ORIGINAL_GATE";}}}}
     void stageResearchHypotheses(ResearchWriteQueueR27.Batch b,long now){
         if(researchContext==null)return;
         researchContext.appendBudgetReceipt(b,generation,ctx.data.ordinals[ctx.split.selectFrom],ctx.data.ordinals[ctx.split.selectTo-1]);
-        for(Pending p:pending)if(p.researchProposal==null)
+        for(Pending p:pending)if(p.researchProposal==null){
+            CooperativeContinuationR26.poll();
             p.researchProposal=researchContext.stageBoundR31(b,p.spec,ctx,creation.sliceCostUnits,now);
+        }
         if(!typedDraftR24.isEmpty()){
             typedTicketR24=researchContext.stageTransfersR24(b,generation,pending);
             if(typedTicketR24.isEmpty()){
@@ -289,6 +298,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(learned!=null){births.add(learned);rest--;}
         Set<String> lawPeers = new HashSet<>(recordedBirthCandidates);
         for (PolicySpecR27 s : births) if (s != null) {
+            CooperativeContinuationR26.poll();
             try { lawPeers.add(s.policyHash()); }
             catch (RuntimeException invalid) { if (BirthGateR27.candidateContract(s).ok) throw invalid; }
         }
@@ -530,6 +540,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         List<String> children=new ArrayList<>(bornThisGeneration.size());
         Set<String> parents=new java.util.TreeSet<>();
         for(Pending child:bornThisGeneration){
+            CooperativeContinuationR26.poll();
             children.add(child.spec.policyHash());
             if(child.spec.meta!=null)parents.addAll(child.spec.meta.parents);
         }
@@ -692,6 +703,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         List<SuccessiveHalvingR27.Candidate> cands = new ArrayList<>();
         Map<String, Pending> byHash = new HashMap<>(); retiredReleasedBytesR31 = 0; retiredReleasedR31 = 0; researchPairedGainR31 = 0;
         for (Pending p : pending) if (p.state.equals("BORN")) {
+            CooperativeContinuationR26.poll();
             if(induction.retired(p.spec)){
                 p.reason=induction.reason();
                 sink.policy(p.spec,"RETIRED",p.reason,generation,ctx.data.datasetHash);
@@ -716,6 +728,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
         }
         for (SuccessiveHalvingR27.Candidate c : r.survivors) {
+            CooperativeContinuationR26.poll();
             Pending p = byHash.get(c.spec.policyHash());
             Member m = new Member(); m.spec = c.spec; m.tau = c.temperature; m.trace = c.trace; m.sig = p.sig; m.island = island(c.spec);
             refresh(m);

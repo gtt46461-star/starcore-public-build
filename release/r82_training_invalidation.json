@@ -4470,20 +4470,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "39e6092f9a03aab5791874a77e65b4c9c05a32aa530a6b096010c6031fa70f17",
+      "after_sha256": "8a860e4602e07378ec2af99c30db62306f556b56e05903bb0bb24616b6dd6a54",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b68b47348926104450d5315b18d45f71eecf4d3e3f2d843dea71293454e29a63",
+      "after_sha256": "61118534785b532b9eff2de5faa92a1b04736d44c899c7083eecf6550797827a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
       "reviewer": "Codex REV24"
     },
     {
@@ -4497,12 +4497,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d75296dbb5c15048272fae5ec9e515a84c4d657581fd86fef9b6ddd945cf3d19",
+      "after_sha256": "9fbeefec903d8893141775ab751c9565b3ab911b2905a0b59b4a86e22e82a6a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "Authenticate retention clear triggers, prove each unchanged or nonempty bound payload, and recheck live triggers during atomic R27 publication. Preserve overlapping or changed archive guards and original rows.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7008,11 +7008,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e8dad515fe0c06d532d2727e9bd88251b131153507f7d2e4c0feb94a37d4d5a8",
+      "after_sha256": "8e6ebedd0b5b6ffeda334a5f9091693e82d9265eee0318ec75c12d2fd51b2e69",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
       "reviewer": "Codex REV24"
     },
     {
@@ -12095,7 +12095,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "86b0c8c5ed39a56aee734701feb31bd12c370605072617c5b345afe64da0d9e1",
+  "reviewed_input_provenance_sha256": "8562f1929069c385a21abf234b09d7c6a9a1819b2cc1ae03d0bffabc37fa0311",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

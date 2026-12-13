@@ -132,6 +132,7 @@ public final class EvolutionEvaluationR24 {
             d.writeInt(0x52325231);d.writeDouble(r.tau);d.writeLong(r.millis);
             d.writeInt(t.from);d.writeInt(t.to);d.writeInt(t.position);d.writeInt(t.act.length);
             for(int i=t.from;i<t.to;i++){
+                if((i&63)==0)CooperativeContinuationR26.poll();
                 d.writeBoolean(t.skipped[i]);if(t.skipped[i])continue;
                 d.writeBoolean(t.act[i]);d.writeByte(t.hit[i]);
                 for(int k=0;k<3;k++)d.writeByte(t.k3[i*3+k]);
@@ -150,6 +151,7 @@ public final class EvolutionEvaluationR24 {
                     &&d.readInt()==from&&d.readInt()==to&&d.readInt()==pos&&d.readInt()==size,"REPLAY_DOMAIN");
             ReplayEvaluatorR27.Trace t=new ReplayEvaluatorR27.Trace(size,from,to,pos,tau);
             for(int i=from;i<to;i++){
+                if((i&63)==0)CooperativeContinuationR26.poll();
                 if(d.readBoolean())continue;
                 t.skipped[i]=false;t.act[i]=d.readBoolean();t.hit[i]=d.readByte();
                 int last=-1;
@@ -175,10 +177,16 @@ public final class EvolutionEvaluationR24 {
         if(proof==null)return null;
         Entry warm=memory.entries.get(key);
         if(warm!=null&&warm.proof.equals(proof))return warm;
+        final byte[] encoded;
         try(Cursor row=db.rawQuery("SELECT value FROM "+TABLE+" WHERE scope=? AND program=? AND proof=?",
                 new String[]{scope,key,proof})){
             require(row.moveToFirst(),"LOST_ORIGINAL");
-            byte[] encoded=row.getBlob(0);
+            encoded=row.getBlob(0);
+        }
+        // Never park on a retained SQLite cursor. The immutable copy and
+        // its digest remain bound to the exact program and owner.
+        try{
+            CooperativeContinuationR26.poll();
             require(proof.equals(hash(scope,key,HashingSU1.bytes(encoded))),"DIGEST");
             Object v=phase==3?decodeGate(encoded):decodeReplay(encoded,size,from,to,position);
             Entry restored=new Entry(scope,key,encoded,v);
