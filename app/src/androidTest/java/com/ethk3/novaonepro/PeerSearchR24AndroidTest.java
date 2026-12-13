@@ -62,6 +62,99 @@ public final class PeerSearchR24AndroidTest {
                     new Object[]{member.key.substring(10),issue,original,first,second,third,hit,label,settled,at,h("pit"+issue)});
         }
     }
+    static void actionTables(SQLiteDatabase db,Source s,Source other){
+        // Replace only the three small stubs from this disposable in-memory fixture.
+        for(String table:List.of("research_action_v2","research_finding_v2",ResearchTaskQueueR967.TABLE))
+            db.execSQL("DROP TABLE "+table);
+        db.execSQL("ALTER TABLE research_cp4_frozen_lifetime ADD COLUMN candidate_key TEXT");
+        for(Source member:new Source[]{s,other})db.execSQL("INSERT INTO research_cp4_frozen_lifetime"
+                +"(lifetime_id,first_issue,last_issue,candidate_key) VALUES(?,?,?,?)",
+                new Object[]{member.life,issue(-1),issue(3001),member.key});
+        db.execSQL("CREATE TABLE IF NOT EXISTS research_family_creation_cp12(action_id TEXT PRIMARY KEY)");
+        db.execSQL("CREATE TRIGGER cp8_revision_r958_frozen_predraw_update AFTER UPDATE ON "+PREDRAW
+                +" BEGIN INSERT OR REPLACE INTO "+REV+"(source_table,source_rowid) VALUES('"+PREDRAW+"',NEW.rowid); END");
+        FindingWorkR24AndroidTest.actionSchema(db);
+    }
+    static Finding fusion(SQLiteDatabase db,Source s,Source other){
+        Scan scan=commitPage(db,s,load(db,s));assertTrue(scan.done);
+        Peer peer=evaluate(db,s,new Member(other.life,other.key),scan,Collections.emptyMap(),LIMIT).selected;
+        assertNotNull(peer);peer.chain=scan.chain;
+        Finding f=FindingWorkR24AndroidTest.finding(s,"CALIBRATION_ERROR",issue(1),100);
+        f.type="FUSION";f.operator="FIXED_TWO_EXPERT_MIX";f.reason="FORMAL_COMPLEMENTARY_PEER";
+        f.witness=peer.witness(s);f.json=StrictCanonicalJson.writeContext(Map.of("paired_witness_r24",f.witness));
+        f.evidence=h(f.json);
+        return finishProposal(s,f,peer.parent,peer.parentHash,"",List.of(
+                expert(s.freezeHash,s.modelHash,s.manifestHash,s.position),
+                expert(peer.freezeHash,peer.modelHash,peer.manifestHash,s.position)));
+    }
+    @Test public void onlyTheOriginalPairCanDriveTheClaimedCompiler(){
+        PeerFixtureR24 left=new PeerFixtureR24(false),right=new PeerFixtureR24(true);
+        Source s=source(left,0),other=source(right,1);
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            tx(db,()->{
+                schema(db,left,right);actionTables(db,s,other);
+                observations(db,s,1,100,true);observations(db,other,1,100,false);begin(db,s,1);
+            });
+            Finding f=fusion(db,s,other);
+            tx(db,()->commitFinding(db,s,f));
+            assertEquals(1L,count(db,FindingWorkR24.CHARGE));
+            ResearchTaskQueueR967.Lease[] claim=new ResearchTaskQueueR967.Lease[1];
+            tx(db,()->claim[0]=ResearchTaskQueueR967.claimEvolutionR24(db,System.currentTimeMillis()));
+            assertNotNull(claim[0]);assertEquals(f.actionId,claim[0].authorityRef);
+            MutationGraphCP12.Proposal proposal=PeerFixtureR24.propose(db,claim[0],left,right);
+            assertNotNull(proposal.reason,proposal.ast);
+            assertEquals(CandidateAstR952.Family.ENSEMBLE,proposal.ast.family);
+            assertNotEquals(left.ast.structuralHash,proposal.ast.structuralHash);
+            assertNotEquals(right.ast.structuralHash,proposal.ast.structuralHash);
+            String original=proposal.ast.structuralHash;
+            tx(db,()->{
+                observations(db,s,102,102,true);observations(db,other,102,102,false);
+                db.execSQL("UPDATE "+PREDRAW+" SET proof_error='LATE' WHERE target_issue=?",new Object[]{issue(102)});
+                requireFusionR24(db,f.actionId,f.proposal);
+            });
+            assertEquals(original,PeerFixtureR24.propose(db,claim[0],left,right).ast.structuralHash);
+            Map<String,Object> exchanged=StrictCanonicalJson.readContextObject(f.proposal);
+            exchanged=new TreeMap<>(exchanged);
+            exchanged.put("experts",List.of(expert(other.freezeHash,other.modelHash,other.manifestHash,1),
+                    expert(s.freezeHash,s.modelHash,s.manifestHash,1)));
+            try{validate(db,exchanged,f.witness);fail("swapped teachers");}
+            catch(Withdrawn expected){assertEquals("R24_PEER_EXPERT_BINDING",expected.getMessage());}
+            db.beginTransaction();
+            try{
+                db.execSQL("UPDATE "+ResearchLifecycleR932.TABLE+" SET state='REVOKED' WHERE candidate_key=?",
+                        new Object[]{other.key});
+                try{requireFusionR24(db,f.actionId,f.proposal);fail("revoked peer");}
+                catch(Withdrawn expected){assertEquals("R24_PEER_LIFETIME_CHANGED",expected.getMessage());}
+            }finally{db.endTransaction();}
+            tx(db,()->db.execSQL("UPDATE "+PREDRAW+" SET hit=1-hit WHERE target_issue=? AND candidate_id=?",
+                    new Object[]{issue(87),other.key.substring(10)}));
+            try{PeerFixtureR24.propose(db,claim[0],left,right);fail("corrected label");}
+            catch(Withdrawn expected){assertEquals("R24_PEER_PAIRS_CHANGED",expected.getMessage());}
+            assertEquals(2L,count(db,"r952_candidate"));assertEquals(0L,count(db,"research_action_proposal_cp12"));
+        }
+    }
+    @Test public void delayedPeerWithdrawalCannotSpendAnotherDayOrLoop(){
+        PeerFixtureR24 left=new PeerFixtureR24(false),right=new PeerFixtureR24(true);
+        Source s=source(left,0),other=source(right,1);
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            tx(db,()->{
+                schema(db,left,right);actionTables(db,s,other);
+                observations(db,s,1,100,true);observations(db,other,1,100,false);begin(db,s,1);
+                for(int k=0;k<4;k++)commitFinding(db,s,
+                        FindingWorkR24AndroidTest.finding(s,"LOSS_STREAK",issue(25+k),100));
+            });
+            Finding f=fusion(db,s,other);
+            tx(db,()->commitFinding(db,s,f));
+            assertEquals(1L,count(db,FindingWorkR24.DEBT+" WHERE state='WAIT'"));
+            tx(db,()->{
+                db.execSQL("UPDATE r952_candidate SET state='RETIRED' WHERE candidate_id=?",new Object[]{other.parent});
+                assertTrue(FindingWorkR24.resume(db,f.actionId,issue(1450),s,"",911));
+                assertFalse(FindingWorkR24.resume(db,f.actionId,issue(1451),s,"",912));
+            });
+            assertEquals(1L,count(db,FindingWorkR24.DEBT+" WHERE state='QUARANTINE' AND reason='R24_PEER_LIFETIME_CHANGED'"));
+            assertEquals(4L,count(db,FindingWorkR24.CHARGE));assertEquals(4L,count(db,"research_action_v2"));
+        }
+    }
     static void shortPeers(SQLiteDatabase db,int exclusive,int max){
         for(int i=1;i<=max;i++){
             if(i==exclusive)continue;

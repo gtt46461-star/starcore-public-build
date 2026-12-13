@@ -699,11 +699,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "800788cab1765ffc344dc8a142b322b72c202191e3c8048bd13c30faa96b8542",
+      "after_sha256": "856c407bddbe04a2c4e4b3b08457660c18455eab7946fe02c499adf6d1b58071",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FindingWorkR24.java",
-      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "rationale": "REV24 W07 Validate both lifetimes and exact paired revision vectors before expert proposals and deferred action release",
       "reviewer": "Codex REV24"
     },
     {
@@ -1140,11 +1140,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e1779ea820bcc6f60a47457ec14c591081ecca8762df840b3a4f16cbef48b87",
+      "after_sha256": "957a3dca9a9d83c6e6090be91bdaeb34a7542b56d5059523b572420072ac2464",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PeerSearchR24.java",
-      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "rationale": "REV24 W07 Validate both lifetimes and exact paired revision vectors before expert proposals and deferred action release",
       "reviewer": "Codex REV24"
     },
     {
@@ -1626,11 +1626,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd42adabceb53410f0b3e09c8b7623df639fcf5326dac687f4653eff2577aee7",
+      "after_sha256": "3a0f1d534bd0a6ef89a287d0174972bd413f65cddcd3c3c9975d3f12edaa81d1",
       "before_role": "NUMERIC",
       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
-      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "rationale": "REV24 W07 Validate both lifetimes and exact paired revision vectors before expert proposals and deferred action release",
       "reviewer": "Codex REV24"
     },
     {
@@ -2706,11 +2706,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd45edde1fe39cba6bb081b8fbfc579bd7991eda63c91dd6ed5412fd624675c5",
+      "after_sha256": "9e77fa50d0c2ef4a4af13bd82ef2ea95337abb04bdb70e39d79b8f9fb318d9ea",
       "before_role": "NUMERIC",
       "before_sha256": "582615ddc093a226a55057c4a14a3a1f80143b24e3f8f38fc94c835c0536c5a7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
-      "rationale": "REV24 W06 Register the R31 drain through the runtime migration turn, resolve family dependencies and filter before claiming evolution",
+      "rationale": "REV24 W07 Validate both lifetimes and exact paired revision vectors before expert proposals and deferred action release",
       "reviewer": "Codex REV24"
     },
     {
@@ -11531,7 +11531,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4992738b7a1a12d06bd16823aa61345d64727ae8a0a38b84c34646de7cea0b88",
+  "reviewed_input_provenance_sha256": "134ef8098636a4c2b0ce7afbe174875a18c1dd3dcd6d94f76d8d5422f8ad5cc5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

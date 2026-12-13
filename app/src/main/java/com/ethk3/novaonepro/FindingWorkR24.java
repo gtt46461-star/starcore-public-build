@@ -233,7 +233,9 @@ final class FindingWorkR24 {
                         &&f.evidence.equals(p.get("evidence_hash"))&&f.id.equals(p.get("finding_id"))
                         &&s.issue.equals(p.get("source_issue"))&&s.life.equals(p.get("parent_lifetime")),"DEBT_BINDING");
                 f.operator=(String)p.get("operator");f.type=(String)p.get("action_type");
-                activate(db,s,f,today,now);state="RELEASED";why="ORIGINAL_TASK_ENQUEUED";
+                // Peer validation is the first operation in insertAction, before the first write.
+                try{activate(db,s,f,today,now);state="RELEASED";why="ORIGINAL_TASK_ENQUEUED";}
+                catch(PeerSearchR24.Withdrawn invalid){state="QUARANTINE";why=invalid.getMessage();}
             }
         }
         db.execSQL("UPDATE "+DEBT+" SET state=?,next_day=?,changed_at=?,reason=? WHERE action=? AND state='WAIT'",

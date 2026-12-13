@@ -30,6 +30,9 @@ public final class FindingWorkR24AndroidTest {
         db.execSQL("CREATE TABLE research_cp4_window_binding(window_id TEXT PRIMARY KEY,lifetime_id)");
         db.execSQL("CREATE TABLE research_fixed_pair_r932(window_id TEXT,target_issue TEXT,candidate_hash TEXT,position INTEGER)");
         db.execSQL("CREATE TABLE research_fixed_window_r932(window_id TEXT PRIMARY KEY,structural_hash TEXT)");
+        actionSchema(db);
+    }
+    static void actionSchema(SQLiteDatabase db){
         db.execSQL("CREATE TABLE r952_knowledge(knowledge_hash TEXT PRIMARY KEY,target_issue,candidate_id,kind,"
                 +"payload_hash,created_at,payload,payload_format)");
         try{

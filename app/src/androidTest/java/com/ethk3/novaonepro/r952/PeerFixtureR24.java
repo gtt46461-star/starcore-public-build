@@ -8,6 +8,16 @@ import static org.junit.Assert.*;
 /** Two original registry records and the production V3 compiler and trainer.
  * Ages, calendar and outcomes below are strictly engineering controls. */
 public final class PeerFixtureR24 {
+    public final AtomSpecCP4 spec;
+    public static MutationGraphCP12.Proposal propose(android.database.sqlite.SQLiteDatabase db,
+            ResearchTaskQueueR967.Lease lease,PeerFixtureR24 a,PeerFixtureR24 b){
+        EvolutionControllerR952.Action row=EvolutionControllerR952.readAction(db,lease);
+        assertEquals(a.learner,row.parent);assertEquals(b.learner,row.secondary);
+        assertEquals(2,row.experts.size());
+        assertEquals(a.structure,row.experts.get(0).freezeHash);assertEquals(b.structure,row.experts.get(1).freezeHash);
+        return MutationGraphCP12.propose(a.ast,b.ast,row.id,row.operator,List.of(a.spec,b.spec),
+                Set.of(a.ast.structuralHash,b.ast.structuralHash),row.experts,null,Long.MAX_VALUE,row.trainStd,row.preferredNodes);
+    }
     public final CandidateAstR952 ast;
     public final CandidateCompilerR952.Model model;
     public final String id,key,learner,structure;
@@ -31,7 +41,7 @@ public final class PeerFixtureR24 {
         AtomSpecCP4 a=AtomSpecCP4.fromAssetLine(entropy?
                 "{\"atomId\":\"ATOM2-64390fcb8ba8f546b5a7000a\",\"minimumHistory\":20,\"missingPolicy\":\"INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO\",\"outputType\":\"SCALAR\",\"spec\":{\"context\":\"PIT_DRAW\",\"family\":\"ENTROPY\",\"params\":{\"window\":20},\"position\":1,\"regime\":\"ALL\",\"transform\":\"IDENTITY\",\"version\":\"CP2\"},\"specHash\":\"64390fcb8ba8f546b5a7000a111bb5c09b326bdfcd60b4ec5853f26ceb521c61\",\"state\":\"DISCOVERED\"}":
                 "{\"atomId\":\"ATOM2-369a14f5b25923bda2393374\",\"minimumHistory\":20,\"missingPolicy\":\"INSUFFICIENT_HISTORY; NEVER_DEFAULT_ZERO\",\"outputType\":\"SCALAR\",\"spec\":{\"context\":\"PIT_DRAW\",\"family\":\"FREQUENCY\",\"params\":{\"digit\":1,\"window\":20},\"position\":1,\"regime\":\"ALL\",\"transform\":\"IDENTITY\",\"version\":\"CP2\"},\"specHash\":\"369a14f5b25923bda2393374b566a544ad54c58d44b7a3e61e051b41a03d08fb\",\"state\":\"DISCOVERED\"}");
-        ast=linear(a).ast;
+        spec=a;ast=linear(a).ast;
         List<DevelopmentTrainerCP9.Row> rows=new ArrayList<>();
         int[] digits=new int[441];Random rng=new Random(9481);
         for(int i=0;i<digits.length;i++)digits[i]=1+rng.nextInt(10);

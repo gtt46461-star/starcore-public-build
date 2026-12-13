@@ -106,7 +106,7 @@ final class PeerSearchR24 {
             parent=p==null?"":p.parent;loss=p==null?2:p.jointMiss;
             proof=h("PEER_VERDICT_R24|"+scan.id+'|'+scan.cut+'|'+m.life+'|'+m.key+'|'+reason+'|'+n+'|'+input+'|'
                     +(p==null?"":parent+'|'+p.freezeHash+'|'+p.parentHash+'|'+p.modelHash+'|'+p.manifestHash+'|'
-                        +Double.toHexString(loss)+'|'+Double.toHexString(p.corr)+'|'+Double.toHexString(p.overlap)));
+                        +p.versions+'|'+Double.toHexString(loss)+'|'+Double.toHexString(p.corr)+'|'+Double.toHexString(p.overlap)));
             if(p!=null){p.key=m.key;p.life=m.life;p.proof=proof;p.aligned=input;p.cut=scan.cut;p.job=scan.id;}
         }
     }
@@ -220,6 +220,28 @@ final class PeerSearchR24 {
         if(out.why.isEmpty()&&out.data.size()<REQUIRED)out.why="INSUFFICIENT_COMMON_TARGETS";
         return out;
     }
+    // Recompute the precise version vector on each hand-off. A correction
+    // on a different issue must neither invalidate this pair nor extend it.
+    // CP8 predraw generations may be zero on unmodified pre-migration rows.
+    static String versions(SQLiteDatabase db,String life,String key,String peer,String peerKey,int pos,String issue,long cut){
+        String sql="SELECT count(*),group_concat(v,'|') FROM (SELECT a.target_issue||':'||ra.generation||':'"
+                +"||rb.generation||':'||ifnull(rpa.generation,0)||':'||ifnull(rpb.generation,0) v "
+                +"FROM "+OBS+" a JOIN "+OBS+" b ON a.target_issue=b.target_issue AND a.position=b.position"
+                +" AND a.actual_digit=b.actual_digit AND a.settlement_hash=b.settlement_hash"
+                +version("a")+version("b")+original("a")+original("b")
+                +" LEFT JOIN "+REV+" rpa ON rpa.source_table='"+PREDRAW+"' AND rpa.source_rowid=pa.rowid"
+                +" LEFT JOIN "+REV+" rpb ON rpb.source_table='"+PREDRAW+"' AND rpb.source_rowid=pb.rowid"
+                +" WHERE a.lifetime_id=? AND a.candidate_key=? AND b.lifetime_id=? AND b.candidate_key=?"
+                +" AND a.position=? AND a.target_issue<=? AND ra.generation<=? AND rb.generation<=?"
+                +" AND pa.record_hash=a.source_hash AND pb.record_hash=b.source_hash"
+                +" AND pa.label_hash=a.label_hash AND pb.label_hash=b.label_hash"
+                +" AND pa.settled=1 AND pb.settled=1 AND pa.proof_error='' AND pb.proof_error=''"
+                +" AND ifnull(rpa.generation,0)<=? AND ifnull(rpb.generation,0)<=?"
+                +" ORDER BY a.target_issue DESC LIMIT "+REQUIRED+")";
+        try(Cursor c=db.rawQuery(sql,new String[]{life,key,peer,peerKey,""+pos,issue,""+cut,""+cut,""+cut,""+cut})){
+            return c.moveToFirst()&&c.getInt(0)==REQUIRED?h("R24_PAIR_V1|"+c.getString(1)):null;
+        }
+    }
     static Trial evaluate(SQLiteDatabase db,Source s,Member m,Scan scan,Map<String,Integer> regimes,long deadline){
         check(deadline);
         String identity=h(m.life+'|'+m.key);
@@ -251,6 +273,8 @@ final class PeerSearchR24 {
         Map<String,Integer> other=frozenRegimesR81(db,m.life,s.issue,REQUIRED,peer.freezeHash,deadline);
         Paired both=pairs(db,s,m,scan,regimes,other,deadline);
         if(!both.why.isEmpty())return new Trial(scan,m,both.why,both.data.size(),both.root,null);
+        peer.versions=versions(db,s.life,s.key,m.life,m.key,s.position,s.issue,scan.cut);
+        if(peer.versions==null)return new Trial(scan,m,"PAIR_VERSIONS_CHANGED",both.data.size(),both.root,null);
         peer.metrics=PairedDiversityMetricsR81.compute(both.data,new HashSet<>(s.ast.graphSpec.manifest.atomSpecHashes),
                 new HashSet<>(frozen.ast.graphSpec.manifest.atomSpecHashes));
         peer.n=peer.metrics.n;peer.corr=peer.metrics.residualCorrelation;
@@ -319,25 +343,89 @@ final class PeerSearchR24 {
         if(!"1".equals(read(db,"SELECT changes()")))throw new IllegalStateException("R24_CHANGED_PEER");
         return true;
     }
+    static final class Withdrawn extends IllegalStateException {
+        Withdrawn(String reason){super("R24_PEER_"+reason);}
+    }
+    static boolean originalBound(SQLiteDatabase db,String key,String life,String learner,String hash,String model,
+                                 String manifest,String structure,int position,String through){
+        if(key==null||!key.startsWith("algorithm:")||!eligible(db,key,learner,structure))return false;
+        if(!"1".equals(read(db,"SELECT 1 FROM research_cp4_frozen_lifetime l JOIN "+ResearchEvaluationRunR967.ALL+
+                " f ON l.candidate_key='algorithm:'||f.candidate_id WHERE l.lifetime_id=? AND l.candidate_key=?"
+                +" AND f.learner_id=? AND f.structural_hash=? AND f.model_hash=? AND f.trained_until_issue<?"
+                +" AND f.created_issue<=? AND l.first_issue<=? AND l.last_issue>=?",
+                life,key,learner,hash,model,through,through,through,through)))return false;
+        if(db.inTransaction())return true; // no deserialization in the writer
+        FrozenCandidateAdapterR958.Frozen f=FrozenCandidateAdapterR958.load(db,key.substring(10));
+        return f!=null&&structure.equals(f.ast.structuralHash)&&position==f.ast.position&&f.ast.formatVersion==3
+                &&hash.equals(f.structure)&&model.equals(f.modelHash)&&manifest.equals(FeatureManifestR952.forAst(f.ast).hash);
+    }
+    static String field(Map<String,Object> m,String k){
+        Object v=m.get(k);
+        if(!(v instanceof String)||((String)v).isEmpty())throw new Withdrawn("MISSING_"+k);
+        return (String)v;
+    }
+    static long number(Map<String,Object> m,String k){
+        Object v=m.get(k);
+        if(!(v instanceof Number)||!String.valueOf(((Number)v).longValue()).equals(v.toString()))
+            throw new Withdrawn("MISSING_"+k);
+        return ((Number)v).longValue();
+    }
+    @SuppressWarnings("unchecked")
+    static void authorize(SQLiteDatabase db,String id,String json){
+        Map<String,Object> proposal=StrictCanonicalJson.readContextObject(json);
+        Object raw=proposal.get("paired_witness_r24");
+        if(!(raw instanceof Map))throw new Withdrawn("UNBOUND_ACTION");
+        Map<String,Object> w=(Map<String,Object>)raw;
+        String source=field(w,"source"),life=field(w,"primary_lifetime"),issue=field(w,"through");
+        if(!"1".equals(read(db,"SELECT 1 FROM "+FindingWorkR24.CHARGE+" WHERE action=? AND life=? AND source=?"
+                        +" AND issue=? AND protocol=?",id,life,source,issue,h(json))))
+            throw new Withdrawn("ACTION_BINDING");
+        validate(db,proposal,w);
+    }
+    static void validate(SQLiteDatabase db,Map<String,Object> p,Map<String,Object> w){
+        int pos=Math.toIntExact(number(w,"position"));long cut=number(w,"cut");
+        String source=field(w,"source"),issue=field(w,"through"),life=field(w,"primary_lifetime"),
+                other=field(w,"secondary_lifetime"),key=field(w,"primary_key"),peer=field(w,"secondary_key"),
+                left=field(w,"primary_learner"),right=field(w,"secondary_learner"),
+                a=field(w,"primary_freeze"),b=field(w,"secondary_freeze"),
+                x=field(w,"primary_model"),y=field(w,"secondary_model"),
+                u=field(w,"primary_manifest"),v=field(w,"secondary_manifest");
+        if(life.equals(other)||key.equals(peer)||left.equals(right)||a.equals(b)||x.equals(y)
+                ||pos<1||pos>10||number(w,"n")!=REQUIRED||!"FUSION".equals(p.get("action_type"))
+                ||!"FIXED_TWO_EXPERT_MIX".equals(p.get("operator"))||!life.equals(p.get("parent_lifetime"))
+                ||!left.equals(p.get("parent_id"))||!right.equals(p.get("secondary_id"))||!issue.equals(p.get("source_issue"))
+                ||!StrictCanonicalJson.writeContext(Arrays.asList(expert(a,x,u,pos),expert(b,y,v,pos)))
+                        .equals(StrictCanonicalJson.writeContext(p.get("experts"))))
+            throw new Withdrawn("EXPERT_BINDING");
+        if(!"1".equals(read(db,"SELECT 1 FROM "+JOBS+" j JOIN "+TRIAL+" t ON j.job=t.job"
+                +" AND j.best_proof=t.proof AND t.candidate=j.best_key AND j.best_life=t.life AND t.learner=j.best_parent"
+                +" WHERE j.job=? AND j.source=? AND j.receipt=? AND j.life=? AND j.through_issue=? AND j.position=?"
+                +" AND j.cut=? AND j.chain=? AND j.best_proof=? AND j.state='COMPLETE'"
+                +" AND t.life=? AND t.candidate=? AND t.learner=? AND t.n=100 AND t.input_root=? AND t.reason='QUALIFIED_PEER'"
+                +" AND NOT EXISTS (SELECT 1 FROM r24_peer_withdrawal r WHERE r.job=j.job AND r.proof=t.proof)",
+                field(w,"scan"),source,field(w,"source_receipt"),life,issue,""+pos,""+cut,field(w,"roster_root"),
+                field(w,"proof"),other,peer,right,field(w,"aligned"))))throw new Withdrawn("ROSTER_CHANGED");
+        if(!originalBound(db,key,life,left,a,x,u,field(p,"parent_hash"),pos,issue)
+                ||!originalBound(db,peer,other,right,b,y,v,field(p,"secondary_hash"),pos,issue))
+            throw new Withdrawn("LIFETIME_CHANGED");
+        if(!field(w,"version_root").equals(versions(db,life,key,other,peer,pos,issue,cut)))
+            throw new Withdrawn("PAIRS_CHANGED");
+    }
     @SuppressWarnings("unchecked")
     static void requireWitness(SQLiteDatabase db,Source s,Finding f){
         Map<String,Object> proposal=StrictCanonicalJson.readContextObject(f.proposal);
         Object raw=proposal.get("paired_witness_r24");
         if(!(raw instanceof Map))throw new IllegalStateException("R24_PEER_WITNESS_MISSING");
         Map<String,Object> w=(Map<String,Object>)raw;
-        Scan scan=load(db,s);
-        if(scan==null||!scan.done||scan.bestProof.isEmpty()||!scan.bestProof.equals(w.get("proof"))
-                ||!scan.id.equals(w.get("scan"))||!scan.chain.equals(w.get("roster_root"))
-                ||!scan.bestLife.equals(w.get("secondary_lifetime"))||!scan.bestKey.equals(w.get("secondary_key"))
-                ||!scan.bestParent.equals(w.get("secondary_learner"))||!scan.bestParent.equals(proposal.get("secondary_id"))
-                ||!s.hash.equals(w.get("source"))||!s.life.equals(w.get("primary_lifetime"))
+        validate(db,proposal,w);
+        if(!s.key.equals(w.get("primary_key"))||!s.fingerprint.equals(w.get("source_receipt")))
+            throw new Withdrawn("SOURCE_CHANGED");
+        // validate() binds the recorded search row, including its actual commit.
+        // A later APK must not silently re-run an older deferred choice on today's roster.
+        if(!s.hash.equals(w.get("source"))||!s.life.equals(w.get("primary_lifetime"))
                 ||!s.parent.equals(w.get("primary_learner"))||!s.parentHash.equals(proposal.get("parent_hash"))
                 ||!s.freezeHash.equals(w.get("primary_freeze"))||!s.modelHash.equals(w.get("primary_model"))
                 ||!s.manifestHash.equals(w.get("primary_manifest"))||!s.issue.equals(w.get("through"))
-                ||!eligible(db,s.key,s.parent,s.parentHash)
-                ||!eligible(db,scan.bestKey,scan.bestParent,(String)proposal.get("secondary_hash"))
-                ||!scan.bestProof.equals(read(db,"SELECT proof FROM "+TRIAL+" WHERE job=? AND life=? AND candidate=? "
-                        +" AND n=100 AND input_root=? AND reason='QUALIFIED_PEER'",scan.id,scan.bestLife,scan.bestKey,
-                        (String)w.get("aligned"))))throw new IllegalStateException("R24_PEER_WITNESS_CHANGED");
+                ||s.position!=number(w,"position"))throw new Withdrawn("WITNESS_CHANGED");
     }
 }
