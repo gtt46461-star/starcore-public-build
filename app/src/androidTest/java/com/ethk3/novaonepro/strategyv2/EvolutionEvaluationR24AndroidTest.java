@@ -1,0 +1,136 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import java.io.File;
+import java.util.*;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.EvolutionEvaluationR24.*;
+import static com.ethk3.novaonepro.strategyv2.EvolutionPublicationStoreR31.CursorState;
+import static com.ethk3.novaonepro.strategyv2.ResearchDutyR24AndroidTest.value;
+import static com.ethk3.novaonepro.strategyv2.AtomLedgerR24AndroidTest.apply;
+
+@RunWith(AndroidJUnit4.class)
+public final class EvolutionEvaluationR24AndroidTest {
+    static final String LOOP="evo-page-controlled";
+    static PolicySpecR27 program(int pos){
+        return new PolicySpecR27(PolicyAstR27.leaf("freq",pos,32),pos,PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,
+                new PolicySpecR27.Meta("I01","GENERATE",Collections.singletonList(StatsR27.sha256("parent"+pos)),0,pos,"fixed probe"));
+    }
+    static ReplayDatasetR27 schema(SQLiteDatabase db)throws Exception{
+        ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,800,false);
+        install(db);
+        for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_evolution_cursor("))db.execSQL(sql);
+        db.execSQL("INSERT INTO r27_evolution_cursor VALUES(?,0,3,?,123,'fixed',20)",new Object[]{LOOP,d.datasetHash});
+        return d;
+    }
+    static EvolutionEvaluationR24 page(SQLiteDatabase db,EvalContextR27 ctx){
+        return new EvolutionEvaluationR24(db,new Memory(),CursorState.capture(db,LOOP),
+                ResearchInputPinR30R1.revision(db,ctx.data.datasetHash),ctx,2,Long.MAX_VALUE);
+    }
+    static EvolutionLoopR27 loop(FeatureCacheR27 cache){
+        EvolutionLoopR27 l=new EvolutionLoopR27(new EvolutionLoopR27.Config(),cache,null,()->1);
+        l.step=3;
+        for(int i=1;i<=8;i++)l.addPendingForTest(program(i));
+        l.addPendingForTest(program(1));
+        return l;
+    }
+    static List<String> lineage(StoreR27.EvolutionSink sink){
+        List<String> rows=new ArrayList<>();
+        for(ResearchWriteQueueR27.Op op:sink.batch.ops)if(op.sql.contains("r27_lineage")){
+            // Compare every edge field; insertion clocks belong to separate runs.
+            assertEquals(7,op.args.length);
+            assertTrue(((Number)op.args[5]).longValue()>0);
+            Object[] edge=op.args.clone();
+            edge[5]="created_at";
+            rows.add(Arrays.toString(edge));
+        }
+        return rows;
+    }
+    @Test public void fullGateEqualsResumedPrefixAcrossRealReopens()throws Exception{
+        File file=ResearchDutyR24AndroidTest.file();
+        try{
+            ReplayDatasetR27 d;
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){d=schema(db);}
+            try(FeatureCacheR27 cache=new FeatureCacheR27(d);
+                EvolutionLoopR27 baseline=loop(cache);
+                EvolutionLoopR27 initial=loop(cache)){
+                StoreR27.EvolutionSink complete=new StoreR27.EvolutionSink(LOOP,"history");
+                baseline.setSink(complete);baseline.step();
+                String saved=initial.snapshot();int pages=0;
+                for(;;){
+                    try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null);
+                        EvolutionLoopR27 fork=initial.preparedForkR30()){
+                        StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(LOOP,"history");
+                        fork.setSink(sink);
+                        fork.evaluations=page(db,fork.context());
+                        try{fork.step();}
+                        catch(Pause yielded){
+                            assertEquals(2,fork.evaluations.prepared());
+                            assertEquals(3,fork.step);
+                            apply(db,fork.evaluations.prepare());
+                            assertEquals(saved,initial.snapshot());
+                            assertEquals("3",value(db,"SELECT step FROM r27_evolution_cursor"));
+                            assertTrue(++pages<5);
+                            continue;
+                        }
+                        assertEquals(3,pages);
+                        assertEquals("6",value(db,"SELECT count(*) FROM "+TABLE));
+                        assertEquals(4,fork.step);
+                        assertEquals(baseline.snapshot(),fork.snapshot());
+                        assertFalse(lineage(sink).isEmpty());
+                        assertEquals(lineage(complete),lineage(sink));
+                        assertEquals("BORN",fork.pendingState(program(2).policyHash()));
+                        break;
+                    }
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+
+    static EvolutionLoopR27.ReplayResultR31 actual(EvalContextR27 ctx,PolicySpecR27 p){
+        double tau=ctx.temperature(p);
+        return new EvolutionLoopR27.ReplayResultR31(tau,ctx.selectTrace(p,tau),10);
+    }
+    @Test public void selectReplayTraceReopensExactlyAndStaleCommitRollsBack()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            ReplayDatasetR27 data=schema(db);
+            try(FeatureCacheR27 cache=new FeatureCacheR27(data);EvolutionLoopR27 l=loop(cache)){
+                EvalContextR27 ctx=l.context();
+                db.execSQL("UPDATE r27_evolution_cursor SET step=4");
+                EvolutionEvaluationR24 first=page(db,ctx);
+                EvolutionLoopR27.ReplayResultR31 expected=first.replay(program(1),()->actual(ctx,program(1)));
+                first.replay(program(2),()->actual(ctx,program(2)));
+                try{first.replay(program(3),()->actual(ctx,program(3)));fail();}
+                catch(Pause ok){assertEquals(2,first.covered());}
+                apply(db,first.prepare());
+                EvolutionEvaluationR24 second=page(db,ctx);
+                EvolutionLoopR27.ReplayResultR31 restored=second.replay(program(1),()->{throw new AssertionError("recomputed");});
+                assertNotSame(restored,expected);
+                assertArrayEquals(encodeReplay(expected),encodeReplay(restored));
+                for(int i=0;i<ctx.split.selectTo;i++){
+                    assertEquals(expected.trace.act[i],restored.trace.act[i]);
+                    assertEquals(expected.trace.signature(i),restored.trace.signature(i));
+                    assertEquals(expected.trace.u[i],restored.trace.u[i],0);
+                }
+                second.replay(program(3),()->actual(ctx,program(3)));
+                ResearchWriteQueueR27.Batch pending=second.prepare();
+                db.execSQL("UPDATE r27_evolution_cursor SET generation=generation+1");
+                try{apply(db,pending);fail();}
+                catch(IllegalStateException stale){assertTrue(stale.getMessage().contains("STALE_CURSOR"));}
+                assertEquals("2",value(db,"SELECT count(*) FROM "+TABLE));
+                assertEquals(0,page(db,ctx).covered());
+                db.execSQL("UPDATE r27_evolution_cursor SET generation=generation-1");
+                db.execSQL("CREATE TEMP TABLE damaged AS SELECT * FROM "+TABLE);
+                db.execSQL("DELETE FROM "+TABLE);
+                db.execSQL("INSERT INTO "+TABLE+" SELECT scope,program,phase,owner_cursor,dataset,revision,X'00',"
+                        +"proof,completed FROM damaged");
+                try{page(db,ctx).replay(program(1),()->actual(ctx,program(1)));fail();}
+                catch(IllegalStateException corrupt){assertTrue(corrupt.getMessage().contains("DIGEST"));}
+            }
+        }
+    }
+}

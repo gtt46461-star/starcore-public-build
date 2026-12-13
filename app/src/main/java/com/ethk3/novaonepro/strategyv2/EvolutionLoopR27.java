@@ -70,6 +70,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public final Config cfg; private Sink sink; private final Clock clock;
     /** The Android runtime binds a fresh per-step sink (one atomic batch per step). */
     public void setSink(Sink s) { sink = s; }
+    transient EvolutionEvaluationR24 evaluations;
     private EvalContextR27 ctx; private BirthGateR27 gate; private final HoldoutLedgerR27 ledger = new HoldoutLedgerR27();
     private final Object lifecycleR31=new Object();
     private int activeUsesR31;
@@ -434,7 +435,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 p.state="DUPLICATE_BEHAVIOR";p.reason="EXECUTABLE_EQUIVALENT_IN_GENERATION";
                 dup++;creation.record(familyR31,"duplicate",1);continue;
             }
-            BirthGateR27.Verdict v = gate.checkCandidate(p.spec);
+            BirthGateR27.Verdict v = gate.checkCandidate(p.spec,evaluations);
             if (!v.ok && v.reason == BirthGateR27.Reason.DUPLICATE) {
                 p.state="DUPLICATE_BEHAVIOR";p.reason=v.detail;
                 dup++;creation.record(familyR31,"duplicate",1);continue;
@@ -627,7 +628,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         java.util.Collections.sort(sorted);
         genStats.put("candidateReplayP95Ms", sorted.isEmpty() ? null : sorted.get(Math.min(sorted.size() - 1, (int) Math.ceil(sorted.size() * 0.95) - 1)));
     }
-    private static final class ReplayResultR31 {
+    static final class ReplayResultR31 {
         final double tau; final ReplayEvaluatorR27.Trace trace; final long millis;
         ReplayResultR31(double tau, ReplayEvaluatorR27.Trace trace, long millis) { this.tau = tau; this.trace = trace; this.millis = millis; }
     }
@@ -640,7 +641,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         p.tau = result.tau; p.trace = result.trace;
         synchronized (candidateReplayMs) { candidateReplayMs.add(result.millis); }
     }
-    private void replayOne(Pending p) { applyReplayR31(p, calculateReplayR31(p)); }
+    private void replayOne(Pending p) {
+        applyReplayR31(p,evaluations==null?calculateReplayR31(p):evaluations.replay(p.spec,()->calculateReplayR31(p)));
+    }
     private static ReplayResultR31 awaitReplayR31(java.util.concurrent.Future<ReplayResultR31> future) {
         for (;;) {
             ExecutionBudgetR26.poll();

@@ -33,8 +33,9 @@ final class StrictIntersectionR24 {
         Study(Original o,EvalContextR27 ctx,long revision){
             h=o.hypothesis("");
             require(LOW.equals(o.reason)&&h.supported()&&ctx.labels==ctx.data.draws,"I14_DOMAIN");
-            // The parent fixes one target. No search over positions or either window.
-            int pos=1+Integer.parseInt(o.policy.substring(0,4),16)%10;
+            // The preregistered look fixes one target, independently of
+            // build hashes. Never search positions or windows after scoring.
+            int pos=1+(o.look-1)%10;
             a=simple(pos,"freq",SHORT);b=simple(pos,"freqnb",LONG);
             both=SetIntersectionPolicyR30.spec(pos,SHORT,LONG,new PolicySpecR27.Meta("I14",
                     "STRICT_LAGGED_INTERSECTION",null,0,0,"Same target, abstain unless |A and B| = 3"));

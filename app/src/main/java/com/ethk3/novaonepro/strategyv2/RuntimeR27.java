@@ -132,6 +132,7 @@ public final class RuntimeR27 implements AutoCloseable {
     synchronized boolean releaseTerminatedCachesR31() {
         if(resourceCachesClosedR31)return true;
         if(!pool.resourcesTerminatedR31())return false;
+        calculationsR24.clear();
         EvolutionLoopR27 loop=evo;
         if(loop!=null){loop.close();if(!loop.resourcesClosedR31())return false;}
         if(healthTaskR31.q08!=null){healthTaskR31.q08.close();healthTaskR31.q08=null;}
@@ -477,6 +478,7 @@ public final class RuntimeR27 implements AutoCloseable {
     }
 
     // ------------------------------------------------------------------ r27-evolution (R27-021..032)
+    final EvolutionEvaluationR24.Memory calculationsR24=new EvolutionEvaluationR24.Memory();
     final class EvolutionTask implements ResearchPoolR27.Task {
         public String id() { return "r27-evolution"; }
         public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w) throws Exception {
@@ -552,7 +554,18 @@ public final class RuntimeR27 implements AutoCloseable {
             }
             if(stepBefore==2){loop.directedResearch=ResearchStoreR30R1.ready(w.ro,loop.context(),loop.generation,4);loop.researchContext=ResearchContextR30R1.read(w.ro,loop.context(),loop.typedRuleScanR17);}
             if(stepBefore==3)loop.revalidateResearchAdmissions(w.ro);
-            loop.step();
+            EvolutionEvaluationR24 calculations=EvolutionEvaluationR24.open(w.ro,calculationsR24,expectedEvolutionCursor,loop.context());
+            loop.evaluations=calculations;
+            try{loop.step();if(calculations!=null)calculations.reservePublicationTime();}
+            catch(EvolutionEvaluationR24.Pause boundary){
+                // Drop the private fork and its uncommitted sink. A fresh
+                // claim reruns all stateful admissions from the same cursor.
+                loop.close();
+                if(restoredObserverBoundaryR31&&evo!=committed)committed.close();
+                submit(w,"EVOLUTION_CALCULATION_"+stepBefore,calculations.prepare(),false,calculations.identity());
+                calculations.accepted();
+                return ResearchPoolR27.Outcome.progress(calculations.prepared(),expectedEvolutionCursor.generation*10+stepBefore);
+            }finally{loop.evaluations=null;}
             ResearchWriteQueueR27.Batch b = sink.batch;
             final String preservedLegacy=recoveredLegacyCursor;
             if(preservedLegacy!=null){String id=StatsR27.sha256("LEGACY_CURSOR_RECOVERY|"+preservedLegacy);Map<String,Object> original=new LinkedHashMap<>();original.put("originalSnapshot",preservedLegacy);original.put("reason","Original input snapshot unavailable after tail movement; preserve models/RNG/exposure and restart development at boundary; do not reconstruct old formal outcomes");b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",id,selectedData.datasetHash,StatsR27.sha256("LEGACY_CURSOR_RECOVERY"),"SELECT",BuildConfig.SOURCE_COMMIT_R26,0,0,0,StatsR27.sha256(preservedLegacy),"LEGACY_CURSOR_BOUNDARY_RECOVERY",JsonR27.write(original),System.currentTimeMillis());}
@@ -588,6 +601,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 throw new DatasetPublicationIntegrityR31("EVOLUTION_CONSUMER_READBACK_MISMATCH");
             if(preservedLegacy!=null&&preservedLegacy.equals(recoveredLegacyCursor))recoveredLegacyCursor=null;
             synchronized(RuntimeR27.this){evoData=selectedData;evoCache=selectedCache;evo=loop;if(pendingCache==selectedCache){pendingCache=null;pendingData=null;}}
+            calculationsR24.clear();
             if (stepBefore == 9) refreshObservers(w, loop);
             if (stepBefore == 9) registerConfirmed(w,loop.cfg.liveCap);
             if (stepBefore == 9 && genBefore % 50 == 49) derivedDue = true;

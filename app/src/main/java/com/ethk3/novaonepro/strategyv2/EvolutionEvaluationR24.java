@@ -1,0 +1,252 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.BuildConfig;
+import java.io.*;
+import java.util.*;
+import java.util.function.Supplier;
+import static com.ethk3.novaonepro.strategyv2.ResearchDutyR24.hash;
+import static com.ethk3.novaonepro.strategyv2.EvolutionPublicationStoreR31.CursorState;
+
+/**
+ * Private calculations for a single pinned evolution cursor. The ordered
+ * gate, lineage, budget admissions, RNG, counts, SELECT decisions and cursor
+ * publication still run in their original owners. Only completed probe or
+ * replay computations may survive a worker yield. A draft never writes a
+ * candidate. Replaying a prefix re-applies every admission and stale check.
+ */
+public final class EvolutionEvaluationR24 {
+    public static final String STEP="R24_EVOLUTION_WORK_1";
+    static final String TABLE="r24_evolution_calculation";
+    static final int PAGE=24,MAX_BYTES=524288,MAX_ROWS=5000;
+    static final long TIME_NS=4_000_000_000L;
+    public static void install(SQLiteDatabase db){
+        db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(scope TEXT,program TEXT,phase INTEGER NOT NULL,"
+                +"owner_cursor TEXT NOT NULL,dataset TEXT NOT NULL,revision INTEGER NOT NULL,"
+                +"value BLOB NOT NULL,proof TEXT NOT NULL,completed INTEGER NOT NULL,"
+                +"PRIMARY KEY(scope,program),CHECK(phase IN(3,4) AND length(value) BETWEEN 1 AND 524288))");
+        db.execSQL("CREATE INDEX IF NOT EXISTS r24_evolution_progress ON "+TABLE+"(completed)");
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_evolution_result BEFORE UPDATE ON "+TABLE
+                +" BEGIN SELECT RAISE(ABORT,'R24_CALCULATION_IMMUTABLE'); END");
+    }
+    static final class Pause extends RuntimeException {
+        Pause(){super("R24_EVOLUTION_PREFIX_READY",null,false,false);}
+    }
+    static final class Entry {
+        final String policy,proof;
+        final byte[] bytes;
+        final Object value;
+        Entry(String scope,String policy,byte[] bytes,Object value){
+            this.policy=policy;this.bytes=bytes;this.value=value;
+            proof=hash(scope,policy,HashingSU1.bytes(bytes));
+        }
+    }
+    /** Contains only exact objects from a previous *committed* page. Confirm
+     * their row proofs again on the next claim before avoiding decompression. */
+    static final class Memory {
+        final String modelSession=UUID.randomUUID().toString();
+        final Map<String,Entry> entries=new HashMap<>();
+        String scope="";
+        void clear(){entries.clear();scope="";}
+        void begin(String active){if(!scope.equals(active)){clear();scope=active;}}
+    }
+    private final SQLiteDatabase db;
+    private final Memory memory;
+    private final String expected,scope,dataset,loop;
+    private final long revision,until;
+    private final int phase,limit;
+    private final Map<String,String> committed=new HashMap<>();
+    private final Map<String,Entry> pending=new LinkedHashMap<>();
+    private int bytes;
+    private final int size,from,to;
+    EvolutionEvaluationR24(SQLiteDatabase db,Memory memory,CursorState cursor,long revision,
+                           EvalContextR27 ctx,int limit,long until){
+        this.db=db;this.memory=memory;this.revision=revision;this.limit=limit;this.until=until;
+        phase=Math.toIntExact(cursor.step);expected=cursor.hash();dataset=cursor.dataset;loop=cursor.loop;
+        require(cursor.exists&&dataset.equals(ctx.data.datasetHash)&&revision>=0&&(phase==3||phase==4)
+                &&ctx.labels==ctx.data.draws&&limit>0&&limit<=PAGE,"INPUT");
+        size=ctx.data.size();from=ctx.split.trainFrom;to=ctx.split.selectTo;
+        scope=hash(STEP,BuildConfig.SOURCE_COMMIT_R26,expected,dataset,revision,phase,size,from,to,
+                ctx.data.provenanceHashR31,ctx.cache.modelSourceVersion());
+        memory.begin(scope);
+        try(Cursor c=db.rawQuery("SELECT program,proof FROM "+TABLE+" WHERE scope=? AND owner_cursor=? AND dataset=?"
+                +" AND revision=? AND phase=?",new String[]{scope,expected,dataset,Long.toString(revision),Integer.toString(phase)})){
+            while(c.moveToNext())committed.put(c.getString(0),c.getString(1));
+        }
+        memory.entries.keySet().retainAll(committed.keySet());
+    }
+    static EvolutionEvaluationR24 open(SQLiteDatabase db,Memory memory,CursorState cursor,EvalContextR27 ctx){
+        if(!cursor.exists||cursor.step<3||cursor.step>4||ctx.data.size()>MAX_ROWS
+                ||!cursor.dataset.equals(ctx.data.datasetHash)){memory.clear();return null;}
+        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name='"+TABLE+"'",null)){
+            if(!c.moveToFirst())return null;
+        }
+        return new EvolutionEvaluationR24(db,memory,cursor,ResearchInputPinR30R1.revision(db,cursor.dataset),
+                ctx,PAGE,System.nanoTime()+TIME_NS);
+    }
+    private static void require(boolean ok,String code){
+        if(!ok)throw new IllegalStateException("R24_CALCULATION_"+code);
+    }
+
+    static byte[] encodeGate(BirthGateR27.Verdict v)throws IOException{
+        ByteArrayOutputStream b=new ByteArrayOutputStream();
+        try(DataOutputStream d=new DataOutputStream(b)){
+            d.writeInt(0x52324731);d.writeBoolean(v.ok);d.writeUTF(v.detail==null?"":v.detail);
+            if(!v.ok)d.writeUTF(v.reason.name());
+            else{
+                d.writeInt(v.signature.length);for(int x:v.signature)d.writeInt(x);
+                d.writeUTF(v.behavior.probabilitySha256);d.writeUTF(v.behavior.decisionSha256);
+                d.writeInt(v.behavior.supported);
+            }
+        }
+        return b.toByteArray();
+    }
+    static BirthGateR27.Verdict decodeGate(byte[] bytes)throws IOException{
+        try(DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes))){
+            require(d.readInt()==0x52324731,"GATE_ABI");
+            boolean ok=d.readBoolean();String detail=d.readUTF();
+            if(!ok){
+                BirthGateR27.Reason reason=BirthGateR27.Reason.valueOf(d.readUTF());
+                require(d.read()==-1,"GATE_TAIL");
+                return new BirthGateR27.Verdict(false,reason,detail,null);
+            }
+            int n=d.readInt();require(n>=0&&n<=BirthGateR27.PROBE,"GATE_SIZE");
+            int[] sig=new int[n];
+            for(int i=0;i<n;i++){
+                sig[i]=d.readInt();
+                require(sig[i]>=0&&sig[i]<BirthGateR27.PROBE*1000&&(i==0||sig[i-1]/1000<sig[i]/1000),"GATE_ORDER");
+            }
+            String probability=d.readUTF(),decision=d.readUTF();int support=d.readInt();
+            require(support>=n&&support<=BirthGateR27.PROBE&&ResearchDutyR24.hex(probability)
+                    &&ResearchDutyR24.hex(decision)&&d.read()==-1,"GATE_PROOF");
+            return new BirthGateR27.Verdict(true,null,detail,sig,
+                    new FormulaIdentityR341.Behavior(probability,decision,support));
+        }
+    }
+    static byte[] encodeReplay(EvolutionLoopR27.ReplayResultR31 r)throws IOException{
+        ReplayEvaluatorR27.Trace t=r.trace;
+        require(t.probabilityRows==null&&t.to<=MAX_ROWS,"REPLAY_SIZE");
+        ByteArrayOutputStream b=new ByteArrayOutputStream();
+        try(DataOutputStream d=new DataOutputStream(b)){
+            d.writeInt(0x52325231);d.writeDouble(r.tau);d.writeLong(r.millis);
+            d.writeInt(t.from);d.writeInt(t.to);d.writeInt(t.position);d.writeInt(t.act.length);
+            for(int i=t.from;i<t.to;i++){
+                d.writeBoolean(t.skipped[i]);if(t.skipped[i])continue;
+                d.writeBoolean(t.act[i]);d.writeByte(t.hit[i]);
+                for(int k=0;k<3;k++)d.writeByte(t.k3[i*3+k]);
+                d.writeDouble(t.pHit[i]);d.writeDouble(t.pActual[i]);d.writeDouble(t.u[i]);
+            }
+            for(double v:t.bias)d.writeDouble(v);
+            for(double v:t.lastProbs)d.writeDouble(v);
+        }
+        return b.toByteArray();
+    }
+    static EvolutionLoopR27.ReplayResultR31 decodeReplay(byte[] bytes,int size,int from,int to,int pos)throws IOException{
+        try(DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes))){
+            require(d.readInt()==0x52325231,"REPLAY_ABI");
+            double tau=d.readDouble();long ms=d.readLong();
+            require(ms>=0&&tau>0&&Double.isFinite(tau)&&from>=0&&size<=MAX_ROWS&&to<=size&&from<to
+                    &&d.readInt()==from&&d.readInt()==to&&d.readInt()==pos&&d.readInt()==size,"REPLAY_DOMAIN");
+            ReplayEvaluatorR27.Trace t=new ReplayEvaluatorR27.Trace(size,from,to,pos,tau);
+            for(int i=from;i<to;i++){
+                if(d.readBoolean())continue;
+                t.skipped[i]=false;t.act[i]=d.readBoolean();t.hit[i]=d.readByte();
+                int last=-1;
+                for(int k=0;k<3;k++){
+                    int digit=d.readUnsignedByte();require(digit>last&&digit<10,"REPLAY_K3");
+                    t.k3[i*3+k]=digit;last=digit;
+                }
+                t.pHit[i]=d.readDouble();t.pActual[i]=d.readDouble();t.u[i]=d.readDouble();
+                require((t.hit[i]==0||t.hit[i]==1)&&t.pHit[i]>=0&&t.pHit[i]<=1&&t.pActual[i]>=0&&t.pActual[i]<=1
+                        &&t.u[i]==(t.act[i]?t.hit[i]-StatsR27.BASE:0),"REPLAY_ACT");
+            }
+            for(int i=0;i<10;i++){t.bias[i]=d.readDouble();require(Double.isFinite(t.bias[i]),"BIAS");}
+            for(int i=0;i<10;i++){t.lastProbs[i]=d.readDouble();require(Double.isFinite(t.lastProbs[i]),"LAST");}
+            require(d.read()==-1,"REPLAY_TAIL");
+            return new EvolutionLoopR27.ReplayResultR31(tau,t,ms);
+        }
+    }
+
+    private Entry read(String key,int position){
+        Entry own=pending.get(key);
+        if(own!=null)return own;
+        String proof=committed.get(key);
+        if(proof==null)return null;
+        Entry warm=memory.entries.get(key);
+        if(warm!=null&&warm.proof.equals(proof))return warm;
+        try(Cursor row=db.rawQuery("SELECT value FROM "+TABLE+" WHERE scope=? AND program=? AND proof=?",
+                new String[]{scope,key,proof})){
+            require(row.moveToFirst(),"LOST_ORIGINAL");
+            byte[] encoded=row.getBlob(0);
+            require(proof.equals(hash(scope,key,HashingSU1.bytes(encoded))),"DIGEST");
+            Object v=phase==3?decodeGate(encoded):decodeReplay(encoded,size,from,to,position);
+            Entry restored=new Entry(scope,key,encoded,v);
+            memory.entries.put(key,restored);
+            return restored;
+        }catch(IOException invalid){throw new IllegalStateException("R24_CALCULATION_DECODE",invalid);}
+    }
+    private void checkCapacity(){
+        if(!pending.isEmpty()&&(pending.size()>=limit||bytes>=262144||System.nanoTime()>=until))
+            throw new Pause();
+    }
+    private void add(String key,Object value,byte[] encoded){
+        require(encoded.length<=MAX_BYTES,"SIZE");
+        bytes+=encoded.length;
+        pending.put(key,new Entry(scope,key,encoded,value));
+    }
+    BirthGateR27.Verdict gate(PolicySpecR27 spec,BirthGateR27 gate,String configuration){
+        require(phase==3,"PHASE");
+        String key=key(spec,configuration);
+        Entry old=read(key,spec.position);
+        if(old!=null)return (BirthGateR27.Verdict)old.value;
+        checkCapacity();
+        BirthGateR27.Verdict verdict=gate.check(spec);
+        try{add(key,verdict,encodeGate(verdict));}
+        catch(IOException bad){throw new IllegalStateException("R24_GATE_PACK",bad);}
+        return verdict;
+    }
+    EvolutionLoopR27.ReplayResultR31 replay(PolicySpecR27 spec,Supplier<EvolutionLoopR27.ReplayResultR31> compute){
+        require(phase==4,"PHASE");
+        ReplayEvaluatorR27.checkEvolutionRangeR30(to);
+        String key=key(spec,SplitR27.SELECT);
+        Entry old=read(key,spec.position);
+        if(old!=null)return (EvolutionLoopR27.ReplayResultR31)old.value;
+        checkCapacity();
+        EvolutionLoopR27.ReplayResultR31 v=compute.get();
+        try{add(key,v,encodeReplay(v));}
+        catch(IOException bad){throw new IllegalStateException("R24_REPLAY_PACK",bad);}
+        return v;
+    }
+    private String key(PolicySpecR27 spec,String configuration){
+        // Model surfaces have a process-local binding. A cold process may
+        // reuse fixed-graph receipts, but must re-evaluate a model input.
+        return hash(spec.policyHash(),configuration,spec.ast.modelPositions==0?"FIXED":memory.modelSession);
+    }
+    void reservePublicationTime(){
+        if(!pending.isEmpty()&&System.nanoTime()>=until)throw new Pause();
+    }
+    int prepared(){return pending.size();}
+    int covered(){return committed.size()+prepared();}
+    String identity(){return scope;}
+    ResearchWriteQueueR27.Batch prepare(){
+        require(prepared()>0&&prepared()<=limit,"EMPTY");
+        ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
+        final String ownerCursor=expected,input=dataset,ownerLoop=loop;
+        final long inputRevision=revision;
+        b.guardBefore(w->{
+            require(ownerCursor.equals(CursorState.capture(w,ownerLoop).hash()),"STALE_CURSOR");
+            ResearchInputPinR30R1.require(w,input,inputRevision);
+            return 0;
+        });
+        // Old cursors are disposable. A bounded reclamation page must never
+        // remove values still needed by another retry of this cursor.
+        b.add("DELETE FROM "+TABLE+" WHERE rowid IN (SELECT rowid FROM "+TABLE+
+                " WHERE owner_cursor<>? ORDER BY completed LIMIT 32)",expected);
+        long now=System.currentTimeMillis();
+        for(Entry e:pending.values())b.add("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?)",
+                scope,e.policy,phase,expected,dataset,revision,e.bytes,e.proof,now);
+        return b;
+    }
+    void accepted(){memory.entries.putAll(pending);}
+}

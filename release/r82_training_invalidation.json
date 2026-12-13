@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "66a183a21bf4dfb395f5831c8a641706e20f73bcf7e078bfa7c258931d654ff6",
+      "after_sha256": "527f278c2843e763b4174a203f0c963a94793d2e7735c0d703f03a2e67938fe4",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
       "reviewer": "Codex REV24"
     },
     {
@@ -3660,11 +3660,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f708c5aaa0c9ce2dc1db1a0df5947542f8f92e88487a844a4cb427337f7f99b7",
+      "after_sha256": "c9a5cb04f00182c5c9dd16eb537dedae761bb940efe7b5fa72d285c50f65c5ec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
       "reviewer": "Codex REV24"
     },
     {
@@ -4470,11 +4470,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "538903e566d61d93b8f1a1bd90fca27e802f1e9543237fd3679429e6f6ab96b3",
+      "after_sha256": "3f115c82b03fb27be324e98397f050e9b11349b871f1fd2a2368580f6e5f31c0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
+      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0b912348934daa5a0026e5d81997803cf6820c409aeeade8e61283b3d203722f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
       "reviewer": "Codex REV24"
     },
     {
@@ -6954,11 +6963,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5bbfdaf498848a0d9666dac87c646e5a8378878e3ddd5223f9c10afe06a36466",
+      "after_sha256": "fa250b4e798fd2b1d154920809df813dc6fee2d4c4f67ac9a672be21d0e8447f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
       "reviewer": "Codex REV24"
     },
     {
@@ -7359,11 +7368,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "185781b56e4d0c699d42e603369515737428ca8bae3b3c13333805bf1c2b4845",
+      "after_sha256": "e5524c3fa146f3dc080bcc81e47f21f33b61cec85de78d91de02c8364e5cf938",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrictIntersectionR24.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
       "reviewer": "Codex REV24"
     },
     {
@@ -7916,7 +7925,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "421bf9c717ad2e109f5b50a86176073b06547a65b616cbd08db613b2a4009fa9",
+  "current_controlled_roles_sha256": "e3cc71a80e6b0bacc5f9afbf92ed417aa9299112987775780179f35513e9ddb7",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11986,11 +11995,17 @@
       "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
+      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1b2fa2def4edcb6502bed3fa30e56dbb26d9ef85749d16186d6461925ed381df",
+  "reviewed_input_provenance_sha256": "3ddd557d1db9109154da2e1014e7f4b42b913a41cbdb79612816ae6cbc9eebe8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

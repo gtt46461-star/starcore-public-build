@@ -61,11 +61,15 @@ public final class BirthGateR27 {
     }
 
     public Verdict checkCandidate(PolicySpecR27 spec) {
+        return checkCandidate(spec,null);
+    }
+    Verdict checkCandidate(PolicySpecR27 spec,EvolutionEvaluationR24 evaluations) {
         Verdict contract = candidateContract(spec);
         if (!contract.ok) return contract;
         String same = programs.get(FormulaIdentityR341.normalizedPolicy(spec));
         if (same != null && !same.equals(spec.policyHash())) return reject(Reason.DUPLICATE, "EXECUTABLE_EQUIVALENT:" + same);
-        return check(spec);
+        return evaluations==null?check(spec):evaluations.gate(spec,this,
+                scopeR31+"|"+maxDepth+"|"+Double.toHexString(costLimitMs));
     }
 
     public Verdict check(PolicySpecR27 spec) {

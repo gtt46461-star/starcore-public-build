@@ -141,6 +141,63 @@ public final class R343TypedRuleDonorAndroidTest {
         }
     }
 
+    /** Continue an original committed post-birth cursor. This case refuses
+     * to rebuild a dataset, move the gate cursor, or invent a prior birth. */
+    @Test public void resumePublishedGateR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
+                SQLiteDatabase db=store.readable();
+                assertEquals(0L,count(store,"SELECT count(*) FROM draws"));
+                assertEquals(1L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
+                EvolutionPublicationStoreR31.CursorState prior=
+                        EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
+                assertTrue(prior.exists&&prior.step>=3&&prior.step<=9);
+                assertEquals(0L,count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP));
+                requireOriginalRows(ResearchInputPinR30R1.load(db,prior.dataset));
+                int pages;
+                try(RuntimeR27 owner=new RuntimeR27(store,TEST_OWNER)){
+                    step(store,owner,owner.new DatasetTask());
+                    pages=driveOriginalR24(store,owner);
+                }
+                EvolutionPublicationStoreR31.CursorState after=
+                        EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
+                assertTrue(after.exists);
+                assertEquals(prior.dataset,after.dataset);
+                assertEquals(1L,count(store,"SELECT count(*) FROM r27_generation WHERE loop=? AND dataset_hash=?",
+                        RuntimeR27.LOOP,prior.dataset));
+                long policies=count(store,"SELECT count(*) FROM r27_policy WHERE dataset_hash=?",prior.dataset);
+                long replays=count(store,"SELECT count(*) FROM r27_replay_score WHERE dataset_hash=?",prior.dataset);
+                long lineage=count(store,"SELECT count(*) FROM r27_lineage WHERE origin=?",RuntimeR27.LOOP);
+                assertTrue(policies>0&&replays>0&&lineage>0);
+                assertEquals(0L,count(store,"SELECT count(*) FROM "+com.ethk3.novaonepro.DbHelper.TABLE_REAL_TRADE_LEDGER));
+                checks.record("generationResume",java.util.Map.of("dataset",prior.dataset,"priorStep",prior.step,
+                        "nextStep",after.step,"policies",policies,"replays",replays,"lineage",lineage,
+                        "turns",pages,"cursor",after.hash()));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
+                        com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(db),
+                        "Fenced continuation of previously published generation prefix");
+            }finally{store.close();}
+        });
+    }
+
+    static int driveOriginalR24(DbStore store,RuntimeR27 owner)throws Exception{
+        RuntimeR27.EvolutionTask generation=owner.new EvolutionTask();
+        int bound=20+2*new EvolutionLoopR27.Config().births;
+        int pages=0;
+        while(pages<bound&&count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP)==0){
+            long start=android.os.SystemClock.elapsedRealtime();
+            ResearchPoolR27.Outcome result=step(store,owner,generation);
+            pages++;
+            EvolutionPublicationStoreR31.CursorState state=
+                    EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
+            System.out.println("R24_EVOLUTION_TURN "+pages+" step="+state.step+" units="+result.units
+                    +" elapsed="+(android.os.SystemClock.elapsedRealtime()-start));
+        }
+        return pages;
+    }
+
     @Test public void resumeColdOwnerAfterRemovalR24()throws Exception{
         com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);
@@ -219,9 +276,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 checks.equal("RECOVERED_COMMITTED_PIN",projection.get("publicationMode"),"Original recovery mode");
                 try (RuntimeR27 owner = new RuntimeR27(store, TEST_OWNER)) {
                     step(store,owner,owner.new DatasetTask());
-                    RuntimeR27.EvolutionTask generation = owner.new EvolutionTask();
-                    for(int slice=0;slice<20&&count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP)==0;slice++)
-                        step(store,owner,generation);
+                    driveOriginalR24(store,owner);
                 }
                 long generated=count(store,"SELECT count(*) FROM r27_generation WHERE loop=? AND dataset_hash=?",RuntimeR27.LOOP,dataset);
                 long policies=count(store,"SELECT count(*) FROM r27_policy WHERE dataset_hash=?",dataset);
@@ -258,6 +313,8 @@ public final class R343TypedRuleDonorAndroidTest {
                 String dataset=publishPinnedCursor(store);
                 String policy=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
                         migration("R344_B05_CASE_SCHEMA"),db->{
+                    com.ethk3.novaonepro.R31FixtureSchemaOwners.installSu1WithinWriterR31(db);
+                    StrategySchemaSU2.ensure(db);
                     QualificationCaseR24AndroidTest.Fixture source=
                             new QualificationCaseR24AndroidTest.Fixture(db,QualificationCaseR24.LOW);
                     return source.policy;
