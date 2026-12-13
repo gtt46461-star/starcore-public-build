@@ -79,7 +79,6 @@ public final class SearchR24Host {
                 if(Boolean.getBoolean("r24.minimum")){minimum(app);return true;}
                 java.util.List<String> families=new java.util.ArrayList<>(
                         com.ethk3.novaonepro.strategyv2.FamilyRegistryR26.ALL_FAMILIES_R31);
-                families.remove("F23");
                 com.ethk3.novaonepro.strategyv2.R26PublicationDeviceTest.exerciseControlsR24(224,families);
             }else exercise(app);
             return true;

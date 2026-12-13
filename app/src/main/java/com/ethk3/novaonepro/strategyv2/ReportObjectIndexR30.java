@@ -62,11 +62,12 @@ public final class ReportObjectIndexR30 {
             stages.put("teacherBindingInReportProcess", teacher);
             stages.put("runtimeRegistrationState",row.get("runtimeRegistrationState"));
             stages.put("runtimeRegistrationLastProgress",row.get("runtimeRegistrationLastProgress"));
-            Number at = number(row.get("runtimeRegistrationLastProgress"));
-            if ("TRAINED".equals(row.get("runtimeRegistrationState")) && at != null && at.longValue() > 0) {
-                stages.put("trained", true);
-                stages.put("trainingScope","r26_capability.F23: Foundry committed an actual sample checkpoint for this member.");
-            }
+            Map<String,Object> sealed=map(row.get("teacherProofR24"));
+            stages.put("teacherProofR24",sealed);
+            stages.put("originalRuntimeBinding",sealed.get("bound"));
+            stages.put("trained",sealed.get("distilled"));
+            stages.put("consumed",sealed.get("restoredInference"));
+            stages.put("trainingScope","Actual F23 projection, SGD, checkpoint and next historical inference. No independent performance attribution.");
         } else if ("ATOMNET".equals(id)) {
             Number samples = number(counters.get("trainingSamplesProcessed"));
             if (samples != null) stages.put("trained", samples.longValue() > 0);

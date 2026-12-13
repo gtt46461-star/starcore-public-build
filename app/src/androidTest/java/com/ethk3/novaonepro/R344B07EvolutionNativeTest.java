@@ -269,7 +269,7 @@ public final class R344B07EvolutionNativeTest {
             DbStore store=new DbStore(app);
             try {
                 initialize(store);
-                LegacyTeacherOwnerR26.register(app);
+                LegacyTeacherOwnerR26.registerRuntimeR24(store);
                 RuntimeCoordinatorR26.Claim claim = new RuntimeCoordinatorR26.Claim("b07-engineering-foundry","B07_ENG",1,0);
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(DatabaseCoordinator.WriteContext.of(
                         DatabaseCoordinator.WriteClass.MIGRATION,"B07_FOUNDRY_SCHEMA"),db->{

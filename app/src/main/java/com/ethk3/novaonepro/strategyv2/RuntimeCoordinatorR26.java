@@ -663,13 +663,15 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
 
     private long nextTeacherBindingRetryR342;
 
+    private volatile boolean teacherReadBackR24;
     private void ensureTeacherBindingR342(){
-        if(FamilyRegistryR26.dependencyR31("F23").isEmpty())return;
+        if(teacherReadBackR24 && FamilyRegistryR26.dependencyR31("F23").isEmpty())return;
         long now=SystemClock.elapsedRealtime();
         if(now<nextTeacherBindingRetryR342)return;
         nextTeacherBindingRetryR342=now+60_000L;
         try{
-            LegacyTeacherOwnerR26.register(store.contextForR26());
+            LegacyTeacherOwnerR26.registerRuntimeR24(store);
+            teacherReadBackR24=true;
             store.trySetTelemetryStatesR77(java.util.Collections.singletonMap("r26_teacher_blocked",""));
         }catch(RuntimeException blocked){
             Error fatal=FailureDispositionR31.processFatalCause(blocked);

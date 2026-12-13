@@ -21,7 +21,9 @@ public final class CapabilityRegistryR30 {
         for(int i=1;i<=24;i++){
             String id=String.format(java.util.Locale.ROOT,"F%02d",i),binding=FamilyRegistryR26.implementation(id),simple=binding.isEmpty()?"DistillationFamilyR26":binding.split(":",2)[0];
             if(simple.equals("OnlineModelsSU2.Bocpd"))simple="OnlineModelsSU2$Bocpd";
-            boolean ready=FamilyRegistryR26.EXECUTABLE.contains(id)&&(!id.equals("F23")||!binding.isEmpty()&&ModelReplaySU2.ADAPTERS.containsKey("R26F23"));
+            boolean ready=FamilyRegistryR26.EXECUTABLE.contains(id)&&(!id.equals("F23")||!binding.isEmpty()
+                    && FamilyRegistryR26.originalTeacherDependencyR344(FamilyRegistryR26.legacyBinding()).isEmpty()
+                    && ModelReplaySU2.ADAPTERS.containsKey("R26F23"));
             out.add(new Definition(id,"FAMILY",id,PREFIX+simple,PREFIX+"FamilyRegistryR26","build","LEARNING_MODEL",ready,id.equals("F23")?"F23_ORIGINAL_TEACHER_NOT_BOUND":"FAMILY_NOT_REGISTERED",null));
         }
         for(String[] e:ExpertProposalsR27.EXPERTS){boolean audit=Arrays.asList("E01","E14","E15","E16").contains(e[0]);out.add(new Definition(e[0],"EXPERT",e[1],PREFIX+"ExpertProposalsR27",PREFIX+"ExpertProposalsR27","propose",audit?"AUDIT_RECEIPT":"PROPOSAL_OR_DEPENDENCY_AUDIT",true,null,null));}

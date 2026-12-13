@@ -34,8 +34,10 @@ argument. Each invocation uses the current compiled inspection APK.
 * `minimum` starts with no draw, candidate, teacher or cursor override. It
   imports the registry and 541 synthetic rows, reopens between registrations,
   checks the two 300-row fits and reads back both 1,200-action proofs.
-* `foundry` runs the ordinary campaign step with 23 executable families on
-  one 224-row synthetic cohort. F23 has a separate original-teacher gate.
+* `foundry` runs the ordinary campaign step with 24 executable families on
+  one 224-row synthetic cohort. F23 requires the full archived teacher,
+  committed binding and a second checkpoint with restored inference.
+  All 23 other families retain their own pre-pooling controls.
   Only committed checkpoints can supply a held-out pre-update member.
   A control is measured before calibration and pooling. A different action
   is a sensitivity observation and confers no rank.

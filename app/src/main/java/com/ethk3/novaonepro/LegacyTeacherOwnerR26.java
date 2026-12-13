@@ -46,6 +46,34 @@ public final class LegacyTeacherOwnerR26 {
             try(MemoryBudgetR31.Lease temporary=admitR31("asset-parse-workspace",bootstrap)){LegacyTeacherOwnerR26 loaded=new LegacyTeacherOwnerR26(assetManagerR31,measured);loaded.sharedLeaseR31=admitR31("shared-immutable-owner",loaded.retainedBytesR31());instance=loaded;return loaded;}
         }catch(IOException e){throw new IllegalStateException("F23_ORIGINAL_ARCHIVE_BLOCKED",e);}
     }
+    public static synchronized TeacherLedgerR24.Source originalR24(Context context) {
+        Context app=context.getApplicationContext();
+        assetManagerR31=(app==null?context:app).getAssets();
+        MemoryBudgetR31.processBudget().registerReclaimer(REAPER_R31);
+        LegacyTeacherOwnerR26 owner=loadedOwnerR31();
+        return new TeacherLedgerR24.Source(owner.binding,owner.genome.canonical(),owner.stateText,
+                owner.trained,owner.stateAt);
+    }
+
+    /** Never wait on the writer while holding the shared VM monitor. The binding is
+     * reconstructed in each process from its own verified asset and a committed row. */
+    public static void registerRuntimeR24(DbStore store) {
+        Context context=store.contextForR26();
+        TeacherLedgerR24.Source source=originalR24(context);
+        DatabaseCoordinator owner=store.coordinatorForResearchR952();
+        owner.runAtomicWriteOrThrowF01("R24_F23_ORIGINAL",db->{
+            source.publish(db,System.currentTimeMillis());
+            return 0;
+        });
+        if (!source.matches(store.readable())) throw new IllegalStateException("F23_ORIGINAL_READBACK");
+        register(context);
+        Map<String,String> bound=FamilyRegistryR26.legacyBinding();
+        owner.runAtomicWriteOrThrowF01("R24_F23_BOUND",db->{
+            source.confirm(db,bound,System.currentTimeMillis());
+            return 0;
+        });
+    }
+
     public static synchronized void register(Context context){if(context==null)throw new IllegalArgumentException("F23_CONTEXT");Context app=context.getApplicationContext();assetManagerR31=(app==null?context:app).getAssets();if(assetManagerR31==null)throw new InputPendingR31("F23_ASSETS_UNAVAILABLE");MemoryBudgetR31.processBudget().registerReclaimer(REAPER_R31);LegacyTeacherOwnerR26 owner=loadedOwnerR31();String bindingHash=PolicyIdentityR26.sha256(PolicyIdentityR26.canonical(owner.binding));if(registeredBindingHashR31!=null&&!registeredBindingHashR31.equals(bindingHash))throw new IllegalStateException("F23_ORIGINAL_BINDING_DRIFT");MemoryBudgetR31.Lease metadata=registryMetadataR31;if(metadata==null){long chars=0;for(Map.Entry<String,String> e:owner.binding.entrySet())chars+=e.getKey().length()+e.getValue().length();metadata=admitR31("registry-fixed-binding",4096+4*chars+256L*owner.binding.size());}boolean published=false;try{FamilyRegistryR26.bindLegacyTeacher(owner.binding,LegacyTeacherOwnerR26::buildBoundR31);registryMetadataR31=metadata;registeredBindingHashR31=bindingHash;published=true;}finally{if(!published&&registryMetadataR31==null)metadata.close();}}
     private static synchronized OnlineModelsSU2.Model buildBoundR31(Map<String,String> binding){LegacyTeacherOwnerR26 owner=loadedOwnerR31();if(!binding.equals(owner.binding))throw new IllegalArgumentException("F23_SOURCE_BINDING");reapCollectedR31();if(REFERENCES_R31.size()>=4096)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.OWNER_LIMIT);TeacherReferenceR31 teacher=new TeacherReferenceR31(owner);teacher.reference=new WeakReference<Object>(teacher,COLLECTED_R31);REFERENCES_R31.put(teacher.reference,new ReferenceOwnerR31(owner,false,null));owner.studentsR31++;try{return new DistillationFamilyR26(teacher);}catch(RuntimeException|Error failed){teacher.releaseReferenceR31();throw failed;}}
     private static final class TeacherReferenceR31 implements DistillationFamilyR26.MemoryBoundTeacherR31{
@@ -73,9 +101,13 @@ public final class LegacyTeacherOwnerR26 {
         double[][] p=owner.projection();Frame f=FRAME.get();Map<String,Object> audit=new TreeMap<>();audit.put("teacherIdentity",owner.identity);audit.put("originalStateDigest",PolicyIdentityR26.sha256(owner.stateText));audit.put("trainedUntil",owner.trained);audit.put("naturalQualification",false);audit.put("availability",p==null?"INSUFFICIENT_CAUSAL_INPUT":"ORIGINAL_VM_EXECUTED");if(p!=null){audit.put("originalVMActionDigest",f.actionDigest);audit.put("originalVMInputDigest",f.inputDigest);List<Object> rows=new ArrayList<>();for(double[] row:p){List<Object> values=new ArrayList<>();for(double q:row)values.add(q);rows.add(values);}audit.put("preferenceProjectionDigest",PolicyIdentityR26.sha256(PolicyIdentityR26.canonical(rows)));}return audit;
     }
     private double[][] projection(){Frame f=FRAME.get();if(f==null)throw new InputPendingR31("F23_FROZEN_INPUT_REQUIRED");attachFrameR31(this,f);if(f.projection!=null)return f.projection;if(f.cursor<24)return null;
-        if(f.issues[f.cursor]<=0||!LegacyAgendaR24.visible(trained,stateAt,String.valueOf(f.issues[f.cursor]),f.open[f.cursor]))return null;
+        long freeze = f.open[f.cursor] - 5000L;
+        if (f.open[f.cursor] <= 5000L || f.issues[f.cursor]<=0 ||
+                !LegacyAgendaR24.visible(trained,stateAt,String.valueOf(f.issues[f.cursor]),freeze)) return null;
         try(MemoryBudgetR31.Lease workspace=admitR31("projection-workspace",projectionBytesR31(Math.min(480,f.cursor)))){
-        ArrayList<Models.Draw> history=new ArrayList<>();long previous=0;for(int i=Math.max(0,f.cursor-480);i<f.cursor;i++){if(f.issues[i]<=previous||f.issues[i]>=f.issues[f.cursor]||f.available[i]<=0||(f.open[f.cursor]>0&&f.available[i]>=f.open[f.cursor])||(previous>0&&TargetIssueResolver.sequenceOrdinalSU1(String.valueOf(f.issues[i]))!=TargetIssueResolver.sequenceOrdinalSU1(String.valueOf(previous))+1))return null;Models.Draw d=new Models.Draw();d.issue=String.valueOf(f.issues[i]);d.openTime=f.open[i];d.fetchTime=f.available[i];d.numbers=f.draws[i].clone();if(!d.isValid()||!TargetIssueResolver.isValid(d.issue))throw new IllegalArgumentException("F23_INVALID_SOURCE");history.add(d);previous=f.issues[i];}
+        ArrayList<Models.Draw> history=new ArrayList<>();long previous=0;for(int i=Math.max(0,f.cursor-480);i<f.cursor;i++){if(f.issues[i]<=previous||f.issues[i]>=f.issues[f.cursor]||f.open[i]<=0||f.available[i]<f.open[i]||f.available[i]>=freeze||(previous>0&&TargetIssueResolver.sequenceOrdinalSU1(String.valueOf(f.issues[i]))!=TargetIssueResolver.sequenceOrdinalSU1(String.valueOf(previous))+1))return null;Models.Draw d=new Models.Draw();d.issue=String.valueOf(f.issues[i]);d.openTime=f.open[i];d.fetchTime=f.available[i];d.numbers=f.draws[i].clone();if(!d.isValid()||!TargetIssueResolver.isValid(d.issue))throw new IllegalArgumentException("F23_INVALID_SOURCE");history.add(d);previous=f.issues[i];}
+        if (TargetIssueResolver.sequenceOrdinalSU1(String.valueOf(previous))+1 !=
+                TargetIssueResolver.sequenceOrdinalSU1(String.valueOf(f.issues[f.cursor]))) return null;
         HistoricalStrategyInventionR908.Profile profile=HistoricalStrategyInventionR908.Profile.from(history);if(!profile.ready)return null;AlgorithmGenomeVmR908.State state=AlgorithmGenomeVmR908.State.decodeStrict(stateText);String before=state.encode();AlgorithmGenomeVmR908.Scorer scorer=new AlgorithmGenomeVmR908.Scorer(genome,state);double[][] score=new double[10][10];StringBuilder inputBytes=new StringBuilder("ORIGINAL_R932_INPUTS_V1"),outputBytes=new StringBuilder("ORIGINAL_R908_ACTIONS_V1");
         for(int pos=0;pos<10;pos++){ExecutionBudgetR26.poll();double[][] features=new double[10][];for(int n=0;n<10;n++)features[n]=FrozenConsumerRecipeR932.inputs(profile,pos+1,n+1);double z=0;for(int a=0;a<8;a++)for(int b=a+1;b<9;b++)for(int c=b+1;c<10;c++){double[] x=new double[AlgorithmGenomeR908.INPUTS];for(int j=0;j<x.length;j++)x[j]=(features[a][j]+features[b][j]+features[c][j])/3;for(double feature:x)inputBytes.append('|').append(Double.toHexString(feature));double original=scorer.score(pos+1,x);outputBytes.append('|').append(Double.toHexString(original));double preference=Math.exp(original/.2);z+=preference;score[pos][a]+=preference/3;score[pos][b]+=preference/3;score[pos][c]+=preference/3;}for(int n=0;n<10;n++)score[pos][n]=Math.log(Math.max(1e-12,score[pos][n]/z));}
         if(!before.equals(state.encode()))throw new IllegalStateException("F23_ORIGINAL_STATE_MUTATED");f.actionDigest=PolicyIdentityR26.sha256(outputBytes.toString());f.inputDigest=PolicyIdentityR26.sha256(inputBytes.toString());f.projection=ExactPermutationR26.infer(score,ExecutionBudgetR26.current()).marginal;return f.projection;

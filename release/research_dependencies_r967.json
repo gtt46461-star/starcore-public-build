@@ -975,7 +975,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "6c4194fc0774dd94a109b12bfe60d61a89b03d8730b2c13e1e675ae9c069495e",
+      "dynamic_review_sha256": "a8866b3d7c80ee51cc5194d8e0beebbbf74817804ecd749aa67c3d7ebcf39a01",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
       "rationale": "Retain the audited original fault-versus-research release branch while giving the separately acquired migration slot its own release path and preserving freeze precedence.",
       "role": "NUMERIC"
@@ -4582,7 +4582,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "70ef6e0bc66edd62cc3c9e43132951c851ed5e53ad329e467a4652371ed9dd67",
+      "dynamic_review_sha256": "1920dce7aa26c633155cc6a737b3ed2312d634b9ac6ab64694351ff5cbc380e8",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityRegistryR30.java",
       "rationale": "SU1 explicit source review; independent research identity, no inheritance of historical qualification.",
       "role": "NUMERIC"
@@ -7336,6 +7336,18 @@
     },
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PruneStudyR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TeacherLedgerR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TeacherReportR24.java",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TeacherTraceR24.java",
       "role": "NUMERIC"
     }
   ],

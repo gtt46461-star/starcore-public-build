@@ -327,7 +327,7 @@ public final class R26PublicationDeviceTest {
     private static void measuredTrainingReceipts(String family,boolean tensor)throws Exception{
         int seedOnly=family.equals("F11")?1:0,updates=128-seedOnly;
         try(Fixture f=new Fixture(128)){
-            if(family.equals("F23"))LegacyTeacherOwnerR26.register(f.app);
+            if(family.equals("F23"))LegacyTeacherOwnerR26.registerRuntimeR24(f.store);
             FoundryCampaignR26.Snapshot source=f.prefix(128);String campaign=f.campaign(source);ModelGenomeSU2 full;
             if(tensor){List<StructuralProposalR26.Proposal> proposals=StructuralProposalR26.mechanismChildren(f.genome(family,source));full=proposals.get(0).genome;ModelGenomeSU2 control=proposals.get(1).genome;assertTrue(StructuralProposalR26.control(control));f.candidate(campaign,control,f.trained(control,source,128),128,"DONE",0);assertEquals(0,LivePoolR26.publishOne(f.store,()->f.claim,f.budget()));assertEquals(0,scalar(f.db,"SELECT count(*) FROM r26_cohort"));}else full=f.genome(family,source);
             f.candidate(campaign,full,null,0,"READY",0);int slices=0;while(scalar(f.db,"SELECT cursor FROM r26_candidate WHERE policy_hash='"+full.key()+"'")<128&&slices++<130)assertTrue(FoundryCampaignR26.step(f.store,()->f.claim,f.budget())>0);assertTrue(slices<=130);
@@ -497,10 +497,32 @@ public final class R26PublicationDeviceTest {
     @Test public void actualFoundryTrainsAndReplaysOnlyCommittedMemberControls()throws Exception{
         exerciseControlsR24(128,Arrays.asList("F04","F20"));
     }
+    @Test public void originalTeacherHasASealedSuccessorInTheFoundryR24()throws Exception{
+        exerciseControlsR24(128,Collections.singletonList("F23"));
+    }
+
+    private static void checkTeacherR24(SQLiteDatabase db,int size) {
+        assertNotNull(TeacherLedgerR24.boundSource(db,FamilyRegistryR26.legacyBinding()));
+        String table=TeacherLedgerR24.UPDATE,reader=TeacherLedgerR24.USE;
+        long samples=scalar(db,"SELECT count(*) FROM "+table);
+        long consumed=scalar(db,"SELECT count(*) FROM "+table+" u JOIN "+reader+" c ON c.id=u.id "+
+                "AND c.checkpoint=u.checkpoint AND c.model=u.after_model AND c.target>u.target");
+        assertEquals(1+(size-1-32)/16+1,samples);
+        assertEquals(samples,consumed);
+        Map<String,Object> report=TeacherLedgerR24AndroidTest.captured(db);
+        assertEquals(String.valueOf(report.get("reason")),Boolean.TRUE,report.get("restoredInference"));
+        assertEquals(10,report.get("positionsChangedAfterUpdate"));
+        System.out.println("R24_TEACHER_COMMITTED steps="+samples+" restored="+consumed+
+                " next_positions=10 evidence=EXPOSED_HISTORY");
+    }
+
     public static void exerciseControlsR24(int size,List<String> families)throws Exception{
         try(Fixture f=new Fixture(size)){
             serviceControlBacklogR24(f.store);
             RuntimeCoordinatorR26.Claim owner=f.claim;
+            boolean teacher=families.contains("F23");
+            if(teacher)LegacyTeacherOwnerR26.registerRuntimeR24(f.store);
+            int controls=families.size()-(teacher?1:0);
             FoundryCampaignR26.Snapshot source=f.prefix(size);
             String campaign=f.campaign(source),table=FamilyReviewR24.TABLE,result=FamilyReviewR24.RESULT;
             assertTrue(FamilyReviewR24.installed(f.db));
@@ -513,8 +535,9 @@ public final class R26PublicationDeviceTest {
                         scalar(f.db,"SELECT sum(cursor) FROM r26_candidate")+" "+scalar(f.db,"SELECT count(*) FROM "+result));
             }
             assertEquals(max,scalar(f.db,"SELECT sum(cursor) FROM r26_candidate"));
+            if(teacher)checkTeacherR24(f.db,size);
             int from=size*3/5,per=1+(size-from-1)/FamilyReviewR24.STRIDE;
-            assertEquals(families.size()*per,scalar(f.db,"SELECT count(*) FROM "+table));
+            assertEquals(controls*per,scalar(f.db,"SELECT count(*) FROM "+table));
             for(int n=0;n<FamilyReviewR24.INFLIGHT&&FamilyReviewR24.next(f.db)!=null;n++){
                 final RuntimeCoordinatorR26.Claim acquired=owner=controlOwnerR24(f,owner);
                 FamilyReviewR24.review(f.store,()->acquired,f.budget(),ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256);
@@ -528,7 +551,7 @@ public final class R26PublicationDeviceTest {
             String valid=" FROM "+table+" a JOIN "+result+" b USING(id) JOIN r26_checkpoint_receipt r ON r.checkpoint_hash=a.checkpoint"
                     +" AND r.policy_hash=a.policy AND r.snapshot_hash=a.campaign AND r.through_sample>a.at_index"
                     +" AND r.scope='EXPOSED_HISTORY' WHERE a.raw_state IS NULL AND a.status='MEASURED' AND a.selection_from="+from;
-            assertEquals(families.size()*per,scalar(f.db,"SELECT count(*)"+valid));
+            assertEquals(controls*per,scalar(f.db,"SELECT count(*)"+valid));
             try(Cursor rows=f.db.rawQuery("SELECT a.id,b.payload,b.proof,a.at_index,a.target,a.base_ordinal,a.truth"+valid,null)){
                 while(rows.moveToNext()){
                     int index=rows.getInt(3);
@@ -541,7 +564,7 @@ public final class R26PublicationDeviceTest {
             assertEquals(0,scalar(f.db,"SELECT count(*) FROM r26_live_model"));
             assertEquals(0,scalar(f.db,"SELECT count(*) FROM r26_cohort"));
             assertEquals(0,scalar(f.db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER));
-            System.out.println("R24_CONTROL_CHECKPOINTS "+max+" "+families.size()*per+" EXPOSED_FIXTURE_ONLY");
+            System.out.println("R24_CONTROL_CHECKPOINTS "+max+" "+controls*per+" EXPOSED_FIXTURE_ONLY");
         }
     }
 }

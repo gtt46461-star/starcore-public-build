@@ -384,6 +384,9 @@ public final class R343TypedRuleDonorAndroidTest {
                 }
                 assertTrue(com.ethk3.novaonepro.LifecycleSchemaR31.ready(store.readable()));
                 assertTrue(ImprovementStoreR31.ready(store.readable()));
+                // Repeated cold DDL can generate Health originals before the fixture
+                // is saved. Use the real backlog owner, preserving every receipt.
+                R26PublicationDeviceTest.serviceControlBacklogR24(store);
                 int n=576;
                 List<com.ethk3.novaonepro.Models.Draw> history=canonicalHistory(n+4);
                 long from=(TargetIssueResolver.sequenceOrdinalSU1(history.get(n-1).issue)/720L+1L)*720L;
@@ -392,9 +395,17 @@ public final class R343TypedRuleDonorAndroidTest {
                     row.issue=TargetIssueResolver.fromSequenceOrdinalSU1(from-3+i-n);
                     row.openTime+=240_000L;row.fetchTime=row.openTime+1L;
                 }
-                assertEquals(n,R344B05CheckpointNativeTest.saveHistory(store,history.subList(0,n)));
+                // Bulk import can outlive the minute of its last row. Keep that
+                // row unseen until the fixture is ready to present a fresh head.
+                // Never rewrite a saved time or change the production guard.
+                assertEquals(n-1,R344B05CheckpointNativeTest.saveHistory(store,history.subList(0,n-1)));
                 SQLiteDatabase db=store.readable();
                 try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                    R26PublicationDeviceTest.serviceControlBacklogR24(store);
+                    com.ethk3.novaonepro.Models.Draw head=history.get(n-1);
+                    head.openTime=System.currentTimeMillis()-2000;
+                    head.fetchTime=head.openTime+100;
+                    assertEquals(1,R344B05CheckpointNativeTest.saveHistory(store,history.subList(n-1,n)));
                     RuntimeCoordinatorR26.bindBackgroundClaim(claim(store,EVOLUTION_TASK));
                     try{
                         ResearchPoolR27.Worker reader=runtime.pool().new Worker(db,"R24-compare");
@@ -403,6 +414,10 @@ public final class R343TypedRuleDonorAndroidTest {
                         RuntimeR27.submit(reader,"OBSERVATION_REGISTRATION",batch);
                         assertEquals("REGISTERED",ChampionPairR24AndroidTest.scalar(db,
                                 "SELECT result FROM "+ChampionPairR24.TABLE+" ORDER BY seq DESC LIMIT 1"));
+                        long registered=Long.parseLong(ChampionPairR24AndroidTest.scalar(db,
+                                "SELECT registered_at FROM r31_improvement_registration"));
+                        long first=TargetIssueResolver.firstFutureOrdinalSU1(head,registered);
+                        assertEquals("Registration lost its future window",from,(first/720L+1)*720L);
                         assertEquals(""+from,ChampionPairR24AndroidTest.scalar(db,
                                 "SELECT window_from FROM r31_improvement_registration"));
                         assertTrue(ImprovementStoreR31.advance(reader.ro,(operation,pending)->{
