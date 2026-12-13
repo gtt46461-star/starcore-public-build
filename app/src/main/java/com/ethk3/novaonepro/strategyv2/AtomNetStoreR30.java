@@ -100,7 +100,9 @@ public final class AtomNetStoreR30 {
         try(Cursor c=ro.rawQuery("SELECT feature_abi,state_hash,artifact,dataset_hash,trained_through FROM r29_model_checkpoint WHERE owner=? LIMIT 1",new String[]{AtomNetSessionR30.OWNER})){
             if(!c.moveToFirst())return null;if(!AtomNetSessionR30.ABI.equals(c.getString(0)))throw new IllegalStateException("R30_TRAIN_FEATURE_ABI");
             AtomNetSessionR30 state=AtomNetSessionR30.decode(ro,c.getBlob(2),c.getString(1));
-            if(!state.datasetHash.equals(c.getString(3))||!(state.completeIssue.isEmpty()?state.observedThrough:state.trainedThrough()).equals(c.getString(4)))throw new IllegalStateException("R30_TRAIN_CHECKPOINT_CURSOR");return state;
+            if(!state.datasetHash.equals(c.getString(3))||!(state.completeIssue.isEmpty()?state.observedThrough:state.trainedThrough()).equals(c.getString(4)))throw new IllegalStateException("R30_TRAIN_CHECKPOINT_CURSOR");
+            RankLedgerR24.restore(ro,state);
+            return state;
         }
     }
     static AtomNetSessionR30 legacyPartialBaseR341(SQLiteDatabase db,AtomNetSessionR30 partial,String head){
@@ -157,7 +159,8 @@ public final class AtomNetStoreR30 {
                     continue;
                 }
                 ModelSurfaceProviderR30.FrozenModelRef recovered=ModelSurfaceProviderR30.FrozenModelRef.archived(ro,c.getString(3),c.getBlob(5),c.getLong(6),c.getLong(7));
-                if(!recovered.weightsHash.equals(c.getString(4))||!recovered.weightsHash.equals(StatsR27.sha256(original.trainer.net.encode())))
+                if(original.ranking!=null&&!original.protocolR24().equals(recovered.learningProtocol)
+                        ||!recovered.weightsHash.equals(c.getString(4))||!recovered.weightsHash.equals(StatsR27.sha256(original.trainer.net.encode())))
                     throw new IllegalStateException("R32_ATOM_RECOVERY_WEIGHTS_MISMATCH:"+c.getString(0));
                 return recovered;
             }
@@ -190,6 +193,7 @@ public final class AtomNetStoreR30 {
         b.add("INSERT OR REPLACE INTO r29_model_checkpoint(owner,feature_abi,dataset_hash,trained_through,state_hash,artifact,updated_at) VALUES(?,?,?,?,?,?,?)",AtomNetSessionR30.OWNER,AtomNetSessionR30.ABI,state.datasetHash,state.completeIssue.isEmpty()?state.observedThrough:state.trainedThrough(),identity,stored,now);
         b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('atomnet','ten-position-r30',?,?)",JsonR27.write(state.report()),now);
         for(AtomNetTrainerR27.Epoch e:state.receipts)b.add("INSERT OR IGNORE INTO r27_atomnet_epoch VALUES(?,?,?,?,?,?)","R30_"+state.datasetHash.substring(0,16),e.epoch,e.split,Double.isFinite(e.logloss)?e.logloss:null,Double.isFinite(e.brier)?e.brier:null,now);
+        RankLedgerR24.append(b,state,identity,now);
         ResearchProvenanceGraphR30R1.gradient(b,state,identity,now);return identity;
     }
 }

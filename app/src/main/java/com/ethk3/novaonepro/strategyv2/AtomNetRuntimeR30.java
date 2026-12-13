@@ -51,7 +51,7 @@ public final class AtomNetRuntimeR30 {
                 if(!String.valueOf(waiting.getMessage()).startsWith("R23_"))throw waiting;
                 return ResearchPoolR27.Outcome.idle(waiting.getMessage(),0,-1);
             }
-            saved=AtomNetSessionR30.causal(plan,revision);
+            saved=AtomNetSessionR30.rankedR24(plan,revision);
             if(!AtomInputStoreR24.admitted(w.ro,saved))
                 return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOMNET_REPIN_SOURCE)",0,-1);
             try(MemoryBudgetR31.Lease work=AtomNetPublicationR31.workReservationR31(saved)){

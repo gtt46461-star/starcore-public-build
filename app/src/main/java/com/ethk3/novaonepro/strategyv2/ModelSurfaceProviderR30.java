@@ -13,17 +13,22 @@ public final class ModelSurfaceProviderR30 {
         public FrozenModelRef(byte[] weights,long through,long available){this(weights,through,available,null);}
         private FrozenModelRef(byte[] weights,long through,long available,String original){
             this.weights=weights.clone();weightsHash=StatsR27.sha256(this.weights);trainedThroughOrdinal=through;availableAt=available;
-            String descriptor=HashingSU1.fields("R30_REPAIR_MODEL_REF_2",weightsHash,AtomNetSessionR30.ABI,AtomNetSessionR30.LEARNING_PROTOCOL,Long.toString(through),Long.toString(available));
+            final String encoded;
+            try{encoded=ModelArtifactR29.network(this.weights).protocolR24();}
+            catch(java.io.IOException invalid){throw new Blocked("INVALID_MODEL_ARTIFACT");}
+            String descriptor=HashingSU1.fields("R30_REPAIR_MODEL_REF_2",weightsHash,AtomNetSessionR30.ABI,encoded,Long.toString(through),Long.toString(available));
             String priorReplay=HashingSU1.fields("R30_REPAIR_MODEL_REF_2",weightsHash,AtomNetSessionR30.ABI,AtomNetSessionR30.LEGACY_LEARNING_PROTOCOL,Long.toString(through),Long.toString(available));
             String priorDescriptor=HashingSU1.fields("R30_REPAIR_MODEL_REF_1",weightsHash,AtomNetSessionR30.ABI,Long.toString(through),Long.toString(available));
             legacyWeightsOnlyIdentity=weightsHash.equals(original);
+            if(RankSelectionR24.PROTOCOL.equals(encoded)&&original!=null&&!descriptor.equals(original))
+                throw new Blocked("R24_RANK_PROTOCOL_SUBSTITUTION");
             if(legacyWeightsOnlyIdentity)learningProtocol="LEGACY_WEIGHTS_ONLY_ORIGIN_UNKNOWN";
             else if(priorDescriptor.equals(original))learningProtocol="LEGACY_UNIFORM_63";
             else if(priorReplay.equals(original))learningProtocol=AtomNetSessionR30.LEGACY_LEARNING_PROTOCOL;
-            else if(original==null||descriptor.equals(original))learningProtocol=AtomNetSessionR30.LEARNING_PROTOCOL;
+            else if(original==null||descriptor.equals(original))learningProtocol=encoded;
             else throw new Blocked("ARTIFACT_IDENTITY_MISMATCH");
             modelHash=original==null?descriptor:original;
-            try{ModelArtifactR29.network(this.weights);}catch(java.io.IOException invalid){throw new Blocked("INVALID_MODEL_ARTIFACT");}if(available<=0||through<0)throw new IllegalArgumentException("MODEL_AVAILABILITY_UNKNOWN");
+            if(available<=0||through<0)throw new IllegalArgumentException("MODEL_AVAILABILITY_UNKNOWN");
         }
         static FrozenModelRef archived(String hash,byte[] bytes,long through,long available){return new FrozenModelRef(bytes,through,available,hash);}
         static FrozenModelRef archived(android.database.sqlite.SQLiteDatabase db,String hash,byte[] stored,long through,long available){byte[] bytes=CheckpointArtifactsR26.resolveSerializedR31(db,stored);if(!CheckpointArtifactsR26.reference(stored))return archived(hash,bytes,through,available);return admittedR31(bytes,through,available,hash,stored);}

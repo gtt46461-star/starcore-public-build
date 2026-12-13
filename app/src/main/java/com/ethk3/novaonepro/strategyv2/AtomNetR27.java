@@ -43,6 +43,17 @@ public final class AtomNetR27 {
     }
     private OptimizerStep lastStep;
     private boolean referenceHitReadout;
+    // v3/v4 embed the new SELECT purpose in the immutable weights themselves.
+    // Old v1/v2 models can never be relabelled by changing a DB descriptor.
+    private boolean rankedR24;
+    String protocolR24(){return rankedR24?RankSelectionR24.PROTOCOL:AtomNetSessionR30.LEARNING_PROTOCOL;}
+    void startRankingR24(){
+        if(adamT!=0||referenceHitReadout||rankedR24)throw new IllegalStateException("R24_RANK_FRESH_START");
+        rankedR24=true;
+    }
+    long updatesR24(){return adamT;}
+    static boolean knownR24(int v){return v>=0x27A70001&&v<=0x27A70004;}
+    Out rawR24(double[] input){return rawForward(input,null);}
     OptimizerStep lastStep(){return lastStep;}
 
     public AtomNetR27(int in, long seed) {
@@ -73,11 +84,16 @@ public final class AtomNetR27 {
                 ||pairedBrierGain.mean-StatsR27.Z95*pairedBrierGain.se()<=0;
     }
 
+    Out cutSharedR24(double[] x){return evaluateR24(x,null,true);}
     private Out rawForward(double[] x,StatsR27.SplitMix dropout){
+        return evaluateR24(x,dropout,false);
+    }
+    private Out evaluateR24(double[] x,StatsR27.SplitMix dropout,boolean cutShared){
         if (x == null || x.length != in) throw new IllegalArgumentException("R30_MODEL_INPUT_SHAPE");
         Out o = new Out();
         for (int j = 0; j < H1; j++) { double s = b1[j]; for (int i = 0; i < in; i++) s += w1[j * in + i] * x[i]; o.h1[j] = Math.max(0, s); if (dropout != null) { o.d1[j] = dropout.chance(DROPOUT); o.h1[j] = o.d1[j] ? 0 : o.h1[j] / (1 - DROPOUT); } }
         for (int k = 0; k < H2; k++) { double s = b2[k]; for (int j = 0; j < H1; j++) s += w2[k * H1 + j] * o.h1[j]; o.h2[k] = Math.max(0, s); if (dropout != null) { o.d2[k] = dropout.chance(DROPOUT); o.h2[k] = o.d2[k] ? 0 : o.h2[k] / (1 - DROPOUT); } }
+        if(cutShared)java.util.Arrays.fill(o.h2,0);
         double z = bh[0]; for (int k = 0; k < H2; k++) z += wh[k] * o.h2[k];
         o.pHit = 1 / (1 + Math.exp(-StatsR27.clamp(z, -30, 30)));
         double mx = Double.NEGATIVE_INFINITY; double[] zc = new double[10];
@@ -202,7 +218,7 @@ public final class AtomNetR27 {
     public byte[] encode() {
         try {
             ByteArrayOutputStream b = new ByteArrayOutputStream(); DataOutputStream o = new DataOutputStream(b);
-            o.writeInt(referenceHitReadout?0x27A70002:0x27A70001); o.writeInt(in); o.writeLong(adamT);
+            o.writeInt((rankedR24?0x27A70003:0x27A70001)+(referenceHitReadout?1:0)); o.writeInt(in); o.writeLong(adamT);
             double[][] p = params();
             for (int i = 0; i < p.length; i++) for (double[] a : new double[][] {p[i], m[i], v[i]}) for (double x : a) o.writeDouble(x);
             o.close(); return b.toByteArray();
@@ -212,13 +228,14 @@ public final class AtomNetR27 {
         try {
             DataInputStream d = new DataInputStream(new ByteArrayInputStream(bytes));
             int version=d.readInt();
-            if(version!=0x27A70001&&version!=0x27A70002)throw new IOException("R27_ATOMNET_ABI");
+            if(!knownR24(version))throw new IOException("R27_ATOMNET_ABI");
             int input=d.readInt();
             long updates=d.readLong();
             if(input<1||updates<0||bytes.length!=16+24L*(H1*(long)input+H1+H1*H2+2*H2+1+10*H2+10))
                 throw new IOException("R34_ATOMNET_OPTIMIZER_SHAPE");
             AtomNetR27 n = new AtomNetR27(input, 0); n.adamT = updates;
-            n.referenceHitReadout=version==0x27A70002;
+            n.referenceHitReadout=version==0x27A70002||version==0x27A70004;
+            n.rankedR24=version>=0x27A70003;
             double[][] p = n.params();
             for (int i = 0; i < p.length; i++) for (double[] a : new double[][] {p[i], n.m[i], n.v[i]}) for (int k = 0; k < a.length; k++) {
                 double value=d.readDouble();

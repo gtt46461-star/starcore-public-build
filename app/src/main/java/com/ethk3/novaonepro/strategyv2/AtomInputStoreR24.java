@@ -12,6 +12,7 @@ public final class AtomInputStoreR24 {
     static final String INSERT="INSERT INTO r24_atom_input VALUES(?,?,?,?,?,?,?,?,?,?,?)";
     static final String BEGIN="INSERT INTO r24_atom_input_plan VALUES(?,?,?,?,?,?,?,?,?,?,?)";
     public static void install(SQLiteDatabase db){
+        RankLedgerR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS r24_atom_replacement(state_hash TEXT PRIMARY KEY,archived_owner TEXT NOT NULL,"
             +"invalid_namespace TEXT NOT NULL,invalid_pin TEXT NOT NULL,replacement_pin TEXT NOT NULL,"
             +"replacement_revision INTEGER NOT NULL,archived_at INTEGER NOT NULL)");

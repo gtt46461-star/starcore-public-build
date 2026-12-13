@@ -25,27 +25,41 @@ public final class AtomNetSessionR30 {
     public long onlineObservedOrdinal, pretrainSamples, materializedSamples, materializeMs, trainingMs, units;
     public int cachePeriod = 24;
     public double best = Double.POSITIVE_INFINITY, lastLr = AtomNetTrainerR27.LR0;
+    RankSelectionR24 ranking;
+    String protocolR24(){return ranking==null?LEARNING_PROTOCOL:RankSelectionR24.PROTOCOL;}
+    private String namespaceR24(String v6){return ranking==null?v6:RankSelectionR24.namespace(v6);}
     // Formats 1–5 have a physical cachePeriod starting at 24. Only format 6
-    // can represent a zero-based dense index in the recorded-time namespace.
+    // and later can represent a zero-based dense index in the recorded-time namespace.
     String originalDataset="",planHash="",featureManifest="";
     long sourceRevision=-1,planAt,trainBoundary,selectBoundary;
     int excludedRows,lateTrainLabels,lateSelectLabels;
     boolean denseR24(){return !planHash.isEmpty();}
     int cacheEndR24(){return (denseR24()?0:com.ethk3.novaonepro.AtomReplayR27.MIN_ROWS)+(trainCount+selectCount)/10;}
     public static AtomNetSessionR30 causal(AtomInputPlanR23 plan,long revision){
-        AtomNetSessionR30 s=new AtomNetSessionR30(plan.namespace(revision),plan.observedThrough,plan.observedOrdinal,
+        return buildR24(plan,revision,false);
+    }
+    static AtomNetSessionR30 rankedR24(AtomInputPlanR23 plan,long revision){
+        return buildR24(plan,revision,true);
+    }
+    private static AtomNetSessionR30 buildR24(AtomInputPlanR23 plan,long revision,boolean rank){
+        String base=plan.namespace(revision);
+        AtomNetSessionR30 s=new AtomNetSessionR30(rank?RankSelectionR24.namespace(base):base,plan.observedThrough,plan.observedOrdinal,
                 17+com.ethk3.novaonepro.AtomReplayR27.eligible().length,
                 plan.trainRows*10,plan.selectRows*10,plan.holdoutRows*10);
         s.originalDataset=plan.source;s.planHash=plan.planHash;s.featureManifest=AtomInputPlanR23.MANIFEST;
         s.sourceRevision=revision;s.planAt=plan.asOf;s.trainBoundary=plan.trainBoundary;s.selectBoundary=plan.boundary;
         s.excludedRows=plan.shortOrLate;s.lateTrainLabels=plan.lateTrainLabels;s.lateSelectLabels=plan.lateSelectLabels;
+        if(rank){
+            s.ranking=new RankSelectionR24();
+            s.trainer.net.startRankingR24();s.bestNet=s.trainer.net.encode();
+        }
         s.cachePeriod=0;
         s.validateCheckpointR335();
         return s;
     }
     void requirePlanR24(AtomInputPlanR23 plan){
         if(plan==null||!denseR24()||!planHash.equals(plan.planHash)||!originalDataset.equals(plan.source)||
-                !datasetHash.equals(plan.namespace(sourceRevision))||!featureManifest.equals(AtomInputPlanR23.MANIFEST)
+                !datasetHash.equals(namespaceR24(plan.namespace(sourceRevision)))||!featureManifest.equals(AtomInputPlanR23.MANIFEST)
                 ||trainBoundary!=plan.trainBoundary||selectBoundary!=plan.boundary||observedThroughOrdinal!=plan.observedOrdinal
                 ||!observedThrough.equals(plan.observedThrough)||holdoutCount!=plan.holdoutRows*10
                 ||trainCount!=plan.trainRows*10||selectCount!=plan.selectRows*10||plan.asOf!=planAt
@@ -67,12 +81,18 @@ public final class AtomNetSessionR30 {
         bestNet=trainer.net.encode();
     }
     private void shuffle() {
-        order = new int[trainCount]; for(int i=0;i<order.length;i++) order[i]=i;
-        for(int i=order.length-1;i>0;i--) {int j=trainer.rng.nextInt(i+1),v=order[i];order[i]=order[j];order[j]=v;}
+        if(ranking!=null)ranking.shuffleSeed=trainer.rng.state;
+        order=permutationR24(trainCount,trainer.rng);
+    }
+    static int[] permutationR24(int trainCount,StatsR27.SplitMix rng){
+        int[] order = new int[trainCount]; for(int i=0;i<order.length;i++) order[i]=i;
+        for(int i=order.length-1;i>0;i--) {int j=rng.nextInt(i+1),v=order[i];order[i]=order[j];order[j]=v;}
+        return order;
     }
     /** @return actual samples consumed; bounded by the original batch budget. */
     public int work(Samples samples) {
         if(denseR24()&&cachePeriod!=cacheEndR24())throw new IllegalStateException("R24_INCOMPLETE_FEATURE_SET");
+        if(ranking!=null)ranking.receipt=null;
         receipts.clear(); long start=System.nanoTime(); int n=0;
         if(needsValidationRoleMigration){
             // Preserve the optimizer/RNG/position state. Old formal validation receipts are not research rewards.
@@ -87,7 +107,9 @@ public final class AtomNetSessionR30 {
             n=Math.min(AtomNetTrainerR27.BATCH,trainCount-offset);
             samples.prefetch(Arrays.copyOfRange(order,offset,offset+n));
             double[][] x=new double[n][];int[] y=new int[n],c=new int[n];
-            for(int k=0;k<n;k++){AtomNetTrainerR27.Sample s=samples.get(order[offset+k]);x[k]=s.x;y[k]=s.y;c[k]=s.cls;if(epoch==0)ftrl.update(Arrays.copyOf(s.x,7),s.y);}
+            for(int k=0;k<n;k++){AtomNetTrainerR27.Sample s=samples.get(order[offset+k]);
+                if(ranking!=null)RankEvaluationR24.input(s,order[offset+k]%10+1,input);
+                x[k]=s.x;y[k]=s.y;c[k]=s.cls;if(epoch==0)ftrl.update(Arrays.copyOf(s.x,7),s.y);}
             int total=AtomNetTrainerR27.MAX_EPOCHS*((trainCount+63)/64);
             lastLr=AtomNetTrainerR27.LR_MIN+.5*(AtomNetTrainerR27.LR0-AtomNetTrainerR27.LR_MIN)*(1+Math.cos(Math.PI*step/(double)total));
             trainer.net.trainBatch(x,y,c,lastLr,trainer.rng);step++;offset+=n;pretrainSamples+=n;
@@ -96,9 +118,14 @@ public final class AtomNetSessionR30 {
             int from="EVAL_TRAIN".equals(phase)?0:trainCount;
             int count="EVAL_TRAIN".equals(phase)?trainCount:selectCount;
             if(phase.contains("DEVELOPMENT_VALIDATION")){from=trainCount;count=selectCount;}
-            n=Math.min(64,count-offset);int[] indices=new int[n];for(int k=0;k<n;k++)indices[k]=from+offset+k;samples.prefetch(indices);
+            boolean controls=ranking!=null&&RankSelectionR24.CONTROL_PHASE.equals(phase);
+            n=Math.min(controls?64/RankControlsR24.VARIANTS:64,count-offset);int[] indices=new int[n];for(int k=0;k<n;k++)indices[k]=from+offset+k;samples.prefetch(indices);
             for(int k=0;k<n;k++) {
-                AtomNetTrainerR27.Sample s=samples.get(from+offset+k);double p=trainer.net.validationHitR341(s.x);
+                AtomNetTrainerR27.Sample s=samples.get(from+offset+k);
+                AtomNetR27.Out output=trainer.net.rawR24(s.x);
+                double p=output.pHit;
+                if(ranking!=null&&from==trainCount)ranking.page.observe(s,output,input);
+                if(controls)ranking.controls.observe(trainer.net,s,output);
                 loss.add(-Math.log(Math.max(1e-12,s.y==1?p:1-p)));brier+=(p-s.y)*(p-s.y);
                 if(phase.endsWith("DEVELOPMENT_VALIDATION")){
                     double reference=StatsR27.BASE-s.y,error=p-s.y;
@@ -125,6 +152,7 @@ public final class AtomNetSessionR30 {
         double mean=loss.n==0?Double.NaN:loss.mean,br=loss.n==0?Double.NaN:brier/loss.n;
         receipts.add(new AtomNetTrainerR27.Epoch(trainer.nextEpochReceipt++,split,mean,br));
         if("EVAL_TRAIN".equals(phase)) transition("EVAL_SELECT");
+        else if(ranking!=null)ranking.finish(this);
         else if("EVAL_SELECT".equals(phase)) {
             if(mean<best-1e-6){best=mean;bad=0;bestNet=trainer.net.encode();}else bad++;
             epoch++;
@@ -143,7 +171,7 @@ public final class AtomNetSessionR30 {
             transition("FILL");
         }
     }
-    private void transition(String next){phase=next;offset=0;loss=new StatsR27.Moments();hitHeadGainR341=new StatsR27.Moments();brier=0;}
+    void transition(String next){phase=next;offset=0;loss=new StatsR27.Moments();hitHeadGainR341=new StatsR27.Moments();brier=0;}
 
     /** Exactly one new position plus the original 63 replay samples. Base issue and position cursor commit together. */
     public void online(AtomNetTrainerR27.Sample sample,String issue,long ordinal,int position) {
@@ -162,6 +190,10 @@ public final class AtomNetSessionR30 {
         if(ordinal<=observedThroughOrdinal || (partialIssue.isEmpty()
                 ? ordinal<=onlineObservedOrdinal : ordinal!=onlineObservedOrdinal))
             throw new IllegalStateException("R22_ATOMNET_ORDINAL_MISMATCH");
+        if(ranking!=null){
+            RankEvaluationR24.input(sample,position,input);
+            ranking.receipt=null;
+        }
         trainer.online(sample,"OLD48_RECENT15".equals(replayPolicy));ftrl.update(Arrays.copyOf(sample.x,7),sample.y);
         partialIssue=issue;partialInputHashR341=inputHash;onlineObservedOrdinal=ordinal;nextPosition++;
         if(nextPosition==11){completeIssue=issue;partialIssue="";partialInputHashR341="";nextPosition=1;
@@ -223,7 +255,9 @@ public final class AtomNetSessionR30 {
         r.put("partialPositionsCommitted",partialIssue.isEmpty()?0L:(long)(nextPosition-1));
         r.put("consumerModelScope","SHARED_TEN_POSITION_COMPLETE_ISSUE_ONLY");
         r.put("consumable",consumableR31());
-        r.put("publicationReady",ready());r.put("learningProtocol",LEARNING_PROTOCOL);r.put("replayPolicy",replayPolicy);r.put("replayEvidenceRun",replayEvidenceRun);r.put("replayPolicyChanges",replayPolicyChanges);r.put("replayChangeQuality","REFUTABLE_RESEARCH_ALLOCATION_NOT_A_PROVED_GAIN_NO_MODEL_OR_ALPHA_RESET");r.put("primaryTrainingSamplesCommitted",pretrainSamples+trainer.onlineSteps);
+        r.put("publicationReady",ready());r.put("learningProtocol",protocolR24());
+        if(ranking!=null)r.put("rankValidation",ranking.report(this));
+        r.put("replayPolicy",replayPolicy);r.put("replayEvidenceRun",replayEvidenceRun);r.put("replayPolicyChanges",replayPolicyChanges);r.put("replayChangeQuality","REFUTABLE_RESEARCH_ALLOCATION_NOT_A_PROVED_GAIN_NO_MODEL_OR_ALPHA_RESET");r.put("primaryTrainingSamplesCommitted",pretrainSamples+trainer.onlineSteps);
         r.put("trainingCounterScope","PRETRAIN_VISITS_PLUS_NEW_ONLINE_POSITIONS;EXCLUDES_REPLAY_VISITS;NOT_INDEPENDENT_ISSUES");
         r.put("status",materializedSamples>0?"MEASURED":"INSUFFICIENT");r.put("quality","NO_NATURAL_QUALITY_CLAIM");r.put("validationRole","DEVELOPMENT_VALIDATION_FROM_ORIGINAL_SELECT_ONLY");r.put("currentValidationInputPolicy","ORIGINAL_SELECT_ONLY; FORMAL_CONFIRM_AND_FUTURE_TABLES_ARE_NOT_OPTIMIZER_INPUT");r.put("legacyValidationOriginUnknown",legacyValidationOriginUnknown);r.put("needsValidationRoleMigration",needsValidationRoleMigration);r.put("independentTrainingCalendarIssues",independentTrainingCalendarIssuesR335());r.put("independentTrainingCalendarIssuesScope","DISTINCT_HISTORICAL_TRAINING_ISSUES_VISITED_BY_PRETRAIN;NOT_INDEPENDENT_FUTURE_EVIDENCE");return r;
     }
@@ -245,25 +279,26 @@ public final class AtomNetSessionR30 {
         }
         return (long) issues.cardinality();
     }
-    public long serializedBoundR31(){return 16384L+3L*(datasetHash.length()+observedThrough.length()+completeIssue.length()+partialIssue.length()+replayEvidenceRun.length())+4L*(order==null?0:order.length)+(bestNet==null?0:bestNet.length)+new ModelArtifactR29(trainer,ftrl,datasetHash,completeIssue.isEmpty()?observedThrough:trainedThrough()).serializedBoundR31();}
+    public long serializedBoundR31(){return 16384L+(ranking==null?0:3L*RankSelectionR24.MAX_RECEIPT+8192)+3L*(datasetHash.length()+observedThrough.length()+completeIssue.length()+partialIssue.length()+replayEvidenceRun.length())+4L*(order==null?0:order.length)+(bestNet==null?0:bestNet.length)+new ModelArtifactR29(trainer,ftrl,datasetHash,completeIssue.isEmpty()?observedThrough:trainedThrough()).serializedBoundR31();}
     public static AtomNetSessionR30 decode(android.database.sqlite.SQLiteDatabase db,byte[] bytes,String hash){byte[] raw=CheckpointArtifactsR26.resolveSerializedR31(db,bytes);try(MemoryBudgetR31.Lease read=CheckpointArtifactsR26.readReservationR31("session-decode",6L*raw.length+1048576)){return decode(raw,hash);}}
     public byte[] encode(){
         try{
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();DataOutputStream o=new DataOutputStream(bytes);
-            o.writeInt(denseR24()?0x30A70006:0x30A70005);o.writeUTF(ABI);o.writeUTF(datasetHash);o.writeUTF(observedThrough);o.writeLong(observedThroughOrdinal);
+            o.writeInt(ranking!=null?0x30A70007:denseR24()?0x30A70006:0x30A70005);o.writeUTF(ABI);o.writeUTF(datasetHash);o.writeUTF(observedThrough);o.writeLong(observedThroughOrdinal);
             for(int v:new int[]{input,trainCount,selectCount,holdoutCount,cachePeriod,epoch,offset,step,bad,fillOffset,nextPosition})o.writeInt(v);
             o.writeUTF(phase);o.writeUTF(completeIssue);o.writeUTF(partialIssue);
             for(long v:new long[]{onlineObservedOrdinal,pretrainSamples,materializedSamples,materializeMs,trainingMs,units,loss.n})o.writeLong(v);
             for(double v:new double[]{best,lastLr,loss.mean,loss.m2,brier})o.writeDouble(v);
             o.writeInt(order==null?0:order.length);if(order!=null)for(int v:order)o.writeInt(v);
             ModelArtifactR29.blob(o,bestNet);ModelArtifactR29.blob(o,new ModelArtifactR29(trainer,ftrl,datasetHash,completeIssue.isEmpty()?observedThrough:trainedThrough()).encode());
-            o.writeBoolean(legacyValidationOriginUnknown);o.writeBoolean(needsValidationRoleMigration);o.writeUTF(LEARNING_PROTOCOL);o.writeUTF(replayPolicy);o.writeUTF(replayEvidenceRun);o.writeLong(replayPolicyChanges);
+            o.writeBoolean(legacyValidationOriginUnknown);o.writeBoolean(needsValidationRoleMigration);o.writeUTF(protocolR24());o.writeUTF(replayPolicy);o.writeUTF(replayEvidenceRun);o.writeLong(replayPolicyChanges);
             o.writeBoolean(replayRolesBoundR341);o.writeUTF(partialInputHashR341);
             o.writeLong(hitHeadGainR341.n);o.writeDouble(hitHeadGainR341.mean);o.writeDouble(hitHeadGainR341.m2);
             if(denseR24()){
                 o.writeUTF(originalDataset);o.writeUTF(planHash);o.writeUTF(featureManifest);
                 o.writeLong(sourceRevision);o.writeLong(planAt);o.writeLong(trainBoundary);o.writeLong(selectBoundary);
                 o.writeInt(excludedRows);o.writeInt(lateTrainLabels);o.writeInt(lateSelectLabels);
+                if(ranking!=null)ranking.write(o);
             }
             o.close();return bytes.toByteArray();
         }catch(IOException e){throw new IllegalStateException("R30_MODEL_ENCODE",e);}
@@ -271,7 +306,7 @@ public final class AtomNetSessionR30 {
     public static AtomNetSessionR30 decode(byte[] bytes,String hash){
         if(bytes==null||bytes.length>64<<20||!StatsR27.sha256(bytes).equals(hash))throw new IllegalArgumentException("R30_MODEL_CHECKSUM");
         try{
-            DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes));int format=d.readInt();if(format<0x30A70001||format>0x30A70006||!ABI.equals(d.readUTF()))throw new IOException("ABI");
+            DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes));int format=d.readInt();if(format<0x30A70001||format>0x30A70007||!ABI.equals(d.readUTF()))throw new IOException("ABI");
             String ds=d.readUTF(),through=d.readUTF();long ordinal=d.readLong();int[] v=new int[11];for(int i=0;i<v.length;i++)v[i]=d.readInt();
             if(v[0]<11||v[0]>4096||v[1]<=0||v[1]>1_000_000||v[2]<=0||v[2]>1_000_000||v[3]<0||v[3]>1_000_000)throw new IOException("shape");
             AtomNetSessionR30 s=new AtomNetSessionR30(ds,through,ordinal,v[0],v[1],v[2],v[3]);
@@ -282,7 +317,7 @@ public final class AtomNetSessionR30 {
             int n=d.readInt();if(n!=0&&n!=s.trainCount)throw new IOException("shuffle");if(n>0){s.order=new int[n];boolean[] seen=new boolean[n];for(int i=0;i<n;i++){int x=d.readInt();if(x<0||x>=n||seen[x])throw new IOException("shuffle index");seen[x]=true;s.order[i]=x;}}
             s.bestNet=ModelArtifactR29.blob(d);byte[] inner=ModelArtifactR29.blob(d);ModelArtifactR29 a=ModelArtifactR29.decode(inner,StatsR27.sha256(inner));if(a.receiptCursorRequiresPersistenceRecovery)throw new IOException("INNER_LEGACY_RECEIPT_CURSOR_REQUIRES_DB_RECOVERY");s.trainer=a.trainer;s.ftrl=a.ftrl;
             if(format>=0x30A70002){s.legacyValidationOriginUnknown=d.readBoolean();s.needsValidationRoleMigration=d.readBoolean();}else{s.legacyValidationOriginUnknown=true;s.needsValidationRoleMigration=true;}
-            if(format>=0x30A70003){if(!(format==0x30A70003?LEGACY_LEARNING_PROTOCOL:LEARNING_PROTOCOL).equals(d.readUTF()))throw new IOException("learning protocol");s.replayPolicy=d.readUTF();s.replayEvidenceRun=d.readUTF();s.replayPolicyChanges=d.readLong();if(!Arrays.asList("UNIFORM_63","OLD48_RECENT15").contains(s.replayPolicy)||s.replayPolicyChanges<0||(!s.replayEvidenceRun.isEmpty()&&!s.replayEvidenceRun.matches("[0-9a-f]{64}"))||!s.replayPolicy.equals("UNIFORM_63")&&s.replayEvidenceRun.isEmpty())throw new IOException("replay policy");}
+            if(format>=0x30A70003){if(!(format==0x30A70003?LEGACY_LEARNING_PROTOCOL:format==0x30A70007?RankSelectionR24.PROTOCOL:LEARNING_PROTOCOL).equals(d.readUTF()))throw new IOException("learning protocol");s.replayPolicy=d.readUTF();s.replayEvidenceRun=d.readUTF();s.replayPolicyChanges=d.readLong();if(!Arrays.asList("UNIFORM_63","OLD48_RECENT15").contains(s.replayPolicy)||s.replayPolicyChanges<0||(!s.replayEvidenceRun.isEmpty()&&!s.replayEvidenceRun.matches("[0-9a-f]{64}"))||!s.replayPolicy.equals("UNIFORM_63")&&s.replayEvidenceRun.isEmpty())throw new IOException("replay policy");}
             s.replayRolesBoundR341=format>=0x30A70004&&d.readBoolean();
             if(format>=0x30A70004)s.partialInputHashR341=d.readUTF();
             if(format>=0x30A70005){
@@ -291,10 +326,11 @@ public final class AtomNetSessionR30 {
                         ||!Double.isFinite(s.hitHeadGainR341.m2)||s.hitHeadGainR341.m2<0)throw new IOException("hit readout validation");
             }
             else if(s.phase.endsWith("DEVELOPMENT_VALIDATION"))s.transition(s.phase);
-            if(format==0x30A70006){
+            if(format>=0x30A70006){
                 s.originalDataset=d.readUTF();s.planHash=HashingSU1.sha(d.readUTF());s.featureManifest=d.readUTF();
                 s.sourceRevision=d.readLong();s.planAt=d.readLong();s.trainBoundary=d.readLong();s.selectBoundary=d.readLong();
                 s.excludedRows=d.readInt();s.lateTrainLabels=d.readInt();s.lateSelectLabels=d.readInt();
+                if(format==0x30A70007)s.ranking=RankSelectionR24.read(d,s.selectCount,s.phase,s.offset);
                 if(!ds.equals(a.datasetHash)||!a.trainedThrough.equals(s.completeIssue.isEmpty()?through:s.trainedThrough()))
                     throw new IOException("R24_INNER_DATASET_OR_CURSOR");
             }
@@ -306,6 +342,9 @@ public final class AtomNetSessionR30 {
     }
     /** Shape/checksum alone cannot prove a recoverable cursor. No learned value is changed here. */
     void validateCheckpointR335() {
+        if(!protocolR24().equals(trainer.net.protocolR24()))
+            throw new IllegalArgumentException("R24_ATOM_WEIGHT_PURPOSE");
+        if(ranking!=null)ranking.validate(this);
         long all=(long)trainCount+selectCount+holdoutCount;
         int first=denseR24()?0:com.ethk3.novaonepro.AtomReplayR27.MIN_ROWS;
         if(denseR24()&&(trainCount%10!=0||selectCount%10!=0||holdoutCount%10!=0||all>50000
@@ -315,8 +354,8 @@ public final class AtomNetSessionR30 {
                 ||excludedRows<0||lateTrainLabels<0||lateSelectLabels<0||!replayRolesBoundR341
                 ||!partialIssue.isEmpty()&&partialInputHashR341.isEmpty()
                 ||trainer.onlineSteps%10!=nextPosition-1||input!=17+com.ethk3.novaonepro.AtomReplayR27.eligible().length
-                ||!datasetHash.equals(AtomInputPlanR23.namespace(originalDataset,planHash,planAt,sourceRevision,
-                        featureManifest,trainCount/10,selectCount/10))))
+                ||!datasetHash.equals(namespaceR24(AtomInputPlanR23.namespace(originalDataset,planHash,planAt,sourceRevision,
+                        featureManifest,trainCount/10,selectCount/10)))))
             throw new IllegalArgumentException("R24_ATOMNET_DENSE_CHECKPOINT_RANGE");
         if(cachePeriod<first||cachePeriod>first+(all+9)/10
                 ||pretrainSamples<0||materializedSamples<0||materializedSamples>all

@@ -103,6 +103,18 @@ public final class AtomReplayR27 {
         java.util.Arrays.sort(out); return out;
     }
 
+    /** Exact incoming columns for a controlled cut of a complete tool group.
+     * Include its aggregate as well as every eligible raw column. Position codes
+     * and the other groups remain untouched. The training input itself is immutable. */
+    public static int[] groupColumnsR24(int group){
+        if(group<0||group>=7)throw new IllegalArgumentException("R24_ATOM_GROUP");
+        int[] raw=eligible(),columns=new int[raw.length+1];int n=1;
+        columns[0]=group;
+        for(int i=0;i<raw.length;i++)
+            if(AtomicToolWorldR943.toolGroup(raw[i])==group)columns[n++]=7+i;
+        return java.util.Arrays.copyOf(columns,n);
+    }
+
     /** The seven masked atom-group means (AtomicToolWorldR943.groupFeatures semantics) plus optionally the 165 raw atoms. */
     public static double[] features(double[] values, boolean[] present, boolean raw) {
         int[] el = eligible(); double[] masked = new double[ATOMS];

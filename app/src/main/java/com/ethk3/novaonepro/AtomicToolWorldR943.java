@@ -220,7 +220,7 @@ public final class AtomicToolWorldR943 {
     }
     private static boolean drawn(SQLiteDatabase db,String target){try(Cursor c=db.rawQuery("SELECT 1 FROM "+DbHelper.TABLE_DRAWS+" WHERE issue>=? LIMIT 1",new String[]{target})){return c.moveToFirst();}}
     // Context/coordinates, time, graph, operators, statistics, memory, uncertainty/action.
-    private static int toolGroup(int atom){int g=atom/20;return g<=1?0:g<=6?g-1:6;}
+    static int toolGroup(int atom){int g=atom/20;return g<=1?0:g<=6?g-1:6;}
     private static String recordHash(String issue,String base,int position,int a,int b,int c,double[] values,double[] probabilities,double p,double[] ablation,String network,String until){
         return V51ChecksumEngine.sha256(VERSION+'|'+issue+'|'+base+'|'+position+'|'+a+'|'+b+'|'+c+'|'+network+'|'+until+'|'+Arrays.toString(values)+'|'+Arrays.toString(probabilities)+'|'+Double.toHexString(p)+'|'+Arrays.toString(ablation));
     }
