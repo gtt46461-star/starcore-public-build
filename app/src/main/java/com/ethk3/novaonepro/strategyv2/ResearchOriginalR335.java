@@ -15,11 +15,12 @@ import java.util.*;
 public final class ResearchOriginalR335 {
     public final Map<String,Object> fields = new HashMap<>();
     public String originalHash, frameHash;
+    public String intersectionHashR24(){return (String)headR24.get(IntersectionRowsR24.DIGEST);}
     public String lagHashR24(){return (String)headR24.get(LagResearchR24.DIGEST);}
     final Map<String,Object> headR24=new LinkedHashMap<>();
     private static final Set<String> HEAD_R24=new HashSet<>(Arrays.asList("role","datasetHash","viewId",
             "fromOrdinal","throughOrdinal","reason","status","formalReadOnly","usableResearchProduct",
-            "dependencyR24","studentHashR24","receiptHashR24",LagResearchR24.DIGEST));
+            ResearchDenominatorR24.COUNT,ResearchDenominatorR24.UNIT,ResearchDenominatorR24.MATCHED,"dependencyR24","studentHashR24","receiptHashR24",LagResearchR24.DIGEST,IntersectionRowsR24.DIGEST));
     private static final Set<String> PROJECTIONS = new HashSet<>(Arrays.asList("sourceContract","viewId",
             "inputHash","computationNs","mean","lower95","upper95","componentPath","counterfactualHash",
             "status","evaluatedIssues"));

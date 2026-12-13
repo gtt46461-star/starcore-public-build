@@ -48,6 +48,9 @@ public final class ResearchContextR30R1 {
   Map<String,Object> action=new LinkedHashMap<>(),views=new LinkedHashMap<>(),hashes=new LinkedHashMap<>(),contracts=new LinkedHashMap<>(),inputs=new LinkedHashMap<>();
   for(String run:refs){String view=null;for(Map.Entry<String,String> entry:runs.entrySet())if(run.equals(entry.getValue())){view=entry.getKey();break;}if(view==null||!sourceHashesR31.containsKey(run)||!sourceContractsR31.containsKey(run))return stage(batch,child,datasetHash,revision,now);views.put(run,view);hashes.put(run,sourceHashesR31.get(run));contracts.put(run,sourceContractsR31.get(run));inputs.put(run,sourceInputsR31.get(run));}
   action.put("version",ResearchConsumptionStoreR31.VERSION);action.put("datasetHash",datasetHash);action.put("sourceRevision",revision);action.put("sourceViews",views);action.put("sourceHashes",hashes);action.put("sourceContracts",contracts);action.put("sourceInputs",inputs);action.put("target","POSITION:"+child.position);action.put("decisionOrdinal",Math.addExact(ctx.data.ordinals[ctx.data.size()-1],1));action.put("budget",budget);action.put("preparedAt",now);
+  Map<String,Object> domains=new LinkedHashMap<>();
+  for(Object view:views.values())if(selectionR24.containsKey(view))domains.put(String.valueOf(view),selectionR24.get(view));
+  if(!domains.isEmpty())action.put("candidateSourcesR24",domains);
   if(child.meta!=null&&child.meta.parents.isEmpty())action.put(FirstBirthR24.KEY,FirstBirthR24.VERSION);
   action.put("beforeHash",child.meta!=null&&!child.meta.parents.isEmpty()?child.meta.parents.get(0):StatsR27.sha256("R31_ABSENT_CANDIDATE_BEFORE_BIRTH|"+child.policyHash()));
   List<Object> usages=new ArrayList<>();for(Map<String,Object> usage:usagesR31())if(child.policyHash().equals(usage.get("childHash")))usages.add(new LinkedHashMap<>(usage));action.put("usages",usages);
@@ -66,28 +69,42 @@ public final class ResearchContextR30R1 {
   return read(db,context,null);
  }
  @SuppressWarnings("unchecked") static ResearchContextR30R1 read(SQLiteDatabase db,EvalContextR27 context,String scanR17){
+  return readForCandidates(db,context,scanR17,null,System.currentTimeMillis());
+ }
+ private final Map<String,Object> selectionR24=new LinkedHashMap<>();
+ @SuppressWarnings("unchecked") static ResearchContextR30R1 readForCandidates(SQLiteDatabase db,EvalContextR27 context,String scanR17,List<PolicySpecR27> parents,long preparedAtR24){
   long revision=ResearchInputPinR30R1.revision(db,context.data.datasetHash);
   ResearchContextR30R1 result=new ResearchContextR30R1(context.data.datasetHash,revision);
   result.actionOrdinalR335=Math.addExact(context.data.ordinals[context.data.size()-1],1);
-  long preparedAtR24=System.currentTimeMillis();
-  String sql="SELECT m.measure_key,CASE WHEN length(CAST(m.payload_json AS BLOB))<=524288 THEN m.payload_json END,r.run_id,CASE WHEN length(CAST(r.summary_json AS BLOB))<=524288 THEN r.summary_json END,r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=(SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' ORDER BY nr.recorded_at DESC,nr.run_id DESC LIMIT 1) ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
-  try(Cursor rows=db.rawQuery(sql,new String[]{context.data.datasetHash,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26})){
+  ActionScopeR24 scope=new ActionScopeR24(db,context.data,revision,parents,preparedAtR24);
+  result.isolatedSourcesR341.putAll(scope.rejected);result.selectionR24.putAll(scope.audit);
+  List<String> args=new ArrayList<>(Arrays.asList(context.data.datasetHash,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26));
+  String sql="SELECT m.measure_key,length(CAST(m.payload_json AS BLOB)),r.run_id,length(CAST(r.summary_json AS BLOB)),r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash,m.rowid,m.evaluated_calendar_issues FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=("+scope.selection(args,"SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' AND nr.recorded_at<=? ORDER BY nr.recorded_at DESC,nr.rowid DESC,nr.run_id DESC LIMIT 1")+") ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
+  args.add(Long.toString(preparedAtR24));
+  try(Cursor rows=db.rawQuery(sql,args.toArray(new String[0]))){
    while(rows.moveToNext()){
-    String view=rows.getString(0),original=rows.getString(1),run=rows.getString(2);
+    String view=rows.getString(0),run=rows.getString(2);
     if(result.frames.containsKey(view)||ResearchActionPolicyR33.READ_ONLY.contains(view))continue;
     try{
-     if(rows.isNull(1)||rows.isNull(3))throw new IllegalArgumentException("ORIGINAL_MEASURE_OVERSIZE_OR_NULL");
-     if(!ResearchStoreR30R1.currentSource(BuildConfig.SOURCE_COMMIT_R26,rows.getString(3)))continue;
+     String original=ResearchBytesR24.original(db,rows);
+     if(!ResearchStoreR30R1.currentSource(BuildConfig.SOURCE_COMMIT_R26,original))throw new IllegalArgumentException("ABI_OR_COMMIT_MISMATCH");
      Object parsed=JsonR27.parse(original);
      if(!(parsed instanceof Map))throw new IllegalArgumentException("ORIGINAL_RESEARCH_MEASURE_TYPE");
      Map<String,Object> source=(Map<String,Object>)parsed;
      Object body=source.get("frame"),contract=source.get("sourceContract");
-     if(!(body instanceof Map)||!(contract instanceof Map)||!original.equals(rows.getString(3))
+     if(!(body instanceof Map)||!(contract instanceof Map)
         ||!StatsR27.sha256(JsonR27.write(body)).equals(rows.getString(4)))
       throw new IllegalArgumentException("ORIGINAL_RESEARCH_MEASURE_HASH");
      Map<String,Object> frame=(Map<String,Object>)body;
      if(!("R08".equals(view)?"TRAIN":"SELECT").equals(frame.get("role"))||!context.data.datasetHash.equals(frame.get("datasetHash")))continue;
+     scope.require(view,run,rows.getString(4),rows.getLong(5),frame);
+     if(view.matches("R[0-9]{2}")&&!"R06".equals(view)&&ResearchDenominatorR24.required(frame)!=rows.getLong(14))
+      throw new IllegalArgumentException("MEASURE_DENOMINATOR");
      if(Boolean.FALSE.equals(frame.get("usableResearchProduct")))continue;
+     if("R04".equals(view)){
+      IntersectionRowsR24 rowsR04=new IntersectionRowsR24(frame,(String)frame.get(IntersectionRowsR24.DIGEST),run);
+      rowsR04.validate(frame,context);
+     }
      if("R03".equals(view)){
       if(!"POSITION_COMPATIBILITY".equals(rows.getString(9))
           ||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]||rows.getLong(7)!=context.data.ordinals[context.split.selectTo-1]
@@ -124,6 +141,7 @@ public final class ResearchContextR30R1 {
       WindowAuthorityR24.check(context,view,run,source,frame,rows.getString(4),revision,rows.getLong(5),
          rows.getLong(6),rows.getLong(7),rows.getString(8),rows.getString(9),preparedAtR24);
      }
+     result.isolatedSourcesR341.remove(view);
      result.frames.put(view,frame);result.runs.put(view,run);
      result.sourceHashesR31.put(run,StatsR27.sha256(original));
      result.sourceContractsR31.put(run,new LinkedHashMap<>((Map<String,Object>)contract));

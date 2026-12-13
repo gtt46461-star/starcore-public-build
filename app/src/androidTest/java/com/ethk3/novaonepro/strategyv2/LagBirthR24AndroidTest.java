@@ -33,14 +33,15 @@ public class LagBirthR24AndroidTest {
         try{body.run();fail(fragment);}catch(RuntimeException e){assertTrue(e.toString(),e.getMessage().contains(fragment));}
     }
     interface RunnableEx{void run()throws Exception;}
-    public static void displayFixture(SQLiteDatabase db)throws Exception{
+    public static void displayFixture(SQLiteDatabase db)throws Exception{displayFixture(db,"R03");}
+    public static void displayFixture(SQLiteDatabase db,String view)throws Exception{
         ReplayDatasetR27 data=PinColdR24AndroidTest.create(db,1400,false);
         ResearchEvolutionStoreR930.createSchema(db);
         try(FeatureCacheR27 cache=new FeatureCacheR27(data);
             EvalContextR27 ctx=new EvalContextR27(cache,SplitR27.of(data,null),null)){
             long rev=ResearchInputPinR30R1.revision(db,data.datasetHash);
-            Map<String,Object> frame=ResearchObservatoryR30R1.compute("R03",ctx,Collections.emptyList(),rev);
-            apply(db,ResearchObservatoryR30R1.product("R03","POSITION_COMPATIBILITY",ctx,rev,frame,13,System.currentTimeMillis()));
+            Map<String,Object> frame=ResearchObservatoryR30R1.compute(view,ctx,Collections.emptyList(),rev);
+            apply(db,ResearchObservatoryR30R1.product(view,view.equals("R03")?"POSITION_COMPATIBILITY":"SET_INTERSECTION_SUPPORT",ctx,rev,frame,13,System.currentTimeMillis()));
         }
     }
     @Test public void chartFallbackNewPolicyAndAtomicEvidence()throws Exception{verify(false);}

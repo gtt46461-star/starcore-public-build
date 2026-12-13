@@ -30,6 +30,13 @@ public final class ResearchGainR30R1 {
         Estimate(Loss loss,long from,long to,int size,int minBlocks,int minIssues,int n,int evaluated,int blocks,int incomplete,int incompleteFull,int tail,int missing,Double mean,Double lower,Double upper){this.loss=loss;fromOrdinal=from;throughOrdinal=to;blockSize=size;observedCalendarIssues=n;evaluatedIssues=evaluated;completeBlocks=blocks;incompleteBlocks=incomplete;incompleteFullBlocks=incompleteFull;excludedTailIssues=tail;missingIssues=missing;meanBlockGain=mean;lower95=lower;upper95=upper;analysisContractHash=ResearchContractR30R1.hash("PAIRED_BLOCK_V1|"+from+'|'+to+'|'+size+'|'+minBlocks+'|'+minIssues+"|TAIL=EXCLUDE_FIXED_REMAINDER|LOSS="+loss.name()+"|STAT=MEAN_BLOCK_T95_DESCRIPTIVE");}
         public boolean supported(){return lower95!=null&&upper95!=null;}
     }
+    void addMatchedOrdinalsR24(Set<Long> union){
+        for(long start=from;to-start>=blockSize-1;start+=blockSize){
+            if(differences.subMap(start,true,start+blockSize-1,true).size()==blockSize)
+                for(int k=0;k<blockSize;k++)union.add(start+k);
+            if(to-start<blockSize)break;
+        }
+    }
     public Estimate estimate(){
         List<Double> means=new ArrayList<>();int incomplete=0,incompleteFull=0,tail=0,completeIssues=0;
         for(long start=from;start<=to;){

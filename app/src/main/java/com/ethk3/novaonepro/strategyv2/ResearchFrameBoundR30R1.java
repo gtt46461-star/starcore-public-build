@@ -8,9 +8,14 @@ public final class ResearchFrameBoundR30R1 {
  @SuppressWarnings("unchecked") public static Map<String,Object> project(Map<String,Object> original){
   for(int detailLimit:new int[]{256,128,64,32}){
    Map<String,Object> f=new LinkedHashMap<>();for(String key:Arrays.asList("viewId","datasetHash","role","researchOnly","qualityEffective","status","reason","fromOrdinal","throughOrdinal","windowScope","runId","machineMeasure","computationNs","componentPath","mean","lower95","upper95","evaluatedIssues","proposalId",
-           "actEventHash","parentHash","position","modelTraceHash","calendarRows","event","missingCount","declaredPassCount",
+           "contextFromR24","contextThroughR24","observationFromR24","observationThroughR24","observedDistinctTargetsR24",
+           "eligibleTargetsR24","matchedTargetsR24","evaluatedTargetsR24","observedUnitR24","actEventHash","parentHash","position","modelTraceHash","calendarRows","event","missingCount","declaredPassCount",
            "eligiblePredeclaredActs","futureLabelsUsed","supportedActCount","supportedBinCount","fitStatus")){Object v=original.get(key);if(original.containsKey(key))f.put(key,v instanceof String?clip((String)v,512):v);}
    for(String key:Arrays.asList("matrixRows","matrixColumns","series"))if(original.get(key) instanceof List){List<Object> names=new ArrayList<>();if(((List<?>)original.get(key)).size()>120)throw new IllegalStateException("RESEARCH_FRAME_AXIS_PAGINATION_REQUIRED");for(Object v:(List<?>)original.get(key))names.add(clip(String.valueOf(v),64));f.put(key,names);}
+   if("R04".equals(original.get("viewId"))&&original.containsKey(IntersectionRowsR24.DATA)){
+    f.put(IntersectionRowsR24.DATA,original.get(IntersectionRowsR24.DATA));
+    f.put(IntersectionRowsR24.DIGEST,original.get(IntersectionRowsR24.DIGEST));
+   }
    if("R03".equals(original.get("viewId"))&&original.containsKey(LagResearchR24.DATA)){
     f.put(LagResearchR24.DATA,original.get(LagResearchR24.DATA));
     f.put(LagResearchR24.DIGEST,original.get(LagResearchR24.DIGEST));

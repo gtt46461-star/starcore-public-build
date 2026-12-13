@@ -834,6 +834,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0cfc7bd3eeb30ae1897e7aeead659cd175c4689e931f8a0f7a6c44223c62ba43",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/IntersectionDialogR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "caf7e7b579c0026fd4cbffdd5aed86bb88676a5767300db653cfbc1effee1f93",
       "before_role": "NUMERIC",
       "before_sha256": "25925852af63bed57b010e30051fbacee9d150c98c6b11de2ea7fb2e5295ec85",
@@ -1815,11 +1824,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "debccfbd68a1c43b7e522dc4f05eee4203df7abcd91744a7c1207a92758506a9",
+      "after_sha256": "ea4920c9778843928e254933235781a330a04eb256128c5a545985f42acdaf85",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -1842,20 +1851,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b0d9294d97d4bbe4e83ac13aa2128f0404d33c279f02701340fc711097a1d148",
+      "after_sha256": "76ddab782067fe56551d13a02acaf8b4e5dc5bfd6d7eae6bd4508d6d5b7c7a4e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d374feff2779b5885685fadc296898ee5a51e328aa4de49c48cabb61780df5bf",
+      "after_sha256": "86df0145f87d8d2dd275c4a78787d8a49304938f2a771a8da1277e5fcf8b86d1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -3602,6 +3611,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActLedgerR24.java",
       "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "95176d46fbb28c088e80c1f7469198e9c5ad18c152264b87d27a93388ae8d886",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionScopeR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -5469,6 +5487,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3f6a6e1383ad8197b891d579501392ded91557a779a8fa36327a1130ce2060ab",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionRowsR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "78cddca9788654b869f60cd059f235be12713b27c98239c25f143c1f0fd7bea3",
       "before_role": "",
       "before_sha256": "",
@@ -7080,6 +7107,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e0b1a2d028e60940e93e97dc26ef0a5ce5888c1da2f17df6dead5aedcf881871",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchBytesR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "2506cc411dffbae30041e0f2a40e6f4054b0d83c4d075c3bd8d64f9f932c2f02",
       "before_role": "",
       "before_sha256": "",
@@ -7107,11 +7143,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fdac8cb0e74d4d13811061acb5d8d9bf05a9c153a774f3d2f2334ef58dfdc833",
+      "after_sha256": "6624701f9875e338e736b646a6472ce433bb0e7c68cf51794debda9ac0fabe5d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -7140,6 +7176,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchDashboardSU1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "566c762f9f2b8bc2443ddf820021bc2368a973ac2868fe9278b2df713928d547",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchDenominatorR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7179,21 +7224,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b97a392ebb1971ebf49e6117ff53d49de03f4a6c29dd8296146b6ad1e0570179",
+      "after_sha256": "8bb87ade2fa515cc7e68672ed562881e1763a3ed8864f9a7bacb5c46700b3699",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "85e52a8258cade249de48f889b1c7aca474f3e3739674f6ab1f68f644338cf28",
+      "after_sha256": "17acafea7f42da22eb53ef9594bfc387fcd88dffd255c105c0e7baa89298d6a4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchGainR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7206,11 +7251,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "434f278e60b7f0fac1f91fa84d498b54cdd01dde01f428a0090048c169233ff6",
+      "after_sha256": "a605b06a68d1a4873ba3a6ac8023df930e6e93d375728caf5a6e0de3d7c0b04a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchHeadR24.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -7260,20 +7305,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73526795b7022f8e5751182c741be52767b991f0cea33ccbdcd83973ea001ecc",
+      "after_sha256": "7c342b2963dd8f0a70e04c95952eeaa8357faa889540ed55354dd11c8f6ba53b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "791862e957c580bac785cc24cf6a4afe40ac1e7eefb924e1d550ea9c27826fda",
+      "after_sha256": "9b955ad0e357d3ca5328d76a40af6fab2917bc2c1912392e077be011e06d76c4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -7332,11 +7377,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "928b267960152ae8ab24702fac48167a40aa5c0a59f7189d3f58c5cba482cb1a",
+      "after_sha256": "21154be6e074eacb854d65096ee35f5c01fcd943db9b1a3ad08aa78f4bd73e28",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSchemaR30R1.java",
-      "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -7485,11 +7530,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b82251ea0def7bb3d16fd97734f0473e937fb1535ec0874f97090484914a4819",
+      "after_sha256": "1b561d0b8dce231e83bdec05b1d254d6f37fc0fe6de570d57293ba7dbe2fcc4a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
       "reviewer": "Codex REV24"
     },
     {
@@ -8474,7 +8519,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ed794d88f8cae57fa8b2cbff779d3d71e17b927c3fd773bf74377bb19275b229",
+  "current_controlled_roles_sha256": "a4de846ea056f23c9fa3d62a2e98e0b10cf88d8559423a70dab2486c5115326e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12850,11 +12895,41 @@
       "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/IntersectionDialogR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionScopeR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionRowsR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchBytesR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchDenominatorR24.java",
+      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "34287dd5c587f5737c1a935eecd56ed35b773b488ebccb5c6b84909a6590344b",
+  "reviewed_input_provenance_sha256": "ce6868b2705b3aab3bcd470aa83d276c0c8f2c930369bc65aa7cf50c14fa662d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

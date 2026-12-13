@@ -14,5 +14,17 @@ public final class RepairAnalysisAndroidFixture {
   for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL){if(spec.id.equals("R06"))continue;Map<String,Object> frame=ResearchObservatoryR30R1.stored(spec.id,c,store.readable(),null);if(frame==null)frame=ResearchObservatoryR30R1.compute(spec.id,c,ps,revision);frame.put("fixtureScope","SYNTHETIC_PRODUCTION_COMPUTATION_OR_TRUTHFUL_MISSING_ORIGINAL_RECEIPTS; NOT_NATURAL_OR_EFFECT_PROOF");write(store,ResearchObservatoryR30R1.product(spec.id,spec.measure,c,revision,frame,0,4));}
   Map<String,String> status=new LinkedHashMap<>();try(Cursor q=store.readable().rawQuery("SELECT view_id,payload_json FROM r30r1_chart_cache ORDER BY view_id",null)){while(q.moveToNext()){@SuppressWarnings("unchecked")Map<String,Object> f=(Map<String,Object>)JsonR27.parse(q.getString(1));status.put(q.getString(0),String.valueOf(f.get("status")));}}return status;
  }
- static void write(DbStore store,ResearchWriteQueueR27.Batch b){store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_REPAIR_SYNTHETIC_PRODUCTION_ANALYSIS",db->{ResearchWriteQueueR27.execute(db,b,"R30_REPAIR_SYNTHETIC_PRODUCTION_ANALYSIS");return 0;});}
+ // The on-device fixture has no background Health service. Service the
+ // same durable outbox between real writes, just as the production worker
+ // must do. Each original write still gets one attempt and the same guard.
+ static void write(DbStore store,ResearchWriteQueueR27.Batch b){
+  if(WriterHoldFaultsR31.deferResearch()){
+   Map<String,Object> before=WriterHoldFaultsR31.snapshot();
+   int turns=R26PublicationDeviceTest.serviceControlBacklogR24(store);
+   Map<String,Object> after=WriterHoldFaultsR31.snapshot();
+   if(WriterHoldFaultsR31.deferResearch()||!Objects.equals(before.get("spoolLossCount"),after.get("spoolLossCount"))
+      ||!Objects.equals(before.get("capacityLoss"),after.get("capacityLoss")))throw new AssertionError("RESEARCH_HEALTH_RECEIPT_LOST");
+   System.out.println("R24_MATRIX_HEALTH "+turns+" pending="+before.get("totalPendingOriginals")+" after="+after.get("totalPendingOriginals"));
+  }
+  store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R30_REPAIR_SYNTHETIC_PRODUCTION_ANALYSIS",db->{ResearchWriteQueueR27.execute(db,b,"R30_REPAIR_SYNTHETIC_PRODUCTION_ANALYSIS");return 0;});}
 }

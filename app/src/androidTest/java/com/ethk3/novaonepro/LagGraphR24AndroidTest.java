@@ -55,6 +55,22 @@ public class LagGraphR24AndroidTest {
         else runner.runOnMainSync(render);
         if(problem.get()!=null)throw new AssertionError(problem.get());
     }
+    @Test public void intersectionReopensTheWholeSameRunWithTenPositions()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            com.ethk3.novaonepro.strategyv2.LagBirthR24AndroidTest.displayFixture(db,"R04");
+            for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL)if("R04".equals(spec.id)){
+                ResearchVisualDataR82.Panel p=new ResearchWorkbenchRepositoryR30R1.Page(db,spec.group).read(spec,null);
+                assertTrue(p.status+" "+p.note,p.canDraw()&&p.intersection!=null);
+                assertEquals(64,p.intersection.owner.length());assertTrue(p.intersection.size>100);
+                for(int pos=1;pos<=10;pos++){
+                    int seen=0;for(int i=0;i<p.intersection.size;i+=8)seen+=p.intersection.page(pos,i).size();
+                    assertEquals(p.intersection.size,seen);
+                }
+                return;
+            }
+            fail("missing R04");
+        }
+    }
     @Test public void committedTensorReopensThroughWorkbenchWithDistinctTaps()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             LagBirthR24AndroidTest.displayFixture(db);

@@ -184,7 +184,7 @@ public final class ResearchHeadR24 {
                         &&StatsR27.sha256(original).equals(input)&&waitingKey(view,owner).equals(dep));
             }else{
                 require(!waitingOnly&&"COMMITTED".equals(c.getString(13))&&run.equals(row)&&input.equals(output));
-                require(spec.measure.equals(c.getString(16))&&("SELECT".equals(spec.role)?c.getLong(17)>0:c.getLong(17)==0));
+                require(spec.measure.equals(c.getString(16))&&!c.isNull(17));
                 require(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|"+view+'|'+owner.revision+'|'+input+'|'+SOURCE).equals(run));
                 Map<?,?> source,frame;
                 if(original!=null){
@@ -196,6 +196,7 @@ public final class ResearchHeadR24 {
                     source=read.fields;frame=read.headR24;
                     require(input.equals(read.frameHash));
                 }
+                require(ResearchDenominatorR24.required(frame)==c.getLong(17));
                 require(view.equals(source.get("viewId"))&&input.equals(source.get("inputHash")));
                 ResearchContractR30R1 contract=new ResearchContractR30R1(owner.dataset,PRODUCER,FrozenConfirmationR30.currentSemantics(),
                         SOURCE,input,ResearchContractR30R1.Role.valueOf(spec.role),from,to,recorded,owner.revision);

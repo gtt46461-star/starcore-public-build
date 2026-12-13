@@ -62,7 +62,7 @@ public class FailureEditR24AndroidTest {
                     db.execSQL("UPDATE r30r1_research_measure SET payload_json=zeroblob(2456789) WHERE run_id=?",new Object[]{owner});
                     ResearchContextR30R1 isolated=ResearchContextR30R1.read(db,ctx);
                     assertFalse(isolated.sourceRunsR31().contains(owner));assertFalse(isolated.sourceRunsR31().contains(earlier));
-                    assertTrue(isolated.isolatedSourcesR341().toString().contains("OVERSIZE"));
+                    assertTrue(isolated.isolatedSourcesR341().toString().contains("ORIGINAL_MEASURE_LENGTH"));
                 }
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}

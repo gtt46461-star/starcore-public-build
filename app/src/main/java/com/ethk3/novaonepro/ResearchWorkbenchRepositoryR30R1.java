@@ -124,6 +124,10 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 Panel labeled=new Panel(panel.page,panel.title,panel.kind,panel.source,panel.window,
                         note+"\n"+panel.note,panel.status,panel.points,panel.edges,panel.refs,panel.series);
                 panel=new Panel(labeled,panel.matrixRows,panel.matrixColumns);
+                if("R04".equals(spec.id)&&original.intersectionHashR24()!=null){
+                    panel=new Panel(panel,panel.matrixRows,panel.matrixColumns,null,
+                            new com.ethk3.novaonepro.strategyv2.IntersectionRowsR24(frame,original.intersectionHashR24(),c.getString(6)));
+                }
                 if("R03".equals(spec.id)){
                     String digest=original.lagHashR24();
                     if(digest==null||!digest.equals(frame.get(LagResearchR24.DIGEST)))
@@ -208,6 +212,6 @@ final class ResearchWorkbenchRepositoryR30R1 {
         String note="用途："+s.measure+"\n算法消费者："+s.consumer+"\n实效验收："+s.verification+"\n角色="+role+"；run="+run+"；dataset="+dataset+"。研究图不授予REAL资格。";
         boolean any=false;for(Point p:points){any|=Double.isFinite(p.value);if(p.stack!=null)for(double v:p.stack)any|=Double.isFinite(v);}if("GRAPH".equals(s.kind)&&!points.isEmpty())note+="\n图节点存在仅代表来源关系；不代表数值有效或算法改善。";
         if(f.get("modelReplayPerformance")!=null)note+="\n模型前后版本配对："+JsonR27.write(f.get("modelReplayPerformance"));String status=f.get("status") instanceof String?(String)f.get("status"):any?"MEASURED_RESEARCH_ONLY":"INSUFFICIENT";if(!any&&!Boolean.TRUE.equals(f.get("formalReadOnly"))&&!"BLOCKED_DEPENDENCY".equals(status))status="INSUFFICIENT";note+="\n当前产物："+status+(f.get("reason")==null?"":"；"+f.get("reason"))+"\n分析角色不是质量证书；负值和区间跨零如实保留。";String kind=s.kind;if(kind.equals("HEATMAP")&&(!(f.get("matrixRows") instanceof List)||!(f.get("matrixColumns") instanceof List)))kind="BAR";
-        Panel panel=new Panel("research-workbench",s.id+" "+s.title,kind,"r30r1_research_measure/"+s.measure,"输入截至ordinal="+through,note,status,points,edges,Collections.singletonList(0.0),series);if(f.get("matrixRows") instanceof List&&f.get("matrixColumns") instanceof List){List<String> rows=new ArrayList<>(),cols=new ArrayList<>();for(Object x:(List<?>)f.get("matrixRows"))rows.add(String.valueOf(x));for(Object x:(List<?>)f.get("matrixColumns"))cols.add(String.valueOf(x));return new Panel(panel,rows,cols);}return panel;
+        Panel panel=new Panel("research-workbench",s.id+" "+s.title,kind,"r30r1_research_measure/"+s.measure,com.ethk3.novaonepro.strategyv2.ResearchDenominatorR24.display(f,through),note,status,points,edges,Collections.singletonList(0.0),series);if(f.get("matrixRows") instanceof List&&f.get("matrixColumns") instanceof List){List<String> rows=new ArrayList<>(),cols=new ArrayList<>();for(Object x:(List<?>)f.get("matrixRows"))rows.add(String.valueOf(x));for(Object x:(List<?>)f.get("matrixColumns"))cols.add(String.valueOf(x));return new Panel(panel,rows,cols);}return panel;
     }
 }
