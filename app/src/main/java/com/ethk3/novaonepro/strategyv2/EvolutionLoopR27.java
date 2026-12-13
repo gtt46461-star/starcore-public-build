@@ -165,7 +165,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public int generationsWithoutSelectImprovement;
     private double bestSelectSeen = Double.NEGATIVE_INFINITY;
     private BranchScheduleR24 staticBranch, onlineBranch;
-    private InductionLedgerR24 induction = new InductionLedgerR24();
+    private DiscoveryCohortR24 induction = new DiscoveryCohortR24();
     private PermutationSearchR24 permutation = new PermutationSearchR24();
     private final Map<String, Object> genStats = new LinkedHashMap<>();
     public CreationBudgetR31 creation;
@@ -229,7 +229,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         try { stepSwitchR31(); }
         catch (RuntimeException | Error unfinished) {
             creation = CreationBudgetR31.restore(creationBefore);
-            if(inductionBefore!=null)induction=InductionLedgerR24.restore(inductionBefore);
+            if(inductionBefore!=null)induction=DiscoveryCohortR24.restore(inductionBefore);
             if(scheduleBefore!=null)permutation=PermutationSearchR24.restore(scheduleBefore);
             throw unfinished;
         }
@@ -306,8 +306,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 genStats.put("typedRuleAttemptsR17",new LinkedHashMap<>(researchContext.typedAttemptsR17()));
             }
         }
-        PolicySpecR27 learned=induction.reserve(ctx,generation,rest,gateMaxDepth,creation);
-        if(learned!=null){births.add(learned);rest--;}
+        List<PolicySpecR27> learned=induction.reserve(ctx,generation,rest,gateMaxDepth,creation,cfg.creationPressure);
+        births.addAll(learned);rest-=learned.size();
         Set<String> lawPeers = new HashSet<>(recordedBirthCandidates);
         for (PolicySpecR27 s : births) if (s != null) {
             CooperativeContinuationR26.poll();
@@ -759,8 +759,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Pending> byHash = new HashMap<>(); retiredReleasedBytesR31 = 0; retiredReleasedR31 = 0; researchPairedGainR31 = 0;
         for (Pending p : pending) if (p.state.equals("BORN")) {
             CooperativeContinuationR26.poll();
-            if(induction.retired(p.spec)){
-                p.reason=induction.reason();
+            String retirement=induction.retirement(p.spec);
+            if(retirement!=null){
+                p.reason=retirement;
                 sink.policy(p.spec,"RETIRED",p.reason,generation,ctx.data.datasetHash);
                 Member transientMember=new Member();transientMember.spec=p.spec;
                 p.trace=null;releaseRetiredR31(transientMember);
@@ -833,8 +834,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Released bytes depend on cache warmth (differs after a restore), so they are diagnostics, not generation stats.
         staticBranch = resultR24(staticBranch,true);
         onlineBranch = resultR24(onlineBranch,true);
-        Map<String,Object> discovery = induction.finish(pending,population);
-        if (discovery != null) genStats.put(InductionLedgerR24.KEY,discovery);
+        induction.finish(pending,population,genStats);
         Map<String,Object> trials = permutation.finish(pending,population);
         if (trials != null) genStats.put(PermutationSearchR24.KEY,trials);
         genStats.put("survivors", (long) r.survivors.size()); genStats.put("retired", (long) (r.retired.size() + removed));
@@ -1043,7 +1043,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         s.put("nullChampion", nullEvolution.champion == null ? null : nullEvolution.champion.fullJson()); s.put("nullTau", nullEvolution.championTau); s.put("nullSeed", nullEvolution.lastSeed);
         List<Object> nullPop = new ArrayList<>(); for (SuccessiveHalvingR27.Candidate c : nullEvolution.population) { Map<String, Object> m = new LinkedHashMap<>(); m.put("spec", c.spec.fullJson()); m.put("tau", c.temperature); nullPop.add(m); }
         s.put("nullPopulation", nullPop);
-        s.put(InductionLedgerR24.KEY,induction.snapshot());
+        s.putAll(induction.snapshot());
         s.put(PermutationSearchR24.KEY,permutation.snapshot());
         s.put("nullFullPipeline",nullEvolution.snapshot());
         List<Object> pop = new ArrayList<>();
@@ -1139,7 +1139,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if (s.get("frozenConfirmation") instanceof String) l.pendingConfirmation = FrozenConfirmationR30.Task.parse((String)s.get("frozenConfirmation"));
             l.confirmationDispatched = Boolean.TRUE.equals(s.get("confirmationDispatched"));
         }
-        l.induction = InductionLedgerR24.restore(s.get(InductionLedgerR24.KEY));
+        l.induction = DiscoveryCohortR24.restore(s);
         l.permutation = PermutationSearchR24.restore(s.get(PermutationSearchR24.KEY));
         l.onlineBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.ONLINE),BranchScheduleR24.ONLINE);
         l.staticBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.STATIC),BranchScheduleR24.STATIC);

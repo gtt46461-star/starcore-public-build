@@ -27,7 +27,7 @@ public final class InductionHistoryR24 {
             System.out.println(scope+" "+JsonR27.write(verify(d)));
         }
     }
-    /** Exposed diagnostics. Two turns per position include cold restoration
+    /** Exposed diagnostics. Two turns per position and search channel include cold restoration
      * and negative feedback. This utility intentionally never promotes a
      * survivor, opens a sealed block, writes to a store or simulates money. */
     @SuppressWarnings("unchecked")
@@ -38,16 +38,16 @@ public final class InductionHistoryR24 {
         SplitR27 split=SplitR27.of(d,null);
         out.put("split",split.describe());
         List<Object> trials=new ArrayList<>();
-        String[] predecessors=new String[10];
-        InductionLedgerR24 induction=new InductionLedgerR24();
+        String[][] predecessors=new String[10][10];
+        DiscoveryCohortR24 induction=new DiscoveryCohortR24();
         try(FeatureCacheR27 cache=new FeatureCacheR27(d);
             EvalContextR27 ctx=new EvalContextR27(cache,split,null)){
             for(int g=0;g<20;g++){
                 CreationBudgetR31 budget=new CreationBudgetR31(27,1L<<40,1L<<32);
                 long started=System.nanoTime();
-                PolicySpecR27 p=induction.reserve(ctx,g,16,BirthGateR27.MAX_DEPTH,budget);
+                List<PolicySpecR27> set=induction.reserve(ctx,g,80,BirthGateR27.MAX_DEPTH,budget,0);
                 List<EvolutionLoopR27.Pending> submissions=new ArrayList<>();
-                if(p!=null){
+                for(PolicySpecR27 p:set){
                     EvolutionLoopR27.Pending trial=new EvolutionLoopR27.Pending();
                     trial.spec=p;
                     BirthGateR27.Verdict v=new BirthGateR27(cache,split.trainTo).checkCandidate(p);
@@ -59,22 +59,32 @@ public final class InductionHistoryR24 {
                     submissions.add(trial);
                 }
                 String encoded=JsonR27.write(induction.snapshot());
-                induction=InductionLedgerR24.restore(JsonR27.parse(encoded));
+                induction=DiscoveryCohortR24.restore((Map<String,Object>)JsonR27.parse(encoded));
                 require(encoded.equals(JsonR27.write(induction.snapshot())));
                 induction.measure(ctx,g,submissions,budget,null);
-                Map<String,Object> record=induction.finish(submissions,Collections.emptyList());
+                Map<String,Object> receipts=new LinkedHashMap<>();
+                induction.finish(submissions,Collections.emptyList(),receipts);
                 long elapsed=System.nanoTime()-started;
-                Map<String,Object> fit=(Map<String,Object>)record.get("fit");
-                int pos=((Number)record.get("axis")).intValue()-1;
-                require(Objects.equals(predecessors[pos],record.get("previous")));
-                if(fit.containsKey("primaryLag"))predecessors[pos]=(String)record.get("feedback");
-                Map<String,Object> finding=new LinkedHashMap<>();
-                finding.put("generation",g);finding.put("position",pos+1);
-                finding.put("fit",fit);finding.put("result",record.get("result"));
-                finding.put("previous",record.get("previous"));finding.put("receipt",record.get("feedback"));
-                finding.put("paired",record.get("paired"));finding.put("elapsedNs",elapsed);
-                finding.put("reserved",budget.spentThisGeneration());trials.add(finding);
-                induction=InductionLedgerR24.restore(JsonR27.parse(JsonR27.write(induction.snapshot())));
+                List<Map<String,Object>> records=new ArrayList<>();
+                records.add((Map<String,Object>)receipts.get(InductionLedgerR24.KEY));
+                records.addAll((List<Map<String,Object>>)receipts.get(DiscoveryCohortR24.KEY));
+                require(records.size()==3);
+                Set<Integer> distinct=new HashSet<>();
+                for(Map<String,Object> record:records){
+                    int pos=((Number)record.get("axis")).intValue()-1;
+                    int lane=((Number)record.get("axisOffset")).intValue();
+                    Map<String,Object> fit=(Map<String,Object>)record.get("fit");
+                    require(distinct.add(pos)&&fit.containsKey("primaryLag"));
+                    require(Objects.equals(predecessors[lane][pos],record.get("previous")));
+                    predecessors[lane][pos]=(String)record.get("feedback");
+                    Map<String,Object> finding=new LinkedHashMap<>();
+                    finding.put("generation",g);finding.put("position",pos+1);finding.put("offset",lane);
+                    finding.put("fit",fit);finding.put("result",record.get("result"));
+                    finding.put("previous",record.get("previous"));finding.put("receipt",record.get("feedback"));
+                    finding.put("paired",record.get("paired"));finding.put("totalGenerationElapsedNs",elapsed);
+                    finding.put("totalGenerationReserved",budget.spentThisGeneration());trials.add(finding);
+                }
+                induction=DiscoveryCohortR24.restore((Map<String,Object>)JsonR27.parse(JsonR27.write(induction.snapshot())));
             }
             out.put("experiments",trials);
         }

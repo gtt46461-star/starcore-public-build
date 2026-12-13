@@ -11,6 +11,7 @@ import java.util.Map;
 public final class BirthGateR27 {
     public enum Reason { TYPE, RANGE, CAUSAL, COST, OUTPUT, DUPLICATE, TOO_COMPLEX }
     public static final int MAX_DEPTH = 6, MAX_NODES = 40, MAX_CONSTANTS = 12, PROBE = 500;
+    static final double MAX_THRESHOLD_R24=0.5;
     public static final double DUPLICATE_JACCARD = 0.95, MAX_PREDICT_MS = 5.0;
     public static final long MAX_STATE_BYTES = 4L << 20;
 
@@ -80,7 +81,7 @@ public final class BirthGateR27 {
         try { PolicyAstR27.type(ast); } catch (IllegalArgumentException e) { return reject(Reason.TYPE, e.getMessage()); }
         String rc = PolicyAstR27.rangeAndCausality(ast);
         if (rc != null) return reject(rc.startsWith("CAUSAL") ? Reason.CAUSAL : Reason.RANGE, rc);
-        if (spec.position < 1 || spec.position > 10 || !(spec.threshold >= 0 && spec.threshold <= 0.5) || !(spec.rate >= 0 && spec.rate <= 1)
+        if (spec.position < 1 || spec.position > 10 || !(spec.threshold >= 0 && spec.threshold <= MAX_THRESHOLD_R24) || !(spec.rate >= 0 && spec.rate <= 1)
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
         long state = 160L;

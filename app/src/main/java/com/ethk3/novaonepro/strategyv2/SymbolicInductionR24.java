@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_5", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_6", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final long SCRATCH=2L<<20;
@@ -33,7 +33,8 @@ final class SymbolicInductionR24 {
         // forward extensions, and a final executable readback.
         long joins=(MAX_BASE*(MAX_BASE-1)/2L+WIDTH*MAX_BASE*(terms-2))*JOIN.length;
         return c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
-                +MAX_ROWS*(joins+MAX_BASE+256+3L*MAX_BASE*MAX_BASE);
+                +MAX_ROWS*(joins+MAX_BASE+256+3L*MAX_BASE*MAX_BASE
+                        +20L*(1+2*ConditionalModelTreeR24.MAX_CONTROLS));
     }
     static int[] sample(EvalContextR27 c){
         int[] row=new int[MAX_ROWS];int n=0;
@@ -117,6 +118,11 @@ final class SymbolicInductionR24 {
     }
     static Result infer(EvalContextR27 c,int target,int generation,long serial,int terms,
                         int depth,Set<String> discouraged,CreationBudgetR31 budget,int excludedLag,int preferredLag){
+        return infer(c,target,generation,serial,terms,depth,discouraged,budget,excludedLag,preferredLag,0);
+    }
+    static Result infer(EvalContextR27 c,int target,int generation,long serial,int terms,
+                        int depth,Set<String> discouraged,CreationBudgetR31 budget,int excludedLag,int preferredLag,int offset){
+        if(offset!=0&&offset!=3&&offset!=7)throw new IllegalArgumentException("R24_UNKNOWN_INDUCTION_CHANNEL");
         if(preferredLag<0||preferredLag>3||preferredLag>0&&preferredLag==excludedLag)
             throw new IllegalArgumentException("R24_REPAIR_LAG");
         if(excludedLag<0||excludedLag>3)throw new IllegalArgumentException("R24_INDUCTION_LAG");
@@ -126,7 +132,8 @@ final class SymbolicInductionR24 {
         if(c.labels!=c.data.draws||c.split.trainTo>c.split.selectFrom)
             return r.stop("NOT_OBSERVED_TRAINING");
         if(c.split.trainSize()<MIN_ROWS||c.split.selectSize()<200)return r.stop("SHORT_SPLIT");
-        long units=units(c,terms);
+        long units=units(c,terms)+(offset==0?0:3L*c.split.trainTo*MAX_BASE);
+        r.paper.put("fitProfile",offset==0?"LEVELS":offset==3?"LEVEL_OR_INNOVATION":"ROBUST_INNOVATION");
         r.paper.put("requestedCost",units);
         if(units>budget.sliceCostUnits||units>budget.generationCostUnits-budget.spentThisGeneration())
             return r.stop("INSUFFICIENT_BUDGET");
@@ -139,11 +146,28 @@ final class SymbolicInductionR24 {
             if(!budget.reserveComparisonR24(ISLAND,units))return r.stop("INSUFFICIENT_BUDGET");
             r.paper.put("reservedCost",units);
             SymbolicInductionR24 solver=new SymbolicInductionR24(c,sample,target,generation,serial,terms,depth,discouraged,r);
-            solver.excludedLag=excludedLag;solver.preferredLag=preferredLag;
+            solver.excludedLag=excludedLag;solver.preferredLag=preferredLag;solver.offset=offset;
             return solver.search();
         }
     }
-    private int excludedLag,preferredLag;
+    private int excludedLag,preferredLag,offset;
+    private boolean differentiated;
+    private final List<Object> channelAudit=new ArrayList<>();
+    // Compare on the fitting observations only. An impulse concentrated in one
+    // half cannot win the robust criterion. Every change operator is emitted
+    // into the executable AST and is present again during replay and live use.
+    private double support(Column col){
+        if(col==null)return Double.NEGATIVE_INFINITY;
+        if(offset==3)return col.score;
+        double first=0,second=0;
+        for(int i=0;i<fit;i++){
+            double value=col.values[10*i+y[i]];
+            if(i<fit/2)first+=value;else second+=value;
+        }
+        if(first*second<=0)return 0;
+        double floor=Math.min(Math.abs(first),Math.abs(second));
+        return floor*floor/(fit+16.);
+    }
     private void atoms(){
         Channels a=new Channels(ctx,row,fit,target);
         paper.put("lagPositionCounts",Arrays.asList(a.counts));
@@ -185,8 +209,21 @@ final class SymbolicInductionR24 {
             if(x==null)continue;
             long mask=1L<<bases.size();
             Column variable=screen(standardized,x,mask);
-            if(variable!=null){names.add(raw.toString());bases.add(variable);}
+            if(offset!=0&&limit>=3){
+                Node delta=op("zscore",op("lagdiff",raw));
+                PolicySpecR27 spec=executable(delta,target,generation,serial,"同一量的时间变化");
+                if(!PolicyContractR30.violations(spec).isEmpty())throw new IllegalStateException("R24_DELTA_CONTRACT");
+                double[] other=read(spec,true);
+                Column change=other==null?null:screen(delta,other,mask);
+                double levelEvidence=support(variable),changeEvidence=support(change);
+                boolean use=change!=null&&changeEvidence>Math.max(0,levelEvidence)+StrictMath.log(2.);
+                channelAudit.add(Arrays.asList(raw.toString(),variable==null?null:levelEvidence,
+                        change==null?null:changeEvidence,use?"DIFFERENCE":"LEVEL"));
+                if(use){variable=change;differentiated=true;}
+            }
+            if(variable!=null){names.add(variable.expression.kids[0].toString());bases.add(variable);}
         }
+        if(!channelAudit.isEmpty())paper.put("fitInnovations",channelAudit);
         paper.put("atoms",names);
     }
     private double[] read(PolicySpecR27 s){return read(s,false);}
@@ -287,6 +324,23 @@ final class SymbolicInductionR24 {
         }
         return tau;
     }
+    private double admittedTemperature(double[] x){
+        double best=temperature(x);
+        if(margin(x,best)<=BirthGateR27.MAX_THRESHOLD_R24)return best;
+        // Sum of the largest three softmax probabilities is monotone
+        // in this nonnegative logit multiplier. So is its order statistic.
+        // Find the closest admissible calibration on FIT alone. Never clip
+        // the learned rejection cut or choose a scale from test outcomes.
+        double lo=.05,hi=best;
+        if(margin(x,lo)>BirthGateR27.MAX_THRESHOLD_R24)
+            throw new IllegalStateException("R24_NO_ADMISSIBLE_READOUT");
+        for(int i=0;i<18;i++){
+            double mid=(lo+hi)/2;
+            if(margin(x,mid)<=BirthGateR27.MAX_THRESHOLD_R24)lo=mid;
+            else hi=mid;
+        }
+        return lo;
+    }
     private PolicySpecR27 make(Node n){
         return executable(n,target,generation,serial,"由训练历史逐层推导，按行对比目标号码与其余九个号码，留段检验并逐个去除输入");
     }
@@ -383,7 +437,9 @@ final class SymbolicInductionR24 {
         for(int k=0;k<fit*10;k++)
             if(Math.abs(x[k]-expected[k])>1e-10*(1+Math.abs(x[k])))
                 throw new IllegalStateException("R24_INDUCTION_COMPILE_DRIFT");
-        double tau=temperature(x),cut=margin(x,tau);
+        double tau=admittedTemperature(x),cut=margin(x,tau);
+        paper.put("unconstrainedTemperature",temperature(x));
+        paper.put("selectorCeiling",BirthGateR27.MAX_THRESHOLD_R24);
         p=calibrated(p,tau,cut);
         paper.put("margin",cut);paper.put("policy",p.policyHash());
         paper.put("structure",FormulaIdentityR341.structure(p));
@@ -411,9 +467,9 @@ final class SymbolicInductionR24 {
             if(r==null)return result.stop("UNAVAILABLE_ABLATION");
             // Give the ablation the same fit-only re-estimation of polarity
             // and temperature. Never choose its sign on the veto labels.
-            double positive=temperature(r),posLoss=loss(r,positive,0,fit);
+            double positive=admittedTemperature(r),posLoss=loss(r,positive,0,fit);
             for(int k=0;k<r.length;k++)r[k]=-r[k];
-            double negative=temperature(r);
+            double negative=admittedTemperature(r);
             boolean negate=loss(r,negative,0,fit)<posLoss;
             if(!negate)for(int k=0;k<r.length;k++)r[k]=-r[k];
             double use=negate?negative:positive;
@@ -456,7 +512,7 @@ final class SymbolicInductionR24 {
         }
         if(terms==MAX_TERMS){
             Map<String,Object> branch=new LinkedHashMap<>();
-            ConditionalModelTreeR24 model=new ConditionalModelTreeR24(bases,y,fit,limit,0);
+            ConditionalModelTreeR24 model=new ConditionalModelTreeR24(bases,y,fit,limit-(differentiated?1:0),0);
             tree=model.grow(branch);
             tested+=model.evaluations();
             branch.put("evaluated",model.evaluations());

@@ -14,7 +14,7 @@ final class InductionLedgerR24 {
     private final String[] accounts=new String[10],consumed=new String[10];
     private transient ObserverResidualR24 feedback;
     void readObserver(android.database.sqlite.SQLiteDatabase db,EvalContextR27 c){
-        int slot=(int)(next%10);
+        int slot=axis()-1;
         feedback=ObserverResidualR24.read(db,c,accounts[slot],slot+1,consumed[slot]);
     }
     void bind(ResearchWriteQueueR27.Batch batch){
@@ -24,6 +24,13 @@ final class InductionLedgerR24 {
     private final LinkedHashSet<String> weak=new LinkedHashSet<>();
     private final LinkedHashMap<String,String> branches=new LinkedHashMap<>();
     private long next;
+    final int offset;
+    InductionLedgerR24(){this(0);}
+    InductionLedgerR24(int offset){
+        require(offset==0||offset==3||offset==7);
+        this.offset=offset;
+    }
+    int axis(){return ((int)(next%10)+offset)%10+1;}
     private Map<String,Object> pending;
     private static void require(boolean valid){
         if(!valid)throw new IllegalStateException("R24_INDUCTION_RECEIPT");
@@ -51,13 +58,13 @@ final class InductionLedgerR24 {
     PolicySpecR27 reserve(EvalContextR27 c,int generation,int remaining,int depth,CreationBudgetR31 budget){
         if(remaining<4||c.labels!=c.data.draws)return null;
         require(pending==null);
-        int seat=(int)(next%10);
+        int seat=axis()-1;
         Set<String> pressure=new LinkedHashSet<>(weak);
         if(feedback!=null&&feedback.problem()!=null)pressure.add(feedback.problem());
         int preferred=feedback==null?0:feedback.recoveryLag(exclude[seat]);
-        Result r=infer(c,seat+1,generation,next,MAX_TERMS,depth,pressure,budget,exclude[seat],preferred);
+        Result r=infer(c,seat+1,generation,next,MAX_TERMS,depth,pressure,budget,exclude[seat],preferred,offset);
         Map<String,Object> m=new LinkedHashMap<>();
-        m.put("version",ABI);m.put("source",c.data.datasetHash);m.put("role","EXPOSED_DEVELOPMENT");
+        m.put("version",ABI);m.put("axisOffset",offset);m.put("source",c.data.datasetHash);m.put("role","EXPOSED_DEVELOPMENT");
         m.put("cursor",next);m.put("axis",seat+1);m.put("generation",generation);
         m.put("selectFrom",c.split.selectFrom);m.put("selectTo",c.split.selectTo);
         m.put("previous",previous[seat]);m.put("previousLag",exclude[seat]);
@@ -106,6 +113,9 @@ final class InductionLedgerR24 {
                     &&!proposed.spec.policyHash().equals(reduced.policyHash()));
             controls.add(reduced);units+=CreationBudgetR31.costUnits(reduced,c.split.selectTo);
         }
+        long temporalUnits=ChronologyControlR24.units(c.split.selectSize());
+        units+=temporalUnits;
+        obs.put("chronologyCost",temporalUnits);
         obs.put("ablationCost",units);
         if(!budget.reserveComparisonR24(ISLAND,units)){
             obs.put("decision","DEFERRED_ABLATIONS");return;
@@ -129,9 +139,13 @@ final class InductionLedgerR24 {
             actual.add(arm);
         }
         obs.put("ablation",actual);
-        boolean wins=better&&Boolean.TRUE.equals(obs.get("explore"));
+        ChronologyControlR24.Verdict chronology=ChronologyControlR24.run(c,proposed.trace,
+                Math.addExact(((Number)pending.get("cursor")).longValue(),1));
+        obs.put("chronology",chronology.audit);
+        boolean wins=better&&Boolean.TRUE.equals(obs.get("explore"))&&chronology.passed();
         obs.put("retained",wins);
-        obs.put("decision",!better?"NOT_BETTER_THAN_EVERY_ABLATION":!wins?"CONTROL_NOT_CLEARED":"DEVELOPMENT_GAIN");
+        obs.put("decision",!better?"NOT_BETTER_THAN_EVERY_ABLATION":!chronology.passed()?chronology.cause:
+                !wins?"CONTROL_NOT_CLEARED":"DEVELOPMENT_GAIN");
     }
     void measure(EvalContextR27 c,int generation,List<EvolutionLoopR27.Pending> submitted,CreationBudgetR31 budget,
                  EvolutionEvaluationR24 pages){
@@ -198,7 +212,7 @@ final class InductionLedgerR24 {
 
     Map<String,Object> snapshot(){
         Map<String,Object> x=new LinkedHashMap<>();
-        x.put("version",ABI);x.put("next",next);x.put("exclude",exclude.clone());
+        x.put("version",ABI);if(offset!=0)x.put("axisOffset",offset);x.put("next",next);x.put("exclude",exclude.clone());
         x.put("previous",new ArrayList<>(Arrays.asList(previous)));
         x.put("negative",new ArrayList<>(weak));
         x.put("accounts",new ArrayList<>(Arrays.asList(accounts)));
@@ -209,11 +223,14 @@ final class InductionLedgerR24 {
         x.put("digest",sha(x));return x;
     }
     static InductionLedgerR24 restore(Object raw){
-        InductionLedgerR24 s=new InductionLedgerR24();
+        return restore(raw,0);
+    }
+    static InductionLedgerR24 restore(Object raw,int expected){
+        InductionLedgerR24 s=new InductionLedgerR24(expected);
         if(raw==null)return s;
         Map<String,Object> x=new LinkedHashMap<>(object(raw));
         Object sum=x.remove("digest");
-        require(ABI.equals(x.get("version"))&&sha(x).equals(sum));
+        require(ABI.equals(x.get("version"))&&sha(x).equals(sum)&&integer(x.getOrDefault("axisOffset",0))==expected);
         s.next=((Number)x.get("next")).longValue();require(s.next>=0);
         int[] lags=x.get("exclude") instanceof int[]?(int[])x.get("exclude"):EvolutionLoopR27.ints(x.get("exclude"));
         List<?> prev=(List<?>)x.get("previous");
@@ -240,14 +257,14 @@ final class InductionLedgerR24 {
         s.pending=new LinkedHashMap<>(object(x.get("trial")));
         Map<String,Object> m=new LinkedHashMap<>(s.pending);
         Object receipt=m.remove("receipt"),paired=m.remove("paired"),seal=m.remove("plan");
-        require(ABI.equals(m.get("version"))&&sha(m).equals(seal));
+        require(ABI.equals(m.get("version"))&&sha(m).equals(seal)&&integer(m.getOrDefault("axisOffset",0))==expected);
         require(paired==null?receipt==null:sha(Arrays.asList(seal,paired)).equals(receipt));
-        int seat=(int)(s.next%10);
+        int seat=s.axis()-1;
         require(s.next==((Number)m.get("cursor")).longValue()&&seat+1==integer(m.get("axis"))
                 &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
         Map<String,Object> fit=object(m.get("fit"));
         boolean prior="R24_SYMBOLIC_INDUCTION_1".equals(fit.get("version"));
-        require((VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
+        require((VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_5".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));

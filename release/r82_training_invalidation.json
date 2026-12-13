@@ -3660,11 +3660,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fd59ea2d3849f4b8a03f57e15a6bf343542619ee31c30c452e580948fbfbab93",
+      "after_sha256": "4e08226dffbd8711ee25fda9321997496217765affa16770a8617a82e09018d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W07 Learn conditional model trees from causal matrices and consume only verified matured explorer losses with streamed identity hashing",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -4038,6 +4038,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a275b0242bf9f2347901cb6faf25332fbf8db1ccbd5bfad984a125071554f23e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChronologyControlR24.java",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "895208f671c33ed315f1e8c231f8bc268a664cba5378b6bbb90dc46c34932c40",
       "before_role": "",
       "before_sha256": "",
@@ -4371,6 +4380,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a092419d4e238a8a5f0d760f3d2014de57d1b3facfaf637a301d566c2b7020a7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryCohortR24.java",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "26b22c7deef36ba4e66c15d00027e1052b56156ac7a7cceb91960cea3a4bab28",
       "before_role": "",
       "before_sha256": "",
@@ -4488,11 +4506,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36e89e26d9a394ec588490298c89a0d59636a6548dd983a085ee5a333d3e7332",
+      "after_sha256": "9b51af7f892384305f6d91d657e46fbc12d09ae07be67f77345872380bbb7efa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -5154,11 +5172,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "896d818b6f795fb90f52044508e6ce78279a3095637fcb70640fe625410336a1",
+      "after_sha256": "a43f9d59dbf22a6c08699964a88688fe9c05602814fe09e17f75e29d05320c0e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -7521,11 +7539,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "361f9729effce2ca1ee6cfc116ab03aadb74b12e88eda814c0f0b8e5011d4d8e",
+      "after_sha256": "e09fde04d44b429dc402735e679fa3774330983fee97c1d489f614cac609ffa6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8024,7 +8042,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3d84aa73f1eae1ec3042463f3a9bece493711561506d289bdcd5710a83946987",
+  "current_controlled_roles_sha256": "732a237c8628e90e700622d8de71944366573a0b5c8df3689256575455ac8089",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12166,11 +12184,23 @@
       "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChronologyControlR24.java",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryCohortR24.java",
+      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "32c16c8b4ab1d43917a3b448a3acd99f002b918d682392373593270999785e4f",
+  "reviewed_input_provenance_sha256": "27628c3f3e0c363b0b40619c08b9997274ea33476cebbe1b5a30cccb6b2b965e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
