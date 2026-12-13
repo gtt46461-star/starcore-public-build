@@ -34,7 +34,7 @@ public final class AtomPublicationStoreR31 {
         };
     }
 
-    private static boolean ruleSchemaReadyR342(SQLiteDatabase database, String[] definitions) {
+    static boolean ruleSchemaReadyR342(SQLiteDatabase database, String[] definitions) {
         try {
             com.ethk3.novaonepro.LifecycleSchemaR31.requireDefinitions(database,definitions,"R342_TYPED_RULE");
             return true;

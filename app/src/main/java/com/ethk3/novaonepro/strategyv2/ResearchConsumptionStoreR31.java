@@ -247,7 +247,7 @@ public final class ResearchConsumptionStoreR31 {
 
     /** Bounded read-only report consumer. Unknown schema is never zero success. */
     public static Map<String,Object> report(SQLiteDatabase db){
-        Map<String,Object> out=map();out.put("version",VERSION);out.put("nonBornActions",nonBornReportR335(db));out.put("typedGenerationR343",typedRuleReportR343(db));out.put("state","UNKNOWN");out.put("scope","CURRENT_SOURCE_SELECT_RESEARCH_ACTIONS_NOT_REAL_OR_NATURAL_QUALITY");
+        Map<String,Object> out=map();out.put("version",VERSION);out.put("nonBornActions",nonBornReportR335(db));out.put("typedGenerationR343",typedRuleReportR343(db));out.put("typedSweepR24",TypedFrontierR24.report(db));out.put("state","UNKNOWN");out.put("scope","CURRENT_SOURCE_SELECT_RESEARCH_ACTIONS_NOT_REAL_OR_NATURAL_QUALITY");
         try(Cursor c=db.rawQuery("SELECT count(*),sum(CASE WHEN json_extract(m.payload_json,'$.resultContractR31.validated')=1 THEN 1 ELSE 0 END) FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE m.kind='RESEARCH_SOURCE_CONSUMPTION' AND r.source_commit=?",new String[]{BuildConfig.SOURCE_COMMIT_R26})){
             if(c.moveToFirst()){out.put("sourceConsumptionReceipts",c.getLong(0));out.put("validatedActionReceipts",c.isNull(1)?0:c.getLong(1));out.put("state","OBSERVED_RECEIPTS_ONLY");}
         }catch(RuntimeException unavailable){out.put("reason","ACTION_RECEIPTS_UNAVAILABLE");return out;}

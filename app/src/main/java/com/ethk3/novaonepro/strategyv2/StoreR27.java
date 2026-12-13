@@ -93,6 +93,12 @@ public final class StoreR27 {
             + "AND length(dataset_hash)=64 AND dataset_hash<>? "
             + "AND state_reason GLOB 'BIRTH_REJECTED(OUTPUT):AVAILABLE_ROWS=[0-9]*'";
 
+    static final String ARCHIVE_REJECTION_R24="INSERT OR IGNORE INTO r26_evolution(attempt_id,campaign_id,policy_hash,operation,category,structure_hash) "
+            + "SELECT 'R27:REJECTED:'||policy_hash||':'||dataset_hash,'R27_'||?,policy_hash,state_reason,"
+            + "'ORIGINAL_INPUT_REJECTION',? FROM r27_policy WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION;
+    static final String REOPEN_POLICY_R24="UPDATE r27_policy SET spec_json=?,idea_family=?,birth_generation=?,birth_issue=?,"
+            + "dataset_hash=?,state='BORN',state_reason=?,updated_at=? WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION;
+
     static Set<String> recordedPolicies(SQLiteDatabase db, Collection<String> candidates, String datasetHash) {
         List<String> hashes = new ArrayList<>(candidates);
         Set<String> recorded = new HashSet<>();
@@ -153,12 +159,9 @@ public final class StoreR27 {
                     throw new IllegalStateException("R341_BIRTH_DATASET_SCOPE_MISMATCH");
                 }
                 birthDataset = datasetHash;
-                batch.add("INSERT OR IGNORE INTO r26_evolution(attempt_id,campaign_id,policy_hash,operation,category,structure_hash) "
-                        + "SELECT 'R27:REJECTED:'||policy_hash||':'||dataset_hash,'R27_'||?,policy_hash,state_reason,"
-                        + "'ORIGINAL_INPUT_REJECTION',? FROM r27_policy WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION,
+                batch.add(ARCHIVE_REJECTION_R24,
                         loop, FormulaIdentityR341.structure(spec), policy, datasetHash);
-                batch.add("UPDATE r27_policy SET spec_json=?,idea_family=?,birth_generation=?,birth_issue=?,"
-                        + "dataset_hash=?,state='BORN',state_reason=?,updated_at=? WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION,
+                batch.add(REOPEN_POLICY_R24,
                         spec.fullJson(), idea, generation, birthIssue, datasetHash, trim(reason), now, policy, datasetHash);
                 births.add(policy);
             }

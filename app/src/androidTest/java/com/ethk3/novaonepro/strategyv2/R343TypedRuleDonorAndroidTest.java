@@ -455,6 +455,16 @@ public final class R343TypedRuleDonorAndroidTest {
                     checks.equal(0L,count(store,"SELECT count(*) FROM r27_eprocess WHERE policy_hash IN "+roster),
                             "Observer has no qualification");
                     assertEquals(0L,count(store,"SELECT count(*) FROM r31_improvement_claim"));
+                    long paired=count(store,"SELECT count(*) FROM r27_live_frozen f JOIN r31_improvement_cost c"
+                            +" USING(policy_hash,target_ordinal) WHERE f.policy_hash IN "+roster+" AND f.target_ordinal="+from
+                            +" AND f.frozen_at<f.deadline_at AND f.settled_at>f.frozen_at AND f.hit IN (0,1)"
+                            +" AND c.cpu_nanos>0 AND length(c.freeze_hash)=64");
+                    checks.equal(2L,paired,"Both persisted measured rows belong to exactly this paired scope");
+                    checks.record("observers",java.util.Map.of("target",from,"acceleratedFixture",true,
+                            "measuredSettled",paired,"claims",count(store,"SELECT count(*) FROM r31_improvement_claim"),
+                            "formalProcesses",count(store,"SELECT count(*) FROM r27_eprocess WHERE policy_hash IN "+roster)));
+                    checks.database("ENGINEERING_SYNTHETIC",TargetIssueResolver.fromSequenceOrdinalSU1(from),from-1,
+                            com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(db));
                     System.out.println("R24_OBSERVERS accelerated_fixture=true measured=2 settled=2 claims=0 eprocess=0");
                 }
             }finally{store.close();}

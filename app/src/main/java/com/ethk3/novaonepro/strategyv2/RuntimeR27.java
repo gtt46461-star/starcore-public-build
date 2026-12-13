@@ -507,9 +507,11 @@ public final class RuntimeR27 implements AutoCloseable {
                 finally{if(!refreshed&&evo!=committed)committed.close();}
             }
             EvolutionLoopR27 loop=committed.preparedForkR30();
+            TypedDeliveryR24 invalidatedTransfers=null;
             if(ResearchInputPinR30R1.invalid(w.ro,loop.context().data.datasetHash)){
                 if(pendingCache==null||ResearchInputPinR30R1.invalid(w.ro,pendingCache.data.datasetHash))return ResearchPoolR27.Outcome.idle("DEPENDENCY(CORRECTED_REPLAY_DATASET)",0,-1);
                 // Save the original cursor below before abandoning this invalid development generation. Exposure ledger/RNG/population remain.
+                invalidatedTransfers=loop.closingInvalidTransfersR24(w.ro);
                 loop.restartInvalidDevelopmentInput();
             }
 
@@ -561,6 +563,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",saved,committed.context().data.datasetHash,StatsR27.sha256("RECOVERY_CURSOR"),"SELECT",BuildConfig.SOURCE_COMMIT_R26,0,committed.context().data.ordinals[0],committed.context().data.ordinals[committed.context().data.size()-1],StatsR27.sha256(old),"INVALID_INPUT_CURSOR_PRESERVED",old,System.currentTimeMillis());
             }
 
+            if(invalidatedTransfers!=null)invalidatedTransfers.invalidateTarget(b,System.currentTimeMillis());
             if(stepBefore==2)loop.stageResearchHypotheses(b,System.currentTimeMillis());
             if(stepBefore==3)loop.commitResearchAdmissions(b,System.currentTimeMillis());
             if (stepBefore == 8 && loop.confirmationDispatched) FrozenConfirmationStoreR30.freeze(b,loop.pendingConfirmation,loop.context().data);

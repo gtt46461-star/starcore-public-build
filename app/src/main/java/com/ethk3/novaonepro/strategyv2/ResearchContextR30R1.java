@@ -12,6 +12,15 @@ public final class ResearchContextR30R1 {
  private final Map<String,TypedGenerationRuleR342> ruleByChildR342=new LinkedHashMap<>();
  private List<PolicySpecR27> generatedVariantsR344 = Collections.emptyList();
  private TypedRulePageR17 typedPageR17;
+ private TypedFrontierR24 frontierR24;
+ List<PolicySpecR27> freshTransfersR24(List<PolicySpecR27> proposals){
+  return frontierR24==null?proposals:frontierR24.available(proposals);
+ }
+ boolean durableScanR24(){return frontierR24!=null;}
+ String stageTransfersR24(ResearchWriteQueueR27.Batch b,int generation,List<EvolutionLoopR27.Pending> pending){
+  if(frontierR24==null||generation!=generatedAtR344)return "";
+  return frontierR24.stage(b,generation,generatedVariantsR344,pending);
+ }
  private int generatedAtR344 = -1;
  String nextTypedScanR17(int generation) {
   return typedPageR17 != null && generatedAtR344 == generation ? typedPageR17.next() : null;
@@ -86,8 +95,11 @@ public final class ResearchContextR30R1 {
   }
   if(context.split.selectTo>context.split.trainFrom){
    long start=context.data.ordinals[context.split.trainFrom];
-   result.typedPageR17=AtomPublicationStoreR31.readRulesR342(db,context.data.datasetHash,revision,start,
-           context.data.ordinals[context.split.selectTo-1],scanR17);
+   long end=context.data.ordinals[context.split.selectTo-1];
+   if(TypedFrontierR24.installed(db)){
+    result.frontierR24=TypedFrontierR24.read(db,context.data.datasetHash,revision,start,end,scanR17,preparedAtR24);
+    result.typedPageR17=result.frontierR24==null?null:result.frontierR24.page;
+   }else result.typedPageR17=AtomPublicationStoreR31.readRulesR342(db,context.data.datasetHash,revision,start,end,scanR17);
   }
   return result;
  }
@@ -111,8 +123,7 @@ public final class ResearchContextR30R1 {
   TypedGenerationRuleR342 rule=ruleByChildR342.get(child.policyHash());
   long from=ctx.data.ordinals[ctx.split.trainFrom], through=ctx.data.ordinals[ctx.split.selectTo-1];
   String original=rule.encodeCanonical();
-  String run=HashingSU1.fields("R342_RULE_TRANSFER",rule.ruleId,datasetHash,Long.toString(revision),
-          Long.toString(from),Long.toString(through),BuildConfig.SOURCE_COMMIT_R26);
+  String run=TypedFrontierR24.transfer(rule.ruleId,datasetHash,revision,from,through);
   String proposal=HashingSU1.fields("R342_RULE_PROPOSAL",run,child.policyHash());
   Map<String,Object> source=new LinkedHashMap<>();
   source.put("sourceContract",Collections.singletonMap("abi",rule.abi));
@@ -132,9 +143,9 @@ public final class ResearchContextR30R1 {
    }
    return 0;
   });
-  batch.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-          run,datasetHash,rule.parents().get(0),"SELECT",BuildConfig.SOURCE_COMMIT_R26,revision,from,through,
-          StatsR27.sha256(summary),"COMMITTED",summary,now);
+  batch.add(EvolutionPublicationSqlR31.TYPED_TRANSFER_SOURCE,
+          run,datasetHash,rule.parents().get(0),BuildConfig.SOURCE_COMMIT_R26,revision,from,through,
+          StatsR27.sha256(summary),summary,now);
   batch.add("INSERT OR IGNORE INTO r30r1_proposal VALUES(?,?,?,?,?,?,?,?,?)",
           proposal,run,rule.parents().get(0),"TYPED_GENERATION_RULE",payload,StatsR27.sha256(payload),"READY",
           "Original typed rule applied to later independent development input",now);

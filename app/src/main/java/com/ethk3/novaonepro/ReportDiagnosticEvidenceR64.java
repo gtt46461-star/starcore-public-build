@@ -103,6 +103,7 @@ public final class ReportDiagnosticEvidenceR64 {
                     "research_matrix_checkpoint_v2", "research_matrix_terminal_cp12",
                     "research_task_checkpoint_v2", "research_development_receipt_v2",
                     "r24_result_origin_rejection", "r24_rank_validation", "r24_atom_input_plan", "r24_atom_input", "r24_atom_replacement", "r24_atom_predraw", "r24_atom_feedback", "r24_atom_cal_cut", "r24_atom_cal_score",
+                    "r24_typed_scan", "r24_typed_status", "r24_typed_retry", "r24_typed_edge", "r24_typed_repeat",
                     "r24_rule_stream", "r24_rule_work", "r24_seed_index", "r24_rule_turn", "r24_program_agenda", "r24_lease_clock", "r24_feedback_scan", "r24_feedback_input",
                     "r24_champion_comparison_attempt", "r24_finding_observation", "r24_finding_ack", "r24_deferred_finding",
                     "r24_finding_work", "r24_peer_search", "r24_peer_verdict", "r24_peer_withdrawal",

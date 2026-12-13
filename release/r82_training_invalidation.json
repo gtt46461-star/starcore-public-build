@@ -492,11 +492,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "934ab3b1f23e3de36fea70c6815696af055ecbf15ffa31fbc68fb29a60f94f9c",
+      "after_sha256": "cd7f1690bff8949b320dbe032f70042826fc132ee2f1822b820ab943fe6a1cc5",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
@@ -1383,11 +1383,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c3534d3e98973ac104ca78e9472018b25147a65d0f1cd4ccfa09a495d0b56ab7",
+      "after_sha256": "fee40ee5973d07210ef8c0d4cebd9534274f88bab65406872623c347f45c590b",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
@@ -3570,11 +3570,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "86e5d285d1e1c25da71bd244c40ef891d78afb763699d8b9aed6d0e654d67b53",
+      "after_sha256": "033cf945d5fcfdad8de264058b522960ad87f7bf1f40d5c03ce57f50b7bbf004",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomPublicationStoreR31.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
@@ -4461,21 +4461,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "53840f54faabac36b5920c2d83474c6bfbbaafbe3bfa72676b449b2b2fd0b5f4",
+      "after_sha256": "538903e566d61d93b8f1a1bd90fca27e802f1e9543237fd3679429e6f6ab96b3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Compare the selected parent and legal value arms on locked rows, recheck training consumption and exercise archived whole graphs",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6e59d291c642141d24940ca50fc8117739d083a8934f6ed493d37dad179b31ff",
+      "after_sha256": "5cd5d9b6d3abc6268716a6338e3f038dcf41ecbe1d864188b3c5ec1714cfbd6a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "Publish recovery snapshots after a corrected input or legacy boundary with the exact registered source-capture trigger. Prove both recovery statuses for all staged rows, recheck the trigger in the final transaction, and preserve real dataset and model registration fences.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6558,20 +6558,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e6675e5873a81fabcbf21db850f60de3edc95ca62ea342df66b1709e6e264e51",
+      "after_sha256": "8d905cf50ea3e55b5650ab82ae24a447b0090d862200a41d6773a8ab12b2f837",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fdbc4c5c7bc15ea152b70dff8d0e0e0e54f522ca3aeec84a0e4d74d8b5763182",
+      "after_sha256": "8f095e09c8437e80696eb4aff96bc4b81a113aaa56838d941cde227461ec3846",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
@@ -6918,11 +6918,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ea406f00e25124f3a39ca51bdd5d0480d66e8bc31b67e8f5e7d06b63cb462728",
+      "after_sha256": "866eb9be433c607ea92986c53d35c4e16211d523baf4a2d8e377b719bacebaec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Reopen an unambiguous durable pin before the first evolution cursor and check paired peer pagination on the real trainer",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
@@ -7224,12 +7224,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf5303bebca5f95e40ca1efd973a6d8205c66701586b54099d9008774b4fee9c",
+      "after_sha256": "2c3edc8c154d91377876af60cd550119b52775c2905609b241b1a169094da4e9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "Use bounded exact issue keyset pages with unchanged hot canonical first-seen fields and independent verified import bounds.",
-      "reviewer": "R34.1 B08 replay, matrix and evolution path review"
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7521,6 +7521,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "7dca15ba6fb8e9dae7262ce3a397ef6e134c05bb8949f07b11b30c4ffc38b104",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedDeliveryR24.java",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0d7a9c8b7b9a0888c9e496f4fa521c85de5756cd566dbc59834efc4354a33034",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedFrontierR24.java",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "c6f5bb9546cfd6726411fa329ab3b01bc9528a4e0ae634dcc36ce57d49f1626c",
       "before_role": "",
       "before_sha256": "",
@@ -7539,11 +7557,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3717c27f5630693445d6c7c9b2f8186652449cbc5d7f397f529cac1a98258762",
+      "after_sha256": "180694814748417a71a5c082cb51c11a2956e8bdff75bee66d657a6f3fe5e17a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedRulePageR17.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24"
     },
     {
@@ -7844,7 +7862,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "8e7fc16081930581e052e77798886ccdce0f5d5788649cc6e7d6f55b90c38393",
+  "current_controlled_roles_sha256": "7a9f4b24df52a7e1af489d7acdf17099aa993f0a4d398106607c56ccc2193322",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11866,11 +11884,23 @@
       "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedDeliveryR24.java",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TypedFrontierR24.java",
+      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b5b6e7fd31f5e6b7976a9c8aae871f7578f4717126f41d2b668da2db6e0a4115",
+  "reviewed_input_provenance_sha256": "f379d6a11f75d518d462df1de9ee05c23e9d15e935bdb7c715c22b3862c7d96b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

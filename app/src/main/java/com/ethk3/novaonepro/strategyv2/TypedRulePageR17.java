@@ -13,13 +13,13 @@ final class TypedRulePageR17 {
             + " WHERE abi=? AND dataset_hash<>? AND through_ordinal<? AND rowid<=?"
             + " AND (?='0' OR created_at<? OR (created_at=? AND rule_id>?))"
             + " ORDER BY created_at DESC,rule_id ASC LIMIT 4";
-    private final String scope;
-    private long ceiling, lastAt, turn;
-    private String lastId;
+    final String scope;
+    long ceiling, lastAt, turn;
+    String lastId;
     TypedGenerationRuleR342 selected;
     final Map<String,String> attempts = new LinkedHashMap<>();
 
-    private TypedRulePageR17(String scope, String saved) {
+    TypedRulePageR17(String scope, String saved) {
         this.scope = scope;
         if (saved == null) return; // pre-R17 snapshot
         String[] parts = saved.split("\\|", -1);
@@ -59,37 +59,43 @@ final class TypedRulePageR17 {
                 lastId == null ? "0" : "1",at,at,lastId == null ? "" : lastId};
         try (Cursor rows = db.rawQuery(SQL, args)) {
             while (rows.moveToNext()) {
-                lastId = rows.getString(0);
-                lastAt = rows.getLong(2);
-                TypedGenerationRuleR342 rule;
-                try {
-                    rule = TypedGenerationRuleR342.decode(rows.getString(1));
-                } catch (IllegalArgumentException | IndexOutOfBoundsException | ClassCastException | NullPointerException invalid) {
-                    attempts.put(lastId, "BAD_TYPED_RULE_PAYLOAD");
-                    continue;
-                }
-                if (!lastId.equals(rule.ruleId) || !abi.equals(rule.abi) || target.equals(rule.dataset)
-                        || rule.through >= from || !rule.dataset.equals(rows.getString(3))
-                        || rule.revision != rows.getLong(4) || rule.from != rows.getLong(5)
-                        || rule.through != rows.getLong(6) || !rule.shapeHash.equals(rows.getString(7))) {
-                    attempts.put(lastId, "RULE_INDEX_MISMATCH");
-                    continue;
-                }
-                try {
-                    if (ResearchInputPinR30R1.admittedRevisionR341(db, rule.dataset) != rule.revision) {
-                        attempts.put(lastId, "RULE_SOURCE_REVISION_CHANGED");
-                        continue;
-                    }
-                } catch (ResearchStoreR30R1.StaleResearch missing) {
-                    attempts.put(lastId, "RULE_SOURCE_PIN_STALE");
-                    continue;
-                }
-                selected = rule;
-                attempts.put(lastId, "RULE_SELECTED_FOR_TRANSFER");
-                break;
+                if (inspect(db,rows,abi,target,from)) break;
             }
         }
         return !attempts.isEmpty();
+    }
+
+    // Both the legacy read-only API and the durable owner validate each
+    // catalogue row with the same decoder and admitted-source predicate.
+    boolean inspect(SQLiteDatabase db,Cursor rows,String abi,String target,long from) {
+        lastId = rows.getString(0);
+        lastAt = rows.getLong(2);
+        TypedGenerationRuleR342 rule;
+        try {
+            rule = TypedGenerationRuleR342.decode(rows.getString(1));
+        } catch (IllegalArgumentException | IndexOutOfBoundsException | ClassCastException | NullPointerException invalid) {
+            attempts.put(lastId, "BAD_TYPED_RULE_PAYLOAD");
+            return false;
+        }
+        if (!lastId.equals(rule.ruleId) || !abi.equals(rule.abi) || target.equals(rule.dataset)
+                || rule.through >= from || !rule.dataset.equals(rows.getString(3))
+                || rule.revision != rows.getLong(4) || rule.from != rows.getLong(5)
+                || rule.through != rows.getLong(6) || !rule.shapeHash.equals(rows.getString(7))) {
+            attempts.put(lastId, "RULE_INDEX_MISMATCH");
+            return false;
+        }
+        try {
+            if (ResearchInputPinR30R1.admittedRevisionR341(db, rule.dataset) != rule.revision) {
+                attempts.put(lastId, "RULE_SOURCE_REVISION_CHANGED");
+                return false;
+            }
+        } catch (ResearchStoreR30R1.StaleResearch missing) {
+            attempts.put(lastId, "RULE_SOURCE_PIN_STALE");
+            return false;
+        }
+        selected = rule;
+        attempts.put(lastId, "RULE_SELECTED_FOR_TRANSFER");
+        return true;
     }
 
     String next() {

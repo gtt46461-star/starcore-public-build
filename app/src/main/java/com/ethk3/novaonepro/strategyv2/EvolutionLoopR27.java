@@ -88,6 +88,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private List<Pending> pending = new ArrayList<>();
     ResearchContextR30R1 researchContext;
     String typedRuleScanR17;
+    String typedDraftR24="",typedTicketR24="";
+    private transient TypedDeliveryR24 typedDeliveryR24;
     List<ResearchStoreR30R1.Ready> directedResearch=Collections.emptyList();
     private Set<String> recordedBirthCandidates = Collections.emptySet();
     void revalidateResearchAdmissions(android.database.sqlite.SQLiteDatabase db){
@@ -96,12 +98,31 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if (BirthGateR27.candidateContract(candidate.spec).ok) candidates.add(candidate.spec.policyHash());
         }
         recordedBirthCandidates = StoreR27.recordedPolicies(db, candidates, ctx.data.datasetHash);
+        typedDeliveryR24=typedTicketR24.isEmpty()?null:
+                new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
         for(Pending p:pending)if(p.researchProposal!=null){try(android.database.Cursor c=db.rawQuery("SELECT p.state,r.source_revision,r.source_commit,r.summary_json FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.proposal_id=?",new String[]{p.researchProposal})){if(!c.moveToFirst()||!"READY".equals(c.getString(0))||ResearchInputPinR30R1.invalid(db,ctx.data.datasetHash)||ResearchInputPinR30R1.revision(db,ctx.data.datasetHash)!=c.getLong(1)||!ResearchStoreR30R1.currentSource(c.getString(2),c.getString(3))){p.state="RESEARCH_STALE";p.reason="SOURCE_OR_PROPOSAL_CHANGED_BEFORE_ORIGINAL_GATE";}}}}
-    void stageResearchHypotheses(ResearchWriteQueueR27.Batch b,long now){if(researchContext==null)return;researchContext.appendBudgetReceipt(b,generation,ctx.data.ordinals[ctx.split.selectFrom],ctx.data.ordinals[ctx.split.selectTo-1]);for(Pending p:pending)if(p.researchProposal==null)p.researchProposal=researchContext.stageBoundR31(b,p.spec,ctx,creation.sliceCostUnits,now);}
+    void stageResearchHypotheses(ResearchWriteQueueR27.Batch b,long now){
+        if(researchContext==null)return;
+        researchContext.appendBudgetReceipt(b,generation,ctx.data.ordinals[ctx.split.selectFrom],ctx.data.ordinals[ctx.split.selectTo-1]);
+        for(Pending p:pending)if(p.researchProposal==null)
+            p.researchProposal=researchContext.stageBoundR31(b,p.spec,ctx,creation.sliceCostUnits,now);
+        if(!typedDraftR24.isEmpty()){
+            typedTicketR24=researchContext.stageTransfersR24(b,generation,pending);
+            if(typedTicketR24.isEmpty()){
+                typedRuleScanR17=typedDraftR24;typedDraftR24="";
+            }
+        }
+    }
     void commitResearchAdmissions(ResearchWriteQueueR27.Batch batch,long now){for(Pending p:pending)if(p.researchProposal!=null){
         if("BORN".equals(p.state))ResearchStoreR30R1.consume(batch,p.researchProposal,p.spec.policyHash(),generation,"ORIGINAL_BIRTH_GATE_R30_REPAIR1",now);
         else batch.add("UPDATE r30r1_proposal SET state=?,reason=? WHERE proposal_id=? AND state='READY'","RESEARCH_STALE".equals(p.state)?"STALE":"REJECTED",p.state+":"+p.reason,p.researchProposal);
-    }}
+    }
+        if(!typedTicketR24.isEmpty()){
+            if(typedDeliveryR24==null)throw new IllegalStateException("R24_TYPED_GATE_REOPEN_REQUIRED");
+            typedDeliveryR24.publish(batch,now);
+            typedRuleScanR17=typedDraftR24;typedTicketR24=typedDraftR24="";typedDeliveryR24=null;
+        }
+    }
     public PolicySpecR27 champion, previousChampion; public double championTau = 1, previousTau = 1;
     public final List<PolicySpecR27> live = new ArrayList<>(); public final Map<String, Double> liveTau = new HashMap<>();
     public final NullEvolutionR27 nullEvolution = new NullEvolutionR27();
@@ -151,7 +172,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }finally{leaveUseR31();}
     }
     /** A corrected development input cannot complete its old generation. No exposure, model, RNG or alpha is reset. */
-    void restartInvalidDevelopmentInput(){pending.clear();directedResearch=Collections.emptyList();pendingConfirmation=null;confirmationDispatched=false;step=1;generation++;}
+    TypedDeliveryR24 closingInvalidTransfersR24(android.database.sqlite.SQLiteDatabase db){
+        return typedTicketR24.isEmpty()?null:
+                new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
+    }
+    void restartInvalidDevelopmentInput(){typedTicketR24=typedDraftR24="";typedDeliveryR24=null;pending.clear();directedResearch=Collections.emptyList();pendingConfirmation=null;confirmationDispatched=false;step=1;generation++;}
     public EvalContextR27 context() { return ctx; }
     // Package-private hooks for HOST tests (H05/H12).
     void gateRegister(String hash, int[] sig) { gate.register(hash, sig); }
@@ -237,12 +262,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         int ex = cfg.expertShare > 0 ? Math.max(1, (int) Math.floor(total * cfg.expertShare)) : 0;
         int rest = Math.max(0, total - births.size() - ex);
         if(researchContext!=null){
-            List<PolicySpecR27> generated=researchContext.proposeRuleR342(ctx,generation,rest);
+            List<PolicySpecR27> generated=researchContext.freshTransfersR24(
+                    researchContext.proposeRuleR342(ctx,generation,rest));
             births.addAll(generated);
             rest-=generated.size();
             String scan=researchContext.nextTypedScanR17(generation);
             if(scan!=null){
-                typedRuleScanR17=scan;
+                if(researchContext.durableScanR24())typedDraftR24=scan;
+                else typedRuleScanR17=scan;
                 genStats.put("typedRuleAttemptsR17",new LinkedHashMap<>(researchContext.typedAttemptsR17()));
             }
         }
@@ -303,7 +330,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
-        for (PolicySpecR27 s : births) { Pending p = new Pending(); p.spec = s; p.structural = s != null && (s.meta == null || MutationOpsR27.structural(s.meta.operator)); for(ResearchStoreR30R1.Ready r:directedResearch)if(s!=null&&s.policyHash().equals(r.child.policyHash())){p.researchProposal=r.proposal;break;}pending.add(p); }
+        for (PolicySpecR27 s : births) { Pending p = new Pending(); p.spec = s; p.structural = s != null && (s.meta == null || MutationOpsR27.structural(s.meta.operator)); for(ResearchStoreR30R1.Ready r:directedResearch)if(s==r.child){p.researchProposal=r.proposal;break;}pending.add(p); }
         directedResearch=Collections.emptyList();
         count("attempts", births.size());
         genStats.put("submittedProposals",(long)births.size());
@@ -934,6 +961,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         s.put("genStats", genStats); s.put("startedAt", startedAt);
         s.put("creationBudgetR31", creation.json());
         if(typedRuleScanR17!=null)s.put("typedRuleScanR17",typedRuleScanR17);
+        if(!typedTicketR24.isEmpty()){
+            s.put("typedTicketR24",typedTicketR24);s.put("typedDraftR24",typedDraftR24);
+        }
         return JsonR27.write(s);
     }
 
@@ -957,6 +987,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         boolean restoredR31=false;try {
         if (s.get("sourceCommit") instanceof String) l.sourceCommit=(String)s.get("sourceCommit");
         if (s.get("typedRuleScanR17") instanceof String) l.typedRuleScanR17=(String)s.get("typedRuleScanR17");
+        if(s.containsKey("typedTicketR24")){
+            l.typedTicketR24=ResearchContractR30R1.sha((String)s.get("typedTicketR24"));
+            l.typedDraftR24=(String)s.get("typedDraftR24");
+            if(l.typedDraftR24==null||l.typedDraftR24.isEmpty())throw new IllegalStateException("R24_TYPED_DRAFT_MISSING");
+        }
         l.generation = (int) JsonR27.num(s.get("generation")); l.step = (int) JsonR27.num(s.get("step")); l.rng.state = ((Number) s.get("rng")).longValue();
         for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("ledger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restore(Long.parseLong(e.getKey()), (String) h);
         if (s.get("controlLedger") instanceof Map) for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("controlLedger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restoreControl(Long.parseLong(e.getKey()), (String) h);
