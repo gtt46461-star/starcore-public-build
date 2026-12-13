@@ -8232,11 +8232,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e09fde04d44b429dc402735e679fa3774330983fee97c1d489f614cac609ffa6",
+      "after_sha256": "61490dbbe278e3fb8b993880345151496e898b751068a0dfdfa6e13adfd78e9e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "rationale": "REV24 W08 Fit all induction scales in one causal pass with byte identical training losses and cooperative scheduling",
       "reviewer": "Codex REV24"
     },
     {
@@ -13304,7 +13304,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "eadc77daea4e938d1cda7a4b6656ec3e00d8ae46222fa9193c7b793dc9becf6d",
+  "reviewed_input_provenance_sha256": "0ea16a04fd6d83ff75743ecc7a7d9af2f5fdbafa730d03528c05f092863aa13c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

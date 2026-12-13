@@ -310,22 +310,39 @@ final class SymbolicInductionR24 {
     private double loss(double[] z,double tau,int from,int to){
         double[] standardized=new double[10],p=new double[10];double total=0;
         for(int i=from;i<to;i++){
+            if((i&31)==0)CooperativeContinuationR26.poll();
             if(!ReplayEvaluatorR27.standardize(z,i,standardized))throw new IllegalStateException("R24_SIGNAL_NONFINITE");
             ReplayEvaluatorR27.softmax(standardized,tau,null,p);
             total-=StrictMath.log(Math.max(1e-12,p[y[i]]));
         }
         return total;
     }
-    private double temperature(double[] x){
-        double best=Double.POSITIVE_INFINITY,tau=1;
-        for(double v:ReplayEvaluatorR27.TEMPERATURES){
-            double l=loss(x,v,0,fit);
-            if(l<best){best=l;tau=v;}
+    static final class ScaleFit {
+        final double temperature,loss;
+        ScaleFit(double tau,double value){temperature=tau;loss=value;}
+    }
+    /** Standardize a fit row once, then compute the entire production grid.
+     * Every candidate still sums in increasing time order. The first minimum
+     * wins ties exactly as in the column-by-column evaluator. */
+    static ScaleFit fitGrid(double[] x,int[] labels,int fit){
+        double[] grid=ReplayEvaluatorR27.TEMPERATURES;
+        double[] totals=new double[grid.length],standardized=new double[10],p=new double[10];
+        for(int row=0;row<fit;row++){
+            if((row&15)==0)CooperativeContinuationR26.poll();
+            if(!ReplayEvaluatorR27.standardize(x,row,standardized))throw new IllegalStateException("R24_SIGNAL_NONFINITE");
+            for(int k=0;k<grid.length;k++){
+                ReplayEvaluatorR27.softmax(standardized,grid[k],null,p);
+                totals[k]-=StrictMath.log(Math.max(1e-12,p[labels[row]]));
+            }
         }
-        return tau;
+        int best=0;
+        for(int k=1;k<totals.length;k++)if(totals[k]<totals[best])best=k;
+        return new ScaleFit(grid[best],totals[best]);
     }
     private double admittedTemperature(double[] x){
-        double best=temperature(x);
+        return admittedTemperature(x,fitGrid(x,y,fit).temperature);
+    }
+    private double admittedTemperature(double[] x,double best){
         if(margin(x,best)<=BirthGateR27.MAX_THRESHOLD_R24)return best;
         // Sum of the largest three softmax probabilities is monotone
         // in this nonnegative logit multiplier. So is its order statistic.
@@ -383,7 +400,7 @@ final class SymbolicInductionR24 {
         double[] x=oriented(c);
         double cost=c.count*StrictMath.log(MAX_BASE)+(c.count-1)*StrictMath.log(2*JOIN.length);
         if(tree!=null&&tree.function==c)cost=tree.cost;
-        return fit*StrictMath.log(10)-loss(x,temperature(x),0,fit)-cost;
+        return fit*StrictMath.log(10)-fitGrid(x,y,fit).loss-cost;
     }
     private double priority(Column c){
         double penalty=discouraged.contains(idea(c.expression))?StrictMath.log(2*MAX_BASE):0;
@@ -437,8 +454,9 @@ final class SymbolicInductionR24 {
         for(int k=0;k<fit*10;k++)
             if(Math.abs(x[k]-expected[k])>1e-10*(1+Math.abs(x[k])))
                 throw new IllegalStateException("R24_INDUCTION_COMPILE_DRIFT");
-        double tau=admittedTemperature(x),cut=margin(x,tau);
-        paper.put("unconstrainedTemperature",temperature(x));
+        ScaleFit scales=fitGrid(x,y,fit);
+        double tau=admittedTemperature(x,scales.temperature),cut=margin(x,tau);
+        paper.put("unconstrainedTemperature",scales.temperature);
         paper.put("selectorCeiling",BirthGateR27.MAX_THRESHOLD_R24);
         p=calibrated(p,tau,cut);
         paper.put("margin",cut);paper.put("policy",p.policyHash());

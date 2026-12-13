@@ -8,6 +8,36 @@ import static com.ethk3.novaonepro.strategyv2.SymbolicInductionR24.*;
 /** Planted mechanisms falsify the search. These artificial data never
  * enter the runtime input, monetary accounts or qualification stores. */
 public class SymbolicInductionR24Test {
+    @Test public void fitGridHasTheExactHistoricalMinimumAndNeverReadsTheVetoRows(){
+        java.util.Random rng=new java.util.Random(4726019);
+        int cases=0;
+        for(int n:new int[]{1,15,16,17,128,255,256,384})for(int kind=0;kind<9;kind++){
+            double[] x=new double[(n+2)*10];int[] y=new int[n+2];
+            for(int k=0;k<n;k++){
+                y[k]=rng.nextInt(10);
+                for(int j=0;j<10;j++)x[10*k+j]=kind==0?0:kind==1?1e-15*rng.nextGaussian():
+                        rng.nextGaussian()+(j==y[k]?kind*.3-1:0);
+            }
+            x[n*10]=Double.NaN;y[n]=100;
+            double best=Double.POSITIVE_INFINITY,tau=1;
+            for(double t:ReplayEvaluatorR27.TEMPERATURES){
+                double sum=0;double[] z=new double[10],prob=new double[10];
+                for(int row=0;row<n;row++){
+                    assertTrue(ReplayEvaluatorR27.standardize(x,row,z));
+                    ReplayEvaluatorR27.softmax(z,t,null,prob);
+                    sum-=StrictMath.log(Math.max(1e-12,prob[y[row]]));
+                }
+                if(sum<best){best=sum;tau=t;}
+            }
+            ScaleFit got=fitGrid(x,y,n);
+            assertEquals(Double.doubleToLongBits(best),Double.doubleToLongBits(got.loss));
+            assertEquals(tau,got.temperature,0);
+            if(kind==0)assertEquals(.25,got.temperature,0);
+            assertThrows(IllegalStateException.class,()->fitGrid(x,y,n+1));
+            cases++;
+        }
+        System.out.println("R24_SYMBOLIC_GRID_BIT_PARITY windows="+cases+" temperatures="+ReplayEvaluatorR27.TEMPERATURES.length);
+    }
     static ReplayDatasetR27 source(int mode,long seed){
         ReplayDatasetR27 d=ReplayDatasetR27.synthetic(3000,seed,null);
         if(mode==0)return d;
