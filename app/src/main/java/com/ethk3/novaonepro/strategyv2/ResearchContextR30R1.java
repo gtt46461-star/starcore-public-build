@@ -336,9 +336,16 @@ public final class ResearchContextR30R1 {
   if(chosen==null)return fallback;use("R01");return chosen.size;
  }
  /** Exact K3 source-window hypothesis. Coverage is support, never proof of predictive advantage. */
- public int[] intersectionHintR335(StatsR27.SplitMix r,int target){Map<String,Object> f=frames.get("R04");if(f==null||r.chance(.25)||!(f.get("points") instanceof List))return null;List<int[]> choices=new ArrayList<>();
-  for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object p=row.get("position"),a=row.get("shortWindow"),b=row.get("longWindow"),n=row.get("n"),acts=row.get("intersectionActs");if(p instanceof Number&&((Number)p).intValue()==target&&a instanceof Number&&b instanceof Number&&n instanceof Number&&((Number)n).longValue()>=200&&acts instanceof Number&&((Number)acts).longValue()>0){int sw=((Number)a).intValue(),lw=((Number)b).intValue();if(sw>0&&sw<lw&&lw<=2048)choices.add(new int[]{sw,lw});}}
-  if(choices.isEmpty())return null;use("R04");return choices.get(r.nextInt(choices.size()));
+ public int[] intersectionHintR335(StatsR27.SplitMix r,int target,int priorShort,int priorLong){
+  Map<String,Object> f=frames.get("R04");
+  if(f==null||!runs.containsKey("R04")||!(f.get("points") instanceof List))return null;
+  StatsR27.SplitMix branch=new StatsR27.SplitMix(r.state);
+  if(branch.chance(.25))return null;
+  List<int[]> choices=new ArrayList<>();
+  for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object p=row.get("position"),a=row.get("shortWindow"),b=row.get("longWindow"),n=row.get("n"),acts=row.get("intersectionActs");if(p instanceof Number&&((Number)p).intValue()==target&&a instanceof Number&&b instanceof Number&&n instanceof Number&&((Number)n).longValue()>=200&&acts instanceof Number&&((Number)acts).longValue()>0){int sw=((Number)a).intValue(),lw=((Number)b).intValue();if(sw>0&&sw<lw&&lw<=2048&&(sw!=priorShort||lw!=priorLong))choices.add(new int[]{sw,lw});}}
+  if(choices.isEmpty())return null;
+  int[] pair=choices.get(branch.nextInt(choices.size()));
+  r.state=branch.state;use("R04");return pair;
  }
  public int[] cross(StatsR27.SplitMix r,int target){
   String view=frames.containsKey(LagResearchR24.MATRIX)?LagResearchR24.MATRIX:"R03";
@@ -347,8 +354,11 @@ public final class ResearchContextR30R1 {
   Object raw="R03".equals(view)?frame.get("directedLag"):frame;
   if(!(raw instanceof Map))return null;
   List<int[]> candidates=LagResearchR24.choices((Map<?,?>)raw,target);
-  if(candidates.isEmpty()||r.chance(.25))return null;
-  int[] chosen=candidates.get(r.nextInt(candidates.size()));
+  if(candidates.isEmpty())return null;
+  StatsR27.SplitMix branch=new StatsR27.SplitMix(r.state);
+  if(branch.chance(.25))return null;
+  int[] chosen=candidates.get(branch.nextInt(candidates.size()));
+  r.state=branch.state;
   use(view);
   return new int[]{chosen[0],chosen[1]};
  }

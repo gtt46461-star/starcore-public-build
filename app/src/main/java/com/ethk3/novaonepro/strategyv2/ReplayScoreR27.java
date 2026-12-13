@@ -28,6 +28,7 @@ public final class ReplayScoreR27 {
         StatsR27.Moments u = new StatsR27.Moments();
         double worst = Double.NaN; int bAct = 0, bHit = 0, bRows = 0;
         for (int t = from; t < to; t++) {
+            if ((t & 127) == 0) CooperativeContinuationR26.poll();
             if (tr.skipped[t]) { skipped++; u.add(0); }
             else {
                 double ph = tr.pHit[t]; int h = tr.hit[t];
@@ -47,14 +48,19 @@ public final class ReplayScoreR27 {
     /** Paired one-sided lower bound of mean(uA − uB) over [from,to) (docs/05 5.1). */
     public static StatsR27.Moments paired(ReplayEvaluatorR27.Trace a, ReplayEvaluatorR27.Trace b, int from, int to) {
         StatsR27.Moments m = new StatsR27.Moments();
-        for (int t = from; t < to; t++) m.add((a.skipped[t] ? 0 : a.u[t]) - (b.skipped[t] ? 0 : b.u[t]));
+        for (int t = from; t < to; t++) { if ((t & 255) == 0) CooperativeContinuationR26.poll();
+            m.add((a.skipped[t] ? 0 : a.u[t]) - (b.skipped[t] ? 0 : b.u[t]));
+        }
         return m;
     }
 
     /** Constant-0.30 Brier on the realized hits of the same rows (R1 rule: model Brier may not exceed it by >0.005). */
     public static double constantBrier(ReplayEvaluatorR27.Trace tr, int from, int to) {
         double s = 0; int n = 0;
-        for (int t = from; t < to; t++) if (!tr.skipped[t]) { double d = StatsR27.BASE - tr.hit[t]; s += d * d; n++; }
+        for (int t = from; t < to; t++) {
+            if ((t & 255) == 0) CooperativeContinuationR26.poll();
+            if (!tr.skipped[t]) { double d = StatsR27.BASE - tr.hit[t]; s += d * d; n++; }
+        }
         return n == 0 ? Double.NaN : s / n;
     }
 

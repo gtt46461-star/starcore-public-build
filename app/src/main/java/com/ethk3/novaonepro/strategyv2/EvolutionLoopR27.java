@@ -881,6 +881,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         SuccessiveHalvingR27.Result r = SuccessiveHalvingR27.run(cands, ctx.split);
         Map<String, Integer> famSurv = new HashMap<>();
         for (SuccessiveHalvingR27.Candidate c : r.retired) {
+            CooperativeContinuationR26.poll();
             sink.policy(c.spec, "RETIRED", c.retiredRound + ":" + c.retiredReason, generation, ctx.data.datasetHash);
             if (c.select != null) sink.score(c.spec.policyHash(), ctx.data.datasetHash, c.select);
             Pending retired = byHash.get(c.spec.policyHash());

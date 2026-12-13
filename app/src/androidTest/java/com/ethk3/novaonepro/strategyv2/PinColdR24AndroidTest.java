@@ -40,6 +40,9 @@ public final class PinColdR24AndroidTest {
         return create(db,n,legacy,controlledPeerSignal,false);
     }
     static ReplayDatasetR27 create(SQLiteDatabase db,int n,boolean legacy,boolean controlledPeerSignal,boolean twoSignals)throws Exception{
+        return create(db,n,legacy,controlledPeerSignal,twoSignals,0);
+    }
+    static ReplayDatasetR27 create(SQLiteDatabase db,int n,boolean legacy,boolean controlledPeerSignal,boolean twoSignals,int mode)throws Exception{
         int previous=-1;
         schema(db);
         long first=TargetIssueResolver.sequenceOrdinalSU1("202604301427");
@@ -51,6 +54,8 @@ public final class PinColdR24AndroidTest {
                 long ordinal=first+i,open=1778198400000L+i*60000L;
                 String issue=TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
                 int[] p=ReplayDatasetR27.randomPermutation(rng);
+                // Repeated local positions are planted only to test the window chooser.
+                if(mode==1&&i%8!=0)for(int j=0;j<10;j++)p[j]=j+1;
                 if(controlledPeerSignal&&previous!=-1&&i%8!=0){
                     for(int j=0;j<10;j++)if(p[j]==previous){p[j]=p[0];p[0]=previous;break;}
                 }

@@ -25,8 +25,10 @@ public final class SuccessiveHalvingR27 {
         for (int round = 0; round < 3; round++) {
             res.roundIn[round] = alive.size();
             int from = Math.max(split.selectFrom, split.selectTo - windows[round]), to = split.selectTo;
-            List<Candidate> ok = new ArrayList<>(); final double[] key = new double[alive.size()];
+            List<Candidate> ok = new ArrayList<>(); final List<String> hashes = new ArrayList<>();
+            final double[] u = new double[alive.size()];
             for (Candidate c : alive) {
+                CooperativeContinuationR26.poll();
                 ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, c.trace, from, to);
                 if (round == 2) c.select = s;
                 String reason = null;
@@ -35,13 +37,15 @@ public final class SuccessiveHalvingR27 {
                 else if (round >= 1 && s.brier > ReplayScoreR27.constantBrier(c.trace, from, to) + BRIER_SLACK) reason = "BRIER_WORSE_THAN_CONSTANT_0_30";
                 else if (round >= 2 && Double.isFinite(s.worstBlockHr) && s.worstBlockHr < WORST_BLOCK_MIN) reason = "WORST_720_BLOCK_HR_LT_22PCT";
                 if (reason != null) { c.retiredRound = "R" + round; c.retiredReason = reason; res.retired.add(c); }
-                else ok.add(c);
+                else {
+                    u[ok.size()] = s.pairedUMean;
+                    hashes.add(c.spec.policyHash());
+                    ok.add(c);
+                }
             }
             final List<Candidate> sorted = new ArrayList<>(ok);
-            final double[] u = new double[sorted.size()];
-            for (int i = 0; i < u.length; i++) u[i] = ReplayScoreR27.of(SplitR27.SELECT, sorted.get(i).trace, from, to).pairedUMean;
-            List<Integer> order = new ArrayList<>(); for (int i = 0; i < u.length; i++) order.add(i);
-            order.sort(Comparator.<Integer>comparingDouble(i -> -u[i]).thenComparing(i -> sorted.get(i).spec.policyHash()));
+            List<Integer> order = new ArrayList<>(); for (int i = 0; i < sorted.size(); i++) order.add(i);
+            order.sort(Comparator.<Integer>comparingDouble(i -> -u[i]).thenComparing(hashes::get));
             int keep = Math.max(1, (sorted.size() + 1) / 2);
             alive = new ArrayList<>();
             for (int k = 0; k < order.size(); k++) {

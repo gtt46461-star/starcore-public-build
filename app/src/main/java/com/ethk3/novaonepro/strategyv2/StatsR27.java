@@ -39,7 +39,8 @@ public final class StatsR27 {
     public static double ece(double[] p, int[] y, int n, int bins) {
         if (n == 0) return Double.NaN;
         double[] sp = new double[bins], sy = new double[bins]; int[] c = new int[bins];
-        for (int i = 0; i < n; i++) { int b = Math.min(bins - 1, Math.max(0, (int) (p[i] * bins))); sp[b] += p[i]; sy[b] += y[i]; c[b]++; }
+        for (int i = 0; i < n; i++) { if ((i & 255) == 0) CooperativeContinuationR26.poll();
+            int b = Math.min(bins - 1, Math.max(0, (int) (p[i] * bins))); sp[b] += p[i]; sy[b] += y[i]; c[b]++; }
         double e = 0;
         for (int b = 0; b < bins; b++) if (c[b] > 0) e += Math.abs(sp[b] - sy[b]) / n;
         return e;
