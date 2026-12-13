@@ -24,6 +24,12 @@ public final class EvalContextR27 implements AutoCloseable {
     }
 
     public double[] scores(PolicySpecR27 s) {
+        // Unlike stationary scores, these depend on labels and on the permitted endpoint.
+        if (BranchUpdateR24.present(s.ast)) {
+            try (PolicyAstR27.ScopedScoresR31 input = borrowScoresR24(s, split.selectTo)) {
+                return input.copyForPublicCaller();
+            }
+        }
         String k = data.datasetHash + "|" + s.ast.toString() + "@" + s.position+(s.ast.modelPositions!=0?"|MODEL_SOURCE_"+cache.modelSourceVersion():""); // R30-B03-06: a new dataset never hits old scores
         synchronized (scoreMemo) { if(closedR31)throw new IllegalStateException("R31_EVAL_CONTEXT_CLOSED");double[] v = scoreMemo.get(k); if (v != null) {scoreHitsR31++;return v;} }
         double[] v = PolicyAstR27.eval(s.ast, cache, s.position); // outside the lock: parallel replay threads
@@ -34,9 +40,12 @@ public final class EvalContextR27 implements AutoCloseable {
         return v;
     }
     PolicyAstR27.ScopedScoresR31 borrowScoresR31(PolicySpecR27 spec){
+        return borrowScoresR24(spec, split.selectTo);
+    }
+    PolicyAstR27.ScopedScoresR31 borrowScoresR24(PolicySpecR27 spec, int to) {
         String key=data.datasetHash+"|"+spec.ast.toString()+"@"+spec.position+(spec.ast.modelPositions!=0?"|MODEL_SOURCE_"+cache.modelSourceVersion():"");
         synchronized(scoreMemo){if(closedR31)throw new IllegalStateException("R31_EVAL_CONTEXT_CLOSED");double[] cached=scoreMemo.get(key);if(cached!=null){scoreHitsR31++;return PolicyAstR27.ScopedScoresR31.legacy(cached);}}
-        return PolicyAstR27.evalScopedR31(spec.ast,cache,spec.position);
+        return PolicyAstR27.evalLabeledR24(spec.ast, cache, spec.position, labels, to);
     }
     private void trimScoresR31(long target){
         java.util.Iterator<Map.Entry<String,double[]>> entries=scoreMemo.entrySet().iterator();
@@ -59,7 +68,7 @@ public final class EvalContextR27 implements AutoCloseable {
     public void trimUnusedScoresR31(){synchronized(scoreMemo){trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}}
     static int trimRegisteredScoresR31(MemoryBudgetR31 memory){java.util.List<EvalContextR27> contexts;synchronized(REGISTERED_R31){contexts=new java.util.ArrayList<>(REGISTERED_R31.keySet());}int trimmed=0;for(EvalContextR27 context:contexts)if(context.cache.memoryBudgetR31()==memory){context.trimUnusedScoresR31();trimmed++;}return trimmed;}
     @Override public void close(){synchronized(scoreMemo){closedR31=true;trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}REGISTERED_R31.remove(this);}
-    public double temperature(PolicySpecR27 s) { try(PolicyAstR27.ScopedScoresR31 scores=borrowScoresR31(s)){return ReplayEvaluatorR27.fitTemperatureScopedR31(s,scores,labels,split.trainFrom,split.trainTo,data);} }
+    public double temperature(PolicySpecR27 s) { try(PolicyAstR27.ScopedScoresR31 scores=borrowScoresR24(s, split.trainTo)){return ReplayEvaluatorR27.fitTemperatureScopedR31(s,scores,labels,split.trainFrom,split.trainTo,data);} }
 
     public FailureProfileR30 failureProfile(PolicySpecR27 s) {
         String key = s.policyHash(); // this context owns one immutable dataset, split and label view
@@ -83,7 +92,7 @@ public final class EvalContextR27 implements AutoCloseable {
 
     /** H_TRAIN mean log-loss at the policy's position with temperature tau (fusion weight fitting). */
     public double trainLogLoss(PolicySpecR27 s, double tau) {
-        try(PolicyAstR27.ScopedScoresR31 sc=borrowScoresR31(s)){
+        try(PolicyAstR27.ScopedScoresR31 sc=borrowScoresR24(s, split.trainTo)){
         double[] z = new double[10], p = new double[10]; double loss = 0; int n = 0;
         for (int t = split.trainFrom; t < split.trainTo; t++) {
             if (!data.causal.label(t)||!ReplayEvaluatorR27.standardizeScopedR31(sc, t, z)) continue;
@@ -96,7 +105,7 @@ public final class EvalContextR27 implements AutoCloseable {
 
     /** Pearson correlation of standardized score rows of a and b at position tp over the last 500 H_SELECT rows. */
     public double correlation(PolicySpecR27 a, PolicySpecR27 b, int tp) {
-        try(PolicyAstR27.ScopedScoresR31 x=PolicyAstR27.evalScopedR31(a.ast,cache,tp);PolicyAstR27.ScopedScoresR31 y=PolicyAstR27.evalScopedR31(b.ast,cache,tp)){
+        try(PolicyAstR27.ScopedScoresR31 x=PolicyAstR27.evalLabeledR24(a.ast, cache, tp, labels, split.selectTo);PolicyAstR27.ScopedScoresR31 y=PolicyAstR27.evalLabeledR24(b.ast, cache, tp, labels, split.selectTo)){
         double[] za = new double[10], zb = new double[10];
         double sxy = 0, sxx = 0, syy = 0; int n = 0;
         for (int t = Math.max(split.selectFrom, split.selectTo - 500); t < split.selectTo; t++) {

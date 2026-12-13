@@ -98,6 +98,20 @@ public final class CreationBudgetR31 {
         if (units > sliceCostUnits || spentThisGeneration + units > generationCostUnits) { record(family, "deferred", 1); deferredTotal++; return false; }
         spentThisGeneration += units; record(family, "replayed", 1); record(family, "costUnits", units); return true;
     }
+    /** Reserve the study before replaying its arms. It is neither a new candidate replay
+     * nor a surviving child and must not increase either counter. */
+    boolean reserveComparisonR24(String family, long units) {
+        if (units <= 0) throw new IllegalArgumentException("R24_COMPARISON_COST");
+        if (units > sliceCostUnits || units > generationCostUnits - spentThisGeneration) {
+            record(family, "deferred", 1);
+            deferredTotal++;
+            return false;
+        }
+        spentThisGeneration += units;
+        record(family, "costUnits", units);
+        return true;
+    }
+
     public long spentThisGeneration() { return spentThisGeneration; }
     public long deferredTotal() { return deferredTotal; }
 

@@ -18,6 +18,11 @@ public final class ReplayEvaluatorR27 {
         Integer old = EVOLUTION_LIMIT_R30.get(); EVOLUTION_LIMIT_R30.set(old == null ? to : Math.min(old,to)); return old;
     }
     static void leaveEvolutionR30(Integer old) { if (old == null) EVOLUTION_LIMIT_R30.remove(); else EVOLUTION_LIMIT_R30.set(old); }
+    static int allowedRowsR24(int requested) {
+        Integer limit = EVOLUTION_LIMIT_R30.get();
+        return limit == null ? requested : Math.min(requested, limit);
+    }
+
     private static void checkEvolutionRangeR30(int to) {
         Integer limit = EVOLUTION_LIMIT_R30.get();
         if (limit != null && to > limit) throw new IllegalStateException("R30_CONFIRM_DURING_EVOLUTION");
@@ -107,7 +112,7 @@ public final class ReplayEvaluatorR27 {
             ledger.confirm(experimentId, ctx.data.datasetHash, sp.holdoutBlock, sp.holdoutFrom, sp.holdoutTo, control);
             to = sp.holdoutTo;
         } else throw new IllegalArgumentException("R30_UNKNOWN_ROLE:" + role);
-        try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR31(spec)){return runInputR31(spec,scores,ctx.data,ctx.labels,tau,sp.trainFrom,to,capture);}
+        try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR24(spec, to)){return runInputR31(spec,scores,ctx.data,ctx.labels,tau,sp.trainFrom,to,capture);}
     }
 
     public static double[] scores(PolicySpecR27 spec, FeatureCacheR27 f) { return PolicyAstR27.eval(spec.ast, f, spec.position); }
@@ -142,7 +147,7 @@ public final class ReplayEvaluatorR27 {
     /** Full pass: rows [0,to) are processed online; outputs are recorded for rows [from,to). */
     public static Trace run(PolicySpecR27 spec, FeatureCacheR27 f, int[][] labels, double temperature, int from, int to) {
         checkEvolutionRangeR30(to);
-        try(PolicyAstR27.ScopedScoresR31 scores=PolicyAstR27.evalScopedR31(spec.ast,f,spec.position)){return runInputR31(spec,scores,f.data,labels,temperature,from,to,false);}
+        try(PolicyAstR27.ScopedScoresR31 scores=PolicyAstR27.evalLabeledR24(spec.ast, f, spec.position, labels, to)){return runInputR31(spec,scores,f.data,labels,temperature,from,to,false);}
     }
 
     public static Trace run(PolicySpecR27 spec,double[] scores,ReplayDatasetR27 data,int[][] labels,double temperature,int from,int to){
@@ -150,6 +155,13 @@ public final class ReplayEvaluatorR27 {
     }
     private static Trace run(PolicySpecR27 spec, double[] scores, ReplayDatasetR27 data, int[][] labels, double temperature, int from, int to,boolean capture) {
         checkEvolutionRangeR30(to);
+        // A plain array does not bind the labels which trained the two branches.
+        if (BranchUpdateR24.present(spec.ast)) {
+            try (FeatureCacheR27 f = new FeatureCacheR27(data);
+                 PolicyAstR27.ScopedScoresR31 in = PolicyAstR27.evalLabeledR24(spec.ast, f, spec.position, labels, to)) {
+                return runInputR31(spec, in, data, labels, temperature, from, to, capture);
+            }
+        }
         try(PolicyAstR27.ScopedScoresR31 input=PolicyAstR27.ScopedScoresR31.legacy(scores)){return runInputR31(spec,input,data,labels,temperature,from,to,capture);}
     }
     static Trace runScopedR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,int[][] labels,double temperature,int from,int to){return runInputR31(spec,scores,data,labels,temperature,from,to,false);}
@@ -219,7 +231,7 @@ public final class ReplayEvaluatorR27 {
             }
             if(data.causal.placeholder(t))continue;
             // Online update: identical in every segment and in live operation (registered rule).
-            for (int k = 0; k < 10; k++) tr.bias[k] = tr.bias[k] * (1 - spec.forget) + spec.lr * ((k == y ? 1 : 0) - p[k]);
+            updateR24(tr.bias, spec.lr, spec.forget, y, p);
         }
         return tr;
     }
@@ -250,6 +262,11 @@ public final class ReplayEvaluatorR27 {
     }
     static boolean standardizeScopedR31(PolicyAstR27.ScoreInputR31 s,int t,double[] z){
         int o=t*10;double m=0;for(int j=0;j<10;j++){double x=s.at(o+j);if(Double.isNaN(x)||Double.isInfinite(x))return false;m+=x;}m/=10;double v=0;for(int j=0;j<10;j++){double d=s.at(o+j)-m;v+=d*d;}double sd=Math.sqrt(v/10);for(int j=0;j<10;j++)z[j]=sd<1e-12?0:(s.at(o+j)-m)/sd;return true;
+    }
+
+    static void updateR24(double[] bias, double lr, double forget, int y, double[] p) {
+        for (int k = 0; k < 10; k++)
+            bias[k] = bias[k] * (1 - forget) + lr * ((k == y ? 1 : 0) - p[k]);
     }
 
     static void softmax(double[] z, double tau, double[] bias, double[] p) {

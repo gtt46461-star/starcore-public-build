@@ -10,6 +10,36 @@ import java.util.List;
 public final class FusionOpsR27 {
     private FusionOpsR27() {}
     public static final double MAX_CORRELATION = 0.6;
+    static boolean trainableR24(PolicySpecR27 p) {
+        return p != null && p.meta != null && p.meta.generation < Integer.MAX_VALUE &&
+                p.rule != PolicySpecR27.Rule.RANDOM && p.lr > 0 && p.lr <= .5 && p.forget <= .5 &&
+                !BranchUpdateR24.present(p.ast) && !SetIntersectionPolicyR30.exact(p) &&
+                FailureProfileR30.legal(p);
+    }
+
+    // Embed both fitted temperatures and update rules. Parent selectors are evaluated
+    // separately as controls. The final fixed-position K3 uses the first selector alone.
+    static PolicySpecR27 pairedR24(PolicySpecR27 a, PolicySpecR27 b, double tauA, double tauB,
+                                   String operation, long seed, int generation) {
+        if (!trainableR24(a) || !trainableR24(b) || a.position != b.position ||
+                generation <= Math.max(a.meta.generation, b.meta.generation) ||
+                a.ast.equals(b.ast) || a.meta.idea.equals(b.meta.idea) ||
+                !java.util.Arrays.asList("min", "max", "mul", "sub").contains(operation)) return null;
+        if (!"sub".equals(operation) && a.policyHash().compareTo(b.policyHash()) > 0)
+            return pairedR24(b,a,tauB,tauA,operation,seed,generation);
+        PolicyAstR27.Node graph = PolicyAstR27.op(operation, BranchUpdateR24.branch(a, tauA, true),
+                BranchUpdateR24.branch(b, tauB, true));
+        if (graph.depth() > BirthGateR27.MAX_DEPTH || graph.size() > BirthGateR27.MAX_NODES ||
+                graph.constants() > BirthGateR27.MAX_CONSTANTS || !StructureGeneratorRegistryR30.usableR23(graph))
+            return null;
+        PolicySpecR27.Meta meta = new PolicySpecR27.Meta("I11","F_STACK",
+                java.util.Arrays.asList(a.policyHash(),b.policyHash()), generation, seed,
+                "R24_DUAL_ONLINE " + operation + " SELECTOR_FIRST_PARENT");
+        PolicySpecR27 paired = new PolicySpecR27(graph, a.position, a.rule, a.threshold, a.rate,
+                1, false, 0, 0, meta);
+        return FailureProfileR30.legal(paired) ? paired : null;
+    }
+
     static final double[] WEIGHT_GRID = {0, 0.5, 1, 2};
 
     public static PolicySpecR27 fuse(List<PolicySpecR27> archive,EvalContextR27 ctx,StatsR27.SplitMix r,int gen){return fuse(archive,ctx,r,gen,null);}

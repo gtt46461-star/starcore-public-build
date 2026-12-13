@@ -70,7 +70,7 @@ public final class BirthGateR27 {
 
     public Verdict check(PolicySpecR27 spec) {
         PolicyAstR27.Node ast = spec.ast;
-        if(SetIntersectionPolicyR30.exact(spec)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
+        if(SetIntersectionPolicyR30.exact(spec) || BranchUpdateR24.present(ast)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
         if (ast.depth() > maxDepth || ast.size() > MAX_NODES || ast.constants() > MAX_CONSTANTS)
             return reject(Reason.TOO_COMPLEX, "depth=" + ast.depth() + ",nodes=" + ast.size() + ",constants=" + ast.constants());
         try { PolicyAstR27.type(ast); } catch (IllegalArgumentException e) { return reject(Reason.TYPE, e.getMessage()); }
@@ -80,14 +80,14 @@ public final class BirthGateR27 {
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
         long state = 160L;
-        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if (n.op.equals("ema")) state += 80;
+        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
         // Measure time spent evaluating the policy. The worker yields its permit entirely during a
         // scheduled pause. Real delays while the evaluation is running still count against the limit.
         BudgetTokenSU1 budget = ExecutionBudgetR26.current();
         long started = budget == null ? System.nanoTime() : budget.activeNanos();
         PolicyAstR27.ScopedScoresR31 s;
-        try { s = PolicyAstR27.evalScopedR31(ast, cache, spec.position); }
+        try { s = PolicyAstR27.evalLabeledR24(ast, cache, spec.position, cache.data.draws, probeTo); }
         catch (RuntimeException e) { propagateRuntimeDependencyR31(e);return reject(Reason.RANGE, "EVAL:" + e.getClass().getSimpleName() + ":" + e.getMessage()); }
         try(PolicyAstR27.ScopedScoresR31 scoped=s){
         long finished = budget == null ? System.nanoTime() : budget.activeNanos();

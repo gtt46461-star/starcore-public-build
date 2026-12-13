@@ -10,6 +10,16 @@ import java.util.List;
 public final class CrossoverOpsR27 {
     private CrossoverOpsR27() {}
 
+    /** Restricted static cross. The development scheduler owns the independent behavioral
+     * deduplication and comparison, then the ordinary writer rechecks registration. */
+    static PolicySpecR27 branchR24(PolicySpecR27 left, PolicySpecR27 right, String operation,
+                                    long seed, java.util.Set<String> registered) {
+        PolicySpecR27 child = BranchR23.propose(left, right, operation, seed, registered);
+        if (child == null || child.ast.depth() > BirthGateR27.MAX_DEPTH ||
+                child.ast.size() > BirthGateR27.MAX_NODES) return null;
+        return child;
+    }
+
     public static PolicySpecR27 subtree(PolicySpecR27 a, PolicySpecR27 b, StatsR27.SplitMix r, int gen) {
         return subtree(a,b,r,gen,null);
     }

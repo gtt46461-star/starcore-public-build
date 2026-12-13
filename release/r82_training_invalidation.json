@@ -3579,12 +3579,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3655408f15ce59860fe2c1a1cc6f36e74501da2d58bac03cb5e53d909ac604ba",
+      "after_sha256": "f708c5aaa0c9ce2dc1db1a0df5947542f8f92e88487a844a4cb427337f7f99b7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "Restore exact executable deduplication on private workflow copies only for the same validated data and evaluation scope.",
-      "reviewer": "R34.1 B06 inherited compatibility replay"
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3594,6 +3594,42 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoundedResearchExecutorR31.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8061372ed39fe90deb9728544ef59ce860fa050c4108d527539afd72e0e66802",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchR23.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8d09d3016352ef6ba90b32929125c8973bbcf1a06a6da7686921ced8f3d5c450",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchScheduleR24.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4795e2c286d7625d7c865c0ea5d799f16f71b6fb482a8da134cbab95f3a5bf5a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchTrialR24.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0c1cdee9754e7c8e12813b830c9cb8673b354ee8dfc47d42dba2a5d34a350f33",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchUpdateR24.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4065,20 +4101,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1ed06713f39ab0e17721dbf042db884d6ed6993a4bbeae6b9d745f5b81bfc127",
+      "after_sha256": "fef29250abed5665b28308db639b492e4e0543cb4e8eeeb5ed046f3b03d8fc96",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d27c8e5fb91bbc105020c289fe8050dba189f6f38ceb59eb9c05f116e406db49",
+      "after_sha256": "2d2d8cd74651f4b962ba749e3bdfad46a728b75454bd5d95df39a9c940be9f21",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CrossoverOpsR27.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -4263,11 +4299,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c154f5bc31becfa1173bb7ab74588e85bac2d110d617e8a0169bd420458a8e51",
+      "after_sha256": "807be6b79da2869ae7bce6575ff1e2b85c1f61447d1b2d367aa1c3b0464c8fff",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvalContextR27.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -4344,11 +4380,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1757b7e1cae59e4b25e0a717bfff726c450ed88c33a6498524d587a80fd9ee86",
+      "after_sha256": "5503a2a123a874f2f34f150b3b46417d5e6c33aa3f39704f40dbd32943cfc61d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -4731,12 +4767,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1a4f29666230d2e76ce6e195ecd5c916621281c2a2d8eaa40a86ff7844dc983e",
+      "after_sha256": "d41d5eea4de6c3dfb99098cab11fd946f539c92b7c682dd5188f35c1679d75ee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FusionOpsR27.java",
-      "rationale": "Save a same-position independent fixed equal-weight control alongside existing active-parent and remove-one comparisons.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5793,12 +5829,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d56e8ca91d3c03fe516e994b1bf378a13dfaa663c3ffaf45c224c8ba9a7cc0c",
+      "after_sha256": "bb5afc8a963d94ddbf84b68507ea6bc4d712d3e434c3e9dfd2ffce833b8f58ba",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "Reject malformed constant nodes carrying hidden children or discarded parameters, preserving typed causal evaluation for old legal formulas.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5811,12 +5847,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4cfb57dcb3c3832079a39e625af266c75ccd0612dab8d0b3569ecaf989ea8c67",
+      "after_sha256": "c74ad8d500c50b0bfce42800d3baf2e2412e2c8b102dab618e5d2c1a063d1f6e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContractR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6189,11 +6225,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9616e6fd99f08635cd2eac574b083dd9854d4394564f49d27c69b75d6a9fd937",
+      "after_sha256": "6a57fcc454c4a9294ecccb599827fd26750db619ba2d92d5a263368ed3220fd5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -7655,7 +7691,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "6aa5a1290ca78fa7bb6f21e40003c7d8d4fc489efdb06dfa82bf0ad41da9d166",
+  "current_controlled_roles_sha256": "8cc3addc549c4130fff5e8faf17e7c05768fbbf819b3dc7cb0069589e6f7c260",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11557,11 +11593,35 @@
       "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchR23.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchScheduleR24.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchTrialR24.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchUpdateR24.java",
+      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a29ea48a98588c9c2bed1ed9aa45caef1f58a1ba13457c5c4922c05075c864ba",
+  "reviewed_input_provenance_sha256": "9e3a78d2bce9e3851ab6555814f19b0a39a882f4b22bdf6de9dcd2c6f7d6cd98",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

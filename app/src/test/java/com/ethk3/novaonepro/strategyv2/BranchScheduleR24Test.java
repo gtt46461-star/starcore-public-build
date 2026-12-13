@@ -1,0 +1,162 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.BranchTrialR24Test.*;
+import static com.ethk3.novaonepro.strategyv2.BranchScheduleR24.*;
+
+@SuppressWarnings("unchecked")
+public class BranchScheduleR24Test {
+    private static final class Recorder extends R27BirthGateTest.Recorder {
+        final List<Map<String,Object>> records = new ArrayList<>();
+        @Override public void generation(Map<String,Object> record) { records.add(record); }
+    }
+    static EvolutionLoopR27.Config config() {
+        EvolutionLoopR27.Config cfg = new EvolutionLoopR27.Config();
+        cfg.births=56;
+        return cfg;
+    }
+    static void addArchive(EvolutionLoopR27 loop, PolicySpecR27 a, PolicySpecR27 b) {
+        loop.archive.put(1,new EliteArchiveR27.Elite(a,0,a.temperature));
+        loop.archive.put(2,new EliteArchiveR27.Elite(b,0,b.temperature));
+    }
+    static Map<String,Object> read(EvolutionLoopR27 loop) {
+        return (Map<String,Object>)JsonR27.parse(loop.snapshot());
+    }
+    static Map<String,Object> body(Map<String,Object> snapshot, String key) {
+        Map<String,Object> seal = (Map<String,Object>)snapshot.get(key);
+        assertNotNull(key,seal);
+        return (Map<String,Object>)seal.get("record");
+    }
+    static EvolutionLoopR27 reopen(EvolutionLoopR27 original, EvolutionLoopR27.Config cfg,
+                                    FeatureCacheR27 f, Recorder rec) {
+        String encoded = original.snapshot();
+        original.close();
+        return EvolutionLoopR27.restore(encoded,cfg,f,rec,()->0L);
+    }
+    @Test public void actualBirthGateResumesAgainstTheSameProgramsAndNoSecondBudgetDebit() {
+        checkRestart(true);
+        checkRestart(false);
+    }
+    private void checkRestart(boolean forceAll) {
+        EvolutionLoopR27.Config cfg = config();
+        Recorder rec = new Recorder();
+        try (FeatureCacheR27 f = new FeatureCacheR27(data(true))) {
+            EvolutionLoopR27 loop = new EvolutionLoopR27(cfg,f,rec,()->0L);
+            try {
+                loop.generation = 1;
+                PolicySpecR27 a=signalParent(1,.6), b=signalParent(2,.6);
+                if (!forceAll) {
+                    a=a.withSelector(1,PolicySpecR27.Rule.QUANTILE,0,.30,a.meta);
+                    b=b.withSelector(1,PolicySpecR27.Rule.QUANTILE,0,.30,b.meta);
+                }
+                addArchive(loop,a,b);
+                loop.step();
+                loop.step();
+                assertEquals(3,loop.step);
+                Map<String,Object> checkpoint = read(loop);
+                Map<String,Object> receipt = body(checkpoint,ONLINE);
+                assertEquals("REVIEW_AT_BIRTH_GATE",receipt.get("state"));
+                String child = (String)receipt.get("child");
+                long spent = loop.creation.spentThisGeneration();
+                assertEquals(spent,receipt.get("reservedNodeRows"));
+                assertTrue(spent>0);
+                receipt.put("state","PARENT_SWAPPED");
+                assertThrows(IllegalArgumentException.class, () ->
+                        EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));
+                loop = reopen(loop,cfg,f,rec);
+                loop.step();
+                assertEquals(spent,loop.creation.spentThisGeneration());
+                Map<String,Object> after = body(read(loop),ONLINE);
+                assertEquals(String.valueOf(after.get("gateReason")),"BORN",after.get("gate"));
+                for (Object parent : (List<?>)after.get("parents"))
+                    assertTrue(rec.events.contains("L|"+child+"|"+parent+"|FUSION_MEMBER"));
+                loop.step();
+                loop.step();
+                Map<String,Object> selected=body(read(loop),ONLINE);
+                if (forceAll) {
+                    assertEquals("RETIRED",selected.get("selection"));
+                    assertEquals("R0:ACT_RATE_GT_60PCT",selected.get("selectionReason"));
+                    assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
+                    assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
+                } else {
+                    assertEquals(String.valueOf(selected.get("selectionReason")), "SURVIVED",selected.get("selection"));
+                    assertTrue(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
+                }
+                loop.step();
+                loop.step();
+                assertEquals(1,rec.records.size());
+                assertEquals(JsonR27.write(body(read(loop),ONLINE)),JsonR27.write(body(rec.records.get(0),ONLINE)));
+            } finally { loop.close(); }
+        }
+    }
+
+    @Test public void exhaustedBudgetDoesNotBuyACandidateOrRegisterASurvivor() {
+        ReplayDatasetR27 source = data(true);
+        try (FeatureCacheR27 cache = new FeatureCacheR27(source);
+             EvalContextR27 ctx = new EvalContextR27(cache,SplitR27.of(source,null),null)) {
+            CreationBudgetR31 budget = new CreationBudgetR31(1,2,1);
+            BranchScheduleR24 r = attempt(true, Arrays.asList(signalParent(1,.6), signalParent(2,.6)),
+                    Collections.emptySet(),ctx,1,2,null,budget);
+            assertEquals("DEFERRED_COMPARISON_BUDGET",r.record.get("state"));
+            assertEquals(0,budget.spentThisGeneration());
+            assertNull(proposed(r));
+            assertFalse(r.record.containsKey("comparison"));
+        }
+    }
+
+    @Test public void threeOrdinaryGenerationsReadFailuresAndKeepTheOriginalIncumbent() {
+        EvolutionLoopR27.Config cfg = config();
+        // Isolate one pre-existing fusion slot. Original admission, halving, negative
+        // controls and confirmation rules are unchanged.
+        cfg.births=1; cfg.minPerFamily=0; cfg.fusionShare=1;
+        cfg.expertShare=cfg.mutationShare=cfg.crossoverShare=0;
+        Recorder rec = new Recorder();
+        PolicySpecR27 a=signalParent(1), b=signalParent(2);
+        a=a.withSelector(1,PolicySpecR27.Rule.QUANTILE,0,.30,a.meta);
+        b=b.withSelector(1,PolicySpecR27.Rule.QUANTILE,0,.30,b.meta);
+        try (FeatureCacheR27 f = new FeatureCacheR27(data(true))) {
+            EvolutionLoopR27 loop = new EvolutionLoopR27(cfg,f,rec,()->0L);
+            try {
+                loop.generation=1;
+                loop.champion=a;
+                EvolutionLoopR27.Member existing = new EvolutionLoopR27.Member();
+                existing.spec=a;
+                existing.tau=a.temperature;
+                existing.island=a.meta.idea;
+                loop.population.add(existing);
+                addArchive(loop,a,b);
+                loop=reopen(loop,cfg,f,rec);
+                Set<String> previousChildren=new HashSet<>();
+                String prior=null, failure=null, op=null;
+                for (int g=1;g<=3;g++) {
+                    loop.runGeneration();
+                    assertEquals(1,loop.step);
+                    assertEquals(g,rec.records.size());
+                    Map<String,Object> sealed = (Map<String,Object>)rec.records.get(g-1).get(ONLINE);
+                    Map<String,Object> entry = body(rec.records.get(g-1),ONLINE);
+                    String operation = String.valueOf(entry.get("operation"))+"-"+entry.get("direction");
+                    String state=(String)entry.get("state");
+                    String child=(String)entry.get("child");
+                    System.out.println("R24_SYNTHETIC_ROUND "+g+" "+operation+" "+state+" "+child+
+                            " previous="+entry.get("previousTrial")+" retained="+loop.champion.policyHash());
+                    assertEquals(prior,entry.get("previousTrial"));
+                    assertEquals(failure,entry.get("previousState"));
+                    assertNotEquals(op,operation);
+                    assertNotEquals("REVIEW_AT_BIRTH_GATE",state);
+                    assertNotNull(entry.get("comparison"));
+                    assertTrue(previousChildren.add(child));
+                    assertFalse(rec.events.contains("P|"+child+"|BORN"));
+                    assertEquals(a.policyHash(),loop.champion.policyHash());
+                    assertEquals(false,entry.get("qualification"));
+                    assertFalse(rec.events.stream().anyMatch(e->e.startsWith("PROMOTE|")));
+                    prior=(String)sealed.get("sha256");
+                    failure=state;
+                    op=operation;
+                    loop=reopen(loop,cfg,f,rec);
+                }
+            } finally { loop.close(); }
+        }
+    }
+}

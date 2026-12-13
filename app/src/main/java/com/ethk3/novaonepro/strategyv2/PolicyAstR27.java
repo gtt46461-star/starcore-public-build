@@ -28,7 +28,7 @@ public final class PolicyAstR27 {
         for (Object[] l : leaves) LEAVES.put((String) l[0], new Object[] {l[1], l[2]});
         for (String u : new String[] {"neg", "abs", "log1p", "sqrt", "sigmoid", "tanh", "rank", "zscore", "lagdiff"}) ARITY.put(u, 1);
         for (String b : new String[] {"add", "sub", "mul", "div", "max", "min"}) ARITY.put(b, 2);
-        ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4);
+        ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4); ARITY.put("adapt", 4);
     }
     /** Operators that carry one real parameter (trainable constant). */
     static boolean hasParam(String op) { return op.equals("softmax") || op.equals("ema") || op.equals("mix") || op.equals("c"); }
@@ -151,6 +151,11 @@ public final class PolicyAstR27 {
             }
             case "mix": if (k[0] != k[1] && k[0] != Type.SCORE && k[1] != Type.SCORE) throw new IllegalArgumentException("TYPE:MIX_" + k[0] + "_" + k[1]); return k[0] == k[1] ? k[0] : Type.SCORE;
             case "if": if (k[2] != k[3] && k[2] != Type.SCORE && k[3] != Type.SCORE) throw new IllegalArgumentException("TYPE:IF_BRANCH_" + k[2] + "_" + k[3]); return k[2] == k[3] ? k[2] : Type.SCORE;
+            case "adapt": {
+                String invalid = BranchUpdateR24.validate(n);
+                if (invalid != null) throw new IllegalArgumentException(invalid);
+                return Type.PROB;
+            }
             case "softmax": if (k[0] == Type.CONST) throw new IllegalArgumentException("TYPE:SOFTMAX_CONST"); return Type.PROB;
             case "log1p": case "sqrt": if (k[0] == Type.SCORE) throw new IllegalArgumentException("TYPE:" + n.op + "_NEEDS_NONNEGATIVE"); return Type.SCORE;
             default: return Type.SCORE;
@@ -162,6 +167,11 @@ public final class PolicyAstR27 {
         if (hasParam(n.op) && (!Double.isFinite(n.param) || Math.abs(n.param) > 1000)) return "RANGE:PARAM:" + n.op;
         switch (n.op) {
             case "set_intersection_when_repeat": case "set_intersection": if(!window(n.ints[0])||!window(n.ints[1])||n.ints[0]>=n.ints[1])return "RANGE:SET_SOURCE_WINDOWS";break;
+            case "adapt": {
+                String invalid = BranchUpdateR24.validate(n);
+                if (invalid != null) return invalid;
+                break;
+            }
             case "softmax": if (n.param < 0.05 || n.param > 20) return "RANGE:TEMPERATURE"; break;
             case "ema": case "mix": if (n.param < 0 || n.param > 1) return "RANGE:ALPHA"; break;
             case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": if (!pos(n.ints[0]) || !window(n.ints[1])) return "RANGE:" + n.op; break;
@@ -233,10 +243,16 @@ public final class PolicyAstR27 {
         @Override public synchronized void close(){closed=true;trimUnused();}
     }
     static ScopedScoresR31 evalScopedR31(Node n,FeatureCacheR27 f,int tp){
-        return evalScopedR31(n,f,tp,false);
+        return evalLabeledR24(n, f, tp, f.data.draws, f.data.size());
     }
-    static ScopedScoresR31 evalRealtimeScopedR31(Node n,FeatureCacheR27 f,int tp){return evalScopedR31(n,f,tp,true);}
-    private static ScopedScoresR31 evalScopedR31(Node n,FeatureCacheR27 f,int tp,boolean critical){
+    static ScopedScoresR31 evalRealtimeScopedR31(Node n,FeatureCacheR27 f,int tp){return evalScopedR31(n,f,tp,true,f.data.draws,ReplayEvaluatorR27.allowedRowsR24(f.data.size()));}
+
+    static ScopedScoresR31 evalLabeledR24(Node n, FeatureCacheR27 f, int tp, int[][] labels, int to) {
+        return evalScopedR31(n, f, tp, false, labels, ReplayEvaluatorR27.allowedRowsR24(to));
+    }
+
+    private static ScopedScoresR31 evalScopedR31(Node n, FeatureCacheR27 f, int tp, boolean critical,
+                                                  int[][] labels, int to) {
         CooperativeContinuationR26.poll();ScopedScoresR31 result=null;ScopedScoresR31[] k=new ScopedScoresR31[n.kids.length];boolean complete=false;
         try{
             if(LEAVES.containsKey(n.op)){
@@ -245,10 +261,14 @@ public final class PolicyAstR27 {
                 SharedFeatureStoreR31.Reader reader=f.acquireLeafR31(n.op,tp,a,b,critical);result=reader==null?ScopedScoresR31.legacy(f.leafWithPriorityR31(n.op,tp,a,b,critical)):new ScopedScoresR31(reader);
                 if(n.modelPositions!=0){ScopedScoresR31 copy=f.scratchPoolR31().borrow(critical);System.arraycopy(result.values,0,copy.values,0,copy.values.length);result.close();result=copy;}
             }else{
-                for(int i=0;i<k.length;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical);
+                int inputs = n.op.equals("adapt") ? 1 : k.length;
+                for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to);
                 result = f.scratchPoolR31().borrow(critical);
                 double[] scores = result.values;
                 switch (n.op) {
+                    case "adapt":
+                        BranchUpdateR24.evaluate(n, k[0], scores, f.data, tp, labels, to);
+                        break;
                     case "c":
                         Arrays.fill(scores, n.param);
                         break;
