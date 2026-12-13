@@ -72,7 +72,8 @@ public final class ChartReadbackR24 {
 
     static void record(Map<String,Object> row,String id,Panel p,boolean exact,Object visible) {
         boolean historical=p.status.startsWith("HISTORICAL")||"STALE".equals(p.reasonCode);
-        boolean failed=p.status.startsWith("READ_")||p.status.contains("ERROR")||p.status.contains("MISSING")
+        boolean failed=(p.status.startsWith("READ_")&&!"READ_OK".equals(p.status))||p.status.contains("ERROR")||p.status.contains("MISSING")
+                ||p.status.equals("SOURCE_LOCKED")||p.status.equals("SOURCE_UNAVAILABLE")
                 ||p.status.equals("SOURCE_NOT_PRESENT")||p.status.equals("PERMISSION_DENIED");
         row.put("schema",SCHEMA);row.put("id",id);row.put("observedBy",BuildConfig.SOURCE_COMMIT_R26);
         row.put("historical",historical);row.put("status",p.status);

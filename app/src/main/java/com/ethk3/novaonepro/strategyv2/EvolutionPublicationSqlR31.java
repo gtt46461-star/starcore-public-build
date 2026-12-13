@@ -154,9 +154,13 @@ final class EvolutionPublicationSqlR31 {
         String compile(String publication,int kind){
             String selected="r31_evolution_op WHERE publication_id='"+publication+"' AND kind="+kind;
             if(!verb.equals("UPDATE")){int[] index={0};List<String> projected=new ArrayList<>();for(String value:values)projected.add(expansion(value,index));return verb+" INTO "+table+"("+String.join(",",columns)+") SELECT "+String.join(",",projected)+" FROM "+selected+" ORDER BY op_seq";}
+            // Every update accepted by Shape binds its complete owner key. Limit the
+            // candidate rows before evaluating correlated predicates. The EXISTS and
+            // ordered select still enforce the full composite key, old state and winner.
+            String candidates=table+"."+primaryKeys.get(0)+" IN (SELECT key0 FROM "+selected+")";
             int[] index={whereArgument};String predicate=expansion(where,index);for(int i=0;i<primaryKeys.size();i++)selected+=" AND key"+i+"="+table+"."+primaryKeys.get(i);List<String> sets=new ArrayList<>();index[0]=0;
             for(String assignment:assignments){String[] pair=assignment.split("=",2);String expression=expansion(pair[1].trim(),index);sets.add(pair[0].trim()+"=(SELECT "+expression+" FROM "+selected+" AND ("+predicate+") ORDER BY op_seq "+(firstUpdate?"ASC":"DESC")+" LIMIT 1)");}
-            return "UPDATE "+table+" SET "+String.join(",",sets)+" WHERE EXISTS(SELECT 1 FROM "+selected+" AND ("+predicate+"))";
+            return "UPDATE "+table+" SET "+String.join(",",sets)+" WHERE "+candidates+" AND EXISTS(SELECT 1 FROM "+selected+" AND ("+predicate+"))";
         }
     }
     static final class Plan {

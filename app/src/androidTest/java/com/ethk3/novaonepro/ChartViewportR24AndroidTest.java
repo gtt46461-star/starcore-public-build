@@ -55,15 +55,18 @@ public final class ChartViewportR24AndroidTest {
             });
             long until=SystemClock.elapsedRealtime()+20000;
             AtomicReference<Boolean> ready=new AtomicReference<>(false);
+            AtomicReference<String> bounds=new AtomicReference<>("unobserved");
             do{
                 screen.onActivity(a->{
                     ScrollView v=scroll.get();
                     ready.set(v.hasWindowFocus()&&v.isLaidOut()&&plot.get().isLaidOut()&&plot.get().getHeight()>0);
+                    bounds.set("focused="+v.hasWindowFocus()+" attached="+v.isAttachedToWindow()+" scroll="+v.isLaidOut()+
+                            "/"+v.getHeight()+" plot="+plot.get().isLaidOut()+"/"+plot.get().getHeight());
                     if(ready.get())v.scrollTo(0,0);
                 });
                 if(!ready.get())SystemClock.sleep(150);
             }while(!ready.get()&&SystemClock.elapsedRealtime()<until);
-            assertTrue("window not ready",ready.get());
+            assertTrue("window not ready "+bounds.get(),ready.get());
             SystemClock.sleep(700);
             screen.onActivity(a->assertFalse(plot.get().getLocalVisibleRect(new android.graphics.Rect())));
             assertNull(observe(app,zero).get("shown"));

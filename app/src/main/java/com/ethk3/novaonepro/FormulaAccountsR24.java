@@ -11,9 +11,43 @@ import static com.ethk3.novaonepro.FormulaWindowR24.Domain;
 
 /** Source readers for the statistical drill-down. Never reads a cached chart,
  * training utility, or a research proposal as a monetary settlement. */
-final class FormulaAccountsR24 {
+public final class FormulaAccountsR24 {
     static final int PAGE=10;
     private static final String DRAW="d.open_time,d.first_seen_at,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10";
+    private static final String REAL_QUERY="SELECT e.target_issue,e.trade_id,e.proof_hash,e.certificate_hash,e.action_hash,e.model_hash,"+
+                "e.authorization_hash,t.result,t.k3_mask,t.position,t.n1,t.n2,t.n3,f.trade_id,q.draw_hash,"+
+                DRAW+",f.committed_at,e.candidate_id FROM r974_exact_real_receipt e "+
+                "LEFT JOIN research_exact_probability_f05 f ON f.game_code=? AND f.trade_id=e.trade_id "+
+                "AND f.target_issue=e.target_issue AND f.candidate_id=e.candidate_id AND f.model_hash=e.model_hash "+
+                "AND f.certificate_hash=e.certificate_hash AND f.proof_hash=e.proof_hash AND f.action_hash=e.action_hash "+
+                "AND f.authorization_hash=e.authorization_hash AND f.selected_hit_p>0 AND f.selected_hit_p<1 "+
+                "AND f.captured_at>0 AND f.captured_at<=f.committed_at "+
+                "LEFT JOIN "+DbHelper.TABLE_TRADES+" t ON t._id=e.trade_id AND t.target_issue=e.target_issue "+
+                "AND t.final_p=f.selected_hit_p "+
+                "LEFT JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" q ON q.target_issue=e.target_issue AND q.status='COMPLETED' "+
+                "LEFT JOIN draws d ON d.issue=e.target_issue AND d.dirty=0 ";
+    /** Same receipt contract as the REAL account, for an explicit set of issue keys only. */
+    public static Map<String,Map<String,Object>> originalResults(SQLiteDatabase db,Set<String> targets){
+        Map<String,Map<String,Object>> original=ResearchMainlineContributionAuditR922.exactAtTargetsR24(db,targets);
+        Map<String,Map<String,Object>> result=new LinkedHashMap<>();
+        if(original.isEmpty())return result;
+        List<String> params=new ArrayList<>();params.add(V51Repository.GAME_CODE);params.addAll(targets);
+        String sql=REAL_QUERY+"WHERE e.target_issue IN ("+String.join(",",Collections.nCopies(targets.size(),"?"))+")";
+        Set<String> seen=new HashSet<>();
+        try(Cursor rows=db.rawQuery(sql,params.toArray(new String[0]))){
+            while(rows.moveToNext()){
+                Receipt r=new Receipt(rows);
+                if(!seen.add(r.issue))throw new IllegalStateException("FORMAL_RECEIPT_DUPLICATE");
+                String id=rows.getString(28);
+                Map<String,Object> source=original.get(r.issue);
+                if(source==null||id==null||id.isEmpty())continue;
+                Item probe=new Item(Domain.REAL,id,id,null,"");
+                r.apply(probe,source);
+                if(probe.window.acts==1||probe.window.pending==1)result.put(r.issue,source);
+            }
+        }
+        return result;
+    }
     private final SQLiteDatabase db;
     private final CancellationSignal cancel;
     FormulaAccountsR24(SQLiteDatabase db,CancellationSignal cancel){this.db=db;this.cancel=cancel;}
@@ -198,18 +232,7 @@ final class FormulaAccountsR24 {
             }
         }
         Item item=new Item(Domain.REAL,id,policy,json,"授权出手 · 原始候选");
-        String sql="SELECT e.target_issue,e.trade_id,e.proof_hash,e.certificate_hash,e.action_hash,e.model_hash,"+
-                "e.authorization_hash,t.result,t.k3_mask,t.position,t.n1,t.n2,t.n3,f.trade_id,q.draw_hash,"+
-                DRAW+",f.committed_at FROM r974_exact_real_receipt e "+
-                "LEFT JOIN research_exact_probability_f05 f ON f.game_code=? AND f.trade_id=e.trade_id "+
-                "AND f.target_issue=e.target_issue AND f.candidate_id=e.candidate_id AND f.model_hash=e.model_hash "+
-                "AND f.certificate_hash=e.certificate_hash AND f.proof_hash=e.proof_hash AND f.action_hash=e.action_hash "+
-                "AND f.authorization_hash=e.authorization_hash AND f.selected_hit_p>0 AND f.selected_hit_p<1 "+
-                "AND f.captured_at>0 AND f.captured_at<=f.committed_at "+
-                "LEFT JOIN "+DbHelper.TABLE_TRADES+" t ON t._id=e.trade_id AND t.target_issue=e.target_issue "+
-                "AND t.final_p=f.selected_hit_p "+
-                "LEFT JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" q ON q.target_issue=e.target_issue AND q.status='COMPLETED' "+
-                "LEFT JOIN draws d ON d.issue=e.target_issue AND d.dirty=0 "+
+        String sql=REAL_QUERY+
                 "WHERE e.candidate_id=? AND e.rowid<=? AND e.target_issue<? ORDER BY e.target_issue DESC LIMIT "+
                 (FormulaWindowR24.LIMIT+1);
         Deque<Receipt> rows=new ArrayDeque<>();

@@ -348,11 +348,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8c12df20378b9ef0b2c5b0df1c49454c667efb63e528564df8e3245872e7dd3",
+      "after_sha256": "bc6063a6cfc4567da67d52113c92e6c0e79c3b43a8b03257863cca97c1b83259",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartReadbackR24.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
       "reviewer": "Codex REV24"
     },
     {
@@ -771,11 +771,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9f6d3d8cddcc1cd44467c5c520b6b26956702bb03807da68a7cf619eff937d2b",
+      "after_sha256": "12e78132d493b51f056496a12567cdca01b7987f05978ff0a46ffa16396053fe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W08 Bind separate formula statistics to selection scores frozen observations and reconciled authorized receipts",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
       "reviewer": "Codex REV24"
     },
     {
@@ -4326,11 +4326,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "532d1305ab969afc582259de3fe2ef11e13cb5bf5593e9aa2155bf91572b734e",
+      "after_sha256": "ad0f4cf67b8d514feed2fa552812bbe966a0dd834e3a61f0e700508dc045af47",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7ac1783bad89d76ac03079b8eacbf3d60f385eec8fe69fb70119d938f967f308",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartFactsR24.java",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
       "reviewer": "Codex REV24"
     },
     {
@@ -4659,6 +4668,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "145137356a6a0f4e970a820519c60671ef19c6b9a7fdc44ad67b04592cc6e718",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionReadR24.java",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "96658e21362b9a566f3ab867e8d3866faa1d570cce042e73a6b5775564580519",
       "before_role": "",
       "before_sha256": "",
@@ -4947,11 +4965,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db27a5de023693573249fc8a2d34919fe18d719c8a7b403b23bb40ae4c223f76",
+      "after_sha256": "0c8199ecc8711c268aa51f815c9bdb9940fc4c876cd9aa0e728506caf92229c7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
       "reviewer": "Codex REV24"
     },
     {
@@ -8915,7 +8933,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "139a96dbf4b2515865d19775def79306ff36bea32c60ac1ea45d4052112e494f",
+  "current_controlled_roles_sha256": "01d75a56a9f2b5ad72612816e18ee85e236888fc7a1ac227d745b32c35666ea4",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13573,11 +13591,23 @@
       "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartFactsR24.java",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionReadR24.java",
+      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9595be9577e281829eed1f81515ed2909fa28f9717b5cec9ef96d8a852c46afc",
+  "reviewed_input_provenance_sha256": "0706c3e2e5756f78ee72e968d7020b7d44568791de38ee5d2392a76305cd2c18",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

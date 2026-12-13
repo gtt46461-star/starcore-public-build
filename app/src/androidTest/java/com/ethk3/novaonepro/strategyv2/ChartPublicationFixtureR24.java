@@ -27,6 +27,8 @@ public final class ChartPublicationFixtureR24 {
             case "p04_seven_counters":m=ChartCacheR27.sevenCounters(db);break;
             case "p07_funnel":m=ChartCacheR27.funnel(db);break;
             case "p12_mainline_weight":m=ChartCacheR27.mainline(db);break;
+            case "p13_runtime_health":m=ChartCacheR27.health(db,null);break;
+            case "p01_three_scores":m=ChartCacheR27.threeScores(db);break;
             default:throw new AssertionError(id);
         }
         submit(db,id,m);
