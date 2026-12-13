@@ -59,6 +59,7 @@ public final class SearchR24Host {
                     // context or Android acceptance event is produced here.
                     Field173NativeEvidence.CheckedCase task=switch(pin){
                         case "observers" -> R343TypedRuleDonorAndroidTest.observersR24();
+                        case "resume" -> R343TypedRuleDonorAndroidTest.pinFlowR24(true);
                         case "pin" -> R343TypedRuleDonorAndroidTest.pinReopenR24();
                         case "refusal" -> R343TypedRuleDonorAndroidTest.pinRefusalR24();
                         case "cold" -> R343TypedRuleDonorAndroidTest.coldStartR24();

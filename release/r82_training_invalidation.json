@@ -6189,11 +6189,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "614a3da68e892b56f05d4a968747eef22ec7a53012499556c548d71ad4f57fbe",
+      "after_sha256": "4e060e4cbcf40607202f7e3f130028cb63341e4929e8ef5bc46d272aa1d2965f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayPinReadbackR24.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W07 Reopen an unambiguous durable pin before the first evolution cursor and check paired peer pagination on the real trainer",
       "reviewer": "Codex REV24"
     },
     {
@@ -6738,11 +6738,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "104ada55d8c1797cc79e9a74a41b47b69ada79309835ae932022fcb3bf29ef90",
+      "after_sha256": "ea406f00e25124f3a39ca51bdd5d0480d66e8bc31b67e8f5e7d06b63cb462728",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "rationale": "REV24 W07 Reopen an unambiguous durable pin before the first evolution cursor and check paired peer pagination on the real trainer",
       "reviewer": "Codex REV24"
     },
     {
@@ -11531,7 +11531,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a2486f5bafde86eba46ea8aa4de34c9fa346590caa725510da483bbc3e56f7c4",
+  "reviewed_input_provenance_sha256": "4992738b7a1a12d06bd16823aa61345d64727ae8a0a38b84c34646de7cea0b88",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

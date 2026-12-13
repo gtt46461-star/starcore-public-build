@@ -460,7 +460,8 @@ public final class R343TypedRuleDonorAndroidTest {
         com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(store.readable(),store.coordinatorForResearchR952(),()->false);
         int inputRows = 3 * SplitR27.BLOCK + 64;
         ReplayDatasetBuildR341 original=staged?ReplayDatasetBuildR341.read(store.readable()):null;
-        if(original==null){
+        boolean committed=staged&&original==null&&count(store,"SELECT count(*) FROM r27_replay_dataset")>0;
+        if(original==null&&!committed){
             assertEquals(inputRows,R344B05CheckpointNativeTest.saveHistory(store,canonicalHistory(inputRows)));
             if(staged){
                 try(RuntimeR27 staging=new RuntimeR27(store,TEST_OWNER)){
@@ -479,17 +480,36 @@ public final class R343TypedRuleDonorAndroidTest {
             // If a prior process left a complete preparation in this sandbox,
             // never replace its rows, times or progression with a fresh fixture.
             ReplayDatasetBuildR341 retained=ReplayDatasetBuildR341.read(store.readable());
-            assertNotNull(retained);assertNotNull(original);assertEquals(original.raw,retained.raw);
-            assertTrue(retained.complete());assertEquals(inputRows,retained.rows);
-            assertEquals(0L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
-            ReplayDatasetR27 d=retained.assemble(store.readable());
             List<com.ethk3.novaonepro.Models.Draw> generated=canonicalHistory(inputRows);
+            String latest=generated.get(inputRows-1).issue;
+            ReplayDatasetR27 d;
+            if(!committed){
+                assertNotNull(retained);assertNotNull(original);assertEquals(original.raw,retained.raw);
+                assertTrue(retained.complete());assertEquals(inputRows,retained.rows);
+                assertEquals(0L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
+                assertNull(ReplayPinReadbackR24.pendingCommit(store.readable(),latest));
+                d=retained.assemble(store.readable());
+                try(RuntimeR27 owner=new RuntimeR27(store,TEST_OWNER)){
+                    assertEquals(1L,step(store,owner,owner.new DatasetTask()).units);
+                }
+                System.out.println("R24_STAGED pages="+retained.pages+" rows="+retained.rows+" expected="+d.datasetHash);
+            }else{
+                assertNull(retained);
+                String hash=ReplayPinReadbackR24.pendingCommit(store.readable(),latest);
+                assertNotNull(hash);
+                d=ResearchInputPinR30R1.forDatasetOwnerR24(store.readable(),hash).pin.data;
+            }
+            assertTrue(!EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP).exists);
+            assertNull(ReplayDatasetBuildR341.read(store.readable()));
+            assertNull(ReplayPinReadbackR24.pendingCommit(store.readable(),generated.get(inputRows-2).issue));
+            assertEquals(d.datasetHash,ReplayPinReadbackR24.pendingCommit(store.readable(),latest));
+            assertEquals(inputRows,d.size());
             for(int i=0;i<inputRows;i++){
                 assertEquals(generated.get(i).issue,d.issues[i]);
                 org.junit.Assert.assertArrayEquals(generated.get(i).numbers,d.draws[i]);
             }
             expected=d.datasetHash;
-            System.out.println("R24_STAGED pages="+retained.pages+" rows="+retained.rows+" expected="+expected);
+            System.out.println("R24_NO_CURSOR rows="+inputRows+" retained="+committed+" expected="+expected);
         }
         try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
             RuntimeR27.DatasetTask dataset=runtime.new DatasetTask();
@@ -502,7 +522,13 @@ public final class R343TypedRuleDonorAndroidTest {
             }
             assertNotNull("The production DatasetTask persisted its fixed original. Last result: " + last.reason
                     + " / " + last.cursor + " / " + last.latest,published);
-            if(staged)assertEquals(expected,published);
+            if(staged){
+                assertEquals(expected,published);
+                assertEquals(1L,last.units);
+                assertNull(ReplayDatasetBuildR341.read(store.readable()));
+                assertEquals(1L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
+                assertEquals(1L,count(store,"SELECT count(*) FROM r30r1_analysis_run WHERE status='INPUT_DATASET_PINNED'"));
+            }
             assertEquals(1L,step(store,runtime,runtime.new EvolutionTask()).units);
             EvolutionPublicationStoreR31.CursorState state=EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
             assertEquals(published,state.dataset);

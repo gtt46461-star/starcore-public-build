@@ -271,21 +271,27 @@ public final class RuntimeR27 implements AutoCloseable {
             if(admissionHead==null)return ResearchPoolR27.Outcome.idle("WAITING_DRAWS",0,0);
             if(WriterHoldFaultsR31.deferResearch()&&!com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetDueR341(admissionHead))
                 return ResearchPoolR27.Outcome.idle("DEPENDENCY(WRITER_HOLD_FAULT_BACKLOG)|sourceHead="+admissionHead,0,-1);
-            if(original!=null&&original.exists) {
-                if(loaded==null)loaded=ResearchInputPinR30R1.forDatasetOwnerR24(w.ro,original.dataset);
+            boolean cursorRecovery=original!=null&&original.exists;
+            String recoverHash=cursorRecovery?original.dataset:cur==null?ReplayPinReadbackR24.pendingCommit(w.ro,latest):null;
+            if(recoverHash!=null) {
+                if(loaded==null)loaded=ResearchInputPinR30R1.forDatasetOwnerR24(w.ro,recoverHash);
                 if(loaded.state==ResearchInputPinR30R1.LoadState.READY) {
                     ResearchInputPinR30R1.Pin pin=loaded.pin;
                     FeatureCacheR27 recovered=featureCacheR31(pin.data,48);
                     boolean published=false;
                     try {
                         ModelSurfaceStoreR30.bindHistorical(w.ro,recovered);
-                        publishRecoveredReplayKnowledgeR31(w,pin,"RECOVERED_COMMITTED_PIN");
-                        publishDatasetInputR335(w,recovered,pin.revision);
+                        if(cursorRecovery)publishRecoveredReplayKnowledgeR31(w,pin,"RECOVERED_COMMITTED_PIN");
+                        // The fresh owner just decoded the immutable original. Still
+                        // recheck its source, projection, header and lease before use.
+                        publishDatasetInputR335(w,recovered,pin.revision,loaded);
                         com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(admissionHead);
                         published=true;
                         return ResearchPoolR27.Outcome.progress(1,pin.data.ordinals[pin.data.size()-1]);
                     }finally{if(!published)recovered.close();}
                 }
+                if(!cursorRecovery&&loaded.state!=ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED)
+                    return waitingForExactPinR344(recoverHash,loaded.state.name());
                 if(currentCursor&&(loaded.state!=ResearchInputPinR30R1.LoadState.SOURCE_INVALIDATED||original.step!=1L)) {
                     com.ethk3.novaonepro.DatabaseCoordinator.replayDatasetUnavailableR341(admissionHead);
                     return waitingForExactPinR344(original.dataset,loaded.state.name());
@@ -418,7 +424,12 @@ public final class RuntimeR27 implements AutoCloseable {
     }
 
     private void publishDatasetInputR335(ResearchPoolR27.Worker worker,FeatureCacheR27 cache,long revision) {
-        cache.attachReadbackR24(ReplayPinReadbackR24.verify(worker.ro,cache.data,revision));
+        publishDatasetInputR335(worker,cache,revision,null);
+    }
+    private void publishDatasetInputR335(ResearchPoolR27.Worker worker,FeatureCacheR27 cache,long revision,
+            ResearchInputPinR30R1.LoadResult recovered) {
+        cache.attachReadbackR24(recovered==null?ReplayPinReadbackR24.verify(worker.ro,cache.data,revision)
+                :ReplayPinReadbackR24.verifyLoaded(worker.ro,cache.data,revision,true,recovered));
         RuntimeCoordinatorR26.Claim current=RuntimeCoordinatorR26.currentClaimR30();
         if(current==null||worker.cancelled())throw new java.util.concurrent.CancellationException("R24_DATASET_LEASE");
         RuntimeCoordinatorR26.requireFence(worker.ro,current);

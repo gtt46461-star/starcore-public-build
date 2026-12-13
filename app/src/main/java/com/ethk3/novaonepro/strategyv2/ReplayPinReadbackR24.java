@@ -11,16 +11,39 @@ import java.util.Map;
  * the matching receipt, and is independently checked for publication. */
 final class ReplayPinReadbackR24 {
     private ReplayPinReadbackR24(){}
+    // A worker can be killed after durable publication but before installDatasetInput.
+    // Select the original by its independent dataset header. Never take a hash
+    // from a chart as an input selector, or choose between competing originals.
+    static String pendingCommit(SQLiteDatabase db,String latest) {
+        if(latest==null||ReplayDatasetBuildR341.read(db)!=null)return null;
+        String hash;
+        try(Cursor c=db.rawQuery("SELECT d.dataset_hash FROM r27_replay_dataset d "
+                +"WHERE d.to_issue=? AND d.rows BETWEEN ? AND ? AND EXISTS "
+                +"(SELECT 1 FROM r30r1_analysis_run p WHERE p.dataset_hash=d.dataset_hash "
+                +"AND p.status='INPUT_DATASET_PINNED') LIMIT 2",
+                new String[]{latest,String.valueOf(3*SplitR27.BLOCK),String.valueOf(RuntimeR27.DATASET_ROWS)})) {
+            if(!c.moveToFirst())return null;
+            hash=c.getString(0);
+            if(c.moveToNext())return null;
+        }
+        Map<String,Object> projection=ReplayKnowledgeStoreR31.report(db);
+        return hash!=null&&hash.equals(projection.get("datasetHash"))&&latest.equals(projection.get("lastIssue"))?hash:null;
+    }
+
     static Map<String,Object> verify(SQLiteDatabase db,ReplayDatasetR27 data,long revision) {
         return verify(db,data,revision,true);
     }
     static Map<String,Object> verify(SQLiteDatabase db,ReplayDatasetR27 data,long revision,boolean current) {
         if(db.inTransaction())throw new IllegalStateException("R24_REPLAY_NOT_INDEPENDENT");
-        ResearchInputPinR30R1.LoadResult result=ResearchInputPinR30R1.loadCurrentResult(db,data.datasetHash);
+        return verifyLoaded(db,data,revision,current,ResearchInputPinR30R1.loadCurrentResult(db,data.datasetHash));
+    }
+    static Map<String,Object> verifyLoaded(SQLiteDatabase db,ReplayDatasetR27 data,long revision,boolean current,
+            ResearchInputPinR30R1.LoadResult result) {
+        if(db.inTransaction())throw new IllegalStateException("R24_REPLAY_NOT_INDEPENDENT");
         if(result.state!=ResearchInputPinR30R1.LoadState.READY)
             throw new IllegalStateException("R24_REPLAY_"+result.state.name());
         ResearchInputPinR30R1.Pin pin=result.pin;
-        if(revision!=pin.revision||!data.provenanceHashR31.equals(pin.data.provenanceHashR31)
+        if(!data.datasetHash.equals(pin.data.datasetHash)||revision!=pin.revision||!data.provenanceHashR31.equals(pin.data.provenanceHashR31)
                 ||data.rejectedRows!=0||pin.recordedAt<=0)
             throw new IllegalStateException("R24_REPLAY_WRONG_PIN");
         SplitR27 canonical=SplitR27.of(data,null);
