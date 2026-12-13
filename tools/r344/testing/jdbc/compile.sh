@@ -17,6 +17,4 @@ if [[ -n "${HOST_JSON_ANDROID_JAR:-}" ]];then
   cp="$out:$cp"
 fi
 mapfile -t sources < <(find "$directory" -type f -name '*.java')
-# Reuse the existing host-only cancellation state used by the R967 suite.
-sources+=("$directory/../../../../verification/r967/host/android/os/CancellationSignal.java")
 javac -encoding UTF-8 -proc:none -cp "$cp" -d "$out" "${sources[@]}"

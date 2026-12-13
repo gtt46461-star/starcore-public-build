@@ -79,7 +79,13 @@ public final class ChartsActivityR83 extends Activity {
         actionStatus = text("", 13, muted);
         actionStatus.setVisibility(android.view.View.GONE);
         root.addView(actionStatus);
-        Button research=new Button(this);research.setText("研究工作台 · 18图（每组6图）");research.setOnClickListener(v->startActivity(new android.content.Intent(this,ResearchWorkbenchActivityR30R1.class)));root.addView(research);
+        LinearLayout links=new LinearLayout(this);
+        Button accounts=new Button(this);
+        accounts.setText("公式统计 · 胜率与盈亏");
+        accounts.setOnClickListener(v->startActivity(new android.content.Intent(this,FormulaStatisticsActivityR24.class)));
+        links.addView(accounts,new LinearLayout.LayoutParams(0,-2,1));
+        Button research=new Button(this);research.setText("研究工作台 · 18图");research.setOnClickListener(v->startActivity(new android.content.Intent(this,ResearchWorkbenchActivityR30R1.class)));links.addView(research,new LinearLayout.LayoutParams(0,-2,1));
+        root.addView(links);
         status = text("正在读取……", 13, muted);
         root.addView(status);
         ScrollView scroll = new ScrollView(this);

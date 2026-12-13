@@ -76,8 +76,25 @@ public final class SQLiteDatabase implements Closeable {
         }catch(SQLException e){throw failure(e);}
     }
     public Cursor rawQuery(String sql,String[] args,android.os.CancellationSignal signal){
-        if(signal!=null)throw new UnsupportedOperationException("Android cancellation requires a device");
-        return rawQuery(sql,args);
+        if(signal==null)return rawQuery(sql,args);
+        // This host adapter materializes rows in rawQuery. Keep the SQLite
+        // progress callback installed until the last row has been fetched.
+        signal.throwIfCanceled();
+        synchronized(db){
+            try{
+                org.sqlite.ProgressHandler.setHandler(db,1000,new org.sqlite.ProgressHandler(){
+                    @Override protected int progress(){return signal.isCanceled()?1:0;}
+                });
+                try{
+                    Cursor c=rawQuery(sql,args);
+                    signal.throwIfCanceled();
+                    return c;
+                }catch(RuntimeException ex){
+                    signal.throwIfCanceled();
+                    throw ex;
+                }finally{org.sqlite.ProgressHandler.clearHandler(db);}
+            }catch(SQLException e){throw failure(e);}
+        }
     }
     public Cursor rawQuery(String sql,String[] args){
         if(!isOpen())throw new IllegalStateException("SQLite handle is closed");
