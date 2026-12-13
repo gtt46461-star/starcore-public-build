@@ -569,6 +569,20 @@ public final class FeatureCacheR27 implements AutoCloseable {
         // The pending matrix is private and survives cancellation. Only complete matrices are published as values.
         private double[] pendingValuesR31;private int pendingNextRowR31,pendingKnownRowsR31;
         private ReplayDatasetR27 pendingDataR31;private long pendingPrefixHashR31;
+        private FamilyF12KernelR26.UndoR24 sparseR24;
+        private FamilyF12KernelR26.UndoR24 checkpointR24(){
+            if(!(model instanceof FamilyF12KernelR26))return null;
+            if(sparseR24==null){
+                MemoryBudgetR31.Lease lease=acquireR31(ownerR31.memory,"family-row-checkpoint:F"+index,1024);
+                boolean adopted=false;
+                try{
+                    FamilyF12KernelR26.UndoR24 undo=((FamilyF12KernelR26)model).new UndoR24();
+                    undo.materialized(lease);
+                    ownerR31.checkpoint=lease;sparseR24=undo;adopted=true;
+                }finally{if(!adopted)lease.close();}
+            }
+            return sparseR24;
+        }
         private byte[] rowCheckpointR31;private int rowCheckpointLengthR31;
         private final float[][] rollbackP_R31=new float[10][10];private final float[] rollbackStateR31;
         FamilyStream(int index){this(index,MemoryBudgetR31.processBudget());}
@@ -594,8 +608,16 @@ public final class FeatureCacheR27 implements AutoCloseable {
         void beginUseR31(){if(closingR31)throw new java.util.concurrent.CancellationException("R31_FAMILY_OWNER_CLOSED");activeUsesR31.incrementAndGet();if(closingR31){endUseR31();throw new java.util.concurrent.CancellationException("R31_FAMILY_OWNER_CLOSED");}}
         void endUseR31(){int remaining=activeUsesR31.decrementAndGet();if(remaining<0)throw new IllegalStateException("R31_FAMILY_OWNER_REFERENCE_COUNT");if(remaining==0&&closingR31)releaseOwnerR31();}
         void closeForkOwnerR31(){closingR31=true;if(activeUsesR31.get()==0)releaseOwnerR31();}
-        private void releaseOwnerR31(){synchronized(FAMILY_FORK_LEASES_R31){FAMILY_FORK_LEASES_R31.remove(ownerReferenceR31);}synchronized(this){values=new double[0];pendingValuesR31=null;pendingDataR31=null;rowCheckpointR31=null;ownerR31.close();}}
-        private static final class CountOutputR31 extends java.io.OutputStream {long bytes;@Override public void write(int value){bytes++;}@Override public void write(byte[] values,int offset,int length){bytes+=length;}}
+        private void releaseOwnerR31(){synchronized(FAMILY_FORK_LEASES_R31){FAMILY_FORK_LEASES_R31.remove(ownerReferenceR31);}synchronized(this){values=new double[0];pendingValuesR31=null;pendingDataR31=null;rowCheckpointR31=null;sparseR24=null;ownerR31.close();}}
+        private static final class CountOutputR31 extends java.io.OutputStream {
+            long bytes,until=4096;
+            void progress(int n){
+                bytes+=n;
+                if(bytes>=until){until=bytes+4096;CooperativeContinuationR26.poll();}
+            }
+            @Override public void write(int value){progress(1);}
+            @Override public void write(byte[] values,int offset,int length){progress(length);}
+        }
         private static long modelShapeR31(Object root){return modelShapeR31(root,null);}
         private static long modelShapeR31(Object root,List<Object> privatePrimitiveBackings){
             java.util.IdentityHashMap<Object,Boolean> seen=new java.util.IdentityHashMap<>();java.util.ArrayDeque<Object> pending=new java.util.ArrayDeque<>();pending.add(root);Object borrowedTeacherIdentity=root instanceof DistillationFamilyR26?((DistillationFamilyR26)root).sharedTeacherIdentityR31():null;long bytes=0;
@@ -623,9 +645,10 @@ public final class FeatureCacheR27 implements AutoCloseable {
         }
         private static final class CodecFullR31 extends java.io.IOException {private static final long serialVersionUID=1L;}
         private static final class RowOutputR31 extends java.io.OutputStream implements java.io.DataOutput {
-            byte[] bytes;java.nio.ByteBuffer buffer;
-            void reset(byte[] target){if(bytes!=target){bytes=target;buffer=java.nio.ByteBuffer.wrap(target);}else buffer.clear();}
-            private void room(int count)throws java.io.IOException{if(count>buffer.remaining())throw new CodecFullR31();}
+            byte[] bytes;java.nio.ByteBuffer buffer;int until;
+            void reset(byte[] target){until=4096;if(bytes!=target){bytes=target;buffer=java.nio.ByteBuffer.wrap(target);}else buffer.clear();}
+            private void room(int count)throws java.io.IOException{if(count>buffer.remaining())throw new CodecFullR31();
+                if(buffer.position()>=until){until=buffer.position()+4096;CooperativeContinuationR26.poll();}}
             @Override public void write(int value)throws java.io.IOException{room(1);buffer.put((byte)value);}
             @Override public void write(byte[] source)throws java.io.IOException{write(source,0,source.length);}
             @Override public void write(byte[] source,int offset,int length)throws java.io.IOException{room(length);buffer.put(source,offset,length);}
@@ -647,10 +670,18 @@ public final class FeatureCacheR27 implements AutoCloseable {
                 MemoryBudgetR31.Lease lease=acquireR31(ownerR31.memory,"family-row-checkpoint:F"+index,128+bound);boolean adopted=false;
                 try{byte[] bytes=new byte[(int)bound];lease.allocatedPrimitiveArrayR31(bytes);lease.closeWhenPrivateBackingCollectedR31(bytes);rowCheckpointR31=bytes;ownerR31.checkpoint=lease;adopted=true;}finally{if(!adopted)lease.close();}
             }
-            System.arraycopy(st,0,rollbackStateR31,0,st.length);for(int i=0;i<p.length;i++)System.arraycopy(p[i],0,rollbackP_R31[i],0,p[i].length);
+            savePredictionR24();
+        }
+        private void savePredictionR24(){
+            System.arraycopy(st,0,rollbackStateR31,0,st.length);
+            for(int i=0;i<p.length;i++)System.arraycopy(p[i],0,rollbackP_R31[i],0,p[i].length);
+        }
+        private void restorePredictionR24(){
+            System.arraycopy(rollbackStateR31,0,st,0,st.length);
+            for(int i=0;i<p.length;i++)System.arraycopy(rollbackP_R31[i],0,p[i],0,p[i].length);
         }
         private void restoreRowR31(RuntimeException failure,MemoryBudgetR31.Lease reserved){
-            try{java.io.DataInputStream input=new java.io.DataInputStream(new java.io.ByteArrayInputStream(rowCheckpointR31,0,rowCheckpointLengthR31));if(model instanceof DistillationFamilyR26){try(DistillationFamilyR26.ReadScopeR31 scope=DistillationFamilyR26.useReadReservationR31(reserved)){model.read(input);}}else model.read(input);if(input.available()!=0)throw new java.io.IOException("R31_FAMILY_ROW_CODEC_TRAILING");System.arraycopy(rollbackStateR31,0,st,0,st.length);for(int i=0;i<p.length;i++)System.arraycopy(rollbackP_R31[i],0,p[i],0,p[i].length);}
+            try{java.io.DataInputStream input=new java.io.DataInputStream(new java.io.ByteArrayInputStream(rowCheckpointR31,0,rowCheckpointLengthR31));if(model instanceof DistillationFamilyR26){try(DistillationFamilyR26.ReadScopeR31 scope=DistillationFamilyR26.useReadReservationR31(reserved)){model.read(input);}}else model.read(input);if(input.available()!=0)throw new java.io.IOException("R31_FAMILY_ROW_CODEC_TRAILING");restorePredictionR24();}
             catch(java.io.IOException|RuntimeException corrupt){failure.addSuppressed(corrupt);throw new IllegalStateException("R31_FAMILY_ROW_RECOVERY_FAILED:F"+index,failure);}
         }
         int checkedFed;long checkedHash;ReplayDatasetR27 verifiedData;
@@ -668,14 +699,27 @@ public final class FeatureCacheR27 implements AutoCloseable {
             // rather than attempting an unbudgeted read after cancellation or memory pressure.
             try(MemoryBudgetR31.Lease restoreWorkspace=acquireR31(ownerR31.memory,"family-row-restore:F"+index,2*constructorBoundR31)){
                 RowOutputR31 target=new RowOutputR31();
+                FamilyF12KernelR26.UndoR24 sparse=checkpointR24();
                 for(int t=pendingNextRowR31;t<n;t++){
                     if(closingR31)throw new java.util.concurrent.CancellationException("R31_FAMILY_OWNER_CLOSED");
-                    CooperativeContinuationR26.poll();saveRowR31(target);
+                    CooperativeContinuationR26.poll();
+                    if(sparse==null)saveRowR31(target);
+                    else{
+                        sparse.before(t<n-1&&d.causal.feedsNext(t)?d.draws[t]:null,
+                                t>=pendingKnownRowsR31&&t>0&&!d.causal.consecutive(t,1));
+                        savePredictionR24();
+                    }
                     try{
                         if(t>=pendingKnownRowsR31){if(t==0)Arrays.fill(pendingValuesR31,0,100,Double.NaN);else{if(!d.causal.consecutive(t,1)&&model instanceof TemporalModelR26)((TemporalModelR26)model).resetTemporalContext();model.predict(p,st);for(int q=0;q<10;q++)for(int k=0;k<10;k++){double x=p[q][k];pendingValuesR31[t*100+q*10+k]=Double.isFinite(x)?x:Double.NaN;}}}
-                        if(t<n-1){if(d.causal.feedsNext(t)){if(index==23){try(com.ethk3.novaonepro.LegacyTeacherOwnerR26.RowFrameScopeR31 scope=com.ethk3.novaonepro.LegacyTeacherOwnerR26.rowFrameR31(d.issues[t],d.draws[t])){model.update(d.draws[t]);}}else model.update(d.draws[t]);}fed=t+1;lastFedOrdinal=d.ordinals[t];lastFedDraw=d.draws[t].clone();pendingPrefixHashR31=appendHashR24(pendingPrefixHashR31,d,t);}
+                        if(t<n-1){if(d.causal.feedsNext(t)){if(index==23){try(com.ethk3.novaonepro.LegacyTeacherOwnerR26.RowFrameScopeR31 scope=com.ethk3.novaonepro.LegacyTeacherOwnerR26.rowFrameR31(d.issues[t],d.draws[t])){model.update(d.draws[t]);}}else model.update(d.draws[t]);}long nextHash=appendHashR24(pendingPrefixHashR31,d,t);
+                            int[] last=d.draws[t].clone();
+                            fed=t+1;lastFedOrdinal=d.ordinals[t];lastFedDraw=last;pendingPrefixHashR31=nextHash;}
                         pendingNextRowR31=t+1;
-                    }catch(RuntimeException cancelledOrFailed){restoreRowR31(cancelledOrFailed,restoreWorkspace);throw cancelledOrFailed;}
+                    }catch(RuntimeException cancelledOrFailed){
+                        if(sparse==null)restoreRowR31(cancelledOrFailed,restoreWorkspace);
+                        else{sparse.restore();restorePredictionR24();}
+                        throw cancelledOrFailed;
+                    }
                 }
                 values=pendingValuesR31;ownerR31.currentMatrix=ownerR31.pendingMatrix;ownerR31.pendingMatrix=null;pendingValuesR31=null;pendingDataR31=null;
                 if(fed>=checkedFed+PREFIX_CHECK_EVERY_R30){checkedFed=fed;checkedHash=prefixHashR30(d,fed);verifiedData=d;}return values;

@@ -4677,11 +4677,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b685e909f010278424d3ba9d73366a68ab1521276d824e9038522d388262532",
+      "after_sha256": "d18babf8c443e0c24746b5f090222889f1536d6dd5d0e4524f31c857a868cc7a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FamilyF12KernelR26.java",
-      "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
+      "rationale": "REV24 W07 Limit F12 rollback to the exact touched nodes and slice large private row codecs without changing persisted bytes",
       "reviewer": "Codex REV24"
     },
     {
@@ -4749,11 +4749,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c93ce214172cca1fc56169a420336d981423eb55a605eccb03bd96d0bdae75ae",
+      "after_sha256": "f0435066949af9224124698b2e9687c747b14e91603c0947de4fb05cbe46a3c6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W07 Limit F12 rollback to the exact touched nodes and slice large private row codecs without changing persisted bytes",
       "reviewer": "Codex REV24"
     },
     {
@@ -12170,7 +12170,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b8a751032726609e257702627a8945258292cd1d6e51d85f2f0cf600dbf9d071",
+  "reviewed_input_provenance_sha256": "32c16c8b4ab1d43917a3b448a3acd99f002b918d682392373593270999785e4f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

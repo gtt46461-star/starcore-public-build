@@ -17,6 +17,47 @@ public final class FamilyF12KernelR26 implements TemporalModelR26,StatisticalTra
         if(state==0)return (c+1)/(total+10.0);int parent=state<11?0:1+(state-11)%10;
         return (c+10*updatedProb(parent,p,n,target,touched))/(total+10.0);
     }
+    /**
+     * The suffix update touches at most three nodes and one column per
+     * position. Keep the original values, not inverse arithmetic (large
+     * counts can no longer represent unit differences exactly). This is
+     * private row rollback only. Persisted snapshots keep the full codec.
+     */
+    final class UndoR24 {
+        private int prior,second;
+        private long tick;
+        private StatisticalTrainingDiagnosticsR26.Step diagnostics;
+        private final int[] nodes=new int[3],columns=new int[10];
+        private final long[] totals=new long[3];
+        private final double[] values=new double[30];
+        private boolean prepared;
+        void materialized(MemoryBudgetR31.Lease lease){
+            lease.allocatedOwnedPrimitiveGraphR31(this,java.util.Arrays.asList(nodes,columns,totals,values));
+        }
+        void before(int[] draw,boolean reset){
+            prior=previous;second=older;tick=t;diagnostics=last;
+            nodes[0]=draw==null?-1:0;
+            nodes[1]=draw==null||reset||prior<0?-1:1+prior;
+            nodes[2]=nodes[1]<0||second<0?-1:11+second*10+prior;
+            if(draw!=null){
+                OnlineModelsSU2.requireDraw(draw);
+                for(int p=0;p<10;p++)columns[p]=draw[p]-1;
+                for(int i=0;i<3&&nodes[i]>=0;i++){
+                    int s=nodes[i];totals[i]=support[s];
+                    for(int p=0;p<10;p++)values[10*i+p]=count[s][p][columns[p]];
+                }
+            }
+            prepared=true;
+        }
+        void restore(){
+            if(!prepared)throw new IllegalStateException("R24_F12_ROLLBACK_WITHOUT_ROW");
+            for(int i=0;i<3&&nodes[i]>=0;i++){
+                int s=nodes[i];support[s]=totals[i];
+                for(int p=0;p<10;p++)count[s][p][columns[p]]=values[10*i+p];
+            }
+            previous=prior;older=second;t=tick;last=diagnostics;prepared=false;
+        }
+    }
     public void update(int[] draw){
         OnlineModelsSU2.requireDraw(draw);ExecutionBudgetR26.poll();if(t==Long.MAX_VALUE)throw new IllegalStateException("F12_UPDATE_CLOCK_CAPACITY");
         int selected=state();int[] touched={0,previous<0?-1:1+previous,previous<0||older<0?-1:11+older*10+previous};
