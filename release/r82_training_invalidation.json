@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d04060ecb51b625a3002797723dce2e6768b3870514059ba87569b5817171847",
+      "after_sha256": "dc0a9a8076a63b694d7126ea8e22e2e3ed26e82e46f8dff82f5b65458576cf7f",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -858,6 +858,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/K3FunnelOrchestrator.java",
       "rationale": "R335 B02 精确源码复核：K3FunnelOrchestrator.java。该完整后态为固定施工批次已审源代码；用于原登记能力的真实生产/消费与失败恢复接线，前后完整文件及方法差异列在该批源码卡，不把类型编译或宿主样本升级为自然资格。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8010c6fb850b3e0aa082a834fa54f9097572d7951b157ffe3a4d58f0bad4036d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LagGraphR24.java",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1806,12 +1815,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5d794fc9a83292b91d21749bf8662693ceee23bf98e6f4ad92c1775dbf05f61c",
+      "after_sha256": "debccfbd68a1c43b7e522dc4f05eee4203df7abcd91744a7c1207a92758506a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchVisualDataR82.java",
-      "rationale": "Represent panel data empty and unavailable states with explicit staleness and deadline reasons while preserving genuine zero. R344-039 classify finite input using the existing plotting semantics for each kind.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -1833,20 +1842,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "283dcf912c7cfb14a8b12a105ef7923bf3ebdfae64e0d3782472d736dabd8359",
+      "after_sha256": "369ea1d94d3febcd34f1c5573416886975cd0acc788371d595f1bc477a3794f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a4109a29d3a4e1c067dcfc5808cd872d2a5cff6c33e0a37459c3e0dd2a2ead1f",
+      "after_sha256": "e0a320bc920e09d4584841f4335f85c0dd8c6fdb9bcb43d44ed778ee6afe65a6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -2396,6 +2405,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TrainingReceiptReaderR24.java",
       "rationale": "REV24 W06 Bind CP9 screening to both production protocols, reproduce ordered probabilities and timed Pareto decisions while preserving independent transaction reads",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7c8571f2740f45960a9e570d8ef652e15e51e047ad5dcda964eef548cc5f9178",
+      "before_role": "NUMERIC",
+      "before_sha256": "609b31256f757a9e463973e2d93f9a1492f316187206eb1f33fd56f3db2b53eb",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransactionSchemaCacheR941.java",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -5037,6 +5055,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "c38ae1ba399ed50ee019d914a27a5d2bf06b2ed3fefcd5e4d163cfccdf4838a3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FirstBirthR24.java",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "fb078812989297eb0cf85b8bf8edacdcf795aff8fd72523e6965adf0595495c5",
       "before_role": "",
       "before_sha256": "",
@@ -5495,6 +5522,15 @@
       "reviewer": "Codex SU1 source integration"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "a942d7efcc0d8dde2050df474cf7db988d0149b7f68f0e41d16d57eafc38813e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LagResearchR24.java",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "a174ee450128704e56070de2f779fec3c1043fb40710fa23499bb9b8b784c0d4",
       "before_role": "",
@@ -5892,11 +5928,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f409a9d5f1b7d0a8cbdaaa637adf19e0db4033b191418910df1451d27763217c",
+      "after_sha256": "8e882a3e3172d802da450be900e454633a1ce4c65a678ff22c31c1ee714c9728",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixUseR24.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -6216,11 +6252,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "46bac7c7aedbcb015370d7e94b4db9b75bed0608fe10bed1384334a3b2dae3cc",
+      "after_sha256": "a30e0db054ce1a01c981505b234f89f28251c28b38099ebf704a213cb1be8159",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorBudgetR24.java",
-      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -6954,11 +6990,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "bf512cedaf9058ea188f5e12a5a77782ad2589df2c638ac8c66217573ef28e29",
+      "after_sha256": "0e0a93e37c6ff0462bda1f4a229ac4de4ba32e439f8eef9eba6d111f5e59c7de",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -7026,20 +7062,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a5c1b9a98e8acf18dc3358fce2812a90b61806949de6a49958d0c86eaa9970e3",
+      "after_sha256": "ba9cd06d60c065f7fe2e317446250b0abd969a34e4989c6f97c2af58f4776d35",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cb9e3b0b4a6a9e21434a676da9f1a00aaf98296d88d392d6a92c39f5c32ad9d3",
+      "after_sha256": "13821c2a47a0abec7d07e220faf1071531de09d1575a269ccff2df8bea8ea7a6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -7107,11 +7143,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "337fd0bbd32f23267a958bfe84d5f29ba50e821f9a0165dc1e940a5817598554",
+      "after_sha256": "b97a392ebb1971ebf49e6117ff53d49de03f4a6c29dd8296146b6ad1e0570179",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -7188,20 +7224,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d0b5d10e3564b2fe73d416b9450a19d693c23215bb0c2a321ec10f172f0cffec",
+      "after_sha256": "de21995f149072a9c3d978ea419715dcacec485ee7b36b4aa1ad18d46d9e1c47",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b629e4c48ec009c033d4864ef6c8e03428c08c9a323d6026443d364474defaa7",
+      "after_sha256": "791862e957c580bac785cc24cf6a4afe40ac1e7eefb924e1d550ea9c27826fda",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -7278,11 +7314,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "783d0441fe5670acc5688e69306efd5b4097d847390c166d89eadb64b955716e",
+      "after_sha256": "76dc176ac4a1ec1da2799d614eab635208c9467edc51dc3a03b4c7ad75757d34",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -7323,11 +7359,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0f5f4a5e1dce2900a63c50ba45284340bd160b4ab20e89018a58154d767f15aa",
+      "after_sha256": "ed233e3775961e6286a929145ea7d0df1ebd6f44ef371d4a53f49682232eabf1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
       "reviewer": "Codex REV24"
     },
     {
@@ -8384,7 +8420,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "894f903b3f9c21bbc6f1fb11f55c8c6e0559ee1797cc4edce2a83c1ac3342ed7",
+  "current_controlled_roles_sha256": "bbc3587d5e0c6e93c2cfae7fa9fd13249f27d6e4fefa6b8f8cbb96a8e81f3c37",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12706,11 +12742,29 @@
       "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LagGraphR24.java",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FirstBirthR24.java",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LagResearchR24.java",
+      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3a0f15f08c1eb514aba727dbe7f9a243946b3ddb3a45af0bf0f8f58491b89f26",
+  "reviewed_input_provenance_sha256": "baf7c42a23cc221a441745b9d54f7298731e5e2be0456cbc31e4042649491cdd",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -48,9 +48,17 @@ public final class ResearchContextR30R1 {
   Map<String,Object> action=new LinkedHashMap<>(),views=new LinkedHashMap<>(),hashes=new LinkedHashMap<>(),contracts=new LinkedHashMap<>(),inputs=new LinkedHashMap<>();
   for(String run:refs){String view=null;for(Map.Entry<String,String> entry:runs.entrySet())if(run.equals(entry.getValue())){view=entry.getKey();break;}if(view==null||!sourceHashesR31.containsKey(run)||!sourceContractsR31.containsKey(run))return stage(batch,child,datasetHash,revision,now);views.put(run,view);hashes.put(run,sourceHashesR31.get(run));contracts.put(run,sourceContractsR31.get(run));inputs.put(run,sourceInputsR31.get(run));}
   action.put("version",ResearchConsumptionStoreR31.VERSION);action.put("datasetHash",datasetHash);action.put("sourceRevision",revision);action.put("sourceViews",views);action.put("sourceHashes",hashes);action.put("sourceContracts",contracts);action.put("sourceInputs",inputs);action.put("target","POSITION:"+child.position);action.put("decisionOrdinal",Math.addExact(ctx.data.ordinals[ctx.data.size()-1],1));action.put("budget",budget);action.put("preparedAt",now);
+  if(child.meta!=null&&child.meta.parents.isEmpty())action.put(FirstBirthR24.KEY,FirstBirthR24.VERSION);
   action.put("beforeHash",child.meta!=null&&!child.meta.parents.isEmpty()?child.meta.parents.get(0):StatsR27.sha256("R31_ABSENT_CANDIDATE_BEFORE_BIRTH|"+child.policyHash()));
   List<Object> usages=new ArrayList<>();for(Map<String,Object> usage:usagesR31())if(child.policyHash().equals(usage.get("childHash")))usages.add(new LinkedHashMap<>(usage));action.put("usages",usages);
   List<Object> ablations=new ArrayList<>();Map<String,Object> recipe=ablationRecipesR31.get(child.policyHash());if(recipe!=null)ablations.add(ResearchConsumptionStoreR31.ablation(child,recipe,ctx,budget));action.put("ablations",ablations);action.put("ablationState",recipe==null?"UNSUPPORTED_SOURCE_REPLAY_ADAPTER_OR_ROUND_BUDGET":"RECORDED_SELECT_COUNTERFACTUAL");
+  for(String run:refs){
+   String view=(String)views.get(run);
+   if("R03".equals(view)||LagResearchR24.MATRIX.equals(view)){
+    if(action.containsKey("crossSelectionR24"))throw new IllegalStateException("R03_AMBIGUOUS_PROVENANCE");
+    action.put("crossSelectionR24",LagResearchR24.selected(child,view,run,frames.get(view)));
+   }
+  }
   MatrixUseR24.prepare(action,child,refs);
   return stage(batch,child,datasetHash,revision,now,action);
  }
@@ -79,6 +87,15 @@ public final class ResearchContextR30R1 {
      Map<String,Object> frame=(Map<String,Object>)body;
      if(!("R08".equals(view)?"TRAIN":"SELECT").equals(frame.get("role"))||!context.data.datasetHash.equals(frame.get("datasetHash")))continue;
      if(Boolean.FALSE.equals(frame.get("usableResearchProduct")))continue;
+     if("R03".equals(view)){
+      if(!"POSITION_COMPATIBILITY".equals(rows.getString(9))
+          ||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]||rows.getLong(7)!=context.data.ordinals[context.split.selectTo-1]
+          ||rows.getLong(6)!=rows.getLong(10)||rows.getLong(7)!=rows.getLong(11)||!rows.getString(8).equals(rows.getString(12)))
+       throw new IllegalArgumentException("LAG_OWNER");
+      MatrixContractR24.equal(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R03|"+revision+'|'+rows.getString(4)+'|'+BuildConfig.SOURCE_COMMIT_R26),
+          run,"LAG_RUN");
+      LagResearchR24.validate(frame,context,revision);
+     }
      if("R13".equals(view)){
       if(!"CALIBRATION_SUPPORT".equals(rows.getString(9))||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]
           ||rows.getLong(7)!=context.data.ordinals[context.split.selectTo-1]||rows.getLong(6)!=rows.getLong(10)
@@ -247,7 +264,18 @@ public final class ResearchContextR30R1 {
   for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object p=row.get("position"),a=row.get("shortWindow"),b=row.get("longWindow"),n=row.get("n"),acts=row.get("intersectionActs");if(p instanceof Number&&((Number)p).intValue()==target&&a instanceof Number&&b instanceof Number&&n instanceof Number&&((Number)n).longValue()>=200&&acts instanceof Number&&((Number)acts).longValue()>0){int sw=((Number)a).intValue(),lw=((Number)b).intValue();if(sw>0&&sw<lw&&lw<=2048)choices.add(new int[]{sw,lw});}}
   if(choices.isEmpty())return null;use("R04");return choices.get(r.nextInt(choices.size()));
  }
- @SuppressWarnings("unchecked") public int[] cross(StatsR27.SplitMix r,int target){Map<String,Object> frame=frames.get("MATRIX:CROSS_POSITION_FLOW");boolean matrix=frame!=null;if(frame==null)frame=frames.get("R03");if(frame==null||r.chance(.25))return null;Object raw=matrix?frame:frame.get("directedLag");if(!(raw instanceof Map))return null;Map<String,Object> tensor=(Map<String,Object>)raw;List<?> values=(List<?>)tensor.get("values"),support=(List<?>)tensor.get("support");if(values==null||support==null||target<1||target>10)return null;List<int[]> eligible=new ArrayList<>();List<?> row=(List<?>)values.get(target-1),n=(List<?>)support.get(target-1);for(int source=1;source<=10;source++)for(int k=0;k<2;k++){int at=(source-1)*4+k;if(row.get(at) instanceof Number&&n.get(at) instanceof Number&&((Number)n.get(at)).longValue()>=200&&((Number)row.get(at)).doubleValue()>0)eligible.add(new int[]{source,k+1});}if(eligible.isEmpty())return null;use(matrix?"MATRIX:CROSS_POSITION_FLOW":"R03");return eligible.get(r.nextInt(eligible.size()));}
+ public int[] cross(StatsR27.SplitMix r,int target){
+  String view=frames.containsKey(LagResearchR24.MATRIX)?LagResearchR24.MATRIX:"R03";
+  Map<String,Object> frame=frames.get(view);
+  if(frame==null||!runs.containsKey(view))return null;
+  Object raw="R03".equals(view)?frame.get("directedLag"):frame;
+  if(!(raw instanceof Map))return null;
+  List<int[]> candidates=LagResearchR24.choices((Map<?,?>)raw,target);
+  if(candidates.isEmpty()||r.chance(.25))return null;
+  int[] chosen=candidates.get(r.nextInt(candidates.size()));
+  use(view);
+  return new int[]{chosen[0],chosen[1]};
+ }
  @SuppressWarnings("unchecked") public PolicyAstR27.Node molecule(StatsR27.SplitMix r){Map<String,Object> frame=frames.get("R07");if(frame==null||r.chance(.25))return null;for(Object o:(List<?>)frame.get("points")){Map<String,Object> p=(Map<String,Object>)o;if(p.get("lower") instanceof Number&&((Number)p.get("lower")).doubleValue()>0&&p.get("parent") instanceof String){PolicySpecR27 parent=PolicySpecR27.parse((String)p.get("parent"));if(parent.ast.depth()<=3&&parent.ast.size()<=16){use("R07");return parent.ast;}}}return null;}
  private Map<String,Object> budgetReceipt;
  @SuppressWarnings("unchecked") private Map<String,Object> budgetFrame(){Map<String,Object> matrix=frames.get("MATRIX:EVOLUTION_CREDIT");if(matrix!=null&&matrix.get("details") instanceof Map){Object rows=((Map<?,?>)matrix.get("details")).get("pairedChildren");if(rows instanceof List){Map<String,Object> f=new LinkedHashMap<>();f.put("points",rows);return f;}}Map<String,Object> raw=frames.get("R10");if(raw==null)return null;

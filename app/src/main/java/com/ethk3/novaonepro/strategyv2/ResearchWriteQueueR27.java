@@ -267,6 +267,9 @@ public final class ResearchWriteQueueR27 {
     }
 
     static void execute(SQLiteDatabase db, Batch batch, String operation) throws Exception {
+        FirstBirthR24.execute(db,batch,operation);
+    }
+    static void executeLogicalR24(SQLiteDatabase db, Batch batch, String operation) throws Exception {
         if (!db.inTransaction()) throw new IllegalStateException("R29_BATCH_TRANSACTION_REQUIRED");
         checkCancelledR31();
         if (batch.before != null) require(batch.before.call(db), operation);

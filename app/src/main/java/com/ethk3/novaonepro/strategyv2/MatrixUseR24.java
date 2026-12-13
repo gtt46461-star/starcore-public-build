@@ -79,7 +79,8 @@ final class MatrixUseR24 {
     }
 
     static void verifyPersistentLink(SQLiteDatabase db,String run,String proposal,String child,Map<String,Object> link){
-        if(!(link.get("resultContractR31") instanceof Map)||!map(link.get("resultContractR31")).containsKey(KEY))return;
+        if(!link.containsKey(FirstBirthR24.KEY)&&(!(link.get("resultContractR31") instanceof Map)
+                ||!map(link.get("resultContractR31")).containsKey(KEY)))return;
         try(Cursor q=db.rawQuery("SELECT payload_json FROM r30r1_research_measure WHERE run_id=? AND measure_key=?"
                 +" AND kind='RESEARCH_SOURCE_CONSUMPTION' AND parent_hash=? AND block_id='ORIGINAL_BIRTH_GATE_RECEIPT'",
                 new String[]{run,"CONSUMED_BY:"+proposal,child})){

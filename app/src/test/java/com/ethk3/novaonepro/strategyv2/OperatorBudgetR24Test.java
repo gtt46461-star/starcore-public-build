@@ -80,6 +80,16 @@ public class OperatorBudgetR24Test {
 
     @Test public void localCostMissingInputAndTamperedStaleRequest()throws Exception{
         double[] fixed=build(null,costs(),ORIGINAL,0).probabilities;
+        double sum=Arrays.stream(ORIGINAL).sum();
+        for(int i=0;i<fixed.length;i++)assertEquals(ORIGINAL[i]/sum,fixed[i],1e-15);
+        check(build(null,costs(),ORIGINAL,0));
+        check(build(null,costs(),ORIGINAL,31));
+        assertTrue(share(build(null,costs(),ORIGINAL,31).probabilities)<share(fixed));
+        for(int seed=0;seed<256;seed++){
+            StatsR27.SplitMix a=new StatsR27.SplitMix(seed),b=new StatsR27.SplitMix(seed);
+            for(int j=0;j<128;j++)assertEquals(MutationOpsR27.pick(ORIGINAL,a),MutationOpsR27.pick(fixed,b));
+            assertEquals(a.state,b.state);
+        }
         CreationBudgetR31 local=costs();
         for(int i=0;i<3;i++)assertTrue(local.creditOperator("M_CONST","p","c"+i,"w",.012,.044));
         double[] raw=ORIGINAL.clone();

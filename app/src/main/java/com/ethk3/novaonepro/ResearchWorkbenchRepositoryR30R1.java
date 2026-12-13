@@ -124,6 +124,14 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 Panel labeled=new Panel(panel.page,panel.title,panel.kind,panel.source,panel.window,
                         note+"\n"+panel.note,panel.status,panel.points,panel.edges,panel.refs,panel.series);
                 panel=new Panel(labeled,panel.matrixRows,panel.matrixColumns);
+                if("R03".equals(spec.id)){
+                    String digest=original.lagHashR24();
+                    if(digest==null||!digest.equals(frame.get(LagResearchR24.DIGEST)))
+                        throw new IllegalStateException("R03_SOURCE_WINDOW_MISMATCH");
+                    LagResearchR24.Window lag=new LagResearchR24.Window((String)frame.get(LagResearchR24.DATA),digest);
+                    if(!lag.dataset.equals(frame.get("datasetHash")))throw new IllegalStateException("R03_SOURCE_DATASET_MISMATCH");
+                    panel=new Panel(panel,panel.matrixRows,panel.matrixColumns,lag);
+                }
             }
             return panel;
         }

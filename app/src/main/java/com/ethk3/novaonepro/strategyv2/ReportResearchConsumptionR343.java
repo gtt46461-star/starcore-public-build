@@ -133,6 +133,15 @@ final class ReportResearchConsumptionR343 {
         String before=str(receipts,"before_hash");equal(policy.meta!=null&&!policy.meta.parents.isEmpty()?policy.meta.parents.get(0):StatsR27.sha256("R31_ABSENT_CANDIDATE_BEFORE_BIRTH|"+child),before,"ORIGINAL_PARENT_HASH");
         equal("POSITION:"+policy.position,typed.get("target"),"TARGET_IDENTITY");equal(row.get("dataset"),typed.get("datasetHash"),"TYPED_DATASET");
         require(num(typed,"latestLabelOrdinal")==num(contract,"through"),"LABEL_ORDINAL");
+        Map<String,Object> product=json(row,"proposal_payload");
+        if(policy.meta!=null&&policy.meta.parents.isEmpty()&&
+                (product.containsKey("actionContractR31")||"R03".equals(view)||LagResearchR24.MATRIX.equals(view)))
+            FirstBirthR24.verify(row,product,link,policy);
+        if("R03".equals(view)||LagResearchR24.MATRIX.equals(view)){
+            Object selected=LagResearchR24.verifySelected(policy,view,str(row,"run"),
+                    object(product.get("actionContractR31")),str(row,"original"));
+            equal(JsonR27.write(selected),JsonR27.write(typed.get("crossSelectionR24")),"LAG_SELECTED");
+        }
         ResearchResultContractR31.Result result=new ResearchResultContractR31.Result(view,ResearchResultContractR31.ProductState.PRODUCED,
             str(row,"dataset"),num(row,"revision"),str(contract,"abi"),str(row,"role"),str(typed,"target"),before,num(contract,"through"),receipts);
         ResearchResultContractR31.Expect expected=new ResearchResultContractR31.Expect(str(row,"dataset"),num(row,"revision"),str(contract,"abi"),str(typed,"target"),before,num(typed,"decisionOrdinal"));

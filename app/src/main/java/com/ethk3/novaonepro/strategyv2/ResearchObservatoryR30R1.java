@@ -28,7 +28,8 @@ public final class ResearchObservatoryR30R1 {
   }
   if(view.equals("R03")){
    MatrixTensorR30R1.Tensor a=MatrixResearchR30R1.build("NUMBER_POSITION_COMPATIBILITY",c,null,revision),b=MatrixResearchR30R1.build("CROSS_POSITION_FLOW",c,null,revision);f.put("numberPosition",JsonR27.parse(a.payload));f.put("directedLag",JsonR27.parse(b.payload));f.put("sourceHashes",Arrays.asList(a.hash,b.hash));
-   for(int pos=1;pos<=10;pos++)for(int src=1;src<=10;src++){int n=0,match=0;for(int t=c.split.selectFrom;t<c.split.selectTo;t++)if(c.data.consecutive(t,1)){n++;if(c.data.draws[t][pos-1]==c.data.draws[t-1][src-1])match++;}points(f).add(point("P"+src+"@1→P"+pos,n==0?null:match/(double)n-.1,n,"原SELECT同类滞后超额关联；不是因果或自然优势证书"));}return f;
+   LagResearchR24.attach(f,c,b.hash);
+   return f;
   }
   if(view.equals("R04")){
    for(int pos=1;pos<=10;pos++){PolicySpecR27 p=SetIntersectionPolicyR30.spec(pos,32,128,IdeaFamilyR27.meta("I14","RESEARCH",0,0,"FIXED_SET_RESEARCH"));ReplayEvaluatorR27.Trace tr=FusionStudyR30R1.trace(p,c);int available=0,act=0,hits=0,singleHits=0,common=0;List<Object> support=new ArrayList<>();for(int t=c.split.selectFrom;t<c.split.selectTo;t++){Map<String,Object> s=SetIntersectionPolicyR30.support(c.cache,t,pos,32,128);if(!"BLOCKED_HISTORY_OR_GAP".equals(s.get("status")))available++;int a=((Number)s.get("sourceAMask")).intValue();if(a!=0&&(a&(1<<(c.data.draws[t][pos-1]-1)))!=0)singleHits++;if(!tr.skipped[t]){act++;hits+=tr.hit[t];if((a&(1<<(c.data.draws[t][pos-1]-1)))!=0)common++;}if(support.size()<3&&t>=c.split.selectTo-3)support.add(s);}Map<String,Object> row=point("P"+pos,available==0?null:act/(double)available,available,"合法K3覆盖率；不足3弃权，随机同大小K3命中基线0.30");row.put("position",pos);row.put("shortWindow",32);row.put("longWindow",128);row.put("singleSetHits",singleHits);row.put("intersectionActs",act);row.put("intersectionHits",hits);row.put("hitRate",act==0?null:hits/(double)act);row.put("abstentions",available-act);row.put("missedSingleSetHits",singleHits-common);row.put("lastSupport",support);row.put("stack",available==0?null:Arrays.asList(act,available-act));f.put("series",Arrays.asList("支持K3的期数","不足3或条件不符而弃权的期数"));row.put("randomK3ExpectedHits",.3*act);points(f).add(row);}return f;
@@ -347,7 +348,9 @@ public final class ResearchObservatoryR30R1 {
  }
  static void classifyFrameR335(Map<String,Object> frame){
   boolean formal=Boolean.TRUE.equals(frame.get("formalReadOnly"));long usable=0;
-  if("R16".equals(frame.get("viewId"))){
+  if("R03".equals(frame.get("viewId"))&&frame.get("eligibleCrossR24") instanceof Number){
+   usable=((Number)frame.get("eligibleCrossR24")).longValue();
+  }else if("R16".equals(frame.get("viewId"))){
    for(long cpu:budgetCostsR19(frame.get("actualTaskCpu")).values())if(cpu>0)usable++;
   }else if("R13".equals(frame.get("viewId"))){
    CalibrationR19 score=calibrationR19(frame);

@@ -132,6 +132,8 @@ public final class ResearchConsumptionStoreR31 {
         Map<String,Object> typed=map();typed.put("version",VERSION);typed.put("validated",true);typed.put("consumeKey",key);typed.put("view",view);typed.put("receipts",receipts);typed.put("state","ACTUAL_BORN_CONSUMPTION_NOT_EFFECTIVENESS");
         typed.put("datasetHash",result.datasetHash);typed.put("target",target);typed.put("decisionOrdinal",number(plan,"decisionOrdinal"));typed.put("latestLabelOrdinal",result.latestLabelOrdinal);
         typed.put("usages",plan.get("usages"));
+        if("R03".equals(view)||LagResearchR24.MATRIX.equals(view))
+            typed.put("crossSelectionR24",LagResearchR24.verifySelected(actual,view,run,plan,originalSource));
         if(view.startsWith("MATRIX:"))typed.put(MatrixUseR24.KEY,MatrixUseR24.consumed(db,view,run,proposal,
                 child,consumer,proposalPayload,originalSource,true));
         link.put("resultContractR31",typed);

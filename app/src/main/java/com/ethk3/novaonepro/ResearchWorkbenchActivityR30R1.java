@@ -83,7 +83,8 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         card.setTag(id);
         card.addView(text(panel.title, 17));
         card.addView(text(stateText(panel.status) + (panel.reasonCode.isEmpty()?"":" · "+panel.reasonCode) + "\n" + panel.window, 12));
-        if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
+        if (panel.lag!=null)card.addView(new LagGraphR24(this,panel.lag));
+        else if (panel.canDraw()) card.addView(new ResearchChartViewR82(this, panel));
         Button source = new Button(this);
         source.setText("查看来源与分析口径");
         source.setOnClickListener(v -> showDetails(panel));

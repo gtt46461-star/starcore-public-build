@@ -71,7 +71,10 @@ public final class TransactionSchemaCacheR941 {
             Entry entry = COMMITTED.get(database);
             if (entry == null || entry.version != version || !entry.names.contains(name)) return false;
         }
-        scope.verified.put(name, Long.valueOf(version));
+        // A hit is already published by its DDL owner. Re-adding a read
+        // to verified schedules another post-commit PRAGMA for every
+        // incremental research write. A later lookup still checks the
+        // current schema_version, including ALTER/DROP in this transaction.
         return true;
     }
     public static void markCommitted(SQLiteDatabase database, String name) {

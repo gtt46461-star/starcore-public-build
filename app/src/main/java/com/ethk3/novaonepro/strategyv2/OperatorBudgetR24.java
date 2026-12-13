@@ -76,6 +76,14 @@ final class OperatorBudgetR24 {
         double[] raw=restricted?before.clone():suggested==null?fixed.clone():suggested.clone();
         for(int i=0;i<OPS.length;i++)raw[i]*=costs[i];
         double uniform=restricted?0:EXPLORE;
+        boolean baseline=!restricted&&suggested==null&&!supported;
+        if(baseline){
+            // The original unassisted distribution already contains the
+            // shared floor. Reserve that part before applying an intervention.
+            // Re-adding exploration to the whole prior changes the cold search.
+            raw=mixed(fixed,0);
+            for(int i=0;i<raw.length;i++)raw[i]-=uniform/raw.length;
+        }
         double[] control=mixed(raw,uniform);
         if(response){raw[0]*=.7;raw[1]*=.7;}
         probabilities=mixed(raw,uniform);
@@ -91,6 +99,7 @@ final class OperatorBudgetR24 {
         record.put("request",request);
         record.put("responseApplied",response);
         record.put("explorationMass",uniform);
+        record.put("unassistedFixedDistribution",baseline);
         record.put("control",control);
         record.put("actual",probabilities);
         record.put("pickHash",StatsR27.sha256(JsonR27.write(probabilities)));

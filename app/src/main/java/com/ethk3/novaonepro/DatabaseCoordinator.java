@@ -199,6 +199,10 @@ public final class DatabaseCoordinator {
         AttemptR31 attempt=ATTEMPT_R31.get();
         return attempt!=null && attempt.ownsTransaction && !attempt.receiptReplay ? attempt.identity : null;
     }
+    /** Object identity changes on retry, even for a repeated business key. */
+    public static Object transactionAttemptR24(){
+        return activeCommitIdentityR344()==null?null:ATTEMPT_R31.get();
+    }
     private static final ThreadLocal<WriteBudgetR341> BUDGET_R341 = new ThreadLocal<>();
     private static final AtomicLong UNKNOWN_PRIORITY_R31=new AtomicLong(),DIAGNOSTIC_FAILURES_R31=new AtomicLong(),UNKNOWN_COMMITS_R31=new AtomicLong();
     private static final AtomicLong LAST_RESEARCH_SERVICE_R31=new AtomicLong();
