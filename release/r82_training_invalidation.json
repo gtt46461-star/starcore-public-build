@@ -4380,11 +4380,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5503a2a123a874f2f34f150b3b46417d5e6c33aa3f39704f40dbd32943cfc61d",
+      "after_sha256": "53840f54faabac36b5920c2d83474c6bfbbaafbe3bfa72676b449b2b2fd0b5f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "rationale": "REV24 W07 Compare the selected parent and legal value arms on locked rows, recheck training consumption and exercise archived whole graphs",
       "reviewer": "Codex REV24"
     },
     {
@@ -5649,11 +5649,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9e252296b39630360133f29c8278f77496bfb4f6790df5beb181c59f953f1c8c",
+      "after_sha256": "626ea3442bc6d41ba074ecaee801fbd8c921d94778c9e753402490d0e8e85cf9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W07 Compare the selected parent and legal value arms on locked rows, recheck training consumption and exercise archived whole graphs",
       "reviewer": "Codex REV24"
     },
     {
@@ -5970,6 +5970,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PromotionPipelineSU1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e31d25e399a9ee6dbb9f330941b262d8c02cafa8c7c5d9052087994cf75127b4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PruneStudyR24.java",
+      "rationale": "REV24 W07 Compare the selected parent and legal value arms on locked rows, recheck training consumption and exercise archived whole graphs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7691,7 +7700,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "8cc3addc549c4130fff5e8faf17e7c05768fbbf819b3dc7cb0069589e6f7c260",
+  "current_controlled_roles_sha256": "938c268d55317a8f7b5549b03cec8f26f07356af1e00f239ce7ceea7d0ab88ed",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11617,11 +11626,17 @@
       "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PruneStudyR24.java",
+      "rationale": "REV24 W07 Compare the selected parent and legal value arms on locked rows, recheck training consumption and exercise archived whole graphs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9e3a78d2bce9e3851ab6555814f19b0a39a882f4b22bdf6de9dcd2c6f7d6cd98",
+  "reviewed_input_provenance_sha256": "2226cf0f4930e7949fc84e7bb8ada8336369572b6229ea861650cd65a7037df4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

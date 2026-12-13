@@ -249,13 +249,23 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         boolean haveParents = !population.isEmpty();
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
         int fu = archive.filled() >= 2 ? (int) Math.round(rest * cfg.fusionShare) : 0;
+        Map<String,Object> pruneStudies = new LinkedHashMap<>();
         for (int i = 0; i < mut; i++) {
             Member p = population.get(rng.nextInt(population.size()));
             IdeaFamilyR27 fam = family(p.island);
             PolicySpecR27 c = rng.chance(0.3) && fam != null ? fam.mutate(p.spec, rng, ic) : null;
-            if (c == null) c = MutationOpsR27.mutate(p.spec, MutationOpsR27.pick(pickWeights, rng), rng, ic, this::pruneContribution);
+            if (c == null) {
+                String operation = MutationOpsR27.pick(pickWeights, rng);
+                PruneStudyR24 study = "M_PRUNE".equals(operation) ? new PruneStudyR24(p.spec,ctx) : null;
+                c = MutationOpsR27.mutate(p.spec,operation,rng,ic,study);
+                if (study != null && (c == null || "M_PRUNE".equals(c.meta.operator))) {
+                    Map<String,Object> result = study.report();
+                    pruneStudies.putIfAbsent(StatsR27.sha256(JsonR27.write(result)),result);
+                }
+            }
             if (c != null) births.add(c);
         }
+        if (!pruneStudies.isEmpty()) genStats.put("pairedPruningR24",pruneStudies);
         // One bounded slot from each existing allocation. No new draws on the old RNG
         // when no compatible parents exist. In particular, no synthetic parent is minted.
         BranchScheduleR24 crossAttempt = null, fusionAttempt = null;
@@ -359,6 +369,16 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
             String familyR31 = familyR31(p.spec); creation.record(familyR31, "contractValid", 1);valid++;
             String h = p.spec.policyHash();
+            if ("M_PRUNE".equals(p.spec.meta.operator) && (p.spec.meta.parents.size() != 1 ||
+                    !PruneStudyR24.verified(genStats.get("pairedPruningR24"),ctx,
+                            parentPrograms.get(p.spec.meta.parents.get(0)),p.spec))) {
+                p.state="REJECTED";
+                p.reason="NO_REPRODUCIBLE_PARENT_PRUNE";
+                rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,"REJECTED",p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
             boolean activeBranches = BranchUpdateR24.present(p.spec.ast);
             boolean staticCross = p.spec.meta.reason.startsWith("R23 score pair ");
             if (activeBranches || staticCross) {
@@ -522,6 +542,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Deferral records are written only once the step has completed (same sink transaction as the cursor).
         for (Pending p : deferredThisReplayR31) sink.policy(p.spec, "RETIRED", "R31_CREATION_BUDGET_DEFERRED:" + p.reason.substring("R31_CREATION_BUDGET:".length()), generation, ctx.data.datasetHash);
         deferredThisReplayR31.clear();
+        List<Object> prunedReplay = new ArrayList<>();
+        for (Pending candidate : born) if ("M_PRUNE".equals(candidate.spec.meta.operator))
+            prunedReplay.add(PruneStudyR24.replay(candidate.spec,candidate.trace,ctx));
+        if (!prunedReplay.isEmpty()) genStats.put("pairedPruneReplayR24",prunedReplay);
         genStats.put("developmentReplayCompleted",(long)born.size());
         genStats.put("creationDeferred", deferred); genStats.put("creationSpentUnits", creation.spentThisGeneration());
         replayStatsR31(t0);
@@ -820,15 +844,17 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     static IdeaFamilyR27 family(String id) { for (IdeaFamilyR27 f : FAMILIES) if (f.id().equals(id)) return f; return null; }
     static Object fin(double d) { return Double.isFinite(d) ? (Object) d : null; }
 
-    /** Relative H_SELECT log-loss increase of a pruned program (M_PRUNE contribution measurement). */
+    /** Explicitly anchored even when there is no current champion. */
+    double pruneContribution(PolicySpecR27 parent, PolicySpecR27 pruned, int node) {
+        return new PruneStudyR24(parent,ctx).lossIncreaseWithout(pruned,node);
+    }
+
     double pruneContribution(PolicySpecR27 pruned, int node) {
-        Member ch = find(champion);
-        try {
-            double tau = ctx.temperature(pruned);
-            ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, ctx.selectTrace(pruned, tau), ctx.split.selectFrom, ctx.split.selectTo);
-            double base = ch == null || ch.trace == null ? s.logloss : ReplayScoreR27.of(SplitR27.SELECT, ch.trace, ctx.split.selectFrom, ctx.split.selectTo).logloss;
-            return (s.logloss - base) / Math.max(1e-9, Math.abs(base));
-        } catch (RuntimeException e) { return Double.POSITIVE_INFINITY; }
+        if (pruned == null || pruned.meta == null || pruned.meta.parents.size() != 1)
+            return Double.POSITIVE_INFINITY;
+        String source = pruned.meta.parents.get(0);
+        for (Member m : population) if (m.hash().equals(source)) return pruneContribution(m.spec,pruned,node);
+        return Double.POSITIVE_INFINITY;
     }
 
     /** I10 failure cluster: the regime tercile where the champion's H_SELECT hit rate is lowest. */

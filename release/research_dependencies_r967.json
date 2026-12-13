@@ -7333,6 +7333,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchUpdateR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PruneStudyR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

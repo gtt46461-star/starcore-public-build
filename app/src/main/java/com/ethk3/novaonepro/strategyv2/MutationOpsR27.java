@@ -82,20 +82,33 @@ public final class MutationOpsR27 {
                 return parent.withAst(PolicyAstR27.replace(ast, i, w), m);
             }
             case "M_PRUNE": {
-                List<Integer> idx = indices(all, n -> n.kids.length >= 2);
+                if (contribution == null) {
+                    if (ctx == null || ctx.evaluation == null) return null;
+                    contribution = new PruneStudyR24(parent,ctx.evaluation);
+                }
+                List<Integer> idx = indices(all, n -> PruneStudyR24.firstValue(n) >= 0);
                 if (idx.isEmpty()) return null;
-                idx = profile.prioritize(all,idx);
-                int best = -1; double least = Double.POSITIVE_INFINITY; int kid = 0;
-                for (int i : idx) {
-                    for (int k = 0; k < all.get(i).kids.length && k < 2; k++) {
-                        // removing child k keeps the other child
-                        double inc = contribution == null ? r.nextDouble() : contribution.lossIncreaseWithout(parent.withAst(PolicyAstR27.replace(ast, i, all.get(i).kids[1 - k]), null), i);
-                        if (inc < least) { least = inc; best = i; kid = 1 - k; }
+                int best = -1;
+                double least = Double.POSITIVE_INFINITY;
+                PolicySpecR27 chosen = null;
+                for (int i : profile.prioritize(all,idx)) {
+                    PolicyAstR27.Node node = all.get(i);
+                    int start = PruneStudyR24.firstValue(node);
+                    for (int k = 1; k >= 0; k--) {
+                        PolicyAstR27.Node replacement = PolicyAstR27.replace(ast,i,node.kids[start + k]);
+                        PolicySpecR27 candidate = parent.withAst(replacement,m);
+                        if (!PruneStudyR24.legal(parent,candidate)) continue;
+                        double inc = contribution.lossIncreaseWithout(candidate,i);
+                        if (Double.isFinite(inc) && inc < least) {
+                            least = inc;
+                            best = i;
+                            chosen = candidate;
+                        }
                     }
                 }
-                // Only branches contributing < 1% (relative H_SELECT log-loss increase) are pruned.
-                if (best < 0 || (contribution != null && least >= 0.01)) return null;
-                return parent.withAst(PolicyAstR27.replace(ast, best, all.get(best).kids[kid]), m);
+                if (chosen == null || least >= 0.01) return null;
+                return contribution instanceof PruneStudyR24 ?
+                        ((PruneStudyR24)contribution).select(chosen,best) : chosen;
             }
             case "M_FAMILY": {
                 List<Integer> idx = indices(all, n -> n.leaf() && !n.op.equals("c"));
@@ -118,6 +131,15 @@ public final class MutationOpsR27 {
                 return parent.withSelector(pos, parent.rule, th, parent.rate, m);
             }
             case "M_UPDATER": {
+                if (SetIntersectionPolicyR30.exact(parent) || BranchUpdateR24.present(parent.ast)) return null;
+                // Multiplying a disabled learner by noise cannot turn it on. Reuse the
+                // ordinary birth range and classify this as an updater variant only.
+                if (parent.lr == 0) {
+                    double rate = IdeaFamilyR27.Grow.round(.002 + .03 * r.nextDouble());
+                    double decay = parent.forget > 0 ? parent.forget :
+                            IdeaFamilyR27.Grow.round(.002 + .02 * r.nextDouble());
+                    return parent.withUpdater(rate,decay,m);
+                }
                 double lr = IdeaFamilyR27.Grow.round(StatsR27.clamp(parent.lr * Math.exp(0.5 * r.gaussian()), 0, 0.2));
                 double fg = IdeaFamilyR27.Grow.round(StatsR27.clamp(parent.forget * Math.exp(0.5 * r.gaussian()), 0, 0.2));
                 return parent.withUpdater(lr, fg, m);
