@@ -110,7 +110,7 @@ public final class R343TypedRuleDonorAndroidTest {
     @Test public void resumeExactStagedDatasetAfterReopenR24()throws Exception{
         com.ethk3.novaonepro.Field173NativeEvidence.run(pinFlowR24(true));
     }
-    static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinFlowR24(boolean staged){
+    public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinFlowR24(boolean staged){
         return (app,checks)-> {
             DbStore store = new DbStore(app);
             try {
