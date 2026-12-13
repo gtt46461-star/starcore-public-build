@@ -516,6 +516,71 @@ public final class R26PublicationDeviceTest {
                 " next_positions=10 evidence=EXPOSED_HISTORY");
     }
 
+    /** This controlled shift produces a measured SELECT coverage shortfall.
+     * No failure row, proposal, lineage, counter or calendar is injected. */
+    @Test public void learnerOwnsOneStudyAcrossCampaignsR24()throws Exception{
+        try(Fixture f=new Fixture(0)){
+            serviceControlBacklogR24(f.store);
+            long opened=System.currentTimeMillis()-60000L*501;
+            List<Models.Draw> first=new ArrayList<>();
+            Random random=new Random(837);
+            for(int i=0;i<500;i++){
+                Models.Draw d=f.draw(i,opened+60000L*i);
+                for(int p=0;p<10;p++){
+                    int j=i<300?p:random.nextInt(p+1);
+                    d.numbers[p]=d.numbers[j];d.numbers[j]=p+1;
+                }
+                first.add(d);
+            }
+            assertEquals(500,f.store.saveDraws(first));
+            FoundryCampaignR26.Snapshot s=f.prefix(500);
+            byte[] frozen=s.encode();
+            String hash=PolicyIdentityR26.sha256(Base64.getEncoder().encodeToString(frozen));
+            String abi=ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256;
+            String id=HashingSU1.fields("R26_CAMPAIGN_V2",hash,abi);
+            ModelGenomeSU2 parent=FamilyRegistryR26.genome("F01").bindBirth(hash,s.through);
+            f.store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_CAMPAIGN",db->{
+                db.execSQL("INSERT INTO r26_foundry VALUES(?,?,?,?,'RUNNING',?,?,?)",
+                        new Object[]{id,hash,s.through,frozen,System.currentTimeMillis(),abi,s.ordinal[0]});
+                db.execSQL("INSERT INTO r26_candidate(campaign_id,policy_hash,canonical_text,operation) "
+                        +"VALUES(?,?,?,'REGISTERED_SEED')",new Object[]{id,parent.key(),parent.text()});
+                return 0;
+            });
+            RuntimeCoordinatorR26.Claim owner=f.claim;
+            int slices=0;
+            while(scalar(f.db,"SELECT count(*) FROM r26_foundry WHERE status='DONE'")==0&&slices++<501){
+                final RuntimeCoordinatorR26.Claim acquired=owner=controlOwnerR24(f,owner);
+                FoundryCampaignR26.step(f.store,()->acquired,f.budget());
+            }
+            assertEquals(1,scalar(f.db,"SELECT count(*) FROM r26_foundry WHERE status='DONE'"));
+            long acts=scalar(f.db,"SELECT val_n FROM r26_candidate");
+            assertTrue("F01 coverage "+acts,acts>0&&acts<30);
+            assertEquals(1,scalar(f.db,"SELECT count(*) FROM r24_dev_failure f JOIN r26_checkpoint_receipt r "
+                    +"ON f.checkpoint=r.checkpoint_hash AND f.policy=r.policy_hash WHERE n=500 AND acts="+acts));
+            assertEquals(1,scalar(f.db,"SELECT count(*) FROM r24_dev_study WHERE status='WAIT_INDEPENDENT_SELECT'"));
+            assertEquals(0,scalar(f.db,"SELECT count(*) FROM r31_hypothesis_binding"));
+            long revealed=scalar(f.db,"SELECT revealed FROM r24_dev_failure");
+            // This fixture represents new history by advancing monotonically
+            // in milliseconds. Wait for actual availability before import.
+            List<Models.Draw> next=new ArrayList<>();
+            for(int i=500;i<1000;i++)next.add(f.draw(i,revealed+1+(i-500)));
+            long due=next.get(499).fetchTime;
+            if(due>System.currentTimeMillis())android.os.SystemClock.sleep(Math.max(1,due-System.currentTimeMillis()));
+            assertEquals(500,f.store.saveDraws(next));
+            assertEquals(1000,FoundryCampaignR26.capture(f.store).draws.length);
+            final RuntimeCoordinatorR26.Claim acquired=controlOwnerR24(f,owner);
+            FoundryCampaignR26.step(f.store,()->acquired,f.budget());
+            assertEquals(1,scalar(f.db,"SELECT count(*) FROM r24_dev_study w JOIN r31_hypothesis_binding b"
+                    +" ON w.campaign=b.campaign_id AND w.child=b.child_policy AND w.control=b.control_policy "
+                    +"AND w.hypothesis=b.hypothesis_id WHERE w.status='BOUND' AND b.select_rows=400"));
+            assertEquals(2,scalar(f.db,"SELECT count(*) FROM r26_evolution WHERE instr(operation,'R24_DEV_STUDY')>0"));
+            assertEquals(0,scalar(f.db,"SELECT count(*) FROM r31_hypothesis_outcome"));
+            assertEquals(0,scalar(f.db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER));
+            System.out.println("R24_DEV_DUTY_OWNER F01 actions="+acts+"/200 slices="+slices+
+                    " bound=1 attempts=2 nextSelect=400 paired=0 researchOnly=true");
+        }
+    }
+
     public static void exerciseControlsR24(int size,List<String> families)throws Exception{
         try(Fixture f=new Fixture(size)){
             serviceControlBacklogR24(f.store);

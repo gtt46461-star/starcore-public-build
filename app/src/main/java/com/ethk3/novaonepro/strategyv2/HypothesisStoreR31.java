@@ -155,7 +155,8 @@ public final class HypothesisStoreR31 {
     }
     /** Birth, lineage, cursor and this registration share the original final publication transaction. */
     public static void registerWithinR31(SQLiteDatabase db,String campaign,String snapshot,int samples,String ordinalDigest,long through,String metadataText,long at){
-        writer(db);Map<String,Object> metadata=object(JsonR27.parse(metadataText));ResearchHypothesisR31.Hypothesis h=hypothesis(metadata);
+        writer(db);Map<String,Object> metadata=object(JsonR27.parse(metadataText));ResearchHypothesisR31.Hypothesis h=ResearchDutyR24.SCHEMA.equals(metadata.get("schema"))?
+                ResearchDutyR24.contract(db,metadata):hypothesis(metadata);
         if(!Objects.equals(snapshot,metadata.get("researchSnapshot"))||n(metadata,"sourceThrough")!=through||samples<64||samples>MAX_SAMPLES||ordinalDigest==null||!ordinalDigest.matches("[0-9a-f]{64}"))throw new IllegalStateException("R31_HYPOTHESIS_BIRTH_SOURCE");
         ResearchHypothesisR31.Registry registry=new ResearchHypothesisR31.Registry();registry.register(h);String dispatch=registry.dispatch(h);
         if(!dispatch.equals(metadata.get("dispatchR31"))||!h.json().equals(object(metadata.get("hypothesisR31"))))throw new IllegalStateException("R31_HYPOTHESIS_BIRTH_CONTRACT");
@@ -294,10 +295,14 @@ public final class HypothesisStoreR31 {
      * bindings remain protected debt. Resource wait removes only new failure
      * proposals; the foundry's original seeds/families continue unchanged. */
     public static boolean canAdmitResearchR31(SQLiteDatabase db,int sourceSamples){
+        return canAdmitResearchR31(db,sourceSamples,3);
+    }
+    static boolean canAdmitResearchR31(SQLiteDatabase db,int sourceSamples,int count){
+        if(count<=0||count>MAX_BINDINGS)return false;
         if(sourceSamples<64||sourceSamples>MAX_SAMPLES)return false;
         long used;try(Cursor c=db.rawQuery("SELECT logical_bytes FROM "+QUOTA+" WHERE singleton=1",null)){if(!c.moveToFirst())return false;used=c.getLong(0);}
         long debt;try(Cursor c=db.rawQuery("SELECT coalesce(sum(2*select_rows*1024+32768),0) FROM "+BIND+" b WHERE NOT EXISTS(SELECT 1 FROM "+OUT+" o WHERE o.campaign_id=b.campaign_id AND o.child_policy=b.child_policy)",null)){if(!c.moveToFirst())return false;debt=c.getLong(0);}
-        long next=3L*(3L*(sourceSamples-sourceSamples*3/5)*1024+131072);
+        long next=(long)count*(3L*(sourceSamples-sourceSamples*3/5)*1024+131072);
         return used<=268435456L-debt-next;
     }
     /** Next research allocation uses development credit only. Sparse families

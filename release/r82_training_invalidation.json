@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d80b14e8649104af51d4084f8229341df4d592cd02dd20401c066df1c4665882",
+      "after_sha256": "f4d99a14d0c92ba5f0f4b6a211c8c8904c310fe0f46541e6d932f388512893ae",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
       "reviewer": "Codex REV24"
     },
     {
@@ -4326,6 +4326,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "cc8e1314a673f0a1f2b0f9a9c95637e7fa88e841f4501610e05ddc2232b1217a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosticRouteR24.java",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "a311e12793640f5774d867848aae8c8b065afe1fcac54b1c1a867d54e0cdedd5",
       "before_role": "",
       "before_sha256": "",
@@ -4785,11 +4794,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e10077c0b3ccc6f44e12efbbb3c9a92806d861e62f47f4879d479c723703fc94",
+      "after_sha256": "91ffc1a7f2b538654420dd24f75740b94b249282cf94dc19699ac40040e6ae6c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
-      "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
       "reviewer": "Codex REV24"
     },
     {
@@ -4947,12 +4956,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9623b74d75cc34967595aa5dd3c2893a8d457a6a4338f7f650eb23974cf4253",
+      "after_sha256": "0e3b91a0955660eee716e9b6cadb68efb0e0f7d13e54874144366d6fe6dec2aa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HypothesisStoreR31.java",
-      "rationale": "在短事务内分页扫描四类旧资产，维护持久journal、UTF8计费、64行边界及完成后quota发布；journal畸形拒绝，断电后从已提交水位继续。 本次审阅不授予旧数值规则、历史证书或自然未来成绩继承；原R967/R82判定器与政策保持。",
-      "reviewer": "R32.4_SOURCE_AND_DOMAIN_REVIEW"
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5667,11 +5676,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "794061b8a9644bfd116eddc110b61a3093fa7f59d6e3a977cf58acc2374eda1a",
+      "after_sha256": "68375ebbfdfe58dc002a6bea839e6d1d6456ca82e573044ccefafc90e5db4df0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
       "reviewer": "Codex REV24"
     },
     {
@@ -6297,12 +6306,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0064b3989f2a5285737b0a4058983eac66a5571ca6abccec226af5c5dde70098",
+      "after_sha256": "f7bf811a38b5f438e8badc51bce49b14a3c7e7f708739dbfa970c33240768ba5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RepairDiagnosisR32.java",
-      "rationale": "Label old LIVE observations as historical un-rechecked and reference immutable original diagnosis values.",
-      "reviewer": "R34.1 B11 observed scope and compressed delivery round-trip review"
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -6468,21 +6477,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "02c696fda56a1639336ab7e44d7834e4165eb5f5ca60405f11a500145e3167cb",
+      "after_sha256": "309c286dbe216417e34282ca45d236194c7d364ea034bac5f0c41947ab24ecef",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportR29.java",
-      "rationale": "Show the optional fault input status in the same detail report source health map so it can be explained without aborting the user export. R344-045 computes separate status histograms from the exact 44 current metric IDs and carries the same layers through both report renderings. The existing bounded timeline rowset now discloses when source rows were omitted.",
-      "reviewer": "STARCORE B10 REV4"
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f19d00bb128706ed046b9fe10d5757590c0e4fc4fcb178d040d9ab0fc0bcf990",
+      "after_sha256": "e76f7348d94dc92fd4572cfdfefe663bf898b08fa4839751040f3879fc47efc8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportRepairCaseIndexR335.java",
-      "rationale": "R335 B07 精确源码复核：ReportRepairCaseIndexR335.java。从真实报告165行生成稳定caseKey与版本/水位/原件绑定occurrenceId；离线工具从实际报告精确提取案例，验证真实Git前后源码、工作时间顺序和POS/NEG/TRACE原始日志，保留两报告/案例/源码/原始日志完整副本并链接下份报告。各类工程与效果结论分列，未再执行的日志只作已附原件。；B01已接实际hot/cold原件读取、报告pin及FULL_RAW闭包；B07由delivery agent接ReportRepairCaseIndex/RepairDiagnosis/DiagnosisProof及B07/replay_r335真实同源码数值复演。遵循原rankK3DiagnosticActionsF06归一化入口，不放宽ranker guard。跨报告case/work/nextCase与数值反证产物由B07实际owner生成。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -6495,11 +6504,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7c199dfc20690fa55ae0ce7a3264fbdc02fd793975450dcf9769ecd90193c03e",
+      "after_sha256": "3fa6502d878a3ad6aa6351b600d6b7eac5cf5a8cf4c69a42011f5e743e9f9945",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
       "reviewer": "Codex REV24"
     },
     {
@@ -6609,6 +6618,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchDirectorPolicySU1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "19272648273d2f95680f91dc3d94e7941448d2d2a0f464b31088646d827b58be",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchDutyR24.java",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7862,7 +7880,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7a9f4b24df52a7e1af489d7acdf17099aa993f0a4d398106607c56ccc2193322",
+  "current_controlled_roles_sha256": "187016b7754d34d659b0c314790ed91b504b575c7e14cf3e9dbbe1d0ea2128c1",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11896,11 +11914,23 @@
       "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiagnosticRouteR24.java",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchDutyR24.java",
+      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8c9f4df744fd721bd1c68047a33843e4c027ea29c62207e75bd8f98a2879f042",
+  "reviewed_input_provenance_sha256": "66555fc2bba16404629676586eccdf115da7c1ef588b43b13632ee82c1ab77e7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

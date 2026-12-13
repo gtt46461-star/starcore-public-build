@@ -49,7 +49,7 @@ public final class ReportR29 {
         chapters.get(11).put("allMetricResults",input.metricResults);
         chapters.get(11).put("metricStatusLayersR344",metricStatusLayersR344(input.metricResults));
         chapters.get(11).put("objectIndex",input.data.get("objectIndex"));
-        Map<String,Object> repair = RepairDiagnosisR32.build(input.data.get("objectIndex"));
+        Map<String,Object> repair = RepairDiagnosisR32.build(input.data.get("objectIndex"),input.data.get("lifecycleEvidenceR31"));
         repair.put("operatingSummary", RepairDiagnosisR32.operatingSummaryR32(chapters));
         java.util.Map<String,Object> assessment=ReportAssessmentR33.evaluate(input.metricResults,input.errors);
         for(java.util.Map<String,Object> chapter:chapters){chapter.put("naturalQuality",((java.util.Map<?,?>)assessment.get("naturalQuality")).get("status"));chapter.put("physicalDevice",((java.util.Map<?,?>)assessment.get("physicalDevice")).get("status"));}

@@ -150,7 +150,10 @@ public final class FoundryCampaignR26 {
             String publicationId="FOUNDRY_BIRTH:"+id;ModelPublicationR31.Plan plan=ModelPublicationR31.existing(r,publicationId);
             try{if(plan==null){plan=new ModelPublicationR31.Plan(publicationId,"FOUNDRY_BIRTH",hash,snapshotGeneration,-1,System.currentTimeMillis());String raw=plan.rawPayload(frozen);
                 List<Long> selectOrdinals=new ArrayList<>();for(int sample=s.draws.length*3/5;sample<s.draws.length;sample++)selectOrdinals.add(s.ordinal[sample]);
-                plan.put("FOUNDRY_ROOT",id,id,hash,source,raw,"RUNNING",plan.now,numericalAbi,s.ordinal[0],frozen.length,s.draws.length,StatsR27.sha256(JsonR27.write(selectOrdinals)));
+                plan.put("FOUNDRY_ROOT",id,id,hash,source,raw,"RUNNING",plan.now,numericalAbi,s.ordinal[0],frozen.length,s.draws.length,StatsR27.sha256(JsonR27.write(selectOrdinals)),
+                        s.ordinal[s.draws.length*3/5],s.opened[s.draws.length*3/5]);
+                ResearchDutyR24.Study study=ResearchDutyR24.select(r,hash,s,numericalAbi,failureResearch);
+                if(study!=null){proposals.addAll(study.proposals);study.attach(plan);}
                 int index=0;for(StructuralProposalR26.Proposal proposal:proposals){ExecutionBudgetR26.poll();ModelGenomeSU2 g=proposal.genome;ModelStoreSU2.prepareIdentityR31(plan,g.text(),g.key());if(plan.item("CANDIDATE",g.key())==null)plan.put("CANDIDATE",g.key(),id,g.key(),g.text(),proposal.parent,proposal.operation);plan.put("ATTEMPT",id+":"+index,id+":"+(index++),id,g.key(),proposal.parent,proposal.operation,proposal.category,StructuralProposalR26.structure(g));}
                 for(RejectedSource rejected:rejectedSources) {
                     String rejection=id+":SOURCE:"+rejected.digest+":"+rejected.identity;
@@ -238,6 +241,7 @@ public final class FoundryCampaignR26 {
             TrainingStepStoreR26.record(db,trainingSteps,checkpointHash);
             if(hypothesisTracked)HypothesisStoreR31.recordSelectWithinR31(db,id,policy,snapshotHash,selectSamples);
             db.execSQL("INSERT INTO r26_checkpoint_receipt VALUES(?,?,?,?,?,?,'EXPOSED_HISTORY',?)",new Object[]{checkpointHash,policy,id,parent,after,stateHash,System.currentTimeMillis()});
+            if(after==snap.draws.length)ResearchDutyR24.capture(db,g,id,snapshotHash,snap.through,numericalAbi,after,fvn,checkpointHash);
             if(teacher!=null)teacher.seal(db,checkpointHash,after,System.currentTimeMillis());
             for(int sample=before;sample<after;sample++)try(Cursor event=db.rawQuery("SELECT event_id,payload FROM r26_feedback WHERE issue_ordinal=?",new String[]{String.valueOf(snap.ordinal[sample])})){if(event.moveToFirst()){
                 String[] payload=event.getString(1).split(",");if(payload.length!=11)throw new IllegalStateException("R26_EVENT_PAYLOAD");for(int p=0;p<10;p++)if(Integer.parseInt(payload[p+1])!=snap.draws[sample][p])throw new IllegalStateException("R26_EVENT_SOURCE_CHANGED");
@@ -268,6 +272,8 @@ public final class FoundryCampaignR26 {
             if(root.values.length>10&&root.values[9] instanceof Number)HypothesisStoreR31.registerWithinR31(db,campaign,(String)root.values[1],((Number)root.values[9]).intValue(),(String)root.values[10],((Number)root.values[2]).longValue(),(String)v[5],p.now);
             db.execSQL("INSERT OR IGNORE INTO r26_failure_research_cursor VALUES(?,'',-1,'','')",new Object[]{v[0]});db.execSQL("UPDATE r26_failure_research_cursor SET evidence_digest=?,window_end=?,campaign_id=?,proposal_json=? WHERE parent_policy=? AND evidence_digest=? AND window_end=?",new Object[]{v[3],v[4],campaign,v[5],v[0],v[1],v[2]});try(Cursor c=db.rawQuery("SELECT changes()",null)){if(!c.moveToFirst()||c.getInt(0)!=1)throw new IllegalStateException("R26_FAILURE_RESEARCH_STALE_CURSOR");}
         }
+        for(ModelPublicationR31.Item item:p.items.values())if(item.kind.equals("RESEARCH_DUTY"))
+            ResearchDutyR24.publish(db,p,root.values,item.values);
     }
     static void publishFinishPreparedR31(SQLiteDatabase db,ModelPublicationR31.Plan p){
         ModelPublicationR31.Item meta=null;for(ModelPublicationR31.Item item:p.items.values())if(item.kind.equals("FOUNDRY_FINISH"))meta=item;if(meta==null)throw new IllegalStateException("R31_FOUNDRY_FINISH_META");String campaign=(String)meta.values[0];

@@ -15,7 +15,11 @@ public final class ReportRepairCaseIndexR335 {
         }catch(java.security.NoSuchAlgorithmException impossible){throw new IllegalStateException(impossible);}
     }
     public static Map<String,Object> capture(List<? extends Map<?,?>> rows,Object commit,Object watermark){
-        if(rows==null||rows.size()>165)throw new IllegalArgumentException("R335_CASE_INDEX_BOUND");
+        return capture(rows,commit,watermark,RepairDiagnosisR32.registeredSizeR24(),null);
+    }
+    static Map<String,Object> capture(List<? extends Map<?,?>> rows,Object commit,Object watermark,int registered,
+                                     DiagnosticRouteR24 routes){
+        if(rows==null||rows.size()>registered)throw new IllegalArgumentException("R335_CASE_INDEX_BOUND");
         String source=text(commit),snapshot=text(watermark);List<Map<String,Object>> cases=new ArrayList<>();Set<String> seen=new HashSet<>();
         for(Map<?,?> row:rows){String group=text(row.get("group")),id=text(row.get("id"));
             if(group.isEmpty()||id.isEmpty()||!seen.add(group+"\0"+id))throw new IllegalArgumentException("R335_CASE_OBJECT_IDENTITY");
@@ -31,10 +35,12 @@ public final class ReportRepairCaseIndexR335 {
             item.put("rootCauseStatus",evidence.get("rootCauseStatus"));
             item.put("caseState",!source.matches("[0-9a-f]{40}")||snapshot.isEmpty()||!original.matches("[0-9a-f]{64}")?"EVIDENCE_MISSING":"OBSERVED_CASE_AWAITING_WORK_AND_REPLAY");
             item.put("engineeringStatus","NO_ENGINEERING_RECEIPT_ATTACHED");item.put("effectStatus","NO_NEW_INDEPENDENT_EFFECT_EVIDENCE");
+            if(routes!=null)item.putAll(routes.describe(row,evidence));
             item.put("mayAuthorizeReal",false);cases.add(Collections.unmodifiableMap(item));
         }
         Map<String,Object> out=new LinkedHashMap<>();out.put("schema","starcore.r335.repair-case-index.v1");out.put("sourceCommit",source);out.put("readWatermark",snapshot);
         out.put("cases",Collections.unmodifiableList(cases));out.put("count",cases.size());out.put("scope","ACTUAL_CAPTURE_CASE_IDENTITIES_ONLY; NO_AUTOMATIC_WORK_OR_CAUSAL_VERDICT");
+        if(routes!=null)out.put("needRoutingR24",routes.summary());
         return Collections.unmodifiableMap(out);
     }
 }

@@ -77,6 +77,10 @@ public final class SearchR24Host {
                     return true;
                 }
                 if(Boolean.getBoolean("r24.minimum")){minimum(app);return true;}
+                if(Boolean.getBoolean("r24.duty")){
+                    new com.ethk3.novaonepro.strategyv2.R26PublicationDeviceTest().learnerOwnsOneStudyAcrossCampaignsR24();
+                    return true;
+                }
                 java.util.List<String> families=new java.util.ArrayList<>(
                         com.ethk3.novaonepro.strategyv2.FamilyRegistryR26.ALL_FAMILIES_R31);
                 com.ethk3.novaonepro.strategyv2.R26PublicationDeviceTest.exerciseControlsR24(224,families);

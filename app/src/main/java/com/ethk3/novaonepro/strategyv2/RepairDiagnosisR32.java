@@ -216,12 +216,20 @@ public final class RepairDiagnosisR32 {
                 : id.startsWith("E") ? "ExpertProposalsR27：提案与下游出生的关联"
                 : "FoundryCampaignR26.step：当前家族训练、checkpoint和消费者";
     }
+    static int registeredSizeR24(){
+        int n=0;for(String group:GROUPS)n=Math.addExact(n,expectedIds(group).size());return n;
+    }
     public static Map<String,Object> build(Object index) {
+        return build(index,null);
+    }
+    static Map<String,Object> build(Object index,Object lifecycle) {
         Map<?,?> source = map(index);
         List<Map<String,Object>> rows = new ArrayList<>();
         List<String> gaps = new ArrayList<>();
+        int registered=0;
         for (String group : GROUPS) {
             Set<String> expected = expectedIds(group);
+            registered=Math.addExact(registered,expected.size());
             Map<?,?> section = map(source.get(group));
             Object raw = section.get("objects");
             List<?> objects = raw instanceof List ? (List<?>)raw : Collections.emptyList();
@@ -325,7 +333,8 @@ public final class RepairDiagnosisR32 {
         Map<String,Object> out = new LinkedHashMap<>();
         out.put("version","R32_CAPABILITY_DIAGNOSIS_V4"); out.put("sourceCommit",source.get("sourceCommit"));
         out.put("sourceSnapshot",source.get("sourceSnapshot")); out.put("rows",rows); out.put("coverageGaps",gaps);
-        out.put("improvementCasesR335",ReportRepairCaseIndexR335.capture(rows,source.get("sourceCommit"),source.get("sourceSnapshot")));
+        out.put("improvementCasesR335",ReportRepairCaseIndexR335.capture(rows,source.get("sourceCommit"),source.get("sourceSnapshot"),
+                registered,new DiagnosticRouteR24(map(map(map(lifecycle).get("developmentDutiesR24")).get("value")))));
         Map<?,?> needs=map(source.get("capabilityNeedDiagnosticsR335"));
         out.put("capabilityNeedDiagnosticsR335",needs);out.put("candidateCapabilityProposalsR33",needs.get("candidateCapabilityProposalsR33"));
         return out;
