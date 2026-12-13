@@ -24,6 +24,7 @@ final class ConfirmationQueueR24 {
         if(!db.inTransaction())throw new IllegalStateException("R24_REGISTRATION_SCHEMA_WRITER");
         for(String[] column:WAIT_COLUMNS) SchemaR27.column(db,TABLE,column[0],column[1]);
         db.execSQL(INDEX);
+        RegistrationProofR24.ensure(db);
     }
 
     static String dependency(ModelSurfaceProviderR30.FrozenModelRef model) {

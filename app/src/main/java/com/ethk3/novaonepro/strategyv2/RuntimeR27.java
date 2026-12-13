@@ -804,7 +804,11 @@ public final class RuntimeR27 implements AutoCloseable {
             if(abi==null||abi.isEmpty())return;
             try{
                 writer.commit("CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,abi,cap,model));
-                return;
+                // A terminal decline frees the head in this same bounded pass.
+                // An actual new enrollment is the only event that consumes a slot.
+                try(Cursor done=ro.rawQuery("SELECT registration_state FROM r30_frozen_confirm WHERE task_key=?",new String[]{task.key})){
+                    if(!done.moveToFirst()||"REGISTERED".equals(done.getString(0))||"PENDING".equals(done.getString(0)))return;
+                }
             }catch(IllegalStateException failure){
                 boolean waitForModel=false;
                 for(Throwable t=failure;t!=null&&t.getCause()!=t;t=t.getCause()){

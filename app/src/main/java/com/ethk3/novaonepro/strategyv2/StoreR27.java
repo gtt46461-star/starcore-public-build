@@ -247,10 +247,7 @@ public final class StoreR27 {
         long now = registrationClock.getAsLong();
         String latest = RuntimeR27.latestIssue(db);
         if (latest == null) throw new IllegalStateException("R29_REGISTRATION_REQUIRES_CALENDAR");
-        long firstOrdinal=TargetIssueResolver.sequenceOrdinalSU1(latest)+1;
-        long open=RuntimeR27.latestOpen(db);
-        if(open>0&&open<=now&&now>=open+60_000L-LiveShadowsR27.FREEZE_MARGIN_MS)
-            firstOrdinal+=1+(now-(open+60_000L-LiveShadowsR27.FREEZE_MARGIN_MS))/60_000L;
+        long firstOrdinal=registrationOrdinalR24(latest,RuntimeR27.latestOpen(db),now);
         db.execSQL("INSERT INTO r29_qual_calendar(experiment_id,first_ordinal,registered_at,origin) VALUES(?,?,?,'REGISTERED_BEFORE_FUTURE')",
                 new Object[] {id, firstOrdinal, now});
         double rate = SelectorPolicyR30.registeredRate(spec);
@@ -260,6 +257,13 @@ public final class StoreR27 {
         db.execSQL("INSERT OR IGNORE INTO r27_eprocess(policy_hash,global_index,alpha,log_e_up,log_e_down,n,acts,hits,sum_u,sum_u2,last_ordinal,state,target_rate,updated_at) VALUES(?,?,?,0,0,0,0,0,0,0,-1,?,?,?)",
                 new Object[] {id, index, s.alpha, SequentialQualificationR27.ACCUMULATING, rate, now});
         db.execSQL("UPDATE r27_policy SET state='LIVE',state_reason=?,updated_at=? WHERE policy_hash=?", new Object[] {reason, now, spec.policyHash()});
+    }
+
+    static long registrationOrdinalR24(String latest,long open,long now){
+        long first=TargetIssueResolver.sequenceOrdinalSU1(latest)+1;
+        if(open>0&&open<=now&&now>=open+60_000L-LiveShadowsR27.FREEZE_MARGIN_MS)
+            first+=1+(now-(open+60_000L-LiveShadowsR27.FREEZE_MARGIN_MS))/60_000L;
+        return first;
     }
 
     public static SequentialQualificationR27.State readEprocess(SQLiteDatabase db, String id) {

@@ -286,7 +286,25 @@ public final class FeatureCacheR27 implements AutoCloseable {
                     PermutationLearnerR24.Cut.FULL,scores,labels,to);
         }finally{state.lease.close();}
     }
-    private double[] leafOutputR31(int length,boolean unavailable){BuiltinTargetR31 target=BUILTIN_TARGET_R31.get();double[] values;if(target!=null&&target.owner==this&&!target.used){if(target.values.length!=length)throw new IllegalStateException("R31_BUILTIN_TARGET_LENGTH");target.used=true;values=target.values;}else values=new double[length];Arrays.fill(values,unavailable?Double.NaN:0.0);return values;}
+    private double[] leafOutputR31(int length,boolean unavailable){
+        BuiltinTargetR31 target=BUILTIN_TARGET_R31.get();
+        double[] values;
+        if(target!=null&&target.owner==this&&!target.used){
+            if(target.values.length!=length)throw new IllegalStateException("R31_BUILTIN_TARGET_LENGTH");
+            target.used=true;values=target.values;
+        }else{
+            values=new double[length];
+            if(!unavailable)return values; // a fresh primitive array is already +0.0
+        }
+        // Keep a pause boundary even in large, cold interpreter fills. The
+        // scratch vector stays private until the whole calculation succeeds.
+        double fill=unavailable?Double.NaN:0.0;
+        for(int offset=0;offset<length;offset+=1024){
+            CooperativeContinuationR26.poll();
+            Arrays.fill(values,offset,Math.min(length,offset+1024),fill);
+        }
+        return values;
+    }
     private double[] nan() {return leafOutputR31(t()*10,true);}
 
     double[] exactIntersection(int position,int shortWindow,int longWindow){

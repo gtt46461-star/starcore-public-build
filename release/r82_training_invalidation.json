@@ -4677,11 +4677,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0a76894d0854c4842e489d14ef01c5531c8348221367f034a23efcad3ef048d",
+      "after_sha256": "1e29df3aa327a3cbbcae88a90ec0774f0ede4ee6293fb96cc4aeb1e28fcb2fab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationQueueR24.java",
-      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
       "reviewer": "Codex REV24"
     },
     {
@@ -5415,11 +5415,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "842354a0d0e983a52d0852475d98eaa10970dfb86c7d22a7c7157dce5d70b5c5",
+      "after_sha256": "bb4724321b51a5b8d5355c08d68c16ecc9c4e3a9da1758b5e53b125ecfb9e222",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
+      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
       "reviewer": "Codex REV24"
     },
     {
@@ -5550,11 +5550,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4747db5ee42356799214b2b0cf95549a861ec436ba492a898449721d8a6ccb15",
+      "after_sha256": "f8bc882d8bfc930d54faadb0cd20ee56fa7bd857909db4cf9d2f0aeb5868ee86",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
       "reviewer": "Codex REV24"
     },
     {
@@ -7323,6 +7323,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "ce398baa9948e2572efd2f7be7d981b739ae4565229b565ede2235d9a96879e8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegistrationProofR24.java",
+      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "7d78ad68c0cb59cb02b80ea4fe37fa3ba70a622549b440900393d7d4163541ce",
       "before_role": "",
       "before_sha256": "",
@@ -8097,11 +8106,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4719712f5019d67404481581c8e4e99255baf76a260fd03570b4bf8ebd983909",
+      "after_sha256": "0ec5a5b4a5725483b1ecf61b94ab21bb2b54134884072e92a0f30f174fd245da",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
+      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
       "reviewer": "Codex REV24"
     },
     {
@@ -8439,11 +8448,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c94d52507b756ca50377c77469fae05476a431680a1bc338a546a6b2ecd67297",
+      "after_sha256": "90a853adcf3460c3352dd6182863c2161af6655aaa4be6312f74089394470079",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
+      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
       "reviewer": "Codex REV24"
     },
     {
@@ -9167,7 +9176,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f46b28ea63ff5b200292b831b5992da016549d546adfcb144bebcb5f3af15a44",
+  "current_controlled_roles_sha256": "fc4bdc3808acbc9a153e2e31671aac1a8077911ff805c25963f5dd3ab394d22f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13993,11 +14002,17 @@
       "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegistrationProofR24.java",
+      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "45a9c4f1506cd8ae9e243ad3a5acbb5f989fd6eb29e014221d8b2cd14dccd6f4",
+  "reviewed_input_provenance_sha256": "b5198865a451d307cd531d0c67821759fa789b00f9abfa2db68b3fc07821006a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

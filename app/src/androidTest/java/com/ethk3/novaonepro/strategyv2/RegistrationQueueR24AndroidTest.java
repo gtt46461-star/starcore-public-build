@@ -29,11 +29,14 @@ public final class RegistrationQueueR24AndroidTest {
     }
 
     private static FrozenConfirmationR30.Task pending(SQLiteDatabase db,boolean model,int window,int order) {
+        return pending(db,model,window,order,"queue input");
+    }
+    static FrozenConfirmationR30.Task pending(SQLiteDatabase db,boolean model,int window,int order,String data) {
         PolicyAstR27.Node term=model?PolicyAstR27.leaf("model_surface",1):PolicyAstR27.leaf("freq",1,window);
         PolicySpecR27 spec=new PolicySpecR27(PolicyAstR27.op("zscore",term),1,PolicySpecR27.Rule.ALWAYS,
                 0,1,1,false,0,0,new PolicySpecR27.Meta("I01","GENERATE",Collections.emptyList(),0,17,"queue"));
         FrozenConfirmationR30.Task t=FrozenConfirmationR30.Task.parse(JsonR27.write(map(
-                "dataset",sha256("queue input"),"sourceCommit",BuildConfig.SOURCE_COMMIT_R26,
+                "dataset",sha256(data),"sourceCommit",BuildConfig.SOURCE_COMMIT_R26,
                 "generation",order,"block",4,"from",0,"to",720,"frozenAt",BASE+order,
                 "champion",map("spec",spec.fullJson(),"tau",1.0,"kind","MAIN","seed",0L),
                 "selectionProcessR31",map("owner","fixture"),"researchSemanticHash",FrozenConfirmationR30.currentSemantics())));
@@ -114,6 +117,93 @@ public final class RegistrationQueueR24AndroidTest {
             assertEquals(1,count(db,TABLE+" WHERE registration_state='BLOCKED_PACKET_CHANGED'"));
             assertEquals(1,count(db,"r27_eprocess"));
             assertEquals(0,count(db,FutureModelRegistrationR34.TABLE));
+        }
+    }
+    @Test public void retiredExperimentCannotBePurchasedAgainAndNextHeadIsServed()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            create(db);migrate(db);
+            var first=pending(db,false,32,1,"dataset-a");run(db,3,null);
+            db.execSQL("UPDATE r27_live_shadow SET status='RETIRED_TO_ARCHIVE',reason='rule retirement'");
+            db.execSQL("UPDATE r27_eprocess SET state='NOT_BETTER'");
+            var duplicate=pending(db,false,32,2,"dataset-b");
+            var next=pending(db,false,64,3,"dataset-c");
+            assertEquals(first.champion.policyHash,duplicate.champion.policyHash);
+            assertNotEquals(first.key,duplicate.key);
+            run(db,3,null);
+            assertEquals("BLOCKED_RETIRED_EXPERIMENT",scalar(db,"SELECT registration_state FROM "+TABLE+" WHERE task_key='"+duplicate.key+"'"));
+            assertEquals(1,count(db,TABLE+" WHERE task_key='"+next.key+"' AND registered_at>0"));
+            assertEquals(2,count(db,"r27_eprocess"));
+            assertEquals(1,count(db,"r27_live_shadow WHERE status IN ('ACTIVE','ACTIVE_REPAIR1')"));
+            assertEquals(next.champion.policyHash,LiveShadowsR27.shadows(db,LiveShadowsR27.LIVE_STATES).get(0).id);
+            execute(db,"CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(first,ABI,3));
+            assertEquals(2,count(db,"r27_eprocess"));
+            assertEquals(1,count(db,"r27_live_shadow WHERE status='RETIRED_TO_ARCHIVE'"));
+        }
+    }
+    @Test public void laterPacketCannotInheritActiveEvidenceAndSealedSegmentRequiresNewIdentity()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            create(db);migrate(db);
+            var old=pending(db,false,32,1,"one");run(db,4,null);
+            String key=old.champion.policyHash;
+            String original=RegistrationProofR24.reopen(db,old,ABI);
+            assertNotNull(original);
+            var later=pending(db,false,32,2,"two");run(db,4,null);
+            assertEquals("COVERED_BY_ACTIVE_EXPERIMENT",scalar(db,"SELECT registration_state FROM "+TABLE+" WHERE task_key='"+later.key+"'"));
+            assertEquals(1,count(db,"r27_eprocess"));
+            assertNull(RegistrationProofR24.reopen(db,later,ABI));
+            db.execSQL("UPDATE r27_live_shadow SET status=?,updated_at=?",new Object[]{QualificationGapRepairR30R1.SEALED,BASE+4});
+            var stale=pending(db,false,32,3,"three");run(db,4,null);
+            assertEquals("BLOCKED_BEFORE_SEALED_SEGMENT",scalar(db,"SELECT registration_state FROM "+TABLE+" WHERE task_key='"+stale.key+"'"));
+            var current=pending(db,false,32,5,"four");run(db,4,null);
+            assertEquals(2,count(db,"r27_eprocess"));
+            String id=scalar(db,"SELECT registration_experiment_id FROM "+TABLE+" WHERE task_key='"+current.key+"'");
+            assertNotEquals(key,id);
+            assertEquals(StatsR27.sha256("R30_REPAIR_NEW_FUTURE_SEGMENT|"+key+"|"+current.key),id);
+            assertNotNull(RegistrationProofR24.reopen(db,current,ABI));
+            assertEquals(original,RegistrationProofR24.reopen(db,old,ABI));
+            assertEquals(2,count(db,"r29_qual_calendar"));
+        }
+    }
+    @Test public void restartAndChangedCalendarIndexTemperatureOrAbiCannotProduceAnotherReceipt()throws Exception{
+        java.io.File file=java.io.File.createTempFile("reg-original-","test.db");
+        try{
+            FrozenConfirmationR30.Task task;String digest;
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                create(db);migrate(db);task=pending(db,false,32,1);run(db,2,null);
+                digest=RegistrationProofR24.reopen(db,task,ABI);assertNotNull(digest);
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                assertEquals(digest,RegistrationProofR24.reopen(db,task,ABI));
+                assertNull(RegistrationProofR24.reopen(db,task,"changed"));
+                for(String sql:new String[]{"UPDATE r29_qual_calendar SET first_ordinal=first_ordinal+1",
+                        "UPDATE r27_eprocess SET global_index=global_index+4",
+                        "UPDATE r27_live_shadow SET semantic_abi='changed'",
+                        "UPDATE r27_live_shadow SET temperature=temperature+0.001",
+                        "UPDATE r30_frozen_confirm SET result_json='{}'",
+                        "UPDATE r30_frozen_confirm SET registration_experiment_id='other'"}){
+                    db.beginTransaction();
+                    try{
+                        db.execSQL(sql);
+                        assertNull(sql,RegistrationProofR24.reopen(db,task,ABI));
+                        assertEquals(Integer.valueOf(-1),FrozenConfirmationStoreR30.register(task,ABI,2).before.call(db));
+                    }finally{db.endTransaction();}
+                }
+                execute(db,"CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,ABI,2));
+                assertEquals(1,count(db,RegistrationProofR24.TABLE));
+                assertEquals(digest,RegistrationProofR24.reopen(db,task,ABI));
+            }
+        }finally{file.delete();}
+    }
+    @Test public void replacementOfOriginalModelPublicationIsNotAReplay()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            create(db);migrate(db);var model=publish(db,18);
+            var task=pending(db,true,0,1);run(db,1,model);assertNotNull(RegistrationProofR24.reopen(db,task,ABI));
+            var other=publish(db,22);
+            db.execSQL("UPDATE r31_atomnet_publication SET model_hash=?,weights_hash=? WHERE model_hash=?",
+                    new Object[]{other.modelHash,other.weightsHash,model.modelHash});
+            assertNull(RegistrationProofR24.reopen(db,task,ABI));
+            assertEquals(Integer.valueOf(-1),FrozenConfirmationStoreR30.register(task,ABI,1,other).before.call(db));
+            assertEquals(1,count(db,"r27_eprocess"));assertEquals(1,count(db,RegistrationProofR24.TABLE));
         }
     }
 }

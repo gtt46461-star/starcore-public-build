@@ -196,38 +196,48 @@ public final class FrozenConfirmationStoreR30 {
                         ||!task.champion.policyHash.equals(saved.getString(8))||!task.datasetHash.equals(saved.getString(9))
                         ||task.block!=saved.getLong(10)||task.generation!=saved.getInt(11)))return -1;
             }
-            if(registered>0)return 0; // Exactly the original registration; never allocate another global index on retry.
+            if(registered>0)return RegistrationProofR24.reopen(db,task,abi)==null?-1:0;
             if(!RuntimeR27.registrationSourceReady(db))throw new IllegalStateException("R24_CONFIRM_WAIT_CLOCK");
             if(!expectedModel.isEmpty()&&!expectedModel.equals(ConfirmationQueueR24.dependency(publishedModel)))
                 throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
-            String experiment=spec.policyHash();boolean exists=false;
-            try(Cursor current=db.rawQuery("SELECT status,updated_at,spec_json,temperature,semantic_abi FROM r27_live_shadow WHERE policy_hash=?",new String[]{experiment})){if(current.moveToFirst()){
-                if(!spec.fullJson().equals(current.getString(2))||Double.compare(task.champion.temperature,current.getDouble(3))!=0
-                        ||!abi.equals(current.getString(4))){
-                    db.execSQL("UPDATE r30_frozen_confirm SET registration_state='BLOCKED_EXPERIMENT_CHANGED'"
-                            +" WHERE task_key=? AND registered_at=0",new Object[]{task.key});
-                    return 0;
-                }
-                exists=true;if(QualificationGapRepairR30R1.SEALED.equals(current.getString(0))){if(task.frozenAt<=current.getLong(1))throw new IllegalStateException("R30_CONFIRM_NEW_PACKET_REQUIRED_AFTER_SEALED_SEGMENT");experiment=StatsR27.sha256("R30_REPAIR_NEW_FUTURE_SEGMENT|"+spec.policyHash()+"|"+task.key);exists=false;}}}
-            if(!exists)try(Cursor c=db.rawQuery("SELECT count(*) FROM r27_live_shadow WHERE status IN ('ACTIVE','ACTIVE_REPAIR1')",null)){if(c.moveToFirst()&&c.getLong(0)>=cap)throw new IllegalStateException("R30_CONFIRM_WAIT_SLOT");}
-            if(spec.ast.modelPositions!=0){
-                if(exists){
-                    if(!FutureModelRegistrationR34.fillBinding(db,experiment,new LinkedHashMap<>())){
-                        db.execSQL("UPDATE r30_frozen_confirm SET registration_state='BLOCKED_OLD_UNBOUND_EXPERIMENT' WHERE task_key=? AND registered_at=0",
-                            new Object[]{task.key});
+            String experiment=spec.policyHash();
+            try(Cursor current=db.rawQuery("SELECT status,updated_at,spec_json,temperature,semantic_abi FROM r27_live_shadow WHERE policy_hash=?",new String[]{experiment})){
+                if(current.moveToFirst()){
+                    String status=current.getString(0);
+                    if(!spec.fullJson().equals(current.getString(2))||Double.compare(task.champion.temperature,current.getDouble(3))!=0
+                            ||!abi.equals(current.getString(4))){
+                        RegistrationProofR24.decline(db,task.key,"BLOCKED_EXPERIMENT_CHANGED");return 0;
+                    }
+                    if(!QualificationGapRepairR30R1.SEALED.equals(status)){
+                        RegistrationProofR24.decline(db,task.key,RepairCompatibilityR30R1.active(status)
+                                ?"COVERED_BY_ACTIVE_EXPERIMENT":"BLOCKED_RETIRED_EXPERIMENT");
                         return 0;
                     }
-                }else if(!FutureModelRegistrationR34.register(db,experiment,publishedModel,System.currentTimeMillis())){
-                    throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
+                    if(task.frozenAt<=current.getLong(1)){
+                        RegistrationProofR24.decline(db,task.key,"BLOCKED_BEFORE_SEALED_SEGMENT");return 0;
+                    }
+                    experiment=StatsR27.sha256("R30_REPAIR_NEW_FUTURE_SEGMENT|"+spec.policyHash()+"|"+task.key);
                 }
             }
-            StoreR27.insertShadow(db,spec,task.champion.temperature,reason,abi,experiment,spec.policyHash());
+            if(RegistrationProofR24.occupied(db,experiment)){
+                RegistrationProofR24.decline(db,task.key,"BLOCKED_PREVIOUS_EXPOSURE");return 0;
+            }
+            try(Cursor c=db.rawQuery("SELECT count(*) FROM r27_live_shadow WHERE status IN ('ACTIVE','ACTIVE_REPAIR1')",null)){
+                if(c.moveToFirst()&&c.getLong(0)>=cap)throw new IllegalStateException("R30_CONFIRM_WAIT_SLOT");
+            }
+            long now=System.currentTimeMillis();String head=RuntimeR27.latestIssue(db);long open=RuntimeR27.latestOpen(db);
+            if(spec.ast.modelPositions!=0&&!FutureModelRegistrationR34.register(db,experiment,publishedModel,now))
+                throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
+            StoreR27.insertShadow(db,spec,task.champion.temperature,reason,abi,experiment,spec.policyHash(),()->now);
+            if(RegistrationProofR24.verify(db,task,abi,experiment,head,open,now,true)==null)
+                throw new IllegalStateException("R24_REGISTRATION_ORIGINAL_REQUIRED");
             db.execSQL("UPDATE r30_frozen_confirm SET registered_at=?,registration_state='REGISTERED',"
                     +"registration_experiment_id=?,registration_after=0 WHERE task_key=? AND registered_at=0 AND registration_state='PENDING'",
-                    new Object[]{System.currentTimeMillis(),experiment,task.key});
+                    new Object[]{now,experiment,task.key});
             try(Cursor changed=db.rawQuery("SELECT changes()",null)){
                 if(!changed.moveToFirst()||changed.getInt(0)!=1)throw new IllegalStateException("R24_CONFIRM_REGISTRATION_CAS");
             }
+            if(RegistrationProofR24.reopen(db,task,abi)==null)throw new IllegalStateException("R24_REGISTRATION_READBACK_FAILED");
             return 0;
         });
         return batch;

@@ -99,7 +99,7 @@ public final class R343TypedRuleDonorAndroidTest {
 
     private static final String DATASET_TASK = "r27-replay-dataset";
     private static final String EVOLUTION_TASK = "r27-evolution";
-    private static final String TEST_OWNER = "B05-original-input-owner";
+    static final String TEST_OWNER = "B05-original-input-owner";
 
     @Test public void exactPinReopensAndGenerationContinuesOnTheOriginalInput() throws Exception {
         com.ethk3.novaonepro.Field173NativeEvidence.run(pinReopenR24());
@@ -879,7 +879,7 @@ public final class R343TypedRuleDonorAndroidTest {
         return history;
     }
 
-    private static RuntimeCoordinatorR26.Claim claim(DbStore store,String task){
+    static RuntimeCoordinatorR26.Claim claim(DbStore store,String task){
         return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(RuntimeCoordinatorR26.controlContextR31("R344_B05_CASE_CLAIM"),db->{
             String boot=IssueTimelineWriterR30.bootId();
             db.execSQL("INSERT OR IGNORE INTO r26_session(session_id,user_enabled,boot_id,state,heartbeat,actual_progress) VALUES(?,1,?,'RUNNING',?,0)",
