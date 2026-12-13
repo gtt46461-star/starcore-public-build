@@ -1860,11 +1860,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e0f87ce11fa0c03008dcd7a4592ca661645487f9f33ce95f16133297ab4cb0ec",
+      "after_sha256": "a9c1271f5cfe19e883214f24c93b0bf97c96a605936c4fe4753d62d7ff118efd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -3606,11 +3606,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5366935203724d6414b39ea7ce6e37f377264a7bf8b1e39169256b6d905f2bc0",
+      "after_sha256": "2b4d652c5e8a23ed05046048910db6a188c59703f8544e7b704831041eab9682",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActLedgerR24.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -5109,11 +5109,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "be3482a602ca86577339bff0a124abb7c75021988c114b6116dfa43617574443",
+      "after_sha256": "842354a0d0e983a52d0852475d98eaa10970dfb86c7d22a7c7157dce5d70b5c5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -5204,6 +5204,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
       "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a7f62b22d85ff89cff58b338fcd6f53d92c855c67b2e6be2b0e48c3f70b60146",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenActR24.java",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -5325,20 +5334,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f6593aa4d194cfd5d47ab39c503507a5187e8df415268f0906de48fe18366767",
+      "after_sha256": "8e116d899b1c04eea21912e1074fade9b004a7f8778ee45281b0a798428ec588",
       "before_role": "",
       "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantR24.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantProducerR24.java",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d4a315b10728d3949a34954c58dd08fe430c7192c68fc0707a49a6ebcd86bb4",
+      "after_sha256": "e7eaa23721672788403141245769b78e769efeab865e2fb6550a068d0c305c12",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantR24.java",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b084538247312f5c9ecab53ba4ed6ad00b13d696cd1e94cd6cb33e2ffe495c31",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantWindowR24.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -7233,11 +7251,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bea7eeee6d5b02062ae6b20bbc946e426eb69a636f56c1741ae9baaee4a33662",
+      "after_sha256": "3e8d5d52dd5559f8dbaddf808478f26371dcacaa64b871ff54dcf1423bb86ad6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -7314,11 +7332,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8bb87ade2fa515cc7e68672ed562881e1763a3ed8864f9a7bacb5c46700b3699",
+      "after_sha256": "762d221a863e27888a44e9b5d1ba69d3d9410334d984f73bf1950c1f3beef0c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -7395,11 +7413,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7f7484f1627929cb69ddda910f36606607d2ae3bf76ba1912c741ccde44c264",
+      "after_sha256": "4e7693d3f29b28670f7bf75306801af8fed4a174807a6eed8032295ecd0de976",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -7494,11 +7512,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "99b4b19c43e97e57f77995b2bf48fd4834d7d758c9380581cbcd0fe2514e0e37",
+      "after_sha256": "1f819790bc4cd23439ccb472d0ce0574edcf00cb78affd62c95f9b7028e07556",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24"
     },
     {
@@ -8609,7 +8627,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "2be09e72bdc38ea1114a75a8cabf0b32225d3647b607689aeabab865ca7e0722",
+  "current_controlled_roles_sha256": "a91da94930c008871b8b168d774f55e24b1c0a5d148324f1aa4f6071dd6a0e6d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13075,11 +13093,23 @@
       "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenActR24.java",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantProducerR24.java",
+      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "690b179de6f743aefe7710ed596907ec3eeee367605e60cd539a4b1fa45ef708",
+  "reviewed_input_provenance_sha256": "ca2804bf6c789e65560a5d278abfac1b21b6193932d0f2e32f0b155993333531",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

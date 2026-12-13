@@ -77,6 +77,7 @@ public final class ResearchObservatoryR30R1 {
    if(first==null)return blocked(f,"ORIGINAL_SELECT_STUDENT_REQUIRED");
    ReplayEvaluatorR27.Trace trace=FusionStudyR30R1.trace(first,c);
    ActLedgerR24.attach(f,ActLedgerR24.create(first,c,trace,revision));
+   FrozenActR24.attach(f,first,c,trace);
    return f;
   }
   if(view.equals("R15")){

@@ -82,6 +82,9 @@ final class GrantWindowR24 {
                 Row r=rows.get(c.getLong(3)+"/"+c.getLong(4));
                 if(r==null||r.units<1||c.isNull(10)||c.isNull(11)){unlinked++;continue;}
                 String key=c.getString(0);
+                if(!"r27-evolution".equals(g.task)&&!GrantProducerR24.original(db,g,key,c.getInt(2),r.fence,r.seq)){
+                    unlinked++;continue;
+                }
                 if(!children.add(key)){ambiguous++;continue;}
                 if(c.getInt(5)!=0)mixed++;
                 boolean fit=!c.isNull(9)&&c.getLong(9)>=c.getLong(6)&&!c.isNull(7)&&c.getLong(7)<c.getLong(8);

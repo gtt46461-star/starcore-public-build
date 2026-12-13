@@ -15,18 +15,37 @@ import static com.ethk3.novaonepro.strategyv2.MatrixContractR24.*;
  * digest. Only ACT bins may propose a parameter change.
  */
 final class ActLedgerR24 {
-    static final String KEY="actCalibrationR24",ABI="ORIGINAL_SELECT_K3_ACT_BE18_V1";
+    static final String KEY="actCalibrationR24",ABI="ORIGINAL_SELECT_K3_ACT_BE18_V2";
     static final int WIDTH=18,MAX=5000;
     private ActLedgerR24(){}
     private static final class Bins {
         final long[] n=new long[10],hits=new long[10];
         final double[] sum=new double[10],sq=new double[10];
+        final List<List<Long>> ordinals=new ArrayList<>(10);
+        Bins(){for(int i=0;i<10;i++)ordinals.add(new ArrayList<>());}
         int skip,pass,act;
-        void add(int code,double p){
+        void add(long target,int code,double p){
             if(code==0){skip++;return;}
             if((code/1000&1)==0){pass++;return;}
             int y=code/2000,i=Math.min(9,(int)(p*10));
+            ordinals.get(i).add(target);
             n[i]++;hits[i]+=y;sum[i]+=p;sq[i]+=(p-y)*(p-y);act++;
+        }
+        Map<String,Object> losses(long first,long last){
+            long opportunities=Math.addExact(last-first,1);
+            check(opportunities>=act+pass+skip,"ACT_CALENDAR_SUPPORT");
+            double absolute=0,loss=0,base=0;
+            for(int i=0;i<10;i++){
+                absolute+=Math.abs(sum[i]-hits[i]);loss+=sq[i];
+                base+=hits[i]*.49+(n[i]-hits[i])*.09;
+            }
+            Map<String,Object> m=new LinkedHashMap<>();
+            m.put("opportunities",opportunities);m.put("calendarGaps",opportunities-act-pass-skip);
+            m.put("missing",opportunities-act-pass);m.put("coverage",(double)act/opportunities);
+            m.put("baseline",.30);
+            m.put("ece",act==0?null:absolute/act);m.put("binaryBrier",act==0?null:loss/act);
+            m.put("matchedBaselineBrier",act==0?null:base/act);m.put("bss",base>0?1-loss/base:null);
+            return m;
         }
         List<Map<String,Object>> points(){
             List<Map<String,Object>> rows=new ArrayList<>();
@@ -38,6 +57,8 @@ final class ActLedgerR24 {
                 row.put("binaryBrier",n[i]==0?null:sq[i]/n[i]);
                 row.put("supported",n[i]>=20);
                 row.put("hitCount",hits[i]);
+                row.put("originalActOrdinals",ordinals.get(i));
+                row.put("matchedBaselineSum",hits[i]*.49+(n[i]-hits[i])*.09);
                 row.put("probabilitySum",sum[i]);
                 row.put("squaredErrorSum",sq[i]);
                 rows.add(row);
@@ -82,7 +103,7 @@ final class ActLedgerR24 {
                     digest.update(s.probabilityHash.getBytes(StandardCharsets.US_ASCII));
                 }
             }else check(!tr.act[t],"ACT_SKIP");
-            bins.add(code,p);
+            bins.add(ctx.data.ordinals[t],code,p);
             rows.putLong(ctx.data.ordinals[t]).putShort((short)code).putDouble(p);
         }
         Map<String,Object> m=new LinkedHashMap<>();
@@ -93,7 +114,8 @@ final class ActLedgerR24 {
         m.put("fromOrdinal",ctx.data.ordinals[from]);m.put("throughOrdinal",ctx.data.ordinals[to-1]);
         m.put("calendarRows",n);m.put("missingCount",bins.skip);m.put("declaredPassCount",bins.pass);
         m.put("eligiblePredeclaredActs",bins.act);m.put("futureLabelsUsed",0);
-        m.put("fitStatus","NO_FIT_IN_THIS_DIAGNOSTIC");m.put("points",bins.points());
+        m.put("selectLosses",bins.losses(ctx.data.ordinals[from],ctx.data.ordinals[to-1]));
+        m.put("fitStatus","ORIGINAL_FROZEN_RAW_EVENT");m.put("points",bins.points());
         m.put("orderedSlots",RecoverySourceR24.hex(rows.array()));
         m.put("actEventHash",StatsR27.sha256(JsonR27.write(m)));
         return m;
@@ -101,14 +123,14 @@ final class ActLedgerR24 {
 
     static void attach(Map<String,Object> f,Map<String,Object> m){
         for(String key:new String[]{"position","parentHash","modelTraceHash","event","eligiblePredeclaredActs","futureLabelsUsed",
-                "fitStatus","points","actEventHash","missingCount","declaredPassCount","calendarRows"})f.put(key,m.get(key));
+                "fitStatus","selectLosses","points","actEventHash","missingCount","declaredPassCount","calendarRows"})f.put(key,m.get(key));
         f.put(KEY,m);
     }
     static void requireChart(Map<?,?> chart,EvalContextR27 ctx,long rev,String commit){
         Map<?,?> m=map(chart.get(KEY));
         require(m,ctx.data.datasetHash,hash(chart.get("parentHash")),rev,commit,ctx);
         for(String key:new String[]{"viewId","role","datasetHash","fromOrdinal","throughOrdinal","position","parentHash","modelTraceHash",
-                "event","eligiblePredeclaredActs","futureLabelsUsed","fitStatus","points","actEventHash",
+                "event","eligiblePredeclaredActs","futureLabelsUsed","fitStatus","selectLosses","points","actEventHash",
                 "declaredPassCount","missingCount","calendarRows"})equal(m.get(key),chart.get(key),"ACT_CHART_"+key);
     }
     static void require(Map<?,?> m,String dataset,String parent,long revision,String source,EvalContextR27 ctx){
@@ -158,11 +180,12 @@ final class ActLedgerR24 {
                     check(code/2000==(actual==a||actual==b||actual==c?1:0),"ACT_LABEL");
                 }
             }
-            bins.add(code,p);
+            bins.add(ordinal,code,p);
         }
         check(prior==number(m.get("throughOrdinal"))&&bins.act==number(m.get("eligiblePredeclaredActs"))
                 &&bins.pass==number(m.get("declaredPassCount"))&&bins.skip==number(m.get("missingCount")),"ACT_N");
         equal(JsonR27.write(bins.points()),JsonR27.write(m.get("points")),"ACT_BINS");
+        equal(JsonR27.write(bins.losses(number(m.get("fromOrdinal")),prior)),JsonR27.write(m.get("selectLosses")),"ACT_LOSSES");
     }
 
     static final class Decision {

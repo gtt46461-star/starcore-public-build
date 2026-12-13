@@ -504,24 +504,95 @@ public final class FeatureCacheR27 implements AutoCloseable {
     /** knn(W,k): next-number distribution at tp after the k most similar past windows of length W (Hamming at tp),
      * searched over at most the 1000 previous rows. NaN when the current W-window crosses a gap. */
     double[] knn(int tp, int w, int k) {
-        int n = t(); double[] v = nan(); int col = tp - 1;
-        for (int t = w; t < n; t++) {
+        int n=t(),col=tp-1;
+        double[] v=nan();
+        if(w>=n)return v;
+        if(w>=1&&w<=7)return nearestWordR24(v,col,w,k);
+        // For a fixed lag, moving both windows one row forward replaces
+        // exactly one comparison. Build partial distances as soon as a
+        // segment begins. No candidate can cross a reset or include t.
+        int[] distance=new int[1001],next=new int[1001],first=new int[w+1];
+        double[] h=new double[10];
+        for(int t=0;t<n;t++){
             CooperativeContinuationR26.poll();
-            if (!data.causal.consecutive(t, w)) continue;
-            int from = Math.max(t-data.causal.depth(t)+w, t - 1000);
-            int[] dist = new int[Math.max(0, t - from)]; int[] at = new int[dist.length]; int m = 0;
-            for (int s = from; s < t; s++) {
-                if((s&31)==0)CooperativeContinuationR26.poll();
-                if (!data.causal.consecutive(s, w)) continue;
-                int d = 0; for (int j = 1; j <= w; j++) if (data.draws[s - j][col] != data.draws[t - j][col]) d++;
-                dist[m] = d; at[m] = s; m++;
+            int depth=data.causal.depth(t);
+            if(depth==0){Arrays.fill(distance,0);continue;}
+            Arrays.fill(first,0);
+            int max=Math.min(1000,depth);
+            int incoming=data.draws[t-1][col];
+            int outgoing=depth>w?data.draws[t-w-1][col]:0;
+            for(int lag=max;lag>=1;lag--){
+                if((lag&31)==0)CooperativeContinuationR26.poll();
+                int history=depth-lag;
+                if(history==0)distance[lag]=0;
+                else if(w>0){
+                    int end=t-lag-1;
+                    if(data.draws[end][col]!=incoming)distance[lag]++;
+                    if(history>w&&data.draws[end-w][col]!=outgoing)distance[lag]--;
+                }
+                if(history<w)continue;
+                // Insert oldest first so ties are traversed newest first.
+                int d=distance[lag];
+                next[lag]=first[d];first[d]=lag;
             }
-            if (m == 0) continue;
-            double[] h = new double[10]; Arrays.fill(h, 0.5); double tot = 5;
-            // partial selection by distance, then by recency (deterministic)
-            for (int d = 0; d <= w && tot - 5 < k; d++)
-                for (int i = m - 1; i >= 0 && tot - 5 < k; i--) if (dist[i] == d) { h[data.draws[at[i]][col] - 1]++; tot++; }
-            for (int j = 0; j < 10; j++) v[t * 10 + j] = h[j] / tot;
+            if(depth<=w)continue;
+            Arrays.fill(h,.5);
+            int selected=0;
+            for(int d=0;d<=w&&selected<k;d++){
+                for(int lag=first[d];lag!=0&&selected<k;lag=next[lag]){
+                    h[data.draws[t-lag][col]-1]++;selected++;
+                }
+            }
+            for(int i=0;i<10;i++)v[t*10+i]=h[i]/(5.0+selected);
+        }
+        return v;
+    }
+
+    /** All registered widths fit three exact bits per distance. Each
+     * machine word scores 64 historical targets at once. The circular
+     * bitmap contains only observed rows strictly before t. Its 32-word
+     * capacity covers 1,000 targets, lag, and both partial end words. */
+    private double[] nearestWordR24(double[] v,int col,int w,int k){
+        final int[][] draws=data.draws;
+        long[][] seen=new long[10][32];
+        long[] low=new long[32],mid=new long[32],high=new long[32];
+        double[] h=new double[10];
+        for(int t=1;t<data.size();t++){
+            CooperativeContinuationR26.poll();
+            int previous=t-1,reuse=(previous>>>6)&31;
+            if((previous&63)==0)for(long[] history:seen)history[reuse]=0;
+            int digit=draws[previous][col]-1;
+            if(digit>=0&&digit<10)seen[digit][reuse]|=1L<<(previous&63);
+            int start=Math.max(t-data.causal.depth(t)+w,t-1000);
+            if(start>=t)continue;
+            int oldest=start>>>6,newest=previous>>>6;
+            for(int word=newest;word>=oldest;word--){
+                long one=0,two=0,four=0;
+                for(int lag=1;lag<=w;lag++){
+                    // At bit s we need the observation ending at s-lag.
+                    long[] history=seen[draws[t-lag][col]-1];
+                    long same=history[word&31]<<lag|history[(word-1)&31]>>>(64-lag);
+                    long carry=one&same;one^=same;four^=two&carry;two^=carry;
+                }
+                low[word&31]=one;mid[word&31]=two;high[word&31]=four;
+            }
+            Arrays.fill(h,.5);
+            int selected=0;
+            for(int matches=w;matches>=0&&selected<k;matches--){
+                for(int word=newest;word>=oldest&&selected<k;word--){
+                    int i=word&31;
+                    long bucket=((matches&1)==0?~low[i]:low[i])&((matches&2)==0?~mid[i]:mid[i])
+                            &((matches&4)==0?~high[i]:high[i]);
+                    if(word==newest)bucket&=-1L>>>(63-(previous&63));
+                    if(word==oldest)bucket&=-1L<<(start&63);
+                    while(bucket!=0&&selected<k){
+                        int bit=63-Long.numberOfLeadingZeros(bucket);
+                        h[draws[(word<<6)+bit][col]-1]++;selected++;
+                        bucket^=1L<<bit;
+                    }
+                }
+            }
+            for(int i=0;i<10;i++)v[t*10+i]=h[i]/(5.0+selected);
         }
         return v;
     }

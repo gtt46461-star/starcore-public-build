@@ -16,7 +16,7 @@ import static com.ethk3.novaonepro.strategyv2.LagBirthR24AndroidTest.single;
 @RunWith(AndroidJUnit4.class)
 public class PruneLinkR24AndroidTest {
     static final String OWNER="CONTROLLED_R06_SELECT";
-    private static PolicySpecR27 parent(){
+    static PolicySpecR27 parent(){
         Node n=op("mix",.1,op("zscore",leaf("cross",2,1)),op("zscore",leaf("freq",7,32)));
         return new PolicySpecR27(n,1,PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,
                 IdeaFamilyR27.meta("I09","TEST",1,1,"controlled harm"));

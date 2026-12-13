@@ -14,12 +14,15 @@ import static com.ethk3.novaonepro.strategyv2.ResearchObservatoryR30R1.*;
 
 @RunWith(AndroidJUnit4.class)
 public class GrantR24AndroidTest {
-    static final String SESSION="controlled-session-A",TASK="r27-evolution",LOW="r27-evidence";
+    static final String SESSION="controlled-session-A",TASK="r27-evolution",LOW="r27-study-r1";
     static ReplayDatasetR27 schema(SQLiteDatabase db)throws Exception{
         return schema(db,false);
     }
     static ReplayDatasetR27 schema(SQLiteDatabase db,boolean planted)throws Exception{
-        ReplayDatasetR27 data=PinColdR24AndroidTest.create(db,2100,false,planted);
+        return schema(db,planted,2100);
+    }
+    static ReplayDatasetR27 schema(SQLiteDatabase db,boolean planted,int n)throws Exception{
+        ReplayDatasetR27 data=PinColdR24AndroidTest.create(db,n,false,planted);
         FailureEditR24AndroidTest.ResearchEvolutionStoreFixture.schema(db);
         for(String sql:SchemaR27.DDL)db.execSQL(sql);
         for(String sql:RuntimeSchemaR26.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_session("))db.execSQL(sql);

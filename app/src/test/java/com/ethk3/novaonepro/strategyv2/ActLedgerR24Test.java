@@ -12,7 +12,7 @@ public class ActLedgerR24Test {
         return new PolicySpecR27(root,1,PolicySpecR27.Rule.MARGIN,.24,1,1,false,0,0,
                 IdeaFamilyR27.meta("I13","CONTROL",0,2,"TEST"));
     }
-    private static ReplayEvaluatorR27.Trace trace(EvalContextR27 c,int actions){
+    static ReplayEvaluatorR27.Trace trace(EvalContextR27 c,int actions){
         assertEquals(256,c.split.selectSize());
         ReplayEvaluatorR27.Trace t=new ReplayEvaluatorR27.Trace(c.data.size(),c.split.trainFrom,c.split.selectTo,1,1,true);
         for(int i=0;i<256;i++){

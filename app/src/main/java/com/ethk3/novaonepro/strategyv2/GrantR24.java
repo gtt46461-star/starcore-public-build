@@ -9,7 +9,7 @@ import static com.ethk3.novaonepro.strategyv2.ResearchPoolR27.ResourceBudget;
 /** R16 and the resource tensor have distinct producers. Only a committed
  * allocation can change a worker's quantum. Protection is evaluated later. */
 public final class GrantR24 {
-    public static final String STEP="R24_RESOURCE_GRANT_2";
+    public static final String STEP="R24_RESOURCE_GRANT_3";
     static final String MATRIX="MATRIX:RESOURCE_EFFICIENCY",CHART="R16";
     static final String TABLE="r24_resource_grant",EXEC="r24_resource_execution",CHILD="r24_resource_birth";
     static final int DEFAULT=200,PRESSURE=100;
@@ -32,7 +32,7 @@ public final class GrantR24 {
         "PRIMARY KEY(child,dataset,generation),FOREIGN KEY(grant_id) REFERENCES "+TABLE+"(id)) WITHOUT ROWID",
         "CREATE INDEX IF NOT EXISTS r24_grant_children ON "+CHILD+"(grant_id,fence,seq)"
     };
-    public static void install(SQLiteDatabase db){for(String sql:DDL)db.execSQL(sql);GrantPacketR24.install(db);}
+    public static void install(SQLiteDatabase db){for(String sql:DDL)db.execSQL(sql);GrantPacketR24.install(db);GrantProducerR24.install(db);}
     static boolean source(String view){return CHART.equals(view)||MATRIX.equals(view);}
     static String hash(String raw){return StatsR27.sha256(raw);}
     static String hash(Object... values){return hash(JsonR27.write(Arrays.asList(values)));}

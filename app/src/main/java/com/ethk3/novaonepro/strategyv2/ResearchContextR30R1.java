@@ -131,6 +131,7 @@ public final class ResearchContextR30R1 {
           ||rows.getLong(5)<=0||rows.getLong(5)>preparedAtR24)
        throw new IllegalArgumentException("ACT_WRONG_WINDOW");
       ActLedgerR24.requireChart(frame,context,revision,BuildConfig.SOURCE_COMMIT_R26);
+      FrozenActR24.reopen(frame,context,revision);
       MatrixContractR24.equal(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R13|"+revision+'|'+rows.getString(4)+'|'+BuildConfig.SOURCE_COMMIT_R26),
               run,"ACT_ORIGINAL_RUN");
      }

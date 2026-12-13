@@ -145,6 +145,9 @@ final class ResearchWorkbenchRepositoryR30R1 {
         }
     }
 
+    private static String calibrationTextR24(Object n){
+        return n instanceof Number?String.format(java.util.Locale.ROOT,"%.5f",((Number)n).doubleValue()):"不可算";
+    }
     static Panel originalPanel(ResearchGraphSpecsR30R1.Spec s,Map<String,Object> frame){
         String role="R16".equals(s.id)?"任务与实测资源":"R09".equals(s.id)?"专家处方核对":"R11".equals(s.id)?"历史确认":"R14".equals(s.id)?"模型观察":"授权交易核对";
         String table="R16".equals(s.id)?"r24_resource_grant / r24_resource_execution / r24_resource_birth":"R09".equals(s.id)?"r27_expert_proposal / r24_expert_gate / r27_lineage":"R11".equals(s.id)?"r30_frozen_confirm / r30_confirm_trace":
@@ -218,6 +221,17 @@ final class ResearchWorkbenchRepositoryR30R1 {
         if(f.get("modelReplayPerformance")!=null)note+="\n模型前后版本配对："+JsonR27.write(f.get("modelReplayPerformance"));String status=f.get("status") instanceof String?(String)f.get("status"):any?"MEASURED_RESEARCH_ONLY":"INSUFFICIENT";if(!any&&!Boolean.TRUE.equals(f.get("formalReadOnly"))&&!"BLOCKED_DEPENDENCY".equals(status))status="INSUFFICIENT";note+="\n当前产物："+status+(f.get("reason")==null?"":"；"+f.get("reason"))+"\n分析角色不是质量证书；负值和区间跨零如实保留。";if("R09".equals(s.id)&&f.containsKey("proposalsOnPage"))
             note+="\n原始处方共 "+f.get("recordedExpertProposals")+" 份，本页已核对 "+f.get("proposalsOnPage")+
                     " 份，同目标配对 "+points.size()+" 组。未执行和被拒处方可在原件中查看。";
+        if("R13".equals(s.id)&&f.get("selectLosses") instanceof Map&&f.get("trainingCalibrationR24") instanceof Map){
+            Map<?,?> stats=(Map<?,?>)f.get("selectLosses"),fit=(Map<?,?>)f.get("trainingCalibrationR24");
+            note+="\n校准出手 "+f.get("eligiblePredeclaredActs")+" / "+stats.get("opportunities")+
+                    " · 弃权 "+f.get("declaredPassCount")+" · 缺失 "+stats.get("missing")+
+                    "\nECE "+calibrationTextR24(stats.get("ece"))+" · BSS "+calibrationTextR24(stats.get("bss"))+
+                    " · 同期基准损失 "+calibrationTextR24(stats.get("matchedBaselineBrier"))+
+                    "\n训练截止 "+fit.get("trainThrough")+" · 域内出手 "+fit.get("pairedActions")+
+                    " · 原始损失 "+calibrationTextR24(fit.get("rawBrier"))+
+                    " · 冻结校准损失 "+calibrationTextR24(fit.get("calibratedBrier"))+
+                    "\n未纳入配对 "+fit.get("outside")+"。开发期验证，正式账本独立。";
+        }
         if("R16".equals(s.id)&&f.get("researchOpportunities") instanceof Map){
             Map<?,?> share=(Map<?,?>)f.get("researchOpportunities");
             note+="\n合格研究机会 "+share.get("eligible")+" · 探索实用 "+share.get("explorationService")+
