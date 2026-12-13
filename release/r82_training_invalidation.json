@@ -681,11 +681,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "50728e8934b287232ab915b4cbc832fd8e4f141675cdff40da8dd9e41d8b35c0",
+      "after_sha256": "d60b73bf96edec06ffb93bd08f240d61a0db7317183dd7c0740a5c67f8555440",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -5901,11 +5901,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf587560c5d646d412d3a4d6e1de99b3bf470dde791609457400742ccfbfe8f4",
+      "after_sha256": "cbd66b638fa23e581fc6f7b76991a86560ba2f63952bf143269ee83c34e7d96a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -6135,6 +6135,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a1b8ea28ec4f880991b7cdd767edadf3c0c8df3e4a2997069effe119341f3941",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveInputR24.java",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "c4c69aaf9561979efd2470dc967cea4108e3df4eceeff32e740ee1c6c7c6b762",
       "before_role": "",
       "before_sha256": "",
@@ -6153,11 +6162,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c16052aadc7989bfc858ea5873f64cdf9cd73d921571fa1f9f5f9d13f80c691",
+      "after_sha256": "6a7d1dd9b5fe64648681c750b62e0856081b84d7e9844c157691cbf893769b41",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -7152,12 +7161,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6f4c0cf0434d7a59f9a86d19c8a092a76dea4c17412019bbd7cb09ecf22db66",
+      "after_sha256": "803d5734408afe2e93d3f4be8ba07c9d5336a35703591d85897b7455575b20b0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
-      "rationale": "Stop the strict qualification prefix on a missing or late original rather than scoring it as a deliberate hold.",
-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7233,20 +7242,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0c6ba327886e3680dd8ac5039fea26f9398875b86801551ee8456806bd21720",
+      "after_sha256": "42eaf0b6c4a9f6db4aeab2860c6890bba3c41eb365c613de4264a0e9fd5a450a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankSourcesR24.java",
-      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3f234143554f2513bbf070ee3a56d8ded4f02d9d01f3b076b4a3f9f5432d33c7",
+      "after_sha256": "4dc8eceb78b7f3870f0dad2dd429dca1aa515f8f63bbffb374a13e13f41b28ad",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankedResultR24.java",
-      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -7818,11 +7827,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ac6a5c84d754dc88ba72c7a294e980d4ab9c6d2dee27e38ed48faacfaaf46536",
+      "after_sha256": "6955c5e74312a3a7f608e4756f7adf54b6db499ac45743deefd015df2ad9c3a5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -8115,11 +8124,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "df7152f046bfae75f085861ef99c4643a9676ef1ec0fe20be1123d634ca0a924",
+      "after_sha256": "7a4b813d2083fcfbe8cc73b01d8fc1f5536c94b4d5f566dbe2d2ee57f2048e20",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24"
     },
     {
@@ -9140,7 +9149,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5d9b13e582eab7ba1e0ee29584c170008ce158fd6090441d126819ee82a4b52b",
+  "current_controlled_roles_sha256": "ab98344fbe0098a1e98099d3d809e1b9d7cdae6ba67b62d4ede8ff36cc537cb5",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13948,11 +13957,17 @@
       "rationale": "REV24 W09 Resume settlement debt on the same 720 opportunity calendar with immutable legacy claim appendices and deduplicate fallback headers",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveInputR24.java",
+      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "71aa9ff53ea9e34f94ef8ef1404039b19b7b4f5162bd67024d404c1c4948fafe",
+  "reviewed_input_provenance_sha256": "b8efe1576ac01945a1a08b5c8e012625ae2aa20e890f58abbbecffc78bbe49b0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

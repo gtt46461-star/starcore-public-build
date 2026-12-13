@@ -402,12 +402,17 @@ public final class ImprovementStoreR31 {
         if(!StatsR27.sha256(json).equals(hash))throw new IllegalStateException("R31_IMPROVEMENT_REGISTRATION_HASH");Map<String,Object> reg=parse(json);long from=number(reg,"windowFrom"),to=number(reg,"windowTo"),registered=number(reg,"registeredAt");if(to-from+1!=WINDOW||!segment(from).equals(key)||Math.floorMod(from,(long)WINDOW)!=0)throw new IllegalStateException("R31_IMPROVEMENT_WINDOW");
         String parent=(String)reg.get("parentRuntimeId"),child=(String)reg.get("childRuntimeId");long revision=SchemaR27.liveSourceRevision(db),frozenRevision=frozenRevision(db);if(revision<0||frozenRevision<0)return null;
         long observedFence=ChampionPairR24.fence(db);
-        StringBuilder values=new StringBuilder();for(long n=from;n<=to;n++){if(values.length()>0)values.append(',');values.append('(').append(n).append(",'" ).append(TargetIssueResolver.fromSequenceOrdinalSU1(n)).append("')");}
+        LiveInputR24 scope=new LiveInputR24(db);
+        List<String> requested=new ArrayList<>();
+        StringBuilder values=new StringBuilder();for(long n=from;n<=to;n++){
+            requested.add(TargetIssueResolver.fromSequenceOrdinalSU1(n));
+            if(values.length()>0)values.append(',');values.append('(').append(n).append(",'" ).append(TargetIssueResolver.fromSequenceOrdinalSU1(n)).append("')");}
         String sql="WITH opportunity(n,issue) AS (VALUES "+values+") SELECT o.n,o.issue,"+columns("p")+",p.hit,p.settled_at,"+columns("c")+",c.hit,c.settled_at,d.open_time,d.first_seen_at,d.dirty,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,pc.cpu_nanos,pc.freeze_hash,cc.cpu_nanos,cc.freeze_hash FROM opportunity o LEFT JOIN r27_live_frozen p ON p.policy_hash=? AND p.target_ordinal=o.n LEFT JOIN r27_live_frozen c ON c.policy_hash=? AND c.target_ordinal=o.n LEFT JOIN draws d ON d.issue=o.issue LEFT JOIN r31_improvement_cost pc ON pc.policy_hash=? AND pc.target_ordinal=o.n LEFT JOIN r31_improvement_cost cc ON cc.policy_hash=? AND cc.target_ordinal=o.n ORDER BY o.n";
         List<VerifiedImprovementR31.Opportunity> series=new ArrayList<>();List<Object> originals=new ArrayList<>();
         StringBuilder freezes=new StringBuilder(hash);
         Map<String,Long> missing=new LinkedHashMap<>();long pcpu=0,ccpu=0;boolean costKnown=true;
-        try(Cursor c=db.rawQuery(sql,new String[]{parent,child,parent,child})){
+        var authenticated=scope.page(db,requested);
+        try(Cursor c=db.rawQuery(scope.query(sql),new String[]{parent,child,parent,child})){
             while(c.moveToNext()){
                 CooperativeContinuationR26.poll();long n=c.getLong(0);String issue=c.getString(1);String reason=null;
                 String ph=c.isNull(2)?null:freezeHash(c,2,parent,n),ch=c.isNull(14)?null:freezeHash(c,14,child,n);List<Object> original=new ArrayList<>();original.add(n);original.add(ph);original.add(ch);for(int col:new int[]{12,13,24,25})original.add(c.isNull(col)?null:c.getString(col));for(int col=26;col<43;col++)original.add(c.isNull(col)?null:c.getString(col));originals.add(original);
@@ -416,7 +421,7 @@ public final class ImprovementStoreR31 {
                 if(c.isNull(26)||c.isNull(27)||c.isNull(28)||c.getLong(26)<=0||c.getLong(27)<=0||c.getInt(28)!=0)reason="DRAW_TIME_OR_ORIGINAL_UNKNOWN";
                 else if(c.getLong(27)<c.getLong(26))reason="RESULT_KNOWN_BEFORE_OPEN";
                 else if(c.getLong(26)>asOf||c.getLong(27)>asOf)reason="OUTCOME_CLOCK_AFTER_OBSERVATION";
-                else if(!validDraw(c))reason="INVALID_DRAW_ORIGINAL";
+                else if(!validDraw(c)||scope.retained&&!sameInputR24(c,authenticated.get(issue)))reason="INVALID_DRAW_ORIGINAL";
                 else if(ph==null||ch==null)reason="MISSING_DUAL_ARM_ORIGINAL";
                 else if(!issue.equals(c.getString(2))||!issue.equals(c.getString(14)))reason="TARGET_IDENTITY_MISMATCH";
                 else if(!validArm(c,2,registered,Math.min(c.getLong(26),c.getLong(27)))||!validArm(c,14,registered,Math.min(c.getLong(26),c.getLong(27))))reason="NOT_REGISTERED_PREOUTCOME_OR_INVALID_ORIGINAL";
@@ -447,6 +452,11 @@ public final class ImprovementStoreR31 {
         out.put("genealogicalImprovementVerified",false);
         out.put("eligibleForQ06",false);
         out.put("version",VERSION);out.put("role","NATURAL_FUTURE_OBSERVER_ONLY_NOT_REAL_AUTHORITY");out.put("registrationHash",hash);out.put("parentRuntimeId",parent);out.put("childRuntimeId",child);out.put("expectedCalendarOpportunities",WINDOW);out.put("validPairedOpportunities",series.size());out.put("unknownOrInvalidByReason",missing);out.put("originalsHash",evidence);out.put("originalLocator","r27_live_frozen parent+child policy_hash,target_ordinal; draws.issue; r31_improvement_cost; immutable registration packet");out.put("parentCpuNanos",costKnown?pcpu:null);out.put("childCpuNanos",costKnown?ccpu:null);out.put("cpuCostScope","ACTUAL_CALLING_THREAD_ONLY_NOT_PROCESS_OR_NATIVE_TOTAL");out.put("costRule",reg.get("costRule"));out.put("championReplacedByThisClaim",false);out.put("formalAuthorityChanged",false);String encoded=JsonR27.write(out);if(encoded.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>262144)throw new IllegalStateException("R31_IMPROVEMENT_CLAIM_BOUND");return new Prepared(key,hash,encoded,evidence,revision,frozenRevision);
+    }
+    private static boolean sameInputR24(Cursor c,com.ethk3.novaonepro.DrawDependencyInputCP12.OriginalR24 d){
+        if(d==null||d.opened!=c.getLong(26)||d.seen!=c.getLong(27))return false;
+        for(int i=1;i<=10;i++)if(d.at(i)!=c.getInt(28+i))return false;
+        return true;
     }
     private static boolean validDraw(Cursor c){int bits=0;for(int col=29;col<=38;col++){int n=c.getInt(col);if(n<1||n>10||(bits&(1<<n))!=0)return false;bits|=1<<n;}return true;}
     private static boolean hit(Cursor c,int off,int actual){return actual==c.getInt(off)||actual==c.getInt(off+1)||actual==c.getInt(off+2);}

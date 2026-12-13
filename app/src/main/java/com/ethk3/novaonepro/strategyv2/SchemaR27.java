@@ -51,6 +51,8 @@ public final class SchemaR27 {
         "CREATE TABLE IF NOT EXISTS r27_live_frozen(policy_hash TEXT NOT NULL,target_ordinal INTEGER NOT NULL,target_issue TEXT NOT NULL,position INTEGER NOT NULL,probabilities BLOB NOT NULL,n1 INTEGER NOT NULL,n2 INTEGER NOT NULL,n3 INTEGER NOT NULL,act INTEGER NOT NULL,status TEXT NOT NULL,frozen_at INTEGER NOT NULL,deadline_at INTEGER NOT NULL,hit INTEGER NOT NULL DEFAULT -1,settled_at INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(policy_hash,target_ordinal))",
         "CREATE TRIGGER IF NOT EXISTS r27_live_frozen_immutable BEFORE UPDATE OF probabilities,n1,n2,n3,act,frozen_at,deadline_at,position ON r27_live_frozen BEGIN SELECT RAISE(ABORT,'R27_FROZEN_IMMUTABLE'); END",
         "CREATE INDEX IF NOT EXISTS r27_live_frozen_order ON r27_live_frozen(target_ordinal)",
+        "CREATE INDEX IF NOT EXISTS r27_live_frozen_issue_r24 ON r27_live_frozen(target_issue,policy_hash,target_ordinal,hit)",
+        "CREATE TABLE IF NOT EXISTS r29_pending_scan_r24(singleton INTEGER PRIMARY KEY CHECK(singleton=1),below_ordinal INTEGER NOT NULL,revision INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS r27_eprocess(policy_hash TEXT PRIMARY KEY,global_index INTEGER NOT NULL UNIQUE,alpha REAL NOT NULL,log_e_up REAL NOT NULL,log_e_down REAL NOT NULL,n INTEGER NOT NULL,acts INTEGER NOT NULL DEFAULT 0,hits INTEGER NOT NULL DEFAULT 0,sum_u REAL NOT NULL,sum_u2 REAL NOT NULL,last_ordinal INTEGER NOT NULL,state TEXT NOT NULL,target_rate REAL NOT NULL DEFAULT 0.15,updated_at INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS r27_certificate(policy_hash TEXT PRIMARY KEY,status TEXT NOT NULL,gates_json TEXT NOT NULL,evidence_digest TEXT NOT NULL,issued_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,gate_version TEXT NOT NULL DEFAULT 'LEGACY_UNVERSIONED' CHECK(length(trim(gate_version))>0))",
         "CREATE TABLE IF NOT EXISTS r27_abi_continuity(policy_hash TEXT NOT NULL,old_build TEXT NOT NULL,new_build TEXT NOT NULL,result TEXT NOT NULL CHECK(result IN ('EQUIVALENT','CHANGED','ERROR')),first_diff_issue TEXT,first_diff_field TEXT,checked_at INTEGER NOT NULL,PRIMARY KEY(policy_hash,new_build))",
@@ -70,6 +72,8 @@ public final class SchemaR27 {
         // R29-010/035: contiguous qualification receipts, conflicts, rebuild log, cursor, pending draws (additive).
         QualificationInboxR29.DDL[0], QualificationInboxR29.DDL[1], QualificationInboxR29.DDL[2], QualificationInboxR29.DDL[3], QualificationInboxR29.DDL[4],
         QualificationInboxR29.DDL[5],
+        "CREATE INDEX IF NOT EXISTS r29_pending_issue_r24 ON r29_pending_draw(target_issue,resolved_at)",
+        "CREATE INDEX IF NOT EXISTS r29_cursor_gap_r24 ON r29_qual_cursor(blocked_ordinal,blocked_reason)",
         GateV2R29.DDL,
         ModelArtifactR29.DDL,
         ModelArtifactR29.LEGACY_DDL,

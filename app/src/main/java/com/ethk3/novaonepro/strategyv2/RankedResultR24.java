@@ -186,20 +186,20 @@ public final class RankedResultR24 {
      * rolled back update cannot publish a ranking record. The original
      * qualification guard and the statement/bind budgets still apply. */
     static void append(SQLiteDatabase db,ResearchWriteQueueR27.Batch batch,String id,long ordinal,int value,
-            long at,boolean pit,boolean journal){
+            long at,boolean pit,boolean journal,LiveInputR24 scope){
         String sql="SELECT "+FIELDS+","+DRAW+","+revision(journal)+" FROM r27_live_frozen f "+JOIN+
                 " WHERE f.policy_hash=? AND f.target_ordinal=? AND f.hit IN(-1,-2) AND f.status='FROZEN'"+
                 (pit?" AND NOT "+DENIED:"");
-        try(Cursor q=db.rawQuery(sql,new String[]{id,Long.toString(ordinal)})){
+        try(Cursor q=db.rawQuery(scope.query(sql),new String[]{id,Long.toString(ordinal)})){
             if(!q.moveToFirst())return;
             RankedResultR24 r=new RankedResultR24(q);
             if(r.settled!=0)return;
             r.hit=value;r.settled=at;r.revision=q.getLong(28);
             if(!r.eligible(at)||!r.resolve(Opened.live(q),null)||q.moveToNext())return;
-            r.save(batch,pit,true,journal);
+            r.save(batch,pit,true,journal,scope);
         }
     }
-    void save(ResearchWriteQueueR27.Batch batch,boolean pit,boolean live,boolean journal){
+    void save(ResearchWriteQueueR27.Batch batch,boolean pit,boolean live,boolean journal,LiveInputR24 scope){
         String sql=INSERT+"SELECT ?,?,?,? FROM r27_live_frozen f "+JOIN+
                 " WHERE f.policy_hash=? AND f.target_ordinal=? AND f.target_issue=? AND f.position=? "+
                 "AND f.status='FROZEN' AND hex(f.probabilities)=? AND f.n1=? AND f.n2=? AND f.n3=? "+
@@ -215,6 +215,6 @@ public final class RankedResultR24 {
             for(int i=0;i<10;i++){sql+=" AND d.n"+(i+1)+"=?";args.add(source.draw.numbers[i]);}
         }else sql+=" AND d.issue IS NULL";
         if(journal){sql+=" AND "+revision(true)+"=?";args.add(revision);}
-        batch.add(sql,args.toArray());
+        batch.add(scope.query(sql),args.toArray());
     }
 }

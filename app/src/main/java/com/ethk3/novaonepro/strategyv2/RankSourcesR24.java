@@ -75,7 +75,7 @@ final class RankSourcesR24 {
             if(draw==null){r.reason=recovery;return r;}
         }
         if(r.resolve(draw,stored)){
-            if(stored==null&&repairs!=null&&repairs.ops.size()<8)r.save(repairs,pit,live,journal);
+            if(stored==null&&repairs!=null&&repairs.ops.size()<8)r.save(repairs,pit,live,journal,new LiveInputR24(db));
         }else if(live&&stored!=null&&repairs!=null&&repairs.ops.size()<8){
             // An observed correction must not resurrect the old result on hot rollover.
             // Recheck the original and the exact observed new version in the writer.

@@ -90,9 +90,11 @@ public final class LiveShadowsR27 {
         if(perChunk<1)throw new IllegalArgumentException("R31_SETTLEMENT_CHUNK_REQUIRED");
         perChunk=Math.min(perChunk,SETTLE_CHUNK_R30);
         List<Object[]> rows = new ArrayList<>();
-        try (Cursor c = ro.rawQuery(SETTLEABLE, new String[] {String.valueOf(latestOrd)})) {
-            while (c.moveToNext()) rows.add(new Object[] {c.getString(0), c.getLong(1), c.getString(2), c.getInt(3), c.getInt(4), c.getInt(5), c.getInt(6), c.getInt(7), c.getString(8), c.getInt(9),c.getInt(10)});
+        LiveInputR24 scope=new LiveInputR24(ro);
+        try (Cursor c = ro.rawQuery(scope.query(SETTLEABLE), new String[] {String.valueOf(latestOrd)})) {
+            while (c.moveToNext()) rows.add(new Object[] {c.getString(0), c.getLong(1), c.getString(2), c.getInt(3), c.getInt(4), c.getInt(5), c.getInt(6), c.getInt(7), c.getString(8), c.getInt(9),c.getInt(10),null});
         }
+        scope.matches(ro,rows,false);
         List<ResearchWriteQueueR27.Batch> out = new ArrayList<>();
         ResearchWriteQueueR27.Batch b =new ResearchWriteQueueR27.Batch();
         java.util.TreeSet<Long> ords = new java.util.TreeSet<>();
@@ -104,37 +106,37 @@ public final class LiveShadowsR27 {
         for (Object[] r : rows) {
             CooperativeContinuationR26.poll();
             String id = (String) r[0]; long ord = (Long) r[1]; int actual = (Integer) r[9];
-            if (actual < 1) continue; // malformed draw value: never invent an outcome
+            if (actual < 1||scope.retained&&r[11]==null) continue; // malformed draw value: never invent an outcome
             boolean frozen = "FROZEN".equals(r[8]);
             boolean hit = frozen && (actual == (Integer) r[4] || actual == (Integer) r[5] || actual == (Integer) r[6]);
             b.add("UPDATE r27_live_frozen SET hit=?,settled_at=? WHERE policy_hash=? AND target_ordinal=? AND hit=? AND target_issue=? AND position=? AND n1=? AND n2=? AND n3=? AND act=? AND status=?",hit?1:0,now,id,ord,r[10],r[2],r[3],r[4],r[5],r[6],r[7],r[8]);
-            if(timed&&frozen)RankedResultR24.append(ro,b,id,ord,hit?1:0,now,pit,journal);
+            if(timed&&frozen)RankedResultR24.append(ro,b,id,ord,hit?1:0,now,pit,journal,scope);
             inputs.add(r.clone());
             ords.add(ord); settled[0]++;
             // Reserve 32 protocol statements, one guard, and at most three
             // statements for another target (outcome, receipt, opportunity).
-            if(++inChunk>=perChunk||b.ops.size()+ords.size()>=29){closeSettleChunk(b,ords,inputs);out.add(b);b=new ResearchWriteQueueR27.Batch();ords=new java.util.TreeSet<>();inputs=new ArrayList<>();inChunk=0;}
+            if(++inChunk>=perChunk||b.ops.size()+ords.size()>=29){closeSettleChunk(b,ords,inputs,scope);out.add(b);b=new ResearchWriteQueueR27.Batch();ords=new java.util.TreeSet<>();inputs=new ArrayList<>();inChunk=0;}
         }
-        if(inChunk>0){closeSettleChunk(b,ords,inputs);out.add(b);}
+        if(inChunk>0){closeSettleChunk(b,ords,inputs,scope);out.add(b);}
         return out;
     }
 
-    private static void closeSettleChunk(ResearchWriteQueueR27.Batch b,java.util.Set<Long> ords,List<Object[]> inputs) {
+    private static void closeSettleChunk(ResearchWriteQueueR27.Batch b,java.util.Set<Long> ords,List<Object[]> inputs,LiveInputR24 scope) {
         final List<Object[]> expected=java.util.Collections.unmodifiableList(new ArrayList<>(inputs));
         StringBuilder where=new StringBuilder();List<String> arguments=new ArrayList<>();
         for(Object[] row:expected){if(where.length()>0)where.append(" OR ");where.append("(f.policy_hash=? AND f.target_ordinal=?)");arguments.add((String)row[0]);arguments.add(String.valueOf(row[1]));}
         final String sourceSql="SELECT "+SETTLEMENT_COLUMNS_R31+" FROM r27_live_frozen f WHERE "+where+" ORDER BY f.target_ordinal,f.policy_hash";
         final String[] sourceArgs=arguments.toArray(new String[0]);
-        b.guardBefore(db->{int index=0;try(Cursor c=db.rawQuery(sourceSql,sourceArgs)){
+        b.guardBefore(db->{int index=0;try(Cursor c=db.rawQuery(scope.query(sourceSql),sourceArgs)){
             while(c.moveToNext()) {
                 if(index>=expected.size())return -1;Object[] row=expected.get(index++);
                 if(!row[0].equals(c.getString(0))||((Long)row[1]).longValue()!=c.getLong(1)||!row[2].equals(c.getString(2))||!row[8].equals(c.getString(8)))return -1;
                 for(int column:new int[]{3,4,5,6,7,9,10})if(c.isNull(column)||((Integer)row[column]).intValue()!=c.getInt(column))return -1;
             }
-        }return index==expected.size()?0:-1;});
+        }return index==expected.size()&&scope.matches(db,expected,true)?0:-1;});
         for (Long o : ords)
             b.add("UPDATE r27_opportunity SET settled=(SELECT count(*) FROM r27_live_frozen f WHERE f.target_ordinal=? AND f.hit>=0) WHERE target_ordinal=?", o, o);
-        QualificationInboxR29.requireBudgetR31(b,1,QualificationInboxR29.bindBytesR31((Object[])sourceArgs));
+        QualificationInboxR29.requireBudgetR31(b,scope.retained?2:1,QualificationInboxR29.bindBytesR31((Object[])sourceArgs)+expected.size()*48L);
     }
 
     /** R29-035: contiguous qualification consumption after settlement (single owner of e-process updates). */

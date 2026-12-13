@@ -120,6 +120,8 @@ public final class DrawDependencyInputCP12 {
     private static Reference referenceSql(SQLiteDatabase db,String issue) {
         Set<String> installed = new HashSet<>();
         try (Cursor schema = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN("
+                + "'r27_live_frozen','r29_qual_receipt','r29_qual_conflict','r29_qual_calendar','r27_eprocess',"
+                + "'r31_improvement_registration','r31_improvement_claim','r31_improvement_pending_r24','r29_qual_cursor','r29_pending_draw',"
                 + "'r24_matrix_pair_stage','research_matrix_input_cp12','research_matrix_spec_cp12','r24_rolling_duty','r24_rolling_gap','research_rolling_event_r343','r24_rolling_index',"
                 + "'research_training_protocol_v2','research_development_receipt_v2','r952_candidate','research_rolling_head_r343',"
                 + "'r24_post_retry','v57_research_input_pin_r967','v57_research_task_r967','r952_candidate_predraw',"
@@ -259,7 +261,94 @@ public final class DrawDependencyInputCP12 {
         clauses.add("EXISTS(SELECT 1 FROM " + DbHelper.TABLE_TRADES + " t WHERE t.target_issue=" + issue + " AND t.settled=0)");
         clauses.add("EXISTS(SELECT 1 FROM " + DbHelper.TABLE_R35_DEFERRED_EVIDENCE_JOB + " j WHERE j.target_issue=" + issue
                 + " AND j.status NOT IN('COMPLETED','FAILED_TERMINAL'))");
+        // One indexed seek by target. An installation can receive a draw before
+        // the optional laboratory, or even its qualification tables, exist.
+        if(installed.contains("r27_live_frozen")){
+            StringBuilder held=new StringBuilder("EXISTS(SELECT 1 FROM r27_live_frozen fr WHERE fr.target_issue=")
+                    .append(issue).append(" AND (fr.hit IN(-2,-1)");
+            if(installed.contains("r29_qual_calendar")||installed.contains("r27_eprocess")){
+                held.append(" OR (");
+                if(installed.contains("r29_qual_calendar"))
+                    held.append("EXISTS(SELECT 1 FROM r29_qual_calendar qc WHERE qc.experiment_id=fr.policy_hash AND qc.first_ordinal<=fr.target_ordinal)");
+                else held.append("EXISTS(SELECT 1 FROM r27_eprocess qs WHERE qs.policy_hash=fr.policy_hash)");
+                if(installed.contains("r29_qual_receipt"))
+                    held.append(" AND NOT EXISTS(SELECT 1 FROM r29_qual_receipt qr WHERE qr.experiment_id=fr.policy_hash AND qr.target_ordinal=fr.target_ordinal AND qr.target_issue=fr.target_issue)");
+                held.append(")");
+            }
+            if(installed.contains("r29_qual_conflict"))
+                held.append(" OR EXISTS(SELECT 1 FROM r29_qual_conflict x WHERE x.experiment_id=fr.policy_hash AND x.target_ordinal=fr.target_ordinal AND x.resolved_at=0)");
+            if(installed.contains("r31_improvement_registration")){
+                held.append(" OR EXISTS(SELECT 1 FROM r31_improvement_registration ir WHERE ir.segment_key='R31_NATURAL_CALENDAR_BLOCK:'||CAST(fr.target_ordinal/720 AS INTEGER)")
+                        .append(" AND (ir.parent_runtime_id=fr.policy_hash OR ir.child_runtime_id=fr.policy_hash)");
+                if(installed.contains("r31_improvement_claim")){
+                    held.append(" AND (NOT EXISTS(SELECT 1 FROM r31_improvement_claim ic WHERE ic.segment_key=ir.segment_key)");
+                    if(installed.contains("r31_improvement_pending_r24"))
+                        held.append(" OR EXISTS(SELECT 1 FROM r31_improvement_pending_r24 ip WHERE ip.segment_key=ir.segment_key)");
+                    held.append(")");
+                }
+                held.append(")");
+            }
+            clauses.add(held.append("))").toString());
+        }
+        if(installed.contains("r29_pending_draw"))
+            clauses.add("EXISTS(SELECT 1 FROM r29_pending_draw pd WHERE pd.target_issue="+issue+" AND pd.resolved_at=0)");
+        // An archived freeze can be absent from the live table during recovery.
+        if(installed.contains("r29_qual_cursor"))
+            clauses.add("EXISTS(SELECT 1 FROM r29_qual_cursor qc WHERE qc.blocked_ordinal=(SELECT "
+                    +com.ethk3.novaonepro.strategyv2.ResearchInputPinR30R1.ordinal("key24")
+                    +" FROM (SELECT "+issue+" AS issue) key24) AND qc.blocked_reason IN('MISSING_OPPORTUNITY','ACT_PENDING_DRAW','ACT_PENDING_SETTLE','CONFLICT'))");
         return new Reference(clauses);
+    }
+
+    /** One page of settlement inputs. The view deliberately hides a retained
+     * duplicate while the hot row exists. Compare both originals independently
+     * here so an imported hot row cannot silently shadow conflicting evidence. */
+    public static final class OriginalR24 {
+        public final String issue, hash;
+        public final long opened, seen, fetched;
+        private final int[] values;
+        private OriginalR24(Models.Draw d, long seen, String hash) {
+            issue=d.issue; opened=d.openTime; fetched=d.fetchTime; this.seen=seen;
+            this.hash=hash; values=d.numbers.clone();
+        }
+        public int at(int position){return position<1||position>10?-1:values[position-1];}
+    }
+    public static java.util.Map<String,OriginalR24> originalsR24(SQLiteDatabase db,
+            java.util.Collection<String> requested) {
+        java.util.Map<String,OriginalR24> result=new java.util.LinkedHashMap<>();
+        List<String> unique=new ArrayList<>(new java.util.LinkedHashSet<>(requested));
+        for(int start=0;start<unique.size();start+=240){
+            List<String> part=unique.subList(start,Math.min(start+240,unique.size()));
+            String filter=" WHERE issue IN ("+String.join(",",java.util.Collections.nCopies(part.size(),"?"))+")";
+            List<String> args=new ArrayList<>(part);args.addAll(part);
+            Set<String> invalid=new HashSet<>();
+            try(Cursor c=db.rawQuery("SELECT "+COLUMNS+",NULL,0 FROM "+SOURCE+filter
+                    +" UNION ALL SELECT "+COLUMNS+",input_hash,1 FROM "+TABLE+filter,args.toArray(new String[0]))){
+                while(c.moveToNext()){
+                    String issue=c.getString(1);
+                    boolean exact=true;
+                    for(int i=0;i<=18;i++)if(i!=1&&i!=4&&i!=16&&c.getType(i)!=Cursor.FIELD_TYPE_INTEGER)exact=false;
+                    Models.Draw d=new Models.Draw();d.issue=issue;d.id=c.getLong(0);d.openTime=c.getLong(2);
+                    d.fetchTime=c.getLong(3);d.sourceLine=c.getString(4);
+                    for(int i=0;i<10;i++){
+                        long n=c.getLong(5+i);
+                        if(n<1||n>10)exact=false;
+                        d.numbers[i]=(int)n;
+                    }
+                    long seen=c.getLong(17);String hash=inputHash(c);
+                    OriginalR24 prior=result.get(issue);
+                    if(!exact||!TargetIssueResolver.isValid(issue)||!d.isValid()||c.getLong(15)!=0
+                            ||seen<=0||d.fetchTime<=0||d.openTime<=0
+                            ||c.getLong(18)!=DrawHashR36.CURRENT_VERSION||!DrawHashR36.sha256V2(d).equals(c.getString(19))
+                            ||c.getInt(21)!=0&&!hash.equals(c.getString(20))
+                            ||prior!=null&&!prior.hash.equals(hash)){
+                        invalid.add(issue);
+                    }else if(c.getInt(21)==0)result.put(issue,new OriginalR24(d,seen,hash));
+                }
+            }
+            for(String issue:invalid)result.remove(issue);
+        }
+        return java.util.Collections.unmodifiableMap(result);
     }
 
     private static String inputHash(Cursor row) {

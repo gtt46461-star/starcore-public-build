@@ -23,7 +23,7 @@ public final class ResearchInputPinR30R1 {
             this.data=data;this.revision=revision;this.recordedAt=recordedAt;this.contract=contract;
         }
     }
-    static String ordinal(String row){String s=row+".issue";return "(CAST(julianday(substr("+s+",1,4)||'-'||substr("+s+",5,2)||'-'||substr("+s+",7,2))-julianday('2020-01-01') AS INTEGER)*1440+CAST(substr("+s+",9,4) AS INTEGER))";}
+    public static String ordinal(String row){String s=row+".issue";return "(CAST(julianday(substr("+s+",1,4)||'-'||substr("+s+",5,2)||'-'||substr("+s+",7,2))-julianday('2020-01-01') AS INTEGER)*1440+CAST(substr("+s+",9,4) AS INTEGER))";}
     static String[] triggerSql(){return ResearchSourceJournalR31.sourceTriggerSqlR31();}
     /** Compatibility migration entry; the existing Domain owns Critical trigger cutover/restamping. */
     public static void ensure(SQLiteDatabase db){com.ethk3.novaonepro.SchemaDomainCoordinatorR926.migrateR31SourceJournal(db);}

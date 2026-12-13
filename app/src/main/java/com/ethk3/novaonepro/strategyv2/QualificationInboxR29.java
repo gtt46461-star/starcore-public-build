@@ -107,13 +107,28 @@ public final class QualificationInboxR29 {
     public static final class Row {
         public final long ordinal; public final String issue, status; public final int act, n1, n2, n3, hit, actual;
         final boolean originalTimely;
+        private final long frozen,deadline;
+        private final int position;
+        private final String original;
+        private Row(Row r,int position,long frozen,long deadline,String original,int number,boolean timely){
+            this.ordinal=r.ordinal;this.issue=r.issue;this.status=r.status;this.act=r.act;
+            this.n1=r.n1;this.n2=r.n2;this.n3=r.n3;this.hit=r.hit;this.actual=number;
+            this.frozen=frozen;this.deadline=deadline;this.position=position;
+            this.original=original;this.originalTimely=timely;
+        }
+        private boolean same(Row r){
+            return r.originalTimely&&r.ordinal==ordinal&&issue.equals(r.issue)&&status.equals(r.status)&&act==r.act
+                    &&r.n1==n1&&r.n2==n2&&r.n3==n3&&r.hit==hit&&r.actual==actual
+                    &&r.position==position&&frozen==r.frozen&&deadline==r.deadline
+                    &&java.util.Objects.equals(original,r.original);
+        }
         /** @param hit stored settlement (-2/-1 = not settled), @param actual drawn number at the frozen position, &lt;1 = no clean draw */
         public Row(long ordinal, String issue, String status, int act, int n1, int n2, int n3, int hit, int actual) {
             this(ordinal,issue,status,act,n1,n2,n3,hit,actual,true);
         }
         Row(long ordinal,String issue,String status,int act,int n1,int n2,int n3,int hit,int actual,boolean originalTimely) {
             this.ordinal = ordinal; this.issue = issue; this.status = status; this.act = act; this.n1 = n1; this.n2 = n2; this.n3 = n3; this.hit = hit; this.actual = actual;
-            this.originalTimely=originalTimely;
+            this.originalTimely=originalTimely;frozen=deadline=0;position=0;original=null;
         }
         public boolean registeredAct() { return "FROZEN".equals(status) && act == 1; }
     }
@@ -184,16 +199,27 @@ public final class QualificationInboxR29 {
     public interface Commit { boolean commit(String operation, ResearchWriteQueueR27.Batch batch) throws Exception; }
 
     static final String ROWS = "SELECT f.target_ordinal,f.target_issue,f.status,f.act,f.n1,f.n2,f.n3,f.hit,"
-            + "(SELECT CASE f.position WHEN 1 THEN d.n1 WHEN 2 THEN d.n2 WHEN 3 THEN d.n3 WHEN 4 THEN d.n4 WHEN 5 THEN d.n5 WHEN 6 THEN d.n6 WHEN 7 THEN d.n7 WHEN 8 THEN d.n8 WHEN 9 THEN d.n9 WHEN 10 THEN d.n10 END FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0 LIMIT 1),f.frozen_at,f.deadline_at"
+            + "(SELECT CASE f.position WHEN 1 THEN d.n1 WHEN 2 THEN d.n2 WHEN 3 THEN d.n3 WHEN 4 THEN d.n4 WHEN 5 THEN d.n5 WHEN 6 THEN d.n6 WHEN 7 THEN d.n7 WHEN 8 THEN d.n8 WHEN 9 THEN d.n9 WHEN 10 THEN d.n10 END FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0 LIMIT 1),f.frozen_at,f.deadline_at,f.position"
             + " FROM r27_live_frozen f WHERE f.policy_hash=? AND f.target_ordinal>? ORDER BY f.target_ordinal LIMIT ";
 
     public static List<Row> rows(SQLiteDatabase ro, String experiment, long after, int limit) {
-        List<Row> out = new ArrayList<>();
-        try (Cursor c = ro.rawQuery(ROWS + limit, new String[] {experiment, String.valueOf(after)})) {
+        LiveInputR24 scope=new LiveInputR24(ro);
+        List<Row> out = new ArrayList<>();List<String> keys=new ArrayList<>();
+        try (Cursor c = ro.rawQuery(scope.query(ROWS) + limit, new String[] {experiment, String.valueOf(after)})) {
             while(c.moveToNext()){
                 long frozen=c.getLong(9),deadline=c.getLong(10);
-                out.add(new Row(c.getLong(0),c.getString(1),c.getString(2),c.getInt(3),c.getInt(4),c.getInt(5),
-                    c.getInt(6),c.getInt(7),c.isNull(8)?-1:c.getInt(8),frozen>0&&deadline-frozen>=LiveShadowsR27.FREEZE_MARGIN_MS));
+                Row r=new Row(c.getLong(0),c.getString(1),c.getString(2),c.getInt(3),c.getInt(4),c.getInt(5),
+                    c.getInt(6),c.getInt(7),c.isNull(8)?-1:c.getInt(8),frozen>0&&deadline-frozen>=LiveShadowsR27.FREEZE_MARGIN_MS);
+                out.add(new Row(r,c.getInt(11),frozen,deadline,null,r.actual,r.originalTimely));keys.add(r.issue);
+            }
+        }
+        if(scope.retained){
+            var originals=scope.page(ro,keys);
+            for(int i=0;i<out.size();i++){
+                Row r=out.get(i);
+                String hash=LiveInputR24.label(originals.get(r.issue),r.ordinal,r.position,r.actual);
+                out.set(i,new Row(r,r.position,r.frozen,r.deadline,hash,hash==null?-1:r.actual,
+                        r.originalTimely&&hash!=null));
             }
         }
         return out;
@@ -246,7 +272,7 @@ public final class QualificationInboxR29 {
                 if (p.consumed.isEmpty() && !BLOCK_CONFLICT.equals(p.block) && sameCursor(ro, id, p)) { pass.blocked.put(id, p.block); break; }
                 ResearchWriteQueueR27.Batch b = step(id, s, p, expectLast, expectN);
                 appendReplayMarkerR31(ro,b,id,p,s.lastOrdinal);
-                requireBudgetR31(b,3,bindBytesR31(id,id,id,String.valueOf(after)));
+                requireBudgetR31(b,5,bindBytesR31(id,id,id,String.valueOf(after))+64L*p.consumed.size());
                 boolean ok;
                 try { ok = sink.commit("R29_QUAL_CONSUME", b); }
                 catch (IllegalStateException cas) { if (!precondition(cas)) throw cas; ok = false; }
@@ -292,8 +318,7 @@ public final class QualificationInboxR29 {
                 List<Row> current=rows(db,id,afterOrdinal,prefix.size());if(current.size()!=prefix.size())return -1;
                 for(int i=0;i<prefix.size();i++) {
                     Row before=prefix.get(i).row,after=current.get(i);
-                    if(before.ordinal!=after.ordinal||!before.issue.equals(after.issue)||before.registeredAct()!=after.registeredAct())return -1;
-                    if(before.registeredAct()&&(before.n1!=after.n1||before.n2!=after.n2||before.n3!=after.n3||before.hit!=after.hit||before.actual!=after.actual))return -1;
+                    if(!before.same(after))return -1;
                 }
             }
             return 0;
@@ -432,6 +457,7 @@ public final class QualificationInboxR29 {
     private static Object[] legacyAuditR31(SQLiteDatabase db,String id){return legacyRecordR31(db,"SELECT reason,rebuilt_at FROM r29_qual_rebuild WHERE experiment_id=? ORDER BY rebuilt_at DESC LIMIT 1",id);}
     private static boolean sameRecordR31(Object[] a,Object[] b){return java.util.Arrays.deepEquals(a,b);}
     private static final class LegacySourceR31 {
+        String original;boolean verified=true;
         final Row row;final int position;final byte[] probabilities;final long frozen,deadline,open;final Object[] receipt;
         LegacySourceR31(Cursor c){row=new Row(c.getLong(0),c.getString(1),c.getString(2),c.getInt(3),c.getInt(4),c.getInt(5),c.getInt(6),c.getInt(7),c.isNull(8)?-1:c.getInt(8));position=c.getInt(9);probabilities=c.getBlob(10);frozen=c.getLong(11);deadline=c.getLong(12);open=c.getLong(13);
             receipt=c.isNull(14)?null:new Object[]{c.getString(14),c.getLong(15),c.getLong(16),c.getDouble(17),c.getString(18),c.getString(19),c.getLong(20)};}
@@ -440,8 +466,28 @@ public final class QualificationInboxR29 {
             +"(SELECT CASE f.position WHEN 1 THEN d.n1 WHEN 2 THEN d.n2 WHEN 3 THEN d.n3 WHEN 4 THEN d.n4 WHEN 5 THEN d.n5 WHEN 6 THEN d.n6 WHEN 7 THEN d.n7 WHEN 8 THEN d.n8 WHEN 9 THEN d.n9 WHEN 10 THEN d.n10 END FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0 LIMIT 1),"
             +"f.position,f.probabilities,f.frozen_at,f.deadline_at,coalesce((SELECT open_time FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0 LIMIT 1),-1),r.target_issue,r.act,r.hit,r.u,r.digest,r.state_after,r.consumed_at"
             +" FROM r27_live_frozen f LEFT JOIN r29_qual_receipt r ON r.experiment_id=f.policy_hash AND r.target_ordinal=f.target_ordinal WHERE f.policy_hash=? AND f.target_ordinal>? AND f.target_ordinal<=? ORDER BY f.target_ordinal LIMIT "+LEGACY_RECEIPTS_PER_COMMIT_R31;
-    private static List<LegacySourceR31> legacySourcesR31(SQLiteDatabase db,String id,long after,long through){List<LegacySourceR31> rows=new ArrayList<>();try(Cursor c=db.rawQuery(LEGACY_SOURCE_SQL_R31,new String[]{id,Long.toString(after),Long.toString(through)})){while(c.moveToNext())rows.add(new LegacySourceR31(c));}return rows;}
+    private static void verifyOriginals(SQLiteDatabase db,LiveInputR24 scope,List<LegacySourceR31> rows){
+        if(!scope.retained)return;
+        List<String> keys=new ArrayList<>();
+        for(LegacySourceR31 r:rows)keys.add(r.row.issue);
+        var originals=scope.page(db,keys);
+        for(LegacySourceR31 r:rows){
+            var d=originals.get(r.row.issue);
+            r.original=LiveInputR24.label(d,r.row.ordinal,r.position,r.row.actual);
+            r.verified=r.original!=null&&r.open==d.opened;
+        }
+    }
+    private static List<LegacySourceR31> legacySourcesR31(SQLiteDatabase db,String id,long after,long through){
+        LiveInputR24 scope=new LiveInputR24(db);
+        List<LegacySourceR31> rows=new ArrayList<>();
+        try(Cursor c=db.rawQuery(scope.query(LEGACY_SOURCE_SQL_R31),new String[]{id,Long.toString(after),Long.toString(through)})){
+            while(c.moveToNext())rows.add(new LegacySourceR31(c));
+        }
+        verifyOriginals(db,scope,rows);
+        return rows;
+    }
     private static boolean legalLegacySourceR31(LegacySourceR31 source) {
+        if(!source.verified)return false;
         Row r=source.row;
         if(!TargetIssueResolver.isValid(r.issue)||TargetIssueResolver.sequenceOrdinalSU1(r.issue)!=r.ordinal)return false;
         if(!r.registeredAct())return r.act==0&&("FROZEN".equals(r.status)||"SKIPPED_GAP".equals(r.status)||"DEADLINE_MISSED".equals(r.status)||"ABSTAIN_SET_SUPPORT".equals(r.status));
@@ -518,9 +564,16 @@ public final class QualificationInboxR29 {
             if(verified)requireLegacyReceiptGuardsR31(db);
             if(!sameRecordR31(state,legacyRecordR31(db,LEGACY_STATE_SQL_R31,id))||!sameRecordR31(calendar,legacyCalendarR31(db,id))||legacyReceiptWatermarkR31(db)!=receiptWatermark
                     ||!sameRecordR31(cursor,legacyCursorR31(db,id))||!sameRecordR31(certificate,legacyCertificateR31(db,id))||!sameRecordR31(audit,legacyAuditR31(db,id))||SchemaR27.liveSourceRevision(db)!=revision)return -1;
-            if(verified&&!missing.isEmpty())try(Cursor c=db.rawQuery(guardSql,guardArgs)) {
-                int i=0;while(c.moveToNext()) {
-                    if(i>=sources.size())return -1;LegacySourceR31 expected=sources.get(i++),current=new LegacySourceR31(c);Row a=expected.row,z=current.row;
+            if(verified&&!missing.isEmpty()){
+                LiveInputR24 scope=new LiveInputR24(db);
+                List<LegacySourceR31> read=new ArrayList<>();
+                try(Cursor c=db.rawQuery(scope.query(guardSql),guardArgs)){
+                    while(c.moveToNext())read.add(new LegacySourceR31(c));
+                }
+                verifyOriginals(db,scope,read);
+                int i=0;for(LegacySourceR31 current:read) {
+                    if(i>=sources.size())return -1;LegacySourceR31 expected=sources.get(i++);
+                    if(!current.verified||!java.util.Objects.equals(expected.original,current.original))return -1;Row a=expected.row,z=current.row;
                     if(a.ordinal!=z.ordinal||!a.issue.equals(z.issue)||!a.status.equals(z.status)||a.act!=z.act||a.n1!=z.n1||a.n2!=z.n2||a.n3!=z.n3||a.hit!=z.hit||a.actual!=z.actual
                             ||expected.position!=current.position||expected.frozen!=current.frozen||expected.deadline!=current.deadline||expected.open!=current.open||!java.util.Arrays.equals(expected.probabilities,current.probabilities)||current.receipt!=null)return -1;
                 }if(i!=sources.size())return -1;
@@ -559,31 +612,63 @@ public final class QualificationInboxR29 {
             this.ordinal=ordinal;this.issue=issue;this.rows=rows;this.acts=acts;this.exists=exists;this.checked=checked;this.checks=checks;this.first=first;this.resolved=resolved;this.draw=draw;
         }
     }
-    private static List<PendingR31> missingPendingR31(SQLiteDatabase ro,long latest,long now) {
-        List<PendingR31> selected=new ArrayList<>();
-        try(Cursor c=ro.rawQuery("SELECT f.target_ordinal,f.target_issue,count(*),sum(CASE WHEN f.status='FROZEN' AND f.act=1 THEN 1 ELSE 0 END),p.target_issue,p.last_checked_at,p.checks,p.first_seen_at,p.resolved_at FROM r27_live_frozen f LEFT JOIN r29_pending_draw p ON p.target_ordinal=f.target_ordinal"
-                +" WHERE f.hit IN(-1,-2) AND f.target_ordinal<? AND NOT EXISTS(SELECT 1 FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0) GROUP BY f.target_ordinal,f.target_issue ORDER BY f.target_ordinal DESC LIMIT 128",new String[]{Long.toString(latest)})) {
+    private static final class MissingPage {
+        final List<PendingR31> selected=new ArrayList<>();
+        ResearchWriteQueueR27.Batch cursor;
+    }
+    private static MissingPage missingPendingR31(SQLiteDatabase ro,long latest,long now,LiveInputR24 scope) {
+        MissingPage page=new MissingPage();
+        long below=Long.MAX_VALUE,revision=0;
+        if(scope.retained)try(Cursor c=ro.rawQuery("SELECT below_ordinal,revision FROM r29_pending_scan_r24 WHERE singleton=1",null)){
+            if(c.moveToFirst()){below=c.getLong(0);revision=c.getLong(1);}
+        }
+        long scanned=0,tail=Long.MAX_VALUE;
+        List<PendingR31> selected=page.selected;
+        try(Cursor c=ro.rawQuery(scope.query("SELECT f.target_ordinal,f.target_issue,count(*),sum(CASE WHEN f.status='FROZEN' AND f.act=1 THEN 1 ELSE 0 END),p.target_issue,p.last_checked_at,p.checks,p.first_seen_at,p.resolved_at FROM r27_live_frozen f LEFT JOIN r29_pending_draw p ON p.target_ordinal=f.target_ordinal"
+                +" WHERE f.hit IN(-1,-2) AND f.target_ordinal<? AND NOT EXISTS(SELECT 1 FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0) GROUP BY f.target_ordinal,f.target_issue ORDER BY f.target_ordinal DESC LIMIT 128"),new String[]{Long.toString(Math.min(latest,below))})) {
             while(c.moveToNext()) {
+                scanned++;tail=c.getLong(0);
                 CooperativeContinuationR26.poll();boolean exists=!c.isNull(4);
                 if(exists&&!c.getString(1).equals(c.getString(4)))throw dependencyR31("PENDING_DRAW_IDENTITY","R31_PENDING_DRAW_ORDINAL_IDENTITY_CONFLICT");
                 long checked=exists?c.getLong(5):0,checks=exists?c.getLong(6):0,first=exists?c.getLong(7):0,resolved=exists?c.getLong(8):0;
                 if(exists&&resolved==0&&(stale(checks,first,now)||now-checked<nextCheckDelayMs(checks)))continue;
                 selected.add(new PendingR31(c.getLong(0),c.getString(1),c.getLong(2),c.getLong(3),exists,checked,checks,first,resolved,false));
             }
-        }return selected;
+        }
+        // Advance past inspected groups, including deferred ones. Persist only
+        // after all prior writes succeed, and wrap on a short page.
+        long next=scanned==128?tail:Long.MAX_VALUE;
+        if(scope.retained&&next!=below){
+            final long was=below,expected=revision;
+            page.cursor=new ResearchWriteQueueR27.Batch();
+            page.cursor.guardBefore(db->{
+                try(Cursor c=db.rawQuery("SELECT below_ordinal,revision FROM r29_pending_scan_r24 WHERE singleton=1",null)){
+                    return c.moveToFirst()?c.getLong(0)==was&&c.getLong(1)==expected?0:-1:expected==0?0:-1;
+                }
+            });
+            page.cursor.add("INSERT OR REPLACE INTO r29_pending_scan_r24 VALUES(1,?,?)",next,expected+1);
+            requireBudgetR31(page.cursor,1);
+        }
+        return page;
     }
-    private static List<PendingR31> resolvedPendingR31(SQLiteDatabase ro,long after,long upper,int limit) {
+    private static List<PendingR31> resolvedPendingR31(SQLiteDatabase ro,long after,long upper,int limit,LiveInputR24 scope) {
         List<PendingR31> selected=new ArrayList<>();
-        try(Cursor c=ro.rawQuery("SELECT target_ordinal,target_issue,rows,act_rows,last_checked_at,checks,first_seen_at,resolved_at FROM r29_pending_draw p WHERE resolved_at=0 AND target_ordinal>? AND target_ordinal<=? AND EXISTS(SELECT 1 FROM draws d WHERE d.issue=p.target_issue AND d.dirty=0) ORDER BY target_ordinal LIMIT "+limit,new String[]{Long.toString(after),Long.toString(upper)})) {
+        try(Cursor c=ro.rawQuery(scope.query("SELECT target_ordinal,target_issue,rows,act_rows,last_checked_at,checks,first_seen_at,resolved_at FROM r29_pending_draw p WHERE resolved_at=0 AND target_ordinal>? AND target_ordinal<=? AND EXISTS(SELECT 1 FROM draws d WHERE d.issue=p.target_issue AND d.dirty=0) ORDER BY target_ordinal LIMIT "+limit),new String[]{Long.toString(after),Long.toString(upper)})) {
             while(c.moveToNext())selected.add(new PendingR31(c.getLong(0),c.getString(1),c.getLong(2),c.getLong(3),true,c.getLong(4),c.getLong(5),c.getLong(6),c.getLong(7),true));
         }return selected;
     }
-    private static ResearchWriteQueueR27.Batch pendingChunkR31(List<PendingR31> selected,long now) {
-        final List<PendingR31> inputs=java.util.Collections.unmodifiableList(new ArrayList<>(selected));
+    private static ResearchWriteQueueR27.Batch pendingChunkR31(SQLiteDatabase ro,LiveInputR24 scope,List<PendingR31> selected,long now) {
+        List<String> keys=new ArrayList<>();
+        for(PendingR31 row:selected)if(row.draw)keys.add(row.issue);
+        var originals=scope.page(ro,keys);
+        final List<PendingR31> inputs=new ArrayList<>(selected);
+        if(scope.retained)inputs.removeIf(row->row.draw&&(!LiveInputR24.exact(row.issue,row.ordinal)||!originals.containsKey(row.issue)));
         ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
         if(inputs.isEmpty())return b;
         b.guardBefore(db->{
-            for(PendingR31 input:inputs)try(Cursor c=db.rawQuery("SELECT p.target_issue,p.last_checked_at,p.checks,p.first_seen_at,p.resolved_at,EXISTS(SELECT 1 FROM draws d WHERE d.issue=? AND d.dirty=0) FROM (SELECT 1) seed LEFT JOIN r29_pending_draw p ON p.target_ordinal=?",new String[]{input.issue,Long.toString(input.ordinal)})) {
+            var current=scope.page(db,keys);
+            for(PendingR31 input:inputs)try(Cursor c=db.rawQuery(scope.query("SELECT p.target_issue,p.last_checked_at,p.checks,p.first_seen_at,p.resolved_at,EXISTS(SELECT 1 FROM draws d WHERE d.issue=? AND d.dirty=0) FROM (SELECT 1) seed LEFT JOIN r29_pending_draw p ON p.target_ordinal=?"),new String[]{input.issue,Long.toString(input.ordinal)})) {
+                if(scope.retained&&input.draw&&(!current.containsKey(input.issue)||!originals.get(input.issue).hash.equals(current.get(input.issue).hash)))return -1;
                 if(!c.moveToFirst()||(!c.isNull(0))!=input.exists||(c.getInt(5)!=0)!=input.draw)return -1;
                 if(input.exists&&(!input.issue.equals(c.getString(0))||input.checked!=c.getLong(1)||input.checks!=c.getLong(2)||input.first!=c.getLong(3)||input.resolved!=c.getLong(4)))return -1;
             }return 0;
@@ -596,30 +681,41 @@ public final class QualificationInboxR29 {
                 b.add("INSERT OR IGNORE INTO r29_pending_draw(target_ordinal,target_issue,rows,act_rows,first_seen_at,last_checked_at) VALUES(?,?,?,?,?,?)",input.ordinal,input.issue,input.rows,input.acts,now,now);
                 b.add("UPDATE r29_pending_draw SET rows=?,act_rows=?,last_checked_at=?,checks=checks+1,resolved_at=0 WHERE target_ordinal=? AND target_issue=? AND checks=? AND last_checked_at=? AND resolved_at=?",input.rows,input.acts,now,input.ordinal,input.issue,input.checks,input.exists?input.checked:now,input.resolved);
             }
-        }requireBudgetR31(b,inputs.size(),guardBindBytes);return b;
+        }requireBudgetR31(b,inputs.size()+1,guardBindBytes+keys.size()*48L);return b;
     }
     /** Bounded compatibility page; production drains resolution pages below without a global UPDATE. */
     static List<ResearchWriteQueueR27.Batch> pendingDrawChunksR31(SQLiteDatabase ro,long latest) {
         requireSchemaR31(ro);long now=System.currentTimeMillis();List<ResearchWriteQueueR27.Batch> out=new ArrayList<>();
-        List<PendingR31> missing=missingPendingR31(ro,latest,now);
-        for(int i=0;i<missing.size();i+=PENDING_PER_COMMIT_R31)out.add(pendingChunkR31(missing.subList(i,Math.min(missing.size(),i+PENDING_PER_COMMIT_R31)),now));
-        List<PendingR31> resolved=resolvedPendingR31(ro,Long.MIN_VALUE,Long.MAX_VALUE,128);
-        for(int i=0;i<resolved.size();i+=PENDING_PER_COMMIT_R31)out.add(pendingChunkR31(resolved.subList(i,Math.min(resolved.size(),i+PENDING_PER_COMMIT_R31)),now));
+        LiveInputR24 scope=new LiveInputR24(ro);
+        MissingPage page=missingPendingR31(ro,latest,now,scope);
+        List<PendingR31> missing=page.selected;
+        for(int i=0;i<missing.size();i+=PENDING_PER_COMMIT_R31)out.add(pendingChunkR31(ro,scope,missing.subList(i,Math.min(missing.size(),i+PENDING_PER_COMMIT_R31)),now));
+        if(page.cursor!=null)out.add(page.cursor);
+        List<PendingR31> resolved=resolvedPendingR31(ro,Long.MIN_VALUE,Long.MAX_VALUE,128,scope);
+        for(int i=0;i<resolved.size();i+=PENDING_PER_COMMIT_R31){
+            var b=pendingChunkR31(ro,scope,resolved.subList(i,Math.min(resolved.size(),i+PENDING_PER_COMMIT_R31)),now);
+            if(!b.ops.isEmpty())out.add(b);
+        }
         return out;
     }
     static void reconcilePendingDrawsR31(SQLiteDatabase ro,Commit sink,long latest)throws Exception {
-        requireSchemaR31(ro);long now=System.currentTimeMillis();List<PendingR31> missing=missingPendingR31(ro,latest,now);
+        requireSchemaR31(ro);long now=System.currentTimeMillis();LiveInputR24 scope=new LiveInputR24(ro);
+        MissingPage page=missingPendingR31(ro,latest,now,scope);
+        List<PendingR31> missing=page.selected;
         for(int i=0;i<missing.size();i+=PENDING_PER_COMMIT_R31) {
-            CooperativeContinuationR26.poll();ResearchWriteQueueR27.Batch b=pendingChunkR31(missing.subList(i,Math.min(missing.size(),i+PENDING_PER_COMMIT_R31)),now);
+            CooperativeContinuationR26.poll();ResearchWriteQueueR27.Batch b=pendingChunkR31(ro,scope,missing.subList(i,Math.min(missing.size(),i+PENDING_PER_COMMIT_R31)),now);
             try{if(!sink.commit("LIVE_PENDING_DRAW",b))return;}catch(IllegalStateException changed){if(!precondition(changed))throw changed;return;}
         }
+        if(page.cursor!=null)try{
+            if(!sink.commit("LIVE_PENDING_DRAW",page.cursor))return;
+        }catch(IllegalStateException changed){if(!precondition(changed))throw changed;return;}
         long upper=Long.MIN_VALUE;
         try(Cursor c=ro.rawQuery("SELECT max(target_ordinal) FROM r29_pending_draw WHERE resolved_at=0",null)){if(c.moveToFirst()&&!c.isNull(0))upper=c.getLong(0);}
         long after=Long.MIN_VALUE;
         while(after<upper) {
-            CooperativeContinuationR26.poll();List<PendingR31> rows=resolvedPendingR31(ro,after,upper,PENDING_PER_COMMIT_R31);if(rows.isEmpty())return;
-            ResearchWriteQueueR27.Batch b=pendingChunkR31(rows,System.currentTimeMillis());
-            try{if(!sink.commit("LIVE_PENDING_RESOLVE",b))return;}catch(IllegalStateException changed){if(!precondition(changed))throw changed;return;}
+            CooperativeContinuationR26.poll();List<PendingR31> rows=resolvedPendingR31(ro,after,upper,PENDING_PER_COMMIT_R31,scope);if(rows.isEmpty())return;
+            ResearchWriteQueueR27.Batch b=pendingChunkR31(ro,scope,rows,System.currentTimeMillis());
+            try{if(!b.ops.isEmpty()&&!sink.commit("LIVE_PENDING_RESOLVE",b))return;}catch(IllegalStateException changed){if(!precondition(changed))throw changed;return;}
             after=rows.get(rows.size()-1).ordinal;
         }
     }
