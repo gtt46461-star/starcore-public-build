@@ -58,6 +58,8 @@ public final class ResearchContextR30R1 {
   List<Object> ablations=new ArrayList<>();Map<String,Object> recipe=ablationRecipesR31.get(child.policyHash());if(recipe!=null)ablations.add(ResearchConsumptionStoreR31.ablation(child,recipe,ctx,budget));action.put("ablations",ablations);action.put("ablationState",recipe==null?"UNSUPPORTED_SOURCE_REPLAY_ADAPTER_OR_ROUND_BUDGET":"RECORDED_SELECT_COUNTERFACTUAL");
   for(String run:refs){
    String view=(String)views.get(run);
+   if("R05".equals(view))
+    action.put(FailureReceiptR24.KEY,FailureReceiptR24.bind(child,frames.get(view)));
    if("R07".equals(view))
     action.put(MoleculeProofR24.KEY,MoleculeProofR24.bind(child,frames.get(view)));
    if("R17".equals(view))
@@ -424,6 +426,10 @@ public final class ResearchContextR30R1 {
  private ResearchActionPolicyR33.Source actionSourceR335(String view){String run=runs.get(view);if(run==null)return null;Map<String,Object> c=sourceContractsR31.get(run);if(c==null)return null;return new ResearchActionPolicyR33.Source(view,run,datasetHash,String.valueOf(c.get("abi")),String.valueOf(c.get("source")),String.valueOf(c.get("role")),sourceInputsR31.get(run),sourceHashesR31.get(run),revision,((Number)c.get("through")).longValue(),((Number)c.get("available")).longValue());}
  private List<PolicySpecR27> probeProgramsR24;
  MechanismStudyR24 mechanismsR24=new MechanismStudyR24();
+ /** The maximum number of pending exploration tickets, before capacity and structural checks. */
+ public int mechanismCreditR335(String family){
+  return MechanismStudyR24.GENERATOR.equals(family)?mechanismsR24.eligible.size():0;
+ }
  public void familyBudgetR335(Map<String,Integer> before,Map<String,Integer> after){if(!frames.containsKey("R08"))return;familyBudgetR335=new LinkedHashMap<>();familyBudgetR335.put("before",new TreeMap<>(before));familyBudgetR335.put("after",new TreeMap<>(after));}
  @SuppressWarnings("unchecked") public String expertR335(StatsR27.SplitMix rng){Map<String,Object> f=frames.get("R09");if(f==null||!(f.get("points") instanceof List))return ExpertProposalsR27.EXPERTS[rng.nextInt(16)][0];
   if(expertWeightsR335==null){Map<String,Double> prior=new LinkedHashMap<>();for(String[] e:ExpertProposalsR27.EXPERTS)prior.put(e[0],1.0);List<ResearchActionPolicyR33.Credit> credits=new ArrayList<>();for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object n=row.get("n"),lo=row.get("lower"),hi=row.get("upper"),a=row.get("parentHash"),b=row.get("childHash");if(Boolean.TRUE.equals(row.get("gateVerifiedR24"))&&n instanceof Number&&((Number)n).longValue()>=200&&lo instanceof Number&&hi instanceof Number&&Double.isFinite(((Number)lo).doubleValue())&&Double.isFinite(((Number)hi).doubleValue())&&(((Number)lo).doubleValue()>0||((Number)hi).doubleValue()<0)&&a instanceof String&&b instanceof String)credits.add(new ResearchActionPolicyR33.Credit(String.valueOf(row.get("expert")),a+"|"+b+"|"+datasetHash+"|"+revision,datasetHash,((Number)n).longValue(),((Number)lo).doubleValue(),((Number)hi).doubleValue()));}

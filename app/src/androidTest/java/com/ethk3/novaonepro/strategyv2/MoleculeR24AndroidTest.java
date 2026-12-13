@@ -22,13 +22,16 @@ public class MoleculeR24AndroidTest {
                 new Object[]{p.policyHash(),p.fullJson(),p.meta.idea,1,"",data.datasetHash,"ACTIVE","CONTROL",1,1});
     }
     static ReplayDatasetR27 seed(SQLiteDatabase db,boolean dual,int n)throws Exception{
+        return seed(db,dual,n,true);
+    }
+    static ReplayDatasetR27 seed(SQLiteDatabase db,boolean dual,int n,boolean pair)throws Exception{
         ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,n,false,true,dual);
         FailureEditR24AndroidTest.ResearchEvolutionStoreFixture.schema(db);
         for(String sql:SchemaR27.DDL)db.execSQL(sql);
         for(String sql:RuntimeSchemaR26.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_evolution("))db.execSQL(sql);
         db.execSQL(BehaviorSignatureR30.DDL);FormulaCatalogR24.install(db);DiscoveryDutyR24.install(db);
         GrantR24.install(db);StudyOutcomeR24.install(db);
-        for(PolicySpecR27 p:Arrays.asList(parent(2),parent(3)))record(db,d,p);
+        if(pair)for(PolicySpecR27 p:Arrays.asList(parent(2),parent(3)))record(db,d,p);
         return d;
     }
     static List<PolicySpecR27> pair(){return Arrays.asList(parent(2),parent(3));}

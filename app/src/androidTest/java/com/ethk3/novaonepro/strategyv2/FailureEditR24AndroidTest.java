@@ -67,6 +67,83 @@ public class FailureEditR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
+    static Map<String,Object> graph(SQLiteDatabase db,String run){
+        String hash=LagBirthR24AndroidTest.single(db,"SELECT contract_hash FROM r30r1_analysis_run WHERE run_id=?",run);
+        Map<String,Object> displayed=new LinkedHashMap<>();
+        FailureReceiptR24.graph(db,run,hash,displayed);
+        System.out.println("R05 GRAPH "+displayed.get("trainingNoteR24"));
+        return displayed;
+    }
+    public static String displayFixture(SQLiteDatabase db)throws Exception{
+        return displayFixture(db,false);
+    }
+    static String displayFixture(SQLiteDatabase db,boolean duplicate)throws Exception{
+        ReplayDatasetR27 d=MoleculeR24AndroidTest.seed(db,false,3300,duplicate);PolicySpecR27 p=parent();
+        MoleculeR24AndroidTest.record(db,d,p);
+        EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+        cfg.births=4;cfg.minPerFamily=0;cfg.i00PerGeneration=0;cfg.expertShare=0;cfg.fusionShare=0;cfg.crossoverShare=0;
+        String run;
+        try(FeatureCacheR27 cache=new FeatureCacheR27(d);EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,
+                new StoreR27.EvolutionSink(RuntimeR27.LOOP,""),System::currentTimeMillis)){
+                loop.generation=7;loop.step();loop.step();EvalContextR27 ctx=loop.context();
+                long stamp=System.currentTimeMillis()-500;
+                store(db,ctx,p,0,stamp);run=store(db,ctx,p,1,stamp+1);
+                List<PolicySpecR27> parents=Collections.singletonList(p);
+                ResearchContextR30R1 research=ResearchContextR30R1.readForCandidates(db,ctx,null,parents,System.currentTimeMillis());
+                IdeaFamilyR27.Context c=new IdeaFamilyR27.Context();c.generation=7;c.archive=parents;c.research=research;c.evaluation=ctx;
+                c.champion=p;
+                StatsR27.SplitMix rng=new StatsR27.SplitMix(875);PolicySpecR27 child=null;
+                for(int i=0;i<32;i++){
+                    PolicySpecR27 next=ExpertProposalsR27.propose("E09",c,rng).get(0).spec;
+                    if(next!=null&&"RESEARCH_FAILURE_ARM".equals(next.meta.operator)){child=next;break;}
+                }
+                assertNotNull(child);assertEquals(Collections.singletonList(run),ResearchContextR30R1.references(child));
+                FailureEditR24 edit=new FailureEditR24(ctx,p);edit.slot=1;
+                Map<String,Object> frame=ResearchObservatoryR30R1.compute("R05",ctx,parents,ResearchInputPinR30R1.revision(db,d.datasetHash),edit);
+                Map<String,Object> before=FailureReceiptR24.bind(child,frame);
+                assertEquals("$",before.get("path"));
+                @SuppressWarnings("unchecked") Map<String,Object> point=(Map<String,Object>)ResearchObservatoryR30R1.points(frame).get(0);
+                point.put("path","$/9");
+                try{FailureReceiptR24.bind(child,frame);fail();}catch(IllegalArgumentException rejected){}
+                assertTrue(graph(db,run).get("trainingNoteR24").toString().contains("核实出生 0"));
+                loop.researchContext=research;loop.addPendingForTest(child);
+                ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
+                loop.stageResearchHypotheses(b,System.currentTimeMillis());apply(db,b);
+                String proposal=LagBirthR24AndroidTest.single(db,"SELECT proposal_id FROM r30r1_proposal WHERE run_id=?",run);
+                assertNotNull(proposal);
+                StoreR27.EvolutionSink stage=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");
+                loop.setSink(stage);loop.revalidateResearchAdmissions(db);loop.step();
+                if(duplicate){
+                    String outcome=loop.pendingState(child.policyHash());assertTrue(outcome,outcome.startsWith("DUPLICATE"));
+                    loop.commitResearchAdmissions(stage.batch,System.currentTimeMillis());apply(db,stage.preparedRowsR24(db));
+                    assertEquals("0",AtomLedgerR24AndroidTest.count(db,"r30r1_consume"));
+                    System.out.println("R05 PREEXISTING "+outcome);
+                    assertTrue(graph(db,run).get("trainingNoteR24").toString().contains("核实出生 0"));return run;
+                }
+                assertEquals("BORN",loop.pendingState(child.policyHash()));loop.commitResearchAdmissions(stage.batch,System.currentTimeMillis());
+                apply(db,stage.preparedRowsR24(db));
+                StoreR27.EvolutionSink replay=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");loop.setSink(replay);
+                assertEquals(4,loop.step);loop.step();loop.commitActualTrainingR24(replay.batch,db);
+                apply(db,replay.preparedRowsR24(db));
+
+                assertTrue(StudyOutcomeR24.describe(db,run,"R05",child.policyHash()).contains("已训练"));
+                assertTrue(graph(db,run).get("trainingNoteR24").toString().contains("核实训练 1"));
+        }
+        return run;
+    }
+    @Test public void removingTheHarmfulComponentCannotReclaimAnExistingProgramAsANewStrategy()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){displayFixture(db,true);}
+    }
+    @Test public void graphShowsOnlyAnActualConsumptionAndTrainingWithTheRightEdit()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            String run=displayFixture(db);
+            db.execSQL("UPDATE r27_policy SET spec_json=? WHERE policy_hash=?",
+                    new Object[]{MoleculeR24AndroidTest.parent(3).fullJson(),parent().policyHash()});
+            assertTrue(graph(db,run).get("trainingNoteR24").toString().contains("核实出生 0"));
+            assertTrue(((Number)ReportResearchConsumptionR343.read(db,true).get("invalidOrUnvalidatedRows")).longValue()>0);
+        }
+    }
+
     static class ResearchEvolutionStoreFixture {
         static void schema(SQLiteDatabase db){
             com.ethk3.novaonepro.ResearchEvolutionStoreR930.createSchema(db);

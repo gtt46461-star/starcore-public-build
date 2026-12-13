@@ -134,6 +134,8 @@ public final class ResearchConsumptionStoreR31 {
         typed.put("usages",plan.get("usages"));
         if("R03".equals(view)||LagResearchR24.MATRIX.equals(view))
             typed.put("crossSelectionR24",LagResearchR24.verifySelected(actual,view,run,plan,originalSource));
+        if(FailureReceiptR24.VIEW.equals(view))
+            typed.put(FailureReceiptR24.KEY,FailureReceiptR24.use(db,actual,plan,originalSource));
         if(MoleculeProofR24.VIEW.equals(view))
             typed.put(MoleculeProofR24.KEY,MoleculeProofR24.use(db,actual,plan,originalSource));
         if(MemoryProofR24.VIEW.equals(view))

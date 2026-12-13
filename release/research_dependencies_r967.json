@@ -7729,6 +7729,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MechanismStudyR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureReceiptR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

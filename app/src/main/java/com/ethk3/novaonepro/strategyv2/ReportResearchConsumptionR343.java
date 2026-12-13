@@ -102,6 +102,7 @@ final class ReportResearchConsumptionR343 {
             require(!c.moveToNext()&&num(row,"oversized")==0&&!viewKeysPartial(row),"AMBIGUOUS_CONSUMPTION");
             equal(view,validateBorn(row),"ORIGINAL_USE");
             if("R17".equals(view))MemoryProofR24.audit(db,row);
+            else if("R05".equals(view))FailureReceiptR24.audit(db,row);
             else if("R07".equals(view))MoleculeProofR24.audit(db,row);
             else if("R13".equals(view))ActChangeR24.audit(db,row,view);
             else throw new IllegalArgumentException("UNSUPPORTED_RECEIPT");
@@ -140,6 +141,7 @@ final class ReportResearchConsumptionR343 {
                     if(born&&json(row,"payload").containsKey("typedRule")){otherBorn++;continue;}
                     String view=born?validateBorn(row):validateAction(row);
                     if(born)ActChangeR24.audit(db,row,view);
+                    if(born&&FailureReceiptR24.VIEW.equals(view))FailureReceiptR24.audit(db,row);
                     if(born&&MoleculeProofR24.VIEW.equals(view))MoleculeProofR24.audit(db,row);
                     if(born&&MemoryProofR24.VIEW.equals(view))MemoryProofR24.audit(db,row);
                     if(!born&&GrantR24.source(view))BudgetAuditR24.verifyAction(db,row);

@@ -357,13 +357,27 @@ public final class R344B08MatrixNativeTest {
                     for(int window:new int[]{32,64,128})parents.add(new PolicySpecR27(
                             PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",1,window)),1,PolicySpecR27.Rule.QUANTILE,
                             0,.15,1,false,.01,0,IdeaFamilyR27.meta("I09","B08_TRAIN_PROBE",0,window,"fixed TRAIN probe")));
+                    Map<String,Object> windowsOnly=ResearchObservatoryR30R1.compute("R08",loop.context(),parents,revision);
+                    checks.equal(0,windowsOnly.get("distinctSupportedMechanisms"),"window changes on descriptors cannot buy a mechanism");
+                    parents.clear();
+                    StoreR27.EvolutionSink original=new StoreR27.EvolutionSink(RuntimeR27.LOOP,data.issues[0]);
+                    for(PolicyAstR27.Node program:new PolicyAstR27.Node[]{PolicyAstR27.leaf("trans1"),PolicyAstR27.leaf("knn",3,20)}){
+                        PolicySpecR27 p=new PolicySpecR27(program,8,PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,
+                                IdeaFamilyR27.meta("I09","B08_TRAIN_PROBE",0,19,"fixed TRAIN probe"));
+                        parents.add(p);
+                        original.policy(p,"ENGINEERING_REPLAY_INPUT","paired behavioral opportunity",0,data.datasetHash);
+                    }
+                    assertTrue(queue.submit("EVOLUTION_STEP",original.batch,()->false));
+                    Map<String,Object> development=ResearchObservatoryR30R1.compute("R12",loop.context(),parents,revision);
+                    assertTrue(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R12","FUSION_COMPLEMENTARITY",
+                            loop.context(),revision,development,0,System.currentTimeMillis()),()->false));
                     Map<String,Object> frame=ResearchObservatoryR30R1.compute("R08",loop.context(),parents,revision);
                     assertTrue(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R08","BEHAVIOR_DIVERSITY",
                             loop.context(),revision,frame,0,System.currentTimeMillis()),()->false));
                     com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.seedExpertComparisons(
                             db,loop.context(),revision,queue,checks);
                     ResearchContextR30R1 source=ResearchContextR30R1.read(db,loop.context());
-                    checks.require(source.mechanismCreditR335("I09")>0,"real R08 signatures produced bounded guidance");
+                    checks.require(source.mechanismCreditR335("I09")==2,"distinct R08 signatures and independent SELECT rescue pairs");
                     java.lang.reflect.Field context=EvolutionLoopR27.class.getDeclaredField("researchContext");
                     context.setAccessible(true);
                     java.lang.reflect.Method stage=EvolutionLoopR27.class.getDeclaredMethod("stageResearchHypotheses",ResearchWriteQueueR27.Batch.class,long.class);

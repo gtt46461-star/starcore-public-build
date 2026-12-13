@@ -1860,11 +1860,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9b973914a63310d5c1e25a9b8a2a7e73237edcee5ac67ea51e80c83e921ee7e",
+      "after_sha256": "b1267ca717b9f61fd3d830af972187da631ef27da6f7b19f794c2e941d78f1d3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
       "reviewer": "Codex REV24"
     },
     {
@@ -4983,6 +4983,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "6b33da7ee7fdace53cd9fb418ec2e1ff1b13b87487e8d8a47ae7a85ed97110c4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureReceiptR24.java",
+      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e7fab63b0ccc1a5e855b31082b4a5dc5c6c905afdb633b1b38946424e7e2e531",
       "before_role": "",
       "before_sha256": "",
@@ -7215,11 +7224,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "9b482964c307f4c5a5e8459ee9d93627ec5d2d3420f681fdf608e666c31b1c7e",
+      "after_sha256": "33d75e3ee9fde13291144e7607412554da2b9d71f2cf6135cfbe4c7df985fa58",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
       "reviewer": "Codex REV24"
     },
     {
@@ -7296,20 +7305,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "232a21222c272f65aa7f8c65924141aead379abf61b45c86eda0cbcc962e613e",
+      "after_sha256": "e08c113e5a2fa97ab57820d19efae54e55a2df148a7374692de5303722616a89",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1712a140b534ffe59e36c9fb3c3585dc203bd15671a546d2e38e90b58b890156",
+      "after_sha256": "e3b7226e258b52944858f5c7ae9ff85ca76add89a76b512fb9ccdd2262bf352e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
       "reviewer": "Codex REV24"
     },
     {
@@ -8690,7 +8699,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d290c5bd2c5e4e6ee070200293d1ea54786127d4f24f52ba1d9bdadf10a11699",
+  "current_controlled_roles_sha256": "bcefb2cf392b830032f997a9b3cd936772bf11d72dbe85e0f966687c9ae21d1d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13210,11 +13219,17 @@
       "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureReceiptR24.java",
+      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f5c599290064ab73a27be496f39487813ee3be5ec6c1484ba7fe689205196d7d",
+  "reviewed_input_provenance_sha256": "85bc9ea6037b8a276614c1462acefeae336cee7b9170d9e9c6802d63d69e3884",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
