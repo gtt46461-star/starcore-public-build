@@ -55,7 +55,7 @@ final class OriginalResearchDialogR24 {
         LinearLayout query=row();
         filter=new EditText(activity);filter.setSingleLine(true);filter.setTextSize(13);
         filter.setHintTextColor(Color.rgb(145,171,186));filter.setTextColor(Color.WHITE);
-        filter.setHint(is("R09")?"专家编号、子策略哈希或处方行号":is("R02")?"窗口/终点，如 32/3":is("R11")?"任务、策略、实验或数据集":is("R14")?"策略、模型、调用或目标序号":"策略、证书、授权、期号或交易号");
+        filter.setHint(is("R16")?"任务、会话、分配版本、来源、动作或子代哈希":is("R09")?"专家编号、子策略哈希或处方行号":is("R02")?"窗口/终点，如 32/3":is("R11")?"任务、策略、实验或数据集":is("R14")?"策略、模型、调用或目标序号":"策略、证书、授权、期号或交易号");
         if(is("R02"))frame.addView(activity.text("窗口 8、32、128、512 · 终点 1 奇数  2 大号  3 原位重复。默认 32/3。仅作误差对照。",12));
         query.addView(filter,flex());search=button("查原件");query.addView(search);frame.addView(query);
         LinearLayout nav=row();prev=button("上一页");next=button("下一页");Button all=button("全部");
@@ -223,6 +223,19 @@ final class OriginalResearchDialogR24 {
         return "第 "+val(p,"position")+" 位 "+val(p,"numbers")+" · "+("1".equals(val(p,"hit"))?"命中":"未中");
     }
     static String describe(Map<?,?> r){
+        if(r.containsKey("budgetVersion")){
+            String title=val(r,"task")+" · "+val(r,"sourceView")+" · "+val(r,"status");
+            if(r.get("reason")!=null)return title+"\n原件无法通过复核 · "+val(r,"reason");
+            return title+"\n申请 "+val(r,"requestedMs")+" ms · 变更 "+val(r,"changed")+
+                    " 次 · 保护限流 "+val(r,"protection")+" 次"+
+                    "\n核对 "+val(r,"read")+" / "+val(r,"stored")+" 片 · 发放累计 "+val(r,"grantedMs")+
+                    " ms · CPU "+val(r,"observedCpuNs")+" ns · 未测 "+val(r,"unknownCpu")+
+                    "\n有进展 "+val(r,"progress")+" · 暂停 "+val(r,"parked")+" · 等待 "+val(r,"wait")+" · 失败 "+val(r,"failed")+
+                    "\n出生 "+val(r,"born")+" · 实训 "+val(r,"trained")+" · 开发入选 "+val(r,"accepted")+
+                    " · 已到截止 "+val(r,"mature")+" · 待评 "+val(r,"pending")+
+                    "\n同龄入选数 / CPU 秒 "+val(r,"acceptedPerCpuSecond")+" · 混合归因 "+val(r,"mixed")+
+                    " · 独立确认 "+val(r,"independentConfirmation")+"\n分配版本 "+val(r,"budgetVersion");
+        }
         if(r.containsKey("prescriptionRow")){
             String outcome;
             switch(val(r,"audit")){

@@ -50,7 +50,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
 
         Panel read(ResearchGraphSpecsR30R1.Spec spec, CancellationSignal cancel) {
             try {
-                if(OriginalResearchR24.supports(spec.id)&&!"R09".equals(spec.id)){
+                if(OriginalResearchR24.supports(spec.id)&&!"R16".equals(spec.id)&&!"R09".equals(spec.id)){
                     if(cancel!=null)cancel.throwIfCanceled();
                     Map<String,Object> source=new OriginalResearchR24.Reader(db,spec.id,"","R11".equals(spec.id)?8:3).read(0);
                     if(cancel!=null)cancel.throwIfCanceled();
@@ -146,11 +146,11 @@ final class ResearchWorkbenchRepositoryR30R1 {
     }
 
     static Panel originalPanel(ResearchGraphSpecsR30R1.Spec s,Map<String,Object> frame){
-        String role="R09".equals(s.id)?"专家处方核对":"R11".equals(s.id)?"历史确认":"R14".equals(s.id)?"模型观察":"授权交易核对";
-        String table="R09".equals(s.id)?"r27_expert_proposal / r24_expert_gate / r27_lineage":"R11".equals(s.id)?"r30_frozen_confirm / r30_confirm_trace":
+        String role="R16".equals(s.id)?"任务与实测资源":"R09".equals(s.id)?"专家处方核对":"R11".equals(s.id)?"历史确认":"R14".equals(s.id)?"模型观察":"授权交易核对";
+        String table="R16".equals(s.id)?"r24_resource_grant / r24_resource_execution / r24_resource_birth":"R09".equals(s.id)?"r27_expert_proposal / r24_expert_gate / r27_lineage":"R11".equals(s.id)?"r30_frozen_confirm / r30_confirm_trace":
                 "R14".equals(s.id)?"r34_atomnet_optimizer_step / r30_model_call":"r30r1_proposal / r974_exact_real_receipt";
         Panel base=panel(s,frame,"逐行见原始记录",role,-1,String.valueOf(frame.get("snapshot")));
-        String label="R09".equals(s.id)?"原始处方":"R11".equals(s.id)?"确认任务":"R14".equals(s.id)?"调用机会":"提案路径";
+        String label="R16".equals(s.id)?"分配窗":"R09".equals(s.id)?"原始处方":"R11".equals(s.id)?"确认任务":"R14".equals(s.id)?"调用机会":"提案路径";
         if(frame.get("recomputed")!=null)label="历史配对";
         if(frame.get("publishedSteps")!=null&&!frame.containsKey("callAttempts"))label="训练步";
         String window=label+" "+frame.get("totalRows")+" 条 · 第 "+frame.get("page")+" / "+frame.get("pageCount")+" 页";
@@ -218,6 +218,13 @@ final class ResearchWorkbenchRepositoryR30R1 {
         if(f.get("modelReplayPerformance")!=null)note+="\n模型前后版本配对："+JsonR27.write(f.get("modelReplayPerformance"));String status=f.get("status") instanceof String?(String)f.get("status"):any?"MEASURED_RESEARCH_ONLY":"INSUFFICIENT";if(!any&&!Boolean.TRUE.equals(f.get("formalReadOnly"))&&!"BLOCKED_DEPENDENCY".equals(status))status="INSUFFICIENT";note+="\n当前产物："+status+(f.get("reason")==null?"":"；"+f.get("reason"))+"\n分析角色不是质量证书；负值和区间跨零如实保留。";if("R09".equals(s.id)&&f.containsKey("proposalsOnPage"))
             note+="\n原始处方共 "+f.get("recordedExpertProposals")+" 份，本页已核对 "+f.get("proposalsOnPage")+
                     " 份，同目标配对 "+points.size()+" 组。未执行和被拒处方可在原件中查看。";
+        if("R16".equals(s.id)&&f.get("researchOpportunities") instanceof Map){
+            Map<?,?> share=(Map<?,?>)f.get("researchOpportunities");
+            note+="\n合格研究机会 "+share.get("eligible")+" · 探索实用 "+share.get("explorationService")+
+                    " · 已兑现保留 "+share.get("delivered")+" / "+share.get("reserved")+" · 欠 "+share.get("owed")+
+                    "\n实时抢占 "+share.get("preempted")+" · 资源受限 "+share.get("limited")+" · 中断 "+share.get("interrupted")+
+                    "。实测 CPU 与子代开发入选分别核算。";
+        }
         String kind=s.kind;if(kind.equals("HEATMAP")&&(!(f.get("matrixRows") instanceof List)||!(f.get("matrixColumns") instanceof List)))kind="BAR";
         Panel panel=new Panel("research-workbench",s.id+" "+s.title,kind,"r30r1_research_measure/"+s.measure,com.ethk3.novaonepro.strategyv2.ResearchDenominatorR24.display(f,through),note,status,points,edges,Collections.singletonList(0.0),series);if(f.get("matrixRows") instanceof List&&f.get("matrixColumns") instanceof List){List<String> rows=new ArrayList<>(),cols=new ArrayList<>();for(Object x:(List<?>)f.get("matrixRows"))rows.add(String.valueOf(x));for(Object x:(List<?>)f.get("matrixColumns"))cols.add(String.valueOf(x));return new Panel(panel,rows,cols);}return panel;
     }

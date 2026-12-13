@@ -90,6 +90,86 @@ public class GrantR24AndroidTest {
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 assertEquals("5",count(db,GrantR24.EXEC));
                 assertEquals("3",count(db,GrantR24.EXEC+" WHERE outcome='PROGRESS'"));
+                GrantWindowR24 audit=GrantWindowR24.read(db,GrantR24.prior(db,SESSION,TASK),true);
+                assertEquals(3,audit.rows.size());assertEquals(3,audit.progress);
+                assertEquals(1,audit.data.get("changed"));assertEquals(0,audit.failed);
+                GrantWindowR24 pressure=GrantWindowR24.read(db,GrantR24.prior(db,SESSION,LOW),true);
+                assertEquals(2,pressure.rows.size());assertEquals(1,pressure.missingCpu);
+                assertEquals(1,pressure.failed);assertEquals(1,pressure.protectedSlices);assertEquals(0,pressure.data.get("changed"));
+                assertNull(pressure.yield);assertEquals(0,pressure.trained);
+                assertTrue(OriginalResearchR24.supports("R16"));
+                Map<String,Object> frame=OriginalResearchR24.page(db,"R16",TASK,0,3);
+                assertEquals(1L,frame.get("totalRows"));assertEquals(1L,frame.get("pageRows"));
+                Map<?,?> row=(Map<?,?>)((List<?>)frame.get("sourceRecords")).get(0);
+                assertEquals(3L,row.get("progress"));assertEquals(1,row.get("changed"));
+                Map<String,Object> report=ReportResearchConsumptionR343.capture(db);
+                Map<?,?> sections=(Map<?,?>)report.get("budgetExecutionWindows");
+                List<?> windows=(List<?>)((Map<?,?>)sections.get("R16")).get("windows");
+                assertEquals(2,windows.size());
+                for(Object w:windows){
+                    Map<?,?> header=(Map<?,?>)w;
+                    if(TASK.equals(header.get("task")))assertEquals(3L,header.get("progress"));
+                    else assertEquals(1L,header.get("failed"));
+                }
+                assertTrue(((List<?>)((Map<?,?>)sections.get(GrantR24.MATRIX)).get("windows")).isEmpty());
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+    @Test public void archivedWindowIsAtomicCompressedAndStillDetectsEarlierDeliveries()throws Exception{
+        File file=ResearchDutyR24AndroidTest.file();
+        try{
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                ReplayDatasetR27 data=schema(db);
+                ResourceBudget b=publish(db,data,false,200000000,2000000);
+                apply(db,plan(db,b));
+                GrantR24 g=GrantR24.admitted(db,b,SESSION,TASK);
+                RuntimeCoordinatorR26.Claim c=new RuntimeCoordinatorR26.Claim(TASK,SESSION,14,0);
+                db.beginTransaction();
+                try{
+                    for(int i=1;i<=GrantPacketR24.ROWS+1;i++){
+                        ExecutionGrantR24 row=new ExecutionGrantR24(g,14,i,false,2,"NORMAL",false);
+                        row.finish(i*1000L,Outcome.progress(1,i),null,1000+i);
+                        row.record(db,c);
+                    }
+                    db.setTransactionSuccessful();
+                }finally{db.endTransaction();}
+                GrantPacketR24.Pending page=GrantPacketR24.next(db);assertNotNull(page);
+                db.beginTransaction();
+                try{for(ResearchWriteQueueR27.Op op:page.batch.ops)db.execSQL(op.sql,op.args);}
+                finally{db.endTransaction();}
+                assertEquals("0",count(db,GrantPacketR24.PAGE));
+                assertEquals("97",count(db,GrantR24.EXEC));
+                apply(db,page.batch);
+                assertEquals("1",count(db,GrantPacketR24.PAGE));
+                assertEquals("1",count(db,GrantR24.EXEC));
+                assertNull(GrantPacketR24.next(db));
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                GrantR24 g=GrantR24.prior(db,SESSION,TASK);
+                RuntimeCoordinatorR26.Claim c=new RuntimeCoordinatorR26.Claim(TASK,SESSION,14,0);
+                try(Cursor q=db.rawQuery("SELECT "+GrantPacketR24.PACKED+" FROM "+GrantPacketR24.PAGE,null)){
+                    assertTrue(q.moveToFirst());
+                    assertEquals(96,GrantPacketR24.open(q,g).size());
+                    System.out.println("R16 validated archive count=96 packed="+q.getBlob(6).length);
+                }
+                for(int i:new int[]{1,17,96,97}){
+                    ExecutionGrantR24 x=new ExecutionGrantR24(g,14,i,false,2,"NORMAL",false);
+                    x.finish(i*1000L,Outcome.progress(1,i),null,1000+i);
+                    ledger(db,c,x);
+                }
+                assertEquals("1",count(db,GrantR24.EXEC));
+                GrantWindowR24 all=GrantWindowR24.read(db,g,true);
+                assertEquals(97,all.rows.size());assertEquals(97*49*1000,all.cpu);
+                ExecutionGrantR24 altered=new ExecutionGrantR24(g,14,17,false,2,"NORMAL",false);
+                altered.finish(2,Outcome.progress(1,17),null,1017);
+                try{ledger(db,c,altered);fail();}catch(IllegalArgumentException conflict){
+                    assertTrue(conflict.getMessage().contains("SEALED_EXECUTION_CONFLICT"));
+                }
+                db.execSQL("UPDATE "+GrantPacketR24.PAGE+" SET original=zeroblob(100)");
+                try{ledger(db,c,altered);fail();}catch(IllegalArgumentException checksum){
+                    assertTrue(checksum.getMessage().contains("PACKET_DIGEST"));
+                }
+                assertEquals("1",count(db,GrantR24.EXEC));
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
@@ -106,7 +186,7 @@ public class GrantR24AndroidTest {
             EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();cfg.births=8;cfg.minPerFamily=0;cfg.i00PerGeneration=0;
             cfg.expertShare=0;cfg.crossoverShare=0;cfg.fusionShare=0;
             try(FeatureCacheR27 cache=new FeatureCacheR27(data);
-                EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,new StoreR27.EvolutionSink(RuntimeR27.LOOP,""),()->0L)){
+                EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,new StoreR27.EvolutionSink(RuntimeR27.LOOP,""),System::currentTimeMillis)){
                 loop.step();loop.generation=8;
                 for(int step=2;step<=5;step++){
                     assertEquals(step,loop.step);
@@ -131,6 +211,20 @@ public class GrantR24AndroidTest {
                         ledger(db,claim,x);
                     }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
                 }
+                // Close the grant independently of generation reporting.
+                long before=Long.parseLong(count(db,GrantR24.CHILD));
+                assertEquals(before,GrantWindowR24.read(db,g,true).children.size());
+                GrantWindowR24 pending=GrantWindowR24.read(db,g,true);
+                assertNull(pending.yield);assertEquals(0,pending.aged);assertEquals("OPEN",pending.data.get("status"));
+                ResourceBudget next=publish(db,data,true,120000000,140000000);
+                apply(db,plan(db,next));
+                pending=GrantWindowR24.read(db,g,false);
+                assertEquals("PENDING",pending.data.get("status"));assertNull(pending.yield);
+                for(int step=6;step<=7;step++){
+                    StoreR27.EvolutionSink record=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");
+                    loop.setSink(record);assertEquals(step,loop.step);
+                    loop.step();apply(db,record.preparedRowsR24(db));
+                }
             }
             long born=Long.parseLong(count(db,GrantR24.CHILD));
             assertTrue(born>0);
@@ -139,6 +233,21 @@ public class GrantR24AndroidTest {
             }
             assertEquals(Long.toString(born),count(db,GrantR24.CHILD+" WHERE mixed=0 AND trained>=born AND train_through<select_through"));
             assertEquals("4",count(db,GrantR24.EXEC));
+            GrantWindowR24 observed=GrantWindowR24.read(db,g,true);
+            assertEquals(observed.data.toString(),born,observed.children.size());
+            assertEquals(observed.data.toString(),born,observed.trained);
+            assertEquals(observed.data.toString(),planted?1:0,observed.accepted);
+            assertEquals(observed.data.toString(),born,observed.aged);
+            assertEquals(60000000L,observed.cpu);
+            assertEquals("COMPLETE",observed.data.get("status"));
+            assertEquals(observed.accepted/.06,observed.yield,1e-9);
+            assertTrue(GrantWindowR24.efficiency(db,SESSION).isEmpty());
+            db.beginTransaction();
+            try{
+                db.execSQL("UPDATE "+GrantR24.CHILD+" SET mixed=1");
+                GrantWindowR24 mixed=GrantWindowR24.read(db,g,true);
+                assertNull(mixed.yield);assertEquals("UNRESOLVED_ATTRIBUTION",mixed.data.get("status"));
+            }finally{db.endTransaction();}
             if(planted)assertNotEquals("0",count(db,"r26_evolution WHERE research_accepted=1"));
             System.out.println("R16 CONTROLLED planted="+planted+" gate enrollment="+born+" training="+count(db,GrantR24.CHILD+" WHERE trained IS NOT NULL")+
                     " admitted="+count(db,"r26_evolution WHERE research_accepted=1"));
@@ -184,6 +293,22 @@ public class GrantR24AndroidTest {
                 assertEquals(100,GrantR24.admitted(db,c,SESSION,LOW).request);
                 Map<String,Object> report=ReportResearchConsumptionR343.read(db,false);
                 assertEquals(report.toString(),"READ_OK",report.get("status"));
+                // The action and its original source still look valid.
+                // Removing the state transition must defeat full verification.
+                db.beginTransaction();
+                try{
+                    db.execSQL("DELETE FROM "+GrantR24.TABLE+" WHERE view='MATRIX:RESOURCE_EFFICIENCY' AND task=?",new Object[]{TASK});
+                    report=ReportResearchConsumptionR343.read(db,false);
+                    assertEquals(report.toString(),1L,((Number)report.get("invalidOrUnvalidatedRows")).longValue());
+                    assertTrue(report.toString().contains("MISSING_CHANGE"));
+                }finally{db.endTransaction();}
+                db.beginTransaction();
+                try{
+                    db.execSQL("UPDATE "+GrantR24.TABLE+" SET previous='' WHERE view='MATRIX:RESOURCE_EFFICIENCY'");
+                    report=ReportResearchConsumptionR343.read(db,false);
+                    assertEquals(report.toString(),2L,((Number)report.get("invalidOrUnvalidatedRows")).longValue());
+                    assertTrue(report.toString().contains("PREDECESSOR"));
+                }finally{db.endTransaction();}
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }

@@ -115,6 +115,7 @@ final class ExecutionGrantR24 {
                 return;
             }
         }
+        if(GrantPacketR24.duplicate(db,g,fence,seq,proof))return;
         db.execSQL("INSERT INTO "+EXEC+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 new Object[]{g.id,fence,seq,granted,limited,workers,thermal,cpu,units,outcome,artifact,executed,proof});
         // Preserve the old class-of-use observations. This compact index

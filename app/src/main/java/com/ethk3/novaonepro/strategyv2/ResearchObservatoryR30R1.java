@@ -119,6 +119,10 @@ public final class ResearchObservatoryR30R1 {
   }else if(view.equals("R16")){
    List<Map<String,Object>> costs=rt==null?Collections.emptyList():rt.pool.researchCosts();
    f.put("actualTaskCpu",costs);
+   if(rt!=null){
+    f.put("researchOpportunities",rt.pool.researchShareR24());
+    f.put("resourceWindowsR24",GrantWindowR24.recent(db,rt.pool.session(),null,12));
+   }
    f.put("series",Collections.singletonList("本会话计算CPU毫秒"));
    List<Map<String,Object>> progress=new ArrayList<>();
    try(Cursor q=db.rawQuery("SELECT task_id,work_cursor,pending,last_commit_clock_ordinal,completed_input_ordinal,work_unit,artifact_identity,session_id FROM r30r1_task_progress ORDER BY task_id LIMIT 80",null)){
@@ -132,7 +136,7 @@ public final class ResearchObservatoryR30R1 {
     }
    }
    budgetRowsR19(f,costs,progress);
-   f.put("admittedResearchChildren",scalar(db,"SELECT count(*) FROM r30r1_consume"));f.put("pendingResearchProposals",scalar(db,"SELECT count(*) FROM r30r1_proposal WHERE state='READY'"));f.put("explorationFloor",.25);
+   f.put("allSourceConsumeRowsNotChildren",scalar(db,"SELECT count(*) FROM r30r1_consume"));f.put("pendingResearchProposals",scalar(db,"SELECT count(*) FROM r30r1_proposal WHERE state='READY'"));f.put("explorationFloor",.25);
   }else if(view.equals("R18")){
    ExactGraphR24.page(db,f,null,0,10);
   }else return null;
@@ -315,6 +319,10 @@ public final class ResearchObservatoryR30R1 {
     row.put("n",-1);
     row.put("details","缺同会话进度，先前积压仅在原件保留");
    }
+   boolean currentProgress=p!=null&&session!=null&&session.equals(p.get("progressSession"));
+   row.put("measurementJoin",ns==null?"PROGRESS_ONLY":currentProgress?"CPU_AND_PROGRESS":"CPU_ONLY");
+   row.put("productVerified",false);
+   if(!currentProgress)row.remove("artifactIdentity");
    Double ms=ns==null?null:ns/1000000d;
    row.put("value",ms);
    row.put("stack",ms==null?null:Collections.singletonList(ms));

@@ -213,8 +213,11 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 Task task;
                 try{task=next();}catch(Throwable failure){active.decrementAndGet();throw failure;}
                 if(task==null){active.decrementAndGet();sleep(250);continue;}
+                Outcome outcome=null;
+                boolean acknowledged=false;
+                long actualNs=-1;
                 try {
-                    Outcome outcome=null;Throwable failure=null;ResourceBudget applied=null;int actualQuantumR335=200;RuntimeCoordinatorR26.Claim claim=null;String phase="CLAIM";
+                    Throwable failure=null;ResourceBudget applied=null;int actualQuantumR335=200;RuntimeCoordinatorR26.Claim claim=null;String phase="CLAIM";
                     long cpu=android.os.Debug.threadCpuTimeNanos();PreparedTaskR30R1 current;
                     synchronized(this){current=prepared.get(task.id());}
                     try{
@@ -238,7 +241,8 @@ public final class ResearchPoolR27 implements AutoCloseable {
                             int quantum=slice==null?(memoryPressureR31?100:200):slice.granted;
                             actualQuantumR335=quantum;
                             try{outcome=current.slice(quantum);}finally{
-                                if(current.lastCpuNanos>=0)recordResearchCost(task.id(),current.lastCpuNanos);
+                                actualNs=current.lastCpuNanos;
+                                if(actualNs>=0)recordResearchCost(task.id(),actualNs);
                                 if(slice!=null)slice.finish(current.lastCpuNanos,outcome,null,System.currentTimeMillis());
                                 if(current.done()&&!current.failedR31){current.awaitTermination(50);if(current.isTerminated()){clearTaskHelperCancellationR31(current.claim);synchronized(this){prepared.remove(task.id(),current);}}}
                             }
@@ -248,7 +252,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
                         if(current!=null&&(d.disposition==FailureDispositionR31.Disposition.STALE_OWNER||d.disposition==FailureDispositionR31.Disposition.CANCELLED||d.disposition==FailureDispositionR31.Disposition.FATAL||current.state()==CooperativeContinuationR26.State.CANCELLING)){current.failedR31=true;current.close();}
                     }finally{active.decrementAndGet();}
                     slices++;
-                    record(task.id(),outcome,failure,applied,actualQuantumR335,claim,phase,Math.max(0,android.os.Debug.threadCpuTimeNanos()-cpu)/1_000_000L);
+                    acknowledged=record(task.id(),outcome,failure,applied,actualQuantumR335,claim,phase,Math.max(0,android.os.Debug.threadCpuTimeNanos()-cpu)/1_000_000L)&&failure==null;
                     FailureDispositionR31.Decision disposition=failure==null?null:FailureDispositionR31.classify(failure);
                     long delay=outcome!=null&&"COOPERATIVE_PREPARED_STEP".equals(outcome.reason)?25:1000;
                     synchronized(this){
@@ -258,7 +262,10 @@ public final class ResearchPoolR27 implements AutoCloseable {
                     }
                     Error processFatal=FailureDispositionR31.processFatalCause(failure);if(processFatal!=null)throw processFatal;
                 } finally {
-                    synchronized(this){running.put(task.id(),false);}
+                    synchronized(this){
+                        running.put(task.id(),false);
+                        explorationR24.finish(selectedR24.remove(task.id()),acknowledged,outcome,actualNs);
+                    }
                 }
             }catch(VirtualMachineError|ThreadDeath|LinkageError fatal){closed=true;throw fatal;}
             catch(RuntimeException unexpected){android.util.Log.w("STARCORE_R31","worker control deferred "+w.name+":"+unexpected.getClass().getSimpleName());sleep(500);}
@@ -280,8 +287,18 @@ public final class ResearchPoolR27 implements AutoCloseable {
     /** Freeze window or active P0 work: the pool runs with one worker (R27.2). */
     boolean narrow(long now) { return parallelismLimit == 1 || writes.freezeWindow(now) || ResearchWriteQueueR27.p0Writing(); }
 
+    private final ExplorationShareR24 explorationR24=new ExplorationShareR24();
+    private final Map<String,ExplorationShareR24.Turn> selectedR24=new HashMap<>();
+    private volatile Map<String,Double> measuredEfficiencyR24=java.util.Collections.emptyMap();
+    synchronized Map<String,Object> researchShareR24(){
+        Map<String,Object> result=explorationR24.snapshot(session);
+        result.put("grantArchive",packetStatusR24);
+        return result;
+    }
+
     private synchronized Task next() {
         long now = SystemClock.elapsedRealtime();
+        List<String> ready=new ArrayList<>(tasks.size());
         Boolean newSlotAvailable = null;
         for (Task t : tasks) {
             if (Boolean.TRUE.equals(running.get(t.id()))) continue;
@@ -292,17 +309,25 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 }
                 if (!newSlotAvailable) continue;
             }
-            running.put(t.id(), true); notBefore.remove(t.id());
-            // Round-robin fairness: move the claimed task to the end.
-            tasks.remove(t); tasks.add(t);
+            ready.add(t.id());
+        }
+        if(ready.isEmpty())return null;
+        boolean urgent=writes.freezeWindow(System.currentTimeMillis())||ResearchWriteQueueR27.p0Writing();
+        boolean pressure=memoryPressureR31||thermalReason.startsWith("THERMAL_LIMITED")||thermalReason.startsWith("THERMAL_CRITICAL");
+        ExplorationShareR24.Turn choice=explorationR24.choose(ready,urgent,pressure,
+                now<resourceValidUntilR24?measuredEfficiencyR24:java.util.Collections.emptyMap());
+        for(int i=0;i<tasks.size();i++)if(tasks.get(i).id().equals(choice.task)){
+            Task t=tasks.remove(i);tasks.add(t);
+            selectedR24.put(t.id(),choice);
+            running.put(t.id(),true);notBefore.remove(t.id());
             return t;
         }
-        return null;
+        throw new IllegalStateException("R24_INELIGIBLE_TASK");
     }
     public synchronized void wake(String id) { notBefore.remove(id); }
 
     public static final String TASK_RECEIPT_CAS_R31="UPDATE r26_task SET status=?,lease_until=?,wait_kind=?,wait_detail=?,blocked_reason=?,wait_since=CASE WHEN wait_kind=? THEN wait_since ELSE ? END,last_served=? WHERE task_id=? AND owner=? AND fence=? AND status='RUNNING'";
-    void record(String id,Outcome outcome,Throwable failure,ResourceBudget applied,int actualQuantumR335,RuntimeCoordinatorR26.Claim claim,String phase,long cpuMs){
+    boolean record(String id,Outcome outcome,Throwable failure,ResourceBudget applied,int actualQuantumR335,RuntimeCoordinatorR26.Claim claim,String phase,long cpuMs){
         WaitKindR27.Wait wait=WaitKindR27.classify(outcome==null?0:outcome.units,outcome==null?null:outcome.reason,failure,outcome==null?0:outcome.cursor,outcome==null?-1:outcome.latest,resource,false);
         long now=System.currentTimeMillis();boolean receiptCommitted=false;
         // An unclaimed attempt has no authority to change a task's status or error budget.
@@ -330,6 +355,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
         }catch(RuntimeException receipt){if(FailureDispositionR31.classify(receipt).disposition!=FailureDispositionR31.Disposition.STALE_OWNER)android.util.Log.w("STARCORE_R31","task receipt deferred "+id+":"+receipt.getClass().getSimpleName());}
         observeAttemptR31(store,id,session,claim,phase,failure,outcome==null?0:outcome.units,cpuMs,receiptCommitted,wait.kind,
                 outcome!=null && "COOPERATIVE_PREPARED_STEP".equals(outcome.reason));
+        return receiptCommitted;
     }
     static void recordFaultBudgetR31(SQLiteDatabase db,RuntimeCoordinatorR26.Claim claim,Throwable failure,long now){
         long window=0,count=0;try(Cursor row=db.rawQuery("SELECT error_window_start,error_count FROM r26_task WHERE task_id=? AND owner=? AND fence=?",new String[]{claim.task,claim.owner,String.valueOf(claim.fence)})){if(!row.moveToFirst())throw new IllegalStateException("R31_STALE_ERROR_RECEIPT");window=row.getLong(0);count=row.getLong(1);}
@@ -505,11 +531,27 @@ public final class ResearchPoolR27 implements AutoCloseable {
         for(Object value:costs)if(value instanceof java.util.Map){java.util.Map<?,?> row=(java.util.Map<?,?>)value;if(!session.equals(row.get("session"))||!(row.get("actualContinuationCpuNs") instanceof Number)||!(row.get("task") instanceof String))continue;long cpu=((Number)row.get("actualContinuationCpuNs")).longValue();if(cpu<0)throw new IllegalArgumentException("RESOURCE_NEGATIVE_CPU");String task=(String)row.get("task");Long old=observed.putIfAbsent(task,cpu);if(old!=null&&old.longValue()!=cpu)throw new IllegalArgumentException("RESOURCE_CONFLICTING_TASK_CPU");}
         double total=0;for(long cpu:observed.values())total+=cpu;java.util.Map<String,Integer> out=new java.util.LinkedHashMap<>();for(java.util.Map.Entry<String,Long> e:observed.entrySet())out.put(e.getKey(),observed.size()>1&&total>=100000000d&&e.getValue()/total>Math.min(.5,2.0/observed.size())?100:200);return out;
     }
+    private final java.util.concurrent.atomic.AtomicLong lastPackR24=new java.util.concurrent.atomic.AtomicLong();
+    private volatile String packetStatusR24="AWAITING_CHECK";
+    private void archiveR24(Worker worker,long now)throws InterruptedException{
+        long previous=lastPackR24.get();
+        if(previous!=0&&now-previous<5000||!lastPackR24.compareAndSet(previous,now))return;
+        GrantPacketR24.Pending packet=GrantPacketR24.next(worker.ro);
+        if(packet!=null){
+            CooperativeContinuationR26.poll();
+            RuntimeR27.submit(worker,"RESOURCE_PACKET_R24",packet.batch,false,packet.receipt);
+        }
+    }
     void refreshResourceBudgetR24(Worker worker)throws InterruptedException{
         long now=SystemClock.elapsedRealtime(),before=lastResourceRead.get();
-        if((before!=0&&now-before<60000)||!lastResourceRead.compareAndSet(before,now))return;
-        resourceValidUntilR24=0;
         try{
+            archiveR24(worker,now);
+            if((before!=0&&now-before<60000)||!lastResourceRead.compareAndSet(before,now))return;
+            resourceValidUntilR24=0;
+            if(!GrantPacketR24.room(worker.ro)){
+                resourceBudget=emptyResourceR24();packetStatusR24="BOUNDED_STORAGE_FULL_DEFAULT_ONLY";return;
+            }
+            packetStatusR24="AVAILABLE";
             ResourceBudget draft=readResourceBudgetR24(worker.ro,session);
             if(draft.source==null){resourceBudget=emptyResourceR24();return;}
             ResearchWriteQueueR27.Batch plan=GrantR24.prepare(worker.ro,session,draft,System.currentTimeMillis());
@@ -518,6 +560,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 RuntimeR27.submit(worker,"RESOURCE_GRANT_R24",plan,false,draft.run+"|"+session);
             }
             if(worker.cancelled()||lastResourceRead.get()!=now)return;
+            measuredEfficiencyR24=GrantWindowR24.efficiency(worker.ro,session);
             resourceBudget=draft;
             resourceValidUntilR24=now+60000L;
         }catch(RuntimeException unavailable){
@@ -533,6 +576,9 @@ public final class ResearchPoolR27 implements AutoCloseable {
         return new ResourceBudget(null,0,0,java.util.Collections.emptyMap());
     }
     static ResourceBudget readResourceBudgetR24(SQLiteDatabase db,String session){
+        return reopenResourceR24(db,session,null);
+    }
+    static ResourceBudget reopenResourceR24(SQLiteDatabase db,String session,String runId){
         String commit=BuildConfig.SOURCE_COMMIT_R26;
         String sql="SELECT r.run_id,CASE WHEN length(CAST(r.summary_json AS BLOB))<=262144 THEN r.summary_json END,"+
                 "r.contract_hash,r.from_ordinal,r.through_ordinal,m.measure_key,r.recorded_at,r.dataset_hash,r.source_revision,r.policy_hash,"+
@@ -541,9 +587,9 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 +"FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id "
                 +"WHERE ((m.kind='MATRIX_RESOURCE_EFFICIENCY' AND m.measure_key='MATRIX:RESOURCE_EFFICIENCY') "
                 +"OR (m.kind='RESEARCH_BUDGET' AND m.measure_key='R16')) AND r.role='SELECT' AND r.status='COMMITTED' "
-                +"AND r.source_commit=? "
+                +"AND r.source_commit=? "+(runId==null?"":"AND r.run_id=? ")
                 +"ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT 1";
-        try(Cursor q=db.rawQuery(sql,new String[]{commit})){
+        try(Cursor q=db.rawQuery(sql,runId==null?new String[]{commit}:new String[]{commit,runId})){
             if(!q.moveToFirst()||q.isNull(1)||q.getInt(10)!=1||!ResearchStoreR30R1.currentSource(commit,q.getString(1))
                     ||q.getLong(6)<=0||q.getLong(6)>System.currentTimeMillis())return emptyResourceR24();
             String run=q.getString(0),input=q.getString(2);Object raw;

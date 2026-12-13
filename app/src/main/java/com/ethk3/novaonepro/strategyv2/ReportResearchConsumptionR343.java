@@ -76,7 +76,12 @@ final class ReportResearchConsumptionR343 {
         Map<String,Object> out=map();out.put("schema","R343_CURRENT_SOURCE_ORIGINAL_CONSUMPTION_1");out.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);
         out.put("scope","CURRENT_SOURCE_RETAINED_ORIGINAL_RECEIPTS; BORN_AND_NON_BORN_SEPARATE; NO_EFFECTIVENESS_OR_REAL_AUTHORITY");
         out.put("maximumRowsPerKind",MAX_ROWS);out.put("maximumCellChars",MAX_CELL_CHARS);out.put("maximumTotalCharsPerKind",MAX_TOTAL_CHARS);
-        out.put("born",read(db,true));out.put("nonBorn",read(db,false));return out;
+        out.put("born",read(db,true));out.put("nonBorn",read(db,false));
+        Map<String,Object> windows=map();
+        for(String view:new String[]{GrantR24.CHART,GrantR24.MATRIX})
+            windows.put(view,GrantWindowR24.recent(db,null,view,6));
+        out.put("budgetExecutionWindows",windows);
+        return out;
     }
     private static Map<String,Object> readRow(Cursor c){
         Map<String,Object> row=map();
@@ -115,6 +120,7 @@ final class ReportResearchConsumptionR343 {
                     // Retain their raw count separately; never attribute them to an arbitrary chart.
                     if(born&&json(row,"payload").containsKey("typedRule")){otherBorn++;continue;}
                     String view=born?validateBorn(row):validateAction(row);
+                    if(!born&&GrantR24.source(view))BudgetAuditR24.verifyAction(db,row);
                     if(born&&view.startsWith("MATRIX:")){
                         try{matrix.add(db,row,view);}catch(RuntimeException unknown){matrix.unresolved++;throw unknown;}
                     }
@@ -214,6 +220,8 @@ final class ReportResearchConsumptionR343 {
             out.put(kind+"Exact",exact instanceof Map?((Map<?,?>)exact).get(id):null);out.put(kind+"LowerBound",lower instanceof Map?((Map<?,?>)lower).get(id):null);
             out.put(kind+"Complete",section.get("complete"));out.put(kind+"Status",section.get("status"));
         }
+        Object windows=((Map<?,?>)value).get("budgetExecutionWindows");
+        if(GrantR24.source(id)&&windows instanceof Map)out.put("budgetExecutionWindows",((Map<?,?>)windows).get(id));
         out.put("sourceScope",((Map<?,?>)receipt).get("sourceScope"));out.put("readStartedAt",((Map<?,?>)receipt).get("readStartedAt"));
         out.put("projectionSha256",((Map<?,?>)receipt).get("originalProjectionSha256"));return out;
     }

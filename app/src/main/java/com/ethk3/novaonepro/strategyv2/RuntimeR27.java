@@ -821,19 +821,23 @@ public final class RuntimeR27 implements AutoCloseable {
         FamilyLoadR24.obtain(true);
         CooperativeContinuationR26.poll();
         EvolutionLoopR27.Config cfg = new EvolutionLoopR27.Config(); cfg.seed = System.currentTimeMillis();
+        String stored=null,dataset=null;
+        boolean found;
         try (Cursor c = w.ro.rawQuery("SELECT snapshot,dataset_hash FROM r27_evolution_cursor WHERE loop IN (?,?) ORDER BY CASE loop WHEN ? THEN 0 ELSE 1 END LIMIT 1", new String[] {LOOP,"MAIN",LOOP})) {
-            if (c.moveToFirst()) {
-                final String originalSnapshot=EvolutionPublicationStoreR31.resolveSnapshot(w.ro,c.getString(0));
+            found=c.moveToFirst();
+            if(found){stored=c.getString(0);dataset=c.getString(1);}
+        }
+        if(found){
+                final String originalSnapshot=EvolutionPublicationStoreR31.resolveSnapshot(w.ro,stored);
                 CooperativeContinuationR26.poll();
                 try { return EvolutionLoopR27.restore(originalSnapshot, cfg, evoCache, null, System::currentTimeMillis); }
                 catch (RuntimeException mismatch) {
-                    if(!evoCache.data.datasetHash.equals(c.getString(1))){
+                    if(!evoCache.data.datasetHash.equals(dataset)){
                         EvolutionLoopR27 recovered=RepairCompatibilityR30R1.restoreBoundary(originalSnapshot,cfg,evoCache,null,System::currentTimeMillis);
                         recoveredLegacyCursor=originalSnapshot;return recovered;
                     }
                     throw mismatch; // A damaged cursor must not silently discard the exposure ledger or models.
                 }
-            }
         }
         EvolutionLoopR27 l = new EvolutionLoopR27(cfg, evoCache, null, System::currentTimeMillis);
         try (Cursor c = w.ro.rawQuery("SELECT max(generation)+1 FROM r27_generation WHERE loop=?", new String[] {LOOP})) { if (c.moveToFirst() && !c.isNull(0)) l.generation = c.getInt(0); }

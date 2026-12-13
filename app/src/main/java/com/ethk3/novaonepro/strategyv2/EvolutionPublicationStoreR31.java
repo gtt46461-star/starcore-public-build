@@ -201,10 +201,62 @@ public final class EvolutionPublicationStoreR31 {
     /** Legacy inline cursors remain readable. New cursors resolve only a COMPLETE immutable bundle. */
     public static String resolveSnapshot(SQLiteDatabase read,String stored){
         if(stored==null||!stored.startsWith(SNAPSHOT_PREFIX))return stored;String id=stored.substring(SNAPSHOT_PREFIX.length());if(!id.matches("[0-9a-f]{64}"))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_REFERENCE");
-        int length;String hash;try(Cursor c=read.rawQuery("SELECT snapshot_bytes,snapshot_hash,state FROM r31_evolution_publication WHERE publication_id=?",new String[]{id})){if(!c.moveToFirst()||!"COMPLETE".equals(c.getString(2)))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_NOT_COMPLETE");length=c.getInt(0);hash=c.getString(1);}
-        if(length<0||length>MAX_LOGICAL_BYTES)throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CAPACITY");ByteArrayOutputStream out=new ByteArrayOutputStream(length);int sequence=0;
-        try(Cursor c=read.rawQuery("SELECT chunk_seq,payload,chunk_hash FROM r31_evolution_value WHERE publication_id=? AND op_seq=-1 AND arg_index=0 ORDER BY chunk_seq",new String[]{id})){while(c.moveToNext()){byte[] bytes=c.getBlob(1);if(c.getInt(0)!=sequence++||bytes.length>CHUNK_BYTES||out.size()+bytes.length>length||!StatsR27.sha256(bytes).equals(c.getString(2)))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CHUNK_CORRUPT");out.write(bytes,0,bytes.length);}}
-        byte[] bytes=out.toByteArray();if(bytes.length!=length||!StatsR27.sha256(bytes).equals(hash))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CORRUPT");return new String(bytes,StandardCharsets.UTF_8);
+        // Never suspend while holding a writer or SQLite result window.
+        Runnable boundary=read.inTransaction()?()->{}:CooperativeContinuationR26::poll;
+        return readChunksR24(read,id,boundary);
+    }
+    private static String digestR24(java.security.MessageDigest digest){
+        StringBuilder hex=new StringBuilder(64);
+        for(byte v:digest.digest())hex.append(Character.forDigit(v>>>4&15,16)).append(Character.forDigit(v&15,16));
+        return hex.toString();
+    }
+    static String readChunksR24(SQLiteDatabase read,String id,Runnable boundary){
+        boundary.run();
+        final long declared;
+        final String expected;
+        try(Cursor c=read.rawQuery("SELECT snapshot_bytes,snapshot_hash,state FROM r31_evolution_publication WHERE publication_id=?",new String[]{id})){
+            if(!c.moveToFirst()||!"COMPLETE".equals(c.getString(2)))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_NOT_COMPLETE");
+            declared=c.getLong(0);expected=c.getString(1);
+        }
+        if(declared<0||declared>MAX_LOGICAL_BYTES)throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CAPACITY");
+        int length=(int)declared,offset=0,sequence=0;
+        byte[] bytes=new byte[length];
+        boundary.run();
+        java.security.MessageDigest chunk,total;
+        try{
+            chunk=java.security.MessageDigest.getInstance("SHA-256");
+            total=java.security.MessageDigest.getInstance("SHA-256");
+        }catch(java.security.NoSuchAlgorithmException failure){throw new IllegalStateException("R27_SHA256",failure);}
+        // Eight 8 KiB parts per seek. Hash the exact UTF-8 bytes, never
+        // individual decoded strings which could split a code point.
+        for(;;){
+            boundary.run();
+            int count=0;
+            try(Cursor c=read.rawQuery("SELECT chunk_seq,CASE WHEN length(payload)<=8192 THEN payload END,chunk_hash "+
+                    "FROM r31_evolution_value WHERE publication_id=? AND op_seq=-1 AND arg_index=0 AND chunk_seq>=? "+
+                    "ORDER BY chunk_seq LIMIT 8",new String[]{id,sequence==0?Long.toString(Long.MIN_VALUE):Integer.toString(sequence)})){
+                while(c.moveToNext()){
+                    if(c.getLong(0)!=sequence++||c.isNull(1))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CHUNK_CORRUPT");
+                    byte[] part=c.getBlob(1);
+                    if(part.length==0||part.length>CHUNK_BYTES||part.length>length-offset)
+                        throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CHUNK_CORRUPT");
+                    chunk.update(part);
+                    if(!digestR24(chunk).equals(c.getString(2)))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CHUNK_CORRUPT");
+                    total.update(part);System.arraycopy(part,0,bytes,offset,part.length);offset+=part.length;count++;
+                }
+            }
+            if(count<8)break;
+        }
+        boundary.run();
+        if(offset!=length||!digestR24(total).equals(expected))throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CORRUPT");
+        try(Cursor c=read.rawQuery("SELECT snapshot_bytes,snapshot_hash,state,(SELECT count(*) FROM r31_evolution_value "+
+                "WHERE publication_id=? AND op_seq=-1 AND arg_index=0) FROM r31_evolution_publication WHERE publication_id=?",
+                new String[]{id,id})){
+            if(!c.moveToFirst()||c.getLong(0)!=length||!expected.equals(c.getString(1))||!"COMPLETE".equals(c.getString(2))
+                    ||c.getLong(3)!=sequence)throw new IllegalStateException("R31_EVOLUTION_SNAPSHOT_CORRUPT");
+        }
+        boundary.run();
+        return new String(bytes,StandardCharsets.UTF_8);
     }
     public static String publicationToken(SQLiteDatabase read,String loop){try(Cursor c=read.rawQuery("SELECT snapshot,generation,step,dataset_hash,rng_state,updated_at FROM r27_evolution_cursor WHERE loop=?",new String[]{loop})){if(!c.moveToFirst())return "ABSENT";String snapshot=c.getString(0);if(snapshot.startsWith(SNAPSHOT_PREFIX))return snapshot;return "LEGACY:"+c.getLong(1)+":"+c.getLong(2)+":"+c.getString(3)+":"+c.getLong(4)+":"+c.getLong(5)+":"+StatsR27.sha256(snapshot);}}
     /** Local encoded-owner ceilings, not measurements of SQLite pages, WAL, filesystem or shared model quota. */

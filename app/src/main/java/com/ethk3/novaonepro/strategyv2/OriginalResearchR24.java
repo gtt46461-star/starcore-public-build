@@ -10,7 +10,7 @@ import static com.ethk3.novaonepro.strategyv2.ResearchObservatoryR30R1.*;
  * commits on the same connection. A changed handle can never silently extend a page. */
 public final class OriginalResearchR24 {
     private OriginalResearchR24(){}
-    public static boolean supports(String view){return "R09".equals(view)||"R18".equals(view)||"R11".equals(view)||"R14".equals(view);}
+    public static boolean supports(String view){return "R16".equals(view)||"R09".equals(view)||"R18".equals(view)||"R11".equals(view)||"R14".equals(view);}
     private static long number(SQLiteDatabase db,String sql){
         try(Cursor c=db.rawQuery(sql,null)){
             if(!c.moveToFirst()||c.isNull(0))throw new IllegalStateException("R24_MISSING_SNAPSHOT_OWNER");
@@ -62,7 +62,8 @@ public final class OriginalResearchR24 {
         Map<String,Object> frame=map();
         frame.put("viewId",view);frame.put("formalReadOnly",true);frame.put("status","READY");
         frame.put("points",new ArrayList<>());frame.put("edges",new ArrayList<>());
-        if("R09".equals(view))ExpertPageR24.page(db,frame,filter,from,limit);
+        if("R16".equals(view))GrantWindowR24.page(db,frame,filter,from,limit);
+        else if("R09".equals(view))ExpertPageR24.page(db,frame,filter,from,limit);
         else if("R18".equals(view))ExactGraphR24.page(db,frame,filter,from,limit);
         else if("R11".equals(view))ConfirmationReadR24.page(db,frame,filter,from,limit);
         else if("R14".equals(view)){

@@ -9,7 +9,7 @@ import static com.ethk3.novaonepro.strategyv2.ResearchPoolR27.ResourceBudget;
 /** R16 and the resource tensor have distinct producers. Only a committed
  * allocation can change a worker's quantum. Protection is evaluated later. */
 public final class GrantR24 {
-    public static final String STEP="R24_RESOURCE_GRANT_1";
+    public static final String STEP="R24_RESOURCE_GRANT_2";
     static final String MATRIX="MATRIX:RESOURCE_EFFICIENCY",CHART="R16";
     static final String TABLE="r24_resource_grant",EXEC="r24_resource_execution",CHILD="r24_resource_birth";
     static final int DEFAULT=200,PRESSURE=100;
@@ -21,6 +21,7 @@ public final class GrantR24 {
         "CHECK((before_ms=requested AND action IS NULL) OR (before_ms<>requested AND action IS NOT NULL)),"+
         "UNIQUE(session,task,run))",
         "CREATE INDEX IF NOT EXISTS r24_grant_history ON "+TABLE+"(session,task,id)",
+        "CREATE UNIQUE INDEX IF NOT EXISTS r24_grant_action ON "+TABLE+"(action)",
         "CREATE INDEX IF NOT EXISTS r24_grant_run ON "+TABLE+"(run,view,task)",
         "CREATE TABLE IF NOT EXISTS "+EXEC+"(grant_id INTEGER NOT NULL,fence INTEGER NOT NULL,seq INTEGER NOT NULL,"+
         "granted INTEGER NOT NULL,pressure INTEGER NOT NULL,parallelism INTEGER NOT NULL,heat TEXT NOT NULL,cpu_ns INTEGER,"+
@@ -31,7 +32,7 @@ public final class GrantR24 {
         "PRIMARY KEY(child,dataset,generation),FOREIGN KEY(grant_id) REFERENCES "+TABLE+"(id)) WITHOUT ROWID",
         "CREATE INDEX IF NOT EXISTS r24_grant_children ON "+CHILD+"(grant_id,fence,seq)"
     };
-    public static void install(SQLiteDatabase db){for(String sql:DDL)db.execSQL(sql);}
+    public static void install(SQLiteDatabase db){for(String sql:DDL)db.execSQL(sql);GrantPacketR24.install(db);}
     static boolean source(String view){return CHART.equals(view)||MATRIX.equals(view);}
     static String hash(String raw){return StatsR27.sha256(raw);}
     static String hash(Object... values){return hash(JsonR27.write(Arrays.asList(values)));}
@@ -44,7 +45,7 @@ public final class GrantR24 {
     final long id,prepared;
     final String token,session,task,run,view,product,previous,action;
     final int before,request;
-    private GrantR24(Cursor c){
+    GrantR24(Cursor c){
         id=c.getLong(0);token=c.getString(1);session=c.getString(2);task=c.getString(3);run=c.getString(4);
         view=c.getString(5);product=c.getString(6);previous=c.getString(7);before=c.getInt(8);request=c.getInt(9);
         action=c.getString(10);prepared=c.getLong(11);
@@ -86,6 +87,9 @@ public final class GrantR24 {
         if(budget.run==null)return b;
         ResearchActionPolicyR33.Source s=Objects.requireNonNull(budget.source);
         require(currentSession(db,session)&&budget.run.equals(s.run)&&source(s.view),"OWNER");
+        ResourceBudget current=ResearchPoolR27.readResourceBudgetR24(db,session);
+        require(current.source!=null&&budget.run.equals(current.run)&&s.productHash.equals(current.source.productHash)
+                &&s.view.equals(current.source.view)&&budget.quantums.equals(current.quantums),"NOT_CURRENT_SOURCE");
         // Physical history deletion needs a verified, complete pin on
         // this read handle before the original writer's CAS.
         ResearchInputPinR30R1.require(db,s.dataset,s.revision);

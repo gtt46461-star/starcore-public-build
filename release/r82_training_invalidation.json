@@ -1167,11 +1167,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dde42bfdfb5b44b545d80072ce8b8caea851111b64e6d8d9d6dfe4aed4172643",
+      "after_sha256": "c5fc4964445ef6d7b8eb8cb31e9cda5169bcdaefcce6fc9e6195c7270764ff29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/OriginalResearchDialogR24.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -1860,11 +1860,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2925c7105cfffc7755ca91b24648f0ec6eab4c209472fbc01c894eedf728a9e1",
+      "after_sha256": "e0f87ce11fa0c03008dcd7a4592ca661645487f9f33ce95f16133297ab4cb0ec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -3966,6 +3966,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2e743edcf34e37523885def43dc637656047a4121a3ffac98e27295b90245ecb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BudgetAuditR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "59ef56fbd8a6d922d2d5b249f87c3a3d3ea4b26ac6a8fab3607f587fbd9ac6ef",
       "before_role": "",
       "before_sha256": "",
@@ -4794,11 +4803,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4cc5c18962e7fab9f1cda1cb3095ea8778db535a169571db5758e1acdb121015",
+      "after_sha256": "ee5c14b1eed25b0bed74a89f4e533ab28846c574c82a10c2d41d4e4587c3a246",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -4830,11 +4839,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "585eca0f0a865611347ab2a00613ca0bccec227dd5985ac72baf8eaeec69d804",
+      "after_sha256": "ead5a9e603001858349749e9d28881a1d42f576a84e8a5b7a2eba26990b8f1e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExecutionGrantR24.java",
-      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -4890,6 +4899,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertWorkshopR26.java",
       "rationale": "Isolate a malformed expert checkout with its original checkpoint identity and object-specific reason, without blocking other expert slots or claiming a paired update.",
       "reviewer": "R34.1 B06 implementation review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3d8055210ffa6470d000065f007c641d852f1d723fef71b3d956f62438e8d684",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExplorationShareR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5298,11 +5316,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c4f780953eefa9cf1a2ce4c2ddc36273d3aef8acea5c624e7361d9539dee9f7",
+      "after_sha256": "adb1f5e266fa2a60cb09a7d0cc6086602bb27f4f70d21813b0f6650a79bcd69e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantPacketR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f6593aa4d194cfd5d47ab39c503507a5187e8df415268f0906de48fe18366767",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantR24.java",
-      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6d4a315b10728d3949a34954c58dd08fe430c7192c68fc0707a49a6ebcd86bb4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantWindowR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6387,11 +6423,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e4323c324a358af3549c8b8b16c0432bb49538dff5435d7e574e83af10e2bbe0",
+      "after_sha256": "7bdf2aa45038e3a86507c2619fea7ef07a0fdee3d0a92852555e2e79ee955cc4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -7107,11 +7143,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "bc91c9c16f9a836db5415a4ac224221b430892de8cddbe3ffeb68e14f912a6c4",
+      "after_sha256": "dc629cc96045031be4068a70fc83955a1cb41ed68fccd2b08acd3a77ea590e50",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "REV24 W08 Bind retrained component removals to exact observations and the admitted child in one writer transaction",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -7359,11 +7395,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "988be944836667e8a2e06114e1d0998fbb6fdf8950abd09c78aa73050f6c9087",
+      "after_sha256": "d7f7484f1627929cb69ddda910f36606607d2ae3bf76ba1912c741ccde44c264",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -7377,11 +7413,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "117e1782c84b5fe522d00f815c44c6e7ac2806c067ae71672cf40f688457b285",
+      "after_sha256": "04d23270541f8c69b211816468c4c4c1416e08a59c061bf6bee35b0e6de9b24f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -7584,11 +7620,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8bbb56d4c4edadd97f9ef42c2a01b92653eedc686b315a46afd82f95046b6252",
+      "after_sha256": "463a5f7e4bcbcc2a7d096a84cf771b7966e5f7e16b7c697713cc43f28f335efe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
       "reviewer": "Codex REV24"
     },
     {
@@ -8573,7 +8609,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "58ed3da1ec10bf72aaea82c1b0a6068fc8e02a8e045df520bea0193e62ef4505",
+  "current_controlled_roles_sha256": "2be09e72bdc38ea1114a75a8cabf0b32225d3647b607689aeabab865ca7e0722",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13015,11 +13051,35 @@
       "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BudgetAuditR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExplorationShareR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantPacketR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantWindowR24.java",
+      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fa82ec4e2b13d20f220a917d43069763f6d75ad346b6fd768392a3dde76c52a3",
+  "reviewed_input_provenance_sha256": "690b179de6f743aefe7710ed596907ec3eeee367605e60cd539a4b1fa45ef708",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
