@@ -4470,11 +4470,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5cd5d9b6d3abc6268716a6338e3f038dcf41ecbe1d864188b3c5ec1714cfbd6a",
+      "after_sha256": "811da9e7731035e476a054279fe7329af9a9dbcb3e3ffc783468d97338016ea0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "rationale": "REV24 W07 Keep a single grouped birth preflight with detached guards and verify stale archive rollback through the original policy sink",
       "reviewer": "Codex REV24"
     },
     {
@@ -6918,11 +6918,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "866eb9be433c607ea92986c53d35c4e16211d523baf4a2d8e377b719bacebaec",
+      "after_sha256": "526e838fd71ff1b39fc17e101b73691038ba277659514b33dfc07c691a181f50",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "rationale": "REV24 W07 Keep a single grouped birth preflight with detached guards and verify stale archive rollback through the original policy sink",
       "reviewer": "Codex REV24"
     },
     {
@@ -7224,11 +7224,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2c3edc8c154d91377876af60cd550119b52775c2905609b241b1a169094da4e9",
+      "after_sha256": "3ce90e34e452beebca5a8eb9bcb1107a8d11d02086925424fa5bf4af971bbfcc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "REV24 W07 Bind two fair typed sweeps to the original gate and retained rejection writer, verify through compiled owner SQL and both parent edges",
+      "rationale": "REV24 W07 Keep a single grouped birth preflight with detached guards and verify stale archive rollback through the original policy sink",
       "reviewer": "Codex REV24"
     },
     {
@@ -11900,7 +11900,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2f69cc65c879291fcb0b0bba72e2d5b20148703c71357da2fe37d3670f3eebda",
+  "reviewed_input_provenance_sha256": "8c9f4df744fd721bd1c68047a33843e4c027ea29c62207e75bd8f98a2879f042",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

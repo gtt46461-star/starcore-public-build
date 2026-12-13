@@ -34,20 +34,13 @@ final class EvolutionPublicationSqlR31 {
             this.sql=sql;Matcher insert=Pattern.compile("(?is)^(INSERT(?: OR (?:IGNORE|REPLACE))?) INTO ([a-zA-Z0-9_]+)(?:\\(([^)]*)\\))? VALUES\\((.*)\\)$").matcher(sql);
             List<String> schema=new ArrayList<>(),pk=new ArrayList<>();Map<Integer,String> ordered=new TreeMap<>();
             Matcher update=Pattern.compile("(?is)^UPDATE ([a-zA-Z0-9_]+) SET (.+?) WHERE (.+)$").matcher(sql);
-            boolean archive=StoreR27.ARCHIVE_REJECTION_R24.equals(sql);
-            boolean isInsert=insert.matches();if(!archive&&!isInsert&&!update.matches())throw unsupported(sql);
-            table=archive?"r26_evolution":isInsert?insert.group(2):update.group(1);identifier(table);
+            boolean isInsert=insert.matches();if(!isInsert&&!update.matches())throw unsupported(sql);
+            table=isInsert?insert.group(2):update.group(1);identifier(table);
             try(Cursor c=read.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext()){schema.add(c.getString(1));if(c.getInt(5)>0)ordered.put(c.getInt(5),c.getString(1));}}
             pk.addAll(ordered.values());if(schema.isEmpty()||pk.isEmpty())throw unsupported("TABLE_OR_PRIMARY_KEY:"+table);primaryKeys=Collections.unmodifiableList(pk);
             try(Cursor c=read.rawQuery("PRAGMA foreign_key_list("+table+")",null)){while(c.moveToNext())foreignTables.add(c.getString(2));}
             keyArguments=new ArrayList<>();keyLiterals=new ArrayList<>();
-            if(archive){
-                if(!pk.equals(Collections.singletonList("attempt_id")))throw unsupported("REJECTION_LEDGER_KEY");
-                verb="INSERT OR IGNORE";where=null;whereArgument=0;columns=values=assignments=Collections.emptyList();
-                // This statement reads the *old* policy. Its dependency key
-                // therefore precedes the retrying UPDATE for that same policy.
-                keyArguments.add(2);keyLiterals.add(null);
-            }else if(isInsert){verb=insert.group(1);where=null;assignments=Collections.emptyList();columns=insert.group(3)==null?schema:split(insert.group(3));values=split(insert.group(4));whereArgument=0;
+            if(isInsert){verb=insert.group(1);where=null;assignments=Collections.emptyList();columns=insert.group(3)==null?schema:split(insert.group(3));values=split(insert.group(4));whereArgument=0;
                 if(columns.size()!=values.size())throw unsupported("INSERT_SHAPE:"+table);
                 for(String column:columns)identifier(column);
                 for(String key:pk){int position=columns.indexOf(key);if(position<0)throw unsupported("MISSING_INSERT_KEY:"+key);String value=values.get(position);int argument=0;for(int i=0;i<position;i++)argument+=questionCount(values.get(i));
@@ -69,7 +62,6 @@ final class EvolutionPublicationSqlR31 {
                 Set<String> predicateChanges=new HashSet<>();for(String name:changed)if(!pk.contains(name)&&Pattern.compile("(?i)(?<![a-zA-Z0-9_])"+name+"(?![a-zA-Z0-9_])").matcher(where).find())predicateChanges.add(name);
                 if(!predicateChanges.isEmpty()){
                     if(table.equals("r27_policy")&&predicateChanges.equals(Collections.singleton("state"))&&where.contains("state NOT IN ('LIVE')"))firstUpdate=false;
-                    else if(StoreR27.REOPEN_POLICY_R24.equals(sql))firstUpdate=true;
                     else if(table.equals("r30r1_proposal")&&predicateChanges.equals(Collections.singleton("state"))&&where.contains("state='READY'"))firstUpdate=true;
                     else if(table.equals("r27_live_shadow")&&predicateChanges.equals(Collections.singleton("status"))&&where.contains("status IN ('ACTIVE','ACTIVE_REPAIR1')"))firstUpdate=true;
                     else throw unsupported("STATEFUL_UPDATE_REQUIRES_EXPLICIT_OWNER_PLAN:"+sql);
@@ -151,7 +143,7 @@ final class EvolutionPublicationSqlR31 {
             throw unsupported("CANONICAL_TRIGGER_REQUIRES_EXPLICIT_OWNER_PLAN:" + table);
         }
 
-        String key(ResearchWriteQueueR27.Op op){List<String> key=new ArrayList<>();for(int i=0;i<keyArguments.size();i++){int argument=keyArguments.get(i);Object value=argument<0?keyLiterals.get(i):op.args[argument];if(value==null||value instanceof byte[])throw unsupported("NULL_OR_BLOB_KEY");key.add(String.valueOf(value));}return (StoreR27.ARCHIVE_REJECTION_R24.equals(sql)?"r27_policy":table)+'|'+JsonR27.write(key);}
+        String key(ResearchWriteQueueR27.Op op){List<String> key=new ArrayList<>();for(int i=0;i<keyArguments.size();i++){int argument=keyArguments.get(i);Object value=argument<0?keyLiterals.get(i):op.args[argument];if(value==null||value instanceof byte[])throw unsupported("NULL_OR_BLOB_KEY");key.add(String.valueOf(value));}return table+'|'+JsonR27.write(key);}
         Object[] lookup(ResearchWriteQueueR27.Op op){Object[] keys=new Object[4];if(verb.equals("UPDATE")){if(primaryKeys.size()>4)throw unsupported("OWNER_POINT_KEY_ARITY");for(int i=0;i<primaryKeys.size();i++)keys[i]=keyArguments.get(i)<0?keyLiterals.get(i):op.args[keyArguments.get(i)];}return keys;}
         void validate(ResearchWriteQueueR27.Op op){
             if(op.args==null||op.args.length!=questionCount(sql)||op.args.length>20)throw unsupported("BIND_SHAPE:"+sql);
@@ -161,14 +153,6 @@ final class EvolutionPublicationSqlR31 {
         private String expansion(String text,int[] index){return replace(text,index,chunkedArguments);}
         String compile(String publication,int kind){
             String selected="r31_evolution_op WHERE publication_id='"+publication+"' AND kind="+kind;
-            if(StoreR27.ARCHIVE_REJECTION_R24.equals(sql)){
-                // Preserve the original bounded lookup and predicate inside
-                // the writer. No general INSERT SELECT is admitted here.
-                String source=" FROM (SELECT * FROM "+selected+") AS staged "
-                        +"JOIN r27_policy ON r27_policy.policy_hash=staged.a2 WHERE ";
-                if(chunkedArguments!=0)throw unsupported("REJECTION_ARCHIVE_BOUNDS");
-                return expansion(sql.replace(" FROM r27_policy WHERE ",source),new int[]{0})+" ORDER BY staged.op_seq";
-            }
             if(!verb.equals("UPDATE")){int[] index={0};List<String> projected=new ArrayList<>();for(String value:values)projected.add(expansion(value,index));return verb+" INTO "+table+"("+String.join(",",columns)+") SELECT "+String.join(",",projected)+" FROM "+selected+" ORDER BY op_seq";}
             int[] index={whereArgument};String predicate=expansion(where,index);for(int i=0;i<primaryKeys.size();i++)selected+=" AND key"+i+"="+table+"."+primaryKeys.get(i);List<String> sets=new ArrayList<>();index[0]=0;
             for(String assignment:assignments){String[] pair=assignment.split("=",2);String expression=expansion(pair[1].trim(),index);sets.add(pair[0].trim()+"=(SELECT "+expression+" FROM "+selected+" AND ("+predicate+") ORDER BY op_seq "+(firstUpdate?"ASC":"DESC")+" LIMIT 1)");}
@@ -185,11 +169,6 @@ final class EvolutionPublicationSqlR31 {
             shapes=new ArrayList<>();kinds=new ArrayList<>();Map<String,Integer> bySql=new LinkedHashMap<>(),last=new HashMap<>();List<Set<Integer>> edges=new ArrayList<>();
             for(ResearchWriteQueueR27.Op op:ops){Integer kind=bySql.get(op.sql);if(kind==null){kind=shapes.size();bySql.put(op.sql,kind);shapes.add(new Shape(read,op.sql,sourceRows.get(op.sql)));edges.add(new LinkedHashSet<>());}Shape shape=shapes.get(kind);shape.validate(op);String key=shape.key(op);Integer prior=last.put(key,kind);if(prior!=null&&!prior.equals(kind))edges.get(prior).add(kind);kinds.add(kind);}
             for(int child=0;child<shapes.size();child++)for(int parent=0;parent<shapes.size();parent++)if(child!=parent&&!shapes.get(child).verb.equals("UPDATE")&&!shapes.get(parent).verb.equals("UPDATE")&&shapes.get(child).foreignTables.contains(shapes.get(parent).table))edges.get(parent).add(child);
-            // Archive every original before any grouped update changes its
-            // predicate. Other birth inserts cannot displace an existing row.
-            Integer archive=bySql.get(StoreR27.ARCHIVE_REJECTION_R24);
-            Integer retry=bySql.get(StoreR27.REOPEN_POLICY_R24);
-            if(archive!=null&&retry!=null)edges.get(archive).add(retry);
             int[] degree=new int[shapes.size()];for(Set<Integer> group:edges)for(int target:group)degree[target]++;ordered=new ArrayList<>();Set<Integer> used=new HashSet<>();
             while(ordered.size()<shapes.size()){Integer next=null;for(int i=0;i<shapes.size();i++)if(!used.contains(i)&&degree[i]==0){next=i;break;}if(next==null)throw unsupported("NONCOMMUTING_OWNER_STATEMENT_CYCLE");used.add(next);ordered.add(next);for(int target:edges.get(next))degree[target]--;}
         }

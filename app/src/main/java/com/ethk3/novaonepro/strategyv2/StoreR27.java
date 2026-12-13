@@ -93,12 +93,6 @@ public final class StoreR27 {
             + "AND length(dataset_hash)=64 AND dataset_hash<>? "
             + "AND state_reason GLOB 'BIRTH_REJECTED(OUTPUT):AVAILABLE_ROWS=[0-9]*'";
 
-    static final String ARCHIVE_REJECTION_R24="INSERT OR IGNORE INTO r26_evolution(attempt_id,campaign_id,policy_hash,operation,category,structure_hash) "
-            + "SELECT 'R27:REJECTED:'||policy_hash||':'||dataset_hash,'R27_'||?,policy_hash,state_reason,"
-            + "'ORIGINAL_INPUT_REJECTION',? FROM r27_policy WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION;
-    static final String REOPEN_POLICY_R24="UPDATE r27_policy SET spec_json=?,idea_family=?,birth_generation=?,birth_issue=?,"
-            + "dataset_hash=?,state='BORN',state_reason=?,updated_at=? WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION;
-
     static Set<String> recordedPolicies(SQLiteDatabase db, Collection<String> candidates, String datasetHash) {
         List<String> hashes = new ArrayList<>(candidates);
         Set<String> recorded = new HashSet<>();
@@ -129,13 +123,19 @@ public final class StoreR27 {
         public EvolutionSink(String loop, String birthIssue) { this.loop = loop; this.birthIssue = birthIssue == null ? "" : birthIssue; }
         /** Freeze the complete owner batch, including its original admission guards and cursor. */
         public EvolutionPublicationStoreR31.Prepared preparePublicationR31(SQLiteDatabase read, RuntimeCoordinatorR26.Claim claim, String sourceCommit, EvolutionPublicationStoreR31.CursorState expectedCursor) {
+            return EvolutionPublicationStoreR31.prepare(read,loop,claim,sourceCommit,expectedCursor,preparedRowsR24(read),promotions.size());
+        }
+        ResearchWriteQueueR27.Batch preparedRowsR24(SQLiteDatabase read){
+            ResearchWriteQueueR27.Batch prepared=RuntimeR27.prepareBirthWritesR24(read,this);
             if (!births.isEmpty()) {
-                batch.guardBefore(writer -> {
-                    if (!recordedPolicies(writer, births, birthDataset).isEmpty()) throw new ResearchStoreR30R1.StaleResearch();
+                final Set<String> immutableBirths=new HashSet<>(births);
+                final String input=birthDataset;
+                prepared.guardBefore(writer -> {
+                    if (!recordedPolicies(writer, immutableBirths, input).isEmpty()) throw new ResearchStoreR30R1.StaleResearch();
                     return 0;
                 });
             }
-            return EvolutionPublicationStoreR31.prepare(read,loop,claim,sourceCommit,expectedCursor,batch,promotions.size());
+            return prepared;
         }
         public void policy(PolicySpecR27 spec, String state, String reason, int generation, String datasetHash) {
             recordPolicy(spec,state,reason,generation,datasetHash,FormulaIdentityR341.origin(spec),false);
@@ -159,9 +159,12 @@ public final class StoreR27 {
                     throw new IllegalStateException("R341_BIRTH_DATASET_SCOPE_MISMATCH");
                 }
                 birthDataset = datasetHash;
-                batch.add(ARCHIVE_REJECTION_R24,
+                batch.add("INSERT OR IGNORE INTO r26_evolution(attempt_id,campaign_id,policy_hash,operation,category,structure_hash) "
+                        + "SELECT 'R27:REJECTED:'||policy_hash||':'||dataset_hash,'R27_'||?,policy_hash,state_reason,"
+                        + "'ORIGINAL_INPUT_REJECTION',? FROM r27_policy WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION,
                         loop, FormulaIdentityR341.structure(spec), policy, datasetHash);
-                batch.add(REOPEN_POLICY_R24,
+                batch.add("UPDATE r27_policy SET spec_json=?,idea_family=?,birth_generation=?,birth_issue=?,"
+                        + "dataset_hash=?,state='BORN',state_reason=?,updated_at=? WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION,
                         spec.fullJson(), idea, generation, birthIssue, datasetHash, trim(reason), now, policy, datasetHash);
                 births.add(policy);
             }

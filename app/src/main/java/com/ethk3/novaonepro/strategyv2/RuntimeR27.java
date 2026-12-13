@@ -624,6 +624,14 @@ public final class RuntimeR27 implements AutoCloseable {
 
     static EvolutionPublicationStoreR31.Prepared prepareEvolutionPublicationR344(SQLiteDatabase read,StoreR27.EvolutionSink sink,
             RuntimeCoordinatorR26.Claim claim,String source,EvolutionPublicationStoreR31.CursorState expected) {
+        return sink.preparePublicationR31(read,claim,source,expected);
+    }
+
+    // Prepare a detached program. Retrying the real publisher and testing a
+    // rollback must not modify the original sink's operators or append guards.
+    static ResearchWriteQueueR27.Batch prepareBirthWritesR24(SQLiteDatabase read,StoreR27.EvolutionSink sink){
+        ResearchWriteQueueR27.Batch copy=new ResearchWriteQueueR27.Batch();
+        copy.before=sink.batch.before;copy.after=sink.batch.after;
         if (read.inTransaction()) throw new IllegalStateException("R31_EVOLUTION_PREPARE_OUTSIDE_TRANSACTION");
         List<ResearchWriteQueueR27.Op> ops=sink.batch.ops;
         List<String> policies=new ArrayList<>();
@@ -658,24 +666,13 @@ public final class RuntimeR27 implements AutoCloseable {
                         "ORIGINAL_INPUT_REJECTION",op.args[1]));
                 prepared.add(new ResearchWriteQueueR27.Op(BIRTH_UPDATE_R344,java.util.Arrays.copyOf(update.args,8)));
             }
-            List<ResearchWriteQueueR27.Op> originalOps=new ArrayList<>(ops);
-            DatabaseCoordinator.WriteCallable<Integer> originalGuard=sink.batch.before;
-            try {
-                ops.clear();
-                ops.addAll(prepared);
-                sink.batch.guardBefore(db->{
-                    if(!rejected.equals(rejectedBirthInputsR344(db,policies,where,input))) throw new ResearchStoreR30R1.StaleResearch();
-                    return 0;
-                });
-                return sink.preparePublicationR31(read,claim,source,expected);
-            } finally {
-                // The publisher already copied its complete program. Keep the source usable for a fresh snapshot.
-                ops.clear();
-                ops.addAll(originalOps);
-                sink.batch.before=originalGuard;
-            }
-        }
-        return sink.preparePublicationR31(read,claim,source,expected);
+            copy.ops.addAll(prepared);
+            copy.guardBefore(db->{
+                if(!rejected.equals(rejectedBirthInputsR344(db,policies,where,input))) throw new ResearchStoreR30R1.StaleResearch();
+                return 0;
+            });
+        }else copy.ops.addAll(ops);
+        return copy;
     }
 
     FrozenConfirmationR30.Result confirmFrozen(ResearchPoolR27.Worker w, EvolutionLoopR27 loop, FrozenConfirmationR30.Task task) throws Exception {

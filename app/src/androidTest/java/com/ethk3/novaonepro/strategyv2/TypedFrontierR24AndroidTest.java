@@ -268,7 +268,20 @@ public final class TypedFrontierR24AndroidTest {
                 loop.step();
                 loop.commitResearchAdmissions(gate.batch,System.currentTimeMillis());
                 assertEquals(4,loop.step);assertEquals("",loop.typedTicketR24);
-                s.apply(gate.batch);
+                int n=gate.batch.ops.size();
+                ResearchWriteQueueR27.Batch first=gate.preparedRowsR24(s.db);
+                assertEquals(n,gate.batch.ops.size());
+                assertFalse(first.ops.stream().anyMatch(op->op.sql.contains("FROM r27_policy WHERE policy_hash=?")));
+                // Stale after staging, before the owner acquires SQLite. Every
+                // dependent use, lineage edge and checkpoint must roll back.
+                s.db.execSQL("UPDATE r27_policy SET state_reason='BIRTH_REJECTED(OUTPUT):AVAILABLE_ROWS=9'");
+                try{s.apply(first);fail();}catch(ResearchStoreR30R1.StaleResearch expected){}
+                assertEquals("0",AtomLedgerR24AndroidTest.count(s.db,USES));
+                assertEquals("0",AtomLedgerR24AndroidTest.count(s.db,"r27_lineage"));
+                assertEquals(ticket,scalar(s.db,"SELECT ticket FROM "+SCAN));
+                s.db.execSQL("UPDATE r27_policy SET state_reason='BIRTH_REJECTED(OUTPUT):AVAILABLE_ROWS=1'");
+                s.apply(gate.preparedRowsR24(s.db));
+                assertEquals(n,gate.batch.ops.size());
             }
             s.reopen();
             TypedDeliveryR24.verifyResults(s.db,ticket,2);
