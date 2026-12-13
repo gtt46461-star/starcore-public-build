@@ -72,6 +72,7 @@ public final class CreationLedgerR24 {
         RuleReactionR24.report(db,out);
         FactorStudyR24.report(db,out);
         TeacherTapeR24.report(db,out);
+        LongOpenR24.report(db,out);
         out.put("programTraceScope","DEVELOPMENT_ONLY_SAME_TARGET_CALENDAR_NO_CERTIFICATE");
         out.put("programBehavior",TrainingEvidenceR24.rows(db,
                 "SELECT f.candidate,f.protocol,f.ast,f.idea,f.mechanism,f.structure,f.parameters,f.active_nodes,"

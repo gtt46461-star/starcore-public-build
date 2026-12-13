@@ -161,6 +161,7 @@ public final class ModernFamilyFactoryCP12 {
   need(parent.graphSpec.experts.isEmpty()&&parent.graphSpec.manifest.bindingHashes.isEmpty()&&parent.graphSpec.manifest.summarySpecRefs.isEmpty(),"LONG_FACTORY_FRESH_DATA_PARENT_REQUIRED");
   need(Arrays.asList(CandidateAstR952.Family.LINEAR,CandidateAstR952.Family.LOGISTIC,CandidateAstR952.Family.TREE,CandidateAstR952.Family.NEURAL,CandidateAstR952.Family.HYBRID).contains(parent.family),"LONG_FACTORY_LEARNED_PARENT");
   Map<String,Object> root=new TreeMap<>(parent.graphSpec.canonicalObject());List<Object> nodes=new ArrayList<>(list(root.get("nodes")));
+  LongRecipeR24.budget(list(root.get("featureOutputIds")).size(),nodes.size());
   List<AtomSpecCP4> specs=new ArrayList<>(registeredCP12(parent,registry));List<String> added=new ArrayList<>();
   for(int window:LongScaleCountsR80.windows())for(String metric:new String[]{"FREQUENCY","ENTROPY"}){
    Map<String,Object> params=metric.equals("FREQUENCY")?fields("epochHash",epoch,"window",window,"digit",digit):fields("epochHash",epoch,"window",window);
@@ -169,7 +170,7 @@ public final class ModernFamilyFactoryCP12 {
    AtomSpecCP4 spec=AtomSpecCP4.fromRegistry(id,hash,canonical,"SCALAR",1,"REJECT_UNAVAILABLE_OR_STALE_LONG_SOURCE","OBSERVING");
    need(nodes.size()<128,"LONG_FACTORY_NODE_CAP");String node="n"+nodes.size();nodes.add(nodeMap(nodes.size(),"ATOM","DOUBLE",Collections.emptyList(),Collections.emptyList(),id));added.add(node);specs.add(spec);
   }
-  List<String> features=new ArrayList<>();for(Object raw:list(root.get("featureOutputIds"))){String id=(String)raw;String type=str(map(nodes.get(Integer.parseInt(id.substring(1)))),"outputType");if(Arrays.asList("DOUBLE","INTEGER","BOOLEAN","PROBABILITY").contains(type)&&features.size()<32-added.size())features.add(id);}
+  List<String> features=new ArrayList<>();for(Object raw:list(root.get("featureOutputIds"))){String id=(String)raw;String type=str(map(nodes.get(Integer.parseInt(id.substring(1)))),"outputType");need(Arrays.asList("DOUBLE","INTEGER","BOOLEAN","PROBABILITY").contains(type),"LONG_UNSUPPORTED_PARENT_TYPE");features.add(id);}
   features.addAll(added);root.put("nodes",nodes);root.put("featureOutputIds",features);root.put("inputDimension",2*features.size());
   List<Object> matrices=new ArrayList<>(list(map(root.get("featureManifest")).get("matrixSpecRefs")));finishManifest(root,specs,matrices);LongSummaryBindingsR80.decorateManifest(root,specs);
   CandidateAstR952 ast=CandidateAstR952.parse("AST3:"+StrictCanonicalJson.write(root));CandidateCompilerR952.compile(ast,ast.graphSpec.manifest,specs);

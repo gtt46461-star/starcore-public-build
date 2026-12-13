@@ -467,9 +467,14 @@ public final class DevelopmentProductionCP12 {
     static RollingFeatureR343 rollingRowR343(DbStore store,Program program,
             Map<String,Object> protocol,DevelopmentInputCP9.Input input,int targetIndex,
             String protocolHash,FeatureAtomHistoryR79 history)throws IOException{
+        return originalRowR24(store.readable(),program,input,targetIndex,protocolHash,history);
+    }
+    /** Same decoder for a reopened rolling input and a like-for-like short/long comparison. */
+    static RollingFeatureR343 originalRowR24(SQLiteDatabase db,Program program,DevelopmentInputCP9.Input input,
+            int targetIndex,String protocolHash,FeatureAtomHistoryR79 history)throws IOException{
         history.beforeExternalInputs(program);
         HistoricalTrainingReceiptCP12.OriginalR343 original=HistoricalTrainingReceiptCP12.originalForRollingR343(
-                store.readable(),program,input.issue(targetIndex),input.openTime(targetIndex));
+                db,program,input.issue(targetIndex),input.openTime(targetIndex));
         Map<String,Value> atoms=dataAtoms(program,input,targetIndex,original.decoded,history);
         DevelopmentTrainerCP9.Row row=WorldFeatureComputationR974.rawTrainingRowCP11(program,input,targetIndex,protocolHash,
                 atoms,original.decoded.experts,original.decoded.hash,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());

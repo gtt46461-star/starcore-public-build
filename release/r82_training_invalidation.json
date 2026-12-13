@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ded8ff0ecc1cd33a0cb51927a8f7c6818698c50e2e18ca3dd678da34f667610c",
+      "after_sha256": "d80b14e8649104af51d4084f8229341df4d592cd02dd20401c066df1c4665882",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -1383,11 +1383,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "953fd655b03cdef6a720011c5abeae938c32129251710ed18c9f076284226bca",
+      "after_sha256": "c3534d3e98973ac104ca78e9472018b25147a65d0f1cd4ccfa09a495d0b56ab7",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -2670,11 +2670,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fb4dc4cc3e7aab29f308dc6a1ebb6580679203aecc42296a041bd6e5357110af",
+      "after_sha256": "a2b91c14c2e89253c28239e5a2a7f5bf3e99bea740d61d536bb240c606f03594",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/CreationLedgerR24.java",
-      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -2706,11 +2706,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "11ba0d38880801a47b890fb31a9c34f0143c130f6da422eed44fa71d6453ef94",
+      "after_sha256": "797eda5be3d31fedd9f27e43b413124d158c6f65feb873196213da9f6391b550",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -2823,12 +2823,39 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "00f22603a78ea8537de46252b3022ccdbda958daf2b232cda57f10e3b61db8fa",
+      "after_sha256": "b0fec73f28152680fb2cd798c63b568ca32c9378e326e1252daa7e3f5b6ef9d0",
       "before_role": "NUMERIC",
       "before_sha256": "98c3cf3225a3c1a08e2bf65fc3270b17708cc2cec280eb7c965b78d608b2b51d",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongCandidateLifecycleR81.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c696e5e7046b9942a47c1065bcbdcb80e6705e1759c9b5905dda81f5e02d4a4f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongOpenR24.java",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6f54d2b8a1c590acd9f93e7febab2fa2b899c0b7f606e8118cf006a4cc9242f1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongParentR24.java",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2941c73865b9bbdde162121e537be695321845a982a6b35ec94bc0ebf5371c28",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongRecipeR24.java",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2913,11 +2940,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4fe9a65cd7d8ea2fa40e0db49c8f41ac3aa096adce65dbdad53946fce42e7e20",
+      "after_sha256": "6ab30f09778eb933cd31064603baf35136ed57e4db4a5773cd845d05e8b14834",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -3102,11 +3129,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a3d8247ce035d20c2dbe04ce07bc0bf230b0d2e1bfaf9365647d5a0a1ea2db27",
+      "after_sha256": "bafda5d8a5985a2fcd31aac5cadc860f40cdef3a8db2eac0f50f13c419f27a2b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResultOriginR24.java",
-      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -7817,7 +7844,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "99ab1b060f110dd227a4b555a05992056387d2f86f12f5fcb3a3571d18c8dac2",
+  "current_controlled_roles_sha256": "8e7fc16081930581e052e77798886ccdce0f5d5788649cc6e7d6f55b90c38393",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11821,11 +11848,29 @@
       "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongOpenR24.java",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongParentR24.java",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongRecipeR24.java",
+      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "89de532a369ef97c5b182ca4ff3e6b9e9f1f6ca13a42f93bb5d7634ddc255eec",
+  "reviewed_input_provenance_sha256": "b5b6e7fd31f5e6b7976a9c8aae871f7578f4717126f41d2b668da2db6e0a4115",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

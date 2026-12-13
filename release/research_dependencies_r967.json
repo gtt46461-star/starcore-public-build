@@ -975,7 +975,7 @@
       "role": "NUMERIC"
     },
     {
-      "dynamic_review_sha256": "ded8ff0ecc1cd33a0cb51927a8f7c6818698c50e2e18ca3dd678da34f667610c",
+      "dynamic_review_sha256": "d80b14e8649104af51d4084f8229341df4d592cd02dd20401c066df1c4665882",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
       "rationale": "Retain the audited original fault-versus-research release branch while giving the separately acquired migration slot its own release path and preserving freeze precedence.",
       "role": "NUMERIC"
@@ -7384,6 +7384,18 @@
     },
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResultOriginR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongOpenR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongParentR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LongRecipeR24.java",
       "role": "NUMERIC"
     }
   ],

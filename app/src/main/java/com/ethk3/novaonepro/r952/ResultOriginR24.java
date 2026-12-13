@@ -212,8 +212,10 @@ public final class ResultOriginR24 {
                         &&"[]".equals(r.parents),"RESULT_FAMILY_IDENTITY");
             }
         }else if("LONG_SUMMARY_CHILD_R81".equals(r.problem)){
+            boolean open=r.child.startsWith(LongOpenR24.PREFIX);
+            if(open)LongOpenR24.verify(db,r.action,r.child,"REGISTERED",r.wire);
             try(Cursor c=db.rawQuery("SELECT source_hash,epoch_hash,ast_hash,ast,source_issue,parent_id,parent_hash,"
-                    +"coverage_hash FROM "+LongCandidateLifecycleR81.CREATION
+                    +"coverage_hash FROM "+(open?LongOpenR24.OPEN:LongCandidateLifecycleR81.CREATION)
                     +" WHERE action_id=? AND candidate_id=? AND state='REGISTERED'",new String[]{r.action,r.child})){
                 need(c.moveToFirst()&&r.problem.equals(p.get("source"))&&c.getString(1).equals(p.get("epochHash"))
                         &&c.getString(7).equals(p.get("coverageHash"))&&r.childDigest.equals(c.getString(2))

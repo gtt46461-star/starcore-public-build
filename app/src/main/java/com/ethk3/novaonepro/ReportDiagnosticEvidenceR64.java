@@ -134,6 +134,7 @@ public final class ReportDiagnosticEvidenceR64 {
                     com.ethk3.novaonepro.r952.LongScaleSummaryR80.JOURNAL,
                     com.ethk3.novaonepro.r952.LongScaleSummaryR80.PUBLICATION,
                     com.ethk3.novaonepro.r952.LongScaleSummaryR80.TOKEN,
+                    "r24_long_open", "r24_long_turn", "r24_long_attempt",
                     com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.CREATION,
                     com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.SPEC,
                     com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.FROZEN_SOURCE}) {
