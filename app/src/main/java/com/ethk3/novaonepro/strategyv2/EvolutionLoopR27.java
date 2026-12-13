@@ -83,6 +83,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public int generation, step = 1; public final StatsR27.SplitMix rng;
     public final List<Member> population = new ArrayList<>();
     public final EliteArchiveR27 archive = new EliteArchiveR27();
+    private String proposalGrantR24;
     private List<Pending> pending = new ArrayList<>();
     ResearchContextR30R1 researchContext;
     String typedRuleScanR17;
@@ -139,7 +140,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(extra!=null)for(Map<String,Object> row:(List<Map<String,Object>>)extra)
             DiscoveryDutyR24.register(batch,row);
     }
+    void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch){
+        ExecutionGrantR24.trained(batch,pending,ctx,generation);
+    }
     void commitResearchAdmissions(ResearchWriteQueueR27.Batch batch,long now){
+        ExecutionGrantR24.births(batch,pending,ctx.data.datasetHash,generation,proposalGrantR24);
         for(Pending p:pending)if(p.expertTicketR24!=null){
             ExpertTraceR24.gate(batch,p.expertTicketR24,ctx.data.datasetHash,generation,
                     p.spec.policyHash(),p.state,p.reason,now);
@@ -296,6 +301,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     void stepBirth() {
+        proposalGrantR24=ExecutionGrantR24.origin();
         IdeaFamilyR27.Context ic = ideaContext(); int total = (int) Math.floor(cfg.births * (1 - cfg.creationPressure));
         OperatorBudgetR24 picks=new OperatorBudgetR24(generation,ctx.data.datasetHash,
             ctx.split.describe(),creation,researchContext,opWeights,operatorRequestR24,firstAllocationR24);
@@ -1119,6 +1125,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     // the current in-memory owner can copy it outside the nested JSON envelope.
     private String snapshotR24(boolean persistPending) {
         Map<String, Object> s = new LinkedHashMap<>();
+        if(proposalGrantR24!=null)s.put("proposalGrantR24",proposalGrantR24);
         s.put("generation", (long) generation); s.put("step", (long) step); s.put("rng", rng.state); s.put("datasetHash", ctx.data.datasetHash);
         s.put("champion", champion == null ? null : champion.fullJson()); s.put("championTau", championTau);
         s.put("previous", previousChampion == null ? null : previousChampion.fullJson()); s.put("previousTau", previousTau);
@@ -1217,6 +1224,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             l.typedDraftR24=(String)s.get("typedDraftR24");
             if(l.typedDraftR24==null||l.typedDraftR24.isEmpty())throw new IllegalStateException("R24_TYPED_DRAFT_MISSING");
         }
+        l.proposalGrantR24=(String)s.get("proposalGrantR24");
         l.generation = (int) JsonR27.num(s.get("generation")); l.step = (int) JsonR27.num(s.get("step")); l.rng.state = ((Number) s.get("rng")).longValue();
         for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("ledger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restore(Long.parseLong(e.getKey()), (String) h);
         if (s.get("controlLedger") instanceof Map) for (Map.Entry<String, Object> e : ((Map<String, Object>) s.get("controlLedger")).entrySet()) for (Object h : (List<Object>) e.getValue()) l.ledger.restoreControl(Long.parseLong(e.getKey()), (String) h);

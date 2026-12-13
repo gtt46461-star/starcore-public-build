@@ -160,7 +160,9 @@ public final class R343TypedRuleDonorAndroidTest {
                 requireOriginalRows(ResearchInputPinR30R1.load(db,prior.dataset));
                 int pages;
                 try(RuntimeR27 owner=new RuntimeR27(store,TEST_OWNER)){
-                    step(store,owner,owner.new DatasetTask());
+                    ResearchPoolR27.Outcome recovered=step(store,owner,owner.new DatasetTask());
+                    System.out.println("R24_DATASET_RECOVERY units="+recovered.units+" reason="+recovered.reason);
+                    assertTrue("Committed pin not installed "+recovered.reason,recovered.units>0);
                     pages=driveOriginalR24(store,owner,cooperative);
                 }
                 EvolutionPublicationStoreR31.CursorState after=
@@ -190,7 +192,7 @@ public final class R343TypedRuleDonorAndroidTest {
     private static int driveOriginalR24(DbStore store,RuntimeR27 owner,boolean cooperative)throws Exception{
         RuntimeR27.EvolutionTask generation=owner.new EvolutionTask();
         int bound=20+2*new EvolutionLoopR27.Config().births;
-        int pages=0;
+        int pages=0,idle=0;
         while(pages<bound&&count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP)==0){
             long start=android.os.SystemClock.elapsedRealtime();
             ResearchPoolR27.Outcome result=cooperative?researchSlicesR24(store,owner,generation):step(store,owner,generation);
@@ -198,7 +200,9 @@ public final class R343TypedRuleDonorAndroidTest {
             EvolutionPublicationStoreR31.CursorState state=
                     EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
             System.out.println("R24_EVOLUTION_TURN "+pages+" step="+state.step+" units="+result.units
-                    +" elapsed="+(android.os.SystemClock.elapsedRealtime()-start));
+                    +" elapsed="+(android.os.SystemClock.elapsedRealtime()-start)+" reason="+result.reason);
+            idle=result.units==0?idle+1:0;
+            assertTrue("R24 repeated idle at step "+state.step+" "+result.reason,idle<3);
         }
         return pages;
     }

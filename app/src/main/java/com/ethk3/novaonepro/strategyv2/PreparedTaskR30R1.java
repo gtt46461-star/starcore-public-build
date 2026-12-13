@@ -7,13 +7,25 @@ final class PreparedTaskR30R1 implements AutoCloseable {
     final CooperativeContinuationR26<ResearchPoolR27.Outcome> continuation;
     final MemoryBudgetR31.Lease contextMemoryR31;
     static final long DECLARED_CONTEXT_BYTES_R31=4096;
+    private long sliceSequence;
+    private String firstWindow;
+    private boolean mixed;
+    ExecutionGrantR24 beginGrant(GrantR24 grant,boolean pressure,int workers,String reason){
+        String current=grant==null?"":grant.token;
+        if(firstWindow==null)firstWindow=current;
+        mixed|=!firstWindow.equals(current);
+        long next=++sliceSequence;
+        lastCpuNanos=-1;
+        return claim.executionR24=grant==null?null:
+                new ExecutionGrantR24(grant,claim.fence,next,pressure,workers,reason,mixed);
+    }
     volatile RuntimeCoordinatorR26.Claim claim;volatile long lastCpuNanos;volatile boolean failedR31;
     PreparedTaskR30R1(ResearchPoolR27.Task task,ResearchPoolR27.Worker worker,RuntimeCoordinatorR26.Claim claim){
         this.task=task;this.worker=worker;this.claim=claim;
         MemoryBudgetR31.Admission admission=worker.pool().memoryBudgetR31().tryAcquire("prepared:"+claim.owner+":"+task.id(),claim.fence,MemoryBudgetR31.Kind.RESEARCH,DECLARED_CONTEXT_BYTES_R31,worker::cancelled);
         if(!admission.acquired())throw new IllegalStateException("R31_MEMORY_CAPACITY_WAIT:"+admission.reason);
         contextMemoryR31=admission.lease;
-        try{continuation=new CooperativeContinuationR26<>("starcore-r30-prepared-"+task.id(),()->{android.os.Process.setThreadPriority(ResearchPoolR27.BACKGROUND_PRIORITY);return task.step(worker);},()->worker.cancelled(),()->RuntimeCoordinatorR26.bindBackgroundClaim(this.claim),()->android.os.SystemClock.currentThreadTimeMillis()*1000000L,"r30-r27:"+claim.owner);}
+        try{continuation=new CooperativeContinuationR26<>("starcore-r30-prepared-"+task.id(),()->{android.os.Process.setThreadPriority(ResearchPoolR27.BACKGROUND_PRIORITY);worker.pool().refreshResourceBudgetR24(worker);return task.step(worker);},()->worker.cancelled(),()->RuntimeCoordinatorR26.bindBackgroundClaim(this.claim),()->android.os.SystemClock.currentThreadTimeMillis()*1000000L,"r30-r27:"+claim.owner);}
         catch(RuntimeException|Error failure){contextMemoryR31.close();throw failure;}
     }
     ResearchPoolR27.Outcome slice()throws Exception{return slice(200);}

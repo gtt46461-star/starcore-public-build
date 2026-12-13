@@ -37,6 +37,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         final java.util.concurrent.atomic.AtomicLong preparedR344=new java.util.concurrent.atomic.AtomicLong();
         final java.util.concurrent.atomic.AtomicLong admittedR344=new java.util.concurrent.atomic.AtomicLong();
         String artifactAtClaimR31;
+        volatile ExecutionGrantR24 executionR24;
         public synchronized long nextCommitChunkR31(){return commitChunkR31++;}
         public void inheritCommitChunksR31(Claim previous){if(previous==null||!task.equals(previous.task)||!owner.equals(previous.owner))return;long value;synchronized(previous){value=previous.commitChunkR31;}synchronized(this){commitChunkR31=Math.max(commitChunkR31,value);}}
         public void advanceCursorTo(long value){if(value<cursor)throw new IllegalArgumentException("R26_TASK_CURSOR_BACKWARDS");completedEventCursor=value;}

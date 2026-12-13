@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c94111d40164f4340c70eb1267d646c356d9aef832b94685d559121fd63629b0",
+      "after_sha256": "ec0291a5164793aa58be38fc518c3f888522618825d42ce794f3664dafee40e3",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -4776,11 +4776,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "724bff57a830abc7d16a0a47b3a40d836633de49f775ce0da424e80a0742a5a1",
+      "after_sha256": "5bc2eede00d88963c07b3c4f02effc8f233a60a0764003dc7757320c998e96a0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -4827,6 +4827,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExecutionBudgetR26.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "585eca0f0a865611347ab2a00613ca0bccec227dd5985ac72baf8eaeec69d804",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExecutionGrantR24.java",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5286,6 +5295,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrammarFamilySU1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3c4f780953eefa9cf1a2ce4c2ddc36273d3aef8acea5c624e7361d9539dee9f7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantR24.java",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6567,12 +6585,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9b55cd7abfd375d767c333b9692e899c16d5c899f81ce6f0d721219e4997bf73",
+      "after_sha256": "7429181409339cc05524be188947c5b99c03309197462bbc26aa45291b0030db",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PreparedTaskR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7359,11 +7377,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c41e460aca47cdde2e10f318ec476541c11b427234a714ee080d261a52b3b8e",
+      "after_sha256": "117e1782c84b5fe522d00f815c44c6e7ac2806c067ae71672cf40f688457b285",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -7530,11 +7548,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "729848209a178cb5198d8c0b5e3718b19637db86e09d17aff428fa1c81544b2b",
+      "after_sha256": "ea074de5e02702c9a5092a195f9e7f600147bfb357558a0ccd9dc6c24d1f27bf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -7566,11 +7584,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8ae3f18d79372b36ca4a209e808d9a1a1fa01c5a07677cad35f056bd67bb79d",
+      "after_sha256": "8bbb56d4c4edadd97f9ef42c2a01b92653eedc686b315a46afd82f95046b6252",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -8555,7 +8573,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c5ce51983bbaba0cba20865119ce7da66e52f6f4b6e0609938db3d3ab605a2fb",
+  "current_controlled_roles_sha256": "58ed3da1ec10bf72aaea82c1b0a6068fc8e02a8e045df520bea0193e62ef4505",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12985,11 +13003,23 @@
       "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExecutionGrantR24.java",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantR24.java",
+      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "064acbab10c2eb254c79840ea3ce10f61e34f07e07e4dbed22a7b55ea9dbc8e8",
+  "reviewed_input_provenance_sha256": "fa82ec4e2b13d20f220a917d43069763f6d75ad346b6fd768392a3dde76c52a3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
