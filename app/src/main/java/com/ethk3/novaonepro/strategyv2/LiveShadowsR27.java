@@ -21,10 +21,13 @@ public final class LiveShadowsR27 {
      * strategy's real per-period record visible (docs/01: FUTURE evidence is collected, qualification is unchanged). */
     static final String OBSERVE_STATES = "('OBSERVE','OBSERVE_REPAIR1')";
 
+    static final String PAIR_STATES="('"+ImprovementStoreR31.PAIR_STATUS+"')";
+    static long measuredPairCpu(long start,long end){return start>=0&&end>=start?end-start:-1;}
+
     /** Count the shadow and observer rosters that the pre-draw worker actually reads. */
     public static int scheduledPolicyCount(SQLiteDatabase db, android.os.CancellationSignal cancel) {
         String sql = "SELECT COUNT(*) FROM r27_live_shadow WHERE status IN " + LIVE_STATES
-                + " OR status IN " + OBSERVE_STATES;
+                + " OR status IN " + OBSERVE_STATES + " OR status IN " + PAIR_STATES;
         try (Cursor result = db.rawQuery(sql, null, cancel)) {
             result.moveToFirst();
             return result.getInt(0);
@@ -163,6 +166,8 @@ public final class LiveShadowsR27 {
     static long freeze(RuntimeR27 rt, ResearchPoolR27.Worker w, String latestIssue, long latestOrd, long deadline, String statuses, boolean opportunity) throws Exception {
         long target = latestOrd + 1; String targetIssue = TargetIssueResolver.fromSequenceOrdinalSU1(target);
         List<Shadow> all = shadows(w.ro, statuses), todo = new ArrayList<>();
+        final boolean pair=PAIR_STATES.equals(statuses);
+        if(pair&&(opportunity||all.size()!=2))return 0;
         for(Shadow shadow:all){
             if(opportunity)try(Cursor window=w.ro.rawQuery("SELECT first_ordinal FROM r29_qual_calendar WHERE experiment_id=?",new String[]{shadow.id})){
                 if(!window.moveToFirst()||target<window.getLong(0))continue;
@@ -173,6 +178,9 @@ public final class LiveShadowsR27 {
             }
         }
         if (todo.isEmpty()) return 0;
+        final String pairHash=pair?ImprovementStoreR31.pairSnapshot(w.ro,todo,target):null;
+        if(pair&&pairHash==null)return 0;
+        final Map<String,Long> pairCost=pair?new LinkedHashMap<>():null;
         long now = System.currentTimeMillis();
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); int frozen = 0, acted = 0;
         if (now < deadline - FREEZE_MARGIN_MS) {
@@ -181,7 +189,7 @@ public final class LiveShadowsR27 {
             if (sourceRevision<0 || sourceSchema<0 || !SchemaR27.liveSourceTriggersValid(w.ro)) {
                 recordSourceWait(w,todo,target,"SOURCE_REVISION_UNAVAILABLE"); return 0;
             }
-            final MainlineChoiceStoreR31.Choice typedChoice=MainlineChoiceStoreR31.ready(w.ro)?MainlineChoiceStoreR31.current(w.ro):null;
+            final MainlineChoiceStoreR31.Choice typedChoice=!pair&&MainlineChoiceStoreR31.ready(w.ro)?MainlineChoiceStoreR31.current(w.ro):null;
             final boolean[] typedWasAbsent={false};
             FeatureCacheR27 cache = rt.liveCacheWithPlaceholder(w, latestOrd, sourceRevision, sourceSchema);
             if (cache == null) { recordSourceWait(w,todo,target,"SOURCE_HEAD_CHANGED_OR_INVALID"); return 0; }
@@ -204,7 +212,9 @@ public final class LiveShadowsR27 {
                         modelCache.put(key,modelPrepared);
                     }else modelPrepared.bind(cache);
                 }
+                long startCpu=pair?android.os.Debug.threadCpuTimeNanos():-1;
                 double[] out = ReplayEvaluatorR27.predictNext(s.spec, cache, s.tau);
+                if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);
                 double[] p = new double[10]; if (ok) System.arraycopy(out, 0, p, 0, 10);
                 int n1 = ok ? (int) out[10] + 1 : 0, n2 = ok ? (int) out[11] + 1 : 0, n3 = ok ? (int) out[12] + 1 : 0, act = ok && out[13] == 1 ? 1 : 0;
@@ -229,7 +239,11 @@ public final class LiveShadowsR27 {
             }
             // R30-B02-04: predictions above are computed on this worker thread; the batch carries only INSERTs and the
             // deadline checks, so the writer transaction stays a short freeze write.
-            drainReplayPitViolationsR30(b);
+            if(!pair)drainReplayPitViolationsR30(b);
+            if(pair&&frozen!=2){
+                recordSourceWait(w,todo,target,"PAIR_REQUIRES_TWO_VALID_FROZEN_ARMS");
+                return 0;
+            }
             final long dl = deadline;
             b.guardBefore(db -> {
                 if (sourceRevision!=SchemaR27.liveSourceRevision(db) || sourceSchema!=SchemaR27.liveSourceSchemaVersion(db)
@@ -246,7 +260,17 @@ public final class LiveShadowsR27 {
                 if(typedWasAbsent[0])MainlineFreezeProofR31.publishWithinFreeze(db,target,typedChoice.choiceId,sourceRevision,sourceSchema);return 0;
             });
             if (opportunity) b.add("INSERT OR REPLACE INTO r27_opportunity(target_ordinal,target_issue,scheduled,frozen,acted,settled,deadline_missed,recorded_at) VALUES(?,?,?,?,?,0,0,?)", target, targetIssue, todo.size(), frozen, acted, System.currentTimeMillis());
-            try { RuntimeR27.submit(w,opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,true);return todo.size(); }
+            if(pair){
+                // Install cost callbacks only after b.after=b.before. Replay the source/deadline
+                // guard after the cost writes as well. Never re-run the absent-original guard there.
+                final com.ethk3.novaonepro.DatabaseCoordinator.WriteCallable<Integer> sourceGuard=b.before;
+                for(Shadow s:todo){
+                    ImprovementStoreR31.guardArm(b,s,pairHash,target);
+                    ImprovementStoreR31.appendFreezeCost(w.ro,b,s.id,target,pairCost.get(s.id));
+                }
+                b.guardAfter(sourceGuard);
+            }
+            try { RuntimeR27.submit(w,pair?"OBSERVE_PAIR_FREEZE":opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,!pair);return todo.size(); }
             catch (IllegalStateException late) {
                 if (causedBy(late, "R30_FREEZE_SOURCE_CHANGED")) {
                     recordSourceWait(w,todo,target,"SOURCE_CHANGED_BEFORE_COMMIT"); return 0;
@@ -255,6 +279,7 @@ public final class LiveShadowsR27 {
             }
             b = new ResearchWriteQueueR27.Batch();
         }
+        if(pair)return 0; // No backfill. A missing pair is an unknown calendar row.
         // Deadline missed: recorded, counted in the opportunity denominator, never back-filled.
         for (Shadow s : todo) b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,0,0,0,0,'DEADLINE_MISSED',?,?)",
                 s.id, target, targetIssue, s.spec.position, StoreR27.pack(new double[10]), System.currentTimeMillis(), deadline);

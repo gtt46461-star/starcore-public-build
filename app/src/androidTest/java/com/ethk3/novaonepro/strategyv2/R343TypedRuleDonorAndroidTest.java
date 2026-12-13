@@ -351,6 +351,95 @@ public final class R343TypedRuleDonorAndroidTest {
         finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
     }
 
+    @Test public void pairedObserversReachLiveFreezeAndSettlementR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run(observersR24());
+    }
+
+    /** Engineering-only arrivals on an accelerated clock. No outcome belongs
+     * to a natural observation segment or to a qualifying family. */
+    public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase observersR24(){
+        return (app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_PAIR_CASE_SCHEMA"),db->{
+                    RuntimeSchemaR26.ensure(db);SchemaR27.ensure(db);
+                    for(String ddl:EvolutionPublicationStoreR31.DDL)db.execSQL(ddl);
+                    return 0;
+                });
+                com.ethk3.novaonepro.SchemaDomainCoordinatorR926.prepareResearchFunnelR344(
+                        store.readable(),store.coordinatorForResearchR952(),()->false);
+                // Same incremental lifecycle owner as the coordinator. Merely
+                // installing SchemaR27 does not publish a usable quota.
+                for(int unit=0;unit<300;unit++){
+                    if(store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                            migration("R31_LIFECYCLE_SCHEMA_UNIT"),
+                            db->com.ethk3.novaonepro.LifecycleSchemaR31.advanceWithinMigration(db).ready))break;
+                }
+                assertTrue(com.ethk3.novaonepro.LifecycleSchemaR31.ready(store.readable()));
+                assertTrue(ImprovementStoreR31.ready(store.readable()));
+                int n=576;
+                List<com.ethk3.novaonepro.Models.Draw> history=canonicalHistory(n+4);
+                long from=(TargetIssueResolver.sequenceOrdinalSU1(history.get(n-1).issue)/720L+1L)*720L;
+                for(int i=0;i<history.size();i++){
+                    com.ethk3.novaonepro.Models.Draw row=history.get(i);
+                    row.issue=TargetIssueResolver.fromSequenceOrdinalSU1(from-3+i-n);
+                    row.openTime+=240_000L;row.fetchTime=row.openTime+1L;
+                }
+                assertEquals(n,R344B05CheckpointNativeTest.saveHistory(store,history.subList(0,n)));
+                SQLiteDatabase db=store.readable();
+                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                    RuntimeCoordinatorR26.bindBackgroundClaim(claim(store,EVOLUTION_TASK));
+                    try{
+                        ResearchPoolR27.Worker reader=runtime.pool().new Worker(db,"R24-compare");
+                        ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
+                        ImprovementStoreR31.appendRegistration(batch,ChampionPairR24AndroidTest.task(128,32));
+                        RuntimeR27.submit(reader,"OBSERVATION_REGISTRATION",batch);
+                        assertEquals("REGISTERED",ChampionPairR24AndroidTest.scalar(db,
+                                "SELECT result FROM "+ChampionPairR24.TABLE+" ORDER BY seq DESC LIMIT 1"));
+                        assertEquals(""+from,ChampionPairR24AndroidTest.scalar(db,
+                                "SELECT window_from FROM r31_improvement_registration"));
+                        assertTrue(ImprovementStoreR31.advance(reader.ro,(operation,pending)->{
+                            try{RuntimeR27.submit(reader,operation,pending);}
+                            catch(InterruptedException cancelled){throw new AssertionError(cancelled);}
+                        }));
+                    }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+                    String roster="(SELECT policy_hash FROM r27_live_shadow WHERE status='"+
+                            ImprovementStoreR31.PAIR_STATUS+"')";
+                    assertEquals(2L,count(store,"SELECT count(*) FROM "+roster));
+                    String originals="SELECT count(*) FROM r27_live_frozen WHERE policy_hash IN "+roster+
+                            " AND target_ordinal="+from;
+                    step(store,runtime,runtime.new LiveTask());
+                    assertEquals(0L,count(store,"SELECT count(*) FROM r27_live_frozen WHERE policy_hash IN "+roster));
+                    for(int k=0;k<3;k++){
+                        history.get(n+k).openTime=System.currentTimeMillis()-600+k*200;
+                        history.get(n+k).fetchTime=history.get(n+k).openTime+10;
+                    }
+                    assertEquals(3,R344B05CheckpointNativeTest.saveHistory(store,history.subList(n,n+3)));
+                    assertEquals(0L,count(store,"SELECT count(*) FROM draws WHERE issue='"+
+                            TargetIssueResolver.fromSequenceOrdinalSU1(from)+"'"));
+                    step(store,runtime,runtime.new LiveTask());
+                    checks.equal(2L,count(store,originals+
+                            " AND status='FROZEN' AND hit=-1 AND frozen_at<deadline_at"),"Both arms frozen before label");
+                    checks.equal(2L,count(store,"SELECT count(*) FROM r31_improvement_cost WHERE target_ordinal="+from+
+                            " AND cpu_nanos>0"),"Two measured CPU costs");
+                    step(store,runtime,runtime.new LiveTask());
+                    assertEquals(2L,count(store,originals));
+                    history.get(n+3).openTime=System.currentTimeMillis()-1;
+                    history.get(n+3).fetchTime=System.currentTimeMillis();
+                    assertEquals(1,R344B05CheckpointNativeTest.saveHistory(store,history.subList(n+3,n+4)));
+                    step(store,runtime,runtime.new LiveTask());
+                    checks.equal(2L,count(store,originals+" AND hit IN (0,1) AND settled_at>frozen_at"),
+                            "Same two originals settled");
+                    checks.equal(0L,count(store,"SELECT count(*) FROM r27_eprocess WHERE policy_hash IN "+roster),
+                            "Observer has no qualification");
+                    assertEquals(0L,count(store,"SELECT count(*) FROM r31_improvement_claim"));
+                    System.out.println("R24_OBSERVERS accelerated_fixture=true measured=2 settled=2 claims=0 eprocess=0");
+                }
+            }finally{store.close();}
+        };
+    }
+
     private static String publishPinnedCursor(DbStore store)throws Exception {
         com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration("R344_B05_CASE_SCHEMA"),db->{

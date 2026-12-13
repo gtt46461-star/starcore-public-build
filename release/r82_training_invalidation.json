@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "419db112453af4efc81565baab382901f03c98c350841cf9017ea3fa3e2740d8",
+      "after_sha256": "ced2ddaf6c112099f581c8d0a099c61a2165a6b6259efc599f6856e749edfe33",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
       "reviewer": "Codex REV24"
     },
     {
@@ -1608,11 +1608,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f6bff482ca25a6a2070f9408896616ea8b0fd22b12d8a11a1b7632eae8b7149e",
+      "after_sha256": "c94516d204bc32b2d0967a21c64c3f3e34d28fe2fe073e4cbbd7cd471848c2b8",
       "before_role": "NUMERIC",
       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
-      "rationale": "REV24 W06 Remove five unsupported bridge invocations and attach the typed R958 frozen profile to a single replay-safe CP12 feedback writer",
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
       "reviewer": "Codex REV24"
     },
     {
@@ -2886,12 +2886,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f5d8be8ef4671c96564358dc84582dcb82412e4a6458e7269b75115a5af4d20",
+      "after_sha256": "85c5fa62f6d05b8c7ae7a21e64d0ca5b77c740fe22542507887bdbf74ea664ad",
       "before_role": "NUMERIC",
       "before_sha256": "9ed222f60471bfcff420fd136ebaaf8a174df2c35dcee410276cfeb1be70dc81",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-032 validate original primary and secondary manifests against their own registered closure before building the child manifest and on staged proposal replay.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3765,6 +3765,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU2.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "fc210725f5487fd240728926f120c963375a2f5e8de64283034b767c5ff4fb18",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChampionPairR24.java",
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4929,12 +4938,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "750f79d098b2b13219d930436c196b7ce91556fafcafb34e232963b1ba09b9a4",
+      "after_sha256": "ddbfa7e17ff6a2a0d8a508473c197a26c58e1abf4edfd1cdf957db0d8ad27f60",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-041 additive lifecycle-managed ledger for measured per-worker attempt costs and jointly committed paired-replay slices.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5154,12 +5163,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "175fb2fde8200e959d18c9b86214d13f3a1ce073ba5d1482ad144187e02a4c5c",
+      "after_sha256": "158758abea2f8d1070992128a04cc07a751f3b6e92c1b1eaebd289cbe5c135a2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "R344-024 binds the existing live feature computation to the captured source revision and schema.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6711,11 +6720,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "35ccc93eb0faafc5d119560a79060afcfd4c8b56462a6a8bc1c7ee61e75529e2",
+      "after_sha256": "104ada55d8c1797cc79e9a74a41b47b69ada79309835ae932022fcb3bf29ef90",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Admit unparented paired learners on clean imports and replay exact 541 boundaries without displacing existing cohorts or hiding damaged source inputs",
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
       "reviewer": "Codex REV24"
     },
     {
@@ -7610,7 +7619,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "87d9cb5c0dbaf47e7ab0170389645abaa6fb171737da34bf89b20ea474e6e7c3",
+  "current_controlled_roles_sha256": "7a3f244020e54a1c66a909535cf9355bc8f3286404a47c8a0cc00dcca6334b21",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11482,11 +11491,17 @@
       "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChampionPairR24.java",
+      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f43e4c505ea8d018172156d9c2ca2313886ede8f6e5cf32ae7cacb1767d6c321",
+  "reviewed_input_provenance_sha256": "ac79dc5cd446cb79f4b5e3b75a329651d40ed5524e4549842453f2a6a0235568",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

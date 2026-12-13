@@ -157,18 +157,38 @@ public final class ImprovementStoreR31 {
     /** Add to the original frozen packet transaction. Missing optional schema,
      * quota, unknown old selection binding or no parent never stalls CONFIRM. */
     public static void appendRegistration(ResearchWriteQueueR27.Batch batch,FrozenConfirmationR30.Task task){
-        if(task.previous==null||task.selectionProcessR31==null)return;
-        batch.guardAfter(db->{if(!ready(db))return 0;registerWithin(db,task,System.currentTimeMillis());return 0;});
+        batch.guardAfter(db->{registerWithin(db,task,System.currentTimeMillis());return 0;});
     }
     static void registerWithin(SQLiteDatabase db,FrozenConfirmationR30.Task task,long at){
         if(!db.inTransaction())throw new IllegalStateException("R31_IMPROVEMENT_REGISTRATION_WRITER_REQUIRED");
-        if(task.previous==null||task.selectionProcessR31==null||!ready(db))return;
+        String reason=task.previous==null?"NO_PREVIOUS_CHAMPION":
+                task.selectionProcessR31==null?"NO_SELECTION_BINDING":
+                !ready(db)?"SCHEMA_OR_QUOTA_UNAVAILABLE":
+                task.previous.policyHash.equals(task.champion.policyHash)?"IDENTICAL_POLICY":
+                (task.previous.spec().ast.modelPositions|task.champion.spec().ast.modelPositions)!=0?
+                        "DYNAMIC_MODEL_NOT_FROZEN":null;
+        if(reason!=null){ChampionPairR24.refused(db,task.key,reason,at);return;}
         String issue;long open;int[] numbers=new int[10];
-        try(Cursor c=db.rawQuery("SELECT issue,open_time,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null)){if(!c.moveToFirst()||c.isNull(1)||c.getLong(1)<=0)return;issue=c.getString(0);open=c.getLong(1);for(int i=0;i<10;i++)numbers[i]=c.getInt(i+2);}
-        if(open>at||!TargetIssueResolver.isValid(issue))return;Models.Draw head=new Models.Draw();head.issue=issue;head.openTime=open;head.numbers=numbers;if(!head.isValid())return;long first=TargetIssueResolver.firstFutureOrdinalSU1(head,at),block=Math.floorDiv(first,(long)WINDOW)+1,from=Math.multiplyExact(block,(long)WINDOW),to=from+WINDOW-1;
+        try(Cursor c=db.rawQuery("SELECT issue,open_time,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null)){if(!c.moveToFirst()||c.isNull(1)||c.getLong(1)<=0){
+            ChampionPairR24.refused(db,task.key,"SOURCE_HEAD_UNAVAILABLE",at);return;
+        }
+        issue=c.getString(0);open=c.getLong(1);for(int i=0;i<10;i++)numbers[i]=c.getInt(i+2);}
+        Models.Draw head=new Models.Draw();head.issue=issue;head.openTime=open;head.numbers=numbers;
+        if(open>at||!TargetIssueResolver.isValid(issue)||!head.isValid()){
+            ChampionPairR24.refused(db,task.key,"INVALID_SOURCE_HEAD",at);return;
+        }
+        long first=TargetIssueResolver.firstFutureOrdinalSU1(head,at),block=Math.floorDiv(first,(long)WINDOW)+1,from=Math.multiplyExact(block,(long)WINDOW),to=from+WINDOW-1;
         Map<String,Object> m=map();m.put("version",VERSION);m.put("sourceCommit",task.sourceCommit);m.put("semanticAbi",task.researchSemanticHash);m.put("taskKey",task.key);m.put("packetSha256",StatsR27.sha256(task.json()));m.put("selectionProcess",task.selectionProcessR31);m.put("selectionProcessHash",StatsR27.sha256(JsonR27.write(task.selectionProcessR31)));m.put("parentPolicy",task.previous.spec().fullJson());m.put("parentTau",task.previous.temperature);m.put("childPolicy",task.champion.spec().fullJson());m.put("childTau",task.champion.temperature);m.put("parentHash",task.previous.policyHash);m.put("childHash",task.champion.policyHash);m.put("parentRuntimeId",pairId(segment(from),"P",task.previous.policyHash));m.put("childRuntimeId",pairId(segment(from),"C",task.champion.policyHash));m.put("windowFrom",from);m.put("windowTo",to);m.put("registeredAt",at);m.put("sourceHead",issue);m.put("sourceRevision",SchemaR27.liveSourceRevision(db));m.put("role","NATURAL_FUTURE_OBSERVER_ONLY");m.put("errorBudget",.05);m.put("costRule","ACTUAL_CALLING_THREAD_CPU_NANOS; CHILD_TOTAL_LE_PARENT_TOTAL; NO_UTILITY_PRICE_INFERRED");m.put("opportunityRule","ALL_720_CALENDAR_ORDINALS; UNKNOWN_ROWS_NEVER_ZERO");m.put("noNewShadowOrRealPermission",true);
-        String json=JsonR27.write(m);if(json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>32768||!space(db,json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length+1024))return;String key=segment(from),experiment=StatsR27.sha256(VERSION+"|"+key+"|"+StatsR27.sha256(json));
+        if(!currentRegistration(m)||number(m,"sourceRevision")<0){
+            ChampionPairR24.refused(db,task.key,"SOURCE_OR_REGISTRATION_VERSION_UNKNOWN",at);return;
+        }
+        String json=JsonR27.write(m);int size=json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+        if(size>32768||!space(db,size+1024)){
+            ChampionPairR24.refused(db,task.key,size>32768?"REGISTRATION_SIZE":"WAIT_QUOTA",at);return;
+        }
+        String key=segment(from),experiment=StatsR27.sha256(VERSION+"|"+key+"|"+StatsR27.sha256(json));
         db.execSQL("INSERT OR IGNORE INTO r31_improvement_registration VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{key,experiment,task.key,m.get("parentRuntimeId"),m.get("childRuntimeId"),from,to,at,json,StatsR27.sha256(json)});
+        ChampionPairR24.registration(db,task.key,key,json,StatsR27.sha256(json),at);
     }
     public static final String PAIR_STATUS="OBSERVE_PAIR_R31",PAIR_RETIRED="OBSERVE_PAIR_R31_RETIRED";
     static String pairId(String segment,String arm,String policy){return StatsR27.sha256(VERSION+"|"+segment+"|"+arm+"|"+policy);}
@@ -176,7 +196,22 @@ public final class ImprovementStoreR31 {
      * protected confirmation queue. No qualification/alpha slot is acquired. */
     public static int reservedObserverSlots(SQLiteDatabase db){
         if(!ready(db))return 0;String latest=RuntimeR27.latestIssue(db);if(latest==null)return 0;long head=TargetIssueResolver.sequenceOrdinalSU1(latest);
-        try(Cursor c=db.rawQuery("SELECT registration_json FROM r31_improvement_registration r WHERE window_to>=? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key) ORDER BY window_from,segment_key LIMIT 1",new String[]{Long.toString(head)})){return c.moveToFirst()&&currentRegistration(parse(c.getString(0)))?2:0;}
+        return wantedRegistration(db,head)==null?0:2;
+    }
+    private static String wantedRegistration(SQLiteDatabase db,long head){
+        try(Cursor c=db.rawQuery("SELECT r.registration_json,r.registration_hash,r.segment_key,r.parent_runtime_id,"
+                +"r.child_runtime_id,r.window_from,r.window_to FROM r31_improvement_registration r WHERE window_to>?"
+                +" AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key)"
+                +" ORDER BY window_from,segment_key LIMIT 1",new String[]{Long.toString(head)})){
+            if(!c.moveToFirst()||!StatsR27.sha256(c.getString(0)).equals(c.getString(1)))return null;
+            Map<String,Object> entry=parse(c.getString(0));
+            long from=c.getLong(5),to=c.getLong(6);
+            if(!currentRegistration(entry)||!segment(from).equals(c.getString(2))||Math.floorMod(from,WINDOW)!=0
+                    ||to-from!=WINDOW-1||number(entry,"windowFrom")!=from||number(entry,"windowTo")!=to
+                    ||!c.getString(3).equals(entry.get("parentRuntimeId"))
+                    ||!c.getString(4).equals(entry.get("childRuntimeId")))return null;
+            return c.getString(0);
+        }
     }
     private static boolean currentRegistration(Map<String,Object> r){return VERSION.equals(r.get("version"))&&BuildConfig.SOURCE_COMMIT_R26.equals(r.get("sourceCommit"))&&FrozenConfirmationR30.currentSemantics().equals(r.get("semanticAbi"));}
     private static int occupiedObserverSlots(SQLiteDatabase db,String parent,String child){
@@ -184,10 +219,10 @@ public final class ImprovementStoreR31 {
         try(Cursor c=db.rawQuery(sql,new String[]{parent,child,PAIR_STATUS})){return c.moveToFirst()?c.getInt(0):RuntimeR27.OBSERVE_CAP;}
     }
     static boolean routePair(SQLiteDatabase read,Writer writer){
-        String latest=RuntimeR27.latestIssue(read);if(latest==null)return false;long head=TargetIssueResolver.sequenceOrdinalSU1(latest);String json=null;
-        try(Cursor c=read.rawQuery("SELECT registration_json FROM r31_improvement_registration r WHERE window_to>=? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key) ORDER BY window_from,segment_key LIMIT 1",new String[]{Long.toString(head)})){if(c.moveToFirst())json=c.getString(0);}
-        Map<String,Object> reg=json==null?null:parse(json);if(reg!=null&&!currentRegistration(reg))reg=null;
-        final Map<String,Object> desired=reg;final String parent=reg==null?"":(String)reg.get("parentRuntimeId"),child=reg==null?"":(String)reg.get("childRuntimeId");
+        String latest=RuntimeR27.latestIssue(read);if(latest==null)return false;long head=TargetIssueResolver.sequenceOrdinalSU1(latest);
+        final String json=wantedRegistration(read,head);
+        final Map<String,Object> reg=json==null?null:parse(json);
+        final String parent=reg==null?"":(String)reg.get("parentRuntimeId"),child=reg==null?"":(String)reg.get("childRuntimeId");
         boolean retire=false;try(Cursor c=read.rawQuery("SELECT 1 FROM r27_live_shadow WHERE status=? AND policy_hash NOT IN (?,?) LIMIT 1",new String[]{PAIR_STATUS,parent,child})){retire=c.moveToFirst();}
         int present=0;try(Cursor c=read.rawQuery("SELECT count(*) FROM r27_live_shadow WHERE status=? AND policy_hash IN (?,?)",new String[]{PAIR_STATUS,parent,child})){if(c.moveToFirst())present=c.getInt(0);}
         if(!retire&&(reg==null||present==2))return false;
@@ -196,12 +231,26 @@ public final class ImprovementStoreR31 {
         // room. Never evict a qualification queue or expand the original cap.
         final boolean activate=reg!=null&&occupied+2<=RuntimeR27.OBSERVE_CAP;
         if(!retire&&!activate)return false;ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
-        b.guardBefore(db->{if(!ready(db))return -1;if(activate&&occupiedObserverSlots(db,parent,child)+2>RuntimeR27.OBSERVE_CAP)return -1;return 0;});
+        b.guardBefore(db->{
+            if(!ready(db)||!latest.equals(RuntimeR27.latestIssue(db))||
+                    !Objects.equals(json,wantedRegistration(db,head)))return -1;
+            return activate&&occupiedObserverSlots(db,parent,child)+2>RuntimeR27.OBSERVE_CAP?-1:0;
+        });
         b.add("UPDATE r27_live_shadow SET status=?,reason='PAIRED_SEGMENT_ENDED_OR_INACTIVE',updated_at=? WHERE status=? AND policy_hash NOT IN (?,?)",PAIR_RETIRED,System.currentTimeMillis(),PAIR_STATUS,parent,child);
         if(activate)for(String arm:new String[]{"parent","child"}){
             String id=(String)reg.get(arm+"RuntimeId"),policy=(String)reg.get(arm+"Policy");double tau=((Number)reg.get(arm+"Tau")).doubleValue();String base=(String)reg.get(arm+"Hash");PolicySpecR27 spec=PolicySpecR27.parse(policy);if(!spec.policyHash().equals(base)||!Double.isFinite(tau)||tau<=0)throw new IllegalStateException("R31_IMPROVEMENT_OBSERVER_BINDING");
             b.add("INSERT OR IGNORE INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at,through_ordinal,base_policy,semantic_abi) VALUES(?,?,?,?,0,?,'PROSPECTIVE_PAIRED_OBSERVER_NO_ALPHA',?,?,-1,?,?)",id,policy,tau,StoreR27.pack(new double[10]),PAIR_STATUS,System.currentTimeMillis(),System.currentTimeMillis(),base,reg.get("semanticAbi"));
         }
+        // INSERT OR IGNORE cannot turn a colliding policy id into a subscription.
+        b.guardAfter(db->{
+            if(activate){
+                long target=number(reg,"windowFrom");
+                List<LiveShadowsR27.Shadow> arms=LiveShadowsR27.shadows(db,LiveShadowsR27.PAIR_STATES);
+                return StatsR27.sha256(json).equals(pairSnapshot(db,arms,target))?0:-1;
+            }
+            try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_shadow WHERE status=? AND policy_hash NOT IN (?,?) LIMIT 1",
+                    new String[]{PAIR_STATUS,parent,child})){return c.moveToFirst()?-1:0;}
+        });
         writer.commit("PAIRED_OBSERVER_SUBSCRIPTION",b);return true;
     }
     /** Used by the original freeze's observer lane. Outside the immutable
@@ -209,14 +258,71 @@ public final class ImprovementStoreR31 {
     public static boolean permitsPairFreeze(SQLiteDatabase db,String id,long target){
         if(!ready(db))return false;try(Cursor c=db.rawQuery("SELECT registration_json FROM r31_improvement_registration WHERE segment_key=? AND window_from<=? AND window_to>=? AND (parent_runtime_id=? OR child_runtime_id=?)",new String[]{segment(target),Long.toString(target),Long.toString(target),id,id})){return c.moveToFirst()&&currentRegistration(parse(c.getString(0)));}
     }
+    // Fail closed on dynamic model inputs: this observer registration contains no frozen model checkpoint.
+    static final String PAIR_ARMS_SQL="SELECT r.registration_json,r.registration_hash,r.parent_runtime_id,r.child_runtime_id FROM r31_improvement_registration r "
+            +"WHERE r.segment_key=? AND r.window_from<=? AND r.window_to>=? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key)";
+    static String pairSnapshot(SQLiteDatabase db,List<LiveShadowsR27.Shadow> rows,long target){
+        if(rows.size()!=2||rows.get(0).id.equals(rows.get(1).id))return null;
+        String ordinal=Long.toString(target),key=segment(target);
+        try(Cursor c=db.rawQuery(PAIR_ARMS_SQL,new String[]{key,ordinal,ordinal})){
+            if(!c.moveToFirst())return null;
+            String text=c.getString(0),hash=c.getString(1);
+            if(!StatsR27.sha256(text).equals(hash))return null;
+            Map<String,Object> r=parse(text);
+            if(!currentRegistration(r)||number(r,"windowFrom")>target||number(r,"windowTo")<target
+                    ||number(r,"windowFrom")!=Math.floorDiv(target,(long)WINDOW)*WINDOW
+                    ||number(r,"windowTo")-number(r,"windowFrom")!=WINDOW-1
+                    ||r.get("parentHash").equals(r.get("childHash")))return null;
+            for(LiveShadowsR27.Shadow row:rows){
+                if(!permitsPairFreeze(db,row.id,target)||!PAIR_STATUS.equals(row.status)
+                        ||!r.get("semanticAbi").equals(row.semanticAbi)||row.spec.ast.modelPositions!=0)return null;
+                boolean parent=row.id.equals(c.getString(2));
+                if(!parent&&!row.id.equals(c.getString(3)))return null;
+                String arm=parent?"parent":"child",base=row.spec.policyHash();
+                if(!row.id.equals(r.get(arm+"RuntimeId"))||!row.id.equals(pairId(key,parent?"P":"C",base))
+                        ||!base.equals(r.get(arm+"Hash"))||!row.spec.fullJson().equals(r.get(arm+"Policy"))
+                        ||!Double.isFinite(row.tau)||row.tau<=0||Double.compare(row.tau,((Number)r.get(arm+"Tau")).doubleValue())!=0)return null;
+            }
+            return hash;
+        }
+    }
+    static final String PAIR_ACTIVE_SQL="SELECT 1 FROM r27_live_shadow s JOIN r31_improvement_registration r "
+            +"ON (s.policy_hash=r.parent_runtime_id OR s.policy_hash=r.child_runtime_id) WHERE r.segment_key=? AND r.registration_hash=? "
+            +"AND s.policy_hash=? AND s.status=? AND s.global_index=0 AND s.spec_json=? AND s.temperature=? AND s.semantic_abi=? "
+            +"AND NOT EXISTS(SELECT 1 FROM r27_live_frozen f WHERE f.policy_hash=s.policy_hash AND f.target_ordinal=?) "
+            +"AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key)";
+    static void guardArm(ResearchWriteQueueR27.Batch b,LiveShadowsR27.Shadow row,String hash,long target){
+        final String[] args={segment(target),hash,row.id,PAIR_STATUS,row.spec.fullJson(),Double.toString(row.tau),row.semanticAbi,Long.toString(target)};
+        b.guardBefore(db->{try(Cursor c=db.rawQuery(PAIR_ACTIVE_SQL,args)){return c.moveToFirst()?0:-1;}});
+        final String[] original={row.id,Long.toString(target),TargetIssueResolver.fromSequenceOrdinalSU1(target),
+                Integer.toString(row.spec.position)};
+        b.guardAfter(db->{
+            try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?"
+                    +" AND target_issue=? AND position=? AND status='FROZEN' AND hit=-1 AND settled_at=0"
+                    +" AND length(probabilities)=80 AND frozen_at>0 AND deadline_at-frozen_at>=5000",original)){
+                return c.moveToFirst()?0:-1;
+            }
+        });
+    }
     /** Optional same-freeze writer cost observer. The before guard proves this
      * transaction created the original; missing schema never rejects a freeze. */
     public static void appendFreezeCost(SQLiteDatabase read,ResearchWriteQueueR27.Batch batch,String policy,long target,long cpuNanos){
-        if(cpuNanos<0||!ready(read))return;final String key=segment(target);
+        if(cpuNanos<=0||!ready(read))return;final String key=segment(target);
         try(Cursor c=read.rawQuery("SELECT 1 FROM r31_improvement_registration WHERE segment_key=? AND window_from<=? AND window_to>=? AND (parent_runtime_id=? OR child_runtime_id=?)",new String[]{key,Long.toString(target),Long.toString(target),policy,policy})){if(!c.moveToFirst())return;}
         final boolean[] absent={false};
         batch.guardBefore(db->{if(!ready(db))return 0;try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{policy,Long.toString(target)})){absent[0]=!c.moveToFirst();}return 0;});
-        batch.guardAfter(db->{if(!absent[0]||!ready(db)||!space(db,512))return 0;String hash=freezeHash(db,policy,target);if(hash==null)return 0;db.execSQL("INSERT OR IGNORE INTO r31_improvement_cost VALUES(?,?,?,?,?)",new Object[]{policy,target,cpuNanos,hash,System.currentTimeMillis()});return 0;});
+        batch.guardAfter(db->{
+            if(!absent[0]||!ready(db)||!space(db,512))return 0;
+            String hash=freezeHash(db,policy,target);if(hash==null)return 0;
+            long now=System.currentTimeMillis();
+            db.execSQL("INSERT OR IGNORE INTO r31_improvement_cost VALUES(?,?,?,?,?)",
+                    new Object[]{policy,target,cpuNanos,hash,now});
+            try(Cursor c=db.rawQuery("SELECT changes(),cpu_nanos,freeze_hash,measured_at FROM r31_improvement_cost"
+                    +" WHERE policy_hash=? AND target_ordinal=?",new String[]{policy,Long.toString(target)})){
+                return c.moveToFirst()&&c.getInt(0)==1&&c.getLong(1)==cpuNanos&&hash.equals(c.getString(2))
+                        &&c.getLong(3)==now?0:-1;
+            }
+        });
     }
     private static final String FREEZE_COLUMNS="target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at";
     static String freezeHash(SQLiteDatabase db,String policy,long target){try(Cursor c=db.rawQuery("SELECT "+FREEZE_COLUMNS+" FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=? AND length(probabilities)=80",new String[]{policy,Long.toString(target)})){if(!c.moveToFirst())return null;return freezeHash(c,0,policy,target);}}
@@ -230,8 +336,16 @@ public final class ImprovementStoreR31 {
         String latest;try(Cursor c=read.rawQuery("SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null)){if(!c.moveToFirst())return false;latest=c.getString(0);}if(TargetIssueResolver.sequenceOrdinalSU1(latest)<=to)return false;
         MemoryBudgetR31.Admission admitted=MemoryBudgetR31.processBudget().tryAcquire("prospective-improvement-prepare",MemoryBudgetR31.Kind.RESEARCH,8L<<20,()->Thread.currentThread().isInterrupted());if(!admitted.acquired())return false;
         try(MemoryBudgetR31.Lease memory=admitted.lease){Prepared p=prepare(read,key,json,hash);if(p==null)return false;
-        ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();batch.guardBefore(db->{if(!ready(db)||SchemaR27.liveSourceRevision(db)!=p.revision||frozenRevision(db)!=p.frozenRevision||!space(db,p.claim.getBytes(java.nio.charset.StandardCharsets.UTF_8).length+512))return -1;try(Cursor c=db.rawQuery("SELECT registration_hash FROM r31_improvement_registration WHERE segment_key=?",new String[]{p.segment})){return c.moveToFirst()&&p.registration.equals(c.getString(0))?0:-1;}});
-        batch.add("INSERT OR IGNORE INTO r31_improvement_claim VALUES(?,?,?,?,?,?,?)",p.segment,p.claim,StatsR27.sha256(p.claim),p.evidence,p.revision,p.frozenRevision,System.currentTimeMillis());writer.commit("PROSPECTIVE_PAIRED_IMPROVEMENT",batch);return true;}
+        ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();batch.guardBefore(db->{if(!ready(db)||SchemaR27.liveSourceRevision(db)!=p.revision||frozenRevision(db)!=p.frozenRevision||!space(db,p.claim.getBytes(java.nio.charset.StandardCharsets.UTF_8).length+512))return -1;try(Cursor c=db.rawQuery("SELECT registration_hash FROM r31_improvement_registration r WHERE segment_key=? AND NOT EXISTS(SELECT 1 FROM r31_improvement_claim c WHERE c.segment_key=r.segment_key)",new String[]{p.segment})){return c.moveToFirst()&&p.registration.equals(c.getString(0))?0:-1;}});
+        batch.add("INSERT OR IGNORE INTO r31_improvement_claim VALUES(?,?,?,?,?,?,?)",p.segment,p.claim,StatsR27.sha256(p.claim),p.evidence,p.revision,p.frozenRevision,System.currentTimeMillis());
+        batch.guardAfter(db->{
+            try(Cursor c=db.rawQuery("SELECT claim_hash,evidence_hash,claim_json FROM r31_improvement_claim WHERE segment_key=?",
+                    new String[]{p.segment})){
+                return c.moveToFirst()&&p.evidence.equals(c.getString(1))&&p.claim.equals(c.getString(2))
+                        &&StatsR27.sha256(p.claim).equals(c.getString(0))?0:-1;
+            }
+        });
+        writer.commit("PROSPECTIVE_PAIRED_IMPROVEMENT",batch);return true;}
     }
     public interface Writer {void commit(String operation,ResearchWriteQueueR27.Batch batch);}
     private static String columns(String alias){StringBuilder s=new StringBuilder();for(String column:FREEZE_COLUMNS.split(",")){if(s.length()>0)s.append(',');if(column.equals("probabilities"))s.append("CASE WHEN length(").append(alias).append(".probabilities)=80 THEN ").append(alias).append(".probabilities END");else s.append(alias).append('.').append(column);}return s.toString();}
@@ -240,6 +354,7 @@ public final class ImprovementStoreR31 {
     static Prepared prepareAt(SQLiteDatabase db,String key,String json,String hash,long asOf){
         if(!StatsR27.sha256(json).equals(hash))throw new IllegalStateException("R31_IMPROVEMENT_REGISTRATION_HASH");Map<String,Object> reg=parse(json);long from=number(reg,"windowFrom"),to=number(reg,"windowTo"),registered=number(reg,"registeredAt");if(to-from+1!=WINDOW||!segment(from).equals(key)||Math.floorMod(from,(long)WINDOW)!=0)throw new IllegalStateException("R31_IMPROVEMENT_WINDOW");
         String parent=(String)reg.get("parentRuntimeId"),child=(String)reg.get("childRuntimeId");long revision=SchemaR27.liveSourceRevision(db),frozenRevision=frozenRevision(db);if(revision<0||frozenRevision<0)return null;
+        long observedFence=ChampionPairR24.fence(db);
         StringBuilder values=new StringBuilder();for(long n=from;n<=to;n++){if(values.length()>0)values.append(',');values.append('(').append(n).append(",'" ).append(TargetIssueResolver.fromSequenceOrdinalSU1(n)).append("')");}
         String sql="WITH opportunity(n,issue) AS (VALUES "+values+") SELECT o.n,o.issue,"+columns("p")+",p.hit,p.settled_at,"+columns("c")+",c.hit,c.settled_at,d.open_time,d.first_seen_at,d.dirty,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,pc.cpu_nanos,pc.freeze_hash,cc.cpu_nanos,cc.freeze_hash FROM opportunity o LEFT JOIN r27_live_frozen p ON p.policy_hash=? AND p.target_ordinal=o.n LEFT JOIN r27_live_frozen c ON c.policy_hash=? AND c.target_ordinal=o.n LEFT JOIN draws d ON d.issue=o.issue LEFT JOIN r31_improvement_cost pc ON pc.policy_hash=? AND pc.target_ordinal=o.n LEFT JOIN r31_improvement_cost cc ON cc.policy_hash=? AND cc.target_ordinal=o.n ORDER BY o.n";
         List<VerifiedImprovementR31.Opportunity> series=new ArrayList<>();List<Object> originals=new ArrayList<>();Map<String,Long> missing=new LinkedHashMap<>();long pcpu=0,ccpu=0;boolean costKnown=true;
@@ -247,38 +362,50 @@ public final class ImprovementStoreR31 {
             while(c.moveToNext()){
                 CooperativeContinuationR26.poll();long n=c.getLong(0);String issue=c.getString(1);String reason=null;
                 String ph=c.isNull(2)?null:freezeHash(c,2,parent,n),ch=c.isNull(14)?null:freezeHash(c,14,child,n);List<Object> original=new ArrayList<>();original.add(n);original.add(ph);original.add(ch);for(int col:new int[]{12,13,24,25})original.add(c.isNull(col)?null:c.getString(col));for(int col=26;col<43;col++)original.add(c.isNull(col)?null:c.getString(col));originals.add(original);
-                if(c.isNull(26)||c.isNull(27)||c.getLong(26)<=0||c.getLong(27)<=0||c.getInt(28)!=0)reason="DRAW_TIME_OR_ORIGINAL_UNKNOWN";
+                if(c.isNull(26)||c.isNull(27)||c.isNull(28)||c.getLong(26)<=0||c.getLong(27)<=0||c.getInt(28)!=0)reason="DRAW_TIME_OR_ORIGINAL_UNKNOWN";
+                else if(c.getLong(27)<c.getLong(26))reason="RESULT_KNOWN_BEFORE_OPEN";
                 else if(c.getLong(26)>asOf||c.getLong(27)>asOf)reason="OUTCOME_CLOCK_AFTER_OBSERVATION";
                 else if(!validDraw(c))reason="INVALID_DRAW_ORIGINAL";
                 else if(ph==null||ch==null)reason="MISSING_DUAL_ARM_ORIGINAL";
                 else if(!issue.equals(c.getString(2))||!issue.equals(c.getString(14)))reason="TARGET_IDENTITY_MISMATCH";
                 else if(!validArm(c,2,registered,Math.min(c.getLong(26),c.getLong(27)))||!validArm(c,14,registered,Math.min(c.getLong(26),c.getLong(27))))reason="NOT_REGISTERED_PREOUTCOME_OR_INVALID_ORIGINAL";
-                else if(c.getInt(12)<0||c.getInt(24)<0||c.getLong(13)<=0||c.getLong(25)<=0)reason="ORIGINAL_NOT_SETTLED";
+                else if(c.isNull(12)||c.isNull(24)||c.isNull(13)||c.isNull(25)||c.getInt(12)<0||c.getInt(24)<0)reason="ORIGINAL_NOT_SETTLED";
+                else reason=ChampionPairR24.observationTime(c.getLong(26),c.getLong(27),c.getLong(13),c.getLong(25),asOf);
                 if(reason!=null){missing.put(reason,missing.getOrDefault(reason,0L)+1);continue;}
                 int pp=c.getInt(3),cp=c.getInt(15);int py=c.getInt(28+pp),cy=c.getInt(28+cp);boolean pa=c.getInt(8)==1,ca=c.getInt(20)==1;boolean pHit=hit(c,5,py),cHit=hit(c,17,cy);
                 if(c.getInt(12)!=(pHit?1:0)||c.getInt(24)!=(cHit?1:0)){missing.put("SETTLEMENT_ORIGINAL_CONFLICT",missing.getOrDefault("SETTLEMENT_ORIGINAL_CONFLICT",0L)+1);continue;}
                 double[] pv=StoreR27.unpack(c.getBlob(4)),cv=StoreR27.unpack(c.getBlob(16));double pm=pv[c.getInt(5)-1]+pv[c.getInt(6)-1]+pv[c.getInt(7)-1],cm=cv[c.getInt(17)-1]+cv[c.getInt(18)-1]+cv[c.getInt(19)-1];
                 series.add(new VerifiedImprovementR31.Opportunity(n,Math.max(c.getLong(10),c.getLong(22)),Math.min(c.getLong(26),c.getLong(27)),pa,pHit,pm,ca,cHit,cm));
-                if(c.isNull(39)||c.isNull(41)||c.getLong(39)<0||c.getLong(41)<0||!ph.equals(c.getString(40))||!ch.equals(c.getString(42))){costKnown=false;continue;}
+                if(c.isNull(39)||c.isNull(41)||c.getLong(39)<=0||c.getLong(41)<=0||!ph.equals(c.getString(40))||!ch.equals(c.getString(42))){costKnown=false;continue;}
                 pcpu=Math.addExact(pcpu,c.getLong(39));ccpu=Math.addExact(ccpu,c.getLong(41));
             }
         }
-        if(SchemaR27.liveSourceRevision(db)!=revision||frozenRevision(db)!=frozenRevision)return null;String evidence=StatsR27.sha256(JsonR27.write(originals));long cost=costKnown?Math.addExact(pcpu,ccpu):0;
+        if(SchemaR27.liveSourceRevision(db)!=revision||frozenRevision(db)!=frozenRevision||ChampionPairR24.fence(db)!=observedFence)return null;String evidence=StatsR27.sha256(JsonR27.write(originals));long cost=costKnown?Math.addExact(pcpu,ccpu):0;
         boolean costDominance=costKnown&&ccpu<=pcpu&&cost>0;
         VerifiedImprovementR31.Evidence e=new VerifiedImprovementR31.Evidence(StatsR27.sha256(hash+"|"+key),(String)reg.get("parentHash"),(String)reg.get("childHash"),from,to,key,(String)reg.get("selectionProcessHash"),evidence,evidence,.05,cost,costDominance?0:Double.NaN,series);
         VerifiedImprovementR31.Claim claim=VerifiedImprovementR31.record(new VerifiedImprovementR31.Ledger(),e,VerifiedImprovementR31.z(.05));Map<String,Object> out=new LinkedHashMap<>(claim.trace());
         if(!missing.isEmpty()||!costKnown||!costDominance){out.put("status","PROVISIONAL");List<Object> reasons=new ArrayList<>(claim.reasons);if(!missing.isEmpty())reasons.add("INCOMPLETE_OR_INVALID_ORIGINAL_OPPORTUNITIES");if(!costKnown)reasons.add("MISSING_MEASURED_PAIR_CPU_COST");if(costKnown&&!costDominance)reasons.add("CHILD_CPU_COST_NONINFERIORITY_NOT_ESTABLISHED");out.put("reasons",reasons);}
+        // Numeric status describes only the incumbent/challenger comparison. Previous != genetic parent.
+        out.put("comparisonScope",ChampionPairR24.SCOPE);
+        out.put("sourceFenceR24",observedFence);out.put("asOfR24",asOf);
+        if(observedFence<0||!currentRegistration(reg)){
+            out.put("status","PROVISIONAL");
+            out.put("identityProblem",observedFence<0?"MISSING_SOURCE_JOURNAL":"OLD_REGISTRATION_VERSION");
+        }
+        out.put("genealogicalImprovementVerified",false);
+        out.put("eligibleForQ06",false);
         out.put("version",VERSION);out.put("role","NATURAL_FUTURE_OBSERVER_ONLY_NOT_REAL_AUTHORITY");out.put("registrationHash",hash);out.put("parentRuntimeId",parent);out.put("childRuntimeId",child);out.put("expectedCalendarOpportunities",WINDOW);out.put("validPairedOpportunities",series.size());out.put("unknownOrInvalidByReason",missing);out.put("originalsHash",evidence);out.put("originalLocator","r27_live_frozen parent+child policy_hash,target_ordinal; draws.issue; r31_improvement_cost; immutable registration packet");out.put("parentCpuNanos",costKnown?pcpu:null);out.put("childCpuNanos",costKnown?ccpu:null);out.put("cpuCostScope","ACTUAL_CALLING_THREAD_ONLY_NOT_PROCESS_OR_NATIVE_TOTAL");out.put("costRule",reg.get("costRule"));out.put("championReplacedByThisClaim",false);out.put("formalAuthorityChanged",false);String encoded=JsonR27.write(out);if(encoded.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>262144)throw new IllegalStateException("R31_IMPROVEMENT_CLAIM_BOUND");return new Prepared(key,hash,encoded,evidence,revision,frozenRevision);
     }
     private static boolean validDraw(Cursor c){int bits=0;for(int col=29;col<=38;col++){int n=c.getInt(col);if(n<1||n>10||(bits&(1<<n))!=0)return false;bits|=1<<n;}return true;}
     private static boolean hit(Cursor c,int off,int actual){return actual==c.getInt(off)||actual==c.getInt(off+1)||actual==c.getInt(off+2);}
     private static boolean validArm(Cursor c,int off,long registered,long observed){
+        for(int k=0;k<10;k++)if(c.isNull(off+k))return false;
         if(!"FROZEN".equals(c.getString(off+7))||c.getInt(off+1)<1||c.getInt(off+1)>10||c.getBlob(off+2)==null||c.getBlob(off+2).length!=80||c.getLong(off+8)<=registered||c.getLong(off+8)>=observed||c.getLong(off+9)-LiveShadowsR27.FREEZE_MARGIN_MS<c.getLong(off+8)||c.getInt(off+6)<0||c.getInt(off+6)>1)return false;
         int a=c.getInt(off+3),b=c.getInt(off+4),d=c.getInt(off+5);if(a<1||a>10||b<1||b>10||d<1||d>10||a==b||a==d||b==d)return false;double sum=0;for(double v:StoreR27.unpack(c.getBlob(off+2))){if(!Double.isFinite(v)||v<0||v>1)return false;sum+=v;}return Math.abs(sum-1)<=PitGuardR30.PROB_SUM_TOLERANCE;
     }
     /** Bounded SQL projection; reports never start/settle a comparison. */
-    public static Map<String,Object> report(SQLiteDatabase db){Map<String,Object> out=map();out.put("version",VERSION);out.put("role","PROSPECTIVE_OBSERVER_NOT_CHAMPION_OR_REAL_AUTHORITY");out.put("championReplaced",false);if(!ready(db)){out.put("state","UNKNOWN_SCHEMA_OR_QUOTA");out.put("registrations",null);out.put("claims",null);return out;}
+    public static Map<String,Object> report(SQLiteDatabase db){Map<String,Object> out=map();out.put("version",VERSION);out.put("role","PROSPECTIVE_OBSERVER_NOT_CHAMPION_OR_REAL_AUTHORITY");out.put("championReplaced",false);ChampionPairR24.report(db,out);if(!ready(db)){out.put("state","UNKNOWN_SCHEMA_OR_QUOTA");out.put("registrations",null);out.put("claims",null);return out;}
         try(Cursor c=db.rawQuery("SELECT (SELECT count(*) FROM r31_improvement_registration),(SELECT count(*) FROM r31_improvement_claim),used_bytes FROM r31_improvement_quota WHERE singleton=1",null)){if(c.moveToFirst()){out.put("registrations",c.getLong(0));out.put("claims",c.getLong(1));out.put("accountedBytes",c.getLong(2));out.put("hardByteLimit",MAX_BYTES);out.put("state",c.getLong(2)>=MAX_BYTES-262656?"RESOURCE_WAIT":"RECORDED_OR_WAITING_NATURAL_FUTURE");}}
-        List<Object> claims=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT segment_key,CASE WHEN length(CAST(claim_json AS BLOB))<=262144 THEN claim_json END,claim_hash,evidence_hash,source_revision,frozen_revision,recorded_at FROM r31_improvement_claim ORDER BY recorded_at DESC,segment_key LIMIT 8",null)){while(c.moveToNext()){Map<String,Object> item=map();item.put("segment",c.getString(0));item.put("claimHash",c.getString(2));item.put("originalsHash",c.getString(3));item.put("sourceRevisionAtClaim",c.getLong(4));item.put("frozenRevisionAtClaim",c.getLong(5));item.put("recordedAt",c.getLong(6));if(c.isNull(1)||!StatsR27.sha256(c.getString(1)).equals(c.getString(2)))item.put("status","UNKNOWN_CLAIM_HASH");else{Map<String,Object> value=parse(c.getString(1));for(String key:new String[]{"status","reasons","parentHash","childHash","windowFrom","windowTo","expectedCalendarOpportunities","validPairedOpportunities","unknownOrInvalidByReason","parentActs","childActs","meanDifference","lowerBound","parentCpuNanos","childCpuNanos","originalLocator"})item.put(key,value.get(key));item.put("validationScope","IMMUTABLE_RECORDED_CLAIM; CURRENT_ORIGINALS_NOT_REHASHED_BY_REPORT");}claims.add(item);}}
-        out.put("lastClaims",claims);out.put("naturalQuality","NOT_PROVEN_BY_REGISTRATION_OR_CLAIM_ALONE");return Collections.unmodifiableMap(out);}
+        List<Object> claims=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT segment_key,CASE WHEN length(CAST(claim_json AS BLOB))<=262144 THEN claim_json END,claim_hash,evidence_hash,source_revision,frozen_revision,recorded_at FROM r31_improvement_claim ORDER BY recorded_at DESC,segment_key LIMIT 8",null)){while(c.moveToNext()){Map<String,Object> item=map();item.put("segment",c.getString(0));item.put("claimHash",c.getString(2));item.put("originalsHash",c.getString(3));item.put("sourceRevisionAtClaim",c.getLong(4));item.put("frozenRevisionAtClaim",c.getLong(5));item.put("recordedAt",c.getLong(6));if(c.isNull(1)||!StatsR27.sha256(c.getString(1)).equals(c.getString(2)))item.put("status","UNKNOWN_CLAIM_HASH");else{Map<String,Object> value=parse(c.getString(1));for(String key:new String[]{"status","reasons","parentHash","childHash","windowFrom","windowTo","expectedCalendarOpportunities","validPairedOpportunities","unknownOrInvalidByReason","parentActs","childActs","meanDifference","lowerBound","parentCpuNanos","childCpuNanos","originalLocator"})item.put(key,value.get(key));ChampionPairR24.project(db,item,value);item.put("validationScope","IMMUTABLE_RECORDED_CLAIM; SOURCE_EVENTS_CHECKED_IF_AVAILABLE; CURRENT_ORIGINALS_NOT_REHASHED_BY_REPORT");}claims.add(item);}}
+        out.put("lastClaims",claims);out.put("comparisonScope",ChampionPairR24.SCOPE);out.put("eligibleForQ06",false);out.put("naturalQuality","NOT_PROVEN_BY_REGISTRATION_OR_CLAIM_ALONE");return Collections.unmodifiableMap(out);}
 }

@@ -3,7 +3,7 @@
 # inspection variant and Android tests from the same commit.
 set -euo pipefail
 case "${R24_STUDY:-reopen}" in
-    foundry|minimum|pin|refusal|cold) sample="$PWD" ;;
+    foundry|minimum|pin|refusal|cold|observers) sample="$PWD" ;;
     *) sample=$(realpath -e "${1:?synthetic app data folder}");test -d "$sample/databases";;
 esac
 apk=$(realpath -e "${2:?matching inspection APK}")
@@ -26,8 +26,8 @@ runner=ShadowReopenR24Host
 jvm=()
 case "${R24_STUDY:-reopen}" in
     reopen) ;;
-    search|foundry|minimum|pin|refusal|cold)
-        case "$R24_STUDY" in pin|refusal|cold) jvm+=("-Dr24.pin=$R24_STUDY");; esac
+    search|foundry|minimum|pin|refusal|cold|observers)
+        case "$R24_STUDY" in pin|refusal|cold|observers) jvm+=("-Dr24.pin=$R24_STUDY");; esac
         if [[ $R24_STUDY == minimum ]];then jvm+=("-Dr24.minimum=true");fi
         runner=SearchR24Host
         if [[ $R24_STUDY == foundry ]];then jvm+=("-Dr24.foundry=true");fi

@@ -24,9 +24,15 @@ import static org.junit.Assert.*;
 
 /** Local control only. Elapsed time is measured on Linux and is never an Android timing observation. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk=34,manifest=Config.NONE, shadows={ShadowReopenR24Host.HostBlocks.class,ShadowReopenR24Host.RealDirectorySync.class,ShadowReopenR24Host.RealHostElapsed.class}, packageName="com.starcore.research.r13.inspection")
+@Config(sdk=34,manifest=Config.NONE, shadows={ShadowReopenR24Host.HostBlocks.class,ShadowReopenR24Host.RealDirectorySync.class,ShadowReopenR24Host.RealHostElapsed.class,SearchR24Host.CpuClock.class}, packageName="com.starcore.research.r13.inspection")
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 public final class SearchR24Host {
+    @Implements(android.os.Debug.class)
+    public static final class CpuClock{
+        @Implementation public static long threadCpuTimeNanos(){
+            return java.lang.management.ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
+        }
+    }
     static long count(SQLiteDatabase db,String sql){return RuleStreamR24.number(db,"SELECT count(*) FROM "+sql);}
     static String read(SQLiteDatabase db,String sql){
         try(Cursor c=db.rawQuery(sql,null)){return c.moveToFirst()?c.getString(0):null;}
@@ -52,6 +58,7 @@ public final class SearchR24Host {
                     // Run the original case body only. No instrumentation
                     // context or Android acceptance event is produced here.
                     Field173NativeEvidence.CheckedCase task=switch(pin){
+                        case "observers" -> R343TypedRuleDonorAndroidTest.observersR24();
                         case "pin" -> R343TypedRuleDonorAndroidTest.pinReopenR24();
                         case "refusal" -> R343TypedRuleDonorAndroidTest.pinRefusalR24();
                         case "cold" -> R343TypedRuleDonorAndroidTest.coldStartR24();

@@ -797,6 +797,9 @@ public final class RuntimeR27 implements AutoCloseable {
             units+=LiveShadowsR27.qualify(RuntimeR27.this,w,latestOrd);
             try{units+=QualificationGapRepairR30R1.step(w.ro,(operation,batch)->{submit(w,operation,batch);return true;});}catch(RuntimeException sourceFailure){QualificationGapRepairR30R1.observeFailure(sourceFailure);}
             ensureControls(w);
+            // Last, observer only. No impact on a decision already frozen by the original path.
+            if(!w.cancelled() && System.currentTimeMillis()<deadline-LiveShadowsR27.FREEZE_MARGIN_MS)
+                units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LiveShadowsR27.PAIR_STATES,false);
             return units > 0 ? ResearchPoolR27.Outcome.progress(units, latestOrd) : ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", latestOrd, latestOrd);
         }
     }
