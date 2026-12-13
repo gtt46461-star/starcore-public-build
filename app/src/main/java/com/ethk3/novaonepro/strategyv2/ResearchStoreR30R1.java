@@ -251,13 +251,32 @@ public final class ResearchStoreR30R1 {
         }
     }
     static long calendar(SQLiteDatabase db){String issue=RuntimeR27.latestIssue(db);return issue==null?-1:com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(issue);}
+    static Map<String,Object> componentSummaryR24(ResearchContractR30R1 c,ResearchGainR30R1.Estimate e,
+            String path,String measuredCounterfactualHash){
+        Map<String,Object> summary=new LinkedHashMap<>();
+        summary.put("sourceContract",PairedReplayRunnerR30R1.contractJson(c));
+        summary.put("loss",e.loss.name());
+        summary.put("counterfactualHash",measuredCounterfactualHash);
+        summary.put("componentPath",path);
+        summary.put("status",e.status);
+        summary.put("observedCalendarIssues",(long)e.observedCalendarIssues);
+        summary.put("evaluatedIssues",(long)e.evaluatedIssues);
+        summary.put("completeBlocks",(long)e.completeBlocks);
+        summary.put("incompleteBlocks",(long)e.incompleteBlocks);
+        summary.put("incompleteFullBlocks",(long)e.incompleteFullBlocks);
+        summary.put("excludedTailIssues",(long)e.excludedTailIssues);
+        summary.put("missingIssues",(long)e.missingIssues);
+        summary.put("mean",e.meanBlockGain);
+        summary.put("lower95",e.lower95);
+        summary.put("upper95",e.upper95);
+        return summary;
+    }
     public static ResearchWriteQueueR27.Batch paired(ResearchContractR30R1 c,ResearchGainR30R1.Estimate e,
             ResearchAdviceR30R1 advice,String measuredCounterfactualJson,String measuredCounterfactualHash,long now){
         if(!advice.evidenceKey.equals(c.key("PAIRED_COMPONENT_ADVICE_V1|"+e.analysisContractHash)))throw new IllegalStateException("ANALYSIS_RECEIPT_IDENTITY");
         PolicySpecR27 without=PolicySpecR27.parse(measuredCounterfactualJson);
         if(!without.policyHash().equals(ResearchContractR30R1.sha(measuredCounterfactualHash)))throw new IllegalStateException("ANALYSIS_CANDIDATE_HASH");
-        String run=c.key("PAIRED_COMPONENT_ANALYSIS_V1|"+e.analysisContractHash+'|'+advice.componentPath);Map<String,Object> summary=new LinkedHashMap<>();
-        summary.put("sourceContract",PairedReplayRunnerR30R1.contractJson(c));summary.put("loss",e.loss.name());summary.put("counterfactualHash",measuredCounterfactualHash);summary.put("componentPath",advice.componentPath);summary.put("status",e.status);summary.put("observedCalendarIssues",(long)e.observedCalendarIssues);summary.put("evaluatedIssues",(long)e.evaluatedIssues);summary.put("completeBlocks",(long)e.completeBlocks);summary.put("incompleteBlocks",(long)e.incompleteBlocks);summary.put("incompleteFullBlocks",(long)e.incompleteFullBlocks);summary.put("excludedTailIssues",(long)e.excludedTailIssues);summary.put("missingIssues",(long)e.missingIssues);summary.put("mean",e.meanBlockGain);summary.put("lower95",e.lower95);summary.put("upper95",e.upper95);
+        String run=c.key("PAIRED_COMPONENT_ANALYSIS_V1|"+e.analysisContractHash+'|'+advice.componentPath);Map<String,Object> summary=componentSummaryR24(c,e,advice.componentPath,measuredCounterfactualHash);
         ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
         b.guardBefore(db->{if(!SchemaR27.liveSourceTriggersValid(db))throw new IllegalStateException("RESEARCH_SOURCE_TRIGGER_CONFLICT");ResearchInputPinR30R1.require(db,c.datasetHash,c.sourceRevision);return 0;});
         b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,c.datasetHash,c.policyHash,c.role.name(),c.sourceCommit,c.sourceRevision,c.fromOrdinal,c.throughOrdinal,e.analysisContractHash,"COMMITTED",JsonR27.write(summary),now);

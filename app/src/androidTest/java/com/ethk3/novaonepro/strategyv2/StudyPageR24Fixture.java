@@ -6,6 +6,27 @@ import static com.ethk3.novaonepro.strategyv2.AtomLedgerR24AndroidTest.apply;
 
 public final class StudyPageR24Fixture {
     private StudyPageR24Fixture(){}
+    public static void currentMolecule(SQLiteDatabase db)throws Exception{
+        ReplayDatasetR27 d=MoleculeR24AndroidTest.seed(db,true,2800);
+        for(String sql:ResearchActionSchemaR33.DDL)db.execSQL(sql);
+        String view="R07";
+        long rev=ResearchInputPinR30R1.admittedRevisionR341(db,d.datasetHash),now=System.currentTimeMillis();
+        db.execSQL("INSERT OR REPLACE INTO r27_evolution_cursor VALUES(?,?,?,?,?,?,?)",
+                new Object[]{RuntimeR27.LOOP,0,0,d.datasetHash,"1","{}",now});
+        try(FeatureCacheR27 cache=new FeatureCacheR27(d);EvalContextR27 c=new EvalContextR27(cache,SplitR27.of(d,null),null)){
+            StringBuilder ids=new StringBuilder();
+            for(PolicySpecR27 parent:MoleculeR24AndroidTest.pair())ids.append(parent.policyHash());
+            String students=StatsR27.sha256(ids.toString());
+            String receipt=StatsR27.sha256(ResearchObservatoryR30R1.sourceWatermarkR335(db,view));
+            String key=ResearchHeadR24.key(view,d.datasetHash,rev,students,receipt);
+            Map<String,Object> f=ResearchObservatoryR30R1.compute(view,c,MoleculeR24AndroidTest.pair(),rev);
+            f.put("dependencyR24",key);f.put("studentHashR24",students);f.put("receiptHashR24",receipt);
+            ResearchWriteQueueR27.Batch b=ResearchObservatoryR30R1.productR335(db,view,"MOLECULE_SYNERGY",c,rev,f,12,now);
+            ResearchObservatoryR30R1.appendHeadR335(b,view,key,f,now);
+            apply(db,b);
+        }
+    }
+
     public static void build(SQLiteDatabase db,ResearchGraphSpecsR30R1.Spec spec)throws Exception{
         String view=spec.id;
         if(view.equals("R05")){FailureEditR24AndroidTest.displayFixture(db);return;}

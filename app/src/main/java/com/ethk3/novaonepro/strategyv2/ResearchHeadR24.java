@@ -117,7 +117,11 @@ public final class ResearchHeadR24 {
     }
     static Map<String,Object> capture(SQLiteDatabase db){
         Reader reader=new Reader(db);Map<String,Object> views=new LinkedHashMap<>();
-        for(ResearchGraphSpecsR30R1.Spec s:ResearchGraphSpecsR30R1.ALL)views.put(s.id,reader.read(s,null));
+        for(ResearchGraphSpecsR30R1.Spec s:ResearchGraphSpecsR30R1.ALL){
+            Map<String,Object> item=new LinkedHashMap<>(reader.read(s,null));
+            item.put("displayR24",VisualProofR24.audit(db,s,item));
+            views.put(s.id,item);
+        }
         return views;
     }
     private static String waitingKey(String view,Owner owner){

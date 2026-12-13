@@ -336,6 +336,10 @@ public final class R344B08MatrixNativeTest {
             try {
                 Field173NativeEvidence.prepareResearchSchema(store);
                 ensureLifecycle(store);
+                // On a slow CPU the migration itself can fill the Health spool.
+                // Service it before admitting the first research write.
+                com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(store);
+                com.ethk3.novaonepro.strategyv2.RepairAnalysisAndroidFixture.serviceBetweenR24(store);
                 ReplayDatasetR27 random=ReplayDatasetR27.synthetic(1600,344037,new int[0]);
                 long first=TargetIssueResolver.sequenceOrdinalSU1("202610240001");
                 List<ReplayDatasetR27.Row> rows=new ArrayList<>();

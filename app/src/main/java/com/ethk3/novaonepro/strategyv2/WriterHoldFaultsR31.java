@@ -208,6 +208,28 @@ public final class WriterHoldFaultsR31 {
         String stamp=Long.toString(wall);
         return "0000000000000000000".substring(stamp.length())+stamp+"-"+id+".evt";
     }
+    interface ReopenR24<T>{T read(File file)throws IOException;}
+    static <T> String selectSessionPageR24(File[] files,List<T> batch,int maximum,
+                                          ReopenR24<T> reader,java.util.function.Function<T,String> session){
+        if(!batch.isEmpty()||maximum<1||maximum>DRAIN_ROWS)throw new IllegalArgumentException("WRITER_SPOOL_WINDOW");
+        java.util.Arrays.sort(files,java.util.Comparator.comparing(File::getName));
+        String damaged="";
+        for(File file:files){
+            T event;
+            try{event=reader.read(file);}
+            catch(IOException bad){
+                damaged=file.getName()+":"+bad.getMessage();
+                continue;
+            }
+            // Each Health receipt belongs to one process. Leave the first
+            // event from the next process on disk to lead the following page.
+            if(!batch.isEmpty()&&!session.apply(batch.get(0)).equals(session.apply(event)))break;
+            batch.add(event);
+            if(batch.size()==maximum)break;
+        }
+        return damaged;
+    }
+
     private static final class DurableSpool {
         static final int MAX_FILES = 2048;
         static final int MAX_EVENT_BYTES = 8192;
@@ -273,20 +295,7 @@ public final class WriterHoldFaultsR31 {
             if (!dir.exists()) { pending = 0; return; }
             File[] files = entries(dir);
             pending = files.length;
-            spoolReadFailure = "";
-            java.util.Arrays.sort(files, java.util.Comparator.comparing(File::getName));
-            for (File file : files) {
-                Event event;
-                try {
-                    event = reopen(file);
-                } catch (IOException damaged) {
-                    spoolReadFailure = file.getName() + ":" + damaged.getMessage();
-                    continue;
-                }
-                if (!batch.isEmpty() && !batch.get(0).processSession.equals(event.processSession)) continue;
-                batch.add(event);
-                if (batch.size() == maximum) break;
-            }
+            spoolReadFailure = selectSessionPageR24(files,batch,maximum,DurableSpool::reopen,e->e.processSession);
         }
 
         static synchronized Set<String> verified(android.content.Context app, List<Event> batch) throws IOException {

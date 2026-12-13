@@ -4,13 +4,20 @@ import java.nio.charset.StandardCharsets;
 /** Display projection only. The complete machine frame is already serialized in the original measure. */
 public final class ResearchFrameBoundR30R1 {
  private ResearchFrameBoundR30R1(){}public static final int MAX_BYTES=262144;
+ private static final List<String> HEADER=Collections.unmodifiableList(Arrays.asList("viewId","datasetHash","role","researchOnly","qualityEffective","status","reason","fromOrdinal","throughOrdinal","windowScope","runId","machineMeasure","computationNs","componentPath","mean","lower95","upper95","evaluatedIssues","proposalId",
+           "contextFromR24","contextThroughR24","observationFromR24","observationThroughR24","observedDistinctTargetsR24",
+           "eligibleTargetsR24","matchedTargetsR24","evaluatedTargetsR24","observedUnitR24","actEventHash","parentHash","position","modelTraceHash","calendarRows","event","missingCount","declaredPassCount",
+           "eligiblePredeclaredActs","futureLabelsUsed","supportedActCount","supportedBinCount","fitStatus","recordedExpertProposals","proposalsOnPage","moreProposals","researchOpportunities","selectLosses",FrozenActR24.KEY));
+ static boolean neededForDisplayR24(String key){
+  return HEADER.contains(key)||key.equals("points")||key.equals("edges")||key.equals("matrixRows")
+     ||key.equals("matrixColumns")||key.equals("series")||key.equals("modelReplayPerformance")
+     ||key.equals(IntersectionRowsR24.DATA)||key.equals(IntersectionRowsR24.DIGEST)
+     ||key.equals(LagResearchR24.DATA)||key.equals(LagResearchR24.DIGEST);
+ }
  static String clip(String s,int max){if(s.length()<=max)return s;int n=max;if(n>0&&Character.isHighSurrogate(s.charAt(n-1)))n--;return s.substring(0,n)+"…[显示省略，完整原件见同run research_measure]";}
  @SuppressWarnings("unchecked") public static Map<String,Object> project(Map<String,Object> original){
   for(int detailLimit:new int[]{256,128,64,32}){
-   Map<String,Object> f=new LinkedHashMap<>();for(String key:Arrays.asList("viewId","datasetHash","role","researchOnly","qualityEffective","status","reason","fromOrdinal","throughOrdinal","windowScope","runId","machineMeasure","computationNs","componentPath","mean","lower95","upper95","evaluatedIssues","proposalId",
-           "contextFromR24","contextThroughR24","observationFromR24","observationThroughR24","observedDistinctTargetsR24",
-           "eligibleTargetsR24","matchedTargetsR24","evaluatedTargetsR24","observedUnitR24","actEventHash","parentHash","position","modelTraceHash","calendarRows","event","missingCount","declaredPassCount",
-           "eligiblePredeclaredActs","futureLabelsUsed","supportedActCount","supportedBinCount","fitStatus","recordedExpertProposals","proposalsOnPage","moreProposals","researchOpportunities","selectLosses",FrozenActR24.KEY)){Object v=original.get(key);if(original.containsKey(key))f.put(key,v instanceof String?clip((String)v,512):v);}
+   Map<String,Object> f=new LinkedHashMap<>();for(String key:HEADER){Object v=original.get(key);if(original.containsKey(key))f.put(key,v instanceof String?clip((String)v,512):v);}
    for(String key:Arrays.asList("matrixRows","matrixColumns","series"))if(original.get(key) instanceof List){List<Object> names=new ArrayList<>();if(((List<?>)original.get(key)).size()>120)throw new IllegalStateException("RESEARCH_FRAME_AXIS_PAGINATION_REQUIRED");for(Object v:(List<?>)original.get(key))names.add(clip(String.valueOf(v),64));f.put(key,names);}
    if("R04".equals(original.get("viewId"))&&original.containsKey(IntersectionRowsR24.DATA)){
     f.put(IntersectionRowsR24.DATA,original.get(IntersectionRowsR24.DATA));

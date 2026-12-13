@@ -59,6 +59,12 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 if (frameIds == null) frameIds = pin(cancel);
                 String frame = frameIds.get(spec.id);
                 Map<String,Object> head=heads.read(spec,cancel);
+                if("R06".equals(spec.id)){
+                    String dataset=VisualProofR24.student(db,cancel);
+                    String match=VisualProofR24.componentFrame(db,dataset,cancel);
+                    if(match!=null)frame=match;
+                    else if(dataset!=null)return missing(spec,"WAITING_ANALYSIS","等待当前数据集的配对组件记录 · "+dataset);
+                }
                 if(Boolean.TRUE.equals(head.get("verified"))){
                     if(head.get("source_run")==null)
                         return missing(spec,"WAITING_ANALYSIS",sourceNote(head));
@@ -83,7 +89,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
 
     private static Panel readFrame(SQLiteDatabase db, ResearchGraphSpecsR30R1.Spec spec,
             String frameId, CancellationSignal cancel, Map<String,Object> head) {
-        String sql = "SELECT c.view_id,c.payload_json,c.payload_hash,r.dataset_hash,r.role,r.through_ordinal,"
+        String sql = "SELECT c.view_id,CASE WHEN length(CAST(c.payload_json AS BLOB))<=262144 THEN c.payload_json END,c.payload_hash,r.dataset_hash,r.role,r.through_ordinal,"
                 + "c.run_id,r.contract_hash,r.source_commit FROM r30r1_chart_cache c "
                 + "JOIN r30r1_analysis_run r ON r.run_id=c.run_id WHERE c.view_id=? AND c.frame_id=? AND r.status='COMMITTED'";
         try (Cursor c = db.rawQuery(sql, new String[]{spec.id, frameId}, cancel)) {
@@ -97,7 +103,8 @@ final class ResearchWorkbenchRepositoryR30R1 {
             @SuppressWarnings("unchecked")
             Map<String,Object> frame = (Map<String,Object>) JsonR27.parse(payload);
             String producer = c.getString(8);
-            ResearchOriginalR335 original = ResearchOriginalR335.readForDisplay(db, c.getString(6), producer, cancel);
+            ResearchOriginalR335 original=VisualProofR24.verify(db,spec,frameId,payload,c.getString(2),c.getString(6),
+                    producer,c.getString(3),c.getString(4),c.getString(7),cancel);
             Map<?,?> source = original.fields;
             if ("R06".equals(spec.id)) {
                 for (String key : Arrays.asList("sourceContract", "mean", "lower95", "upper95", "componentPath",

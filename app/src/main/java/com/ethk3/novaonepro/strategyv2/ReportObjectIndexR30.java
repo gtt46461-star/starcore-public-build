@@ -139,6 +139,17 @@ public final class ReportObjectIndexR30 {
                 &&Boolean.TRUE.equals(head.get("verified"))&&view.equals(head.get("view_id"))
                 &&Objects.equals(watermark.get("sourceCommit"),head.get("source_commit"))
                 &&Objects.equals(FrozenConfirmationR30.currentSemantics(),head.get("abi"));
+        Map<String,Object> visual=map(head.get("displayR24"));
+        if("RESEARCH_CHART".equals(kind)&&!visual.isEmpty()){
+            row.put("displayProofR24",visual);
+            row.put("retainedFrameReference",row.get("runtimeReference"));
+            boolean verified=Boolean.TRUE.equals(visual.get("verified"))
+                    &&Objects.equals(watermark.get("sourceCommit"),visual.get("source_commit"))
+                    &&view.equals(visual.get("view"))&&(current||"R06".equals(view));
+            row.put("verifiedCurrentDisplay",verified);
+            row.put("runtimeReference",verified?visual:null);
+            if("DISPLAY_REJECTED".equals(visual.get("status")))row.put("displayRejection",visual.get("reason"));
+        }
         exact.put("currentReasonScope",current?head.get("authority"):"CURRENT_REASON_UNKNOWN");
         if(current){
             exact.put("latestDependencyHead",head);

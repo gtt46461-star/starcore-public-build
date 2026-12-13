@@ -18,12 +18,27 @@ public final class ResearchOriginalR335 {
     public String intersectionHashR24(){return (String)headR24.get(IntersectionRowsR24.DIGEST);}
     public String lagHashR24(){return (String)headR24.get(LagResearchR24.DIGEST);}
     final Map<String,Object> headR24=new LinkedHashMap<>();
+    final Map<String,Object> displayR24=new LinkedHashMap<>();
+    // Capture only projection inputs on display reads. The digest still covers all streamed data.
+    private static final class Selected extends Writer {
+        final StringBuilder value=new StringBuilder();
+        long remaining=2L*1024*1024;
+        @Override public void write(char[] b,int off,int count)throws IOException{
+            if((remaining-=count)<0)throw new IOException("DISPLAY_INPUT_BUDGET");
+            value.append(b,off,count);
+        }
+        @Override public void flush(){}
+        @Override public void close(){}
+    }
     private static final Set<String> HEAD_R24=new HashSet<>(Arrays.asList("role","datasetHash","viewId",
             "fromOrdinal","throughOrdinal","reason","status","formalReadOnly","usableResearchProduct",
             ResearchDenominatorR24.COUNT,ResearchDenominatorR24.UNIT,ResearchDenominatorR24.MATCHED,"dependencyR24","studentHashR24","receiptHashR24",LagResearchR24.DIGEST,IntersectionRowsR24.DIGEST));
     private static final Set<String> PROJECTIONS = new HashSet<>(Arrays.asList("sourceContract","viewId",
             "inputHash","computationNs","mean","lower95","upper95","componentPath","counterfactualHash",
             "status","evaluatedIssues"));
+    private static final Set<String> COMPONENT = new HashSet<>(Arrays.asList("checkpoint","runId","loss",
+            "protocol","observedCalendarIssues","missingIssues","completeBlocks","incompleteBlocks",
+            "incompleteFullBlocks","excludedTailIssues","blocks","supported"));
     private ResearchOriginalR335() {}
 
     private static MessageDigest digest() {
@@ -36,9 +51,9 @@ public final class ResearchOriginalR335 {
         return s.toString();
     }
     private static void canonical(JsonReader in, Writer out, CancellationSignal cancel) throws IOException {
-        canonical(in,out,cancel,null);
+        canonical(in,out,cancel,null,null);
     }
-    private static void canonical(JsonReader in,Writer out,CancellationSignal cancel,Map<String,Object> head) throws IOException {
+    private static void canonical(JsonReader in,Writer out,CancellationSignal cancel,ResearchOriginalR335 original,Selected selected) throws IOException {
         if (cancel!=null) cancel.throwIfCanceled();
         switch (in.peek()) {
             case BEGIN_OBJECT:
@@ -50,12 +65,23 @@ public final class ResearchOriginalR335 {
                         out.write(',');
                     }
                     out.write(JsonR27.write(key)); out.write(':');
-                    if(head!=null&&HEAD_R24.contains(key)){
+                    if(selected!=null&&ResearchFrameBoundR30R1.neededForDisplayR24(key)){
+                        selected.value.setLength(0);
+                        canonical(in,selected,cancel);
+                        String raw=selected.value.toString();
+                        out.write(raw);
+                        Object parsed=JsonR27.parse(raw);
+                        original.displayR24.put(key,parsed);
+                        if(HEAD_R24.contains(key)){
+                            if(parsed instanceof Map||parsed instanceof List)throw new IOException("HEAD_NOT_SCALAR");
+                            original.headR24.put(key,parsed);
+                        }
+                    }else if(original!=null&&HEAD_R24.contains(key)){
                         if(in.peek()==JsonToken.BEGIN_ARRAY||in.peek()==JsonToken.BEGIN_OBJECT)throw new IOException("HEAD_NOT_SCALAR");
                         StringWriter v=new StringWriter();
                         canonical(in,v,cancel);
                         out.write(v.toString());
-                        head.put(key,JsonR27.parse(v.toString()));
+                        original.headR24.put(key,JsonR27.parse(v.toString()));
                     }else canonical(in,out,cancel);
                     previous=key;
                 }
@@ -72,13 +98,13 @@ public final class ResearchOriginalR335 {
         }
     }
     public static ResearchOriginalR335 read(SQLiteDatabase db,String run,CancellationSignal cancel) {
-        return read(db,run,com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,cancel,true);
+        return read(db,run,com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,cancel,true,false);
     }
     /** Archived frames may be displayed after their original source and digest are verified. */
     public static ResearchOriginalR335 readForDisplay(SQLiteDatabase db,String run,String sourceCommit,CancellationSignal cancel){
-        return read(db,run,sourceCommit,cancel,com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(sourceCommit));
+        return read(db,run,sourceCommit,cancel,com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26.equals(sourceCommit),true);
     }
-    private static ResearchOriginalR335 read(SQLiteDatabase db,String run,String commit,CancellationSignal cancel,boolean current) {
+    private static ResearchOriginalR335 read(SQLiteDatabase db,String run,String commit,CancellationSignal cancel,boolean current,boolean display) {
         if(commit==null||!commit.matches("[0-9a-f]{40}"))throw new IllegalStateException("RESEARCH_ORIGINAL_COMMIT");
         if(cancel!=null) cancel.throwIfCanceled();
         String predicate=" FROM r30r1_analysis_run WHERE run_id=? AND source_commit=? AND status='COMMITTED'";
@@ -89,7 +115,7 @@ public final class ResearchOriginalR335 {
             statement.bindString(1,run);statement.bindString(2,commit);
             String compact=statement.simpleQueryForString();
             if(compact!=null){
-                try{return decode(new ByteArrayInputStream(compact.getBytes(StandardCharsets.UTF_8)),commit,cancel,current);}
+                try{return decode(new ByteArrayInputStream(compact.getBytes(StandardCharsets.UTF_8)),commit,cancel,current,display);}
                 catch(IOException malformed){throw new IllegalStateException("RESEARCH_ORIGINAL_READ_FAILED",malformed);}
             }
         }
@@ -98,10 +124,10 @@ public final class ResearchOriginalR335 {
             statement.bindString(1,run);statement.bindString(2,commit);
             ParcelFileDescriptor descriptor=statement.simpleQueryForBlobFileDescriptor();
             if(descriptor==null) throw new IllegalStateException("MISSING_ORIGINAL_RESEARCH_SUMMARY");
-            return decode(new ParcelFileDescriptor.AutoCloseInputStream(descriptor),commit,cancel,current);
+            return decode(new ParcelFileDescriptor.AutoCloseInputStream(descriptor),commit,cancel,current,display);
         } catch(IOException failure) {throw new IllegalStateException("RESEARCH_ORIGINAL_READ_FAILED",failure);}
     }
-    private static ResearchOriginalR335 decode(InputStream stream,String commit,CancellationSignal cancel,boolean current) throws IOException {
+    private static ResearchOriginalR335 decode(InputStream stream,String commit,CancellationSignal cancel,boolean current,boolean display) throws IOException {
             MessageDigest full=digest();
             try(JsonReader reader=new JsonReader(new InputStreamReader(new DigestInputStream(stream,full),StandardCharsets.UTF_8))) {
                 ResearchOriginalR335 result=new ResearchOriginalR335();
@@ -116,7 +142,12 @@ public final class ResearchOriginalR335 {
                             public void write(byte[] bytes,int start,int length){sha.update(bytes,start,length);}
                         };
                         Writer writer=new BufferedWriter(new OutputStreamWriter(sink,StandardCharsets.UTF_8));
-                        canonical(reader,writer,cancel,result.headR24); writer.flush(); result.frameHash=hex(sha.digest());
+                        canonical(reader,writer,cancel,result,display?new Selected():null); writer.flush(); result.frameHash=hex(sha.digest());
+                    } else if(display&&COMPONENT.contains(key)){
+                        if(result.fields.containsKey(key))throw new IOException("DUPLICATE_COMPONENT_FIELD");
+                        Selected selected=new Selected();
+                        canonical(reader,selected,cancel);
+                        result.fields.put(key,JsonR27.parse(selected.value.toString()));
                     } else if(PROJECTIONS.contains(key)) {
                         if(result.fields.containsKey(key)) throw new IOException("DUPLICATE_ORIGINAL_FIELD");
                         StringWriter value=new StringWriter(); canonical(reader,value,cancel);

@@ -35,7 +35,8 @@ public final class ResearchExportR24AndroidTest {
                         assertNotEquals("OLD_PARENT_MISSING",view.get("notProducedReason"));
                     }else{
                         Map<?,?> verified=(Map<?,?>)evidence.get("latestDependencyHead");
-                        assertEquals(expected,verified.get("reason"));
+                        assertEquals(expected.startsWith("RESEARCH_PROJECTION_")?
+                                "ORIGINAL_SELECT_FAILURE_PARENT_REQUIRED":expected,verified.get("reason"));
                         assertEquals(BuildConfig.SOURCE_COMMIT_R26,verified.get("source_commit"));
                     }
                     assertFalse(db.inTransaction());
@@ -63,7 +64,23 @@ public final class ResearchExportR24AndroidTest {
             assertEquals("WAITING_STUDENT_DATASET",chart(file,"SCHEDULER_OBSERVATION_R24","WAITING_STUDENT_DATASET").get("notProducedReason"));
             String run;
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){run=ResearchHeadR24AndroidTest.publish(db,data);}
-            chart(file,"COMMITTED_RUN_R24","ORIGINAL_SELECT_FAILURE_PARENT_REQUIRED");
+            Map<?,?> intact=chart(file,"COMMITTED_RUN_R24","ORIGINAL_SELECT_FAILURE_PARENT_REQUIRED");
+            assertEquals(String.valueOf(intact.get("displayProofR24")),true,intact.get("verifiedCurrentDisplay"));
+            assertEquals("DISPLAY_RECOMPUTED_FROM_ORIGINAL",((Map<?,?>)intact.get("displayProofR24")).get("status"));
+            String[] before;
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                before=ProjectionGuardR24AndroidTest.load(db,"R05");
+                ProjectionGuardR24AndroidTest.replace(db,"R05",before,"reason","FORGED",true);
+            }
+            Map<?,?> rejected=chart(file,"COMMITTED_RUN_R24","RESEARCH_PROJECTION_RECOMPUTED_VALUE");
+            assertEquals(false,rejected.get("verifiedCurrentDisplay"));
+            assertEquals("DISPLAY_REJECTED",((Map<?,?>)rejected.get("displayProofR24")).get("status"));
+            assertNull(rejected.get("runtimeReference"));
+            assertNotNull(rejected.get("displayRejection"));
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                db.execSQL("UPDATE r30r1_chart_cache SET payload_json=?,frame_id=?,payload_hash=? WHERE view_id='R05' AND run_id=?",
+                        new Object[]{before[1],before[2],before[3],before[0]});
+            }
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 db.execSQL("UPDATE r27_evolution_cursor SET dataset_hash=?",new Object[]{StatsR27.sha256("dataset2")});
             }
@@ -72,7 +89,8 @@ public final class ResearchExportR24AndroidTest {
                 db.execSQL("UPDATE r27_evolution_cursor SET dataset_hash=?",new Object[]{data.datasetHash});
                 db.execSQL("UPDATE r30r1_analysis_run SET role='TRAIN' WHERE run_id=?",new Object[]{run});
             }
-            chart(file,"CURRENT_REASON_UNKNOWN","历史帧");
+            Map<?,?> unowned=chart(file,"CURRENT_REASON_UNKNOWN","RESEARCH_PROJECTION_OWNER");
+            assertNotEquals(true,unowned.get("verifiedCurrentDisplay"));
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 db.execSQL("UPDATE r30r1_analysis_run SET role='SELECT',source_commit=? WHERE run_id=?",
                         new Object[]{StatsR27.sha256("old").substring(0,40),run});
