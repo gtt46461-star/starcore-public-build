@@ -86,6 +86,30 @@ public final class CreationBudgetR31 {
         allocationGeneration = generation; lastAllocation.clear(); lastAllocation.putAll(out); spentThisGeneration = 0;
         return Collections.unmodifiableMap(out);
     }
+    /** Commission actual executable I09 branches at the same budget.
+     * Unspent capacity first. Only a discretionary unit can be reassigned.
+     * A pressured minimum of zero and the ordinary family cap are binding. */
+    Map<String,Integer> reserveMechanisms(Map<String,Integer> neutral,int total,int minimum,double pressure,int proposals){
+        if(!lastAllocation.equals(neutral)||proposals<0)throw new IllegalArgumentException("R24_ALLOCATION_BASELINE");
+        String f=MechanismStudyR24.GENERATOR;
+        if(proposals==0||minimum<=0||!neutral.containsKey(f))return neutral;
+        int floor=Math.max(1,(int)Math.floor(minimum*(1-pressure)));
+        int limit=Math.max(floor*neutral.size(),(int)Math.floor(total*(1-pressure)));
+        int remaining=limit;
+        for(int n:neutral.values())remaining-=n;
+        for(int i=0;i<proposals&&lastAllocation.get(f)<floor*5;i++){
+            if(remaining>0)remaining--;
+            else{
+                String donor=null;int largest=floor;
+                for(Map.Entry<String,Integer> e:lastAllocation.entrySet())
+                    if(!e.getKey().equals(f)&&e.getValue()>largest){largest=e.getValue();donor=e.getKey();}
+                if(donor==null)break;
+                lastAllocation.put(donor,largest-1);
+            }
+            lastAllocation.put(f,lastAllocation.get(f)+1);
+        }
+        return Collections.unmodifiableMap(new LinkedHashMap<>(lastAllocation));
+    }
     public Map<String, Integer> lastAllocation() { return Collections.unmodifiableMap(lastAllocation); }
     public int allocationGeneration() { return allocationGeneration; }
 

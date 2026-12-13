@@ -17,12 +17,12 @@ final class ActionScopeR24 {
         "position INTEGER NOT NULL CHECK(position BETWEEN 1 AND 10),available_at INTEGER NOT NULL,frame_hash TEXT NOT NULL)";
     static final String INDEX="CREATE INDEX IF NOT EXISTS r24_domain_by_candidate ON "+TABLE+
         "(dataset,revision,source_commit,abi,view_id,first_parent,second_parent,available_at DESC)";
-    static final List<String> VIEWS=Arrays.asList("R05","R07","R12","R13");
+    static final List<String> VIEWS=Arrays.asList("R05","R07","R12","R13","R08");
     static void attach(Map<String,Object> f,List<PolicySpecR27> participants){
         String view=String.valueOf(f.get("viewId"));
         if(participants.isEmpty()||!VIEWS.contains(view))return;
         PolicySpecR27 a=participants.get(0);
-        PolicySpecR27 b=("R12".equals(view)||"R07".equals(view))&&participants.size()==2?participants.get(1):null;
+        PolicySpecR27 b=("R12".equals(view)||"R07".equals(view)||"R08".equals(view))&&participants.size()==2?participants.get(1):null;
         if(b!=null&&(a.position!=b.position||a.policyHash().equals(b.policyHash())))return;
         if(participants.size()>2)return;
         f.put(KEY,Arrays.asList(a.policyHash(),b==null?"":b.policyHash(),a.position));
@@ -71,13 +71,21 @@ final class ActionScopeR24 {
              " WHERE dataset=? AND revision=? AND source_commit=? AND abi=? AND view_id=? AND first_parent IN ("+slots+")"+
              " AND (second_parent='' OR second_parent IN ("+slots+")) AND available_at<=?"+
              " ORDER BY available_at DESC,rowid DESC LIMIT 1";
-        String future=sql.replace("available_at<=?","available_at>?").replace("available_at DESC","available_at ASC");
         for(String view:VIEWS){
             List<String> args=new ArrayList<>(Arrays.asList(d.datasetHash,Long.toString(revision),
                     BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics(),view));
             args.addAll(addresses.keySet());args.addAll(addresses.keySet());args.add(Long.toString(cutoff));
-            try(Cursor c=db.rawQuery(sql,args.toArray(new String[0]))){
+            String lookup=sql;
+            // Match the fixed TRAIN pair by address, never by its score.
+            if("R08".equals(view)&&chosen.containsKey("R12")){
+                Observation dev=chosen.get("R12");
+                lookup=sql.replace(" ORDER BY"," AND ((first_parent=? AND second_parent=?) OR "+
+                        "(first_parent=? AND second_parent=?)) ORDER BY");
+                args.addAll(Arrays.asList(dev.a,dev.b,dev.b,dev.a));
+            }
+            try(Cursor c=db.rawQuery(lookup,args.toArray(new String[0]))){
                 if(!c.moveToFirst()){
+                    String future=lookup.replace("available_at<=?","available_at>?").replace("available_at DESC","available_at ASC");
                     try(Cursor later=db.rawQuery(future,args.toArray(new String[0]))){
                         rejected.put(view,later.moveToFirst()?"NOT_YET_VISIBLE":"NO_MATCHING_PARENT");
                     }

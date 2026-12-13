@@ -114,6 +114,8 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 throw new IllegalStateException("RESEARCH_CACHE_NOT_BOUND_TO_ORIGINAL");
             }
             if(BuildConfig.SOURCE_COMMIT_R26.equals(producer)){
+                if("R08".equals(spec.id))frame.put("trainingNoteR24",
+                        com.ethk3.novaonepro.strategyv2.MechanismReplayR24.describe(db,c.getString(6)));
                 if("R17".equals(spec.id))com.ethk3.novaonepro.strategyv2.StudyOutcomeR24.memoryGraph(
                         db,c.getString(6),c.getString(7),frame);
                 if("R13".equals(spec.id))frame.put("trainingNoteR24",com.ethk3.novaonepro.strategyv2.StudyOutcomeR24.describe(

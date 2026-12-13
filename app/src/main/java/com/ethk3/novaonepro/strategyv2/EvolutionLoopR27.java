@@ -114,6 +114,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     void revalidateResearchAdmissions(android.database.sqlite.SQLiteDatabase db){
         recordedBirthCandidates = StoreR27.recordedPolicies(db, admissionInputsR24(), ctx.data.datasetHash);
+        MechanismReplayR24.revalidate(db,genStats,pending,ctx.data.datasetHash);
         typedDeliveryR24=typedTicketR24.isEmpty()?null:
                 new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
         for(Pending p:pending)if(p.researchProposal!=null){CooperativeContinuationR26.poll();try(android.database.Cursor c=db.rawQuery("SELECT p.state,r.source_revision,r.source_commit,r.summary_json FROM r30r1_proposal p JOIN r30r1_analysis_run r ON r.run_id=p.run_id WHERE p.proposal_id=?",new String[]{p.researchProposal})){if(!c.moveToFirst()||!"READY".equals(c.getString(0))||ResearchInputPinR30R1.invalid(db,ctx.data.datasetHash)||ResearchInputPinR30R1.revision(db,ctx.data.datasetHash)!=c.getLong(1)||!ResearchStoreR30R1.currentSource(c.getString(2),c.getString(3))){p.state="RESEARCH_STALE";p.reason="SOURCE_OR_PROPOSAL_CHANGED_BEFORE_ORIGINAL_GATE";}}}}
@@ -143,6 +144,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch,android.database.sqlite.SQLiteDatabase db){
         commitActualTrainingR24(batch);
         StudyOutcomeR24.trained(db,batch,pending,ctx,generation);
+        MechanismReplayR24.append(batch,genStats,ctx.data.datasetHash,generation);
     }
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch){
         ExecutionGrantR24.trained(batch,pending,ctx,generation);
@@ -319,16 +321,30 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Every registered main family gets the minimum; a bonus (≤4× minimum) follows recent survivors.
         int familyCount = FAMILIES.length - 1;
         int minTotal = cfg.minPerFamily * familyCount, bonusPool = Math.max(0, Math.min(total / 4, total - minTotal));
-        int survivors = 0; Map<String,Integer> researchCredit=new HashMap<>();for(IdeaFamilyR27 family:FAMILIES){int credit=researchContext==null?0:researchContext.familyCredit(family.id())+researchContext.mechanismCreditR335(family.id());researchCredit.put(family.id(),credit);survivors+=credit;}
+        Map<String,Integer> researchCredit=new HashMap<>();
+        for(IdeaFamilyR27 family:FAMILIES)
+            researchCredit.put(family.id(),researchContext==null?0:researchContext.familyCredit(family.id()));
         List<PolicySpecR27> births = new ArrayList<>();
         List<String> familyIds = new ArrayList<>(); for (int f = 1; f < FAMILIES.length; f++) familyIds.add(FAMILIES[f].id());
-        Map<String,Integer> beforeAllocationR335=new java.util.TreeMap<>(creation.lastAllocation());Map<String,Integer> unguidedCreditR335=new HashMap<>();for(IdeaFamilyR27 family:FAMILIES)unguidedCreditR335.put(family.id(),researchContext==null?0:researchContext.familyCredit(family.id()));
-        Map<String, Integer> allocation = creation.allocate(generation, familyIds, null, researchCredit, minTotal + bonusPool, cfg.minPerFamily, cfg.creationPressure, false);
-        if(researchContext!=null){Map<String,Integer> unguidedAllocationR335=new CreationBudgetR31(creation.seed,creation.generationCostUnits,creation.sliceCostUnits).allocate(generation,familyIds,null,unguidedCreditR335,minTotal+bonusPool,cfg.minPerFamily,cfg.creationPressure,false);if(!allocation.equals(unguidedAllocationR335))researchContext.familyBudgetR335(beforeAllocationR335,allocation);}
+        Map<String,Integer> previous=new java.util.TreeMap<>(creation.lastAllocation());
+        Map<String,Integer> neutral=creation.allocate(generation,familyIds,null,researchCredit,
+                minTotal+bonusPool,cfg.minPerFamily,cfg.creationPressure,false);
+        MechanismStudyR24 plans=researchContext==null?new MechanismStudyR24():researchContext.mechanismsR24;
+        plans.prepare(ic,rng.state);
+        Map<String,Integer> allocation=creation.reserveMechanisms(neutral,minTotal+bonusPool,cfg.minPerFamily,
+                cfg.creationPressure,plans.children.size());
+        if(!allocation.equals(neutral)){
+            plans.commission(neutral,allocation,genStats);
+            researchContext.familyBudgetR335(previous,allocation);
+        }
         Map<String,Integer> generatedByFamily=new LinkedHashMap<>();
         for (int f = 1; f < FAMILIES.length; f++) {
             int n = allocation.get(FAMILIES[f].id());
-            for (int i = 0; i < n; i++) births.add(researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic));
+            int ordinary=neutral.get(FAMILIES[f].id());
+            for(int i=0;i<n;i++){
+                if(i>=ordinary)births.add(plans.children.get(i-ordinary));
+                else births.add(researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic));
+            }
             generatedByFamily.put(FAMILIES[f].id(),n);
             creation.record(FAMILIES[f].id(), "attempts", n);
         }
@@ -688,6 +704,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if(child.spec.meta!=null)parents.addAll(child.spec.meta.parents);
         }
         genStats.put("contractValidProposals",(long)valid);
+        MechanismStudyR24.account(genStats,pending,ctx,false);
         genStats.put("publishedBirths",(long)children.size());
         genStats.put("birthPolicyHashes",children);
         genStats.put("parentCohortHashes",new ArrayList<>(parents));
@@ -756,6 +773,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (Pending candidate : born) if ("M_PRUNE".equals(candidate.spec.meta.operator))
             prunedReplay.add(PruneStudyR24.replay(candidate.spec,candidate.trace,ctx));
         if (!prunedReplay.isEmpty()) genStats.put("pairedPruneReplayR24",prunedReplay);
+        MechanismStudyR24.account(genStats,pending,ctx,true);
         genStats.put("developmentReplayCompleted",(long)born.size());
         genStats.put("creationDeferred", deferred); genStats.put("creationSpentUnits", creation.spentThisGeneration());
         replayStatsR31(t0);

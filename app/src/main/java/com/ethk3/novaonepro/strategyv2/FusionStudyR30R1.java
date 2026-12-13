@@ -27,7 +27,7 @@ public final class FusionStudyR30R1 {
         public final double residualCorrelation;
         private final int[] actionCounts;
         final static int BOTH_ACT=0,LEFT_ACT=1,RIGHT_ACT=2,BOTH_PASS=3,JOINT_FAILED=4,
-                RESCUED_BY_LEFT=5,RESCUED_BY_RIGHT=6;
+                RESCUED_BY_LEFT=5,RESCUED_BY_RIGHT=6,OBSERVED=7;
         Pair(int n,long expected,int both,int either,int leftOnly,int rightOnly,double correlation){
             this(n,expected,both,either,leftOnly,rightOnly,correlation,null);
         }
@@ -50,6 +50,9 @@ public final class FusionStudyR30R1 {
             m.put("complementaryResearchOnly",complementary());
             m.put("residualUnit","K3_HIT_PROBABILITY_MINUS_HIT_ON_MATCHED_FORECASTS");
             if(actionCounts!=null){
+                m.put("resultRows",actionCounts[OBSERVED]);
+                m.put("absentResultIssues",expected-actionCounts[OBSERVED]);
+                m.put("unavailableForecastRows",actionCounts[OBSERVED]-n);
                 m.put("bothAct",actionCounts[BOTH_ACT]);m.put("leftOnlyAct",actionCounts[LEFT_ACT]);
                 m.put("rightOnlyAct",actionCounts[RIGHT_ACT]);m.put("bothPass",actionCounts[BOTH_PASS]);
                 m.put("bothActFailed",actionCounts[JOINT_FAILED]);m.put("rescuedByLeft",actionCounts[RESCUED_BY_LEFT]);
@@ -64,7 +67,8 @@ public final class FusionStudyR30R1 {
         ReplayEvaluatorR27.Trace x=trace(left,context),y=trace(right,context);
         double dot=0,xx=0,yy=0,sx=0,sy=0;
         int paired=0,both=0,either=0,leftOnly=0,rightOnly=0;
-        int[] actions=new int[7];
+        int[] actions=new int[8];
+        actions[Pair.OBSERVED]=context.split.selectTo-context.split.selectFrom;
         long expected=context.split.selectFrom<context.split.selectTo
             ?context.data.ordinals[context.split.selectTo-1]-context.data.ordinals[context.split.selectFrom]+1:0;
         for(int row=context.split.selectFrom;row<context.split.selectTo;row++){

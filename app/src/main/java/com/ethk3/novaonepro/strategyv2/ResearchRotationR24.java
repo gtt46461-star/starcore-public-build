@@ -24,7 +24,7 @@ final class ResearchRotationR24 {
     private ResearchRotationR24(String dataset,long revision,String scope) {
         this.scope=scope;
         identity=dataset+"|"+revision;
-        pairs="OBSERVATORY:R07".equals(scope)||"OBSERVATORY:R12".equals(scope)||
+        pairs="OBSERVATORY:R08".equals(scope)||"OBSERVATORY:R07".equals(scope)||"OBSERVATORY:R12".equals(scope)||
                 "MATRICES:TEACHER_DIVERSITY".equals(scope)||"MATRICES:ALGORITHM_COMPLEMENTARITY".equals(scope);
         // These producers operate on one original. Advancing by a whole
         // page after computing on the first original silently skips seven.

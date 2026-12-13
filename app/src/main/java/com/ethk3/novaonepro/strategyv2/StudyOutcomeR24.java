@@ -9,9 +9,10 @@ import static com.ethk3.novaonepro.strategyv2.MatrixContractR24.*;
  * to the exact proposal. Late qualification and any money ledger live
  * elsewhere. The original consumption alone creates no row here. */
 public final class StudyOutcomeR24 {
-    public static final String STEP="R24_STUDY_DEVELOPMENT_1";
+    public static final String STEP="R24_STUDY_DEVELOPMENT_2";
     static final String TABLE="r24_study_development";
     public static void install(SQLiteDatabase db){
+        MechanismReplayR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(proposal TEXT PRIMARY KEY,training_id TEXT NOT NULL UNIQUE,"+
                 "child TEXT NOT NULL,dataset TEXT NOT NULL,generation INTEGER NOT NULL,train_through INTEGER NOT NULL,"+
                 "select_through INTEGER NOT NULL,detail TEXT NOT NULL,checksum TEXT NOT NULL,completed INTEGER NOT NULL)");

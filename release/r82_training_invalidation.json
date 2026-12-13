@@ -1860,11 +1860,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d88d2cc2665296adec5277a37a246a737b827072ef92d885c539d32e183a200a",
+      "after_sha256": "f9b973914a63310d5c1e25a9b8a2a7e73237edcee5ac67ea51e80c83e921ee7e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchRepositoryR30R1.java",
-      "rationale": "REV24 W08 Reopen harmful component proofs and distinguish service reoffers from a retest on changed inputs",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -3624,11 +3624,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "95176d46fbb28c088e80c1f7469198e9c5ad18c152264b87d27a93388ae8d886",
+      "after_sha256": "e547928a3af2d5961075e1625444256b0f8f505697618103f18568435ec42dc7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionScopeR24.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -4470,11 +4470,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cca4976568802dea0d02e8d2cc113a9e0daba8f71ac0fb1c1aba95c85ada2d05",
+      "after_sha256": "b695869ef513df6a927734590e2cd06920d98b4f7654223fe1cfa22fc83dbe7c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W08 Integrate supported operator costs and lagged no-op response once before exploration and verify real draws through restart",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -4794,11 +4794,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c52a198ba4f22591bd53526617267d73aae2dada8fb3f0c87dcbc4eb0efa2d66",
+      "after_sha256": "dc7c19d43d4471530f293836f0c0f5bff39c8d02773dd9f69f74eec585d9f8fd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -5289,11 +5289,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6163cc357710cb9b11fef6be377a43a8378d7e0a27d2f5abfd3abb981bcfa6e4",
+      "after_sha256": "23bbe6a5e2bb4b2ff1ed5462f727d1119cd92d2fc476b1673bf66b16bdb5cc53",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FusionStudyR30R1.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -6086,6 +6086,24 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixUseR24.java",
       "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c4ccf2f662b2b7bc992dd400a4fffa6b8d568642177b03a0be81dd69ed6627fc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MechanismReplayR24.java",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f2f71af6f88128b9edc9948c5f774265c9edaf3ec7e6601ed2bee9dc819605bd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MechanismStudyR24.java",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -7287,11 +7305,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ecb9af14272004e8f83d0cd7296610bd373d976b0de15b5308f753265610ad0c",
+      "after_sha256": "1712a140b534ffe59e36c9fb3c3585dc203bd15671a546d2e38e90b58b890156",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -7449,11 +7467,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "55163a36ebe608973ef9e02ecd9d845a854dfbe210ac1eb1e54bbd94176c4fc8",
+      "after_sha256": "b1364336c127475ab367533d64aed5cb923da618d11faafd0c6cd613d0e4ca75",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -7512,11 +7530,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7fe6ffb45c77f297aaa4dc719a44f7e08aa74233e157a9c15dea572fc5ef8c96",
+      "after_sha256": "50e738edd3b5d1f099a179a98a5fef252fe9a421973cf4a788d1c22c4fe2dafa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRotationR24.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8124,11 +8142,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4a5de4ff6faad1e711caddb0bc3f131a8fe079fb2ecd735d3930ee2e2f0987e6",
+      "after_sha256": "04f9f60432745266927191eaa3061ea4b821ef5c5c285e999b30d6ded9a263d7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyOutcomeR24.java",
-      "rationale": "REV24 W08 Reopen harmful component proofs and distinguish service reoffers from a retest on changed inputs",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8672,7 +8690,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ac9cbc0c10fb9d0efbb338d577c511028760e65f08cce00f7caf632347eb732a",
+  "current_controlled_roles_sha256": "d290c5bd2c5e4e6ee070200293d1ea54786127d4f24f52ba1d9bdadf10a11699",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13180,11 +13198,23 @@
       "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MechanismReplayR24.java",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MechanismStudyR24.java",
+      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f102aba2b0b027be2ae2b025a2ee096f52b378f6697e51dbaab8c8f15cca9d73",
+  "reviewed_input_provenance_sha256": "f5c599290064ab73a27be496f39487813ee3be5ec6c1484ba7fe689205196d7d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

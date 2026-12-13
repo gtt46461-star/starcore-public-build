@@ -138,6 +138,10 @@ public final class ResearchContextR30R1 {
               run,"R09_ORIGINAL_RUN");
       ExpertPageR24.validate(db,context,frame);
      }
+     if("R08".equals(view)||"R12".equals(view)){
+      List<PolicySpecR27> originals=MechanismStudyR24.validate(db,context,view,revision,frame,rows,preparedAtR24);
+      if("R08".equals(view))result.probeProgramsR24=originals;
+     }
      if("R07".equals(view)){
       if(!"MOLECULE_SYNERGY".equals(rows.getString(9))||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]
           ||rows.getLong(7)!=context.data.ordinals[context.split.selectTo-1]||rows.getLong(6)!=rows.getLong(10)
@@ -197,6 +201,8 @@ public final class ResearchContextR30R1 {
    }
   }
   if(moleculeOnly)return result;
+  result.mechanismsR24=MechanismStudyR24.join(result.frames,result.runs,result.sourceHashesR31,result.probeProgramsR24);
+  result.probeProgramsR24=null;
   if(context.split.selectTo>context.split.trainFrom){
    long start=context.data.ordinals[context.split.trainFrom];
    long end=context.data.ordinals[context.split.selectTo-1];
@@ -416,7 +422,8 @@ public final class ResearchContextR30R1 {
  String expertSourceR24(){return runs.get("R09");}
  public Map<String,Double> expertWeightsR335(){return expertWeightsR335==null?Collections.<String,Double>emptyMap():expertWeightsR335;}
  private ResearchActionPolicyR33.Source actionSourceR335(String view){String run=runs.get(view);if(run==null)return null;Map<String,Object> c=sourceContractsR31.get(run);if(c==null)return null;return new ResearchActionPolicyR33.Source(view,run,datasetHash,String.valueOf(c.get("abi")),String.valueOf(c.get("source")),String.valueOf(c.get("role")),sourceInputsR31.get(run),sourceHashesR31.get(run),revision,((Number)c.get("through")).longValue(),((Number)c.get("available")).longValue());}
- public int mechanismCreditR335(String family){Map<String,Object> f=frames.get("R08");if(f==null||!(f.get("points") instanceof List))return 0;Set<String> signatures=new HashSet<>();for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;if(family.equals(row.get("idea"))&&row.get("signatureHash") instanceof String&&row.get("n") instanceof Number&&((Number)row.get("n")).longValue()>0)signatures.add(String.valueOf(row.get("position"))+"|"+row.get("signatureHash"));}return Math.min(4,signatures.size());}
+ private List<PolicySpecR27> probeProgramsR24;
+ MechanismStudyR24 mechanismsR24=new MechanismStudyR24();
  public void familyBudgetR335(Map<String,Integer> before,Map<String,Integer> after){if(!frames.containsKey("R08"))return;familyBudgetR335=new LinkedHashMap<>();familyBudgetR335.put("before",new TreeMap<>(before));familyBudgetR335.put("after",new TreeMap<>(after));}
  @SuppressWarnings("unchecked") public String expertR335(StatsR27.SplitMix rng){Map<String,Object> f=frames.get("R09");if(f==null||!(f.get("points") instanceof List))return ExpertProposalsR27.EXPERTS[rng.nextInt(16)][0];
   if(expertWeightsR335==null){Map<String,Double> prior=new LinkedHashMap<>();for(String[] e:ExpertProposalsR27.EXPERTS)prior.put(e[0],1.0);List<ResearchActionPolicyR33.Credit> credits=new ArrayList<>();for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;Object n=row.get("n"),lo=row.get("lower"),hi=row.get("upper"),a=row.get("parentHash"),b=row.get("childHash");if(Boolean.TRUE.equals(row.get("gateVerifiedR24"))&&n instanceof Number&&((Number)n).longValue()>=200&&lo instanceof Number&&hi instanceof Number&&Double.isFinite(((Number)lo).doubleValue())&&Double.isFinite(((Number)hi).doubleValue())&&(((Number)lo).doubleValue()>0||((Number)hi).doubleValue()<0)&&a instanceof String&&b instanceof String)credits.add(new ResearchActionPolicyR33.Credit(String.valueOf(row.get("expert")),a+"|"+b+"|"+datasetHash+"|"+revision,datasetHash,((Number)n).longValue(),((Number)lo).doubleValue(),((Number)hi).doubleValue()));}
@@ -443,6 +450,7 @@ public final class ResearchContextR30R1 {
    String run=(String)budgetReceipt.get("sourceRun");
    appendNextUseR344(b,generation,viewForRunR335(run),"OP_WEIGHTS","operatorCallsR24");
    b.guardBefore(db->{ResearchInputPinR30R1.require(db,datasetHash,revision);return 0;});b.add("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",run,"BUDGET_APPLIED_GENERATION:"+generation,"RESEARCH_BUDGET",StatsR27.sha256("ORIGINAL_EVOLUTION_BUDGET"),"ORIGINAL_EVOLUTION_CURSOR_SAME_TRANSACTION",from,through,0,null,null,null,JsonR27.write(budgetReceipt));appendAppliedR335(b,generation,through,viewForRunR335(run),"OP_WEIGHTS",budgetReceipt.get("beforeWeights"),budgetReceipt.get("afterWeights"));}
+  mechanismsR24.protect(b,datasetHash,revision);
   if(familyBudgetR335!=null) appendNextUseR344(b,generation,"R08","FAMILY_ALLOCATION","generatedByFamilyR344");
   if(expertBudgetR335!=null) appendNextUseR344(b,generation,"R09","EXPERT_WEIGHTS","selectedExpertsR344");
   if(familyBudgetR335!=null)appendAppliedR335(b,generation,through,"R08","FAMILY_ALLOCATION",familyBudgetR335.get("before"),familyBudgetR335.get("after"));

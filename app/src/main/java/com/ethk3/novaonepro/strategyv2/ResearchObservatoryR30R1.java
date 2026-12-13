@@ -85,13 +85,11 @@ public final class ResearchObservatoryR30R1 {
    f.put("matrixColumns",Collections.singletonList("B:"+proof.b.policyHash().substring(0,8)));
    points(f).add(proof.measure(c));return f;
   }
-  if(view.equals("R08")){
-   int end=c.split.trainTo;f.put("role","TRAIN");f.put("fromOrdinal",c.data.ordinals[Math.max(0,end-BirthGateR27.PROBE)]);f.put("throughOrdinal",c.data.ordinals[end-1]);BirthGateR27 gate=new BirthGateR27(c.cache,end);List<int[]> signatures=new ArrayList<>();for(PolicySpecR27 p:ps){BirthGateR27.Verdict v=gate.check(p);Map<String,Object> row=point(p.policyHash(),v.ok?(double)v.signature.length:null,Math.min(500,end),"原固定TRAIN探针的决策签名；不等质量");row.put("position",p.position);row.put("idea",p.meta==null?null:p.meta.idea);row.put("signatureHash",v.ok?StatsR27.sha256(Arrays.toString(v.signature)):null);row.put("gateReason",v.ok?"ACCEPTED_ORIGINAL_GATE":v.reason+":"+v.detail);points(f).add(row);signatures.add(v.ok?v.signature:null);}for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(signatures.get(i)!=null&&signatures.get(j)!=null&&(ps.get(i).position==ps.get(j).position||signatures.get(i).length==0&&signatures.get(j).length==0)){Map<String,Object> edge=map();edge.put("from",ps.get(i).policyHash());edge.put("to",ps.get(j).policyHash());edge.put("label","Jaccard="+BirthGateR27.jaccard(signatures.get(i),signatures.get(j)));((List<Object>)f.get("edges")).add(edge);}return f;
-  }
+  if(view.equals("R08"))return MechanismStudyR24.probe(f,c,ps);
   if(view.equals("R12")){
    for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(ps.get(i).position==ps.get(j).position&&!SetIntersectionPolicyR30.exact(ps.get(i))&&!SetIntersectionPolicyR30.exact(ps.get(j))){FusionStudyR30R1.Pair pair=FusionStudyR30R1.pair(ps.get(i),ps.get(j),c);Map<String,Object> row=point(ps.get(i).policyHash()+"/"+ps.get(j).policyHash(),Double.isFinite(pair.residualCorrelation)?pair.residualCorrelation:null,pair.n,"同位置三号码命中概率与结果的残差相关，互补仅供提出融合");row.putAll(pair.json());
     row.put("details","同位置三号码预测残差相关 · 两父出手 "+row.get("bothAct")+" · 仅 A 出手 "+row.get("leftOnlyAct")+
-            " · 仅 B 出手 "+row.get("rightOnlyAct")+" · 都弃权 "+row.get("bothPass")+" · 缺结果 "+row.get("missingCalendarIssues")+
+            " · 仅 B 出手 "+row.get("rightOnlyAct")+" · 都弃权 "+row.get("bothPass")+" · 缺结果 "+row.get("absentResultIssues")+" · 预测缺失 "+row.get("unavailableForecastRows")+
             " · 同时出手且都失手 "+row.get("bothActFailed")+"。互补仅供提出融合。");
     row.put("parentA",ps.get(i).policyHash());row.put("parentB",ps.get(j).policyHash());points(f).add(row);}if(points(f).isEmpty())return blocked(f,"TWO_SAME_TARGET_PARENTS_REQUIRED");List<String> pairs=new ArrayList<>();for(Object o:points(f))pairs.add(String.valueOf(((Map<?,?>)o).get("label")));f.put("matrixRows",Collections.singletonList("同目标父策略对残差相关"));f.put("matrixColumns",pairs);return f;
   }
