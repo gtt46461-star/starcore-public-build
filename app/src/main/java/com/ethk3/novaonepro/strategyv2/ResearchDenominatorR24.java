@@ -45,7 +45,7 @@ public final class ResearchDenominatorR24 {
                 case "R07":case "R12":
                     unit="R07".equals(id)?"四臂配对完整块期数":"双亲均有预测的配对期数";
                     eligible=matched=points.isEmpty()?0:count(map(points.get(0)).get("n"));break;
-                case "R09":case "R10":
+                case "R09":case "R10":case "R17":
                     unit="同目标完整配对块的去重期数";
                     eligible=matched=count(f.get("completePairUnionR24"));break;
                 case "R13":
@@ -56,7 +56,6 @@ public final class ResearchDenominatorR24 {
                     matched=eligible=Boolean.TRUE.equals(field(f,DriftWindowR24.KEY,"eligible"))?512:0;
                     ownStart=c.data.ordinals[c.split.selectTo-observed];ownEnd=c.data.ordinals[c.split.selectTo-1];break;
                 case "R16":observed=null;unit="任务执行与实测CPU纳秒";break;
-                case "R17":observed=null;unit="独立失败记忆，来源配对期数分列";break;
                 default:observed=null;
             }
             if(observed!=null&&ownStart==null){ownStart=f.get("fromOrdinal");ownEnd=f.get("throughOrdinal");}

@@ -93,6 +93,20 @@ final class ReportResearchConsumptionR343 {
         }
         return row;
     }
+    static Map<String,Object> originalUse(SQLiteDatabase db,String run,String view,String child){
+        boolean one=child!=null;
+        try(Cursor c=db.rawQuery(BORN_BASE+" AND m.run_id=? "+(one?"AND m.parent_hash=? ":"")+"LIMIT 2",
+                one?new String[]{BuildConfig.SOURCE_COMMIT_R26,run,child}:new String[]{BuildConfig.SOURCE_COMMIT_R26,run})){
+            if(!c.moveToFirst())return null;
+            Map<String,Object> row=readRow(c);
+            require(!c.moveToNext()&&num(row,"oversized")==0&&!viewKeysPartial(row),"AMBIGUOUS_CONSUMPTION");
+            equal(view,validateBorn(row),"ORIGINAL_USE");
+            if("R17".equals(view))MemoryProofR24.audit(db,row);
+            else if("R13".equals(view))ActChangeR24.audit(db,row,view);
+            else throw new IllegalArgumentException("UNSUPPORTED_RECEIPT");
+            return row;
+        }
+    }
     static Map<String,Object> armReceipt(SQLiteDatabase db,String run,String proposal){
         try(Cursor c=db.rawQuery(BORN_BASE+" AND m.run_id=? AND c.proposal_id=? LIMIT 2",
                 new String[]{BuildConfig.SOURCE_COMMIT_R26,run,proposal})){
@@ -125,6 +139,7 @@ final class ReportResearchConsumptionR343 {
                     if(born&&json(row,"payload").containsKey("typedRule")){otherBorn++;continue;}
                     String view=born?validateBorn(row):validateAction(row);
                     if(born)ActChangeR24.audit(db,row,view);
+                    if(born&&MemoryProofR24.VIEW.equals(view))MemoryProofR24.audit(db,row);
                     if(!born&&GrantR24.source(view))BudgetAuditR24.verifyAction(db,row);
                     if(born&&view.startsWith("MATRIX:")){
                         try{matrix.add(db,row,view);}catch(RuntimeException unknown){matrix.unresolved++;throw unknown;}

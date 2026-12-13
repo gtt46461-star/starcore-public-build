@@ -101,6 +101,25 @@ public class ExpertPageR24AndroidTest {
         System.out.println("R09 ACTUAL EXPERT GATE control selected="+all+" executable="+programs+" born="+born);
         assertTrue(tickets.isEmpty());assertTrue(born>0);
     }
+    public static void displayFixture(SQLiteDatabase db)throws Exception{
+        ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,3200,false,true);tables(db);
+        PolicySpecR27 p=policy(op("zscore",leaf("freq",7,32)),null,null);
+        policy(db,p,d.datasetHash,1);
+        StoreR27.EvolutionSink stage=new StoreR27.EvolutionSink(OWNER,"");
+        for(int i=0;i<2;i++){
+            Node x=op("zscore",leaf("cross",2,1));
+            String expert=i==0?"E03":"E04";
+            PolicySpecR27 child=policy(i==0?x:op("neg",x),expert,p);
+            policy(db,child,d.datasetHash,GENERATION);
+            String ticket=offer(stage,d.datasetHash,expert,child,i);
+            ExpertTraceR24.gate(stage.batch,ticket,d.datasetHash,GENERATION,child.policyHash(),"BORN","controlled",System.currentTimeMillis());
+            join(stage,child,p);
+        }
+        apply(db,stage.batch);
+        try(FeatureCacheR27 cache=new FeatureCacheR27(d);EvalContextR27 ctx=new EvalContextR27(cache,SplitR27.of(d,null),null)){
+            assertEquals(2,points(publish(db,ctx)).size());
+        }
+    }
     @Test public void lateLineageAndSignedPairsBehindAuditOnlyRowsAreNotSkipped()throws Exception{
         File file=ResearchDutyR24AndroidTest.file();
         PolicySpecR27 a=policy(op("zscore",leaf("freq",7,32)),null,null);

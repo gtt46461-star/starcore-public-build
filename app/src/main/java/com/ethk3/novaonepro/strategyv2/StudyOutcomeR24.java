@@ -118,6 +118,57 @@ public final class StudyOutcomeR24 {
             out.put("developmentTrainingSample",recent);
         }
     }
+    public static void memoryGraph(SQLiteDatabase db,String chart,String checksum,Map<String,Object> display){
+        Map<?,?> f;
+        try(Cursor c=db.rawQuery("SELECT summary_json FROM r30r1_analysis_run WHERE run_id=? AND contract_hash=? "+
+                "AND length(CAST(summary_json AS BLOB))<=262144",new String[]{chart,checksum})){
+            check(c.moveToFirst(),"MEMORY_FRAME");
+            f=map(map(JsonR27.parse(c.getString(0))).get("frame"));
+            equal(checksum,StatsR27.sha256(JsonR27.write(f)),"MEMORY_GRAPH_HASH");
+        }
+        List<?> points=list(f.get("points"));check(points.size()<=8,"MEMORY_PAGE");
+        List<Object> nodes=new ArrayList<>(),edges=new ArrayList<>();
+        int index=0;
+        for(Object item:points){
+            Map<?,?> p=map(item),proof=map(p.get(MemoryProofR24.KEY)),n=map(p.get("negativeContribution"));
+            String parent=hash(proof.get("parent")),child=hash(proof.get("child"));
+            String a=(++index)+" 父 "+parent.substring(0,8),b=index+" 移除 "+child.substring(0,8);
+            String cpu=p.get("perObjectCpuNs")==null?"未记录":decimal(JsonR27.num(p.get("perObjectCpuNs"))/1000000)+" 毫秒";
+            String source="组件 "+proof.get("path")+" · "+proof.get("loss")+" · 完整块 "+n.get("completeBlocks")+
+                    " · 缺期 "+n.get("missingIssues")+" · 实测 CPU "+cpu+"\n父代 "+parent+"\n试验 "+proof.get("armRun");
+            long support=number(p.get("n"));
+            nodes.add(ResearchObservatoryR30R1.point(a,null,support,source));
+            String status=describe(db,chart,"R17",child);
+            String summary="相同请求 "+available(p.get("repeatedEquivalentRequests"))+
+                    " · 复用 "+available(p.get("skippedDuplicateStudies"))+" · 复验 "+available(p.get("completedRetests"))+
+                    " · 节省时间未知\n"+status+"\n移除后 "+child;
+            Map<String,Object> target=ResearchObservatoryR30R1.point(b,p.get("value"),support,summary);
+            target.put("lower",p.get("lower"));target.put("upper",p.get("upper"));nodes.add(target);
+            Map<String,Object> edge=new LinkedHashMap<>();edge.put("from",a);edge.put("to",b);
+            edge.put("label",proof.get("path")+" · "+decimal(p.get("value")));edges.add(edge);
+        }
+        display.put("points",nodes);display.put("edges",edges);
+        display.put("trainingNoteR24","移除组件后重训 "+index+" 组。负数表示原组件降低了配对收益。点父代看来源，点移除方案看训练进度。"+
+                (Boolean.TRUE.equals(f.get("morePairedArms"))?"本页显示最近的配对。":""));
+    }
+    static String available(Object x){return x instanceof Number?String.valueOf(x):"未核验";}
+    public static String describe(SQLiteDatabase db,String run,String view,String child){
+        try{
+            Map<String,Object> row=ReportResearchConsumptionR343.originalUse(db,run,view,child);
+            if(row==null)return "本次研究暂无已核对的出生记录";
+            String id=hash(row.get("child"));
+            Map<?,?> m=read(db,hash(row.get("proposal")),id,hash(row.get("dataset")),Math.toIntExact(number(row.get("generation"))));
+            String label="已出生 "+id.substring(0,12);
+            if(m==null)return label+" · 尚无完成训练的记录";
+            String message=label+" · 已训练 · 开发期出手 "+m.get("actions")+" / "+m.get("observed")+" · 命中 "+m.get("hits");
+            if(m.get("commonActs")!=null)message+="\n父子共同出手 "+m.get("commonActs")+" · 父代损失 "+
+                    decimal(m.get("priorBrier"))+" · 子代损失 "+decimal(m.get("nextBrier"));
+            return message;
+        }catch(RuntimeException invalid){return "出生或训练记录未能核验";}
+    }
+    private static String decimal(Object value){
+        return value instanceof Number?String.format(Locale.ROOT,"%.5f",((Number)value).doubleValue()):"暂无";
+    }
     static Map<?,?> read(SQLiteDatabase db,String proposal,String child,String dataset,int generation){
         try(Cursor q=db.rawQuery("SELECT training_id,CASE WHEN length(detail)<=16384 THEN detail END,checksum,train_through,select_through FROM "+TABLE+
                 " WHERE proposal=? AND child=? AND dataset=? AND generation=?",

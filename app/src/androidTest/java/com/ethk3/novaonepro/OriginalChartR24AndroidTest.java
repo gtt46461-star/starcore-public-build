@@ -58,9 +58,35 @@ public class OriginalChartR24AndroidTest {
         else runner.runOnMainSync(render);
         if(problem.get()!=null)throw new AssertionError(panel.title,problem.get());
     }
+    @Test public void signedExpertPairsCalibrationServiceAndRemovalAreReadable()throws Exception{
+        for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL){
+            if(!Arrays.asList("R09","R13","R16","R17").contains(spec.id))continue;
+            try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+                MemoryR24AndroidTest.displayFixture(db,spec.id);
+                db.execSQL("PRAGMA query_only=ON");
+                ResearchWorkbenchRepositoryR30R1.Page page=new ResearchWorkbenchRepositoryR30R1.Page(db,spec.group);
+                Panel panel=page.read(spec,null);
+                assertTrue(panel.title+" "+panel.status+" "+panel.note,panel.canDraw());
+                if("R09".equals(spec.id)){
+                    assertEquals(2,panel.points.size());assertTrue(panel.note,panel.note.contains("原始处方共 2"));
+                    assertTrue(panel.points.get(0).value*panel.points.get(1).value<0);
+                }
+                if("R13".equals(spec.id))assertTrue(panel.note,panel.note.contains("ECE")&&panel.note.contains("暂无已核对的出生记录"));
+                if("R17".equals(spec.id)){
+                    assertEquals(2,panel.points.size());assertEquals(1,panel.edges.size());
+                    assertTrue(panel.points.get(1).details.contains("复验"));
+                }
+                if(OriginalResearchR24.supports(spec.id)){
+                    Map<String,Object> details=new OriginalResearchR24.Reader(db,spec.id,"",3).read(0);
+                    assertFalse(details.toString(),details.isEmpty());
+                }
+                draw(panel);
+            }
+        }
+    }
     @Test public void originalsRenderWithoutSelectOrCacheAndEveryGraphNodeIsSelectable()throws Exception{
         for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL){
-            if(!OriginalResearchR24.supports(spec.id))continue;
+            if(!Arrays.asList("R11","R14","R18").contains(spec.id))continue;
             try(SQLiteDatabase db=SQLiteDatabase.create(null)){
                 if("R11".equals(spec.id))ConfirmationReadR24AndroidTest.evaluate(db);
                 else if("R14".equals(spec.id))NeuralReadR24AndroidTest.setUp(db);

@@ -58,6 +58,8 @@ public final class ResearchContextR30R1 {
   List<Object> ablations=new ArrayList<>();Map<String,Object> recipe=ablationRecipesR31.get(child.policyHash());if(recipe!=null)ablations.add(ResearchConsumptionStoreR31.ablation(child,recipe,ctx,budget));action.put("ablations",ablations);action.put("ablationState",recipe==null?"UNSUPPORTED_SOURCE_REPLAY_ADAPTER_OR_ROUND_BUDGET":"RECORDED_SELECT_COUNTERFACTUAL");
   for(String run:refs){
    String view=(String)views.get(run);
+   if("R17".equals(view))
+    action.put(MemoryProofR24.KEY,MemoryProofR24.selected(child,frames.get(view)).get(MemoryProofR24.KEY));
    if("R03".equals(view)||LagResearchR24.MATRIX.equals(view)){
     if(action.containsKey("crossSelectionR24"))throw new IllegalStateException("R03_AMBIGUOUS_PROVENANCE");
     action.put("crossSelectionR24",LagResearchR24.selected(child,view,run,frames.get(view)));
@@ -129,6 +131,16 @@ public final class ResearchContextR30R1 {
       MatrixContractR24.equal(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R09|"+revision+'|'+rows.getString(4)+'|'+BuildConfig.SOURCE_COMMIT_R26),
               run,"R09_ORIGINAL_RUN");
       ExpertPageR24.validate(db,context,frame);
+     }
+     if("R17".equals(view)){
+      if(!MemoryProofR24.KIND.equals(rows.getString(9))||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]
+          ||rows.getLong(7)!=context.data.ordinals[context.split.selectTo-1]||rows.getLong(6)!=rows.getLong(10)
+          ||rows.getLong(7)!=rows.getLong(11)||!rows.getString(8).equals(rows.getString(12))
+          ||rows.getLong(5)<=0||rows.getLong(5)>preparedAtR24)
+       throw new IllegalArgumentException("R17_OWNER");
+      MatrixContractR24.equal(StatsR27.sha256(ResearchObservatoryR30R1.VERSION+"|R335|R17|"+revision+'|'+rows.getString(4)+'|'+BuildConfig.SOURCE_COMMIT_R26),
+              run,"R17_ORIGINAL_RUN");
+      MemoryProofR24.validate(db,context,revision,rows.getLong(5),frame);
      }
      if("R13".equals(view)){
       if(!"CALIBRATION_SUPPORT".equals(rows.getString(9))||rows.getLong(6)!=context.data.ordinals[context.split.selectFrom]

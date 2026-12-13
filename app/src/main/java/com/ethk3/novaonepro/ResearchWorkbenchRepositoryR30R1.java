@@ -113,6 +113,12 @@ final class ResearchWorkbenchRepositoryR30R1 {
                     || !matchesOriginalFrame(c.getString(7), frame)) {
                 throw new IllegalStateException("RESEARCH_CACHE_NOT_BOUND_TO_ORIGINAL");
             }
+            if(BuildConfig.SOURCE_COMMIT_R26.equals(producer)){
+                if("R17".equals(spec.id))com.ethk3.novaonepro.strategyv2.StudyOutcomeR24.memoryGraph(
+                        db,c.getString(6),c.getString(7),frame);
+                if("R13".equals(spec.id))frame.put("trainingNoteR24",com.ethk3.novaonepro.strategyv2.StudyOutcomeR24.describe(
+                        db,c.getString(6),"R13",null));
+            }
             Panel panel = panel(spec, frame, c.getString(3), c.getString(4), c.getLong(5), c.getString(6));
             boolean current=Boolean.TRUE.equals(head.get("verified"));
             if(current&&(!c.getString(6).equals(head.get("source_run"))||!c.getString(7).equals(head.get("input_hash"))))
@@ -232,6 +238,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
                     " · 冻结校准损失 "+calibrationTextR24(fit.get("calibratedBrier"))+
                     "\n未纳入配对 "+fit.get("outside")+"。开发期验证，正式账本独立。";
         }
+        if(f.get("trainingNoteR24") instanceof String)note+="\n"+f.get("trainingNoteR24");
         if("R16".equals(s.id)&&f.get("researchOpportunities") instanceof Map){
             Map<?,?> share=(Map<?,?>)f.get("researchOpportunities");
             note+="\n合格研究机会 "+share.get("eligible")+" · 探索实用 "+share.get("explorationService")+

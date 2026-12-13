@@ -103,14 +103,7 @@ public final class ResearchObservatoryR30R1 {
     row.put("parentsR24",MatrixCreditR24.parents(db,child));
     row.put("operator",child.meta.operator);row.put("family",child.meta==null?null:child.meta.idea);row.put("nodeCost",child.ast.size());ImprovementStoreR31.readOperatorCost(db,row,parent.policyHash(),child.policyHash(),c.data.datasetHash,ResearchInputPinR30R1.revision(db,c.data.datasetHash),null);points(f).add(row);}}f.put("explorationFloor",.25);f.put("budgetRole","SELECT_ONLY");f.put("series",Collections.singletonList("父子十分类proper配对收益"));f.put("xAxis","CATEGORICAL_OPERATOR_AND_AST_NODE_COST_NOT_CPU_SCATTER_OR_TIME");for(Object o:points(f)){Map<String,Object> row=(Map<String,Object>)o;row.put("label",row.get("operator")+"/nodes="+row.get("nodeCost"));row.put("stack",Collections.singletonList(row.get("value")));}
   }else if(view.equals("R17")){
-   String kind=view.equals("R17")?"FAILURE_MEMORY":"ATOM_PAIRED_GAIN";try(Cursor q=db.rawQuery("SELECT m.parent_hash,m.measure_key,m.mean_gain,m.lower95,m.upper95,m.evaluated_calendar_issues,m.payload_json,r.run_id,r.source_revision FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE m.kind=? AND r.role='SELECT' AND r.dataset_hash=? AND r.source_commit=? ORDER BY r.recorded_at DESC LIMIT 80",new String[]{kind,c.data.datasetHash,BuildConfig.SOURCE_COMMIT_R26})){while(q.moveToNext()){Map<String,Object> row=point(q.getString(0)+":"+q.getString(1),q.isNull(2)?null:q.getDouble(2),q.getLong(5),q.getString(6));row.put("lower",q.isNull(3)?null:q.getDouble(3));row.put("upper",q.isNull(4)?null:q.getDouble(4));row.put("runId",q.getString(7));row.put("parentHash",q.getString(0));Object detail=JsonR27.parse(q.getString(6));row.put("negativeContribution",detail);
-    row.put("perObjectCpuNs",null);
-    if(view.equals("R17") && detail instanceof Map) {
-     Map<?,?> failure=(Map<?,?>)detail;
-     if(failure.get("counterfactualHash") instanceof String && failure.get("inputHash") instanceof String)
-      ImprovementStoreR31.readOperatorCost(db,row,q.getString(0),(String)failure.get("counterfactualHash"),c.data.datasetHash,
-              q.getLong(8),(String)failure.get("inputHash"));
-    }points(f).add(row);}}f.put("explorationFloor",.25);f.put("familyPermanentlyDisabled",false);
+   MemoryProofR24.page(db,c,f);
   }else if(view.equals("R11")){
    ConfirmationReadR24.page(db,f,null,0,10);
   }else if(view.equals("R14")){
@@ -415,10 +408,15 @@ public final class ResearchObservatoryR30R1 {
    default:return Arrays.asList("R01","R02","R03","R04","R05","R07","R08","R12","R13","R15").contains(view)?"DATASET_AND_POLICIES":Long.toString(Math.floorDiv(ResearchStoreR30R1.calendar(db),64));
   }
   String costWatermark="";
+  if("R17".equals(view)){
+   try(Cursor records=db.rawQuery("SELECT coalesce(sum(reoffers),0),coalesce(max(rowid),0) FROM "+MemoryDutyR24.TABLE,null)){
+    if(records.moveToFirst())costWatermark+=":MEMORY:"+records.getLong(0)+":"+records.getLong(1);
+   }
+  }
   if((view.equals("R10")||view.equals("R17")) && ImprovementStoreR31.operatorCostsReady(db)){
    try(Cursor costs=db.rawQuery("SELECT (SELECT coalesce(max(rowid),0) FROM r31_improvement_operator_slice),"
            +"(SELECT coalesce(max(rowid),0) FROM r31_improvement_operator_attempt)",null)){
-    if(costs.moveToFirst())costWatermark=":COST:"+costs.getLong(0)+":"+costs.getLong(1);
+    if(costs.moveToFirst())costWatermark+=":COST:"+costs.getLong(0)+":"+costs.getLong(1);
    }
   }
   try(Cursor q=db.rawQuery(sql,null)){return (q.moveToFirst()?q.getString(0):"EMPTY")+":"+Math.floorDiv(ResearchStoreR30R1.calendar(db),64)+costWatermark;}

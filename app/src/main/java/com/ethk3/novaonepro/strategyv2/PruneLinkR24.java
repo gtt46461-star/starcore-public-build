@@ -55,7 +55,7 @@ public final class PruneLinkR24 {
         };
     }
 
-    private static String reopen(SQLiteDatabase db,String run,String original,String owner,String path,String analysis){
+    static String reopen(SQLiteDatabase db,String run,String original,String owner,String path,String analysis){
         String sql="SELECT x.payload_json,m.evaluated_calendar_issues,m.mean_gain,m.lower95,m.upper95 FROM r30r1_analysis_run r JOIN r30r1_research_measure m ON m.run_id=r.run_id "+
                 "JOIN r30r1_research_measure x ON x.run_id=r.run_id WHERE r.run_id=? AND r.role='SELECT' AND r.status='COMMITTED' "+
                 "AND r.policy_hash=? AND r.contract_hash=? AND r.summary_json=? AND m.kind='ATOM_PAIRED_GAIN' AND m.measure_key=? "+
