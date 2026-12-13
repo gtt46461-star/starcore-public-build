@@ -45,6 +45,7 @@ public class BranchTrialR24Test {
                 BranchTrialR24.Trial trial = BranchTrialR24.compare(full,a,b,ctx);
                 System.out.println("R24_SYNTHETIC planted="+planted+" "+JsonR27.write(trial.receipt));
                 assertEquals(10,trial.comparisons.size());
+                if(id==2)GenerationProbeR24.arms(trial,a,b);
                 assertEquals(trial.state,id==2,trial.admitted());
                 if (id==0) assertEquals("NO_GAIN_OVER_UNIFORM",trial.state);
                 if (id==1) assertEquals("NO_GAIN_OVER_FIXED_ENSEMBLE",trial.state);

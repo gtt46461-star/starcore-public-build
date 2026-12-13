@@ -4524,11 +4524,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f700387e2fb88191cf554d72a350485ef02b40c17bc13eee5c8de7fae5ab60f0",
+      "after_sha256": "20c661674c97ff5ec4733962fe0d24ed88d1225ac629e6deb19f77a034a42692",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "rationale": "REV24 W07 Detach validated private programs without changing cursor bytes and independently recompute each registered generation control",
       "reviewer": "Codex REV24"
     },
     {
@@ -12230,7 +12230,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "29482c1743d563858a5a94b2772cd9f92ff2ee5ec86767a7e3f26b2879456eba",
+  "reviewed_input_provenance_sha256": "2bae834a4b4f1543b94ee7e55ff28bece9e19a8d65da21042dbb59c70feed308",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

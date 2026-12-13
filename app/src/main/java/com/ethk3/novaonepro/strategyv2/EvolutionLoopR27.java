@@ -1042,7 +1042,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     static long num(Object o) { return o instanceof Number ? ((Number) o).longValue() : 0; }
 
     // ------------------------------------------------------------------ persistence of the loop itself (r27_evolution_cursor)
-    public String snapshot() {
+    public String snapshot() { return snapshotR24(true); }
+
+    // The wire format always includes the full pending list. Only a fork of
+    // the current in-memory owner can copy it outside the nested JSON envelope.
+    private String snapshotR24(boolean persistPending) {
         Map<String, Object> s = new LinkedHashMap<>();
         s.put("generation", (long) generation); s.put("step", (long) step); s.put("rng", rng.state); s.put("datasetHash", ctx.data.datasetHash);
         s.put("champion", champion == null ? null : champion.fullJson()); s.put("championTau", championTau);
@@ -1061,7 +1065,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (Map.Entry<Integer, EliteArchiveR27.Elite> e : archive.snapshot().entrySet()) { Map<String, Object> x = new LinkedHashMap<>(); x.put("cell", (long) e.getKey()); x.put("spec", e.getValue().spec.fullJson()); x.put("u", e.getValue().u); x.put("tau", e.getValue().tau); arc.add(x); }
         s.put("archive", arc);
         List<Object> pend = new ArrayList<>();
-        for (Pending p : pending) { CooperativeContinuationR26.poll(); Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", pendingSpecJson(p)); x.put("state", p.state); x.put("reason", p.reason); x.put("tau", fin(p.tau)); x.put("structural", p.structural);x.put("researchProposal",p.researchProposal); pend.add(x); }
+        if(persistPending)for (Pending p : pending) { CooperativeContinuationR26.poll(); Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", pendingSpecJson(p)); x.put("state", p.state); x.put("reason", p.reason); x.put("tau", fin(p.tau)); x.put("structural", p.structural);x.put("researchProposal",p.researchProposal); pend.add(x); }
         s.put("pending", pend);
         List<Object> lv = new ArrayList<>(); for (PolicySpecR27 p : live) { Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", p.fullJson()); x.put("tau", liveTau.get(p.policyHash())); lv.add(x); }
         s.put("live", lv);
@@ -1089,9 +1093,39 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public static EvolutionLoopR27 restore(String json, Config cfg, FeatureCacheR27 cache, Sink sink, Clock clock) {
         return restoreInternal(json,cfg,cache,sink,clock,null);
     }
+    /** An in-process retry still needs a fresh graph and signature array. The
+     * typed AST parser enforces the original import caps. The remainder of a
+     * policy consists only of immutable primitive fields, enums and sealed Meta.
+     * No hash, admission verdict or authorisation is copied to the new policy.
+     * Preserve the old codec and rejection semantics for malformed proposals. */
+    static Pending detachedPendingR24(Pending original) {
+        Pending p=new Pending();
+        PolicySpecR27 source=original.spec;
+        if(BirthGateR27.candidateContract(source).ok){
+            String graph=source.ast.toString();
+            p.spec=source.withAst(PolicyAstR27.parse(graph),source.meta);
+            if(!graph.equals(p.spec.ast.toString())
+                    ||source.ast.modelPositions!=p.spec.ast.modelPositions)
+                throw new IllegalStateException("R30_PRIVATE_FORK_PENDING");
+        }else{
+            String wire=pendingSpecJson(original);
+            p.spec=spec(wire);
+            if(!java.util.Objects.equals(wire,pendingSpecJson(p)))
+                throw new IllegalStateException("R30_PRIVATE_FORK_PENDING");
+        }
+        p.state=original.state;
+        p.reason=original.reason;
+        p.tau=Double.isFinite(original.tau)?original.tau:Double.NaN;
+        p.structural=original.structural;
+        p.researchProposal=original.researchProposal;
+        p.sig=original.sig==null?null:original.sig.clone();
+        p.trace=original.trace;
+        return p;
+    }
+
     /** Only a validated in-memory instance can enter this path. Public restore retains full birth/replay checks. */
     EvolutionLoopR27 preparedForkR30() {
-        EvolutionLoopR27 copy=restoreInternal(snapshot(),cfg,ctx.cache,null,clock,this);
+        EvolutionLoopR27 copy=restoreInternal(snapshotR24(false),cfg,ctx.cache,null,clock,this);
         try {
         copy.legacySeeds=new ArrayList<>(legacySeeds);copy.derivedLeaves=new ArrayList<>(derivedLeaves);copy.leafWeight=new HashMap<>(leafWeight);
         copy.gate.copyValidatedRegistrationsR30(gate);
@@ -1130,10 +1164,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         if(validated==null)for (Member m : l.population) l.refresh(m);
         for (Object o : (List<Object>) s.get("archive")) { Map<String, Object> x = (Map<String, Object>) o; l.archive.put((int) JsonR27.num(x.get("cell")), new EliteArchiveR27.Elite(spec(x.get("spec")), JsonR27.num(x.get("u")), JsonR27.num(x.get("tau")))); }
-        for (Object o : (List<Object>) s.get("pending")) { CooperativeContinuationR26.poll();
+        if(validated!=null){
+            if(!((List<?>)s.get("pending")).isEmpty())throw new IllegalStateException("R30_PRIVATE_FORK_PENDING");
+            for(Pending original:validated.pending){
+                CooperativeContinuationR26.poll();
+                l.pending.add(detachedPendingR24(original));
+            }
+        }else for (Object o : (List<Object>) s.get("pending")) { CooperativeContinuationR26.poll();
             Map<String, Object> x = (Map<String, Object>) o; Pending p = new Pending(); p.spec = spec(x.get("spec")); p.state = (String) x.get("state"); p.reason = (String) x.get("reason");
-            if(validated!=null){Pending original=validated.pending.get(l.pending.size());if(!java.util.Objects.equals(pendingSpecJson(original),pendingSpecJson(p)))throw new IllegalStateException("R30_PRIVATE_FORK_PENDING");p.sig=original.sig==null?null:original.sig.clone();p.trace=original.trace;}
-            else if ("BORN".equals(p.state)) { BirthGateR27.Verdict v = l.gate.check(p.spec); p.sig = v.ok ? v.signature : new int[0]; }
+            if ("BORN".equals(p.state)) { BirthGateR27.Verdict v = l.gate.check(p.spec); p.sig = v.ok ? v.signature : new int[0]; }
             p.tau = x.get("tau") == null ? Double.NaN : JsonR27.num(x.get("tau")); p.structural = (Boolean) x.get("structural");p.researchProposal=x.get("researchProposal") instanceof String?(String)x.get("researchProposal"):null; l.pending.add(p);
         }
         for (Object o : (List<Object>) s.get("live")) { Map<String, Object> x = (Map<String, Object>) o; PolicySpecR27 sp = spec(x.get("spec")); l.live.add(sp); l.liveTau.put(sp.policyHash(), JsonR27.num(x.get("tau"))); }

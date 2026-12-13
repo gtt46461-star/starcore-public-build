@@ -162,6 +162,7 @@ public class BranchScheduleR24Test {
                     failure=state;
                     op=operation;
                     loop=reopen(loop,cfg,f,rec);
+                    GenerationProbeR24.round(g,sealed,loop);
                 }
             } finally { loop.close(); }
         }

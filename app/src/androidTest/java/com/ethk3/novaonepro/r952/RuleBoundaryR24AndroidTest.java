@@ -33,6 +33,8 @@ public final class RuleBoundaryR24AndroidTest {
             long tick=(++tries)*61000L;
             RuleSearchR24.Proposal p=RuleSearchR24.prepare(db,tick);
             assertNotNull(p);
+            if(tries<=16)System.out.println("R24_GENERATED_BOUNDARY "+tries+" "+p.design.mechanism+" "
+                    +p.program.id+" "+p.trial.ast.structuralHash+" "+p.trial.meaning.structure);
             tx(db,()->{
                 String result=RuleSearchR24.commit(db,p,tick);
                 assertNotEquals("STALE_SELECTION",result);
@@ -89,6 +91,26 @@ public final class RuleBoundaryR24AndroidTest {
                 assertThrows(RuntimeException.class,()->db.execSQL("INSERT OR REPLACE INTO "+TRIAL+" SELECT * FROM "+TRIAL));
                 assertThrows(RuntimeException.class,()->db.execSQL("UPDATE "+TRIAL+" SET nodes=nodes+1"));
                 assertEquals(42,structures(db));
+            }
+            // Reconstruct the ordered stream from a separate database open.
+            // Never look up the 16th design or the 41st topology by a hash from the producer.
+            try(SQLiteDatabase read=open(f);
+                android.database.Cursor rows=read.rawQuery("SELECT mechanism,rule,ast,structure,at_ms FROM "
+                       +TRIAL+" ORDER BY at_ms,rule",null)){
+                Set<String> designs=new LinkedHashSet<>(),graphs=new LinkedHashSet<>();
+                String origin=null;long time=0;
+                while(rows.moveToNext()){
+                    assertTrue(rows.getLong(4)>time);time=rows.getLong(4);
+                    String mechanism=rows.getString(0);
+                    if(origin==null)origin=mechanism;
+                    String value=mechanism+" "+rows.getString(1)+" "+rows.getString(2)+" "+rows.getString(3);
+                    if(designs.add(mechanism)&&designs.size()<=16)
+                        System.out.println("R24_COLD_BOUNDARY "+designs.size()+" "+value);
+                    if(origin.equals(mechanism)&&graphs.add(rows.getString(3)))
+                        System.out.println("R24_COLD_SHAPE "+graphs.size()+" "+value);
+                }
+                assertTrue(designs.size()>=16);
+                assertEquals(42,graphs.size());
             }
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }

@@ -33,7 +33,9 @@ public final class WindowResearchR24Test {
                 Node root=pair(p,a,b);
                 PolicySpecR27 x=spec(root);
                 assertTrue(start.add(x.policyHash()));
-                assertNull(CrossoverOpsR27.input(x,x,new StatsR27.SplitMix(7),1));
+                PolicySpecR27 sameParent=CrossoverOpsR27.input(x,x,new StatsR27.SplitMix(7),1);
+                assertNull(sameParent);
+                GenerationProbeR24.change("A21","self|"+p+"|"+a+"-"+b,root,sameParent==null?null:sameParent.ast);
                 assertNull(CrossoverOpsR27.subtree(x,x,new StatsR27.SplitMix(7),1));self++;
                 for(int h:SIZES){
                     for(String type:List.of("root","nested","reverse")){
@@ -43,6 +45,7 @@ public final class WindowResearchR24Test {
                         Node editedPair=nested?edited.kids[0]:edited;
                         String id=type+"|"+p+"|"+a+"-"+b+"|"+h;
                         assertTrue(cells.add(id));
+                        GenerationProbeR24.change("A20",id,before,edited);
                         assertEquals(id,reverse?-1:1,sign(editedPair));
                         assertTrue(at(editedPair,0)==h||at(editedPair,1)==h);
                         assertEquals(p,editedPair.kids[0].kids[0].ints[0]);
@@ -56,6 +59,7 @@ public final class WindowResearchR24Test {
                     total++;
                     PolicySpecR27 donor=spec(leaf("freq",p,h));
                     PolicySpecR27 child=CrossoverOpsR27.input(x,donor,new StatsR27.SplitMix(7),1);
+                    GenerationProbeR24.change("A21","cross|"+p+"|"+a+"-"+b+"|"+h,root,child==null?null:child.ast);
                     if(child==null){rejected++;continue;}
                     assertTrue(PolicyContractR30.violations(child).isEmpty());assertEquals(1,sign(child.ast));
                     assertNotEquals(x.policyHash(),child.policyHash());assertNotEquals(donor.policyHash(),child.policyHash());
@@ -80,6 +84,8 @@ public final class WindowResearchR24Test {
                 int k=side==0?first:second;
                 Node output=MutationOpsR27.moveWindowR22(original,depth+(side==0?2:4),1,k,dir);
                 total++;
+                if(depth<=1&&sign==1)GenerationProbeR24.change("A21",(depth==0?"root":"nested")+"|"
+                        +windows[a]+"-"+windows[b]+"|"+side+"|"+dir,original,output);
                 boolean allowed=false;
                 for(int delta:new int[]{-1,1})if(k+delta>=0&&k+delta<windows.length&&k+delta!=(side==0?second:first))allowed=true;
                 assertEquals(allowed,output!=null);
