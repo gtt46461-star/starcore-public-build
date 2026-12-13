@@ -10,9 +10,13 @@ public final class ModelReplayStudyR30R1 {
   OnlineResearchWindowR30R1.Window window=OnlineResearchWindowR30R1.find(worker.ro,state.datasetHash,target);if(window==null)return false;
   ModelSurfaceProviderR30.FrozenModelRef older=previous(worker.ro,current,target,now);if(older==null)return false;
   long revision=ResearchInputPinR30R1.revision(worker.ro,state.datasetHash);String run,original;
-  try(Cursor q=worker.ro.rawQuery("SELECT r.run_id,r.summary_json FROM r30r1_analysis_run r JOIN r30r1_research_measure m ON m.run_id=r.run_id WHERE m.measure_key='R15' AND m.kind='DRIFT_REPLAY_VALUE' AND r.role='SELECT' AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT 1",new String[]{state.datasetHash,Long.toString(revision),com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26})){if(!q.moveToFirst())return false;run=q.getString(0);original=q.getString(1);}
+  try(Cursor q=worker.ro.rawQuery("SELECT r.run_id,CASE WHEN length(CAST(r.summary_json AS BLOB))<=524288 THEN r.summary_json END FROM r30r1_analysis_run r JOIN r30r1_research_measure m ON m.run_id=r.run_id WHERE m.measure_key='R15' AND m.kind='DRIFT_REPLAY_VALUE' AND r.role='SELECT' AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? ORDER BY r.recorded_at DESC,r.run_id DESC LIMIT 1",new String[]{state.datasetHash,Long.toString(revision),com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26})){if(!q.moveToFirst())return false;run=q.getString(0);original=q.getString(1);}
+  if(original==null)return false;
   Map<String,Object> source=(Map<String,Object>)JsonR27.parse(original);if(!ResearchStoreR30R1.currentSource(com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26,original)||!(source.get("frame") instanceof Map)||!(source.get("sourceContract") instanceof Map))return false;
-  Map<?,?> frame=(Map<?,?>)source.get("frame"),contract=(Map<?,?>)source.get("sourceContract");boolean alarm=false;Object rows=frame.get("points");if(rows instanceof List)for(Object raw:(List<?>)rows)if(raw instanceof Map&&Boolean.TRUE.equals(((Map<?,?>)raw).get("inputAlarm")))alarm=true;if(!alarm)return false;
+  Map<?,?> frame=(Map<?,?>)source.get("frame"),contract=(Map<?,?>)source.get("sourceContract");
+  ReplayDatasetR27 sourceData=rt.evoData;
+  if(sourceData==null||!state.datasetHash.equals(sourceData.datasetHash))sourceData=rt.pendingData;
+  if(sourceData==null||!state.datasetHash.equals(sourceData.datasetHash)||!DriftWindowR24.requests(frame,sourceData))return false;
   String key="SELECT_REPLAY_REQUEST:"+window.id;
   // The original request is the idempotency owner. Retrying a completed request never invents another application.
   try(Cursor q=worker.ro.rawQuery("SELECT payload_json FROM r30r1_research_measure WHERE run_id=? AND measure_key=? AND kind='SELECT_REPLAY_REQUEST'",new String[]{run,key})){if(q.moveToFirst())return false;}

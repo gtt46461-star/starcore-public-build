@@ -16,6 +16,26 @@ import static com.ethk3.novaonepro.strategyv2.AtomLedgerR24AndroidTest.apply;
 @RunWith(AndroidJUnit4.class)
 public final class EvolutionEvaluationR24AndroidTest {
     static final String LOOP="evo-page-controlled";
+    @Test public void writerMatchesEveryCursorByteAndFieldEvenWithMultibyteSnapshot()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_evolution_cursor("))db.execSQL(sql);
+            CursorState missing=CursorState.capture(db,LOOP);assertTrue(missing.currentR24(db));
+            StringBuilder k=new StringBuilder();for(int j=0;j<32768;j++)k.append("样本abcdefghij");
+            String bytes=k+"x";
+            db.execSQL("INSERT INTO r27_evolution_cursor VALUES(?,20,3,'d',?,?,581)",new Object[]{LOOP,Long.MIN_VALUE,bytes});
+            CursorState c=CursorState.capture(db,LOOP);assertFalse(missing.currentR24(db));assertTrue(c.currentR24(db));
+            for(String update:new String[]{"generation=21","step=8","dataset_hash='D'","rng_state=1","updated_at=580","loop='other'"}){
+                db.beginTransaction();
+                try{db.execSQL("UPDATE r27_evolution_cursor SET "+update);assertFalse(update,c.currentR24(db));}
+                finally{db.endTransaction();}
+                assertTrue(c.currentR24(db));
+            }
+            db.execSQL("UPDATE r27_evolution_cursor SET snapshot=?",new Object[]{k+"y"});assertFalse(c.currentR24(db));
+            db.execSQL("DELETE FROM r27_evolution_cursor");assertFalse(c.currentR24(db));assertTrue(missing.currentR24(db));
+            assertSame(ResearchInputPinR30R1.validRunSql("r"),ResearchInputPinR30R1.validRunSql("r"));
+            try{ResearchInputPinR30R1.validRunSql("r.");fail();}catch(IllegalArgumentException expected){}
+        }
+    }
     static PolicySpecR27 program(int pos){
         return new PolicySpecR27(PolicyAstR27.leaf("freq",pos,32),pos,PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,
                 new PolicySpecR27.Meta("I01","GENERATE",Collections.singletonList(StatsR27.sha256("parent"+pos)),0,pos,"fixed probe"));

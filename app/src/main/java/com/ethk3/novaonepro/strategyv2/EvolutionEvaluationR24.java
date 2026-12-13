@@ -261,7 +261,7 @@ public final class EvolutionEvaluationR24 {
         b.guardBefore(w->{
             // Compare every cursor field, including the full snapshot, in the same writer.
             // Avoid escaping and hashing the whole program tree again inside this critical section.
-            require(EvolutionPublicationStoreR31.sameCursor(ownerCursor,CursorState.capture(w,ownerLoop)),"STALE_CURSOR");
+            require(ownerLoop.equals(ownerCursor.loop)&&ownerCursor.currentR24(w),"STALE_CURSOR");
             ResearchInputPinR30R1.require(w,input,inputRevision);
             return 0;
         });

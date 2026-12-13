@@ -70,12 +70,13 @@ public final class ResearchContextR30R1 {
   ResearchContextR30R1 result=new ResearchContextR30R1(context.data.datasetHash,revision);
   result.actionOrdinalR335=Math.addExact(context.data.ordinals[context.data.size()-1],1);
   long preparedAtR24=System.currentTimeMillis();
-  String sql="SELECT m.measure_key,m.payload_json,r.run_id,r.summary_json,r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=(SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' ORDER BY nr.recorded_at DESC,nr.run_id DESC LIMIT 1) ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
+  String sql="SELECT m.measure_key,CASE WHEN length(CAST(m.payload_json AS BLOB))<=524288 THEN m.payload_json END,r.run_id,CASE WHEN length(CAST(r.summary_json AS BLOB))<=524288 THEN r.summary_json END,r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=(SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' ORDER BY nr.recorded_at DESC,nr.run_id DESC LIMIT 1) ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
   try(Cursor rows=db.rawQuery(sql,new String[]{context.data.datasetHash,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26})){
    while(rows.moveToNext()){
     String view=rows.getString(0),original=rows.getString(1),run=rows.getString(2);
     if(result.frames.containsKey(view)||ResearchActionPolicyR33.READ_ONLY.contains(view))continue;
     try{
+     if(rows.isNull(1)||rows.isNull(3))throw new IllegalArgumentException("ORIGINAL_MEASURE_OVERSIZE_OR_NULL");
      if(!ResearchStoreR30R1.currentSource(BuildConfig.SOURCE_COMMIT_R26,rows.getString(3)))continue;
      Object parsed=JsonR27.parse(original);
      if(!(parsed instanceof Map))throw new IllegalArgumentException("ORIGINAL_RESEARCH_MEASURE_TYPE");
@@ -448,11 +449,33 @@ public final class ResearchContextR30R1 {
   return annotate(child);
  }
 
- public PolicySpecR27 failurePrescriptionR335(PolicySpecR27 parent,IdeaFamilyR27.Context ctx,StatsR27.SplitMix rng){Map<String,Object> f=frames.get("R05");if(f==null||rng.chance(.25)||!(f.get("points") instanceof List)||SetIntersectionPolicyR30.exact(parent))return null;
-  for(Object o:(List<?>)f.get("points"))if(o instanceof Map){Map<?,?> row=(Map<?,?>)o;if(!parent.policyHash().equals(row.get("parentHash"))||!(row.get("replacementSpec") instanceof String)||!(row.get("nodeIndex") instanceof Number))continue;PolicySpecR27 child=PolicySpecR27.parse((String)row.get("replacementSpec"));if(child.position!=parent.position||!child.policyHash().equals(row.get("childHash"))||!FailureProfileR30.legal(child)||child.policyHash().equals(parent.policyHash()))continue;
-   List<PolicyAstR27.Node> nodes=PolicyAstR27.nodes(parent.ast);int index=((Number)row.get("nodeIndex")).intValue();if(index<0||index>=nodes.size()||!nodes.get(index).toString().equals(row.get("beforeNode")))throw new IllegalStateException("R335_FAILURE_LEAF_CHANGED");
-   use("R05");return annotate(child.withMeta(IdeaFamilyR27.meta("I10","RESEARCH_FAILURE_LEAF",ctx.generation,rng.state,"Exact SELECT failure-window parent/node prescription; independent confirmation remains required",parent.policyHash())));
+ public PolicySpecR27 failurePrescriptionR335(PolicySpecR27 parent,IdeaFamilyR27.Context ctx,StatsR27.SplitMix rng){
+  Map<String,Object> f=frames.get("R05");
+  if(f==null||ctx.evaluation==null||!datasetHash.equals(ctx.evaluation.data.datasetHash)||
+     !datasetHash.equals(f.get("datasetHash"))||!"SELECT".equals(f.get("role"))||rng.chance(.25)||!(f.get("points") instanceof List))return null;
+  for(Object o:(List<?>)f.get("points"))if(o instanceof Map){
+   Map<?,?> row=(Map<?,?>)o;Object hash=row.get("parentHash");
+   PolicySpecR27 actual=parent!=null&&parent.policyHash().equals(hash)?parent:null;
+   if(actual==null)for(PolicySpecR27 available:ctx.archive)if(available.policyHash().equals(hash)){actual=available;break;}
+   if(!ResearchStudyTaskR30R1.supported(actual))continue;
+   PolicySpecR27 child;
+   try{child=FailureEditR24.verify(actual,row,ctx.evaluation);}
+   catch(IllegalArgumentException malformed){
+    Error fatal=FailureDispositionR31.processFatalCause(malformed);if(fatal!=null)throw fatal;
+    if(MatrixResearchR30R1.isStorageFaultR31(malformed)||FailureDispositionR31.classify(malformed).disposition!=FailureDispositionR31.Disposition.FAULT)throw malformed;
+    return null;
+   }
+   if(child==null)return null;
+   boolean structural=FailureEditR24.TYPE.equals(row.get("kindR24"));
+   if(structural&&!row.get("cluster").equals(f.get("failureClusterR24")))return null;
+   use("R05");return annotate(child.withMeta(IdeaFamilyR27.meta("I10",structural?"RESEARCH_FAILURE_ARM":"RESEARCH_FAILURE_LEAF",
+      ctx.generation,rng.state,"SELECT "+row.get("kindR24")+" path="+row.get("path")+" cluster="+f.get("failureClusterR24")+
+      " independent confirmation required",actual.policyHash())));
   }return null;
+ }
+ String failureClusterR24(){
+  Map<String,Object> f=frames.get("R05");
+  return f==null?"NONE":String.valueOf(f.get("failureClusterR24"));
  }
  public PolicySpecR27 residualHypothesis(PolicySpecR27 base,IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){Map<String,Object> residual=frames.get("MATRIX:RESIDUAL_MECHANISM");if(residual==null||r.chance(.25)||!base.policyHash().equals(residual.get("policyHash"))||SetIntersectionPolicyR30.exact(base))return null;double largest=0;for(int bin=0;bin<3;bin++)for(int k=0;k<10;k++)if(support(residual,bin,k)>=200&&Double.isFinite(cell(residual,bin,k)))largest=Math.max(largest,Math.abs(cell(residual,bin,k)));if(largest<.05)return null;PolicyAstR27.Node ast=PolicyAstR27.op("mix",.5,PolicyAstR27.op("zscore",base.ast),PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",base.position,32)));PolicySpecR27 child=base.withAst(ast,IdeaFamilyR27.meta("I10","RESEARCH_RESIDUAL_SMOOTHING",ctx.generation,r.state,"Observed class residual motivates a refutable causal-frequency smoothing hypothesis; no claimed gain",base.policyHash()));if(!FailureProfileR30.legal(child)||ast.depth()>ctx.maxDepth)return null;use("MATRIX:RESIDUAL_MECHANISM");return annotate(child);}
  public PolicySpecR27 actionHypothesis(PolicySpecR27 base,IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){Map<String,Object> m=frames.get("MATRIX:ACTION_UTILITY");if(m==null||r.chance(.25)||!(details(m).get("actionPolicy") instanceof String)||!base.policyHash().equals(PolicySpecR27.parse((String)details(m).get("actionPolicy")).policyHash())||support(m,1,2)<200||!Double.isFinite(cell(m,1,2))||cell(m,1,2)>=0||SetIntersectionPolicyR30.exact(base))return null;double rate=Math.max(.02,Math.min(.5,base.rate>0?base.rate/2:.15));PolicySpecR27 child=SelectorPolicyR30.combine(base,base.position,PolicySpecR27.Rule.QUANTILE,0,rate,ctx.evaluation,IdeaFamilyR27.meta("I13","RESEARCH_ACTION_DOMAIN",ctx.generation,r.state,"Negative SELECT unit-utility suggests a new preregistered action-domain hypothesis; no old certificate borrowed",base.policyHash()));use("MATRIX:ACTION_UTILITY");return annotate(child);}

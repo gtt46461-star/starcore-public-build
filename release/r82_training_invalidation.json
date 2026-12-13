@@ -4641,6 +4641,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "ffe053dedc46577977bc63aac31de59b46317c593a47ba6c582ea681605103f1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DriftWindowR24.java",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "a778e728bf18512aeb0a4de372650b3afad78aed702590f40d7202e941839b6d",
       "before_role": "",
       "before_sha256": "",
@@ -4740,11 +4749,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "079ab5c4d392db27f536125203bb3621a127603eef33d18913cbe97bceb3af7a",
+      "after_sha256": "0d2b4b25d97973ddba7b23e4d11e3fd6f623efae878268ca84b55e2109b5b2be",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -4767,11 +4776,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bc7cad89e861fd4163ada2be3355bb2b4811713f5b9b46298177fe000c4217e3",
+      "after_sha256": "4cc5c18962e7fab9f1cda1cb3095ea8778db535a169571db5758e1acdb121015",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -4821,11 +4830,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "357a4dfd02e974abc9d9696f05f7578023987dec9f8bf442a074f1b51971a1d1",
+      "after_sha256": "bf16b57c12f4c69422cbb539d5ea647016fd043e58e4f88cc13dfeb6ecad9c61",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertProposalsR27.java",
-      "rationale": "REV24 W07 Preserve nested contrast semantics and original SELECT provenance across mutations and paged typed transfers",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -4881,6 +4890,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureDispositionR31.java",
       "rationale": "Typed failures preserve cancellation and transaction safety and give missing startup dependencies an explicit non-fault category.",
       "reviewer": "STARCORE R34.2 B02 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "66092df76a512aab30d2a316e6f0fc2378b1bba55b69e0e3c703de0a03bbfa2d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureEditR24.java",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6099,11 +6117,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4bd43c40b1afc85043a873b4d1d0c33eeb2a0bd3d790686f88086ecc764690c8",
+      "after_sha256": "ad6d6726bbc2b984e33d7e20024f4c786b35fa31d9a3d3af2ab7fca003460a30",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelReplayStudyR30R1.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -7089,11 +7107,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a09e53480b4b4aeabb8ffafd312ec3a1264dda422cc24de80c97318e90f18b8a",
+      "after_sha256": "fdac8cb0e74d4d13811061acb5d8d9bf05a9c153a774f3d2f2334ef58dfdc833",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -7206,20 +7224,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "961f4b626784ac7b5ca03377e4b13c244239f97e5e6af1790c852cf12bc88c53",
+      "after_sha256": "d3e89720b05335482e72221f6364baf425b85606cf75805cf227ab4e2c7195ba",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputContextR33.java",
-      "rationale": "Acquire actual committed pin identities and allow source-only work to progress before strategy students adopt the newest dataset. R344-036/038 acquire only a dataset with an admitted revision, falling back from a stale pending dataset.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6995ffe0fdf07b052c2adc5b58e4fadac1f08719e63e0659f5b4489fdf56be3b",
+      "after_sha256": "ac6a5c84d754dc88ba72c7a294e980d4ab9c6d2dee27e38ed48faacfaaf46536",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -7242,11 +7260,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "de21995f149072a9c3d978ea419715dcacec485ee7b36b4aa1ad18d46d9e1c47",
+      "after_sha256": "73526795b7022f8e5751182c741be52767b991f0cea33ccbdcd83973ea001ecc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -7302,6 +7320,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRetentionStoreR30.java",
       "rationale": "B01-CTRL-02: Braces the existing writer/owner check and preserves the exact retention DDL and guard flow.",
       "reviewer": "STARCORE B01 REV4"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7fe6ffb45c77f297aaa4dc719a44f7e08aa74233e157a9c15dea572fc5ef8c96",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRotationR24.java",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7503,11 +7530,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c370d56d4f5072ce5cc6159e70789291d44740b1a8a5d1dd5e16399e24e701c0",
+      "after_sha256": "76eeb9b34ccb9abb0147df48176b04e6fccbd09ed9fff9c7e5cc61c4c08b80ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
       "reviewer": "Codex REV24"
     },
     {
@@ -8447,7 +8474,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "57de651ea5743b4c9c38b9e8b950b210a4d38c34a49f06d3cf2d287b4eef506c",
+  "current_controlled_roles_sha256": "ed794d88f8cae57fa8b2cbff779d3d71e17b927c3fd773bf74377bb19275b229",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12805,11 +12832,29 @@
       "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DriftWindowR24.java",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureEditR24.java",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRotationR24.java",
+      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bc182df3b89bb683eedcc2011078d0de95f1790950b86585b7845b67fa056904",
+  "reviewed_input_provenance_sha256": "34287dd5c587f5737c1a935eecd56ed35b773b488ebccb5c6b84909a6590344b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

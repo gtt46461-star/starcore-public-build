@@ -271,13 +271,14 @@ public final class SchemaR27 {
         }
         return java.util.Collections.unmodifiableMap(expected);
     }
+    private static final String[] LIVE_TRIGGER_NAMES_R24=LIVE_TRIGGER_SQL_R24.keySet().toArray(new String[0]);
+    private static final String LIVE_TRIGGER_QUERY_R24="SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ("+
+            String.join(",",java.util.Collections.nCopies(LIVE_TRIGGER_NAMES_R24.length,"?"))+")";
     /** Read the exact same definitions in a single SQLite snapshot on every fence check. */
     static boolean liveSourceTriggersValid(SQLiteDatabase db) {
         int found=0;
-        String[] names=LIVE_TRIGGER_SQL_R24.keySet().toArray(new String[0]);
-        StringBuilder slots=new StringBuilder("?");
-        for(int i=1;i<names.length;i++)slots.append(",?");
-        try(Cursor c=db.rawQuery("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ("+slots+")",names)){
+        String[] names=LIVE_TRIGGER_NAMES_R24;
+        try(Cursor c=db.rawQuery(LIVE_TRIGGER_QUERY_R24,names)){
             while(c.moveToNext()){
                 String expected=LIVE_TRIGGER_SQL_R24.get(c.getString(0)),actual=c.getString(1);
                 if(expected==null||!expected.equals(actual)&&!canonicalTrigger(expected).equals(canonicalTrigger(actual)))return false;

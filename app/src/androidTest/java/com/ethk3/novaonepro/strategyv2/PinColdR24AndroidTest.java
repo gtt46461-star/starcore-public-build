@@ -34,6 +34,10 @@ public final class PinColdR24AndroidTest {
         db.execSQL("INSERT INTO draws VALUES(?,?,?,0,?,?,?,?,?,?,?,?,?,?)",args);
     }
     static ReplayDatasetR27 create(SQLiteDatabase db,int n,boolean legacy)throws Exception{
+        return create(db,n,legacy,false);
+    }
+    static ReplayDatasetR27 create(SQLiteDatabase db,int n,boolean legacy,boolean controlledPeerSignal)throws Exception{
+        int previous=-1;
         schema(db);
         long first=TargetIssueResolver.sequenceOrdinalSU1("202604301427");
         List<ReplayDatasetR27.Row> rows=new ArrayList<>(n);
@@ -44,6 +48,10 @@ public final class PinColdR24AndroidTest {
                 long ordinal=first+i,open=1778198400000L+i*60000L;
                 String issue=TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
                 int[] p=ReplayDatasetR27.randomPermutation(rng);
+                if(controlledPeerSignal&&previous!=-1&&i%8!=0){
+                    for(int j=0;j<10;j++)if(p[j]==previous){p[j]=p[0];p[0]=previous;break;}
+                }
+                previous=p[1];
                 ReplayDatasetR27.Row row=legacy?new ReplayDatasetR27.Row(issue,ordinal,p):
                     new ReplayDatasetR27.Row(issue,ordinal,p,open,open+(i==99?69000:120),
                             ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN");

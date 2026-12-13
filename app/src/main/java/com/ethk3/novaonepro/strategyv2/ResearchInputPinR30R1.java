@@ -29,7 +29,20 @@ public final class ResearchInputPinR30R1 {
     public static void ensure(SQLiteDatabase db){com.ethk3.novaonepro.SchemaDomainCoordinatorR926.migrateR31SourceJournal(db);}
     public static boolean triggersValid(SQLiteDatabase db){return ResearchSourceJournalR31.readySchemaR31(db);}
     public static void requireReady(SQLiteDatabase db){if(!triggersValid(db))throw new com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31("RESEARCH_INPUT_PIN","R31_SOURCE_JOURNAL");}
-    public static String validRunSql(String alias){ResearchSourceJournalR31.alias(alias);return "NOT EXISTS(SELECT 1 FROM r30r1_research_measure invalid WHERE invalid.run_id="+alias+".run_id AND invalid.kind='INPUT_INVALIDATION') AND NOT ("+ResearchSourceJournalR31.affectedSql(alias)+")";}
+    private static String predicateR24(String alias){ResearchSourceJournalR31.alias(alias);return "NOT EXISTS(SELECT 1 FROM r30r1_research_measure invalid WHERE invalid.run_id="+alias+".run_id AND invalid.kind='INPUT_INVALIDATION') AND NOT ("+ResearchSourceJournalR31.affectedSql(alias)+")";}
+    /** Only SQL text is shared. Never reuse an earlier pin, invalidation result,
+     * trigger, revision or deletion proof across reads or transactions. */
+    private static final class SqlR24 {
+        static final String PIN=predicateR24("p"),RUN=predicateR24("r");
+        static final String OWNER="SELECT p.run_id,p.contract_hash,NOT ("+PIN+"),"
+                +ResearchSourceJournalR31.deleteTouchesSql("p")+",p.source_revision FROM r30r1_analysis_run p"
+                +" WHERE p.dataset_hash=? AND p.status='INPUT_DATASET_PINNED' ORDER BY p.source_revision DESC,p.run_id DESC LIMIT 1";
+    }
+    public static String validRunSql(String alias){
+        if("p".equals(alias))return SqlR24.PIN;
+        if("r".equals(alias))return SqlR24.RUN;
+        return predicateR24(alias);
+    }
     public static boolean runValid(SQLiteDatabase db,String run){requireReady(db);try(Cursor q=db.rawQuery("SELECT r.status,r.contract_hash,"+ResearchSourceJournalR31.deleteTouchesSql("r")+" FROM r30r1_analysis_run r WHERE r.run_id=? AND ("+validRunSql("r")+") LIMIT 1",new String[]{run})){if(!q.moveToFirst())return false;return !STATUS.equals(q.getString(0))||q.getInt(2)==0||originalRecoveryValid(db,run,q.getString(1));}}
     public static void requireRun(SQLiteDatabase db,String run){if(!runValid(db,run))throw new ResearchStoreR30R1.StaleResearch();}
     public enum LoadState { READY, BAD_IDENTITY, PIN_NOT_FOUND, SOURCE_INVALIDATED, ORIGINAL_PROOF_UNAVAILABLE, REVISION_CHANGED, PIN_BYTES_INVALID, PIN_QUERY_FAILED, PIN_SCHEMA_PENDING }
@@ -49,9 +62,7 @@ public final class ResearchInputPinR30R1 {
     // newer pin and return the revision of an older one.
     private static LoadState readOwnerR24(SQLiteDatabase db,String hash,boolean strict,long[] revision) {
         if(CooperativeContinuationR26.installed()&&!db.inTransaction())CooperativeContinuationR26.poll();
-        String sql="SELECT p.run_id,p.contract_hash,NOT ("+validRunSql("p")+"),"
-                +ResearchSourceJournalR31.deleteTouchesSql("p")+",p.source_revision FROM r30r1_analysis_run p"
-                +" WHERE p.dataset_hash=? AND p.status='INPUT_DATASET_PINNED' ORDER BY p.source_revision DESC,p.run_id DESC LIMIT 1";
+        String sql=SqlR24.OWNER;
         final String run,contract;
         final boolean deleted;
         try(Cursor c=db.rawQuery(sql,new String[]{hash})) {

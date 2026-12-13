@@ -18,6 +18,9 @@ public final class ResearchObservatoryR30R1 {
  static void estimate(Map<String,Object> p,ResearchGainR30R1 gain,double scale){ResearchGainR30R1.Estimate e=gain.estimate();p.put("value",e.meanBlockGain==null?null:e.meanBlockGain*scale);p.put("lower",e.lower95==null?null:e.lower95*scale);p.put("upper",e.upper95==null?null:e.upper95*scale);p.put("n",e.evaluatedIssues);p.put("blocks",gain.blocks());p.put("completeBlocks",e.completeBlocks);p.put("missingIssues",e.missingIssues);p.put("excludedTailIssues",e.excludedTailIssues);p.put("analysisContractHash",e.analysisContractHash);p.put("lossTarget",e.loss.name());p.put("statisticScale",scale);}
  static List<PolicySpecR27> supported(List<PolicySpecR27> in){List<PolicySpecR27> out=new ArrayList<>();for(PolicySpecR27 p:in)if(ResearchStudyTaskR30R1.supported(p)){out.add(p);if(out.size()==8)break;}return out;}
  @SuppressWarnings("unchecked") public static Map<String,Object> compute(String view,EvalContextR27 c,List<PolicySpecR27> population,long revision){
+  return compute(view,c,population,revision,null);
+ }
+ @SuppressWarnings("unchecked") static Map<String,Object> compute(String view,EvalContextR27 c,List<PolicySpecR27> population,long revision,FailureEditR24 attempt){
   if(c.labels!=c.data.draws||c.split.selectFrom>=c.split.selectTo)throw new IllegalArgumentException("OBSERVATORY_ORIGINAL_SELECT_REQUIRED");Map<String,Object> f=header(view,c);List<PolicySpecR27> ps=supported(population);PolicySpecR27 first=ps.isEmpty()?null:ps.get(0);
   if(view.equals("R01")||view.equals("R02")){
    StructureStudyR30R1.Product product=StructureStudyR30R1.compute(c,ResearchContractR30R1.Role.SELECT);Map<String,Object> original=(Map<String,Object>)JsonR27.parse(view.equals("R01")?product.statePayload:product.errorPayload);f.putAll(original);
@@ -36,7 +39,13 @@ public final class ResearchObservatoryR30R1 {
   }
   if(view.equals("R05")){
    if(first==null)return blocked(f,"ORIGINAL_SELECT_FAILURE_PARENT_REQUIRED");
-   FailureProfileR30 profile=c.failureProfile(first);if(!profile.ready())return blocked(f,"SUPPORTED_SELECT_FAILURE_WINDOW_REQUIRED");
+   FailureEditR24 work=attempt==null?new FailureEditR24(c,first):attempt;
+   Map<String,Object> tested=work.measure();
+   if("PROPOSE".equals(tested.get("decision")))points(f).add(tested);
+   else f.put("declinedStructuralEdit",tested);
+   f.put("failureClusterR24",work.cluster);
+   FailureProfileR30 profile=c.failureProfile(first);
+   if(!profile.ready())return points(f).isEmpty()?blocked(f,"SUPPORTED_SELECT_FAILURE_WINDOW_REQUIRED"):f;
    List<PolicyAstR27.Node> nodes=PolicyAstR27.nodes(first.ast);List<Integer> indices=MutationOpsR27.indices(nodes,n->n.leaf()&&!"c".equals(n.op)&&MutationOpsR27.windowed(n)>=0);
    for(int index:profile.prioritize(nodes,indices)){
     PolicyAstR27.Node oldNode=nodes.get(index);int slot=MutationOpsR27.windowed(oldNode);int[] args=oldNode.ints.clone();
@@ -45,15 +54,16 @@ public final class ResearchObservatoryR30R1 {
     PolicySpecR27 child=first.withAst(PolicyAstR27.replace(first.ast,index,replacementNode),IdeaFamilyR27.meta("I10","RESEARCH_FAILURE_LEAF",first.meta==null?0:first.meta.generation,0,"Exact SELECT failure-node development prescription",first.policyHash()));
     if(!FailureProfileR30.legal(child)||child.policyHash().equals(first.policyHash()))continue;
     Map<String,Object> row=point(first.policyHash()+":"+index,profile.hitRate(),profile.nAct,"Measured SELECT failure diagnosis; replacement is an unqualified new hypothesis, never a claimed repair gain");
-    row.put("parentHash",first.policyHash());row.put("nodeIndex",index);row.put("beforeNode",oldNode.toString());row.put("afterNode",replacementNode.toString());row.put("childHash",child.policyHash());row.put("replacementSpec",child.fullJson());row.put("failureProfile",profile.json());points(f).add(row);break;
+    FailureEditR24.bind(row,first,index,replacementNode,child,FailureEditR24.PARAM);
+    row.put("decision","PARAMETER_EXPLORATION_ONLY");row.put("failureProfile",profile.json());points(f).add(row);break;
    }
    return points(f).isEmpty()?blocked(f,"NO_LEGAL_WINDOWED_LEAF_REPLACEMENT"):f;
   }
   if(view.equals("R07")){
-   PolicySpecR27 p=null;for(PolicySpecR27 x:ps)if(x.ast.op.equals("add")&&x.ast.kids.length==2){p=x;break;}if(p==null){outer:for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(ps.get(i).position==ps.get(j).position&&!ps.get(i).policyHash().equals(ps.get(j).policyHash())){
+   PolicySpecR27 p=null;if(ps.size()==1)for(PolicySpecR27 x:ps)if(x.ast.op.equals("add")&&x.ast.kids.length==2){p=x;break;}if(p==null){outer:for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(ps.get(i).position==ps.get(j).position&&!ps.get(i).policyHash().equals(ps.get(j).policyHash())){
     PolicySpecR27 a=ps.get(i),b=ps.get(j);PolicySpecR27 candidate=a.withAst(PolicyAstR27.op("add",a.ast,b.ast),new PolicySpecR27.Meta("I11","RESEARCH_MOLECULE_PROBE",Arrays.asList(a.policyHash(),b.policyHash()),Math.max(a.meta==null?0:a.meta.generation,b.meta==null?0:b.meta.generation),0,"Unqualified same-target two-component hypothesis; four-arm SELECT research only"));
     if(FailureProfileR30.legal(candidate)&&candidate.ast.depth()<=6&&candidate.ast.size()<=64){p=candidate;f.put("parentOrigin","UNQUALIFIED_RESEARCH_COMPOSITION_FROM_TWO_ORIGINAL_PARENTS");break outer;}
-   }}if(p==null)return blocked(f,"LEGAL_TWO_COMPONENT_ADD_PARENT_REQUIRED");PolicySpecR27 a=p.withAst(p.ast.kids[0],p.meta),b=p.withAst(p.ast.kids[1],p.meta);if(!FailureProfileR30.legal(a)||!FailureProfileR30.legal(b))return blocked(f,"SINGLE_ARMS_MUST_RETAIN_TYPED_POLICY_CONTRACT");ReplayEvaluatorR27.Trace ab=FusionStudyR30R1.trace(p,c),ta=FusionStudyR30R1.trace(a,c),tb=FusionStudyR30R1.trace(b,c);ResearchGainR30R1 synergy=new ResearchGainR30R1(c.data.ordinals[c.split.selectFrom],c.data.ordinals[c.split.selectTo-1],64,4,200);double[] sums=new double[4];int n=0;double[] uniform=new double[10];Arrays.fill(uniform,.1);
+   }}if(p==null)for(PolicySpecR27 original:ps)if(original.ast.op.equals("add")&&original.ast.kids.length==2){p=original;break;}if(p==null)return blocked(f,"LEGAL_TWO_COMPONENT_ADD_PARENT_REQUIRED");PolicySpecR27 a=p.withAst(p.ast.kids[0],p.meta),b=p.withAst(p.ast.kids[1],p.meta);if(!FailureProfileR30.legal(a)||!FailureProfileR30.legal(b))return blocked(f,"SINGLE_ARMS_MUST_RETAIN_TYPED_POLICY_CONTRACT");ReplayEvaluatorR27.Trace ab=FusionStudyR30R1.trace(p,c),ta=FusionStudyR30R1.trace(a,c),tb=FusionStudyR30R1.trace(b,c);ResearchGainR30R1 synergy=new ResearchGainR30R1(c.data.ordinals[c.split.selectFrom],c.data.ordinals[c.split.selectTo-1],64,4,200);double[] sums=new double[4];int n=0;double[] uniform=new double[10];Arrays.fill(uniform,.1);
    for(int t=c.split.selectFrom;t<c.split.selectTo;t++){if((t&31)==0)CooperativeContinuationR26.poll();int y=c.data.draws[t][p.position-1];double la=FusionStudyR30R1.loss(ta.probabilityRows[t],y),lb=FusionStudyR30R1.loss(tb.probabilityRows[t],y),lab=FusionStudyR30R1.loss(ab.probabilityRows[t],y),l0=FusionStudyR30R1.loss(uniform,y);if(!Double.isFinite(la)||!Double.isFinite(lb)||!Double.isFinite(lab))continue;synergy.add(c.data.ordinals[t],.5+(la+lb-lab-l0)/4,.5);sums[0]+=l0;sums[1]+=la;sums[2]+=lb;sums[3]+=lab;n++;}Map<String,Object> row=point(p.policyHash(),null,n,"协同=L_A+L_B-L_AB-L_none；同一目标/期，原更新器，所有温度仅TRAIN拟合");estimate(row,synergy,4);row.put("parent",p.fullJson());row.put("aHash",a.policyHash());row.put("bHash",b.policyHash());row.put("abHash",p.policyHash());row.put("nodeCost",p.ast.size());row.put("fourArmLossSums",sums);f.put("matrixRows",Collections.singletonList("A:"+a.policyHash().substring(0,8)));f.put("matrixColumns",Collections.singletonList("B:"+b.policyHash().substring(0,8)));row.put("formalRowsRead",0);points(f).add(row);return f;
   }
   if(view.equals("R08")){
@@ -69,7 +79,15 @@ public final class ResearchObservatoryR30R1 {
    return f;
   }
   if(view.equals("R15")){
-   int end=c.split.selectTo,mid=Math.max(c.split.selectFrom,end-256),start=Math.max(c.split.selectFrom,mid-256);if(mid-start<64||end-mid<64)return blocked(f,"TWO_PREDECLARED_256_CALENDAR_INPUT_WINDOWS_REQUIRED");for(int pos=0;pos<10;pos++){double[] a=new double[10],b=new double[10];Arrays.fill(a,1);Arrays.fill(b,1);for(int t=start;t<mid;t++)a[c.data.draws[t][pos]-1]++;for(int t=mid;t<end;t++)b[c.data.draws[t][pos]-1]++;double js=0;for(int k=0;k<10;k++){a[k]/=mid-start+10;b[k]/=end-mid+10;double m=(a[k]+b[k])/2;js+=.5*(a[k]*Math.log(a[k]/m)+b[k]*Math.log(b[k]/m));}Map<String,Object> row=point("P"+(pos+1),js,end-start,"输入Jensen-Shannon散度，阈值0.05只报警，不重置模型/资格");row.put("inputAlarm",js>.05);row.put("performanceDegradation",null);row.put("oldNewModelPairedLoss",null);row.put("action",js>.05?"REQUEST_LEGAL_RESEARCH_REPLAY_COMPARISON":"KEEP_CURRENT_MODEL");points(f).add(row);}f.put("performanceReason","CURRENT_AND_PREVIOUS_MODEL_SAME_SAMPLE_OUTPUT_RECEIPTS_REQUIRED");f.put("series",Collections.singletonList("输入JS距离"));f.put("xAxis","CATEGORICAL_POSITION_NOT_ELAPSED_TIME");for(Object o:points(f)){Map<String,Object> row=(Map<String,Object>)o;row.put("stack",Collections.singletonList(row.get("value")));}return f;
+   DriftWindowR24 comparison=new DriftWindowR24(c.data,c.split);
+   f.put(DriftWindowR24.KEY,comparison.evidence);
+   int end=comparison.end,mid=comparison.mid,start=comparison.start;
+   if(mid-start<64||end-mid<64)return blocked(f,"TWO_PREDECLARED_256_CALENDAR_INPUT_WINDOWS_REQUIRED");
+   for(int pos=0;pos<10;pos++){
+    double js=comparison.divergence(pos);
+    Map<String,Object> row=point("P"+(pos+1),js,end-start,"输入Jensen-Shannon散度，阈值0.05只报警，不重置模型/资格");row.put("rowThresholdCrossed",js>.05);
+    if(!comparison.valid)row.put("details","不连续或支持不足，仅保留原行频数 JS，禁止触发回放请求");
+    row.put("inputAlarm",comparison.valid&&js>.05);row.put("performanceDegradation",null);row.put("oldNewModelPairedLoss",null);row.put("action",!comparison.valid?"REPORT_INCOMPLETE_CALENDAR":js>.05?"REQUEST_LEGAL_RESEARCH_REPLAY_COMPARISON":"KEEP_CURRENT_MODEL");points(f).add(row);}f.put("performanceReason","CURRENT_AND_PREVIOUS_MODEL_SAME_SAMPLE_OUTPUT_RECEIPTS_REQUIRED");f.put("series",Collections.singletonList("输入JS距离"));f.put("xAxis","CATEGORICAL_POSITION_NOT_ELAPSED_TIME");for(Object o:points(f)){Map<String,Object> row=(Map<String,Object>)o;row.put("stack",Collections.singletonList(row.get("value")));}return f;
   }
   return blocked(f,"ORIGINAL_STORE_RECEIPTS_REQUIRED");
  }
@@ -423,6 +441,11 @@ public final class ResearchObservatoryR30R1 {
    }
    try(ResearchInputContextR33 owned=ResearchInputContextR33.acquire(rt,w,"OBSERVATORY:"+spec.id,needs)){
     EvalContextR27 c=owned.context;long revision=owned.revision;StringBuilder ids=new StringBuilder();for(PolicySpecR27 p:owned.policies)ids.append(p.policyHash());
+    FailureEditR24 failureArm=null;
+    if("R05".equals(spec.id)&&!owned.policies.isEmpty()){
+     failureArm=new FailureEditR24(c,owned.policies.get(0));failureArm.restore(w.ro);
+     ids.append('|').append(failureArm.address());
+    }
     Map<String,Object> formal=spec.id.equals("R18")?stored(spec.id,c,w.ro,rt):null;
     String receipts = formal == null ? sourceWatermarkR335(w.ro,spec.id)
             : StatsR27.sha256(JsonR27.write(Arrays.asList(formal.get("settlementAttributionScope"),formal.get("totalRows"),
@@ -435,10 +458,10 @@ public final class ResearchObservatoryR30R1 {
      cursor.scan(w,owned,(index+1)%count,null,null);
      return ResearchPoolR27.Outcome.idle("WAITING_NEW_RESEARCH_SOURCE_PAGE",0,-1);
     }
-    long started=System.nanoTime();Map<String,Object> frame=formal!=null?formal:stored(spec.id,c,w.ro,rt);if(frame==null)frame=compute(spec.id,c,owned.policies,revision);
+    long started=System.nanoTime();Map<String,Object> frame=formal!=null?formal:stored(spec.id,c,w.ro,rt);if(frame==null)frame=compute(spec.id,c,owned.policies,revision,failureArm);
     frame.put("dependencyR24",identity);frame.put("studentHashR24",students);frame.put("receiptHashR24",receipt);
     frame.put("isolatedStudentFailures",owned.rejectedPolicies);if(spec.id.equals("R15"))frame.put("modelReplayPerformance",ModelReplayStudyR30R1.summary(w.ro));
-    b=productR335(w.ro,spec.id,spec.measure,c,revision,frame,System.nanoTime()-started,now);appendHeadR335(b,spec.id,identity,frame,now);owned.appendScan(b,now);cursor.advance(b,(index+1)%count,now);
+    b=productR335(w.ro,spec.id,spec.measure,c,revision,frame,System.nanoTime()-started,now);appendHeadR335(b,spec.id,identity,frame,now);if(failureArm!=null)failureArm.advance(b,now);owned.appendScan(b,now);cursor.advance(b,(index+1)%count,now);
     b.add("INSERT OR REPLACE INTO r27_chart_cache VALUES(?,?,?,?)",PANEL,spec.id,identity,now);
     b.add("DELETE FROM r27_chart_cache WHERE panel_id=? AND key=?",SCHEDULER_R335,"SOURCE_ERROR_"+spec.id);
     ResearchStoreR30R1.appendOwnedProgress(b,-1,new ResearchStoreR30R1.Facts(c.split.selectTo,c.split.selectTo,0L,null,c.data.ordinals[c.split.selectTo-1],StatsR27.sha256(identity+"|"+spec.id)));

@@ -33,6 +33,20 @@ public final class EvolutionPublicationStoreR31 {
         public final String loop,dataset,snapshot;public final long generation,step,rng,updatedAt;public final boolean exists;
         private CursorState(String loop,Cursor row){this.loop=loop;exists=row!=null;generation=row==null?-1:row.getLong(0);step=row==null?-1:row.getLong(1);dataset=row==null?"":row.getString(2);rng=row==null?0:row.getLong(3);snapshot=row==null?"":row.getString(4);updatedAt=row==null?0:row.getLong(5);}
         public static CursorState capture(SQLiteDatabase read,String loop){try(Cursor c=read.rawQuery("SELECT generation,step,dataset_hash,rng_state,snapshot,updated_at FROM r27_evolution_cursor WHERE loop=?",new String[]{loop})){return new CursorState(loop,c.moveToFirst()?c:null);}}
+        /** Keep the large JSON comparison in SQLite. The exact bytes, all
+         * state fields and absence/presence participate in this writer CAS. */
+        boolean currentR24(SQLiteDatabase db){
+            if(!exists){
+                try(Cursor c=db.rawQuery("SELECT 1 FROM r27_evolution_cursor WHERE loop=?",new String[]{loop})){
+                    return !c.moveToFirst();
+                }
+            }
+            String sql="SELECT 1 FROM r27_evolution_cursor WHERE loop=? AND generation=? AND step=? AND dataset_hash=?"+
+                    " AND rng_state=? AND updated_at=? AND CAST(snapshot AS BLOB)=CAST(? AS BLOB)";
+            try(Cursor c=db.rawQuery(sql,new String[]{loop,Long.toString(generation),Long.toString(step),dataset,Long.toString(rng),Long.toString(updatedAt),snapshot})){
+                return c.moveToFirst();
+            }
+        }
         public String hash(){return StatsR27.sha256(JsonR27.write(Arrays.asList(loop,exists,generation,step,dataset,rng,snapshot,updatedAt)));}
     }
     private static final class Value {
