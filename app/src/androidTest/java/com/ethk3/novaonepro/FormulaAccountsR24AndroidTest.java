@@ -93,6 +93,7 @@ public class FormulaAccountsR24AndroidTest {
         for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_policy(")
                 ||sql.startsWith("CREATE TABLE IF NOT EXISTS r27_replay_score(")
                 ||sql.startsWith("CREATE TABLE IF NOT EXISTS r27_live_shadow(")
+                ||sql.startsWith("CREATE TABLE IF NOT EXISTS r27_chart_cache(")
                 ||sql.startsWith("CREATE TABLE IF NOT EXISTS r27_live_frozen("))db.execSQL(sql);
         db.execSQL("CREATE TABLE draws(issue TEXT PRIMARY KEY,open_time,first_seen_at,dirty,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10)");
         db.execSQL("CREATE TABLE r30_pit_violation(policy_hash,target_ordinal)");
@@ -118,8 +119,13 @@ public class FormulaAccountsR24AndroidTest {
             String issue=String.format(Locale.ROOT,"20261127%04d",i);
             long ordinal=TargetIssueResolver.sequenceOrdinalSU1(issue),time=900000+i*60000L;
             db.execSQL("INSERT INTO draws VALUES(?,?,?,0,1,2,3,4,5,6,7,8,9,10)",new Object[]{issue,time,time+1});
-            db.execSQL("INSERT INTO r27_live_frozen VALUES(?,?,?,?,X'00',?,?,?,1,'FROZEN',?,?,1,?)",
-                    new Object[]{id,ordinal,issue,k,k,k%10+1,(k+1)%10+1,time-6000,time,time+2});
+            int[] picks={k,k%10+1,(k+1)%10+1};
+            Arrays.sort(picks);
+            double[] probabilities=new double[10];
+            Arrays.fill(probabilities,.01);
+            for(int v:picks)probabilities[v-1]=.31;
+            db.execSQL("INSERT INTO r27_live_frozen VALUES(?,?,?,?,?,?,?,?,1,'FROZEN',?,?,1,?)",
+                    new Object[]{id,ordinal,issue,k,StoreR27.pack(probabilities),picks[0],picks[1],picks[2],time-6000,time,time+2});
         }
         return id;
     }

@@ -129,6 +129,9 @@ public final class ReportDataR27 {
     }
 
     /** Data source for the 19 R26 chapters that had none. Null = no SQL source (handled by the caller). */
+    static Map<String,Object> ranking(SQLiteDatabase db,android.os.CancellationSignal cancellation){
+        return RankingLedgerR24.reopen(db,cancellation);
+    }
     public static String query(String id) {
         switch (id) {
             case "IDENTITY": case "BUILD_IDENTITY": case "SUPPLY_CHAIN": return "SELECT key,payload_json,updated_at FROM r27_chart_cache WHERE panel_id='asset' AND key='build-identity' UNION ALL SELECT 'migration',revision||'@'||source_commit,applied_at FROM r27_migration";
@@ -142,7 +145,7 @@ public final class ReportDataR27 {
             case "ATOMS": return "SELECT s.atom_id,s.state,s.n_select,s.gain_select,s.lcb_select,s.n_holdout,s.gain_holdout,s.lcb_holdout,s.missing_rate,s.derived,s.definition,c.n_periods AS contribution_periods,c.mean_gain AS paired_brier_gain,c.lcb95 AS paired_brier_lcb95_one_sided FROM r31_atom_score_visible s LEFT JOIN r31_atom_contribution_visible c ON c.atom_id=s.atom_id AND c.dataset_hash=s.dataset_hash ORDER BY s.derived,s.atom_index";
             case "FAILURES": return "SELECT task_id,error_class,message,recorded_at FROM r27_task_error ORDER BY error_id DESC";
             case "ABLATION": return "SELECT generation,champion_hash,node_index,removed_child,branch,delta_u,delta_logloss FROM r27_ablation ORDER BY generation DESC,node_index";
-            case "RANKING": return "SELECT key,payload_json,updated_at FROM r27_chart_cache WHERE panel_id='report' AND key='ranking'";
+            case "RANKING": return "SELECT key,payload_json,updated_at FROM r27_chart_cache WHERE panel_id='report' AND key='ranking-state'";
             case "ACTION_SURFACE": return "SELECT key,payload_json,updated_at FROM r27_chart_cache WHERE panel_id='report' AND key='action_surface'";
             case "OWNER": return "SELECT count(*) AS real_rows,count(DISTINCT target_issue) AS real_issues,(SELECT count(*) FROM (SELECT target_issue FROM trades WHERE is_realtime_real=1 GROUP BY target_issue HAVING count(*)>1)) AS issues_with_more_than_one_real FROM trades WHERE is_realtime_real=1";
             case "UI": return "SELECT state_key,state_value FROM app_state WHERE state_key LIKE 'r27_ui_%'";

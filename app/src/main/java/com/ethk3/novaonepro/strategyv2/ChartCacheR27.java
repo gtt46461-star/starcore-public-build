@@ -79,11 +79,12 @@ public final class ChartCacheR27 {
     public static ResearchWriteQueueR27.Batch build(SQLiteDatabase db, RuntimeR27 rt) {
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();
         List<Map<String, Object>> panels = new ArrayList<>();
-        panels.add(safe("三类成绩并列（每个实时影子策略）", () -> threeScores(db)));
+        RankingLedgerR24 ranks=new RankingLedgerR24(db,now,null,true);
+        panels.add(safe("三类成绩并列（每个实时影子策略）", () -> threeScores(db,ranks)));
         panels.add(safe("每代冠军留出命中率：主进化 vs 打乱标签 vs 随机基线", () -> generationHoldout(db)));
         panels.add(safe("算法迭代进化事件（每代）", () -> evolutionEvents(db)));
         panels.add(safe("进化七计数累计", () -> sevenCounters(db)));
-        panels.add(safe("算法父子谱系（最近60条）", () -> lineage(db)));
+        panels.add(safe("算法父子谱系（最近60条）", () -> lineage(db,ranks)));
         panels.add(safe("思路族存活率", () -> ideaSurvival(db)));
         panels.add(safe("淘汰漏斗", () -> funnel(db)));
         panels.add(safe("深度学习图A：累计BSS与95%置信带", () -> bss(db)));
@@ -93,7 +94,7 @@ public final class ChartCacheR27 {
         panels.add(safe("主链算法参与权重", () -> mainline(db)));
         panels.add(safe("研究运行健康", () -> health(db, rt)));
         panels.add(safe("原子回放评分分布", () -> atoms(db)));
-        try { b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('report','ranking',?,?)", JsonR27.write(ranking(db)), now); } catch (RuntimeException e) { }
+        ranks.publish(b);
         try { b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('report','action_surface',?,?)", JsonR27.write(actionSurface(db)), now); } catch (RuntimeException e) { }
         String sourceIssue="UNKNOWN";try(Cursor issue=db.rawQuery("SELECT max(issue) FROM draws WHERE dirty=0",null)){if(issue.moveToFirst()&&!issue.isNull(0))sourceIssue=issue.getString(0);}
         for(int i=0;i<panels.size();i++){
@@ -120,22 +121,41 @@ public final class ChartCacheR27 {
     }
 
     static Map<String, Object> threeScores(SQLiteDatabase db) {
+        return threeScores(db,new RankingLedgerR24(db,System.currentTimeMillis(),null,false));
+    }
+    static Map<String, Object> threeScores(SQLiteDatabase db,RankingLedgerR24 ranks) {
         List<Object> pts = new ArrayList<>(); int k = 0; double nMean = 0;
-        try (Cursor c = db.rawQuery("SELECT s.policy_hash,s.spec_json,s.status,s.base_policy FROM r27_live_shadow s WHERE s.status IN ('ACTIVE','ACTIVE_REPAIR1','CONTROL_I00','CONTROL_NULL') ORDER BY s.global_index LIMIT 40", null)) {
+        try (Cursor c = db.rawQuery("SELECT s.policy_hash,s.spec_json,s.status,s.base_policy FROM r27_live_shadow s WHERE s.status IN ('ACTIVE','ACTIVE_REPAIR1','CONTROL_I00','CONTROL_NULL') ORDER BY s.global_index,s.policy_hash", null)) {
             while (c.moveToNext()) {
-                String id = c.getString(0), base = c.getString(3); double rep = Double.NaN, hold = Double.NaN; long fn = 0, fh = 0;
-                try (Cursor r = db.rawQuery("SELECT split,hits,n_act FROM r27_replay_score WHERE policy_hash=? ORDER BY computed_at DESC", new String[] {base.isEmpty() ? id : base})) {
-                    while (r.moveToNext()) { double hr = r.getInt(2) == 0 ? Double.NaN : r.getInt(1) / (double) r.getInt(2); if (r.getString(0).equals("H_SELECT") && Double.isNaN(rep)) rep = hr; if (r.getString(0).equals("H_HOLDOUT") && Double.isNaN(hold)) hold = hr; }
+                String id=c.getString(0),base=c.getString(3);
+                if(id==null||id.isEmpty())throw new IllegalStateException("MISSING_SHADOW_ID");
+                if(base==null||base.isEmpty())base=id;
+                ScoreCohortR24 history=new ScoreCohortR24(db,base);
+                RankingLedgerR24.Stats live=ranks.policy(id);
+                long fn=live.acted.n,fh=live.acted.hits;
+                double fut=fn==0?Double.NaN:fh/(double)fn;
+                double[] w=StatsR27.wilson(fh,fn,StatsR27.Z95);
+                if(fn>0){nMean+=fn;k++;}
+                String explanation=history.details()+ScoreCohortR24.detail(live);
+                if(fn>0)explanation+="\nWilson "+pct(w[0])+" 至 "+pct(w[1]);
+                if(fn<120)explanation+="\n逐期样本不足";
+                try{
+                    PolicySpecR27 spec=PolicySpecR27.parse(c.getString(1));
+                    if(!base.equals(spec.policyHash()))throw new IllegalArgumentException("POLICY_VERSION");
+                    explanation+="\n"+spec.describeZh();
+                }catch(RuntimeException missing){
+                    ChartFactsR24.failure(missing);
+                    explanation="原策略定义未核实，隐藏历史对比。"+ScoreCohortR24.detail(live);
+                    history.select.n=history.holdout.n=-1;
                 }
-                try (Cursor r = db.rawQuery("SELECT count(*),coalesce(sum(hit),0) FROM r27_live_frozen WHERE policy_hash=? AND status='FROZEN' AND act=1 AND hit>=0", new String[] {id})) { if (r.moveToFirst()) { fn = r.getLong(0); fh = r.getLong(1); } }
-                double fut = fn == 0 ? Double.NaN : fh / (double) fn; double[] w = StatsR27.wilson(fh, fn, StatsR27.Z95); nMean += fn; k++;
-                Map<String, Object> p = pt(c.getString(2).startsWith("CONTROL") ? c.getString(2) : "S" + id.substring(0, 6), f(fut), fn == 0 ? null : (Object) w[0], fn == 0 ? null : (Object) w[1], fn,
-                        "FUTURE " + pct(fut) + "（N=" + fn + "，Wilson " + pct(w[0]) + "—" + pct(w[1]) + "）；REPLAY(H_SELECT) " + pct(rep) + "；HOLDOUT " + pct(hold) + (fn < 120 ? "；样本不足" : "") + "\n" + PolicySpecR27.parse(c.getString(1)).describeZh());
-                p.put("open", f(rep)); p.put("expected", f(hold)); pts.add(p);
+                Map<String,Object> p=pt(c.getString(2).startsWith("CONTROL")?c.getString(2):
+                        "S"+id.substring(0,Math.min(6,id.length())),f(fut),fn==0?null:w[0],fn==0?null:w[1],fn,explanation);
+                p.put("policy",id);p.put("dataset",history.dataset);p.put("open",f(history.select.value()));
+                p.put("expected",f(history.holdout.value()));pts.add(p);
             }
         }
         double luck = k == 0 ? Double.NaN : StatsR27.luckCeiling((int) Math.max(1, nMean / k), k, 27, 400);
-        Map<String, Object> m = panel("", "TRIPLE", "r27_replay_score, r27_live_frozen, r27_eprocess", pts.size() + "个影子/对照", "三根柱：REPLAY(H_SELECT) / HOLDOUT / FUTURE，竖线=FUTURE Wilson区间。灰线30%=随机基线，虚线=运气上限" + pct(luck) + "。只有FUTURE能进入资格；REPLAY高只说明拟合得好。", pts);
+        Map<String, Object> m = panel("", "TRIPLE", "r27_replay_score, r27_live_frozen, 已结排名凭据", pts.size() + "个影子/对照", "三根柱：REPLAY(H_SELECT) / HOLDOUT / FUTURE，竖线=FUTURE Wilson区间。灰线30%=随机基线，虚线=运气上限" + pct(luck) + "。历史筛选和留出按同一数据版本。逐期列仅统计近 2000 条合格冻结中的影子动作，资格独立审核。", pts);
         List<Object> refs = new ArrayList<>(); refs.add(0.30); if (Double.isFinite(luck)) refs.add(luck); m.put("refs", refs); return m;
     }
 
@@ -171,6 +191,9 @@ public final class ChartCacheR27 {
     }
 
     static Map<String, Object> lineage(SQLiteDatabase db) {
+        return lineage(db,new RankingLedgerR24(db,System.currentTimeMillis(),null,false));
+    }
+    static Map<String, Object> lineage(SQLiteDatabase db,RankingLedgerR24 ranks) {
         List<Object> pts = new ArrayList<>(), edges = new ArrayList<>(); java.util.LinkedHashSet<String> nodes = new java.util.LinkedHashSet<>();
         try (Cursor c = db.rawQuery("SELECT child_hash,parent_hash,role,operator,generation FROM r27_lineage ORDER BY created_at DESC,child_hash,parent_hash,role,operator,generation LIMIT 60", null)) {
             while (c.moveToNext()) {
@@ -180,11 +203,10 @@ public final class ChartCacheR27 {
             }
         }
         for (String n : nodes) {
-            String desc = n; Map<String, Object> scores = new LinkedHashMap<>();
+            String desc = n;
             try (Cursor c = db.rawQuery("SELECT spec_json,state,state_reason FROM r27_policy WHERE policy_hash=?", new String[] {n})) { if (c.moveToFirst()) { try { desc = PolicySpecR27.parse(c.getString(0)).describeZh(); } catch (RuntimeException ignored) { } desc += "\n状态：" + c.getString(1) + "（" + c.getString(2) + "）"; } }
-            try (Cursor c = db.rawQuery("SELECT split,hits,n_act FROM r27_replay_score WHERE policy_hash=?", new String[] {n})) { while (c.moveToNext()) scores.put(c.getString(0), c.getInt(2) == 0 ? "—" : pct(c.getInt(1) / (double) c.getInt(2)) + "/N" + c.getInt(2)); }
-            long fn = 0, fh = 0; try (Cursor c = db.rawQuery("SELECT count(*),coalesce(sum(hit),0) FROM r27_live_frozen WHERE (policy_hash=? OR policy_hash IN (SELECT policy_hash FROM r27_live_shadow WHERE base_policy=? AND status NOT LIKE 'OBSERVE%')) AND status='FROZEN' AND act=1 AND hit>=0", new String[] {n, n})) { if (c.moveToFirst()) { fn = c.getLong(0); fh = c.getLong(1); } }
-            pts.add(pt(n, null, null, null, -1, desc + "\nREPLAY " + scores.getOrDefault("H_SELECT", "—") + "；HOLDOUT " + scores.getOrDefault("H_HOLDOUT", "—") + "；FUTURE " + (fn == 0 ? "—" : pct(fh / (double) fn) + "/N" + fn)));
+            ScoreCohortR24 history=new ScoreCohortR24(db,n);
+            pts.add(pt(n,null,null,null,-1,desc+"\n"+history.details()+ScoreCohortR24.descendants(db,n,ranks)));
         }
         Map<String, Object> m = panel("", "GRAPH", "r27_lineage, r27_policy, r27_replay_score", "最近" + edges.size() + "条", "箭头父→子。实线=留出验证过的冠军接替(VERIFIED)，虚线=未验证。点节点看中文描述、算子与 REPLAY/HOLDOUT/FUTURE 三列成绩。", pts);
         m.put("edges", edges); return m;
@@ -252,23 +274,7 @@ public final class ChartCacheR27 {
 
     /** R27-053 RANKING: FUTURE hit rate of the Rank1/2/3 numbers of each shadow's frozen surface. */
     static Map<String, Object> ranking(SQLiteDatabase db) {
-        Map<String, Object> out = new LinkedHashMap<>(); List<Object> rows = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT policy_hash FROM r27_live_shadow WHERE status IN ('ACTIVE','ACTIVE_REPAIR1','CONTROL_I00','CONTROL_NULL')", null)) {
-            while (c.moveToNext()) {
-                String id = c.getString(0); long[] hit = new long[3]; long n = 0;
-                try (Cursor f = db.rawQuery("SELECT f.position,f.probabilities,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10 FROM r27_live_frozen f JOIN draws d ON d.issue=f.target_issue AND d.dirty=0 WHERE f.policy_hash=? AND f.status='FROZEN' ORDER BY f.target_ordinal DESC LIMIT 2000", new String[] {id})) {
-                    while (f.moveToNext()) {
-                        double[] p = StoreR27.unpack(f.getBlob(1)); int pos = f.getInt(0), actual = f.getInt(1 + pos);
-                        int[] r = MatrixConsistencyR27.rank3(MatrixConsistencyR27.surface(pos, p), pos);
-                        for (int k = 0; k < 3; k++) if (r[k] == actual) hit[k]++; n++;
-                    }
-                }
-                Map<String, Object> row = new LinkedHashMap<>(); row.put("policy", id); row.put("n", n);
-                for (int k = 0; k < 3; k++) row.put("rank" + (k + 1) + "HitRate", n == 0 ? null : (Object) (hit[k] / (double) n));
-                row.put("randomExpectation", 0.10); rows.add(row);
-            }
-        }
-        out.put("rows", rows); out.put("source", "r27_live_frozen ⨝ draws (FUTURE only)"); return out;
+        return new RankingLedgerR24(db,System.currentTimeMillis(),null,false).capture();
     }
 
     /** R27-053 ACTION_SURFACE: 100-surface / 1200-action consistency of the latest frozen rows + freeze completeness. */

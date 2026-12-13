@@ -221,7 +221,20 @@ public final class RuntimeReportR26 {
             String sql=query(spec[0]);boolean r27Source=sql==null&&ReportDataR27.query(spec[0])!=null&&r27Ready;if(r27Source)sql=ReportDataR27.query(spec[0]);
             JSONArray data=new JSONArray();long expectedRows=0;String status="NOT_RUN",reason="Full chapter acceptance evidence has not been collected; existing report catalog is retained";
             if(spec[0].equals("DEVICE"))reason=ReportDataR27.DEVICE_REASON;
-            if(sql!=null&&runtimeReady)try{
+            if("RANKING".equals(spec[0])&&r27Source&&runtimeReady){
+                Map<String,Object> read=ReportDataR27.ranking(db,cancellation);
+                JSONObject rank=new JSONObject(JsonR27.write(read));
+                s.put("rankReadback",rank);
+                s.put("cacheInventory",new JSONObject(JsonR27.write(ChartCacheCensusR24.scan(db,cancellation))));
+                JSONObject snapshot=rank.optJSONObject("snapshot");
+                if(snapshot==null){status="ERROR";reason="已结排名本轮读取失败，上一版日期仅供核对。";}
+                else{
+                    data=snapshot.getJSONArray("rows");expectedRows=data.length();
+                    status=snapshot.optLong("eligible")==0?"INSUFFICIENT":"PARTIAL";
+                    reason=rank.optBoolean("cacheMatchesSnapshot")?"已与同快照的原冻结和原结算逐项核对。":
+                            "只列本次原件复算结果，缓存未通过同快照核对。";
+                }
+            }else if(sql!=null&&runtimeReady)try{
                 RowWindow window = sectionRows.get(sql);
                 if (window == null) {
                     window = rows(db, sql, cancellation);

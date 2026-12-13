@@ -98,6 +98,9 @@ public final class LiveShadowsR27 {
         java.util.TreeSet<Long> ords = new java.util.TreeSet<>();
         List<Object[]> inputs=new ArrayList<>();
         long now = System.currentTimeMillis(); int inChunk = 0;
+        boolean timed=!rows.isEmpty()&&RankedResultR24.hasTimes(ro);
+        boolean pit=timed&&RankedResultR24.has(ro,"r30_pit_violation");
+        boolean journal=timed&&RankedResultR24.has(ro,"r31_source_event");
         for (Object[] r : rows) {
             CooperativeContinuationR26.poll();
             String id = (String) r[0]; long ord = (Long) r[1]; int actual = (Integer) r[9];
@@ -105,9 +108,12 @@ public final class LiveShadowsR27 {
             boolean frozen = "FROZEN".equals(r[8]);
             boolean hit = frozen && (actual == (Integer) r[4] || actual == (Integer) r[5] || actual == (Integer) r[6]);
             b.add("UPDATE r27_live_frozen SET hit=?,settled_at=? WHERE policy_hash=? AND target_ordinal=? AND hit=? AND target_issue=? AND position=? AND n1=? AND n2=? AND n3=? AND act=? AND status=?",hit?1:0,now,id,ord,r[10],r[2],r[3],r[4],r[5],r[6],r[7],r[8]);
+            if(timed&&frozen)RankedResultR24.append(ro,b,id,ord,hit?1:0,now,pit,journal);
             inputs.add(r.clone());
             ords.add(ord); settled[0]++;
-            if(++inChunk>=perChunk){closeSettleChunk(b,ords,inputs);out.add(b);b=new ResearchWriteQueueR27.Batch();ords=new java.util.TreeSet<>();inputs=new ArrayList<>();inChunk=0;}
+            // Reserve 32 protocol statements, one guard, and at most three
+            // statements for another target (outcome, receipt, opportunity).
+            if(++inChunk>=perChunk||b.ops.size()+ords.size()>=29){closeSettleChunk(b,ords,inputs);out.add(b);b=new ResearchWriteQueueR27.Batch();ords=new java.util.TreeSet<>();inputs=new ArrayList<>();inChunk=0;}
         }
         if(inChunk>0){closeSettleChunk(b,ords,inputs);out.add(b);}
         return out;

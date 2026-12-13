@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.database.Cursor;
+import com.ethk3.novaonepro.strategyv2.RankedResultR24;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
 
@@ -103,7 +104,7 @@ public final class FormulaAccountsR24 {
         String owner=domain==Domain.REAL?"r974_exact_real_receipt":
                 domain==Domain.OBSERVE?"r27_live_shadow":"r27_policy";
         String[] required=domain==Domain.SELECT?new String[]{owner,"r27_replay_score"}:
-                domain==Domain.OBSERVE?new String[]{owner,"r27_live_frozen","draws"}:
+                domain==Domain.OBSERVE?new String[]{owner,"r27_live_frozen","draws","r27_chart_cache"}:
                 new String[]{owner,"draws",DbHelper.TABLE_TRADES,DbHelper.TABLE_R35_SHADOW_OBSERVATION,
                         DbHelper.TABLE_R36_SETTLEMENT_TASK,ResearchMainlineContributionAuditR922.TABLE,
                         V51Repository.AUTH,"research_exact_probability_f05"};
@@ -171,53 +172,22 @@ public final class FormulaAccountsR24 {
         }
         if(item.formula==null){item.note="等待核实逐期公式原件";return item;}
         long before=earlier.isEmpty()?Long.MAX_VALUE:TargetIssueResolver.sequenceOrdinalSU1(earlier);
-        String pit=table("r30_pit_violation")?"EXISTS(SELECT 1 FROM r30_pit_violation v "+
-                "WHERE v.policy_hash=f.policy_hash AND v.target_ordinal=f.target_ordinal)":"0";
-        String sql="SELECT f.target_issue,f.target_ordinal,f.position,f.n1,f.n2,f.n3,f.act,f.status,f.frozen_at,f.deadline_at,"+
-                "f.hit,f.settled_at,"+DRAW+","+pit+" FROM r27_live_frozen f LEFT JOIN draws d ON d.issue=f.target_issue AND d.dirty=0 "+
-                "WHERE f.policy_hash=? AND f.target_ordinal<? ORDER BY f.target_ordinal DESC LIMIT "+(FormulaWindowR24.LIMIT+1);
-        Deque<Observation> rows=new ArrayDeque<>();
-        try(Cursor c=read(sql,id,Long.toString(before))){
-            while(c.moveToNext())rows.addFirst(new Observation(c));
-        }
+        Deque<RankedResultR24.Observation> rows=RankedResultR24.observations(db,id,before,
+                FormulaWindowR24.LIMIT+1,cancel);
         boolean more=rows.size()>FormulaWindowR24.LIMIT;
         recordBoundary(rows);
-        for(Observation row:rows)row.apply(item);
-        if(more)item.earlier=item.window.first;
+        FormulaWindowR24 w=item.window;
+        for(RankedResultR24.Observation r:rows){
+            if(r.position!=item.formula.position){w.reject(r.issue);continue;}
+            if("PENDING".equals(r.status)){w.waitFor(r.issue);continue;}
+            if("ABSTAIN".equals(r.status)){w.abstain(r.issue);continue;}
+            if(!"VERIFIED".equals(r.status)){w.reject(r.issue);continue;}
+            if(!r.acted){w.abstain(r.issue);continue;}
+            w.settle(r.issue,r.hit==1,null,"位 "+r.position+" · "+r.n1+" / "+r.n2+" / "+r.n3
+                    +" · 开 "+r.actual+" · "+(r.hit==1?"中":"未中")+" · 结算凭据 "+r.rankReceipt);
+        }
+        if(more)item.earlier=w.first;
         return item;
-    }
-    private static final class Observation {
-        final String issue,status;
-        final int pos,a,b,c,act,hit;
-        final long target,frozen,deadline,settled,seen;
-        final Models.Draw draw;
-        final boolean barred;
-        Observation(Cursor q){
-            issue=q.getString(0);target=q.getLong(1);pos=q.getInt(2);
-            a=q.getInt(3);b=q.getInt(4);c=q.getInt(5);act=q.getInt(6);
-            status=q.getString(7);frozen=q.getLong(8);deadline=q.getLong(9);
-            hit=q.getInt(10);settled=q.getLong(11);
-            draw=draw(q,12,issue);seen=q.getLong(13);
-            barred=q.getInt(24)!=0||q.isNull(10)||q.isNull(6);
-        }
-        void apply(Item item){
-            FormulaWindowR24 w=item.window;
-            if(!TargetIssueResolver.isValid(issue)||TargetIssueResolver.sequenceOrdinalSU1(issue)!=target
-                    ||pos!=item.formula.position||barred){w.reject(issue);return;}
-            if(!"FROZEN".equals(status)){
-                if(("ABSTAIN_SET_SUPPORT".equals(status)||"SKIPPED_GAP".equals(status)||"DEADLINE_MISSED".equals(status))
-                        &&act==0)w.abstain(issue);
-                else w.reject(issue);
-                return;
-            }
-            long margin=com.ethk3.novaonepro.strategyv2.LiveShadowsR27.FREEZE_MARGIN_MS;
-            if((act!=0&&act!=1)||frozen<=0||deadline<=0||frozen>deadline-margin){w.reject(issue);return;}
-            if(hit==-1&&settled==0){w.waitFor(issue);return;}
-            if(draw==null||seen<=frozen||draw.openTime<=frozen||settled<seen
-                    ||!FormulaWindowR24.event(draw.getNumberAtPosition(pos),a,b,c,hit)){w.reject(issue);return;}
-            if(act==0){w.abstain(issue);return;}
-            w.settle(issue,hit==1,null,detail(pos,a,b,c,draw,hit));
-        }
     }
     private static String detail(int pos,int a,int b,int c,Models.Draw d,int hit){
         return "位 "+pos+" · "+a+" / "+b+" / "+c+" · 开 "+d.getNumberAtPosition(pos)+" · "+(hit==1?"中":"未中");

@@ -771,11 +771,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "12e78132d493b51f056496a12567cdca01b7987f05978ff0a46ffa16396053fe",
+      "after_sha256": "4e3b13e27dafc91fa6ec9a7493997c2eb56987ba7cc38c6556f8186494c4e18a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
       "reviewer": "Codex REV24"
     },
     {
@@ -4326,11 +4326,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad0f4cf67b8d514feed2fa552812bbe966a0dd834e3a61f0e700508dc045af47",
+      "after_sha256": "b4b5ae6fcf107e5b86699da744c7334016fefac591cd4999a91ddc6cb59dcef8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheCensusR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5804c19bef543fa80f8321155d5a98261c93f567c847ccf348081215442fc4c5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
       "reviewer": "Codex REV24"
     },
     {
@@ -6000,11 +6009,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "158758abea2f8d1070992128a04cc07a751f3b6e92c1b1eaebd289cbe5c135a2",
+      "after_sha256": "4c16052aadc7989bfc858ea5873f64cdf9cd73d921571fa1f9f5f9d13f80c691",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
       "reviewer": "Codex REV24"
     },
     {
@@ -7071,6 +7080,33 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f0c6ba327886e3680dd8ac5039fea26f9398875b86801551ee8456806bd21720",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankSourcesR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3f234143554f2513bbf070ee3a56d8ded4f02d9d01f3b076b4a3f9f5432d33c7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankedResultR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7a66b9283f3abd77b3a162d23dd797e4aad73ad8da786a10177c695e8f43b7b8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankingLedgerR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "065eb9790252f2423d5a9b6f516fdc6e5b031c8a3d00218238bc45ef8414f03f",
       "before_role": "",
       "before_sha256": "",
@@ -7332,12 +7368,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "8843d0328aac2fa27791ebde4b509802dbd66a4af079cc8d53ac599124578754",
+      "after_sha256": "6ea9caa72fa74393e9d202dc6987c835adbd455a9e6982e96e52f84b4695c2f1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportDataR27.java",
-      "rationale": "Include observation scopes in published summary candidates and suppress metric deltas when role, source, time window or watermark do not match.",
-      "reviewer": "STARCORE R34.2 B11 source review"
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7890,12 +7926,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "49e1596a0f35f5088879431e36020e1856363d8bb8dadad1ced42d9abd665997",
+      "after_sha256": "694354abdf33c1d1922d9207adba41f4756ffaaa61a5c734b42edc242c51161b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeReportR26.java",
-      "rationale": "Limit R26 preview cursor work before materialization, retain exact totals, stream the existing R26 JSON and R27 markdown, and propagate cancellation and per-section progress while generating the same report members.",
-      "reviewer": "STARCORE B12 report generation correction"
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7941,6 +7977,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaUnitPlanR34.java",
       "rationale": "Versioned durable 58-table retention installation and verification protocol from the sealed plan.",
       "reviewer": "R34 B01"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "79a4a02d21acbb1769b36b884c9b82b6bc00c8994542a2d0d51f994967eba49a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ScoreCohortR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8933,7 +8978,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "01d75a56a9f2b5ad72612816e18ee85e236888fc7a1ac227d745b32c35666ea4",
+  "current_controlled_roles_sha256": "e8239a6983c9113a8d318eccc786a326379ee1035140d06e00cf0cfdbd694d57",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13603,11 +13648,41 @@
       "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheCensusR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankSourcesR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankedResultR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankingLedgerR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ScoreCohortR24.java",
+      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0706c3e2e5756f78ee72e968d7020b7d44568791de38ee5d2392a76305cd2c18",
+  "reviewed_input_provenance_sha256": "69a55705ebfe560354a9ed8f6633b97d14ad1dc8bd744f910e5d97f9af886b0a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
