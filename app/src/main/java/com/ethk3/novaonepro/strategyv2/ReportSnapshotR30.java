@@ -159,6 +159,7 @@ public final class ReportSnapshotR30 {
             lifecycle.put("atomHeadReliabilityR24",lifecycleReadR31(()->AtomCalibrationR24.report(db),lifecyclePinnedRead));
             lifecycle.put("qualificationOriginalsR24",lifecycleReadR31(()->QualificationCaseR24.report(db),lifecyclePinnedRead));
             lifecycle.put("developmentDutiesR24",lifecycleReadR31(()->ResearchDutyR24.report(db),lifecyclePinnedRead));
+            lifecycle.put("matrixChainR24",lifecycleReadR31(()->com.ethk3.novaonepro.r952.MatrixChainR24.report(db),lifecyclePinnedRead));
             lifecycle.put("trainingWorkR24",lifecycleReadR31(()->com.ethk3.novaonepro.r952.TrainingEvidenceR24.report(db),lifecyclePinnedRead));
             lifecycle.put("legacyLearnerLineageR24",lifecycleReadR31(()->com.ethk3.novaonepro.r952.ArtifactLineageR24.read(db),lifecyclePinnedRead));
             lifecycle.put("replayKnowledgeR31",lifecycleReadR31(()->ReplayKnowledgeStoreR31.report(db),lifecyclePinnedRead));

@@ -2823,6 +2823,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "eb83fcb9fd96603cc50d04461ccf4c54641ccdad1e7fb896370479d5433bf0e3",
+      "before_role": "NUMERIC",
+      "before_sha256": "b62dd2201cc020ec28adaad281f468201568f3e1d378be588ecaf1e4a1c9e38f",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FeedbackMatrixRegistryR952.java",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b6891de9b14bb7e2ef8425db6163b5606e7f6430ba58c2ce2cd2e913113a3279",
       "before_role": "",
       "before_sha256": "",
@@ -2931,6 +2940,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "36f52815514d241495fafea9c9a78c2825f82d1cc338ee60a413581c487fa94b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixChainR24.java",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "838bb8882344082b55a5ad8bceb1d8b3adf293b540770e44ec2a4765682ac59b",
       "before_role": "NUMERIC",
       "before_sha256": "8c229b275824adb4268d87b82f695653a6ab839141e65997cbebabefc2952b70",
@@ -2985,11 +3003,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f24e75bcf0c9b2cd5eabff44bfb7639c629ab8ee34c424c86b2f3fa04ed4d338",
+      "after_sha256": "29c86035e8caecbf960fd63f15312705b06bafe27c76dbe14f15ec82ee147df1",
       "before_role": "NUMERIC",
       "before_sha256": "0c42044af5cc5b016171f90078cc5f6c6e3d7d1e29443c5f78b4436ca47221b0",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixProjectionCP12.java",
-      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -3021,11 +3039,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3f797e6739f71f9c62e623135ab6d27c0cd9888f558aabb387289fef3ee2c018",
+      "after_sha256": "6c5350f7d2b5f85572d310bc8a6daac1e43f11869493cb05ee7e1a72d4856791",
       "before_role": "NUMERIC",
       "before_sha256": "3776b6ed4a07a3baac1d4c794c30ea354130c8d7feba88935dbde16178d2d956",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSnapshotBusR952.java",
-      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -3174,20 +3192,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2c524a77ca4d6832543a49c0b93080557a070619599c8a8825513cfda82f3164",
+      "after_sha256": "d09103da46bdeaa219a9a1001aee220d5b171b5e185b9355745b2c78e9481d04",
       "before_role": "NUMERIC",
       "before_sha256": "69e393355dfd40b53e19ef4eb97f9c32773aa90473739c97a06681452a2c0ff2",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PITSnapshotContractR952.java",
-      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a4cc174f394e41edc6911ef3f04ceefd7706a30df17eae4a722db6811101d1c4",
+      "after_sha256": "4db96d01ff6945feb1bba413198c056e94d63491eaede5db67d9d14ac42a074e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
-      "rationale": "REV24 W06 Repair Android 3.32 request and post-retry authority and verify rolling publication through next canonical prediction",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -3228,11 +3246,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "27b4bc36de792890f48f64bf3eb9c37b243ef0030da87db3d51481e4ed3359dc",
+      "after_sha256": "31f8eaa8366e97d960ff235db3f72bcac916d4f3c2de25b36f45265d173990f2",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -4713,11 +4731,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c92f9cdad541234fecf977b2a673d255f56972b7bfd3e07d953ac5ee3e081286",
+      "after_sha256": "bc7cad89e861fd4163ada2be3355bb2b4811713f5b9b46298177fe000c4217e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -5406,11 +5424,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e81808d17fe40314194bccd3b805e34aae5abe4d94d992de5ee9e5650c2396de",
+      "after_sha256": "79349ca580408099a30c41d87f1505c553ab0215aa68ab28ce7e9487bbbee7d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/JsonR27.java",
-      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -5766,6 +5784,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a447fef220185ccf86cf572dc37572cb734f8d033d11c16779b70c2c5e3626b6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixEvidenceSU2R24.java",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2113eeb74f5d03e1a9c214a3244053fcf76e679e61278768f72e2a7ffb26d956",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixFreezeR24.java",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f0c00876e882076d7c3da0e97444f26376969651a1e3cec5d2bd7085d38b5d5a",
       "before_role": "",
       "before_sha256": "",
@@ -5775,11 +5811,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "13e8d95649a77b4af5f9432a73b3967bb1bc7b8e70e2a3e58bf64bfeadbdb5ea",
+      "after_sha256": "6ceb178a440e4c96ea5a70db9f4c30f19c5ec6302b4a57127639c123d74ca118",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryStoreR30.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -5793,21 +5829,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "127efbea6f8ec4eb528b6ea89062dd5dab20faebdf2eb9151123c1f7f3cdba63",
+      "after_sha256": "e40cfe81b9bc278693ae6d8c840c2145d7b487e5718ac6d05ffe3c6eb7e8180b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-038 select an actually elected F15 committee only on a finished campaign for the original matrix capture.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9f65cb6ff06f9639fc6025249ef87a3c4865f959ad4ae670ef022c4ae4de7a7a",
+      "after_sha256": "e16539072b94b89a1b078d4ef366e509c0f896292066cd2c609a2625e7920ed7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-038 match the original same-genome matrix at the recorded freeze time, stop before unsettled eligible actions, and count only actions covered by retained history.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6018,11 +6054,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f1c3145b8f042d4135ee8df39dfbd2b4d3f4d81998d1fd992d407da693605dcd",
+      "after_sha256": "589265654b5d32c73df37f4fb7551f764fd123a10a5c32f257c4a4d1517f2e6f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -6873,11 +6909,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f258dac89b6c2efb8616b2489bb65756fc07b856d1660d4411f8b2c27496837",
+      "after_sha256": "4c6b1ff21bbea6e44e4a65aeffc50e6e79f4d970e973cc47f4bcdf7995dede04",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -7107,11 +7143,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f822ccdc17c1054f962a195bffaedc5e78a336bea27a27366348d66f1b5d39a0",
+      "after_sha256": "b629e4c48ec009c033d4864ef6c8e03428c08c9a323d6026443d364474defaa7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -7314,11 +7350,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "475683be08bfbd574e305259df60ebf1417d686f9520e48e1ffa45a938fad1a0",
+      "after_sha256": "5c042ac9904d218f95ec0a4ef4efd104d8b7d38dc17ca87ade0a31e3ebddcac3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -7710,12 +7746,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e81c3779f69ffba61dbc579242bb9a06dd1bd8d8dfdecd3c867f0deea24bedb3",
+      "after_sha256": "e1869de2f645d1235745484d2052ded0a224b4f2695fd01af372a802b72c49f7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategySchemaSU2.java",
-      "rationale": "Require the certificate, alpha-look and canonical mainline binding tables before declaring an existing SU2 store ready.",
-      "reviewer": "R34 B12"
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8294,7 +8330,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c47b3ca2301caac115d3524a71f74509bfcac879e3fb411340a9cbcd03f3d60a",
+  "current_controlled_roles_sha256": "192a37bf4f8b8b057e3220dc61ad1bde618ca5d2b1bb6a7202a2eacab755e53d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12562,11 +12598,29 @@
       "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixChainR24.java",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixEvidenceSU2R24.java",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixFreezeR24.java",
+      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fe9bfe1e2b5808e14f5c8f937056ece37b1daafe9f7223661692f6710319c3ea",
+  "reviewed_input_provenance_sha256": "8700aacf27f13c98ac8c1fe6cfb2af85a7d8675b9d4f42fbc8a0e84edd6ea811",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

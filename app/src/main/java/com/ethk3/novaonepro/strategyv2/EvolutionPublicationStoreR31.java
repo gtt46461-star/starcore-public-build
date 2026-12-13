@@ -109,7 +109,9 @@ public final class EvolutionPublicationStoreR31 {
             for(ResearchWriteQueueR27.Op op:operations){
                 if((scanned++&15)==0)CooperativeContinuationR26.poll();
                 long added=bindBytes(op);
-                if(current.ops.size()>=64||currentBytes+added>bindLimit){
+                // Keep speculative writes short even when many rows have tiny
+                // binds. A single legal wide row keeps its original hard budget.
+                if(!current.ops.isEmpty()&&(current.ops.size()>=16||currentBytes+added>Math.min(65536L,bindLimit))){
                     finishStage(result,current,currentBytes);
                     current=new ResearchWriteQueueR27.Batch();currentBytes=0;
                 }
@@ -121,7 +123,7 @@ public final class EvolutionPublicationStoreR31 {
         private void finishStage(List<ResearchWriteQueueR27.Batch> result,ResearchWriteQueueR27.Batch batch,long bytes){
             // Same measurement used by ImmutableBatch. The guarded batch is frozen and
             // hashed once in submit, with its real key, sequence and both guards installed.
-            if(batch.ops.isEmpty()||batch.ops.size()>64||bytes<0||bytes>bindLimit)throw new Capacity("STAGING_SLICE_TOO_LARGE");
+            if(batch.ops.isEmpty()||batch.ops.size()>16||bytes<0||bytes>bindLimit)throw new Capacity("STAGING_SLICE_TOO_LARGE");
             batch.guardBefore(db->{if(completeMatch(db)){currentTaskFence(db);return 0;}owned(db);CursorState now=CursorState.capture(db,loop);if(!sameCursor(now,old))throw new Stale();return 0;});
             batch.guardAfter(db->{try(Cursor c=db.rawQuery("SELECT owner_epoch,fence,payload_hash,state FROM r31_evolution_publication WHERE publication_id=?",new String[]{id})){if(!c.moveToFirst()||!owner.equals(c.getString(0))||fence!=c.getLong(1)||!payloadHash.equals(c.getString(2))||!("PREPARING".equals(c.getString(3))||"COMPLETE".equals(c.getString(3))&&completeMatch(db)))throw new Stale();}return 0;});result.add(batch);
         }
@@ -132,10 +134,14 @@ public final class EvolutionPublicationStoreR31 {
             if(completeMatch(read)){String restored=resolveSnapshot(read,SNAPSHOT_PREFIX+id);if(!snapshotHash.equals(StatsR27.sha256(restored)))throw new IllegalStateException("R31_EVOLUTION_COMPLETE_SNAPSHOT_MISMATCH");completeObserved=true;verified=true;return;}
             owned(read);
             try(Cursor c=read.rawQuery("SELECT op_seq,kind,chunk_mask,blob_mask"+ARG_COLUMNS+",key0,key1,key2,key3,row_hash FROM r31_evolution_op WHERE publication_id=? ORDER BY op_seq",new String[]{id})){
-                for(Row row:rows){if(!c.moveToNext()||c.getInt(0)!=row.sequence||c.getInt(1)!=row.kind||c.getLong(2)!=row.chunkMask||c.getLong(3)!=row.blobMask||!row.hash.equals(c.getString(28)))throw new IllegalStateException("R31_EVOLUTION_STAGE_ROW_CORRUPT");for(int i=0;i<20;i++)if(!cellEquals(c,4+i,i<row.args.length?row.args[i]:null))throw new IllegalStateException("R31_EVOLUTION_STAGE_BIND_CORRUPT");for(int i=0;i<4;i++)if(!cellEquals(c,24+i,row.keys[i]))throw new IllegalStateException("R31_EVOLUTION_STAGE_KEY_CORRUPT");}if(c.moveToNext())throw new IllegalStateException("R31_EVOLUTION_EXTRA_STAGE_ROWS");}
+                for(Row row:rows){
+                    if((row.sequence&7)==0)CooperativeContinuationR26.poll();
+                    if(!c.moveToNext()||c.getInt(0)!=row.sequence||c.getInt(1)!=row.kind||c.getLong(2)!=row.chunkMask||c.getLong(3)!=row.blobMask||!row.hash.equals(c.getString(28)))throw new IllegalStateException("R31_EVOLUTION_STAGE_ROW_CORRUPT");for(int i=0;i<20;i++)if(!cellEquals(c,4+i,i<row.args.length?row.args[i]:null))throw new IllegalStateException("R31_EVOLUTION_STAGE_BIND_CORRUPT");for(int i=0;i<4;i++)if(!cellEquals(c,24+i,row.keys[i]))throw new IllegalStateException("R31_EVOLUTION_STAGE_KEY_CORRUPT");}if(c.moveToNext())throw new IllegalStateException("R31_EVOLUTION_EXTRA_STAGE_ROWS");}
             int index=0;try(Cursor c=read.rawQuery("SELECT op_seq,arg_index,chunk_seq,payload,chunk_hash FROM r31_evolution_value WHERE publication_id=? ORDER BY op_seq,arg_index,chunk_seq",new String[]{id})){
                 List<Value> ordered=new ArrayList<>(values);ordered.sort(Comparator.comparingInt((Value v)->v.sequence).thenComparingInt(v->v.argument).thenComparingInt(v->v.chunk));
-                while(c.moveToNext()){if(index>=ordered.size())throw new IllegalStateException("R31_EVOLUTION_EXTRA_VALUES");Value value=ordered.get(index++);byte[] bytes=c.getBlob(3);if(value.sequence!=c.getInt(0)||value.argument!=c.getInt(1)||value.chunk!=c.getInt(2)||!value.hash.equals(c.getString(4))||!value.hash.equals(StatsR27.sha256(bytes))||!Arrays.equals(value.bytes,bytes))throw new IllegalStateException("R31_EVOLUTION_VALUE_CORRUPT");}}
+                while(c.moveToNext()){
+                    if((index&7)==0)CooperativeContinuationR26.poll();
+                    if(index>=ordered.size())throw new IllegalStateException("R31_EVOLUTION_EXTRA_VALUES");Value value=ordered.get(index++);byte[] bytes=c.getBlob(3);if(value.sequence!=c.getInt(0)||value.argument!=c.getInt(1)||value.chunk!=c.getInt(2)||!value.hash.equals(c.getString(4))||!value.hash.equals(StatsR27.sha256(bytes))||!Arrays.equals(value.bytes,bytes))throw new IllegalStateException("R31_EVOLUTION_VALUE_CORRUPT");}}
             if(index!=values.size())throw new IllegalStateException("R31_EVOLUTION_MISSING_VALUES");verified=true;
         }
         public ResearchWriteQueueR27.Batch publicationBatch(){

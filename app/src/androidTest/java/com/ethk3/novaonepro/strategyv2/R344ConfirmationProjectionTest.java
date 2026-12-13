@@ -174,6 +174,12 @@ public final class R344ConfirmationProjectionTest {
         checks.equal(1L,android.database.DatabaseUtils.longForQuery(db,
                 "SELECT consumed_actions FROM su2_matrix_snapshot WHERE genome_key=? AND checkpoint_sequence=?",
                 new String[]{genome,Long.toString(snap.through)}),"one actual original action");
+        MatrixFreezeR24.Snapshot originalMatrix=MatrixFreezeR24.load(db,genome,snap.through);
+        checks.require(originalMatrix!=null,"F15 source and publication reopen");
+        Map<String,Object> verifiedAction=MatrixFreezeR24.readActions(db,originalMatrix);
+        checks.equal(1,verifiedAction.get("checkedActions"),"independent proof of one frozen F15 consumption");
+        checks.equal(true,verifiedAction.get("scanComplete"),"original F15 consumption checked");
+        checks.record("supportR24",verifiedAction);
         checks.record("source",source);checks.record("genome",genome);checks.record("publication",publication);
         checks.record("through",snap.through);checks.record("action",acted);checks.record("beforeSettlement",pending);
         long evaluated=android.database.DatabaseUtils.longForQuery(db,

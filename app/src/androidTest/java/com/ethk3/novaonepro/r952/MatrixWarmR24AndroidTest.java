@@ -109,6 +109,26 @@ public final class MatrixWarmR24AndroidTest {
         Runtime runtime=Runtime.getRuntime();
         return runtime.totalMemory()-runtime.freeMemory();
     }
+    @Test public void fixedWidthIdentityMatchesIndependentEncodingAcrossAllBoundaries()throws Exception{
+        List<Models.Draw> rows=new ArrayList<>();
+        for(int i=0;i<5000;i++){Models.Draw r=row(i);r.fetchTime=r.openTime+i*173L;rows.add(r);}
+        PITSnapshotContractR952 pit=pit(rows,5000);
+        java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+        java.io.DataOutputStream out=new java.io.DataOutputStream(bytes);
+        Set<Integer> boundaries=new HashSet<>(Arrays.asList(1,19,20,31,64,120,239,240,256,720,2880,4999,5000));
+        for(int i=0;i<5000;i++){
+            Models.Draw original=rows.get(4999-i),visible=pit.history.get(i);
+            assertEquals(original.issue,visible.issue);assertEquals(original.fetchTime,visible.fetchTime);
+            assertEquals(original.openTime,visible.openTime);assertArrayEquals(original.numbers,visible.numbers);
+            out.writeLong(Long.parseLong(original.issue));out.writeLong(original.openTime);out.writeLong(original.fetchTime);
+            for(int n:original.numbers)out.writeByte(n);
+            // Neither public Draw copy can change frozen bytes.
+            visible.numbers[0]=0;original.numbers[0]=0;
+            if(boundaries.contains(i+1))assertEquals(bytesHash(bytes.toByteArray()),pit.visiblePrefixR24(i+1,Long.MAX_VALUE));
+        }
+        assertThrows(MatrixWarmR24.Expired.class,()->pit.visiblePrefixR24(5000,0));
+        assertThrows(IllegalArgumentException.class,()->pit.visiblePrefixR24(5001,Long.MAX_VALUE));
+    }
     @Test public void maximumFiveThousandHistoryAndResourceBound(){
         MemoryBudgetCP4 budget=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget();
         budget.trimReusableR24();

@@ -10,33 +10,45 @@ import java.util.*;
 public final class PITSnapshotContractR952 {
     public final String targetIssue,snapshotHash,firstIssue,lastIssue;
     public final List<Models.Draw> history;
-    // Aliases of the immutable, bounded arrays behind the defensive List.
+    // One big-endian record per visible issue, owned by this immutable snapshot.
+    // Absolute reads do not share a mutable cursor across workers. Hash a slice
+    // directly rather than serializing and parsing the same issues for each matrix.
+    static final int RECORD_BYTES_R24=34;
     private final String[] matrixIssues;
-    private final long[] matrixOpens,matrixFetches;
-    private final byte[] matrixNumbers;
+    private final byte[] records;
+    private final java.nio.ByteBuffer clock;
     String issueAtR24(int i){return matrixIssues[i];}
-    long openAtR24(int i){return matrixOpens[i];}
-    int numberAtR24(int i,int position){return matrixNumbers[10*i+position-1];}
+    long openAtR24(int i){return clock.getLong(i*RECORD_BYTES_R24+8);}
+    int numberAtR24(int i,int position){return records[RECORD_BYTES_R24*i+24+position-1];}
     String visiblePrefixR24(int required,long end){
         if(required<1||required>matrixIssues.length||required>5000)throw new IllegalArgumentException("WAIT_MATRIX_HISTORY");
-        // Fixed-width newest-first records. A fetch correction changes reuse identity
-        // even though the old R958 recipe intentionally omits provider timestamps.
-        java.nio.ByteBuffer packed=java.nio.ByteBuffer.allocate(required*34);
-        for(int i=0;i<required;i++){
-            if((i&31)==0)MatrixWarmR24.check(end);
-            packed.putLong(Long.parseLong(matrixIssues[i])).putLong(matrixOpens[i]).putLong(matrixFetches[i])
-                    .put(matrixNumbers,i*10,10);
-        }
-        return MatrixProjectionCP12.bytesHash(packed.array());
+        MatrixWarmR24.check(end);
+        String digest=MatrixProjectionCP12.bytesHash(records,required*RECORD_BYTES_R24);
+        MatrixWarmR24.check(end);
+        return digest;
     }
     private PITSnapshotContractR952(String target,ArrayList<Models.Draw> rows,String hash) {
         targetIssue=target;snapshotHash=hash;
         firstIssue=rows.get(rows.size()-1).issue;lastIssue=rows.get(0).issue;
-        final int count=rows.size();final String[] issues=new String[count];final long[] opens=new long[count],fetches=new long[count];final byte[] numbers=new byte[count*10];
-        for(int i=0;i<count;i++){Models.Draw row=rows.get(i);issues[i]=row.issue;opens[i]=row.openTime;fetches[i]=row.fetchTime;for(int n=0;n<10;n++)numbers[i*10+n]=(byte)row.numbers[n];}
-        matrixIssues=issues;matrixOpens=opens;matrixFetches=fetches;matrixNumbers=numbers;
+        final int count=rows.size();
+        matrixIssues=new String[count];records=new byte[count*RECORD_BYTES_R24];
+        java.nio.ByteBuffer packed=java.nio.ByteBuffer.wrap(records);
+        for(int i=0;i<count;i++){
+            Models.Draw row=rows.get(i);
+            matrixIssues[i]=row.issue;
+            packed.putLong(Long.parseLong(row.issue)).putLong(row.openTime).putLong(row.fetchTime);
+            for(int n=0;n<10;n++)packed.put((byte)row.numbers[n]);
+        }
+        clock=packed.asReadOnlyBuffer();
         history=Collections.unmodifiableList(new AbstractList<Models.Draw>() {
-            public Models.Draw get(int i){if(i<0||i>=count)throw new IndexOutOfBoundsException();Models.Draw row=new Models.Draw();row.issue=issues[i];row.openTime=opens[i];row.fetchTime=fetches[i];row.sourceLine="";for(int n=0;n<10;n++)row.numbers[n]=numbers[i*10+n];return row;}
+            public Models.Draw get(int i){
+                if(i<0||i>=count)throw new IndexOutOfBoundsException();
+                Models.Draw row=new Models.Draw();
+                row.issue=matrixIssues[i];row.openTime=openAtR24(i);row.fetchTime=clock.getLong(i*RECORD_BYTES_R24+16);
+                row.sourceLine="";
+                for(int n=0;n<10;n++)row.numbers[n]=numberAtR24(i,n+1);
+                return row;
+            }
             public int size(){return count;}
         });
     }

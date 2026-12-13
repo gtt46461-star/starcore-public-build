@@ -17,7 +17,7 @@ public final class MatrixSnapshotBusR952 {
     }
     public static String publish(SQLiteDatabase db,String issue,String featureHash,String payloadHash){
         if(!TargetIssueResolver.isValid(issue)||featureHash==null||!featureHash.matches("[0-9a-f]{64}")||payloadHash==null||!payloadHash.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("R958_MATRIX_IDENTITY");
-        ResearchMigrationRegistryR952.ensure(db);String hash=V51ChecksumEngine.sha256("MATRIX1|"+issue+'|'+featureHash+'|'+payloadHash);
+        ResearchMigrationRegistryR952.ensure(db);String hash=MatrixChainR24.snapshot(issue,featureHash,payloadHash);
         try(Cursor existing=db.rawQuery("SELECT snapshot_hash,feature_hash,payload_hash,state FROM r952_matrix_snapshot WHERE target_issue=?",new String[]{issue})){
             if(existing.moveToFirst()){
                 if(!hash.equals(existing.getString(0))||!featureHash.equals(existing.getString(1))||!payloadHash.equals(existing.getString(2))||!"PREDRAW_FROZEN".equals(existing.getString(3)))throw new IllegalStateException("R952_MATRIX_HASH_DRIFT");

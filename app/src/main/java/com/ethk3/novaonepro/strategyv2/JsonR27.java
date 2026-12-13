@@ -57,10 +57,20 @@ public final class JsonR27 {
 
     static Object parseCursorR24(String s){return parse(s,new int[]{0,0});}
     public static Object parse(String s){return parse(s,new int[]{0});}
-    private static Object parse(String s,int[] at) { Object v = value(s, at); ws(s, at); if (at[0] != s.length()) throw new IllegalArgumentException("R27_JSON_TRAILING"); return v; }
+    private static Object parse(String s,int[] at) {
+        if(s==null)throw new IllegalArgumentException("R27_JSON_MISSING");
+        try{
+            Object v=value(s,at,0);ws(s,at);
+            if(at[0]!=s.length())throw new IllegalArgumentException("R27_JSON_TRAILING");
+            return v;
+        }catch(StringIndexOutOfBoundsException truncated){
+            throw new IllegalArgumentException("R27_JSON_TRUNCATED",truncated);
+        }
+    }
 
     private static void ws(String s, int[] at) { while (at[0] < s.length() && Character.isWhitespace(s.charAt(at[0]))) at[0]++; }
-    private static Object value(String s, int[] at) {
+    private static Object value(String s, int[] at, int level) {
+        if(level>128)throw new IllegalArgumentException("R27_JSON_DEPTH");
         if(at.length>1&&at[0]>=at[1]){
             CooperativeContinuationR26.poll();at[1]=at[0]+2048;
         }
@@ -71,9 +81,12 @@ public final class JsonR27 {
             at[0]++; Map<String, Object> m = new TreeMap<>(); ws(s, at);
             if (s.charAt(at[0]) == '}') { at[0]++; return m; }
             while (true) {
-                ws(s, at); String k = (String) value(s, at); ws(s, at);
+                ws(s, at);
+                if(s.charAt(at[0])!='"')throw new IllegalArgumentException("R27_JSON_KEY");
+                String k=(String)value(s,at,level+1);ws(s,at);
+                if(m.containsKey(k))throw new IllegalArgumentException("R27_JSON_DUPLICATE_KEY");
                 if (s.charAt(at[0]++) != ':') throw new IllegalArgumentException("R27_JSON_COLON");
-                m.put(k, value(s, at)); ws(s, at);
+                m.put(k, value(s, at, level+1)); ws(s, at);
                 char d = s.charAt(at[0]++); if (d == '}') return m; if (d != ',') throw new IllegalArgumentException("R27_JSON_OBJECT");
             }
         }
@@ -81,7 +94,7 @@ public final class JsonR27 {
             at[0]++; List<Object> l = new ArrayList<>(); ws(s, at);
             if (s.charAt(at[0]) == ']') { at[0]++; return l; }
             while (true) {
-                l.add(value(s, at)); ws(s, at);
+                l.add(value(s, at, level+1)); ws(s, at);
                 char d = s.charAt(at[0]++); if (d == ']') return l; if (d != ',') throw new IllegalArgumentException("R27_JSON_ARRAY");
             }
         }

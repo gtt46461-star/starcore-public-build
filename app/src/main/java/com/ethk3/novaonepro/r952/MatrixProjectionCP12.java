@@ -283,7 +283,12 @@ public final class MatrixProjectionCP12 {
     private static Sample readSample(DataInputStream in)throws IOException{return new Sample(in.readLong(),in.readInt(),in.readUnsignedByte(),in.readUnsignedByte(),in.readUnsignedByte(),in.readUnsignedShort(),in.readUnsignedShort(),in.readDouble(),in.readDouble(),in.readDouble());}
     private static void writeText(DataOutputStream out,String text)throws IOException{byte[] b=text.getBytes(StandardCharsets.UTF_8);need(b.length<=256,"MATRIX_TEXT_BOUND");out.writeShort(b.length);out.write(b);}
     private static String readText(DataInputStream in)throws IOException{int n=in.readUnsignedShort();need(n<=256&&n<=in.available(),"MATRIX_TEXT_BOUND");byte[] b=new byte[n];in.readFully(b);String s=new String(b,StandardCharsets.UTF_8);need(Arrays.equals(b,s.getBytes(StandardCharsets.UTF_8)),"MATRIX_UTF8");return s;}
-    public static String bytesHash(byte[] bytes){try{byte[] h=MessageDigest.getInstance("SHA-256").digest(bytes);StringBuilder s=new StringBuilder(64);for(byte v:h){s.append(Character.forDigit((v>>>4)&15,16));s.append(Character.forDigit(v&15,16));}return s.toString();}catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);}}
+    public static String bytesHash(byte[] bytes){return bytesHash(bytes,bytes.length);}
+    static String bytesHash(byte[] bytes,int length){
+        if(length<0||length>bytes.length)throw new IllegalArgumentException("MATRIX_HASH_SLICE");
+        try{MessageDigest digest=MessageDigest.getInstance("SHA-256");
+            digest.update(bytes,0,length);
+            byte[] h=digest.digest();StringBuilder s=new StringBuilder(64);for(byte v:h){s.append(Character.forDigit((v>>>4)&15,16));s.append(Character.forDigit(v&15,16));}return s.toString();}catch(java.security.NoSuchAlgorithmException e){throw new AssertionError(e);}}
     public static String hash(String s){return bytesHash(s.getBytes(StandardCharsets.UTF_8));}
     private static boolean hashOk(String s){return s!=null&&s.matches("[0-9a-f]{64}");}
     private static void finite(double value){need(Double.isFinite(value),"NON_FINITE_MATRIX_STATISTIC");}

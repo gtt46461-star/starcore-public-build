@@ -60,6 +60,7 @@ public final class MatrixRegistryStoreR30 {
             consumers.put((String)e.getKey(),ReportResearchConsumptionR343.object(e.getValue()));
         consumerSource=Boolean.TRUE.equals(evidence.get("proposalScanCompleteR24"))&&Integer.valueOf(0).equals(evidence.get("consumedProposalSourcesPendingR24"))&&Boolean.TRUE.equals(evidence.get("complete"))&&"READ_OK".equals(evidence.get("status"));
         try(Cursor c=db.rawQuery("SELECT sum(consumed_actions),max(last_consumed_at),max(input_through_ordinal),max(available_at) FROM su2_matrix_snapshot",null)){if(c.moveToFirst()&&su2!=null){su2.put("consumedActions",c.isNull(0)?null:c.getLong(0));su2.put("lastConsumedAt",c.isNull(1)?null:c.getLong(1));su2.put("inputThroughOrdinal",c.isNull(2)?null:c.getLong(2));su2.put("availableAt",c.isNull(3)?null:c.getLong(3));}}catch(RuntimeException oldSchema){}
+        if(su2!=null&&MatrixFreezeR24.ready(db))su2.putAll(MatrixFreezeR24.inventory(db));
         ResearchHeadR24.Reader owner=new ResearchHeadR24.Reader(db);
         List<Object> rows=new ArrayList<>();long linked=0,recorded=0;
         for(MatrixRegistryR30.Definition d:MatrixRegistryR30.all()){
@@ -78,8 +79,11 @@ public final class MatrixRegistryStoreR30 {
             r.put("productionReceipt",receipt);r.put("typedSnapshotCount",typedCounts.getOrDefault(d.kind,0L));
             r.put("staticBindingStatus",links?"TRACEABLE":"UNVERIFIED_BINDINGS");r.put("runtimeSnapshotStatus",receipt==null?r.get("evidenceState"):receipt.get("status"));r.put("qualityStatus","UNKNOWN_NOT_VALIDATED");
             r.put("inputAvailable",receipt==null?null:!"BLOCKED_DEPENDENCY".equals(receipt.get("status")));r.put("retainedSnapshotPresent",n==null?null:n>0);
-            r.put("produced",d.namespace.equals("SU2")?r.get("retainedSnapshotPresent")
-                    :receipt==null?null:"PRODUCED".equals(receipt.get("statusR31")));Map<String,Object> used=consumers.get(d.kind);if(used!=null)r.putAll(used);Object actionUse=d.namespace.equals("SU2")&&su2!=null?su2.get("consumedActions"):null;Boolean consumed=null;if(used!=null&&((Number)used.get("exactChildReceipts")).longValue()>0)consumed=Boolean.TRUE;else if(actionUse instanceof Number)consumed=Boolean.valueOf(((Number)actionUse).longValue()>0);else if(d.namespace.equals("R930")&&consumerSource)consumed=Boolean.FALSE;r.put("consumed",consumed);r.put("consumptionReason",Boolean.TRUE.equals(consumed)?"ACTUAL_SOURCE_LINKED_ALGORITHM_RECEIPT":consumed==null?"EXACT_CONSUMPTION_SOURCE_UNAVAILABLE":"NO_EXACT_CHILD_CONSUMPTION_RECEIPT");r.put("effective",null);
+            Object activeSu2=r.get("currentValidProductsR24");
+            Boolean proved=activeSu2 instanceof Number&&((Number)activeSu2).longValue()>0?Boolean.TRUE
+                    :Boolean.TRUE.equals(r.get("matrixScopeCompleteR24"))?Boolean.FALSE:null;
+            r.put("produced",d.namespace.equals("SU2")?proved
+                    :receipt==null?null:"PRODUCED".equals(receipt.get("statusR31")));Map<String,Object> used=consumers.get(d.kind);if(used!=null)r.putAll(used);Object actionUse=d.namespace.equals("SU2")&&su2!=null?su2.get("currentConsumedActionsR24"):null;Boolean consumed=null;if(used!=null&&((Number)used.get("exactChildReceipts")).longValue()>0)consumed=Boolean.TRUE;else if(actionUse instanceof Number)consumed=Boolean.valueOf(((Number)actionUse).longValue()>0);else if(d.namespace.equals("R930")&&consumerSource)consumed=Boolean.FALSE;r.put("consumed",consumed);r.put("consumptionReason",Boolean.TRUE.equals(consumed)?"ACTUAL_SOURCE_LINKED_ALGORITHM_RECEIPT":consumed==null?"EXACT_CONSUMPTION_SOURCE_UNAVAILABLE":"NO_EXACT_CHILD_CONSUMPTION_RECEIPT");r.put("effective",null);
             if(receipt!=null&&receipt.get("reason")!=null)r.put("notProducedReason",receipt.get("reason"));
             if(n!=null&&n>0)recorded++;rows.add(r);
         }

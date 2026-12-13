@@ -17,7 +17,7 @@ public final class FeedbackMatrixRegistryR952 {
         try(Cursor c=db.rawQuery("SELECT snapshot_hash,feature_hash,payload_hash,state,created_at FROM r952_matrix_snapshot WHERE target_issue=?",new String[]{issue})){
             if(!c.moveToFirst())throw new IllegalStateException("R958_FEEDBACK_PREDRAW_MISSING");
             snapshot=c.getString(0);frozen=c.getLong(4);
-            if(!"PREDRAW_FROZEN".equals(c.getString(3))||!snapshot.equals(V51ChecksumEngine.sha256("MATRIX1|"+issue+'|'+c.getString(1)+'|'+c.getString(2))))throw new IllegalStateException("R958_FEEDBACK_FROZEN_PAYLOAD_DRIFT");
+            if(!"PREDRAW_FROZEN".equals(c.getString(3))||!MatrixChainR24.snapshot(issue,c.getString(1),c.getString(2)).equals(snapshot))throw new IllegalStateException("R958_FEEDBACK_FROZEN_PAYLOAD_DRIFT");
         }
         long completed;
         try(Cursor c=db.rawQuery("SELECT settlement_hash,completed_at,status FROM "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" WHERE target_issue=?",new String[]{issue})){
@@ -35,8 +35,11 @@ public final class FeedbackMatrixRegistryR952 {
         String hash=V51ChecksumEngine.sha256("R958_MATRIX_FEEDBACK_V2|"+snapshot+'|'+label+'|'+next);
         db.execSQL("INSERT OR IGNORE INTO r952_matrix_feedback(target_issue,snapshot_hash,settlement_hash,label_hash,effective_from_issue,actual_numbers,feedback_hash,frozen_at,completed_at) VALUES(?,?,?,?,?,?,?,?,?)",
                 new Object[]{issue,snapshot,settlementHash,label,next,numbers.toString(),hash,frozen,completed});
-        try(Cursor c=db.rawQuery("SELECT feedback_hash,completed_at FROM r952_matrix_feedback WHERE target_issue=?",new String[]{issue})){
-            if(!c.moveToFirst()||!hash.equals(c.getString(0))||completed!=c.getLong(1))throw new IllegalStateException("R958_FEEDBACK_REPLAY_DRIFT");
+        try(Cursor c=db.rawQuery("SELECT feedback_hash,completed_at,settlement_hash,actual_numbers,frozen_at,snapshot_hash,label_hash,effective_from_issue FROM r952_matrix_feedback WHERE target_issue=?",new String[]{issue})){
+            if(!c.moveToFirst()||!hash.equals(c.getString(0))||completed!=c.getLong(1)
+                    ||!settlementHash.equals(c.getString(2))||!numbers.toString().equals(c.getString(3))
+                    ||frozen!=c.getLong(4)||!snapshot.equals(c.getString(5))||!label.equals(c.getString(6))
+                    ||!next.equals(c.getString(7))||c.moveToNext())throw new IllegalStateException("R958_FEEDBACK_REPLAY_DRIFT");
         }
         return hash;
     }

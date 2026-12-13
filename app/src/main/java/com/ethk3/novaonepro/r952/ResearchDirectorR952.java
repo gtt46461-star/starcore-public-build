@@ -151,7 +151,17 @@ public final class ResearchDirectorR952 {
                     continue;
                 }
                 if(position<1||position>10||actual<1||actual>10)throw new IllegalStateException("R24_POST_INVALID_LOCATION");
-                if(job!=null)PostQueueR24.checkFrozen(db,draw.issue,id,draw.openTime,completedAt);
+                if(job!=null||ResearchEvaluationRunR967.ROLE.equals(c.getString(7))){
+                    try{
+                        PostQueueR24.checkFrozen(db,draw.issue,id,draw.openTime,completedAt);
+                    }catch(PostQueueR24.InvalidFreeze invalid){
+                        if(job!=null)throw invalid; // isolated queue owns retry and diagnosis
+                        db.execSQL("UPDATE r952_candidate_predraw SET proof_error=? WHERE target_issue=? AND candidate_id=? AND settled=0",
+                                new Object[]{invalid.getMessage(),draw.issue,id});
+                        funnel(db,draw.issue,id,"PROOF_REJECTED",c.getString(3),invalid.getMessage());
+                        continue;
+                    }
+                }
                 int hit=(mask&(1<<(actual-1)))!=0?1:0;
                 String label=V51ChecksumEngine.sha256("R958_LABEL|"+draw.issue+'|'+id+'|'+mask+'|'+position+'|'+actual+'|'+settlementHash+'|'+c.getString(3));
                 db.execSQL("UPDATE r952_candidate_predraw SET settled=1,actual_number=?,hit=?,settlement_hash=?,label_hash=? WHERE target_issue=? AND candidate_id=? AND settled=0",
@@ -257,6 +267,7 @@ public final class ResearchDirectorR952 {
                 throw new IllegalStateException("R952_TRAIN_LABEL_NOT_STRICT");
             String role=label.getString(6);
             if(ResearchEvaluationRunR967.ROLE.equals(role)){
+                MatrixChainR24.requireTraining(db,e.targetIssue,e.candidateId,e.deliveryHash);
                 ResearchEvaluationRunR967.verifyInput(db,e.candidateId,e.targetIssue,label.getString(5),label.getString(10));
             }else if(ONLINE.equals(role)){
                 // Historical rows are not silently upgraded into the new disjoint stream.

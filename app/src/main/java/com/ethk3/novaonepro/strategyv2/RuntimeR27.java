@@ -234,6 +234,10 @@ public final class RuntimeR27 implements AutoCloseable {
                 :b.prepareR31(op,commitKey,claim.task,claim.owner,claim.fence,inputHash,sequence,operatorVersion);
         final byte[] preparedIdentity=prepared.payloadHash.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         CommitEnvelopeR30R1 envelope=new CommitEnvelopeR30R1(commitKey,claim.fence,0,preparedIdentity);
+        // Immutable, no writer or service slot yet. Never start a large
+        // transaction at the very end of a computation turn.
+        if(CooperativeContinuationR26.installed()&&op.startsWith("EVOLUTION_STAGING_"))
+            CooperativeContinuationR26.yieldPreparedWrite();
         for(;;){
             if(w.cancelled()||Thread.currentThread().isInterrupted())throw new InterruptedException("R27_CANCELLED");
             CommitEnvelopeR30R1.Outcome outcome=envelope.attempt((id,fence,revision,state)->
@@ -616,6 +620,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 for(ResearchWriteQueueR27.Batch stage:publication.stagingBatches()){
                     submit(w,"EVOLUTION_STAGING_"+stepBefore+"_"+publicationSlice,stage,false,publication.id+"|slice="+publicationSlice);
                     publicationSlice++;
+                    CooperativeContinuationR26.poll();
                 }
                 publication.verifyPrepared(w.ro); // Hash/codec verification stays outside the writer.
                 submit(w,"EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[stepBefore],publication.publicationBatch(),false,publication.id);

@@ -79,14 +79,29 @@ public final class ResearchOriginalR335 {
     private static ResearchOriginalR335 read(SQLiteDatabase db,String run,String commit,CancellationSignal cancel,boolean current) {
         if(commit==null||!commit.matches("[0-9a-f]{40}"))throw new IllegalStateException("RESEARCH_ORIGINAL_COMMIT");
         if(cancel!=null) cancel.throwIfCanceled();
-        String sql="SELECT CAST(summary_json AS BLOB) FROM r30r1_analysis_run WHERE run_id=? AND source_commit=? AND status='COMMITTED'";
+        String predicate=" FROM r30r1_analysis_run WHERE run_id=? AND source_commit=? AND status='COMMITTED'";
+        // Most frames fit in one bounded scalar. This path needs no CursorWindow
+        // or shared file descriptor. Large originals still stream from SQLite.
+        String sql="SELECT CASE WHEN length(CAST(summary_json AS BLOB))<=131072 THEN summary_json END"+predicate;
+        try(SQLiteStatement statement=db.compileStatement(sql)){
+            statement.bindString(1,run);statement.bindString(2,commit);
+            String compact=statement.simpleQueryForString();
+            if(compact!=null){
+                try{return decode(new ByteArrayInputStream(compact.getBytes(StandardCharsets.UTF_8)),commit,cancel,current);}
+                catch(IOException malformed){throw new IllegalStateException("RESEARCH_ORIGINAL_READ_FAILED",malformed);}
+            }
+        }
+        sql="SELECT CAST(summary_json AS BLOB)"+predicate;
         try(SQLiteStatement statement=db.compileStatement(sql)) {
             statement.bindString(1,run);statement.bindString(2,commit);
             ParcelFileDescriptor descriptor=statement.simpleQueryForBlobFileDescriptor();
             if(descriptor==null) throw new IllegalStateException("MISSING_ORIGINAL_RESEARCH_SUMMARY");
+            return decode(new ParcelFileDescriptor.AutoCloseInputStream(descriptor),commit,cancel,current);
+        } catch(IOException failure) {throw new IllegalStateException("RESEARCH_ORIGINAL_READ_FAILED",failure);}
+    }
+    private static ResearchOriginalR335 decode(InputStream stream,String commit,CancellationSignal cancel,boolean current) throws IOException {
             MessageDigest full=digest();
-            try(JsonReader reader=new JsonReader(new InputStreamReader(new DigestInputStream(
-                    new ParcelFileDescriptor.AutoCloseInputStream(descriptor),full),StandardCharsets.UTF_8))) {
+            try(JsonReader reader=new JsonReader(new InputStreamReader(new DigestInputStream(stream,full),StandardCharsets.UTF_8))) {
                 ResearchOriginalR335 result=new ResearchOriginalR335();
                 reader.beginObject();
                 while(reader.hasNext()) {
@@ -116,6 +131,5 @@ public final class ResearchOriginalR335 {
                     throw new IllegalStateException("CURRENT_ORIGINAL_RESEARCH_SOURCE_REQUIRED");
                 return result;
             }
-        } catch(IOException failure) { throw new IllegalStateException("RESEARCH_ORIGINAL_READ_FAILED",failure); }
     }
 }

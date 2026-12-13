@@ -279,6 +279,9 @@ public final class PostQueueR24 {
             try(Cursor c=db.rawQuery("SELECT changes()",null)){return c.moveToFirst()&&c.getLong(0)==1;}
         },false));
     }
+    static final class InvalidFreeze extends IllegalStateException {
+        InvalidFreeze(String reason){super(reason);}
+    }
     static void checkFrozen(SQLiteDatabase db,String target,String id,long open,long completed){
         try(Cursor c=db.rawQuery("SELECT p.captured_at,p.snapshot_hash,p.frozen_features,p.input_hash,p.structure_hash,p.model_hash,"
                 +"p.prediction_mask,p.evidence_role,m.created_at,m.feature_hash,m.snapshot_hash,c.world_output_hash,c.receipt_hash,"
@@ -291,14 +294,14 @@ public final class PostQueueR24 {
                 +" WHERE p.target_issue=? AND p.candidate_id=?",new String[]{target,id})){
             if(!c.moveToFirst()||c.getLong(0)<=0||c.getLong(8)<=0||c.getLong(8)>c.getLong(0)
                     ||c.getLong(0)>=open||c.getLong(0)>=c.getLong(13)||c.getLong(13)>completed
-                    ||!V51ChecksumEngine.sha256("MATRIX1|"+target+'|'+c.getString(9)+'|'+c.getString(1)).equals(c.getString(10))
+                    ||!MatrixChainR24.snapshot(target,c.getString(9),c.getString(1)).equals(c.getString(10))
                     ||!V51ChecksumEngine.sha256("R958_INPUT|"+c.getString(2)+'|'+c.getString(1)).equals(c.getString(3)))
-                throw new IllegalStateException("R24_POST_PREDRAW_PROOF");
+                throw new InvalidFreeze("R24_POST_PREDRAW_PROOF");
             if(ResearchEvaluationRunR967.ROLE.equals(c.getString(7))){
                 String proof=V51ChecksumEngine.sha256("R974_COMPUTATION|"+target+'|'+id+'|'+c.getString(4)+'|'+c.getString(5)
                         +'|'+c.getString(3)+'|'+c.getString(11)+'|'+c.getInt(6));
-                if(!proof.equals(c.getString(12))||c.getLong(14)<c.getLong(0)||c.getLong(14)>=open)
-                    throw new IllegalStateException("R24_POST_COMPUTATION_PROOF");
+                if(!proof.equals(c.getString(12))||c.getLong(14)<c.getLong(0)||c.getLong(14)>=open||c.getLong(14)>=c.getLong(13))
+                    throw new InvalidFreeze("R24_POST_COMPUTATION_PROOF");
                 ResearchEvaluationRunR967.verifyRecordedInput(db,id,target,c.getString(3),c.getString(5));
             }
         }
