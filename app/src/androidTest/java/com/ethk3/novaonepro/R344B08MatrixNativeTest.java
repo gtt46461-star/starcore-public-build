@@ -328,7 +328,10 @@ public final class R344B08MatrixNativeTest {
     }
 
     @Test public void appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep() throws Exception {
-        Field173NativeEvidence.run((app,checks)->{
+        Field173NativeEvidence.run(R344B08MatrixNativeTest::verifyFamilyUsageR24);
+    }
+
+    public static void verifyFamilyUsageR24(android.content.Context app,Field173NativeEvidence.Checks checks)throws Exception {
             DbStore store=new DbStore(app);
             try {
                 Field173NativeEvidence.prepareResearchSchema(store);
@@ -348,7 +351,7 @@ public final class R344B08MatrixNativeTest {
                 ResearchWriteQueueR27 queue=new ResearchWriteQueueR27(store);
                 ResearchWriteQueueR27.Batch pin=new ResearchWriteQueueR27.Batch();
                 ResearchInputPinR30R1.append(pin,data,revision,System.currentTimeMillis());
-                assertTrue(queue.submit("RESEARCH_INPUT_PIN",pin,()->false));
+                assertTrue(com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.writeR24(store,queue,"RESEARCH_INPUT_PIN",pin));
                 EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
                 cfg.births=48;cfg.minPerFamily=1;cfg.i00PerGeneration=1;cfg.populationCap=8;
                 try(FeatureCacheR27 cache=new FeatureCacheR27(data);
@@ -367,15 +370,15 @@ public final class R344B08MatrixNativeTest {
                         parents.add(p);
                         original.policy(p,"ENGINEERING_REPLAY_INPUT","paired behavioral opportunity",0,data.datasetHash);
                     }
-                    assertTrue(queue.submit("EVOLUTION_STEP",original.batch,()->false));
+                    assertTrue(com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.writeR24(store,queue,"EVOLUTION_STEP",original.batch));
                     Map<String,Object> development=ResearchObservatoryR30R1.compute("R12",loop.context(),parents,revision);
-                    assertTrue(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R12","FUSION_COMPLEMENTARITY",
-                            loop.context(),revision,development,0,System.currentTimeMillis()),()->false));
+                    assertTrue(com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.writeR24(store,queue,"RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R12","FUSION_COMPLEMENTARITY",
+                            loop.context(),revision,development,0,System.currentTimeMillis())));
                     Map<String,Object> frame=ResearchObservatoryR30R1.compute("R08",loop.context(),parents,revision);
-                    assertTrue(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R08","BEHAVIOR_DIVERSITY",
-                            loop.context(),revision,frame,0,System.currentTimeMillis()),()->false));
+                    assertTrue(com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.writeR24(store,queue,"RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product("R08","BEHAVIOR_DIVERSITY",
+                            loop.context(),revision,frame,0,System.currentTimeMillis())));
                     com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.seedExpertComparisons(
-                            db,loop.context(),revision,queue,checks);
+                            store,db,loop.context(),revision,queue,checks);
                     ResearchContextR30R1 source=ResearchContextR30R1.read(db,loop.context());
                     checks.require(source.mechanismCreditR335("I09")==2,"distinct R08 signatures and independent SELECT rescue pairs");
                     java.lang.reflect.Field context=EvolutionLoopR27.class.getDeclaredField("researchContext");
@@ -394,9 +397,11 @@ public final class R344B08MatrixNativeTest {
                         long now=System.currentTimeMillis();
                         if(current==2)stage.invoke(loop,sink.batch,now);
                         if(current==3)admit.invoke(loop,sink.batch,now);
+                        if(current==4)com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.completedR24(loop,sink,db);
                         sink.batch.add("INSERT OR REPLACE INTO r27_evolution_cursor VALUES(?,?,?,?,?,?,?)",RuntimeR27.LOOP,
                                 loop.generation,loop.step,data.datasetHash,loop.rng.state,loop.snapshot(),now);
-                        assertTrue(queue.submit("EVOLUTION_STEP",sink.batch,()->false));
+                        assertTrue(com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.writeR24(store,queue,"EVOLUTION_STEP",
+                                com.ethk3.novaonepro.strategyv2.R344ConfirmationProjectionTest.preparedR24(sink,db)));
                     }
                     String sql="SELECT m.payload_json,a.applied_json,a.before_hash,a.after_hash,a.source_run,a.role "
                             +"FROM r30r1_research_measure m JOIN r33_research_applied a ON a.source_run=m.run_id "
@@ -441,7 +446,6 @@ public final class R344B08MatrixNativeTest {
                 }
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",data.datasetHash,"original bounded family allocation and invocation");
             } finally {store.close();}
-        });
     }
 
     @Test public void trainedTenPositionSessionReopensItsOwnModelAndSurfaces() throws Exception {

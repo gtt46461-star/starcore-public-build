@@ -20,26 +20,64 @@ public final class R344ConfirmationProjectionTest {
     private static final String PARENT = StatsR27.sha256("R11 parent");
     private static final String CHILD = StatsR27.sha256("R11 child");
 
-    public static void seedExpertComparisons(SQLiteDatabase db,EvalContextR27 eval,long revision,
+    public static ResearchWriteQueueR27.Batch preparedR24(StoreR27.EvolutionSink sink,SQLiteDatabase db){
+        return sink.preparedRowsR24(db);
+    }
+    public static void completedR24(EvolutionLoopR27 loop,StoreR27.EvolutionSink sink,SQLiteDatabase db){
+        loop.commitActualTrainingR24(sink.batch,db);
+    }
+    // A false return is a yielded or rolled back attempt. Keep the exact
+    // immutable inputs while servicing the existing health queue between attempts.
+    public static boolean writeR24(DbStore store,ResearchWriteQueueR27 queue,String kind,ResearchWriteQueueR27.Batch batch){
+        long stop=System.nanoTime()+30_000_000_000L;
+        do{
+            R344B05CheckpointNativeTest.drainWriter(store);
+            if(queue.submit(kind,batch,Thread.currentThread()::isInterrupted))return true;
+            if(Thread.currentThread().isInterrupted())return false;
+        }while(System.nanoTime()<stop);
+        return false;
+    }
+    public static void seedExpertComparisons(DbStore store,SQLiteDatabase db,EvalContextR27 eval,long revision,
             ResearchWriteQueueR27 queue,Field173NativeEvidence.Checks checks)throws Exception {
         PolicyAstR27.Node freq=PolicyAstR27.leaf("freq",1,32);
         PolicySpecR27 parent=expertPolicy(PolicyAstR27.op("sub",freq,freq));
-        PolicySpecR27 better=expertPolicy(freq);
-        PolicySpecR27 worse=expertPolicy(PolicyAstR27.op("neg",freq));
+        int generation=7;
         StoreR27.EvolutionSink records=new StoreR27.EvolutionSink(RuntimeR27.LOOP,eval.data.issues[0]);
-        for(PolicySpecR27 spec:new PolicySpecR27[]{parent,better,worse})
-            records.policy(spec,"ENGINEERING_REPLAY_INPUT","bounded SELECT comparison",0,eval.data.datasetHash);
-        for(PolicySpecR27 child:new PolicySpecR27[]{better,worse}){
-            String expert=child==better?"E03":"E04";
-            records.lineage(child.policyHash(),parent.policyHash(),"PARENT","ENGINEERING_VARIANT",0);
-            records.expert(new ExpertProposalsR27.Proposal(expert,"KNOWN_FREQUENCY","held-out comparison",
-                    child.ast.toString(),"frequency","no supported loss interval",child),0);
+        records.policy(parent,"ENGINEERING_REPLAY_INPUT","bounded SELECT comparison",0,eval.data.datasetHash);
+        EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+        cfg.births=1;cfg.minPerFamily=0;cfg.expertShare=0;cfg.i00PerGeneration=0;
+        try(FeatureCacheR27 cache=new FeatureCacheR27(eval.data);EvolutionLoopR27 fixture=new EvolutionLoopR27(
+                cfg,cache,records,System::currentTimeMillis)){
+            fixture.generation=generation;fixture.step();fixture.step();
+            Map<String,String> tickets=new LinkedHashMap<>();
+            for(String expert:new String[]{"E03","E04"}){
+                PolicySpecR27 child=parent.withAst(expert.equals("E03")?freq:PolicyAstR27.op("neg",freq),
+                        IdeaFamilyR27.meta("EXPERT:"+expert,"EXPERT_PROPOSAL",generation,344037,"controlled",parent.policyHash()));
+                ExpertProposalsR27.Proposal offer=new ExpertProposalsR27.Proposal(expert,"KNOWN_FREQUENCY",
+                        "held-out comparison",child.ast.toString(),"frequency","no supported loss interval",child);
+                String ticket=ExpertTraceR24.issue(offer,eval.data.datasetHash,generation,tickets.size(),0,null);
+                records.expert(offer,generation);tickets.put(child.policyHash(),ticket);
+                fixture.addPendingForTest(child);
+            }
+            checks.require(writeR24(store,queue,"B08_ORIGINAL_EXPERT_INPUTS",records.batch),"expert input persisted using existing owners");
+            checks.require(ResearchObservatoryR30R1.points(ResearchObservatoryR30R1.stored("R09",eval,db,null)).isEmpty(),
+                    "unadmitted prescriptions cannot influence expert weights");
+            StoreR27.EvolutionSink gate=new StoreR27.EvolutionSink(RuntimeR27.LOOP,eval.data.issues[0]);
+            fixture.setSink(gate);fixture.revalidateResearchAdmissions(db);fixture.step();
+            for(Map.Entry<String,String> item:tickets.entrySet()){
+                String outcome=fixture.pendingState(item.getKey());
+                checks.equal("BORN",outcome,"original gate");
+                ExpertTraceR24.gate(gate.batch,item.getValue(),eval.data.datasetHash,generation,item.getKey(),outcome,
+                        "controlled SELECT comparison",System.currentTimeMillis());
+            }
+            fixture.commitResearchAdmissions(gate.batch,System.currentTimeMillis());
+            checks.require(writeR24(store,queue,"EVOLUTION_STEP",gate.preparedRowsR24(db)),"actual expert births");
         }
-        checks.require(queue.submit("B08_ORIGINAL_EXPERT_INPUTS",records.batch,()->false),"expert input persisted using existing owners");
         Map<String,Object> frame=ResearchObservatoryR30R1.stored("R09",eval,db,null);
         Map<String,Object> direction=new LinkedHashMap<>();
         for(Object value:ResearchObservatoryR30R1.points(frame)){
             Map<?,?> point=(Map<?,?>)value;
+            checks.require(Boolean.TRUE.equals(point.get("gateVerifiedR24")),"current original gate proof required");
             direction.put((String)point.get("expert"),point);
         }
         checks.equal(2,direction.size(),"paired SELECT read both original expert inputs");
@@ -47,8 +85,8 @@ public final class R344ConfirmationProjectionTest {
                 &&((Number)((Map<?,?>)direction.get("E04")).get("upper")).doubleValue()<0,"measured improvements have opposite directions");
         checks.record("expertComparisons",direction);
         String measure=ResearchMeasureKindR31.EXPERT_EXECUTABLE_CREDIT.name();
-        checks.require(queue.submit("RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product(
-                "R09",measure,eval,revision,frame,0,System.currentTimeMillis()),()->false),"expert projection committed with original measure");
+        checks.require(writeR24(store,queue,"RESEARCH_OBSERVATORY",ResearchObservatoryR30R1.product(
+                "R09",measure,eval,revision,frame,0,System.currentTimeMillis())),"expert projection committed with original measure");
     }
 
     private static PolicySpecR27 expertPolicy(PolicyAstR27.Node node){

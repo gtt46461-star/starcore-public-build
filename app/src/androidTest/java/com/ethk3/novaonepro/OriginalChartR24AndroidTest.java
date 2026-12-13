@@ -58,6 +58,31 @@ public class OriginalChartR24AndroidTest {
         else runner.runOnMainSync(render);
         if(problem.get()!=null)throw new AssertionError(panel.title,problem.get());
     }
+    @Test public void actualPairedStudiesCanBeSelectedAfterCommit()throws Exception{
+        Set<String> requested=new LinkedHashSet<>(Arrays.asList("R01","R02","R05","R06","R07","R08","R10","R12","R15"));
+        for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL){
+            if(!requested.remove(spec.id))continue;
+            try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+                System.out.println("R24_PAIRED_CHART "+spec.id);
+                StudyPageR24Fixture.build(db,spec);
+                db.execSQL("PRAGMA query_only=ON");
+                Panel panel=new ResearchWorkbenchRepositoryR30R1.Page(db,spec.group).read(spec,null);
+                assertTrue(panel.title+" "+panel.status+" "+panel.note,panel.canDraw());
+                assertFalse(panel.points.isEmpty());
+                if("R05".equals(spec.id)){
+                    assertTrue(panel.note,panel.note.contains("核实训练 1"));
+                    assertTrue(panel.edges.size()>=3);assertTrue(panel.points.size()>=4);
+                }
+                if("R07".equals(spec.id))assertTrue(panel.note,panel.note.contains("暂无已核对的出生记录"));
+                if("R08".equals(spec.id)){
+                    assertEquals(2,panel.points.size());assertEquals(1,panel.edges.size());
+                    assertTrue(panel.note,panel.note.contains("暂无对应的子代训练回执"));
+                }
+                draw(panel);
+            }
+        }
+        assertTrue(requested.toString(),requested.isEmpty());
+    }
     @Test public void signedExpertPairsCalibrationServiceAndRemovalAreReadable()throws Exception{
         for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL){
             if(!Arrays.asList("R09","R13","R16","R17").contains(spec.id))continue;
