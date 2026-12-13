@@ -12,8 +12,18 @@ public final class JsonR27 {
 
     public static String write(Object v) { StringBuilder b = new StringBuilder(); write(v, b); return b.toString(); }
 
+    // Opt-in only for private evolution cursors. SQL critical sections
+    // and callers holding unrelated locks retain the nonparking codec.
+    static String writeCursorR24(Object v){
+        StringBuilder out=new StringBuilder();
+        write(v,out,new int[]{0});return out.toString();
+    }
+    static void write(Object v,StringBuilder b){write(v,b,null);}
     @SuppressWarnings("unchecked")
-    static void write(Object v, StringBuilder b) {
+    private static void write(Object v, StringBuilder b,int[] checkpoint) {
+        if(checkpoint!=null&&b.length()>=checkpoint[0]){
+            CooperativeContinuationR26.poll();checkpoint[0]=b.length()+2048;
+        }
         if (v == null) b.append("null");
         else if (v instanceof String) str((String) v, b);
         else if (v instanceof Boolean) b.append(v);
@@ -21,14 +31,14 @@ public final class JsonR27 {
         else if (v instanceof Number) { double d = ((Number) v).doubleValue(); if (!Double.isFinite(d)) throw new IllegalArgumentException("R27_JSON_NONFINITE"); if (d == Math.rint(d) && Math.abs(d) < 1e15) b.append((long) d).append(".0"); else b.append(Double.toString(d)); }
         else if (v instanceof Map) {
             TreeMap<String, Object> m = new TreeMap<>((Map<String, Object>) v); b.append('{'); boolean first = true;
-            for (Map.Entry<String, Object> e : m.entrySet()) { if (!first) b.append(','); first = false; str(e.getKey(), b); b.append(':'); write(e.getValue(), b); }
+            for (Map.Entry<String, Object> e : m.entrySet()) { if (!first) b.append(','); first = false; str(e.getKey(), b); b.append(':'); write(e.getValue(), b,checkpoint); }
             b.append('}');
         } else if (v instanceof List) {
             b.append('['); boolean first = true;
-            for (Object o : (List<Object>) v) { if (!first) b.append(','); first = false; write(o, b); }
+            for (Object o : (List<Object>) v) { if (!first) b.append(','); first = false; write(o, b,checkpoint); }
             b.append(']');
-        } else if (v instanceof double[]) { List<Object> l = new ArrayList<>(); for (double d : (double[]) v) l.add(d); write(l, b); }
-        else if (v instanceof int[]) { List<Object> l = new ArrayList<>(); for (int d : (int[]) v) l.add(d); write(l, b); }
+        } else if (v instanceof double[]) { List<Object> l = new ArrayList<>(); for (double d : (double[]) v) l.add(d); write(l, b,checkpoint); }
+        else if (v instanceof int[]) { List<Object> l = new ArrayList<>(); for (int d : (int[]) v) l.add(d); write(l, b,checkpoint); }
         else throw new IllegalArgumentException("R27_JSON_TYPE:" + v.getClass());
     }
 
@@ -45,10 +55,15 @@ public final class JsonR27 {
         b.append('"');
     }
 
-    public static Object parse(String s) { int[] at = {0}; Object v = value(s, at); ws(s, at); if (at[0] != s.length()) throw new IllegalArgumentException("R27_JSON_TRAILING"); return v; }
+    static Object parseCursorR24(String s){return parse(s,new int[]{0,0});}
+    public static Object parse(String s){return parse(s,new int[]{0});}
+    private static Object parse(String s,int[] at) { Object v = value(s, at); ws(s, at); if (at[0] != s.length()) throw new IllegalArgumentException("R27_JSON_TRAILING"); return v; }
 
     private static void ws(String s, int[] at) { while (at[0] < s.length() && Character.isWhitespace(s.charAt(at[0]))) at[0]++; }
     private static Object value(String s, int[] at) {
+        if(at.length>1&&at[0]>=at[1]){
+            CooperativeContinuationR26.poll();at[1]=at[0]+2048;
+        }
         ws(s, at);
         if (at[0] >= s.length()) throw new IllegalArgumentException("R27_JSON_EOF");
         char c = s.charAt(at[0]);

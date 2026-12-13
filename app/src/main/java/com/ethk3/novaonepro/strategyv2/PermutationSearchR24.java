@@ -125,7 +125,7 @@ final class PermutationSearchR24 {
             earned=-1;
         }
     }
-    private static ReplayEvaluatorR27.Trace control(PolicySpecR27 s,EvalContextR27 c,EvolutionEvaluationR24 evaluations){
+    static ReplayEvaluatorR27.Trace control(PolicySpecR27 s,EvalContextR27 c,EvolutionEvaluationR24 evaluations){
         java.util.function.Supplier<EvolutionLoopR27.ReplayResultR31> evaluate=()->{
             double tau=c.temperature(s);
             return new EvolutionLoopR27.ReplayResultR31(tau,c.selectTrace(s,tau),0);
@@ -137,13 +137,45 @@ final class PermutationSearchR24 {
             if(tracks(p.spec)&&p.spec.policyHash().equals(m.get("policy")))return p;
         throw new IllegalStateException("R24_PERMUTATION_MISSING_TRIAL");
     }
-    private static boolean advantage(PolicyContrastR24 t,PolicyContrastR24 b,PolicyContrastR24.Pair pair){
+    static boolean advantage(PolicyContrastR24 t,PolicyContrastR24 b,PolicyContrastR24.Pair pair){
         // A prospective research budget preference only. No selection by ROI,
         // no adjustment of qualification or consumption of confirmation rows.
         return pair.valid>=200&&pair.common>=30&&pair.distinct>0&&pair.delta>0&&pair.gain>0
                 &&t.net>0&&t.available>0&&b.available>0&&t.logLoss/t.available<b.logLoss/b.available
                 &&(t.opportunities<PolicyContrastR24.WINDOW||t.blocks>0&&t.blocks==b.blocks
                         &&t.worst>=b.worst&&t.worst>=StatsR27.BASE);
+    }
+    static Map<String,Object> compare(EvalContextR27 c,EvolutionLoopR27.Pending p,
+                                      CreationBudgetR31 budget,EvolutionEvaluationR24 evaluations){
+        Map<String,Object> obs=new LinkedHashMap<>();
+        obs.put("state",p.state);obs.put("reason",p.reason);
+        boolean improved=false;
+        if("BORN".equals(p.state)){
+            check(p.trace!=null&&p.trace.position==p.spec.position);
+            PolicySpecR27 f=frequency(p.spec.position),i=strict(p.spec.position);
+            int limit=c.split.selectTo;
+            PolicyContrastR24 current=new PolicyContrastR24(p.trace,c);
+            obs.put("candidate",current.summary());
+            long cost=CreationBudgetR31.costUnits(f,limit)+CreationBudgetR31.costUnits(i,limit);
+            obs.put("controlCost",cost);
+            if(!budget.reserveComparisonR24(p.spec.meta.idea,cost)){
+                obs.put("comparison","CONTROL_DEFERRED");
+            }else{
+                ReplayEvaluatorR27.Trace ft=control(f,c,evaluations),it=control(i,c,evaluations);
+                PolicyContrastR24 freq=new PolicyContrastR24(ft,c),original=new PolicyContrastR24(it,c);
+                PolicyContrastR24.Pair a=new PolicyContrastR24.Pair(p.trace,ft,c);
+                PolicyContrastR24.Pair b=new PolicyContrastR24.Pair(p.trace,it,c);
+                obs.put("frequency",freq.summary());obs.put("strict",original.summary());
+                obs.put("vsFrequency",a.summary());obs.put("vsStrict",b.summary());
+                obs.put("strictComparable",b.common>=30&&b.valid>=200);
+                // A sparse strict control is inconclusive. It never counts
+                // as evidence of beating that control.
+                improved=advantage(current,freq,a)&&(b.common<30||b.valid<200||advantage(current,original,b));
+                obs.put("comparison",improved?"EXPLORATION_GAIN":"NO_RESEARCH_BONUS");
+            }
+        }else obs.put("comparison","NOT_REPLAYED");
+        obs.put("explore",improved);
+        return obs;
     }
     void measure(EvalContextR27 c,int generation,List<EvolutionLoopR27.Pending> proposals,
                  CreationBudgetR31 budget,EvolutionEvaluationR24 evaluations){
@@ -152,34 +184,7 @@ final class PermutationSearchR24 {
             check(c.data.datasetHash.equals(m.get("source"))&&number(m.get("generation"))==generation
                     &&number(m.get("from"))==c.split.selectFrom&&number(m.get("to"))==c.split.selectTo);
             EvolutionLoopR27.Pending p=child(proposals,m);
-            Map<String,Object> obs=new LinkedHashMap<>();
-            obs.put("state",p.state);obs.put("reason",p.reason);
-            boolean improved=false;
-            if("BORN".equals(p.state)){
-                check(p.trace!=null&&p.trace.position==p.spec.position);
-                PolicySpecR27 f=frequency(p.spec.position),i=strict(p.spec.position);
-                int limit=c.split.selectTo;
-                PolicyContrastR24 current=new PolicyContrastR24(p.trace,c);
-                obs.put("candidate",current.summary());
-                long cost=CreationBudgetR31.costUnits(f,limit)+CreationBudgetR31.costUnits(i,limit);
-                obs.put("controlCost",cost);
-                if(!budget.reserveComparisonR24(p.spec.meta.idea,cost)){
-                    obs.put("comparison","CONTROL_DEFERRED");
-                }else{
-                    ReplayEvaluatorR27.Trace ft=control(f,c,evaluations),it=control(i,c,evaluations);
-                    PolicyContrastR24 freq=new PolicyContrastR24(ft,c),original=new PolicyContrastR24(it,c);
-                    PolicyContrastR24.Pair a=new PolicyContrastR24.Pair(p.trace,ft,c);
-                    PolicyContrastR24.Pair b=new PolicyContrastR24.Pair(p.trace,it,c);
-                    obs.put("frequency",freq.summary());obs.put("strict",original.summary());
-                    obs.put("vsFrequency",a.summary());obs.put("vsStrict",b.summary());
-                    obs.put("strictComparable",b.common>=30&&b.valid>=200);
-                    // A sparse strict control is inconclusive. It never counts
-                    // as evidence of beating that control.
-                    improved=advantage(current,freq,a)&&(b.common<30||b.valid<200||advantage(current,original,b));
-                    obs.put("comparison",improved?"EXPLORATION_GAIN":"NO_RESEARCH_BONUS");
-                }
-            }else obs.put("comparison","NOT_REPLAYED");
-            obs.put("explore",improved);
+            Map<String,Object> obs=compare(c,p,budget,evaluations);
             m.put("observed",obs);m.put("receipt",sha(Arrays.asList(m.get("plan"),obs)));
         }
     }

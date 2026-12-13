@@ -4146,11 +4146,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "da11d70ab3e1e256edce5751f5227655193e05d0b4219977a8c52e463b50e214",
+      "after_sha256": "a5bd81ed069aec255919900226c1c394bb2b78bf3f730e0afba3131a2e43b762",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CooperativeContinuationR26.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
       "reviewer": "Codex REV24"
     },
     {
@@ -4479,11 +4479,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "668b8593d4de5e4e8d0782722542cd503fb41519a067e81b6c7e2a65b1b2ba29",
+      "after_sha256": "b68b47348926104450d5315b18d45f71eecf4d3e3f2d843dea71293454e29a63",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
       "reviewer": "Codex REV24"
     },
     {
@@ -5127,6 +5127,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "d7dacf032c059a122c1ea2118e8186e94a8f3bcc30ca7b9041afd0b85f72d154",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "c36484967de8c9c04ff7e8656c077733299aeb3d36c083cdd9e531000efbc35a",
       "before_role": "",
       "before_sha256": "",
@@ -5163,12 +5172,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "35fce88a64f2f5bc1a88f863d0d3cf632179943873b3500b9a54e3fd1101159a",
+      "after_sha256": "e81808d17fe40314194bccd3b805e34aae5abe4d94d992de5ee9e5650c2396de",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/JsonR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5910,11 +5919,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a2f7f6db98747395421d6c39df87e75196fe1d44133753b83841edd4b84c951",
+      "after_sha256": "3ef49ee93d5160f7beb7be9e4a7c2d4902d047c668eb8cc39d8e7cd9295508bb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationSearchR24.java",
-      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
       "reviewer": "Codex REV24"
     },
     {
@@ -7476,6 +7485,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "7c251fa5aff2f066f370948b843dff19f9c424ceb71048c7a6f3bf4efdcd8cf7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "2852989a866df7288c65a0e9425269c9ff4483a9f9b4233d48c531beb7dcb2d9",
       "before_role": "",
       "before_sha256": "",
@@ -7961,7 +7979,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "51c2bbfde92537e795921bc73e225b93ef7d267b0208b76b0a85f70c8e892fe1",
+  "current_controlled_roles_sha256": "d4db4803cbe68e091d2338db416dda03571cd8c77897e86773b827e78c920dda",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12061,11 +12079,23 @@
       "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
+      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "efb674da80a0b84b850530eba1d11b862a14e0cbb437147e50fffb41bddc5d17",
+  "reviewed_input_provenance_sha256": "aaf9caa0ff027264aec427dd9aa41f10d5cfdcd4738ebf41df7e94271ca364c3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -1,0 +1,413 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
+
+/**
+ * Point-in-time symbolic induction. A column is ten simultaneous answers
+ * to the same question. Centering within each row removes scale and any
+ * advantage from betting on more numbers. Only the first part of TRAIN
+ * may choose coordinates, operators, polarity, depth and temperature.
+ * A disjoint tail of TRAIN can veto the single frozen proposal. SELECT,
+ * confirmation, future results and chart caches are never inputs here.
+ */
+final class SymbolicInductionR24 {
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_1", OP="R24_INDUCED";
+    static final String ISLAND="I09";
+    static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
+    static final long SCRATCH=2L<<20;
+    static final String[] JOIN={"add","sub","mul","min","max"};
+    static final class Result {
+        final Map<String,Object> paper=new LinkedHashMap<>();
+        PolicySpecR27 proposal;
+        Result(){
+            paper.put("version",VERSION);paper.put("scope","TRAIN_ONLY");
+            paper.put("design","ROW_CONTRAST_SCORE_MDL_THEN_CHRONOLOGICAL_LOGLOSS_VETO");
+            paper.put("formal",false);
+        }
+        Result stop(String reason){paper.put("result",reason);return this;}
+    }
+    static long units(EvalContextR27 c,int terms){
+        // A conservative ceiling in AST-node rows. One page includes
+        // the full causal prefix for the input columns, all pair probes,
+        // forward extensions, and a final executable readback.
+        long joins=(MAX_BASE*(MAX_BASE-1)/2L+WIDTH*MAX_BASE*(terms-2))*JOIN.length;
+        return c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(terms+1L))
+                +MAX_ROWS*(joins+MAX_BASE+256);
+    }
+    static int[] sample(EvalContextR27 c){
+        int[] row=new int[MAX_ROWS];int n=0;
+        for(int i=c.split.trainTo-1;i>=c.split.trainFrom&&n<MAX_ROWS;i--){
+            if((i&63)==0)CooperativeContinuationR26.poll();
+            if(c.data.causal.label(i)&&!c.data.causal.placeholder(i)&&c.data.causal.consecutive(i,32))
+                row[MAX_ROWS-1-n++]=i;
+        }
+        return Arrays.copyOfRange(row,MAX_ROWS-n,MAX_ROWS);
+    }
+    static final class Column {
+        final Node expression;
+        final double[] values;
+        final long used;
+        final int count;
+        final boolean inverted;
+        final double score;
+        Column(Node expression,double[] values,long used,boolean inverted,double score){
+            this.expression=expression;this.values=values;this.used=used;this.inverted=inverted;
+            this.score=score;count=Long.bitCount(used);
+        }
+        Node oriented(){return inverted?op("neg",expression):expression;}
+    }
+    /**
+     * Learn a small positional transition matrix **from the fit rows**.
+     * The input for a target is chosen by deviation from the permutation
+     * null, with both depleted and enriched coordinates represented.
+     */
+    static final class Channels {
+        final int[][] counts=new int[3][10];
+        int informative(int lag,boolean depleted){
+            int best=0;
+            for(int j=1;j<10;j++)
+                if(depleted?counts[lag-1][j]<counts[lag-1][best]:counts[lag-1][j]>counts[lag-1][best])
+                    best=j;
+            return best+1;
+        }
+        Channels(EvalContextR27 c,int[] times,int fit,int position){
+            for(int i=0;i<fit;i++){
+                int t=times[i];int y=c.labels[t][position-1];
+                for(int l=1;l<=3;l++)for(int p=0;p<10;p++)
+                    if(c.data.draws[t-l][p]==y)counts[l-1][p]++;
+            }
+        }
+    }
+
+    static PolicySpecR27 executable(Node n,int target,int generation,long serial,String reason){
+        return new PolicySpecR27(n,target,PolicySpecR27.Rule.MARGIN,.04,0,1,true,0,0,
+                IdeaFamilyR27.meta(ISLAND,OP,generation,serial,reason));
+    }
+    private final EvalContextR27 ctx;
+    private final int[] row,y;
+    private final int fit,target,generation,limit,terms;
+    private final long serial;
+    private final Result result;
+    private final Map<String,Object> paper;
+    private final List<Column> bases=new ArrayList<>();
+    private final double[] work;
+    private final List<Column> layer=new ArrayList<>();
+    private int tested;
+    private final Set<String> discouraged;
+    private final List<Map<String,Object>> path=new ArrayList<>();
+    private SymbolicInductionR24(EvalContextR27 c,int[] rows,int t,int gen,long cursor,
+                                 int termLimit,int depth,Set<String> blocked,Result r){
+        ctx=c;row=rows;target=t;generation=gen;serial=cursor;discouraged=blocked;
+        terms=termLimit;limit=Math.min(BirthGateR27.MAX_DEPTH,depth);
+        result=r;paper=r.paper;
+        fit=rows.length*2/3;y=new int[rows.length];work=new double[rows.length*10];
+        for(int i=0;i<rows.length;i++)y[i]=c.labels[row[i]][target-1]-1;
+        paper.put("target",target);paper.put("cursor",serial);paper.put("generation",generation);
+        paper.put("trainRows",row.length);paper.put("fitRows",fit);
+        paper.put("fitStart",c.data.ordinals[row[0]]);paper.put("fitEnd",c.data.ordinals[row[fit-1]]);
+        paper.put("vetoStart",c.data.ordinals[row[fit]]);paper.put("vetoEnd",c.data.ordinals[row[row.length-1]]);
+        paper.put("rowsDigest",StatsR27.sha256(JsonR27.write(row)));
+        paper.put("maxInputs",terms);paper.put("maxDepth",limit);
+    }
+    static Result infer(EvalContextR27 c,int target,int generation,long serial,int terms,
+                        int depth,Set<String> discouraged,CreationBudgetR31 budget){
+        return infer(c,target,generation,serial,terms,depth,discouraged,budget,0);
+    }
+    static Result infer(EvalContextR27 c,int target,int generation,long serial,int terms,
+                        int depth,Set<String> discouraged,CreationBudgetR31 budget,int excludedLag){
+        if(excludedLag<0||excludedLag>3)throw new IllegalArgumentException("R24_INDUCTION_LAG");
+        if(!pos(target)||terms<2||terms>MAX_TERMS||serial<0||depth<1)
+            throw new IllegalArgumentException("R24_INDUCTION_INPUT");
+        Result r=new Result();
+        if(c.labels!=c.data.draws||c.split.trainTo>c.split.selectFrom)
+            return r.stop("NOT_OBSERVED_TRAINING");
+        if(c.split.trainSize()<MIN_ROWS||c.split.selectSize()<200)return r.stop("SHORT_SPLIT");
+        long units=units(c,terms);
+        r.paper.put("requestedCost",units);
+        if(units>budget.sliceCostUnits||units>budget.generationCostUnits-budget.spentThisGeneration())
+            return r.stop("INSUFFICIENT_BUDGET");
+        MemoryBudgetR31.Admission admission=c.cache.memoryBudgetR31().tryAcquire(
+                "R24_SYMBOLIC_TRAIN",MemoryBudgetR31.Kind.RESEARCH,SCRATCH,()->Thread.currentThread().isInterrupted());
+        if(!admission.acquired())throw new MemoryBudgetR31.CapacityWait(admission.reason);
+        try(MemoryBudgetR31.Lease ignored=admission.lease){
+            int[] sample=sample(c);
+            if(sample.length<MIN_ROWS)return r.stop("INSUFFICIENT_CAUSAL_HISTORY");
+            if(!budget.reserveComparisonR24(ISLAND,units))return r.stop("INSUFFICIENT_BUDGET");
+            r.paper.put("reservedCost",units);
+            SymbolicInductionR24 solver=new SymbolicInductionR24(c,sample,target,generation,serial,terms,depth,discouraged,r);
+            solver.excludedLag=excludedLag;
+            return solver.search();
+        }
+    }
+    private int excludedLag;
+    private void atoms(){
+        Channels a=new Channels(ctx,row,fit,target);
+        paper.put("lagPositionCounts",Arrays.asList(a.counts));
+        double best=-1;int base=1;
+        List<Double> divergence=new ArrayList<>();
+        for(int lag=1;lag<=3;lag++){
+            double gain=0;
+            for(int count:a.counts[lag-1])if(count>0)gain+=count*StrictMath.log(count*10.0/fit);
+            divergence.add(gain);
+            if(gain>best&&lag!=excludedLag){best=gain;base=lag;}
+        }
+        int source=a.informative(base,false);
+        paper.put("deviationFromUniformNats",divergence);
+        paper.put("excludedLag",excludedLag);paper.put("primaryLag",base);
+        List<Node> leaves=new ArrayList<>();
+        for(int p=1;p<=10;p++)leaves.add(leaf("cross",p,base));
+        for(int lag=1;lag<=3;lag++)if(lag!=base)for(boolean depleted:new boolean[]{false,true})
+            leaves.add(leaf("cross",a.informative(lag,depleted),lag));
+        leaves.add(leaf("freq",target,32));leaves.add(leaf("gap",target));
+        leaves.add(leaf("oddeven",target,32));leaves.add(leaf("bigsmall",target,32));
+        leaves.add(leaf("crosscond",source));leaves.add(leaf("trans1"));
+        for(String law:PermutationSearchR24.LAWS)leaves.add(leaf(law,source));
+        if(leaves.size()>MAX_BASE)throw new IllegalStateException("R24_INDUCTION_COLUMN_CAP");
+        Set<String> unique=new LinkedHashSet<>();
+        List<String> names=new ArrayList<>();
+        for(Node raw:leaves){
+            CooperativeContinuationR26.poll();
+            Node standardized=op("zscore",raw);
+            if(!unique.add(raw.toString()))continue;
+            PolicySpecR27 s=executable(standardized,target,generation,serial,"原子按行对照");
+            if(!PolicyContractR30.violations(s).isEmpty())throw new IllegalStateException("R24_ATOM_CONTRACT");
+            double[] x=read(s,true);
+            if(x==null)continue;
+            long mask=1L<<bases.size();
+            Column variable=screen(standardized,x,mask);
+            if(variable!=null){names.add(raw.toString());bases.add(variable);}
+        }
+        paper.put("atoms",names);
+    }
+    private double[] read(PolicySpecR27 s){return read(s,false);}
+    private double[] read(PolicySpecR27 s,boolean fitOnly){
+        double[] x=new double[work.length];
+        int n=fitOnly?fit:row.length;
+        try(ScopedScoresR31 scores=ctx.borrowScoresR24(s,row[n-1]+1)){
+            for(int i=0;i<n;i++){
+                if((i&63)==0)CooperativeContinuationR26.poll();
+                for(int j=0;j<10;j++){
+                    double v=scores.at(row[i]*10+j);
+                    if(!Double.isFinite(v))return null;
+                    x[10*i+j]=v;
+                }
+            }
+        }
+        return x;
+    }
+
+    /**
+     * Gradient and curvature of multinomial log likelihood at the uniform
+     * model, in the direction of a candidate column. A flat row carries
+     * no information. The ridge and description penalty are search costs,
+     * never a p-value, and never evidence of a realized gain.
+     */
+    private Column screen(Node n,double[] values,long mask){
+        double g=0,v=0;
+        for(int i=0;i<fit;i++){
+            int k=10*i;
+            double m=0,s=0;
+            for(int j=0;j<10;j++)m+=values[k+j];
+            m/=10;
+            for(int j=0;j<10;j++){double diff=values[k+j]-m;s+=diff*diff;}
+            double sd=Math.sqrt(s/10);
+            if(!Double.isFinite(sd))return null;
+            if(sd<1e-12)continue;
+            v++;g+=(values[k+y[i]]-m)/sd;
+        }
+        tested++;
+        if(v<fit/4.0)return null;
+        int count=Long.bitCount(mask);
+        double strength=g*g/(2*(v+8));
+        double cost=count*StrictMath.log(MAX_BASE)+(count-1)*StrictMath.log(2*JOIN.length);
+        double score=strength-cost;
+        if(values==work&&layer.size()>=WIDTH&&layer.get(WIDTH-1).score>=score)return null;
+        if(n.depth()+(g<0?1:0)>limit||n.size()+(g<0?1:0)>BirthGateR27.MAX_NODES)return null;
+        return new Column(n,values,mask,g<0,score);
+    }
+
+    private void join(Column left,Column right,int kind){
+        double[] a=left.values,b=right.values;
+        // The veto rows do not participate in structure search. They are
+        // evaluated again only from the frozen executable and its controls.
+        int end=fit*10;
+        switch(kind){
+            case 0:for(int p=0;p<end;p++)work[p]=a[p]+b[p];break;
+            case 1:for(int p=0;p<end;p++)work[p]=a[p]-b[p];break;
+            case 2:for(int p=0;p<end;p++)work[p]=a[p]*b[p];break;
+            case 3:for(int p=0;p<end;p++)work[p]=Math.min(a[p],b[p]);break;
+            case 4:for(int p=0;p<end;p++)work[p]=Math.max(a[p],b[p]);break;
+            default:throw new AssertionError();
+        }
+        Column c=screen(op(JOIN[kind],left.expression,right.expression),work,left.used|right.used);
+        if(c==null)return;
+        for(Column other:layer)if(c.used==other.used&&Math.abs(c.score-other.score)<1e-10)return;
+        int rank=0;
+        while(rank<layer.size()&&layer.get(rank).score>=c.score)rank++;
+        double[] retained=layer.size()==WIDTH?layer.remove(WIDTH-1).values:new double[work.length];
+        System.arraycopy(work,0,retained,0,end);
+        layer.add(rank,new Column(c.expression,retained,c.used,c.inverted,c.score));
+    }
+    private void extend(List<Column> prior,int size){
+        layer.clear();
+        for(int i=0;i<prior.size();i++){
+            Column left=prior.get(i);
+            for(int j=size==2?i+1:0;j<bases.size();j++){
+                Column right=bases.get(j);
+                if((left.used&right.used)!=0)continue;
+                CooperativeContinuationR26.poll();
+                for(int kind=0;kind<JOIN.length;kind++)join(left,right,kind);
+            }
+        }
+    }
+    private double loss(double[] z,double tau,int from,int to){
+        double[] standardized=new double[10],p=new double[10];double total=0;
+        for(int i=from;i<to;i++){
+            if(!ReplayEvaluatorR27.standardize(z,i,standardized))throw new IllegalStateException("R24_SIGNAL_NONFINITE");
+            ReplayEvaluatorR27.softmax(standardized,tau,null,p);
+            total-=StrictMath.log(Math.max(1e-12,p[y[i]]));
+        }
+        return total;
+    }
+    private double temperature(double[] x){
+        double best=Double.POSITIVE_INFINITY,tau=1;
+        for(double v:ReplayEvaluatorR27.TEMPERATURES){
+            double l=loss(x,v,0,fit);
+            if(l<best){best=l;tau=v;}
+        }
+        return tau;
+    }
+    private PolicySpecR27 make(Node n){
+        return executable(n,target,generation,serial,"由训练历史逐层推导，按行对比目标号码与其余九个号码，留段检验并逐个去除输入");
+    }
+    private static double[] oriented(Column c){
+        if(!c.inverted)return c.values;
+        double[] out=c.values.clone();
+        for(int i=0;i<out.length;i++)out[i]=-out[i];
+        return out;
+    }
+    /** Shape ignores coordinates, windows, coefficient values and direction.
+     * Equivalent additive rearrangements share an idea. Strategy identity
+     * still binds all actual source slots, signs, and executable semantics. */
+    static String idea(Node n){
+        if(n.leaf())return n.op;
+        if(n.op.equals("neg")||n.op.equals("zscore"))return idea(n.kids[0]);
+        List<String> children=new ArrayList<>();
+        collect(n,operator(n),children);
+        Collections.sort(children);
+        return operator(n)+"("+String.join(",",children)+")";
+    }
+    private static String operator(Node n){
+        switch(n.op){
+            case "sub":case "add":return "contrast";
+            case "min":case "max":return "envelope";
+            case "mul":return "interaction";
+            default:return n.op;
+        }
+    }
+    private static void collect(Node n,String root,List<String> list){
+        for(Node k:n.kids)if(!k.leaf()&&operator(k).equals(root))collect(k,root,list);else list.add(idea(k));
+    }
+    // The quadratic score is a cheap screen, unreliable for strong
+    // interactions. Rerank the shortlist with the production softmax.
+    private double evidence(Column c){
+        double[] x=oriented(c);
+        double cost=c.count*StrictMath.log(MAX_BASE)+(c.count-1)*StrictMath.log(2*JOIN.length);
+        return fit*StrictMath.log(10)-loss(x,temperature(x),0,fit)-cost;
+    }
+    private double priority(Column c){
+        double penalty=discouraged.contains(idea(c.expression))?StrictMath.log(2*MAX_BASE):0;
+        return evidence(c)-penalty;
+    }
+
+    private static Node drop(Node n,Node deleted){
+        if(n==deleted)return null;
+        if(n.kids.length==0||n.op.equals("zscore"))return n;
+        if(n.kids.length!=2)throw new IllegalStateException("R24_UNKNOWN_TERM");
+        Node a=drop(n.kids[0],deleted),b=drop(n.kids[1],deleted);
+        return a==null?b:b==null?a:op(n.op,a,b);
+    }
+    private Result challenge(Column leader){
+        Node learned=leader.oriented();
+        PolicySpecR27 p=make(learned);
+        if(!PolicyContractR30.violations(p).isEmpty())throw new IllegalStateException("R24_INDUCTION_CONTRACT");
+        paper.put("expression",learned.toString());paper.put("policy",p.policyHash());
+        paper.put("idea",idea(learned));paper.put("structure",FormulaIdentityR341.structure(p));
+        paper.put("gradientScore",leader.score);paper.put("objective",evidence(leader));paper.put("priority",priority(leader));
+        // Re-read the executable representation before exposing the veto
+        // period. No alternate winner may be selected after this point.
+        double[] x=read(p);
+        if(x==null)return result.stop("UNAVAILABLE_FROZEN_INPUTS");
+        double[] expected=oriented(leader);
+        for(int k=0;k<fit*10;k++)
+            if(Math.abs(x[k]-expected[k])>1e-10*(1+Math.abs(x[k])))
+                throw new IllegalStateException("R24_INDUCTION_COMPILE_DRIFT");
+        double tau=temperature(x);
+        int n=row.length-fit,mid=fit+n/2;
+        double uniform=StrictMath.log(10);
+        double a=(mid-fit)*uniform-loss(x,tau,fit,mid);
+        double b=(row.length-mid)*uniform-loss(x,tau,mid,row.length);
+        double dev=loss(x,tau,fit,row.length);
+        paper.put("fitTemperature",tau);paper.put("vetoLogLoss",dev/n);
+        paper.put("vetoGainNats",Arrays.asList(a,b));paper.put("vetoFullRows",n);
+        List<Map<String,Object>> removals=new ArrayList<>();
+        double weakest=Double.POSITIVE_INFINITY;
+        for(int i=0;i<bases.size();i++)if((leader.used&(1L<<i))!=0){
+            CooperativeContinuationR26.poll();
+            Column base=bases.get(i);
+            Node reduced=drop(leader.expression,base.expression);
+            if(reduced==null)throw new IllegalStateException("R24_EMPTY_ABLATION");
+            PolicySpecR27 ablation=make(reduced);
+            double[] r=read(ablation);
+            if(r==null)return result.stop("UNAVAILABLE_ABLATION");
+            // Give the ablation the same fit-only re-estimation of polarity
+            // and temperature. Never choose its sign on the veto labels.
+            double positive=temperature(r),posLoss=loss(r,positive,0,fit);
+            for(int k=0;k<r.length;k++)r[k]=-r[k];
+            double negative=temperature(r);
+            boolean negate=loss(r,negative,0,fit)<posLoss;
+            if(!negate)for(int k=0;k<r.length;k++)r[k]=-r[k];
+            double use=negate?negative:positive;
+            double advantage=loss(r,use,fit,row.length)-dev;
+            weakest=Math.min(weakest,advantage);
+            Map<String,Object> test=new LinkedHashMap<>();
+            test.put("removed",base.expression.toString());
+            test.put("remaining",(negate?op("neg",reduced):reduced).toString());
+            test.put("fitTemperature",use);test.put("fullGainNats",advantage);test.put("n",n);
+            removals.add(test);
+        }
+        paper.put("leaveOneOut",removals);paper.put("weakestGainNats",weakest);
+        if(a<=0||b<=0)return result.stop("CHRONOLOGICAL_REVERSAL");
+        if(a+b<StrictMath.log(1.0+tested))return result.stop("WEAK_INTERNAL_GAIN");
+        if(weakest<=0)return result.stop("REDUNDANT_TERM");
+        result.proposal=p;
+        return result.stop("SEND_TO_BIRTH_GATE");
+    }
+    private Result search(){
+        atoms();
+        if(bases.size()<2)return result.stop("NO_CONTRAST");
+        List<Column> frontier=bases;
+        Column leader=null;double top=Double.NEGATIVE_INFINITY;
+        for(int size=2;size<=terms;size++){
+            extend(frontier,size);
+            if(layer.isEmpty())break;
+            frontier=new ArrayList<>(layer);
+            for(Column c:frontier){
+                double score=priority(c);
+                if(score>top){top=score;leader=c;}
+            }
+            Map<String,Object> step=new LinkedHashMap<>();
+            step.put("inputs",size);step.put("tested",tested);step.put("best",layer.get(0).oriented().toString());
+            step.put("gradientScore",layer.get(0).score);step.put("priority",top);step.put("chosen",leader.oriented().toString());
+            path.add(step);
+        }
+        paper.put("search",path);paper.put("tested",tested);
+        if(leader==null)return result.stop("EMPTY_BEAM");
+        if(top<=0){
+            paper.put("rejectedIdea",idea(leader.expression));paper.put("gradientScore",leader.score);paper.put("objective",evidence(leader));
+            return result.stop("NO_COMPRESSION_GAIN");
+        }
+        return challenge(leader);
+    }
+}

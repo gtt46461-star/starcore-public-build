@@ -60,8 +60,15 @@ public class BranchScheduleR24Test {
                 assertEquals("REVIEW_AT_BIRTH_GATE",receipt.get("state"));
                 String child = (String)receipt.get("child");
                 long spent = loop.creation.spentThisGeneration();
-                assertEquals(spent,receipt.get("reservedNodeRows"));
-                assertTrue(spent>0);
+                // The new TRAIN induction and the existing branch replay
+                // each reserve their own work in the shared generation.
+                Map<String,Object> search=(Map<String,Object>)checkpoint.get(InductionLedgerR24.KEY);
+                Map<String,Object> trial=(Map<String,Object>)search.get("trial");
+                long induction=SymbolicInductionR24.units(loop.context(),4);
+                assertEquals(induction,((Map<?,?>)trial.get("fit")).get("reservedCost"));
+                long original=((Number)receipt.get("reservedNodeRows")).longValue();
+                assertTrue(original>0);
+                assertEquals(spent,original+induction);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
                         EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));

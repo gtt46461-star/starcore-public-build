@@ -1,0 +1,217 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.SymbolicInductionR24.*;
+
+/** Compact, transactional search memory. A branch is a research hypothesis
+ * until it has run, beaten its ablations and survived the normal funnel.
+ * No eligibility, confirmation or live credit is minted in this class. */
+@SuppressWarnings("unchecked")
+final class InductionLedgerR24 {
+    static final String KEY="symbolicInductionR24", ABI="R24_DATA_INDUCTION_1";
+    private final int[] exclude=new int[10];
+    private final String[] previous=new String[10];
+    private final LinkedHashSet<String> weak=new LinkedHashSet<>();
+    private final LinkedHashMap<String,String> branches=new LinkedHashMap<>();
+    private long next;
+    private Map<String,Object> pending;
+    private static void require(boolean valid){
+        if(!valid)throw new IllegalStateException("R24_INDUCTION_RECEIPT");
+    }
+    private static Map<String,Object> object(Object obj){return (Map<String,Object>)obj;}
+    private static String sha(Object value){return StatsR27.sha256(JsonR27.write(value));}
+    private static int integer(Object x){return Math.toIntExact(((Number)x).longValue());}
+    private static boolean proof(Object h){return h instanceof String&&((String)h).matches("[a-f0-9]{64}");}
+    boolean active(){return pending!=null;}
+    void invalidate(){
+        pending=null;
+        // Do not erase a tried graph or give a corrected record extra
+        // chances. Its pre-correction preferences cannot guide the next fit.
+        Arrays.fill(exclude,0);Arrays.fill(previous,null);weak.clear();
+    }
+    boolean tracks(PolicySpecR27 p){
+        return active()&&p!=null&&p.meta!=null&&OP.equals(p.meta.operator)
+                &&p.policyHash().equals(pending.get("candidate"));
+    }
+    boolean retired(PolicySpecR27 p){
+        return tracks(p)&&pending.get("paired")!=null&&!Boolean.TRUE.equals(object(pending.get("paired")).get("retained"));
+    }
+
+    PolicySpecR27 reserve(EvalContextR27 c,int generation,int remaining,int depth,CreationBudgetR31 budget){
+        if(remaining<4||c.labels!=c.data.draws)return null;
+        require(pending==null);
+        int seat=(int)(next%10);
+        Result r=infer(c,seat+1,generation,next,MAX_TERMS,depth,weak,budget,exclude[seat]);
+        Map<String,Object> m=new LinkedHashMap<>();
+        m.put("version",ABI);m.put("source",c.data.datasetHash);m.put("role","EXPOSED_DEVELOPMENT");
+        m.put("cursor",next);m.put("axis",seat+1);m.put("generation",generation);
+        m.put("selectFrom",c.split.selectFrom);m.put("selectTo",c.split.selectTo);
+        m.put("previous",previous[seat]);m.put("previousLag",exclude[seat]);
+        m.put("negativePrior",new ArrayList<>(weak));
+        m.put("fit",r.paper);
+        if(r.proposal!=null){
+            PolicySpecR27 s=r.proposal;
+            String relation=idea(s.ast);
+            String idea=sha(Arrays.asList("INDUCED_RELATION",relation));
+            String structure=FormulaIdentityR341.structure(s);
+            String strategy=sha(Arrays.asList(idea,structure));
+            m.put("candidate",s.policyHash());m.put("ideaFamily",idea);m.put("strategyFamily",strategy);
+            m.put("structuralKey",structure);m.put("relation",relation);
+            m.put("previousBranch",branches.get(strategy));
+            m.put("frequency",PermutationSearchR24.frequency(seat+1).policyHash());
+            m.put("strict",PermutationSearchR24.strict(seat+1).policyHash());
+        }
+        m.put("plan",sha(m));pending=m;
+        return r.proposal;
+    }
+    private EvolutionLoopR27.Pending locate(List<EvolutionLoopR27.Pending> submitted){
+        for(EvolutionLoopR27.Pending p:submitted)if(tracks(p.spec))return p;
+        throw new IllegalStateException("R24_INDUCED_PROGRAM_MISSING");
+    }
+    private void ablate(EvalContextR27 c,EvolutionLoopR27.Pending proposed,CreationBudgetR31 budget,
+                        EvolutionEvaluationR24 pages,Map<String,Object> obs){
+        List<Map<String,Object>> fit=(List<Map<String,Object>>)object(pending.get("fit")).get("leaveOneOut");
+        require(fit!=null&&fit.size()>=2&&fit.size()<=MAX_TERMS);
+        List<PolicySpecR27> controls=new ArrayList<>();
+        long units=0;
+        for(Map<String,Object> arm:fit){
+            PolicyAstR27.Node node=PolicyAstR27.parse((String)arm.get("remaining"));
+            PolicySpecR27 reduced=proposed.spec.withAst(node,proposed.spec.meta);
+            require(PolicyContractR30.violations(reduced).isEmpty()
+                    &&!proposed.spec.policyHash().equals(reduced.policyHash()));
+            controls.add(reduced);units+=CreationBudgetR31.costUnits(reduced,c.split.selectTo);
+        }
+        obs.put("ablationCost",units);
+        if(!budget.reserveComparisonR24(ISLAND,units)){
+            obs.put("decision","DEFERRED_ABLATIONS");return;
+        }
+        PolicyContrastR24 full=new PolicyContrastR24(proposed.trace,c);
+        List<Map<String,Object>> actual=new ArrayList<>();
+        boolean better=true;
+        for(int i=0;i<controls.size();i++){
+            PolicySpecR27 s=controls.get(i);
+            ReplayEvaluatorR27.Trace t=PermutationSearchR24.control(s,c,pages);
+            PolicyContrastR24 ablation=new PolicyContrastR24(t,c);
+            PolicyContrastR24.Pair comparison=new PolicyContrastR24.Pair(proposed.trace,t,c);
+            Map<String,Object> arm=new LinkedHashMap<>();
+            arm.put("drop",fit.get(i).get("removed"));arm.put("control",s.policyHash());
+            arm.put("trace",ablation.summary());arm.put("paired",comparison.summary());
+            // A negative utility can follow from losing or from lower
+            // volume. Demand both matched wins and lower class log loss.
+            boolean improved=PermutationSearchR24.advantage(full,ablation,comparison);
+            arm.put("gain",improved);
+            better&=improved;
+            actual.add(arm);
+        }
+        obs.put("ablation",actual);
+        boolean wins=better&&Boolean.TRUE.equals(obs.get("explore"));
+        obs.put("retained",wins);
+        obs.put("decision",!better?"NOT_BETTER_THAN_EVERY_ABLATION":!wins?"CONTROL_NOT_CLEARED":"DEVELOPMENT_GAIN");
+    }
+    void measure(EvalContextR27 c,int generation,List<EvolutionLoopR27.Pending> submitted,CreationBudgetR31 budget,
+                 EvolutionEvaluationR24 pages){
+        if(!active()||!pending.containsKey("candidate")||pending.containsKey("paired"))return;
+        require(c.data.datasetHash.equals(pending.get("source"))&&generation==integer(pending.get("generation"))
+                &&c.split.selectFrom==integer(pending.get("selectFrom"))&&c.split.selectTo==integer(pending.get("selectTo")));
+        EvolutionLoopR27.Pending p=locate(submitted);
+        Map<String,Object> obs=PermutationSearchR24.compare(c,p,budget,pages);
+        obs.put("retained",false);obs.put("decision",obs.get("comparison"));
+        if("BORN".equals(p.state))ablate(c,p,budget,pages,obs);
+        pending.put("paired",obs);pending.put("receipt",sha(Arrays.asList(pending.get("plan"),obs)));
+    }
+    String reason(){
+        return "R24_INDUCED:"+object(pending.get("paired")).get("decision");
+    }
+    Map<String,Object> finish(List<EvolutionLoopR27.Pending> submitted,List<EvolutionLoopR27.Member> survivors){
+        if(!active())return null;
+        Map<String,Object> verdict=new LinkedHashMap<>(pending);
+        int seat=integer(verdict.get("axis"))-1;
+        Map<String,Object> fit=object(verdict.get("fit"));
+        String why=(String)fit.get("result");
+        boolean alive=false;
+        if(verdict.containsKey("candidate")){
+            EvolutionLoopR27.Pending trial=locate(submitted);
+            Map<String,Object> obs=object(verdict.get("paired"));
+            require(obs!=null&&sha(Arrays.asList(verdict.get("plan"),obs)).equals(verdict.get("receipt")));
+            if("BORN".equals(trial.state)&&Boolean.TRUE.equals(obs.get("retained")))
+                for(EvolutionLoopR27.Member m:survivors)if(m.hash().equals(trial.spec.policyHash())){alive=true;break;}
+            why=alive?"RESEARCH_SURVIVOR":!"BORN".equals(trial.state)?trial.state:
+                    retired(trial.spec)?(String)obs.get("decision"):"NOT_RETAINED_IN_POPULATION";
+            verdict.put("gateOrRetirement",trial.reason);
+        }
+        boolean ran=fit.containsKey("primaryLag");
+        String relation=(String)fit.get(fit.containsKey("idea")?"idea":"rejectedIdea");
+        if(ran){
+            exclude[seat]=alive?0:integer(fit.get("primaryLag"));
+            if(relation!=null){
+                weak.remove(relation);
+                if(!alive)weak.add(relation);
+                if(weak.size()>12)weak.remove(weak.iterator().next());
+            }
+        }
+        verdict.put("retained",alive);verdict.put("result",why);
+        verdict.put("excludeNext",exclude[seat]);verdict.put("nextPrior",new ArrayList<>(weak));
+        String link=sha(verdict);
+        verdict.put("feedback",link);
+        if(ran)previous[seat]=link;
+        if(verdict.containsKey("strategyFamily")&&object(verdict.get("paired")).get("candidate")!=null){
+            String branch=(String)verdict.get("strategyFamily");
+            branches.remove(branch);branches.put(branch,link);
+            if(branches.size()>96)branches.remove(branches.keySet().iterator().next());
+        }
+        if(ran)next++;
+        pending=null;
+        return verdict;
+    }
+
+    Map<String,Object> snapshot(){
+        Map<String,Object> x=new LinkedHashMap<>();
+        x.put("version",ABI);x.put("next",next);x.put("exclude",exclude.clone());
+        x.put("previous",new ArrayList<>(Arrays.asList(previous)));
+        x.put("negative",new ArrayList<>(weak));
+        List<Object> seen=new ArrayList<>();
+        for(Map.Entry<String,String> o:branches.entrySet())seen.add(Arrays.asList(o.getKey(),o.getValue()));
+        x.put("branches",seen);x.put("trial",pending==null?null:new LinkedHashMap<>(pending));
+        x.put("digest",sha(x));return x;
+    }
+    static InductionLedgerR24 restore(Object raw){
+        InductionLedgerR24 s=new InductionLedgerR24();
+        if(raw==null)return s;
+        Map<String,Object> x=new LinkedHashMap<>(object(raw));
+        Object sum=x.remove("digest");
+        require(ABI.equals(x.get("version"))&&sha(x).equals(sum));
+        s.next=((Number)x.get("next")).longValue();require(s.next>=0);
+        int[] lags=x.get("exclude") instanceof int[]?(int[])x.get("exclude"):EvolutionLoopR27.ints(x.get("exclude"));
+        List<?> prev=(List<?>)x.get("previous");
+        require(lags.length==10&&prev.size()==10);
+        for(int i=0;i<10;i++){
+            require(lags[i]>=0&&lags[i]<=3&&(prev.get(i)==null||proof(prev.get(i))));
+            s.exclude[i]=lags[i];s.previous[i]=(String)prev.get(i);
+        }
+        for(String relation:(List<String>)x.get("negative"))require(s.weak.add(relation)&&s.weak.size()<=12);
+        for(List<String> pair:(List<List<String>>)x.get("branches")){
+            require(pair.size()==2&&proof(pair.get(0))&&proof(pair.get(1))&&s.branches.size()<96);
+            require(s.branches.put(pair.get(0),pair.get(1))==null);
+        }
+        if(x.get("trial")==null)return s;
+        s.pending=new LinkedHashMap<>(object(x.get("trial")));
+        Map<String,Object> m=new LinkedHashMap<>(s.pending);
+        Object receipt=m.remove("receipt"),paired=m.remove("paired"),seal=m.remove("plan");
+        require(ABI.equals(m.get("version"))&&sha(m).equals(seal));
+        require(paired==null?receipt==null:sha(Arrays.asList(seal,paired)).equals(receipt));
+        int seat=(int)(s.next%10);
+        require(s.next==((Number)m.get("cursor")).longValue()&&seat+1==integer(m.get("axis"))
+                &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
+        Map<String,Object> fit=object(m.get("fit"));
+        require(VERSION.equals(fit.get("version"))&&"TRAIN_ONLY".equals(fit.get("scope")));
+        require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
+        if(m.containsKey("candidate")){
+            PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));
+            PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),s.next,"已推导的表达式");
+            require(policy.policyHash().equals(m.get("candidate"))&&policy.policyHash().equals(fit.get("policy"))
+                    &&idea(n).equals(m.get("relation"))
+                    &&FormulaIdentityR341.structure(policy).equals(m.get("structuralKey")));
+        }
+        return s;
+    }
+}

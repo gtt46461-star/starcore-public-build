@@ -192,7 +192,19 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
                     long hard = System.nanoTime() + (millis + 1000) * 1000000L;
                     while (!done && !paused && !closed) {
                         long remaining = hard - System.nanoTime();
-                        if (remaining <= 0) { close(); throw new IllegalStateException("R26_UNSLICED_COMPUTATION_CAPACITY"); }
+                        if (remaining <= 0) {
+                            IllegalStateException failure=new IllegalStateException("R26_UNSLICED_COMPUTATION_CAPACITY");
+                            try {
+                                // The caller's stack ends at slice(). Preserve
+                                // the stalled computation as well, without
+                                // dumping the program, dataset or credentials.
+                                Throwable where=new Throwable("R24_STALLED_COMPUTATION_DEPTH_"+criticalDepth);
+                                StackTraceElement[] trace=thread.getStackTrace();
+                                where.setStackTrace(java.util.Arrays.copyOf(trace,Math.min(24,trace.length)));
+                                failure.addSuppressed(where);
+                            } finally {close();}
+                            throw failure;
+                        }
                         TimeUnit.NANOSECONDS.timedWait(monitor, remaining);
                     }
                 }
