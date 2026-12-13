@@ -157,6 +157,7 @@ public final class ReportSnapshotR30 {
             lifecycle.put("researchConsumptionScope","SELECT_DEVELOPMENT_SOURCE_ABLATION_ONLY; NOT_NATURAL_OR_REAL_QUALITY");
             lifecycle.put("storageCheckpointR31",lifecycleReadR31(()->com.ethk3.novaonepro.StorageReclaimR943.checkpointReportR31(db),lifecyclePinnedRead));
             lifecycle.put("atomHeadReliabilityR24",lifecycleReadR31(()->AtomCalibrationR24.report(db),lifecyclePinnedRead));
+            lifecycle.put("qualificationOriginalsR24",lifecycleReadR31(()->QualificationCaseR24.report(db),lifecyclePinnedRead));
             lifecycle.put("developmentDutiesR24",lifecycleReadR31(()->ResearchDutyR24.report(db),lifecyclePinnedRead));
             lifecycle.put("trainingWorkR24",lifecycleReadR31(()->com.ethk3.novaonepro.r952.TrainingEvidenceR24.report(db),lifecyclePinnedRead));
             lifecycle.put("legacyLearnerLineageR24",lifecycleReadR31(()->com.ethk3.novaonepro.r952.ArtifactLineageR24.read(db),lifecyclePinnedRead));

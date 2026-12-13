@@ -26,7 +26,7 @@ The following cases create their own synthetic database, use the packaged
 registry and do not read any device data. The dash occupies the unused first
 argument. Each invocation uses the current compiled inspection APK.
 
-    for caseName in minimum foundry pin refusal cold
+    for caseName in minimum foundry duty qualification pin refusal cold
     do
         R24_STUDY="$caseName" bash tools/r344/testing/shadow/run.sh - app/build/outputs/apk/inspection/*.apk --offline
     done
@@ -34,6 +34,12 @@ argument. Each invocation uses the current compiled inspection APK.
 * `minimum` starts with no draw, candidate, teacher or cursor override. It
   imports the registry and 541 synthetic rows, reopens between registrations,
   checks the two 300-row fits and reads back both 1,200-action proofs.
+* `duty` runs a 500-row controlled F01 shift and a new source through
+  the original checkpoint and publication workers. It checks the lineage
+  and pending SELECT obligation, with zero prospective score at birth.
+* `qualification` uses one controlled 69,120-row look and the R27 worker on
+  a pinned 2,224-row dataset. The disabled parent stays retired. The result
+  is an exposed comparison with insufficient support.
 * `foundry` runs the ordinary campaign step with 24 executable families on
   one 224-row synthetic cohort. F23 requires the full archived teacher,
   committed binding and a second checkpoint with restored inference.

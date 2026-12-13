@@ -1033,6 +1033,7 @@ public final class RuntimeR27 implements AutoCloseable {
 
     // ------------------------------------------------------------------ r27-atoms (R27-043/044) and r27-atomnet (R27-033/034/036)
     final class ObservatoryTask implements ResearchPoolR27.Task {public String id(){return "r27-observatory-r1";}public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w)throws Exception{return ResearchObservatoryR30R1.step(RuntimeR27.this,w);}}
+    final java.util.concurrent.atomic.AtomicLong qualificationTurnR24=new java.util.concurrent.atomic.AtomicLong();
     final class ResearchStudyTask implements ResearchPoolR27.Task {
         public String id(){return "r27-study-r1";}
         public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w)throws Exception{return ResearchStudyTaskR30R1.step(RuntimeR27.this,w);}

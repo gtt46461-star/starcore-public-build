@@ -41,6 +41,10 @@ public final class ResearchStudyTaskR30R1 {
  static ResearchPoolR27.Outcome step(RuntimeR27 rt,ResearchPoolR27.Worker w)throws Exception{
   EvolutionLoopR27 loop=rt.evo;if(loop==null)return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-evolution)",0,-1);EvalContextR27 ctx=loop.context();if(ResearchInputPinR30R1.invalid(w.ro,ctx.data.datasetHash))return ResearchPoolR27.Outcome.idle("DEPENDENCY(CORRECTED_DATASET)",0,-1);long revision=ResearchInputPinR30R1.revision(w.ro,ctx.data.datasetHash);
   if(revision<0||!SchemaR27.liveSourceTriggersValid(w.ro))return ResearchPoolR27.Outcome.idle("DEPENDENCY(SOURCE_REVISION)",0,-1);
+  if((rt.qualificationTurnR24.getAndIncrement()&1L)==0){
+   ResearchPoolR27.Outcome work=StrictIntersectionR24.step(w,ctx,revision);
+   if(work!=null)return work;
+  }
   List<PolicySpecR27> candidates=rotationR31(new ArrayList<>(loop.population),loop.generation,8);
   // R31-B08-C03: the component plan (supported and UNSUPPORTED_PAIR) is recorded once per plan identity.
   List<Object> plan=new ArrayList<>();List<ComponentR31> runnable=new ArrayList<>();

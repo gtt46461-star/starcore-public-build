@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4d99a14d0c92ba5f0f4b6a211c8c8904c310fe0f46541e6d932f388512893ae",
+      "after_sha256": "66a183a21bf4dfb395f5831c8a641706e20f73bcf7e078bfa7c258931d654ff6",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
       "reviewer": "Codex REV24"
     },
     {
@@ -3912,12 +3912,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3581e95b502da707502d4b8ceb0f6135e6bfa6062d82eaa0ba94ba14df87e245",
+      "after_sha256": "74a7ef67f3dfff7cc057b3bbeef924dc67fe60a76b9187cc4fb727816c0289b0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4416,12 +4416,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "425690f5afdaf6e03f12f90b2c72eb636fe3d7f752abb5f15599265bd6a25c1d",
+      "after_sha256": "e9f8762127bca9b8fbd8ac2b6e67a7877e4a0c119e2416611794c79b6fb43bcf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceAccumulatorR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4578,12 +4578,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "74cc2ebde8d5ac653255f30c429bcf54af23a8b78fb1cec775be8b9e67378fcf",
+      "after_sha256": "e084133680b13996200355b82643f37fef9ccfc747be7da8027e64a87073bf3c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureDirectedResearchR26.java",
-      "rationale": "Retain the original row and parse failure digest without advancing failed research cursor or blocking unrelated foundation seeds.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6090,6 +6090,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "9f745e7dee4bae96e5af54b11ea0c5a4694d768ca27cb612895578c825b23508",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationCaseR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f5446a4faeee8bd896c44a89c14c6ff40ed409de4eb32912c21ec14e44b7759c",
       "before_role": "",
       "before_sha256": "",
@@ -6105,6 +6114,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
       "rationale": "Stop the strict qualification prefix on a missing or late original rather than scoring it as a deliberate hold.",
       "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0985354ae6deb99bb5b32b05b5468b2d7048ab8aa12e05db801df2319b70dd56",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationTrialR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6360,11 +6378,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6a57fcc454c4a9294ecccb599827fd26750db619ba2d92d5a263368ed3220fd5",
+      "after_sha256": "d08cbfbafa05c00cf10d044562d2094239169250db3de0435d7e597c22d7ad76",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
       "reviewer": "Codex REV24"
     },
     {
@@ -6504,11 +6522,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3fa6502d878a3ad6aa6351b600d6b7eac5cf5a8cf4c69a42011f5e743e9f9945",
+      "after_sha256": "6170c10b97f247501ba05fa2c60916784b033dbfc20fcac18ae22faeea5ef111",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
       "reviewer": "Codex REV24"
     },
     {
@@ -6819,12 +6837,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "17da499c4d7c21c4e03055ecc6a5142afa3da6f2bf51b15ba5e2ea9115cde27d",
+      "after_sha256": "63d0b46be8130be874a0cda848b30bc90bf4547d410bb100271d5c02aa73e932",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-041 sample the worker executing the bounded paired replay and preserve its own attempts before the original checkpoint.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6936,11 +6954,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "526e838fd71ff1b39fc17e101b73691038ba277659514b33dfc07c691a181f50",
+      "after_sha256": "5bbfdaf498848a0d9666dac87c646e5a8378878e3ddd5223f9c10afe06a36466",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W07 Keep a single grouped birth preflight with detached guards and verify stale archive rollback through the original policy sink",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
       "reviewer": "Codex REV24"
     },
     {
@@ -7095,6 +7113,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SetReadoutR26.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e0fd29da97d3d478206ee4ed6760c7f26916a848ed85d34e60edf7b27c81f8b6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SettlementSourceR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7329,6 +7356,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategySchemaSU2.java",
       "rationale": "Require the certificate, alpha-look and canonical mainline binding tables before declaring an existing SU2 store ready.",
       "reviewer": "R34 B12"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "185781b56e4d0c699d42e603369515737428ca8bae3b3c13333805bf1c2b4845",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrictIntersectionR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7880,7 +7916,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "187016b7754d34d659b0c314790ed91b504b575c7e14cf3e9dbbe1d0ea2128c1",
+  "current_controlled_roles_sha256": "421bf9c717ad2e109f5b50a86176073b06547a65b616cbd08db613b2a4009fa9",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11926,11 +11962,35 @@
       "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationCaseR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationTrialR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SettlementSourceR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrictIntersectionR24.java",
+      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "66555fc2bba16404629676586eccdf115da7c1ef588b43b13632ee82c1ab77e7",
+  "reviewed_input_provenance_sha256": "1b2fa2def4edcb6502bed3fa30e56dbb26d9ef85749d16186d6461925ed381df",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -21,6 +21,10 @@ public final class FailureDirectedResearchR26 {
   String sql="SELECT l.policy_hash,l.canonical_text,q.evidence_digest,q.reason,q.window_start,q.window_end,q.acts,q.hits,q.rate,coalesce(f.window_end,-1),coalesce(f.evidence_digest,''),cohort.from_sequence,q.look,q.worst_block,q.paired_lower,q.ece,coalesce(f.proposal_json,'') FROM r26_qualification_result q JOIN r26_live_model l ON l.policy_hash=q.policy_hash JOIN r26_cohort cohort ON cohort.genome_key=l.policy_hash LEFT JOIN r26_failure_research_cursor f ON f.parent_policy=l.policy_hash WHERE l.status='ACTIVE' AND cohort.protocol=? AND q.window_end<=? AND q.window_end>coalesce(f.window_end,-1) AND q.reason IN ('OBSERVED_HIT_RATE_LT_035','BLOCK_BELOW_FLOOR','PAIRED_LCB_BELOW_PREREGISTERED_MINUS_001','COVERAGE_LT_0.15','HELD_LATER_ECE_GT_004') ORDER BY q.checked_at,l.policy_hash LIMIT 16";
   try(Cursor c=db.rawQuery(sql,new String[]{QualificationWindowR26.PROTOCOL,Long.toString(Math.addExact(sourceThrough,1))})){while(c.moveToNext()){ExecutionBudgetR26.poll();
    String parent=c.getString(0),text=c.getString(1),digest=c.getString(2),reason=c.getString(3);long end=c.getLong(5),acts=c.getLong(6),hits=c.getLong(7);double rate=c.getDouble(8);
+   // Never reinterpret a missing calendar as a calibration failure or
+   // convert a retired look to a live parent through the mutable projection.
+   if(QualificationCaseR24.hasOwnCase(db,parent,end))continue;
+   if(QualificationCaseR24.installed(db)&&"HELD_LATER_ECE_GT_004".equals(reason))continue;
    String rejectedOriginal=text;
    try {
    if(!digest.matches("[0-9a-f]{64}")||end-c.getLong(4)!=QualificationWindowR26.LENGTH||acts<1||acts>QualificationWindowR26.LENGTH||hits<0||hits>acts||!Double.isFinite(rate)||Math.abs(rate-hits/(double)acts)>1e-10||c.getLong(4)<c.getLong(11)||(c.getLong(4)-c.getLong(11))%QualificationWindowR26.STRIDE!=0||c.getInt(12)!=(c.getLong(4)-c.getLong(11))/QualificationWindowR26.STRIDE+1||!CurrentPolicyR26.matches(text,parent))continue;

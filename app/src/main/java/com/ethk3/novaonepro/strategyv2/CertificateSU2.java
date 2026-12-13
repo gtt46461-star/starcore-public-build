@@ -62,9 +62,10 @@ public final class CertificateSU2 {
         if(CertificateRevocationR30.blockedPolicy(r,"SU2",genome))return "R30_SOURCE_REVISION_REQUIRES_NEW_FUTURE_BINDING";
         if (read(r, genome, System.currentTimeMillis()) != null) return "SU2_CERT_VALID";
         if (!RuntimeSchemaR26.ready(r)) return "R26_CERT_SCHEMA_PENDING";
+        final String canonical;
         try(Cursor c=r.rawQuery("SELECT canonical_text FROM su2_model_genome WHERE genome_key=?",new String[]{genome})){
             if(!c.moveToFirst())return "R26_CERT_POLICY_MISSING";
-            String canonical=c.getString(0);
+            canonical=c.getString(0);
             if(!CurrentPolicyR26.matches(canonical,genome))return "R26_CERT_NUMERICAL_ABI_OR_CLOSED_IDENTITY_CHANGED";
         }
 
@@ -74,23 +75,39 @@ public final class CertificateSU2 {
         }
         if(birth<0){store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_COHORT_PREREGISTER",db->{preregister(db,genome,seq);return 0;});return "R26_CERT_COHORT_PREREGISTERED";}
         if(!QualificationWindowR26.PROTOCOL.equals(protocol)||!(registeredAlpha>0))return "R26_CERT_PREREGISTRATION_REBIND_REQUIRED";
-        if(!incumbent&&benchmark.isEmpty())return "R26_CERT_BENCHMARK_MISSING_FROM_BIRTH_REQUIRES_NEW_IDENTITY";
         QualificationWindowR26.Window window=QualificationWindowR26.completed(birth,seq);
+        if(!incumbent&&benchmark.isEmpty()){
+            QualificationCaseR24.waitFor(store,genome,birth,window,"BENCHMARK_MISSING_FROM_BIRTH");
+            return "R26_CERT_BENCHMARK_MISSING_FROM_BIRTH_REQUIRES_NEW_IDENTITY";
+        }
         if(window==null)return "R26_CERT_ACCUMULATING:"+Math.max(0,seq-birth)+"/"+QualificationWindowR26.LENGTH;
         final long from=window.from,endpoint=window.to;
         final int lk=window.look;final double familyAlpha=registeredAlpha;
         final EvidenceAccumulatorR26.Window aggregate;
-        try{aggregate=EvidenceAccumulatorR26.read(r,genome,window);}catch(java.io.IOException corrupt){android.util.Log.e("STARCORE_R26","qualification aggregate corrupt",corrupt);return "R26_CERT_AGGREGATE_CORRUPT:"+corrupt.getMessage();}
-        if(aggregate==null)return "R26_CERT_AGGREGATES_NOT_COMPLETE";
-        if(!incumbent&&benchmark.isEmpty())return "R26_CERT_BENCHMARK_MISSING";
-        SelectiveEvidenceSU2.Verdict v=EvidenceBlockR26.evaluate(aggregate.quarters,lk,familyAlpha,!incumbent);
-        SelectiveCalibrationSU2.Platt cal=EvidenceBlockR26.fit(aggregate.fit);
-        double measuredEce=aggregate.validation.ece(cal);
-        final double ece=aggregate.fit.acts>=120&&aggregate.validation.acts>=120?measuredEce:Double.POSITIVE_INFINITY;
-        final String resultReason=!Double.isFinite(ece)?"CALIBRATION_INSUFFICIENT":ece>.04?"HELD_LATER_ECE_GT_004":v.reason;
+        final QualificationCaseR24.Look look;
+        // Persist the exact evidence and research obligation before the latest
+        // result can be overwritten, independent of the policy's later status.
+        if(!QualificationCaseR24.installed(r))return "R26_CERT_SCHEMA_PENDING";
+        try{
+            aggregate=EvidenceAccumulatorR26.read(r,genome,window,true);
+            if(aggregate==null){
+                QualificationCaseR24.waitFor(store,genome,birth,window,"FOLD_NOT_READY");
+                return "R26_CERT_AGGREGATES_NOT_COMPLETE";
+            }
+            look=new QualificationCaseR24.Look(r,genome,canonical,birth,benchmark,registeredAlpha,
+                    !incumbent,window,aggregate,System.currentTimeMillis());
+        }catch(java.io.IOException corrupt){
+            QualificationCaseR24.waitFor(store,genome,birth,window,"AGGREGATE_CORRUPT");
+            android.util.Log.e("STARCORE_R26","qualification aggregate corrupt",corrupt);
+            return "R26_CERT_AGGREGATE_CORRUPT:"+corrupt.getMessage();
+        }
+        SelectiveEvidenceSU2.Verdict v=look.metrics.verdict;
+        final double ece=look.metrics.ece;
         final String digest=aggregate.digest,cohort=from+":"+endpoint;
-        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_QUALIFICATION_METRICS",db->{db.execSQL("INSERT OR REPLACE INTO r26_qualification_result VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{genome,from,endpoint,lk,digest,v.acts,v.hits,v.rate,v.lower,v.coverage,v.worstBlock,Double.isNaN(v.pairedLower)?null:v.pairedLower,aggregate.fit.acts,aggregate.validation.acts,Double.isFinite(ece)?ece:null,resultReason,System.currentTimeMillis()});return 0;});
-        if(!Double.isFinite(ece)||ece>.04||v.missing>0||v.reason.equals("PENDING_LABELS")||v.reason.equals("BENCHMARK_CALENDAR_INCOMPLETE"))return "R26_CERT_PREFLIGHT:"+resultReason;
+        if(!store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_QUALIFICATION_METRICS",
+                db->QualificationCaseR24.metricsWithin(db,look)))return "R26_FIXED_WINDOW_EVIDENCE_CONFLICT";
+        if(!Double.isFinite(ece)||ece>.04||!"SOURCE_COMPLETE".equals(look.health))
+            return "R26_CERT_PREFLIGHT:"+look.reason;
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_IDEMPOTENT_LOOK",db->{
             try(Cursor c=db.rawQuery("SELECT evidence_digest,look,family_alpha FROM r26_look WHERE genome_key=? AND cohort=?",new String[]{genome,cohort})){
                 if(c.moveToFirst()){if(!digest.equals(c.getString(0))||c.getInt(1)!=lk||Double.compare(c.getDouble(2),familyAlpha)!=0)throw new IllegalStateException("R26_FIXED_WINDOW_EVIDENCE_CONFLICT");return 0;}

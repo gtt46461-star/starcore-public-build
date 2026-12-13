@@ -248,6 +248,48 @@ public final class R343TypedRuleDonorAndroidTest {
         com.ethk3.novaonepro.Field173NativeEvidence.run(pinRefusalR24());
     }
 
+    @Test public void qualificationReceiptsDriveActualStudyTaskR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run(qualificationStudyR24());
+    }
+    public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase qualificationStudyR24(){
+        return (app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                String dataset=publishPinnedCursor(store);
+                String policy=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                        migration("R344_B05_CASE_SCHEMA"),db->{
+                    QualificationCaseR24AndroidTest.Fixture source=
+                            new QualificationCaseR24AndroidTest.Fixture(db,QualificationCaseR24.LOW);
+                    return source.policy;
+                });
+                long end=QualificationCaseR24AndroidTest.BIRTH+QualificationWindowR26.LENGTH;
+                assertEquals(1L,CertificateSU2.maintainOne(store,end));
+                assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_work WHERE status='WAIT_I14'"));
+                mutate(store,"UPDATE r26_live_model SET status='RETIRED_PREREGISTERED_CHALLENGER' WHERE policy_hash=?",policy);
+                mutate(store,"UPDATE su2_model_genome SET state='RETIRED' WHERE genome_key=?",policy);
+                try(RuntimeR27 owner=new RuntimeR27(store,TEST_OWNER)){
+                    step(store,owner,owner.new DatasetTask());
+                    if(owner.evo==null)step(store,owner,owner.new EvolutionTask());
+                    assertNotNull(owner.evo);
+                    assertEquals(dataset,owner.evo.context().data.datasetHash);
+                    RuntimeR27.ResearchStudyTask study=owner.new ResearchStudyTask();
+                    for(int i=0;i<24&&count(store,"SELECT count(*) FROM r24_qualification_result")==0;i++)
+                        step(store,owner,study);
+                }
+                assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_trial WHERE engine='R27_STRICT_I14'"));
+                assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_result WHERE state='INSUFFICIENT_INTERSECTION_SUPPORT'"));
+                assertEquals(1L,count(store,"SELECT count(*) FROM r26_live_model WHERE status='RETIRED_PREREGISTERED_CHALLENGER'"));
+                assertEquals(0L,count(store,"SELECT count(*) FROM su2_certificate"));
+                int pages=(int)count(store,"SELECT count(*) FROM r24_i14_selection");
+                assertTrue(pages>=5);
+                System.out.println("R24_QUALIFICATION_OWNER fullWindow=69120 pages="+pages+" retired=true noGrant=true");
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
+                        com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                        "Controlled qualification to pinned SELECT only");
+            }finally{store.close();}
+        };
+    }
+
     public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinRefusalR24(){
         return (app,checks)->{
             DbStore store=new DbStore(app);

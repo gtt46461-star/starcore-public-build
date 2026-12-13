@@ -23,7 +23,7 @@ public final class ReplayEvaluatorR27 {
         return limit == null ? requested : Math.min(requested, limit);
     }
 
-    private static void checkEvolutionRangeR30(int to) {
+    static void checkEvolutionRangeR30(int to) {
         Integer limit = EVOLUTION_LIMIT_R30.get();
         if (limit != null && to > limit) throw new IllegalStateException("R30_CONFIRM_DURING_EVOLUTION");
     }
