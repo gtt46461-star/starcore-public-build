@@ -33,6 +33,8 @@ public final class ChartViewportR24AndroidTest {
         Panel zero=testPanel("first"),second=testPanel("replaced");
         String signature=ChartVisitsR24.digest(zero);
         AtomicReference<ScrollView> scroll=new AtomicReference<>();
+        AtomicReference<com.ethk3.novaonepro.r952.ResearchChartViewR82> plot=new AtomicReference<>();
+        AtomicReference<String> lastFrame=new AtomicReference<>("none");
         AtomicReference<ChartVisitsR24.Page> session=new AtomicReference<>();
         try(ActivityScenario<ResearchTablesActivityR31> screen=ActivityScenario.launch(ResearchTablesActivityR31.class)){
             screen.onActivity(activity->{
@@ -43,19 +45,50 @@ public final class ChartViewportR24AndroidTest {
                         activity.getResources().getDisplayMetrics().heightPixels*2));
                 ChartVisitsR24.Page visits=new ChartVisitsR24.Page(activity,"test-only");
                 session.set(visits);
-                vertical.addView(ChartMountR24.create(activity,zero,frame->visits.observe(KEY,signature,frame)));
+                View child=ChartMountR24.create(activity,zero,frame->{
+                    lastFrame.set("submitted="+frame.submitted+" visible="+frame.visible+" fault="+frame.failure);
+                    visits.observe(KEY,signature,frame);
+                });
+                vertical.addView(child);
+                plot.set(R30GalleryCaptureR30.findChart(child));
                 activity.setContentView(owner);
             });
-            SystemClock.sleep(900);
+            long until=SystemClock.elapsedRealtime()+20000;
+            AtomicReference<Boolean> ready=new AtomicReference<>(false);
+            do{
+                screen.onActivity(a->{
+                    ScrollView v=scroll.get();
+                    ready.set(v.hasWindowFocus()&&v.isLaidOut()&&plot.get().isLaidOut()&&plot.get().getHeight()>0);
+                    if(ready.get())v.scrollTo(0,0);
+                });
+                if(!ready.get())SystemClock.sleep(150);
+            }while(!ready.get()&&SystemClock.elapsedRealtime()<until);
+            assertTrue("window not ready",ready.get());
+            SystemClock.sleep(700);
+            screen.onActivity(a->assertFalse(plot.get().getLocalVisibleRect(new android.graphics.Rect())));
             assertNull(observe(app,zero).get("shown"));
-            screen.onActivity(activity->scroll.get().fullScroll(View.FOCUS_DOWN));
+            screen.onActivity(activity->{
+                ScrollView owner=scroll.get();
+                android.graphics.Rect r=new android.graphics.Rect();
+                plot.get().getDrawingRect(r);owner.offsetDescendantRectToMyCoords(plot.get(),r);
+                owner.scrollTo(0,r.centerY()-owner.getHeight()/2);
+                assertTrue("actually scrolled",owner.getScrollY()>0);
+            });
             long end=SystemClock.elapsedRealtime()+20000;
             Map<String,Object> row;
             do{
                 SystemClock.sleep(120);row=observe(app,zero);
                 if(Boolean.TRUE.equals(row.get("shown")))break;
             }while(SystemClock.elapsedRealtime()<end);
-            assertEquals(row.toString(),true,row.get("shown"));
+            AtomicReference<String> geometry=new AtomicReference<>();
+            screen.onActivity(activity->{
+                android.graphics.Rect visible=new android.graphics.Rect();
+                boolean intersects=plot.get().getLocalVisibleRect(visible);
+                geometry.set("y="+scroll.get().getScrollY()+" h="+plot.get().getHeight()+" focus="+plot.get().hasWindowFocus()+
+                        " shown="+plot.get().isShown()+" intersects="+intersects+" "+visible+" marks="+plot.get().drawnDataElements());
+                assertTrue(geometry.get(),intersects);
+            });
+            assertEquals(geometry.get()+" last="+lastFrame.get()+" "+ChartVisitsR24.read(app),true,row.get("shown"));
             assertNull(observe(app,second).get("shown"));
             screen.onActivity(a->{session.get().retire();scroll.get().scrollTo(0,0);});
             SystemClock.sleep(700);

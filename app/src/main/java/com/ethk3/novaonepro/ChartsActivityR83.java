@@ -17,6 +17,8 @@ import android.widget.TextView;
 import com.ethk3.novaonepro.r952.ResearchChartViewR82;
 import java.io.File;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -154,6 +156,7 @@ public final class ChartsActivityR83 extends Activity {
                         if ("READ_TIMEOUT".equals(panel.status)) timeouts++;
                         final int n = ++count, late = timeouts;
                         String signature=ChartVisitsR24.digest(panel);
+                        Map<String,Object> pageInfo=new LinkedHashMap<>(page.observation);
                         ui.post(() -> {
                             if (epoch != generation || isFinishing()) return;
                             if (n == 1) {
@@ -161,7 +164,7 @@ public final class ChartsActivityR83 extends Activity {
                                 drawablePanels = 0;
                             }
                             try {
-                                addPanel(id, panel,session,signature);
+                                addPanel(id,panel,session,signature,pageInfo,-1);
                                 if (panel.canDraw()) drawablePanels++;
                             }
                             catch (RuntimeException failure) {
@@ -189,7 +192,8 @@ public final class ChartsActivityR83 extends Activity {
         });
     }
 
-    private void addPanel(String id, Panel panel,ChartVisitsR24.Page session,String signature) {
+    private void addPanel(String id,Panel panel,ChartVisitsR24.Page session,String signature,
+            Map<String,Object> pageInfo,int position) {
         {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
@@ -209,8 +213,76 @@ public final class ChartsActivityR83 extends Activity {
             else if (!"status".equals(id)) card.addView(text("暂无可绘数据 · " + statusText(panel.status)
                     + "\n来源 " + panel.source + " · 来源更新后点刷新图表重读。", 12, muted));
             card.addView(text("怎么看：" + panel.note, 12, muted));
-            charts.addView(card, params);
+            int count=pageInfo.get("pageCount") instanceof Number?((Number)pageInfo.get("pageCount")).intValue():1;
+            int index=pageInfo.get("pageIndex") instanceof Number?((Number)pageInfo.get("pageIndex")).intValue():0;
+            boolean error=panel.status.startsWith("READ_")||panel.status.startsWith("WAITING_");
+            if(count>1||error){
+                LinearLayout actions=new LinearLayout(this);
+                card.addView(actions);
+                if(count>1&&!error){
+                    String anchor=String.valueOf(pageInfo.get("payloadSha256"));
+                    for(int step:new int[]{-1,1}){
+                        Button arrow=new Button(this);
+                        arrow.setText(step<0?"上一页":"下一页");
+                        arrow.setEnabled(index+step>=0&&index+step<count);
+                        arrow.setOnClickListener(v->turnPage(card,id,session,index+step,anchor,panel.canDraw()));
+                        actions.addView(arrow,new LinearLayout.LayoutParams(0,-2,1));
+                    }
+                }
+                Button refresh=new Button(this);
+                refresh.setText(error?"重试本图":"重读首页");
+                refresh.setOnClickListener(v->turnPage(card,id,session,0,null,panel.canDraw()));
+                actions.addView(refresh,new LinearLayout.LayoutParams(0,-2,1));
+            }
+            if(position<0)charts.addView(card,params);
+            else{
+                charts.removeViewAt(position);
+                charts.addView(card,position,params);
+            }
         }
+    }
+
+    private void turnPage(LinearLayout card,String id,ChartVisitsR24.Page session,
+            int target,String anchor,boolean wasDrawable){
+        if(session!=observations||pending==null||pending.isCanceled()||card.getParent()!=charts||!card.isEnabled())return;
+        final long request=generation;
+        CancellationSignal cancel=pending;
+        card.setEnabled(false);
+        status.setText("正在单独重读 "+id+"，保留其余图表。");
+        worker.submit(()->{
+            Map<String,Object> info=new LinkedHashMap<>();
+            File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
+            try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,cancel);
+                    SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                Panel p=ChartPageReadR34.read(cancel,ui,READ_TIMEOUT_MS,local->{
+                    if(anchor!=null)return ChartsRepositoryR27.cached(db,local,id,info,target,anchor);
+                    ChartsRepositoryR27.Page reload=new ChartsRepositoryR27.Page(db);
+                    Panel fresh=reload.read(id,local);
+                    info.putAll(reload.observation);return fresh;
+                });
+                String signature=ChartVisitsR24.digest(p);
+                ui.post(()->{
+                    if(request!=generation||cancel.isCanceled()||session!=observations||isFinishing())return;
+                    int position=charts.indexOfChild(card);
+                    if(position<0)return;
+                    card.setEnabled(true);
+                    if(anchor!=null&&p.status.startsWith("READ_")){
+                        status.setText("源清单已变化或页面不完整，保留上一页。可点重读首页。");return;
+                    }
+                    try{
+                        addPanel(id,p,session,signature,info,position);
+                        if(wasDrawable!=p.canDraw())drawablePanels+=p.canDraw()?1:-1;
+                        status.setText(id+" · "+p.window+" · 本次可绘 "+drawablePanels+" 张");
+                    }catch(RuntimeException failed){status.setText("显示失败，点重读首页。");}
+                });
+            }catch(RuntimeException|java.io.IOException unavailable){
+                ui.post(()->{
+                    if(request==generation&&!cancel.isCanceled()&&card.getParent()==charts){
+                        card.setEnabled(true);status.setText("本图读取失败或超时，点重试。");
+                    }
+                });
+            }
+        });
     }
 
     private static final int IMPORT_CSV_R27 = 27018;
@@ -298,10 +370,10 @@ public final class ChartsActivityR83 extends Activity {
         if (status.startsWith("EMPTY_NEEDS_SETTLED_ACTIONS")) return "等待出手结算";
         if (status.startsWith("EMPTY_NEEDS_SETTLED_P")) return "等待带概率的已结算预测";
         if (status.equals("READ_TIMEOUT")) return "读取超时";
+        if (status.equals("EMPTY_ALLOWED_ZERO")) return "已核对历史表为空，当前正式资格未知";
         if (status.startsWith("EMPTY")) return "暂无数据，随运行自动积累";
         if (status.equals("READ_ERROR")) return "读取失败";
         if (status.equals("INSUFFICIENT")) return "样本不足（INSUFFICIENT），不画假线";
-        if (status.equals("EMPTY_ALLOWED_ZERO")) return "暂无主链参与（允许为0）";
         return status;
     }
 }

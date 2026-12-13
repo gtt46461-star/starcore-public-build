@@ -16,6 +16,7 @@ public final class ResearchChartViewR82 extends View {
  private final Runnable notifyDraw=this::reportObservation;
  private final ViewTreeObserver.OnScrollChangedListener scroll=this::checkSoon;
  private boolean scheduled;
+ private final ViewTreeObserver.OnGlobalLayoutListener placement=this::checkSoon;
  public interface Observer {void onFrame(Frame frame);}
  public static final class Frame {
   public final long draw;
@@ -41,12 +42,16 @@ public final class ResearchChartViewR82 extends View {
   observer.onFrame(new Frame(drawCount,heatPage,drawnDataElements,count,failure));
  }
  @Override protected void onAttachedToWindow(){
-  super.onAttachedToWindow(); getViewTreeObserver().addOnScrollChangedListener(scroll); checkSoon();
+  super.onAttachedToWindow(); getViewTreeObserver().addOnScrollChangedListener(scroll);
+  getViewTreeObserver().addOnGlobalLayoutListener(placement);checkSoon();
  }
  @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus)checkSoon();}
  @Override protected void onDetachedFromWindow(){
   removeCallbacks(notifyDraw); scheduled=false;
-  if(getViewTreeObserver().isAlive())getViewTreeObserver().removeOnScrollChangedListener(scroll);
+  if(getViewTreeObserver().isAlive()){
+   getViewTreeObserver().removeOnScrollChangedListener(scroll);
+   getViewTreeObserver().removeOnGlobalLayoutListener(placement);
+  }
   changedGeometry();super.onDetachedFromWindow();
  }
  private void changedGeometry(){

@@ -375,20 +375,20 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "2a1d6cbc598f506db5afc38958f6fab0984a3f104e17cc7c7641aca30a147071",
+      "after_sha256": "e9320976d21064e8ec9cfebcadac4641698f280015486af1e66c735f64ad24af",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6244fedc605b847dee9bacb9de7426448e3262a9da0eec73d6a44a696dcacb10",
+      "after_sha256": "93c593ccbfd661b479906d1bda36732994002eff0312ed2b44bbf262d0808754",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -3408,11 +3408,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "fd960bf93b317d2a2db76b06992b51a0ee7fa77e692ac526d69375f8cc0cc6cd",
+      "after_sha256": "7d812359aa7ec160df2de7858e1359ce2ea87c4389fa9082580e63d7ee0cf4bd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -4326,11 +4326,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0000cd0f218f5fb50d707d8ea81aef990ad1c62d4f970740c97b186ceb886a3c",
+      "after_sha256": "532d1305ab969afc582259de3fe2ef11e13cb5bf5593e9aa2155bf91572b734e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4b80e705ee8bc35f940d0a30e0e8e59e13217d5c11f97900e0411aed19eb7642",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartPagesR24.java",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -8061,6 +8070,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "09bffaafd8ff29217a1b9ad1bef3c8775fb8964f07c70f4389523658f95caeb7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SkillWindowR24.java",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "90270d124705a3c61bf6c3fb250f0b442b1d1ace632cc83262b4a33e18240be4",
       "before_role": "",
       "before_sha256": "",
@@ -8897,7 +8915,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b79aecbbbc067c608f728475e279c9e52959c34761a6581331b809e3a9232446",
+  "current_controlled_roles_sha256": "139a96dbf4b2515865d19775def79306ff36bea32c60ac1ea45d4052112e494f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13543,11 +13561,23 @@
       "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartPagesR24.java",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SkillWindowR24.java",
+      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0272a133995d13325a91dac58a310f90ad4e2fd667f97ea02a363060db0901a5",
+  "reviewed_input_provenance_sha256": "9595be9577e281829eed1f81515ed2909fa28f9717b5cec9ef96d8a852c46afc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

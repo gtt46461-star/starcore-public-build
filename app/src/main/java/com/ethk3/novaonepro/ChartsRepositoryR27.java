@@ -105,6 +105,12 @@ final class ChartsRepositoryR27 {
     }
     @SuppressWarnings("unchecked")
     static Panel cached(SQLiteDatabase db,CancellationSignal cancel,String id, Map<String,Object> evidence){
+        return cached(db,cancel,id,evidence,0,null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static Panel cached(SQLiteDatabase db,CancellationSignal cancel,String id,Map<String,Object> evidence,
+            int part,String expected){
         try (Cursor c = db.rawQuery("SELECT payload_json,updated_at FROM r27_chart_cache WHERE panel_id=? AND key='panel'", new String[] {id}, cancel)) {
             if (!c.moveToFirst()) return new Panel(PAGE, id, "STATUS", "r27_chart_cache", "", "等待研究线程生成本图（每30秒刷新）。", "INSUFFICIENT", null, null);
             // R31-B09-C03: validate the frame before expanding it; a too large, unparsable or non-object frame fails only this chart.
@@ -121,6 +127,7 @@ final class ChartsRepositoryR27 {
             }
             boolean historical=verifiedHistory(invalid,m,latest);
             if(invalid!=null&&!historical)return new Panel(PAGE,id,"STATUS","r27_chart_cache","",invalid+"；等待真实源帧重新生成。",invalid,null,null);
+            m=com.ethk3.novaonepro.strategyv2.ChartPagesR24.select(db,id,m,part,expected,cancel,evidence);
             List<Point> pts = new ArrayList<>();
             for (Object o : (List<Object>) m.get("points")) {
                 Map<String, Object> p = (Map<String, Object>) o; double[] stack = null;
@@ -139,11 +146,6 @@ final class ChartsRepositoryR27 {
                 note+="\n历史缓存截至 "+m.get("sourceIssue")+" 期，来源版本 "+m.get("buildVersionCode")+"。当期状态："+status+"。";
                 if(latest!=null)note+=" 最新已见 "+latest+" 期。";
                 status="HISTORICAL_FRAME";
-            }
-            if (pts.size() > POINTS_PER_PAGE_R30) { // R30-B02-05 paging
-                int total = pts.size();
-                pts = new ArrayList<>(pts.subList(total - POINTS_PER_PAGE_R30, total));
-                note = note + "\n本页显示最近 " + POINTS_PER_PAGE_R30 + " 点（共 " + total + " 点）。";
             }
             return new Panel(PAGE, String.valueOf(m.get("title")), String.valueOf(m.get("kind")), String.valueOf(m.get("source")), window, note, status, pts, edges, refs, series);
         } catch (RuntimeException schemaPending) {
@@ -227,7 +229,7 @@ final class ChartsRepositoryR27 {
             return new Panel(PAGE,String.valueOf(panel.get("title")),String.valueOf(panel.get("kind")),String.valueOf(panel.get("source")),window,note,status,points,null,refs,series);
         }catch(android.os.OperationCanceledException cancelled){throw cancelled;}catch(RuntimeException malformed){return new Panel(PAGE,id,"STATUS","r30-charts/snapshot","","快照图读取失败："+malformed.getClass().getSimpleName()+"；不按0处理。","READ_ERROR",null,null);}
     }
-    /** R30-B02-05: one panel page holds at most this many points (the most recent ones); older points stay in the cache. */
-    static final int POINTS_PER_PAGE_R30 = 500;
+    /** Bound individual screens, independent of the number of retained rows. */
+    static final int POINTS_PER_PAGE_R30 = MAX_POINTS;
     static double d(Object o) { return o instanceof Number ? ((Number) o).doubleValue() : Double.NaN; }
 }

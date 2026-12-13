@@ -97,11 +97,15 @@ public final class ChartCacheR27 {
         try { b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('report','action_surface',?,?)", JsonR27.write(actionSurface(db)), now); } catch (RuntimeException e) { }
         String sourceIssue="UNKNOWN";try(Cursor issue=db.rawQuery("SELECT max(issue) FROM draws WHERE dirty=0",null)){if(issue.moveToFirst()&&!issue.isNull(0))sourceIssue=issue.getString(0);}
         for(int i=0;i<panels.size();i++){
-            Map<String,Object> p=panels.get(i);
-            p.put("objectId",PANELS[i]);
-            sealR31(p,sourceIssue,now);
+            try{
+                ChartPagesR24.add(b,PANELS[i],panels.get(i),sourceIssue,now);
+            }catch(IllegalArgumentException malformed){
+                Map<String,Object> failed=panel(String.valueOf(panels.get(i).get("title")),"STATUS",
+                        PANELS[i],"","展示分页无法核实 "+malformed.getMessage(),new ArrayList<>());
+                failed.put("status","READ_ERROR");
+                ChartPagesR24.add(b,PANELS[i],failed,sourceIssue,now);
+            }
         }
-        for (int i = 0; i < panels.size(); i++) b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES(?,?,?,?)", PANELS[i], "panel", JsonR27.write(panels.get(i)), now);
         ReportR27.R30Input snapshot=ReportSnapshotR30.captureChartsR31(db);
         Map<String,Object> packet=ReportChartsR30.displayPacketR31(snapshot);packet.put("objectId","r30-charts/snapshot");sealR31(packet,sourceIssue,now);
         b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30-charts','snapshot',?,?)",JsonR27.write(packet),now);
@@ -178,10 +182,10 @@ public final class ChartCacheR27 {
 
     static Map<String, Object> lineage(SQLiteDatabase db) {
         List<Object> pts = new ArrayList<>(), edges = new ArrayList<>(); java.util.LinkedHashSet<String> nodes = new java.util.LinkedHashSet<>();
-        try (Cursor c = db.rawQuery("SELECT child_hash,parent_hash,role,operator,generation FROM r27_lineage ORDER BY created_at DESC LIMIT 60", null)) {
+        try (Cursor c = db.rawQuery("SELECT child_hash,parent_hash,role,operator,generation FROM r27_lineage ORDER BY created_at DESC,child_hash,parent_hash,role,operator,generation LIMIT 60", null)) {
             while (c.moveToNext()) {
                 String a = c.getString(1), ch = c.getString(0); nodes.add(a); nodes.add(ch);
-                Map<String, Object> e = new LinkedHashMap<>(); e.put("from", a.substring(0, Math.min(10, a.length()))); e.put("to", ch.substring(0, Math.min(10, ch.length())));
+                Map<String, Object> e = new LinkedHashMap<>(); e.put("from",a);e.put("to",ch);
                 e.put("label", (c.getString(2).equals("CHAMPION_VERIFIED") ? "VERIFIED " : "") + c.getString(2) + "/" + c.getString(3) + "/G" + c.getLong(4)); edges.add(e);
             }
         }
@@ -190,8 +194,7 @@ public final class ChartCacheR27 {
             try (Cursor c = db.rawQuery("SELECT spec_json,state,state_reason FROM r27_policy WHERE policy_hash=?", new String[] {n})) { if (c.moveToFirst()) { try { desc = PolicySpecR27.parse(c.getString(0)).describeZh(); } catch (RuntimeException ignored) { } desc += "\n状态：" + c.getString(1) + "（" + c.getString(2) + "）"; } }
             try (Cursor c = db.rawQuery("SELECT split,hits,n_act FROM r27_replay_score WHERE policy_hash=?", new String[] {n})) { while (c.moveToNext()) scores.put(c.getString(0), c.getInt(2) == 0 ? "—" : pct(c.getInt(1) / (double) c.getInt(2)) + "/N" + c.getInt(2)); }
             long fn = 0, fh = 0; try (Cursor c = db.rawQuery("SELECT count(*),coalesce(sum(hit),0) FROM r27_live_frozen WHERE (policy_hash=? OR policy_hash IN (SELECT policy_hash FROM r27_live_shadow WHERE base_policy=? AND status NOT LIKE 'OBSERVE%')) AND status='FROZEN' AND act=1 AND hit>=0", new String[] {n, n})) { if (c.moveToFirst()) { fn = c.getLong(0); fh = c.getLong(1); } }
-            pts.add(pt(n.substring(0, Math.min(10, n.length())), null, null, null, -1, desc + "\nREPLAY " + scores.getOrDefault("H_SELECT", "—") + "；HOLDOUT " + scores.getOrDefault("H_HOLDOUT", "—") + "；FUTURE " + (fn == 0 ? "—" : pct(fh / (double) fn) + "/N" + fn)));
-            if (pts.size() >= 118) break;
+            pts.add(pt(n, null, null, null, -1, desc + "\nREPLAY " + scores.getOrDefault("H_SELECT", "—") + "；HOLDOUT " + scores.getOrDefault("H_HOLDOUT", "—") + "；FUTURE " + (fn == 0 ? "—" : pct(fh / (double) fn) + "/N" + fn)));
         }
         Map<String, Object> m = panel("", "GRAPH", "r27_lineage, r27_policy, r27_replay_score", "最近" + edges.size() + "条", "箭头父→子。实线=留出验证过的冠军接替(VERIFIED)，虚线=未验证。点节点看中文描述、算子与 REPLAY/HOLDOUT/FUTURE 三列成绩。", pts);
         m.put("edges", edges); return m;
@@ -218,29 +221,17 @@ public final class ChartCacheR27 {
         return panel("", "BAR", "r27_generation, r27_policy, r27_live_shadow, r27_eprocess, r27_certificate", "最新一代", "R0→R1→R2→种群→影子池→资格→证书，每一级都是硬门。", pts);
     }
 
-    static double[][] pairs(SQLiteDatabase db, String source, String model, int limit) {
-        List<double[]> l = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT p_model,hit FROM r27_brier_pair WHERE source=? AND model=? ORDER BY target_issue DESC LIMIT " + limit, new String[] {source, model})) { while (c.moveToNext()) l.add(0, new double[] {c.getDouble(0), c.getInt(1)}); }
-        double[][] out = new double[2][l.size()]; for (int i = 0; i < l.size(); i++) { out[0][i] = l.get(i)[0]; out[1][i] = l.get(i)[1]; } return out;
+    static Map<String,Object> bss(SQLiteDatabase db) {
+        return SkillWindowR24.cumulative(new SkillWindowR24.Rows(db,"FUTURE"));
     }
-    static Map<String, Object> bss(SQLiteDatabase db) {
-        double[][] f = pairs(db, "FUTURE", "ATOMNET", 20000); int[] y = new int[f[1].length]; for (int i = 0; i < y.length; i++) y[i] = (int) f[1][i];
-        List<BrierSkillR27.Point> c = BrierSkillR27.cumulative(f[0], y); List<Object> pts = new ArrayList<>(); int stride = Math.max(1, c.size() / 110);
-        for (int i = 0; i < c.size(); i += stride) { BrierSkillR27.Point p = c.get(i); Map<String, Object> m = pt("#" + (p.index + 1), p.bss, p.low, p.high, p.index + 1, "累计BSS " + p.bss + "；95%带 " + p.low + "—" + p.high + "；EWMA " + p.ewma); pts.add(m); }
-        Map<String, Object> m = panel("", "LINE", "r27_brier_pair(FUTURE, ATOMNET legacy rotating ABI only)", "FUTURE样本 " + f[0].length + (f[0].length < BrierSkillR27.MIN_N ? "（<200：样本不足，不画线）" : ""), "仅旧轮换ABI，十位置R30_P01..P10分层结果见R14/R15，不拼为同一独立样本。BSS=1−Brier模型/Brier(常数0.30)。置信带整体在0以上才说明比“随便猜30%”更准；含0=还看不出区别；在0以下=更差。结论：" + BrierSkillR27.verdict(c), pts);
-        m.put("refs", list(0.0)); return m;
-    }
-    static Map<String, Object> rolling(SQLiteDatabase db) {
-        double[][] f = pairs(db, "FUTURE", "ATOMNET", 20000); String src = "FUTURE";
-        if (f[0].length < BrierSkillR27.WINDOW) { f = pairs(db, "REPLAY", "ATOMNET", 5000); src = "REPLAY(留出块，非FUTURE)"; }
-        int[] y = new int[f[1].length]; for (int i = 0; i < y.length; i++) y[i] = (int) f[1][i];
-        List<double[]> r = BrierSkillR27.rolling(f[0], y, Math.max(1, (f[0].length - 199) / 100), 27); List<Object> pts = new ArrayList<>();
-        for (double[] x : r) pts.add(pt("#" + (long) (x[0] + 1), x[1], x[2], x[3], 200, "滚动200期Brier " + x[1] + "；无预测能力模型95%波动带 " + x[2] + "—" + x[3]));
-        return panel("", "LINE", "r27_brier_pair(" + src + ")", "样本" + f[0].length, "原ATOMNET旧轮换ABI；R30各位置不混线。竖线=同样概率下“无预测能力”时的95%波动带。曲线落在带内=波动只是噪声；超出带子才有意义。旧“滚动20期”图降级为短期波动参考。", pts);
+    static Map<String,Object> rolling(SQLiteDatabase db) {
+        SkillWindowR24.Rows future=new SkillWindowR24.Rows(db,"FUTURE");
+        return SkillWindowR24.rolling(future,future.hit.length>=BrierSkillR27.WINDOW?null:
+                new SkillWindowR24.Rows(db,"REPLAY"));
     }
     static Map<String, Object> trainHoldout(SQLiteDatabase db) {
         List<Object> pts = new ArrayList<>(); String run = null;
-        try (Cursor c = db.rawQuery("SELECT run_id FROM r27_atomnet_epoch ORDER BY recorded_at DESC LIMIT 1", null)) { if (c.moveToFirst()) run = c.getString(0); }
+        try (Cursor c = db.rawQuery("SELECT run_id FROM r27_atomnet_epoch ORDER BY recorded_at DESC,run_id LIMIT 1", null)) { if (c.moveToFirst()) run = c.getString(0); }
         if (run != null) try (Cursor c = db.rawQuery("SELECT epoch,split,logloss FROM r27_atomnet_epoch WHERE run_id=? ORDER BY epoch,split", new String[] {run})) {
             Map<Long, double[]> by = new java.util.TreeMap<>();
             while (c.moveToNext()) { double[] v = by.computeIfAbsent(c.getLong(0), k -> new double[] {Double.NaN, Double.NaN, Double.NaN}); String s = c.getString(1); v[s.equals("H_TRAIN") ? 0 : s.equals("H_SELECT") ? 1 : 2] = c.getDouble(2); }
