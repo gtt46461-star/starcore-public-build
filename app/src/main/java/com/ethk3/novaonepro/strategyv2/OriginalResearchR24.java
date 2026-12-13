@@ -17,7 +17,7 @@ public final class OriginalResearchR24 {
             return c.getLong(0);
         }
     }
-    private static String version(SQLiteDatabase db){
+    static String version(SQLiteDatabase db){
         return number(db,"PRAGMA data_version")+"|"+number(db,"PRAGMA schema_version")+"|"+number(db,"SELECT total_changes()");
     }
     public static final class Reader {

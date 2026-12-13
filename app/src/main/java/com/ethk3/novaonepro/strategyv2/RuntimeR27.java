@@ -857,6 +857,9 @@ public final class RuntimeR27 implements AutoCloseable {
             // Last, observer only. No impact on a decision already frozen by the original path.
             if(!w.cancelled() && System.currentTimeMillis()<deadline-LiveShadowsR27.FREEZE_MARGIN_MS)
                 units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LiveShadowsR27.PAIR_STATES,false);
+            // Separate endpoints and denominators, after every existing formal
+            // and shadow consumer. Never a second decision or a wager.
+            units+=OnlineStructureR24.run(w,latest,latestOrd,deadline);
             return units > 0 ? ResearchPoolR27.Outcome.progress(units, latestOrd) : ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", latestOrd, latestOrd);
         }
     }

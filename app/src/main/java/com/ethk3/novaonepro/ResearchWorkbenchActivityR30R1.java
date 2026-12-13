@@ -89,8 +89,8 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         source.setText("查看来源与分析口径");
         source.setOnClickListener(v -> showDetails(panel));
         card.addView(source);
-        if(OriginalResearchR24.supports(id)){
-            Button rows=new Button(this);rows.setText("逐页核对原始记录");
+        if(OriginalResearchR24.supports(id)||"R02".equals(id)){
+            Button rows=new Button(this);rows.setText("R02".equals(id)?"查看在线冻结与实际误差":"逐页核对原始记录");
             rows.setOnClickListener(v->{
                 for(ResearchGraphSpecsR30R1.Spec spec:ResearchGraphSpecsR30R1.ALL)if(id.equals(spec.id)){
                     if(originals!=null)originals.dismiss();

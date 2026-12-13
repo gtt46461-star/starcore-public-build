@@ -33,7 +33,11 @@ final class WindowAuthorityR24 {
                 && whole(frame.get("fromOrdinal"))==from && whole(frame.get("throughOrdinal"))==through
                 && whole(frame.get("formalRowsUsed"))==0 && whole(frame.get("positionsPerCalendarIssue"))==10
                 && StructureStudyR30R1.VERSION.equals(frame.get("schema")),"PREFIX");
-        long target=Math.addExact(ctx.data.ordinals[ctx.data.size()-1],1);
+        long target=Math.addExact(through,1);
+        String next=WindowExposureR24.target(ctx.data,ctx.split.selectTo);
+        require(Objects.equals(next,frame.get("hypothesisTargetIssue")) &&
+                ctx.data.issues[ctx.split.selectTo-1].equals(frame.get("baseIssue"))&&
+                Boolean.FALSE.equals(frame.get("actualPreDrawFreeze")),"TARGET_ISSUE");
         require(whole(frame.get("futureHypothesisTargetOrdinal"))==target && recorded>=0
                 && recorded<=preparedAt && through<target,"VISIBILITY");
         require(StatsR27.sha256("RESEARCH_OBSERVATORY_SOURCE_ONLY").equals(policy)
@@ -53,6 +57,16 @@ final class WindowAuthorityR24 {
         Set<String> unique=new HashSet<>();
         String hash=state?null:new ResearchGainR30R1(from,through,64,4,200,ResearchGainR30R1.Loss.BINARY_BRIER)
                 .estimate().analysisContractHash;
+        require(frame.get(WindowExposureR24.KEY) instanceof Map,"OPPORTUNITIES");
+        Map<?,?> index=(Map<?,?>)frame.get(WindowExposureR24.KEY);
+        Map<Integer,WindowExposureR24> exposures=new LinkedHashMap<>();
+        Map<Integer,double[][]> forecast=new LinkedHashMap<>();
+        for(int size:StructureStudyR30R1.WINDOWS){
+            WindowExposureR24 item=new WindowExposureR24(ctx.data,ctx.split.selectFrom,ctx.split.selectTo,size);
+            require(JsonR27.write(item.object).equals(JsonR27.write(index.get(Integer.toString(size)))),"CALENDAR");
+            exposures.put(size,item);
+            if(state)forecast.put(size,StructureStudyR30R1.next(ctx.data,ctx.split.selectTo,size));
+        }
         for(Object item:(List<?>)raw){
             require(item instanceof Map,"CELL");
             Map<?,?> cell=(Map<?,?>)item;
@@ -62,7 +76,26 @@ final class WindowAuthorityR24 {
                     && (state?p>=1&&p<=10:!cell.containsKey("position"))
                     && Arrays.asList(StructureStudyR30R1.TARGETS).contains(cell.get("target"))
                     && unique.add(p+"|"+w+"|"+cell.get("target")),"CELL_KEY");
-            if(!state)blockProof(cell,hash,from,through);
+            WindowExposureR24 exposure=exposures.get(w);
+            require(exposure.digest.equals(cell.get("opportunitiesHash")),"OPPORTUNITY_HASH");
+            if(!state){
+                require(whole(cell.get("calendarIssues"))==exposure.count,"OBSERVATIONS");
+                blockProof(cell,hash,from,through);
+                int k=0;
+                for(Object block:(List<?>)cell.get("blocks"))
+                    require(whole(((Map<?,?>)block).get("presentIssues"))==exposure.support[k++],"BLOCK_KEYS");
+            }else{
+                int endpoint=Arrays.asList(StructureStudyR30R1.TARGETS).indexOf(cell.get("target"));
+                require(whole(cell.get("eligibleSelectIssueCount"))==exposure.count&&
+                        whole(cell.get("supportCalendarIssues"))==exposure.count&&whole(cell.get("lookbackRows"))==w&&
+                        whole(cell.get("forecastBaseOrdinal"))==through&&whole(cell.get("forecastTargetOrdinal"))==target&&
+                        WindowExposureR24.TEST.equals(cell.get("test"))&&equal(cell.get("baselineProbability"),
+                            StructureStudyR30R1.baseline(endpoint)),"OPPORTUNITY_SUPPORT");
+                double[][] nextValues=forecast.get(w);
+                require(nextValues==null?cell.get("value")==null&&"BLOCKED_SOURCE".equals(cell.get("status")):
+                       equal(cell.get("value"),nextValues[(int)p-1][endpoint])&&
+                       "RESEARCH_HYPOTHESIS".equals(cell.get("status")),"FORECAST");
+            }
         }
     }
     static void blockProof(Map<?,?> cell,String hash,long from,long through){

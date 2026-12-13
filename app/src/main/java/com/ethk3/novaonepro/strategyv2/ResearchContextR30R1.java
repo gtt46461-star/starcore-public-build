@@ -248,12 +248,15 @@ public final class ResearchContextR30R1 {
   List<ResearchActionPolicyR33.Window> rows=new ArrayList<>();
   for(Object o:(List<?>)structure.get("cells"))if(o instanceof Map){
    Map<?,?> row=(Map<?,?>)o;
-   int pos=wholeR23(row.get("position")),w=wholeR23(row.get("window")),n=wholeR23(row.get("supportCalendarIssues"));
+   int pos=wholeR23(row.get("position")),w=wholeR23(row.get("window")),n=wholeR23(row.get("eligibleSelectIssueCount"));
    Object value=row.get("value");
-   if(pos>=1&&pos<=10&&pos==target&&allowed.contains(w)&&n==w&&"RESEARCH_HYPOTHESIS".equals(row.get("status"))
+   if(pos>=1&&pos<=10&&pos==target&&allowed.contains(w)&&wholeR23(row.get("lookbackRows"))==w
+      &&n==wholeR23(row.get("supportCalendarIssues"))&&WindowExposureR24.TEST.equals(row.get("test"))
+      &&"RESEARCH_HYPOTHESIS".equals(row.get("status"))&&row.get("baselineProbability") instanceof Number
       &&Arrays.asList(StructureStudyR30R1.TARGETS).contains(row.get("target"))&&value instanceof Number){
     double v=((Number)value).doubleValue();
-    if(v>=0&&v<=1)rows.add(new ResearchActionPolicyR33.Window(pos,w,n,v));
+    if(v>=0&&v<=1)rows.add(new ResearchActionPolicyR33.Window(pos,w,n,v,(String)row.get("target"),
+               ((Number)row.get("baselineProbability")).doubleValue()));
    }
   }
   ResearchActionPolicyR33.Window chosen=ResearchActionPolicyR33.structuralWindow(rows,allowed,200,r.nextDouble());

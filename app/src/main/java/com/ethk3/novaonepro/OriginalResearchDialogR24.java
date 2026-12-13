@@ -34,6 +34,7 @@ final class OriginalResearchDialogR24 {
     private SourceReadLeaseR82 lease;
     private SQLiteDatabase db;
     private OriginalResearchR24.Reader reader;
+    private OnlineStructureReadR24 online;
 
     private Button button(String name){
         Button b=new Button(activity);b.setText(name);b.setAllCaps(false);b.setMinWidth(0);b.setTextSize(13);
@@ -54,7 +55,8 @@ final class OriginalResearchDialogR24 {
         LinearLayout query=row();
         filter=new EditText(activity);filter.setSingleLine(true);filter.setTextSize(13);
         filter.setHintTextColor(Color.rgb(145,171,186));filter.setTextColor(Color.WHITE);
-        filter.setHint(is("R11")?"任务、策略、实验或数据集":is("R14")?"策略、模型、调用或目标序号":"策略、证书、授权、期号或交易号");
+        filter.setHint(is("R02")?"窗口/终点，如 32/3":is("R11")?"任务、策略、实验或数据集":is("R14")?"策略、模型、调用或目标序号":"策略、证书、授权、期号或交易号");
+        if(is("R02"))frame.addView(activity.text("窗口 8、32、128、512 · 终点 1 奇数  2 大号  3 原位重复。默认 32/3。仅作误差对照。",12));
         query.addView(filter,flex());search=button("查原件");query.addView(search);frame.addView(query);
         LinearLayout nav=row();prev=button("上一页");next=button("下一页");Button all=button("全部");
         nav.addView(prev,flex());nav.addView(all,flex());
@@ -85,7 +87,7 @@ final class OriginalResearchDialogR24 {
     private void release(){
         reader=null;
         try{if(db!=null)db.close();}finally{
-            db=null;
+            db=null;online=null;
             if(lease!=null){
                 try{lease.close();}catch(java.io.IOException failed){android.util.Log.w("R24Original","SOURCE_LEASE_CLOSE");}
                 finally{lease=null;}
@@ -109,12 +111,15 @@ final class OriginalResearchDialogR24 {
                     if(!file.isFile())throw new java.io.IOException("NO_SOURCE");
                     lease=SourceReadLeaseR82.acquire(activity.getApplicationContext(),file,cancel);
                     db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY);
-                    reader=new OriginalResearchR24.Reader(db,spec.id,query,is("R11")?10:3);
+                    if(is("R02"))online=new OnlineStructureReadR24(db,query);
+                    else reader=new OriginalResearchR24.Reader(db,spec.id,query,is("R11")?10:3);
                 }
-                if(reader==null||!lease.shouldContinue())throw new OperationCanceledException();
-                Map<String,Object> result=reader.read(index);
+                if((reader==null&&online==null)||lease==null||!lease.shouldContinue())throw new OperationCanceledException();
+                Map<String,Object> result=online==null?reader.read(index):
+                    online.read(index,()->!cancel.isCanceled()&&lease.shouldContinue());
                 cancel.throwIfCanceled();
-                Panel panel=ResearchWorkbenchRepositoryR30R1.originalPanel(spec,result);
+                Panel panel=online==null?ResearchWorkbenchRepositoryR30R1.originalPanel(spec,result):
+                    ResearchWorkbenchRepositoryR30R1.onlinePanel(spec,result);
                 ui.post(()->display(index,result,panel));
             }catch(OriginalResearchR24.Changed changed){
                 release();failed("分页期间原件已更新，请点查原件重新读取。");
@@ -122,6 +127,7 @@ final class OriginalResearchDialogR24 {
             catch(RuntimeException|java.io.IOException fault){
                 release();
                 String reason=String.valueOf(fault.getMessage());
+                if("R02_WINDOW_ENDPOINT".equals(reason)){failed("请按窗口/终点输入，如 128/3。");return;}
                 failed("原件未能核对。"+(reason.matches("R(11|14|18|24)_[A-Z0-9_]+")?reason:fault.getClass().getSimpleName()));
             }
         });
@@ -152,8 +158,21 @@ final class OriginalResearchDialogR24 {
         }
         Object items=frame.get("sourceRecords");
         if(!(items instanceof List))items=frame.get("points");
-        if(items instanceof List)for(Object raw:(List<?>)items)if(raw instanceof Map)card((Map<?,?>)raw);
+        if(is("R02")&&items instanceof List){
+            body.addView(activity.text("完整块 "+val(frame,"completeBlocks")+"  配对差 "+val(frame,"meanPairedGain")
+                +"  95% 区间 ["+val(frame,"lower95")+", "+val(frame,"upper95")+"]\n"
+                +"基准损失减去结构损失。每个目标期只计一次，缺项不计成零。",13));
+            detailPage((List<?>)items,0);
+        }else if(items instanceof List)for(Object raw:(List<?>)items)if(raw instanceof Map)card((Map<?,?>)raw);
         body.addView(activity.text("同一读取快照 · "+frame.get("snapshot"),11));
+    }
+    private void detailPage(List<?> items,int from){
+        int stop=Math.min(items.size(),from+8);
+        for(int i=from;i<stop;i++)card((Map<?,?>)items.get(i));
+        if(stop<items.size()){
+            Button more=button("继续核对 · "+stop+" / "+items.size());body.addView(more);
+            more.setOnClickListener(v->{body.removeView(more);detailPage(items,stop);});
+        }
     }
     private void checkAll(Button button){
         if(closed||busy)return;
@@ -204,6 +223,20 @@ final class OriginalResearchDialogR24 {
         return "第 "+val(p,"position")+" 位 "+val(p,"numbers")+" · "+("1".equals(val(p,"hit"))?"命中":"未中");
     }
     static String describe(Map<?,?> r){
+        if(r.containsKey("structureTarget")){
+            String title=r.get("issue")==null?"序号 "+val(r,"structureTarget"):val(r,"issue")+" 期";
+            switch(val(r,"status")){
+                case "VERIFIED_LIVE_STRUCTURE":return title+" · 已核对\n结构损失 "+val(r,"model")+
+                    "  基准 "+val(r,"baseline")+"  差 "+val(r,"value");
+                case "NO_RECORDED_OPPORTUNITY":return title+" · 期间无观测记录";
+                case "FROZEN":return title+" · 等待提交后复读";
+                case "SEALED":return title+" · 等待揭晓核对";
+                case "MISSING_FREEZE":return title+" · 缺少开奖前冻结";
+                case "WINDOW_UNAVAILABLE":return title+" · 该窗口缺连续可见数据";
+                case "LABEL_OR_SCORE_CHANGED":return title+" · 结果或分数变动，已从统计排除";
+                default:return title+" · 原始凭据不完整，已排除  "+val(r,"status");
+            }
+        }
         if(r.get("parent") instanceof Map&&r.get("child") instanceof Map){
             return val(r,"label")+"  效用差 "+val(r,"value")+"\n亲本 "+action((Map<?,?>)r.get("parent"))
                     +"\n子代 "+action((Map<?,?>)r.get("child"));

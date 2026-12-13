@@ -135,6 +135,9 @@ public final class WindowResearchR24Test {
             assertEquals(n,empty().applyWindowR23(r,n,1));assertEquals(state,r.state);
             Map<String,Object> a=new HashMap<>(Map.of("window",512,"position",1,"target","ODD_BINARY","value",.61,
                     "supportCalendarIssues",512,"status","RESEARCH_HYPOTHESIS"));
+            assertFalse(useHint("R01",a,seed,n,false)); // no SELECT denominator on the old projection
+            a.put("eligibleSelectIssueCount",512);a.put("lookbackRows",512);
+            a.put("baselineProbability",.5);a.put("test",WindowExposureR24.TEST);
             Map<String,Object> b=new HashMap<>(Map.of("window",512,"target","ODD_BINARY","status","DESCRIPTIVE_RESEARCH_ONLY",
                     "calendarIssues",256,"completeBlocks",4,"lossTarget","BINARY_BRIER","lower95",.01,"upper95",.04));
             for(Node x:List.of(leaf("trans1"),leaf("freq",1,512))){

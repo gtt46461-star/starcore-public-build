@@ -27,7 +27,24 @@ public final class ResearchActionPolicyR33 {
  public static String hash(String x){if(x==null||!x.matches("[a-f0-9]{64}"))throw new IllegalArgumentException("SHA256_REQUIRED");return x;}
  public static final class Window {
   public final int position,size;public final long support;public final double value;
-  public Window(int position,int size,long support,double value){this.position=position;this.size=size;this.support=support;this.value=value;}
+  public final String endpoint;
+  public final double baseline;
+  public Window(int position,int size,long support,double value){
+   this(position,size,support,value,null,Double.NaN);
+  }
+  public Window(int position,int size,long support,double value,String endpoint,double baseline){
+   this.position=position;this.size=size;this.support=support;this.value=value;
+   this.endpoint=endpoint;this.baseline=baseline;
+  }
+  boolean deviates(){
+   int index=Arrays.asList(StructureStudyR30R1.TARGETS).indexOf(endpoint);
+   if(index<0||baseline!=StructureStudyR30R1.baseline(index)||!(value>=0&&value<=1)
+           ||Arrays.binarySearch(StructureStudyR30R1.WINDOWS,size)<0)return false;
+   // Undo the pre-registered Beta smoothing for the score denominator.
+   double n1=value*(size+(index==2?10:2))-1;
+   if(n1<0||n1>size)return false;
+   return Math.abs(n1-size*baseline)>=1.96*Math.sqrt(size*baseline*(1-baseline));
+  }
  }
  /** R01: a non-flat structural state may diversify a hypothesis's window. It cannot claim predictive gain.
   * R02's existing positive paired-lower-bound rule retains priority in ResearchContext.window.
@@ -35,7 +52,7 @@ public final class ResearchActionPolicyR33 {
  public static Window structuralWindow(List<Window> rows,Set<Integer> allowed,long minimumSupport,double random) {
   if(!Double.isFinite(random)||random<0||random>=1||minimumSupport<1)throw new IllegalArgumentException("WINDOW_SELECTION_INPUT");
   List<Window> eligible=new ArrayList<>();
-  for(Window w:rows)if(w.position>=1&&w.position<=10&&allowed.contains(w.size)&&w.support>=minimumSupport&&Double.isFinite(w.value)&&Math.abs(w.value)>1e-12)eligible.add(w);
+  for(Window w:rows)if(w.position>=1&&w.position<=10&&allowed.contains(w.size)&&w.support>=minimumSupport&&w.deviates())eligible.add(w);
   eligible.sort(Comparator.comparingInt((Window w)->w.position).thenComparingInt(w->w.size));
   return eligible.isEmpty()?null:eligible.get(Math.min(eligible.size()-1,(int)(random*eligible.size())));
  }

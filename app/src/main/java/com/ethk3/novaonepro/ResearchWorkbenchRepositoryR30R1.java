@@ -154,6 +154,15 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 base.status,base.points,base.edges,base.refs,base.series);
     }
 
+    static Panel onlinePanel(ResearchGraphSpecsR30R1.Spec spec,Map<String,Object> result){
+        Panel base=panel(spec,result,"逐期冻结","ONLINE_STRUCTURE",((Number)result.get("throughOrdinal")).longValue(),
+            String.valueOf(result.get("snapshot")));
+        String window="在线结构误差 · 窗口 "+result.get("window")+" · "+result.get("endpoint")+"\n"
+            +"第 "+result.get("page")+" / "+result.get("pageCount")+" 页  已核 "+result.get("verified")+"  缺失或待核 "+result.get("missing");
+        return new Panel(base.page,base.title,base.kind,"r24_structure_forecast",window,
+                "事前冻结的结构误差，独立于历史回放和正式盈亏。",base.status,base.points,base.edges,base.refs,base.series);
+    }
+
     private static String sourceNote(Map<String,Object> head){
         return head.get("state")+" "+head.get("reason")+"\n依据 "+head.get("authority")
                 +" · "+head.get("role")+" · "+head.get("from_ordinal")+"–"+head.get("through_ordinal")
