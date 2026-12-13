@@ -179,8 +179,13 @@ public final class GenerationWindowR24 {
     public static final class Page {
         public final String anchor,body;
         public final int index,count;
+        public final List<com.ethk3.novaonepro.ResearchVisualDataR82.Panel> axes;
         Page(String anchor,String body,int index,int count){
+            this(anchor,body,index,count,Collections.emptyList());
+        }
+        Page(String anchor,String body,int index,int count,List<com.ethk3.novaonepro.ResearchVisualDataR82.Panel> axes){
             this.anchor=anchor;this.body=body;this.index=index;this.count=count;
+            this.axes=Collections.unmodifiableList(new ArrayList<>(axes));
         }
     }
     private static final int PAGE=6;

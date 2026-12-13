@@ -122,7 +122,10 @@ final class ChartFactsR24 {
         return panel;
     }
     static Map<String,Object> health(SQLiteDatabase db,long now){
-        List<Object> points=new ArrayList<>();int unavailable=0;
+        return health(db,now,HealthWindowR24.tasks(db,now,"",null,null));
+    }
+    static Map<String,Object> health(SQLiteDatabase db,long now,List<Object> tasks){
+        List<Object> points=new ArrayList<>();
         String cause="EMPTY_NO_ROWS";
         try(Cursor rows=db.rawQuery("SELECT cpu_ms,wall_ms FROM r27_thread_cpu WHERE updated_at>? AND updated_at<=?",
                 new String[]{Long.toString(now-120000),Long.toString(now)})){
@@ -139,31 +142,18 @@ final class ChartFactsR24 {
                 cause=null;
             }else if(threads>0)cause="NO_WALL_INTERVAL";
         }catch(RuntimeException error){cause=failure(error);}
-        if(cause!=null){unavailable++;points.add(new Fact("r27_thread_cpu",null,cause).item("CPU/线程"));}
+        if(cause!=null){points.add(new Fact("r27_thread_cpu",null,cause).item("CPU/线程"));}
         try(Cursor row=db.rawQuery("SELECT cpu_ms,wall_ms FROM r26_service_total ORDER BY rowid DESC LIMIT 1",null)){
             if(row.moveToFirst()&&row.getType(0)==Cursor.FIELD_TYPE_INTEGER&&row.getType(1)==Cursor.FIELD_TYPE_INTEGER&&row.getLong(0)>=0&&row.getLong(1)>0){
                 points.add(pt("服务 CPU",row.getLong(0)/(double)row.getLong(1),null,null,1,
                         "r26_service_total 累计 CPU "+row.getLong(0)+" ms / 服务墙钟 "+row.getLong(1)+" ms"));
-            }else{points.add(new Fact("r26_service_total",null,"NO_INTERVAL").item("服务 CPU"));unavailable++;}
-        }catch(RuntimeException error){points.add(new Fact("r26_service_total",null,failure(error)).item("服务 CPU"));unavailable++;}
-        int stuck=0,never=0,tasks=0;
-        cause=null;
-        try(Cursor c=db.rawQuery("SELECT task_id,wait_kind,wait_detail,wait_since,registered_at,cursor,last_progress FROM r26_task",null)){
-            while(c.moveToNext()){
-                WaitKindR27.Health h=WaitKindR27.health(c.getString(0),c.getString(1),c.getString(2),c.getLong(3),c.getLong(4),
-                        c.getLong(5),c.getLong(6),now);
-                if(h.stuck)stuck++;if(h.neverRun)never++;tasks++;
-            }
-            if(tasks==0)cause="NO_REGISTERED_TASKS";
-        }catch(RuntimeException error){cause=failure(error);}
-        if(cause!=null)unavailable+=2;
-        points.add(new Fact("r26_task/stuck",cause==null?(long)stuck:null,cause==null?"READ_OK":cause).item("卡住"));
-        points.add(new Fact("r26_task/never",cause==null?(long)never:null,cause==null?"READ_OK":cause).item("未运行"));
+            }else{points.add(new Fact("r26_service_total",null,"NO_INTERVAL").item("服务 CPU"));}
+        }catch(RuntimeException error){points.add(new Fact("r26_service_total",null,failure(error)).item("服务 CPU"));}
         String day=Long.toString(now-86400000);
         Fact generations=scalar(db,"r27_generation/24h/"+RuntimeR27.LOOP,
                 "SELECT count(*) FROM r27_generation WHERE loop=? AND finished_at>? AND finished_at<=?",
                 RuntimeR27.LOOP,day,Long.toString(now));
-        points.add(generations.item("代/24h"));if(generations.value==null)unavailable++;
+        points.add(generations.item("代/24h"));
         Double p95=null;cause="NOT_RECORDED";
         try(Cursor row=db.rawQuery("SELECT detail_json FROM r27_generation WHERE loop=? ORDER BY generation DESC LIMIT 1",
                 new String[]{RuntimeR27.LOOP})){
@@ -173,12 +163,11 @@ final class ChartFactsR24 {
                     p95=((Number)v).doubleValue();
             }
         }catch(RuntimeException error){cause=failure(error);}
-        if(p95==null)unavailable++;
         points.add(pt("回放P95ms",p95,null,null,-1,"r27_generation/candidateReplayP95Ms  "+
                 (p95==null?cause:p95+" ms")));
         Fact waits=scalar(db,"r27_write_wait/1h","SELECT sum(waits_over_200ms) FROM r27_write_wait WHERE hour_start>? AND hour_start<=?",
                 Long.toString(now-3600000),Long.toString(now));
-        points.add(waits.item("写等待>200ms/h"));if(waits.value==null)unavailable++;
+        points.add(waits.item("写等待>200ms/h"));
         cause="MISSING_DENOMINATOR";
         try(Cursor row=db.rawQuery("SELECT sum(scheduled),sum(deadline_missed) FROM r27_opportunity "+
                 "WHERE recorded_at>? AND recorded_at<=?",new String[]{day,Long.toString(now)})){
@@ -190,11 +179,8 @@ final class ChartFactsR24 {
                 }else if(total==0&&miss==0)cause="NOT_APPLICABLE";
             }
         }catch(RuntimeException error){cause=failure(error);}
-        if(cause!=null){points.add(new Fact("r27_opportunity",null,cause).item("冻结缺失率"));unavailable++;}
-        Map<String,Object> out=panel("","BAR","r27_thread_cpu, r26_service_total, r26_task, r27_generation, r27_write_wait, r27_opportunity",
-                "采集于 "+now,"各指标单位和原始分母见点选说明。缺少 "+unavailable+" 项，不计作实测零。",points);
-        if(unavailable>0)out.put("status",unavailable==points.size()?"READ_ERROR":"PARTIAL");
-        return out;
+        if(cause!=null){points.add(new Fact("r27_opportunity",null,cause).item("冻结缺失率"));}
+        return HealthWindowR24.assemble(points,tasks,now);
     }
 
     static Map<String,Object> decision(SQLiteDatabase db){

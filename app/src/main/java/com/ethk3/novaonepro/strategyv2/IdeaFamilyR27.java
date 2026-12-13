@@ -39,6 +39,7 @@ public interface IdeaFamilyR27 {
         /** Legacy seeds exported by LegacyPolicyExportR27 (I12). */
         public List<PolicySpecR27> legacySeeds = Collections.emptyList();
         /** Atom-state weight per leaf kind (USEFUL ×2, HARMFUL ×0.25; docs/07 7.1). */
+        AtomSamplingR24 sampling;
         public java.util.Map<String, Double> leafWeight = new java.util.HashMap<>();
         /** Derived atoms / molecules usable as leaves (docs/07 7.1-3, 7.2). */
         public List<PolicyAstR27.Node> derivedLeaves = Collections.emptyList();
@@ -81,9 +82,11 @@ public interface IdeaFamilyR27 {
         public static String pick(String[] kinds, Context ctx, StatsR27.SplitMix r) {
             double[] w = new double[kinds.length]; double s = 0;
             for (int i = 0; i < kinds.length; i++) { Double x = ctx == null ? null : ctx.leafWeight.get(kinds[i]); w[i] = x == null ? 1 : x; s += w[i]; }
-            double u = r.nextDouble() * s;
-            for (int i = 0; i < kinds.length; i++) { u -= w[i]; if (u <= 0) return kinds[i]; }
-            return kinds[kinds.length - 1];
+            double sample=r.nextDouble(),u=sample*s;
+            int selected=kinds.length-1;
+            for (int i = 0; i < kinds.length; i++) { u -= w[i]; if (u <= 0) {selected=i;break;} }
+            if(ctx!=null&&ctx.sampling!=null)ctx.sampling.draw(kinds,sample,selected);
+            return kinds[selected];
         }
 
         /** Grows a SCORE-typed tree over the given leaf kinds; every leaf is wrapped by zscore so sums are type-safe. */

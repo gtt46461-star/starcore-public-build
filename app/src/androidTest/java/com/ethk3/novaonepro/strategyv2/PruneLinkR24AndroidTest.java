@@ -120,6 +120,8 @@ public class PruneLinkR24AndroidTest {
                 db.execSQL("INSERT INTO r27_replay_score VALUES(?,?,'H_TRAIN',320,120,75,null,null,null,null,3,0.17,0.01,0,42)",
                         new Object[]{child,d.datasetHash});
                 assertTrue(details(db,run).contains("命中 75 / 120"));
+                String original=AtomWindowR24.page(db,true,false,run,0,null,null).body;
+                assertTrue(original,original.contains("配对期数")&&original.contains("命中 75 / 120")&&original.contains(child));
                 for(String attack:Arrays.asList(
                     "UPDATE r27_policy SET spec_json='{}' WHERE policy_hash='"+p.policyHash()+"'",
                     "UPDATE r30r1_research_measure SET lower95=lower95-0.01 WHERE kind='ATOM_PAIRED_GAIN'",

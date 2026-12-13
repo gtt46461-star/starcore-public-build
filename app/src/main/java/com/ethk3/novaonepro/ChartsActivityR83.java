@@ -250,12 +250,11 @@ public final class ChartsActivityR83 extends Activity {
                 records.setOnClickListener(v->openCoverageR24());
                 card.addView(records);
             }
-            if("p06_idea_survival".equals(id)||"p02_generation_holdout".equals(id)||"p03_evolution_events".equals(id)
-                    ||"p15_paired_improvement_r30".equals(id)||"p05_lineage".equals(id)){
-                Button originals=new Button(this);originals.setText("p06_idea_survival".equals(id)?"按出生代次查询家族、存活与回放成本":"查看全部代次与确认原件");
+            for(GenerationDialogR24.Source source:GenerationDialogR24.Source.actions(id)){
+                Button originals=new Button(this);originals.setText(source.button);
                 originals.setOnClickListener(v->{
                     if(history!=null)history.close();
-                    history=new GenerationDialogR24(this,ui,worker,"p06_idea_survival".equals(id));
+                    history=new GenerationDialogR24(this,ui,worker,source);
                 });
                 card.addView(originals);
             }

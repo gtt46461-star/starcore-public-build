@@ -375,11 +375,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "12fc46f777662595e25df2b0de2373903c58f2c3089256066b95390d5ffb9ebc",
+      "after_sha256": "9993b7f74a201ea99244412483f62dde3807af5c22ecad63d57185167fa5cd9b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -870,11 +870,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f035438e5ad01a18161cbc48ecfd9c681f17a9762270228c10b37b5f3ccaca1",
+      "after_sha256": "b5868359db352cb338db1ca6aa3e9f8847ecc360675ecdfb3d1a6d85617d6228",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/GenerationDialogR24.java",
-      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -3975,6 +3975,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "663250601b9967fa3ab0444ea16e1af7e73b4b35df61f903fa902b98eaab7286",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSamplingR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e301597f7adb5ef2e078f5a7fb03687228743c1a6c92423cd58a4599aeadb2b3",
       "before_role": "",
       "before_sha256": "",
@@ -3990,6 +3999,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomStreamSU2.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "098f67191d427bc3af05c0eee452a87bbf4dfeea4c3a1eabb1f3969870a5e5ca",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4371,20 +4389,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "391cbb02ee5a8f2a5a6d6b9f9bc977e6a18df2e251e3af5a536301022c8eb882",
+      "after_sha256": "7a5ec9d714208126938f86a1126ad55e19f7bb7e867d86fc8e55e84a8a294d29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e3ba31c91e4bdf173d69c7d3c40dfc140a103fc7d20ea8dc9bfec03684896dd2",
+      "after_sha256": "25ec38efc01bf1604656646c1b2c37f3bf00a3550962d0f31d398857cf13d378",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartFactsR24.java",
-      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -5010,11 +5028,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ed7d5f609632afecf8a03b3478961724b82fe5b99bbaf219e5ae38d904c4c28",
+      "after_sha256": "ae330a066927e2a340e1bd4095f6d24aaf324fa666f56b1444fb340946cdfdb7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -5568,11 +5586,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "724c25c8c8060dce9157000dd48c1674908b5cd6e0ece4b19994965cefc6c9a3",
+      "after_sha256": "598dfe5b266f2188d45376ebe2d25656fbcb3bbaf31cf89f0198739f34449b50",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationWindowR24.java",
-      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -5631,6 +5649,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "897e5de8f226ffff37a5c0ea027702c54b197199d3845df3919cc216e1f8e6cb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HealthWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "67523eb8875e33be9738615ebbae21c01df9e9691c847d1f73a1c302d7d61633",
       "before_role": "",
       "before_sha256": "",
@@ -5676,11 +5703,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6601f7bf583df8e3d6206e7d4106c1b2295ba3f48b2e547f01f2dab752ae6809",
+      "after_sha256": "761dc47c32a9877f26eb50e8ab1d4d0eba432cf892818c896aca85e766c081ca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -7080,6 +7107,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0f0cdfe13d49cc62b9c7d8f10f6e784605d9e58c86c657495abcfcf9d618dad7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "feccc8ebe32f9ab4ff951ac8b6dc4dcd43f6980e5c34215175e7de7b4353f962",
       "before_role": "",
       "before_sha256": "",
@@ -7818,11 +7854,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "21154be6e074eacb854d65096ee35f5c01fcd943db9b1a3ad08aa78f4bd73e28",
+      "after_sha256": "86fba5d01afbc4857b7f649d8e8f1e451b7995d0c60b932c6e17692fece9cead",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSchemaR30R1.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -7971,11 +8007,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8d86bb77d68ded71f980b0df0f30e9acbf55dba7e7ed74acc833dbaf10de22b0",
+      "after_sha256": "d7055f41b9da3a116d32ebefbb0ed0961cf0c58379277feb462cd17980ed36d2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
       "reviewer": "Codex REV24"
     },
     {
@@ -8664,6 +8700,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f71bb3934843ec8f3e28862ecec4a3606e43e1aab80be2311bffe766fd6f8928",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "7dca15ba6fb8e9dae7262ce3a397ef6e134c05bb8949f07b11b30c4ffc38b104",
       "before_role": "",
       "before_sha256": "",
@@ -9032,7 +9077,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3587776cc5096dc6f5bf058e0e6f7603f8b0236ac8907d2337beeacaf4e29aac",
+  "current_controlled_roles_sha256": "90bedd708221fc03680bf2dc49bdd24e7b7d29a522f3d26a987895b45c4f3bc1",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13768,11 +13813,41 @@
       "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSamplingR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HealthWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingWindowR24.java",
+      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "10dd4653e9d6000a70f13b3912197dbf01732dea462ed27b0a4db3a4902c9f84",
+  "reviewed_input_provenance_sha256": "331314e3ad3df535a36ac6cd614daf26a6aacc4d855538903b738603bc0e3fb2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

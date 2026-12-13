@@ -181,6 +181,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public int gateMaxDepth = BirthGateR27.MAX_DEPTH, depthCooldown, generationsWithoutVerified;
     public Map<String, Object> lastRecord = new LinkedHashMap<>();
     public List<PolicySpecR27> legacySeeds = Collections.emptyList();
+    transient AtomSamplingR24.Source atomSourceR24;
     public Map<String, Double> leafWeight = new HashMap<>();
     public List<PolicyAstR27.Node> derivedLeaves = new ArrayList<>();
     private long startedAt;
@@ -313,6 +314,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         CooperativeContinuationR26.poll();
         proposalGrantR24=ExecutionGrantR24.origin();
         IdeaFamilyR27.Context ic = ideaContext(); int total = (int) Math.floor(cfg.births * (1 - cfg.creationPressure));
+        if(atomSourceR24!=null&&atomSourceR24.dataset.equals(ctx.data.datasetHash)
+                &&atomSourceR24.weights.equals(ic.leafWeight))ic.sampling=new AtomSamplingR24(atomSourceR24);
         OperatorBudgetR24 picks=new OperatorBudgetR24(generation,ctx.data.datasetHash,
             ctx.split.describe(),creation,researchContext,opWeights,operatorRequestR24,firstAllocationR24);
         opWeights=picks.probabilities;
@@ -344,10 +347,19 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             int ordinary=neutral.get(FAMILIES[f].id());
             for(int i=0;i<n;i++){
                 if(i>=ordinary)births.add(plans.children.get(i-ordinary));
-                else births.add(researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic));
+                else {
+                    if(ic.sampling!=null)ic.sampling.begin(FAMILIES[f].id(),births.size());
+                    PolicySpecR27 created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);
+                    if(ic.sampling!=null)ic.sampling.finish(created);
+                    births.add(created);
+                }
             }
             generatedByFamily.put(FAMILIES[f].id(),n);
             creation.record(FAMILIES[f].id(), "attempts", n);
+        }
+        if(ic.sampling!=null){
+            ic.sampling.save(genStats,generation,sourceCommit);
+            ic.sampling=null;
         }
         int familyBirths = births.size();
         // Experts can propose a complete new program without a surviving parent. Reserve their requested share

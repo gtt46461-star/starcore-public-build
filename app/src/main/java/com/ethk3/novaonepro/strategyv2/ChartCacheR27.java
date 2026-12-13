@@ -213,25 +213,8 @@ public final class ChartCacheR27 {
         return SkillWindowR24.rolling(future,future.hit.length>=BrierSkillR27.WINDOW?null:
                 new SkillWindowR24.Rows(db,"REPLAY"));
     }
-    static Map<String, Object> trainHoldout(SQLiteDatabase db) {
-        List<Object> pts = new ArrayList<>(); String run = null;
-        try (Cursor c = db.rawQuery("SELECT run_id FROM r27_atomnet_epoch ORDER BY recorded_at DESC,run_id LIMIT 1", null)) { if (c.moveToFirst()) run = c.getString(0); }
-        if (run != null) try (Cursor c = db.rawQuery("SELECT epoch,split,logloss FROM r27_atomnet_epoch WHERE run_id=? ORDER BY epoch,split", new String[] {run})) {
-            Map<Long, double[]> by = new java.util.TreeMap<>();
-            while (c.moveToNext()) { double[] v = by.computeIfAbsent(c.getLong(0), k -> new double[] {Double.NaN, Double.NaN, Double.NaN}); String s = c.getString(1); v[s.equals("H_TRAIN") ? 0 : s.equals("H_SELECT") ? 1 : 2] = c.getDouble(2); }
-            for (Map.Entry<Long, double[]> e : by.entrySet()) { double[] v = e.getValue(); boolean over = Double.isFinite(v[0]) && Double.isFinite(v[1]) && v[1] - v[0] > 0.02;
-                Map<String, Object> p = pt("E" + e.getKey(), f(v[0]), null, null, 1, "训练 " + v[0] + "；挑选(H_SELECT) " + v[1] + "；开发验证SELECT/旧留出来源另见split " + v[2] + (over ? "；差值>0.02 过拟合" : "")); p.put("stack", list(f(v[0]), f(v[1]), f(v[2]))); if (over) p.put("flag", "RED"); pts.add(p); }
-        }
-        Map<String, Object> m = panel("", "LINES", "r27_atomnet_epoch", run == null ? "尚未预训练" : "run " + run, "按run隔离；R30_十位置当前第三线为原SELECT开发验证，旧run第三线来自原H_HOLD，不能混称独立确认。差值>0.02只作开发诊断。", pts); m.put("series", list("训练", "挑选", "开发验证/旧留出（按run）")); return m;
-    }
-    static Map<String, Object> eprocess(SQLiteDatabase db) {
-        List<Object> pts = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT e.policy_hash,e.log_e_up,e.log_e_down,e.alpha,e.n,e.acts,e.hits,e.state,s.status FROM r27_eprocess e JOIN r27_live_shadow s ON s.policy_hash=e.policy_hash ORDER BY e.global_index DESC LIMIT 60", null)) {
-            while (c.moveToNext()) { double th = Math.log(1 / c.getDouble(3)); pts.add(0, pt(c.getString(0).substring(0, 8), c.getDouble(1) / th, -c.getDouble(2) / th, null, c.getLong(4), "log e(上)=" + c.getDouble(1) + "，阈值 ln(1/α)=" + th + "；log e(下)=" + c.getDouble(2) + "；FUTURE " + c.getLong(6) + "/" + c.getLong(5) + "；状态 " + c.getString(7) + "（" + c.getString(8) + "）")); }
-        }
-        Map<String, Object> m = panel("", "BAR", "r27_eprocess", pts.size() + "个", "到达1.0（上阈值）=进入资格；下方负值到达−1.0=判定不优于目标并退出影子池。按 e 值排序，不按少样本命中率排序。", pts);
-        m.put("refs", list(1.0, -1.0)); return m;
-    }
+    static Map<String,Object> trainHoldout(SQLiteDatabase db){return TrainingWindowR24.latest(db);}
+    static Map<String,Object> eprocess(SQLiteDatabase db){return QualificationWindowR24.overview(db);}
     static Map<String,Object> mainline(SQLiteDatabase db) {
         return ChartFactsR24.decision(db);
     }
@@ -243,7 +226,8 @@ public final class ChartCacheR27 {
         try (Cursor c = db.rawQuery("SELECT state,count(*),min(n_select),max(n_select) FROM r31_atom_score_visible GROUP BY state ORDER BY state", null)) {
             while (c.moveToNext()) pts.add(pt(c.getString(0), (double) c.getLong(1), null, null, c.getLong(1), c.getString(0) + "：" + c.getLong(1) + "项；回放样本 " + c.getLong(2) + "—" + c.getLong(3)));
         }
-        return panel("", "BAR", "r31_atom_score_visible", "165项可评分原子+派生", "旧原子评分状态，仅保留历史角色，不当作本轮独立确认；新配对研究见R06。历史USEFUL=挑选段与留出段下界都>0；NEUTRAL=区间含0；HARMFUL=上界<0；MASKED=缺失>10%；DERIVED=派生原子。", pts);
+        return panel("","BAR","r31_atom_score_visible","已发布与保留的历史评分",
+                "新评分用开发全段和后段的增益下界共同判断。USEFUL 只影响生成先验，缺失超过 10% 的原子不参与加权。另查采样原件和 R06 组件研究。",pts);
     }
 
     static long count(SQLiteDatabase db,String sql) {

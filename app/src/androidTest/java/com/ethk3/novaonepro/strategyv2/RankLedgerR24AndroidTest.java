@@ -111,6 +111,15 @@ public final class RankLedgerR24AndroidTest {
                 assertEquals(read.ranking.winner.source,replay.source);
                 assertEquals(read.ranking.accepted.stream,replay.stream);
                 assertEquals(read.best,replay.cross.mean,0);
+                GenerationWindowR24.Page plots=TrainingWindowR24.page(db,false,read.datasetHash,0,null,null);
+                assertEquals(2,plots.axes.size());
+                assertTrue(plots.body,plots.axes.get(0).canDraw()&&plots.axes.get(1).canDraw());
+                int end=plots.axes.get(0).points.size()-1;
+                assertEquals(read.best,plots.axes.get(0).points.get(end).value,0);
+                assertEquals(((Number)replay.summary().get("rankedK3Brier")).doubleValue(),
+                        plots.axes.get(1).points.get(end).value,0);
+                assertEquals(replay.cross.n,plots.axes.get(0).points.get(end).n);
+                assertTrue(plots.body.contains("Adam 步"));
                 assertEquals(read.ranking.accepted.appliedBrier(),replay.appliedBrier(),0);
                 try{input.get(read.trainCount+read.selectCount);fail("holdout");}
                 catch(IllegalArgumentException expected){assertTrue(expected.getMessage().contains("PROTECTED"));}
@@ -121,6 +130,9 @@ public final class RankLedgerR24AndroidTest {
                 // Out-of-band media corruption, despite the append-only trigger.
                 db.execSQL("DROP TRIGGER r24_rank_validation_no_UPDATE");
                 db.execSQL("UPDATE r24_rank_validation SET role='HOLDOUT'");
+                GenerationWindowR24.Page rejected=TrainingWindowR24.page(db,false,"",0,null,null);
+                assertEquals(2,rejected.axes.size());assertFalse(rejected.axes.get(0).canDraw());
+                assertFalse(rejected.axes.get(1).canDraw());
                 try{AtomNetStoreR30.restore(db);fail("wrong role");}
                 catch(IllegalStateException bad){assertEquals("R24_RANK_RECEIPT_MISMATCH",bad.getMessage());}
             }
