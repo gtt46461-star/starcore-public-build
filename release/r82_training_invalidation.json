@@ -3444,11 +3444,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "f0831cd1676962269fe9b078e6120bc14234ea69ee1542c0fbe183938446ba7c",
+      "after_sha256": "66b35e95e2348b10def9c0803fe85958fcb874ddbc9d4ee642bc376029292761",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "rationale": "REV24 W08 Share selected chart samples with accessibility and exercise all registry glyphs on an actual Android Canvas",
       "reviewer": "Codex REV24"
     },
     {
@@ -13892,7 +13892,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e1a15aaba572d65df606fa002de4f6c1ef482b50ca5083b0e3d2d8fe850c731d",
+  "reviewed_input_provenance_sha256": "5f8cd6c85c9b870454ec1d49f13381fbb986b6a1a658b9a81f5a43f3e1967ae6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

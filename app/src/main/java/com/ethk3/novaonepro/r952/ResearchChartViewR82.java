@@ -54,7 +54,11 @@ public final class ResearchChartViewR82 extends View {
   }
   changedGeometry();super.onDetachedFromWindow();
  }
+ private void summaryDescription(){
+  setContentDescription(panel.title+"。"+panel.note+"。点击图形选择真实样本或打开样本列表。");
+ }
  private void changedGeometry(){
+  if(selected>=0)summaryDescription();
   layoutGeneration++;selected=-1;selectedComponent=-1;grid=null;marks.size=0;nodes.clear();
   drawnDataElements=0;lastDrawingFailure=null;
  }
@@ -93,7 +97,7 @@ public final class ResearchChartViewR82 extends View {
  int components="LINES".equals(panel.kind)||"STACK".equals(panel.kind)?12:
      "TRIPLE".equals(panel.kind)||"LINE3".equals(panel.kind)?3:1;
  marks=new PlotMarksR24(components*panel.points.size()+panel.edges.size());
- density=getResources().getDisplayMetrics().density;setContentDescription(panel.title+"。"+panel.note+"。点击图形选择真实样本或打开样本列表。");setFocusable(true);setClickable(true);}
+ density=getResources().getDisplayMetrics().density;summaryDescription();setFocusable(true);setClickable(true);}
  private int dp(float n){return Math.round(n*density);}private boolean finite(double v){return ChartGeometryR82.finite(v);}private String brief(String s,int n){if(s.length()<=n)return s;if(n>0&&Character.isHighSurrogate(s.charAt(n-1)))n--;return s.substring(0,n)+"…";}
  @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),resolveSize(dp(desiredHeight()),h));}
  private void text(Canvas c,String s,float x,float y,int color,float size){pen.setColor(color);pen.setTextSize(dp(size));pen.setStyle(Paint.Style.FILL);c.drawText(s,x,y,pen);}
@@ -234,10 +238,10 @@ public final class ResearchChartViewR82 extends View {
  @Override public boolean onTouchEvent(MotionEvent e){
   switch(e.getActionMasked()){
    case MotionEvent.ACTION_DOWN: pressActive=true;downGeneration=layoutGeneration;return true;
-   case MotionEvent.ACTION_CANCEL: pressActive=false;selected=-1;return true;
+   case MotionEvent.ACTION_CANCEL: pressActive=false;selected=-1;selectedComponent=-1;summaryDescription();return true;
    case MotionEvent.ACTION_UP:
     boolean obsolete=pressActive&&downGeneration!=layoutGeneration;
-    pressActive=false;selected=-1;selectedComponent=-1;
+    pressActive=false;selected=-1;selectedComponent=-1;summaryDescription();
     if(obsolete||lastDrawingFailure!=null||marks.size==0&&grid==null)return true;
     try{select(e);}catch(RuntimeException failure){selected=-1;return true;}
     if(selected>=0)performClick();
@@ -278,7 +282,7 @@ public final class ResearchChartViewR82 extends View {
  }
  @Override public boolean performClick(){
   super.performClick();
-  try{if(getWindowToken()!=null&&selected>=0&&selected<panel.points.size())details();}
+  try{if(selected>=0&&selected<panel.points.size())details();}
   catch(RuntimeException failure){/* window closed before dialog could attach */}
   return true;
  }
@@ -286,15 +290,18 @@ public final class ResearchChartViewR82 extends View {
   if(index<0||index>=panel.points.size())return;
   selected=index;selectedComponent=-1;performClick();
  }
- private void details(){if(panel.points.isEmpty())return;selected=Math.max(0,Math.min(selected,panel.points.size()-1));Point p=panel.points.get(selected);StringBuilder b=new StringBuilder();
+ /** Plain-text description used by both the selected-point dialog and accessibility. */
+ public String sampleDescription(int index){
+  if(index<0||index>=panel.points.size())throw new IndexOutOfBoundsException("sample");
+  Point p=panel.points.get(index);StringBuilder b=new StringBuilder();
   if("HEATMAP".equals(panel.kind)){
-   int row=selected/columns(),col=selected%columns();
+   int row=index/columns(),col=index%columns();
    b.append("行 ").append(row+1).append("  列 ").append(col+1).append("\n");
    if(row<panel.matrixRows.size())b.append(panel.matrixRows.get(row)).append("\n");
    if(col<panel.matrixColumns.size())b.append(panel.matrixColumns.get(col)).append("\n");
    if(!finite(p.value))b.append("灰格缺测，无有效观测。\n");
   }
-  if(selectedComponent>=0&&selectedComponent<panel.series.size())
+  if(index==selected&&selectedComponent>=0&&selectedComponent<panel.series.size())
    b.append("点选序列 ").append(selectedComponent+1).append(" ").append(panel.series.get(selectedComponent)).append("\n");
   b.append("来源：").append(panel.source).append("\n窗口：").append(panel.window).append("\n").append(panel.note).append("\n\n").append(p.label).append("\n值：").append(finite(p.value)?p.value:"未知").append(panel.source.endsWith("/RESEARCH_BUDGET") && panel.series.contains("本会话计算CPU毫秒")?"  待处理量 ":"；N：").append(p.n<0?"未记录":p.n).append("\n区间：").append(finite(p.lower)?p.lower:"未知").append(" — ").append(finite(p.upper)?p.upper:"未知").append("\n").append(p.details);
   if(finite(p.expected))b.append("\n").append("TRIPLE".equals(panel.kind)?"HOLDOUT ": "RELIABILITY".equals(panel.kind)?"平均预测 ":"第三序列 ").append(p.expected);
@@ -307,5 +314,14 @@ public final class ResearchChartViewR82 extends View {
    b.append("\n").append(i+1).append(" ").append(i<panel.series.size()?panel.series.get(i):"未命名分量");
    b.append("  ").append(i<p.stack.length&&finite(p.stack[i])?p.stack[i]:"无观测");
   }
-  for(Edge e:panel.edges)if(e.from.equals(p.label)||e.to.equals(p.label))b.append("\n").append(e.from).append(" → ").append(e.to).append("\n").append(e.label);android.widget.TextView t=new android.widget.TextView(getContext());t.setPadding(dp(16),dp(12),dp(16),dp(12));t.setText(b);t.setTextIsSelectable(true);android.widget.ScrollView s=new android.widget.ScrollView(getContext());s.addView(t);new AlertDialog.Builder(getContext()).setTitle(panel.title).setView(s).setPositiveButton("关闭",null).setNeutralButton("其他样本",(d,w)->{String[] labels=new String[panel.points.size()];for(int i=0;i<labels.length;i++)labels[i]=panel.points.get(i).label;new AlertDialog.Builder(getContext()).setItems(labels,(dialog,index)->{selected=index;details();}).show();}).show();}
+  for(Edge e:panel.edges)if(e.from.equals(p.label)||e.to.equals(p.label))b.append("\n").append(e.from).append(" → ").append(e.to).append("\n").append(e.label);
+  return b.toString();
+ }
+ private void details(){
+  if(panel.points.isEmpty())return;
+  selected=Math.max(0,Math.min(selected,panel.points.size()-1));
+  String b=sampleDescription(selected);
+  setContentDescription(panel.title+"，"+b);
+  if(getWindowToken()==null)return;
+  android.widget.TextView t=new android.widget.TextView(getContext());t.setPadding(dp(16),dp(12),dp(16),dp(12));t.setText(b);t.setTextIsSelectable(true);android.widget.ScrollView s=new android.widget.ScrollView(getContext());s.addView(t);new AlertDialog.Builder(getContext()).setTitle(panel.title).setView(s).setPositiveButton("关闭",null).setNeutralButton("其他样本",(d,w)->{String[] labels=new String[panel.points.size()];for(int i=0;i<labels.length;i++)labels[i]=panel.points.get(i).label;new AlertDialog.Builder(getContext()).setItems(labels,(dialog,index)->{selected=index;selectedComponent=-1;details();}).show();}).show();}
 }
