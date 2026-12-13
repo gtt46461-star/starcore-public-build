@@ -6675,11 +6675,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5e44e7cc90e6f805d0466e52537df73f92294168f5dbe76581ce0bcf130065fa",
+      "after_sha256": "d33517ca0be18de132c27629ba89d74ea020a01ed26c2095a601b418b54ec5dc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "REV24 W07 Retain each formal finding and dispatch at most four executable actions per lifetime day, checkpoint complementary parent scans and reduce leased replay validation costs",
+      "rationale": "REV24 W07 Read the exact source and its original once on cold restore, revalidate every current journal and test continuation after cursor publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -6783,12 +6783,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e5eb629c35ed5c3ddf3eea0d2b0403a568480ae077d233ffc8e366ddcc3cd574",
+      "after_sha256": "c42e79565cb82360f7d38a996f72aa2e60da1555ede6297cfd162cfcddd8c13b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSourceJournalR31.java",
-      "rationale": "Publish recovery snapshots after a corrected input or legacy boundary with the exact registered source-capture trigger. Prove both recovery statuses for all staged rows, recheck the trigger in the final transaction, and preserve real dataset and model registration fences.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W07 Read the exact source and its original once on cold restore, revalidate every current journal and test continuation after cursor publication",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6963,12 +6963,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6030534c81198cf0bf61af19f7ff323c98ebc30e15eb2a94517daf26c907537c",
+      "after_sha256": "962e3e6ce79906f6cac25f9dad5ae8afaf7281d5adf41666873d63738c53e384",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W07 Read the exact source and its original once on cold restore, revalidate every current journal and test continuation after cursor publication",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -11900,7 +11900,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f379d6a11f75d518d462df1de9ee05c23e9d15e935bdb7c715c22b3862c7d96b",
+  "reviewed_input_provenance_sha256": "2f69cc65c879291fcb0b0bba72e2d5b20148703c71357da2fe37d3670f3eebda",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

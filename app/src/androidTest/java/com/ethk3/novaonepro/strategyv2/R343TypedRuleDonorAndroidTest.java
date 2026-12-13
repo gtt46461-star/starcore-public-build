@@ -111,12 +111,77 @@ public final class R343TypedRuleDonorAndroidTest {
         com.ethk3.novaonepro.Field173NativeEvidence.run(pinFlowR24(true));
     }
     public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinFlowR24(boolean staged){
+        return pinFlowR24(staged,false);
+    }
+
+    // A previous process may have committed step 1 and cleared only the hot
+    // fixture. Do not seed another calendar or move the committed cursor.
+    private static String clearedCursor(DbStore store)throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.prepareResearchSchema(store);
+        SQLiteDatabase db=store.readable();
+        assertEquals(0L,count(store,"SELECT count(*) FROM draws"));
+        assertEquals(1L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
+        assertEquals(1L,count(store,"SELECT count(*) FROM r30r1_analysis_run WHERE status='INPUT_DATASET_PINNED'"));
+        assertNull(ReplayDatasetBuildR341.read(db));
+        EvolutionPublicationStoreR31.CursorState cursor=EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
+        assertTrue(cursor.exists);
+        assertEquals(2L,cursor.step);
+        String snapshot=EvolutionPublicationStoreR31.resolveSnapshot(db,cursor.snapshot);
+        assertEquals(cursor.dataset,new org.json.JSONObject(snapshot).getString("datasetHash"));
+        return cursor.dataset;
+    }
+
+    private static void requireOriginalRows(ResearchInputPinR30R1.Pin pin){
+        int n=3*SplitR27.BLOCK+64;
+        assertNotNull(pin);assertEquals(n,pin.data.size());
+        List<com.ethk3.novaonepro.Models.Draw> generated=canonicalHistory(n);
+        for(int i=0;i<n;i++){
+            assertEquals(generated.get(i).issue,pin.data.issues[i]);
+            org.junit.Assert.assertArrayEquals(generated.get(i).numbers,pin.data.draws[i]);
+        }
+    }
+
+    @Test public void resumeColdOwnerAfterRemovalR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                String dataset=clearedCursor(store);
+                long before=projections(store);
+                long start=android.os.SystemClock.elapsedRealtime();
+                try(RuntimeR27 runtime=new RuntimeR27(store,TEST_OWNER)){
+                    checks.equal(1L,step(store,runtime,runtime.new DatasetTask()).units,"Fresh claim used existing input");
+                }
+                long elapsed=android.os.SystemClock.elapsedRealtime()-start;
+                long written=projections(store)-before;
+                checks.require(written==0||written==1,"Projection was reused or exactly once replaced");
+                SQLiteDatabase db=store.readable();
+                ResearchInputPinR30R1.Pin pin=ResearchInputPinR30R1.load(db,dataset);
+                requireOriginalRows(pin);
+                java.util.Map<String,Object> projection=ReplayKnowledgeStoreR31.report(db);
+                checks.equal(dataset,projection.get("datasetHash"),"Exact recovered hash");
+                checks.equal("RECOVERED_COMMITTED_PIN",projection.get("publicationMode"),"Recovery writer");
+                checks.equal(pin.recordedAt,((Number)projection.get("publishedAt")).longValue(),"Original pin clock");
+                checks.equal(dataset,clearedCursor(store),"Dataset recovery preserved the original generation cursor");
+                checks.record("coldOwner",java.util.Map.of("hash",dataset,"rowCount",pin.data.size(),
+                    "projectionWrites",written,"elapsedIncludingOwnerStartupMs",elapsed,"recordedAt",pin.recordedAt));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
+                        com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(db),
+                        "Cold owner readback of a retained synthetic cursor");
+            }finally{store.close();}
+        });
+    }
+
+    @Test public void resumeGenerationAfterRemovalR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run(pinFlowR24(true,true));
+    }
+    private static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase pinFlowR24(boolean staged,boolean cleared){
         return (app,checks)-> {
             DbStore store = new DbStore(app);
             try {
-                String dataset = publishPinnedCursor(store,staged);
+                String dataset = cleared?clearedCursor(store):publishPinnedCursor(store,staged);
                 ResearchInputPinR30R1.Pin pin = ResearchInputPinR30R1.load(store.readable(), dataset);
                 assertNotNull(pin);
+                if(cleared)requireOriginalRows(pin);
                 long before = projections(store);
                 mutate(store, "DELETE FROM r27_chart_cache WHERE panel_id=? AND key=?",
                         ReplayKnowledgeStoreR31.PANEL, ReplayKnowledgeStoreR31.KEY);

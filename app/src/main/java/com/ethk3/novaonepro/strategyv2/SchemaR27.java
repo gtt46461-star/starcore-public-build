@@ -265,7 +265,10 @@ public final class SchemaR27 {
         for (String expected:LIVE_SOURCE_TRIGGERS) {
             String name=expected.substring("CREATE TRIGGER IF NOT EXISTS ".length(),expected.indexOf(" AFTER "));
             try (Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?",new String[]{name})) {
-                if (!c.moveToFirst() || !canonicalTrigger(expected).equals(canonicalTrigger(c.getString(0)))) return false;
+                if (!c.moveToFirst())return false;
+                String observed=c.getString(0);
+                if (!expected.replace(" IF NOT EXISTS "," ").equals(observed)
+                        && !canonicalTrigger(expected).equals(canonicalTrigger(observed)))return false;
             }
         }
         return true;

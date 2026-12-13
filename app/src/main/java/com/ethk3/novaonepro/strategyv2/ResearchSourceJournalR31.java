@@ -71,7 +71,46 @@ public final class ResearchSourceJournalR31 {
     }
     /** Only the existing schema writer/Domain cutover wrapper calls this. No callback into Pin.ensure. */
     public static void ensureSchemaR31(SQLiteDatabase db){if(!db.inTransaction())throw new IllegalStateException("R31_SOURCE_SCHEMA_WRITER_REQUIRED");String shape=inspectUpgradeR31(db);if(shape.equals("R31_EXACT")||shape.equals("R31_V1_EXACT"))for(String table:new String[]{EVENT,MEMBER,FENCE})if(actual(db,table)==null)throw new IllegalStateException("R31_SOURCE_EVIDENCE_SCHEMA_MISSING:"+table);if(shape.equals("CONFLICT"))throw new IllegalStateException("R31_SOURCE_TRIGGER_CONFLICT");for(String expected:DDL){String observed=actual(db,name(expected));if(observed!=null&&!canonical(expected).equals(canonical(observed)))throw new IllegalStateException("R31_SOURCE_SCHEMA_CONFLICT:"+name(expected));}for(String sql:DDL)db.execSQL(sql);if(shape.equals("OLD_EXACT"))for(String sql:legacySql())db.execSQL("DROP TRIGGER "+name(sql));for(String sql:sourceTriggerSqlR31())db.execSQL(sql);if(!readySchemaR31(db))throw new IllegalStateException("R31_SOURCE_SCHEMA_NOT_READY");}
-    public static boolean readySchemaR31(SQLiteDatabase db){if(com.ethk3.novaonepro.TransactionSchemaCacheR941.readyCommitted(db,"R31_SOURCE_JOURNAL2_KNOWN_AT"))return true;for(String sql:DDL)if(!canonical(sql).equals(canonical(actual(db,name(sql)))))return false;if(!"R31_EXACT".equals(inspectUpgradeR31(db)))return false;com.ethk3.novaonepro.TransactionSchemaCacheR941.markCommitted(db,"R31_SOURCE_JOURNAL2_KNOWN_AT");return true;}
+    // Immutable expected DDL only. Every reader still checks the actual
+    // schema on its own handle. No source state or schema verdict is memoized.
+    private static final class ReadSchemaR24 {
+        static final Map<String,String> expected=new LinkedHashMap<>();
+        static final String[] names;
+        static final String query;
+        static {
+            List<String> all=new ArrayList<>(Arrays.asList(DDL));
+            all.addAll(Arrays.asList(sourceTriggerSqlR31()));
+            for(String sql:all){
+                int at=sql.indexOf(" IF NOT EXISTS ");
+                String sqlite=sql.substring(0,at)+" "+sql.substring(at+" IF NOT EXISTS ".length());
+                if(expected.put(name(sql),sqlite)!=null)throw new IllegalStateException("DUPLICATE_SOURCE_DEFINITION");
+            }
+            names=expected.keySet().toArray(new String[0]);
+            query="SELECT name,sql FROM main.sqlite_master WHERE name IN ("
+                    +String.join(",",Collections.nCopies(names.length,"?"))+")";
+        }
+        static boolean exact(SQLiteDatabase db){
+            Set<String> seen=new HashSet<>();
+            try(Cursor c=db.rawQuery(query,names)){
+                while(c.moveToNext()){
+                    String id=c.getString(0);
+                    if(!seen.add(id)||!Objects.equals(expected.get(id),c.getString(1)))return false;
+                }
+            }
+            return seen.size()==names.length;
+        }
+    }
+    public static boolean readySchemaR31(SQLiteDatabase db){
+        if(com.ethk3.novaonepro.TransactionSchemaCacheR941.readyCommitted(db,"R31_SOURCE_JOURNAL2_KNOWN_AT"))return true;
+        // A single statement also prevents observing a mix of two schema
+        // revisions on the common path. Retain the original parser for legacy SQL.
+        if(!ReadSchemaR24.exact(db)){
+            for(String sql:DDL)if(!canonical(sql).equals(canonical(actual(db,name(sql)))))return false;
+            if(!"R31_EXACT".equals(inspectUpgradeR31(db)))return false;
+        }
+        com.ethk3.novaonepro.TransactionSchemaCacheR941.markCommitted(db,"R31_SOURCE_JOURNAL2_KNOWN_AT");
+        return true;
+    }
     static final class DatasetRead {
         final long revision;
         final long event;
