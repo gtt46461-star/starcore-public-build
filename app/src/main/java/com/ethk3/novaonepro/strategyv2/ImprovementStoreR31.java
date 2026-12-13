@@ -412,6 +412,11 @@ public final class ImprovementStoreR31 {
         StringBuilder freezes=new StringBuilder(hash);
         Map<String,Long> missing=new LinkedHashMap<>();long pcpu=0,ccpu=0;boolean costKnown=true;
         var authenticated=scope.page(db,requested);
+        Map<Long,FreezeReturnR24.Fact> pProof=new LinkedHashMap<>(),cProof=new LinkedHashMap<>();
+        if(scope.retained){
+            for(var f:FreezeReturnR24.range(db,parent,from,to))pProof.put(f.f.ordinal,f);
+            for(var f:FreezeReturnR24.range(db,child,from,to))cProof.put(f.f.ordinal,f);
+        }
         try(Cursor c=db.rawQuery(scope.query(sql),new String[]{parent,child,parent,child})){
             while(c.moveToNext()){
                 CooperativeContinuationR26.poll();long n=c.getLong(0);String issue=c.getString(1);String reason=null;
@@ -423,6 +428,8 @@ public final class ImprovementStoreR31 {
                 else if(c.getLong(26)>asOf||c.getLong(27)>asOf)reason="OUTCOME_CLOCK_AFTER_OBSERVATION";
                 else if(!validDraw(c)||scope.retained&&!sameInputR24(c,authenticated.get(issue)))reason="INVALID_DRAW_ORIGINAL";
                 else if(ph==null||ch==null)reason="MISSING_DUAL_ARM_ORIGINAL";
+                else if(scope.retained&&(!verifiedArmR24(c,2,pProof.get(n),authenticated.get(issue))
+                        ||!verifiedArmR24(c,14,cProof.get(n),authenticated.get(issue))))reason="FUTURE_RETURN_OR_LABEL_UNPROVEN";
                 else if(!issue.equals(c.getString(2))||!issue.equals(c.getString(14)))reason="TARGET_IDENTITY_MISMATCH";
                 else if(!validArm(c,2,registered,Math.min(c.getLong(26),c.getLong(27)))||!validArm(c,14,registered,Math.min(c.getLong(26),c.getLong(27))))reason="NOT_REGISTERED_PREOUTCOME_OR_INVALID_ORIGINAL";
                 else if(c.isNull(12)||c.isNull(24)||c.isNull(13)||c.isNull(25)||c.getInt(12)<0||c.getInt(24)<0)reason="ORIGINAL_NOT_SETTLED";
@@ -452,6 +459,15 @@ public final class ImprovementStoreR31 {
         out.put("genealogicalImprovementVerified",false);
         out.put("eligibleForQ06",false);
         out.put("version",VERSION);out.put("role","NATURAL_FUTURE_OBSERVER_ONLY_NOT_REAL_AUTHORITY");out.put("registrationHash",hash);out.put("parentRuntimeId",parent);out.put("childRuntimeId",child);out.put("expectedCalendarOpportunities",WINDOW);out.put("validPairedOpportunities",series.size());out.put("unknownOrInvalidByReason",missing);out.put("originalsHash",evidence);out.put("originalLocator","r27_live_frozen parent+child policy_hash,target_ordinal; draws.issue; r31_improvement_cost; immutable registration packet");out.put("parentCpuNanos",costKnown?pcpu:null);out.put("childCpuNanos",costKnown?ccpu:null);out.put("cpuCostScope","ACTUAL_CALLING_THREAD_ONLY_NOT_PROCESS_OR_NATIVE_TOTAL");out.put("costRule",reg.get("costRule"));out.put("championReplacedByThisClaim",false);out.put("formalAuthorityChanged",false);String encoded=JsonR27.write(out);if(encoded.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>262144)throw new IllegalStateException("R31_IMPROVEMENT_CLAIM_BOUND");return new Prepared(key,hash,encoded,evidence,revision,frozenRevision);
+    }
+    private static boolean verifiedArmR24(Cursor c,int off,FreezeReturnR24.Fact arm,
+            com.ethk3.novaonepro.DrawDependencyInputCP12.OriginalR24 input){
+        if(arm==null||!arm.same(input))return false;
+        var f=arm.f;
+        return f.issue.equals(c.getString(off))&&f.pos==c.getLong(off+1)&&java.util.Arrays.equals(f.raw,c.getBlob(off+2))
+                &&f.a==c.getInt(off+3)&&f.b==c.getInt(off+4)&&f.c==c.getInt(off+5)&&f.act==c.getInt(off+6)
+                &&arm.status.equals(c.getString(off+7))&&f.freeze==c.getLong(off+8)&&f.deadline==c.getLong(off+9)
+                &&f.hit==c.getLong(off+10)&&f.settled==c.getLong(off+11);
     }
     private static boolean sameInputR24(Cursor c,com.ethk3.novaonepro.DrawDependencyInputCP12.OriginalR24 d){
         if(d==null||d.opened!=c.getLong(26)||d.seen!=c.getLong(27))return false;

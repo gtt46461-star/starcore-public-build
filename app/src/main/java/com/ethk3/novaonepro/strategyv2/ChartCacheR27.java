@@ -248,7 +248,7 @@ public final class ChartCacheR27 {
         try (Cursor c = db.rawQuery("SELECT position,probabilities FROM r27_live_frozen WHERE status='FROZEN' ORDER BY target_ordinal DESC LIMIT 500", null)) {
             while (c.moveToNext()) { double[][] sf = MatrixConsistencyR27.surface(c.getInt(0), StoreR27.unpack(c.getBlob(1))); worst = Math.max(worst, MatrixConsistencyR27.error(sf, MatrixConsistencyR27.actions(sf))); checked++; }
         }
-        long sched = count(db, "SELECT coalesce(sum(scheduled),0) FROM r27_opportunity"), frozen = count(db, "SELECT coalesce(sum(frozen),0) FROM r27_opportunity");
+        long sched = count(db, "SELECT coalesce(sum(scheduled),0) FROM r27_opportunity o WHERE "+OpportunityR24.KNOWN), frozen = count(db, "SELECT coalesce(sum(frozen),0) FROM r27_opportunity o WHERE "+OpportunityR24.KNOWN);
         out.put("checkedSurfaces", checked); out.put("maxAbsError", checked == 0 ? null : (Object) worst); out.put("tolerance", MatrixConsistencyR27.TOLERANCE);
         out.put("withinTolerance", checked == 0 ? null : (Object) (worst < MatrixConsistencyR27.TOLERANCE)); out.put("freezeCompleteness", sched == 0 ? null : (Object) (frozen / (double) sched));
         return out;

@@ -13,8 +13,8 @@ import java.util.Map;
  * outcomes; this class is the single owner of e-process updates. For each live experiment it walks the experiment's
  * registered opportunities (its r27_live_frozen rows) in target-ordinal order starting right after
  * last_ordinal, which therefore means "last contiguously consumed ordinal" and never "largest ordinal seen":
- *   - a non-ACT opportunity (no ACT decision, SKIPPED_GAP, DEADLINE_MISSED) scores u=0 by the pre-registered rule and
- *     is consumed without waiting for its draw;
+ *   - only a proved pre-draw abstention can score zero. A missed or unverifiable freeze blocks the prefix;
+ *     the same committed clocks and original label proof are required after a restart;
  *   - an ACT opportunity whose result is not settled yet stops the walk (kept pending, never turned into non-ACT);
  *   - an ACT opportunity whose stored hit disagrees with the draw is a conflict: isolated, never overwritten.
  * Each step commits, in one transaction, the unique (experiment_id,target_ordinal) receipts, the new e-process state
@@ -215,11 +215,20 @@ public final class QualificationInboxR29 {
         }
         if(scope.retained){
             var originals=scope.page(ro,keys);
+            List<FreezeReturnR24.Key> ids=new ArrayList<>();
+            for(Row r:out)ids.add(new FreezeReturnR24.Key(experiment,r.ordinal));
+            var evidence=FreezeReturnR24.facts(ro,ids);
             for(int i=0;i<out.size();i++){
                 Row r=out.get(i);
                 String hash=LiveInputR24.label(originals.get(r.issue),r.ordinal,r.position,r.actual);
-                out.set(i,new Row(r,r.position,r.frozen,r.deadline,hash,hash==null?-1:r.actual,
-                        r.originalTimely&&hash!=null));
+                var fact=evidence.get(ids.get(i).key());
+                boolean same=fact!=null&&fact.calendar&&fact.f.freeze==r.frozen&&fact.f.deadline==r.deadline
+                        &&fact.f.pos==r.position&&fact.f.act==r.act&&fact.f.a==r.n1&&fact.f.b==r.n2&&fact.f.c==r.n3
+                        &&fact.status.equals(r.status)&&fact.f.issue.equals(r.issue)&&fact.f.hit==r.hit;
+                boolean pending=same&&r.registeredAct()&&r.hit<0&&fact.verdict==null&&fact.predraw()==null;
+                boolean verified=same&&hash!=null&&fact.same(originals.get(r.issue));
+                out.set(i,new Row(r,r.position,r.frozen,r.deadline,verified?fact.verdict.seal:null,
+                        verified||pending&&hash!=null?r.actual:-1,r.originalTimely&&(verified||pending)));
             }
         }
         return out;
@@ -272,7 +281,7 @@ public final class QualificationInboxR29 {
                 if (p.consumed.isEmpty() && !BLOCK_CONFLICT.equals(p.block) && sameCursor(ro, id, p)) { pass.blocked.put(id, p.block); break; }
                 ResearchWriteQueueR27.Batch b = step(id, s, p, expectLast, expectN);
                 appendReplayMarkerR31(ro,b,id,p,s.lastOrdinal);
-                requireBudgetR31(b,5,bindBytesR31(id,id,id,String.valueOf(after))+64L*p.consumed.size());
+                requireBudgetR31(b,6,bindBytesR31(id,id,id,String.valueOf(after))+160L*p.consumed.size());
                 boolean ok;
                 try { ok = sink.commit("R29_QUAL_CONSUME", b); }
                 catch (IllegalStateException cas) { if (!precondition(cas)) throw cas; ok = false; }
@@ -388,12 +397,24 @@ public final class QualificationInboxR29 {
         Object[] receipt=legacyReceiptSummaryR31(ro,id);long count=((Number)receipt[0]).longValue();
         if(n!=count||n<0)return true;
         if(n==0)return last!=-1;
+        if(!provenReceiptsR24(ro,id))return true;
         long start=calendarStart(ro,id);
         if(receipt[1]==null||receipt[2]==null||((Number)receipt[2]).longValue()!=last
                 ||last-((Number)receipt[1]).longValue()+1!=n||start<0||((Number)receipt[1]).longValue()!=start)return true;
         Object[] cursor=legacyCursorR31(ro,id);return cursor==null||((Number)cursor[2]).longValue()!=n||String.valueOf(cursor[1]).startsWith("LEGACY_");
     }
 
+    /** Immutable outcome receipts were introduced after the original
+     * qualification inbox. A complete count alone cannot grandfather old hits. */
+    static boolean provenReceiptsR24(SQLiteDatabase db,String id){
+        String sql="SELECT 1 FROM r29_qual_receipt q"+
+                " LEFT JOIN r29_freeze_verdict_r24 v ON v.policy_hash=q.experiment_id AND v.target_ordinal=q.target_ordinal"+
+                " LEFT JOIN r29_freeze_return_r24 t ON t.policy_hash=q.experiment_id AND t.target_ordinal=q.target_ordinal"+
+                " WHERE q.experiment_id=? AND (v.result_hash IS NULL OR t.stamp_hash IS NULL OR v.reason<>'VALID'"+
+                " OR t.stamp_hash<>v.stamp_hash OR v.target_issue<>q.target_issue OR t.target_issue<>q.target_issue"+
+                " OR (q.act=1 AND q.hit<>v.hit) OR (q.act=0 AND q.hit<>-1) OR q.act NOT IN(0,1)) LIMIT 1";
+        try(Cursor c=db.rawQuery(sql,new String[]{id})){return !c.moveToFirst();}
+    }
     private static final String LEGACY_VERSION_R31="R31_APPEND_ONLY_QUALIFICATION_COMPAT_V1";
     private static final int LEGACY_RECEIPTS_PER_COMMIT_R31=8;
     private static final String LEGACY_STRICT_NO_REPLACE_R31="CREATE TRIGGER IF NOT EXISTS r31_qual_receipt_no_replace BEFORE INSERT ON r29_qual_receipt WHEN EXISTS(SELECT 1 FROM r29_qual_receipt WHERE experiment_id=NEW.experiment_id AND target_ordinal=NEW.target_ordinal) BEGIN SELECT RAISE(ABORT,'R31_QUAL_RECEIPT_IMMUTABLE'); END";
@@ -466,15 +487,22 @@ public final class QualificationInboxR29 {
             +"(SELECT CASE f.position WHEN 1 THEN d.n1 WHEN 2 THEN d.n2 WHEN 3 THEN d.n3 WHEN 4 THEN d.n4 WHEN 5 THEN d.n5 WHEN 6 THEN d.n6 WHEN 7 THEN d.n7 WHEN 8 THEN d.n8 WHEN 9 THEN d.n9 WHEN 10 THEN d.n10 END FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0 LIMIT 1),"
             +"f.position,f.probabilities,f.frozen_at,f.deadline_at,coalesce((SELECT open_time FROM draws d WHERE d.issue=f.target_issue AND d.dirty=0 LIMIT 1),-1),r.target_issue,r.act,r.hit,r.u,r.digest,r.state_after,r.consumed_at"
             +" FROM r27_live_frozen f LEFT JOIN r29_qual_receipt r ON r.experiment_id=f.policy_hash AND r.target_ordinal=f.target_ordinal WHERE f.policy_hash=? AND f.target_ordinal>? AND f.target_ordinal<=? ORDER BY f.target_ordinal LIMIT "+LEGACY_RECEIPTS_PER_COMMIT_R31;
-    private static void verifyOriginals(SQLiteDatabase db,LiveInputR24 scope,List<LegacySourceR31> rows){
+    private static void verifyOriginals(SQLiteDatabase db,String id,LiveInputR24 scope,List<LegacySourceR31> rows){
         if(!scope.retained)return;
         List<String> keys=new ArrayList<>();
         for(LegacySourceR31 r:rows)keys.add(r.row.issue);
         var originals=scope.page(db,keys);
+        List<FreezeReturnR24.Key> ids=new ArrayList<>();
+        for(LegacySourceR31 r:rows)ids.add(new FreezeReturnR24.Key(id,r.row.ordinal));
+        var facts=FreezeReturnR24.facts(db,ids);
         for(LegacySourceR31 r:rows){
             var d=originals.get(r.row.issue);
             r.original=LiveInputR24.label(d,r.row.ordinal,r.position,r.row.actual);
-            r.verified=r.original!=null&&r.open==d.opened;
+            var fact=facts.get(FreezeReturnR24.key(id,r.row.ordinal));
+            r.verified=r.original!=null&&r.open==d.opened&&fact!=null&&fact.calendar&&fact.same(d)
+                    &&r.row.hit==fact.f.hit&&r.position==fact.f.pos&&r.frozen==fact.f.freeze&&r.deadline==fact.f.deadline
+                    &&r.row.status.equals(fact.status)&&r.row.act==fact.f.act&&r.row.n1==fact.f.a&&r.row.n2==fact.f.b&&r.row.n3==fact.f.c;
+            if(r.verified)r.original=fact.verdict.seal;
         }
     }
     private static List<LegacySourceR31> legacySourcesR31(SQLiteDatabase db,String id,long after,long through){
@@ -483,16 +511,16 @@ public final class QualificationInboxR29 {
         try(Cursor c=db.rawQuery(scope.query(LEGACY_SOURCE_SQL_R31),new String[]{id,Long.toString(after),Long.toString(through)})){
             while(c.moveToNext())rows.add(new LegacySourceR31(c));
         }
-        verifyOriginals(db,scope,rows);
+        verifyOriginals(db,id,scope,rows);
         return rows;
     }
     private static boolean legalLegacySourceR31(LegacySourceR31 source) {
         if(!source.verified)return false;
         Row r=source.row;
         if(!TargetIssueResolver.isValid(r.issue)||TargetIssueResolver.sequenceOrdinalSU1(r.issue)!=r.ordinal)return false;
-        if(!r.registeredAct())return r.act==0&&("FROZEN".equals(r.status)||"SKIPPED_GAP".equals(r.status)||"DEADLINE_MISSED".equals(r.status)||"ABSTAIN_SET_SUPPORT".equals(r.status));
+        if(!r.registeredAct())return r.act==0&&("FROZEN".equals(r.status)||"ABSTAIN_SET_SUPPORT".equals(r.status));
         if(source.position<1||source.position>10||r.n1<1||r.n1>10||r.n2<1||r.n2>10||r.n3<1||r.n3>10||r.n1==r.n2||r.n1==r.n3||r.n2==r.n3
-                ||source.frozen<=0||source.deadline-source.frozen<LiveShadowsR27.FREEZE_MARGIN_MS||source.open<source.deadline||source.probabilities==null||source.probabilities.length!=80)return false;
+                ||source.frozen<=0||source.deadline-source.frozen<LiveShadowsR27.FREEZE_MARGIN_MS||source.open-source.frozen<=LiveShadowsR27.FREEZE_MARGIN_MS||source.probabilities==null||source.probabilities.length!=80)return false;
         double sum=0;for(double p:StoreR27.unpack(source.probabilities)){if(!Double.isFinite(p)||p<0||p>1)return false;sum+=p;}return Math.abs(sum-1)<=1e-9;
     }
     private static final class LegacyProofR31 {String reason;final List<Consumed> missing=new ArrayList<>();final List<LegacySourceR31> missingSources=new ArrayList<>();long missingCount;}
@@ -516,7 +544,7 @@ public final class QualificationInboxR29 {
             if(rows.isEmpty()){proof.reason="LEGACY_ORIGINAL_PREFIX_UNAVAILABLE";return proof;}
             for(LegacySourceR31 source:rows) {
                 CooperativeContinuationR26.poll();Row row=source.row;
-                if(row.ordinal!=after+1||!legalLegacySourceR31(source)||row.registeredAct()&&source.frozen<=((Number)calendar[1]).longValue()){proof.reason="LEGACY_ORIGINAL_PREFIX_OR_PIT_UNPROVEN";return proof;}
+                if(row.ordinal!=after+1||!legalLegacySourceR31(source)||source.frozen<=((Number)calendar[1]).longValue()){proof.reason="LEGACY_ORIGINAL_PREFIX_OR_PIT_UNPROVEN";return proof;}
                 boolean act=row.registeredAct(),hit=act&&row.hit==1;
                 if(act&&(row.actual<1||row.hit<0||row.hit>1||(row.actual==row.n1||row.actual==row.n2||row.actual==row.n3)!=hit)){proof.reason="LEGACY_ACT_RESULT_UNRESOLVED_OR_CONFLICTING";return proof;}
                 double u=act?(hit?1:0)-StatsR27.BASE:0;String stateAfter=replay.observe(row.ordinal,act,hit),digest=digest(id,row);
@@ -570,7 +598,7 @@ public final class QualificationInboxR29 {
                 try(Cursor c=db.rawQuery(scope.query(guardSql),guardArgs)){
                     while(c.moveToNext())read.add(new LegacySourceR31(c));
                 }
-                verifyOriginals(db,scope,read);
+                verifyOriginals(db,id,scope,read);
                 int i=0;for(LegacySourceR31 current:read) {
                     if(i>=sources.size())return -1;LegacySourceR31 expected=sources.get(i++);
                     if(!current.verified||!java.util.Objects.equals(expected.original,current.original))return -1;Row a=expected.row,z=current.row;
@@ -588,7 +616,7 @@ public final class QualificationInboxR29 {
         else b.add("UPDATE r29_qual_cursor SET blocked_ordinal=?,blocked_reason=?,updated_at=? WHERE experiment_id=?",ordinal,reason,now,id);
         // Each protected INSERT also evaluates one indexed EXISTS predicate in its trigger.
         long triggerBinds=bindBytesR31("r31_qual_receipt_no_update","r31_qual_receipt_no_delete","r31_qual_receipt_no_replace");
-        requireBudgetR31(b,7+(verified?3:0)+(verified&&!missing.isEmpty()?1+missing.size():0),bindBytesR31(id)*7+(verified?triggerBinds:0)+(verified&&!missing.isEmpty()?bindBytesR31((Object[])guardArgs):0));
+        requireBudgetR31(b,7+(verified?3:0)+(verified&&!missing.isEmpty()?4+missing.size():0),bindBytesR31(id)*7+(verified?triggerBinds:0)+(verified&&!missing.isEmpty()?bindBytesR31((Object[])guardArgs)+160L*missing.size():0));
         try{if(!sink.commit("R29_QUAL_LEGACY_COMPAT",b))return false;}catch(IllegalStateException changed){if(!precondition(changed))throw changed;return false;}
         if(!complete)throw new LegacyCompatibilityPendingR31(reason,true);
         return true;

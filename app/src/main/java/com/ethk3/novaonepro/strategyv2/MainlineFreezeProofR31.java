@@ -53,6 +53,9 @@ public final class MainlineFreezeProofR31 {
         Map<String,Object> out=new LinkedHashMap<>();out.put("policyHash",policy);out.put("format","R34_R27_QUALIFICATION_ORIGINALS_V2");
         try{
             QualificationInboxR29.requireLegacyReceiptGuardsR31(db);
+            if(!QualificationInboxR29.provenReceiptsR24(db,policy)){
+                out.put("state","WAIT_ORIGINAL_RETURN_PROOF");return out;
+            }
             Map<String,Object> state=originalRow(db,"SELECT global_index,alpha,target_rate,log_e_up,log_e_down,n,acts,hits,sum_u,sum_u2,last_ordinal,state,updated_at FROM r27_eprocess WHERE policy_hash=?",policy);
             Map<String,Object> calendar=originalRow(db,"SELECT first_ordinal,registered_at,origin FROM r29_qual_calendar WHERE experiment_id=?",policy);
             Map<String,Object> cursor=originalRow(db,"SELECT blocked_ordinal,blocked_reason,consumed_total,cas_retries,updated_at FROM r29_qual_cursor WHERE experiment_id=?",policy);
@@ -173,6 +176,8 @@ public final class MainlineFreezeProofR31 {
                 if(!q.moveToFirst())return null;json=q.getString(0);hash=q.getString(1);if(!hash.equals(StatsR27.sha256(json)))return null;p=map(JsonR27.parse(json));
             }
             long schema=SchemaR27.liveSourceSchemaVersion(db);if(schema!=number(p,"sourceSchema"))return null;Map<String,Object> actual=freeze(db,c,target,now,schema);if(actual==null||!json.equals(JsonR27.write(actual)))return null;
+            var live=FreezeReturnR24.one(db,c.choice.policyHash,target);
+            if(live==null||!live.calendar||live.predraw()!=null||live.end.wall>now||live.verdict!=null)return null;
             double[] probabilities;try(Cursor q=db.rawQuery("SELECT probabilities FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{c.choice.policyHash,String.valueOf(target)})){if(!q.moveToFirst())return null;probabilities=StoreR27.unpack(q.getBlob(0));}
             MainlineChoiceStoreR31.Choice finalChoice=MainlineChoiceStoreR31.effectiveChoice(db,System.currentTimeMillis());
             if(finalChoice==null||!c.choice.choiceId.equals(finalChoice.choiceId)||c.choice.sourceRevision!=SchemaR27.liveSourceRevision(db)||schema!=SchemaR27.liveSourceSchemaVersion(db))return null;

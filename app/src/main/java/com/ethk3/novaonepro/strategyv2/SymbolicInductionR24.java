@@ -205,7 +205,9 @@ final class SymbolicInductionR24 {
             if(!unique.add(raw.toString()))continue;
             PolicySpecR27 s=executable(standardized,target,generation,serial,"原子按行对照");
             if(!PolicyContractR30.violations(s).isEmpty())throw new IllegalStateException("R24_ATOM_CONTRACT");
-            double[] x=read(s,true);
+            boolean pair=offset!=0&&limit>=3&&PermutationLearnerR24.supports(raw.op);
+            double[][] pairFit=pair?fitChannels(ctx,raw,target,row,fit,work.length):null;
+            double[] x=pair?pairFit[0]:read(s,true);
             if(x==null)continue;
             long mask=1L<<bases.size();
             Column variable=screen(standardized,x,mask);
@@ -213,7 +215,7 @@ final class SymbolicInductionR24 {
                 Node delta=op("zscore",op("lagdiff",raw));
                 PolicySpecR27 spec=executable(delta,target,generation,serial,"同一量的时间变化");
                 if(!PolicyContractR30.violations(spec).isEmpty())throw new IllegalStateException("R24_DELTA_CONTRACT");
-                double[] other=read(spec,true);
+                double[] other=pair?pairFit[1]:read(spec,true);
                 Column change=other==null?null:screen(delta,other,mask);
                 double levelEvidence=support(variable),changeEvidence=support(change);
                 boolean use=change!=null&&changeEvidence>Math.max(0,levelEvidence)+StrictMath.log(2.);
@@ -225,6 +227,37 @@ final class SymbolicInductionR24 {
         }
         if(!channelAudit.isEmpty())paper.put("fitInnovations",channelAudit);
         paper.put("atoms",names);
+    }
+    // A level and its first difference must see the same causal fit stream.
+    // Borrow one scoped prediction prefix. Never keep it for a later label
+    // permutation, holdout interval, or optimizer, even if the AST is equal.
+    static double[][] fitChannels(EvalContextR27 ctx,Node raw,int target,int[] row,int fit,int length){
+        if(!PermutationLearnerR24.supports(raw.op)||fit<=0||fit>row.length||fit*10>length
+                ||row[fit-1]>=ctx.split.trainTo)throw new IllegalArgumentException("R24_FIT_CHANNEL_SHAPE");
+        if(row[0]<0)throw new IllegalArgumentException("R24_FIT_CHANNEL_ORDER");
+        for(int i=1;i<fit;i++)if(row[i]<=row[i-1])throw new IllegalArgumentException("R24_FIT_CHANNEL_ORDER");
+        double[][] out={new double[length],new double[length]};
+        double[] x=new double[10],before=new double[10],change=new double[10];
+        try(ScopedScoresR31 scores=PolicyAstR27.evalLabeledR24(raw,ctx.cache,target,ctx.labels,row[fit-1]+1)){
+            for(int i=0;i<fit;i++){
+                if((i&31)==0)CooperativeContinuationR26.poll();
+                int t=row[i];
+                scores.copyRow(t,x);
+                for(double value:x)if(!Double.isFinite(value))return new double[2][];
+                PolicyAstR27.zScoreRowR24(x,out[0],i*10);
+                if(out[1]==null)continue;
+                if(t==0||!ctx.data.consecutive(t,1)){out[1]=null;continue;}
+                scores.copyRow(t-1,before);
+                boolean known=true;
+                for(int j=0;j<10;j++){
+                    change[j]=x[j]-before[j];
+                    known&=Double.isFinite(change[j]);
+                }
+                if(!known)out[1]=null;
+                else PolicyAstR27.zScoreRowR24(change,out[1],i*10);
+            }
+        }
+        return out;
     }
     private double[] read(PolicySpecR27 s){return read(s,false);}
     private double[] read(PolicySpecR27 s,boolean fitOnly){

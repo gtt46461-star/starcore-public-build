@@ -167,7 +167,9 @@ final class PermutationLearnerR24 {
         Arrays.fill(output,to*10,output.length,Double.NaN);
         PermutationLearnerR24 model=new PermutationLearnerR24(kind,target,source,cut);
         for(int i=0;i<to;i++){
-            if((i&31)==0)CooperativeContinuationR26.poll();
+            // A single assignment step includes up to 128 Sinkhorn passes.
+            // Poll at each reveal without altering the label or reset boundary.
+            CooperativeContinuationR26.poll();
             if(data.causal.reset(i))model.clear();
             model.copy(output,i*10);
             if(i+1<to&&data.causal.feedsNext(i))model.reveal(data.draws[i],labels[i][target-1]);

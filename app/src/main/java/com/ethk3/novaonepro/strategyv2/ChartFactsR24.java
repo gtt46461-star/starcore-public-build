@@ -169,8 +169,8 @@ final class ChartFactsR24 {
                 Long.toString(now-3600000),Long.toString(now));
         points.add(waits.item("写等待>200ms/h"));
         cause="MISSING_DENOMINATOR";
-        try(Cursor row=db.rawQuery("SELECT sum(scheduled),sum(deadline_missed) FROM r27_opportunity "+
-                "WHERE recorded_at>? AND recorded_at<=?",new String[]{day,Long.toString(now)})){
+        try(Cursor row=db.rawQuery("SELECT sum(scheduled),sum(deadline_missed) FROM r27_opportunity o "+
+                "WHERE recorded_at>? AND recorded_at<=?"+(RankedResultR24.has(db,OpportunityR24.TABLE)?" AND "+OpportunityR24.KNOWN:""),new String[]{day,Long.toString(now)})){
             if(row.moveToFirst()&&!row.isNull(0)&&!row.isNull(1)){
                 long total=row.getLong(0),miss=row.getLong(1);
                 if(total>0&&miss>=0&&miss<=total){

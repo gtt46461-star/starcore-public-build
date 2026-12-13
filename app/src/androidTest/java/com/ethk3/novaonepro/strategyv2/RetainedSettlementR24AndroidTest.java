@@ -50,9 +50,33 @@ public class RetainedSettlementR24AndroidTest {
             new Object[]{ID,1,s.alpha,s.logUp,s.logDown,s.n,s.acts,s.hits,s.sumU,s.sumU2,s.lastOrdinal,s.state,s.targetActRate,AT-100000});
     }
     static void freeze(SQLiteDatabase db,int i){
+        long at=AT+60000L*i-9900;
+        if(i!=0){insert(db,i,issue(i),at,AT+60000L*i);return;}
+        recorded(db,i,issue(i),at,AT+60000L*i,"proof-boot",at+100,"proof-boot",200);
+    }
+    static void recorded(SQLiteDatabase db,int i,String issue,long at,long deadline,String before,long returned,String boot,long mono){
+        ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
+        FreezeReturnR24.Attempt attempt=new FreezeReturnR24.Attempt(b,
+                java.util.Collections.singletonList(new FreezeReturnR24.Key(ID,ORD+i)),
+                new FreezeReturnR24.Edge(before,at-50,50));
+        try{
+            db.beginTransaction();
+            try{
+                assertEquals(Integer.valueOf(0),b.before.call(db));
+                insert(db,i,issue,at,deadline);
+                assertEquals(Integer.valueOf(0),b.after.call(db));
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+            FreezeReturnR24.Edge edge=new FreezeReturnR24.Edge(boot,returned,mono);
+            var batches=attempt.returned(edge);assertEquals(1,batches.size());
+            for(var batch:batches)apply(db,batch,true);
+            assertTrue(attempt.returned(edge).isEmpty());
+        }catch(Exception e){throw new AssertionError(e);}
+    }
+    static void insert(SQLiteDatabase db,int i,String issue,long frozen,long deadline){
         double[] p={.1,.2,.05,.05,.05,.05,.35,.05,.05,.05};
         db.execSQL("INSERT INTO r27_live_frozen VALUES(?,?,?,?,?,?,?,?,?,'FROZEN',?,?,-1,0)",
-                new Object[]{ID,ORD+i,issue(i),1,StoreR27.pack(p),1,2,7,1,AT+60000L*i-9900,AT+60000L*i});
+                new Object[]{ID,ORD+i,issue,1,StoreR27.pack(p),1,2,7,1,frozen,deadline});
     }
     static void draw(SQLiteDatabase db,int i){
         Models.Draw d=new Models.Draw();d.issue=issue(i);d.openTime=AT+60000L*i;

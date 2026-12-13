@@ -414,11 +414,19 @@ public final class PolicyAstR27 {
         }
     }
 
+    static void zScoreRowR24(double[] x,double[] v,int o){
+        double m=0,s=0;
+        for(int j=0;j<10;j++)m+=x[j];
+        m/=10;
+        for(int j=0;j<10;j++)s+=(x[j]-m)*(x[j]-m);
+        s=Math.sqrt(s/10);
+        for(int j=0;j<10;j++)v[o+j]=s<1e-12?0:(x[j]-m)/s;
+    }
     private static void rowWiseScopedR31(ScoreInputR31 input,double[] v,int mode,double temperature){
         double[] x=new double[10];for(int t=0;t<v.length/10;t++){if((t&31)==0)CooperativeContinuationR26.poll();input.copyRow(t,x);int o=t*10;boolean bad=false;for(int j=0;j<10;j++)if(Double.isNaN(x[j]))bad=true;
             if(bad){for(int j=0;j<10;j++)v[o+j]=Double.NaN;continue;}
             if(mode==0){for(int j=0;j<10;j++){int r=0;for(int i=0;i<10;i++)if(x[i]<x[j]||(x[i]==x[j]&&i<j))r++;v[o+j]=r/9.0;}}
-            else if(mode==1){double m=0,s=0;for(int j=0;j<10;j++)m+=x[j];m/=10;for(int j=0;j<10;j++)s+=(x[j]-m)*(x[j]-m);s=Math.sqrt(s/10);for(int j=0;j<10;j++)v[o+j]=s<1e-12?0:(x[j]-m)/s;}
+            else if(mode==1)zScoreRowR24(x,v,o);
             else{double mx=Double.NEGATIVE_INFINITY;for(int j=0;j<10;j++)mx=Math.max(mx,x[j]*temperature);double z=0;for(int j=0;j<10;j++){v[o+j]=Math.exp(x[j]*temperature-mx);z+=v[o+j];}for(int j=0;j<10;j++)v[o+j]/=z;}
         }
     }

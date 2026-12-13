@@ -65,8 +65,8 @@ public final class ReportDataR27 {
         try (Cursor c = db.rawQuery("SELECT cpu_ms,wall_ms FROM r27_thread_cpu WHERE session_id=(SELECT session_id FROM r27_thread_cpu ORDER BY updated_at DESC LIMIT 1)", null)) { while (c.moveToNext()) { cpu += c.getLong(0); wall += c.getLong(1); in.researchThreads++; } }
         in.researchCpuShare = wall <= 0 ? Double.NaN : cpu / wall;
         in.writeWaitsOver200msHour = ChartCacheR27.count(db, "SELECT coalesce(sum(waits_over_200ms),0) FROM r27_write_wait WHERE hour_start>" + (now - 3_600_000L));
-        in.freezeScheduled = ChartCacheR27.count(db, "SELECT coalesce(sum(scheduled),0) FROM r27_opportunity WHERE recorded_at>" + (now - 86_400_000L));
-        in.freezeMissed = ChartCacheR27.count(db, "SELECT coalesce(sum(deadline_missed),0) FROM r27_opportunity WHERE recorded_at>" + (now - 86_400_000L));
+        in.freezeScheduled = ChartCacheR27.count(db, "SELECT coalesce(sum(scheduled),0) FROM r27_opportunity o WHERE "+OpportunityR24.KNOWN+" AND recorded_at>" + (now - 86_400_000L));
+        in.freezeMissed = ChartCacheR27.count(db, "SELECT coalesce(sum(deadline_missed),0) FROM r27_opportunity o WHERE "+OpportunityR24.KNOWN+" AND recorded_at>" + (now - 86_400_000L));
         in.generationsDay = ChartCacheR27.count(db, "SELECT count(*) FROM r27_generation WHERE loop='MAIN' AND finished_at>" + (now - 86_400_000L));
         in.replayP95Ms = in.lastGeneration == null ? null : in.lastGeneration.get("candidateReplayP95Ms");
         try (Cursor c = db.rawQuery("SELECT policy_hash,old_build,new_build,result,first_diff_issue,first_diff_field,checked_at FROM r27_abi_continuity ORDER BY checked_at DESC LIMIT 64", null)) {
@@ -140,7 +140,7 @@ public final class ReportDataR27 {
             case "MERGE": return "SELECT key,payload_json,updated_at FROM r27_chart_cache WHERE panel_id='asset' AND key='merge-status'";
             case "DATA": return "SELECT count(*) AS rows,count(DISTINCT issue) AS issues,sum(dirty<>0) AS dirty_rows,min(issue) AS first_issue,max(issue) AS last_issue FROM draws";
             case "AVAILABILITY": return "SELECT count(*) AS n,min(fetch_time-open_time) AS min_first_seen_ms,max(fetch_time-open_time) AS max_first_seen_ms,avg(fetch_time-open_time) AS mean_first_seen_ms FROM draws WHERE dirty=0 AND fetch_time>0 AND open_time>0";
-            case "OPPORTUNITY": return "SELECT count(*) AS targets,sum(scheduled) AS n_sched,sum(frozen) AS n_frozen,sum(acted) AS n_act,sum(settled) AS n_settled,sum(deadline_missed) AS deadline_missed FROM r27_opportunity HAVING count(*)>0";
+            case "OPPORTUNITY": return OpportunityR24.REPORT;
             case "FETCH": return "SELECT reason,count,last_issue,last_at FROM r27_fetch_reject ORDER BY count DESC";
             case "ATOMS": return "SELECT s.atom_id,s.state,s.n_select,s.gain_select,s.lcb_select,s.n_holdout,s.gain_holdout,s.lcb_holdout,s.missing_rate,s.derived,s.definition,c.n_periods AS contribution_periods,c.mean_gain AS paired_brier_gain,c.lcb95 AS paired_brier_lcb95_one_sided FROM r31_atom_score_visible s LEFT JOIN r31_atom_contribution_visible c ON c.atom_id=s.atom_id AND c.dataset_hash=s.dataset_hash ORDER BY s.derived,s.atom_index";
             case "FAILURES": return "SELECT task_id,error_class,message,recorded_at FROM r27_task_error ORDER BY error_id DESC";

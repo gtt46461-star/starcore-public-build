@@ -91,15 +91,16 @@ public final class LiveShadowsR27 {
         perChunk=Math.min(perChunk,SETTLE_CHUNK_R30);
         List<Object[]> rows = new ArrayList<>();
         LiveInputR24 scope=new LiveInputR24(ro);
-        try (Cursor c = ro.rawQuery(scope.query(SETTLEABLE), new String[] {String.valueOf(latestOrd)})) {
-            while (c.moveToNext()) rows.add(new Object[] {c.getString(0), c.getLong(1), c.getString(2), c.getInt(3), c.getInt(4), c.getInt(5), c.getInt(6), c.getInt(7), c.getString(8), c.getInt(9),c.getInt(10),null});
+        try (Cursor c = ro.rawQuery(scope.settleQuery(SETTLEABLE), new String[] {String.valueOf(latestOrd)})) {
+            while (c.moveToNext()) rows.add(new Object[] {c.getString(0), c.getLong(1), c.getString(2), c.getInt(3), c.getInt(4), c.getInt(5), c.getInt(6), c.getInt(7), c.getString(8), c.getInt(9),c.getInt(10),null,null,null});
         }
-        scope.matches(ro,rows,false);
+        long now=System.currentTimeMillis();
+        scope.matches(ro,rows,false,now);
         List<ResearchWriteQueueR27.Batch> out = new ArrayList<>();
         ResearchWriteQueueR27.Batch b =new ResearchWriteQueueR27.Batch();
         java.util.TreeSet<Long> ords = new java.util.TreeSet<>();
         List<Object[]> inputs=new ArrayList<>();
-        long now = System.currentTimeMillis(); int inChunk = 0;
+        int inChunk = 0;
         boolean timed=!rows.isEmpty()&&RankedResultR24.hasTimes(ro);
         boolean pit=timed&&RankedResultR24.has(ro,"r30_pit_violation");
         boolean journal=timed&&RankedResultR24.has(ro,"r31_source_event");
@@ -109,13 +110,19 @@ public final class LiveShadowsR27 {
             if (actual < 1||scope.retained&&r[11]==null) continue; // malformed draw value: never invent an outcome
             boolean frozen = "FROZEN".equals(r[8]);
             boolean hit = frozen && (actual == (Integer) r[4] || actual == (Integer) r[5] || actual == (Integer) r[6]);
-            b.add("UPDATE r27_live_frozen SET hit=?,settled_at=? WHERE policy_hash=? AND target_ordinal=? AND hit=? AND target_issue=? AND position=? AND n1=? AND n2=? AND n3=? AND act=? AND status=?",hit?1:0,now,id,ord,r[10],r[2],r[3],r[4],r[5],r[6],r[7],r[8]);
-            if(timed&&frozen)RankedResultR24.append(ro,b,id,ord,hit?1:0,now,pit,journal,scope);
+            FreezeReturnR24.Verdict proof=(FreezeReturnR24.Verdict)r[12];
+            if(proof!=null)proof.append(b,(FreezeReturnR24.Fact)r[13]);
+            if(proof==null||"VALID".equals(proof.reason)){
+                if(proof!=null&&proof.hit!=(hit?1:0))throw new IllegalStateException("R24_LIVE_LABEL_MISMATCH");
+                b.add("UPDATE r27_live_frozen SET hit=?,settled_at=? WHERE policy_hash=? AND target_ordinal=? AND hit=? AND target_issue=? AND position=? AND n1=? AND n2=? AND n3=? AND act=? AND status=?",hit?1:0,now,id,ord,r[10],r[2],r[3],r[4],r[5],r[6],r[7],r[8]);
+                if(timed&&frozen)RankedResultR24.append(ro,b,id,ord,hit?1:0,now,pit,journal,scope);
+                settled[0]++;
+            }
+            ords.add(ord);
             inputs.add(r.clone());
-            ords.add(ord); settled[0]++;
             // Reserve 32 protocol statements, one guard, and at most three
             // statements for another target (outcome, receipt, opportunity).
-            if(++inChunk>=perChunk||b.ops.size()+ords.size()>=29){closeSettleChunk(b,ords,inputs,scope);out.add(b);b=new ResearchWriteQueueR27.Batch();ords=new java.util.TreeSet<>();inputs=new ArrayList<>();inChunk=0;}
+            if(++inChunk>=perChunk||b.ops.size()+ords.size()>=26){closeSettleChunk(b,ords,inputs,scope);out.add(b);b=new ResearchWriteQueueR27.Batch();ords=new java.util.TreeSet<>();inputs=new ArrayList<>();inChunk=0;}
         }
         if(inChunk>0){closeSettleChunk(b,ords,inputs,scope);out.add(b);}
         return out;
@@ -133,10 +140,9 @@ public final class LiveShadowsR27 {
                 if(!row[0].equals(c.getString(0))||((Long)row[1]).longValue()!=c.getLong(1)||!row[2].equals(c.getString(2))||!row[8].equals(c.getString(8)))return -1;
                 for(int column:new int[]{3,4,5,6,7,9,10})if(c.isNull(column)||((Integer)row[column]).intValue()!=c.getInt(column))return -1;
             }
-        }return index==expected.size()&&scope.matches(db,expected,true)?0:-1;});
-        for (Long o : ords)
-            b.add("UPDATE r27_opportunity SET settled=(SELECT count(*) FROM r27_live_frozen f WHERE f.target_ordinal=? AND f.hit>=0) WHERE target_ordinal=?", o, o);
-        QualificationInboxR29.requireBudgetR31(b,scope.retained?2:1,QualificationInboxR29.bindBytesR31((Object[])sourceArgs)+expected.size()*48L);
+        }return index==expected.size()&&scope.matches(db,expected,true,0)?0:-1;});
+        for(Long o:ords)OpportunityR24.project(b,o);
+        QualificationInboxR29.requireBudgetR31(b,scope.retained?3:1,QualificationInboxR29.bindBytesR31((Object[])sourceArgs)+expected.size()*150L);
     }
 
     /** R29-035: contiguous qualification consumption after settlement (single owner of e-process updates). */
@@ -267,7 +273,7 @@ public final class LiveShadowsR27 {
                 // proof. A legacy/shadow row is never retroactively certified.
                 if(typedWasAbsent[0])MainlineFreezeProofR31.publishWithinFreeze(db,target,typedChoice.choiceId,sourceRevision,sourceSchema);return 0;
             });
-            if (opportunity) b.add("INSERT OR REPLACE INTO r27_opportunity(target_ordinal,target_issue,scheduled,frozen,acted,settled,deadline_missed,recorded_at) VALUES(?,?,?,?,?,0,0,?)", target, targetIssue, todo.size(), frozen, acted, System.currentTimeMillis());
+            OpportunityR24.register(b,todo,target,targetIssue,System.currentTimeMillis());
             if(pair){
                 // Install cost callbacks only after b.after=b.before. Replay the source/deadline
                 // guard after the cost writes as well. Never re-run the absent-original guard there.
@@ -278,12 +284,24 @@ public final class LiveShadowsR27 {
                 }
                 b.guardAfter(sourceGuard);
             }
-            try { RuntimeR27.submit(w,pair?"OBSERVE_PAIR_FREEZE":opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,!pair);return todo.size(); }
+            FreezeReturnR24.Attempt attempt=FreezeReturnR24.attach(b,todo,target);
+            try {
+                RuntimeR27.submit(w,pair?"OBSERVE_PAIR_FREEZE":opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,!pair);
+            }
             catch (IllegalStateException late) {
                 if (causedBy(late, "R30_FREEZE_SOURCE_CHANGED")) {
                     recordSourceWait(w,todo,target,"SOURCE_CHANGED_BEFORE_COMMIT"); return 0;
                 }
                 if (!causedBy(late, "R27_WRITE_PRECONDITION")) throw late;
+                attempt=null; // rolled back. There is no successful return to acknowledge.
+            }
+            if(attempt!=null){
+                // Capture the edge immediately. The acknowledgement itself may be
+                // delayed. A crash here leaves an unproven original, never a retry stamp.
+                FreezeReturnR24.Edge edge=FreezeReturnR24.Edge.now();
+                for(ResearchWriteQueueR27.Batch ack:attempt.returned(edge))
+                    RuntimeR27.submit(w,"LIVE_FREEZE_RETURN",ack,!pair,QualificationInboxR29.preparedInputR31(ack));
+                return todo.size();
             }
             b = new ResearchWriteQueueR27.Batch();
         }
@@ -291,7 +309,7 @@ public final class LiveShadowsR27 {
         // Deadline missed: recorded, counted in the opportunity denominator, never back-filled.
         for (Shadow s : todo) b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,0,0,0,0,'DEADLINE_MISSED',?,?)",
                 s.id, target, targetIssue, s.spec.position, StoreR27.pack(new double[10]), System.currentTimeMillis(), deadline);
-        if (opportunity) b.add("INSERT OR REPLACE INTO r27_opportunity(target_ordinal,target_issue,scheduled,frozen,acted,settled,deadline_missed,recorded_at) VALUES(?,?,?,0,0,0,?,?)", target, targetIssue, todo.size(), todo.size(), System.currentTimeMillis());
+        OpportunityR24.register(b,todo,target,targetIssue,System.currentTimeMillis());
         RuntimeR27.submit(w,"LIVE_DEADLINE_MISSED",b,true);
         return todo.size();
     }
@@ -302,6 +320,7 @@ public final class LiveShadowsR27 {
         wait.guardBefore(db->{requirePitSchemaR31(db);return 0;});
         long now=System.currentTimeMillis();
         for (Shadow s:pending) {wait.add("INSERT OR IGNORE INTO r30_pit_violation(policy_hash,target_ordinal,code,source,recorded_at) VALUES(?,?,?,?,?)",s.id,target,reason,"LIVE_WAIT",now);ModelSurfaceStoreR30.calls(wait,s.id,s.spec,target,null,null,false,reason);}
+        OpportunityR24.register(wait,pending,target,TargetIssueResolver.fromSequenceOrdinalSU1(target),now);
         RuntimeR27.submit(w,"LIVE_SOURCE_WAIT",wait);
     }
 
@@ -419,7 +438,7 @@ public final class LiveShadowsR27 {
     /** {worst 720-ordinal block hit rate (blocks with ≥ 20 acts), longest losing streak in the latest 720 ordinals}. */
     static double[] blocks(SQLiteDatabase db, String id) {
         Map<Long, int[]> bl = new LinkedHashMap<>(); List<long[]> acts = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT target_ordinal,hit FROM r27_live_frozen WHERE policy_hash=? AND status='FROZEN' AND act=1 AND hit>=0 ORDER BY target_ordinal", new String[] {id})) {
+        try (Cursor c = db.rawQuery("SELECT target_ordinal,hit FROM r27_live_frozen f WHERE policy_hash=? AND status='FROZEN' AND act=1 AND hit>=0 AND "+FreezeReturnR24.proven("f")+" ORDER BY target_ordinal", new String[] {id})) {
             while (c.moveToNext()) { long o = c.getLong(0); int h = c.getInt(1); int[] a = bl.computeIfAbsent(Math.floorDiv(o, 720L), k -> new int[2]); a[0]++; a[1] += h; acts.add(new long[] {o, h}); }
         }
         double worst = Double.NaN; for (int[] a : bl.values()) if (a[0] >= 20) worst = Double.isNaN(worst) ? a[1] / (double) a[0] : Math.min(worst, a[1] / (double) a[0]);
@@ -432,7 +451,7 @@ public final class LiveShadowsR27 {
     static double paired(SQLiteDatabase db, String a, String b) {
         if (b == null) return Double.NaN;
         StatsR27.Moments m = new StatsR27.Moments();
-        try (Cursor c = db.rawQuery("SELECT x.act,x.hit,x.status,y.act,y.hit,y.status FROM r27_live_frozen x JOIN r27_live_frozen y ON y.target_ordinal=x.target_ordinal AND y.policy_hash=? WHERE x.policy_hash=? AND x.hit>=0 AND y.hit>=0", new String[] {b, a})) {
+        try (Cursor c = db.rawQuery("SELECT x.act,x.hit,x.status,y.act,y.hit,y.status FROM r27_live_frozen x JOIN r27_live_frozen y ON y.target_ordinal=x.target_ordinal AND y.policy_hash=? WHERE x.policy_hash=? AND x.target_issue=y.target_issue AND x.hit>=0 AND y.hit>=0 AND "+FreezeReturnR24.proven("x")+" AND "+FreezeReturnR24.proven("y"), new String[] {b, a})) {
             while (c.moveToNext()) {
                 double ua = "FROZEN".equals(c.getString(2)) && c.getInt(0) == 1 ? c.getInt(1) - StatsR27.BASE : 0, ub = "FROZEN".equals(c.getString(5)) && c.getInt(3) == 1 ? c.getInt(4) - StatsR27.BASE : 0;
                 m.add(ua - ub);
@@ -470,6 +489,27 @@ public final class LiveShadowsR27 {
     }
 
     // ---------------------------------------------------------------- calibration (R27-037/038)
+    /** Keep all due rows in the exclusion ledger. Only the immutable live label
+     * of this prediction can be a validation row, including after hot eviction. */
+    static void futureCalibrationR24(SQLiteDatabase db,String policy,int position,List<CalibrationRowsR27.Row> rows){
+        try(Cursor c=db.rawQuery(FreezeReturnR24.SELECT+
+                " WHERE f.policy_hash=? ORDER BY f.target_ordinal DESC LIMIT 5000",new String[]{policy})){
+            while(c.moveToNext()){
+                CooperativeContinuationR26.poll();
+                var fact=new FreezeReturnR24.Fact(c);
+                var f=fact.f;
+                boolean matched=LiveInputR24.exact(f.issue,f.ordinal)&&position==f.pos;
+                boolean legal=matched&&fact.calendar&&fact.valid()&&f.frozen;
+                double score=Double.NaN;
+                if(legal){
+                    double[] p=StoreR27.unpack(f.raw);
+                    score=p[f.a-1]+p[f.b-1]+p[f.c-1];
+                }
+                rows.add(new CalibrationRowsR27.Row(f.issue,"FUTURE",legal?fact.end.wall:0,
+                        legal?fact.verdict.opened:0,score,legal?f.hit:-1,position,legal,matched,f.ordinal,f.act==1));
+            }
+        }
+    }
     static long lastCalibration;
     static ResearchPoolR27.Outcome calibrate(RuntimeR27 rt, ResearchPoolR27.Worker w) throws Exception {
         if (rt.calibrationIndexR30==0 && System.currentTimeMillis() - lastCalibration < 10 * 60_000L) return ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", 0, 0);
@@ -484,18 +524,7 @@ public final class LiveShadowsR27 {
             ReplayEvaluatorR27.Trace tr = ctx.selectTrace(s.spec, s.tau);
             for (int t = ctx.split.selectFrom; t < ctx.split.selectTo; t++) if (!tr.skipped[t]&&tr.act[t])
                 rows.add(new CalibrationRowsR27.Row(ctx.data.issues[t], "REPLAY", 0, 0, tr.pHit[t], tr.hit[t], s.spec.position, true, true,calibrationOrdinalR30(ctx.data.issues[t])));
-            try (Cursor c = w.ro.rawQuery("SELECT target_issue,probabilities,n1,n2,n3,hit,frozen_at,deadline_at,status,target_ordinal,act FROM r27_live_frozen WHERE policy_hash=? AND hit>=-2 ORDER BY target_ordinal DESC LIMIT 5000", new String[] {s.id})) {
-                while (c.moveToNext()) {
-                    boolean frozen = "FROZEN".equals(c.getString(8));double score=Double.NaN;
-                    try {
-                        double[] p=StoreR27.unpack(c.getBlob(1));double sum=0;boolean valid=p.length==10;for(double value:p){valid&=Double.isFinite(value)&&value>=0&&value<=1;sum+=value;}
-                        int a=c.getInt(2),bb=c.getInt(3),cc=c.getInt(4);valid&=Math.abs(sum-1)<=PitGuardR30.PROB_SUM_TOLERANCE&&a>=1&&a<=10&&bb>=1&&bb<=10&&cc>=1&&cc<=10&&a!=bb&&a!=cc&&bb!=cc;
-                        if(valid&&frozen)score=p[a-1]+p[bb-1]+p[cc-1];
-                    } catch(RuntimeException corrupt) { /* Invalid row is counted explicitly by fitRolling, not fitted. */ }
-                    long canonicalOrdinal=calibrationOrdinalR30(c.getString(0));if(canonicalOrdinal!=c.getLong(9))canonicalOrdinal=Long.MIN_VALUE;
-                    rows.add(new CalibrationRowsR27.Row(c.getString(0), "FUTURE", frozen ? c.getLong(6) : 0, c.getLong(7), score, frozen ? c.getInt(5) : -1, s.spec.position, frozen && c.getInt(5) >= 0, true,canonicalOrdinal,c.getInt(10)==1));
-                }
-            }
+            futureCalibrationR24(w.ro,s.id,s.spec.position,rows);
             CalibrationRowsR27.Result r = CalibrationRowsR27.fitRolling(rows);
             if(calibrationRevision>=0)b.guardBefore(db->{if(SchemaR27.liveSourceRevision(db)!=calibrationRevision)throw new IllegalStateException("CALIBRATION_SOURCE_CHANGED");return 0;});
             b.add("INSERT OR REPLACE INTO r27_calibration(policy_hash,method,fit_source,fit_rows,validation_rows,excluded_late,excluded_gap,a,b,ece,ece_by_stratum,state,reason,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",

@@ -4434,20 +4434,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a5ec9d714208126938f86a1126ad55e19f7bb7e867d86fc8e55e84a8a294d29",
+      "after_sha256": "c2e65d1eba484ec70caa35d55ff53f01b69af629c01c479c74c7d3dbfd8e40a7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25ec38efc01bf1604656646c1b2c37f3bf00a3550962d0f31d398857cf13d378",
+      "after_sha256": "c611c631621075c2db21fae61046b5e8125f68a402a67153ee42759c73af4d7e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartFactsR24.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -5523,6 +5523,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "1810db5166c3bb01fff7ea88cdc283891b4297bf12e8ef472b09dad25367a825",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FreezeReturnR24.java",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "a7f62b22d85ff89cff58b338fcd6f53d92c855c67b2e6be2b0e48c3f70b60146",
       "before_role": "",
       "before_sha256": "",
@@ -5901,11 +5910,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cbd66b638fa23e581fc6f7b76991a86560ba2f63952bf143269ee83c34e7d96a",
+      "after_sha256": "55eaf53751fbb41d80dd792a7a6cbd4418ddccb4206c3dc2d4ce88cd332f3e49",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -6135,11 +6144,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a1b8ea28ec4f880991b7cdd767edadf3c0c8df3e4a2997069effe119341f3941",
+      "after_sha256": "bbbef7aa7670cbdba794ff7dd398bc83fc9b0b02cc52d21dacb583f79644a1c6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveInputR24.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -6162,11 +6171,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6a7d1dd9b5fe64648681c750b62e0856081b84d7e9844c157691cbf893769b41",
+      "after_sha256": "d1e50c723cc1822d89f1efb6ba83ee3ff00a57b2aed2b78c716be372c8788164",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -6261,12 +6270,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a52e01365e26b9688da15a2178e51d4535ddebc66c3d89c6d5a318ac1d0bfecb",
+      "after_sha256": "f8f162045627348a580080c505e09b1943f76ad23111af20b8e8bb68d0820eb8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "Two controls added 1000 independent receipts after the selected candidate had qualified on 500. Its certificate and typed freeze were persisted but reading its authority failed. Verify both indexed boundaries of the same complete immutable contiguous experiment prefix. Preserve same-experiment orphan detection, schema guards and revocation; new bindings carry an explicit V2 format.",
-      "reviewer": "R34 B12-121"
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6837,6 +6846,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3eaa96c2901b46fb03e548f06c6b11fbbd4d4dc332b6cba5d0b1093920bdbe31",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OpportunityR24.java",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "cab2f3310c4f826a7dea3525f68334cdad984ace3377c923153652ed07e81b58",
       "before_role": "",
       "before_sha256": "",
@@ -6891,11 +6909,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c81e0e7dbdcfa7034f9fa3c55a132c783f48cd161f82ff7bdfb69c96c3df6d5",
+      "after_sha256": "e0ad45ec1489ff53df116eeae062a6e10a22f8939a39e43a272e4f3de830849b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -6945,11 +6963,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6989ee4c22a3b5eed0ae33bbff4af93aa84e73f6fa6d3107c8f37a8fbc0973a4",
+      "after_sha256": "aa377b1eb26546a339aa36abb923faa7c482b3495d82a0c0e251ae993a79ff53",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -7161,11 +7179,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "803d5734408afe2e93d3f4be8ba07c9d5336a35703591d85897b7455575b20b0",
+      "after_sha256": "1c43ee2df745e0b3e028a959f448776564c4693e0cdfb73f08dc5743887bc57a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -7530,11 +7548,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6ea9caa72fa74393e9d202dc6987c835adbd455a9e6982e96e52f84b4695c2f1",
+      "after_sha256": "0876eefc6031da99b495e7777653f88bd6921b648b0efad89b0e921c5c05cda4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportDataR27.java",
-      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -8124,11 +8142,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a4b813d2083fcfbe8cc73b01d8fc1f5536c94b4d5f566dbe2d2ee57f2048e20",
+      "after_sha256": "4d51a7cb2a9dd99595e897a62cb5d66dd310b3ddf51fa6d2e8d06bc77599a956",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -8592,11 +8610,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "61490dbbe278e3fb8b993880345151496e898b751068a0dfdfa6e13adfd78e9e",
+      "after_sha256": "82844ef6d901477ffa00e109f0eccad4ff0c19e88538eb8a8bf3d6a9fbc9f90e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W08 Fit all induction scales in one causal pass with byte identical training losses and cooperative scheduling",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -8691,11 +8709,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0fc381968b0642594ad0e5d8a654b4e537556b8701f9012b8a6231ac3f221eb4",
+      "after_sha256": "3116af2ac75d1b140117540f45185ffc9e0dcae26e081b660ec4b2181740c269",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TemporalMatrixR24.java",
-      "rationale": "REV24 W07 Learn multi-span permutation assignments and path lift before structural search and bound diagnostic writer overhead",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
       "reviewer": "Codex REV24"
     },
     {
@@ -9149,7 +9167,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ab98344fbe0098a1e98099d3d809e1b9d7cdae6ba67b62d4ede8ff36cc537cb5",
+  "current_controlled_roles_sha256": "f46b28ea63ff5b200292b831b5992da016549d546adfcb144bebcb5f3af15a44",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13963,11 +13981,23 @@
       "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FreezeReturnR24.java",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OpportunityR24.java",
+      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b8efe1576ac01945a1a08b5c8e012625ae2aa20e890f58abbbecffc78bbe49b0",
+  "reviewed_input_provenance_sha256": "45a9c4f1506cd8ae9e243ad3a5acbb5f989fd6eb29e014221d8b2cd14dccd6f4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

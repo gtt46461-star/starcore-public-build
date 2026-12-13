@@ -121,6 +121,7 @@ final class TemporalMatrixR24 {
             tag[0]=10*q[target]+q[previous[anchor]];
         }else return;
         for(int d=0;d<rows;d++){
+            if(d==5)CooperativeContinuationR26.poll();
             for(Window w:windows)w.forecast(d);
             for(int s=0;s<10;s++){
                 double v=0;
@@ -142,7 +143,7 @@ final class TemporalMatrixR24 {
         balanceError=rawError=error();
         if(cut==Cut.NO_ASSIGNMENT)return;
         for(int pass=0;pass<128&&balanceError>1e-7;pass++){
-            if((pass&15)==15)CooperativeContinuationR26.poll();
+            if((pass&3)==3)CooperativeContinuationR26.poll();
             for(int s=0;s<10;s++)scale[s]=1/scale[s];
             for(int j=0;j<100;j+=10){
                 double total=0;
