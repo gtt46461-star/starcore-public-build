@@ -756,23 +756,56 @@ public final class RuntimeR27 implements AutoCloseable {
         submit(w,"CONFIRM_RESULT",batch); return result;
     }
     void registerConfirmed(ResearchPoolR27.Worker w, int cap) throws Exception {
-        FrozenConfirmationR30.Task task = FrozenConfirmationStoreR30.nextRegistration(w.ro);
-        if (task == null) return;
-        if (!FrozenConfirmationR30.currentSemantics().equals(task.researchSemanticHash)) {
-            ResearchWriteQueueR27.Batch blocked = new ResearchWriteQueueR27.Batch();
-            blocked.add("UPDATE r30_frozen_confirm SET registration_state='BLOCKED_SOURCE_CHANGED' WHERE task_key=? AND registered_at=0",task.key);
-            submit(w,"CONFIRM_REGISTRATION_SOURCE_CHANGED",blocked); return;
-        }
         if(operatorAbi==null||!registrationSourceReady(w.ro))return;
-        String abi = semanticAbi(task.champion.spec()); // prepare before entering the single database writer
         AtomPublicationR30 publication=atomPublicationR30;
-        if(task.champion.spec().ast.modelPositions!=0&&(publication==null||publication.model==null))return;
-        try { submit(w,"CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,abi,cap,publication==null?null:publication.model)); }
-        catch (IllegalStateException failure) {
-            boolean full = false;
-            for (Throwable t = failure; t != null && t.getCause() != t; t = t.getCause()) if(String.valueOf(t.getMessage()).contains("R30_CONFIRM_WAIT_SLOT")
-                ||String.valueOf(t.getMessage()).contains("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION"))full=true;
-            if (!full) throw failure; // a full live pool leaves the immutable queued candidate intact
+        serveRegistrationR24(w.ro,cap,publication==null?null:publication.model,this::semanticAbi,
+                (op,batch)->{if(w.cancelled())throw new java.util.concurrent.CancellationException();
+                             submit(w,op,batch);});
+    }
+
+    interface RegistrationWriterR24 {
+        void commit(String operation,ResearchWriteQueueR27.Batch batch)throws Exception;
+    }
+
+    static void serveRegistrationR24(SQLiteDatabase ro,int cap,ModelSurfaceProviderR30.FrozenModelRef model,
+                                     java.util.function.Function<PolicySpecR27,String> semantic,
+                                     RegistrationWriterR24 writer)throws Exception {
+        String dependency=ConfirmationQueueR24.dependency(model);
+        for(int visited=0;visited<ConfirmationQueueR24.PAGE;visited++){
+            FrozenConfirmationR30.Task task;
+            try{task=ConfirmationQueueR24.next(ro,System.currentTimeMillis(),dependency);}
+            catch(FrozenConfirmationStoreR30.InvalidPacket invalid){
+                writer.commit("CONFIRM_REGISTRATION_SOURCE_CHANGED",
+                        ConfirmationQueueR24.block(invalid.key,invalid.original,"BLOCKED_PACKET_CHANGED"));
+                continue;
+            }
+            if(task==null)return;
+            if(!FrozenConfirmationR30.currentSemantics().equals(task.researchSemanticHash)){
+                writer.commit("CONFIRM_REGISTRATION_SOURCE_CHANGED",
+                        ConfirmationQueueR24.block(task.key,task.json(),"BLOCKED_SOURCE_CHANGED"));
+                continue;
+            }
+            PolicySpecR27 spec=task.champion.spec();
+            if(spec.ast.modelPositions!=0&&model==null){
+                writer.commit("CONFIRM_DEPENDENCY_WAIT",ConfirmationQueueR24.defer(task,"",System.currentTimeMillis()));
+                continue;
+            }
+            String abi=semantic.apply(spec);
+            if(abi==null||abi.isEmpty())return;
+            try{
+                writer.commit("CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,abi,cap,model));
+                return;
+            }catch(IllegalStateException failure){
+                boolean waitForModel=false;
+                for(Throwable t=failure;t!=null&&t.getCause()!=t;t=t.getCause()){
+                    String reason=String.valueOf(t.getMessage());
+                    if(reason.contains("R30_CONFIRM_WAIT_SLOT")||reason.contains("R24_CONFIRM_WAIT_CLOCK"))return;
+                    if(reason.contains("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION"))waitForModel=true;
+                }
+                if(!waitForModel)throw failure;
+                writer.commit("CONFIRM_DEPENDENCY_WAIT",
+                        ConfirmationQueueR24.defer(task,dependency,System.currentTimeMillis()));
+            }
         }
     }
     volatile boolean derivedDue; volatile List<PolicyAstR27.Node> derived = new ArrayList<>();
@@ -874,6 +907,12 @@ public final class RuntimeR27 implements AutoCloseable {
             // Separate endpoints and denominators, after every existing formal
             // and shadow consumer. Never a second decision or a wager.
             units+=OnlineStructureR24.run(w,latest,latestOrd,deadline);
+            // A model may become publishable long after generation close. Service
+            // the very same queue after the live obligations, including on restart.
+            if(!w.cancelled() && System.currentTimeMillis()<deadline-LiveShadowsR27.FREEZE_MARGIN_MS){
+                EvolutionLoopR27 owner=evo;
+                registerConfirmed(w,owner==null?new EvolutionLoopR27.Config().liveCap:owner.cfg.liveCap);
+            }
             return units > 0 ? ResearchPoolR27.Outcome.progress(units, latestOrd) : ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", latestOrd, latestOrd);
         }
     }

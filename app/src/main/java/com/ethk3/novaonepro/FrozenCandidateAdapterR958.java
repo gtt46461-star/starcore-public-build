@@ -17,12 +17,15 @@ public final class FrozenCandidateAdapterR958 {
 
     public static final class Frozen {
         public final String id,learner,structure,modelHash,trainedUntil,createdIssue,run,rule,epoch;
+        public final long updateEndpoint, createdAt;
+        public final String sourceArtifact;
         public final CandidateAstR952 ast;
         public final CandidateCompilerR952.Model model;
         Frozen(Cursor c) {
             id=c.getString(0);learner=c.getString(1);ast=CandidateAstR952.parse(c.getString(2));
             model=CandidateCompilerR952.Model.parse(c.getString(3));structure=c.getString(4);
             modelHash=c.getString(5);trainedUntil=c.getString(6);createdIssue=c.getString(7);run=c.getString(8);rule=c.getString(9);epoch=c.getString(10);
+            updateEndpoint=c.getLong(11);createdAt=c.getLong(12);sourceArtifact=c.getString(13);
             if(!structure.equals(run.isEmpty()?structure(ast,model):ResearchEvaluationRunR967.evaluationHash(ast,model,rule,epoch))
                     ||!id.equals((run.isEmpty()?PREFIX:ResearchEvaluationRunR967.frozenPrefix(id))+structure.substring(0,24))
                     ||!modelHash.equals(model.hash())||model.updates<MIN_TRAINING
@@ -35,7 +38,7 @@ public final class FrozenCandidateAdapterR958 {
         return V51ChecksumEngine.sha256("R958_FIXED_POSITION_FULL1200_V1|"+ast.canonical+'|'+model.hash());
     }
     public static Frozen load(SQLiteDatabase db,String id) {
-        try(Cursor c=db.rawQuery("SELECT candidate_id,learner_id,ast,model_payload,structural_hash,model_hash,trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch FROM "+ResearchEvaluationRunR967.ALL+" WHERE candidate_id=?",new String[]{id})) {
+        try(Cursor c=db.rawQuery("SELECT candidate_id,learner_id,ast,model_payload,structural_hash,model_hash,trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch,update_endpoint,created_at,source_artifact FROM "+ResearchEvaluationRunR967.ALL+" WHERE candidate_id=?",new String[]{id})) {
             return c.moveToFirst()?new Frozen(c):null;
         }
     }
@@ -877,11 +880,13 @@ private static int captureOneCP12(DbStore store,DeferredEvidenceSnapshotR36.Snap
                             throw new IllegalStateException("CAPTURE_RESERVATION_STALE");
                     }
                     Frozen current=load(db,f.id);
-                    if(current==null||!current.structure.equals(f.structure)||!ResearchEvaluationRunR967.mayCapture(db,current,target)||BoundAtomLifecycleR80.sourceOnlyR80(db,id,target))throw new IllegalStateException("R958_EVAL_MODEL_CHANGED");
+                    if(current==null||!current.structure.equals(f.structure)||!current.run.equals(f.run)
+                            ||current.updateEndpoint!=f.updateEndpoint||current.createdAt!=f.createdAt
+                            ||!current.sourceArtifact.equals(f.sourceArtifact)||!current.trainedUntil.equals(f.trainedUntil)
+                            ||!ResearchEvaluationRunR967.mayCapture(db,current,target)||BoundAtomLifecycleR80.sourceOnlyR80(db,id,target))throw new IllegalStateException("R958_EVAL_MODEL_CHANGED");
                     db.execSQL("INSERT OR IGNORE INTO "+PREDRAW+"(target_issue,candidate_id,record_hash,input_hash,position,n1,n2,n3,score,captured_at,frozen_context,context_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{target,f.id,prediction,input,selected.position,selected.n1,selected.n2,selected.n3,scored.scores[scored.ordinal],System.currentTimeMillis(),contextJson,contextHash});
-                    try(Cursor c=db.rawQuery("SELECT record_hash FROM "+PREDRAW+" WHERE target_issue=? AND candidate_id=?",new String[]{target,f.id})) {
-                        if(!c.moveToFirst()||!prediction.equals(c.getString(0)))throw new IllegalStateException("R958_EVAL_REPLAY_CONFLICT");
-                    }
+                    CalibrationInputR24.requirePrediction(db,f,target,prediction,input,selected,
+                            scored.scores[scored.ordinal],contextJson,contextHash,captureDeadline);
                     scored.proof.freeze(db,key,f.structure,input,snapshot.baseIssue,target,prediction);
                     OnlineStreamR24.capture(db,development);
                     if(f.ast.formatVersion==3)TrainingEvidenceR24.applied(db,f.id,f.modelHash,target,prediction);

@@ -33,9 +33,9 @@ public final class FrozenConfirmationStoreR30 {
         }
     }
 
-    private static final String PACKET_COLUMNS = "task_key,policy_hash,dataset_hash,block_id,generation,packet_json";
+    static final String PACKET_COLUMNS = "task_key,policy_hash,dataset_hash,block_id,generation,packet_json";
 
-    private static FrozenConfirmationR30.Task exactPacket(Cursor row) {
+    static FrozenConfirmationR30.Task exactPacket(Cursor row) {
         String key=row.getString(0),original=row.getString(5);
         FrozenConfirmationR30.Task task;
         try { task=FrozenConfirmationR30.Task.parse(original); }
@@ -174,9 +174,7 @@ public final class FrozenConfirmationStoreR30 {
         }
     }
     public static FrozenConfirmationR30.Task nextRegistration(SQLiteDatabase ro) {
-        try (Cursor c = ro.rawQuery("SELECT packet_json FROM r30_frozen_confirm WHERE state='DONE' AND verified=1 AND registered_at=0 AND registration_state='PENDING' ORDER BY created_at,task_key LIMIT 1",null)) {
-            return c.moveToFirst() ? FrozenConfirmationR30.Task.parse(c.getString(0)) : null;
-        }
+        return ConfirmationQueueR24.next(ro,System.currentTimeMillis(),"");
     }
     public static ResearchWriteQueueR27.Batch register(FrozenConfirmationR30.Task task,String abi,int cap){
         return register(task,abi,cap,null);
@@ -187,15 +185,30 @@ public final class FrozenConfirmationStoreR30 {
         ResearchWriteQueueR27.Batch batch = new ResearchWriteQueueR27.Batch();
         batch.guardBefore(db -> {
             if(!FrozenConfirmationR30.currentSemantics().equals(task.researchSemanticHash))return -1;
-            long registered;String registeredExperiment;
-            try(Cursor saved=db.rawQuery("SELECT packet_json,state,verified,result_json,registered_at,registration_experiment_id FROM r30_frozen_confirm WHERE task_key=?",new String[]{task.key})){
+            long registered;String expectedModel;
+            try(Cursor saved=db.rawQuery("SELECT packet_json,state,verified,result_json,registered_at,dependency_version,"
+                    +"registration_state,waiting_packet_hash,policy_hash,dataset_hash,block_id,generation FROM r30_frozen_confirm WHERE task_key=?",new String[]{task.key})){
                 if(!saved.moveToFirst()||!task.json().equals(saved.getString(0))||!"DONE".equals(saved.getString(1))||saved.getLong(2)!=1)return -1;
                 Map<String,Object> result=MetricEvaluatorR29.map(JsonR27.parse(saved.getString(3)));if(!Boolean.TRUE.equals(result.get("verified"))||!"COMPLETED".equals(result.get("status"))||!task.key.equals(result.get("taskKey")))return -1;
-                registered=saved.getLong(4);registeredExperiment=saved.getString(5);
+                registered=saved.getLong(4);expectedModel=saved.getString(5);
+                if(registered==0&&(!"PENDING".equals(saved.getString(6))
+                        ||(!saved.getString(7).isEmpty()&&!StatsR27.sha256(task.json()).equals(saved.getString(7)))
+                        ||!task.champion.policyHash.equals(saved.getString(8))||!task.datasetHash.equals(saved.getString(9))
+                        ||task.block!=saved.getLong(10)||task.generation!=saved.getInt(11)))return -1;
             }
             if(registered>0)return 0; // Exactly the original registration; never allocate another global index on retry.
+            if(!RuntimeR27.registrationSourceReady(db))throw new IllegalStateException("R24_CONFIRM_WAIT_CLOCK");
+            if(!expectedModel.isEmpty()&&!expectedModel.equals(ConfirmationQueueR24.dependency(publishedModel)))
+                throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
             String experiment=spec.policyHash();boolean exists=false;
-            try(Cursor current=db.rawQuery("SELECT status,updated_at FROM r27_live_shadow WHERE policy_hash=?",new String[]{experiment})){if(current.moveToFirst()){exists=true;if(QualificationGapRepairR30R1.SEALED.equals(current.getString(0))){if(task.frozenAt<=current.getLong(1))throw new IllegalStateException("R30_CONFIRM_NEW_PACKET_REQUIRED_AFTER_SEALED_SEGMENT");experiment=StatsR27.sha256("R30_REPAIR_NEW_FUTURE_SEGMENT|"+spec.policyHash()+"|"+task.key);exists=false;}}}
+            try(Cursor current=db.rawQuery("SELECT status,updated_at,spec_json,temperature,semantic_abi FROM r27_live_shadow WHERE policy_hash=?",new String[]{experiment})){if(current.moveToFirst()){
+                if(!spec.fullJson().equals(current.getString(2))||Double.compare(task.champion.temperature,current.getDouble(3))!=0
+                        ||!abi.equals(current.getString(4))){
+                    db.execSQL("UPDATE r30_frozen_confirm SET registration_state='BLOCKED_EXPERIMENT_CHANGED'"
+                            +" WHERE task_key=? AND registered_at=0",new Object[]{task.key});
+                    return 0;
+                }
+                exists=true;if(QualificationGapRepairR30R1.SEALED.equals(current.getString(0))){if(task.frozenAt<=current.getLong(1))throw new IllegalStateException("R30_CONFIRM_NEW_PACKET_REQUIRED_AFTER_SEALED_SEGMENT");experiment=StatsR27.sha256("R30_REPAIR_NEW_FUTURE_SEGMENT|"+spec.policyHash()+"|"+task.key);exists=false;}}}
             if(!exists)try(Cursor c=db.rawQuery("SELECT count(*) FROM r27_live_shadow WHERE status IN ('ACTIVE','ACTIVE_REPAIR1')",null)){if(c.moveToFirst()&&c.getLong(0)>=cap)throw new IllegalStateException("R30_CONFIRM_WAIT_SLOT");}
             if(spec.ast.modelPositions!=0){
                 if(exists){
@@ -209,7 +222,13 @@ public final class FrozenConfirmationStoreR30 {
                 }
             }
             StoreR27.insertShadow(db,spec,task.champion.temperature,reason,abi,experiment,spec.policyHash());
-            db.execSQL("UPDATE r30_frozen_confirm SET registered_at=?,registration_state='REGISTERED',registration_experiment_id=? WHERE task_key=? AND registered_at=0",new Object[]{System.currentTimeMillis(),experiment,task.key});return 0;
+            db.execSQL("UPDATE r30_frozen_confirm SET registered_at=?,registration_state='REGISTERED',"
+                    +"registration_experiment_id=?,registration_after=0 WHERE task_key=? AND registered_at=0 AND registration_state='PENDING'",
+                    new Object[]{System.currentTimeMillis(),experiment,task.key});
+            try(Cursor changed=db.rawQuery("SELECT changes()",null)){
+                if(!changed.moveToFirst()||changed.getInt(0)!=1)throw new IllegalStateException("R24_CONFIRM_REGISTRATION_CAS");
+            }
+            return 0;
         });
         return batch;
     }

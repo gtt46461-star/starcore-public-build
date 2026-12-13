@@ -178,7 +178,14 @@ public final class R343TrainingNativeTest {
 
     @Test
     public void originalModernPublisherReachesTheExactRuntimeAndSettlement() throws Exception {
-        Field173NativeEvidence.run((app,checks) -> {
+        Field173NativeEvidence.run((app,checks) -> pairedOwnersR24(app,checks,true));
+    }
+
+    @Test public void bothOriginalCalibrationModelsReopenBeforeAnyCertificateR24() throws Exception {
+        Field173NativeEvidence.run((app,checks) -> pairedOwnersR24(app,checks,false));
+    }
+
+    static void pairedOwnersR24(Context app,Field173NativeEvidence.Checks checks,boolean runtime) throws Exception {
             DbStore store=open(app);
             try {
                 long deadline=System.nanoTime()+150_000_000_000L;
@@ -204,10 +211,10 @@ public final class R343TrainingNativeTest {
                 String peer=registerAtomControl(store,checks,CandidateAstR952.Family.MARKOV,4,6,.35);
                 checks.record("independentPeerFreeze",awaitAtomControl(store,checks,peer));
                 checks.record("modernPeerFamily",CandidateAstR952.Family.MARKOV.name());
-                com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(store,checks);
+                if(runtime)com.ethk3.novaonepro.R342QualificationTestCases.exerciseModernPublisherAndMainline(store,checks);
+                else com.ethk3.novaonepro.R342QualificationTestCases.pairedCalibrationR24(store,checks);
                 database(checks,store.readable(),store.getLatestDrawIssue());
             } finally {store.close();}
-        });
     }
 
     private static void verifyShortPeerHistory(DbStore store,Field173NativeEvidence.Checks checks) throws Exception {
@@ -287,7 +294,18 @@ public final class R343TrainingNativeTest {
         String source=store.getLatestDrawIssue();
         String target=TargetIssueResolver.next(source).targetIssue;
         String candidate="B09-ATOM-CONTROL-"+ast.structuralHash.substring(0,24);
-        String evidence=hash("B09_ENGINEERING_ATOM_CONTROL|"+source+'|'+ast.canonical);
+        // A predeclared parentless control uses the initial creation action, with
+        // a context envelope distinct from the serialised numeric program. It
+        // does not assert that the family was discovered through feedback.
+        java.util.Map<String,Object> control=new java.util.TreeMap<>();
+        control.put("action_type","NEW_FAMILY");
+        control.put("reason","ISOLATED_PREDECLARED_CONTROL");
+        control.put("source_issue",source);
+        control.put("family",family.name());
+        control.put("structural_hash",ast.structuralHash);
+        control.put("program",ast.canonical);
+        String proposalJson=StrictCanonicalJson.writeContext(control);
+        String evidence=hash("B09_ENGINEERING_ATOM_CONTROL|"+source+'|'+proposalJson);
         String action=hash("B09_ENGINEERING_ATOM_ACTION|"+evidence);
         String finding=hash("B09_ENGINEERING_ATOM_FINDING|"+evidence);
         String intent=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B09_ENGINEERING_ATOM_PROPOSAL",db -> {
@@ -298,11 +316,11 @@ public final class R343TrainingNativeTest {
                     +"episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,"
                     +"falsification_test,state,created_at,updated_at) VALUES(?,'PK10',?,?,?,'B09_ENGINEERING_ATOM_CONTROL',"
                     +"'P2',?,?,'A frozen scalar informs the ten digit scores','ZERO_NODE_PAIRED_REPLAY','PLANNED',?,?)",
-                    new Object[]{finding,candidate,source,source,evidence,ast.canonical,now,now});
+                    new Object[]{finding,candidate,source,source,evidence,proposalJson,now,now});
             db.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,proposal_json,"
                     +"evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)"
                     +" VALUES(?,?,'NEW_FAMILY','CREATE',?,?,0,'[]',?,360,'','PROPOSED')",
-                    new Object[]{action,finding,ast.canonical,evidence,hash("B09_ENGINEERING_ATOM_PROTOCOL|"+evidence)});
+                    new Object[]{action,finding,proposalJson,evidence,hash("B09_ENGINEERING_ATOM_PROTOCOL|"+evidence)});
             db.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,?)",
                     new Object[]{action,source,target,evidence,
                             hash("CP12_ACTION_BOUNDARY|"+action+'|'+source+'|'+target+'|'+evidence),now});

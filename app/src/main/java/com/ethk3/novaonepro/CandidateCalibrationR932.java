@@ -165,7 +165,7 @@ public final class CandidateCalibrationR932 {
             }
         }
         db.execSQL("INSERT OR IGNORE INTO "+STUDY+" VALUES(?,?,0,0,'COLLECTING',?)",new Object[]{study,key,target});
-        try(Cursor c=db.rawQuery("SELECT prediction_hash,raw_score FROM "+OBS+" WHERE study_hash=? AND target_issue=?",new String[]{study,target})) {if(c.moveToFirst()){if(!prediction.equals(c.getString(0))||Double.compare(score,c.getDouble(1))!=0)throw new IllegalStateException("R932_CAL_OBSERVATION_DRIFT");return null;}}
+        if(CalibrationInputR24.captured(db,study,key,structure,bundle,selector,target,prediction,score,position,n1,n2,n3,cutoff))return null;
         int count=0;try(Cursor c=db.rawQuery("SELECT captured_n FROM "+STUDY+" WHERE study_hash=?",new String[]{study})){if(c.moveToFirst())count=c.getInt(0);}
         if(count>=OBSERVATIONS)return null; // Training is done only by the existing maintenance worker.
         GlobalResearchScheduleR932.CaptureReservationCP11 reservation=null;
@@ -178,7 +178,7 @@ public final class CandidateCalibrationR932 {
         long capturedAt=System.currentTimeMillis();
         if(capturedAt>=cutoff)throw new IllegalStateException("R342_CAL_SCHEDULED_CUTOFF_PASSED");
         db.execSQL("INSERT OR IGNORE INTO "+OBS+"(study_hash,target_issue,candidate_key,structure_hash,bundle_hash,selection_hash,raw_score,position,n1,n2,n3,prediction_hash,frozen_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{study,target,key,structure,bundle,selector,score,position,n1,n2,n3,prediction,capturedAt});
-        try(Cursor c=db.rawQuery("SELECT prediction_hash,raw_score FROM "+OBS+" WHERE study_hash=? AND target_issue=?",new String[]{study,target})) {if(!c.moveToFirst()||!prediction.equals(c.getString(0))||Double.compare(score,c.getDouble(1))!=0)throw new IllegalStateException("R932_CAL_OBSERVATION_DRIFT");}
+        if(!CalibrationInputR24.captured(db,study,key,structure,bundle,selector,target,prediction,score,position,n1,n2,n3,cutoff))throw new IllegalStateException("R932_CAL_OBSERVATION_DRIFT");
         db.execSQL("UPDATE "+STUDY+" SET captured_n=captured_n+1 WHERE study_hash=? AND captured_n=? AND state='COLLECTING'",new Object[]{study,count});
         try(Cursor changed=db.rawQuery("SELECT changes()",null)){if(!changed.moveToFirst()||changed.getInt(0)!=1)throw new IllegalStateException("CALIBRATION_COUNTER_CAS_LOST");}
         if(reservation!=null)GlobalResearchScheduleR932.completeReservationCaptureCP11(db,reservation,key,structure,study,target,count+1);
@@ -279,37 +279,61 @@ public final class CandidateCalibrationR932 {
         FitSnapshot(String study,String key){this.study=study;this.key=key;Arrays.fill(championP,Double.NaN);Arrays.fill(championHits,Double.NaN);}
     }
     static FitSnapshot loadFit(SQLiteDatabase db,String wanted) {
-        FitSnapshot fit=null;
-        String sql="SELECT study_hash,candidate_key FROM "+STUDY+" WHERE state='READY'"+(wanted==null?" ORDER BY first_issue,study_hash LIMIT 1":" AND study_hash=?");
-        try(Cursor c=db.rawQuery(sql,wanted==null?null:new String[]{wanted})){if(c.moveToFirst())fit=new FitSnapshot(c.getString(0),c.getString(1));}
+        return readOriginalsR24(db,wanted,false);
+    }
+
+    /** Read-only identity check after a different maintenance turn publishes a model. */
+    static FitSnapshot reopenR24(SQLiteDatabase db,String study) {
+        if(!CalibrationInputR24.hash(study))throw CalibrationInputR24.invalid("STUDY");
+        return readOriginalsR24(db,study,true);
+    }
+
+    private static FitSnapshot readOriginalsR24(SQLiteDatabase db,String wanted,boolean allowFrozen) {
+        FitSnapshot fit=null;String first=null,structure,bundle,selector;
+        String sql="SELECT study_hash,candidate_key,first_issue,captured_n,settled_n FROM "+STUDY+" WHERE "
+                +(allowFrozen?"state IN ('READY','FROZEN')":"state='READY'")+(wanted==null?" ORDER BY first_issue,study_hash LIMIT 1":" AND study_hash=?");
+        try(Cursor c=db.rawQuery(sql,wanted==null?null:new String[]{wanted})){if(c.moveToFirst()){
+            if(c.getInt(3)!=OBSERVATIONS||c.getInt(4)!=OBSERVATIONS)throw CalibrationInputR24.invalid("COUNTS");
+            fit=new FitSnapshot(c.getString(0),c.getString(1));
+            first=c.getString(2);
+        }}
         if(fit==null)return null;
         try(Cursor identity=db.rawQuery("SELECT structure_hash,bundle_hash,selection_hash FROM "+OBS+" WHERE study_hash=? ORDER BY target_issue LIMIT 1",new String[]{fit.study})){
             if(!identity.moveToFirst())throw new IllegalStateException("R932_CAL_FIXED_SUPPORT");
-            if(!fit.study.equals(study(db,fit.key,identity.getString(0),identity.getString(1),identity.getString(2))))throw new IllegalStateException("R82_CAL_POLICY_OR_CURRENT_HEAD_MISMATCH");
+            structure=identity.getString(0);bundle=identity.getString(1);selector=identity.getString(2);
+            if(!CalibrationInputR24.hash(structure)||!CalibrationInputR24.hash(bundle)||!CalibrationInputR24.hash(selector))
+                throw CalibrationInputR24.invalid("HASH");
+            if(!fit.study.equals(study(db,fit.key,structure,bundle,selector)))throw new IllegalStateException("R82_CAL_POLICY_OR_CURRENT_HEAD_MISMATCH");
         }
-        StringBuilder evidence=new StringBuilder(fit.study);int n=0;
+        CalibrationSourceR24 originalSource=CalibrationSourceR24.open(db,fit.key,structure,first);
+        StringBuilder evidence=new StringBuilder(fit.study).append('|').append(structure)
+                .append('|').append(bundle).append('|').append(selector);int n=0;
         // Indexed issue join, not the wide UNION history view. Only when no hot
         // row exists, authenticate the immutable retained input by its original hash.
         try(Cursor c=db.rawQuery("SELECT o.target_issue,o.raw_score,o.hit,o.prediction_hash,o.frozen_at,"
                 +"CASE WHEN d.dirty=0 THEN d.open_time ELSE 0 END,d.issue,"
                 +"ch.prediction_hash,ch.input_hash,ch.selection_hash,ch.bundle_hash,ch.position,ch.n1,ch.n2,ch.n3,ch.frozen_at,"
                 +"cp.probability,cp.calibration_hash,cp.status,cp.proof_json,cp.proof_hash,cp.frozen_at,"
-                +"CASE ch.position WHEN 1 THEN COALESCE(d.n1,rd.n1) WHEN 2 THEN COALESCE(d.n2,rd.n2) WHEN 3 THEN COALESCE(d.n3,rd.n3) WHEN 4 THEN COALESCE(d.n4,rd.n4) WHEN 5 THEN COALESCE(d.n5,rd.n5) WHEN 6 THEN COALESCE(d.n6,rd.n6) WHEN 7 THEN COALESCE(d.n7,rd.n7) WHEN 8 THEN COALESCE(d.n8,rd.n8) WHEN 9 THEN COALESCE(d.n9,rd.n9) WHEN 10 THEN COALESCE(d.n10,rd.n10) END,o.position "
+                +"CASE ch.position WHEN 1 THEN COALESCE(d.n1,rd.n1) WHEN 2 THEN COALESCE(d.n2,rd.n2) WHEN 3 THEN COALESCE(d.n3,rd.n3) WHEN 4 THEN COALESCE(d.n4,rd.n4) WHEN 5 THEN COALESCE(d.n5,rd.n5) WHEN 6 THEN COALESCE(d.n6,rd.n6) WHEN 7 THEN COALESCE(d.n7,rd.n7) WHEN 8 THEN COALESCE(d.n8,rd.n8) WHEN 9 THEN COALESCE(d.n9,rd.n9) WHEN 10 THEN COALESCE(d.n10,rd.n10) END,o.position "+CalibrationInputR24.COLUMNS
+                +(originalSource==null?"":CalibrationSourceR24.COLUMNS)
                 +"FROM "+OBS+" o LEFT JOIN "+DbHelper.TABLE_DRAWS+" d ON d.issue=o.target_issue "
                 +"LEFT JOIN "+DrawDependencyInputCP12.TABLE+" rd ON rd.issue=o.target_issue AND d.issue IS NULL "
                 +"LEFT JOIN "+FixedResearchWindowR932.CHAMPION+" ch ON ch.target_issue=o.target_issue AND ch.bundle_hash=o.bundle_hash AND ch.selection_hash=o.selection_hash "
                 +"LEFT JOIN "+ChampionProbabilityEvidenceR82.TABLE+" cp ON cp.target_issue=ch.target_issue AND cp.bundle_hash=ch.bundle_hash AND cp.champion_prediction_hash=ch.prediction_hash AND cp.input_hash=ch.input_hash AND cp.selection_hash=ch.selection_hash AND cp.position=ch.position AND cp.n1=ch.n1 AND cp.n2=ch.n2 AND cp.n3=ch.n3 "
+                +(originalSource==null?"":CalibrationSourceR24.JOINS)
                 +"WHERE o.study_hash=? ORDER BY o.target_issue LIMIT 242",new String[]{fit.study})) {
             while(c.moveToNext()) {
                 if(n>=OBSERVATIONS)throw new IllegalStateException("R948_CAL_EXTRA_OBSERVATIONS");
                 fit.issues[n]=c.getString(0);fit.scores[n]=c.getDouble(1);fit.hits[n]=c.getInt(2);fit.positions[n]=c.getInt(23);
-                if(fit.positions[n]<1||fit.positions[n]>10)throw new IllegalStateException("R24_K3_POSITION");
+                if(n==0&&!fit.issues[0].equals(first))throw CalibrationInputR24.invalid("START");
                 long openTime=c.isNull(6)?DrawDependencyInputCP12.verifiedOpenTimeR77(db,fit.issues[n]):c.getLong(5);
                 if(openTime<=0L)throw new IllegalStateException("R77_CAL_DRAW_TIME_UNAVAILABLE");
                 if(c.getLong(4)<=0L||c.getLong(4)>=openTime)throw new IllegalStateException("R77_CAL_STRICT_TIME_REJECTED");
                 if(!TargetIssueResolver.isValid(fit.issues[n])||!Double.isFinite(fit.scores[n])||(fit.hits[n]!=0&&fit.hits[n]!=1)
                         ||n>0&&fit.issues[n].compareTo(fit.issues[n-1])<=0)throw new IllegalStateException("R948_CAL_INVALID_FIXED_OBSERVATION");
                 if(ResearchEvaluationRunR967.versioned(fit.key)&&(!ResearchEvaluationRunR967.eligibleEvaluation(fit.key,fit.issues[n])||n>0&&!fit.issues[n].equals(ResearchEvaluationRunR967.nextEvaluation(fit.key,fit.issues[n-1]))))throw new IllegalStateException("R969_CAL_EVALUATION_SCHEDULE_GAP");
+                CalibrationInputR24.verify(c,fit.key,structure,bundle,selector,fit.positions[n],(int)fit.hits[n],openTime,evidence);
+                if(originalSource!=null)originalSource.verify(c,evidence);
                 if(n>=121&&!c.isNull(7)&&!c.isNull(22)&&c.getLong(15)>0&&c.getLong(15)<openTime&&DecisionGateEngine.b12K3(c.getInt(12),c.getInt(13),c.getInt(14))){
                     double original=ChampionProbabilityEvidenceR82.verifiedProbability(c,16,fit.issues[n],c.getString(10),c.getString(7),c.getString(8),c.getString(9),c.getInt(11),c.getInt(12),c.getInt(13),c.getInt(14),openTime);
                     int actual=c.getInt(22);if(Double.isFinite(original)&&actual>=1&&actual<=10){fit.championP[n]=original;fit.championHits[n]=(actual==c.getInt(12)||actual==c.getInt(13)||actual==c.getInt(14))?1:0;}
@@ -339,7 +363,7 @@ public final class CandidateCalibrationR932 {
         if(fit==null||fit.preparedModelJson==null||!fit.preparedModelJson.equals(json))throw new IllegalStateException("CALIBRATION_UNPREPARED_MODEL");
         FitSnapshot current=loadFit(db,fit.study);
         if(current==null)return false; // another exactly-once publisher already won
-        if(!fit.evidenceHash.equals(current.evidenceHash)||!fit.key.equals(current.key))throw new IllegalStateException("R948_CAL_FIT_SOURCE_CHANGED");
+        if(!CalibrationInputR24.sameSample(fit,current))throw new IllegalStateException("R948_CAL_FIT_SOURCE_CHANGED");
         db.execSQL("INSERT INTO "+MODEL+" VALUES(?,?,?,?,?,?,?)",new Object[]{fit.study,fit.key,fit.issues[119],fit.issues[240],json,V51ChecksumEngine.sha256(json),System.currentTimeMillis()});
         try{JSONObject model=new JSONObject(json);Qualification quality=evaluateQualityCP12(model,fit.study);if(!quality.state.name().equals(model.getString("quality_state"))||!quality.reason.equals(model.getString("quality_reason")))throw new IllegalStateException("CALIBRATION_QUALITY_JSON_CONFLICT");
             db.execSQL("INSERT INTO "+QUALITY_CP12+" VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{fit.study,V51ChecksumEngine.sha256(json),quality.state.name(),quality.reason,QUALITY_POLICY_HASH_CP12,quality.ece,quality.brier,quality.baselineBrier,quality.validationUntil,System.currentTimeMillis()});
@@ -354,8 +378,8 @@ public final class CandidateCalibrationR932 {
         final FitSnapshot fit;
         try{fit=loadFit(store.readable(),selected);}catch(final IllegalStateException invalid){
             String message=String.valueOf(invalid.getMessage());
-            if(!(message.equals("R948_CAL_EXTRA_OBSERVATIONS")||message.equals("R948_CAL_INVALID_FIXED_OBSERVATION")||message.equals("R969_CAL_EVALUATION_SCHEDULE_GAP")||message.equals("R932_CAL_FIXED_SUPPORT")
-                    ||message.equals("R77_CAL_STRICT_TIME_REJECTED")||message.equals("R77_CAL_DRAW_TIME_UNAVAILABLE")||message.equals("R77_CAL_RETAINED_INPUT_INVALID")||message.equals("R82_CAL_POLICY_OR_CURRENT_HEAD_MISMATCH")||message.equals("R969_CAL_FROZEN_VERSION_DRIFT")||message.equals("R932_CAL_UNREGISTERED_CANDIDATE")))throw invalid;
+            if(!(message.startsWith("R24_CAL_INPUT_")||message.equals("R948_CAL_EXTRA_OBSERVATIONS")||message.equals("R948_CAL_INVALID_FIXED_OBSERVATION")||message.equals("R969_CAL_EVALUATION_SCHEDULE_GAP")||message.equals("R932_CAL_FIXED_SUPPORT")
+                    ||message.equals("R77_CAL_STRICT_TIME_REJECTED")||message.equals("R77_CAL_DRAW_TIME_UNAVAILABLE")||message.equals("R77_CAL_RETAINED_INPUT_INVALID")||message.equals("R82_CAL_POLICY_OR_CURRENT_HEAD_MISMATCH")||message.equals("R969_RUN_IDENTITY_DRIFT")||message.equals("R958_FROZEN_IDENTITY_DRIFT")||message.equals("R969_CAL_FROZEN_VERSION_DRIFT")||message.equals("R932_CAL_UNREGISTERED_CANDIDATE")))throw invalid;
             // One corrupt/partial READY study must not monopolize all later studies.
             // Preserve every original observation and its failure; no invented labels.
             boolean marked=store.coordinatorR36().runAtomicWrite("R975_CAL_INVALID_INPUT",new DatabaseCoordinator.WriteRunnable(){public void run(SQLiteDatabase db){
@@ -378,7 +402,7 @@ public final class CandidateCalibrationR932 {
                 public void run(SQLiteDatabase db){
                     FitSnapshot current=loadFit(db,fit.study);
                     if(current==null)return;
-                    if(!fit.evidenceHash.equals(current.evidenceHash))throw new IllegalStateException("CP5_CAL_FAILURE_SOURCE_DRIFT");
+                    if(!CalibrationInputR24.sameSample(fit,current))throw new IllegalStateException("CP5_CAL_FAILURE_SOURCE_DRIFT");
                     db.execSQL("INSERT OR IGNORE INTO r975_calibration_failure VALUES(?,?,?,?)",new Object[]{fit.study,fit.key,reason,System.currentTimeMillis()});
                     db.execSQL("UPDATE "+STUDY+" SET state='BLOCKED_INVALID_INPUT' WHERE study_hash=? AND state='READY'",new Object[]{fit.study});
                 }

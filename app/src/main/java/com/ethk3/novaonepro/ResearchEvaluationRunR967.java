@@ -240,13 +240,34 @@ public final class ResearchEvaluationRunR967 {
         return id;
     }
 
+    /** Registration is evaluated on the original run. The current learner may have
+     * moved on. A fresh static development/rolling version starts at endpoint zero,
+     * whereas a later freeze of a streaming run pays for its own actual updates. */
+    static boolean eligibleEvaluation(FrozenCandidateAdapterR958.Frozen frozen,Run run,String target) {
+        if(frozen==null||run==null||!versioned(frozen.id)||!eligibleEvaluation(frozen.id,target)
+                ||!run.hash.equals(frozen.run)||!run.learner.equals(frozen.learner)
+                ||!run.rule.equals(frozen.rule)||!run.epoch.equals(frozen.epoch)
+                ||!run.ast.equals(frozen.ast.structuralHash)||frozen.createdAt<=0
+                ||run.first.compareTo(frozen.createdIssue)>0||frozen.createdIssue.compareTo(target)>0
+                ||frozen.trainedUntil.compareTo(frozen.createdIssue)>=0||!CalibrationInputR24.hash(frozen.sourceArtifact)
+                ||!validEndpointR24(run.initialUpdates,frozen.model.updates,frozen.updateEndpoint))return false;
+        if(frozen.updateEndpoint==0&&(!run.initial.equals(frozen.model.payload())
+                ||!run.artifact.equals(frozen.sourceArtifact)||!run.first.equals(frozen.createdIssue)))return false;
+        return frozen.model.isLegacy()||frozen.model.modern().trainedUntil.equals(frozen.trainedUntil);
+    }
+
+    static boolean validEndpointR24(long initial,long updates,long endpoint) {
+        return initial>=0&&updates>=initial&&endpoint==updates-initial&&(endpoint==0||endpoint>=FREEZE_EVERY);
+    }
+
     public static boolean mayCapture(SQLiteDatabase db,FrozenCandidateAdapterR958.Frozen f,String target){
         if(f==null||!com.ethk3.novaonepro.r952.BoundAtomLifecycleR80.frozenDependencyReasonR80(db,f.structure,target).isEmpty())return false;
         if(!com.ethk3.novaonepro.r952.LongSummaryBindingsR80.frozenDependencyReasonR81(db,f.structure,target).isEmpty())return false;
         if(versioned(f.id)){
             if(!eligibleEvaluation(f.id,target))return false;
             Run run=exactFrozenRunR343(db,f.run,f.learner,target);
-            return run!=null&&f.createdIssue.compareTo(target)<=0&&f.trainedUntil.compareTo(target)<0&&f.run.equals(run.hash)&&f.rule.equals(run.rule)&&TrainingContinuationR973.compatible(f.rule)&&f.epoch.equals(run.epoch)&&run.ast.equals(f.ast.structuralHash)&&parentCompatible(db,f.learner,run.ast);
+            return eligibleEvaluation(f,run,target)&&f.createdAt<=System.currentTimeMillis()
+                    &&TrainingContinuationR973.compatible(f.rule)&&parentCompatible(db,f.learner,run.ast);
         }
         return current(db,f.learner,target)==null;
     }

@@ -267,6 +267,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3de2cbc381aef98151004be4f8cef8a8a8f906ce44b0407467647c4dcf4b9b61",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CalibrationInputR24.java",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6bb08d05452fc35aed1e8374262e12fb48e1cd8f47da97d9fef3be8bd64315ea",
       "before_role": "NUMERIC",
       "before_sha256": "a71cbc89d5e68418f5b01af880f26a9dd917057ad475376b0712915ab64d53e2",
@@ -276,11 +285,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6e4434a2bad122af6f50514c204c387c97e5870027958e370da3b5722891da9",
+      "after_sha256": "e50b08ed5f40d69000f26ce4d22566934d70e69ac1a8888d42b212ebfe23df9e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CalibrationSourceR24.java",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ad7ca4604712e28f32b271543f045166effd1b7e201ee2f831b59b628d4e0136",
       "before_role": "NUMERIC",
       "before_sha256": "54dbebebe3b3ac1fdde8fc911863d730cfa6b4f96df82f0d8ba76d4ce72edf34",
       "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
-      "rationale": "REV24 W06 Separate candidate K3 calibration from held-out ordering and position support and replay all 854 fitting gradients",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
       "reviewer": "Codex REV24"
     },
     {
@@ -825,11 +843,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "992ff0e858adceb28b492e57338a95bedbbf8b325ad8db2227b2bb1479062d6b",
+      "after_sha256": "25ccc077f3498d03ae41bfad3c0d5936e65f36fd056f3d655d2cbc5d479eafb0",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
       "reviewer": "Codex REV24"
     },
     {
@@ -1788,12 +1806,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4855ca104ecdbd53139188589400d17643a4cc64d8ef56c08baa69140d261081",
+      "after_sha256": "c06377a6253dd89582b9531d18b6b0bfa2da1dd81090822ea1699d05cefc2edb",
       "before_role": "NUMERIC",
       "before_sha256": "7e05211ba09a5748663e805d9ec5228666e8932bea8bff861502f3fd5a72b5f2",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvaluationRunR967.java",
-      "rationale": "Existing evaluation run binds exact frozen model, source and training-rule identities without inheriting predecessor qualification.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4659,6 +4677,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f0a76894d0854c4842e489d14ef01c5531c8348221367f034a23efcad3ef048d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationQueueR24.java",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e61f5b100d6d7d45851e761c8ad4020959b5d742a83538e03db4bbdaae4a617f",
       "before_role": "",
       "before_sha256": "",
@@ -5514,11 +5541,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1d9122624cefc2a81662750a76332ca6e96388ab0425922f77a3abe4897238cb",
+      "after_sha256": "4747db5ee42356799214b2b0cf95549a861ec436ba492a898449721d8a6ccb15",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
       "reviewer": "Codex REV24"
     },
     {
@@ -7971,12 +7998,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "917083d15e9bac7c083dca2f9a7f21a32197803bd55d3e376d74dda8777fb5e7",
+      "after_sha256": "cf415a2e519fbdd2a059fee0c1005045f977f8c9c523223145d619b641d74d1d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionDefinitionsR34.java",
-      "rationale": "Authenticate supported 095 retention source table definitions and explicit absent states.",
-      "reviewer": "R34 B01"
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8034,11 +8061,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4a7de906bebadec115cf34b89e024f873135468e58bbe145185a7999c72cca5f",
+      "after_sha256": "2fdd2888c51424b542251478bd705b3c18105b1438e35b8682a8052e92438923",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
       "reviewer": "Codex REV24"
     },
     {
@@ -8079,11 +8106,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b39f2ae7079674d29411d91a964b4ae228a95bb185c0b4250dc0a12a076f9f75",
+      "after_sha256": "df7152f046bfae75f085861ef99c4643a9676ef1ec0fe20be1123d634ca0a924",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
       "reviewer": "Codex REV24"
     },
     {
@@ -9104,7 +9131,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "2422128ca65abe2cf7c36381e360d013918745a028d2c15147625e3877eacf7c",
+  "current_controlled_roles_sha256": "7c7a5de31691f3600752def9a7db2411047f49cb4ce63624bd03b5eeb7246287",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13888,11 +13915,29 @@
       "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CalibrationInputR24.java",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CalibrationSourceR24.java",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationQueueR24.java",
+      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5f8cd6c85c9b870454ec1d49f13381fbb986b6a1a658b9a81f5a43f3e1967ae6",
+  "reviewed_input_provenance_sha256": "e904e4b90f3fe86e2e40517cfff0bcfe0e8903a94bdda89b031666d460cec69f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -61,28 +61,32 @@ public final class R342QualificationTestCases {
     /** Run after the fixture produced its own numeric DEV artifact and committed the real R958 freeze. */
     public static void captureRawCalibrationFromFrozenFamily(DbStore store, Field173NativeEvidence.Checks checks)
             throws Exception {
-        captureCalibration(store,checks,false,false);
+        captureCalibration(store,checks,false,false,false);
     }
 
     public static void captureQualifiedEngineeringCalibration(DbStore store,Field173NativeEvidence.Checks checks)
             throws Exception {
-        captureCalibration(store,checks,true,false);
+        captureCalibration(store,checks,true,false,false);
     }
 
     public static void exerciseModernPublisherAndMainline(DbStore store,Field173NativeEvidence.Checks checks)
             throws Exception {
-        captureCalibration(store,checks,true,true);
+        captureCalibration(store,checks,true,true,true);
+    }
+
+    public static void pairedCalibrationR24(DbStore store,Field173NativeEvidence.Checks checks) throws Exception {
+        captureCalibration(store,checks,true,true,false);
     }
 
     private static void captureCalibration(DbStore store,Field173NativeEvidence.Checks checks,
-                                           boolean controlledOutcomes,boolean formal) throws Exception {
+                                           boolean controlledOutcomes,boolean pairedOwners,boolean formal) throws Exception {
         SQLiteDatabase db = store.readable();
         String frozenId,peerId=null;
         try (Cursor row = db.rawQuery("SELECT candidate_id FROM " + ResearchEvaluationRunR967.EVAL
                 +" ORDER BY created_at,candidate_id", null)) {
             checks.require(row.moveToFirst(), "Real first freeze has committed in the engineering fixture");
             frozenId = row.getString(0);
-            if(formal){
+            if(pairedOwners){
                 checks.require(row.moveToNext(),"modern scope includes a trained same-position peer");
                 peerId=row.getString(0);
             }
@@ -120,12 +124,12 @@ public final class R342QualificationTestCases {
             checks.equal("CAPTURE_CHAMPION_MISSING_OR_AMBIGUOUS",assertThrows(IllegalStateException.class,
                     ()->GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx,target,wrongBundle,selector)).getMessage(),
                     "the original reservation rejects a substituted signed bundle");
-            checks.equal(formal?2:1, GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, selector),
+            checks.equal(pairedOwners?2:1, GlobalResearchScheduleR932.reserveUnscheduledFrozenCP11(tx, target, bundle, selector),
                     "Original scheduler grants its declared independent reservations without a formal window");
             return true;
         });
         DeferredEvidenceSnapshotR36.Snapshot snapshot = captureSnapshot(target,base.issue,bundle);
-        checks.equal(formal?2:1, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Original captures commit");
+        checks.equal(pairedOwners?2:1, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Original captures commit");
         checks.equal(0, FrozenCandidateAdapterR958.captureReservedCP12(store, snapshot), "Reservation replay is idle");
         String study;
         try (Cursor row = db.rawQuery(
@@ -170,7 +174,7 @@ public final class R342QualificationTestCases {
             peerStudy=row.getString(0);
             checks.require(!study.equals(peerStudy)&&!row.moveToNext(),"peer calibration study is independent");
         }
-        exerciseCompleteCalibration(store,checks,study,frozen,base.issue,target,bundle,selector,controlledOutcomes,peer,peerStudy);
+        exerciseCompleteCalibration(store,checks,study,frozen,base.issue,target,bundle,selector,controlledOutcomes,peer,peerStudy,formal);
     }
 
     private static String championInput(String target) {
@@ -193,7 +197,7 @@ public final class R342QualificationTestCases {
     private static void exerciseCompleteCalibration(DbStore store,Field173NativeEvidence.Checks checks,String study,
                                                     FrozenCandidateAdapterR958.Frozen frozen,String base,String target,
                                                     String bundle,String selector,boolean controlledOutcomes,
-                                                    FrozenCandidateAdapterR958.Frozen peer,String peerStudy) throws Exception {
+                                                    FrozenCandidateAdapterR958.Frozen peer,String peerStudy,boolean formal) throws Exception {
         SQLiteDatabase db=store.readable();
         Random fixture=new Random(344043L);
         EngineeringPairedOutcomes paired=peer==null?null:new EngineeringPairedOutcomes();
@@ -222,7 +226,20 @@ public final class R342QualificationTestCases {
             base=target;
             target=TargetIssueResolver.next(target).targetIssue;
         }
+        // READY order is first_issue then study_hash. Either immutable model may be first.
+        if(peer!=null) {
+            CandidateCalibrationR932.FitSnapshot main=CandidateCalibrationR932.reopenR24(db,study);
+            CandidateCalibrationR932.FitSnapshot control=CandidateCalibrationR932.reopenR24(db,peerStudy);
+            assertNotNull(main);
+            assertNotNull(control);
+            assertArrayEquals(main.issues,control.issues);
+            assertNotEquals(main.evidenceHash,control.evidenceHash);
+            checks.record("pairedPredictionIssues",main.issues.length);
+            checks.record("mainOriginals",main.evidenceHash);
+            checks.record("controlOriginals",control.evidenceHash);
+        }
         CandidateCalibrationR932.fitOne(store);
+        if(peer!=null)CandidateCalibrationR932.fitOne(store);
         String calibration, modelJson;
         try(Cursor fit=db.rawQuery("SELECT model_hash,model_json FROM " + CandidateCalibrationR932.MODEL
                 + " WHERE study_hash=?",new String[]{study})){
@@ -234,6 +251,9 @@ public final class R342QualificationTestCases {
         org.json.JSONObject model=new org.json.JSONObject(modelJson);
         checks.equal(CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12,model.getString("revision"),
                 "the current owner writes the compared model codec");
+        checks.equal(CandidateCalibrationR932.reopenR24(db,study).evidenceHash,model.getString("evidence_hash"),
+                "same execution and draw evidence after publication");
+        checks.require(CandidateCalibrationR932.loadFit(db,study)==null,"published CAL cannot be claimed twice");
         checks.record("calibrationRevision",model.getString("revision"));
         checks.require(model.getString("fit_last").compareTo(model.getString("embargo_issue"))<0,
                 "120 fitting issues finish before the embargo");
@@ -288,7 +308,12 @@ public final class R342QualificationTestCases {
             checks.require(peerQuality.qualified(),"peer requires its own calibration: "+peerQuality.reason
                     +" ece="+peerQuality.ece+" brier="+peerQuality.brier);
             checks.record("peerCalibrationStudy",peerStudy);
-            exerciseFormalWindows(store,checks,frozen,peer,base,target,bundle,selector);
+            checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER,
+                    null),"paired CAL has no REAL authorization");
+            checks.equal(2L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+CandidateCalibrationR932.QUALITY_CP12
+                    +" WHERE state='CALIBRATION_QUALIFIED'",null),"two independent fixture quality records");
+            checks.record("independentFuture",false);
+            if(formal)exerciseFormalWindows(store,checks,frozen,peer,base,target,bundle,selector);
         }
     }
 

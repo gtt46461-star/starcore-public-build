@@ -7905,6 +7905,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyGenomeWindowR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CalibrationInputR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CalibrationSourceR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationQueueR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

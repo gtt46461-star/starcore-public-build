@@ -237,8 +237,10 @@ public final class R343TypedRuleDonorAndroidTest {
                     return parked?RuntimeCoordinatorR26.claimWithinR31(db,task.id(),TEST_OWNER,"R27",claim):claim;
                 });
             }catch(com.ethk3.novaonepro.DatabaseCoordinator.WriteRejectedR31 failure){
-                if(attempt>=2||!"BEFORE_SQL".equals(failure.phase())||
-                        !ResearchPoolR27.retryRolledBackLock(failure))throw failure;
+                // WAIT covers WriteBudget.beforeStatement while waiting for
+                // the writer. These are the only two pre-statement phases.
+                boolean beforeSql="BEFORE_SQL".equals(failure.phase())||"WAIT".equals(failure.phase());
+                if(attempt>=2||!beforeSql||!ResearchPoolR27.retryRolledBackLock(failure))throw failure;
                 System.out.println("R24_LEASE_BACKOFF "+failure.getMessage());
                 Thread.sleep(80L*(attempt+1));
             }
