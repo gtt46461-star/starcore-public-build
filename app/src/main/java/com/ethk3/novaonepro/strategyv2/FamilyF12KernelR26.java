@@ -34,4 +34,11 @@ public final class FamilyF12KernelR26 implements TemporalModelR26,StatisticalTra
         for(int s=0;s<111;s++){restoredSupport[s]=in.readLong();if(restoredSupport[s]<0||restoredSupport[s]>restoredT)throw new IOException("F12_SUPPORT");for(double[] row:restoredCount[s])for(int j=0;j<10;j++){row[j]=in.readDouble();if(!Double.isFinite(row[j])||row[j]<0||row[j]>restoredSupport[s])throw new IOException("F12_COUNT");}}
         t=restoredT;previous=restoredPrevious;older=restoredOlder;support=restoredSupport;count=restoredCount;last=null;
     }
+
+    double[][] contrastR24(){
+        int active=state(),ancestor=active<11?0:1+(active-11)%10;
+        double[][] result=new double[10][10];
+        for(int p=0;p<10;p++)for(int n=0;n<10;n++)result[p][n]=prob(ancestor,p,n);
+        return result;
+    }
 }

@@ -29,4 +29,24 @@ public final class FamilyF09KernelR26 implements TemporalModelR26,TrainingDiagno
     }
     public void write(DataOutput o)throws IOException{o.writeInt(0x26090001);o.writeLong(t);for(double[][] m:new double[][][]{logits,prior,post,exit,stay})for(double[] row:m)for(double x:row)o.writeDouble(x);}
     public void read(DataInput in)throws IOException{if(in.readInt()!=0x26090001)throw new IOException("F09_ABI");long clock=in.readLong();if(clock<0)throw new IOException("F09_CURSOR");double[][] restoredLogits=new double[K][100],restoredPrior=new double[K][D],restoredPost=new double[K][D],restoredExit=new double[K][D],restoredStay=new double[K][D];for(double[][] m:new double[][][]{restoredLogits,restoredPrior,restoredPost,restoredExit,restoredStay})for(double[] row:m)for(int j=0;j<row.length;j++){double x=in.readDouble();if(!Double.isFinite(x)||Math.abs(x)>1e12)throw new IOException("F09_STATE");row[j]=x;}double z=0;for(double[] row:restoredPrior)for(double x:row){if(x<0||x>1)throw new IOException("F09_POSTERIOR");z+=x;}if(Math.abs(z-1)>1e-8)throw new IOException("F09_POSTERIOR_MASS");for(int s=0;s<K;s++){System.arraycopy(restoredLogits[s],0,logits[s],0,100);System.arraycopy(restoredPrior[s],0,prior[s],0,D);System.arraycopy(restoredPost[s],0,post[s],0,D);System.arraycopy(restoredExit[s],0,exit[s],0,D);System.arraycopy(restoredStay[s],0,stay[s],0,D);}t=clock;last=null;}
+
+    double[][] contrastR24(){
+        // Collapse each state's duration-specific hazards to its pooled hazard,
+        // without changing the last filtered posterior or emission logits.
+        double[] mass=new double[K];
+        for(int s=0;s<K;s++){
+            double exits=0,stays=0,posterior=0;
+            for(int d=0;d<D;d++){
+                exits+=exit[s][d];stays+=stay[s][d];posterior+=post[s][d];
+            }
+            double h=exits/(exits+stays);
+            for(int k=0;k<K;k++)mass[k]+=posterior*(s==k?1-h:h/(K-1));
+        }
+        if(mass[0]+mass[1]+mass[2]==0)java.util.Arrays.fill(mass,1.0/K);
+        ExactPermutationR26.Result[] emission=emissions();
+        double[][] result=new double[10][10];
+        for(int p=0;p<10;p++)for(int n=0;n<10;n++)for(int s=0;s<K;s++)
+            result[p][n]+=mass[s]*emission[s].marginal[p][n];
+        return result;
+    }
 }

@@ -39,4 +39,6 @@ public final class PermutationModelR26 implements TemporalModelR26,TrainingDiagn
         for(int p=0;p<10;p++)System.arraycopy(restoredBias[p],0,bias[p],0,10);for(int i=0;i<100;i++)for(int q=0;q<10;q++)System.arraycopy(restoredWeights[i][q],0,weights[i][q],0,10);updates=clock;lastLoss=loss;previous=context;last=null;
     }
     private static double finite(double x)throws IOException{if(!Double.isFinite(x)||Math.abs(x)>1e9)throw new IOException("R26_NON_FINITE_STATE");return x;}
+
+    double[][] contrastR24(){return ExactPermutationR26.infer(bias,null).marginal;}
 }

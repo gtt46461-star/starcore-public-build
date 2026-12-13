@@ -14,4 +14,14 @@ public final class PortfolioFamilyR26 implements TemporalModelR26 {
     }
     public void write(DataOutput o)throws IOException{o.writeInt(0x26240001);o.writeLong(t);o.writeDouble(entropy);o.writeDouble(previousLoss);for(double[][] m:new double[][][]{gate,momentum})for(double[] row:m)for(double x:row)o.writeDouble(x);for(OnlineModelsSU2.Model m:models)m.write(o);}
     public void read(DataInput in)throws IOException{if(in.readInt()!=0x26240001)throw new IOException("F24_ABI");t=in.readLong();entropy=in.readDouble();previousLoss=in.readDouble();if(t<0||!Double.isFinite(entropy)||!Double.isFinite(previousLoss))throw new IOException("F24_STATE");for(double[][] m:new double[][][]{gate,momentum})for(double[] row:m)for(int j=0;j<row.length;j++){row[j]=in.readDouble();if(!Double.isFinite(row[j])||Math.abs(row[j])>100)throw new IOException("F24_GATE");}for(OnlineModelsSU2.Model m:models)m.read(in);}
+
+    double[] routeR24(){return routing();}
+    float[][] contrastR24(int index){
+        float[][][] p=tables();
+        if(index>=0)return p[index];
+        float[][] result=new float[10][10];
+        for(int a=0;a<10;a++)for(int n=0;n<10;n++)
+            result[a][n]=(float)(((double)p[0][a][n]+p[1][a][n]+p[2][a][n])/3);
+        return result;
+    }
 }

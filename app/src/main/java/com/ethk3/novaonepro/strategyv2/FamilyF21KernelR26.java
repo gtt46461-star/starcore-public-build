@@ -34,4 +34,17 @@ public final class FamilyF21KernelR26 implements TemporalModelR26,StatisticalTra
         for(int row=0;row<restored.recent.length;row++){if(restored.seen>=restored.maxlag||row<restored.seen){try{OnlineModelsSU2.requireDraw(restored.recent[row]);}catch(IllegalArgumentException bad){throw new IOException("F21_CONTEXT_DRAW",bad);}}else for(int x:restored.recent[row])if(x!=0)throw new IOException("F21_UNUSED_CONTEXT");}
         long counter=0;boolean complete=false;if(current){counter=in.readLong();int flag=in.readUnsignedByte();if(counter<0||flag>1)throw new IOException("F21_UPDATE_HISTORY");complete=flag==1;}model=restored;updates=counter;known=complete;last=null;
     }
+
+    // Rotate only source positions. Discounted posteriors, support,
+    // target position, legal lags and score temperature are unchanged.
+    float[][] contrastR24(){
+        OnlineModelsSU2.RelBayes m=model;
+        OnlineModelsSU2.RelBayes other=new OnlineModelsSU2.RelBayes(m.lags,m.decay,m.kappa,m.positiveOnly,m.temp);
+        System.arraycopy(m.s,0,other.s,0,m.s.length);System.arraycopy(m.n,0,other.n,0,m.n.length);
+        other.seen=m.seen;
+        for(int l=0;l<m.maxlag;l++)for(int q=0;q<10;q++)other.recent[l][q]=m.recent[l][(q+1)%10];
+        float[][] out=new float[10][10];other.predict(out,new float[other.stateWidth()]);
+        return out;
+    }
+    double supportR24(){double total=0;for(double n:model.n)total+=n;return total;}
 }

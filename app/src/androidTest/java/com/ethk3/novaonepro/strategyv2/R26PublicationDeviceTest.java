@@ -436,4 +436,50 @@ public final class R26PublicationDeviceTest {
             assertEquals(16,scalar(f.db,"SELECT cursor FROM r26_candidate WHERE policy_hash='"+parent.key()+"'"));assertEquals("Control work must not receive family capability credit",123,scalar(f.db,"SELECT last_progress FROM r26_capability WHERE mechanism='F08'"));
         }
     }
+
+    @Test public void actualFoundryTrainsAndReplaysOnlyCommittedMemberControls()throws Exception{
+        exerciseControlsR24(128,Arrays.asList("F04","F20"));
+    }
+    public static void exerciseControlsR24(int size,List<String> families)throws Exception{
+        try(Fixture f=new Fixture(size)){
+            FoundryCampaignR26.Snapshot source=f.prefix(size);
+            String campaign=f.campaign(source),table=FamilyReviewR24.TABLE,result=FamilyReviewR24.RESULT;
+            assertTrue(FamilyReviewR24.installed(f.db));
+            for(String family:families)f.candidate(campaign,f.genome(family,source),null,0,"READY",0);
+            int max=size*families.size(),slices=0;
+            while(scalar(f.db,"SELECT count(*) FROM r26_candidate WHERE status='DONE'")<families.size()&&slices++<max){
+                assertTrue("No checkpoint at "+slices,FoundryCampaignR26.step(f.store,()->f.claim,f.budget())>0);
+                if(slices%128==0)System.out.println("R24_CONTROL_RUN "+slices+" "+
+                        scalar(f.db,"SELECT sum(cursor) FROM r26_candidate")+" "+scalar(f.db,"SELECT count(*) FROM "+result));
+            }
+            assertEquals(max,scalar(f.db,"SELECT sum(cursor) FROM r26_candidate"));
+            int from=size*3/5,per=1+(size-from-1)/FamilyReviewR24.STRIDE;
+            assertEquals(families.size()*per,scalar(f.db,"SELECT count(*) FROM "+table));
+            for(int n=0;n<FamilyReviewR24.INFLIGHT&&FamilyReviewR24.next(f.db)!=null;n++)
+                FamilyReviewR24.review(f.store,()->f.claim,f.budget(),ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256);
+            try(Cursor rows=f.db.rawQuery("SELECT family,arm,status,why,count(*),sum(full_hash<>control_hash),"
+                    +"sum(full_k<>control_k) FROM "+table+" LEFT JOIN "+result+" USING(id) GROUP BY family,arm,status,why",null)){
+                while(rows.moveToNext())System.out.println("R24_CONTROL_TAPE "+rows.getString(0)+" "+rows.getString(1)+" "
+                        +rows.getString(2)+" "+rows.getString(3)+" n="+rows.getInt(4)+" p="+rows.getInt(5)+" k="+rows.getInt(6));
+            }
+            assertNull(FamilyReviewR24.next(f.db));
+            String valid=" FROM "+table+" a JOIN "+result+" b USING(id) JOIN r26_checkpoint_receipt r ON r.checkpoint_hash=a.checkpoint"
+                    +" AND r.policy_hash=a.policy AND r.snapshot_hash=a.campaign AND r.through_sample>a.at_index"
+                    +" AND r.scope='EXPOSED_HISTORY' WHERE a.raw_state IS NULL AND a.status='MEASURED' AND a.selection_from="+from;
+            assertEquals(families.size()*per,scalar(f.db,"SELECT count(*)"+valid));
+            try(Cursor rows=f.db.rawQuery("SELECT a.id,b.payload,b.proof,a.at_index,a.target,a.base_ordinal,a.truth"+valid,null)){
+                while(rows.moveToNext()){
+                    int index=rows.getInt(3);
+                    assertEquals(PolicyIdentityR26.sha256(rows.getString(0)+'|'+rows.getString(1)),rows.getString(2));
+                    assertEquals(source.issues[index],rows.getLong(4));
+                    assertEquals(source.ordinal[index-1],rows.getLong(5));
+                    assertArrayEquals(source.draws[index],FamilyReviewR24.decode(rows.getString(6)));
+                }
+            }
+            assertEquals(0,scalar(f.db,"SELECT count(*) FROM r26_live_model"));
+            assertEquals(0,scalar(f.db,"SELECT count(*) FROM r26_cohort"));
+            assertEquals(0,scalar(f.db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER));
+            System.out.println("R24_CONTROL_CHECKPOINTS "+max+" "+families.size()*per+" EXPOSED_FIXTURE_ONLY");
+        }
+    }
 }

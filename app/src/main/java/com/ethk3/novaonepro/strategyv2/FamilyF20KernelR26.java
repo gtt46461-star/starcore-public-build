@@ -39,27 +39,34 @@ public final class FamilyF20KernelR26 implements TemporalModelR26,ScaleInputR26,
     }
     private static double distance(double[] a,double[] b){double sum=0;for(int i=0;i<DIM;i++){double delta=a[i]-b[i];sum+=delta*delta;}return sum/20;}
     private boolean valid(Fragment fragment){return valid(fragment,t);}
-    private boolean valid(Fragment fragment,long clock){return fragment!=null&&fragment.updates>0&&clock-fragment.lastUsed<=(mode==Retrieval.EXPIRED?32:5000);}
+    private boolean valid(Fragment fragment,long clock){return valid(fragment,clock,mode);}
+    private static boolean valid(Fragment fragment,long clock,Retrieval requested){
+        return fragment!=null&&fragment.updates>0&&clock>=fragment.lastUsed&&clock-fragment.lastUsed<=(requested==Retrieval.EXPIRED?32:5000);
+    }
     private int select(double[] signature,boolean mismatched){
         return selectAt(signature,mismatched,t,true);
     }
     private int selectAt(double[] signature,boolean mismatched,long clock,boolean poll){
+        return selectAt(signature,mismatched,clock,poll,mode);
+    }
+    private int selectAt(double[] signature,boolean mismatched,long clock,boolean poll,Retrieval requested){
         int selected=-1;double best=mismatched?-1:Double.POSITIVE_INFINITY;
-        for(int i=0;i<capacity;i++){if(poll)ExecutionBudgetR26.poll();if(!valid(fragments[i],clock))continue;double distance=distance(signature,fragments[i].signature);
+        for(int i=0;i<capacity;i++){if(poll)ExecutionBudgetR26.poll();if(!valid(fragments[i],clock,requested))continue;double distance=distance(signature,fragments[i].signature);
             if(mismatched?distance>best:distance<best){best=distance;selected=i;}}
         return selected;
     }
     private static void normalized(double[] counts,float[][] out){
         for(int p=0;p<10;p++){double sum=0;for(int n=0;n<10;n++)sum+=counts[p*10+n];for(int n=0;n<10;n++)out[p][n]=(float)(counts[p*10+n]/sum);}
     }
-    public void predict(float[][] out,float[] state){
+    public void predict(float[][] out,float[] state){contrastR24(out,state,mode);}
+    void contrastR24(float[][] out,float[] state,Retrieval requested){
         ExecutionBudgetR26.poll();normalized(global,out);double[] signature=signature();
-        int nearest=seen==HISTORY&&mode!=Retrieval.NONE?select(signature,false):-1;
-        int selected=nearest<0?-1:mode==Retrieval.MISMATCH?select(signature,true):nearest;
+        int nearest=seen==HISTORY&&requested!=Retrieval.NONE?selectAt(signature,false,t,true,requested):-1;
+        int selected=nearest<0?-1:requested==Retrieval.MISMATCH?selectAt(signature,true,t,true,requested):nearest;
         double match=nearest<0?Double.POSITIVE_INFINITY:distance(signature,fragments[nearest].signature),blend=0;
         if(selected>=0&&match<=.35){Fragment fragment=fragments[selected];blend=.9*fragment.updates/(fragment.updates+8.0)*Math.exp(-3*match);
             for(int p=0;p<10;p++){double sum=0;for(int n=0;n<10;n++)sum+=fragment.expert[p*10+n];for(int n=0;n<10;n++)out[p][n]=(float)((1-blend)*out[p][n]+blend*fragment.expert[p*10+n]/sum);}}
-        int occupied=0,valid=0;for(Fragment fragment:fragments)if(fragment!=null){occupied++;if(valid(fragment))valid++;}
+        int occupied=0,valid=0;for(Fragment fragment:fragments)if(fragment!=null){occupied++;if(valid(fragment,t,requested))valid++;}
         state[0]=occupied/(float)capacity;state[1]=valid/(float)capacity;state[2]=(float)blend;state[3]=nearest<0?1:(float)Math.min(1,match);state[4]=seen/(float)HISTORY;state[5]=(float)Math.log1p(t);
     }
     private static long index(double[] signature){long hash=0xcbf29ce484222325L;for(double value:signature){hash^=Math.round(value*4096);hash*=0x100000001b3L;}return hash;}

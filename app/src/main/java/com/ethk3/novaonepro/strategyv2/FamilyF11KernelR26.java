@@ -35,4 +35,9 @@ public final class FamilyF11KernelR26 implements TemporalModelR26,TrainingDiagno
         long restoredUpdates=0;boolean known=false;if(magic==0x26110002){restoredUpdates=in.readLong();int flag=in.readUnsignedByte();if(restoredUpdates<0||restoredUpdates>restoredT||flag>1)throw new IOException("F11_UPDATE_HISTORY");known=flag==1;}
         t=restoredT;size=restoredSize;next=restoredNext;previous=restoredPrevious;metric=restoredMetric;keys=restoredKeys;labels=restoredLabels;updates=restoredUpdates;completeUpdateHistory=known;last=null;
     }
+
+    double[][] contrastR24(){
+        double[] unit=new double[10];Arrays.fill(unit,1);
+        return table(weights(unit));
+    }
 }

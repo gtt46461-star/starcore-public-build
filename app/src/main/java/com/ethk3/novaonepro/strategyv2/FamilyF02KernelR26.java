@@ -31,4 +31,8 @@ public final class FamilyF02KernelR26 implements TemporalModelR26,TrainingDiagno
         for(int p=0;p<10;p++)System.arraycopy(nextUnary[p],0,unary[p],0,10);for(int p=0;p<100;p++)System.arraycopy(nextContext[p],0,context[p],0,10);for(int p=0;p<9;p++)for(int a=0;a<10;a++)System.arraycopy(nextPair[p][a],0,pair[p][a],0,10);t=clock;previous=history;cached=null;last=null;
     }
     private static double value(DataInput in)throws IOException{double x=in.readDouble();if(!Double.isFinite(x)||Math.abs(x)>8)throw new IOException("F02_PARAMETER");return x;}
+
+    double[][] contrastR24(){
+        return PermutationChainR26.infer(scores(),new double[9][10][10],order).p;
+    }
 }

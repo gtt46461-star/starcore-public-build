@@ -11,7 +11,13 @@ public final class FamilyF18KernelR26 implements TemporalModelR26,TrainingDiagno
     public int stateWidth(){return 2;}
     private double[] conditional(int mask){return conditional(mask,bias,context,prefix,previous);}
     private static double[] conditional(int mask,double[][] bias,double[][] context,double[][] prefix,int[] previous){int p=Integer.bitCount(mask);double[] prob=new double[10];double max=-1e30,z=0;for(int n=0;n<10;n++)if((mask&(1<<n))==0){double s=bias[p][n]+(previous==null?0:context[p*10+n][previous[p]-1]);if(p>0)for(int used=0;used<10;used++)if((mask&(1<<used))!=0)s+=prefix[n][used]/p;prob[n]=s;max=Math.max(max,s);}for(int n=0;n<10;n++)if((mask&(1<<n))==0){prob[n]=Math.exp(prob[n]-max);z+=prob[n];}for(int n=0;n<10;n++)if((mask&(1<<n))==0)prob[n]/=z;return prob;}
-    public void predict(float[][] p,float[] st){double[] mass=new double[1024];mass[0]=1;double[][] result=new double[10][10];for(int mask=0;mask<1023;mask++){if((mask&31)==0)ExecutionBudgetR26.poll();int position=Integer.bitCount(mask);double[] prob=conditional(mask);for(int n=0;n<10;n++)if((mask&(1<<n))==0){double flow=mass[mask]*prob[n];result[position][n]+=flow;mass[mask|1<<n]+=flow;}}for(int i=0;i<10;i++)for(int j=0;j<10;j++)p[i][j]=(float)result[i][j];st[0]=(float)Math.log1p(t);st[1]=(float)mass[1023];}
+    public void predict(float[][] p,float[] st){readoutR24(p,st,prefix);}
+    float[][] contrastR24(){
+        float[][] out=new float[10][10];
+        readoutR24(out,new float[stateWidth()],new double[10][10]);
+        return out;
+    }
+    private void readoutR24(float[][] p,float[] st,double[][] edges){double[] mass=new double[1024];mass[0]=1;double[][] result=new double[10][10];for(int mask=0;mask<1023;mask++){if((mask&31)==0)ExecutionBudgetR26.poll();int position=Integer.bitCount(mask);double[] prob=conditional(mask,bias,context,edges,previous);for(int n=0;n<10;n++)if((mask&(1<<n))==0){double flow=mass[mask]*prob[n];result[position][n]+=flow;mass[mask|1<<n]+=flow;}}for(int i=0;i<10;i++)for(int j=0;j<10;j++)p[i][j]=(float)result[i][j];st[0]=(float)Math.log1p(t);st[1]=(float)mass[1023];}
     public void update(int[] draw){
         OnlineModelsSU2.requireDraw(draw);ExecutionBudgetR26.poll();if(t==Long.MAX_VALUE)throw new IllegalStateException("F18_UPDATE_CLOCK_CAPACITY");double[][] gb=new double[10][10],gc=new double[100][10],gp=new double[10][10];int mask=0;double before=0;
         for(int p=0;p<10;p++){ExecutionBudgetR26.poll();double[] probability=conditional(mask);before-=Math.log(probability[draw[p]-1]);for(int n=0;n<10;n++)if((mask&(1<<n))==0){double gradient=probability[n]-(draw[p]==n+1?1:0);gb[p][n]=gradient;if(previous!=null)gc[p*10+n][previous[p]-1]=gradient;if(p>0)for(int used=0;used<10;used++)if((mask&(1<<used))!=0)gp[n][used]+=gradient/p;}mask|=1<<(draw[p]-1);}

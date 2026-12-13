@@ -26,8 +26,17 @@ public final class FamilyF19TensorR26 implements TemporalModelR26,TrainingDiagno
     public void resetTemporalContext(){seen=0;last=null;for(int[] row:ring)Arrays.fill(row,0);}
     private int state(){return seen==0?0:ring[(int)((updates-1)%L)][0]<=5?0:1;}
     private static double mean(double[][] values,int k){double sum=0;for(double[] row:values)sum+=row[k];return sum/values.length;}
-    private double[] rawContext(double[][][] f){
-        double[] h=new double[R];for(int lag=0;lag<seen;lag++)for(int q=0;q<10;q++){int n=ring[(int)((updates-1-lag)%L)][q]-1;for(int k=0;k<R;k++)h[k]+=(positionMode?f[2][q][k]:mean(f[2],k))*f[3][n][k]*f[4][lag][k];}return h;
+    boolean usesPositionR24(){return positionMode;}
+    boolean usesStateR24(){return stateMode;}
+    double[][] contrastR24(boolean removePosition){
+        if(!(removePosition?positionMode:stateMode))throw new IllegalArgumentException("R24_TENSOR_MODE_ABSENT");
+        double[] h=rawContext(factor,positionMode&&!removePosition);
+        if(removePosition&&stateMode&&seen>0)for(int k=0;k<R;k++)h[k]*=factor[5][state()][k];
+        return ExactPermutationR26.infer(scores(factor,h),null).marginal;
+    }
+    private double[] rawContext(double[][][] f){return rawContext(f,positionMode);}
+    private double[] rawContext(double[][][] f,boolean usePosition){
+        double[] h=new double[R];for(int lag=0;lag<seen;lag++)for(int q=0;q<10;q++){int n=ring[(int)((updates-1-lag)%L)][q]-1;for(int k=0;k<R;k++)h[k]+=(usePosition?f[2][q][k]:mean(f[2],k))*f[3][n][k]*f[4][lag][k];}return h;
     }
     private double[] context(double[][][] f){double[] h=rawContext(f);if(stateMode&&seen>0)for(int k=0;k<R;k++)h[k]*=f[5][state()][k];return h;}
     private static double[][] scores(double[][][] f,double[] h){double[][] s=new double[10][10];for(int p=0;p<10;p++)for(int n=0;n<10;n++)for(int k=0;k<R;k++)s[p][n]+=f[0][p][k]*f[1][n][k]*h[k];return s;}

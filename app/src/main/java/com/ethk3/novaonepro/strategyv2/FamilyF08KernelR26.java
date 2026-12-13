@@ -41,4 +41,12 @@ public final class FamilyF08KernelR26 implements TemporalModelR26,StatisticalTra
         else{if(!legacyCodec||header!=restored.E.length)throw new IOException("F08_LEGACY_CHECKPOINT_GRAPH");for(int i=0;i<restored.E.length;i++)restored.E[i]=in.readDouble();OnlineModelsSU2.readArr(in,restored.a);}
         validate(restored);long lifetime=0;boolean known=false;if(current){lifetime=in.readLong();int flag=in.readUnsignedByte();if(lifetime<0||flag>1)throw new IOException("F08_UPDATE_HISTORY");known=flag==1;}model=restored;updates=lifetime;completeUpdateHistory=known;last=null;
     }
+
+    double[][] contrastR24(){
+        // Every row of the transition matrix becomes uniform. Keep emissions.
+        double[][] result=new double[10][10];
+        for(int p=0;p<10;p++)for(int n=0;n<10;n++)for(int k=0;k<states;k++)
+            result[p][n]+=model.E[k*100+p*10+n]/states;
+        return result;
+    }
 }

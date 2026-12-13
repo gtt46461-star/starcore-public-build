@@ -49,4 +49,40 @@ public final class SymbolicFamilyR26 implements TemporalModelR26,TrainingDiagnos
         long counter=restored.t;boolean complete=false;if(magic==0x26131402||magic==0x26131403){counter=in.readLong();int flag=in.readUnsignedByte();if(counter<restored.t||flag>1)throw new IOException("R26_AST_UPDATE_HISTORY");complete=flag==1;}
         t=restored.t;ring=restored.ring;ema=restored.ema;weight=restored.weight;momentum=restored.momentum;updates=counter;known=complete;last=null;
     }
+
+    // Count leaves by occurrence. A shared relation used twice has two
+    // independently removable paths. The other heads and lags stay fixed.
+    private static int leaves(Feature f){
+        if(f instanceof Macro)return leaves(((Macro)f).body);
+        if(f instanceof Product)return leaves(((Product)f).a)+leaves(((Product)f).b);
+        return 1;
+    }
+    int leavesR24(){
+        int count=0;for(Feature feature:features)count+=leaves(feature);
+        return count;
+    }
+    private double intervene(Feature f,int p,int remove,boolean bypass){
+        if(f instanceof Macro){
+            double body=intervene(((Macro)f).body,p,remove,bypass);
+            return bypass?body:Math.tanh(body+ema[p]);
+        }
+        if(f instanceof Product){
+            Product q=(Product)f;
+            return intervene(q.a,p,remove,bypass)*intervene(q.b,p,remove-leaves(q.a),bypass);
+        }
+        return remove==0?0:f.eval(this,p);
+    }
+    boolean usesMacroR24(){return features[3] instanceof Macro;}
+    double[][] contrastR24(int leaf){
+        if(leaf<0&&!usesMacroR24()||leaf>=leavesR24())throw new IllegalArgumentException("R24_FEATURE_ABSENT");
+        double[][] f=new double[10][5];
+        for(int p=0;p<10;p++){
+            int offset=0;f[p][0]=1;
+            for(int j=0;j<4;j++){
+                f[p][j+1]=intervene(features[j],p,leaf-offset,leaf<0);
+                offset+=leaves(features[j]);
+            }
+        }
+        return ExactPermutationR26.infer(scores(f),null).marginal;
+    }
 }

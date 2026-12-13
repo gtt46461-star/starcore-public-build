@@ -34,4 +34,12 @@ public final class ResidualFamilyR26 implements TemporalModelR26,TrainingDiagnos
         t=restored.t;frozenParent=restored.frozenParent;previous=restored.previous;residual=restored.residual;gate=restored.gate;drift=restored.drift;parent=restored.parent;last=null;
     }
     private static double value(DataInput in)throws IOException{double x=in.readDouble();if(!Double.isFinite(x)||Math.abs(x)>100)throw new IOException("F22_STATE");return x;}
+
+    boolean frozenR24(){return t>=BOOTSTRAP&&parent.parameterHash().equals(frozenParent);}
+    String parentR24(){return frozenR24()?frozenParent:"";}
+    double[][] contrastR24(boolean parentOnly){
+        if(!frozenR24())throw new IllegalStateException("R24_PARENT_NOT_FROZEN");
+        if(parentOnly)return ExactPermutationR26.infer(parent.scores(),null).marginal;
+        return ExactPermutationR26.infer(scores(new double[100][3],gate),null).marginal;
+    }
 }

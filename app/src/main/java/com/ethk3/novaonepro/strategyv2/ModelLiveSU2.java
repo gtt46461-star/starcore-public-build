@@ -174,12 +174,7 @@ public final class ModelLiveSU2 implements LiveStrategySU2 {
     float[][] memberStates() { float[][] x = new float[M][]; for (int m = 0; m < M; m++) x[m] = hub.st.get(keys[m]); return x; }
 
     /** Before draw t: compute the strategy, its gate score and whether it acts. Pure w.r.t. persisted state. */
-    public Decision decide() {
-        if (hub.t != t) throw new IllegalStateException("SU2_LIVE_HUB_DESYNC");
-        hub.predict();
-        float[][] P = pooled();
-        lastPooled = P; lastPooledT = t;
-        double[] mass = new double[10]; int[][] top = new int[10][3]; Integer[] ord = new Integer[10];
+    static int rankK3R24(float[][] P,double[] mass,int[][] top,Integer[] ord){
         for (int p = 0; p < 10; p++) {
             final float[] row = P[p]; for (int i = 0; i < 10; i++) ord[i] = i;
             Arrays.sort(ord, (a, b) -> Double.compare((double) row[b] - b * 1e-12, (double) row[a] - a * 1e-12));
@@ -187,6 +182,15 @@ public final class ModelLiveSU2 implements LiveStrategySU2 {
             mass[p] = Math.rint(s * 1e9) / 1e9;
         }
         int p1 = 0; for (int p = 1; p < 10; p++) if (mass[p] > mass[p1]) p1 = p;
+        return p1;
+    }
+    public Decision decide() {
+        if (hub.t != t) throw new IllegalStateException("SU2_LIVE_HUB_DESYNC");
+        hub.predict();
+        float[][] P = pooled();
+        lastPooled = P; lastPooledT = t;
+        double[] mass = new double[10]; int[][] top = new int[10][3]; Integer[] ord = new Integer[10];
+        int p1=rankK3R24(P,mass,top,ord);
         int p2 = p1 == 0 ? 1 : 0; for (int p = 0; p < 10; p++) if (p != p1 && mass[p] > mass[p2]) p2 = p;
         curP1 = p1; curK3 = top[p1].clone();
         double conf = mass[p1];

@@ -23,8 +23,9 @@ runner=ShadowReopenR24Host
 jvm=()
 case "${R24_STUDY:-reopen}" in
     reopen) ;;
-    search)
+    search|foundry)
         runner=SearchR24Host
+        if [[ $R24_STUDY == foundry ]];then jvm+=("-Dr24.foundry=true");fi
         bash tools/r344/testing/shadow/host-jni.sh "$H/jni"
         jvm+=("-Djava.library.path=$H/jni" "--add-opens=java.base/java.io=ALL-UNNAMED")
         ;;

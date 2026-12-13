@@ -539,6 +539,8 @@ public final class FeatureCacheR27 implements AutoCloseable {
         Long old=FAMILY_CONSTRUCTOR_BUDGETS_R31.get(family);if(old!=null&&old!=bytes)throw new IllegalStateException("R31_FAMILY_CONSTRUCTOR_BUDGET_LOCKED");FAMILY_CONSTRUCTOR_BUDGETS_R31.put(family,bytes);
     }
     private static final Map<Integer,Long> FAMILY_CONSTRUCTOR_BUDGETS_R31=new LinkedHashMap<>();
+    // Reuse the measured constructor envelopes for detached SELECT replays.
+    static long memberConstructorR24(int index){return FamilyStream.constructorBoundR31(index);}
     static final class FamilyStream {
         final int index;final OnlineModelsSU2.Model model;int fed;double[] values=new double[0];long lastFedOrdinal=Long.MIN_VALUE;
         final float[][] p=new float[10][10];final float[] st;int[] lastFedDraw;

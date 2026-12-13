@@ -18,4 +18,15 @@ public final class FamilyF19KernelR26 implements TemporalModelR26 {
     }
     public void write(DataOutput o)throws IOException{o.writeInt(0x26190001);o.writeDouble(lr);o.writeLong(t);for(int[] row:ring)for(int n:row)o.writeInt(n);for(double[][] m:new double[][][]{u,v,a,b,c})for(double[] row:m)for(double x:row)o.writeDouble(x);}
     public void read(DataInput in)throws IOException{if(in.readInt()!=0x26190001||in.readDouble()!=lr)throw new IOException("F19_ABI");t=in.readLong();if(t<0)throw new IOException("F19_CURSOR");for(int[] row:ring)for(int j=0;j<10;j++){int n=in.readInt();if(n<0||n>10)throw new IOException("F19_DRAW");row[j]=n;}for(double[][] m:new double[][][]{u,v,a,b,c})for(double[] row:m)for(int j=0;j<R;j++){double x=in.readDouble();if(!Double.isFinite(x)||Math.abs(x)>3)throw new IOException("F19_STATE");row[j]=x;}}
+
+    // The v1 state has no state mode or optimizer accumulators.
+    double[][] contrastR24(){
+        double[] h=new double[R],unlocated=new double[R];
+        for(int k=0;k<R;k++)for(int q=0;q<10;q++)unlocated[k]+=a[q][k]/10;
+        for(int l=0;l<Math.min(t,L);l++)for(int q=0;q<10;q++){
+            int n=ring[(int)((t-1-l)%L)][q]-1;
+            for(int k=0;k<R;k++)h[k]+=unlocated[k]*b[n][k]*c[l][k];
+        }
+        return ExactPermutationR26.infer(scores(h),null).marginal;
+    }
 }

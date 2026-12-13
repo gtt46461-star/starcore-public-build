@@ -32,4 +32,15 @@ public final class FamilyF01KernelR26 implements TemporalModelR26,TrainingDiagno
     public void read(DataInput in)throws IOException{int header=in.readInt();if(header==0x26010002||header==0x26010003){if(in.readInt()!=L||in.readBoolean()!=cross)throw new IOException("F01_GRAPH_BINDING");}else if(header!=0x26010001||L!=3||!cross)throw new IOException("F01_ABI");long clock=in.readLong();if(clock<0)throw new IOException("F01_CURSOR");int[][] history=new int[L][10];for(int[] row:history)for(int i=0;i<10;i++){row[i]=in.readInt();if(row[i]<0||row[i]>10)throw new IOException("F01_DRAW");}for(int lag=0;lag<Math.min(clock,L);lag++)try{OnlineModelsSU2.requireDraw(history[(int)((clock-1-lag)%L)]);}catch(IllegalArgumentException bad){throw new IOException("F01_HISTORY_DRAW",bad);}double[][] restoredBias=new double[10][10],restoredWeights=new double[w.length][1000];for(double[][] m:new double[][][]{restoredBias,restoredWeights})for(double[] row:m)for(int i=0;i<row.length;i++){row[i]=in.readDouble();if(!Double.isFinite(row[i])||Math.abs(row[i])>1e6)throw new IOException("F01_STATE");}long updates=0;boolean known=false;if(header==0x26010003){updates=in.readLong();int flag=in.readUnsignedByte();if(updates<0||flag>1)throw new IOException("F01_UPDATE_HISTORY");known=flag==1;}
         for(int i=0;i<L;i++)System.arraycopy(history[i],0,ring[i],0,10);for(int p=0;p<10;p++)System.arraycopy(restoredBias[p],0,bias[p],0,10);for(int i=0;i<w.length;i++)System.arraycopy(restoredWeights[i],0,w[i],0,1000);t=clock;lifetimeUpdates=updates;completeUpdateHistory=known;last=null;
     }
+
+    // The ablation keeps bias and the very same-position lag coefficients.
+    double[][] contrastR24(){
+        double[][] score=new double[10][10];
+        for(int p=0;p<10;p++)for(int n=0;n<10;n++){
+            score[p][n]=bias[p][n];
+            for(int l=0;l<Math.min(t,L);l++)
+                score[p][n]+=w[l*10+p][(p*10+n)*10+ring[(int)((t-1-l)%L)][p]-1]/10;
+        }
+        return ExactPermutationR26.infer(score,null).marginal;
+    }
 }

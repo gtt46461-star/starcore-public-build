@@ -152,6 +152,7 @@ public final class TrainingEvidenceR24 {
         out.put("scope","DEVELOPMENT_ONLY");out.put("abi","R24_FIT_1");
         DevelopmentScreenR24.report(db,out);
         CreationLedgerR24.report(db,out);
+        familyControl(db,out);
         WindowAdmissionR24.report(db,out);
         out.put("fit",rows(db,"SELECT t.role,t.kind,count(*) AS versions,sum(t.train_n) AS fitted_rows,"
                 +"sum(t.gradient_steps) AS gradients,sum(t.teacher_steps) AS teacher_steps,sum(t.tree_splits) AS tree_splits,"
@@ -215,6 +216,22 @@ public final class TrainingEvidenceR24 {
         List<Long> values=new ArrayList<>();
         for(long value:budget.reuseR24())values.add(value);
         return values;
+    }
+    static void familyControl(SQLiteDatabase db,Map<String,Object> out){
+        String t=com.ethk3.novaonepro.strategyv2.FamilyReviewR24.TABLE;
+        String r=com.ethk3.novaonepro.strategyv2.FamilyReviewR24.RESULT;
+        if(!table(db,t)||!table(db,r))return;
+        out.put("familyControlScope","RETAINED_EXPOSED_SELECT_STRIDE16_SINGLE_MEMBER_NO_LIVE_CREDIT");
+        out.put("familyControlCounts",rows(db,"SELECT a.family,a.arm,a.status,a.why,count(*) AS offered,"
+                +"count(r.id) AS measured,sum(r.full_hash<>r.control_hash) AS changed_p,"
+                +"sum(r.full_k<>r.control_k) AS changed_k,avg(r.full_ce-r.control_ce) AS mean_log_loss_difference,"
+                +"sum(r.full_hit-r.control_hit) AS same_target_hit_difference,sum(r.full_ns) AS prediction_ns,"
+                +"sum(r.control_ns) AS control_ns FROM "+t+" a LEFT JOIN "+r+
+                " r ON r.id=a.id GROUP BY a.family,a.arm,a.status,a.why ORDER BY a.family,a.arm,a.status LIMIT 256"));
+        out.put("familyControlReceipts",rows(db,"SELECT a.id,a.campaign,a.snapshot,a.policy,a.abi,a.member,a.family,"
+                +"a.arm,a.at_index,a.selection_from,a.target,a.base_ordinal,a.target_ordinal,a.checkpoint,a.prior,"
+                +"a.member_hash,a.input_hash,a.status,a.why,r.proof,r.payload,r.full_ns,r.control_ns FROM "+t+
+                " a LEFT JOIN "+r+" r ON r.id=a.id ORDER BY a.seq DESC LIMIT 12"));
     }
     private static boolean table(SQLiteDatabase db,String name){
         try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{name})){

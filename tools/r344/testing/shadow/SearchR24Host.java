@@ -34,7 +34,25 @@ public final class SearchR24Host {
         Application app=RuntimeEnvironment.getApplication();
         ShadowReopenR24Host.setup(app);
         java.util.concurrent.ExecutorService exec=java.util.concurrent.Executors.newSingleThreadExecutor();
-        try{exec.submit(()->{exercise(app);return true;}).get(1800,java.util.concurrent.TimeUnit.SECONDS);}
+        try{exec.submit(()->{
+            if(Boolean.getBoolean("r24.foundry")){
+                // Robolectric reports zero bytes for unregistered paths. The
+                // publication fixture opens a new DB below the host cache root.
+                java.io.File root=app.getCacheDir().getCanonicalFile();
+                java.nio.file.FileStore fs=java.nio.file.Files.getFileStore(root.toPath());
+                final int unit=org.robolectric.shadows.ShadowStatFs.BLOCK_SIZE;
+                org.robolectric.shadows.ShadowStatFs.registerStats(root,
+                        Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getTotalSpace()/unit)),
+                        Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getUnallocatedSpace()/unit)),
+                        Math.toIntExact(Math.min(Integer.MAX_VALUE,fs.getUsableSpace()/unit)));
+                System.out.println("HOST_STATFS "+fs.getUsableSpace());
+                java.util.List<String> families=new java.util.ArrayList<>(
+                        com.ethk3.novaonepro.strategyv2.FamilyRegistryR26.ALL_FAMILIES_R31);
+                families.remove("F23");
+                com.ethk3.novaonepro.strategyv2.R26PublicationDeviceTest.exerciseControlsR24(224,families);
+            }else exercise(app);
+            return true;
+        }).get(1800,java.util.concurrent.TimeUnit.SECONDS);}
         finally{exec.shutdownNow();}
     }
     static String turn(DbStore store){

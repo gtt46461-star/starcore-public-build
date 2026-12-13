@@ -163,7 +163,11 @@ public final class FoundryCampaignR26 {
         String teacherOrder = FamilyRegistryR26.originalTeacherDependencyR344(FamilyRegistryR26.legacyBinding()).isEmpty()
                 ? "" : "CASE WHEN instr(canonical_text,'|M=R26F23{')>0 OR instr(canonical_text,';R26F23{')>0 THEN 1 ELSE 0 END,";
         try(Cursor c=r.rawQuery("SELECT canonical_text,policy_hash,cursor,state,dev_n,dev_k,val_n,val_k,loss_sum,checkpoint_hash,state_hash FROM r26_candidate candidate WHERE campaign_id=? AND status='READY' ORDER BY "+teacherOrder+"CASE WHEN operation IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE') THEN CASE WHEN EXISTS(SELECT 1 FROM r26_candidate unserved JOIN r26_capability cold ON cold.kind='FAMILY' AND cold.last_progress=0 AND instr(unserved.canonical_text,'R26'||cold.mechanism)>0 WHERE unserved.campaign_id=candidate.campaign_id AND unserved.status='READY' AND unserved.operation NOT IN ('CUT_CROSS_POSITION_LAG_EDGES','REMOVE_PAIRWISE_FACTORS','REMOVE_HIDDEN_TRANSITION_MEMORY','REMOVE_STATE_FRAGMENT_MEMORY','MISMATCH_STATE_FRAGMENT_RETRIEVAL','EXPIRE_STATE_FRAGMENT_RETRIEVAL','REMOVE_TENSOR_POSITION_MODE','REMOVE_TENSOR_STATE_MODE')) THEN 2 ELSE 1 END WHEN EXISTS(SELECT 1 FROM r26_capability cap WHERE cap.kind='FAMILY' AND cap.last_progress=0 AND instr(canonical_text,'R26'||cap.mechanism)>0) THEN 0 ELSE 1 END,service_cpu_ms,last_served,policy_hash LIMIT 1",new String[]{id})){if(c.moveToFirst()){text=c.getString(0);key=c.getString(1);cursor=c.getInt(2);state=c.isNull(3)?null:c.getBlob(3);dn=c.getInt(4);dk=c.getInt(5);vn=c.getInt(6);vk=c.getInt(7);loss=c.getDouble(8);parentHash=c.getString(9);expectedStateHash=c.getString(10);}}
-        if(text==null){finish(store,claims,id,through);return 0;}
+        if(text==null){
+            finish(store,claims,id,through);
+            FamilyReviewR24.review(store,claims,budget,numericalAbi);
+            return 0;
+        }
         Snapshot snap=Snapshot.decode(snapshotBytes);final long serviceCpuStart=SystemClock.currentThreadTimeMillis();ModelGenomeSU2 g;ModelLiveSU2.Hub hub;ModelLiveSU2 live;
         try{g=ModelGenomeSU2.parse(text);
         for (ModelGenomeSU2.Member member : g.members) {
@@ -185,6 +189,8 @@ public final class FoundryCampaignR26 {
         boolean hypothesisTracked=HypothesisStoreR31.tracksPolicyR31(r,id,key);List<HypothesisStoreR31.Sample> selectSamples=new ArrayList<>();String snapshotHash=PolicyIdentityR26.sha256(Base64.getEncoder().encodeToString(snapshotBytes));
         // Give each unserved family a complete learned checkpoint before longer batches.
         int sampleLimit=16;if(cursor==0)for(ModelGenomeSU2.Member member:g.members){String family=member.kind.equals("MATCHING")?"F17":member.kind.startsWith("R26F")?member.kind.substring(3):"";if(!family.isEmpty())try(Cursor served=r.rawQuery("SELECT last_progress FROM r26_capability WHERE mechanism=?",new String[]{family})){if(served.moveToFirst()&&served.getLong(0)==0)sampleLimit=1;}}
+        FamilyReviewR24.Sample savedControl=null;
+        boolean reviewEnabled=FamilyReviewR24.installed(r);
         int before=cursor;long stop=budget.activeNanos()+160_000_000L;int devEnd=snap.draws.length*3/5;
         while(cursor<snap.draws.length&&cursor-before<sampleLimit&&budget.activeNanos()<stop){
             try{budget.checkpointOrYield();}catch(BudgetTokenSU1.Yield yield){break;}
@@ -196,11 +202,14 @@ public final class FoundryCampaignR26 {
             try {
             Map<String,Long> beforeDiagnostics=diagnostics?TrainingStepStoreR26.counters(hub):Collections.emptyMap();
             ModelLiveSU2.Decision decision=live.decide();float[][] p=live.pendingTable(hub.t);double sampleLoss=0;for(int j=0;j<10;j++)sampleLoss-=Math.log(Math.max(1e-12,p[j][snap.draws[cursor][j]-1]));
+            FamilyReviewR24.Sample control=reviewEnabled?
+                    FamilyReviewR24.capture(g,hub,snap,cursor,devEnd,lastGood):null;
             boolean hit=live.settle(snap.draws[cursor]);hub.update(snap.draws[cursor]);
             // Serialization can yield too. Advance neither the cursor nor its metrics
             // until a complete checkpoint exists for this exact sample.
             byte[] completed=encode(hub,live);
             if(diagnostics)trainingSteps.addAll(TrainingStepStoreR26.capture(g.key(),hub,id,diagnosticSource,"FROZEN_FOUNDRY_SNAPSHOT",snap.ordinal[cursor],snap.issues[cursor],cursor>0&&snap.ordinal[cursor]!=snap.ordinal[cursor-1]+1,LiveStateR26.hash(lastGood),LiveStateR26.hash(completed),beforeDiagnostics));
+            if(control!=null)savedControl=control;
             if(hypothesisTracked&&cursor>=devEnd)selectSamples.add(new HypothesisStoreR31.Sample(cursor,snap.ordinal[cursor],decision,hit));
             if(cursor>=32){loss+=sampleLoss/10;if(decision.act){if(cursor<devEnd){dn++;if(hit)dk++;}else{vn++;if(hit)vk++;}}}cursor++;lastGood=completed;
             } catch(BudgetTokenSU1.Yield yielded) { break; } finally { LegacyTeacherOwnerR26.leave(); }
@@ -209,6 +218,7 @@ public final class FoundryCampaignR26 {
         byte[] checkpoint=lastGood;if(checkpoint.length>4<<20)throw new IOException("R26_CHECKPOINT_CAPACITY");
         final String parent=parentHash, stateHash=PolicyIdentityR26.sha256(Base64.getEncoder().encodeToString(checkpoint));
         final String checkpointHash=PolicyIdentityR26.sha256("STARCORE_CHECKPOINT_R26_V1|"+key+"|"+id+"|"+parent+"|"+cursor+"|"+stateHash);
+        final FamilyReviewR24.Sample selectedControl=savedControl;
         final String policy=key;final int after=cursor,fdn=dn,fdk=dk,fvn=vn,fvk=vk;final double fl=loss;final String status=after==snap.draws.length?"DONE":"READY";
         try(CheckpointArtifactsR26.Prepared file=CheckpointArtifactsR26.prepareLease(store,checkpoint)){store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_CANDIDATE_STEP",db->{RuntimeCoordinatorR26.requireFence(db,claims.get());try(Cursor sourceGuard=db.rawQuery("SELECT 1 FROM r26_foundry WHERE campaign_id=? AND status='RUNNING' AND numerical_abi=? AND length(snapshot)>0",new String[]{id,numericalAbi})){if(!sourceGuard.moveToFirst())throw new IllegalStateException("R26_CANDIDATE_SOURCE_EXPIRED");}db.execSQL("UPDATE r26_candidate SET cursor=?,state=?,state_hash=?,checkpoint_hash=?,dev_n=?,dev_k=?,val_n=?,val_k=?,loss_sum=?,status=?,service_cpu_ms=service_cpu_ms+?,last_served=? WHERE campaign_id=? AND policy_hash=? AND cursor=? AND checkpoint_hash=?",new Object[]{after,file.reference(),stateHash,checkpointHash,fdn,fdk,fvn,fvk,fl,status,Math.max(1,SystemClock.currentThreadTimeMillis()-serviceCpuStart),System.currentTimeMillis(),id,policy,before,parent});try(Cursor c=db.rawQuery("SELECT changes()",null)){if(!c.moveToFirst()||c.getInt(0)!=1)throw new IllegalStateException("R26_CANDIDATE_CAS");}
             CheckpointManifestR26.record(db,checkpointHash,policy,id,parent,snap.ordinal[after-1],file.reference());
@@ -219,8 +229,13 @@ public final class FoundryCampaignR26 {
                 String[] payload=event.getString(1).split(",");if(payload.length!=11)throw new IllegalStateException("R26_EVENT_PAYLOAD");for(int p=0;p<10;p++)if(Integer.parseInt(payload[p+1])!=snap.draws[sample][p])throw new IllegalStateException("R26_EVENT_SOURCE_CHANGED");
                 db.execSQL("INSERT OR IGNORE INTO r26_consumption VALUES(?,?,?,'EXPOSED_HISTORY')",new Object[]{event.getString(0),policy,checkpointHash});
             }}
+            if(selectedControl!=null)FamilyReviewR24.offer(db,selectedControl,id,snapshotHash,policy,numericalAbi,
+                    checkpointHash,snap.draws[selectedControl.index],System.currentTimeMillis());
             if(!StructuralProposalR26.control(g))for(ModelGenomeSU2.Member member:g.members)if(member.kind.equals("MATCHING")||member.kind.startsWith("R26"))db.execSQL("UPDATE r26_capability SET state='TRAINED',last_progress=?,reason='Actual sample checkpoint committed; complete experiments and natural qualification pending' WHERE mechanism=?",new Object[]{System.currentTimeMillis(),member.kind.equals("MATCHING")?"F17":member.kind.substring(3)});
-            return 0;});}return after-before;
+            return 0;});}
+        if(reviewEnabled&&budget.activeNanos()<stop)
+            FamilyReviewR24.review(store,claims,budget,numericalAbi);
+        return after-before;
     }
     private static byte[] encode(ModelLiveSU2.Hub hub,ModelLiveSU2 live)throws IOException{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new CooperativeOutputStreamR26(new GZIPOutputStream(bytes)),32768))){hub.write(out);live.write(out);}return bytes.toByteArray();}
     static void publishBirthPreparedR31(SQLiteDatabase db,ModelPublicationR31.Plan p){
