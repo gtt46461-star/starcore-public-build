@@ -134,6 +134,8 @@ public final class ResearchConsumptionStoreR31 {
         typed.put("usages",plan.get("usages"));
         if("R03".equals(view)||LagResearchR24.MATRIX.equals(view))
             typed.put("crossSelectionR24",LagResearchR24.verifySelected(actual,view,run,plan,originalSource));
+        if(ActChangeR24.applies(actual,view))
+            typed.put(ActChangeR24.KEY,ActChangeR24.verify(db,actual,view,run,plan,originalSource,generation,proposal));
         if(view.startsWith("MATRIX:"))typed.put(MatrixUseR24.KEY,MatrixUseR24.consumed(db,view,run,proposal,
                 child,consumer,proposalPayload,originalSource,true));
         link.put("resultContractR31",typed);

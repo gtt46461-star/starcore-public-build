@@ -107,6 +107,10 @@ final class ReportResearchConsumptionR343 {
         MatrixUseR24.Counts matrix=new MatrixUseR24.Counts();
         Map<String,Object> out=map();Map<String,Long> counts=new LinkedHashMap<>();
         for(ResearchGraphSpecsR30R1.Spec view:ResearchGraphSpecsR30R1.ALL)counts.put(view.id,0L);
+        for(MatrixRegistryR30.Definition table:MatrixRegistryR30.all())
+            if("R930".equals(table.namespace))counts.put("MATRIX:"+table.kind,0L);
+        StudyOutcomeR24.Summary training=new StudyOutcomeR24.Summary();
+        training.byView.putAll(counts);
         int scanned=0,invalid=0,oversized=0,chars=0,otherBorn=0;boolean complete=true;Set<String> seen=new HashSet<>();List<Object> errors=new ArrayList<>();
         try(Cursor c=db.rawQuery(born?BORN_SQL:ACTION_SQL,new String[]{BuildConfig.SOURCE_COMMIT_R26})){
             while(c.moveToNext()){
@@ -120,18 +124,22 @@ final class ReportResearchConsumptionR343 {
                     // Retain their raw count separately; never attribute them to an arbitrary chart.
                     if(born&&json(row,"payload").containsKey("typedRule")){otherBorn++;continue;}
                     String view=born?validateBorn(row):validateAction(row);
+                    if(born)ActChangeR24.audit(db,row,view);
                     if(!born&&GrantR24.source(view))BudgetAuditR24.verifyAction(db,row);
                     if(born&&view.startsWith("MATRIX:")){
                         try{matrix.add(db,row,view);}catch(RuntimeException unknown){matrix.unresolved++;throw unknown;}
                     }
                     String key=born?str(object(json(row,"payload").get("resultContractR31")),"consumeKey"):str(row,"action_key");
-                    if(seen.add(key))counts.put(view,counts.getOrDefault(view,0L)+1L);
+                    if(seen.add(key)){
+                        counts.put(view,counts.getOrDefault(view,0L)+1L);
+                        if(born)training.add(db,view,row);
+                    }
                 }catch(RuntimeException rejected){invalid++;if(errors.size()<8){Map<String,Object> e=map();e.put("run",row.get("run"));e.put("reason",reason(rejected));errors.add(e);}}
             }
             out.put("status",complete?(invalid==0?"READ_OK":"INVALID_OR_UNVALIDATED_RECEIPTS_PRESENT"):"PARTIAL_VALIDATION");
         }catch(RuntimeException unavailable){complete=false;out.put("status","UNKNOWN_SOURCE_UNAVAILABLE");out.put("reason",reason(unavailable));}
         out.put("complete",complete);out.put("scannedRows",scanned);out.put("invalidOrUnvalidatedRows",invalid);out.put("oversizedRows",oversized);out.put("rejections",errors);
-        if(born)matrix.finish(db,out);
+        if(born){matrix.finish(db,out);training.finish(db,out,complete&&invalid==0);}
         out.put("validatedReceiptLowerBoundsByView",counts);out.put("exactValidatedReceiptsByView",complete?counts:null);
         out.put("unvalidatedTypedRuleRowsOutsideChartViews",otherBorn);out.put("qualityEffective",null);out.put("originalExecutionReplayed",false);return out;
     }

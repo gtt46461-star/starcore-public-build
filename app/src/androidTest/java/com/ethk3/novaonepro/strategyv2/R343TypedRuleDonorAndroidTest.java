@@ -193,7 +193,16 @@ public final class R343TypedRuleDonorAndroidTest {
         RuntimeR27.EvolutionTask generation=owner.new EvolutionTask();
         int bound=20+2*new EvolutionLoopR27.Config().births;
         int pages=0,idle=0;
+        java.util.Map<String,Object> before=WriterHoldFaultsR31.snapshot();
         while(pages<bound&&count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP)==0){
+            // This isolated runner does not launch AutoFetchService. Offer
+            // the same Health owner its own turns between released claims.
+            // The original 15 s drain, admission floor and worker deadlines
+            // still apply. Neither lost spool rows nor capacity loss may rise.
+            if(cooperative&&WriterHoldFaultsR31.historyDrainDueR24()){
+                WriterHoldFaultsR31.drainControlSliceR32(store);
+                R26PublicationDeviceTest.serviceControlBacklogR24(store);
+            }
             long start=android.os.SystemClock.elapsedRealtime();
             ResearchPoolR27.Outcome result=cooperative?researchSlicesR24(store,owner,generation):step(store,owner,generation);
             pages++;
@@ -201,6 +210,11 @@ public final class R343TypedRuleDonorAndroidTest {
                     EvolutionPublicationStoreR31.CursorState.capture(store.readable(),RuntimeR27.LOOP);
             System.out.println("R24_EVOLUTION_TURN "+pages+" step="+state.step+" units="+result.units
                     +" elapsed="+(android.os.SystemClock.elapsedRealtime()-start)+" reason="+result.reason);
+            if(cooperative){
+                java.util.Map<String,Object> after=WriterHoldFaultsR31.snapshot();
+                assertEquals(before.get("capacityLoss"),after.get("capacityLoss"));
+                assertEquals(before.get("spoolLossCount"),after.get("spoolLossCount"));
+            }
             idle=result.units==0?idle+1:0;
             assertTrue("R24 repeated idle at step "+state.step+" "+result.reason,idle<3);
         }

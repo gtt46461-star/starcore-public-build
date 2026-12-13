@@ -8,6 +8,7 @@ public final class ResearchContextR30R1 {
  private final Map<String,String> sourceHashesR31=new LinkedHashMap<>();
  private final Map<String,Map<String,Object>> sourceContractsR31=new LinkedHashMap<>();
  private final Map<String,String> sourceInputsR31=new LinkedHashMap<>();
+ private final Map<String,Map<String,Object>> temperatureActionsR24=new LinkedHashMap<>();
  private final Map<String,Map<String,Object>> ablationRecipesR31=new LinkedHashMap<>();
  private final Map<String,TypedGenerationRuleR342> ruleByChildR342=new LinkedHashMap<>();
  private List<PolicySpecR27> generatedVariantsR344 = Collections.emptyList();
@@ -61,6 +62,11 @@ public final class ResearchContextR30R1 {
     if(action.containsKey("crossSelectionR24"))throw new IllegalStateException("R03_AMBIGUOUS_PROVENANCE");
     action.put("crossSelectionR24",LagResearchR24.selected(child,view,run,frames.get(view)));
    }
+  }
+  if(views.containsValue("R13")||child.meta!=null&&ActChangeR24.OP.equals(child.meta.operator)){
+   Map<String,Object> change=temperatureActionsR24.get(child.policyHash());
+   if(change==null)throw new IllegalArgumentException("R13_UNBOUND_TEMPERATURE");
+   action.put(ActChangeR24.KEY,change);
   }
   MatrixUseR24.prepare(action,child,refs);
   return stage(batch,child,datasetHash,revision,now,action);
@@ -476,6 +482,10 @@ public final class ResearchContextR30R1 {
        ctx.generation,r.state,choice.description(),base.policyHash()));
   if(child.policyHash().equals(base.policyHash()))return null;
   for(String source:choice.sources)use(source);
+  Map<?,?> original=frames.get(choice.sources[0]);
+  if(choice.sources.length==2)original=MatrixContractR24.map(original.get("details"));
+  temperatureActionsR24.put(child.policyHash(),ActChangeR24.record(base,child,
+      MatrixContractR24.map(original.get(ActLedgerR24.KEY))));
   return annotate(child);
  }
 

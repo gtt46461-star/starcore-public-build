@@ -140,6 +140,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(extra!=null)for(Map<String,Object> row:(List<Map<String,Object>>)extra)
             DiscoveryDutyR24.register(batch,row);
     }
+    void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch,android.database.sqlite.SQLiteDatabase db){
+        commitActualTrainingR24(batch);
+        StudyOutcomeR24.trained(db,batch,pending,ctx,generation);
+    }
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch){
         ExecutionGrantR24.trained(batch,pending,ctx,generation);
     }
@@ -151,7 +155,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         for(Pending p:pending)if(p.researchProposal!=null){
         if("BORN".equals(p.state))ResearchStoreR30R1.consume(batch,p.researchProposal,p.spec.policyHash(),generation,"ORIGINAL_BIRTH_GATE_R30_REPAIR1",now,p.componentPreparationR24);
-        else batch.add("UPDATE r30r1_proposal SET state=?,reason=? WHERE proposal_id=? AND state='READY'","RESEARCH_STALE".equals(p.state)?"STALE":"REJECTED",p.state+":"+p.reason,p.researchProposal);
+        else {
+            ActChangeR24.refusal(batch,p.spec);
+            batch.add("UPDATE r30r1_proposal SET state=?,reason=? WHERE proposal_id=? AND state='READY'","RESEARCH_STALE".equals(p.state)?"STALE":"REJECTED",p.state+":"+p.reason,p.researchProposal);
+        }
     }
         if(!typedTicketR24.isEmpty()){
             if(typedDeliveryR24==null)throw new IllegalStateException("R24_TYPED_GATE_REOPEN_REQUIRED");

@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec0291a5164793aa58be38fc518c3f888522618825d42ce794f3664dafee40e3",
+      "after_sha256": "9b26ddb81db8d1696a4357ecdd2596b5775a89d992455ff527e0a48f068a1dba",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
       "reviewer": "Codex REV24"
     },
     {
@@ -3606,6 +3606,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "17c749ff005cbaa96fcec2e602be5903824c15f13f9e973c57dbe0bb79aced57",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActChangeR24.java",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "2b4d652c5e8a23ed05046048910db6a188c59703f8544e7b704831041eab9682",
       "before_role": "",
       "before_sha256": "",
@@ -4785,11 +4794,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5bc2eede00d88963c07b3c4f02effc8f233a60a0764003dc7757320c998e96a0",
+      "after_sha256": "c52a198ba4f22591bd53526617267d73aae2dada8fb3f0c87dcbc4eb0efa2d66",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
       "reviewer": "Codex REV24"
     },
     {
@@ -7161,11 +7170,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "dc629cc96045031be4068a70fc83955a1cb41ed68fccd2b08acd3a77ea590e50",
+      "after_sha256": "c94328e7e8dbbcbb5ea6459deac5f55c4a7e5a07fc8e9e9696b16685b1221ac3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportResearchConsumptionR343.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
       "reviewer": "Codex REV24"
     },
     {
@@ -7242,20 +7251,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ba9cd06d60c065f7fe2e317446250b0abd969a34e4989c6f97c2af58f4776d35",
+      "after_sha256": "09f3f7a4325167fe5945342d4c9a9b647e8232801230a71e48a7752f026253da",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3e8d5d52dd5559f8dbaddf808478f26371dcacaa64b871ff54dcf1423bb86ad6",
+      "after_sha256": "965c0fc2c8981d6c3a4889ccdcaa11ad3cc687960c7ec8f99840da5cff1cc4a1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
       "reviewer": "Codex REV24"
     },
     {
@@ -7638,11 +7647,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "463a5f7e4bcbcc2a7d096a84cf771b7966e5f7e16b7c697713cc43f28f335efe",
+      "after_sha256": "8d86bb77d68ded71f980b0df0f30e9acbf55dba7e7ed74acc833dbaf10de22b0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
       "reviewer": "Codex REV24"
     },
     {
@@ -8085,6 +8094,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureWindowR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "325b64d54fdd2d4af84e7a2d2ec2407c843f48098c86c5947771db76de109795",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyOutcomeR24.java",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8627,7 +8645,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a91da94930c008871b8b168d774f55e24b1c0a5d148324f1aa4f6071dd6a0e6d",
+  "current_controlled_roles_sha256": "4e895c29310e3f5750937b571800b5f80f5ac3d17e428c4ae57478ef4ca1a281",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13105,11 +13123,23 @@
       "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActChangeR24.java",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyOutcomeR24.java",
+      "rationale": "REV24 W08 Bind original temperature changes to single owner training receipts and verify rejection state",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ca2804bf6c789e65560a5d278abfac1b21b6193932d0f2e32f0b155993333531",
+  "reviewed_input_provenance_sha256": "a56686ac7082b543aad75122be1e20d1d6d6ed267a2109f78f530f11318bbb09",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
