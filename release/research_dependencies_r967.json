@@ -7441,6 +7441,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationSearchR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContrastR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

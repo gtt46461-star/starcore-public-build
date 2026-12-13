@@ -4479,11 +4479,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0b912348934daa5a0026e5d81997803cf6820c409aeeade8e61283b3d203722f",
+      "after_sha256": "668b8593d4de5e4e8d0782722542cd503fb41519a067e81b6c7e2a65b1b2ba29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
+      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -4794,12 +4794,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b32b3b3c66125848e7e358d93afb9982125a7f0698d88d6de7f4c1ae6652834",
+      "after_sha256": "15a4c355b2a590d11b4dd80e09bb6b915d6580e75fcef15353c860e78a20cc57",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "Recover one exact edited subtree for paired replay while preserving the current executable hash and all other unchanged parameters.",
-      "reviewer": "R34.1 B08 replay, matrix and evolution path review"
+      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5910,6 +5910,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "5a2f7f6db98747395421d6c39df87e75196fe1d44133753b83841edd4b84c951",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationSearchR24.java",
+      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "895fcd0c9c40bb1e6f85a66886eb9b8f676da25cfbe4e024fd10eb365b66a124",
       "before_role": "",
       "before_sha256": "",
@@ -5960,6 +5969,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContractR30.java",
       "rationale": "REV24 W07 W07 Replay two causal updater paths with witnessed ablations, bounded trial budgets and resumable rejection feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7f7fcc40d10157a7b321328aad12ba2222efd39d3247f7102cacb9f9877c9f6b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContrastR24.java",
+      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -7943,7 +7961,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "97a438628dea5521354b186c90d62276dc9b0aaec03b320188a57d7fc8099a1d",
+  "current_controlled_roles_sha256": "51c2bbfde92537e795921bc73e225b93ef7d267b0208b76b0a85f70c8e892fe1",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12031,11 +12049,23 @@
       "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationSearchR24.java",
+      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContrastR24.java",
+      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0a6cb374f3825e575731f278fcecd2bf2d004996bdfaf0ae8d48938e33d5e219",
+  "reviewed_input_provenance_sha256": "efb674da80a0b84b850530eba1d11b862a14e0cbb437147e50fffb41bddc5d17",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -144,6 +144,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public int generationsWithoutSelectImprovement;
     private double bestSelectSeen = Double.NEGATIVE_INFINITY;
     private BranchScheduleR24 staticBranch, onlineBranch;
+    private PermutationSearchR24 permutation = new PermutationSearchR24();
     private final Map<String, Object> genStats = new LinkedHashMap<>();
     public CreationBudgetR31 creation;
     public static final String[] COUNTERS = {"attempts", "uniquePolicies", "structuralCandidates", "behaviorNovel", "researchAccepted", "prospectiveQualified", "verifiedImprovements"};
@@ -177,7 +178,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         return typedTicketR24.isEmpty()?null:
                 new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
     }
-    void restartInvalidDevelopmentInput(){typedTicketR24=typedDraftR24="";typedDeliveryR24=null;pending.clear();directedResearch=Collections.emptyList();pendingConfirmation=null;confirmationDispatched=false;step=1;generation++;}
+    void restartInvalidDevelopmentInput(){permutation.discardUnfinished();typedTicketR24=typedDraftR24="";typedDeliveryR24=null;pending.clear();directedResearch=Collections.emptyList();pendingConfirmation=null;confirmationDispatched=false;step=1;generation++;}
     public EvalContextR27 context() { return ctx; }
     // Package-private hooks for HOST tests (H05/H12).
     void gateRegister(String hash, int[] sig) { gate.register(hash, sig); }
@@ -201,7 +202,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // R31-B07-C03: a step that does not finish (resource wait, cancellation, fault) leaves the creation ledger
         // exactly as persisted, so a retried step cannot double count attempts, admissions or credit.
         Map<String, Object> creationBefore = creation.json();
-        try { stepSwitchR31(); } catch (RuntimeException | Error unfinished) { creation = CreationBudgetR31.restore(creationBefore); throw unfinished; }
+        Map<String,Object> scheduleBefore = step==2||permutation.active()?permutation.snapshot():null;
+        try { stepSwitchR31(); }
+        catch (RuntimeException | Error unfinished) {
+            creation = CreationBudgetR31.restore(creationBefore);
+            if(scheduleBefore!=null)permutation=PermutationSearchR24.restore(scheduleBefore);
+            throw unfinished;
+        }
         step = step == 9 ? 1 : step + 1;
         if (step == 1) generation++;
     }
@@ -221,6 +228,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     void stepDataset() {
+        permutation.discardUnfinished();
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
         genStats.put("datasetHash", ctx.data.datasetHash); genStats.put("split", ctx.split.describe());
         if(ctx.cache.readbackR24()!=null)genStats.put("consumedInputR24",ctx.cache.readbackR24());
@@ -274,6 +282,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 genStats.put("typedRuleAttemptsR17",new LinkedHashMap<>(researchContext.typedAttemptsR17()));
             }
         }
+        Set<String> lawPeers = new HashSet<>(recordedBirthCandidates);
+        for (PolicySpecR27 s : births) if (s != null) {
+            try { lawPeers.add(s.policyHash()); }
+            catch (RuntimeException invalid) { if (BirthGateR27.candidateContract(s).ok) throw invalid; }
+        }
+        List<PolicySpecR27> additional = permutation.reserve(ctx,generation,rest,lawPeers);
+        births.addAll(additional);
+        rest-=additional.size();
+        if (!additional.isEmpty()) genStats.put(PermutationSearchR24.KEY,permutation.snapshot());
         boolean haveParents = !population.isEmpty();
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
         int fu = archive.filled() >= 2 ? (int) Math.round(rest * cfg.fusionShare) : 0;
@@ -565,7 +582,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             p.state = "DEFERRED_CREATION_BUDGET"; p.reason = "R31_CREATION_BUDGET:units=" + units + ":spent=" + creation.spentThisGeneration() + "/" + creation.generationCostUnits; deferred++;
             deferredThisReplayR31.add(p);
         }
-        try { replayAdmittedR31(born, t0); }
+        try {
+            replayAdmittedR31(born, t0);
+            permutation.measure(ctx,generation,pending,creation,evaluations);
+        }
         catch (RuntimeException | Error unfinished) { for (Pending p : deferredThisReplayR31) { p.state = "BORN"; p.reason = ""; } deferredThisReplayR31.clear(); throw unfinished; }
         // Deferral records are written only once the step has completed (same sink transaction as the cursor).
         for (Pending p : deferredThisReplayR31) sink.policy(p.spec, "RETIRED", "R31_CREATION_BUDGET_DEFERRED:" + p.reason.substring("R31_CREATION_BUDGET:".length()), generation, ctx.data.datasetHash);
@@ -677,7 +697,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Pending retired = byHash.get(c.spec.policyHash());
             if (retired != null) {
                 retired.trace = null;
-                if ((onlineBranch != null && onlineBranch.matches(c.spec)) ||
+                if (permutation.tracks(c.spec) || (onlineBranch != null && onlineBranch.matches(c.spec)) ||
                         (staticBranch != null && staticBranch.matches(c.spec)))
                     retired.reason = c.retiredRound + ":" + c.retiredReason;
             }
@@ -732,6 +752,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Released bytes depend on cache warmth (differs after a restore), so they are diagnostics, not generation stats.
         staticBranch = resultR24(staticBranch,true);
         onlineBranch = resultR24(onlineBranch,true);
+        Map<String,Object> trials = permutation.finish(pending,population);
+        if (trials != null) genStats.put(PermutationSearchR24.KEY,trials);
         genStats.put("survivors", (long) r.survivors.size()); genStats.put("retired", (long) (r.retired.size() + removed));
         genStats.put("funnel", Arrays.asList((long) r.roundIn[0], (long) r.roundIn[1], (long) r.roundIn[2], (long) r.survivors.size()));
         Map<String, Object> fs = new LinkedHashMap<>(); for (Map.Entry<String, Integer> e : famSurv.entrySet()) fs.put(e.getKey(), (long) e.getValue());
@@ -938,6 +960,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         s.put("nullChampion", nullEvolution.champion == null ? null : nullEvolution.champion.fullJson()); s.put("nullTau", nullEvolution.championTau); s.put("nullSeed", nullEvolution.lastSeed);
         List<Object> nullPop = new ArrayList<>(); for (SuccessiveHalvingR27.Candidate c : nullEvolution.population) { Map<String, Object> m = new LinkedHashMap<>(); m.put("spec", c.spec.fullJson()); m.put("tau", c.temperature); nullPop.add(m); }
         s.put("nullPopulation", nullPop);
+        s.put(PermutationSearchR24.KEY,permutation.snapshot());
         s.put("nullFullPipeline",nullEvolution.snapshot());
         List<Object> pop = new ArrayList<>();
         for (Member m : population) { Map<String, Object> x = new LinkedHashMap<>(); x.put("spec", m.spec.fullJson()); x.put("tau", m.tau); x.put("island", m.island); pop.add(x); }
@@ -1032,6 +1055,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if (s.get("frozenConfirmation") instanceof String) l.pendingConfirmation = FrozenConfirmationR30.Task.parse((String)s.get("frozenConfirmation"));
             l.confirmationDispatched = Boolean.TRUE.equals(s.get("confirmationDispatched"));
         }
+        l.permutation = PermutationSearchR24.restore(s.get(PermutationSearchR24.KEY));
         l.onlineBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.ONLINE),BranchScheduleR24.ONLINE);
         l.staticBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.STATIC),BranchScheduleR24.STATIC);
         l.genStats.putAll((Map<String, Object>) s.get("genStats")); l.startedAt = ((Number) s.get("startedAt")).longValue();

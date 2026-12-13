@@ -17,7 +17,7 @@ public final class FormulaIdentityR341 {
     private static final Set<String> COMMUTATIVE = new HashSet<>(Arrays.asList("add", "mul", "max", "min"));
     private static final Set<String> POSITION_INPUT = new HashSet<>(Arrays.asList(
             "freq", "freqnb", "fdecay", "gap", "gaprank", "meangap", "oddeven", "bigsmall",
-            "cross", "crosscond", "model_surface", "neighbor"));
+            "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp"));
     private FormulaIdentityR341() {}
 
     public static final class Abi {
