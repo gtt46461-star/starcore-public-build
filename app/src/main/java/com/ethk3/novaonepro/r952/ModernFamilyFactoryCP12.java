@@ -23,6 +23,7 @@ public final class ModernFamilyFactoryCP12 {
  }
  public static final class Proposal {
   public final CandidateAstR952 ast;public final String sourceHash;public final List<AtomSpecCP4> specs;
+  private TeacherTapeR24.Choice teacher;
   Proposal(CandidateAstR952 a,String source,List<AtomSpecCP4>s){ast=a;sourceHash=source;specs=Collections.unmodifiableList(new ArrayList<>(s));}
  }
  public static boolean hasOpenVariantsR342(SQLiteDatabase db) {
@@ -33,6 +34,9 @@ public final class ModernFamilyFactoryCP12 {
  }
  /** Compiles actual mathematical graphs; family labels alone never supply a feature. */
  public static Proposal prepare(SQLiteDatabase db,CandidateAstR952.Family family,int variant){
+  return prepare(db,family,variant,null);
+ }
+ private static Proposal prepare(SQLiteDatabase db,CandidateAstR952.Family family,int variant,TeacherTapeR24.Choice lesson){
   need(!db.inTransaction()&&variant>=0&&variant<LIMIT,"FAMILY_PREPARE_INPUT");int position=variant%10+1,w=WINDOWS[variant/10];
   if(family==CandidateAstR952.Family.BANDIT||family==CandidateAstR952.Family.EXPERT||family==CandidateAstR952.Family.ENSEMBLE)return teachers(db,family,position);
   if(FamilyWakeR24.usesSeed(family)){
@@ -54,10 +58,19 @@ public final class ModernFamilyFactoryCP12 {
    }
    if(raw==null)throw new DevelopmentProductionCP12.Wait("WAIT_FEATURE_SEED");SeedRow seed=new SeedRow(raw,variant,db);
    need(seed.position==position,"FAMILY_SEED_POSITION_MISMATCH");
-   CandidateAstR952 ast=learnedGraphCP12(seed.ast,family,variant,new Builder(db,seed.position),registered(db,seed.ast));return new Proposal(ast,seed.hash,registered(db,ast));
+   return fromSeedR24(db,seed.ast,seed.hash,family,variant,lesson);
   }
   if(!AtomCatalogImportCP12.completeCP12(db))throw new DevelopmentProductionCP12.Wait("WAIT_ATOM_CATALOG_VERIFICATION");
   return fixedGraphCP12(new Builder(db,position),family,position,w);
+ }
+ static Proposal fromSeedR24(SQLiteDatabase db,CandidateAstR952 seed,String hash,CandidateAstR952.Family family,
+                            int variant,TeacherTapeR24.Choice lesson){
+  need(seed.position==variant%10+1 && FamilyWakeR24.usesSeed(family),"FAMILY_SEED_POSITION_MISMATCH");
+  CandidateAstR952 ast=learnedGraphCP12(seed,family,variant,new Builder(db,seed.position),registered(db,seed),null,lesson);
+  Proposal prepared=new Proposal(ast,hash,registered(db,ast));
+  if(lesson!=null&&lesson.lesson!=null&&lesson.feature==null)lesson=new TeacherTapeR24.Choice("NO_SPARE_FACTOR_SLOT",seed.position);
+  prepared.teacher=lesson;
+  return prepared;
  }
  /** The same family mathematics is used by foundation creation and Failure-Research NEW_FAMILY.
   * Pure input: immutable parent graph, verified registered specs and exact frozen teacher refs. */
@@ -85,6 +98,9 @@ public final class ModernFamilyFactoryCP12 {
   return learnedGraphCP12(parent,parent.family,0,new Builder(db,parent.position),registered(db,parent),retained);
  }
  private static CandidateAstR952 learnedGraphCP12(CandidateAstR952 seed,CandidateAstR952.Family family,int variant,Builder b,List<AtomSpecCP4> specs,Set<String> retained){
+  return learnedGraphCP12(seed,family,variant,b,specs,retained,null);
+ }
+ private static CandidateAstR952 learnedGraphCP12(CandidateAstR952 seed,CandidateAstR952.Family family,int variant,Builder b,List<AtomSpecCP4> specs,Set<String> retained,TeacherTapeR24.Choice lesson){
   Map<String,Object> root=new TreeMap<>(seed.graphSpec.canonicalObject());root.put("family",family.name());root.put("modelKind",family==CandidateAstR952.Family.LOGISTIC?"OVR_LOGISTIC":family==CandidateAstR952.Family.TREE?"HISTOGRAM_TREE":family==CandidateAstR952.Family.NEURAL?"MLP_D32_16_10":"SOFTMAX_LINEAR");root.put("experts",Collections.emptyList());root.put("outputId","@MODEL");
   LinkedHashSet<String> features=new LinkedHashSet<>();
   // Preserve scalar parent outputs instead of silently throwing all but one away.
@@ -105,6 +121,18 @@ public final class ModernFamilyFactoryCP12 {
   String scaledGap=b.node("SAFE_DIVIDE","DOUBLE",Arrays.asList(b.node("MINIMUM","DOUBLE",Arrays.asList(gap,b.constant(500))),b.constant(500)));
   requiredBankR80.add(scaledGap);features.addAll(requiredBankR80);
   if(family==CandidateAstR952.Family.HYBRID){String feature=features.iterator().next(),atom=b.atom("FREQUENCY",fields("digit",digit,"window",50)),numericFeature=feature;if(!str(map(b.nodes.get(Integer.parseInt(feature.substring(1)))),"outputType").equals("DOUBLE"))numericFeature=b.node("NUMERIC_TO_DOUBLE","DOUBLE",Arrays.asList(feature));String interaction=b.node("MULTIPLY","DOUBLE",Arrays.asList(numericFeature,atom));requiredBankR80.add(interaction);features.add(interaction);}
+  // A zero-response or incomplete lesson cannot spend a slot. Do not
+  // evict parent outputs or the protected bank to make room. Its selected
+  // digit specifies an actual short/long innovation times local entropy.
+  if(lesson!=null && lesson.lesson!=null && features.size()<32 && b.nodes.size()<=123){
+   need(lesson.position==seed.position && retained==null,"R24_TEACHER_FACTOR_POSITION");
+   String near=b.atom("FREQUENCY",fields("digit",lesson.digit,"window",20));
+   String far=b.atom("FREQUENCY",fields("digit",lesson.digit,"window",120));
+   String entropy=b.atom("ENTROPY",fields("window",20));
+   String difference=b.node("SUBTRACT","DOUBLE",Arrays.asList(near,far));
+   String chosen=b.node("MULTIPLY","DOUBLE",Arrays.asList(difference,entropy));
+   if(features.add(chosen))lesson.feature=chosen;
+  }
   // The feature cap includes the R78 bank. Only previously invalid overflowing
   // children change: retain that bank and the largest stable prefix of parent
   // outputs that fits. The parent AST, masks and qualifications are never edited.
@@ -204,7 +232,15 @@ public final class ModernFamilyFactoryCP12 {
    Proposal proposal;SavedProposalR344 saved;
    try{
     saved=readProposedR344(db,family,variant);
-    proposal=saved==null?prepare(db,family,variant):saved.proposal;
+    if(saved!=null)proposal=saved.proposal;
+    else if(FamilyWakeR24.usesSeed(family)){
+     MemoryBudgetCP4 pool=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget();
+     TeacherTapeR24.Choice lesson;
+     if(!pool.reserve(3L<<20))lesson=new TeacherTapeR24.Choice("WAIT_OPTIONAL_MEMORY",variant%10+1);
+     else try{lesson=TeacherTapeR24.prepare(db,latest,variant%10+1,deadlineNs);}
+     finally{pool.release(3L<<20);}
+     proposal=prepare(db,family,variant,lesson);
+    }else proposal=prepare(db,family,variant);
    }catch(DevelopmentProductionCP12.Wait wait){return holdCursor(store,family,variant,wait.reason);}
    String sourceIssue=saved==null?latest:saved.issue;
    try(Cursor c=db.rawQuery("SELECT candidate_id FROM "+CREATION+" WHERE family=? AND source_hash=? AND state IN('REGISTERED','NO_OP','HELD')",new String[]{family.name(),proposal.sourceHash})){
@@ -233,7 +269,7 @@ public final class ModernFamilyFactoryCP12 {
  private static String candidateR344(CandidateAstR952 ast){return "CP12-FAMILY-"+ast.structuralHash.substring(0,24);}
  private static SavedProposalR344 readProposedR344(SQLiteDatabase db,CandidateAstR952.Family family,int variant){
   String sql="SELECT c.source_hash,c.ast_hash,c.ast,c.source_issue,c.action_id,c.candidate_id,"
-          +" b.source_issue,b.selection_boundary,b.evidence_hash,b.boundary_hash,a.state,a.evidence_hash"
+          +" b.source_issue,b.selection_boundary,b.evidence_hash,b.boundary_hash,a.state,a.evidence_hash,a.proposal_json"
           +" FROM "+CREATION+" c LEFT JOIN research_action_input_boundary_cp12 b ON b.action_id=c.action_id"
           +" LEFT JOIN research_action_v2 a ON a.action_id=c.action_id"
           +" WHERE c.family=? AND c.variant=? AND c.state='PROPOSED'";
@@ -253,6 +289,13 @@ public final class ModernFamilyFactoryCP12 {
            ||!V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|"+action+'|'+issue+'|'+boundary+'|'+evidence).equals(row.getString(9))
            ||!"PROPOSED".equals(row.getString(10))||!evidence.equals(row.getString(11)))
     throw new DevelopmentProductionCP12.Wait("WAIT_PROPOSED_ORIGINAL_BOUNDARY");
+   String json=row.getString(12);
+   String expected=json==null||!json.contains("\"lesson\"")?null:(String)StrictCanonicalJson.readObject(json).get("lesson");
+   try(MemoryBudgetCP4.Lease lessonSpace=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(expected==null?1024:3L<<20)){
+    TeacherTapeR24.verify(db,action,row.getString(5),ast,issue,expected);
+   }catch(LegacyPrefixR24.Unavailable damaged){
+    throw new DevelopmentProductionCP12.Wait("WAIT_PROPOSED_ORIGINAL_TEACHER",damaged);
+   }
    return new SavedProposalR344(new Proposal(ast,source,registered(db,ast)),issue);
   }
  }
@@ -315,12 +358,18 @@ public final class ModernFamilyFactoryCP12 {
    if(window!=null){window.requireReady();window.record(db,"FAMILY:"+family.name());}
    String ii=ResearchIntentLedgerR952.put(db,"MODERN_FAMILY_FOUNDATION",p.ast.canonical,"UNTRAINED_NO_FUTURE","INDEPENDENT_DEVELOPMENT_AND_FUTURE",family.name(),1,sourceIssue);
    try(Cursor c=db.rawQuery("SELECT ast_hash,ast,action_id,state FROM "+CREATION+" WHERE family=? AND variant=?",new String[]{family.name(),Integer.toString(variant)})){if(c.moveToFirst()){need(p.ast.structuralHash.equals(c.getString(0))&&p.ast.canonical.equals(c.getString(1))&&action.equals(c.getString(2))&&c.getString(3).equals("PROPOSED"),"FAMILY_PROPOSAL_REPLAY");return ii;}}
+   if(p.teacher!=null && p.teacher.lesson!=null)
+    p.teacher.insert(db,action,candidate,p.ast,System.currentTimeMillis());
    db.execSQL("INSERT INTO research_finding_v2(finding_id,game_code,candidate_version,source_issue,episode_start_issue,problem_type,severity,evidence_hash,evidence_json,hypothesis,falsification_test,state,created_at,updated_at)VALUES(?,'PK10',?,?,?,'NEW_FAMILY_FOUNDATION','P2',?,?,?,'DEVELOPMENT_AND_PROSPECTIVE_FUTURE','PLANNED',?,?)",new Object[]{finding,candidate,sourceIssue,sourceIssue,evidence,p.ast.canonical,"Pre-registered family feature structure may improve independent performance",System.currentTimeMillis(),System.currentTimeMillis()});
-   db.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,proposal_json,evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)VALUES(?,?,'NEW_FAMILY','CREATE',?,?,0,'[]',?,360,'','PROPOSED')",new Object[]{action,finding,StrictCanonicalJson.write(fields("family",family.name())),evidence,V51ChecksumEngine.sha256("CP12_FAMILY_EXPERIMENT|"+evidence)});
+   db.execSQL("INSERT INTO research_action_v2(action_id,finding_id,action_type,operator,proposal_json,evidence_hash,seed,parent_hashes_json,protocol_hash,planned_endpoint,alpha_identity,state)VALUES(?,?,'NEW_FAMILY','CREATE',?,?,0,'[]',?,360,'','PROPOSED')",new Object[]{action,finding,TeacherTapeR24.description(p.teacher,family.name()),evidence,V51ChecksumEngine.sha256("CP12_FAMILY_EXPERIMENT|"+evidence)});
    String boundary=TargetIssueResolver.next(sourceIssue).targetIssue;db.execSQL("INSERT INTO research_action_input_boundary_cp12 VALUES(?,?,?,?,?,?)",new Object[]{action,sourceIssue,boundary,evidence,V51ChecksumEngine.sha256("CP12_ACTION_BOUNDARY|"+action+'|'+sourceIssue+'|'+boundary+'|'+evidence),System.currentTimeMillis()});
    db.execSQL("INSERT INTO "+CREATION+" VALUES(?,?,?,?,?,?,?,?, 'PROPOSED','',?,?)",new Object[]{family.name(),p.sourceHash,variant,p.ast.structuralHash,p.ast.canonical,action,candidate,sourceIssue,System.currentTimeMillis(),System.currentTimeMillis()});proposedNow[0]=true;return ii;
   });
   if(intent==null)return "FAMILY_YIELD_TIME_BUDGET";
+  if(proposedNow[0] && p.teacher!=null && p.teacher.lesson!=null) {
+   // Reopen from retained, committed originals on the next IMPORT before TRAIN.
+   return "FAMILY_PROPOSAL_READY";
+  }
   // The immutable proposal is a real checkpoint. Do not begin expensive input IO
   // when proposal construction already consumed this callback; resume next turn.
   if(proposedNow[0]&&System.nanoTime()+250_000_000L>=deadlineNs)return "FAMILY_PROPOSAL_READY";

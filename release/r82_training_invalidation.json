@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a8866b3d7c80ee51cc5194d8e0beebbbf74817804ecd749aa67c3d7ebcf39a01",
+      "after_sha256": "ded8ff0ecc1cd33a0cb51927a8f7c6818698c50e2e18ca3dd678da34f667610c",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
       "reviewer": "Codex REV24"
     },
     {
@@ -735,11 +735,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7b3894f91e3f7e6b7b2d90b4773280ceb02275ea6be8e7fa3de3fd8d88b69f49",
+      "after_sha256": "992ff0e858adceb28b492e57338a95bedbbf8b325ad8db2227b2bb1479062d6b",
       "before_role": "NUMERIC",
       "before_sha256": "08146210d792da914bf2431ae2277cd265dffb12df7a0d98285dd433b985db11",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenCandidateAdapterR958.java",
-      "rationale": "REV24 W06 Bound retry parsing to the exact CP8 inputs and enforce a second source and atom identity check in the original freeze transaction",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
       "reviewer": "Codex REV24"
     },
     {
@@ -2661,11 +2661,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bead6ffcd6b91808476cf3ee9c985d2dc3ff1314ad3c272148e042386761d042",
+      "after_sha256": "fb4dc4cc3e7aab29f308dc6a1ebb6580679203aecc42296a041bd6e5357110af",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/CreationLedgerR24.java",
-      "rationale": "REV24 W07 Pair matrix and nonlinear controls at one cutoff and redirect terminal or constant learners through the original trainer",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
       "reviewer": "Codex REV24"
     },
     {
@@ -2805,6 +2805,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "1e4eb75d8245d2a3ded57b466e1e71dc68a083485d08cac19491667daeb7ec1d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LegacyPrefixR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "00f22603a78ea8537de46252b3022ccdbda958daf2b232cda57f10e3b61db8fa",
       "before_role": "NUMERIC",
       "before_sha256": "98c3cf3225a3c1a08e2bf65fc3270b17708cc2cec280eb7c965b78d608b2b51d",
@@ -2895,11 +2904,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a19924ce782e4f6fc4e4db9ebce2415d669284ae64775db99c7fd2e951428cd",
+      "after_sha256": "4fe9a65cd7d8ea2fa40e0db49c8f41ac3aa096adce65dbdad53946fce42e7e20",
       "before_role": "NUMERIC",
       "before_sha256": "f03d3170a9a47e7bcb3fd3725f41ab5e1c1bd42f0fdaa354ba74b85ca6f1e2fe",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModernFamilyFactoryCP12.java",
-      "rationale": "REV24 W07 Admit unparented paired learners on clean imports and replay exact 541 boundaries without displacing existing cohorts or hiding damaged source inputs",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
       "reviewer": "Codex REV24"
     },
     {
@@ -3215,6 +3224,33 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TaskBirthR24.java",
       "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "da6db787802d381840640caea0799c1076307cf44b8908b88f27c5e27027a6b8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TeacherLessonR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4c6da51c4018e763862c9905cd823ca12fdcc9974b63fdc98a05a0d78b32e170",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TeacherSurfaceR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "034380d2db504c05b57f115d5ad96b09fb5df17ae6164d05b801203d25423bf0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TeacherTapeR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
       "reviewer": "Codex REV24"
     },
     {
@@ -7727,7 +7763,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "982bb53909516cc23161a0dcfb4b61fae78ee6c9ff220d232abdc3754cbdb871",
+  "current_controlled_roles_sha256": "341b488c0d2d0d2b6421e93527549511a7be0f4442e73022a67e5b4f8780509a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11677,11 +11713,35 @@
       "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/LegacyPrefixR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TeacherLessonR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TeacherSurfaceR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/TeacherTapeR24.java",
+      "rationale": "REV24 W07 Reopen bounded legacy prefixes and both evidence operators to select and replay a causal family factor",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fb9ca6bc8f969722be00c7aaa2aea81ff629f2dfcabe2bfe7ba523eaa339b921",
+  "reviewed_input_provenance_sha256": "d0c3a4ffbcca435fe02501f30fc71a74be8d9a504917916e52cbd90213c25310",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

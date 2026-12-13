@@ -733,6 +733,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.CreationLedgerR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.r952.RuleReactionR24.STEP,
                         com.ethk3.novaonepro.r952.RuleReactionR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.r952.TeacherTapeR24.STEP,
+                        com.ethk3.novaonepro.r952.TeacherTapeR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.r952.FactorStudyR24.STEP,
                         com.ethk3.novaonepro.r952.FactorStudyR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.strategyv2.TeacherLedgerR24.STEP,
@@ -850,6 +852,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.r952.CreationLedgerR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.r952.RuleReactionR24.STEP,
                         com.ethk3.novaonepro.r952.RuleReactionR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.r952.TeacherTapeR24.STEP,
+                        com.ethk3.novaonepro.r952.TeacherTapeR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.r952.FactorStudyR24.STEP,
                         com.ethk3.novaonepro.r952.FactorStudyR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.strategyv2.TeacherLedgerR24.STEP,

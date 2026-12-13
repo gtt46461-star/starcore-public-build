@@ -509,6 +509,17 @@ public final class FrozenCandidateAdapterR958 {
         }
         return prepareContextCP8(db,frozen,pit,frozenAt,new HashSet<String>(),new HashSet<String>(),0);
     }
+    /** Pure R958 readout shared by the owner and controlled training/predraw parity checks.
+     * It never publishes a candidate, a freeze, or an authorization. */
+    public static TypedAtomMoleculeGraphR930.Value evaluateOriginalAtomR24(AtomSpecCP4 spec,
+            AtomWindowCP4 window,AtomEvaluatorCP4.Binding bound,PITSnapshotContractR952 pit,long at){
+        long started=System.nanoTime();
+        AtomEvaluatorCP4.Result result=AtomEvaluatorCP4.evaluate(spec.mathSpec,window,bound,pit.history.size());
+        long elapsed=Math.max(1L,System.nanoTime()-started);
+        String source=V51ChecksumEngine.sha256("CP8_ATOM|"+pit.snapshotHash+'|'+spec.specHash+'|'+(bound==null?"":bound.payloadHash));
+        return new TypedAtomMoleculeGraphR930.Value(new double[]{result.value},
+                new boolean[]{result.present},pit.lastIssue,at,elapsed,source);
+    }
     private static FrozenGraphContextCP4 prepareContextCP8(SQLiteDatabase db,Frozen frozen,PITSnapshotContractR952 pit,long at,
             Set<String> ancestors,Set<String> visited,int depth) {
         if(depth>3||ancestors.contains(frozen.structure))throw new IllegalStateException("EXPERT_CYCLE_OR_DEPTH");
@@ -573,11 +584,7 @@ public final class FrozenCandidateAdapterR958 {
                     if(node.kind!=TypedAtomMoleculeGraphR930.NodeKind.ATOM||matrixNodeIds.contains(node.qualifiedId()))continue;
                     AtomSpecCP4 spec=program.specById(node.source);if(spec.requiresSummary)continue;AtomEvaluatorCP4.Binding bound=bindings.get(spec.atomId);
                     if(spec.requiresBinding&&inputsR80!=null){TypedAtomMoleculeGraphR930.Value value=inputsR80.atoms.get(node.qualifiedId());if(value==null)throw new IllegalStateException("BOUND_LIVE_NODE_MISSING");atomValues.put(node.qualifiedId(),value);continue;}
-                    long atomStartedR82=System.nanoTime();
-                    AtomEvaluatorCP4.Result result=AtomEvaluatorCP4.evaluate(spec.mathSpec,window,bound,pit.history.size());
-                    long atomElapsedR82=Math.max(1L,System.nanoTime()-atomStartedR82);
-                    String source=V51ChecksumEngine.sha256("CP8_ATOM|"+pit.snapshotHash+'|'+spec.specHash+'|'+(bound==null?"":bound.payloadHash));
-                    atomValues.put(node.qualifiedId(),new TypedAtomMoleculeGraphR930.Value(new double[]{result.value},new boolean[]{result.present},pit.lastIssue,at,atomElapsedR82,source));
+                    atomValues.put(node.qualifiedId(),evaluateOriginalAtomR24(spec,window,bound,pit,at));
                 }
             }
             ArrayList<FrozenGraphContextCP4.ExpertPrediction> experts=new ArrayList<FrozenGraphContextCP4.ExpertPrediction>();
