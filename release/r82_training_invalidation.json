@@ -492,11 +492,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c0c1a8512958e2042dff57c199f3be71262b46904f8fd2751d5eb7a1580b2944",
+      "after_sha256": "934ab3b1f23e3de36fea70c6815696af055ecbf15ffa31fbc68fb29a60f94f9c",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
       "reviewer": "Codex REV24"
     },
     {
@@ -1383,11 +1383,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fff1a2d762c85c0b69555b2cecc4b205c6fe178d8ad8ae539de40e8b30c6b98d",
+      "after_sha256": "953fd655b03cdef6a720011c5abeae938c32129251710ed18c9f076284226bca",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
       "reviewer": "Codex REV24"
     },
     {
@@ -1644,11 +1644,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7b753a569c9f13c98763b89a9f44d7284ba08a49989bae53e44fff242bc8e401",
+      "after_sha256": "631480206eecdc0361c11207110b42ae434325da95e90358eefe708a5de6c2fe",
       "before_role": "NUMERIC",
       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
-      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
       "reviewer": "Codex REV24"
     },
     {
@@ -2634,11 +2634,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "983e5d7e8fffc6fc83cfd1c2d01115883c721aef64946641cab0ae2170ba0ffe",
+      "after_sha256": "0afad34b6b65dee0b847ee3ad447711c460c74d7dfa401ba7178b6bbfeb188a8",
       "before_role": "NUMERIC",
       "before_sha256": "2039ae9ad690a31fa851c80e816c1951b64f04988afb2d96a48cf9de7a6d0114",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/BoundAtomLifecycleR80.java",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
       "reviewer": "Codex REV24"
     },
     {
@@ -3039,11 +3039,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94285618e499499f3e178082d67c3ea23b861a050f5b80b1c6099b5cf7c95228",
+      "after_sha256": "27b4bc36de792890f48f64bf3eb9c37b243ef0030da87db3d51481e4ed3359dc",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
       "reviewer": "Codex REV24"
     },
     {
@@ -3099,6 +3099,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchVisualExtrasR82.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a3d8247ce035d20c2dbe04ce07bc0bf230b0d2e1bfaf9365647d5a0a1ea2db27",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResultOriginR24.java",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3273,11 +3282,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ff00d3a714a1648e643e41296bd556be14e85edb2a9535ebc47efa82bf0839f1",
+      "after_sha256": "ed15bcf480d58391383bba3bb9348be8bd733e0cd8f0ddafbdc02638da040a5a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingEvidenceR24.java",
-      "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
       "reviewer": "Codex REV24"
     },
     {
@@ -7808,7 +7817,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3d04f87c2bf683080b7ed8f042c4b8548099d981d4106a2329d13e696e18a79e",
+  "current_controlled_roles_sha256": "99ab1b060f110dd227a4b555a05992056387d2f86f12f5fcb3a3571d18c8dac2",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11806,11 +11815,17 @@
       "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResultOriginR24.java",
+      "rationale": "REV24 W07 Resolve bound cohorts before dispatching legacy and current result wires and fence all original comparisons",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7c459b0a88982eac768acbf7e8611734082814684a55441a34f0dadb53389f49",
+  "reviewed_input_provenance_sha256": "89de532a369ef97c5b182ca4ff3e6b9e9f1f6ca13a42f93bb5d7634ddc255eec",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

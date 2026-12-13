@@ -568,7 +568,8 @@ public final class ResearchDirectorR952 {
             if(!c.moveToFirst()||!"PROPOSED".equals(c.getString(0))||!child.expectedActionEvidenceHash.equals(c.getString(1))
                     ||!parents.equals(c.getString(2))||"HOLD".equals(c.getString(3)))throw new IllegalStateException("REGISTER_ACTION_CAS");
             if("CROSSOVER".equals(c.getString(3)))CrossTrialR24.verify(db,child.actionId,p.inputHash,p.ast.structuralHash,null);
-            if("NEW_FAMILY".equals(c.getString(3))||c.getString(4).contains("\"family_selection_r24\""))
+            if(("NEW_FAMILY".equals(c.getString(3))||c.getString(4).contains("\"family_selection_r24\""))
+                    &&!ResultOriginR24.pendingBound(db,child,p.ast,c.getString(4)))
                 FamilyHistoryR24.requireAction(db,child.actionId,c.getString(4));
         }
         try(Cursor c=db.rawQuery("SELECT candidate_id,ast,structural_hash FROM r952_candidate WHERE structural_hash=?",new String[]{p.ast.structuralHash})){

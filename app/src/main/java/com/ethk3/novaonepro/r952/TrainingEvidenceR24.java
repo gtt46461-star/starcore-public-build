@@ -152,6 +152,10 @@ public final class TrainingEvidenceR24 {
         out.put("scope","DEVELOPMENT_ONLY");out.put("abi","R24_FIT_1");
         DevelopmentScreenR24.report(db,out);
         CreationLedgerR24.report(db,out);
+        try(Cursor r=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{ResultOriginR24.TABLE})){
+            if(r.moveToFirst())out.put("resultSourceIncidents",rows(db,"SELECT action_id,original,reason,first_at,retry_at,attempts "
+                    +"FROM "+ResultOriginR24.TABLE+" ORDER BY retry_at DESC,action_id LIMIT 20"));
+        }
         familyControl(db,out);
         WindowAdmissionR24.report(db,out);
         out.put("fit",rows(db,"SELECT t.role,t.kind,count(*) AS versions,sum(t.train_n) AS fitted_rows,"

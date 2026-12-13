@@ -7361,6 +7361,7 @@ public final class DbHelper extends SQLiteOpenHelper {
         com.ethk3.novaonepro.r952.RollingReviewR24.install(db);
         com.ethk3.novaonepro.r952.RuleStreamR24.install(db);
         FeedbackCursorR24.install(db);
+        com.ethk3.novaonepro.r952.ResultOriginR24.install(db);
         LeaseClockR24.install(db);
         LegacyAgendaR24.install(db);
         db.execSQL("UPDATE " + TABLE_DRAWS + " SET first_seen_at=CASE WHEN fetch_time>0 THEN fetch_time WHEN open_time>0 THEN open_time ELSE ? END WHERE first_seen_at<=0",
