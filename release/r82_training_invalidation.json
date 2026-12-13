@@ -375,11 +375,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e9320976d21064e8ec9cfebcadac4641698f280015486af1e66c735f64ad24af",
+      "after_sha256": "5cd39f7ace2fca6dddc166d2bc1daef823ed66400cc7adad44195eab111ad882",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Preserve all family and epoch records and both ends of the full skill curve with hashed pages",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
       "reviewer": "Codex REV24"
     },
     {
@@ -867,6 +867,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FtrlWriteTraceR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f807535b69b23c2fa6ecacaff30771821311a574753ee688ac624e9eafc8f236",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/GenerationDialogR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4208,6 +4217,15 @@
       "reviewer": "Codex SU1 source integration"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "a2022029b98ba08566ae56003a0ac51ffd6155abbea75d01dd3bba63e1b0c6c9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityBookR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "d524a5b88139d7de73dd5480ce88b7276445cc75c4b49bdf889044d23ed08614",
       "before_role": "",
@@ -4269,6 +4287,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityServiceR26.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "5574f8a756fbbb94c294a06663717f0eff99c83ed1a76211a8e90a86a9153942",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityStagesR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4335,11 +4362,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5804c19bef543fa80f8321155d5a98261c93f567c847ccf348081215442fc4c5",
+      "after_sha256": "e6c3755cd384f2dfd09d1895fb08e23e27c8ca6c5aed2de12b8152a1d247fea2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
       "reviewer": "Codex REV24"
     },
     {
@@ -5514,11 +5541,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf675e4fa35a814eaeba1422d84d035a22ede456a31aa57505db543644e1c9f9",
+      "after_sha256": "398a99550041fcc21dece0aa7db439688a5653b5a7f7319c15ec9b618e3d70ed",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationEvidenceR24.java",
-      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c8a69c07c37d6012504ac62dc8c7cd668127e023ee1d975be083cd6647faae0d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationWindowR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
       "reviewer": "Codex REV24"
     },
     {
@@ -7359,11 +7395,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a602e33a526517ccf11a2ddbf45ed0b79a5db5f7ea91fba70607a90564abad0",
+      "after_sha256": "a33a2886ad458c31a53f55f0ec65b8f132541161b382be5e58b42cb58e34b8cf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportChartsR30.java",
-      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
       "reviewer": "Codex REV24"
     },
     {
@@ -7449,11 +7485,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fd01f7cc09957838e99a3f944a4113fbe6fdf43b71fd229339072ed8d607dffc",
+      "after_sha256": "303b1f9550407a9994886c1f6f3b76747e0c255d85989c0b02116f7bfa30f8ce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
       "reviewer": "Codex REV24"
     },
     {
@@ -8978,7 +9014,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "e8239a6983c9113a8d318eccc786a326379ee1035140d06e00cf0cfdbd694d57",
+  "current_controlled_roles_sha256": "5fc3527c505119ef60b44a0ffce807a5ee8f3d9d5a3dad1e8e0a0e3b3ed9e935",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13678,11 +13714,35 @@
       "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/GenerationDialogR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityBookR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityStagesR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationWindowR24.java",
+      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "69a55705ebfe560354a9ed8f6633b97d14ad1dc8bd744f910e5d97f9af886b0a",
+  "reviewed_input_provenance_sha256": "e1f829f70862a0d2e27c9a400512980b35030c0b2b0f0b799346663ebe0f8136",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

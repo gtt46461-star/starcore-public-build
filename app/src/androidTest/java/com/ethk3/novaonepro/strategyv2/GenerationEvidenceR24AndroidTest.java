@@ -32,12 +32,21 @@ public final class GenerationEvidenceR24AndroidTest {
                 "VALUES(?,?,?,1,0,0,0,1,0,?,0,?,1,11)",new Object[]{number,loop,dataset,policy,"{\"counters\":{}}"});
     }
     static FrozenConfirmationR30.Task record(SQLiteDatabase db,int n,boolean verified,double paired,boolean repeat)throws Exception{
+        return record(db,n,verified,paired,repeat,false);
+    }
+    static Map<String,Object> score(int hits){
+        return map("split",SplitR27.HOLDOUT,"nSched",16L,"nAct",8L,"hits",(long)hits,"skippedGap",1L,"hitRate",hits/8d);
+    }
+    static FrozenConfirmationR30.Task record(SQLiteDatabase db,int n,boolean verified,double paired,boolean repeat,boolean arms)throws Exception{
+        Map<String,Object> shuffled=policy(3),random=policy(4);
+        shuffled.put("kind","NULL");random.put("kind","I00");
         FrozenConfirmationR30.Task task=FrozenConfirmationR30.Task.parse(JsonR27.write(map("dataset","data","sourceCommit","fixture",
                 "generation",(long)n,"block",5L+n,"from",16L,"to",32L,"frozenAt",12L,"nullRequired",false,
-                "champion",policy(1),"previous",policy(2))));
+                "champion",policy(1),"previous",policy(2),"null",arms?shuffled:null,"i00",arms?random:null)));
         FrozenConfirmationR30.Result report=new FrozenConfirmationR30.Result(map("taskKey",task.key,"datasetHash",task.datasetHash,
                 "confirmationOutsideEvolution",true,"holdoutBlock",task.block,"frozenAt",task.frozenAt,
-                "pairedLcbVsPrevious",paired,"verified",verified,"status","COMPLETED"));
+                "pairedLcbVsPrevious",paired,"verified",verified,"status","COMPLETED",
+                "championHoldout",arms?score(4):null,"nullHoldout",arms?score(2):null,"i00Holdout",arms?score(1):null));
         generation(db,n,RuntimeR27.LOOP,task.datasetHash,task.champion.policyHash);
         db.execSQL("INSERT INTO r30_frozen_confirm(task_key,policy_hash,dataset_hash,block_id,generation,packet_json,created_at) VALUES(?,?,?,?,?,?,?)",
                 new Object[]{task.key,task.champion.policyHash,task.datasetHash,task.block,n,task.json(),12});
@@ -54,6 +63,39 @@ public final class GenerationEvidenceR24AndroidTest {
         return task;
     }
 
+    @Test public void exactCurvesSuccessionAndHistoricalPages()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            schema(db);
+            FrozenConfirmationR30.Task t=record(db,4,true,.01,true,true);
+            generation(db,7,"MAIN","old","before");
+            for(int i=6;i<=11;i++)generation(db,i,RuntimeR27.LOOP,"data","empty");
+            Map<?,?> curves=ChartCacheR27.generationHoldout(db);
+            List<?> points=(List<?>)curves.get("points");
+            assertEquals(8,points.size());
+            Map<?,?> first=(Map<?,?>)points.get(0);
+            assertEquals(first.toString(),.5,first.get("value"));assertEquals(.25,first.get("open"));
+            assertEquals(.125,first.get("expected"));
+            assertNull(((Map<?,?>)points.get(1)).get("value"));
+            Map<?,?> events=ChartCacheR27.evolutionEvents(db);
+            assertEquals("LINES",events.get("kind"));
+            List<?> line=(List<?>)events.get("points");
+            assertEquals(1L,((List<?>)((Map<?,?>)line.get(0)).get("stack")).get(6));
+            assertEquals(0L,((List<?>)((Map<?,?>)line.get(1)).get("stack")).get(6));
+            GenerationWindowR24.Page page=GenerationWindowR24.page(db,false,"",0,null,null);
+            assertEquals(2,page.count);
+            String body=GenerationWindowR24.page(db,false,"",1,page.anchor,null).body;
+            assertTrue(body,body.contains(t.key)&&body.contains("复用 G4")&&body.contains("命中 4 / 8"));
+            assertFalse(body.contains("before"));
+            assertTrue(GenerationWindowR24.page(db,true,"G7",0,null,null).body.contains("before"));
+            assertTrue(GenerationWindowR24.page(db,false,t.champion.policyHash,0,null,null).body.contains(t.key));
+            generation(db,12,RuntimeR27.LOOP,"next","new");
+            assertThrows(IllegalStateException.class,()->GenerationWindowR24.page(db,false,"",1,page.anchor,null));
+            assertEquals(1,((List<?>)ChartCacheR27.generationHoldout(db).get("points")).size());
+            db.execSQL("UPDATE r27_generation SET null_champion_holdout_hr=0.75 WHERE generation=4");
+            body=GenerationWindowR24.page(db,false,"G4",0,null,null).body;
+            assertTrue(body,body.contains("原件冲突")&&body.contains("SCORE_GAPS_1"));
+        }
+    }
     static ReportR27.R30Input report(SQLiteDatabase db){
         ReportSnapshotR30.Query q=new ReportSnapshotR30.Query(ReportSnapshotR30.metadata(db),new ArrayList<>());
         ReportSnapshotR30.rowsets(q);

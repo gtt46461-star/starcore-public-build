@@ -15,7 +15,7 @@ import java.util.*;
 public final class ReportSnapshotR30 {
     private ReportSnapshotR30() {}
     static final String READ_CLOCK="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER)";
-    static final String[] TABLES={TeacherLedgerR24.SOURCE,TeacherLedgerR24.BIND,TeacherLedgerR24.UPDATE,
+    static final String[] TABLES={"r24_atom_input","r27_atomnet_epoch",TeacherLedgerR24.SOURCE,TeacherLedgerR24.BIND,TeacherLedgerR24.UPDATE,
             TeacherLedgerR24.USE,"r26_checkpoint_receipt","r24_post_retry","research_action_v2","r33_research_input_head","r33_research_applied","r335_s5_refit_original","r335_checkpoint_recovery","r335_checkpoint_recovery_cursor","r335_fault_original","r335_fault_archive_work","r26_candidate","r26_consumption","r26_expert_audit","r26_expert_experiment","r31_startup_checkpoint_source","r31_startup_checkpoint_receipt","r31_gap_reference_batch","r31_gap_reference_item","r31_gap_reference_permit","r31_gap_reference_original","r31_mainline_freeze","r31_keep_row_retirement","r31_gc_checkpoint_scratch","r31_keep_cutover","r31_keep_retire_permit","r31_keep_mismatch_original","r31_keep_mismatch_permit","r31_gc_publication","r31_keep_checkpoint","r31_keep_original","r31_gc_artifact","r31_gc_edge","r31_gc_pin","r31_gc_receipt","r31_gc_status","r31_hypothesis_registry","r31_hypothesis_binding","r31_hypothesis_select","r31_hypothesis_outcome","r31_hypothesis_quota","r31_atomnet_publication","r30_atomnet_forecast","r31_history_import_run","r31_history_import_row","r31_atom_score_visible","r31_molecule_visible","r31_atom_contribution_visible","r31_atom_result_run","r31_atom_result_chunk","r31_atom_result_active","r31_feedback_event","r31_feedback_receipt","r31_frozen_feedback_effect","r31_fetch_timing","r31_commit_receipt","r31_task_lease","r31_recovery_clock","r31_runtime_fault","r31_task_control","r31_task_observation","r31_telemetry_counter","r29_gate_v2","r29_qual_calendar","r30r1_task_progress","r30r1_analysis_run","r30r1_research_measure","r30r1_proposal","r30r1_consume","r30r1_chart_cache","trades","r952_research_outbox","r30_research_chart_frame","draws","r27_history_import","r26_task","r26_progress","r26_work_total","r26_capability","r26_capability_source","r26_live_model","r26_evolution","r26_cohort","r26_certificate_revocation","r27_policy","r27_lineage","r30_behavior_dup","r27_generation","r27_evolution_cursor","r27_replay_dataset","r27_replay_score","r27_live_shadow","r27_live_frozen","r27_eprocess","r27_certificate","r27_calibration","r27_atom_score","r27_molecule","r27_expert_proposal","r27_ablation","r27_chart_cache","r27_legacy_export","r27_opportunity","r27_semantic_fingerprint","r27_abi_continuity","r29_qual_receipt","r29_qual_conflict","r29_qual_cursor","r29_qual_rebuild","r29_pending_draw","r29_model_checkpoint","r30_frozen_confirm","r30_confirm_read","r30_writer_hold","r30_issue_timeline","r30_pit_violation","r30_atom_contribution","r30_model_artifact","r30_model_surface","r30_model_call","r30_decision_explain","r30_decision_mismatch","r30_certificate_revocation_event","r30_revoked_policy","r30_revoked_certificate","r30_live_source_revision","research_matrix_snapshot_r930","su2_matrix_snapshot","su2_live_decision","su2_certificate","su2_mainline_choice","su2_storage_budget","su2_track_block","su2_diag_snapshot","su2_diag_state","su1_model_ablation","r30_retention_archive_index","r30_retention_run","r30_retention_file_action"};
     static final class Table {
         final String name;final LinkedHashMap<String,String> columns=new LinkedHashMap<>();final List<String> pk=new ArrayList<>();boolean withoutRowid,view;
@@ -92,7 +92,7 @@ public final class ReportSnapshotR30 {
             GenerationEvidenceR24.scope(facts,values.get("data:evolution"));
             Object encodedCensus=values.get("modelConsumptionCensus");facts.put("modelConsumptionCensusSha256",encodedCensus instanceof String&&!"OVERSIZE".equals(encodedCensus)?HashingSU1.text((String)encodedCensus):null);long inlineBytes=0;for(Cell cell:q.cells)if(cell.fields!=null&&values.get(cell.key) instanceof String)inlineBytes+=((String)values.get(cell.key)).getBytes(StandardCharsets.UTF_8).length;watermark.put("inlineRowsetEncodedBytes",inlineBytes);watermark.put("modelCensusEncodedBytes",encodedCensus instanceof String?((String)encodedCensus).getBytes(StandardCharsets.UTF_8).length:null);
 
-            List<Object> matrixIndexes=new ArrayList<>();for(MatrixRegistryR30.Definition def:MatrixRegistryR30.all())if(def.namespace.equals("R930")){Map<String,Object> index=new LinkedHashMap<>();index.put("kind",def.kind);index.put("retainedCount",values.get("matrixCount:"+def.id));index.put("sourceTable",def.table);index.put("latestOriginalHash",values.get("matrixHash:"+def.id));index.put("latestIssue",values.get("matrixIssue:"+def.id));matrixIndexes.add(index);}data.put("matrixObjectIndex",matrixIndexes);
+            matrixObjectsR24(data,values);
             List<Object> rowsetIndexes=new ArrayList<>();for(Cell cell:q.cells)if(cell.fields!=null){String key=cell.key.substring(5);Map<String,Object> index=new LinkedHashMap<>();Object total=values.get("total:"+key);int shown=data.get(key) instanceof List?((List<?>)data.get(key)).size():0;index.put("key",key);index.put("sourceTable",cell.table);index.put("total",total);index.put("shown",shown);index.put("omitted",total instanceof Number?Math.max(0,((Number)total).longValue()-shown):null);index.put("fullOriginal","snapshot.db / catalog/"+cell.table);Object encoded=values.get(cell.key);boolean byteLimited=(encoded instanceof String&&((String)encoded).startsWith("CUT_V1:\n"))||(cell.inlineEncodedByteBudget>=0&&cell.inlineEncodedByteBudget<8&&total instanceof Number&&((Number)total).longValue()>0);index.put("inlineByteBudgetExceeded",byteLimited);index.put("omissionReason",byteLimited?"DISPLAY_BYTE_BUDGET_COMPLETE_ROWS_ONLY_FULL_ORIGINAL_RETAINED":null);index.put("inlineCellsMayBeReferenceOnly",true);index.put("displayIsFullDenominator",!byteLimited&&total instanceof Number&&((Number)total).longValue()==shown);rowsetIndexes.add(index);}data.put("rowsetIndexes",rowsetIndexes);
             Map<String,Object> marks=new LinkedHashMap<>();for(String name:TABLES){Table t=tables.get(name);Map<String,Object> mark=new LinkedHashMap<>();mark.put("available",t!=null);mark.put("rows",values.get("count:"+name));mark.put("maxRowid",values.get("rowid:"+name));mark.put("withoutRowid",t==null?null:t.withoutRowid);mark.put("objectType",t==null?null:t.view?"view":"table");if(t!=null&&t.view)mark.put("rowidReason","VIEW_HAS_NO_STABLE_ROWID");
                 if(t!=null&&t.withoutRowid){Map<String,Object> keys=new LinkedHashMap<>();for(String key:t.pk)keys.put(key,values.get("pk:"+name+":"+key));mark.put("maxPrimaryKeyByColumn",keys);mark.put("rowidReason","WITHOUT_ROWID_NOT_APPLICABLE");}marks.put(name,mark);}
@@ -209,7 +209,7 @@ public final class ReportSnapshotR30 {
         finally{if(own)db.endTransaction();}
         return new ReportR27.R30Input(facts,watermark,data,errors);
     }
-    private static Map<String,Object> lifecycleReadR31(java.util.function.Supplier<Map<String,Object>> reader,boolean pinned){
+    static Map<String,Object> lifecycleReadR31(java.util.function.Supplier<Map<String,Object>> reader,boolean pinned){
         Map<String,Object> receipt=new LinkedHashMap<>();receipt.put("readOnly",true);
         receipt.put("sourceScope",pinned?"PINNED_READ_ONLY_TRANSACTION":"SEPARATE_LIFECYCLE_READS_AFTER_FACT_WATERMARK");
         receipt.put("readStartedAt",System.currentTimeMillis());
@@ -300,6 +300,27 @@ public final class ReportSnapshotR30 {
         }catch(android.os.OperationCanceledException cancelled){throw cancelled;}catch(RuntimeException error){errors.add(error.getClass().getSimpleName()+":"+error.getMessage());}
         return new ReportR27.R30Input(facts,watermark,data,errors);
     }
+    static void atomCountersR24(Query q){
+        q.count("atomInputsR24","r24_atom_input");q.count("atomEpochsR24","r27_atomnet_epoch");
+        // R31-B06-C03: published and actually consumed AtomNet models are counted separately; NULL when unavailable.
+        boolean atomPub=q.has("r31_atomnet_publication","status","model_hash"),atomUse=q.has("r30_atomnet_forecast","model_hash");
+        q.add("atomnetPublishedModels",atomPub?"(SELECT count(DISTINCT model_hash) FROM r31_atomnet_publication WHERE status='PUBLISHED' AND model_hash IS NOT NULL)":"NULL",true);
+        q.add("atomnetConsumedModels",atomUse?"(SELECT count(DISTINCT model_hash) FROM r30_atomnet_forecast)":"NULL",true);
+        q.add("atomnetConsumedPublishedModels",atomPub&&atomUse?"(SELECT count(DISTINCT f.model_hash) FROM r30_atomnet_forecast f WHERE EXISTS(SELECT 1 FROM r31_atomnet_publication p WHERE p.status='PUBLISHED' AND p.model_hash=f.model_hash))":"NULL",true);
+    }
+    static void matrixCountersR24(Query q){
+        for(MatrixRegistryR30.Definition def:MatrixRegistryR30.all())if(def.namespace.equals("R930")){
+            String kind=q.has(def.table,"matrix_kind")?"matrix_kind":q.has(def.table,"kind")?"kind":null;
+            String where=kind==null?null:id(kind)+"='"+def.kind+"'",order=q.has(def.table,"frozen_at")?" ORDER BY frozen_at DESC":"";
+            CapabilityStagesR24.capture(q,def);
+            q.add("matrixCount:"+def.id,where==null?"NULL":"(SELECT count(*) FROM "+id(def.table)+" WHERE "+where+")",true);
+            q.add("matrixHash:"+def.id,where==null||!q.has(def.table,"matrix_hash")?"NULL":"(SELECT matrix_hash FROM "+id(def.table)+" WHERE "+where+order+" LIMIT 1)",false);
+            q.add("matrixIssue:"+def.id,where==null||!q.has(def.table,"target_issue")?"NULL":"(SELECT target_issue FROM "+id(def.table)+" WHERE "+where+order+" LIMIT 1)",false);
+        }
+    }
+    static void matrixObjectsR24(Map<String,Object> data,Map<String,Object> values){
+            List<Object> matrixIndexes=new ArrayList<>();for(MatrixRegistryR30.Definition def:MatrixRegistryR30.all())if(def.namespace.equals("R930")){Map<String,Object> index=new LinkedHashMap<>();index.put("kind",def.kind);index.put("inputRefsR24",values.get("matrixInputs:"+def.id));index.put("typedRunsR24",values.get("matrixTyped:"+def.id));index.put("retainedCount",values.get("matrixCount:"+def.id));index.put("sourceTable",def.table);index.put("latestOriginalHash",values.get("matrixHash:"+def.id));index.put("latestIssue",values.get("matrixIssue:"+def.id));matrixIndexes.add(index);}data.put("matrixObjectIndex",matrixIndexes);
+    }
     static void metrics(Query q,long at,SQLiteDatabase db){
         boolean census=q.has("r30_model_call","status","policy_hash","target_ordinal","position","required_count","model_hash","probability_hash","frozen_at","reason")&&q.has("r27_live_shadow","policy_hash","spec_json")&&q.has("r27_live_frozen","policy_hash","target_ordinal","status","frozen_at")&&q.has("r30_model_artifact","model_hash","feature_abi")&&q.has("r30_model_surface","target_ordinal","position","model_hash","probability_hash");
         q.add("modelConsumptionCensus",census?ModelConsumptionCensusR30R1.packedSql():"NULL",false);
@@ -308,11 +329,7 @@ public final class ReportSnapshotR30 {
             if(count[0].equals("decisionMismatches"))q.add(count[0],q.has("r30_decision_mismatch","issue","decision_key","direction")?"("+KeepMismatchReferenceR31.countSql(db,null)+")":"NULL",true);
             else q.count(count[0],count[1]);
         }
-        // R31-B06-C03: published and actually consumed AtomNet models are counted separately; NULL when unavailable.
-        boolean atomPub=q.has("r31_atomnet_publication","status","model_hash"),atomUse=q.has("r30_atomnet_forecast","model_hash");
-        q.add("atomnetPublishedModels",atomPub?"(SELECT count(DISTINCT model_hash) FROM r31_atomnet_publication WHERE status='PUBLISHED' AND model_hash IS NOT NULL)":"NULL",true);
-        q.add("atomnetConsumedModels",atomUse?"(SELECT count(DISTINCT model_hash) FROM r30_atomnet_forecast)":"NULL",true);
-        q.add("atomnetConsumedPublishedModels",atomPub&&atomUse?"(SELECT count(DISTINCT f.model_hash) FROM r30_atomnet_forecast f WHERE EXISTS(SELECT 1 FROM r31_atomnet_publication p WHERE p.status='PUBLISHED' AND p.model_hash=f.model_hash))":"NULL",true);
+        atomCountersR24(q);
         historyImportMetricsR31(q);
         q.add("timelineEvents",q.has("r27_chart_cache","panel_id","key")?"(SELECT count(*) FROM r27_chart_cache WHERE panel_id IN ('"+IssueTimelineR30.EVENT_RAW_PANEL+"','"+IssueTimelineR30.EVENT_DRAW_PANEL+"','"+IssueTimelineR30.EVENT_PRED_PANEL+"'))":"NULL",true);
         qualificationMetricsR31(q);
@@ -324,13 +341,7 @@ public final class ReportSnapshotR30 {
         q.add("unsafeDecisionMismatches",q.has("r30_decision_mismatch","issue","decision_key","direction")?"("+KeepMismatchReferenceR31.countSql(db,"ORIGINAL_MORE_PERMISSIVE")+")":"NULL",true);
         q.add("realRows",q.has("trades","is_realtime_real")?"(SELECT count(*) FROM trades WHERE is_realtime_real=1)":"NULL",true);
         q.add("duplicateRealIssues",q.has("trades","is_realtime_real","target_issue")?"(SELECT count(*) FROM (SELECT target_issue FROM trades WHERE is_realtime_real=1 GROUP BY target_issue HAVING count(*)>1))":"NULL",true);
-        for(MatrixRegistryR30.Definition def:MatrixRegistryR30.all())if(def.namespace.equals("R930")){
-            String kind=q.has(def.table,"matrix_kind")?"matrix_kind":q.has(def.table,"kind")?"kind":null;
-            String where=kind==null?null:id(kind)+"='"+def.kind+"'",order=q.has(def.table,"frozen_at")?" ORDER BY frozen_at DESC":"";
-            q.add("matrixCount:"+def.id,where==null?"NULL":"(SELECT count(*) FROM "+id(def.table)+" WHERE "+where+")",true);
-            q.add("matrixHash:"+def.id,where==null||!q.has(def.table,"matrix_hash")?"NULL":"(SELECT matrix_hash FROM "+id(def.table)+" WHERE "+where+order+" LIMIT 1)",false);
-            q.add("matrixIssue:"+def.id,where==null||!q.has(def.table,"target_issue")?"NULL":"(SELECT target_issue FROM "+id(def.table)+" WHERE "+where+order+" LIMIT 1)",false);
-        }
+        matrixCountersR24(q);
     }
     static void rowsets(Query q){
         TeacherReportR24.register(q);

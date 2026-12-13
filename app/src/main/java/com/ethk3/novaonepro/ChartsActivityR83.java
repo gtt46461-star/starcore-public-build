@@ -41,9 +41,39 @@ public final class ChartsActivityR83 extends Activity {
     private final java.util.concurrent.atomic.AtomicBoolean historyImportCancelledR31 = new java.util.concurrent.atomic.AtomicBoolean();
     private volatile Thread historyImportThreadR31;
     private CancellationSignal pending;
+    private GenerationDialogR24 history;
+    private android.app.AlertDialog coverage;
     private long generation;
     private ChartVisitsR24.Page observations;
     private final int ink = Color.rgb(229, 239, 250), muted = Color.rgb(165, 184, 205);
+
+    private void openCoverageR24(){
+        if(coverage!=null)coverage.dismiss();
+        CancellationSignal signal=new CancellationSignal();
+        TextView body=text("正在核对留存记录和子代采用回执…",14,ink);
+        body.setTextIsSelectable(true);
+        body.setLineSpacing(dp(4),1);
+        body.setPadding(dp(16),dp(12),dp(16),dp(18));
+        ScrollView scroll=new ScrollView(this);
+        scroll.setBackgroundColor(Color.rgb(19,34,53));
+        scroll.addView(body);
+        coverage=new android.app.AlertDialog.Builder(this).setTitle("运行记录 · 按需只读查询")
+                .setView(scroll).setPositiveButton("关闭",null).create();
+        coverage.setOnDismissListener(d->signal.cancel());coverage.show();
+        java.io.File source=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
+        worker.submit(()->{
+            try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),source,signal);
+                android.database.sqlite.SQLiteDatabase db=android.database.sqlite.SQLiteDatabase.openDatabase(
+                    source.getAbsolutePath(),null,android.database.sqlite.SQLiteDatabase.OPEN_READONLY)){
+                String results=ChartPageReadR34.read(signal,ui,15000,
+                        local->com.ethk3.novaonepro.strategyv2.CapabilityBookR24.read(db,local));
+                ui.post(()->{if(!signal.isCanceled())body.setText(results);});
+            }catch(Exception unavailable){
+                String reason="本次记录无法完整读取，请重新打开。"+unavailable.getClass().getSimpleName();
+                ui.post(()->{if(!signal.isCanceled())body.setText(reason);});
+            }
+        });
+    }
 
     private int dp(float n) {
         return Math.round(n * getResources().getDisplayMetrics().density);
@@ -108,6 +138,8 @@ public final class ChartsActivityR83 extends Activity {
     @Override
     protected void onStop() {
         generation++;
+        if(history!=null){history.close();history=null;}
+        if(coverage!=null){coverage.dismiss();coverage=null;}
         if(observations!=null)observations.retire();
         if (pending != null) pending.cancel();
         if (future != null) future.cancel(true);
@@ -213,6 +245,20 @@ public final class ChartsActivityR83 extends Activity {
             else if (!"status".equals(id)) card.addView(text("暂无可绘数据 · " + statusText(panel.status)
                     + "\n来源 " + panel.source + " · 来源更新后点刷新图表重读。", 12, muted));
             card.addView(text("怎么看：" + panel.note, 12, muted));
+            if("p16_capability_coverage_r30".equals(id)){
+                Button records=new Button(this);records.setText("查看每个家族、专家、模型与矩阵的运行记录");
+                records.setOnClickListener(v->openCoverageR24());
+                card.addView(records);
+            }
+            if("p02_generation_holdout".equals(id)||"p03_evolution_events".equals(id)
+                    ||"p15_paired_improvement_r30".equals(id)||"p05_lineage".equals(id)){
+                Button originals=new Button(this);originals.setText("查看全部代次与确认原件");
+                originals.setOnClickListener(v->{
+                    if(history!=null)history.close();
+                    history=new GenerationDialogR24(this,ui,worker);
+                });
+                card.addView(originals);
+            }
             int count=pageInfo.get("pageCount") instanceof Number?((Number)pageInfo.get("pageCount")).intValue():1;
             int index=pageInfo.get("pageIndex") instanceof Number?((Number)pageInfo.get("pageIndex")).intValue():0;
             boolean error=panel.status.startsWith("READ_")||panel.status.startsWith("WAITING_");

@@ -65,13 +65,17 @@ public final class ReportChartsR30 {
     }
     public static Map<String,Object> capabilities(ReportR27.R30Input in){
         LinkedHashMap<String,long[]> groups=new LinkedHashMap<>();for(String kind:new String[]{"FAMILY","EXPERT","IDEA","MODEL","MATRIX"})groups.put(kind,new long[3]);
+        CapabilityStagesR24 stages=new CapabilityStagesR24(in);
+        Map<String,StringBuilder> details=new LinkedHashMap<>();
+        for(String key:groups.keySet())details.put(key,new StringBuilder());
         Object raw=in.data.get("capabilities");int rows=0,unknown=0;List<String> blocked=new ArrayList<>();
         if(raw instanceof List)for(Object item:(List<?>)raw){if(!(item instanceof Map)){unknown++;continue;}Map<?,?> row=(Map<?,?>)item;long[] counts=groups.get(row.get("kind"));if(counts==null||!(row.get("implemented") instanceof Boolean)||!(row.get("executable") instanceof Boolean)){unknown++;continue;}
             boolean implemented=Boolean.TRUE.equals(row.get("implemented")),executable=Boolean.TRUE.equals(row.get("executable"));if(executable&&!implemented){unknown++;continue;}rows++;counts[!implemented?2:executable?0:1]++;
+            if(!"BOUNDED_CHART_FACTS_NOT_COMPLETE_REPORT".equals(in.watermark.get("scope")))details.get(row.get("kind")).append(stages.describe(row));
             if(!executable)blocked.add(row.get("id")+":"+row.get("executionBlockedReason"));
         }
         List<Object> points=new ArrayList<>();if(raw instanceof List&&!((List<?>)raw).isEmpty())for(Map.Entry<String,long[]> entry:groups.entrySet()){
-            long[] c=entry.getValue();Map<String,Object> p=point(entry.getKey(),c[0]+c[1]+c[2],"代码入口接线对象数；可执行/受阻/未找到实现互斥；不是独立样本，统计有效数量UNKNOWN");p.put("stack",Arrays.asList(c[0],c[1],c[2]));points.add(p);
+            long[] c=entry.getValue();Map<String,Object> p=point(entry.getKey(),c[0]+c[1]+c[2],"代码入口按可执行、受阻、未实现分组。各环节按留存记录分别计数，可点击查看运行记录。矩阵采用只计本构建经核实的子代回执。缺证表示无法确认。"+details.get(entry.getKey()));p.put("stack",Arrays.asList(c[0],c[1],c[2]));points.add(p);
         }
         Map<String,Object> out=panel(in,IDS[1],"能力覆盖：代码入口与阻塞分列（有效数量未知）","STACK","same captured capability registry","可执行只表示当前代码入口与已知绑定条件成立；运行产出、模型数据依赖和统计有效证据分别验收。未将未验证画成有效0。",points);
         out.put("series",Arrays.asList("代码可执行","有实现但受阻","未找到实现"));out.put("registeredObjects",in.facts.get("registeredCapabilities"));out.put("classifiedObjects",rows);out.put("unknownObjects",unknown);out.put("blocked",blocked);out.put("validatedEffectiveCount",null);out.put("effectiveStatus","UNKNOWN_NOT_VALIDATED");out.put("collectionAction","CapabilityRegistryR30.all：对照原82对象与实际生产者/消费者；运行产出、模型数据依赖和有效证据另行采集，不以代码覆盖代替质量");

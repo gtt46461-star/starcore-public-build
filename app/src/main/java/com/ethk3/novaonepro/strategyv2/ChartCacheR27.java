@@ -81,7 +81,7 @@ public final class ChartCacheR27 {
         List<Map<String, Object>> panels = new ArrayList<>();
         RankingLedgerR24 ranks=new RankingLedgerR24(db,now,null,true);
         panels.add(safe("三类成绩并列（每个实时影子策略）", () -> threeScores(db,ranks)));
-        panels.add(safe("每代冠军留出命中率：主进化 vs 打乱标签 vs 随机基线", () -> generationHoldout(db)));
+        panels.add(safe("同代历史留出 · 主进化、打乱标签与随机基线", () -> generationHoldout(db)));
         panels.add(safe("算法迭代进化事件（每代）", () -> evolutionEvents(db)));
         panels.add(safe("进化七计数累计", () -> sevenCounters(db)));
         panels.add(safe("算法父子谱系（最近60条）", () -> lineage(db,ranks)));
@@ -160,32 +160,13 @@ public final class ChartCacheR27 {
     }
 
     static Map<String, Object> generationHoldout(SQLiteDatabase db) {
-        List<Object> pts = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT generation,champion_holdout_hr,null_champion_holdout_hr,i00_champion_holdout_hr,verified FROM r27_generation WHERE loop='"+RuntimeR27.LOOP+"' ORDER BY generation DESC LIMIT 120", null)) {
-            while (c.moveToNext()) {
-                Map<String, Object> p = pt("G" + c.getLong(0), c.isNull(1) ? null : c.getDouble(1), null, null, 1, "第" + c.getLong(0) + "代：主冠军留出 " + pct(c.isNull(1) ? Double.NaN : c.getDouble(1)) + "；打乱标签 " + pct(c.isNull(2) ? Double.NaN : c.getDouble(2)) + "；随机基线 " + pct(c.isNull(3) ? Double.NaN : c.getDouble(3)) + (c.getInt(4) == 1 ? "；VERIFIED" : "；未验证"));
-                p.put("open", c.isNull(2) ? null : c.getDouble(2)); p.put("expected", c.isNull(3) ? null : c.getDouble(3)); pts.add(0, p);
-            }
-        }
-        Map<String, Object> m = panel("", "LINE3", "r27_generation", "最近" + pts.size() + "代", "三条线：蓝=主进化冠军、橙=打乱标签对照冠军、灰=随机基线族冠军（同一留出块）。主线显著高于另两条才说明进化有效。", pts);
-        m.put("series", list("主进化", "打乱标签", "随机基线")); m.put("refs", list(0.30)); return m;
+        return GenerationWindowR24.scores(db);
     }
 
-    @SuppressWarnings("unchecked")
-    static Map<String, Object> evolutionEvents(SQLiteDatabase db) {
-        List<Object> pts = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT generation,births,rejected,no_op,duplicates,retired,survivors,verified FROM r27_generation WHERE loop='"+RuntimeR27.LOOP+"' ORDER BY generation DESC LIMIT 60", null)) {
-            while (c.moveToNext()) {
-                Map<String, Object> p = pt("G" + c.getLong(0), (double) c.getLong(1), null, null, c.getLong(1),
-                        "出生" + c.getLong(1) + "；拒绝" + c.getLong(2) + "；NO_OP" + c.getLong(3) + "；重复" + c.getLong(4) + "；淘汰" + c.getLong(5) + "；存活" + c.getLong(6) + "；晋升" + c.getInt(7));
-                p.put("stack", list((double) c.getLong(2), (double) c.getLong(3), (double) c.getLong(4), (double) c.getLong(5), (double) c.getLong(6), (double) c.getInt(7))); pts.add(0, p);
-            }
-        }
-        Map<String, Object> m = panel("", "STACK", "r27_generation", "最近" + pts.size() + "代", "每代一柱：拒绝/NO_OP/重复/淘汰/存活/晋升分色。事件多不等于变强，变强只看留出验证。", pts);
-        m.put("series", list("拒绝", "NO_OP", "重复", "淘汰", "存活", "晋升")); return m;
+    static Map<String,Object> evolutionEvents(SQLiteDatabase db){
+        return GenerationWindowR24.events(db);
     }
 
-    @SuppressWarnings("unchecked")
     static Map<String, Object> sevenCounters(SQLiteDatabase db) {
         return ChartFactsR24.counters(db);
     }

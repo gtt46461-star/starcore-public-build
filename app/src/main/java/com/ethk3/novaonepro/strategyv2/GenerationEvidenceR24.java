@@ -19,6 +19,9 @@ final class GenerationEvidenceR24 {
     }
     static String relation(ReportSnapshotR30.Query q,List<String> fields){
         if(!q.has(G,"generation","dataset_hash","champion_hash")||!q.has(F,REQUIRED))return G;
+        return relation(fields);
+    }
+    static String relation(List<String> fields){
         StringBuilder sql=new StringBuilder("(SELECT g.*");
         for(int i=0;i<ALIASES.length;i++){
             sql.append(",f.").append(REQUIRED[i]).append(" AS ").append(ALIASES[i]);
@@ -40,6 +43,9 @@ final class GenerationEvidenceR24 {
     static boolean equal(Object x,long y){return integer(x)&&((Number)x).longValue()==y;}
     static boolean flag(Object x){return equal(x,0)||equal(x,1);}
     static String check(Map<?,?> row,Map<?,?> holdout){
+        return check(row,holdout,true);
+    }
+    static String check(Map<?,?> row,Map<?,?> holdout,boolean paired){
         if(!flag(row.get("verified"))||!(holdout.get("verified") instanceof Boolean))
             return "UNKNOWN_VERIFICATION_FIELD";
         if(!row.containsKey("frozen_matches"))return "UNKNOWN_FROZEN_SOURCE_SCHEMA";
@@ -63,7 +69,7 @@ final class GenerationEvidenceR24 {
                     ||!equal(row.get("frozen_block"),task.block)||!equal(holdout.get("holdoutBlock"),task.block)
                     ||!equal(holdout.get("frozenAt"),task.frozenAt)
                     ||((Number)row.get("frozen_at_result")).longValue()<task.frozenAt
-                    ||task.previous==null||!task.datasetHash.equals(task.previous.evaluationDatasetHash)
+                    ||paired&&task.previous==null||task.previous!=null&&!task.datasetHash.equals(task.previous.evaluationDatasetHash)
                     ||task.from<0||task.to<=task.from)return "DATA_CONFLICT_FROZEN_IDENTITY";
             if(!holdout.equals(original)||!equal(row.get("frozen_verified"),Boolean.TRUE.equals(holdout.get("verified"))?1:0))
                 return "DATA_CONFLICT_FROZEN_RESULT";
