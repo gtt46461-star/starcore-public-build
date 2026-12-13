@@ -330,16 +330,32 @@ public final class R343TypedRuleDonorAndroidTest {
                     assertNotNull(owner.evo);
                     assertEquals(dataset,owner.evo.context().data.datasetHash);
                     RuntimeR27.ResearchStudyTask study=owner.new ResearchStudyTask();
+                    // maintainOne seals at wall time, so history that opened before
+                    // the failure is ineligible. Keep that negative case intact.
+                    step(store,owner,study);
+                    assertEquals(0L,count(store,"SELECT count(*) FROM r24_qualification_trial"));
+                    assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_work WHERE status='WAIT_I14'"));
+                    store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                            migration("R344_B05_CASE_SCHEMA"),db->{
+                        QualificationCaseR24AndroidTest.Fixture earlier=new QualificationCaseR24AndroidTest.Fixture(
+                                db,QualificationCaseR24.LOW,FamilyRegistryR26.genome("F02"));
+                        assertTrue(earlier.publishLook(earlier.look(0,QualificationCaseR24AndroidTest.AT)));
+                        db.execSQL("UPDATE r26_live_model SET status='RETIRED_PREREGISTERED_CHALLENGER' WHERE policy_hash=?",
+                                new Object[]{earlier.policy});
+                        db.execSQL("UPDATE su2_model_genome SET state='RETIRED' WHERE genome_key=?",new Object[]{earlier.policy});
+                        return 0;
+                    });
                     for(int i=0;i<24&&count(store,"SELECT count(*) FROM r24_qualification_result")==0;i++)
                         step(store,owner,study);
                 }
                 assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_trial WHERE engine='R27_STRICT_I14'"));
                 assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_result WHERE state='INSUFFICIENT_INTERSECTION_SUPPORT'"));
-                assertEquals(1L,count(store,"SELECT count(*) FROM r26_live_model WHERE status='RETIRED_PREREGISTERED_CHALLENGER'"));
+                assertEquals(2L,count(store,"SELECT count(*) FROM r26_live_model WHERE status='RETIRED_PREREGISTERED_CHALLENGER'"));
+                assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_work WHERE status='WAIT_I14'"));
                 assertEquals(0L,count(store,"SELECT count(*) FROM su2_certificate"));
                 int pages=(int)count(store,"SELECT count(*) FROM r24_i14_selection");
                 assertTrue(pages>=5);
-                System.out.println("R24_QUALIFICATION_OWNER fullWindow=69120 pages="+pages+" retired=true noGrant=true");
+                System.out.println("R24_QUALIFICATION_OWNER liveLateRefused=1 separateEarlyFixture=1 fullWindow=69120 pages="+pages+" retired=true noGrant=true");
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
                         com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
                         "Controlled qualification to pinned SELECT only");

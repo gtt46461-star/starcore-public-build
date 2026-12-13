@@ -48,6 +48,13 @@ final class QualificationTrialR24 {
             b.add("INSERT INTO "+PLAN+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",id,o.id,o.proof,hypothesis,
                     engine,stage,version,source,revision,first,last,opening,offset,n,programs,contract,proof,at);
         }
+        void store(SQLiteDatabase db,long at){
+            require(db.inTransaction()&&at>=opening,"TRIAL_TIME");
+            db.execSQL("INSERT INTO "+PLAN+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{
+                    id,o.id,o.proof,hypothesis,engine,stage,version,source,revision,first,last,opening,offset,n,
+                    programs,contract,proof,at});
+            check(db);
+        }
         void check(SQLiteDatabase db){
             try(Cursor c=db.rawQuery("SELECT case_id,owner_proof,hypothesis,engine,stage,version,source,revision,"
                     +"first,last,opening,offset,expected,programs,contract,proof FROM "+PLAN+" WHERE id=?",

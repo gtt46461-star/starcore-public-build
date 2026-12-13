@@ -228,7 +228,10 @@ public final class EvolutionEvaluationR24 {
     }
     int prepared(){return pending.size();}
     int covered(){return committed.size()+prepared();}
-    String identity(){return scope;}
+    // Each claim starts its own chunk counter. Pages share the loop
+    // cursor, so bind the concrete unsaved inputs as well. A conflicting
+    // value for this same ordered set must still collide, not get a new id.
+    String identity(){return hash(scope,new ArrayList<>(pending.keySet()));}
     ResearchWriteQueueR27.Batch prepare(){
         require(prepared()>0&&prepared()<=limit,"EMPTY");
         ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();

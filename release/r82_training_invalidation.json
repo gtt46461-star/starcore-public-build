@@ -465,11 +465,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "527f278c2843e763b4174a203f0c963a94793d2e7735c0d703f03a2e67938fe4",
+      "after_sha256": "15bc62ee1f352d0685fc75201609acc8c839ce5f6362dabac9403175ec110e50",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -4470,11 +4470,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3f115c82b03fb27be324e98397f050e9b11349b871f1fd2a2368580f6e5f31c0",
+      "after_sha256": "77ea31a0583598aa90046e1cf1834b884747d1481ce9733409d625bcb7f6688a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -4803,11 +4803,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "91ffc1a7f2b538654420dd24f75740b94b249282cf94dc19699ac40040e6ae6c",
+      "after_sha256": "5945c6eb6533d943b2a23eba86084baaaa311223b55b036f4bfd29d42327d0f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
-      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -4965,11 +4965,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0e3b91a0955660eee716e9b6cadb68efb0e0f7d13e54874144366d6fe6dec2aa",
+      "after_sha256": "d7d3ec49964e242a0378b43a9df7a4370441797ebcbe1681c6bc0efba36c1af3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HypothesisStoreR31.java",
-      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -5685,11 +5685,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "68375ebbfdfe58dc002a6bea839e6d1d6456ca82e573044ccefafc90e5db4df0",
+      "after_sha256": "3ebdb39a0f3e4367facbd00d9cc10b7324196edff02158e4c61d6a61364044b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelPublicationR31.java",
-      "rationale": "REV24 W07 Bind owner receipts to versioned diagnostic cases and paired foundry research with independent SELECT cutoffs",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -6108,6 +6108,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e828f39d1f97f1a3002ea34ae0c83e9e568d7e56bd53bd6a8f947cf393805173",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationFoundryR24.java",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f5446a4faeee8bd896c44a89c14c6ff40ed409de4eb32912c21ec14e44b7759c",
       "before_role": "",
       "before_sha256": "",
@@ -6126,11 +6135,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0985354ae6deb99bb5b32b05b5468b2d7048ab8aa12e05db801df2319b70dd56",
+      "after_sha256": "bebdf183965d57c984dcc3558f6522a868c5f529367b026e0d7e818a25f22c75",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationTrialR24.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -7368,11 +7377,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e5524c3fa146f3dc080bcc81e47f21f33b61cec85de78d91de02c8364e5cf938",
+      "after_sha256": "98154fd0a135ee12f7ea8417787137715ca888cfc7a8a7fd159c8b89026b144b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrictIntersectionR24.java",
-      "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -7656,11 +7665,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e7551f2d4ae8c3e844f14d78875ef32e4a26029ea2b1260e93a8a04cdebc092d",
+      "after_sha256": "e183888675d42512e3fc0797d147d8530a6548b242ee3db88ca02b2b8273bc2f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WarmCandidateR26.java",
-      "rationale": "REV24 W05 Revalidate cold and warm births, published model roots and original numeric artifacts, reject retired or altered parents",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
       "reviewer": "Codex REV24"
     },
     {
@@ -7925,7 +7934,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "e3cc71a80e6b0bacc5f9afbf92ed417aa9299112987775780179f35513e9ddb7",
+  "current_controlled_roles_sha256": "6aae1e4256256166046773f2cd365629cedbb0a38ff91defaae691e10f689a66",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12001,11 +12010,17 @@
       "rationale": "REV24 W07 Checkpoint exact gated probes and pinned development replays across ordinary task leases without exposing draft births",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationFoundryR24.java",
+      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3ddd557d1db9109154da2e1014e7f4b42b913a41cbdb79612816ae6cbc9eebe8",
+  "reviewed_input_provenance_sha256": "78c94770b4211cfba2bb761a7354808c94cb2a03aeb9182651edf229b51d6976",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

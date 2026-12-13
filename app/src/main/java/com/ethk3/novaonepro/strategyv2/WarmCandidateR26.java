@@ -68,7 +68,7 @@ public final class WarmCandidateR26 {
             long version=scalar(read,"PRAGMA schema_version");
             String learned="length(c.state)>0 AND (c.cursor>0 OR instr(c.canonical_text,'_warm_kernel=')>0)";
             String published="EXISTS(SELECT 1 FROM r26_live_model l WHERE l.policy_hash=c.policy_hash)";
-            String retirementActions="WHEN c.state IS NULL OR length(c.state)=0 OR c.cursor=0 AND instr(c.canonical_text,'_warm_kernel=')=0 OR "+published+" THEN 3 WHEN "+learned+" AND NOT "+published+" AND f.numerical_abi<>? AND c.status<>'BLOCKED_WARM_NUMERICAL_ABI_PRESERVED' THEN 2 WHEN "+learned+" AND NOT "+published+" AND f.numerical_abi=? AND c.status NOT LIKE 'BLOCKED_WARM_%' AND c.status<>'"+WAITING+"' THEN 1 ELSE 0 END";
+            String retirementActions="WHEN instr(c.operation,'R24_SCREEN_ONLY:')=1 OR c.state IS NULL OR length(c.state)=0 OR c.cursor=0 AND instr(c.canonical_text,'_warm_kernel=')=0 OR "+published+" THEN 3 WHEN "+learned+" AND NOT "+published+" AND f.numerical_abi<>? AND c.status<>'BLOCKED_WARM_NUMERICAL_ABI_PRESERVED' THEN 2 WHEN "+learned+" AND NOT "+published+" AND f.numerical_abi=? AND c.status NOT LIKE 'BLOCKED_WARM_%' AND c.status<>'"+WAITING+"' THEN 1 ELSE 0 END";
             String abi=ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256;
             List<String> args=new ArrayList<>(Arrays.asList(abi,abi));
             String eligibility="f.status IN ('EXPIRED_RETENTION','ABANDONED_NUMERICAL_ABI')";
@@ -126,7 +126,7 @@ public final class WarmCandidateR26 {
         String source=" AND EXISTS(SELECT 1 FROM r26_foundry f WHERE f.campaign_id=r26_candidate.campaign_id AND f.status IN ('EXPIRED_RETENTION','ABANDONED_NUMERICAL_ABI') AND f.numerical_abi=? AND f.snapshot_hash=? AND f.source_through=?)";
         for(String[] row:prepared.rows){
             int action=Integer.parseInt(row[11]);String conditions=" WHERE campaign_id=? AND policy_hash=? AND checkpoint_hash=? AND state_hash=? AND cursor=? AND status=?"+source;Object[] args={row[0],row[1],row[2],row[3],Long.parseLong(row[4]),row[5],row[6],row[7],Long.parseLong(row[8])};
-            if(action==3)db.execSQL("DELETE FROM r26_candidate"+conditions+" AND (state IS NULL OR length(state)=0 OR cursor=0 AND instr(canonical_text,'_warm_kernel=')=0 OR EXISTS(SELECT 1 FROM r26_live_model l WHERE l.policy_hash=r26_candidate.policy_hash)) AND NOT "+ColdRebirthContractR34.protectZeroCandidateSql("r26_candidate"),args);
+            if(action==3)db.execSQL("DELETE FROM r26_candidate"+conditions+" AND (instr(operation,'R24_SCREEN_ONLY:')=1 OR state IS NULL OR length(state)=0 OR cursor=0 AND instr(canonical_text,'_warm_kernel=')=0 OR EXISTS(SELECT 1 FROM r26_live_model l WHERE l.policy_hash=r26_candidate.policy_hash)) AND NOT "+ColdRebirthContractR34.protectZeroCandidateSql("r26_candidate"),args);
             else{String state=action==1?WAITING:"BLOCKED_WARM_NUMERICAL_ABI_PRESERVED";Object[] values=new Object[args.length+1];values[0]=state;System.arraycopy(args,0,values,1,args.length);db.execSQL("UPDATE r26_candidate SET status=?"+conditions+" AND length(state)>0 AND (cursor>0 OR instr(canonical_text,'_warm_kernel=')>0) AND NOT EXISTS(SELECT 1 FROM r26_live_model l WHERE l.policy_hash=r26_candidate.policy_hash)",values);}
             changed+=(int)scalar(db,"SELECT changes()");
         }return changed;

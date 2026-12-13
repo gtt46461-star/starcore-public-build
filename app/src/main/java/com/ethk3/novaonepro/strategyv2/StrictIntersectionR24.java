@@ -178,7 +178,7 @@ final class StrictIntersectionR24 {
         final int cursor;
         final String identity;
         Prepared(String prior){cursor=0;identity=prior;}
-        Prepared(Contract t,int cursor){this.cursor=cursor;identity=t.proof;}
+        Prepared(Contract t,int cursor){this.cursor=cursor;identity=hash(t.proof,cursor);}
     }
     static Prepared start(Study s,long at){
         Contract t=s.t;

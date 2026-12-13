@@ -745,6 +745,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.strategyv2.ResearchDutyR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.strategyv2.QualificationCaseR24.STEP,
                         com.ethk3.novaonepro.strategyv2.QualificationCaseR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.strategyv2.QualificationFoundryR24.STEP,
+                        com.ethk3.novaonepro.strategyv2.QualificationFoundryR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.strategyv2.EvolutionEvaluationR24.STEP,
                         com.ethk3.novaonepro.strategyv2.EvolutionEvaluationR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,com.ethk3.novaonepro.strategyv2.ChampionPairR24.STEP,
@@ -870,6 +872,8 @@ public final class DatabaseCoordinator {
                         com.ethk3.novaonepro.strategyv2.ResearchDutyR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.strategyv2.QualificationCaseR24.STEP,
                         com.ethk3.novaonepro.strategyv2.QualificationCaseR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.strategyv2.QualificationFoundryR24.STEP,
+                        com.ethk3.novaonepro.strategyv2.QualificationFoundryR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.strategyv2.EvolutionEvaluationR24.STEP,
                         com.ethk3.novaonepro.strategyv2.EvolutionEvaluationR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,com.ethk3.novaonepro.strategyv2.ChampionPairR24.STEP,

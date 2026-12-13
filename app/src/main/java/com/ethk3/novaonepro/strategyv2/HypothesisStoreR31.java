@@ -156,7 +156,8 @@ public final class HypothesisStoreR31 {
     /** Birth, lineage, cursor and this registration share the original final publication transaction. */
     public static void registerWithinR31(SQLiteDatabase db,String campaign,String snapshot,int samples,String ordinalDigest,long through,String metadataText,long at){
         writer(db);Map<String,Object> metadata=object(JsonR27.parse(metadataText));ResearchHypothesisR31.Hypothesis h=ResearchDutyR24.SCHEMA.equals(metadata.get("schema"))?
-                ResearchDutyR24.contract(db,metadata):hypothesis(metadata);
+                ResearchDutyR24.contract(db,metadata):QualificationFoundryR24.SCHEMA.equals(metadata.get("schema"))?
+                QualificationFoundryR24.contract(db,metadata):hypothesis(metadata);
         if(!Objects.equals(snapshot,metadata.get("researchSnapshot"))||n(metadata,"sourceThrough")!=through||samples<64||samples>MAX_SAMPLES||ordinalDigest==null||!ordinalDigest.matches("[0-9a-f]{64}"))throw new IllegalStateException("R31_HYPOTHESIS_BIRTH_SOURCE");
         ResearchHypothesisR31.Registry registry=new ResearchHypothesisR31.Registry();registry.register(h);String dispatch=registry.dispatch(h);
         if(!dispatch.equals(metadata.get("dispatchR31"))||!h.json().equals(object(metadata.get("hypothesisR31"))))throw new IllegalStateException("R31_HYPOTHESIS_BIRTH_CONTRACT");

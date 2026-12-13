@@ -82,8 +82,8 @@ public final class ModelPublicationR31 {
     private static Set<String> itemKindsR31(String kind){
         String allowed;switch(kind){
             case "LEGACY":allowed="GENOME IDENTITY LINEAGE EVOLUTION LEAGUE STAGE MATRIX LEGACY_META";break;
-            case "FOUNDRY_BIRTH":allowed="FOUNDRY_ROOT CANDIDATE ATTEMPT IDENTITY FAILURE_CURSOR RESEARCH_DUTY";break;
-            case "FOUNDRY_FINISH":allowed="FOUNDRY_FINISH ACCEPTED GENOME IDENTITY LINEAGE";break;
+            case "FOUNDRY_BIRTH":allowed="FOUNDRY_ROOT CANDIDATE ATTEMPT IDENTITY FAILURE_CURSOR RESEARCH_DUTY QUALIFICATION_DUTY";break;
+            case "FOUNDRY_FINISH":allowed="FOUNDRY_FINISH ACCEPTED GENOME IDENTITY LINEAGE QUALIFICATION_FINISH";break;
             case "WARM_FORK":allowed="WARM_META WARM_CANDIDATE WARM_INITIALIZER WARM_ARTIFACT WARM_ATTEMPT WARM_PARENT WARM_PROGRESS FOUNDRY_ROOT IDENTITY";break;
             default:throw new IllegalArgumentException("R31_MODEL_PUBLICATION_KIND_UNSUPPORTED:"+kind);
         }return new HashSet<>(Arrays.asList(allowed.split(" ")));
@@ -224,7 +224,7 @@ public final class ModelPublicationR31 {
         try(MemoryBudgetR31.Lease workspace=workspaceR31("prepared-content-validation",24L<<20)){
             for(Item item:p.items.values()){for(Object value:item.values){ExecutionBudgetR26.poll();if(value instanceof byte[]&&isReference((byte[])value))resolve(db,(byte[])value);else if(value instanceof String&&((String)value).startsWith(PREFIX))resolveText(db,(String)value);}
                 if(item.kind.equals("FOUNDRY_ROOT")){byte[] bytes=content(db,(String)item.values[3]);if(bytes.length!=((Number)item.values[8]).intValue())throw new IOException("R31_MODEL_SNAPSHOT_LENGTH");FoundryCampaignR26.Snapshot snapshot=FoundryCampaignR26.Snapshot.decode(bytes);
-                    if(p.count("RESEARCH_DUTY")>0)ResearchDutyR24.verifyCutoff(item.values,snapshot);}}
+                    if(p.count("RESEARCH_DUTY")>0||p.count("QUALIFICATION_DUTY")>0)ResearchDutyR24.verifyCutoff(item.values,snapshot);}}
         }
     }
     private static void requireCanonicalR31(SQLiteDatabase db,String kind){

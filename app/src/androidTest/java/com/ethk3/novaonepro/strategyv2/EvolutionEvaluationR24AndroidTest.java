@@ -60,7 +60,7 @@ public final class EvolutionEvaluationR24AndroidTest {
                 EvolutionLoopR27 initial=loop(cache)){
                 StoreR27.EvolutionSink complete=new StoreR27.EvolutionSink(LOOP,"history");
                 baseline.setSink(complete);baseline.step();
-                String saved=initial.snapshot();int pages=0;
+                String saved=initial.snapshot();int pages=0;java.util.Set<String> submitted=new java.util.HashSet<>();
                 for(;;){
                     try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null);
                         EvolutionLoopR27 fork=initial.preparedForkR30()){
@@ -71,7 +71,10 @@ public final class EvolutionEvaluationR24AndroidTest {
                         catch(Pause yielded){
                             assertEquals(2,fork.evaluations.prepared());
                             assertEquals(3,fork.step);
+                            assertTrue(submitted.add(fork.evaluations.identity()));
+                            String key=fork.evaluations.identity();
                             apply(db,fork.evaluations.prepare());
+                            assertEquals(key,fork.evaluations.identity());
                             assertEquals(saved,initial.snapshot());
                             assertEquals("3",value(db,"SELECT step FROM r27_evolution_cursor"));
                             assertTrue(++pages<5);
