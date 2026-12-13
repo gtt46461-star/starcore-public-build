@@ -5127,11 +5127,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7dacf032c059a122c1ea2118e8186e94a8f3bcc30ca7b9041afd0b85f72d154",
+      "after_sha256": "03f157a152b38e0b5102b1dfb2fb5f648d560f2120d19a269fdf27dfcef8075a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "rationale": "REV24 W07 Fit refusal margins on pretest training rows and persist full induction decisions through SQLite restarts",
       "reviewer": "Codex REV24"
     },
     {
@@ -7485,11 +7485,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7c251fa5aff2f066f370948b843dff19f9c424ceb71048c7a6f3bf4efdcd8cf7",
+      "after_sha256": "2c2e7c1fb3bad5823add00c4d52198a4bebac7cc046ef9510919f9bd0d19a10e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "rationale": "REV24 W07 Fit refusal margins on pretest training rows and persist full induction decisions through SQLite restarts",
       "reviewer": "Codex REV24"
     },
     {
@@ -12095,7 +12095,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aaf9caa0ff027264aec427dd9aa41f10d5cfdcd4738ebf41df7e94271ca364c3",
+  "reviewed_input_provenance_sha256": "86b0c8c5ed39a56aee734701feb31bd12c370605072617c5b345afe64da0d9e1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

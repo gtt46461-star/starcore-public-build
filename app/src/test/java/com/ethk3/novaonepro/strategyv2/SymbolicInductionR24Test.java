@@ -60,4 +60,118 @@ public class SymbolicInductionR24Test {
         assertTrue(structures.toString(),structures.size()>=2);
         assertTrue(policies.size()>=2);
     }
+
+    static InductionLedgerR24 reopen(InductionLedgerR24 ledger){
+        String encoded=JsonR27.write(ledger.snapshot());
+        InductionLedgerR24 next=InductionLedgerR24.restore(JsonR27.parse(encoded));
+        assertEquals(encoded,JsonR27.write(next.snapshot()));
+        return next;
+    }
+    @SuppressWarnings("unchecked") static Map<String,Object> obj(Object x){return (Map<String,Object>)x;}
+
+    @Test public void selectionAndSealedSuffixCannotChangeTheFitAndVetoCannotChangeTheExpression(){
+        ReplayDatasetR27 d=source(2,2352L);
+        Result original=run(d);
+        assertNotNull(original.proposal);
+        ReplayDatasetR27 replacement=source(0,7839L);
+        int trainTo=SplitR27.of(d,null).trainTo;
+        int[][] rows=d.draws.clone();
+        System.arraycopy(replacement.draws,trainTo,rows,trainTo,rows.length-trainTo);
+        assertEquals(JsonR27.write(original.paper),JsonR27.write(run(d.withDraws(rows)).paper));
+        int veto=Arrays.binarySearch(d.ordinals,((Number)original.paper.get("vetoStart")).longValue());
+        assertTrue(veto>=0);
+        System.arraycopy(replacement.draws,veto,rows,veto,rows.length-veto);
+        Result challenged=run(d.withDraws(rows));
+        assertEquals(original.paper.get("expression"),challenged.paper.get("expression"));
+        assertEquals(original.paper.get("search"),challenged.paper.get("search"));
+        assertNotEquals(original.paper.get("vetoGainNats"),challenged.paper.get("vetoGainNats"));
+        assertNull(challenged.proposal);
+    }
+
+    @Test public void realSelectReadbackSurvivalAndRefutationWithSameProgram(){
+        for(int mode=0;mode<3;mode++){
+            ReplayDatasetR27 d=source(2,2352L);
+            if(mode==1){
+                int[][] x=d.draws.clone();int start=SplitR27.of(d,null).selectFrom;
+                System.arraycopy(source(0,965L).draws,start,x,start,x.length-start);d=d.withDraws(x);
+            }
+            try(FeatureCacheR27 f=new FeatureCacheR27(d);
+                EvalContextR27 c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+                InductionLedgerR24 ledger=new InductionLedgerR24();CreationBudgetR31 b=budget();
+                assertNull(ledger.reserve(c,1,1,6,b));assertFalse(ledger.active());
+                PolicySpecR27 p=ledger.reserve(c,1,10,6,b);
+                assertNotNull(p);ledger=reopen(ledger);assertTrue(ledger.tracks(p));
+                Map<String,Object> damaged=ledger.snapshot();obj(damaged.get("trial")).put("axis",6);
+                assertThrows(IllegalStateException.class,()->InductionLedgerR24.restore(damaged));
+                EvolutionLoopR27.Pending trial=new EvolutionLoopR27.Pending();trial.spec=p;
+                trial.state="BORN";trial.trace=c.selectTrace(p,c.temperature(p));
+                List<EvolutionLoopR27.Pending> all=Collections.singletonList(trial);
+                if(mode==2)b=new CreationBudgetR31(27,1,1);
+                ledger.measure(c,1,all,b,null);long paid=b.spentThisGeneration();
+                ledger=reopen(ledger);ledger.measure(c,1,all,b,null);
+                assertEquals(paid,b.spentThisGeneration());
+                EvolutionLoopR27.Member m=new EvolutionLoopR27.Member();m.spec=p;
+                Map<String,Object> receipt=ledger.finish(all,Collections.singletonList(m));
+                System.out.println("R24_INDUCTION_SELECT mode="+mode+" "+JsonR27.write(receipt));
+                assertEquals(String.valueOf(receipt.get("result")),mode==0,receipt.get("retained"));
+                assertEquals(mode==0,((Number)receipt.get("excludeNext")).intValue()==0);
+                if(mode==2)assertEquals("DEFERRED_ABLATIONS",receipt.get("result"));
+                assertFalse(ledger.active());assertNull(ledger.finish(all,Collections.singletonList(m)));
+                assertEquals(0L,((Number)receipt.get("cursor")).longValue());
+                assertEquals(1L,((Number)reopen(ledger).snapshot().get("next")).longValue());
+            }
+        }
+    }
+
+    @Test public void noChangeToActionLimitAndNoSecondAttemptWhenConfidenceSaturates(){
+        ReplayDatasetR27 d=source(2,2352L);
+        Result r=run(d);PolicySpecR27 p=r.proposal;
+        assertTrue(p.threshold>.04);
+        assertFalse(p.fitTemperature);
+        try(FeatureCacheR27 f=new FeatureCacheR27(d);
+            EvalContextR27 c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+            PolicySpecR27 untrained=executable(p.ast,p.position,0,0,"untrained");
+            double tau=c.temperature(untrained);
+            ReplayEvaluatorR27.Trace trace=c.selectTrace(untrained,tau);
+            SuccessiveHalvingR27.Result prior=SuccessiveHalvingR27.run(Collections.singletonList(
+                    new SuccessiveHalvingR27.Candidate(untrained,trace,tau)),c.split);
+            assertEquals("ACT_RATE_GT_60PCT",prior.retired.get(0).retiredReason);
+            SuccessiveHalvingR27.Result actual=SuccessiveHalvingR27.run(Collections.singletonList(
+                    new SuccessiveHalvingR27.Candidate(p,c.selectTrace(p,c.temperature(p)),p.temperature)),c.split);
+            assertEquals(1,actual.survivors.size());
+            assertEquals(1.0,new PolicyContrastR24(trace,c).actions/(double)c.split.selectSize(),1e-10);
+            assertThrows(IllegalArgumentException.class,()->calibrated(untrained,tau,.0399));
+        }
+    }
+    @Test public void tenSeededPositionVisitsConsumeFailuresWithoutReplayingTheSameHypothesis(){
+        ReplayDatasetR27 d=source(0,2352L);
+        try(FeatureCacheR27 f=new FeatureCacheR27(d);
+            EvalContextR27 c=new EvalContextR27(f,SplitR27.of(d,null),null);
+            EvalContextR27 shuffled=new EvalContextR27(f,c.split,d.draws.clone())){
+            InductionLedgerR24 ledger=new InductionLedgerR24();
+            assertEquals("NOT_OBSERVED_TRAINING",infer(shuffled,1,0,0,2,6,Collections.emptySet(),budget()).paper.get("result"));
+            CreationBudgetR31 locked=new CreationBudgetR31(3,1,1);
+            assertEquals("INSUFFICIENT_BUDGET",infer(c,1,0,0,2,6,Collections.emptySet(),locked).paper.get("result"));
+            assertEquals(0,locked.spentThisGeneration());
+            Map<String,Object> remember=null;
+            for(int g=0;g<=10;g++){
+                CreationBudgetR31 b=budget();
+                PolicySpecR27 p=ledger.reserve(c,g,6,6,b);
+                ledger=reopen(ledger);
+                assertNull(p);
+                Map<String,Object> receipt=ledger.finish(Collections.emptyList(),Collections.emptyList());
+                assertEquals(g%10+1,((Number)receipt.get("axis")).intValue());
+                if(g==0)remember=receipt;
+                if(g==10){
+                    assertEquals(remember.get("feedback"),receipt.get("previous"));
+                    assertEquals(((Number)remember.get("excludeNext")).intValue(),((Number)receipt.get("previousLag")).intValue());
+                    assertNotEquals(obj(remember.get("fit")).get("primaryLag"),obj(receipt.get("fit")).get("primaryLag"));
+                    assertNotEquals(obj(remember.get("fit")).get("atoms"),obj(receipt.get("fit")).get("atoms"));
+                }
+                ledger=reopen(ledger);
+            }
+            ledger.invalidate();
+            assertEquals(11L,ledger.snapshot().get("next"));assertTrue(((List<?>)ledger.snapshot().get("negative")).isEmpty());
+        }
+    }
 }

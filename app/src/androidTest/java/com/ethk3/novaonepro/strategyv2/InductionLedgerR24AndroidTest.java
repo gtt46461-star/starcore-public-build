@@ -1,0 +1,106 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import java.io.File;
+import java.util.*;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.ResearchDutyR24AndroidTest.value;
+import static com.ethk3.novaonepro.strategyv2.ResearchDutyR24AndroidTest.file;
+import static com.ethk3.novaonepro.strategyv2.AtomLedgerR24AndroidTest.apply;
+
+/** Isolated production generation sink, with no confirmation dispatch or
+ * payment capabilities. Planted signals are engineering controls only. */
+@SuppressWarnings("unchecked")
+@RunWith(AndroidJUnit4.class)
+public class InductionLedgerR24AndroidTest {
+    static final String OWNER="R24_INDUCTION_CONTROL";
+    private static void schema(SQLiteDatabase db){
+        for(String sql:SchemaR27.DDL)db.execSQL(sql);
+        for(String sql:RuntimeSchemaR26.DDL)
+            if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_evolution("))db.execSQL(sql);
+        db.execSQL(BehaviorSignatureR30.DDL);
+    }
+    private static ReplayDatasetR27 fixture(){
+        ReplayDatasetR27 d=ReplayDatasetR27.synthetic(3000,2352L,null);
+        StatsR27.SplitMix random=new StatsR27.SplitMix(2363L);
+        int[][] x=new int[d.size()][];
+        int[] last=new int[11];
+        for(int t=0;t<d.size();t++){
+            int[] a=x[t]=d.draws[t].clone();
+            if(t>40&&random.chance(.91)){
+                random.nextInt(2);
+                int oldest=1;
+                for(int j=2;j<=10;j++)if(last[j]<last[oldest])oldest=j;
+                int target=random.chance(.56)?oldest:x[t-1][1];
+                int j=0;while(a[j]!=target)j++;
+                a[j]=a[0];a[0]=target;
+            }
+            last[a[0]]=t;
+        }
+        return d.withDraws(x);
+    }
+    static Map<String,Object> asMap(Object v){return (Map<String,Object>)v;}
+    @Test public void committedCursorResumesMinedStructureAndActualStoreReportsPairedOutcomes()throws Exception{
+        File file=file();
+        ReplayDatasetR27 d=fixture();
+        try(FeatureCacheR27 cache=new FeatureCacheR27(d)){
+            EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+            cfg.births=8;cfg.minPerFamily=0;cfg.expertShare=0;cfg.nullControl=false;
+            String root=null,policy=null;
+            for(int stage=1;stage<=7;stage++){
+                try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                    if(stage==1)schema(db);
+                    StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(OWNER,d.issues[d.size()-1]);
+                    String before=stage==1?null:value(db,"SELECT snapshot FROM r27_evolution_cursor");
+                    try(EvolutionLoopR27 loop=stage==1?new EvolutionLoopR27(cfg,cache,sink,()->777L)
+                            :EvolutionLoopR27.restore(before,cfg,cache,sink,()->777L)){
+                        assertEquals(stage,loop.step);
+                        if(stage==3)loop.revalidateResearchAdmissions(db);
+                        loop.step();
+                        String bytes=loop.snapshot();
+                        assertEquals(JsonR27.write(JsonR27.parse(bytes)),JsonR27.writeCursorR24(JsonR27.parseCursorR24(bytes)));
+                        Map<String,Object> snapshot=asMap(JsonR27.parse(bytes));
+                        if(stage>=2&&stage<=4){
+                            Map<String,Object> record=asMap(asMap(snapshot.get(InductionLedgerR24.KEY)).get("trial"));
+                            assertNotNull(record);
+                            if(stage==2){
+                                root=(String)record.get("plan");policy=(String)record.get("candidate");
+                                assertNotNull(policy);
+                            }
+                            assertEquals(root,record.get("plan"));assertEquals(policy,record.get("candidate"));
+                        }
+                        sink.batch.add("INSERT OR REPLACE INTO r27_evolution_cursor VALUES(?,?,?,?,?,?,?)",
+                                OWNER,loop.generation,loop.step,d.datasetHash,loop.rng.state,bytes,777);
+                        apply(db,sink.preparedRowsR24(db));
+                        assertEquals(bytes,value(db,"SELECT snapshot FROM r27_evolution_cursor"));
+                        if(stage==3)assertTrue(StoreR27.recordedPolicies(db,Collections.singleton(policy),d.datasetHash).contains(policy));
+                    }
+                }
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                String body=value(db,"SELECT detail_json FROM r27_generation WHERE generation=0");
+                Map<String,Object> receipt=asMap(asMap(JsonR27.parse(body)).get(InductionLedgerR24.KEY));
+                assertEquals(root,receipt.get("plan"));assertEquals(policy,receipt.get("candidate"));
+                Map<String,Object> paired=asMap(receipt.get("paired"));
+                assertEquals("BORN",paired.get("state"));
+                assertEquals("DEVELOPMENT_GAIN",paired.get("decision"));
+                assertEquals("RESEARCH_SURVIVOR",receipt.get("result"));
+                assertEquals("ACTIVE",value(db,"SELECT state FROM r27_policy WHERE policy_hash='"+policy+"'"));
+                double acted=JsonR27.num(asMap(paired.get("candidate")).get("coverage"));
+                assertTrue(acted>=SuccessiveHalvingR27.MIN_ACT&&acted<=SuccessiveHalvingR27.MAX_ACT);
+                assertTrue(((List<?>)paired.get("ablation")).size()>=2);
+                assertEquals("0",value(db,"SELECT verified FROM r27_generation"));
+                String saved=value(db,"SELECT spec_json FROM r27_policy WHERE policy_hash='"+policy+"'");
+                assertEquals(policy,PolicySpecR27.parse(saved).policyHash());
+                assertEquals("0",value(db,"SELECT count(*) FROM r27_live_shadow"));
+                System.out.println("R24_INDUCTION_STORED TEST_ONLY "+policy+" "+receipt.get("feedback")
+                        +" "+receipt.get("result")+" "+receipt.get("relation")
+                        +" reason="+receipt.get("gateOrRetirement")+" coverage="+asMap(paired.get("candidate")).get("coverage")
+                        +" state="+value(db,"SELECT state FROM r27_policy WHERE policy_hash='"+policy+"'"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+}

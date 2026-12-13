@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_1", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_2", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final long SCRATCH=2L<<20;
@@ -328,12 +328,37 @@ final class SymbolicInductionR24 {
         Node a=drop(n.kids[0],deleted),b=drop(n.kids[1],deleted);
         return a==null?b:b==null?a:op(n.op,a,b);
     }
+    // Calibrate a refusal margin once, without SELECT evidence or
+    // retrospective retuning. Never reduce the original .04 research
+    // floor. Equal scores on the cut stay out together. Insufficient
+    // variation can legitimately leave a formula with no actions.
+    private double margin(double[] x,double tau){
+        double[] delta=new double[fit],z=new double[10],p=new double[10];
+        int[] order=new int[10];
+        for(int i=0;i<fit;i++){
+            if((i&31)==0)CooperativeContinuationR26.poll();
+            if(!ReplayEvaluatorR27.standardize(x,i,z))throw new IllegalStateException("R24_SELECTOR_ROW");
+            ReplayEvaluatorR27.softmax(z,tau,null,p);ReplayEvaluatorR27.top3(p,order);
+            delta[i]=p[order[0]]+p[order[1]]+p[order[2]]-StatsR27.BASE;
+        }
+        Arrays.sort(delta);
+        double cut=delta[fit-1-(int)Math.floor(.30*fit)];
+        return Math.min(.70,Math.max(.04,Math.nextUp(cut)));
+    }
+    static PolicySpecR27 calibrated(PolicySpecR27 raw,double tau,double cut){
+        if(!Double.isFinite(cut)||cut<.04||cut>.70||!Double.isFinite(tau)||tau<.05||tau>20)
+            throw new IllegalArgumentException("R24_INDUCED_CALIBRATION");
+        return new PolicySpecR27(raw.ast,raw.position,PolicySpecR27.Rule.MARGIN,cut,0,tau,false,0,0,raw.meta);
+    }
+    static PolicySpecR27 calibrated(PolicySpecR27 raw,Map<String,Object> record){
+        if(!record.containsKey("margin"))return raw; // older, already pinned raw proposal
+        return calibrated(raw,JsonR27.num(record.get("fitTemperature")),JsonR27.num(record.get("margin")));
+    }
     private Result challenge(Column leader){
         Node learned=leader.oriented();
         PolicySpecR27 p=make(learned);
         if(!PolicyContractR30.violations(p).isEmpty())throw new IllegalStateException("R24_INDUCTION_CONTRACT");
-        paper.put("expression",learned.toString());paper.put("policy",p.policyHash());
-        paper.put("idea",idea(learned));paper.put("structure",FormulaIdentityR341.structure(p));
+        paper.put("expression",learned.toString());paper.put("idea",idea(learned));
         paper.put("gradientScore",leader.score);paper.put("objective",evidence(leader));paper.put("priority",priority(leader));
         // Re-read the executable representation before exposing the veto
         // period. No alternate winner may be selected after this point.
@@ -343,7 +368,10 @@ final class SymbolicInductionR24 {
         for(int k=0;k<fit*10;k++)
             if(Math.abs(x[k]-expected[k])>1e-10*(1+Math.abs(x[k])))
                 throw new IllegalStateException("R24_INDUCTION_COMPILE_DRIFT");
-        double tau=temperature(x);
+        double tau=temperature(x),cut=margin(x,tau);
+        p=calibrated(p,tau,cut);
+        paper.put("margin",cut);paper.put("policy",p.policyHash());
+        paper.put("structure",FormulaIdentityR341.structure(p));
         int n=row.length-fit,mid=fit+n/2;
         double uniform=StrictMath.log(10);
         double a=(mid-fit)*uniform-loss(x,tau,fit,mid);
@@ -374,7 +402,8 @@ final class SymbolicInductionR24 {
             Map<String,Object> test=new LinkedHashMap<>();
             test.put("removed",base.expression.toString());
             test.put("remaining",(negate?op("neg",reduced):reduced).toString());
-            test.put("fitTemperature",use);test.put("fullGainNats",advantage);test.put("n",n);
+            test.put("fitTemperature",use);test.put("margin",margin(r,use));
+            test.put("fullGainNats",advantage);test.put("n",n);
             removals.add(test);
         }
         paper.put("leaveOneOut",removals);paper.put("weakestGainNats",weakest);
