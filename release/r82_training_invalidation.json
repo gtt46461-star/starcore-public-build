@@ -375,11 +375,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5cd39f7ace2fca6dddc166d2bc1daef823ed66400cc7adad44195eab111ad882",
+      "after_sha256": "12fc46f777662595e25df2b0de2373903c58f2c3089256066b95390d5ffb9ebc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -870,11 +870,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f807535b69b23c2fa6ecacaff30771821311a574753ee688ac624e9eafc8f236",
+      "after_sha256": "1f035438e5ad01a18161cbc48ecfd9c681f17a9762270228c10b37b5f3ccaca1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/GenerationDialogR24.java",
-      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -4047,6 +4047,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "4a559b6da545917d7f74e5681e315a0b07f7522c2cf3608bdc86f7d0b591533b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthCohortR24.java",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "660698b3edf2816ba96162bd29416c23a2b64e9205dbc4d1aea9fa475980c437",
       "before_role": "",
       "before_sha256": "",
@@ -4362,20 +4371,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e6c3755cd384f2dfd09d1895fb08e23e27c8ca6c5aed2de12b8152a1d247fea2",
+      "after_sha256": "391cbb02ee5a8f2a5a6d6b9f9bc977e6a18df2e251e3af5a536301022c8eb882",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartCacheR27.java",
-      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7ac1783bad89d76ac03079b8eacbf3d60f385eec8fe69fb70119d938f967f308",
+      "after_sha256": "e3ba31c91e4bdf173d69c7d3c40dfc140a103fc7d20ea8dc9bfec03684896dd2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChartFactsR24.java",
-      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -4512,6 +4521,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChunkedWriterR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "54a4c1963e22b586a01af573c1e62c35962f3f6903f05b83883247e0a0607766",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortWindowR24.java",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4992,11 +5010,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "61bc3608b54998eab2c940133e06a6c42df3a3215b8da1312363f87096ce3f06",
+      "after_sha256": "5ed7d5f609632afecf8a03b3478961724b82fe5b99bbaf219e5ae38d904c4c28",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -5550,11 +5568,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c8a69c07c37d6012504ac62dc8c7cd668127e023ee1d975be083cd6647faae0d",
+      "after_sha256": "724c25c8c8060dce9157000dd48c1674908b5cd6e0ece4b19994965cefc6c9a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationWindowR24.java",
-      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -9014,7 +9032,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5fc3527c505119ef60b44a0ffce807a5ee8f3d9d5a3dad1e8e0a0e3b3ed9e935",
+  "current_controlled_roles_sha256": "3587776cc5096dc6f5bf058e0e6f7603f8b0236ac8907d2337beeacaf4e29aac",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13738,11 +13756,23 @@
       "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthCohortR24.java",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortWindowR24.java",
+      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e1f829f70862a0d2e27c9a400512980b35030c0b2b0f0b799346663ebe0f8136",
+  "reviewed_input_provenance_sha256": "10dd4653e9d6000a70f13b3912197dbf01732dea462ed27b0a4db3a4902c9f84",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

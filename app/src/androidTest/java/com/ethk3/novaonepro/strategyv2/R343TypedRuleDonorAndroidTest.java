@@ -161,6 +161,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 requireOriginalRows(ResearchInputPinR30R1.load(db,prior.dataset));
                 int pages;
                 try(RuntimeR27 owner=new RuntimeR27(store,TEST_OWNER)){
+                    if(cooperative)R26PublicationDeviceTest.serviceControlBacklogR24(store,true);
                     ResearchPoolR27.Outcome recovered=step(store,owner,owner.new DatasetTask());
                     System.out.println("R24_DATASET_RECOVERY units="+recovered.units+" reason="+recovered.reason);
                     assertTrue("Committed pin not installed "+recovered.reason,recovered.units>0);

@@ -196,9 +196,9 @@ public final class ChartCacheR27 {
     static Map<String, Object> ideaSurvival(SQLiteDatabase db) {
         List<Object> pts = new ArrayList<>();
         try (Cursor c = db.rawQuery("SELECT idea_family,count(*),sum(CASE WHEN state IN ('ACTIVE','LIVE') THEN 1 ELSE 0 END),sum(CASE WHEN state='REJECTED' THEN 1 ELSE 0 END) FROM r27_policy GROUP BY idea_family ORDER BY idea_family", null)) {
-            while (c.moveToNext()) { long n = c.getLong(1), a = c.getLong(2); pts.add(pt(c.getString(0), n == 0 ? null : (Object) (a / (double) n), null, null, n, c.getString(0) + "：登记" + n + "，存活" + a + "，出生被拒" + c.getLong(3))); }
+            while (c.moveToNext()) { long n = c.getLong(1), a = c.getLong(2); pts.add(pt(c.getString(0), n == 0 ? null : (Object) (a / (double) n), null, null, n, c.getString(0) + "：登记" + n + "，存活" + a + "，当前拒绝" + c.getLong(3))); }
         }
-        return panel("", "BAR", "r27_policy", pts.size() + "个思路族", "每个思路族在回放上存活的比例；长期为0的族说明这个方向在数据上没有可用信号。", pts);
+        return panel("", "BAR", "r27_policy", pts.size() + "个思路族", "按生成器分组的当前库存，分子为 ACTIVE 与 LIVE，分母为全部登记。出生同期群、回放成本与独立确认另查。一次零存活不能推断长期表现。", pts);
     }
 
     static Map<String,Object> funnel(SQLiteDatabase db) {

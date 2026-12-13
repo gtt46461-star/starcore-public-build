@@ -440,9 +440,15 @@ public final class R26PublicationDeviceTest {
     /** Drive the production Health owner between slices on a slow emulator.
      * Never remove a pending original or reclassify a training write. */
     static int serviceControlBacklogR24(DbStore store){
+        return serviceControlBacklogR24(store,false);
+    }
+    static int serviceControlBacklogR24(DbStore store,boolean beforeStartup){
+        // Emulate the normal Health turns before a cold schema open can
+        // generate new writer-hold originals. Respect the original history
+        // headroom, all admission checks and the unchanged drain deadline.
         long start=android.os.SystemClock.elapsedRealtime();
         int turns=0;
-        while(WriterHoldFaultsR31.deferResearch()){
+        while(beforeStartup?WriterHoldFaultsR31.historyDrainDueR24():WriterHoldFaultsR31.deferResearch()){
             WriterHoldFaultsR31.drainControlSliceR32(store);
             turns++;
             if(turns%16==0||android.os.SystemClock.elapsedRealtime()-start>900_000L){
@@ -453,7 +459,7 @@ public final class R26PublicationDeviceTest {
                 assertEquals(0,((Number)health.get("spoolLossCount")).longValue());
                 assertTrue(health.toString(),android.os.SystemClock.elapsedRealtime()-start<=900_000L);
             }
-            if(WriterHoldFaultsR31.deferResearch())android.os.SystemClock.sleep(80L);
+            if(beforeStartup?WriterHoldFaultsR31.historyDrainDueR24():WriterHoldFaultsR31.deferResearch())android.os.SystemClock.sleep(80L);
         }
         return turns;
     }
@@ -466,7 +472,8 @@ public final class R26PublicationDeviceTest {
         try{
             store.readable();
             Map<String,Object> before=WriterHoldFaultsR31.snapshot();
-            int turns=serviceControlBacklogR24(store);
+            int turns=serviceControlBacklogR24(store,true);
+            assertFalse(WriterHoldFaultsR31.historyDrainDueR24());
             Map<String,Object> after=WriterHoldFaultsR31.snapshot();
             assertFalse(WriterHoldFaultsR31.deferResearch());
             assertEquals(before.get("spoolLossCount"),after.get("spoolLossCount"));

@@ -87,13 +87,13 @@ final class ChartFactsR24 {
     }
     static Map<String,Object> funnel(SQLiteDatabase db){
         List<Object> pts=new ArrayList<>();int unavailable=0;
-        List<?> values=Collections.emptyList();
+        List<?> values=Collections.emptyList();Map<?,?> record=Collections.emptyMap();
         String key="r27_generation/"+RuntimeR27.LOOP,state="MISSING_GENERATION";
         try(Cursor c=db.rawQuery("SELECT generation,detail_json FROM r27_generation WHERE loop=? "+
                 "ORDER BY generation DESC LIMIT 1",new String[]{RuntimeR27.LOOP})){
             if(c.moveToFirst()){
                 key+="/"+c.getLong(0);state="MISSING_LEVEL";
-                Object levels=((Map<?,?>)JsonR27.parse(c.getString(1))).get("funnel");
+                record=(Map<?,?>)JsonR27.parse(c.getString(1));Object levels=record.get("funnel");
                 if(levels instanceof List)values=(List<?>)levels;
                 if(values.size()>4){values=Collections.emptyList();state="UNKNOWN_LEVEL_ABI";}
             }
@@ -101,7 +101,9 @@ final class ChartFactsR24 {
         for(int i=0;i<4;i++){
             Long v=i<values.size()?whole(values.get(i)):null;
             Fact part=new Fact(key+"/funnel/"+i,v,v==null?state:"READ_OK");
-            pts.add(part.item(new String[]{"R0","R1","R2","存活"}[i]));
+            Map<String,Object> bar=part.item(new String[]{"R0","R1","R2","存活"}[i]);
+            if(v!=null&&i<3)bar.put("details",bar.get("details")+"\n"+BirthCohortR24.reasons(record,i));
+            pts.add(bar);
             if(v==null)unavailable++;
         }
         Fact[] counts={

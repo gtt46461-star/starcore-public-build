@@ -26,13 +26,15 @@ final class GenerationDialogR24 {
     private GenerationWindowR24.Page page;
     private String lastFilter;
     private boolean oldLoop;
-    GenerationDialogR24(Activity a,Handler ui,ExecutorService worker){
+    private final boolean cohorts;
+    GenerationDialogR24(Activity a,Handler ui,ExecutorService worker,boolean cohorts){
+        this.cohorts=cohorts;
         activity=a;this.ui=ui;this.worker=worker;
         LinearLayout box=new LinearLayout(a);box.setOrientation(LinearLayout.VERTICAL);
         int padding=(int)(14*a.getResources().getDisplayMetrics().density);
         box.setPadding(padding,0,padding,0);
         term=new EditText(a);
-        term.setHint("输入代号、完整策略或数据集标识");
+        term.setHint(cohorts?"输入 G 代次或出生原件关键词":"输入代号、完整策略或数据集标识");
         term.setSingleLine();term.setTextSize(14);box.addView(term);
         legacy=new CheckBox(a);legacy.setText("查旧循环 MAIN");box.addView(legacy);
         LinearLayout nav=new LinearLayout(a);box.addView(nav);
@@ -41,7 +43,7 @@ final class GenerationDialogR24 {
         detail.setTextIsSelectable(true);detail.setPadding(0,padding,0,padding);
         scroll.addView(detail);
         box.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        dialog=new AlertDialog.Builder(a).setTitle("历史留出与确认记录").setView(box)
+        dialog=new AlertDialog.Builder(a).setTitle(cohorts?"出生同期群与回放成本":"历史留出与确认记录").setView(box)
                 .setPositiveButton("关闭",null).create();
         dialog.setOnDismissListener(window->{if(request!=null)request.cancel();});
         back.setOnClickListener(v->move(-1));next.setOnClickListener(v->move(1));search.setOnClickListener(v->read(0,null));
@@ -70,7 +72,8 @@ final class GenerationDialogR24 {
             try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(activity.getApplicationContext(),file,signal);
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
                 GenerationWindowR24.Page rows=ChartPageReadR34.read(signal,ui,15000,
-                        local->GenerationWindowR24.page(db,old,key,pageIndex,anchor,local));
+                        local->cohorts?com.ethk3.novaonepro.strategyv2.CohortWindowR24.page(db,old,key,pageIndex,anchor,local)
+                                :GenerationWindowR24.page(db,old,key,pageIndex,anchor,local));
                 ui.post(()->{
                     if(!current(signal))return;
                     page=rows;detail.setText(rows.body);scroll.scrollTo(0,0);

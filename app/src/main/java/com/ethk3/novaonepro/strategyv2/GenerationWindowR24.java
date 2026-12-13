@@ -14,7 +14,7 @@ public final class GenerationWindowR24 {
     private static final String[] CURVES={"championHoldout","nullHoldout","i00Holdout"};
     private static final String[] COLUMNS={"champion_holdout_hr","null_champion_holdout_hr","i00_champion_holdout_hr"};
     private static final String[] LABELS={"主进化","打乱标签","随机对照"};
-    private static String source(SQLiteDatabase db){
+    static String source(SQLiteDatabase db){
         if(!RankedResultR24.has(db,"r30_frozen_confirm"))return G;
         return GenerationEvidenceR24.relation(new ArrayList<>());
     }
@@ -184,7 +184,7 @@ public final class GenerationWindowR24 {
         }
     }
     private static final int PAGE=6;
-    private static String watermark(SQLiteDatabase db,String loop,String term,CancellationSignal stop){
+    static String watermark(SQLiteDatabase db,String loop,String term,CancellationSignal stop){
         StringBuilder id=new StringBuilder("GENERATION_1|"+loop+"|"+term);
         boolean tasks=RankedResultR24.has(db,"r30_frozen_confirm");
         String sql="SELECT count(*),max(rowid),max(finished_at),sum(verified)"+

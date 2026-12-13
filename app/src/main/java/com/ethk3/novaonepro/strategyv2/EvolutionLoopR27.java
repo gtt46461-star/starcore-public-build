@@ -687,6 +687,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             evidence.put("policy",h);evidence.put("executable",executable);evidence.put("structure",shape);
             evidence.put("probeScope",gate.evidenceScopeR31());evidence.put("probeSupport",v.behavior.supported);
             evidence.put("probabilityHash",v.behavior.probabilitySha256);evidence.put("decisionHash",v.behavior.decisionSha256);
+            evidence.put("generatorR24",p.spec.meta==null?"":p.spec.meta.idea);
             evidence.put("origin",category);evidence.put("parentEdits",parentEdits);
             if(ablation!=null)evidence.put("sameInputUndoEdit",ablation);
             formulaEvidence.add(evidence);
@@ -708,6 +709,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         MechanismStudyR24.account(genStats,pending,ctx,false);
         genStats.put("publishedBirths",(long)children.size());
         genStats.put("birthPolicyHashes",children);
+        genStats.put("birthBuildR24",sourceCommit);
         genStats.put("parentCohortHashes",new ArrayList<>(parents));
         genStats.put("researchInfluencedBirths", (long) researchInfluencedR31); researchInfluencedR31 = 0;
         genStats.put("formulaBirthProbe",formulaEvidence);
@@ -952,6 +954,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         genStats.put("funnel", Arrays.asList((long) r.roundIn[0], (long) r.roundIn[1], (long) r.roundIn[2], (long) r.survivors.size()));
         Map<String, Object> fs = new LinkedHashMap<>(); for (Map.Entry<String, Integer> e : famSurv.entrySet()) fs.put(e.getKey(), (long) e.getValue());
         genStats.put("familySurvivors", fs);
+        BirthCohortR24.record(genStats,sourceCommit,generation,ctx.split.selectTo-ctx.split.selectFrom,pending,r);
         if (!population.isEmpty()) { Member best = population.get(0); if (champion == null || !best.hash().equals(champion.policyHash())) { previousChampion = champion; previousTau = championTau; champion = best.spec; championTau = best.tau; } }
         if (!population.isEmpty() && population.get(0).u > bestSelectSeen + 1e-12) { bestSelectSeen = population.get(0).u; generationsWithoutSelectImprovement = 0; }
         else generationsWithoutSelectImprovement++;
