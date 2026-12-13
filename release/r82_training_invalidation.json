@@ -456,11 +456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee91507fc8e1124092d80818bfa085e40cfafcbdcba905049f80746f7cb71ceb",
+      "after_sha256": "6c4194fc0774dd94a109b12bfe60d61a89b03d8730b2c13e1e675ae9c069495e",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -1149,11 +1149,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "38bd828dfcd9a7af3a9aa3af265bfdf43a6585cbb8a6dc4a01a52b4d5dafd386",
+      "after_sha256": "ad1b879fb4a820f069a516cfaca5bf3b06c4390b23b83af091c858f201823727",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PeerSearchR24.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -1374,11 +1374,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4af343d9b884414014acc77608d88ffb094e43c57b96d29c1bb80815d93d48b6",
+      "after_sha256": "edbff90c20e1fafb3eefd699cceb968c6aa89ce146dd51efde92cf8c6f779873",
       "before_role": "NUMERIC",
       "before_sha256": "817da0d9e2dddd0926982079046644cd3fd6d8f6dbd3d8d29cd4aa47fa69a1bf",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportDiagnosticEvidenceR64.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -1635,11 +1635,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "51eeb1336b56633e3e8de59c45c9a7f8c3ec8e234c00a0519bd59dbb363a02c8",
+      "after_sha256": "7b753a569c9f13c98763b89a9f44d7284ba08a49989bae53e44fff242bc8e401",
       "before_role": "NUMERIC",
       "before_sha256": "216b4a2ea65183893b28f6cfbca479f70516aa458fc84cffca4971bf79e66dab",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchFeedbackCP12.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -2669,6 +2669,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "8025e1be9909043008e67df53015e1b91af55bcebad050f915283455d4376695",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/CrossTrialR24.java",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "8ed5aea243427a6ae82487778611439ed0e3078be3da227f3f17be886387ffe7",
       "before_role": "PRESENTATION",
@@ -2688,11 +2697,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "99003f656cd55ab9ea59454dce03791d18902fae6cbe53f401a93529fe4cb267",
+      "after_sha256": "11ba0d38880801a47b890fb31a9c34f0143c130f6da422eed44fa71d6453ef94",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W07 Pair matrix and nonlinear controls at one cutoff and redirect terminal or constant learners through the original trainer",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -2715,11 +2724,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30230cadc36f3601af5d4a9c5db2c5303ec3ec1fcf23f17a1c36f3dcd878b122",
+      "after_sha256": "b2f15bbb47bf94441b45a276b3cec28dd75e9556911f6a41a5362f90e64aa4c8",
       "before_role": "NUMERIC",
       "before_sha256": "582615ddc093a226a55057c4a14a3a1f80143b24e3f8f38fc94c835c0536c5a7",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/EvolutionControllerR952.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -2913,11 +2922,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "85c5fa62f6d05b8c7ae7a21e64d0ca5b77c740fe22542507887bdbf74ea664ad",
+      "after_sha256": "a00bcb03ad43261a338626e66ee55974ea5b5ae11a0784660d3a02d245e3a535",
       "before_role": "NUMERIC",
       "before_sha256": "9ed222f60471bfcff420fd136ebaaf8a174df2c35dcee410276cfeb1be70dc81",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MutationGraphCP12.java",
-      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -3012,11 +3021,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30fa89b03b12e281df5cbf91158a980ca64f7a632689a07d9330ea6fa21eeda2",
+      "after_sha256": "94285618e499499f3e178082d67c3ea23b861a050f5b80b1c6099b5cf7c95228",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -7646,7 +7655,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5f1bb85cf160ced4e58b6eafb5febddd1ba52a6fbe203bfa802e08cd10354970",
+  "current_controlled_roles_sha256": "6aa5a1290ca78fa7bb6f21e40003c7d8d4fc489efdb06dfa82bf0ad41da9d166",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -11542,11 +11551,17 @@
       "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/CrossTrialR24.java",
+      "rationale": "REV24 W07 Schedule typed crossover from measured complementary families and replay both ablations on the original CP9 training calendar",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "662d3143ae6b8996f9cc5d20fb93719c71820842910faeb12eb053b7c6ff0838",
+  "reviewed_input_provenance_sha256": "a29ea48a98588c9c2bed1ed9aa45caef1f58a1ba13457c5c4922c05075c864ba",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

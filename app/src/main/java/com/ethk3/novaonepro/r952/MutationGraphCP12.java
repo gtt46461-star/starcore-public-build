@@ -135,8 +135,23 @@ public final class MutationGraphCP12 {
     private static void addFeature(Map<String,Object> root,Random rnd) {List<Object> f=list(root.get("featureOutputIds"));if(f.isEmpty()||f.size()>=32)throw new IllegalArgumentException("FEATURE_CAP");List<String> options=new ArrayList<>();for(Map<String,Object> n:castNodes(root))if(!f.contains(n.get("id"))&&Arrays.asList("DOUBLE","INTEGER","BOOLEAN","PROBABILITY","REGIME").contains(n.get("outputType")))options.add((String)n.get("id"));if(options.isEmpty())throw new IllegalArgumentException("NO_UNUSED_TYPED_FEATURE_FOR_FEATURE_ADD");f.add(options.get(rnd.nextInt(options.size())));root.put("inputDimension",2*f.size());}
     private static void reduceCost(Map<String,Object> root,Random rnd) {String kind=(String)root.get("modelKind");if(kind.equals("HISTOGRAM_TREE")||kind.equals("MLP_D32_16_10")){root.put("modelKind","SOFTMAX_LINEAR");root.put("family","LINEAR");}else dropFeature(root,rnd);}
     private static void regimeGate(Map<String,Object> root,Random rnd) {List<Map<String,Object>> regimes=new ArrayList<>();for(Map<String,Object> n:castNodes(root))if("REGIME".equals(n.get("outputType")))regimes.add(n);if(regimes.isEmpty())throw new IllegalArgumentException("NO_FROZEN_REGIME_NODE");List<Object> f=list(root.get("featureOutputIds"));String prior=(String)root.get("outputId");if(prior.equals("@MODEL")){if(f.isEmpty())throw new IllegalArgumentException("REGIME_GATE_HEDGE_UNSUPPORTED");prior=(String)f.get(rnd.nextInt(f.size()));}String type=(String)map(nodes(root).get(Integer.parseInt(prior.substring(1)))).get("outputType"),id="n"+nodes(root).size();nodes(root).add(node(id,"REGIME_GATE",type,Arrays.asList((String)regimes.get(rnd.nextInt(regimes.size())).get("id"),prior),Collections.singletonList(Double.toHexString(rnd.nextInt(5)))));if(!f.isEmpty())f.set(f.indexOf(prior),id);else root.put("outputId",id);}
-    private static void crossover(Map<String,Object> root,CandidateAstR952 peer,Random rnd) {if(peer==null||peer.formatVersion!=3||peer.position!=((Number)root.get("position")).intValue())throw new IllegalArgumentException("CROSSOVER_PARENT");List<Object> f=list(root.get("featureOutputIds"));if(f.isEmpty())throw new IllegalArgumentException("CROSSOVER_SCALAR_ONLY");String destination=(String)f.get(rnd.nextInt(f.size()));Map<String,Object> dst=map(nodes(root).get(Integer.parseInt(destination.substring(1))));List<String> choices=new ArrayList<>();for(String id:peer.graphSpec.featureOutputIds){Map<String,Object> n=map(list(peer.graphSpec.canonicalObject().get("nodes")).get(Integer.parseInt(id.substring(1))));if(dst.get("outputType").equals(n.get("outputType"))&&dst.get("unit").equals(n.get("unit")))choices.add(id);}if(choices.isEmpty())throw new IllegalArgumentException("CROSSOVER_NO_SAME_TYPE");String selected=choices.get(rnd.nextInt(choices.size()));Map<String,String> mapping=appendReachable(root,peer.graphSpec.canonicalObject(),selected);f.set(f.indexOf(destination),mapping.get(selected));
+    private static CrossTrialR24.Mapping crossover(Map<String,Object> root,CandidateAstR952 peer,Random rnd) {if(peer==null||peer.formatVersion!=3||peer.position!=((Number)root.get("position")).intValue())throw new IllegalArgumentException("CROSSOVER_PARENT");List<Object> f=list(root.get("featureOutputIds"));if(f.isEmpty())throw new IllegalArgumentException("CROSSOVER_SCALAR_ONLY");String destination=(String)f.get(rnd.nextInt(f.size()));Map<String,Object> dst=map(nodes(root).get(Integer.parseInt(destination.substring(1))));List<String> choices=new ArrayList<>();for(String id:peer.graphSpec.featureOutputIds){Map<String,Object> n=map(list(peer.graphSpec.canonicalObject().get("nodes")).get(Integer.parseInt(id.substring(1))));if(dst.get("outputType").equals(n.get("outputType"))&&dst.get("unit").equals(n.get("unit"))
+                &&dst.get("stage").equals(n.get("stage")))choices.add(id);}if(choices.isEmpty())throw new IllegalArgumentException("CROSSOVER_NO_SAME_TYPE");String selected=choices.get(rnd.nextInt(choices.size()));Map<String,String> mapping=appendReachable(root,peer.graphSpec.canonicalObject(),selected);f.set(f.indexOf(destination),mapping.get(selected));
         transferMatrixBindingsR19(root,peer.graphSpec.canonicalObject(),mapping);
+        return new CrossTrialR24.Mapping(destination,selected,mapping);
+    }
+    /** Replay the exact successful attempt, not the first available genome
+     * in a population that may have changed since the proposal. */
+    static CrossTrialR24.Mapping replayCross(CandidateAstR952 parent,CandidateAstR952 peer,
+            String action,Proposal proposal,List<AtomSpecCP4> specs){
+        if(proposal.attempt<0||proposal.attempt>=32)throw new IllegalStateException("R24_CROSS_ATTEMPT");
+        long seed=new java.math.BigInteger(V51ChecksumEngine.sha256(action+'|'+proposal.attempt).substring(0,16),16).longValue();
+        Map<String,Object> root=deep(parent.graphSpec.canonicalObject());
+        CrossTrialR24.Mapping edge=crossover(root,peer,new Random(seed));
+        rebuildManifest(root,specs);
+        if(!proposal.ast.canonical.equals("AST3:"+StrictCanonicalJson.write(root)))
+            throw new IllegalStateException("R24_CROSS_REPLAY_MISMATCH");
+        return edge;
     }
     // Transfer only the donor's reachable draw-matrix definitions. Never copy values.
     private static void transferMatrixBindingsR19(Map<String,Object> root,Map<String,Object> peer,Map<String,String> mapping) {
@@ -193,7 +208,7 @@ public final class MutationGraphCP12 {
     @SuppressWarnings("unchecked") private static List<Object> list(Object o){return (List<Object>)o;}
     private static List<Object> nodes(Map<String,Object> root){return list(root.get("nodes"));}
     private static List<Map<String,Object>> castNodes(Map<String,Object> root){List<Map<String,Object>> out=new ArrayList<>();for(Object o:nodes(root))out.add(map(o));return out;}
-    private static Map<String,Object> deep(Map<String,Object> root){return map(mutable(StrictCanonicalJson.readObject(StrictCanonicalJson.write(root))));}
+    static Map<String,Object> deep(Map<String,Object> root){return map(mutable(StrictCanonicalJson.readObject(StrictCanonicalJson.write(root))));}
     private static Object mutable(Object value){if(value instanceof Map){Map<String,Object> out=new TreeMap<>();for(Map.Entry<String,Object> e:map(value).entrySet())out.put(e.getKey(),mutable(e.getValue()));return out;}if(value instanceof List){List<Object> out=new ArrayList<>();for(Object o:list(value))out.add(mutable(o));return out;}return value;}
     private static Map<String,Object> fields(Object... values){Map<String,Object> m=new TreeMap<>();for(int i=0;i<values.length;i+=2)m.put((String)values[i],values[i+1]);return m;}
 }

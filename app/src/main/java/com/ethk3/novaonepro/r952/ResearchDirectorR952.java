@@ -567,6 +567,7 @@ public final class ResearchDirectorR952 {
         try(Cursor c=db.rawQuery("SELECT state,evidence_hash,parent_hashes_json,action_type,proposal_json FROM research_action_v2 WHERE action_id=?",new String[]{child.actionId})){
             if(!c.moveToFirst()||!"PROPOSED".equals(c.getString(0))||!child.expectedActionEvidenceHash.equals(c.getString(1))
                     ||!parents.equals(c.getString(2))||"HOLD".equals(c.getString(3)))throw new IllegalStateException("REGISTER_ACTION_CAS");
+            if("CROSSOVER".equals(c.getString(3)))CrossTrialR24.verify(db,child.actionId,p.inputHash,p.ast.structuralHash,null);
             if("NEW_FAMILY".equals(c.getString(3))||c.getString(4).contains("\"family_selection_r24\""))
                 FamilyHistoryR24.requireAction(db,child.actionId,c.getString(4));
         }

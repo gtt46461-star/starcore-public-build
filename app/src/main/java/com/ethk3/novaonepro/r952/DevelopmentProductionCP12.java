@@ -193,6 +193,11 @@ public final class DevelopmentProductionCP12 {
         public final long bytes,seed,historyGeneration;public final int rows,trainFirst,trainEnd,validationFirst,validationEnd,trainN;
         public final List<TrainingCasCP12.LockedFile> boundFiles;
         private final TrainingCasCP12.LockedFile inputFile;private boolean closed;
+        DevelopmentInputCP9.Input crossInputR24()throws IOException{
+            requireOpen();
+            return DevelopmentInputCP9.fromVerifiedR24(inputFile,new DevelopmentInputCP9.Header(headerJson),
+                    RuntimeMemoryGuardR811.algorithmModelBudget());
+        }
         final DevelopmentScreenR24.Plan screen;
         final WindowAdmissionR24.Plan window;
         private PreparedProtocol(CandidateAstR952 ast,String candidateId,String actionId,String registeredIssue,
@@ -436,6 +441,16 @@ public final class DevelopmentProductionCP12 {
         DevelopmentTrainerCP9.Row row=WorldFeatureComputationR974.rawTrainingRowCP11(program,input,targetIndex,
                 lease.sequence,atoms,bound.experts,bound.hash,budget);
         return FeatureRow.of(lease,index,index<trainN?"TRAIN":"VALIDATION",row,bound.hash);
+    }
+    static DevelopmentTrainerCP9.Row probeRowR24(Program program,DevelopmentInputCP9.Input input,int i,
+            FeatureAtomHistoryR79 history,String protocol)throws IOException{
+        need(program.manifest.bindingHashes.isEmpty()&&program.ast.graphSpec.experts.isEmpty()
+                &&!MatrixHistoricalDrawCP12.requiresStoredReceiptsCP12(program)&&program.manifest.summarySpecRefs.isEmpty(),
+                "CROSS_EXTERNAL_INPUT");
+        HistoricalTrainingReceiptCP12.Row bound=HistoricalTrainingReceiptCP12.readFor(null,program,Collections.emptyMap(),
+                input.issue(i),input.openTime(i));
+        return WorldFeatureComputationR974.rawTrainingRowCP11(program,input,i,protocol,
+                dataAtoms(program,input,i,bound,history),bound.experts,bound.hash,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget());
     }
     static long numericalComputeDeadlineCP12(long deadline){
         long computeUntil=deadline-NUMERICAL_COMMIT_RUNWAY_NS;

@@ -81,11 +81,20 @@ public final class EvolutionControllerR952 {
             MutationGraphCP12.verifyParentGraphs(parent, secondary, registry);
             proposal=stored;CandidateCompilerR952.compile(proposal.ast,proposal.ast.graphSpec.manifest,MutationGraphCP12.usedSpecs(proposal.ast,registry));
             if(!lease.cursor.equals("PROPOSAL|"+proposal.ast.structuralHash))throw new IllegalStateException("PROPOSAL_CURSOR_MISMATCH");
+            CrossTrialR24.Plan cross="CROSSOVER_SAME_TYPE".equals(action.operator)?
+                    new CrossTrialR24.Plan(parent,secondary,action.id,proposal,registry):null;
             check(deadlineNs);final String childId="CP12-C-"+proposal.ast.structuralHash;
             String latest="";try(Cursor c=store.readable().rawQuery("SELECT issue FROM "+DbHelper.TABLE_DRAWS+" WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null)){if(c.moveToFirst())latest=c.getString(0);}
             if(!TargetIssueResolver.isValid(latest))throw new DevelopmentProductionCP12.Wait("WAIT_HISTORY");
             String registration=TargetIssueResolver.next(latest).targetIssue;
             try(DevelopmentProductionCP12.PreparedProtocol prepared=ResearchDirectorR952.prepareTrainingProtocolCP5(store,proposal.ast,childId,action.id,registration)) {
+                if(cross!=null){
+                    if(prepared.trainEnd-CrossTrialR24.N<cross.history())
+                        return terminal(store,lease,action,"NO_OP",null,"CROSS_ORIGINAL_HISTORY_TOO_SHORT");
+                    CrossTrialR24.Result control=CrossTrialR24.advance(store,lease,action,prepared,cross,deadlineNs);
+                    if(control==null)return true;
+                    if(!control.eligible)return terminal(store,lease,action,"NO_OP",null,"R24_CROSS_"+control.verdict);
+                }
                 check(deadlineNs);final ResearchDirectorR952.PreparedEvolution expectation=new ResearchDirectorR952.PreparedEvolution(childId,action.id,action.parent,action.id,action.parentHash,action.evidence,action.secondary,action.secondaryHash);
                 final String creationClassification=CreationChangeKindR343.receipt(parent,proposal.ast,secondary,action.id,action.operator,action.evidence,registry);
                 check(deadlineNs);
@@ -134,12 +143,20 @@ public final class EvolutionControllerR952 {
     static Action readAction(SQLiteDatabase db,ResearchTaskQueueR967.Lease lease){try(Cursor c=db.rawQuery("SELECT a.action_id,a.finding_id,a.action_type,a.operator,a.proposal_json,a.evidence_hash,a.parent_hashes_json,a.protocol_hash,a.state,ib.source_issue,f.candidate_version FROM research_action_v2 a JOIN research_finding_v2 f ON f.finding_id=a.finding_id JOIN research_action_input_boundary_cp12 ib ON ib.action_id=a.action_id WHERE a.action_id=?",new String[]{lease.authorityRef})){if(!c.moveToFirst())throw new IllegalStateException("ACTION_MISSING");Action a=new Action(c);if(!lease.candidate.equals(a.id)||!lease.sequence.equals(a.protocol)||!lease.inputHash.equals(a.protocol)||!lease.issue.equals(a.issue))throw new IllegalStateException("ACTION_TASK_IDENTITY");
         if("PROPOSED".equals(a.state)&&("NEW_FAMILY".equals(a.type)||c.getString(4).contains("\"family_selection_r24\"")))
             FamilyHistoryR24.requireAction(db,a.id,c.getString(4));
-        if("PROPOSED".equals(a.state)&&("FUSION".equals(a.type)||"FIXED_TWO_EXPERT_MIX".equals(a.operator)))
+        if("PROPOSED".equals(a.state)&&("FUSION".equals(a.type)||"FIXED_TWO_EXPERT_MIX".equals(a.operator)
+                ||"CROSSOVER".equals(a.type)||"CROSSOVER_SAME_TYPE".equals(a.operator)))
             ResearchFeedbackCP12.requireFusionR24(db,a.id,c.getString(4));
         return a;}}
     static final class Action {
         final String id,finding,type,operator,evidence,protocol,state,issue,parent,parentHash,secondary,secondaryHash,reason,family,fingerprint,parentLife;final Map<String,Double> trainStd=new TreeMap<>();final List<ExpertRef> experts=new ArrayList<>();final List<String> preferredNodes=new ArrayList<>();
         Action(Cursor c){id=c.getString(0);finding=c.getString(1);type=c.getString(2);operator=c.getString(3);String json=c.getString(4);if(json.length()>65536)throw new IllegalStateException("ACTION_SIZE");Map<String,Object> p=StrictCanonicalJson.readContextObject(json);evidence=c.getString(5);protocol=c.getString(7);state=c.getString(8);issue=c.getString(9);parentLife=c.getString(10);if(!parentLife.equals(str(p,"parent_lifetime")))throw new IllegalStateException("ACTION_PARENT_LIFETIME");parent=str(p,"parent_id");parentHash=str(p,"parent_hash");secondary=str(p,"secondary_id");secondaryHash=str(p,"secondary_hash");reason=str(p,"reason");family=str(p,"new_family");Object std=p.get("train_std_by_node");if(!(std instanceof Map)||((Map<?,?>)std).size()>32)throw new IllegalArgumentException("ACTION_TRAIN_STD");for(Map.Entry<?,?> e:((Map<?,?>)std).entrySet()){double value=Double.parseDouble((String)e.getValue());if(!Double.isFinite(value)||value<=0)throw new IllegalArgumentException("ACTION_TRAIN_STD");trainStd.put((String)e.getKey(),value);}
+            if("CP12_RESEARCH_ACTION_1".equals(p.get("revision"))){
+                long seed=new java.math.BigInteger(protocol.substring(0,16),16).longValue();
+                if(!id.equals(V51ChecksumEngine.sha256("RESEARCH_ACTION_CP12|"+finding+'|'+protocol+'|'+seed))
+                        ||!finding.equals(p.get("finding_id"))||!evidence.equals(p.get("evidence_hash"))
+                        ||!issue.equals(p.get("source_issue"))||!type.equals(p.get("action_type"))||!operator.equals(p.get("operator")))
+                    throw new IllegalStateException("R24_ACTION_ORIGINAL_MISMATCH");
+            }
             Object preferred=p.get("preferred_subtree_nodes");if(preferred!=null){if(!(preferred instanceof List)||((List<?>)preferred).size()>32)throw new IllegalArgumentException("ACTION_ATTRIBUTION_TARGETS");for(Object node:(List<?>)preferred){if(!(node instanceof String)||!((String)node).matches("n[0-9]{1,3}")||preferredNodes.contains(node))throw new IllegalArgumentException("ACTION_ATTRIBUTION_TARGETS");preferredNodes.add((String)node);}}
             if(!protocol.equals(V51ChecksumEngine.sha256(json)))throw new IllegalStateException("ACTION_PROTOCOL_HASH");TreeSet<String> hashes=new TreeSet<>();if(!parent.isEmpty())hashes.add(parentHash);if(!secondary.isEmpty())hashes.add(secondaryHash);if(!StrictCanonicalJson.writeContext(new ArrayList<>(hashes)).equals(c.getString(6)))throw new IllegalStateException("ACTION_PARENT_HASHES");
             Object ex=p.get("experts");if(!(ex instanceof List))throw new IllegalStateException("ACTION_EXPERTS");for(Object o:(List<?>)ex){@SuppressWarnings("unchecked")Map<String,Object> e=(Map<String,Object>)o;experts.add(new ExpertRef(str(e,"freezeHash"),str(e,"modelHash"),str(e,"featureManifestHash"),((Number)e.get("position")).intValue()));}

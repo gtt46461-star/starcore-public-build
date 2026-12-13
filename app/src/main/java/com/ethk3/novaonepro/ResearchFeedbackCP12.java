@@ -208,7 +208,13 @@ public final class ResearchFeedbackCP12 {
         f.type=metrics.n<20?"HOLD":"MUTATE";f.operator=metrics.n<20?"NONE":"SUBTREE_MUTATION";f.reason=metrics.n<20?"WAIT_SUPPORT":"FAILURE_RESEARCH_TYPED_SUBTREE";
         if(metrics.n>=20){Double latency=latencyP95(store.readable(),source);boolean eligible=false;if(kind.equals("CALIBRATION_ERROR")&&metrics.n>=120&&metrics.ece>.04&&!(latency!=null&&latency>700)&&!(metrics.n>=200&&metrics.js>.1)){Map<String,String> eligibility=dirichletEligibilityCP12(store.readable(),source.ast,deadline);evidence.put("dirichlet_eligibility",eligibility);eligible="REGISTERED_EXACT_PAIR".equals(eligibility.get("status"));}f.operator=primaryMutationOperatorCP12(kind,metrics.n,metrics.ece,metrics.js,metrics.residualMean,latency,eligible);if(f.operator.equals("MODEL_STRUCTURE_MUTATION"))f.reason="LATENCY_OVER_700MS";else if(f.operator.equals("REGIME_GATE_MUTATION"))f.reason="DRIFT_JS_OVER_0_1";else if(f.operator.equals("HYPERPARAM_MUTATION"))f.reason="FORMAL_CALIBRATION_ECE_OVER_0_04_EXACT_DIRICHLET_PAIR";else if(f.operator.equals("WEIGHT_MUTATION"))f.reason="RESIDUAL_MEAN_OVER_0_08";}
         String secondary="",secondaryHash="",newFamily="";List<Object> experts=new ArrayList<>();Peer measuredPeer=null;
-        if(f.type.equals("MUTATE")&&f.operator.equals("SUBTREE_MUTATION")){Peer peer=PeerSearchR24.search(store,source,deadline);if(peer!=null){measuredPeer=peer;f.type="FUSION";f.operator="FIXED_TWO_EXPERT_MIX";f.reason="FORMAL_COMPLEMENTARY_PEER";secondary=peer.parent;secondaryHash=peer.parentHash;experts.add(expert(source.freezeHash,source.modelHash,source.manifestHash,source.position));experts.add(expert(peer.freezeHash,peer.modelHash,peer.manifestHash,source.position));}else if(!source.preferredNodes.isEmpty()){f.operator="DIVERSITY_INJECTION";f.reason="QUALIFIED_FROZEN_ATTRIBUTION_NO_COMPLEMENTARY_PEER";}else {
+        if(f.type.equals("MUTATE")&&f.operator.equals("SUBTREE_MUTATION")){Peer peer=PeerSearchR24.search(store,source,deadline);if(peer!=null){measuredPeer=peer;
+                boolean splice=CrossTrialR24.offer(source.ast,peer.ast,source.issue);
+                f.type=splice?"CROSSOVER":"FUSION";
+                f.operator=splice?"CROSSOVER_SAME_TYPE":"FIXED_TWO_EXPERT_MIX";
+                f.reason=splice?"PAIRED_CROSS_SAME_CUTOFF_TEST_BOTH_BRANCHES":"FORMAL_COMPLEMENTARY_PEER";
+                if(splice)evidence.put("splice_experiment",CrossTrialR24.POLICY);
+                secondary=peer.parent;secondaryHash=peer.parentHash;experts.add(expert(source.freezeHash,source.modelHash,source.manifestHash,source.position));experts.add(expert(peer.freezeHash,peer.modelHash,peer.manifestHash,source.position));}else if(!source.preferredNodes.isEmpty()){f.operator="DIVERSITY_INJECTION";f.reason="QUALIFIED_FROZEN_ATTRIBUTION_NO_COMPLEMENTARY_PEER";}else {
                 FamilyHistoryR24.Decision choice=FamilyHistoryR24.choose(store.readable(),source,deadline);
                 f.familyCut=choice.record;
                 evidence.put("family_selection_r24",f.familyCut);
@@ -250,7 +256,7 @@ public final class ResearchFeedbackCP12 {
         return FindingWorkR24.disposition(db,source,f,now);
     }
     static String insertAction(SQLiteDatabase db,Source source,Finding f,long now){
-        if("FUSION".equals(f.type))PeerSearchR24.requireWitness(db,source,f);
+        if("FUSION".equals(f.type)||"CROSSOVER".equals(f.type))PeerSearchR24.requireWitness(db,source,f);
         TreeSet<String> parents=new TreeSet<>();parents.add(source.parentHash);Map<String,Object> p=StrictCanonicalJson.readContextObject(f.proposal);if(!((String)p.get("secondary_hash")).isEmpty())parents.add((String)p.get("secondary_hash"));
         if(FindingWorkR24.read(db,"SELECT 1 FROM research_action_v2 WHERE action_id=?",f.actionId)!=null)
             throw new IllegalStateException("RESEARCH_ACTION_ALREADY_RECORDED");
@@ -266,6 +272,7 @@ public final class ResearchFeedbackCP12 {
     static final class Peer {
         String key,life,proof,aligned,job,chain,versions,parent,parentHash,freezeHash,modelHash,manifestHash;
         long cut;double jointMiss,corr,overlap;int n;
+        CandidateAstR952 ast;
         PairedDiversityMetricsR81.Result metrics;
         Map<String,Object> witness(Source s){
             Map<String,Object> e=new TreeMap<>();

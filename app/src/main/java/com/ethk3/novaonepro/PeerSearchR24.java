@@ -267,7 +267,7 @@ final class PeerSearchR24 {
         if(!eligible(db,m.key,frozen.learner,frozen.ast.structuralHash)||!eligible(db,s.key,s.parent,s.parentHash))
             return new Trial(scan,m,"RETIRED_OR_REVOKED",0,identity,null);
         Peer peer=new Peer();
-        peer.parent=frozen.learner;peer.parentHash=frozen.ast.structuralHash;
+        peer.ast=frozen.ast;peer.parent=frozen.learner;peer.parentHash=frozen.ast.structuralHash;
         peer.freezeHash=frozen.structure;peer.modelHash=frozen.modelHash;
         peer.manifestHash=FeatureManifestR952.forAst(frozen.ast).hash;
         Map<String,Integer> other=frozenRegimesR81(db,m.life,s.issue,REQUIRED,peer.freezeHash,deadline);
@@ -391,8 +391,9 @@ final class PeerSearchR24 {
                 x=field(w,"primary_model"),y=field(w,"secondary_model"),
                 u=field(w,"primary_manifest"),v=field(w,"secondary_manifest");
         if(life.equals(other)||key.equals(peer)||left.equals(right)||a.equals(b)||x.equals(y)
-                ||pos<1||pos>10||number(w,"n")!=REQUIRED||!"FUSION".equals(p.get("action_type"))
-                ||!"FIXED_TWO_EXPERT_MIX".equals(p.get("operator"))||!life.equals(p.get("parent_lifetime"))
+                ||pos<1||pos>10||number(w,"n")!=REQUIRED||!(("FUSION".equals(p.get("action_type"))
+                &&"FIXED_TWO_EXPERT_MIX".equals(p.get("operator")))||("CROSSOVER".equals(p.get("action_type"))
+                &&"CROSSOVER_SAME_TYPE".equals(p.get("operator"))))||!life.equals(p.get("parent_lifetime"))
                 ||!left.equals(p.get("parent_id"))||!right.equals(p.get("secondary_id"))||!issue.equals(p.get("source_issue"))
                 ||!StrictCanonicalJson.writeContext(Arrays.asList(expert(a,x,u,pos),expert(b,y,v,pos)))
                         .equals(StrictCanonicalJson.writeContext(p.get("experts"))))

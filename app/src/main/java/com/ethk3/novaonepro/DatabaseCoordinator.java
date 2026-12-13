@@ -720,6 +720,7 @@ public final class DatabaseCoordinator {
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,FindingWorkR24.STEP,FindingWorkR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,PeerSearchR24.STEP,PeerSearchR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,FamilyHistoryR24.STEP,FamilyHistoryR24::install);
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_SPLICE_V1",com.ethk3.novaonepro.r952.CrossTrialR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_TYPED_PROFILE_V1",
                         ProfileBridgeR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_ROLLING_REVIEW_V1",
@@ -834,6 +835,7 @@ public final class DatabaseCoordinator {
                 SchemaDomainCoordinatorR926.runStep(db,critical,FindingWorkR24.STEP,FindingWorkR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,PeerSearchR24.STEP,PeerSearchR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,FamilyHistoryR24.STEP,FamilyHistoryR24::install);
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R24_SPLICE_V1",com.ethk3.novaonepro.r952.CrossTrialR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_TYPED_PROFILE_V1",
                         ProfileBridgeR24::install);
                 SchemaDomainCoordinatorR926.runStep(db,critical,"R24_ROLLING_REVIEW_V1",
