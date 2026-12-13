@@ -3660,11 +3660,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e08226dffbd8711ee25fda9321997496217765affa16770a8617a82e09018d6",
+      "after_sha256": "660698b3edf2816ba96162bd29416c23a2b64e9205dbc4d1aea9fa475980c437",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthCostR24.java",
+      "rationale": "REV24 W07 Stop costly family expansion only after the original full input denominator proves the candidate already fails",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4720e4f1092a6b5a8cdba43f2130961619d631dcfba4453c3bd14a47d437489a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "rationale": "REV24 W07 Stop costly family expansion only after the original full input denominator proves the candidate already fails",
       "reviewer": "Codex REV24"
     },
     {
@@ -4776,11 +4785,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0435066949af9224124698b2e9687c747b14e91603c0947de4fb05cbe46a3c6",
+      "after_sha256": "598a6675627eee76c43333ec49a513f8e4b871ea5348dc6b8950b096bdd58884",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W07 Limit F12 rollback to the exact touched nodes and slice large private row codecs without changing persisted bytes",
+      "rationale": "REV24 W07 Stop costly family expansion only after the original full input denominator proves the candidate already fails",
       "reviewer": "Codex REV24"
     },
     {
@@ -8051,7 +8060,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "e588260015d0a3b4c8ad0c487d5bd5166953e2531da3820e6bf110fa11568c26",
+  "current_controlled_roles_sha256": "183e18924517f788e9dc54accf98ead5677984f6e6d4d239f55f6c763e27d00f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12211,11 +12220,17 @@
       "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthCostR24.java",
+      "rationale": "REV24 W07 Stop costly family expansion only after the original full input denominator proves the candidate already fails",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "dacba5101d9472bdd21c5cc99d279de04923e71886e3b5dfac4839aa6387719f",
+  "reviewed_input_provenance_sha256": "29482c1743d563858a5a94b2772cd9f92ff2ee5ec86767a7e3f26b2879456eba",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -703,6 +703,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
                 for(int t=pendingNextRowR31;t<n;t++){
                     if(closingR31)throw new java.util.concurrent.CancellationException("R31_FAMILY_OWNER_CLOSED");
                     CooperativeContinuationR26.poll();
+                    BirthCostR24.beforeFamilyRow();
                     if(sparse==null)saveRowR31(target);
                     else{
                         sparse.before(t<n-1&&d.causal.feedsNext(t)?d.draws[t]:null,

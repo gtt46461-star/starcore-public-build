@@ -89,14 +89,18 @@ public final class BirthGateR27 {
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
         // Measure time spent evaluating the policy. The worker yields its permit entirely during a
         // scheduled pause. Real delays while the evaluation is running still count against the limit.
-        BudgetTokenSU1 budget = ExecutionBudgetR26.current();
-        long started = budget == null ? CooperativeContinuationR26.computeClockR24() : budget.activeNanos();
         PolicyAstR27.ScopedScoresR31 s;
-        try { s = PolicyAstR27.evalLabeledR24(ast, cache, spec.position, cache.data.draws, probeTo); }
-        catch (RuntimeException e) { propagateRuntimeDependencyR31(e);return reject(Reason.RANGE, "EVAL:" + e.getClass().getSimpleName() + ":" + e.getMessage()); }
+        double perPeriodMs;
+        try(BirthCostR24 probe=new BirthCostR24(cache.data.size(),costLimitMs)){
+            s=PolicyAstR27.evalLabeledR24(ast, cache, spec.position, cache.data.draws, probeTo);
+            perPeriodMs=probe.elapsedPerPeriodMs();
+        } catch(BirthCostR24.Exceeded over){
+            return reject(Reason.COST, "predictMsPerPeriodLowerBound="+over.measuredLowerBound);
+        } catch(RuntimeException e){
+            propagateRuntimeDependencyR31(e);
+            return reject(Reason.RANGE, "EVAL:" + e.getClass().getSimpleName() + ":" + e.getMessage());
+        }
         try(PolicyAstR27.ScopedScoresR31 scoped=s){
-        long finished = budget == null ? CooperativeContinuationR26.computeClockR24() : budget.activeNanos();
-        double perPeriodMs = (finished - started) / 1e6 / Math.max(1, cache.data.size());
         if (perPeriodMs > costLimitMs) return reject(Reason.COST, "predictMsPerPeriod=" + perPeriodMs);
         ReplayEvaluatorR27.Trace tr = ReplayEvaluatorR27.runBirthProbeR341(spec, s, cache.data, probeFrom, probeTo);
         int available = 0; double[] z = new double[10], p = new double[10];
