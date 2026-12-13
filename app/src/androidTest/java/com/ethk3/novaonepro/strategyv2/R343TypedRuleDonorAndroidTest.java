@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -248,6 +249,17 @@ public final class R343TypedRuleDonorAndroidTest {
                     assertTrue(runner.awaitTermination(5000));
                     System.out.println("R24_COOPERATIVE_SLICES "+(i+1));
                     return result;
+                }
+                // No Android poll service runs in this isolated runner. Use the same durable
+                // Health drain, after the claim transaction and while the computation is parked.
+                // The next slice still proves its task fence and every admission rule.
+                if(WriterHoldFaultsR31.historyDrainDueR24()){
+                    WriterHoldFaultsR31.drainControlSliceR32(store);
+                    Map<String,Object> state=WriterHoldFaultsR31.snapshot();
+                    assertEquals(0,((Number)state.get("capacityLoss")).longValue());
+                    assertEquals(0,((Number)state.get("spoolLossCount")).longValue());
+                    System.out.println("R24_HEALTH_TURN at="+i+" queued="+state.get("totalPendingOriginals")+
+                            " result="+state.get("drainStatus"));
                 }
                 if(i%100==50)System.out.println("R24_COOPERATIVE_SAMPLE "+i+" "+runner.continuation.snapshot().stack);
                 runner.claim=next;

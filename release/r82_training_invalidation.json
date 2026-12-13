@@ -4866,11 +4866,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee5c14b1eed25b0bed74a89f4e533ab28846c574c82a10c2d41d4e4587c3a246",
+      "after_sha256": "7b1356805b4ed056dcaf66cccd3a43249e26f18f43e7daafd15c5ff8b1410228",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
       "reviewer": "Codex REV24"
     },
     {
@@ -5394,6 +5394,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GateV2R29.java",
       "rationale": "Count only the predeclared generation calendar and preserve late and missing freeze counts without deriving the start from current rows.",
       "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bf675e4fa35a814eaeba1422d84d035a22ede456a31aa57505db543644e1c9f9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationEvidenceR24.java",
+      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7206,12 +7215,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "19990904c68229ff190cb4d925ee2478d682cfab63974076675afc02b9f0871f",
+      "after_sha256": "8a602e33a526517ccf11a2ddbf45ed0b79a5db5f7ea91fba70607a90564abad0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportChartsR30.java",
-      "rationale": "图表只输出消费所需数值与可校验证据引用，避免每张图嵌套全对象/全指标；保留无数据、阻断、采样角色和原件身份。 本次审阅不授予旧数值规则、历史证书或自然未来成绩继承；原R967/R82判定器与政策保持。",
-      "reviewer": "R32.4_SOURCE_AND_DOMAIN_REVIEW"
+      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -7296,11 +7305,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c6b1ff21bbea6e44e4a65aeffc50e6e79f4d970e973cc47f4bcdf7995dede04",
+      "after_sha256": "847536bd2e84e5655fab0664bbe93d1a56e5d912f82f0f988f4191c39447f4c7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
       "reviewer": "Codex REV24"
     },
     {
@@ -8789,7 +8798,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "aa4416d29ee6e2686bef18109702e3ba10979faacf3f8de030f3b0f7c9596af7",
+  "current_controlled_roles_sha256": "d96da434f816beb68d01d75d4b43ab3fd26f5051a3e38d9e0f885ae218a40fcb",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13363,11 +13372,17 @@
       "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GenerationEvidenceR24.java",
+      "rationale": "REV24 W08 Verify paired improvement from the exact immutable confirmation and shorten publication writes between health turns",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5b13d5f9b1cc3d9111d264b9487987efc5abe036a7df0ef8505c0c174fc5c22b",
+  "reviewed_input_provenance_sha256": "c2057e714150a5362505be0c5113b2628f2a09f5b76a736f97e85b212e45edff",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

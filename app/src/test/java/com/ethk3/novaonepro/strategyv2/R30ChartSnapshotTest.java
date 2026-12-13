@@ -4,7 +4,25 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 public final class R30ChartSnapshotTest {
     static Map<String,Object> m(Object... values){Map<String,Object> out=new LinkedHashMap<>();for(int i=0;i<values.length;i+=2)out.put((String)values[i],values[i+1]);return out;}
-    static Map<String,Object> generation(int generation,double stored,double detail,boolean verified,Object source){Map<String,Object> h=m("taskKey","frozen-task","datasetHash","d","confirmationOutsideEvolution",true,"pairedLcbVsPrevious",detail,"verified",verified,"status","COMPLETED");if(source!=null)h.put("sourceGeneration",source);return m("generation",(long)generation,"loop","MAIN","dataset_hash","d","paired_lcb",stored,"verified",verified?1L:0L,"detail_json",JsonR27.write(m("holdout",h)));}
+    static Map<String,Object> policy(int pos){
+        PolicySpecR27 spec=new PolicySpecR27(PolicyAstR27.leaf("freq",pos,32),pos,PolicySpecR27.Rule.MARGIN,0,0,1,false,0,0,
+                IdeaFamilyR27.meta("I09","TEST",0,0,"controlled comparison"));
+        return m("spec",spec.fullJson(),"tau",1.0,"kind","MAIN","seed",0L,"evaluationDatasetHash","d");
+    }
+    static Map<String,Object> generation(int generation,double stored,double detail,boolean verified,Object source){
+        FrozenConfirmationR30.Task task=FrozenConfirmationR30.Task.parse(JsonR27.write(m(
+                "dataset","d","sourceCommit","fixture","generation",1L,"block",2L,"from",16L,"to",32L,
+                "frozenAt",10L,"nullRequired",false,"champion",policy(1),"previous",policy(2))));
+        Map<String,Object> h=m("taskKey",task.key,"datasetHash","d","confirmationOutsideEvolution",true,
+                "holdoutBlock",task.block,"frozenAt",10L,"pairedLcbVsPrevious",detail,"verified",verified,"status","COMPLETED");
+        String original=JsonR27.write(h);
+        if(source!=null)h.put("sourceGeneration",source);
+        return m("generation",(long)generation,"loop","MAIN","dataset_hash","d","paired_lcb",stored,
+                "verified",verified?1L:0L,"detail_json",JsonR27.write(m("holdout",h)),"finished_at",12L,
+                "champion_hash",task.champion.policyHash,"frozen_matches",1L,"frozen_state","DONE","frozen_at_result",15L,
+                "frozen_key",task.key,"frozen_policy",task.champion.policyHash,"frozen_dataset","d","frozen_generation",1L,
+                "frozen_block",task.block,"frozen_verified",verified?1L:0L,"frozen_packet_json",task.json(),"frozen_result_json",original);
+    }
     @Test public void pairedLowerUsesIndependentCapturedEvidenceAndNeverRecountsReusedPacket(){
         ReportR27.R30Input in=new ReportR27.R30Input(m("futureActs",12L,"qualifiedExperiments",0L),m("latestIssue","real-captured-issue","factsSha256","captured-id"),m("evolution",Arrays.asList(generation(2,.02,.02,false,1L),generation(1,.02,.02,true,null))),Collections.emptyList());
         Map<String,Object> curve=ReportChartsR30.evolution(in);assertSame(in.watermark,curve.get("snapshotWatermark"));assertEquals(1,curve.get("plottedGenerations"));assertEquals(1,curve.get("verifiedIndependentImprovements"));assertEquals(1,curve.get("reusedEvidenceNotCounted"));assertNull(curve.get("pairedSampleCount"));assertEquals(12L,((Map<?,?>)curve.get("commonMetrics")).get("futureActs"));

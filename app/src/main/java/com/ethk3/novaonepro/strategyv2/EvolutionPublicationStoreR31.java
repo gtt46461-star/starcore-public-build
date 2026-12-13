@@ -16,6 +16,9 @@ public final class EvolutionPublicationStoreR31 {
     private static final String ARG_COLUMNS;
     static {StringBuilder fields=new StringBuilder();for(int i=0;i<20;i++)fields.append(",a").append(i);ARG_COLUMNS=fields.toString();}
     /** Root's migration owner appends this exact DDL; callers never execute it during research. */
+    // Stage fragments only. The original manifest, bytes, fence and one final commit stay intact.
+    static final int STAGE_OPS_R24=8;
+    static final long STAGE_SOFT_BYTES_R24=32L*1024;
     public static final String[] DDL={
         "CREATE TABLE IF NOT EXISTS r31_evolution_publication(publication_id TEXT PRIMARY KEY,loop TEXT NOT NULL,task_id TEXT NOT NULL,owner_epoch TEXT NOT NULL,fence INTEGER NOT NULL,source_commit TEXT NOT NULL,old_cursor_hash TEXT NOT NULL,payload_hash TEXT NOT NULL,op_count INTEGER NOT NULL,value_count INTEGER NOT NULL,logical_bytes INTEGER NOT NULL,reserved_bytes INTEGER NOT NULL DEFAULT -1,old_snapshot_bytes INTEGER NOT NULL DEFAULT -1,snapshot_bytes INTEGER NOT NULL,snapshot_hash TEXT NOT NULL,dataset_hash TEXT NOT NULL DEFAULT '',generation INTEGER NOT NULL DEFAULT -1,step INTEGER NOT NULL DEFAULT -1,rng_state INTEGER NOT NULL DEFAULT 0,envelope_json TEXT NOT NULL DEFAULT '{}',state TEXT NOT NULL CHECK(state IN ('PREPARING','COMPLETE','ABANDONED')),created_at INTEGER NOT NULL,completed_at INTEGER)",
         "CREATE INDEX IF NOT EXISTS r31_evolution_publication_loop ON r31_evolution_publication(loop,state,created_at)",
@@ -125,7 +128,7 @@ public final class EvolutionPublicationStoreR31 {
                 long added=bindBytes(op);
                 // Keep speculative writes short even when many rows have tiny
                 // binds. A single legal wide row keeps its original hard budget.
-                if(!current.ops.isEmpty()&&(current.ops.size()>=16||currentBytes+added>Math.min(65536L,bindLimit))){
+                if(!current.ops.isEmpty()&&(current.ops.size()>=STAGE_OPS_R24||currentBytes+added>Math.min(STAGE_SOFT_BYTES_R24,bindLimit))){
                     finishStage(result,current,currentBytes);
                     current=new ResearchWriteQueueR27.Batch();currentBytes=0;
                 }
@@ -137,7 +140,7 @@ public final class EvolutionPublicationStoreR31 {
         private void finishStage(List<ResearchWriteQueueR27.Batch> result,ResearchWriteQueueR27.Batch batch,long bytes){
             // Same measurement used by ImmutableBatch. The guarded batch is frozen and
             // hashed once in submit, with its real key, sequence and both guards installed.
-            if(batch.ops.isEmpty()||batch.ops.size()>16||bytes<0||bytes>bindLimit)throw new Capacity("STAGING_SLICE_TOO_LARGE");
+            if(batch.ops.isEmpty()||batch.ops.size()>STAGE_OPS_R24||bytes<0||bytes>bindLimit)throw new Capacity("STAGING_SLICE_TOO_LARGE");
             batch.guardBefore(db->{if(completeMatch(db)){currentTaskFence(db);return 0;}owned(db);CursorState now=CursorState.capture(db,loop);if(!sameCursor(now,old))throw new Stale();return 0;});
             batch.guardAfter(db->{try(Cursor c=db.rawQuery("SELECT owner_epoch,fence,payload_hash,state FROM r31_evolution_publication WHERE publication_id=?",new String[]{id})){if(!c.moveToFirst()||!owner.equals(c.getString(0))||fence!=c.getLong(1)||!payloadHash.equals(c.getString(2))||!("PREPARING".equals(c.getString(3))||"COMPLETE".equals(c.getString(3))&&completeMatch(db)))throw new Stale();}return 0;});result.add(batch);
         }

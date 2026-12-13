@@ -436,6 +436,7 @@ public final class R344PreparedDatasetTest {
     private static void stagePublication(ResearchPoolR27.Worker w,EvolutionPublicationStoreR31.Prepared publication) throws Exception {
         int slice=0;
         for(ResearchWriteQueueR27.Batch page:publication.stagingBatches()) {
+            if(page.ops.isEmpty()||page.ops.size()>8)throw new AssertionError("R24_STAGE_OPS:"+page.ops.size());
             RuntimeR27.submit(w,"EVOLUTION_STAGING_3_"+slice,page,false,publication.id+"|slice="+slice);
             slice++;
         }

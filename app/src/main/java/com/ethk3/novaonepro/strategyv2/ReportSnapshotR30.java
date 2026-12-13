@@ -41,12 +41,13 @@ public final class ReportSnapshotR30 {
             for(String pk:t.pk)if(!fields.contains(pk)&&!t.columns.get(pk).equalsIgnoreCase("BLOB"))fields.add(pk);
             for(String field:t.columns.keySet())if((field.endsWith("_hash")||field.endsWith("_sha256"))&&!fields.contains(field)&&!t.columns.get(field).equalsIgnoreCase("BLOB"))fields.add(field);
             if(fields.isEmpty()){add("data:"+key,"NULL",false);return;}
+            String relation="evolution".equals(key)?GenerationEvidenceR24.relation(this,fields):id(table);
             StringJoiner encoded=new StringJoiner("||';'||");for(String field:fields){String c=id(field);encoded.add("CASE WHEN "+c+" IS NULL THEN 'N:' WHEN length(CAST("+c+" AS BLOB))>"+maxCell+" THEN 'X:'||length(CAST("+c+" AS BLOB)) WHEN typeof("+c+")='real' THEN 'R:'||hex(printf('%!.17g',"+c+")) ELSE upper(substr(typeof("+c+"),1,1))||':'||hex(CAST("+c+" AS BLOB)) END");}
-            int wantedBudget=key.equals("tasks")||key.equals("typedTaskProgress")?128*1024:key.equals("runtimeCaches")?64*1024:key.equals("repairFrameIndex")?32*1024:key.startsWith("research")?8*1024:16*1024;int budget=inlineBudget.take(key,wantedBudget);
+            int wantedBudget=key.equals("evolution")&&fields.contains("frozen_key")?128*1024:key.equals("tasks")||key.equals("typedTaskProgress")?128*1024:key.equals("runtimeCaches")?64*1024:key.equals("repairFrameIndex")?32*1024:key.startsWith("research")?8*1024:16*1024;int budget=inlineBudget.take(key,wantedBudget);
             // Encoding is ASCII hex plus ASCII tags/separators. length(encoded) equals UTF-8 bytes.
             // The eight-byte CUT_V1 newline envelope is part of the allocation, not additional bytes.
             int contentBudget=Math.max(0,budget-8);
-            String packed="group_concat(encoded,char(10))";String sql=budget<8?"''":"(SELECT CASE WHEN sum(length(encoded))+count(*)-1>"+budget+" THEN 'CUT_V1:'||char(10)||substr("+packed+",1,"+contentBudget+") ELSE "+packed+" END FROM (SELECT "+encoded+" AS encoded FROM "+id(table)+(where==null?"":" WHERE "+where)+(order==null?"":" ORDER BY "+order)+" LIMIT "+limit+"))";
+            String packed="group_concat(encoded,char(10))";String sql=budget<8?"''":"(SELECT CASE WHEN sum(length(encoded))+count(*)-1>"+budget+" THEN 'CUT_V1:'||char(10)||substr("+packed+",1,"+contentBudget+") ELSE "+packed+" END FROM (SELECT "+encoded+" AS encoded FROM "+relation+(where==null?"":" WHERE "+where)+(order==null?"":" ORDER BY "+order)+" LIMIT "+limit+"))";
             Cell cell=new Cell("data:"+key,sql,false);cell.fields=fields;cell.table=table;cell.inlineEncodedByteBudget=budget;cells.add(cell);
         }
         String sql(){StringJoiner out=new StringJoiner(",","SELECT ","");for(int i=0;i<cells.size();i++)out.add(cells.get(i).sql+" AS v"+i);return out.toString();}
@@ -88,6 +89,7 @@ public final class ReportSnapshotR30 {
             }
             if(!(values.get("schemaVersion") instanceof Number)||((Number)values.get("schemaVersion")).longValue()!=schema)throw new IllegalStateException("REPORT_SCHEMA_CHANGED_DURING_CAPTURE");
             for(Cell cell:q.cells)if((!cell.key.contains(":")&&!cell.key.equals("modelConsumptionCensus"))||cell.key.startsWith("researchProduced:")||cell.key.startsWith("researchConsumed:"))facts.put(cell.key,values.get(cell.key));
+            GenerationEvidenceR24.scope(facts,values.get("data:evolution"));
             Object encodedCensus=values.get("modelConsumptionCensus");facts.put("modelConsumptionCensusSha256",encodedCensus instanceof String&&!"OVERSIZE".equals(encodedCensus)?HashingSU1.text((String)encodedCensus):null);long inlineBytes=0;for(Cell cell:q.cells)if(cell.fields!=null&&values.get(cell.key) instanceof String)inlineBytes+=((String)values.get(cell.key)).getBytes(StandardCharsets.UTF_8).length;watermark.put("inlineRowsetEncodedBytes",inlineBytes);watermark.put("modelCensusEncodedBytes",encodedCensus instanceof String?((String)encodedCensus).getBytes(StandardCharsets.UTF_8).length:null);
 
             List<Object> matrixIndexes=new ArrayList<>();for(MatrixRegistryR30.Definition def:MatrixRegistryR30.all())if(def.namespace.equals("R930")){Map<String,Object> index=new LinkedHashMap<>();index.put("kind",def.kind);index.put("retainedCount",values.get("matrixCount:"+def.id));index.put("sourceTable",def.table);index.put("latestOriginalHash",values.get("matrixHash:"+def.id));index.put("latestIssue",values.get("matrixIssue:"+def.id));matrixIndexes.add(index);}data.put("matrixObjectIndex",matrixIndexes);
@@ -284,10 +286,11 @@ public final class ReportSnapshotR30 {
             Map<String,Table> tables=metadata(db);Query query=new Query(tables,errors);
             query.add("factsReadAt",READ_CLOCK,true);query.add("latestIssue",query.has("draws","issue","dirty")?"(SELECT max(issue) FROM draws WHERE dirty=0)":"NULL",false);
             qualificationMetricsR31(query);query.count("policyObjects","r27_policy");query.count("generations","r27_generation");
-            query.rows("evolution","r27_generation",new String[]{"generation","loop","dataset_hash","champion_hash","paired_lcb","detail_json","finished_at"},query.has("r27_generation","generation")?"generation DESC":null,20,null,65536);
+            GenerationEvidenceR24.project(query);
             try(Cursor cursor=db.rawQuery(query.sql(),null)) {
                 if(!cursor.moveToFirst())throw new IllegalStateException("CHART_FACT_ROW_MISSING");
-                for(int i=0;i<query.cells.size();i++){Cell cell=query.cells.get(i);Object value=cursor.isNull(i)?null:cell.numeric?number(cursor,i):cursor.getString(i);if(cell.fields!=null)data.put(cell.key.substring(5),decode((String)value,cell.table,cell.fields));else facts.put(cell.key,value);}
+                for(int i=0;i<query.cells.size();i++){Cell cell=query.cells.get(i);Object value=cursor.isNull(i)?null:cell.numeric?number(cursor,i):cursor.getString(i);if("data:evolution".equals(cell.key))GenerationEvidenceR24.scope(facts,value);
+                    if(cell.fields!=null)data.put(cell.key.substring(5),decode((String)value,cell.table,cell.fields));else facts.put(cell.key,value);}
             }
             List<Object> capabilities=new ArrayList<>();for(CapabilityRegistryR30.Definition definition:CapabilityRegistryR30.all())capabilities.add(definition.json());data.put("capabilities",capabilities);facts.put("registeredCapabilities",(long)capabilities.size());
             watermark.put("factsReadAt",facts.get("factsReadAt"));watermark.put("latestIssue",facts.get("latestIssue"));watermark.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);watermark.put("scope","BOUNDED_CHART_FACTS_NOT_COMPLETE_REPORT");watermark.put("factsSha256",StatsR27.sha256(JsonR27.write(facts)));
@@ -357,7 +360,7 @@ public final class ReportSnapshotR30 {
         q.rows("qualification","r27_eprocess",new String[]{"policy_hash","global_index","n","acts","hits","last_ordinal","state"},null,32,null,256);
         q.rows("certificates","r27_certificate",new String[]{"policy_hash","status","gate_version","evidence_digest","gates_json","issued_at","expires_at"},null,32,null,65536);
         q.rows("gateComparisons","r29_gate_v2",new String[]{"policy_hash","policy_version","would_issue","failing","sections_json","evaluated_through","evaluated_at"},null,32,null,65536);
-        q.rows("evolution","r27_generation",new String[]{"generation","loop","dataset_hash","champion_hash","births","rejected","no_op","duplicates","survivors","paired_lcb","verified","detail_json","finished_at"},q.has("r27_generation","generation")?"generation DESC":null,20,null,65536);
+        GenerationEvidenceR24.project(q);
         q.rows("confirmation","r30_frozen_confirm",new String[]{"task_key","policy_hash","state","verified","registration_state","registered_at","registration_experiment_id","result_json"},null,20,null,65536);
         q.rows("writerWindows","r30_writer_hold",new String[]{"window_start","window_end","operation","critical","count","failures","hold_p95","hold_max","wait_p95","wait_max","over_budget","over_hard","histogram_json","process_session"},q.has("r30_writer_hold","window_start")?"window_start DESC":null,2000,q.has("r30_writer_hold","window_start")?"window_start>="+READ_CLOCK+"-86400000":null,4096);
         q.rows("timeline","r30_issue_timeline",new String[]{"issue","event_id","event_role","boot_id","wall_source_published","wall_first_observed","wall_validated","wall_draw_committed","wall_settled","wall_next_requested","wall_next_prepared","wall_next_frozen","wall_next_deadline","mono_first_observed","mono_validated","mono_draw_committed","mono_settled","mono_next_requested","mono_next_prepared","mono_next_frozen","boot_first_observed","boot_validated","boot_draw_committed","boot_settled","boot_next_requested","boot_next_prepared","boot_next_frozen","outcome","updated_at"},q.has("r30_issue_timeline","updated_at")?"updated_at DESC":null,2000,q.has("r30_issue_timeline","updated_at")?"updated_at>="+READ_CLOCK+"-86400000":null,256);
