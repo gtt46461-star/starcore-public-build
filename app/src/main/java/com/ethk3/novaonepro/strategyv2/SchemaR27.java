@@ -276,7 +276,7 @@ public final class SchemaR27 {
     private static final String LIVE_TRIGGER_QUERY_R24="SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ("+
             String.join(",",java.util.Collections.nCopies(LIVE_TRIGGER_NAMES_R24.length,"?"))+")";
     /** Read the exact same definitions in a single SQLite snapshot on every fence check. */
-    static boolean liveSourceTriggersValid(SQLiteDatabase db) {
+    public static boolean liveSourceTriggersValid(SQLiteDatabase db) {
         int found=0;
         String[] names=LIVE_TRIGGER_NAMES_R24;
         try(Cursor c=db.rawQuery(LIVE_TRIGGER_QUERY_R24,names)){

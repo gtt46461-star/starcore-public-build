@@ -852,6 +852,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "8851f105e94fc41ca1131e47a12acd9278fb02c5927b8e28e117a0a6ad898ba6",
+      "before_role": "NUMERIC",
+      "before_sha256": "004affb2abd7a06610ecd0e707e4a77738370fbf3f13f349e1bcd6f7cf2d06ee",
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoryActivity.java",
+      "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "612359969cfb057902949b7ed2f6ff039536d56e5cc0d89d254d5b3df4f8b305",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoryWindowR24.java",
+      "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "01e98553d9dfaa812aed41bd93eb9dce14be47a86216bedbb46ffb51efe256ea",
       "before_role": "",
       "before_sha256": "",
@@ -7791,11 +7809,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "77dfd70b91ad49957a8a236f3fafe75d3fe391877202c49b396f6539b459c40e",
+      "after_sha256": "b39f2ae7079674d29411d91a964b4ae228a95bb185c0b4250dc0a12a076f9f75",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
       "reviewer": "Codex REV24"
     },
     {
@@ -8556,6 +8574,15 @@
     },
     {
       "after_role": "PRESENTATION",
+      "after_sha256": "6b3fa39a003f9d0195f4d66978fcc0539a3012ef147162c7cbeaaeb33865d2b2",
+      "before_role": "PRESENTATION",
+      "before_sha256": "c3def2be5be398a55b688088763ed43021a98d3b7fb582fd91c08a4ac467bea2",
+      "path": "app/src/main/res/layout/activity_history.xml",
+      "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
       "after_sha256": "9ed9b101fa079f6ddf05ab63fa4723807dd2fc4c49de311c9395b6a41ab53e68",
       "before_role": "PRESENTATION",
       "before_sha256": "a8c8f6028cf8300557b7013c14e9664dc483e10e89f2dece60d469f79567d990",
@@ -8744,7 +8771,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "e940c7efb94733a5dd863f507389cc1212352a02cdd79ff4ede02544aad98561",
+  "current_controlled_roles_sha256": "637f5fee85da93611c71429a9609e77d8584317f1c7cb488ddf9df09493795b3",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -13300,11 +13327,17 @@
       "rationale": "REV24 W08 Bind separate formula statistics to selection scores frozen observations and reconciled authorized receipts",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoryWindowR24.java",
+      "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0ea16a04fd6d83ff75743ecc7a7d9af2f5fdbafa730d03528c05f092863aa13c",
+  "reviewed_input_provenance_sha256": "5ec88f62413beb5840b79068a66ecaa625f2ec1555107b9f6479f7d7daa858f8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

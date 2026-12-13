@@ -2,7 +2,12 @@ package com.ethk3.novaonepro;
 
 import android.app.Activity;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import java.io.File;
+import java.io.IOException;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import android.os.OperationCanceledException;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
@@ -13,13 +18,21 @@ import java.util.ArrayList;
 
 /** R900 draw-first history: raw开奖 is always visible; prediction/settlement/OOS are joined when present. */
 public final class HistoryActivity extends Activity {
-    private DbStore store; // Created and used only on the history worker.
+    private final android.os.Handler timer=new android.os.Handler(android.os.Looper.getMainLooper());
     private final java.util.concurrent.ExecutorService reads = java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile boolean destroyed;
     private long requestGeneration;
 
     private HistoryListAdapter adapter;
-    private int offset;
+    private final ArrayList<String> anchors=new ArrayList<>();
+    private String ceiling,stamp,nextAnchor="";
+    private CancellationSignal active;
+    private ListView history;
+    private Button refresh;
+    private int restorePosition,restoreTop;
+    private static final long HEAD_CHECK_MS=30000L;
+    private final Runnable checkLatest=this::checkLatest;
+    private CancellationSignal checking;
     private TextView pageText;
     private Button previous, next;
 
@@ -29,64 +42,154 @@ public final class HistoryActivity extends Activity {
         adapter = new HistoryListAdapter(this);
         ListView list = (ListView) findViewById(R.id.list_v49_history);
         list.setAdapter(adapter);
+        history=list;
+        if(state!=null){
+            ceiling=state.getString("ceiling");
+            stamp=state.getString("stamp");
+            ArrayList<String> saved=state.getStringArrayList("anchors");
+            if(saved!=null&&stamp!=null&&ceiling!=null)anchors.addAll(saved);
+            restorePosition=state.getInt("position");
+            restoreTop=state.getInt("listTop");
+        }
         pageText = (TextView) findViewById(R.id.txt_history_page);
         previous = (Button) findViewById(R.id.btn_history_previous);
         next = (Button) findViewById(R.id.btn_history_next);
-        previous.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ offset=Math.max(0,offset-AppConfig.V50.UI_PAGE_SIZE); load(); }});
-        next.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ offset+=AppConfig.V50.UI_PAGE_SIZE; load(); }});
+        refresh=findViewById(android.R.id.button1);
+        refresh.setOnClickListener(v->{
+            ceiling=stamp=null;
+            anchors.clear();
+            go();
+        });
+        previous.setOnClickListener(v->backPage());
+        next.setOnClickListener(v->{
+            if(active==null&&!nextAnchor.isEmpty()){
+                anchors.add(nextAnchor);
+                go();
+            }
+        });
         list.setOnItemClickListener(new AdapterView.OnItemClickListener(){
             public void onItemClick(AdapterView<?> p,View v,int position,long id){
                 Object item=adapter.getItem(position);
                 if(item instanceof HistoryListAdapter.Row){ HistoryListAdapter.Row r=(HistoryListAdapter.Row)item; DiagnosisActivity.openText(HistoryActivity.this,r.issue,r.body); }
             }});
-        load();
+    }
+
+    @Override protected void onStart(){super.onStart();load();}
+    @Override protected void onStop(){
+        rememberPosition();
+        invalidateRequest();
+        super.onStop();
+    }
+    private void rememberPosition(){
+        if(active==null&&history.getChildCount()>0){
+            restorePosition=history.getFirstVisiblePosition();
+            restoreTop=history.getChildAt(0).getTop()-history.getPaddingTop();
+        }
+    }
+    @Override protected void onSaveInstanceState(Bundle out){
+        super.onSaveInstanceState(out);
+        rememberPosition();
+        out.putString("ceiling",ceiling);out.putString("stamp",stamp);
+        out.putStringArrayList("anchors",new ArrayList<>(anchors));
+        out.putInt("position",restorePosition);out.putInt("listTop",restoreTop);
+    }
+    private void backPage(){
+        if(active==null&&!anchors.isEmpty()){anchors.remove(anchors.size()-1);go();}
+    }
+    @Override public void onBackPressed(){
+        if(previous.isEnabled())backPage();
+        else super.onBackPressed();
+    }
+    private void go(){restorePosition=restoreTop=0;load();}
+    private void invalidateRequest(){
+        ++requestGeneration;
+        timer.removeCallbacks(checkLatest);
+        if(checking!=null)checking.cancel();
+        checking=null;
+        if(active!=null)active.cancel();
+        active=null;
+    }
+
+    // While the page stays visible there may be no next button to trigger a fresh head read.
+    // Only read the indexed head. Do not reload rows, move the cursor or change the ceiling.
+    private void checkLatest(){
+        if(destroyed||isFinishing()||ceiling==null||active!=null||checking!=null)return;
+        final long generation=requestGeneration;
+        final String upper=ceiling;
+        final CancellationSignal probe=checking=new CancellationSignal();
+        reads.execute(()->{
+            boolean changed=false;
+            try{
+                File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
+                if(file.isFile()&&!probe.isCanceled()){
+                    try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,probe);
+                        SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                        changed=ChartPageReadR34.read(probe,timer,3000,
+                                item->HistoryWindowR24.head(db,item).compareTo(upper)>0);
+                    }
+                }
+            }catch(IOException|RuntimeException unavailable){
+                // The visible snapshot remains pinned. Retry only the advisory head query.
+            }
+            final boolean newer=changed;
+            runOnUiThread(()->{
+                if(generation!=requestGeneration||destroyed||isFinishing())return;
+                checking=null;
+                if(newer)pageText.append("\n有新开奖，刷新查看");
+                else timer.postDelayed(checkLatest,HEAD_CHECK_MS);
+            });
+        });
     }
 
     private void load() {
         if(destroyed)return;
-        final int requestedOffset=offset;
-        final long generation=++requestGeneration;
-        previous.setEnabled(false);next.setEnabled(false);
-        pageText.setText("正在读取第"+(requestedOffset/AppConfig.V50.UI_PAGE_SIZE+1)+"页……");
-        reads.execute(new Runnable(){public void run(){
-            if(destroyed)return;
+        invalidateRequest();
+        final String upper=ceiling,version=stamp,before=anchors.isEmpty()?"":anchors.get(anchors.size()-1);
+        final int page=anchors.size()+1;
+        final long generation=requestGeneration;
+        final CancellationSignal cancel=active=new CancellationSignal();
+        nextAnchor="";
+        previous.setEnabled(false);next.setEnabled(false);refresh.setEnabled(false);
+        adapter.replace(null);
+        pageText.setText("正在读取第 "+page+" 页…");
+        reads.execute(()->{
+            if(destroyed||cancel.isCanceled())return;
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
-            final ArrayList<HistoryListAdapter.Row> rows=readPage(requestedOffset);
-            runOnUiThread(new Runnable(){public void run(){
-                if(destroyed||isFinishing()||generation!=requestGeneration)return;
-                adapter.replace(rows);
-                int page=requestedOffset/AppConfig.V50.UI_PAGE_SIZE+1;
-                pageText.setText("第"+page+"页｜每页"+AppConfig.V50.UI_PAGE_SIZE+"期｜开奖为主，预测/OOS附加");
-                previous.setEnabled(requestedOffset>0);next.setEnabled(rows.size()>=AppConfig.V50.UI_PAGE_SIZE);
-            }});
-        }});
+            try{
+                File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
+                final HistoryWindowR24.Result result;
+                if(!file.isFile()){
+                    result=new HistoryWindowR24.Result();
+                    result.top="";result.version="absent";result.changed=version!=null&&!"absent".equals(version);
+                }else try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,cancel);
+                          SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    result=ChartPageReadR34.read(cancel,timer,15000,
+                            item->HistoryWindowR24.read(db,upper,before,version,item));
+                }
+                runOnUiThread(()->{
+                    if(destroyed||isFinishing()||generation!=requestGeneration)return;
+                    active=null;refresh.setEnabled(true);
+                    if(result.changed){pageText.setText("历史数据已变化，请刷新后重新浏览");return;}
+                    stamp=result.version;ceiling=result.top;nextAnchor=result.next;
+                    adapter.replace(result.rows);
+                    history.setSelectionFromTop(restorePosition,restoreTop);
+                    pageText.setText((result.rows.isEmpty()?"暂无开奖":"第 "+page+" 页 · "+result.rows.size()+" 期 · 截至 "+ceiling)
+                            +(result.newer?"\n有新开奖，刷新查看":""));
+                    previous.setEnabled(page>1);next.setEnabled(!nextAnchor.isEmpty());
+                    if(!result.newer)timer.postDelayed(checkLatest,HEAD_CHECK_MS);
+                });
+            }catch(IOException|RuntimeException failure){
+                if(failure instanceof OperationCanceledException&&cancel.isCanceled())return;
+                runOnUiThread(()->{
+                    if(destroyed||isFinishing()||generation!=requestGeneration)return;
+                    active=null;refresh.setEnabled(true);previous.setEnabled(page>1);
+                    pageText.setText(failure instanceof OperationCanceledException?"读取超时，请刷新重试":"读取失败，请刷新重试 · "+failure.getClass().getSimpleName());
+                });
+            }
+        });
     }
 
-    private ArrayList<HistoryListAdapter.Row> readPage(int requestedOffset) {
-        ArrayList<HistoryListAdapter.Row> rows=new ArrayList<HistoryListAdapter.Row>();
-        Cursor c=null;
-        try {
-            if(store==null)store=new DbStore(getApplicationContext());
-            String sql="SELECT d.issue,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,d.open_time,d.source_line,"
-                    + "COALESCE(o.position,0),COALESCE(o.n1,0),COALESCE(o.n2,0),COALESCE(o.n3,0),"
-                    + "COALESCE(o.selected_hit_p,-1),COALESCE(o.lane,''),COALESCE(o.decision_action,''),"
-                    + "COALESCE(o.settled,0),COALESCE(o.hit_label,-1),COALESCE(o.reject_code,''),COALESCE(o.contract_hash,''),"
-                    + "COALESCE(t.task_class,''),COALESCE(t.status,''),COALESCE(t.terminal_code,''),COALESCE(t.attempts,0),COALESCE(t.last_error,''),"
-                    + "COALESCE(l.strict_oos,0),COALESCE(l.error_code,'')"
-                    + " FROM "+DbHelper.TABLE_DRAWS+" d LEFT JOIN "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" o ON o.target_issue=d.issue"
-                    + " LEFT JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t ON t.target_issue=d.issue"
-                    + " LEFT JOIN "+DbHelper.TABLE_R35_OOS_LABEL+" l ON l.target_issue=d.issue"
-                    + " WHERE d.dirty=0 ORDER BY d.issue DESC LIMIT "+AppConfig.V50.UI_PAGE_SIZE+" OFFSET "+requestedOffset;
-            c=store.readable().rawQuery(sql,null);
-            while(c.moveToNext()) rows.add(toRow(c));
-        } catch(Throwable e){
-            HistoryListAdapter.Row r=new HistoryListAdapter.Row(); r.id=-1; r.issue="读取失败"; r.result="READ_ERROR";
-            r.action=e.getClass().getSimpleName(); r.detail=safe(e.getMessage()); r.body=r.action+':'+r.detail; rows.add(r);
-        } finally { if(c!=null)c.close(); }
-        return rows;
-    }
-
-    private static HistoryListAdapter.Row toRow(Cursor c){
+    static HistoryListAdapter.Row toRow(Cursor c){
         String issue=safe(c.getString(0));
         String actual=ten(c,1);
         long openTime=c.getLong(11); String source=safe(c.getString(12));
@@ -113,8 +216,7 @@ public final class HistoryActivity extends Activity {
 
     private static String ten(Cursor c,int start){ StringBuilder b=new StringBuilder(); for(int i=0;i<10;i++){ if(i>0)b.append(' '); int n=c.getInt(start+i); if(n<10)b.append('0'); b.append(n);} return b.toString(); }
     @Override protected void onDestroy(){
-        destroyed=true;++requestGeneration;reads.shutdownNow();super.onDestroy();
-        // DbStore does not own the shared connection; never close it from a racing UI callback.
+        destroyed=true;invalidateRequest();reads.shutdownNow();super.onDestroy();
     }
     private static long stableId(String s){ try{return Long.parseLong(s);}catch(Throwable e){return s.hashCode();} }
     private static String first(String a,String b){ return safe(a).length()>0?a:safe(b); }
