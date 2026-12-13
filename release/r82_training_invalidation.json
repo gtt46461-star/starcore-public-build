@@ -618,11 +618,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "97f719fa2a173e80a912cf2da1333cd2a4c9401f387b7766ee794e36a1401b63",
+      "after_sha256": "50728e8934b287232ab915b4cbc832fd8e4f141675cdff40da8dd9e41d8b35c0",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "REV24 W06 Resume original CP12 feedback past waiting lifetimes and fence projection, rejection and archive reads by source revision",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2625,6 +2625,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "46125c4ac4b9b2c70c2ca9b1ef5ee79545995c0813c3d4875f43c6b3005eac1a",
+      "before_role": "NUMERIC",
+      "before_sha256": "eddf9801b3d78e8100efaca8d53ad42beccf587fe106fb2b19c528578fd1ce56",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomAdmissionCP12.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "8e314f94d32cbf1ef71430261b8adc58a1f76a204beece0e679c28db50d7c0ba",
       "before_role": "NUMERIC",
       "before_sha256": "46fa153748f9befe6b203be595a1aab1d5567fef4f3d5b8f96ea570208d1d61f",
@@ -2895,6 +2904,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e2ed393560c9e9e7e9a1b81cba7b053d27ce5e6ab330fbe4c2916f90e33f1d20",
+      "before_role": "NUMERIC",
+      "before_sha256": "c172ee837366b5427b76dfd6f7442b3cce2f8220aa87f3da18199e335f626d07",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixAttributionCP12.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "40b3bcd0460bc9af68ce70b44321e0c3cfc1fedf29ca2e098534b2739d056776",
       "before_role": "NUMERIC",
       "before_sha256": "b37e8fca15e2a73a55d4200dac2c2e5e45ddd205d00d9ab6d4837ed0d175b3c6",
@@ -2904,11 +2922,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b92074941218eac48edf847717f7ec91af8806f1e325a2242c08406c872a0310",
+      "after_sha256": "838bb8882344082b55a5ad8bceb1d8b3adf293b540770e44ec2a4765682ac59b",
       "before_role": "NUMERIC",
       "before_sha256": "8c229b275824adb4268d87b82f695653a6ab839141e65997cbebabefc2952b70",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixEvidenceReadCP12.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2922,56 +2940,92 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "689b7381b0239129b123ae08ab00dfbb078847d923d3635e70ed5b4cb20fa4f6",
+      "after_sha256": "917a56f540eb287a3cc84276fae3767cd58798e8ee25402008c358df503216a6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixLatencyR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "63c3a862fc23951108e6fb3c53c4a061438f352c84606697c53d3d639b5b276e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixPairQueueR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1778c59d6ab160787f7cf5686c6a4b743e8eda87c0ba1dc4f075a313ec6a6825",
       "before_role": "NUMERIC",
       "before_sha256": "a1859f7f32563c3d668a46f3cba9db0659321032503a5b3d94dc6ef2ce39c149",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixPolicyViewsCP12.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4371dad62a77e6257d06cffafd731512ea8adaffd3b6cc35d89842141a29752",
+      "after_sha256": "0d653e6f5d6a50dbc1fb51c48acb39463d62e6b54c71d80b8d155538a6497cd0",
       "before_role": "NUMERIC",
       "before_sha256": "0c42044af5cc5b016171f90078cc5f6c6e3d7d1e29443c5f78b4436ca47221b0",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixProjectionCP12.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d663a91a72615891786fbe00eb6552d6a4f26d4ff134f54bfe41e3f2250f7441",
+      "after_sha256": "805dc9e66a6d36b1b9ea00c6b3c455957de69d9cd70c9ed54cfa0bcd07b5b954",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixReceiptReplayR24.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6caca50af03da0f9ee8359e956dd96d645ae6d9a9eb7a48b30145e710092d687",
+      "after_sha256": "9b9f5c58f9b5a97a9d7397ea4b274e72ea4044439ed4aedd00958f39f302f095",
       "before_role": "NUMERIC",
       "before_sha256": "c4c6a46131775f7d4ab4ceb01556a3f927dadcf8a6cd53b92a68c0e36fc1b626",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixRegistrationR75.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e3de8153ab58b45897605fa43b2bea8773a33eb1b63cc752b74ac880d3f6b1fa",
-      "before_role": "NUMERIC",
-      "before_sha256": "3776b6ed4a07a3baac1d4c794c30ea354130c8d7feba88935dbde16178d2d956",
-      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSnapshotBusR952.java",
-      "rationale": "Preserve service time for ready matrix inputs and recheck retention cutoff during exact commit, separating projected and expired inputs.",
-      "reviewer": "STARCORE R34.2 B08 source review"
+      "after_sha256": "e9b97b8075dc61ad5d3b300c9838a9256f75e8b7a3573248748dfa649b247512",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixRevisionR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9216854459458ebe05d2a0b7f31fbe898d3ee1a7e7fa12ea5d0bb049d0eaaf50",
+      "after_sha256": "d7e86b311e7973e451d3dc33136a30687453a1164eeb6352280b9672ecd8d63c",
+      "before_role": "NUMERIC",
+      "before_sha256": "3776b6ed4a07a3baac1d4c794c30ea354130c8d7feba88935dbde16178d2d956",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSnapshotBusR952.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cd314f35855b774a77320a83990b0e876e94a423430f00bd7bf5d47a1f38d285",
       "before_role": "NUMERIC",
       "before_sha256": "520c4e82ed933b30cfe6ad037b66b1b1e975f1ba4b1f1bf2f2a45487952cf2eb",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSourceRouterCP12.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c09c4f1fc21eccaf126b2fea96343b0bbee5a2947dd0291499cbbdb5f5eedbef",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSourceScanR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -3147,11 +3201,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2bc00eee38a27ef4c164e9cca61aa99318060164baca00d8aa7b15053791936d",
+      "after_sha256": "68d46e8c454921e951b31fd971b3cfb4f1374aecc091f4740c1d0d0cf9e705c6",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W07 Seal the CP4 settlement cut and replay as-of family membership and three independent terminal actions in the Director",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -8132,7 +8186,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "38b9de4a921b394d9772c9f8496e9cf76f5b41c21143caafc0acd4305f579ddc",
+  "current_controlled_roles_sha256": "a77b9461c74270c8a0ef15c860fc3a51792371002453472950bf770a4d867121",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12310,11 +12364,35 @@
       "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixLatencyR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixPairQueueR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixRevisionR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSourceScanR24.java",
+      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5d0419adcb1b4848404df8baa2f1d43a3ef492dcb5f27cbc9f238b0a2a4c96ac",
+  "reviewed_input_provenance_sha256": "e8510a3b1c3eb1486a0d50fbacc6fcfcbec96528f73e5389d30a7686250e25a4",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

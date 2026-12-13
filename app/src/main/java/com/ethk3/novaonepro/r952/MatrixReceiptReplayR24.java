@@ -18,8 +18,8 @@ final class MatrixReceiptReplayR24 {
                 || !through.equals(cached.throughIssue)))throw new IllegalArgumentException("MATRIX_RECEIPT_SCOPE");
         boolean events=spec.type==Type.LatencyMatrix||spec.type==Type.FailureMatrix;
         // A recovery can reference a retained failure. Never silently drop an unmatched recovery.
-        int bound=spec.type==Type.FailureMatrix?Math.min(MAX_RING,spec.window*2):spec.window;
-        long first=events?0:Math.max(0,MatrixSourceRouterCP12.issueOrdinal(through)-spec.window+1);
+        int bound=(spec.type==Type.FailureMatrix||spec.type==Type.DriftMatrix)?spec.window*2:spec.window;
+        long first=events?0:Math.max(0,MatrixSourceRouterCP12.issueOrdinal(through)-bound+1);
         String sql="SELECT * FROM (SELECT i.source_issue,i.source_ordinal,i.source_receipt_hash,i.input_payload,"
                 +"i.input_hash,i.proof_hash,i.state,a.result_hash,a.through_issue FROM research_matrix_input_cp12 i "
                 +"LEFT JOIN research_projection_ack_v2 a ON a.consumer=? AND a.source_hash=i.source_receipt_hash "
@@ -42,6 +42,7 @@ final class MatrixReceiptReplayR24 {
                     throw new IllegalStateException("WAIT_MATRIX_ORIGINAL_RECEIPT");
                 String input=hash("CP12_MATRIX_INPUT|"+spec.matrixId+'|'+issue+'|'+ordinal+'|'+receipt+'|'+proof+'|'+bytesHash(payload));
                 if(!input.equals(c.getString(4)))throw new IllegalStateException("MATRIX_REPLAY_INPUT_CORRUPT");
+                if(spec.type==Type.LatencyMatrix)MatrixLatencyR24.check(db,spec,issue,ordinal,receipt,proof,payload);
                 Sample sample=sampleFromBytes(payload);
                 Map<String,String> components=componentsFromBytes(payload);
                 if(!Arrays.equals(payload,sampleBytes(sample,components))||spec.type!=Type.FreezeMatrix&&!components.isEmpty())

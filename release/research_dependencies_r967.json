@@ -7501,6 +7501,22 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RegimeSourceR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixLatencyR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixPairQueueR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixRevisionR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSourceScanR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

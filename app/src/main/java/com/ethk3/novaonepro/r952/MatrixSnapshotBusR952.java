@@ -140,6 +140,10 @@ public final class MatrixSnapshotBusR952 {
         }
     }
     /** Called on research executor, no write lock is held while decoding/applying the bounded ring. */
+    // These owners can reopen their independent clock event or retained authenticated original.
+    // A terminal/archived row never becomes READY again. Quarantine still applies on proof failure.
+    private static final String REOPENABLE_R24="('LatencyMatrix','CoOccurrenceMatrix','CandidateSimilarityMatrix',"
+            +"'CandidateDiversityMatrix','ParentChildMatrix','TeacherMatrix')";
     static PreparedProjectionCP12 prepareProjectionCP11(SQLiteDatabase db,long deadlineNanos) {return prepareProjectionCP12(db,deadlineNanos,java.util.Collections.<String>emptySet());}
     private static PreparedProjectionCP12 prepareProjectionCP12(SQLiteDatabase db,long deadlineNanos,java.util.Set<String> excluded) {
         if(db.inTransaction())throw new IllegalStateException("CP12_MATRIX_PREPARE_IN_WRITE_TRANSACTION");
@@ -151,7 +155,7 @@ public final class MatrixSnapshotBusR952 {
         String cutoff=retainedCutoffR342(db);
         excludeArgs.add(0,cutoff==null?"":cutoff);
         excludeArgs.add(cutoff==null?"":cutoff);
-        try(Cursor c=db.rawQuery("SELECT i.matrix_id,i.source_receipt_hash,i.source_issue,i.source_ordinal,i.input_hash,i.proof_hash,i.input_payload,s.matrix_type,s.partition_key,s.window_size,s.spec_manifest_hash FROM research_matrix_input_cp12 i JOIN research_matrix_spec_cp12 s ON s.matrix_id=i.matrix_id WHERE i.state='READY' AND i.source_issue>=?"+excludeSql+" AND (s.matrix_type NOT IN ('LatencyMatrix','FailureMatrix') OR NOT EXISTS(SELECT 1 FROM research_matrix_input_cp12 earlier WHERE earlier.matrix_id=i.matrix_id AND earlier.state='READY' AND earlier.source_issue>=? AND earlier.source_ordinal<i.source_ordinal)) ORDER BY i.source_issue,i.source_ordinal,i.matrix_id,i.source_receipt_hash LIMIT 1",excludeArgs.toArray(new String[0]))) {
+        try(Cursor c=db.rawQuery("SELECT i.matrix_id,i.source_receipt_hash,i.source_issue,i.source_ordinal,i.input_hash,i.proof_hash,i.input_payload,s.matrix_type,s.partition_key,s.window_size,s.spec_manifest_hash FROM research_matrix_input_cp12 i JOIN research_matrix_spec_cp12 s ON s.matrix_id=i.matrix_id WHERE i.state='READY' AND (i.source_issue>=? OR s.matrix_type IN "+REOPENABLE_R24+")"+excludeSql+" AND (s.matrix_type NOT IN ('LatencyMatrix','FailureMatrix') OR NOT EXISTS(SELECT 1 FROM research_matrix_input_cp12 earlier WHERE earlier.matrix_id=i.matrix_id AND earlier.state='READY' AND (earlier.source_issue>=? OR s.matrix_type='LatencyMatrix') AND earlier.source_ordinal<i.source_ordinal)) ORDER BY i.source_issue,i.source_ordinal,i.matrix_id,i.source_receipt_hash LIMIT 1",excludeArgs.toArray(new String[0]))) {
             if(!c.moveToFirst())return null;id=c.getString(0);receipt=c.getString(1);issue=c.getString(2);ordinal=c.getLong(3);inputHash=c.getString(4);proof=c.getString(5);payload=c.getBlob(6);type=c.getString(7);partition=c.getString(8);window=c.getInt(9);manifest=c.getString(10);
         }
         try {
@@ -159,6 +163,14 @@ public final class MatrixSnapshotBusR952 {
         if(!id.equals(spec.matrixId)||!inputHash.equals(MatrixProjectionCP12.hash("CP12_MATRIX_INPUT|"+id+'|'+issue+'|'+ordinal+'|'+receipt+'|'+proof+'|'+MatrixProjectionCP12.bytesHash(payload))))throw new IllegalStateException("CP12_MATRIX_INPUT_CORRUPT");
         try(Cursor ack=db.rawQuery("SELECT through_issue FROM research_projection_ack_v2 WHERE consumer=? AND source_hash=?",new String[]{"MATRIX_CP4/"+id,receipt})) {
             if(ack.moveToFirst()){if(TargetIssueResolver.compare(ack.getString(0),issue)<0)throw new IllegalStateException("CP12_MATRIX_ACK_DRIFT");return new PreparedProjectionCP12(id,receipt,inputHash,issue,null,null,true);}
+        }
+        if(spec.type==MatrixProjectionCP12.Type.LatencyMatrix)
+            MatrixLatencyR24.check(db,spec,issue,ordinal,receipt,proof,payload);
+        if(MatrixPairQueueR24.paired(spec.type)){
+            MatrixSourceRouterCP12.PreparedInput original=MatrixSourceRouterCP12.pairedAtR24(db,spec,issue);
+            if(!original.receipt.equals(receipt)||!original.proof.equals(proof)||original.ordinal!=ordinal
+                    ||!java.util.Arrays.equals(payload,MatrixProjectionCP12.sampleBytes(original.sample,null)))
+                throw new IllegalStateException("MATRIX_PAIR_SOURCE_DRIFT");
         }
         CheckpointCP4 expected=latestCP12(db,id);MatrixProjectionCP12.State state=expected==null?MatrixProjectionCP12.empty(spec):MatrixProjectionCP12.decode(spec,expected.payload());
         boolean metadata=spec.type==MatrixProjectionCP12.Type.LatencyMatrix||spec.type==MatrixProjectionCP12.Type.FailureMatrix;
@@ -176,8 +188,21 @@ public final class MatrixSnapshotBusR952 {
             if("DONE".equals(c.getString(1)))return true;if(!"READY".equals(c.getString(1)))return false;
         }
         String cutoff=retainedCutoffR342(db);
-        if(cutoff!=null&&p.sourceIssue.compareTo(cutoff)<0)return false;
+        if(!p.alreadyApplied){
+            MatrixProjectionCP12.Type type=MatrixProjectionCP12.Type.valueOf(p.next.matrixType);
+            if(MatrixPairQueueR24.paired(type)||type==MatrixProjectionCP12.Type.LatencyMatrix){
+                MatrixProjectionCP12.Spec spec=new MatrixProjectionCP12.Spec(type,p.next.partitionKey,p.next.windowSize,p.next.featureManifestHash);
+                try(Cursor c=db.rawQuery("SELECT proof_hash,source_ordinal,input_payload FROM research_matrix_input_cp12 "
+                        +"WHERE matrix_id=? AND source_receipt_hash=? AND state='READY'",new String[]{p.matrixId,p.sourceReceiptHash})){
+                    if(!c.moveToFirst())return false;
+                    if(type==MatrixProjectionCP12.Type.LatencyMatrix)
+                        MatrixLatencyR24.check(db,spec,p.sourceIssue,c.getLong(1),p.sourceReceiptHash,c.getString(0),c.getBlob(2));
+                    else MatrixPairQueueR24.fence(db,spec,p.sourceIssue,c.getString(0));
+                }
+            }else if(cutoff!=null&&p.sourceIssue.compareTo(cutoff)<0)return false;
+        }
         if(!p.alreadyApplied&&!commitCP4(db,p.expected,p.next,now))return false;
+        if(!p.alreadyApplied)MatrixPairQueueR24.published(db,p.next,now);
         if(!p.alreadyApplied)AtomAdmissionCP12.commitProjectionCP12(db,p.atomAdmission,p.next,now);
         if(p.alreadyApplied){try(Cursor a=db.rawQuery("SELECT through_issue FROM research_projection_ack_v2 WHERE consumer=? AND source_hash=?",new String[]{"MATRIX_CP4/"+p.matrixId,p.sourceReceiptHash})) {if(!a.moveToFirst()||TargetIssueResolver.compare(a.getString(0),p.sourceIssue)<0)throw new IllegalStateException("CP12_MATRIX_ACK_MISSING");}}
         db.execSQL("UPDATE research_matrix_input_cp12 SET state='DONE',last_error='',updated_at=? WHERE matrix_id=? AND source_receipt_hash=? AND input_hash=? AND state='READY'",new Object[]{now,p.matrixId,p.sourceReceiptHash,p.inputHash});
@@ -203,7 +228,7 @@ public final class MatrixSnapshotBusR952 {
     public static int expireInputsCP12(SQLiteDatabase db,long now,int limit) {
         if(!db.inTransaction()||limit<1||limit>32)throw new IllegalStateException("CP12_MATRIX_EXPIRY_TRANSACTION");
         String cutoff=retainedCutoffR342(db);if(cutoff==null)return 0;
-        java.util.ArrayList<String[]> rows=new java.util.ArrayList<>();try(Cursor c=db.rawQuery("SELECT matrix_id,source_receipt_hash,input_hash,proof_hash,source_issue,state,last_error FROM research_matrix_input_cp12 WHERE source_issue<? AND state IN('READY','QUARANTINED','REPLAY_REQUIRED') ORDER BY source_issue,matrix_id,source_receipt_hash LIMIT "+limit,new String[]{cutoff})){while(c.moveToNext())rows.add(new String[]{c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getString(4),c.getString(5),c.getString(6)});}
+        java.util.ArrayList<String[]> rows=new java.util.ArrayList<>();try(Cursor c=db.rawQuery("SELECT matrix_id,source_receipt_hash,input_hash,proof_hash,source_issue,state,last_error FROM research_matrix_input_cp12 WHERE source_issue<? AND state IN('READY','QUARANTINED','REPLAY_REQUIRED') AND NOT (state='READY' AND EXISTS (SELECT 1 FROM research_matrix_spec_cp12 s WHERE s.matrix_id=research_matrix_input_cp12.matrix_id AND s.matrix_type IN "+REOPENABLE_R24+")) ORDER BY source_issue,matrix_id,source_receipt_hash LIMIT "+limit,new String[]{cutoff})){while(c.moveToNext())rows.add(new String[]{c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getString(4),c.getString(5),c.getString(6)});}
         for(String[] row:rows){String reason="MATRIX_INPUT_EXPIRED_WITHOUT_PROJECTION",terminal=MatrixProjectionCP12.hash("CP12_MATRIX_TERMINAL|"+row[0]+'|'+row[1]+'|'+row[2]+'|'+row[3]+'|'+row[4]+'|'+reason);
             db.execSQL("INSERT OR IGNORE INTO research_matrix_terminal_cp12(matrix_id,source_receipt_hash,input_hash,proof_hash,terminal_hash,reason,source_issue,created_at) VALUES(?,?,?,?,?,?,?,?)",new Object[]{row[0],row[1],row[2],row[3],terminal,reason,row[4],now});
             try(Cursor c=db.rawQuery("SELECT terminal_hash FROM research_matrix_terminal_cp12 WHERE matrix_id=? AND source_receipt_hash=?",new String[]{row[0],row[1]})){if(!c.moveToFirst()||!terminal.equals(c.getString(0)))throw new IllegalStateException("CP12_MATRIX_TERMINAL_DRIFT");}

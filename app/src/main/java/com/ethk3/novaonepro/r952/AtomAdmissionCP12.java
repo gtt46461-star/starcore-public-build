@@ -1,5 +1,5 @@
 package com.ethk3.novaonepro.r952;
-import android.content.ContentValues;import android.database.Cursor;import android.database.sqlite.SQLiteDatabase;import java.util.*;import org.json.*;import com.ethk3.novaonepro.*;
+import android.database.Cursor;import android.database.sqlite.SQLiteDatabase;import java.util.*;import org.json.*;import com.ethk3.novaonepro.*;
 /** Derived numerical readiness Owner is the existing Matrix owner. Certificate alone makes a validated model binding ACTIVE. */
 public final class AtomAdmissionCP12 {
  private AtomAdmissionCP12(){}
@@ -33,8 +33,16 @@ public final class AtomAdmissionCP12 {
  public static void commitProjectionCP12(SQLiteDatabase db,Assessment value,MatrixSnapshotBusR952.CheckpointCP4 next,long now){
   if(value==null)return;if(!db.inTransaction())throw new IllegalStateException("ATOM_ADMISSION_COMMIT_TX_REQUIRED");need(now>=0&&value.matrixId.equals(next.matrixId)&&value.manifestHash.equals(next.featureManifestHash)&&value.version==next.version&&value.payloadHash.equals(next.payloadHash)&&value.throughIssue.equals(next.throughIssue)&&value.lastReceipt.equals(next.lastReceipt),"ATOM_ADMISSION_COMMIT_IDENTITY");
   try(Cursor c=db.rawQuery("SELECT feature_manifest_hash,version,payload_hash,through_issue,last_receipt,schema_hash FROM research_matrix_checkpoint_v2 WHERE matrix_id=?",new String[]{value.matrixId})){need(c.moveToFirst()&&value.manifestHash.equals(c.getString(0))&&value.version==c.getLong(1)&&value.payloadHash.equals(c.getString(2))&&value.throughIssue.equals(c.getString(3))&&value.lastReceipt.equals(c.getString(4))&&MatrixProjectionCP12.SCHEMA_HASH.equals(c.getString(5)),"ATOM_ADMISSION_CHECKPOINT_NOT_COMMITTED");}
-  ContentValues values=new ContentValues();values.put("matrix_id",value.matrixId);values.put("manifest_hash",value.manifestHash);values.put("policy_hash",POLICY_HASH);values.put("version",value.version);values.put("payload_hash",value.payloadHash);values.put("through_issue",value.throughIssue);values.put("last_receipt",value.lastReceipt);values.put("state",value.state.name());values.put("reason",value.reason);values.put("expected",value.expected);values.put("n",value.n);values.put("observed",value.observed);values.put("coverage",value.coverage);values.put("availability",value.availability);values.put("mean",value.mean);values.put("se",value.se);values.put("lcb",value.lcb);values.put("early_mean",value.earlyMean);values.put("recent_mean",value.recentMean);values.put("assessment_hash",value.proof);values.put("updated_at",now);
-  long stored=db.insertWithOnConflict(TABLE,null,values,SQLiteDatabase.CONFLICT_REPLACE);need(stored!=-1,"ATOM_ADMISSION_ROW_COMMIT_FAILED");
+  db.execSQL("INSERT OR REPLACE INTO "+TABLE+"(matrix_id,manifest_hash,policy_hash,version,payload_hash,through_issue,last_receipt,state,reason,expected,"
+          +"n,observed,coverage,availability,mean,se,lcb,early_mean,recent_mean,assessment_hash,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{
+          value.matrixId,value.manifestHash,POLICY_HASH,value.version,value.payloadHash,value.throughIssue,value.lastReceipt,
+          value.state.name(),value.reason,value.expected,value.n,value.observed,value.coverage,value.availability,
+          value.mean,value.se,value.lcb,value.earlyMean,value.recentMean,value.proof,now});
+  try(Cursor c=db.rawQuery("SELECT assessment_hash,payload_hash,version FROM "+TABLE+" WHERE matrix_id=?",
+          new String[]{value.matrixId})){
+   need(c.moveToFirst()&&value.proof.equals(c.getString(0))&&value.payloadHash.equals(c.getString(1))
+           &&value.version==c.getLong(2),"ATOM_ADMISSION_ROW_COMMIT_FAILED");
+  }
  }
  public static final class NodeAdmission {
   public final TypedAtomMoleculeGraphR930.NodeSpec node;public final AtomSpecCP4 atom;public final MatrixAttributionCP12.VerifiedStudy study;public final Assessment assessment;public final Lifecycle state;public final String reason;

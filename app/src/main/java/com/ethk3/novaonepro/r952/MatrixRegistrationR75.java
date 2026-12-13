@@ -179,9 +179,12 @@ public final class MatrixRegistrationR75 {
             &&teacher.createdIssue.compareTo(student.createdIssue)<=0&&student.createdIssue.compareTo(issue)<=0&&teacher.trainedUntil.compareTo(issue)<0&&!teacher.structure.equals(student.structure);
     }
     static boolean teacherPair(SQLiteDatabase db,String teacherHash,String studentHash,String issue){
+        return teacherPair(db,teacherHash,studentHash,issue,0);
+    }
+    static boolean teacherPair(SQLiteDatabase db,String teacherHash,String studentHash,String issue,int position){
       try(MemoryBudgetCP4.Lease models=RuntimeMemoryGuardR811.algorithmModelBudget().acquire(4L<<20)){
         FrozenCandidateAdapterR958.Frozen student=byHash(db,studentHash),teacher=byHash(db,teacherHash);
-        if(student==null||student.ast.formatVersion!=3||student.model.isLegacy()||student.ast.graphSpec.modelKind!=CandidateCompilerR952.ModelKind.EXPERT_HEDGE)return false;
+        if(student==null||(position!=0&&student.ast.position!=position)||student.ast.formatVersion!=3||student.model.isLegacy()||student.ast.graphSpec.modelKind!=CandidateCompilerR952.ModelKind.EXPERT_HEDGE)return false;
         student.model.modern().requireManifest(FeatureManifestR952.forAst(student.ast));requireExpertRefs(student);
         for(CandidateCompilerR952.ExpertRef ref:student.ast.graphSpec.experts)if(ref.freezeHash.equals(teacherHash))return matchesTeacher(student,teacher,ref,issue);
         return false;
@@ -204,7 +207,8 @@ public final class MatrixRegistrationR75 {
         MatrixProjectionCP12.Spec source=ProspectiveDiversityCP12.specCP12(MatrixProjectionCP12.Type.CandidateSimilarityMatrix,pair[0],pair[1]);
         if(!source.matrixId.equals(id)||!source.manifest.equals(manifest))return;
         MatrixProjectionCP12.Spec co=spec(MatrixProjectionCP12.Type.CoOccurrenceMatrix,part);
-        if(MatrixSourceRouterCP12.preparePairedFormalCP12(db,co)==null)return;
+        // A missing first source is an explicit wait for this partition, never grounds to omit it forever.
+        if(MatrixPairQueueR24.next(db,co,MatrixPairQueueR24.through(db,co))==null)return;
         p.specs.add(co);p.fences.add(new Fence("SELECT 1 FROM research_matrix_spec_cp12 WHERE matrix_id=? AND spec_manifest_hash=?",id,manifest));
     }
     private static void lineage(SQLiteDatabase db,Page p){

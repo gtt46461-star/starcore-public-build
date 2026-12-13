@@ -120,7 +120,7 @@ public final class DrawDependencyInputCP12 {
     private static Reference referenceSql(SQLiteDatabase db,String issue) {
         Set<String> installed = new HashSet<>();
         try (Cursor schema = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN("
-                + "'r24_rolling_duty','r24_rolling_gap','research_rolling_event_r343','r24_rolling_index',"
+                + "'r24_matrix_pair_stage','research_matrix_input_cp12','research_matrix_spec_cp12','r24_rolling_duty','r24_rolling_gap','research_rolling_event_r343','r24_rolling_index',"
                 + "'research_training_protocol_v2','research_development_receipt_v2','r952_candidate','research_rolling_head_r343',"
                 + "'r24_post_retry','v57_research_input_pin_r967','v57_research_task_r967','r952_candidate_predraw',"
                 + "'r958_frozen_predraw','r952_research_outbox','atomic_tool_context_r943','r26_feedback','r31_feedback_event','r31_feedback_receipt',"
@@ -183,6 +183,15 @@ public final class DrawDependencyInputCP12 {
                     +" WHERE a.source_hash=p.candidate_hash AND a.consumer='RESEARCH_FEEDBACK_CP12')"
                     +" AND NOT EXISTS(SELECT 1 FROM research_feedback_rejection_cp12 r WHERE r.window_id=p.window_id"
                     +" AND r.target_issue=p.target_issue))");
+        // Pending paired matrix inputs use this same authenticated tail. Acknowledging a matrix
+        // releases its pin in the projection transaction, independent of the forecast feedback owner.
+        if(installed.contains("r24_matrix_pair_stage"))
+            clauses.add("EXISTS(SELECT 1 FROM r24_matrix_pair_stage WHERE issue="+issue+")");
+        if(installed.contains("research_matrix_input_cp12")&&installed.contains("research_matrix_spec_cp12"))
+            clauses.add("EXISTS(SELECT 1 FROM research_matrix_input_cp12 i JOIN research_matrix_spec_cp12 s"
+                    +" ON s.matrix_id=i.matrix_id WHERE i.state='READY' AND i.source_issue="+issue
+                    +" AND s.matrix_type IN ('CoOccurrenceMatrix','CandidateSimilarityMatrix','CandidateDiversityMatrix',"
+                    +"'ParentChildMatrix','TeacherMatrix'))");
         // Native delivery still needs the original draw after the hot 5000-row window rotates.
         // These are original-owner pins, not another history or training stream.
         if(installed.contains("r26_feedback"))clauses.add("EXISTS(SELECT 1 FROM "+SOURCE+" d WHERE d.issue="+issue
@@ -270,6 +279,10 @@ public final class DrawDependencyInputCP12 {
     /** Read one authenticated observation through the original retention owner. */
     public static Models.Draw verifiedDrawR24(SQLiteDatabase db,String issue){
         return verifiedDrawR24(db,issue,false);
+    }
+    /** Same authenticated original owner as settlement feedback, including legacy hashes. */
+    public static Models.Draw formalDrawR24(SQLiteDatabase db,String issue){
+        return verifiedDrawR24(db,issue,true);
     }
     static Models.Draw feedbackDrawR24(SQLiteDatabase db,String issue){
         return verifiedDrawR24(db,issue,true);

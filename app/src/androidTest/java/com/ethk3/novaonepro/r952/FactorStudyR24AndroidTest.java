@@ -22,7 +22,10 @@ public final class FactorStudyR24AndroidTest {
     static void registry(SQLiteDatabase db)throws Exception{
         db.execSQL("CREATE TABLE research_matrix_checkpoint_v2(matrix_id,matrix_type,partition_key,window_size,"
                 +"feature_manifest_hash,schema_hash,version,through_issue,last_receipt,sample_count,payload,payload_hash,payload_codec)");
-        db.execSQL("CREATE TABLE research_atom_spec_v2(atom_id TEXT PRIMARY KEY,spec_hash,params_json,output_type,min_history,missing_policy,state)");
+        registryAtoms(db);
+    }
+    static void registryAtoms(SQLiteDatabase db)throws Exception{
+        db.execSQL("CREATE TABLE research_atom_spec_v2(atom_id TEXT PRIMARY KEY,spec_hash,params_json,output_type,min_history,missing_policy,state,family,spec_version,position)");
         Context app=ApplicationProvider.getApplicationContext();int needed=4;
         try(BufferedReader r=new BufferedReader(new InputStreamReader(app.getAssets().open("cp4_atom_registry.jsonl"),"UTF-8"))){
             String line;
@@ -31,8 +34,8 @@ public final class FactorStudyR24AndroidTest {
                         &&(line.contains("\"window\":20}")||line.contains("\"window\":120}")||line.contains("\"window\":50}"))
                         ||line.contains("\"family\":\"ENTROPY\"")&&line.contains("\"window\":20}")))continue;
                 AtomSpecCP4 s=AtomSpecCP4.fromAssetLine(line);
-                db.execSQL("INSERT INTO research_atom_spec_v2 VALUES(?,?,?,?,?,?,?)",new Object[]{s.atomId,s.specHash,
-                        s.canonicalSpec,s.outputType,s.minimumHistory,s.missingPolicy,s.state});
+                db.execSQL("INSERT INTO research_atom_spec_v2 VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{s.atomId,s.specHash,
+                        s.canonicalSpec,s.outputType,s.minimumHistory,s.missingPolicy,s.state,s.family,s.version,s.position});
                 needed--;
             }
         }

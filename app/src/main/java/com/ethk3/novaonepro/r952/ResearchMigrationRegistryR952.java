@@ -38,7 +38,7 @@ public final class ResearchMigrationRegistryR952 {
     public static boolean ready(SQLiteDatabase db) {
         return TransactionSchemaCacheR941.readyCommitted(db, "R24_INCREMENTAL_RESEARCH_QUEUE_PROOF_V5")
                 && readyOrderR79(db) && com.ethk3.novaonepro.ChampionProbabilityEvidenceR82.installed(db)
-                && CreationLedgerR24.installed(db) && RuleSearchR24.tablesPresent(db) && RuleReactionR24.installed(db) && FactorStudyR24.installed(db)
+                && CreationLedgerR24.installed(db) && RuleSearchR24.tablesPresent(db) && RuleReactionR24.installed(db) && FactorStudyR24.installed(db) && MatrixPairQueueR24.installed(db)
                 && TrainingRecoveryR343.installed(db) && RollingLearnerR343.installed(db) && RollingFrozenPublisherR343.installed(db);
     }
 
@@ -84,7 +84,7 @@ public final class ResearchMigrationRegistryR952 {
         try {
             if (TransactionSchemaCacheR941.readyCommitted(db, "R24_INCREMENTAL_RESEARCH_QUEUE_PROOF_V5")
                     && readyOrderR79(db) && com.ethk3.novaonepro.ChampionProbabilityEvidenceR82.installed(db)
-                    && CreationLedgerR24.installed(db) && RuleSearchR24.tablesPresent(db) && RuleReactionR24.installed(db) && FactorStudyR24.installed(db)
+                    && CreationLedgerR24.installed(db) && RuleSearchR24.tablesPresent(db) && RuleReactionR24.installed(db) && FactorStudyR24.installed(db) && MatrixPairQueueR24.installed(db)
                 && TrainingRecoveryR343.installed(db) && RollingLearnerR343.installed(db) && RollingFrozenPublisherR343.installed(db)) {
                 installer.install(target -> {});
                 return true;
@@ -273,6 +273,8 @@ public final class ResearchMigrationRegistryR952 {
             if (runPendingR64(db,completed,installer,CreationLedgerR24.STEP,CreationLedgerR24::install))return false;
             if (runPendingR64(db,completed,installer,RuleReactionR24.STEP,RuleReactionR24::install))return false;
             if (runPendingR64(db,completed,installer,FactorStudyR24.STEP,FactorStudyR24::install))return false;
+            if (runPendingR64(db,completed,installer,MatrixPairQueueR24.STEP,MatrixPairQueueR24::install))return false;
+            if (!MatrixPairQueueR24.installed(db))throw new IllegalStateException("R24_MATRIX_SOURCE_SCHEMA_MISSING");
             if (!FactorStudyR24.installed(db))throw new IllegalStateException("R24_FACTOR_SCHEMA_MISSING");
             if (!RuleReactionR24.installed(db))throw new IllegalStateException("R24_RULE_FEEDBACK_SCHEMA_MISSING");
             if (!CreationLedgerR24.installed(db))throw new IllegalStateException("R24_CREATION_SCHEMA_MISSING");
