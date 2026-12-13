@@ -70,6 +70,7 @@ public final class EvolutionEvaluationR24AndroidTest {
                         try{fork.step();}
                         catch(Pause yielded){
                             assertEquals(2,fork.evaluations.prepared());
+                            assertTrue("Unfinished probes cannot publish lineage",lineage(sink).isEmpty());
                             assertEquals(3,fork.step);
                             assertTrue(submitted.add(fork.evaluations.identity()));
                             String key=fork.evaluations.identity();

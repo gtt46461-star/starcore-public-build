@@ -150,7 +150,12 @@ public final class StoreR27 {
         private void recordPolicy(PolicySpecR27 spec,String state,String reason,int generation,String datasetHash,
                 String category,boolean behaviorNovel) {
             long now = System.currentTimeMillis(); String idea = spec.meta == null ? "" : spec.meta.idea;
-            String policy = spec.policyHash();
+            CooperativeContinuationR26.poll();
+            String policy=spec.policyHash();
+            String document=spec.draftJsonR24();
+            CooperativeContinuationR26.poll();
+            String shape="BORN".equals(state)||"REJECTED".equals(state)?FormulaIdentityR341.structure(spec):null;
+            CooperativeContinuationR26.poll();
             String acceptedAttempt = "R27:" + loop + ":BORN:" + policy;
             String legacyAttempt = "R27:" + loop + ':' + policy;
             boolean born = "BORN".equals(state);
@@ -163,16 +168,16 @@ public final class StoreR27 {
                 batch.add("INSERT OR IGNORE INTO r26_evolution(attempt_id,campaign_id,policy_hash,operation,category,structure_hash) "
                         + "SELECT 'R27:REJECTED:'||policy_hash||':'||dataset_hash,'R27_'||?,policy_hash,state_reason,"
                         + "'ORIGINAL_INPUT_REJECTION',? FROM r27_policy WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION,
-                        loop, FormulaIdentityR341.structure(spec), policy, datasetHash);
+                        loop, shape, policy, datasetHash);
                 batch.add("UPDATE r27_policy SET spec_json=?,idea_family=?,birth_generation=?,birth_issue=?,"
                         + "dataset_hash=?,state='BORN',state_reason=?,updated_at=? WHERE policy_hash=? AND " + RETRYABLE_INPUT_REJECTION,
-                        spec.fullJson(), idea, generation, birthIssue, datasetHash, trim(reason), now, policy, datasetHash);
+                        document, idea, generation, birthIssue, datasetHash, trim(reason), now, policy, datasetHash);
                 births.add(policy);
             }
             batch.add("INSERT OR IGNORE INTO r27_policy(policy_hash,spec_json,idea_family,birth_generation,birth_issue,dataset_hash,state,state_reason,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                    policy, spec.fullJson(), idea, generation, birthIssue, datasetHash, state, trim(reason), now, now);
+                    policy, document, idea, generation, birthIssue, datasetHash, state, trim(reason), now, now);
             if (!"BORN".equals(state) && !"REJECTED".equals(state)) {
-                batch.add("UPDATE r27_policy SET state=?,state_reason=?,updated_at=? WHERE policy_hash=? AND state NOT IN ('LIVE')", state, trim(reason), now, spec.policyHash());
+                batch.add("UPDATE r27_policy SET state=?,state_reason=?,updated_at=? WHERE policy_hash=? AND state NOT IN ('LIVE')", state, trim(reason), now, policy);
             }
             // R27-031: the R26 seven-counter ledger (r26_evolution) is fed by the R27 loop, one keyed row per attempt.
             if (born || state.equals("REJECTED")) {
@@ -181,7 +186,7 @@ public final class StoreR27 {
                 batch.add(R26_EVOLUTION_INSERT,
                         attempt, "R27_" + loop + "_G" + generation, policy, spec.meta == null || spec.meta.parents.isEmpty() ? null : spec.meta.parents.get(0),
                         born ? op : trim(reason), born ? category : "BIRTH_REJECTION",
-                        FormulaIdentityR341.structure(spec), behaviorNovel ? 1 : 0);
+                        shape, behaviorNovel ? 1 : 0);
             } else if (state.equals("ACTIVE")) {
                 batch.add(R26_EVOLUTION_ACCEPTED, acceptedAttempt);
                 batch.add(R26_EVOLUTION_ACCEPTED + " AND behavior_novel=1", legacyAttempt);

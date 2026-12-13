@@ -3795,11 +3795,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8170d8ac7649ca35f6c6029bc59f87e566992111bc44b4b33e6e001f11c31a95",
+      "after_sha256": "8fde07e6c7b50183f469abe50a74e62ac031fffdb345ae5ec25d66d3770b081f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W07 Scan strict intersection abstentions through one bounded reader per input and verify against the full support records",
+      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
       "reviewer": "Codex REV24"
     },
     {
@@ -4641,20 +4641,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a8d9aaef60fd61c4dd867c69e099de42bf85ff290fd74a28b9d390f3a79d85f4",
+      "after_sha256": "a25f952c04bf5d2b15498c0fb63164c32231d9dee67a7b226c54d7f3e7b5d96b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "20c661674c97ff5ec4733962fe0d24ed88d1225ac629e6deb19f77a034a42692",
+      "after_sha256": "2cc6ee73a89e32d0d955d524e25f05713d986bc73f2ab54a8d56cc041a275621",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W07 Detach validated private programs without changing cursor bytes and independently recompute each registered generation control",
+      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
       "reviewer": "Codex REV24"
     },
     {
@@ -6216,12 +6216,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e4407bf7a1e59ac65bbf8414031e64ed202756d1f0182a5fecaa0c9ddb646aa9",
+      "after_sha256": "0af0c788044c7d17d6579515b37cf6759610d41f43ba78379a3cc3ee5d1a531f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7521,11 +7521,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f82040f22ecba5e98875f2108d9d7c8d22672bac5c9871ee5cc946a8c6d654be",
+      "after_sha256": "c94d52507b756ca50377c77469fae05476a431680a1bc338a546a6b2ecd67297",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
       "reviewer": "Codex REV24"
     },
     {
@@ -12392,7 +12392,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e8510a3b1c3eb1486a0d50fbacc6fcfcbec96528f73e5389d30a7686250e25a4",
+  "reviewed_input_provenance_sha256": "493d08009757761a43ef9273357eded462969aa341d68e979cb737c718b8e857",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

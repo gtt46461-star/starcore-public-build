@@ -76,7 +76,14 @@ public final class PolicySpecR27 {
         m.put("generation", (long) meta.generation); m.put("seed", meta.seed); m.put("reason", meta.reason);
         return m;
     }
-    public String fullJson() { Map<String, Object> m = new LinkedHashMap<>(executable()); m.put("meta", metaJson()); return JsonR27.write(m); }
+    private Map<String,Object> documentR24(){
+        Map<String,Object> m=new LinkedHashMap<>(executable());
+        m.put("meta",metaJson());
+        return m;
+    }
+    public String fullJson(){return JsonR27.write(documentR24());}
+    /** Only a private, uncommitted evolution draft may suspend during encoding. */
+    String draftJsonR24(){return JsonR27.writeCursorR24(documentR24());}
 
     @SuppressWarnings("unchecked")
     public static PolicySpecR27 parse(String json) {

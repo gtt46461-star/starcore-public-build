@@ -430,13 +430,42 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         samples.add(row);
     }
 
+    /**
+     * Compute fixed-graph probe pages before making any decision or preparing an
+     * insert. Rebuilding the entire population, lineage, ablations and SQL for
+     * every page made retries quadratic on device. This pass cannot propose,
+     * admit, reject or write a policy. Branch trials, pruning, and model-dependent
+     * evaluation stay behind their own original checks.
+     */
+    private void prepareFixedProbesR24(Set<String> existing){
+        if(evaluations==null)return;
+        String config=gate.probeConfigurationR24();
+        Set<String> visited=new HashSet<>();
+        for(Pending p:pending){
+            CooperativeContinuationR26.poll();
+            if(!"NEW".equals(p.state)||p.spec==null||p.spec.meta==null||p.spec.ast==null
+                    ||p.spec.ast.modelPositions!=0||"M_PRUNE".equals(p.spec.meta.operator)
+                    ||p.spec.meta.reason==null||p.spec.meta.reason.startsWith("R23 score pair ")
+                    ||BranchUpdateR24.present(p.spec.ast))continue;
+            if(!BirthGateR27.candidateContract(p.spec).ok)continue;
+            String policy=p.spec.policyHash();
+            if(recordedBirthCandidates.contains(policy)||existing.contains(policy)||!visited.add(policy)
+                    ||evaluations.scheduled(p.spec,config))continue;
+            if(catalogR24!=null&&catalogR24.program(p.spec)!=null)continue;
+            gate.checkCandidate(p.spec,evaluations);
+        }
+        evaluations.reservePublicationTime();
+    }
+
     void stepGate() {
         Set<String> existing = new HashSet<>();
         Map<String,PolicySpecR27> parentPrograms = new HashMap<>();
         Set<String> existingShapes = new HashSet<>(), localStrategies=new HashSet<>();
         List<Map<String,Object>> priorEquivalents=new ArrayList<>();
+        for(Member m:population){CooperativeContinuationR26.poll();existing.add(m.hash());}
+        prepareFixedProbesR24(existing);
         for (Member m : population) {
-            existing.add(m.hash());
+            CooperativeContinuationR26.poll();
             parentPrograms.put(m.hash(),m.spec);
             existingShapes.add(FormulaIdentityR341.structure(m.spec));
             localStrategies.add(new FormulaMechanismR24(m.spec).strategy);
@@ -491,6 +520,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 continue;
             }
             if (existing.contains(h) || !seenThisGen.add(h)) { p.state = "DUPLICATE_BEHAVIOR"; p.reason = "SAME_POLICY_HASH"; dup++; creation.record(familyR31, "duplicate", 1); continue; }
+            CooperativeContinuationR26.poll();
             String executable=FormulaIdentityR341.normalizedPolicy(p.spec);
             if(executableThisGen.contains(executable)) {
                 p.state="DUPLICATE_BEHAVIOR";p.reason="EXECUTABLE_EQUIVALENT_IN_GENERATION";
@@ -525,6 +555,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     continue;
                 }
             }
+            CooperativeContinuationR26.poll();
             String d = gate.duplicateOf(v.signature,p.spec.position);double localSimilarity=Double.NaN;
             if(d==null)for(Pending sibling:bornThisGeneration)if(sibling.spec.position==p.spec.position||sibling.sig.length==0&&v.signature.length==0){double similarity=BirthGateR27.jaccard(sibling.sig,v.signature);if(similarity>=BirthGateR27.DUPLICATE_JACCARD){d=sibling.spec.policyHash();localSimilarity=similarity;break;}}
             if (d != null) { p.state = "DUPLICATE_BEHAVIOR"; p.reason = "JACCARD>=0.95:" + d; dup++; creation.record(familyR31, "duplicate", 1);
@@ -532,6 +563,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             p.state = "BORN";
             bornThisGeneration.add(p);
             executableThisGen.add(executable);
+            CooperativeContinuationR26.poll();
             String shape=FormulaIdentityR341.structure(p.spec);
             String category=FormulaIdentityR341.origin(p.spec);
             List<Object> parentEdits=new ArrayList<>();
@@ -545,13 +577,16 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 List<Object> edits=new ArrayList<>();
                 for(FormulaIdentityR341.NodeEdit edit:FormulaIdentityR341.diff(parent.ast,p.spec.ast)) edits.add(edit.fields());
                 change.put("edits",edits);
-                change.put("parentStructure",FormulaIdentityR341.structure(parent));
+                String parentShape=FormulaIdentityR341.structure(parent);
+                change.put("parentStructure",parentShape);
                 parentEdits.add(change);
-                knownChange|=!shape.equals(FormulaIdentityR341.structure(parent));
+                knownChange|=!shape.equals(parentShape);
+                CooperativeContinuationR26.poll();
             }
             if(!parentsInFormula.isEmpty()) category=!allParentsKnown?"PARENT_PROGRAM_UNAVAILABLE"
                     :knownChange?"STRUCTURAL_PROPOSAL_AWAITING_PAIRED_ABLATION":"PARAMETER_VARIANT";
             boolean supportedBehavior=v.behavior.supported>0 && p.sig.length>0;
+            CooperativeContinuationR26.poll();
             Map<String,Object> ablation=null;
             if(allParentsKnown&&knownChange&&supportedBehavior&&parentsInFormula.size()==1
                     &&!SetIntersectionPolicyR30.exact(p.spec)){
@@ -567,6 +602,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     }
                 }
             }
+            CooperativeContinuationR26.poll();
             FormulaMechanismR24 kind=new FormulaMechanismR24(p.spec);
             FormulaCatalogR24.Entry entry=new FormulaCatalogR24.Entry(p.spec,kind,gate.evidenceScopeR31(),p.sig);
             boolean firstIdea=false,firstStrategy=false;
@@ -596,6 +632,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             creation.record(familyR31, "unique", 1);
             // R31-B08-C02: influenced = born with a research reference AND different from every parent (an unchanged child is no consumption).
             if (!ResearchContextR30R1.references(p.spec).isEmpty() && (p.spec.meta == null || !p.spec.meta.parents.contains(h))) researchInfluencedR31++;
+            CooperativeContinuationR26.poll();
             sink.admitted(p.spec,p.spec.meta==null?"":p.spec.meta.reason,generation,ctx.data.datasetHash,category,supportedBehavior);
             if (p.spec.meta != null) for (String parent : p.spec.meta.parents) sink.lineage(h, parent, role(p.spec.meta.operator), p.spec.meta.operator, generation);
         }

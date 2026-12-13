@@ -69,9 +69,9 @@ public final class BirthGateR27 {
         if (!contract.ok) return contract;
         String same = programs.get(FormulaIdentityR341.normalizedPolicy(spec));
         if (same != null && !same.equals(spec.policyHash())) return reject(Reason.DUPLICATE, "EXECUTABLE_EQUIVALENT:" + same);
-        return evaluations==null?check(spec):evaluations.gate(spec,this,
-                scopeR31+"|"+maxDepth+"|"+Double.toHexString(costLimitMs));
+        return evaluations==null?check(spec):evaluations.gate(spec,this,probeConfigurationR24());
     }
+    String probeConfigurationR24(){return scopeR31+"|"+maxDepth+"|"+Double.toHexString(costLimitMs);}
 
     public Verdict check(PolicySpecR27 spec) {
         PolicyAstR27.Node ast = spec.ast;

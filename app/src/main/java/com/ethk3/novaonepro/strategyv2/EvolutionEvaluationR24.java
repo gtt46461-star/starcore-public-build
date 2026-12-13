@@ -204,6 +204,13 @@ public final class EvolutionEvaluationR24 {
         bytes+=encoded.length;
         pending.put(key,new Entry(scope,key,encoded,value));
     }
+    // This is only a scheduling hint. Admission still calls read() and
+    // validates the receipt against its exact program and source identity.
+    boolean scheduled(PolicySpecR27 spec,String configuration){
+        require(phase==3,"PHASE");
+        String id=key(spec,configuration);
+        return committed.containsKey(id)||pending.containsKey(id);
+    }
     BirthGateR27.Verdict gate(PolicySpecR27 spec,BirthGateR27 gate,String configuration){
         require(phase==3,"PHASE");
         String key=key(spec,configuration);

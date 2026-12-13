@@ -8,6 +8,18 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
 import static org.junit.Assert.*;
 
 public class BranchUpdateR24Test {
+    @Test public void cooperativeDraftRetainsOriginalBytesAndCancellation(){
+        PolicySpecR27 p=child(parent(1),parent(2));
+        String full=p.fullJson();
+        assertEquals(full,p.draftJsonR24());
+        assertEquals(p.policyHash(),PolicySpecR27.parse(p.draftJsonR24()).policyHash());
+        try{
+            Thread.currentThread().interrupt();
+            assertThrows(java.util.concurrent.CancellationException.class,p::draftJsonR24);
+            assertEquals(full,p.fullJson());
+        }finally{Thread.interrupted();}
+        assertEquals(full,p.draftJsonR24());
+    }
     static PolicySpecR27 parent(int index) {
         return new PolicySpecR27(op("zscore", leaf("freq", index, index == 1 ? 8 : 32)), 1,
                 PolicySpecR27.Rule.ALWAYS, 0, 1, index == 1 ? .76 : 1.23, false,
