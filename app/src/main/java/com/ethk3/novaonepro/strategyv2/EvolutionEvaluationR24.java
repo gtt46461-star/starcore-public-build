@@ -54,6 +54,7 @@ public final class EvolutionEvaluationR24 {
     private final SQLiteDatabase db;
     private final Memory memory;
     private final String expected,scope,dataset,loop;
+    private final CursorState preparedOn;
     private final long revision,until;
     private final int phase,limit;
     private final Map<String,String> committed=new HashMap<>();
@@ -63,7 +64,7 @@ public final class EvolutionEvaluationR24 {
     EvolutionEvaluationR24(SQLiteDatabase db,Memory memory,CursorState cursor,long revision,
                            EvalContextR27 ctx,int limit,long until){
         this.db=db;this.memory=memory;this.revision=revision;this.limit=limit;this.until=until;
-        phase=Math.toIntExact(cursor.step);expected=cursor.hash();dataset=cursor.dataset;loop=cursor.loop;
+        preparedOn=cursor;phase=Math.toIntExact(cursor.step);expected=cursor.hash();dataset=cursor.dataset;loop=cursor.loop;
         require(cursor.exists&&dataset.equals(ctx.data.datasetHash)&&revision>=0&&(phase==3||phase==4)
                 &&ctx.labels==ctx.data.draws&&limit>0&&limit<=PAGE,"INPUT");
         size=ctx.data.size();from=ctx.split.trainFrom;to=ctx.split.selectTo;
@@ -243,10 +244,13 @@ public final class EvolutionEvaluationR24 {
     ResearchWriteQueueR27.Batch prepare(){
         require(prepared()>0&&prepared()<=limit,"EMPTY");
         ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
-        final String ownerCursor=expected,input=dataset,ownerLoop=loop;
+        final String input=dataset,ownerLoop=loop;
+        final CursorState ownerCursor=preparedOn;
         final long inputRevision=revision;
         b.guardBefore(w->{
-            require(ownerCursor.equals(CursorState.capture(w,ownerLoop).hash()),"STALE_CURSOR");
+            // Compare every cursor field, including the full snapshot, in the same writer.
+            // Avoid escaping and hashing the whole program tree again inside this critical section.
+            require(EvolutionPublicationStoreR31.sameCursor(ownerCursor,CursorState.capture(w,ownerLoop)),"STALE_CURSOR");
             ResearchInputPinR30R1.require(w,input,inputRevision);
             return 0;
         });

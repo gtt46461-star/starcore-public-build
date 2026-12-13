@@ -261,17 +261,30 @@ public final class SchemaR27 {
         for(String sql:LIVE_SOURCE_TRIGGERS)db.execSQL(sql);
         if(!liveSourceTriggersValid(db))throw new IllegalStateException("R30_SOURCE_REVISION_TRIGGER_CONFLICT");
     }
+    private static final java.util.Map<String,String> LIVE_TRIGGER_SQL_R24=triggerMapR24();
+    private static java.util.Map<String,String> triggerMapR24(){
+        java.util.Map<String,String> expected=new java.util.LinkedHashMap<>();
+        for(String sql:LIVE_SOURCE_TRIGGERS){
+            String name=sql.substring("CREATE TRIGGER IF NOT EXISTS ".length(),sql.indexOf(" AFTER "));
+            if(expected.put(name,sql.replace(" IF NOT EXISTS "," "))!=null)
+                throw new IllegalStateException("R24_DUPLICATE_LIVE_TRIGGER");
+        }
+        return java.util.Collections.unmodifiableMap(expected);
+    }
+    /** Read the exact same definitions in a single SQLite snapshot on every fence check. */
     static boolean liveSourceTriggersValid(SQLiteDatabase db) {
-        for (String expected:LIVE_SOURCE_TRIGGERS) {
-            String name=expected.substring("CREATE TRIGGER IF NOT EXISTS ".length(),expected.indexOf(" AFTER "));
-            try (Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?",new String[]{name})) {
-                if (!c.moveToFirst())return false;
-                String observed=c.getString(0);
-                if (!expected.replace(" IF NOT EXISTS "," ").equals(observed)
-                        && !canonicalTrigger(expected).equals(canonicalTrigger(observed)))return false;
+        int found=0;
+        String[] names=LIVE_TRIGGER_SQL_R24.keySet().toArray(new String[0]);
+        StringBuilder slots=new StringBuilder("?");
+        for(int i=1;i<names.length;i++)slots.append(",?");
+        try(Cursor c=db.rawQuery("SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ("+slots+")",names)){
+            while(c.moveToNext()){
+                String expected=LIVE_TRIGGER_SQL_R24.get(c.getString(0)),actual=c.getString(1);
+                if(expected==null||!expected.equals(actual)&&!canonicalTrigger(expected).equals(canonicalTrigger(actual)))return false;
+                found++;
             }
         }
-        return true;
+        return found==names.length;
     }
     private static String canonicalTrigger(String sql) {
         return sql==null?"":sql.replace(" IF NOT EXISTS "," ").trim().replaceAll("\\s+"," ");

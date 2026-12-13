@@ -80,7 +80,9 @@ public final class MatrixRegistrationR75 {
             if(type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix)part+="|lag:1|regime:"+(kind-4)+"|regimePolicy:"+AtomRegimePolicyCP12.POLICY_HASH;
             MatrixProjectionCP12.Spec discovered=spec(type,part);p.specs.add(discovered);p.next=Integer.toString(i+1);
             int retain=type==MatrixProjectionCP12.Type.DriftMatrix?600:300;
-            String filter=type==MatrixProjectionCP12.Type.ConditionalTransitionMatrix?" AND EXISTS(SELECT 1 FROM research_matrix_regime5_cp12 r WHERE r.target_issue=d.issue AND r.position="+position+" AND r.policy_hash='"+AtomRegimePolicyCP12.POLICY_HASH+"' AND r.regime_id="+(kind-4)+" AND r.captured_at<d.open_time)":"";
+            // Calendar retention is independent of match frequency. A non-matching receipt
+            // must advance/evict old support on all five partitions of this position.
+            String filter="";
             String lower="";try(Cursor c=db.rawQuery("SELECT d.issue FROM "+DbHelper.TABLE_DRAWS+" d WHERE d.dirty=0"+filter+" ORDER BY d.issue DESC LIMIT 1 OFFSET "+(retain-1),null)){if(c.moveToFirst())lower=c.getString(0);}
             p.bootstrap.put(bootstrapKey(discovered),lower);
         }

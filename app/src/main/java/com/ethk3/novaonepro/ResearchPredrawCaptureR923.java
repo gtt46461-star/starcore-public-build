@@ -183,9 +183,15 @@ public final class ResearchPredrawCaptureR923 {
             } else boundStatus="NOT_RUN_OWNER_BUDGET";
         }
         String probeStatus="NOT_RUN_MANDATORY_CAPTURE_PENDING";
+        String regimeStatus="WAIT_MANDATORY_CAPTURE";
         String status = stop.length() == 0 ? (ResearchCaptureQueueR946.complete(store,target) ? "ISSUE_CAPTURE_COMPLETE" : "SLICE_COMMITTED_CONTINUATION_PENDING") : "PARTIAL_" + stop;
         if("ISSUE_CAPTURE_COMPLETE".equals(status)) {
             GlobalResearchScheduleR932.releaseCompleted(store,target);
+            // An independent observation cannot compete with a reserved target or extend this quantum.
+            try {
+                regimeStatus=com.ethk3.novaonepro.r952.RegimeSourceR24.capture(store,target,deadline,
+                        captureDeadlineR77(clockBase,target));
+            }catch(RuntimeException failed){regimeStatus="REGIME_NOT_FROZEN_"+boundedFailure(failed);}
             // Optional probe research runs only after all admitted capture obligations. It
             // cannot reserve slots, delay mandatory capture, or extend this owner deadline.
             try { probeStatus=MultiHorizonProbeR80.captureOptional(store,snapshot,deadline); }
@@ -193,7 +199,7 @@ public final class ResearchPredrawCaptureR923 {
         }
         long cost = Math.max(0L, TimeSourceR811.monoNowMs() - started);
         Result result = new Result(
-                true, target, status, tiny, algorithms, assets, formulas, formulaStatus, cost,probeStatus,boundStatus);
+                true, target, status, tiny, algorithms, assets, formulas, formulaStatus, cost,probeStatus,boundStatus,regimeStatus);
         return publish(store, result);
     }
 
@@ -270,6 +276,7 @@ public final class ResearchPredrawCaptureR923 {
             state.put("r923_research_predraw_genesis_assets", String.valueOf(result.genesisAssets));
             state.put("r923_research_predraw_formulas", String.valueOf(result.formulas));
             state.put("r923_research_predraw_at", String.valueOf(System.currentTimeMillis()));
+            state.put("r24_regime5_last_status",result.target+"|"+result.regimeStatus);
             state.put("r80_probe_last_status",result.target+"|"+result.probeStatus);
             state.put("r80_bound_source_last_status",result.target+"|"+result.boundSourceStatus);
             store.setStates(state);
@@ -294,7 +301,7 @@ public final class ResearchPredrawCaptureR923 {
 
     public static final class Result {
         public final boolean success;
-        public final String target, status, tinyDeep, formulaStatus, probeStatus, boundSourceStatus;
+        public final String target, status, tinyDeep, formulaStatus, probeStatus, boundSourceStatus, regimeStatus;
         public final int algorithms, genesisAssets, formulas;
         public final long costMs;
 
@@ -305,6 +312,12 @@ public final class ResearchPredrawCaptureR923 {
         }
         Result(boolean ok,String targetValue,String statusValue,String tinyValue,int algorithmCount,
                 int assetCount,int formulaCount,String formulaState,long elapsed,String probe,String bound) {
+            this(ok,targetValue,statusValue,tinyValue,algorithmCount,assetCount,formulaCount,formulaState,
+                    elapsed,probe,bound,"NOT_RUN_OWNER_NOT_REACHED");
+        }
+        Result(boolean ok,String targetValue,String statusValue,String tinyValue,int algorithmCount,
+                int assetCount,int formulaCount,String formulaState,long elapsed,String probe,String bound,String regime) {
+            regimeStatus=safe(regime);
             probeStatus=safe(probe);boundSourceStatus=safe(bound);
             success = ok;
             target = safe(targetValue);
@@ -326,7 +339,7 @@ public final class ResearchPredrawCaptureR923 {
             return VERSION + "|target=" + target + "|status=" + status
                     + "|tinyDeep=" + tinyDeep + "|algorithms=" + algorithms
                     + "|genesisAssets=" + genesisAssets + "|formulas=" + formulas
-                    + "|formulaStatus=" + formulaStatus + "|costMs=" + costMs + "|probe="+probeStatus+"|boundSource="+boundSourceStatus;
+                    + "|formulaStatus=" + formulaStatus + "|costMs=" + costMs + "|probe="+probeStatus+"|boundSource="+boundSourceStatus+"|regime5="+regimeStatus;
         }
     }
 }

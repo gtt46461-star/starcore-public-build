@@ -19,11 +19,50 @@ public final class AtomRegimePolicyCP12 {
  }
  public static Receipt prepare(PITSnapshotContractR952 pit,int position,long capturedAt){
   if(pit==null||pit.history.size()<100||capturedAt<=0||position<1||position>10)throw new IllegalArgumentException("REGIME5_HISTORY100_REQUIRED");pit.requireConsecutive();
-  StringBuilder proof=new StringBuilder("CP12_REGIME_CATALOG_W50_HISTORY100");double[] score=new double[5];long targetOrdinal=MatrixSourceRouterCP12.issueOrdinal(pit.targetIssue);
+  StringBuilder proof=new StringBuilder("CP12_REGIME_CATALOG_W50_HISTORY100");double[] score;
   try(AtomWindowCP4 ring=new AtomWindowCP4(RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())){for(int i=99;i>=0;i--){Models.Draw d=pit.history.get(i);int digit=d.getNumberAtPosition(position)-1;long ordinal=MatrixSourceRouterCP12.issueOrdinal(d.issue);ring.append(ordinal,digit);proof.append('|').append(d.issue).append(':').append(digit);}
-   for(int i=0;i<5;i++){AtomEvaluatorCP4.Spec spec=new AtomEvaluatorCP4.Spec("REGIME_SCORE",50,0,0,0,0,0,0,0,.5,LABELS[i]);AtomEvaluatorCP4.Result result=AtomEvaluatorCP4.evaluate(spec,ring,null,targetOrdinal);if(!result.present)throw new IllegalStateException("REGIME5_SCORE_UNAVAILABLE/"+LABELS[i]);score[i]=result.value;}
+   score=AtomEvaluatorCP4.regimeScoresR24(ring,50);
   }
   return new Receipt(pit.targetIssue,position,MatrixProjectionCP12.hash(proof.toString()),score,capturedAt);
+ }
+ /** A regime can advance a different partition only after its actual, immutable predraw
+  * proof has been reopened against the same ordered hundred source digits. */
+ static Receipt readConfirmedR24(SQLiteDatabase db,Models.Draw draw,int position){
+  if(position<1||position>10)throw new IllegalArgumentException("REGIME5_POSITION");
+  try(Cursor r=db.rawQuery("SELECT policy_hash,history_hash,score_hash,regime_id,scores,captured_at "
+          +"FROM research_matrix_regime5_cp12 WHERE target_issue=? AND position=?",
+          new String[]{draw.issue,Integer.toString(position)})){
+   if(!r.moveToFirst())return null;
+   long at=r.getLong(5);
+   if(!POLICY_HASH.equals(r.getString(0))||at<=0||at>=draw.openTime)
+    throw new IllegalStateException("REGIME5_SOURCE_PROOF");
+   int[] digits=new int[100];String[] issues=new String[100];String prior=draw.issue;
+   try(Cursor rows=db.rawQuery("SELECT issue,n"+position+",open_time,fetch_time FROM "+DbHelper.TABLE_DRAWS
+           +" WHERE dirty=0 AND issue<? ORDER BY issue DESC LIMIT 100",new String[]{draw.issue})){
+    for(int i=99;i>=0;i--){
+     if(!rows.moveToNext()||!TargetIssueResolver.exact(rows.getString(0),prior).valid)return null;
+     issues[i]=prior=rows.getString(0);digits[i]=rows.getInt(1)-1;
+     if(digits[i]<0||digits[i]>9||rows.getLong(2)<=0||rows.getLong(2)>at||rows.getLong(3)>at)
+      throw new IllegalStateException("REGIME5_HISTORY_NOT_VISIBLE");
+    }
+   }
+   StringBuilder proof=new StringBuilder("CP12_REGIME_CATALOG_W50_HISTORY100");
+   try(AtomWindowCP4 ring=new AtomWindowCP4(RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())){
+    long base=MatrixSourceRouterCP12.issueOrdinal(draw.issue)-100;
+    for(int i=0;i<100;i++){
+     proof.append('|').append(issues[i]).append(':').append(digits[i]);
+     ring.append(base+i,digits[i]);
+    }
+    Receipt expected=new Receipt(draw.issue,position,MatrixProjectionCP12.hash(proof.toString()),
+            AtomEvaluatorCP4.regimeScoresR24(ring,50),at);
+    java.nio.ByteBuffer bytes=java.nio.ByteBuffer.allocate(40);
+    for(double p:expected.scores)bytes.putDouble(p);
+    if(!expected.historyHash.equals(r.getString(1))||!expected.scoreHash.equals(r.getString(2))
+            ||expected.regime!=r.getInt(3)||!Arrays.equals(bytes.array(),r.getBlob(4)))
+     throw new IllegalStateException("REGIME5_PREFIX_OR_SCORE_DRIFT");
+    return expected;
+   }
+  }
  }
  public static void commit(SQLiteDatabase db,Receipt receipt){
   if(!db.inTransaction())throw new IllegalStateException("REGIME5_TRANSACTION");

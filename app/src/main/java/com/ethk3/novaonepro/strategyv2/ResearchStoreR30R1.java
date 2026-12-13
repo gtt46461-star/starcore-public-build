@@ -221,7 +221,7 @@ public final class ResearchStoreR30R1 {
     }
     /** Exact owner adapters. Missing adapters stay UNKNOWN, instead of treating a receipt as a product. */
     public static void afterOwnedArtifact(SQLiteDatabase db,String operation,RuntimeCoordinatorR26.Claim claim){
-        if(claim==null||!ResearchTaskRegistryR30R1.ENTRIES.containsKey(claim.task)||operation.contains("TASK_RECEIPT")||operation.contains("THREAD_CPU")||operation.contains("CLAIM")||operation.contains("WRITE_WAIT")||!ready(db))return;
+        if(claim==null||!ResearchTaskRegistryR30R1.ENTRIES.containsKey(claim.task)||operation.contains("TASK_RECEIPT")||operation.contains("THREAD_CPU")||operation.contains("CLAIM")||operation.contains("WRITE_WAIT"))return;
         String task=claim.task;String query=null;
         if(task.equals("r27-live")&&operation.equals("R27_LIVE_SETTLE"))query="SELECT min(through_ordinal),group_concat(policy_hash||':'||through_ordinal,'|') FROM (SELECT policy_hash,through_ordinal FROM r27_live_shadow WHERE status IN ('ACTIVE','ACTIVE_REPAIR1','OBSERVE','OBSERVE_REPAIR1') ORDER BY policy_hash)";
         else if(task.equals("r27-atoms")&&operation.equals("R27_ATOM_SCORES"))query="SELECT r.work_cursor,r.manifest_hash FROM r31_atom_result_run r JOIN r31_atom_result_active a ON a.run_id=r.run_id WHERE a.kind='SCORES' AND r.state='PUBLISHED'";
@@ -234,9 +234,11 @@ public final class ResearchStoreR30R1 {
         else if(task.equals("live-model-training")&&operation.equals("R26_LIVE_LEARN_COMMIT"))query="SELECT min(through_ordinal),group_concat(policy_hash||':'||checkpoint_hash,'|') FROM (SELECT policy_hash,through_ordinal,checkpoint_hash FROM r26_live_model WHERE status='ACTIVE' ORDER BY policy_hash)";
         else if(task.equals("legacy-replay"))query="SELECT through_ordinal,checkpoint_hash FROM r26_legacy_runtime WHERE singleton=1";
         else if(task.startsWith("expert-"))query="SELECT coalesce(sum(cursor),0),group_concat(state_hash,'|') FROM (SELECT cursor,state_hash FROM r26_expert_experiment WHERE expert_id='"+task.substring(7)+"' ORDER BY experiment_id)";
-        else if(task.equals("retention")&&operation.startsWith("R26_RETENTION_PHASE_")){RetentionR26.Checkpoint cp=RetentionR26.checkpoint(db);long cursor=cp.workCursor;commitProgress(db,task,claim.owner,claim.fence,calendar(db),new Facts(cursor,cursor,null,null,null,HashingSU1.text(cp.original)));return;}
+        else if(task.equals("retention")&&operation.startsWith("R26_RETENTION_PHASE_")){if(!ready(db))return;RetentionR26.Checkpoint cp=RetentionR26.checkpoint(db);long cursor=cp.workCursor;commitProgress(db,task,claim.owner,claim.fence,calendar(db),new Facts(cursor,cursor,null,null,null,HashingSU1.text(cp.original)));return;}
         
-        if(query==null)return;
+        // Never rescan sqlite_master inside a write that has no progress adapter.
+        // The original schema check still fences every adapter before any of its reads.
+        if(query==null||!ready(db))return;
         try(Cursor c=db.rawQuery(query,null)){
             if(!c.moveToFirst()||c.isNull(0)||c.isNull(1)||c.getLong(0)<0)return;long cursor=c.getLong(0),at=calendar(db);Long completed=null,pending=null,oldest=null;
             if(task.equals("r27-replay-dataset")){cursor=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(c.getString(0));completed=cursor;pending=at<0?null:Math.max(0,at-cursor-RuntimeR27.REFRESH_NEW_ROWS+1);}

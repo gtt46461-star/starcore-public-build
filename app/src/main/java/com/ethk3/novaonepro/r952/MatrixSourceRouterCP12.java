@@ -85,8 +85,10 @@ public final class MatrixSourceRouterCP12 {
    // The existing lag reader still obtains the real preceding draw outside the retained ring.
    bootstrap=" AND d.issue>=COALESCE((SELECT state_value FROM "+DbHelper.TABLE_APP_STATE+" WHERE state_key='"+MatrixRegistrationR75.bootstrapKey(spec)+"'),'')";
   }
+  if(conditional)bootstrap+=" AND d.issue>(SELECT issue FROM "+DbHelper.TABLE_DRAWS+
+          " WHERE dirty=0 ORDER BY issue LIMIT 1 OFFSET 99)";
   String[] args={spec.matrixId,spec.matrixId};Models.Draw draw=null;
-  try(Cursor c=db.rawQuery("SELECT d.issue,d.open_time,d.fetch_time,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10 FROM "+DbHelper.TABLE_DRAWS+" d WHERE d.dirty=0 "+(lag>0?" AND d.issue>(SELECT prior.issue FROM "+DbHelper.TABLE_DRAWS+" prior WHERE prior.dirty=0 ORDER BY prior.issue LIMIT 1 OFFSET "+(lag-1)+")":"")+(conditional?" AND EXISTS(SELECT 1 FROM research_matrix_regime5_cp12 r WHERE r.target_issue=d.issue AND r.position="+position+" AND r.policy_hash='"+AtomRegimePolicyCP12.POLICY_HASH+"' AND r.regime_id="+regime+" AND r.captured_at<d.open_time)":"")+bootstrap+" AND d.issue>COALESCE((SELECT through_issue FROM research_matrix_checkpoint_v2 WHERE matrix_id=?),'') AND NOT EXISTS(SELECT 1 FROM research_matrix_input_cp12 i WHERE i.matrix_id=? AND i.source_issue=d.issue) ORDER BY d.issue LIMIT 1",args)){
+  try(Cursor c=db.rawQuery("SELECT d.issue,d.open_time,d.fetch_time,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10 FROM "+DbHelper.TABLE_DRAWS+" d WHERE d.dirty=0 "+(lag>0?" AND d.issue>(SELECT prior.issue FROM "+DbHelper.TABLE_DRAWS+" prior WHERE prior.dirty=0 ORDER BY prior.issue LIMIT 1 OFFSET "+(lag-1)+")":"")+(conditional?" AND EXISTS(SELECT 1 FROM research_matrix_regime5_cp12 r WHERE r.target_issue=d.issue AND r.position="+position+" AND r.policy_hash='"+AtomRegimePolicyCP12.POLICY_HASH+"' AND r.captured_at>0 AND r.captured_at<d.open_time)":"")+bootstrap+" AND d.issue>COALESCE((SELECT through_issue FROM research_matrix_checkpoint_v2 WHERE matrix_id=?),'') AND NOT EXISTS(SELECT 1 FROM research_matrix_input_cp12 i WHERE i.matrix_id=? AND i.source_issue=d.issue) ORDER BY d.issue LIMIT 1",args)){
    if(c.moveToFirst()){draw=new Models.Draw();draw.issue=c.getString(0);draw.openTime=c.getLong(1);draw.fetchTime=c.getLong(2);for(int i=0;i<10;i++)draw.numbers[i]=c.getInt(3+i);}
   }if(draw==null)return null;if(!draw.isValid()||draw.dirty!=0)throw new IllegalStateException("MATRIX_HISTORY_TRUTH_INVALID");
   long ordinal=issueOrdinal(draw.issue);int actual=draw.getNumberAtPosition(position)-1,prior=0;
@@ -95,12 +97,17 @@ public final class MatrixSourceRouterCP12 {
     while(c.moveToNext()){String older=c.getString(0);if(!TargetIssueResolver.exact(older,previous).valid)return null;prior=c.getInt(1)-1;if(prior<0||prior>9)throw new IllegalStateException("MATRIX_HISTORY_TRUTH_INVALID");proof.append('|').append(older).append(':').append(prior);previous=older;n++;}}
    if(n!=lag)return null;
   }
-  if(conditional){try(Cursor r=db.rawQuery("SELECT policy_hash,history_hash,score_hash,regime_id,scores,captured_at FROM research_matrix_regime5_cp12 WHERE target_issue=? AND position=?",new String[]{draw.issue,Integer.toString(position)})){
-   if(!r.moveToFirst()||!AtomRegimePolicyCP12.POLICY_HASH.equals(r.getString(0))||r.getInt(3)!=regime||r.getLong(5)<=0||r.getLong(5)>=draw.openTime)throw new IllegalStateException("REGIME5_SOURCE_PROOF");
-   byte[] scores=r.getBlob(4);if(scores==null||scores.length!=40)throw new IllegalStateException("REGIME5_SCORE_SHAPE");java.nio.ByteBuffer buffer=java.nio.ByteBuffer.wrap(scores);double sum=0;int best=0;double[] values=new double[5];StringBuilder identity=new StringBuilder(AtomRegimePolicyCP12.POLICY).append('|').append(draw.issue).append('|').append(position).append('|').append(r.getString(1));for(int i=0;i<5;i++){values[i]=buffer.getDouble();if(!Double.isFinite(values[i])||values[i]<0||values[i]>1)throw new IllegalStateException("REGIME5_SCORE_VALUE");sum+=values[i];identity.append('|').append(Double.toHexString(values[i]));if(values[i]>values[best])best=i;}if(Math.abs(sum-1)>1e-9||best!=regime||!r.getString(2).equals(MatrixProjectionCP12.hash(identity.toString())))throw new IllegalStateException("REGIME5_SCORE_HASH");proof.append('|').append(r.getString(0)).append('|').append(r.getString(2)).append('|').append(r.getLong(5));
-  }}
+  int observed=regime;
+  if(conditional){
+   AtomRegimePolicyCP12.Receipt receipt=AtomRegimePolicyCP12.readConfirmedR24(db,draw,position);
+   if(receipt==null)return null;
+   observed=receipt.regime;
+   proof.append('|').append(AtomRegimePolicyCP12.POLICY_HASH).append('|').append(receipt.scoreHash)
+        .append('|').append(receipt.capturedAt);
+   if(observed!=regime)proof.append("|ADVANCE_ONLY|").append(observed);
+  }
   String ph=MatrixProjectionCP12.hash(proof.toString());String receipt=MatrixProjectionCP12.hash("CP12_HISTORY_RECEIPT|"+spec.matrixId+'|'+ph);
-  MatrixProjectionCP12.Sample row=new MatrixProjectionCP12.Sample(ordinal,0,(spec.type==MatrixProjectionCP12.Type.TransitionMatrix||conditional)?prior:actual,actual,conditional?regime:actual,0,0,0,0,0);
+  MatrixProjectionCP12.Sample row=new MatrixProjectionCP12.Sample(ordinal,0,(spec.type==MatrixProjectionCP12.Type.TransitionMatrix||conditional)?prior:actual,actual,conditional?observed:actual,0,0,0,0,0);
   return new PreparedInput(spec,draw.issue,receipt,ph,ordinal,row);
  }
  static PreparedInput prepareFormalCandidateInputCP12(SQLiteDatabase db,MatrixProjectionCP12.Spec spec){

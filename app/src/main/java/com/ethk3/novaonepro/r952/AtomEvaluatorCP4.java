@@ -58,9 +58,10 @@ public final class AtomEvaluatorCP4 {
    case "ROLLING_VARIANCE_DIGIT":return d.window(w,0).numericVariance();
    case "HOT_COLD_Z":if(s.recent>=s.reference)throw new IllegalArgumentException("WINDOW_ORDER");double a=d.window(s.recent,0).frequency(k),z=d.window(s.reference,0).frequency(k);double variance=z*(1-z)*(1.0/s.recent-1.0/s.reference);if(variance<=1e-12)throw new AtomWindowCP4.Missing("HOT_COLD_VARIANCE_ZERO");return (a-z)/Math.sqrt(variance);
    case "DRIFT_JS":case "DRIFT_PSI":double[] recent=d.window(s.recent,0).counts(),older=d.window(s.recent+s.reference,0).counts();for(int i=0;i<10;i++)older[i]-=recent[i];double[] r=AtomWindowCP4.probabilities(recent,.5),q=AtomWindowCP4.probabilities(older,.5);if(s.family.equals("DRIFT_JS"))return AtomWindowCP4.js(r,q);double psi=0;for(int i=0;i<10;i++)psi+=(r[i]-q[i])*Math.log(r[i]/q[i]);return psi;
-   case "REGIME_SCORE":double[] c=d.window(w,0).counts(),old=d.window(2*w,0).counts();for(int i=0;i<10;i++)old[i]-=c[i];double h=AtomWindowCP4.entropy(c)/Math.log(10),j=AtomWindowCP4.js(AtomWindowCP4.probabilities(c,.5),AtomWindowCP4.probabilities(old,.5)),corr;
-    try{corr=d.window(w-1,1).digitCorrelation();}catch(AtomWindowCP4.Missing m){if(!m.getMessage().equals("ZERO_VARIANCE"))throw m;corr=0;}
-    double[] logits={2*(1-h),2*h,2*Math.max(0,corr),2*Math.max(0,-corr),4*j};String[]labels={"LOW_ENTROPY","HIGH_ENTROPY","TRENDING","MEAN_REVERTING","DRIFTING"};double sum=0;int idx=-1;for(int i=0;i<5;i++){logits[i]=Math.exp(logits[i]);sum+=logits[i];if(labels[i].equals(s.regime))idx=i;}if(idx<0)throw new IllegalArgumentException("REGIME");return logits[idx]/sum;
+   case "REGIME_SCORE":
+    double[] all=regimeScoresR24(d,w);
+    for(int i=0;i<all.length;i++)if(AtomRegimePolicyCP12.LABELS[i].equals(s.regime))return all[i];
+    throw new IllegalArgumentException("REGIME");
    case "RESIDUAL_MEAN_TEMPLATE":requireBinding(b,target,w);return (b.residualPrefix[b.hits.length]-b.residualPrefix[b.hits.length-w])/w;
    case "LOSS_STREAK_TEMPLATE":requireBinding(b,target,1);return Math.min(w,b.trailingMiss);
    case "CONFIDENCE_TEMPLATE":requireBinding(b,target,w);int hits=b.hitPrefix[b.hits.length]-b.hitPrefix[b.hits.length-w];double n=w,ph=hits/n,zv=1.959963984540054;return (ph+zv*zv/(2*n)-zv*Math.sqrt(ph*(1-ph)/n+zv*zv/(4*n*n)))/(1+zv*zv/n);
@@ -69,4 +70,15 @@ public final class AtomEvaluatorCP4 {
   }
  }
  private static void requireBinding(Binding b,long target,int min){if(b==null||b.freezeHash.isEmpty()||b.payloadHash.isEmpty())throw new AtomWindowCP4.Missing("WAIT_BINDING");if(b.maxSourceOrdinal>=target)throw new IllegalArgumentException("PIT_INVALID");if(b.hits.length<min)throw new AtomWindowCP4.Missing("INSUFFICIENT_FUTURE_HISTORY");}
+
+ /** A single pass for all five channels. Both the model and the receipt use the same ordering and arithmetic. */
+ static double[] regimeScoresR24(AtomWindowCP4 d,int w){
+    double[] c=d.window(w,0).counts(),old=d.window(2*w,0).counts();for(int i=0;i<10;i++)old[i]-=c[i];double h=AtomWindowCP4.entropy(c)/Math.log(10),j=AtomWindowCP4.js(AtomWindowCP4.probabilities(c,.5),AtomWindowCP4.probabilities(old,.5)),corr;
+    try{corr=d.window(w-1,1).digitCorrelation();}catch(AtomWindowCP4.Missing m){if(!m.getMessage().equals("ZERO_VARIANCE"))throw m;corr=0;}
+    double[] logits={2*(1-h),2*h,2*Math.max(0,corr),2*Math.max(0,-corr),4*j};
+    double sum=0;
+    for(int i=0;i<logits.length;i++){logits[i]=Math.exp(logits[i]);sum+=logits[i];}
+    for(int i=0;i<logits.length;i++)logits[i]/=sum;
+    return logits;
+ }
 }

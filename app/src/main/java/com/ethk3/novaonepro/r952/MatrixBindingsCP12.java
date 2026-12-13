@@ -1,5 +1,4 @@
 package com.ethk3.novaonepro.r952;
-import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import com.ethk3.novaonepro.TypedAtomMoleculeGraphR930;
 import com.ethk3.novaonepro.TargetIssueResolver;
@@ -20,6 +19,13 @@ public final class MatrixBindingsCP12 {
    metricSourceCP13(1); // Explicit V2 row metrics must resolve a real lagged draw partition.
    need(manifest.equals(specManifest(type,window,selector,metric)),"MATRIX_SPEC_MANIFEST_HASH");
    new MatrixProjectionCP12.Spec(type,partition(1),window,manifest); // bounds validated before capture.
+   switch(type){
+    case TransitionMatrix:case ConditionalTransitionMatrix:case DriftMatrix:case FrequencyMatrix:case OmissionMatrix:
+     need(MatrixHistoricalDrawCP12.isDrawRefCP12(this),"MATRIX_DRAW_SOURCE_PARTITION");
+     MatrixHistoricalDrawCP12.minimumHistoryCP12(this);
+     break;
+    default:break;
+   }
   }
   public String partition(int position){need(position>=1&&position<=10,"MATRIX_POSITION");
    if(selector.equals("CROSSNEXT"))return "position:"+position+"|sourcePosition:"+(position%10+1)+"|lag:1";
@@ -94,14 +100,32 @@ public final class MatrixBindingsCP12 {
   public TypedAtomMoleculeGraphR930.Value atomValue(long at){return new TypedAtomMoleculeGraphR930.Value(new double[]{value},new boolean[]{present},throughIssue,at,0,bindingHash);}
   public Map<String,Object> canonicalObject(){Map<String,Object> o=new TreeMap<>();o.put("type",type);o.put("partition",partition);o.put("manifest",manifest);o.put("matrixId",matrixId);o.put("throughIssue",throughIssue);o.put("lastReceipt",lastReceipt);o.put("payloadHash",payloadHash);o.put("metric",metric);o.put("nodeId",nodeId);o.put("window",window);o.put("version",version);o.put("value",Double.toHexString(value));o.put("present",present);o.put("bindingHash",bindingHash);return o;}
  }
+ // A stored conditional window may omit periods whose R5 receipts never arrived.
+ // Keep stored-only references on the original evidence path. Never backfill a freeze.
+ static MatrixSnapshotBusR952.CheckpointCP4 inputR22(SQLiteDatabase db,Ref ref,int position,
+         MatrixProjectionCP12.Spec spec,PITSnapshotContractR952 pit){
+  boolean draw=MatrixHistoricalDrawCP12.isDrawRefCP12(ref);
+  MatrixSnapshotBusR952.CheckpointCP4 cp;
+  if(draw){
+   // The PIT is already bounded by the declared recipe. Even an apparently current cache entry
+   // can have gaps, changed labels or a sparse regime history. Use the training producer exactly.
+   cp=MatrixHistoricalDrawCP12.checkpointFromPitCP12(ref,position,pit);
+  }else{
+   cp=MatrixSnapshotBusR952.readAtCP4(db,spec.matrixId,ref.manifest,pit.targetIssue);
+   cp=MatrixReceiptReplayR24.verified(db,spec,pit.lastIssue,
+           cp!=null&&cp.throughIssue.equals(pit.lastIssue)?cp:null);
+  }
+  need(cp!=null && cp.throughIssue.equals(pit.lastIssue) && cp.throughIssue.compareTo(pit.targetIssue)<0,
+          "WAIT_MATRIX_WATERMARK");
+  need(spec.matrixId.equals(cp.matrixId) && MatrixProjectionCP12.SCHEMA_HASH.equals(cp.schemaHash),
+          "MATRIX_SCHEMA_MISMATCH");
+  return cp;
+ }
  public static Map<String,Frozen> capture(SQLiteDatabase db,CandidateCompilerR952.Program program,PITSnapshotContractR952 pit){
   Map<String,Frozen> result=new TreeMap<>();for(Ref ref:validate(program.ast,program.manifest)){
    try(MemoryBudgetCP4.Lease scratch=com.ethk3.novaonepro.RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1572864)){
    String partition=ref.partition(program.ast.position);MatrixProjectionCP12.Spec spec=new MatrixProjectionCP12.Spec(ref.type,partition,ref.window,ref.manifest);
-   MatrixSnapshotBusR952.CheckpointCP4 cp=MatrixSnapshotBusR952.readAtCP4(db,spec.matrixId,ref.manifest,pit.targetIssue);
-   if(cp==null||MatrixHistoricalDrawCP12.isDrawRefCP12(ref)&&!cp.throughIssue.equals(pit.lastIssue))cp=MatrixHistoricalDrawCP12.isDrawRefCP12(ref)?MatrixHistoricalDrawCP12.checkpointFromPitCP12(ref,program.ast.position,pit):replayAt(db,spec,pit);
-   need(cp!=null&&cp.throughIssue.equals(pit.lastIssue)&&cp.throughIssue.compareTo(pit.targetIssue)<0,"WAIT_MATRIX_WATERMARK");
-   need(MatrixProjectionCP12.SCHEMA_HASH.equals(cp.schemaHash),"MATRIX_SCHEMA_MISMATCH");
+   MatrixSnapshotBusR952.CheckpointCP4 cp=inputR22(db,ref,program.ast.position,spec,pit);
    Map<String,double[]> metrics=MatrixProjectionCP12.metrics(MatrixProjectionCP12.decode(spec,cp.payload()));int[] source=ref.metricSourceCP13(program.ast.position);need(source[1]<=pit.history.size(),"WAIT_MATRIX_HISTORY");String selectedMetric=resolveMetricCP12(ref.metric,pit.history.get(source[1]-1).getNumberAtPosition(source[0])-1);String[] selected=selectedMetric.split("~",-1);double[] values=metrics.get(selected[0]);int index=selected.length==2?Integer.parseInt(selected[1]):0;
    boolean present=values!=null&&index<values.length;double value=present?values[index]:0;
    TypedAtomMoleculeGraphR930.NodeSpec node=program.ast.graphSpec.typedGraph.require(ref.node());if(present&&node.valueType.name().equals("PROBABILITY"))need(value>=0&&value<=1,"MATRIX_PROBABILITY_RANGE");
@@ -116,16 +140,6 @@ public final class MatrixBindingsCP12 {
   if(metric.startsWith("sourceRowV2~"))return "row0_"+latestDigit+metric.substring("sourceRowV2".length());
   if(metric.startsWith("latestSmoothedRow~"))return "smoothedRow0_"+latestDigit+metric.substring("latestSmoothedRow".length());
   return metric.startsWith("latestRow~")?"row0_"+latestDigit+metric.substring("latestRow".length()):metric;
- }
- /** Independent PIT namespace. Production checkpoint is never rewound or overwritten. */
- private static MatrixSnapshotBusR952.CheckpointCP4 replayAt(SQLiteDatabase db,MatrixProjectionCP12.Spec spec,PITSnapshotContractR952 pit){
-  MatrixProjectionCP12.State state=MatrixProjectionCP12.empty(spec);String through=null,receipt=null;long ordinal=-1;int count=0;
-  // Largest ring is 5000; first take the latest 5000 immutable inputs, then apply ascending.
-  try(Cursor c=db.rawQuery("SELECT source_issue,source_ordinal,source_receipt_hash,input_payload,input_hash,proof_hash FROM (SELECT source_issue,source_ordinal,source_receipt_hash,input_payload,input_hash,proof_hash FROM research_matrix_input_cp12 WHERE matrix_id=? AND source_issue<? AND state IN ('DONE','READY') ORDER BY source_ordinal DESC,source_receipt_hash DESC LIMIT 5000) ORDER BY source_ordinal,source_receipt_hash",new String[]{spec.matrixId,pit.targetIssue})){
-   while(c.moveToNext()){through=c.getString(0);ordinal=c.getLong(1);receipt=c.getString(2);byte[] payload=c.getBlob(3);need(c.getString(4).equals(MatrixProjectionCP12.hash("CP12_MATRIX_INPUT|"+spec.matrixId+'|'+through+'|'+ordinal+'|'+receipt+'|'+c.getString(5)+'|'+MatrixProjectionCP12.bytesHash(payload))),"MATRIX_REPLAY_INPUT_CORRUPT");MatrixProjectionCP12.apply(state,ordinal,MatrixProjectionCP12.sampleFromBytes(payload),MatrixProjectionCP12.componentsFromBytes(payload));count++;}
-  }
-  if(count==0||!pit.lastIssue.equals(through))return null;
-  return new MatrixSnapshotBusR952.CheckpointCP4(spec.type.name(),spec.partition,spec.window,spec.manifest,MatrixProjectionCP12.SCHEMA_HASH,0,through,receipt,state.samples(),MatrixProjectionCP12.encode(state));
  }
  public static Map<String,Frozen> fromCanonicalObject(Object value){Map<String,Frozen> out=new TreeMap<>();for(Map.Entry<String,Object> e:CandidateAstR952.object(value).entrySet()){Frozen f=new Frozen(CandidateAstR952.object(e.getValue()));need(e.getKey().equals("CP4:"+f.nodeId),"MATRIX_NODE_KEY");out.put(e.getKey(),f);}return Collections.unmodifiableMap(out);}
  public static Map<String,Object> canonicalObject(Map<String,Frozen> snapshots){Map<String,Object> out=new TreeMap<>();for(Map.Entry<String,Frozen> e:snapshots.entrySet())out.put(e.getKey(),e.getValue().canonicalObject());return out;}

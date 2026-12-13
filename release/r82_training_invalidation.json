@@ -1734,11 +1734,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0979ccca9198ef65eb3f3946a33511d538a9a756ee694e33bfd02d9f0fbebc7f",
+      "after_sha256": "24e50721b5e6b3fe52169be065a10629df276bbc9b74694d9d7724e8b27ca69a",
       "before_role": "NUMERIC",
       "before_sha256": "522617a3fef5abbf716b7993a55407c1f623422b924820423c426c071b222781",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPredrawCaptureR923.java",
-      "rationale": "REV24 W04 Reconcile R906 outbox and mirror work with legacy off, export real retry fields, share Android parity harness",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2634,6 +2634,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "558a6b2fb2da68bb29a76fee0dd0f3f9a4adec3807d447ef4617269b5c32b43c",
+      "before_role": "NUMERIC",
+      "before_sha256": "a53ff9573353c01f12febeb988c0a81be7adbb94b8fdf37d4459298513b6f82d",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomEvaluatorCP4.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f0fad6561f313f585462fb45502abaa74ac72adacd730c6dbe5853b76a5e271f",
+      "before_role": "NUMERIC",
+      "before_sha256": "4a148348b7630d0b7e0cfbc8788023f6721f5f1009b55635e63ea3e490c6dcce",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/AtomRegimePolicyCP12.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "0afad34b6b65dee0b847ee3ad447711c460c74d7dfa401ba7178b6bbfeb188a8",
       "before_role": "NUMERIC",
       "before_sha256": "2039ae9ad690a31fa851c80e816c1951b64f04988afb2d96a48cf9de7a6d0114",
@@ -2877,21 +2895,66 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e129ecdca0e5cee31fddfa8c46f7cc10b057f408c3ff0cfbfdca1967b6c34fb6",
+      "after_sha256": "40b3bcd0460bc9af68ce70b44321e0c3cfc1fedf29ca2e098534b2739d056776",
       "before_role": "NUMERIC",
       "before_sha256": "b37e8fca15e2a73a55d4200dac2c2e5e45ddd205d00d9ab6d4837ed0d175b3c6",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixBindingsCP12.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4efa68e599f51a5aa33ba9ef9d3895d941ec15377c37e054767e32585c58a5a9",
+      "after_sha256": "b92074941218eac48edf847717f7ec91af8806f1e325a2242c08406c872a0310",
+      "before_role": "NUMERIC",
+      "before_sha256": "8c229b275824adb4268d87b82f695653a6ab839141e65997cbebabefc2952b70",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixEvidenceReadCP12.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "609e9d0d7f8a1b00006a7311cc736b680b38a89e95c4bad56a748775f0af5707",
+      "before_role": "NUMERIC",
+      "before_sha256": "1b6dc08f343c0ba0c1de77c2473b4016da4a5864402f2b783b0c4cd86145c38f",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixHistoricalDrawCP12.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "689b7381b0239129b123ae08ab00dfbb078847d923d3635e70ed5b4cb20fa4f6",
+      "before_role": "NUMERIC",
+      "before_sha256": "a1859f7f32563c3d668a46f3cba9db0659321032503a5b3d94dc6ef2ce39c149",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixPolicyViewsCP12.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f4371dad62a77e6257d06cffafd731512ea8adaffd3b6cc35d89842141a29752",
       "before_role": "NUMERIC",
       "before_sha256": "0c42044af5cc5b016171f90078cc5f6c6e3d7d1e29443c5f78b4436ca47221b0",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixProjectionCP12.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d663a91a72615891786fbe00eb6552d6a4f26d4ff134f54bfe41e3f2250f7441",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixReceiptReplayR24.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6caca50af03da0f9ee8359e956dd96d645ae6d9a9eb7a48b30145e710092d687",
+      "before_role": "NUMERIC",
+      "before_sha256": "c4c6a46131775f7d4ab4ceb01556a3f927dadcf8a6cd53b92a68c0e36fc1b626",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixRegistrationR75.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2904,12 +2967,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0cb5cd37861f70c8b3458d21567d5d402f3d6356bb08d31ac1f65515418ac43f",
+      "after_sha256": "9216854459458ebe05d2a0b7f31fbe898d3ee1a7e7fa12ea5d0bb049d0eaaf50",
       "before_role": "NUMERIC",
       "before_sha256": "520c4e82ed933b30cfe6ad037b66b1b1e975f1ba4b1f1bf2f2a45487952cf2eb",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixSourceRouterCP12.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3044,6 +3107,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RecoveryLineageR24.java",
       "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ea8be4366732e8bfe698e0cd9285a72df7bba92f996b2a6289ff740d2699670f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RegimeSourceR24.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -4515,11 +4587,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a860e4602e07378ec2af99c30db62306f556b56e05903bb0bb24616b6dd6a54",
+      "after_sha256": "a8d9aaef60fd61c4dd867c69e099de42bf85ff290fd74a28b9d390f3a79d85f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -4542,11 +4614,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9fbeefec903d8893141775ab751c9565b3ab911b2905a0b59b4a86e22e82a6a3",
+      "after_sha256": "9f1e6ddc654d186f36eed72170bd1bfd79c68c7e38c75432c7d3b474dd307cb9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W07 Park cold generation hashing between contracts and decode immutable replay proofs after closing the cursor",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -6954,12 +7026,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2d5695a42013c3a8478f7fa71c73c7312cced8074ef4edc7351f83c9b1247dd4",
+      "after_sha256": "c6773e32b835efaf1f23f3e4cdada42793489d7ee9d8a1ce6be22ea8ad15c191",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "R344-017 joins the immutable research producer, source, commit payload, lease owner, input and consumer original before declaring owner-scoped work.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7125,11 +7197,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "962e3e6ce79906f6cac25f9dad5ae8afaf7281d5adf41666873d63738c53e384",
+      "after_sha256": "c370d56d4f5072ce5cc6159e70789291d44740b1a8a5d1dd5e16399e24e701c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W07 Read the exact source and its original once on cold restore, revalidate every current journal and test continuation after cursor publication",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -8060,7 +8132,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "183e18924517f788e9dc54accf98ead5677984f6e6d4d239f55f6c763e27d00f",
+  "current_controlled_roles_sha256": "38b9de4a921b394d9772c9f8496e9cf76f5b41c21143caafc0acd4305f579ddc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -12226,11 +12298,23 @@
       "rationale": "REV24 W07 Stop costly family expansion only after the original full input denominator proves the candidate already fails",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/MatrixReceiptReplayR24.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/RegimeSourceR24.java",
+      "rationale": "REV24 W08 Align matrix freeze with full training prefixes, reopen source receipts and bound evolution writer checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "25c4be48b28210bca4ff63f34cba455421633ead8a44899b3632da3b4d60eee1",
+  "reviewed_input_provenance_sha256": "5d0419adcb1b4848404df8baa2f1d43a3ef492dcb5f27cbc9f238b0a2a4c96ac",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

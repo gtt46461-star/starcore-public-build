@@ -53,6 +53,13 @@ public final class MatrixProjectionCP12 {
         Objects.requireNonNull(state);Objects.requireNonNull(sample);need(sourceOrdinal>=state.through&&sourceOrdinal>=sample.ordinal,"MATRIX_ORDINAL_ORDER");
         validate(state.spec.type,sample);
         need(state.spec.type==Type.FailureMatrix&&sample.has(RECOVERED)||sample.ordinal==sourceOrdinal,"MATRIX_SOURCE_SAMPLE_ORDINAL");
+        if(state.spec.type==Type.ConditionalTransitionMatrix&&!matchesRegimeR24(state.spec,sample)){
+            // The inbox retains the actual predraw regime and proof. A different regime is
+            // a calendar step with no applicable sample. A missing receipt never reaches here.
+            need(sourceOrdinal>state.through,"DUPLICATE_CONDITIONAL_STEP");
+            advanceThroughCP12(state,sourceOrdinal);
+            return;
+        }
         if(state.spec.type==Type.FreezeMatrix){need(freezeComponents!=null&&!freezeComponents.isEmpty()&&freezeComponents.size()<=64,"FREEZE_COMPONENTS");
             for(Map.Entry<String,String> e:freezeComponents.entrySet())need(e.getKey().matches("[A-Za-z][A-Za-z0-9_]{0,63}")&&hashOk(e.getValue()),"FREEZE_COMPONENT");
             if(!state.components.isEmpty()){need(state.components.equals(freezeComponents),"FREEZE_IDENTITY_DRIFT");return;}
@@ -124,6 +131,9 @@ public final class MatrixProjectionCP12 {
     private static void driftRepartition(State st){long split=st.through-st.spec.window+1;
         while(!st.recentDrift.isEmpty()&&st.recentDrift.peekFirst().ordinal<split){Sample old=st.recentDrift.removeFirst();st.s[10+old.c]--;st.s[old.c]++;}}
     private static int bin(double p){return Math.min(9,(int)Math.floor(p*10));}
+    private static boolean matchesRegimeR24(Spec spec,Sample r){
+        return spec.partition.contains("|regime:"+r.c+"|regimePolicy:");
+    }
     private static void validate(Type t,Sample r){
         if(t==Type.TransitionMatrix||t==Type.ConditionalTransitionMatrix)need(r.a<10&&r.b<10,"TRANSITION_DIGIT");
         if(t==Type.ConditionalTransitionMatrix)need(r.c<5,"REGIME_RANGE");
@@ -247,7 +257,9 @@ public final class MatrixProjectionCP12 {
             need(in.readInt()==1&&readText(in).equals("state")&&readText(in).isEmpty(),"MATRIX_CODEC_ENTRY");int fc=in.readUnsignedShort();need(fc>=fields(spec.type)&&fc<=fields(spec.type)+64,"MATRIX_CODEC_FIELDS");double[] stored=new double[fields(spec.type)];for(int i=0;i<stored.length;i++){need(in.readUnsignedByte()==2,"MATRIX_CODEC_FIELD_TYPE");stored[i]=in.readDouble();finite(stored[i]);}
             Map<String,String> comps=new TreeMap<>();for(int i=stored.length;i<fc;i++){need(in.readUnsignedByte()==3,"FREEZE_FIELD_TYPE");String kv=readText(in);int cut=kv.indexOf('=');need(cut>0&&kv.substring(0,cut).matches("[A-Za-z][A-Za-z0-9_]{0,63}")&&hashOk(kv.substring(cut+1))&&comps.put(kv.substring(0,cut),kv.substring(cut+1))==null,"FREEZE_CODEC_COMPONENT");}
             need(spec.type==Type.FreezeMatrix||comps.isEmpty(),"MATRIX_UNEXPECTED_COMPONENT");int count=in.readInt();need(count>=0&&count<=MAX_RING&&((long)count)*43<=in.available(),"MATRIX_CODEC_RING");State state=empty(spec);
-            for(int i=0;i<count;i++){Sample r=readSample(in);validate(spec.type,r);need(r.ordinal<=through&&(state.ring.isEmpty()||r.ordinal>state.ring.peekLast().ordinal),"MATRIX_CODEC_RING_ORDER");
+            for(int i=0;i<count;i++){Sample r=readSample(in);validate(spec.type,r);
+                if(spec.type==Type.ConditionalTransitionMatrix)need(matchesRegimeR24(spec,r),"MATRIX_WRONG_REGIME_AXIS");
+                need(r.ordinal<=through&&(state.ring.isEmpty()||r.ordinal>state.ring.peekLast().ordinal),"MATRIX_CODEC_RING_ORDER");
                 if(spec.type==Type.FreezeMatrix){need(count==1&&!comps.isEmpty(),"FREEZE_CODEC_RING");state.components.putAll(comps);state.ring.add(r);}
                 else{if(spec.type==Type.ResidualMatrix&&r.has(OBSERVED)&&!state.ring.isEmpty()){Sample last=state.ring.peekLast();if(last.has(OBSERVED)&&last.ordinal+1==r.ordinal)edge(state,last,r,1);}state.ring.add(r);delta(state,r,1);}}
             need(in.available()==0&&through>=state.through,"MATRIX_CODEC_TRAILING_OR_ORDER");state.through=through;if(spec.type==Type.DriftMatrix)driftRepartition(state);
