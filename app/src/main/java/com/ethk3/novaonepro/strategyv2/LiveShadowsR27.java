@@ -405,11 +405,15 @@ public final class LiveShadowsR27 {
             boolean prefixBlocked=QualificationInboxR29.blockedForCertificate(w.ro,s.id);
             if(prefixBlocked){issued=false;failing.add("QUALIFICATION_GAP_OR_CONFLICT");}
             if(!"BOUND".equals(qualificationBinding.get("state"))){issued=false;failing.add("QUALIFICATION_ORIGINALS_BINDING_REQUIRED");}
+            var lineage=LineageDecisionR24.evaluate(w.ro,support.scope,latestOrd,now);
+            if(lineage.reason!=null){issued=false;failing.add("Q06_"+lineage.reason);}
             Map<String, Object> g = new LinkedHashMap<>(v.gates); g.put("gateVersion",CertificateGateR27.GATE_VERSION); g.put("failing", new ArrayList<Object>(failing));
             if(support.record!=null)g.put(PairedSupportR27.KEY,support.record);
+            if(lineage.binding!=null)g.put(LineageReviewR24.KEY,lineage.binding);
             if(issued){
                 executableByExperiment.put(s.id,s.spec.policyHash());
-                b.guardBefore(db->PairedSupportR27.current(db,s.id,support.record,v2.registeredOrdinal,latestOrd,e)?0:-1);
+                b.guardBefore(db->PairedSupportR27.current(db,s.id,support.record,v2.registeredOrdinal,latestOrd,e)
+                        &&LineageDecisionR24.valid(db,s.id,lineage.binding,latestOrd,System.currentTimeMillis())?0:-1);
             }
             g.put("modelStateBindingR31",modelBinding);g.put("registeredFutureR34",future);
             g.put("gateEvidenceR31",MainlineFreezeProofR31.gateEvidence(e));g.put("calibrationBindingR31",calibrationBinding);

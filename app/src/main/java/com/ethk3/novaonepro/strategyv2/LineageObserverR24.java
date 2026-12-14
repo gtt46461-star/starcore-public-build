@@ -133,13 +133,28 @@ final class LineageObserverR24 {
             return 0;
         });
     }
+    // The live and evolution workers are both allowed to wake this queue.
+    // A slice owns at most one transaction and never waits for its peer.
+    static final java.util.concurrent.atomic.AtomicBoolean serving=new java.util.concurrent.atomic.AtomicBoolean();
     static boolean advance(SQLiteDatabase db,ImprovementStoreR31.Writer write){
+        if(!serving.compareAndSet(false,true))return false;
+        try{return service(db,write);}
+        catch(IllegalStateException stale){
+            for(Throwable cause=stale;cause!=null&&cause.getCause()!=cause;cause=cause.getCause()){
+                if(String.valueOf(cause.getMessage()).startsWith("R27_WRITE_PRECONDITION:LINEAGE_"))return false;
+            }
+            throw stale;
+        }finally{serving.set(false);}
+    }
+    static boolean service(SQLiteDatabase db,ImprovementStoreR31.Writer write){
         if(!exists(db))return false;
         long now=System.currentTimeMillis();
         var b=schedule(db,now);
         if(b!=null){write.commit("LINEAGE_CALENDAR",b);return true;}
         b=route(db,now);
         if(b!=null){write.commit("LINEAGE_OBSERVER_SUBSCRIPTION",b);return true;}
+        b=LineageReviewR24.step(db,now);
+        if(b!=null){write.commit("LINEAGE_FIXED_REVIEW",b);return true;}
         return false;
     }
     private LineageObserverR24(){}

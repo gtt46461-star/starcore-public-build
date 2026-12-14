@@ -210,7 +210,8 @@ public final class FrozenConfirmationStoreR30 {
             }
             if(registered>0)return RegistrationProofR24.reopen(db,task,abi)==null?-1:0;
             if(!RuntimeR27.registrationSourceReady(db))throw new IllegalStateException("R24_CONFIRM_WAIT_CLOCK");
-            if(!expectedModel.isEmpty()&&!expectedModel.equals(ConfirmationQueueR24.dependency(publishedModel)))
+            var originalModel=LineageDecisionR24.pinned(db,task,publishedModel);
+            if(!expectedModel.isEmpty()&&!expectedModel.equals(ConfirmationQueueR24.dependency(originalModel)))
                 throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
             String experiment=spec.policyHash();
             SuccessorR24 previous=SuccessorR24.previous(db,experiment,Long.MAX_VALUE);
@@ -240,8 +241,8 @@ public final class FrozenConfirmationStoreR30 {
             long now=System.currentTimeMillis();String head=RuntimeR27.latestIssue(db);long open=RuntimeR27.latestOpen(db);
             long first=StoreR27.registrationOrdinalR24(head,open,now);
             ControlRegistryR24.Pair pair=ControlOriginR24.requested(task)?
-                    ControlRegistryR24.enroll(db,task,controls,head,first,now,publishedModel):null;
-            if(spec.ast.modelPositions!=0&&!FutureModelRegistrationR34.register(db,experiment,publishedModel,now))
+                    ControlRegistryR24.enroll(db,task,controls,head,first,now,originalModel):null;
+            if(spec.ast.modelPositions!=0&&!FutureModelRegistrationR34.register(db,experiment,originalModel,now))
                 throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
             StoreR27.insertShadow(db,spec,task.champion.temperature,reason,abi,experiment,spec.policyHash(),()->now);
             String original=RegistrationProofR24.verify(db,task,abi,experiment,head,open,now,true);

@@ -145,10 +145,13 @@ public class LineageLedgerR24AndroidTest {
         final long at,deadline;
         final int i;
         Period(SQLiteDatabase db,Window w,int i,String fault){
+            this(db,w,i,fault,OPEN);
+        }
+        Period(SQLiteDatabase db,Window w,int i,String fault,long epoch){
             this.i=i;
             long target=w.from+i;
             issue=TargetIssueResolver.fromSequenceOrdinalSU1(target);
-            deadline=OPEN+60000L*(target-FIRST);at=deadline-10000;
+            deadline=epoch+60000L*(target-FIRST);at=deadline-10000;
             var rows=LiveShadowsR27.shadows(db,LineageObserverR24.STATES);
             var snapshot=LineageObserverR24.snapshot(db,rows,target);
             assertNotNull(snapshot);assertEquals(w.seal,snapshot.seal);
@@ -156,7 +159,8 @@ public class LineageLedgerR24AndroidTest {
             var ids=w.ids();
             for(var r:rows){
                 boolean child=r.id.equals(ids[0]);
-                boolean success=child?i%10<9:i%10==(fault.equals("equal")?1:9);
+                boolean same=fault.equals("oneEqual")&&r.id.equals(key(w.e.task,w.e.programs.roles.get("FIX_LEFT_UPDATER")));
+                boolean success=child||same?i%10<9:i%10==(fault.equals("equal")?1:9);
                 int k=success?1:4;
                 if(r.id.equals(ids[1])&&fault.equals("missing"))continue;
                 double[] prob=new double[10];Arrays.fill(prob,.07);

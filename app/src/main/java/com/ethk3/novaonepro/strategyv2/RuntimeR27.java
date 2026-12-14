@@ -812,7 +812,8 @@ public final class RuntimeR27 implements AutoCloseable {
                 continue;
             }
             PolicySpecR27 spec=task.champion.spec();
-            if(ControlRegistryR24.needsModel(task)&&model==null){
+            var original=LineageDecisionR24.pinned(ro,task,model);
+            if(ControlRegistryR24.needsModel(task)&&original==null){
                 writer.commit("CONFIRM_DEPENDENCY_WAIT",ConfirmationQueueR24.defer(task,"",System.currentTimeMillis()));
                 continue;
             }
@@ -826,7 +827,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 continue;
             }
             try{
-                writer.commit("CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,abi,cap,model,controls));
+                writer.commit("CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,abi,cap,original,controls));
                 // A terminal decline frees the head in this same bounded pass.
                 // An actual new enrollment is the only event that consumes a slot.
                 try(Cursor done=ro.rawQuery("SELECT registration_state FROM r30_frozen_confirm WHERE task_key=?",new String[]{task.key})){
@@ -846,7 +847,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 }
                 if(!waitForModel)throw failure;
                 writer.commit("CONFIRM_DEPENDENCY_WAIT",
-                        ConfirmationQueueR24.defer(task,dependency,System.currentTimeMillis()));
+                        ConfirmationQueueR24.defer(task,ConfirmationQueueR24.dependency(original),System.currentTimeMillis()));
             }
         }
     }
@@ -962,6 +963,17 @@ public final class RuntimeR27 implements AutoCloseable {
                 EvolutionLoopR27 owner=evo;
                 registerConfirmed(w,owner==null?new EvolutionLoopR27.Config().liveCap:owner.cfg.liveCap);
             }
+            // A completed generation must not strand its fixed endpoint.
+            // Only one observer action, after all real-time obligations.
+            if(!w.cancelled()&&!ResearchWriteQueueR27.p0Writing()&&
+                    System.currentTimeMillis()<deadline-2*LiveShadowsR27.FREEZE_MARGIN_MS&&
+                    latest.equals(latestIssue(w.ro))&&LineageObserverR24.advance(w.ro,(op,batch)->{
+                try{submit(w,op,batch);}
+                catch(InterruptedException cancelled){
+                    Thread.currentThread().interrupt();
+                    throw new java.util.concurrent.CancellationException("R24_LINEAGE_CANCELLED");
+                }
+            }))units++;
             return units > 0 ? ResearchPoolR27.Outcome.progress(units, latestOrd) : ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", latestOrd, latestOrd);
         }
     }

@@ -14,7 +14,22 @@ final class LineageSourceR24 {
         if(!MainlineChoiceStoreR31.ready(db))return null;
         var active=MainlineChoiceStoreR31.effectiveChoice(db,at);
         if(active==null)return "NONE";
-        return hash(active.policyHash,active.choiceId,active.certificateDigest,active.modelStateHash);
+        // The certificate digest, expiry, choice id and through ordinal roll
+        // every period. Compare the actual registered executable and pinned
+        // learner, so renewal cannot erase a different incumbent or make the
+        // same champion look like a new mandatory comparison every minute.
+        return deployedIdentity(db,active.policyHash);
+    }
+    static String deployedIdentity(SQLiteDatabase db,String id){
+        ControlRegistryR24.Scope scope=ControlRegistryR24.scope(db,id);
+        if(scope==null)return null;
+        String model="STATIC";
+        if(scope.spec.ast.modelPositions!=0){
+            var published=FutureModelRegistrationR34.read(db,id);
+            if(published==null)return null;
+            model=ConfirmationQueueR24.dependency(published);
+        }
+        return hash("R24_DEPLOYED_MODEL_1",id,scope.proof,scope.candidateVersion,model);
     }
     static Program deployed(SQLiteDatabase db,long at){
         var active=MainlineChoiceStoreR31.effectiveChoice(db,at);
@@ -117,6 +132,14 @@ final class LineageSourceR24 {
                 model=PairedEnrollmentR24.modelProof(db,ref,t.frozenAt,
                         PairedEnrollmentR24.n(t.selectionProcessR31,"confirmThrough"));
                 if(model==null)return reject("MODEL_NOT_PINNED_BEFORE_SELECTION");
+                var active=MainlineChoiceStoreR31.effectiveChoice(db,t.frozenAt);
+                if(active!=null&&programs.roles.containsKey(CURRENT)&&
+                        programs.unique.get(programs.roles.get(CURRENT)).spec.ast.modelPositions!=0){
+                    var deployedModel=FutureModelRegistrationR34.read(db,active.policyHash);
+                    if(!model.equals(PairedEnrollmentR24.modelProof(db,deployedModel,t.frozenAt,
+                            PairedEnrollmentR24.n(t.selectionProcessR31,"confirmThrough"))))
+                        return reject("INCUMBENT_LEARNER_DIFFERS");
+                }
             }
             return this;
         }catch(IllegalArgumentException invalid){return reject("UNSUPPORTED_COMPARISON:"+invalid.getMessage());}

@@ -41,6 +41,8 @@ final class LineageLedgerR24 {
         db.execSQL("CREATE TABLE IF NOT EXISTS "+CLOSED+"(id TEXT PRIMARY KEY,first_ordinal INTEGER NOT NULL,"+
                 "through_ordinal INTEGER NOT NULL,window_proof TEXT NOT NULL,source_seq INTEGER NOT NULL,"+
                 "decided_at INTEGER NOT NULL,decision TEXT NOT NULL,details TEXT NOT NULL,proof TEXT NOT NULL)");
+        db.execSQL(LiveShadowsR27.PIT_DDL_R30);
+        LineageReviewR24.ensure(db);
         for(String table:new String[]{REQUEST,SLOT,COST,STOP,CLOSED})ResearchDutyR24.protect(db,table);
         for(String table:new String[]{REQUEST,SLOT}){
             String col=table.equals(REQUEST)?"ticket":"task";
@@ -259,6 +261,7 @@ final class LineageLedgerR24 {
         }else{
             var w=new Window(e,from,head,now);
             b.add("INSERT INTO "+SLOT+" VALUES(?,?,?,?,?,?,?,?,?)",from,task,e.ticket,w.to,head,now,e.receipt,e.alpha(),w.seal);
+            b.add("INSERT INTO "+LineageReviewR24.MARK+" VALUES(?,0)",task);
             b.add("INSERT OR REPLACE INTO "+FAIR+" VALUES(?,?)",e.family,from);
             b.add("UPDATE "+STAT+" SET used_bytes=used_bytes+?,revision=revision+1 WHERE id=1",reserve);
             b.guardAfter(write->w.installed(write)?0:-1);

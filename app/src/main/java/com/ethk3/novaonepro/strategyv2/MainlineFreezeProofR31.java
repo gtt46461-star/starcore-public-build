@@ -133,6 +133,7 @@ public final class MainlineFreezeProofR31 {
                         number(g,"qualificationPrefix"),map(g.get("registeredFutureR34")))!=null) return null;
         if(!PairedSupportR27.current(db,choice.policyHash,g.get(PairedSupportR27.KEY),
                 number(map(qualification.get("calendar")),"first_ordinal"),target-1,evidence))return null;
+        if(!LineageDecisionR24.valid(db,choice.policyHash,g.get(LineageReviewR24.KEY),target-1,now))return null;
         Map<String,Object> observed=map(qualification.get("eprocess"));
         Map<String,Object> future=CertificateGateR27.futureSummary(number(observed,"n"),evidence.acts,evidence.hits);
         if(!Boolean.TRUE.equals(future.get("coveragePass"))||!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))

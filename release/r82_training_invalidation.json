@@ -5604,11 +5604,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec18db225285966c4c1f80e28d7fc806dac053065ff251b99aaf10a24b15f9f3",
+      "after_sha256": "f49dcd5d36ee78157ce12c376794e4f73cb910a4cb1d036697e53e2c9db915bf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
       "reviewer": "Codex REV24"
     },
     {
@@ -6216,20 +6216,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "38d4060a4492ad5e0c9b7cae35e49e33d5be22779af6c02c0501971d6aa4f4b3",
+      "after_sha256": "36d50f5ac9e27f60fc3f989b5201cc98490af19c21baedcb5bab27dc9e6b62c6",
       "before_role": "",
       "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageLedgerR24.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageDecisionR24.java",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e340555704926af8b98c75608a29117184337872e66a0123738ca37c1d5e2e5a",
+      "after_sha256": "a65dbbdbe66bc97c16534ec30d80a341c172cd2d682540c8a2f6ef2cb7ab71e1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageLedgerR24.java",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1eb12008f48d5ec2906e1528fcf94301ff8ee9aa5fd2c403e7368e291a89c62f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageObserverR24.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
       "reviewer": "Codex REV24"
     },
     {
@@ -6243,11 +6252,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "819ddf259d60f238b21a79efacc4dc3c518c8be460dae76f4434945e05d17ded",
+      "after_sha256": "494eba317a56732ea582f41a8f98737c31f84fd096e1d6195569e39356985752",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageReviewR24.java",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ceb9ab8112517e820df9f997177bccc3903323322a7fa56ff69c1ebfdb6e3a86",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageSourceR24.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
       "reviewer": "Codex REV24"
     },
     {
@@ -6279,11 +6297,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "55d8b99f40dd3c563aa8379d2eaef3e10517b50c4d647c0a768ffb0202930841",
+      "after_sha256": "8f77efa60518f0cdeb56e5358795683637a4453b8a5f46e21bbad7b86ba878be",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
       "reviewer": "Codex REV24"
     },
     {
@@ -6378,11 +6396,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0394fd0f50d99fde2c5f0c340d9cbfb0f98b80d654fa006232c08224d11fd47d",
+      "after_sha256": "bb7eb00341c4d495b2e119b4ace33b1c95130fc45c9c442cedab82594eea7a48",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
       "reviewer": "Codex REV24"
     },
     {
@@ -8259,11 +8277,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a4d89892d10786e76d9884b15a5794293c4ad9b77ecdf1184aa599239a2729f8",
+      "after_sha256": "6959d3aea9beeb287ebb59922c10526f38d4abdaba9752de7c6f2a58ca4f2c9b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
       "reviewer": "Codex REV24"
     },
     {
@@ -9356,7 +9374,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "08e974a24ca1bb8c5a1079a80d290154619450b5ee58b78bdac8dfc011a0eb29",
+  "current_controlled_roles_sha256": "6f53207f68d9a5729df0e196750a3154892e11a3202668df2dc98c61b0d1b079",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14308,11 +14326,23 @@
       "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageDecisionR24.java",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageReviewR24.java",
+      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4a0a71687d7e68c287936565ba6a0ef01ada8dd18ca0eef4d9c03c4bdc29637d",
+  "reviewed_input_provenance_sha256": "d5845ffc2638391411be7f57435e923fe5363ae0f037583905b27e05ca57d124",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

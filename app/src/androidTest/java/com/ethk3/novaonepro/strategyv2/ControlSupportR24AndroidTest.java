@@ -48,6 +48,9 @@ public class ControlSupportR24AndroidTest {
         return confirmed(db,System.currentTimeMillis()-2000);
     }
     static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open)throws Exception{
+        return confirmed(db,open,false);
+    }
+    static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister)throws Exception{
         db.execSQL(HoldoutLedgerR27.CONFIRM_DDL);
         CalibrationVersionR24AndroidTest.Original.schema(db);
         List<ReplayDatasetR27.Row> rows=new ArrayList<>();
@@ -81,6 +84,7 @@ public class ControlSupportR24AndroidTest {
         assertTrue(ControlOriginR24.complete(t));
         var frozen=new ResearchWriteQueueR27.Batch();
         FrozenConfirmationStoreR30.freeze(frozen,t,data);
+        if(preregister)LineageDecisionR24AndroidTest.offer(db,frozen,t,data);
         apply(db,frozen,true);
         var original=FrozenConfirmationStoreR30.originalDataset(db,t);
         var ledger=new HoldoutLedgerR27();
