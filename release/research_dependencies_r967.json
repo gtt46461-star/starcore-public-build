@@ -8041,6 +8041,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityDecisionR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryDesignR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryFramesR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorySpectrumR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

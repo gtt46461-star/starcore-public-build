@@ -37,6 +37,9 @@ public final class EvidenceContractStoreR31 {
         public final String source,binding,protocolHash,record;public final EvidenceContractR31.Contract contract;public final long registeredAt;
         Registration(String source,long at){this.source=source;registeredAt=at;contract=productionContract();protocolHash=FactoryCapabilityExperimentR31.protocolHash();binding=StatsR27.sha256(VERSION+"|"+source+"|"+contract.hash+"|"+protocolHash);
             Map<String,Object> m=new LinkedHashMap<>();m.put("version",VERSION);m.put("sourceCommit",source);m.put("binding",binding);m.put("contract",contract.json());m.put("protocolHash",protocolHash);m.put("registeredAt",at);
+            m.put("randomization",FactoryDesignR24.VERSION);
+            m.put("preflight",FactoryDesignR24.preflight(0));
+            m.put("companionTiers",FactorySpectrumR24.registration());
             m.put("registrationBoundary","COMMITTED_BEFORE_FIRST_FACTORY_STEP");m.put("realPermission",false);record=JsonR27.write(m);}
         public String factoryKey(){return source+":"+protocolHash+":"+binding;}
     }
@@ -97,10 +100,12 @@ public final class EvidenceContractStoreR31 {
      * seed are authenticated before the compact validation record is appended. */
     static Map<String,Object> trial(Registration r,Map<String,Object> artifact,String encoded){
         if(!r.source.equals(artifact.get("sourceCommit"))||!r.protocolHash.equals(artifact.get("protocolHash"))||!FactoryCapabilityExperimentR31.NAMESPACE.equals(artifact.get("namespace"))||!Boolean.FALSE.equals(artifact.get("realPermission"))||!Boolean.FALSE.equals(artifact.get("naturalQualityEligible")))throw new IllegalArgumentException("R31_CONTRACT_TRIAL_IDENTITY");
-        String arm=String.valueOf(artifact.get("arm"));ResearchCapabilityExperimentR31.Arm.valueOf(arm);long seed=integer(artifact.get("seed"),"SEED");if(seed<710000||seed>=710020)throw new IllegalArgumentException("R31_CONTRACT_TRIAL_SEED");
+        String arm=String.valueOf(artifact.get("arm"));ResearchCapabilityExperimentR31.Arm.valueOf(arm);long seed=integer(artifact.get("seed"),"SEED");if(!FactoryDesignR24.same(artifact,0,ResearchCapabilityExperimentR31.Arm.valueOf(arm),seed))throw new IllegalArgumentException("R31_CONTRACT_TRIAL_SEED");
         String outcome=String.valueOf(artifact.get("status"));if(!Arrays.asList("DETECTED","NOT_DETECTED","FAILED").contains(outcome))throw new IllegalArgumentException("R31_CONTRACT_TRIAL_STATUS");
         String ledgerHash=digest(artifact.get("candidateLedgerSha256"));if(!ledgerHash.equals(StatsR27.sha256(JsonR27.write(artifact.get("candidateLedger")))))throw new IllegalArgumentException("R31_CONTRACT_TRIAL_LEDGER_HASH");
-        Map<String,Object> m=new LinkedHashMap<>();m.put("binding",r.binding);m.put("sourceCommit",r.source);m.put("protocolHash",r.protocolHash);m.put("arm",arm);m.put("seed",seed);m.put("status",outcome);m.put("candidateLedgerSha256",ledgerHash);m.put("artifactCellSha256",StatsR27.sha256(encoded));m.put("realPermission",false);m.put("recordSha256",recordHash(m));return m;
+        Map<String,Object> m=new LinkedHashMap<>();m.put("binding",r.binding);m.put("sourceCommit",r.source);m.put("protocolHash",r.protocolHash);m.put("arm",arm);m.put("seed",seed);
+        FactoryDesignR24.addIdentity(m,0,ResearchCapabilityExperimentR31.Arm.valueOf(arm),seed,(String)artifact.get("inputSha256"));
+        m.put("status",outcome);m.put("candidateLedgerSha256",ledgerHash);m.put("artifactCellSha256",StatsR27.sha256(encoded));m.put("realPermission",false);m.put("recordSha256",recordHash(m));return m;
     }
     static LinkedHashMap<String,String> trials(SQLiteDatabase db,Registration r){LinkedHashMap<String,String> rows=new LinkedHashMap<>();int bytes=0;
         try(Cursor c=db.rawQuery("SELECT key,CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END FROM r27_chart_cache WHERE panel_id=? AND key>=? AND key<? ORDER BY key LIMIT 121",new String[]{Integer.toString(CELL_BYTES),TRIAL,r.binding+":",r.binding+";"})){
@@ -116,9 +121,13 @@ public final class EvidenceContractStoreR31 {
         // A compact original set (at most 120 rows / 256 KiB), never inflate a
         // factory or search ledger inside the writer transaction.
         batch.guardBefore(db->original.equals(trials(db,registration))?0:-1);
-        List<String> reasons=new ArrayList<>();int nullN=0,falseAlarms=0,signalN=0,detected=0,failed=0;Set<String> ids=new HashSet<>();
+        List<String> reasons=new ArrayList<>();int nullN=0,falseAlarms=0,signalN=0,detected=0,failed=0;Set<String> ids=new HashSet<>(),contents=new HashSet<>();
+        Set<Object> units=new HashSet<>();
         for(Map.Entry<String,String> entry:all.entrySet()){Map<String,Object> row=map(entry.getValue());requireRecordHash(row);String arm=String.valueOf(row.get("arm"));ResearchCapabilityExperimentR31.Arm.valueOf(arm);long seed=integer(row.get("seed"),"SEED");
             if(!registration.binding.equals(row.get("binding"))||!registration.source.equals(row.get("sourceCommit"))||!registration.protocolHash.equals(row.get("protocolHash"))||seed<710000||seed>=710020||!entry.getKey().equals(trialKey(registration,arm,seed))||!ids.add(arm+":"+seed))throw new IllegalArgumentException("R31_CONTRACT_FOREIGN_OR_DUPLICATE_TRIAL");
+            if(!FactoryDesignR24.same(row,0,ResearchCapabilityExperimentR31.Arm.valueOf(arm),seed)||
+                    !contents.add(String.valueOf(row.get("inputSha256")))||!units.add(row.get("dataSeed"))||!units.add(row.get("searchSeed")))
+                throw new IllegalArgumentException("R24_FACTORY_REPEATED_OR_UNREGISTERED_INPUT");
             digest(row.get("candidateLedgerSha256"));digest(row.get("artifactCellSha256"));String outcome=String.valueOf(row.get("status"));if(!Arrays.asList("DETECTED","NOT_DETECTED","FAILED").contains(outcome))throw new IllegalArgumentException("R31_CONTRACT_TRIAL_STATUS");
             if("FAILED".equals(outcome))failed++;if(Arrays.asList("NULL_UNIFORM","NULL_TIME_SHUFFLED","SIGNAL_DISABLED").contains(arm)){nullN++;if("DETECTED".equals(outcome))falseAlarms++;}if("SIGNAL".equals(arm)){signalN++;if("DETECTED".equals(outcome))detected++;}
         }
@@ -129,6 +138,8 @@ public final class EvidenceContractStoreR31 {
         EvidenceContractR31.Validation validation=new EvidenceContractR31.Validation(registration.contract.hash,registration.protocolHash,reasons.isEmpty(),reasons,far,power);
         String revoked=read(read,EVENT,registration.binding+":REVOKED");EvidenceContractR31.Active active=EvidenceContractR31.activate(registration.contract,revoked==null?validation:null);
         Map<String,Object> current=status(registration,revoked==null?active.state.name():"REVOKED",revoked==null?(validation.passed?"COMPLETE_REGISTERED_FULL_FACTORY_VALIDATION":"WAIT_REGISTERED_FULL_FACTORY_VALIDATION"):"DURABLE_REVOCATION",at);
+        current.put("distinctSourceUnits",contents.size());
+        current.put("design",FactoryDesignR24.VERSION);
         current.put("completedOriginalTrials",all.size());current.put("plannedTrials",TRIALS);current.put("failedTrials",failed);current.put("nullTrials",nullN);current.put("falseAlarms",falseAlarms);current.put("signalTrials",signalN);current.put("signalDetections",detected);current.put("falseAlarmUpper95",nullN==0?null:far);current.put("signalPowerLower95",signalN==0?null:power);current.put("validationPassed",validation.passed);current.put("validationReasons",reasons);current.put("validationOriginalsSha256",StatsR27.sha256(JsonR27.write(new TreeMap<>(all))));
         current.put("issuingScope","NEW_EXPERIMENTS_REGISTERED_UNDER_THIS_EXACT_CONTRACT_ONLY;NO_V1_OR_REAL_OVERRIDE");
         sameBefore(read,batch,EVENT,registration.binding+":REVOKED",revoked);replace(read,batch,STATE,registration.binding,current,at);replace(read,batch,STATE,"CURRENT",current,at);return current;

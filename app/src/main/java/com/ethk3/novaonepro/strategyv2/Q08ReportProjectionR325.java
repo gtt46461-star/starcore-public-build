@@ -89,6 +89,8 @@ public final class Q08ReportProjectionR325 {
         if(!REGISTRY.equals(registration.get("version"))||!"COMMITTED_BEFORE_FIRST_FACTORY_STEP".equals(registration.get("registrationBoundary"))
                 ||!Boolean.FALSE.equals(registration.get("realPermission"))||!Boolean.FALSE.equals(value.get("realPermission"))||!"R27_GATE_V1".equals(value.get("currentRealAuthority"))
                 ||!hash(value.get("contractHash"))||!value.get("contractHash").equals(contract.get("hash"))||!hash(value.get("protocolHash"))||!"R31_FULL_FACTORY_RISK_V1".equals(contract.get("id")))return "REGISTRATION_CONTRACT";
+        if(!FactoryDesignR24.VERSION.equals(registration.get("randomization"))||
+                !FactoryCapabilityExperimentR31.protocolHash().equals(value.get("protocolHash")))return "FACTORY_PROTOCOL";
         String binding=StatsR27.sha256(REGISTRY+"|"+source+"|"+value.get("contractHash")+"|"+value.get("protocolHash"));if(!binding.equals(value.get("binding")))return "REGISTRATION_BINDING";
         Long at=count(value.get("registeredAt")),updated=count(value.get("updatedAt")),started=count(life.get("readStartedAt")),finished=count(life.get("readFinishedAt"));
         if(at==null||at==0||updated==null||updated<at||started==null||finished==null||finished<started||updated>finished)return "READ_TIMES";
@@ -104,11 +106,15 @@ public final class Q08ReportProjectionR325 {
         return !hash(value.get("recordSha256"))||!digest(original).equals(value.get("recordSha256"))?"ORIGINAL_STATE_HASH":null;
     }
     private static String factoryCellsProblem(Map<?,?> rows,Map<?,?> registry,Map<String,Object> observations){
+        Set<Object> inputs=new HashSet<>(),units=new HashSet<>();
         Set<String> cells=new HashSet<>();Map<String,Integer> detected=new HashMap<>(),counts=new HashMap<>();int failures=0;
         for(Map.Entry<?,?> entry:rows.entrySet()){Map<?,?> r;
             try{if(!(entry.getValue() instanceof String))return "ORIGINAL_RECORD_NOT_TEXT";r=map(JsonR27.parse((String)entry.getValue()));}catch(RuntimeException invalid){return "MALFORMED_ORIGINAL";}
             String arm=String.valueOf(r.get("arm"));Long seed=count(r.get("seed"));
             if(!ARMS.contains(arm)||seed==null||seed<710000||seed>=710020||!cells.add(arm+":"+seed))return "FOREIGN_OR_DUPLICATE_ARM_SEED";
+            if(!FactoryDesignR24.same(r,0,ResearchCapabilityExperimentR31.Arm.valueOf(arm),seed)||
+                    !inputs.add(r.get("inputSha256"))||!units.add(r.get("dataSeed"))||!units.add(r.get("searchSeed")))
+                return "REPEATED_OR_UNREGISTERED_INPUT";
             if(!Objects.equals(registry.get("sourceCommit"),r.get("sourceCommit"))||!Objects.equals(registry.get("protocolHash"),r.get("protocolHash"))||!Objects.equals(registry.get("binding"),r.get("binding"))
                     ||!Objects.equals(entry.getKey(),registry.get("binding")+":"+arm+":"+seed)||!Boolean.FALSE.equals(r.get("realPermission"))||!hash(r.get("candidateLedgerSha256"))||!hash(r.get("artifactCellSha256")))return "TRIAL_IDENTITY_OR_ORIGINAL_REFERENCE";
             Map<String,Object> original=copy(r);original.remove("recordSha256");if(!digest(original).equals(r.get("recordSha256")))return "TRIAL_RECORD_HASH";
@@ -118,6 +124,9 @@ public final class Q08ReportProjectionR325 {
         int nulls=0,alarms=0;for(String arm:Arrays.asList("NULL_UNIFORM","NULL_TIME_SHUFFLED","SIGNAL_DISABLED")){nulls+=counts.getOrDefault(arm,0);alarms+=detected.getOrDefault(arm,0);}
         if(!n(registry.get("nullTrials"),nulls)||!n(registry.get("falseAlarms"),alarms)||!n(registry.get("signalTrials"),counts.getOrDefault("SIGNAL",0))||!n(registry.get("signalDetections"),detected.getOrDefault("SIGNAL",0))||!n(registry.get("failedTrials"),failures))return "REGISTRY_ORIGINAL_OUTCOME_COUNTS";
         List<Object> groups=new ArrayList<>();for(String arm:ARMS){Map<String,Object> group=new LinkedHashMap<>();int hits=detected.getOrDefault(arm,0),total=counts.getOrDefault(arm,0);group.put("arm",arm);group.put("events",hits);group.put("independentReplicates",total);double[] ci=total==0?null:StatsR27.wilson(hits,total,StatsR27.Z95);group.put("lower95",ci==null?null:ci[0]);group.put("upper95",ci==null?null:ci[1]);group.put("method","WILSON_TWO_SIDED_95_DESCRIPTIVE");group.put("scope","RECOMPUTED_DESCRIPTION_OF_ORIGINAL_TRIAL_OUTCOMES; ORIGINAL_REGISTERED_CP_DECISION_UNCHANGED");groups.add(group);}
+        if(!n(registry.get("distinctSourceUnits"),inputs.size())||
+                !FactoryDesignR24.VERSION.equals(registry.get("design")))return "SOURCE_UNIT_COUNT";
+        observations.put("distinctSourceUnits",inputs.size());
         observations.put("perArmDescriptiveIntervals",groups);return null;
     }
     private static String nullSuiteProblem(Map<?,?> s){

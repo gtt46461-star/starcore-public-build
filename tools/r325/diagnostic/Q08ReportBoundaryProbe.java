@@ -28,10 +28,11 @@ public final class Q08ReportBoundaryProbe {
                 Map<String,Object> ledger=m("fixtureOnly",true,"arm",arm.name(),"seed",seed);
                 Map<String,Object> artifact=m("sourceCommit",SRC,"protocolHash",registration.protocolHash,"namespace",FactoryCapabilityExperimentR31.NAMESPACE,"arm",arm.name(),"seed",seed,"realPermission",false,"naturalQualityEligible",false,
                         "status",arm==ResearchCapabilityExperimentR31.Arm.SIGNAL?"DETECTED":"NOT_DETECTED","candidateLedger",ledger,"candidateLedgerSha256",hash(ledger));
+                FactoryDesignR24.addIdentity(artifact,0,arm,seed,hash(ledger));
                 Map<String,Object> trial=EvidenceContractStoreR31.trial(registration,artifact,JsonR27.write(artifact));
                 rows.put(EvidenceContractStoreR31.trialKey(registration,arm.name(),seed),JsonR27.write(trial));
             }
-            registry.putAll(m("completedOriginalTrials",120L,"plannedTrials",120L,"failedTrials",0L,"nullTrials",60L,"falseAlarms",0L,"signalTrials",20L,"signalDetections",20L,
+            registry.putAll(m("distinctSourceUnits",120L,"design",FactoryDesignR24.VERSION,"completedOriginalTrials",120L,"plannedTrials",120L,"failedTrials",0L,"nullTrials",60L,"falseAlarms",0L,"signalTrials",20L,"signalDetections",20L,
                 "falseAlarmUpper95",ResearchCapabilityExperimentR31.clopperPearsonUpper(0,60,.05),"signalPowerLower95",ResearchCapabilityExperimentR31.clopperPearsonLower(20,20,.05),
                 "validationPassed",true,"validationReasons",new ArrayList<>(),"issuingScope","NEW_EXPERIMENTS_REGISTERED_UNDER_THIS_EXACT_CONTRACT_ONLY;NO_V1_OR_REAL_OVERRIDE"));
             seal();
@@ -105,7 +106,9 @@ public final class Q08ReportBoundaryProbe {
         f=new Fixture();map(list(f.nulls.get("power")).get(0)).put("experiments",19L);f.seal();check("RECORDED_UNVALIDATED".equals(status(f)),"power support cannot be padded by factory count");
         f=new Fixture();f.nulls.put("sourceCommit","old");f.seal();check("RECORDED_UNVALIDATED".equals(status(f)),"legacy power source must match current source");
         f=new Fixture();f.factory.clear();map(f.data.get("factoryCapabilityExperiment")).put("status","REFERENCE_ONLY_ORIGINAL_BYTE_BOUND");check("PASS".equals(status(f)),"16KiB factory display bound cannot hide complete authoritative compact originals");
-        f=new Fixture();String remove=null;for(String key:f.rows.keySet())if(key.contains(":GAPS:")){remove=key;break;}f.rows.remove(remove);f.registry.put("completedOriginalTrials",119L);f.registry.put("state","OBSERVE_ONLY");f.registry.put("validationPassed",false);f.registry.put("validationReasons",Arrays.asList("INCOMPLETE_FULL_FACTORY_TRIAL_SET"));f.seal();check("INSUFFICIENT".equals(status(f)),"honest partial trial progress is insufficient");
+        f=new Fixture();f.registry.put("distinctSourceUnits",119L);f.seal();
+        check("DATA_CONFLICT".equals(status(f)),"120 claims require all 120 immutable input hashes");
+        f=new Fixture();String remove=null;for(String key:f.rows.keySet())if(key.contains(":GAPS:")){remove=key;break;}f.rows.remove(remove);f.registry.put("completedOriginalTrials",119L);f.registry.put("distinctSourceUnits",119L);f.registry.put("state","OBSERVE_ONLY");f.registry.put("validationPassed",false);f.registry.put("validationReasons",Arrays.asList("INCOMPLETE_FULL_FACTORY_TRIAL_SET"));f.seal();check("INSUFFICIENT".equals(status(f)),"honest partial trial progress is insufficient");
         check(((Number)definition("Q05").get("minimumSample")).longValue()==200,"Q05 report support unit is 200 calibration observations");
         check(((Number)definition("Q07").get("minimumSample")).longValue()==1,"Q07 report support unit is one inspected asset record");
         boolean natural=true;for(int i=1;i<=7;i++)natural&="NATURAL_FUTURE_ONLY".equals(definition(String.format(Locale.ROOT,"Q%02d",i)).get("role"));check(natural,"all seven natural roles unchanged");

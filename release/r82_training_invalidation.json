@@ -5100,12 +5100,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "653df940a119d64162ade85cf1060b422a30214be5e7357c8b26baa27357de7e",
+      "after_sha256": "ac3fd14d174fc7e2cccabe0f88ad2e6f504cb2cf7f72b321b9160596d4fd2321",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceContractStoreR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-043-S01 retain typed read failure causes and exact registry locators without opening REAL permission.",
-      "reviewer": "STARCORE B09 REV4"
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5262,30 +5262,57 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7252af2aae4cce1ba432f3da8618ba8a6cb5e72062437606cb24f0095ad839b6",
+      "after_sha256": "870229f18410754a7ec5f47ccfc8a94ab2318da2b796d2e342f243bfdbf0c6b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityExperimentR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9e23e8a8d806803c6cd4c27f23e7bcd30646f454579a506f8f984cba8907d993",
+      "after_sha256": "2e875c84fd696a70162d49dc423d765771061983bf2cef491da2e7ef3c56fbfd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityStoreR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "44df1fa4d633540e5d680d4498bd877bfd1c650de7ebf45f6d6499c7ec451e11",
+      "after_sha256": "8dc4f1cc01f31dc5e10f6783776c9e9a73b4e44e3a75c5d3dfd7955c67275e74",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryDesignR24.java",
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "253bbdbf1ab41b75cb434c0beadfcc918e714ab400a985f14d7612fda2eda725",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryFramesR24.java",
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2b8d419716f792205c691665430b4529033e912a6a0f420dce83edec64194d34",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorySpectrumR24.java",
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ab24c7b9204aab372e10988aa1f76aa84004e670ffd784af1c215c011e9f2273",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryStateCodecR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7314,12 +7341,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ee4b526ab38e2abb53171ceb4e4dcff21e8f8069ccbcc0b6be87fd4c23536de",
+      "after_sha256": "88d9934416871e9f1d820a7b9c17e45f354e0c5a2881fab61bd0bc49b52122db",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Q08ReportProjectionR325.java",
-      "rationale": "没有当前源码、注册合同绑定、原试验集合完整性和原统计判断的联合报告消费者；120计数或缓存PASS易被误作资格。；新增只读适配器，核对原登记/状态hash、源码、binding、protocol、120个唯一臂种子原记录及集合摘要、失败数、原CP上界≤0.15及功效下界≥0.70、原34/37/40%功效和20空信号试验。缺证/混合水位/错hash拒签；原撤销与失败保留；既有统计验证通过才映射SYNTHETIC报告PASS。；保留数据角色、独立未来资格和原审批门，不继承旧证书。",
-      "reviewer": "R32.5 independent source review and root integration"
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9410,7 +9437,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "27638b1eda16f04bfc68f073b29844b8447149b11ebe63ded01650dfd3b39f79",
+  "current_controlled_roles_sha256": "79836f95eb4f45b8146148298588336a98487e9d1e615ff135fc9d59136942b1",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14398,11 +14425,29 @@
       "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryDesignR24.java",
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryFramesR24.java",
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorySpectrumR24.java",
+      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9bd738cc6d0a75588eb7868fef34f4a1c49bbcc5b7b2df9902a532b925a78806",
+  "reviewed_input_provenance_sha256": "43789700c8aeaa1c01926c86f217ddd3fe7af6f1ffc95519afc8d35f9a91aca7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

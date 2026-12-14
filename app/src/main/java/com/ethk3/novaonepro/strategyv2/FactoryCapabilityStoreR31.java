@@ -29,7 +29,7 @@ public final class FactoryCapabilityStoreR31 {
             health.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30','q08-factory-r31',?,?)",JsonR27.write(summary),at);
         }
     }
-    private static String read(SQLiteDatabase db,String key){
+    static String read(SQLiteDatabase db,String key){
         // The length predicate is evaluated by SQLite before a large cell enters
         // Android's CursorWindow. Preserve an oversized legacy row and wait.
         try(Cursor c=db.rawQuery("SELECT CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END,length(CAST(payload_json AS BLOB)) FROM r27_chart_cache WHERE panel_id='r31-factory' AND key=?",new String[]{Integer.toString(FactoryStateCodecR31.MAX_CELL_BYTES),key})){
@@ -45,15 +45,27 @@ public final class FactoryCapabilityStoreR31 {
         // An older already-started namespace is preserved as an original, never
         // relabelled as an experiment preregistered by this registry.
         String key=registration.factoryKey(),old=read(read,key),oldHash=old==null?null:StatsR27.sha256(old);
-        try(FactoryCapabilityExperimentR31 state=old==null?new FactoryCapabilityExperimentR31(source):FactoryCapabilityExperimentR31.restore(FactoryStateCodecR31.decode(old))){
+        try(FactoryCapabilityExperimentR31 state=old==null?new FactoryCapabilityExperimentR31(source):FactoryCapabilityExperimentR31.restore(FactoryFramesR24.open(read,batch,key,old,true))){
             if(!source.equals(state.source()))throw new IllegalStateException("FACTORY_SOURCE_IDENTITY");
-            if(allowed&&!state.complete())state.step();
-            String checkpoint=FactoryStateCodecR31.encode(state.snapshot());
+            if(state.tier()!=0)throw new IllegalStateException("R24_PRIMARY_TRIAL_ONLY");
+            if(allowed&&state.complete()){
+                FactorySpectrumR24.advance(read,batch,registration,at);
+                return;
+            }
+            if(allowed)state.step();
+            String checkpoint=FactoryFramesR24.checkpoint(batch,key,state.storeSnapshot(),at);
             Map<String,Object> summary=new LinkedHashMap<>(state.summary());summary.put("schedulerState",allowed?"COMMITTED_STEP_OR_COMPLETED":"WAIT_REALTIME_WINDOW");summary.put("stateKey",key);summary.put("stateCodec",FactoryStateCodecR31.VERSION);summary.put("maximumSqlCellBytes",FactoryStateCodecR31.MAX_CELL_BYTES);
-            Map<String,Object> artifact=state.pendingArtifact();String artifactCell=artifact==null?null:FactoryStateCodecR31.encode(JsonR27.write(artifact));
+            summary.remove("trialResults");
+            summary.put("originalTrialOwner","r31-factory-trial");
+            summary.put("boundedFrameCodec",FactoryFramesR24.FORMAT);
+            Map<String,Object> artifact=state.pendingArtifact();String artifactCell=null;
             batch.guardBefore(db->{String current=read(db,key);return Objects.equals(oldHash,current==null?null:StatsR27.sha256(current))?0:-1;});
             batch.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r31-factory',?,?,?)",key,checkpoint,at);
-            if(artifact!=null){String identity=key+":"+artifact.get("arm")+":"+artifact.get("seed");batch.add("INSERT OR IGNORE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r31-factory-trial',?,?,?)",identity,artifactCell,at);}
+            if(artifact!=null){
+                String identity=key+":"+artifact.get("arm")+":"+artifact.get("seed");
+                artifactCell=FactoryFramesR24.original(batch,identity,JsonR27.write(artifact),at);
+                FactorySpectrumR24.original(read,batch,identity,artifact,artifactCell,at);
+            }
             summary.put("riskContractR31",EvidenceContractStoreR31.afterFactory(read,batch,registration,summary,artifact,artifactCell,at));
             batch.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30','q08-factory-r31',?,?)",JsonR27.write(summary),at);
         }

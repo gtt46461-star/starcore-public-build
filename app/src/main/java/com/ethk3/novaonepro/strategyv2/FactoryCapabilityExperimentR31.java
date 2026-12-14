@@ -7,9 +7,14 @@ import java.util.*;
  * certificate gates). The old four-program kernel experiment remains separate.
  * One step is checkpointed by the existing fenced HEALTH writer. */
 public final class FactoryCapabilityExperimentR31 implements AutoCloseable {
-    public static final String VERSION="R31_FULL_FACTORY_EXPERIMENT_2_FIXED_FUTURE",NAMESPACE="SYNTHETIC_FULL_FACTORY_R31";
+    public static final String VERSION="R24_FULL_FACTORY_3_INDEPENDENT_FUTURE",NAMESPACE="SYNTHETIC_FULL_FACTORY_R31";
     public static final int REPLICATES=20,WARM=3000,FUTURE=6000,GENERATIONS=3;
     private final String source;
+    private final int tier;
+    private final String design;
+    private final Map<String,Object> preflight;
+    private String inputSha;
+    private Map<String,Object> generator;
     private int trial;private long computeWallNanos,stepStarted;
     private String loopState;
     private Ledger ledger=new Ledger();
@@ -18,25 +23,43 @@ public final class FactoryCapabilityExperimentR31 implements AutoCloseable {
     private transient EvolutionLoopR27 loop;private transient FeatureCacheR27 cache;
     private transient ReplayDatasetR27 full;
     private final Object lifecycle=new Object();private boolean running,retired;
-    public FactoryCapabilityExperimentR31(String source){if(source==null||source.isEmpty())throw new IllegalArgumentException("FACTORY_SOURCE");this.source=source;}
+    public FactoryCapabilityExperimentR31(String source){this(source,0);}
+    FactoryCapabilityExperimentR31(String source,int tier){
+        if(source==null||source.isEmpty())throw new IllegalArgumentException("FACTORY_SOURCE");
+        FactoryDesignR24.tier(tier);this.source=source;this.tier=tier;design=protocolHash(tier);
+        preflight=FactoryDesignR24.preflight(tier);
+    }
+    int tier(){return tier;}
     public String source(){return source;}
-    public static Map<String,Object> protocol(){
-        Map<String,Object> p=new LinkedHashMap<>();p.put("version",VERSION);p.put("namespace",NAMESPACE);p.put("replicatesPerArm",REPLICATES);p.put("warmRows",WARM);p.put("futureRows",FUTURE);p.put("generations",GENERATIONS);p.put("seedBase",710000L);p.put("signalStrength",.30);p.put("signalPosition",3);p.put("farUpper95Budget",.15);p.put("powerLower95Floor",.70);
+    public static Map<String,Object> protocol(){return protocol(0);}
+    static Map<String,Object> protocol(int tier){
+        Map<String,Object> p=new LinkedHashMap<>();p.put("version",VERSION);p.put("namespace",NAMESPACE);p.put("replicatesPerArm",REPLICATES);p.put("warmRows",WARM);p.put("futureRows",FUTURE);p.put("generations",GENERATIONS);p.put("seedBase",710000L);p.put("signalStrength",FactoryDesignR24.strength(tier));p.put("design",FactoryDesignR24.contract(tier));p.put("signalPosition",3);p.put("farUpper95Budget",.15);p.put("powerLower95Floor",.70);
         p.put("futureWindowRule","FIXED_PRE_REGISTERED_6000_PERIODS;E_PROCESS_TERMINAL_STATE_NEVER_SHORTENS_RISK_OR_MIN_SUPPORT_EVALUATION");
-        List<String> arms=new ArrayList<>();for(ResearchCapabilityExperimentR31.Arm arm:ResearchCapabilityExperimentR31.Arm.values())arms.add(arm.name());p.put("arms",arms);
+        List<String> arms=new ArrayList<>();for(ResearchCapabilityExperimentR31.Arm arm:ResearchCapabilityExperimentR31.Arm.values())if(tier==0||arm==ResearchCapabilityExperimentR31.Arm.SIGNAL)arms.add(arm.name());p.put("arms",arms);
         EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();p.put("births",cfg.births);p.put("familyMinimum",cfg.minPerFamily);p.put("populationCap",cfg.populationCap);p.put("recursiveNullControl",cfg.nullControl);p.put("i00PerGeneration",cfg.i00PerGeneration);p.put("creationCostUnits",cfg.creationCostUnits);p.put("creationSliceUnits",cfg.creationSliceUnits);
         List<String> families=new ArrayList<>();for(IdeaFamilyR27 f:EvolutionLoopR27.FAMILIES)families.add(f.getClass().getName());p.put("factoryFamilies",families);p.put("semantics",FrozenConfirmationR30.currentSemantics());p.put("certificateContract",CertificateGateR27.contract());p.put("confirmationRule","ORIGINAL_FROZEN_CONFIRMATION_OUTSIDE_EVOLUTION");p.put("realPermission",false);return Collections.unmodifiableMap(p);
     }
-    public static String protocolHash(){return StatsR27.sha256(JsonR27.write(protocol()));}
-    public boolean complete(){return trial==REPLICATES*ResearchCapabilityExperimentR31.Arm.values().length;}
-    private ResearchCapabilityExperimentR31.Arm arm(){return ResearchCapabilityExperimentR31.Arm.values()[trial/REPLICATES];}
+    public static String protocolHash(){return protocolHash(0);}
+    static String protocolHash(int tier){return StatsR27.sha256(JsonR27.write(protocol(tier)));}
+    public boolean complete(){return trial==FactoryDesignR24.count(tier);}
+    private ResearchCapabilityExperimentR31.Arm arm(){return tier!=0?ResearchCapabilityExperimentR31.Arm.SIGNAL:ResearchCapabilityExperimentR31.Arm.values()[trial/REPLICATES];}
     private long seed(){return 710000L+trial%REPLICATES;}
+    private static final class BrokenInput extends IllegalStateException {
+        BrokenInput(String code){super(code);}
+    }
     private void ensureEngine(){
         if(loop!=null)return;
-        int[][] draws=ResearchCapabilityExperimentR31.generateStream(arm(),seed(),WARM+FUTURE,3,.30);
+        int[][] draws=ResearchCapabilityExperimentR31.generateStream(arm(),FactoryDesignR24.data(tier,arm(),seed()),
+                WARM+FUTURE,3,FactoryDesignR24.strength(tier));
+        String observed=FactoryDesignR24.content(draws);
+        if(inputSha!=null&&!observed.equals(inputSha))throw new BrokenInput("R24_FACTORY_INPUT_CHANGED");
+        for(var past:results)if(observed.equals(past.get("inputSha256")))throw new BrokenInput("R24_FACTORY_DUPLICATE_INPUT");
+        inputSha=observed;
+        // This predeclared probe is never read by any search stage.
+        generator=FactoryDesignR24.probe(draws);
         full=ResearchCapabilityExperimentR31.dataset(arm(),draws);
         List<ReplayDatasetR27.Row> warm=new ArrayList<>();for(int i=0;i<WARM;i++)warm.add(new ReplayDatasetR27.Row(full.issues[i],full.ordinals[i],full.draws[i]));
-        cache=new FeatureCacheR27(ReplayDatasetR27.of(warm));EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();cfg.seed=seed();
+        cache=new FeatureCacheR27(ReplayDatasetR27.of(warm));EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();cfg.seed=FactoryDesignR24.search(tier,arm(),seed());
         loop=loopState==null?new EvolutionLoopR27(cfg,cache,ledger,()->0L):EvolutionLoopR27.restore(loopState,cfg,cache,ledger,()->0L);
         loop.sourceCommit=source; // Only synthetic stores receive this runner's outputs.
     }
@@ -48,13 +71,19 @@ public final class FactoryCapabilityExperimentR31 implements AutoCloseable {
             ensureEngine();
             if(loop.generation<GENERATIONS){loop.step();loopState=loop.snapshot();return;}
             finish();
+        }catch(BrokenInput corrupt){
+            // This is not an outcome on a valid precommitted trial. Preserve
+            // the old checkpoint for isolation instead of advancing its cursor.
+            throw corrupt;
         }catch(RuntimeException failed){
             FailureDispositionR31.Disposition disposition=FailureDispositionR31.classify(failed).disposition;
             if(disposition==FailureDispositionR31.Disposition.CANCELLED||disposition==FailureDispositionR31.Disposition.DEPENDENCY||disposition==FailureDispositionR31.Disposition.STALE_OWNER)throw failed;
             Map<String,Object> row=baseResult();row.put("status","FAILED");row.put("fault",failed.getClass().getName()+":"+String.valueOf(failed.getMessage()));record(row);
         }finally{if(trial==startedTrial)computeWallNanos+=Math.max(0,System.nanoTime()-began);boolean release;synchronized(lifecycle){running=false;release=retired;}if(release)releaseEngine();}
     }
-    private Map<String,Object> baseResult(){Map<String,Object> r=new LinkedHashMap<>();r.put("protocolHash",protocolHash());r.put("sourceCommit",source);r.put("namespace",NAMESPACE);r.put("arm",arm().name());r.put("seed",seed());r.put("realPermission",false);r.put("naturalQualityEligible",false);return r;}
+    private Map<String,Object> baseResult(){Map<String,Object> r=new LinkedHashMap<>();r.put("protocolHash",design);r.put("sourceCommit",source);r.put("namespace",NAMESPACE);r.put("arm",arm().name());r.put("seed",seed());
+        FactoryDesignR24.addIdentity(r,tier,arm(),seed(),inputSha);
+        r.put("generatorCheck",generator);r.put("realPermission",false);r.put("naturalQualityEligible",false);return r;}
     private void finish(){
         Map<String,Object> row=baseResult();
         if(loop.champion==null||loop.pendingConfirmation==null){row.put("status","NOT_DETECTED");row.put("reason","NO_ELIGIBLE_FACTORY_CHAMPION_OR_FROZEN_CONFIRMATION");record(row);return;}
@@ -68,7 +97,7 @@ public final class FactoryCapabilityExperimentR31 implements AutoCloseable {
         if(!confirm.verified){row.put("status","NOT_DETECTED");row.put("reason","ORIGINAL_INDEPENDENT_CONFIRMATION_NOT_VERIFIED");record(row);return;}
         try(FeatureCacheR27 future=new FeatureCacheR27(full)){
             ReplayEvaluatorR27.Trace actual=ReplayEvaluatorR27.run(frozen.champion.spec(),future,full.draws,frozen.champion.temperature,WARM,full.size());
-            SequentialQualificationR27.State sequential=new SequentialQualificationR27.State(NAMESPACE+":"+protocolHash()+":"+trial,1,SelectorPolicyR30.registeredRate(frozen.champion.spec()));
+            SequentialQualificationR27.State sequential=new SequentialQualificationR27.State(NAMESPACE+":"+design+":"+trial,1,SelectorPolicyR30.registeredRate(frozen.champion.spec()));
             // Statistical boundary crossing is not completion of the fixed risk
             // window. observe() preserves its first terminal verdict while all
             // future opportunities still contribute support/calibration/streaks.
@@ -101,27 +130,47 @@ public final class FactoryCapabilityExperimentR31 implements AutoCloseable {
     }
     private void record(Map<String,Object> row){
         String text=JsonR27.write(ledger.json());row.put("candidateLedgerSha256",StatsR27.sha256(text));row.put("candidates",ledger.policies.size());row.put("searchEvents",ledger.events.size());row.put("computeWallNanos",computeWallNanos+Math.max(0,System.nanoTime()-stepStarted));row.put("costScope","ACTUAL_HOST_OR_DEVICE_WORKING_THREAD_WALL_TIME; NOT_PROCESS_CPU");
-        pendingArtifact=new LinkedHashMap<>(row);pendingArtifact.put("candidateLedger",ledger.json());results.add(row);trial++;loopState=null;releaseEngine();ledger=new Ledger();computeWallNanos=0;
+        pendingArtifact=new LinkedHashMap<>(row);pendingArtifact.put("candidateLedger",ledger.json());results.add(row);trial++;loopState=null;inputSha=null;generator=null;releaseEngine();ledger=new Ledger();computeWallNanos=0;
     }
     public Map<String,Object> pendingArtifact(){return pendingArtifact;}
     public Map<String,Object> summary(){
-        Map<String,Object> m=new LinkedHashMap<>();m.put("version",VERSION);m.put("namespace",NAMESPACE);m.put("sourceCommit",source);m.put("protocol",protocol());m.put("protocolHash",protocolHash());m.put("plannedTrials",REPLICATES*ResearchCapabilityExperimentR31.Arm.values().length);m.put("completedTrials",results.size());
+        Map<String,Object> m=new LinkedHashMap<>();m.put("version",VERSION);m.put("namespace",NAMESPACE);m.put("sourceCommit",source);m.put("protocol",protocol(tier));m.put("protocolHash",design);m.put("plannedTrials",FactoryDesignR24.count(tier));
+        boolean distinct=FactoryDesignR24.independent(results,tier);
+        m.put("distinctRandomizationUnits",distinct);m.put("designSensitivity",preflight);m.put("completedTrials",results.size());
         long failures=0;for(Map<String,Object> row:results)if("FAILED".equals(row.get("status")))failures++;
         m.put("failedTrials",failures);m.put("status",failures>0?"FAULTED":complete()?"COMPLETE_MEASURED_REQUIRES_REGISTERED_POWER_ASSESSMENT":"RUNNING_INCOMPLETE");m.put("trialResults",new ArrayList<>(results));
-        List<Object> groups=new ArrayList<>();for(ResearchCapabilityExperimentR31.Arm a:ResearchCapabilityExperimentR31.Arm.values()){
+        List<Object> groups=new ArrayList<>(),stages=new ArrayList<>();
+        for(ResearchCapabilityExperimentR31.Arm a:ResearchCapabilityExperimentR31.Arm.values()){
+            if(tier!=0&&a!=ResearchCapabilityExperimentR31.Arm.SIGNAL)continue;
+            if(distinct)stages.add(FactoryDesignR24.funnel(results,a));
             long n=0,detected=0,faults=0;for(Map<String,Object> row:results)if(a.name().equals(row.get("arm"))){n++;if("DETECTED".equals(row.get("status")))detected++;if("FAILED".equals(row.get("status")))faults++;}
-            Map<String,Object> group=new LinkedHashMap<>();group.put("arm",a.name());group.put("completed",n);group.put("failures",faults);group.put("detected",detected);group.put("independentTrialInterval",NullPipelineSimulationR30.binomial(detected,n));groups.add(group);
-        }m.put("arms",groups);
+            Map<String,Object> group=new LinkedHashMap<>();group.put("arm",a.name());group.put("completed",n);group.put("failures",faults);group.put("detected",detected);group.put("independentTrialInterval",distinct&&faults==0&&n==REPLICATES?NullPipelineSimulationR30.binomial(detected,n):null);groups.add(group);
+        }m.put("arms",groups);m.put("detectionStages",stages);
         long nullN=0,falseAlarms=0,signalN=0,detected=0;
         for(Map<String,Object> row:results){String a=String.valueOf(row.get("arm"));if(a.equals("NULL_UNIFORM")||a.equals("NULL_TIME_SHUFFLED")||a.equals("SIGNAL_DISABLED")){nullN++;if("DETECTED".equals(row.get("status")))falseAlarms++;}if(a.equals("SIGNAL")){signalN++;if("DETECTED".equals(row.get("status")))detected++;}}
         Double far=nullN==0?null:ResearchCapabilityExperimentR31.clopperPearsonUpper(falseAlarms,nullN,.05),power=signalN==0?null:ResearchCapabilityExperimentR31.clopperPearsonLower(detected,signalN,.05);
+        if(!distinct||!complete()||failures!=0){far=null;power=null;}
         m.put("falseAlarmUpper95",far);m.put("signalPowerLower95",power);m.put("meetsRegisteredExperiment",complete()&&failures==0&&far!=null&&power!=null&&far<=.15&&power>=.70);
         m.put("currentGeneration",loop==null?null:loop.generation);m.put("currentStep",loop==null?null:loop.step);m.put("realPermission",false);m.put("naturalQuality","NOT_PROVEN_SYNTHETIC_ONLY");return m;
     }
-    public String snapshot(){Map<String,Object> m=new LinkedHashMap<>();m.put("version",VERSION);m.put("source",source);m.put("protocolHash",protocolHash());m.put("trial",trial);m.put("computeWallNanos",computeWallNanos);m.put("loopState",loopState);m.put("ledger",ledger.json());m.put("results",results);m.put("pendingArtifact",pendingArtifact);return JsonR27.write(m);}
+    public String snapshot(){return serialize(false);}
+    String storeSnapshot(){return serialize(true);}
+    private String serialize(boolean compact){Map<String,Object> m=new LinkedHashMap<>();m.put("version",VERSION);m.put("source",source);m.put("protocolHash",design);m.put("tier",tier);m.put("inputSha256",inputSha);m.put("trial",trial);m.put("computeWallNanos",computeWallNanos);m.put("loopState",loopState);m.put("ledger",ledger.json());m.put("results",compact?FactoryDesignR24.compact(results):results);
+        m.put("pendingArtifact",compact?null:pendingArtifact);return JsonR27.writeCursorR24(m);}
     @SuppressWarnings("unchecked") public static FactoryCapabilityExperimentR31 restore(String text){
-        Map<String,Object> m=(Map<String,Object>)JsonR27.parse(text);if(!VERSION.equals(m.get("version"))||!protocolHash().equals(m.get("protocolHash")))throw new IllegalArgumentException("FACTORY_PROTOCOL_CHANGED");
-        FactoryCapabilityExperimentR31 x=new FactoryCapabilityExperimentR31((String)m.get("source"));x.trial=((Number)m.get("trial")).intValue();if(x.trial<0||x.trial>REPLICATES*ResearchCapabilityExperimentR31.Arm.values().length)throw new IllegalArgumentException("FACTORY_CURSOR");x.computeWallNanos=((Number)m.get("computeWallNanos")).longValue();x.loopState=(String)m.get("loopState");x.ledger=Ledger.restore((Map<String,Object>)m.get("ledger"));for(Object row:(List<?>)m.get("results"))x.results.add((Map<String,Object>)row);x.pendingArtifact=(Map<String,Object>)m.get("pendingArtifact");if(x.results.size()!=x.trial)throw new IllegalArgumentException("FACTORY_TRIAL_JOURNAL");return x;
+        Map<String,Object> m=(Map<String,Object>)JsonR27.parseCursorR24(text);if(!VERSION.equals(m.get("version"))||!(m.get("tier") instanceof Long))throw new IllegalArgumentException("FACTORY_PROTOCOL_CHANGED");
+        int tier=Math.toIntExact((Long)m.get("tier"));
+        if(!protocolHash(tier).equals(m.get("protocolHash")))throw new IllegalArgumentException("FACTORY_PROTOCOL_CHANGED");
+        FactoryCapabilityExperimentR31 x=new FactoryCapabilityExperimentR31((String)m.get("source"),tier);x.inputSha=(String)m.get("inputSha256");x.trial=((Number)m.get("trial")).intValue();if(x.trial<0||x.trial>FactoryDesignR24.count(tier))throw new IllegalArgumentException("FACTORY_CURSOR");x.computeWallNanos=((Number)m.get("computeWallNanos")).longValue();x.loopState=(String)m.get("loopState");x.ledger=Ledger.restore((Map<String,Object>)m.get("ledger"));for(Object row:(List<?>)m.get("results"))x.results.add((Map<String,Object>)row);x.pendingArtifact=(Map<String,Object>)m.get("pendingArtifact");if(x.results.size()!=x.trial||!FactoryDesignR24.independent(x.results,tier))throw new IllegalArgumentException("FACTORY_TRIAL_JOURNAL");
+        for(int i=0;i<x.results.size();i++){
+            var r=x.results.get(i);
+            var arm=tier==0?ResearchCapabilityExperimentR31.Arm.values()[i/REPLICATES]:ResearchCapabilityExperimentR31.Arm.SIGNAL;
+            if(!arm.name().equals(r.get("arm"))||!Long.valueOf(710000L+i%REPLICATES).equals(r.get("seed"))||
+                    !x.design.equals(r.get("protocolHash"))||!x.source.equals(r.get("sourceCommit")))
+                throw new IllegalArgumentException("FACTORY_TRIAL_ORDER");
+        }
+        if((x.loopState==null)!=(x.inputSha==null)||x.loopState!=null&&(!FactoryDesignR24.digest(x.inputSha)||x.complete()))throw new IllegalArgumentException("R24_FACTORY_MISSING_INPUT");
+        return x;
     }
     private void releaseEngine(){try{if(loop!=null)loop.close();}finally{loop=null;if(cache!=null)cache.close();cache=null;full=null;}}
     @Override public void close(){boolean release;synchronized(lifecycle){retired=true;release=!running;}if(release)releaseEngine();}

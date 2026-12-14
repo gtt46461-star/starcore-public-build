@@ -15,7 +15,7 @@ OWNERS=[
  'strategyv2/KeepMigrationR31','strategyv2/KeepMigrationStoreR31','strategyv2/KeepMismatchReferenceR31','strategyv2/ResearchRetentionStoreR30','strategyv2/WarmPublicationR31','strategyv2/QualificationGapRepairR30R1',
  'strategyv2/CheckpointGcStoreR31','strategyv2/CheckpointScratchGcR31','strategyv2/ArtifactMaintenanceR26','strategyv2/CheckpointArtifactsR26','strategyv2/CheckpointReferencesR26','strategyv2/CheckpointManifestR26',
  'strategyv2/ResearchHypothesisR31','strategyv2/HypothesisStoreR31','strategyv2/FailureDirectedResearchR26','strategyv2/FoundryCampaignR26',
- 'strategyv2/EvidenceContractR31','strategyv2/EvidenceContractStoreR31','strategyv2/FactoryCapabilityStoreR31','strategyv2/FactoryCapabilityExperimentR31']
+ 'strategyv2/EvidenceContractR31','strategyv2/EvidenceContractStoreR31','strategyv2/FactoryCapabilityStoreR31','strategyv2/FactoryCapabilityExperimentR31','strategyv2/FactoryDesignR24','strategyv2/FactorySpectrumR24']
 def files_digest(paths,base):
  h=hashlib.sha256()
  for path in sorted(paths):h.update(str(path.relative_to(base)).encode()+b'\0'+hashlib.sha256(path.read_bytes()).digest())

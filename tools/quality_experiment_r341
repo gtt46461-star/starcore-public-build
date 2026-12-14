@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
-if [ "$#" -ne 2 ]; then
-    echo 'Usage: tools/quality_experiment_r341 OUTPUT_DIRECTORY MAX_STEPS' >&2
+if [ "$#" -ne 2 ] && [ "$#" -ne 3 ]; then
+    echo 'Usage: tools/quality_experiment_r341 OUTPUT_DIRECTORY MAX_STEPS [0|34|37|40]' >&2
     exit 64
 fi
 source_commit=$(git -C "$repo" rev-parse HEAD)
@@ -17,4 +17,4 @@ if [ ! -d "$classes" ]; then
     exit 66
 fi
 exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" -Xmx1536m -cp "$classes:$ANDROID_HOME/platforms/android-36/android.jar" \
-    com.ethk3.novaonepro.strategyv2.QualityExperimentR341 "$source_commit" "$1" "$2"
+    com.ethk3.novaonepro.strategyv2.QualityExperimentR341 "$source_commit" "$1" "$2" "${3:-0}"
