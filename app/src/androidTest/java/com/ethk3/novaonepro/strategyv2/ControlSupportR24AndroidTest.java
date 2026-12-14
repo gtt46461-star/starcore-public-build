@@ -112,7 +112,16 @@ public class ControlSupportR24AndroidTest {
             assertEquals(ChampionPairR24AndroidTest.scalar(db,"SELECT registration_state||'/'||dependency_kind FROM r30_frozen_confirm"),1,seats(db));
             assertEquals(2,value(db,"SELECT count(*) FROM r27_eprocess WHERE state='CONTROL_NOT_ELIGIBLE'"));
             var scope=ControlRegistryR24.scope(db,t.champion.policyHash);
-            assertNotNull(scope);assertEquals(FIRST,scope.first);
+            assertNotNull(scope);
+            // The historical confirmation can take longer than the first
+            // minute under software emulation. Registration must never claim
+            // a slot whose strict five-second lead has already elapsed.
+            long opened=t.frozenAt-200;
+            long expected=FIRST+Math.floorDiv(scope.at-opened+5000,60000);
+            assertEquals(expected,scope.first);
+            assertEquals(expected,scope.pair.random.first);assertEquals(expected,scope.pair.shuffled.first);
+            assertEquals(scope.at,scope.pair.random.at);assertEquals(scope.at,scope.pair.shuffled.at);
+            assertTrue(opened+60000L*(scope.first-FIRST+1)-scope.at>5000);
             assertEquals(t.key,scope.task);
             assertEquals(t.i00.policyHash,scope.pair.random.policy);
             assertEquals(t.nullPolicy.policyHash,scope.pair.shuffled.policy);

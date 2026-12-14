@@ -91,7 +91,8 @@ public final class ObserverPublicationStoreR31 {
                 final List<String[]> queue=rows(read,QUEUE,null,memory,cancel);
                 Map<String,String> confirmation=new LinkedHashMap<>();for(String[] row:queue)confirmation.put(row[0],row[1]);
                 final int reservedPairSlots=ImprovementStoreR31.reservedObserverSlots(read);
-                int remaining=Math.max(0,RuntimeR27.OBSERVE_CAP-confirmation.size()-reservedPairSlots);
+                final int lineageSlots=LineageObserverR24.reserve(read);
+                int remaining=Math.max(0,RuntimeR27.OBSERVE_CAP-confirmation.size()-reservedPairSlots-lineageSlots);
                 java.util.Set<String> protectedBases=new java.util.HashSet<>(confirmation.values());
                 Map<String,Ranked> uniqueKeep=new LinkedHashMap<>();for(Ranked ranked:input.ranked){if(uniqueKeep.size()>=remaining)break;if(Double.isFinite(ranked.tau)&&!confirmation.containsKey(ranked.id)&&!protectedBases.contains(ranked.base))uniqueKeep.put(ranked.id,ranked);}
                 List<Ranked> keep=new ArrayList<>(uniqueKeep.values());
@@ -126,7 +127,7 @@ public final class ObserverPublicationStoreR31 {
                         if(current==null||!owner.equals(current.owner)||!task.equals(current.task)||fence!=current.fence)throw new StaleOwner();
                         RuntimeCoordinatorR26.requireFence(db,current);
                         if(!sameRows(db,"SELECT generation,step,dataset_hash,rng_state,snapshot FROM r27_evolution_cursor WHERE loop=?",new String[]{RuntimeR27.LOOP},cursor))throw new BoundaryChanged();
-                        if(schemaVersion(db)!=schema||SchemaR27.liveSourceRevision(db)!=sourceRevision||!sameRows(db,QUEUE,null,queue)||!sameRows(db,shadowSql,shadowArgs,shadows))throw new RosterChanged();
+                        if(schemaVersion(db)!=schema||SchemaR27.liveSourceRevision(db)!=sourceRevision||LineageObserverR24.reserve(db)!=lineageSlots||!sameRows(db,QUEUE,null,queue)||!sameRows(db,shadowSql,shadowArgs,shadows))throw new RosterChanged();
                         return 0;
                     });
                 }

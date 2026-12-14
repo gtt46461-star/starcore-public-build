@@ -109,8 +109,8 @@ final class PairedSupportR27 {
             if(to<from){reason="PREFIX_AHEAD";return;}
             Map<String,com.ethk3.novaonepro.DrawDependencyInputCP12.OriginalR24> labels=SupportRowsR24.labels(db,from,to);
             SupportRowsR24[] arms=new SupportRowsR24[3];
-            int[] positions={s.scope.spec.position,s.scope.pair.random.spec.position,s.scope.pair.shuffled.spec.position};
-            for(int i=0;i<arms.length;i++)arms[i]=new SupportRowsR24(db,s.segments[i],from,to,labels,positions[i]);
+            PolicySpecR27[] programs={s.scope.spec,s.scope.pair.random.spec,s.scope.pair.shuffled.spec};
+            for(int i=0;i<arms.length;i++)arms[i]=new SupportRowsR24(db,s.segments[i],from,to,labels,programs[i]);
             for(int k=0;k<=to-from;k++){
                 boolean ok=true;
                 for(int i=0;i<3;i++){

@@ -227,4 +227,22 @@ public class PairedArmsR24AndroidTest {
             }
         assertEquals(6,results.size());
     }
+
+    @Test public void aTypedSetAbstentionNeedsItsOriginalAndCannotBeSubstitutedForAnAction(){
+        var declared=new SetIntersectionPolicyR30().generate(new StatsR27.SplitMix(11),null);
+        assertTrue(SetIntersectionPolicyR30.exact(declared));
+        var plain=new PolicySpecR27(PolicyAstR27.leaf("freq",declared.position,32),declared.position,PolicySpecR27.Rule.ALWAYS,
+                0,1,1,false,0,0,declared.meta);
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            for(String status:new String[]{"ABSTAIN_SET_SUPPORT","FROZEN","SKIPPED_GAP","DEADLINE_MISSED"}){
+                try(Cursor c=db.rawQuery("SELECT 'issue',"+declared.position+",zeroblob(80),0,0,0,0,?,2000,9000",
+                        new String[]{status})){
+                    assertTrue(c.moveToFirst());
+                    assertEquals("ABSTAIN_SET_SUPPORT".equals(status),validArm(c,0,1000,8500,declared,true));
+                    assertFalse(validArm(c,0,1000,8500,declared,false));
+                    assertFalse(validArm(c,0,1000,8500,plain,true));
+                }
+            }
+        }
+    }
 }

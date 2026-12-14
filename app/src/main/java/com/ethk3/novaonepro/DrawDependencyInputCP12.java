@@ -120,7 +120,7 @@ public final class DrawDependencyInputCP12 {
     private static Reference referenceSql(SQLiteDatabase db,String issue) {
         Set<String> installed = new HashSet<>();
         try (Cursor schema = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN("
-                + "'r27_live_frozen','r27_live_shadow','r29_control_scope_r24','r29_qual_receipt','r29_qual_conflict','r29_qual_calendar','r27_eprocess',"
+                + "'r27_live_frozen','r27_live_shadow','r31_lineage_cost_r24','r31_lineage_claim_r24','r29_control_scope_r24','r29_qual_receipt','r29_qual_conflict','r29_qual_calendar','r27_eprocess',"
                 + "'r31_improvement_registration','r31_improvement_claim','r31_improvement_pending_r24','r29_qual_cursor','r29_pending_draw',"
                 + "'r24_matrix_pair_stage','research_matrix_input_cp12','research_matrix_spec_cp12','r24_rolling_duty','r24_rolling_gap','research_rolling_event_r343','r24_rolling_index',"
                 + "'research_training_protocol_v2','research_development_receipt_v2','r952_candidate','research_rolling_head_r343',"
@@ -275,6 +275,9 @@ public final class DrawDependencyInputCP12 {
                     held.append(" AND NOT EXISTS(SELECT 1 FROM r29_qual_receipt qr WHERE qr.experiment_id=fr.policy_hash AND qr.target_ordinal=fr.target_ordinal AND qr.target_issue=fr.target_issue)");
                 held.append(")");
             }
+            if(installed.contains("r31_lineage_cost_r24")&&installed.contains("r31_lineage_claim_r24"))
+                held.append(" OR EXISTS(SELECT 1 FROM r31_lineage_cost_r24 lc WHERE lc.id=fr.policy_hash||'/'||fr.target_ordinal")
+                        .append(" AND NOT EXISTS(SELECT 1 FROM r31_lineage_claim_r24 ld WHERE ld.id=lc.task))");
             // A consumed pair remains recheckable while its experiment is
             // live. This is a dependency pin only, never a second training feed.
             if(installed.contains("r29_control_scope_r24")&&installed.contains("r27_live_shadow"))

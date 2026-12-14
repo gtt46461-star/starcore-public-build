@@ -183,8 +183,9 @@ public final class LiveShadowsR27 {
     static long freeze(RuntimeR27 rt, ResearchPoolR27.Worker w, String latestIssue, long latestOrd, long deadline, String statuses, boolean opportunity) throws Exception {
         long target = latestOrd + 1; String targetIssue = TargetIssueResolver.fromSequenceOrdinalSU1(target);
         List<Shadow> all = shadows(w.ro, statuses), todo = new ArrayList<>();
-        final boolean pair=PAIR_STATES.equals(statuses);
-        if(pair&&(opportunity||all.size()!=2))return 0;
+        final boolean lineage=LineageObserverR24.STATES.equals(statuses);
+        final boolean pair=PAIR_STATES.equals(statuses)||lineage;
+        if(pair&&(opportunity||!lineage&&all.size()!=2))return 0;
         for(Shadow shadow:all){
             if(opportunity)try(Cursor window=w.ro.rawQuery("SELECT first_ordinal FROM r29_qual_calendar WHERE experiment_id=?",new String[]{shadow.id})){
                 if(!window.moveToFirst()||target<window.getLong(0))continue;
@@ -195,8 +196,9 @@ public final class LiveShadowsR27 {
             }
         }
         if (todo.isEmpty()) return 0;
-        final String pairHash=pair?ImprovementStoreR31.pairSnapshot(w.ro,todo,target):null;
-        if(pair&&pairHash==null)return 0;
+        final String pairHash=pair&&!lineage?ImprovementStoreR31.pairSnapshot(w.ro,todo,target):null;
+        final var group=lineage?LineageObserverR24.snapshot(w.ro,todo,target):null;
+        if(lineage?group==null:pair&&pairHash==null)return 0;
         final Map<String,Long> pairCost=pair?new LinkedHashMap<>():null;
         long now = System.currentTimeMillis();
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); int frozen = 0, acted = 0;
@@ -264,13 +266,14 @@ public final class LiveShadowsR27 {
                 b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,?,?,?,?,?,CAST(strftime('%s','now') AS INTEGER)*1000+CAST(substr(strftime('%f','now'),4,3) AS INTEGER),?)",
                         s.id, target, targetIssue, s.spec.position, StoreR27.pack(p), n1, n2, n3, act, status, deadline);
                 ModelSurfaceStoreR30.calls(b,s.id,s.spec,target,cache,modelPrepared,ok,"POLICY_PREDICTION_UNAVAILABLE");
-                if (ok) frozen++; acted += act;
+                if (ok||"ABSTAIN_SET_SUPPORT".equals(status)) frozen++;
+                acted += act;
             }
             // R30-B02-04: predictions above are computed on this worker thread; the batch carries only INSERTs and the
             // deadline checks, so the writer transaction stays a short freeze write.
             if(!pair)drainReplayPitViolationsR30(b);
-            if(pair&&frozen!=2){
-                recordSourceWait(w,todo,target,"PAIR_REQUIRES_TWO_VALID_FROZEN_ARMS");
+            if(pair&&frozen!=(lineage?group.e.arms:2)){
+                recordSourceWait(w,todo,target,lineage?"LINEAGE_REQUIRES_ALL_FROZEN_ARMS":"PAIR_REQUIRES_TWO_VALID_FROZEN_ARMS");
                 return 0;
             }
             final long dl = deadline;
@@ -293,7 +296,8 @@ public final class LiveShadowsR27 {
                 // Install cost callbacks only after b.after=b.before. Replay the source/deadline
                 // guard after the cost writes as well. Never re-run the absent-original guard there.
                 final com.ethk3.novaonepro.DatabaseCoordinator.WriteCallable<Integer> sourceGuard=b.before;
-                for(Shadow s:todo){
+                if(lineage)LineageObserverR24.guard(group,todo,target,pairCost,b);
+                else for(Shadow s:todo){
                     ImprovementStoreR31.guardArm(b,s,pairHash,target);
                     ImprovementStoreR31.appendFreezeCost(w.ro,b,s.id,target,pairCost.get(s.id));
                 }
@@ -301,7 +305,7 @@ public final class LiveShadowsR27 {
             }
             FreezeReturnR24.Attempt attempt=FreezeReturnR24.attach(b,todo,target);
             try {
-                RuntimeR27.submit(w,pair?"OBSERVE_PAIR_FREEZE":opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,!pair);
+                RuntimeR27.submit(w,lineage?"OBSERVE_LINEAGE_FREEZE":pair?"OBSERVE_PAIR_FREEZE":opportunity ? "LIVE_FREEZE" : "OBSERVE_FREEZE",b,!pair);
             }
             catch (IllegalStateException late) {
                 if (causedBy(late, "R30_FREEZE_SOURCE_CHANGED")) {

@@ -40,7 +40,7 @@ final class SupportRowsR24 {
     final String[] gap;
     final long start,end;
     SupportRowsR24(SQLiteDatabase db,ClosedSegmentR24 prefix,long first,long through,
-                   Map<String,OriginalR24> labels,int position){
+                   Map<String,OriginalR24> labels,PolicySpecR27 program){
         start=first;end=through;
         if(first<=0||through<first||through-first>=LIMIT)throw new IllegalArgumentException("R24_PAIR_PAGE_RANGE");
         valid=new Original[(int)(through-first+1)];gap=new String[valid.length];Arrays.fill(gap,"MISSING");
@@ -56,7 +56,8 @@ final class SupportRowsR24 {
                     Arrays.fill(gap,"DUPLICATE_OR_WRONG_ORDER");Arrays.fill(valid,null);return;
                 }
                 previous=i;
-                gap[i]=f.f.pos!=position?"WRONG_POSITION":problem(c,prefix,f,labels.get(f.f.issue));
+                gap[i]=f.f.pos!=program.position?"WRONG_POSITION":problem(c,prefix,f,labels.get(f.f.issue));
+                if(gap[i]==null&&!legalHold(program,f))gap[i]="ABSTENTION_NOT_DECLARED";
                 if(gap[i]==null)valid[i]=new Original(c,f);
             }
         }
@@ -66,6 +67,10 @@ final class SupportRowsR24 {
         List<String> issues=new ArrayList<>();
         for(long o=first;o<=through;o++)issues.add(TargetIssueResolver.fromSequenceOrdinalSU1(o));
         return new LiveInputR24(db).page(db,issues);
+    }
+    static boolean legalHold(PolicySpecR27 spec,FreezeReturnR24.Fact fact){
+        if(fact.hold())return SetIntersectionPolicyR30.exact(spec);
+        return fact.f.act==1||spec.rule!=PolicySpecR27.Rule.ALWAYS;
     }
     static String fields(Cursor c){
         if(c.getColumnCount()!=48)return "MISSING_FIELD";

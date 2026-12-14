@@ -28,6 +28,7 @@ final class ConfirmationQueueR24 {
         LateSegmentR24.ensure(db);
         SuccessorR24.ensure(db);
         ControlRegistryR24.ensure(db);
+        LineageLedgerR24.ensure(db);
     }
 
     static String dependency(ModelSurfaceProviderR30.FrozenModelRef model) {

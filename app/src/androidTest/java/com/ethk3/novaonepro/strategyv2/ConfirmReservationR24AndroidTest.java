@@ -186,4 +186,24 @@ public final class ConfirmReservationR24AndroidTest {
             assertEquals(1,count(db,"r30_confirm_read"));
         }
     }
+
+    @Test public void multiPageRestoreIncludesOldKeysBothLedgersAndDuplicateExposures(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            seed(db,0);
+            for(int i=0;i<131;i++){
+                long k=i==0?Long.MIN_VALUE:i==130?Long.MAX_VALUE:i-64;
+                db.execSQL("INSERT INTO r27_holdout_exposure(rowid,block_id,policy_hash,looked_at) VALUES(?,?,?,100)",
+                        new Object[]{k,BLOCK,id(i)});
+                db.execSQL("INSERT INTO r30_confirm_read(rowid,policy_hash,dataset_hash,block_id,range_from,range_to,read_at,control) VALUES(?,?,?,?,20,740,150,0)",
+                        new Object[]{k,id(i+100),DATA,BLOCK});
+            }
+            var h=stale(db);
+            for(int i=0;i<=230;i++)assertTrue("missing "+i,h.seen(BLOCK,id(i)));
+            assertEquals(231,h.exposures(BLOCK));
+            assertEquals(0,h.remaining(BLOCK));
+            assertTrue(h.degraded(BLOCK));
+            ConfirmReadStoreR30.restore(db,h);
+            assertEquals(231,h.exposures(BLOCK));
+        }
+    }
 }

@@ -127,11 +127,11 @@ public final class FusionOpsR27 {
         return research==null?accepted:research.annotate(accepted);
     }
 
-    private static PolicySpecR27 versionR341(PolicySpecR27 basis,PolicyAstR27.Node program,PolicySpecR27.Meta meta){
+    static PolicySpecR27 versionR341(PolicySpecR27 basis,PolicyAstR27.Node program,PolicySpecR27.Meta meta){
         return new PolicySpecR27(program,basis.position,basis.rule,basis.threshold,basis.rate,1.0,true,basis.lr,basis.forget,meta);
     }
 
-    private static PolicyAstR27.Node combineR341(List<PolicySpecR27> members,double[] weights,String how,PolicySpecR27 first){
+    static PolicyAstR27.Node combineR341(List<PolicySpecR27> members,double[] weights,String how,PolicySpecR27 first){
         if(weights!=null)return weighted(members,weights,first).ast;
         if("REGIME_TWO_BRANCH".equals(how)){
             PolicyAstR27.Node left=PolicyAstR27.op("zscore",members.get(0).ast);

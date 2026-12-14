@@ -71,7 +71,7 @@ public class PairedCalendarR24AndroidTest {
             boolean hold=mode==Kind.HOLD;
             double[] prob=new double[10];
             int[] top=new int[3];
-            if(!hold){
+            if(!hold||!SetIntersectionPolicyR30.exact(j==0?scope.spec:j==1?scope.pair.random.spec:scope.pair.shuffled.spec)){
                 Arrays.fill(prob,.07);
                 boolean won=mode==Kind.WIN||mode!=Kind.LOSS&&hit(j,i);
                 for(int k=0;k<3;k++){
@@ -81,7 +81,7 @@ public class PairedCalendarR24AndroidTest {
                 Arrays.sort(top);
             }
             b.add("INSERT INTO r27_live_frozen VALUES(?,?,?,?,?,?,?,?,?,?,?,?,-1,0)",ids[j],FIRST+i,target(i),
-                    p,StoreR27.pack(prob),top[0],top[1],top[2],hold?0:1,hold?"ABSTAIN_SET_SUPPORT":"FROZEN",at,end(i));
+                    p,StoreR27.pack(prob),top[0],top[1],top[2],hold?0:1,top[0]==0?"ABSTAIN_SET_SUPPORT":"FROZEN",at,end(i));
         }
         var stamp=new FreezeReturnR24.Attempt(b,keys,new FreezeReturnR24.Edge("boot",at-50,50));
         apply(db,b,true);

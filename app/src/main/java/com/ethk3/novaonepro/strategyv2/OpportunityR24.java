@@ -21,6 +21,7 @@ final class OpportunityR24 {
         if("ACTIVE".equals(status)||"ACTIVE_REPAIR1".equals(status))return LIVE;
         if("CONTROL_I00".equals(status)||"CONTROL_NULL".equals(status))return status;
         if(ImprovementStoreR31.PAIR_STATUS.equals(status))return "PAIRED_OBSERVER";
+        if(LineageObserverR24.ACTIVE.equals(status))return "LINEAGE_OBSERVER";
         if("OBSERVE".equals(status)||"OBSERVE_REPAIR1".equals(status))return "OBSERVER";
         throw new IllegalArgumentException("R24_UNREGISTERED_ROLE");
     }

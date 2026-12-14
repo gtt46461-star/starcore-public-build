@@ -520,7 +520,13 @@ public final class RuntimeR27 implements AutoCloseable {
             if (committed == null) {
                 recoverCommittedEvolutionInputR335(w.ro, expectedEvolutionCursor);
                 committed = restoreOrCreate(w);
-                ConfirmReadStoreR30.restore(w.ro, committed.ledger());
+                try{
+                    if(CooperativeContinuationR26.installed())CooperativeContinuationR26.yieldPreparedWrite();
+                    ConfirmReadStoreR30.restore(w.ro, committed.ledger());
+                    CooperativeContinuationR26.poll();
+                }catch(RuntimeException|Error failure){
+                    committed.close();throw failure;
+                }
             }
             // Recover observer consumption after a committed generation; never rerun the committed step9.
             // A current in-memory loop already acknowledged its refresh and needs no duplicate ACK.
@@ -633,6 +639,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 AtomPublicationR30 publication=atomPublicationR30;
                 FrozenConfirmationStoreR30.freeze(b,loop.pendingConfirmation,loop.context().data,
                         publication==null?null:publication.model);
+                LineageLedgerR24.offer(b,w.ro,loop,publication==null?null:publication.model);
             }
             if (confirmResult != null) FrozenConfirmationStoreR30.generationReport(b,w.ro,genBefore,confirmTask,confirmResult);
             b.add("INSERT OR REPLACE INTO r27_evolution_cursor(loop,generation,step,dataset_hash,rng_state,snapshot,updated_at) VALUES(?,?,?,?,?,?,?)", LOOP, loop.generation, loop.step, selectedData.datasetHash, loop.rng.state, loop.snapshot(), System.currentTimeMillis());
@@ -946,6 +953,9 @@ public final class RuntimeR27 implements AutoCloseable {
             // Separate endpoints and denominators, after every existing formal
             // and shadow consumer. Never a second decision or a wager.
             units+=OnlineStructureR24.run(w,latest,latestOrd,deadline);
+            if(!w.cancelled()&&System.currentTimeMillis()<deadline-LiveShadowsR27.FREEZE_MARGIN_MS){
+                units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LineageObserverR24.STATES,false);
+            }
             // A model may become publishable long after generation close. Service
             // the very same queue after the live obligations, including on restart.
             if(!w.cancelled() && System.currentTimeMillis()<deadline-LiveShadowsR27.FREEZE_MARGIN_MS){

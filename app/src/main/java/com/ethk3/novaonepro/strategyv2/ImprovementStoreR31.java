@@ -282,8 +282,8 @@ public final class ImprovementStoreR31 {
         }
     }
     private static boolean currentRegistration(Map<String,Object> r){return VERSION.equals(r.get("version"))&&BuildConfig.SOURCE_COMMIT_R26.equals(r.get("sourceCommit"))&&FrozenConfirmationR30.currentSemantics().equals(r.get("semanticAbi"));}
-    private static int occupiedObserverSlots(SQLiteDatabase db,String parent,String child){
-        String sql="SELECT count(*) FROM r27_live_shadow s WHERE s.policy_hash NOT IN (?,?) AND (s.status IN ('OBSERVE','OBSERVE_REPAIR1',?) OR (s.status IN ('ACTIVE','ACTIVE_REPAIR1','OBSERVE','OBSERVE_RETIRED','OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash=s.policy_hash AND e.global_index>0 AND e.state NOT IN ('"+SequentialQualificationR27.QUALIFIED+"','"+SequentialQualificationR27.NOT_BETTER+"'))))";
+    static int occupiedObserverSlots(SQLiteDatabase db,String parent,String child){
+        String sql="SELECT count(*) FROM r27_live_shadow s WHERE s.policy_hash NOT IN (?,?) AND (s.status IN ('OBSERVE','OBSERVE_REPAIR1','OBSERVE_LINEAGE_R24',?) OR (s.status IN ('ACTIVE','ACTIVE_REPAIR1','OBSERVE','OBSERVE_RETIRED','OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash=s.policy_hash AND e.global_index>0 AND e.state NOT IN ('"+SequentialQualificationR27.QUALIFIED+"','"+SequentialQualificationR27.NOT_BETTER+"'))))";
         try(Cursor c=db.rawQuery(sql,new String[]{parent,child,PAIR_STATUS})){return c.moveToFirst()?c.getInt(0):RuntimeR27.OBSERVE_CAP;}
     }
     static boolean routePair(SQLiteDatabase read,Writer writer){
@@ -375,7 +375,7 @@ public final class ImprovementStoreR31 {
                 Integer.toString(row.spec.position)};
         b.guardAfter(db->{
             try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?"
-                    +" AND target_issue=? AND position=? AND status='FROZEN' AND hit=-1 AND settled_at=0"
+                    +" AND target_issue=? AND position=? AND status IN('FROZEN','ABSTAIN_SET_SUPPORT') AND hit=-1 AND settled_at=0"
                     +" AND length(probabilities)=80 AND frozen_at>0 AND deadline_at-frozen_at>=5000",original)){
                 return c.moveToFirst()?0:-1;
             }
@@ -410,7 +410,8 @@ public final class ImprovementStoreR31 {
     public static boolean advance(SQLiteDatabase read,Writer writer){
         if(!ready(read))return false;
         if(routePair(read,writer))return true;
-        return advanceDueR24(read,writer);
+        if(advanceDueR24(read,writer))return true;
+        return LineageObserverR24.advance(read,writer);
     }
 
     static boolean advanceDueR24(SQLiteDatabase read,Writer writer){
@@ -437,6 +438,8 @@ public final class ImprovementStoreR31 {
         String parent=(String)reg.get("parentRuntimeId"),child=(String)reg.get("childRuntimeId");long revision=SchemaR27.liveSourceRevision(db),frozenRevision=frozenRevision(db);if(revision<0||frozenRevision<0)return null;
         long observedFence=ChampionPairR24.fence(db);
         boolean validEnrollment=currentRegistration(reg)&&PairedEnrollmentR24.valid(db,reg);
+        var parentProgram=validEnrollment?PolicySpecR27.parse((String)reg.get("parentPolicy")):null;
+        var childProgram=validEnrollment?PolicySpecR27.parse((String)reg.get("childPolicy")):null;
         long parentHits=0,childHits=0,parentActs=0,childActs=0;
         LiveInputR24 scope=new LiveInputR24(db);
         List<String> requested=new ArrayList<>();
@@ -468,13 +471,15 @@ public final class ImprovementStoreR31 {
                 else if(scope.retained&&(!verifiedArmR24(c,2,pProof.get(n),authenticated.get(issue))
                         ||!verifiedArmR24(c,14,cProof.get(n),authenticated.get(issue))))reason="FUTURE_RETURN_OR_LABEL_UNPROVEN";
                 else if(!issue.equals(c.getString(2))||!issue.equals(c.getString(14)))reason="TARGET_IDENTITY_MISMATCH";
-                else if(!validArm(c,2,registered,Math.min(c.getLong(26),c.getLong(27)))||!validArm(c,14,registered,Math.min(c.getLong(26),c.getLong(27))))reason="NOT_REGISTERED_PREOUTCOME_OR_INVALID_ORIGINAL";
+                else if(!validArm(c,2,registered,Math.min(c.getLong(26),c.getLong(27)),parentProgram,scope.retained)
+                        ||!validArm(c,14,registered,Math.min(c.getLong(26),c.getLong(27)),childProgram,scope.retained))reason="NOT_REGISTERED_PREOUTCOME_OR_INVALID_ORIGINAL";
                 else if(c.isNull(12)||c.isNull(24)||c.isNull(13)||c.isNull(25)||c.getInt(12)<0||c.getInt(24)<0)reason="ORIGINAL_NOT_SETTLED";
                 else reason=ChampionPairR24.observationTime(c.getLong(26),c.getLong(27),c.getLong(13),c.getLong(25),asOf);
                 if(reason!=null){missing.put(reason,missing.getOrDefault(reason,0L)+1);continue;}
                 int pp=c.getInt(3),cp=c.getInt(15);int py=c.getInt(28+pp),cy=c.getInt(28+cp);boolean pa=c.getInt(8)==1,ca=c.getInt(20)==1;boolean pHit=hit(c,5,py),cHit=hit(c,17,cy);
                 if(c.getInt(12)!=(pHit?1:0)||c.getInt(24)!=(cHit?1:0)){missing.put("SETTLEMENT_ORIGINAL_CONFLICT",missing.getOrDefault("SETTLEMENT_ORIGINAL_CONFLICT",0L)+1);continue;}
-                double[] pv=StoreR27.unpack(c.getBlob(4)),cv=StoreR27.unpack(c.getBlob(16));double pm=pv[c.getInt(5)-1]+pv[c.getInt(6)-1]+pv[c.getInt(7)-1],cm=cv[c.getInt(17)-1]+cv[c.getInt(18)-1]+cv[c.getInt(19)-1];
+                double[] pv=StoreR27.unpack(c.getBlob(4)),cv=StoreR27.unpack(c.getBlob(16));double pm=pa?pv[c.getInt(5)-1]+pv[c.getInt(6)-1]+pv[c.getInt(7)-1]:0,
+                        cm=ca?cv[c.getInt(17)-1]+cv[c.getInt(18)-1]+cv[c.getInt(19)-1]:0;
                 if(pa){parentActs++;if(pHit)parentHits++;}
                 if(ca){childActs++;if(cHit)childHits++;}
                 series.add(new VerifiedImprovementR31.Opportunity(n,Math.max(c.getLong(10),c.getLong(22)),Math.min(c.getLong(26),c.getLong(27)),pa,pHit,pm,ca,cHit,cm));
@@ -518,10 +523,14 @@ public final class ImprovementStoreR31 {
     }
     private static boolean validDraw(Cursor c){int bits=0;for(int col=29;col<=38;col++){int n=c.getInt(col);if(n<1||n>10||(bits&(1<<n))!=0)return false;bits|=1<<n;}return true;}
     private static boolean hit(Cursor c,int off,int actual){return actual==c.getInt(off)||actual==c.getInt(off+1)||actual==c.getInt(off+2);}
-    private static boolean validArm(Cursor c,int off,long registered,long observed){
+    static boolean validArm(Cursor c,int off,long registered,long observed,PolicySpecR27 program,boolean retained){
         for(int k=0;k<10;k++)if(c.isNull(off+k))return false;
-        if(!"FROZEN".equals(c.getString(off+7))||c.getInt(off+1)<1||c.getInt(off+1)>10||c.getBlob(off+2)==null||c.getBlob(off+2).length!=80||c.getLong(off+8)<=registered||c.getLong(off+8)>=observed||c.getLong(off+9)-LiveShadowsR27.FREEZE_MARGIN_MS<c.getLong(off+8)||c.getInt(off+6)<0||c.getInt(off+6)>1)return false;
-        int a=c.getInt(off+3),b=c.getInt(off+4),d=c.getInt(off+5);if(a<1||a>10||b<1||b>10||d<1||d>10||a==b||a==d||b==d)return false;double sum=0;for(double v:StoreR27.unpack(c.getBlob(off+2))){if(!Double.isFinite(v)||v<0||v>1)return false;sum+=v;}return Math.abs(sum-1)<=PitGuardR30.PROB_SUM_TOLERANCE;
+        if(program==null||program.position!=c.getInt(off+1)||c.getInt(off+1)<1||c.getInt(off+1)>10||c.getBlob(off+2)==null||c.getBlob(off+2).length!=80||c.getLong(off+8)<=registered||c.getLong(off+8)>=observed||c.getLong(off+9)-LiveShadowsR27.FREEZE_MARGIN_MS<c.getLong(off+8)||c.getInt(off+6)<0||c.getInt(off+6)>1)return false;
+        int a=c.getInt(off+3),b=c.getInt(off+4),d=c.getInt(off+5);
+        if("ABSTAIN_SET_SUPPORT".equals(c.getString(off+7)))return retained&&SetIntersectionPolicyR30.exact(program)
+                &&c.getLong(off+6)==0&&a==0&&b==0&&d==0&&Arrays.equals(c.getBlob(off+2),new byte[80]);
+        if(!"FROZEN".equals(c.getString(off+7))||retained&&program.rule==PolicySpecR27.Rule.ALWAYS&&c.getInt(off+6)==0)return false;
+        if(a<1||a>10||b<1||b>10||d<1||d>10||a==b||a==d||b==d)return false;double sum=0;for(double v:StoreR27.unpack(c.getBlob(off+2))){if(!Double.isFinite(v)||v<0||v>1)return false;sum+=v;}return Math.abs(sum-1)<=PitGuardR30.PROB_SUM_TOLERANCE;
     }
     /** Bounded SQL projection; reports never start/settle a comparison. */
     public static Map<String,Object> report(SQLiteDatabase db){Map<String,Object> out=map();out.put("version",VERSION);out.put("role","PROSPECTIVE_OBSERVER_NOT_CHAMPION_OR_REAL_AUTHORITY");out.put("championReplaced",false);ChampionPairR24.report(db,out);if(!ready(db)){out.put("state","UNKNOWN_SCHEMA_OR_QUOTA");out.put("registrations",null);out.put("claims",null);return out;}

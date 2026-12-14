@@ -53,11 +53,37 @@ public final class ConfirmReadStoreR30 {
 
     /** Reattach all committed reservations after a process restart, including pre-R30 exposures of unknown dataset. */
     public static void restore(SQLiteDatabase db, HoldoutLedgerR27 ledger) {
-        try (Cursor c = db.rawQuery("SELECT policy_hash,dataset_hash,block_id,range_from,range_to,read_at,control FROM r30_confirm_read", null)) {
-            while (c.moveToNext()) ledger.restoreConfirm(c.getString(0), c.getString(1), c.getLong(2), c.getInt(3), c.getInt(4), c.getLong(5), c.getLong(6)==1&&controlKey(c.getString(0)));
-        }
-        try (Cursor c = db.rawQuery("SELECT e.policy_hash,e.block_id FROM r27_holdout_exposure e", null)) {
-            while (c.moveToNext()) ledger.restoreLegacyExposure(c.getString(0), c.getLong(1));
+        restorePages(db,ledger,true);
+        restorePages(db,ledger,false);
+    }
+    // Match the old scan including imported nonpositive rowids. Capture
+    // a ceiling inside each first query. A concurrent ticket beyond that
+    // ceiling is still rechecked by the original writer before admission.
+    private static void restorePages(SQLiteDatabase db,HoldoutLedgerR27 ledger,boolean reservations){
+        String table=reservations?"r30_confirm_read":"r27_holdout_exposure";
+        String columns=reservations?"policy_hash,dataset_hash,block_id,range_from,range_to,read_at,control":"policy_hash,block_id";
+        boolean first=true;
+        long last=0,ceiling=0;
+        for(;;){
+            CooperativeContinuationR26.phase(reservations?"R24_CONFIRM_READ_RESTORE":"R24_EXPOSURE_RESTORE");
+            CooperativeContinuationR26.poll();
+            String sql="SELECT rowid,"+(first?"(SELECT max(rowid) FROM "+table+")":"0")+","+columns+" FROM "+table+
+                    (first?"":" WHERE rowid>? AND rowid<=?")+" ORDER BY rowid LIMIT 64";
+            String[] args=first?null:new String[]{""+last,""+ceiling};
+            int n=0;
+            try(Cursor c=db.rawQuery(sql,args)){
+                while(c.moveToNext()){
+                    if((n++&7)==0)CooperativeContinuationR26.poll();
+                    if(first){ceiling=c.getLong(1);first=false;}
+                    else if(c.getLong(0)<=last)throw new IllegalStateException("R24_READ_LEDGER_ORDER");
+                    last=c.getLong(0);
+                    if(reservations)ledger.restoreConfirm(c.getString(2),c.getString(3),c.getLong(4),c.getInt(5),c.getInt(6),
+                            c.getLong(7),c.getLong(8)==1&&controlKey(c.getString(2)));
+                    else ledger.restoreLegacyExposure(c.getString(2),c.getLong(3));
+                }
+            }
+            if(first||last>=ceiling)return;
+            if(n!=64)throw new IllegalStateException("R24_READ_LEDGER_CHANGED");
         }
     }
 
