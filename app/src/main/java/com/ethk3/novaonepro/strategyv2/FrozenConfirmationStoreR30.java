@@ -189,6 +189,10 @@ public final class FrozenConfirmationStoreR30 {
     }
     public static ResearchWriteQueueR27.Batch register(FrozenConfirmationR30.Task task,String abi,int cap,
             ModelSurfaceProviderR30.FrozenModelRef publishedModel) {
+        return register(task,abi,cap,publishedModel,null);
+    }
+    static ResearchWriteQueueR27.Batch register(FrozenConfirmationR30.Task task,String abi,int cap,
+            ModelSurfaceProviderR30.FrozenModelRef publishedModel,ControlRegistryR24.Plan controls) {
         PolicySpecR27 spec = task.champion.spec(); String reason = "INDEPENDENT_CONFIRMATION:" + task.key;
         ResearchWriteQueueR27.Batch batch = new ResearchWriteQueueR27.Batch();
         batch.guardBefore(db -> {
@@ -234,18 +238,24 @@ public final class FrozenConfirmationStoreR30 {
                 if(c.moveToFirst()&&c.getLong(0)>=cap)throw new IllegalStateException("R30_CONFIRM_WAIT_SLOT");
             }
             long now=System.currentTimeMillis();String head=RuntimeR27.latestIssue(db);long open=RuntimeR27.latestOpen(db);
+            long first=StoreR27.registrationOrdinalR24(head,open,now);
+            ControlRegistryR24.Pair pair=ControlOriginR24.requested(task)?
+                    ControlRegistryR24.enroll(db,task,controls,head,first,now,publishedModel):null;
             if(spec.ast.modelPositions!=0&&!FutureModelRegistrationR34.register(db,experiment,publishedModel,now))
                 throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
             StoreR27.insertShadow(db,spec,task.champion.temperature,reason,abi,experiment,spec.policyHash(),()->now);
-            if(RegistrationProofR24.verify(db,task,abi,experiment,head,open,now,true)==null)
-                throw new IllegalStateException("R24_REGISTRATION_ORIGINAL_REQUIRED");
+            String original=RegistrationProofR24.verify(db,task,abi,experiment,head,open,now,true);
+            if(original==null)throw new IllegalStateException("R24_REGISTRATION_ORIGINAL_REQUIRED");
+            if(pair!=null)pair.bind(db,experiment,task.key,first,now,original);
             db.execSQL("UPDATE r30_frozen_confirm SET registered_at=?,registration_state='REGISTERED',"
                     +"registration_experiment_id=?,registration_after=0 WHERE task_key=? AND registered_at=0 AND registration_state='PENDING'",
                     new Object[]{now,experiment,task.key});
             try(Cursor changed=db.rawQuery("SELECT changes()",null)){
                 if(!changed.moveToFirst()||changed.getInt(0)!=1)throw new IllegalStateException("R24_CONFIRM_REGISTRATION_CAS");
             }
-            if(RegistrationProofR24.reopen(db,task,abi)==null)throw new IllegalStateException("R24_REGISTRATION_READBACK_FAILED");
+            if(RegistrationProofR24.reopen(db,task,abi)==null||
+                    pair!=null&&ControlRegistryR24.scope(db,experiment)==null)
+                throw new IllegalStateException("R24_REGISTRATION_READBACK_FAILED");
             return 0;
         });
         return batch;

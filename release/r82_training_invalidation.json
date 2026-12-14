@@ -681,11 +681,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d60b73bf96edec06ffb93bd08f240d61a0db7317183dd7c0740a5c67f8555440",
+      "after_sha256": "f62bf37e936e821c520e6c9cc145a0e990050cb1447e6fb385ed15e1a1f79d3f",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "REV24 W09 Preserve pending and unconsumed originals past hot eviction and recheck exact CP12 inputs on settlement receipt and calendar recovery",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -3858,12 +3858,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6f7ac2ce035d8f45f76fa57117f03d2a2080e76f3d1cbb01d4e08d74b0a9440e",
+      "after_sha256": "cf45c1d73f4e6e3f459683bcd14d9f23286b3747dec75dc1fc411fa56335447c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssetQualityVerdictR341.java",
-      "rationale": "Project per-asset quality support and registered evidence independently from mathematical gates and the actual certificate selection authority.",
-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4254,11 +4254,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "76b2538eee70c3a3ddab52f452ce9a58a767a2dce868c7e3982921749f85bf3a",
+      "after_sha256": "3b27ea9e05bd1f35815e6423a17b78e44932d52ca584d8f5c79047d18398b0dc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
-      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -4389,12 +4389,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67f17219474f6be6d30bed5a6c49541783c889f39c7c39fb486ca0705866597a",
+      "after_sha256": "eaf60bead7815cce3fcc5b65f5a82c9ad11db66518cdef984d8a4cbf9e6cf3c1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java",
-      "rationale": "Expose missing mathematical boundaries as unknown and keep unobserved payoff null at zero settled acts.",
-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4713,11 +4713,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62ce75c41d7b191b08cd2b2358f673dfca616b44da139aa0d2e1ef049737e482",
+      "after_sha256": "02b37b242ba674656eda684b1ecf03c42caa24a3ab86cc8461eb34abeace3450",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationQueueR24.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -4746,6 +4746,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ContMatSU2.java",
       "rationale": "R335 实际源码审查：保留原两半支持200、方向和2.5/3.5门，修40闭块裁剪/旧合法42块恢复；ABI3新增真实成功refit计数与完整n/k/z/拒因原件，旧ABI总量UNKNOWN，不以绝对seq假称实测。仅恢复期的两处Math.log校验允许严格2ulp级跨平台相容，保留原存储值、原Math.log算法与后续数值计算；非有限/超界/实质计数漂移仍拒绝。专项逐值保全及修改前后实际数值/检查点比较有独立原始回执，不把宿主相同比特扩大为所有ART平台证明。新规则按原R82机制生成；旧DEV/模型/标签原件保留，无任何旧规则资格、证书或自然成绩继承。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a4ce98cf664c608beb0213a2deac8584772d9b1d595381b33c623a79dde182eb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ControlOriginR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c7d58b2c8c8ae583578cbc9cd4cac6c47afd88ebf0f910ed0d310afe0a6c92ad",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ControlRegistryR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5127,11 +5145,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7bf9d5529a0ddb070c01075756d9833c3c8a183aff29a7fe68831a0c484fd3f3",
+      "after_sha256": "93657d04b09b49e333d3d14449822402f8c72ce1d7dff016dd9e38241cab235e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W09 Verify evolution tables and immutability guards in a single read and reuse trigger parsing only for the exact prechecked SQL within a shape",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -5559,11 +5577,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1810db5166c3bb01fff7ea88cdc283891b4297bf12e8ef472b09dad25367a825",
+      "after_sha256": "dc435e982e0ea906ae231ad4c6abcaed052fb7ce69fd5feaf19cb4ed11e94129",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FreezeReturnR24.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -5577,20 +5595,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "422d3d0cf7d70018735ecf6f25395e2a8262cb06cf3d4b23934f227a8e53bcf7",
+      "after_sha256": "96e203f8db76d910b41a1c9a591f52b32b4551e8e0cd29e1588e041cdfafff42",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f7a0280785416fa8c700c5a93e7739d9a1fb03a03326bebb2a7aa20f5a1c86fd",
+      "after_sha256": "ec18db225285966c4c1f80e28d7fc806dac053065ff251b99aaf10a24b15f9f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -6072,11 +6090,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "85dc6efbd2f313518734c5a5ebe886ba04c6334d773c244876a2cb6410d1985a",
+      "after_sha256": "33673a68c85a7de1f86c5c7a3de1f19e1a679113606c9b88bf9c9a8f8fecfd26",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LateSegmentR24.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -6216,11 +6234,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "261a6bed642400da62a56da86d741255b2c3df22e316daec1d019f31961fa778",
+      "after_sha256": "ccbdaa0ba32248c6d46be59249838efd646e16454dc64c8fe6a179c0ef09c28c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -6315,11 +6333,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c1637a0b64357834a710ccdf0d33063042c0b06cc2c46e5d62adbedd7b2e3b74",
+      "after_sha256": "0394fd0f50d99fde2c5f0c340d9cbfb0f98b80d654fa006232c08224d11fd47d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -6882,12 +6900,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eada19efd3c40c41419822f66ab9b7f9e598c0eeb2139c70c255c49289de30ca",
+      "after_sha256": "48c8f0fc00dd083860cff80ed452bffaca8b56f03c7cbbbe06bfd9d8c5a803cd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6914,6 +6932,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
       "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "108973ea3a44b026b98a9fc6c13f120b43082315ef5f74b22a5c09ee1e8de0b6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedClosureR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -6945,12 +6972,39 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "462b59fddb519584d6eb63beff804d47504a0b2727897c15107ca100837c6d54",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedFenceR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "786f60a51851c63c00f9c484fd7495f6ea86f77dce3d609b4031bd4fa8d23f92",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedFoldR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "c9088a679d535de01941e1a950264b034eb47984c61f49f916fb81ebdc034c06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedReplayRunnerR30R1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "010b51ef232b9af4b323591cc2620cb9725b7d7df76a13860d340d4c7331f27c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedSupportR27.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7224,11 +7278,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a8b157de35cbbba8a0d71d4bf1038479508470e1b2d513e0c80b1fb32bcc3206",
+      "after_sha256": "e27abf5708e1d3c50da7e1e769fc8402d42f580e1c94b263b5114155b6dac4d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationGapRepairR30R1.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -7692,11 +7746,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "41e2399ada0451aeae28bec4e9a67981301179b20d945588432a041394be279c",
+      "after_sha256": "65fcf37f660376523d355c62a3f4ef319e289cc52e86c5671de53fe579942c87",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -8160,11 +8214,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "433ea4f17640b817dffeec292ec606869a4ad51dcce9bc84b63df0458fe1fd6f",
+      "after_sha256": "2f5157f2d3f6cea2c2c73668811f7bf256f1c09493af8a3a9971a9a610ae2a44",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -8673,11 +8727,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "598e88776c6aa58b64b70b9f23c64b6f481074ec7e8e3cbd385def875a325da8",
+      "after_sha256": "431638cba6fe48e2bc08c427f764debbc9c0328da7c8f57222010266fc035f20",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessorR24.java",
-      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "64b9948c09d93146abe1b1b2e30cb3eff099e55765868c49d8cabfce7e0697f7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SupportRowsR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
       "reviewer": "Codex REV24"
     },
     {
@@ -9248,7 +9311,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a7cb59d0589c4ec55b2624261b103a32001ede6bc541b9d1225fbe552e5c1ddf",
+  "current_controlled_roles_sha256": "3401ebe597d740aef38c3becb0f71038e655d0e2fa67e7ad439d1bd7e5f281b3",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14128,11 +14191,53 @@
       "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ControlOriginR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ControlRegistryR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedClosureR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedFenceR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedFoldR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedSupportR27.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SupportRowsR24.java",
+      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "62291fabe7d1a54703ba5af85d0288a5c71bebbb34b6a78926107d9d7c3ab072",
+  "reviewed_input_provenance_sha256": "e3e472a3b446405a913a0788a4d705e323e7d01c31c98f6022a7ed67696ace00",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

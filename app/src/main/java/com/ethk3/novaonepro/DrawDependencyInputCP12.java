@@ -120,7 +120,7 @@ public final class DrawDependencyInputCP12 {
     private static Reference referenceSql(SQLiteDatabase db,String issue) {
         Set<String> installed = new HashSet<>();
         try (Cursor schema = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN("
-                + "'r27_live_frozen','r29_qual_receipt','r29_qual_conflict','r29_qual_calendar','r27_eprocess',"
+                + "'r27_live_frozen','r27_live_shadow','r29_control_scope_r24','r29_qual_receipt','r29_qual_conflict','r29_qual_calendar','r27_eprocess',"
                 + "'r31_improvement_registration','r31_improvement_claim','r31_improvement_pending_r24','r29_qual_cursor','r29_pending_draw',"
                 + "'r24_matrix_pair_stage','research_matrix_input_cp12','research_matrix_spec_cp12','r24_rolling_duty','r24_rolling_gap','research_rolling_event_r343','r24_rolling_index',"
                 + "'research_training_protocol_v2','research_development_receipt_v2','r952_candidate','research_rolling_head_r343',"
@@ -275,6 +275,12 @@ public final class DrawDependencyInputCP12 {
                     held.append(" AND NOT EXISTS(SELECT 1 FROM r29_qual_receipt qr WHERE qr.experiment_id=fr.policy_hash AND qr.target_ordinal=fr.target_ordinal AND qr.target_issue=fr.target_issue)");
                 held.append(")");
             }
+            // A consumed pair remains recheckable while its experiment is
+            // live. This is a dependency pin only, never a second training feed.
+            if(installed.contains("r29_control_scope_r24")&&installed.contains("r27_live_shadow"))
+                held.append(" OR EXISTS(SELECT 1 FROM r29_control_scope_r24 p JOIN r27_live_shadow s ON s.policy_hash=p.id")
+                        .append(" WHERE p.id=fr.policy_hash AND p.first_ordinal<=fr.target_ordinal")
+                        .append(" AND s.status IN('ACTIVE','ACTIVE_REPAIR1'))");
             if(installed.contains("r29_qual_conflict"))
                 held.append(" OR EXISTS(SELECT 1 FROM r29_qual_conflict x WHERE x.experiment_id=fr.policy_hash AND x.target_ordinal=fr.target_ordinal AND x.resolved_at=0)");
             if(installed.contains("r31_improvement_registration")){

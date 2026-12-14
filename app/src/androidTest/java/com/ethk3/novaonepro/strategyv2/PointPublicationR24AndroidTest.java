@@ -48,4 +48,38 @@ public final class PointPublicationR24AndroidTest {
             }
         }
     }
+
+    @Test public void realSingleKeyUsesAllLookupFieldsAndTheLastMatchingSequence(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            for(String sql:EvolutionPublicationStoreR31.DDL)db.execSQL(sql);
+            db.execSQL("CREATE TABLE r27_policy(policy_hash TEXT PRIMARY KEY,state TEXT,state_reason TEXT,updated_at INTEGER)");
+            String original="UPDATE r27_policy SET state=?,state_reason=?,updated_at=? WHERE policy_hash=? AND state NOT IN ('LIVE')";
+            String sql=new EvolutionPublicationSqlR31.Shape(db,original).compile("proof",1);
+            StringBuilder detail=new StringBuilder();
+            try(Cursor c=db.rawQuery("EXPLAIN QUERY PLAN "+sql,null)){
+                while(c.moveToNext())detail.append(c.getString(3)).append('\n');
+            }
+            int points=0;
+            for(String line:detail.toString().split("\n"))
+                if(line.contains("r31_evolution_op_lookup")&&line.contains("key3="))points++;
+            assertTrue(detail.toString(),points>=4);
+            assertFalse(detail.toString(),detail.toString().contains("TEMP B-TREE"));
+            String stage="INSERT INTO r31_evolution_op(publication_id,op_seq,kind,chunk_mask,blob_mask,a0,a1,a2,a3,key0,row_hash)"+
+                    " VALUES('proof',?,1,0,0,'REVIEW',?,?,?,?,?)";
+            db.beginTransaction();
+            try{
+                for(int n=0;n<103;n++){
+                    String id="policy"+n;
+                    db.execSQL("INSERT INTO r27_policy VALUES(?,?,'start',1)",new Object[]{id,n==13?"LIVE":"BORN"});
+                    db.execSQL(stage,new Object[]{n,"old",2,id,id,"r1"});
+                    db.execSQL(stage,new Object[]{200+n,"latest",3,id,id,"r2"});
+                }
+                db.execSQL(sql);db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+            try(Cursor c=db.rawQuery("SELECT sum(state='LIVE' AND state_reason='start' AND updated_at=1),"+
+                    "sum(state='REVIEW' AND state_reason='latest' AND updated_at=3) FROM r27_policy",null)){
+                assertTrue(c.moveToFirst());assertEquals(1,c.getInt(0));assertEquals(102,c.getInt(1));
+            }
+        }
+    }
 }

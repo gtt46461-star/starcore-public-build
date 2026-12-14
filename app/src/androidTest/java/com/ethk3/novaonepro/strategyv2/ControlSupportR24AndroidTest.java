@@ -1,0 +1,142 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import java.util.*;
+import com.ethk3.novaonepro.*;
+import static com.ethk3.novaonepro.strategyv2.ChampionPairR24AndroidTest.map;
+import static com.ethk3.novaonepro.strategyv2.ChampionPairR24AndroidTest.execute;
+import static com.ethk3.novaonepro.strategyv2.CalibrationVersionR24AndroidTest.Original.ABI;
+import org.junit.runner.RunWith;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.LateSegmentR24AndroidTest.*;
+import static com.ethk3.novaonepro.strategyv2.RetainedSettlementR24AndroidTest.apply;
+import static com.ethk3.novaonepro.strategyv2.RetainedSettlementR24AndroidTest.value;
+import static com.ethk3.novaonepro.strategyv2.CalibrationVersionR24AndroidTest.Original.FIRST;
+
+@RunWith(AndroidJUnit4.class)
+public class ControlSupportR24AndroidTest {
+    @Test public void twoSameRoleRecordsAreAmbiguousEvenWithDifferentRegistrationTimes(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setupLive(db);
+            String old=add(db,32,1,0),next=add(db,64,2,0);
+            db.execSQL("UPDATE r27_live_shadow SET status='CONTROL_I00'");
+            db.execSQL("UPDATE r27_live_shadow SET promoted_at=promoted_at+1 WHERE policy_hash=?",new Object[]{next});
+            assertNull(LiveShadowsR27.controlId(db,"CONTROL_I00"));
+            assertEquals(2,value(db,"SELECT count(*) FROM r27_live_shadow"));
+        }
+    }
+    @Test public void settledRowsCannotBeUsedAsQualificationReceipts()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            setupLive(db);
+            String a=add(db,32,1,0),b=add(db,64,2,0);
+            for(int i=0;i<2;i++){
+                record(db,a,i,50,"boot");record(db,b,i,50,"boot");save(db,i);
+            }
+            for(var batch:LiveShadowsR27.settleOutcomeChunksR31(db,FIRST+1,new long[1],12))
+                apply(db,batch,true);
+            assertEquals(4,value(db,"SELECT count(*) FROM r27_live_frozen WHERE hit=1"));
+            assertEquals(0,value(db,"SELECT count(*) FROM r29_qual_receipt"));
+            assertTrue(Double.isNaN(LiveShadowsR27.paired(db,a,b)));
+        }
+    }
+
+    /** Deterministic planted signal for checking admission only. A genuine
+     * historical reader pays for all three traces against an isolated ledger. */
+    static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db)throws Exception{
+        return confirmed(db,System.currentTimeMillis()-2000);
+    }
+    static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open)throws Exception{
+        db.execSQL(HoldoutLedgerR27.CONFIRM_DDL);
+        CalibrationVersionR24AndroidTest.Original.schema(db);
+        List<ReplayDatasetR27.Row> rows=new ArrayList<>();
+        var rng=new StatsR27.SplitMix(419);
+        for(int i=-2520;i<0;i++){
+            int[] numbers=ReplayDatasetR27.randomPermutation(rng);
+            for(int j=1;j<10;j++)if(numbers[j]==1){numbers[j]=numbers[0];numbers[0]=1;break;}
+            var d=CalibrationVersionR24AndroidTest.Original.sample(i,numbers);
+            d.openTime=open+(i+1)*60_000L;d.fetchTime=d.openTime+10;
+            if(i==-1)RollingFixtureR24.save(db,d);
+            rows.add(new ReplayDatasetR27.Row(d.issue,FIRST+i,d.numbers,d.openTime,d.fetchTime,
+                    ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
+        }
+        var data=ReplayDatasetR27.of(rows);
+        SplitR27 split=SplitR27.of(data,null);assertTrue(split.holdoutAvailable);
+        var selection=ChampionPairR24AndroidTest.selection();
+        selection.put("datasetHash",data.datasetHash);selection.put("split",split.describe());
+        PairedEnrollmentR24.cuts(selection,data,split);
+        var uniform=new IdeaI00RandomBaselineR27().generate(new StatsR27.SplitMix(1501),null);
+        var random=map("kind","I00","seed",0L,"tau",1.0,"spec",uniform.fullJson(),"evaluationDatasetHash",data.datasetHash);
+        String shuffledData=ReplayEvaluatorR27.shuffledDataset(data,split.trainFrom,split.selectTo,33L).datasetHash;
+        assertNotEquals(shuffledData,data.datasetHash);
+        var nullSpec=new PolicySpecR27(PolicyAstR27.op("zscore",PolicyAstR27.leaf("freq",2,32)),2,
+                PolicySpecR27.Rule.ALWAYS,0,1,1,false,0,0,new PolicySpecR27.Meta("I01","GENERATE",List.of(),3,33,"shuffled search fixture"));
+        var shuffled=map("kind","NULL","tau",1.0,"seed",33L,"spec",nullSpec.fullJson(),"evaluationDatasetHash",shuffledData);
+        var t=FrozenConfirmationR30.Task.parse(JsonR27.write(map("dataset",data.datasetHash,"sourceCommit",BuildConfig.SOURCE_COMMIT_R26,
+                "generation",3,"block",split.holdoutBlock,"from",split.holdoutFrom,"to",split.holdoutTo,"frozenAt",open+200,
+                "champion",ChampionPairR24AndroidTest.arm(32),"i00",random,"nullRequired",true,"null",shuffled,
+                "selectionProcessR31",selection,"researchSemanticHash",FrozenConfirmationR30.currentSemantics())));
+        assertTrue(PairedEnrollmentR24.exactPacket(t,data));
+        assertTrue(ControlOriginR24.complete(t));
+        var frozen=new ResearchWriteQueueR27.Batch();
+        FrozenConfirmationStoreR30.freeze(frozen,t,data);
+        apply(db,frozen,true);
+        var original=FrozenConfirmationStoreR30.originalDataset(db,t);
+        var ledger=new HoldoutLedgerR27();
+        ledger.setConfirmPersistence(r->execute(db,"CONFIRM_READ",ConfirmReadStoreR30.reservation(r)));
+        try(var features=new FeatureCacheR27(original);var ctx=new EvalContextR27(features,split,null)){
+            var result=FrozenConfirmationR30.evaluate(t,ctx,ledger,
+                    FrozenConfirmationStoreR30.evidence(db,(op,b)->execute(db,op,b)));
+            assertTrue(String.valueOf(result.report.get("reason")),result.verified);
+            assertNotNull(result.report.get(ControlOriginR24.KEY));
+            var b=new ResearchWriteQueueR27.Batch();
+            FrozenConfirmationStoreR30.complete(b,t,result);
+            apply(db,b,true);
+        }
+        assertEquals(1,ledger.exposures(t.block));assertEquals(2,ledger.controlExposures(t.block));
+        assertNotNull(ControlOriginR24.read(db,t));
+        return t;
+    }
+    static void serve(SQLiteDatabase db)throws Exception{
+        RuntimeR27.serveRegistrationR24(db,32,null,s->ABI,(op,b)->execute(db,op,b));
+    }
+    @Test public void oneIndependentConfirmationRegistersBothIdentitiesBeforeTheCandidate()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            var t=confirmed(db);
+            var plan=new ControlRegistryR24.Plan(db,t,s->ABI);
+            assertTrue("control plan",plan.valid());
+            assertTrue("control source identity "+JsonR27.write(t.selectionProcessR31),
+                    plan.source.current(db,t,System.currentTimeMillis(),RuntimeR27.latestIssue(db),FIRST));
+            serve(db);serve(db);
+            assertEquals(ChampionPairR24AndroidTest.scalar(db,"SELECT registration_state||'/'||dependency_kind FROM r30_frozen_confirm"),1,seats(db));
+            assertEquals(2,value(db,"SELECT count(*) FROM r27_eprocess WHERE state='CONTROL_NOT_ELIGIBLE'"));
+            var scope=ControlRegistryR24.scope(db,t.champion.policyHash);
+            assertNotNull(scope);assertEquals(FIRST,scope.first);
+            assertEquals(t.key,scope.task);
+            assertEquals(t.i00.policyHash,scope.pair.random.policy);
+            assertEquals(t.nullPolicy.policyHash,scope.pair.shuffled.policy);
+            assertTrue(scope.pair.random.index<3&&scope.pair.shuffled.index<3);
+            assertEquals(3,ClosedSegmentR24.read(db,scope.id).globalIndex);
+            assertEquals(3,value(db,"SELECT count(*) FROM r27_eprocess WHERE n=0"));
+            assertEquals(0,value(db,"SELECT count(*) FROM r29_qual_receipt"));
+            assertEquals(0,value(db,"SELECT count(*) FROM r27_certificate"));
+            for(String sql:new String[]{"UPDATE r27_live_shadow SET semantic_abi='swap' WHERE status='CONTROL_NULL'",
+                    "UPDATE r27_live_shadow SET temperature=1.1 WHERE status='CONTROL_I00'",
+                    "UPDATE r27_live_shadow SET status='CONTROL_I00' WHERE status='CONTROL_NULL'",
+                    "UPDATE r30_confirm_read SET range_to=range_to-1 WHERE control=1",
+                    "UPDATE r30_confirm_trace SET trace_json='{}'",
+                    "UPDATE r30_frozen_confirm SET packet_json='{}'",
+                    "DELETE FROM r30_confirm_dataset"}){
+                db.beginTransaction();
+                try{db.execSQL(sql);assertNull(sql,ControlRegistryR24.scope(db,scope.id));}
+                finally{db.endTransaction();}
+                assertNotNull(ControlRegistryR24.scope(db,scope.id));
+            }
+            db.execSQL("UPDATE r27_live_shadow SET status='ARCHIVED' WHERE status='CONTROL_NULL'");
+            db.execSQL("INSERT INTO r27_live_shadow SELECT 'newer',spec_json,temperature,bias,global_index+100,'CONTROL_NULL',"+
+                    "reason,promoted_at+1,updated_at+1,through_ordinal,base_policy,semantic_abi FROM r27_live_shadow WHERE status='ARCHIVED'");
+            assertNull(ControlRegistryR24.scope(db,scope.id));
+        }
+    }
+}

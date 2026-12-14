@@ -111,6 +111,7 @@ public final class FrozenConfirmationR30 {
         h.put("championHoldout",ReplayScoreR27.of(SplitR27.HOLDOUT,ch,task.from,task.to).json());
         boolean vsPrev = task.previous == null, vsI00 = false, vsNull = !task.nullRequired;
         ReplayEvaluatorR27.Trace parentTraceR31=null;
+        String randomInput=null,shuffledInput=null;
         if (task.previous != null) {
             ReplayEvaluatorR27.Trace prev = read(task,task.previous,ctx,ledger,evidence);parentTraceR31=prev;
             double lcb = ReplayScoreR27.paired(ch,prev,task.from,task.to).lcb(StatsR27.Z95_ONE_SIDED);
@@ -118,15 +119,18 @@ public final class FrozenConfirmationR30 {
         }
         if (task.i00 != null) {
             ReplayEvaluatorR27.Trace random = read(task,task.i00,ctx,ledger,evidence);
+            randomInput=ControlOriginR24.trace(task,random);
             double lcb = ReplayScoreR27.paired(ch,random,task.from,task.to).lcb(StatsR27.Z95_ONE_SIDED);
             vsI00 = lcb > 0; h.put("pairedLcbVsI00",finite(lcb)); h.put("i00Holdout",ReplayScoreR27.of(SplitR27.HOLDOUT,random,task.from,task.to).json());
         }
         if (task.nullRequired && task.nullPolicy != null) {
             ReplayEvaluatorR27.Trace nil = read(task,task.nullPolicy,ctx,ledger,evidence);
+            shuffledInput=ControlOriginR24.trace(task,nil);
             double lcb = ReplayScoreR27.paired(ch,nil,task.from,task.to).lcb(StatsR27.Z95_ONE_SIDED);
             vsNull = lcb > 0; h.put("pairedLcbVsNull",finite(lcb)); h.put("nullHoldout",ReplayScoreR27.of(SplitR27.HOLDOUT,nil,task.from,task.to).json());
         }
         boolean verified = vsPrev && vsI00 && vsNull;
+        if(verified)ControlOriginR24.record(task,ctx,h,ch,randomInput,shuffledInput);
         h.put("verified",verified); h.put("status","COMPLETED");
         h.put("reason",verified ? "VERIFIED_IMPROVEMENT" : "UNVERIFIED:" + (vsPrev ? "" : "NOT_ABOVE_PREVIOUS;") + (vsI00 ? "" : "NOT_ABOVE_I00;") + (vsNull ? "" : "NOT_ABOVE_SHUFFLED_LABEL_CONTROL;"));
         h.put("pairedImprovementR31",ImprovementStoreR31.outerReceipt(task,ctx,ch,parentTraceR31));
@@ -137,6 +141,9 @@ public final class FrozenConfirmationR30 {
     private static ReplayEvaluatorR27.Trace read(Task task, Policy policy, EvalContextR27 ctx, HoldoutLedgerR27 ledger, Evidence evidence) {
         ReplayEvaluatorR27.Trace cached = evidence.load(task,policy);
         if (cached != null) {
+            if(policy.shuffled&&!ReplayEvaluatorR27.shuffledDataset(ctx.data,ctx.split.trainFrom,ctx.split.selectTo,
+                    policy.labelSeed).datasetHash.equals(policy.evaluationDatasetHash))
+                throw new IllegalStateException("R30_CONFIRM_INVALID_CACHED_EVIDENCE");
             if (!ledger.confirmed(policy.experimentId,policy.evaluationDatasetHash,task.block) || cached.position != policy.spec().position ||
                     Double.doubleToLongBits(cached.temperature) != Double.doubleToLongBits(policy.temperature) || cached.from > task.from || cached.to != task.to)
                 throw new IllegalStateException("R30_CONFIRM_INVALID_CACHED_EVIDENCE");

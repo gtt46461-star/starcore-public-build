@@ -50,6 +50,31 @@ public final class CertificateGateR27 {
         if (!ok) fail.add(name);
     }
 
+    // An input-consistency veto only. The V1 thresholds and decision owner do not change.
+    static String futurePrefixProblem(Map<String,Object> binding, Evidence evidence, long through,
+                                      long prefix, Map<String,Object> registered) {
+        if (binding == null || evidence == null || evidence.policyHash == null || registered == null
+                || !"BOUND".equals(binding.get("state")) || !evidence.policyHash.equals(binding.get("policyHash"))
+                || !(binding.get("calendar") instanceof Map) || !(binding.get("eprocess") instanceof Map))
+            return "WAIT_FUTURE_PREFIX_ORIGINALS";
+        Map<?,?> calendar=(Map<?,?>)binding.get("calendar"), observed=(Map<?,?>)binding.get("eprocess");
+        if (!"REGISTERED_BEFORE_FUTURE".equals(calendar.get("origin"))
+                || !(calendar.get("first_ordinal") instanceof Long)
+                || !(observed.get("n") instanceof Long) || !(observed.get("last_ordinal") instanceof Long)
+                || !(observed.get("acts") instanceof Long) || !(observed.get("hits") instanceof Long))
+            return "WAIT_FUTURE_PREFIX_FIELDS";
+        long first=(Long)calendar.get("first_ordinal"), n=(Long)observed.get("n");
+        if (first<0 || through<first || through==Long.MAX_VALUE || prefix!=through
+                || (Long)observed.get("last_ordinal")!=prefix || n!=through-first+1)
+            return "WAIT_FUTURE_CALENDAR_PREFIX";
+        if ((Long)observed.get("acts")!=evidence.acts || (Long)observed.get("hits")!=evidence.hits
+                || evidence.acts<0 || evidence.acts>n || evidence.hits<0 || evidence.hits>evidence.acts)
+            return "WAIT_FUTURE_PREFIX_COUNTS";
+        if (!JsonR27.write(futureSummary(n,evidence.acts,evidence.hits)).equals(JsonR27.write(registered)))
+            return "WAIT_FUTURE_PREFIX_SUMMARY";
+        return null;
+    }
+
     /** Counts come only from the original, independent, per-epoch qualification ledger. */
     static Map<String,Object> futureSummary(long opportunities,long acts,long hits){
         boolean valid=opportunities>0&&acts>=0&&acts<=opportunities&&hits>=0&&hits<=acts;

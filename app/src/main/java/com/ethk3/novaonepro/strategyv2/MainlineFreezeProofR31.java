@@ -127,6 +127,12 @@ public final class MainlineFreezeProofR31 {
         }
         Map<String,Object> qualification=map(g.get("qualificationBindingR31"));
         if(!choice.policyHash.equals(qualification.get("policyHash"))||!qualificationStillCommitted(db,qualification)||CertificateRevocationR30.blockedPolicy(db,"R27",choice.policyHash))return null;
+        if (!(g.get("registeredFutureR34") instanceof Map) || !(g.get("throughOrdinal") instanceof Long)
+                || !(g.get("qualificationPrefix") instanceof Long) || target<=0 || number(g,"throughOrdinal")!=target-1
+                || CertificateGateR27.futurePrefixProblem(qualification,evidence,number(g,"throughOrdinal"),
+                        number(g,"qualificationPrefix"),map(g.get("registeredFutureR34")))!=null) return null;
+        if(!PairedSupportR27.current(db,choice.policyHash,g.get(PairedSupportR27.KEY),
+                number(map(qualification.get("calendar")),"first_ordinal"),target-1,evidence))return null;
         Map<String,Object> observed=map(qualification.get("eprocess"));
         Map<String,Object> future=CertificateGateR27.futureSummary(number(observed,"n"),evidence.acts,evidence.hits);
         if(!Boolean.TRUE.equals(future.get("coveragePass"))||!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))

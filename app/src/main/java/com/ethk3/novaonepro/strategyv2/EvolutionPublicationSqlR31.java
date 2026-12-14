@@ -30,6 +30,17 @@ final class EvolutionPublicationSqlR31 {
         private final Set<String> checkedTriggers=new HashSet<>();
         private final boolean cursorRecoveryRows;
         boolean firstUpdate;long chunkedArguments;
+        private final boolean paddedLookup;
+        // Stand-alone retention adapters use a shorter point projection. Only
+        // the complete publication schema has four padded lookup columns.
+        private static boolean publicationLookup(SQLiteDatabase db){
+            String[] expected={"publication_id","kind","key0","key1","key2","key3","op_seq"};
+            int count=0;
+            try(Cursor c=db.rawQuery("PRAGMA index_info(r31_evolution_op_lookup)",null)){
+                while(c.moveToNext())if(count>=expected.length||!expected[count++].equals(c.getString(2)))return false;
+            }
+            return count==expected.length;
+        }
         Shape(SQLiteDatabase read,String sql){
             this(read,sql,Collections.emptyList());
         }
@@ -39,6 +50,7 @@ final class EvolutionPublicationSqlR31 {
             Matcher update=Pattern.compile("(?is)^UPDATE ([a-zA-Z0-9_]+) SET (.+?) WHERE (.+)$").matcher(sql);
             boolean isInsert=insert.matches();if(!isInsert&&!update.matches())throw unsupported(sql);
             table=isInsert?insert.group(2):update.group(1);identifier(table);
+            paddedLookup=!isInsert&&publicationLookup(read);
             try(Cursor c=read.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext()){schema.add(c.getString(1));if(c.getInt(5)>0)ordered.put(c.getInt(5),c.getString(1));}}
             pk.addAll(ordered.values());if(schema.isEmpty()||pk.isEmpty())throw unsupported("TABLE_OR_PRIMARY_KEY:"+table);primaryKeys=Collections.unmodifiableList(pk);
             try(Cursor c=read.rawQuery("PRAGMA foreign_key_list("+table+")",null)){while(c.moveToNext())foreignTables.add(c.getString(2));}
@@ -161,8 +173,15 @@ final class EvolutionPublicationSqlR31 {
             // Every update accepted by Shape binds its complete owner key. Limit the
             // candidate rows before evaluating correlated predicates. The EXISTS and
             // ordered select still enforce the full composite key, old state and winner.
+            if(paddedLookup)selected=selected.replace("r31_evolution_op WHERE",
+                    "r31_evolution_op INDEXED BY r31_evolution_op_lookup WHERE");
             String candidates=table+"."+primaryKeys.get(0)+" IN (SELECT key0 FROM "+selected+")";
-            int[] index={whereArgument};String predicate=expansion(where,index);for(int i=0;i<primaryKeys.size();i++)selected+=" AND key"+i+"="+table+"."+primaryKeys.get(i);List<String> sets=new ArrayList<>();index[0]=0;
+            int[] index={whereArgument};String predicate=expansion(where,index);for(int i=0;i<primaryKeys.size();i++)selected+=" AND key"+i+"="+table+"."+primaryKeys.get(i);
+            // lookup() writes NULL to unused keys. Fixing every key lets SQLite
+            // read one winning sequence in index order instead of repeatedly
+            // scanning the manifest backwards for each column of every policy.
+            if(paddedLookup)for(int i=primaryKeys.size();i<4;i++)selected+=" AND key"+i+" IS NULL";
+            List<String> sets=new ArrayList<>();index[0]=0;
             for(String assignment:assignments){String[] pair=assignment.split("=",2);String expression=expansion(pair[1].trim(),index);sets.add(pair[0].trim()+"=(SELECT "+expression+" FROM "+selected+" AND ("+predicate+") ORDER BY op_seq "+(firstUpdate?"ASC":"DESC")+" LIMIT 1)");}
             return "UPDATE "+table+" SET "+String.join(",",sets)+" WHERE "+candidates+" AND EXISTS(SELECT 1 FROM "+selected+" AND ("+predicate+"))";
         }

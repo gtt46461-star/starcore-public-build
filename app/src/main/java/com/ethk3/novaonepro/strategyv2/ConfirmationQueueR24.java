@@ -27,6 +27,7 @@ final class ConfirmationQueueR24 {
         RegistrationProofR24.ensure(db);
         LateSegmentR24.ensure(db);
         SuccessorR24.ensure(db);
+        ControlRegistryR24.ensure(db);
     }
 
     static String dependency(ModelSurfaceProviderR30.FrozenModelRef model) {
@@ -53,6 +54,13 @@ final class ConfirmationQueueR24 {
     static ResearchWriteQueueR27.Batch block(String key,String packet,String state){
         return new ResearchWriteQueueR27.Batch().add("UPDATE "+TABLE+" SET registration_state=?"
                 +" WHERE task_key=? AND packet_json=? AND "+PENDING,state,key,packet);
+    }
+
+    static ResearchWriteQueueR27.Batch waitControl(FrozenConfirmationR30.Task task,long at){
+        return new ResearchWriteQueueR27.Batch().add("UPDATE "+TABLE+
+                " SET dependency_kind='AWAIT_CONTROL_ORIGINALS',registration_after=?,"+
+                "first_wait_at=CASE WHEN first_wait_at=0 THEN ? ELSE first_wait_at END,waiting_packet_hash=? "+
+                "WHERE task_key=? AND packet_json=? AND "+PENDING,at+RETRY_MS,at,StatsR27.sha256(task.json()),task.key,task.json());
     }
 
     static ResearchWriteQueueR27.Batch defer(FrozenConfirmationR30.Task task,String dependency,long now) {

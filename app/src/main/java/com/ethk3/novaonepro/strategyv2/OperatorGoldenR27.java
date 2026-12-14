@@ -25,6 +25,8 @@ public final class OperatorGoldenR27 {
         out.put("ema", hash(PolicyAstR27.op("ema", 0.3, f), golden, tp));
         out.put("mix", hash(PolicyAstR27.op("mix", 0.25, f, g), golden, tp));
         out.put("if", hash(PolicyAstR27.op("if", f, g, f, g), golden, tp));
+        out.put("adapt",hash(PolicyAstR27.op("adapt",f,PolicyAstR27.constant(1),
+                PolicyAstR27.constant(.02),PolicyAstR27.constant(.01)),golden,tp));
         // Readout, selectors and updater through the evaluator on a fixed program.
         for (PolicySpecR27.Rule r : PolicySpecR27.Rule.values()) {
             PolicySpecR27 s = new PolicySpecR27(PolicyAstR27.op("zscore", f), tp, r, 0.02, 0.2, 1.0, false, 0.01, 0.01, null);
@@ -38,6 +40,9 @@ public final class OperatorGoldenR27 {
     }
 
     static PolicyAstR27.Node sample(String kind) {
+        // Use a legal source distinct from the fingerprint target (3).
+        // A missing position used to reach the learner as position zero.
+        if(PermutationLearnerR24.supports(kind))return PolicyAstR27.leaf(kind,2);
         switch (kind) {
             case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": return PolicyAstR27.leaf(kind, 2, 32);
             case "fdecay": return PolicyAstR27.leaf(kind, 2, 32);

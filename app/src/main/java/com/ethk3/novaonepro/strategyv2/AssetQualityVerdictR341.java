@@ -11,12 +11,29 @@ public final class AssetQualityVerdictR341 {
     static Map<String,Object> evaluate(CertificateGateR27.Verdict v1,GateV2R29.Evidence evidence,
             SequentialQualificationR27.State sequence,boolean prefixConflict,boolean issuanceEligible){
         Map<String,Object> value=new LinkedHashMap<>(),checks=new LinkedHashMap<>();
-        boolean calendarKnown=evidence.registeredOrdinal>=0&&evidence.registrationOrigin!=null;
+        boolean calendarKnown=evidence.registeredOrdinal>=0&&"REGISTERED_BEFORE_FUTURE".equals(evidence.registrationOrigin)
+                &&evidence.latestOrdinal>=evidence.registeredOrdinal&&evidence.latestOrdinal<Long.MAX_VALUE
+                &&evidence.opportunities==evidence.latestOrdinal-evidence.registeredOrdinal+1;
         boolean supportAligned=sequence.acts==evidence.settledActs&&sequence.hits==evidence.hits
                 &&evidence.p.length==evidence.settledActs&&evidence.y.length==evidence.settledActs;
         boolean complete=calendarKnown&&!prefixConflict&&evidence.opportunities>0
                 &&evidence.frozen==evidence.opportunities&&evidence.missingFrozen==0&&evidence.lateFrozen==0
-                &&evidence.pendingActs==0&&sequence.n==evidence.opportunities&&supportAligned;
+                &&evidence.pendingActs==0&&sequence.n==evidence.opportunities&&supportAligned
+                &&sequence.lastOrdinal==evidence.latestOrdinal&&evidence.qualificationPrefix==sequence.lastOrdinal
+                &&evidence.actDecisions==evidence.settledActs&&evidence.settledActs<=evidence.opportunities
+                &&sequence.policyHash!=null&&sequence.policyHash.equals(evidence.policyHash)
+                &&evidence.hits>=0&&evidence.hits<=evidence.settledActs&&evidence.actOrdinal.length==evidence.settledActs;
+        long checkedHits=0, prior=-1;
+        if (complete) {
+            for (int i=0;i<evidence.actOrdinal.length;i++) {
+                long ordinal=evidence.actOrdinal[i];
+                if(ordinal<=prior||ordinal<evidence.registeredOrdinal||ordinal>evidence.latestOrdinal
+                        ||(evidence.y[i]!=0&&evidence.y[i]!=1)){complete=false;break;}
+                prior=ordinal;
+                checkedHits+=evidence.y[i];
+            }
+            complete=complete&&checkedHits==evidence.hits;
+        }
         Map<String,Object> future=CertificateGateR27.futureSummary(evidence.opportunities,evidence.settledActs,evidence.hits);
         value.put("version",VERSION);value.put("experiment",sequence.policyHash);value.put("originalPrefixSha256",evidence.inputHash);
         value.put("registrationOrigin",evidence.registrationOrigin);value.put("registeredFirst",calendarKnown?evidence.registeredOrdinal:null);
@@ -28,7 +45,7 @@ public final class AssetQualityVerdictR341 {
         value.put("modelConfidenceQualityTarget",.37);
         value.put("iidStreakGateSensitivity",CertificateGateR27.streakGateSensitivityR31(250,new double[]{.34,.37,.40}));
         value.put("checks",checks);
-        checks.put("Q01",measurement(evidence.settledActs<CertificateGateR27.MIN_ACTS||!supportAligned?"INSUFFICIENT"
+        checks.put("Q01",measurement(!complete||evidence.settledActs<CertificateGateR27.MIN_ACTS?"INSUFFICIENT"
             :evidence.hits/(double)evidence.settledActs>=CertificateGateR27.MIN_HR?"PASS":"FAIL",future.get("hitRate"),"SETTLED_INDEPENDENT_ACT"));
         checks.put("Q02",measurement("UNKNOWN",null,"DEPLOYED_REAL_ACT_REQUIRES_SEPARATE_ORIGINAL_LEDGER"));
         checks.put("Q03",measurement(!complete?"INSUFFICIENT":state(v1,"sequentialTest"),sequence.logUp,"ORIGINAL_E_PROCESS_AND_PERMANENT_ALPHA"));
@@ -45,7 +62,7 @@ public final class AssetQualityVerdictR341 {
         boolean calibrationComplete=valid>0&&valid==evidence.settledActs&&evidence.settledActs==evidence.p.length;
         calibrationResult.put("brier",calibrationComplete?forecastBrier/valid:null);
         calibrationResult.put("bss",calibrationComplete&&referenceBrier>0?1-forecastBrier/referenceBrier:null);
-        checks.put("Q05",measurement(calibration.status,calibrationResult,"ACT_EVENT_SPECIFIC_FROZEN_PREDICTIONS"));
+        checks.put("Q05",measurement(complete||"INVALID_INPUT".equals(calibration.status)?calibration.status:"INSUFFICIENT",calibrationResult,"ACT_EVENT_SPECIFIC_FROZEN_PREDICTIONS"));
         checks.put("Q06",measurement("UNKNOWN",null,"INDEPENDENT_PARENT_CHILD_ATTESTATION_REQUIRED"));
         checks.put("Q07",measurement("RECORDED_UNVALIDATED",issuanceEligible,"READ_ACTUAL_CERTIFICATE_STATUS_FROM_THE_AUTHORITY_TABLE"));
         checks.put("Q08",measurement("SEPARATE_PROTOCOL",null,"REGISTERED_FULL_FACTORY_SYNTHETIC_VERIFICATION"));

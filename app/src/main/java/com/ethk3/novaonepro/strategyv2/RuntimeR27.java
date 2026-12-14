@@ -805,25 +805,37 @@ public final class RuntimeR27 implements AutoCloseable {
                 continue;
             }
             PolicySpecR27 spec=task.champion.spec();
-            if(spec.ast.modelPositions!=0&&model==null){
+            if(ControlRegistryR24.needsModel(task)&&model==null){
                 writer.commit("CONFIRM_DEPENDENCY_WAIT",ConfirmationQueueR24.defer(task,"",System.currentTimeMillis()));
                 continue;
             }
             String abi=semantic.apply(spec);
             if(abi==null||abi.isEmpty())return;
+            ControlRegistryR24.Plan controls=ControlOriginR24.requested(task)?
+                    new ControlRegistryR24.Plan(ro,task,semantic):null;
+            if(controls!=null&&!controls.valid()){
+                writer.commit("CONFIRM_REGISTRATION_SOURCE_CHANGED",
+                        ConfirmationQueueR24.block(task.key,task.json(),"BLOCKED_CONTROL_SOURCE_UNPROVEN"));
+                continue;
+            }
             try{
-                writer.commit("CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,abi,cap,model));
+                writer.commit("CONFIRMED_FUTURE_REGISTRATION",FrozenConfirmationStoreR30.register(task,abi,cap,model,controls));
                 // A terminal decline frees the head in this same bounded pass.
                 // An actual new enrollment is the only event that consumes a slot.
                 try(Cursor done=ro.rawQuery("SELECT registration_state FROM r30_frozen_confirm WHERE task_key=?",new String[]{task.key})){
                     if(!done.moveToFirst()||"REGISTERED".equals(done.getString(0))||"PENDING".equals(done.getString(0)))return;
                 }
             }catch(IllegalStateException failure){
-                boolean waitForModel=false;
+                boolean waitForModel=false,waitForControl=false;
                 for(Throwable t=failure;t!=null&&t.getCause()!=t;t=t.getCause()){
                     String reason=String.valueOf(t.getMessage());
                     if(reason.contains("R30_CONFIRM_WAIT_SLOT")||reason.contains("R24_CONFIRM_WAIT_CLOCK"))return;
                     if(reason.contains("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION"))waitForModel=true;
+                    if(reason.contains("R24_CONFIRM_WAIT_CONTROL_ORIGINALS"))waitForControl=true;
+                }
+                if(waitForControl){
+                    writer.commit("CONFIRM_DEPENDENCY_WAIT",ConfirmationQueueR24.waitControl(task,System.currentTimeMillis()));
+                    continue;
                 }
                 if(!waitForModel)throw failure;
                 writer.commit("CONFIRM_DEPENDENCY_WAIT",
@@ -907,7 +919,11 @@ public final class RuntimeR27 implements AutoCloseable {
 
     Map<String, Double> leafWeights() { synchronized (atomStates) { return AtomScoreR27.leafWeights(new HashMap<>(atomStates)); } }
 
-    String semanticAbi(PolicySpecR27 s) { Map<String, String> abi = operatorAbi; return abi == null ? "" : SemanticAbiR27.policyAbi(s, abi); }
+    String semanticAbi(PolicySpecR27 s) {
+        Map<String,String> abi=operatorAbi;
+        if(abi==null||!abi.keySet().containsAll(SemanticAbiR27.operators(s)))return "";
+        return SemanticAbiR27.policyAbi(s,abi);
+    }
 
     // ------------------------------------------------------------------ r27-live (R27-008/032/040/041/042)
     final class LiveTask implements ResearchPoolR27.Task {

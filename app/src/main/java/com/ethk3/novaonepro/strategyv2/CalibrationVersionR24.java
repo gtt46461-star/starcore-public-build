@@ -17,6 +17,7 @@ final class CalibrationVersionR24 {
             "a,b,ece,ece_by_stratum,state,reason";
     static void ensure(SQLiteDatabase db){
         witness(db);
+        PairedFenceR24.ensure(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+VERSION+"(experiment_id TEXT NOT NULL,input_hash TEXT NOT NULL,"+
                 "output_hash TEXT NOT NULL,projection_hash TEXT NOT NULL,quality_hash TEXT NOT NULL,originals TEXT NOT NULL,"+
                 "published_at INTEGER NOT NULL,PRIMARY KEY(experiment_id,input_hash))");

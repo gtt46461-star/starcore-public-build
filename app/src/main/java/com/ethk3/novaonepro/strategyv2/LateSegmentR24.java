@@ -25,7 +25,7 @@ final class LateSegmentR24 {
         db.execSQL("CREATE INDEX IF NOT EXISTS r29_shadow_index_r24 ON r27_live_shadow(global_index)");
     }
     static boolean closed(String status){
-        return SEALED.equals(status)||QualificationGapRepairR30R1.SEALED.equals(status);
+        return SEALED.equals(status)||QualificationGapRepairR30R1.SEALED.equals(status)||PairedClosureR24.END.equals(status);
     }
     private static final String DUE=" FROM r29_qual_cursor c JOIN r27_live_shadow s ON s.policy_hash=c.experiment_id "+
             "WHERE c.blocked_reason IN ('FROZEN_LATE','PREDRAW_INPUT_UNVERIFIED') AND s.status IN "+LiveShadowsR27.LIVE_STATES;

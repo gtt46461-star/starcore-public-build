@@ -140,9 +140,9 @@ final class FreezeReturnR24 {
             return hash("R24_FUTURE_LABEL_1",fact.freezeHash,issue,stamp,input,opened,seen,fetched,actual,hit,settled,reason);
         }
         boolean valid(Fact fact){
-            return "VALID".equals(reason)&&issue.equals(fact.f.issue)&&stamp.equals(fact.proof)&&actual>0&&actual<=10
+            return "VALID".equals(reason)&&issue!=null&&issue.equals(fact.f.issue)&&stamp!=null&&stamp.equals(fact.proof)&&actual>0&&actual<=10
                     &&hit==fact.hit(actual)&&fact.f.hit==hit&&settled==fact.f.settled
-                    &&fact.review(opened,seen,fetched,settled)==null&&seal.equals(digest(fact));
+                    &&fact.review(opened,seen,fetched,settled)==null&&seal!=null&&seal.equals(digest(fact));
         }
         void append(ResearchWriteQueueR27.Batch batch,Fact fact){
             batch.add("INSERT INTO "+RESULT+" VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",

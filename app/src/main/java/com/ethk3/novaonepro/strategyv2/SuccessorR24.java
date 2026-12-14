@@ -26,6 +26,12 @@ final class SuccessorR24 {
         id=c.getString(0);status=c.getString(1);at=c.getLong(2);spec=c.getString(3);
         temperature=c.getDouble(4);abi=c.getString(5);base=c.getString(6);index=c.getLong(7);
     }
+    static SuccessorR24 byId(SQLiteDatabase db,String id){
+        try(Cursor c=db.rawQuery("SELECT policy_hash,status,updated_at,spec_json,temperature,semantic_abi,"+
+                "base_policy,global_index FROM r27_live_shadow WHERE policy_hash=?",new String[]{id})){
+            return c.moveToFirst()?new SuccessorR24(c):null;
+        }
+    }
     static SuccessorR24 previous(SQLiteDatabase db,String base,long before){
         try(Cursor c=db.rawQuery("SELECT s.policy_hash,s.status,s.updated_at,s.spec_json,s.temperature,"+
                 "s.semantic_abi,s.base_policy,s.global_index FROM r27_live_shadow s LEFT JOIN r27_eprocess e "+
@@ -45,7 +51,7 @@ final class SuccessorR24 {
     }
     /** R30 seal has no new-style proof. Verify its own archive exhaustion
      * record and the unchanged blocked prefix before accepting it once. */
-    private String legacy(SQLiteDatabase db,ClosedSegmentR24 s){
+    String legacy(SQLiteDatabase db,ClosedSegmentR24 s){
         long missing=s.first+s.n;
         try(Cursor c=db.rawQuery("SELECT 1 FROM r29_qual_cursor c WHERE c.experiment_id=? AND c.blocked_reason=? "+
                 "AND c.blocked_ordinal=? AND c.consumed_total=? AND c.updated_at<=? AND NOT EXISTS "+
@@ -77,6 +83,7 @@ final class SuccessorR24 {
             if(c.moveToFirst()&&(c.isNull(0)||t.block<=c.getLong(0)))return null;
         }
         if(LateSegmentR24.SEALED.equals(status))return LateSegmentR24.verified(db,s,base,at);
+        if(PairedClosureR24.END.equals(status))return PairedClosureR24.verified(db,s,base,at);
         return legacy(db,s);
     }
     static SuccessorR24 verify(SQLiteDatabase db,FrozenConfirmationR30.Task t,String abi,String experiment,long global,

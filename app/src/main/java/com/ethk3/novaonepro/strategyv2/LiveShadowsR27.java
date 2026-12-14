@@ -148,7 +148,10 @@ public final class LiveShadowsR27 {
     /** R29-035: contiguous qualification consumption after settlement (single owner of e-process updates). */
     static long qualify(RuntimeR27 rt, final ResearchPoolR27.Worker w, long latestOrd) throws Exception {
         QualificationInboxR29.Pass p=QualificationInboxR29.consume(w.ro,(op,batch)->{RuntimeR27.submit(w,op,batch,false,QualificationInboxR29.preparedInputR31(batch));return true;},LIVE_STATES,latestOrd);
-        return p.consumed + p.rebuilt;
+        long pages=PairedSupportR27.advance(w.ro,(op,b)->{
+            RuntimeR27.submit(w,op,b,false,QualificationInboxR29.preparedInputR31(b));return true;
+        },latestOrd);
+        return p.consumed+p.rebuilt+pages;
     }
 
     // ---------------------------------------------------------------- R30-B03-01 PIT violations
@@ -221,7 +224,8 @@ public final class LiveShadowsR27 {
                 if(s.spec.ast.modelPositions!=0){
                     if(historical==null)historical=ModelSurfaceStoreR30.archived(w.ro,cache.data);
                     RuntimeR27.AtomPublicationR30 atom=rt.atomPublicationR30;
-                    boolean fixed=pair||opportunity&&!"CONTROL_I00".equals(s.status)&&!"CONTROL_NULL".equals(s.status);
+                    boolean controlled="CONTROL_I00".equals(s.status)||"CONTROL_NULL".equals(s.status);
+                    boolean fixed=pair||opportunity&&(!controlled||ControlRegistryR24.registered(w.ro,s.id));
                     ModelSurfaceProviderR30.FrozenModelRef ref;
                     try{ref=fixed?FutureModelRegistrationR34.read(w.ro,s.id):atom==null?null:atom.model;}
                     catch(ModelSurfaceProviderR30.Blocked invalid){
@@ -356,7 +360,7 @@ public final class LiveShadowsR27 {
         List<CertificateGateR27.Evidence> active = new ArrayList<>(); List<Object[]> nearest = new ArrayList<>();
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
         RuntimeCoordinatorR26.Claim certifierR31=RuntimeCoordinatorR26.currentClaimR30();final long selectionFenceR31=certifierR31==null?0:certifierR31.fence;
-        String i00 = controlId(w.ro, "CONTROL_I00"), nul = controlId(w.ro, "CONTROL_NULL");
+        Map<String,String> executableByExperiment=new LinkedHashMap<>();
         String deployed = null;
         try (Cursor c = w.ro.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id='mainline' AND key='choice'", null)) {
             if (c.moveToFirst()) { Object ch = ((Map<?, ?>) JsonR27.parse(c.getString(0))).get("choice"); deployed = ch instanceof String ? (String) ch : null; }
@@ -367,8 +371,16 @@ public final class LiveShadowsR27 {
             final Map<String,Object> calibrationBinding=MainlineFreezeProofR31.calibrationBinding(w.ro,s.id);
             CertificateGateR27.Evidence e = new CertificateGateR27.Evidence(); e.policyHash = s.id; e.sequentialState = st.state; e.acts = st.acts; e.hits = st.hits; e.logE = st.logUp;
             e.abiEquivalent = s.semanticAbi!=null&&!s.semanticAbi.isEmpty()&&s.semanticAbi.equals(rt.semanticAbi(s.spec)); e.ece = "BOUND".equals(calibrationBinding.get("state"))?((Number)calibrationBinding.get("ece")).doubleValue():ece(w.ro,s.id); e.calibrationQuality = CertificateGateR27.calibrationQuality(e.ece);
-            double[] blocks = blocks(w.ro, s.id); e.worstBlock = blocks[0]; e.maxLosingStreak = (int) blocks[1];
-            e.pairedLcbVsI00 = paired(w.ro, s.id, i00); e.pairedLcbVsNull = paired(w.ro, s.id, nul);
+            var support=PairedSupportR27.read(w.ro,s.id,latestOrd);
+            if(support.scope!=null){
+                var controls=support.scope.pair;
+                e.abiEquivalent&=controls.random.abi.equals(rt.semanticAbi(controls.random.spec))
+                        &&controls.shuffled.abi.equals(rt.semanticAbi(controls.shuffled.spec));
+            }
+            double[] blocks=support.blocks();
+            e.worstBlock=blocks[0];e.maxLosingStreak=(int)blocks[1];
+            e.pairedLcbVsI00=support.lcb(support.scope==null?null:support.scope.pair.random.id);
+            e.pairedLcbVsNull=support.lcb(support.scope==null?null:support.scope.pair.shuffled.id);
             CertificateGateR27.Verdict v = CertificateGateR27.evaluate(e);
             GateV2R29.Evidence v2=GateV2R29.evidence(w.ro,s.id,latestOrd);
             v2.pairedLcbVsI00=e.pairedLcbVsI00;v2.pairedLcbVsNull=e.pairedLcbVsNull;v2.deployed=s.id.equals(deployed);
@@ -377,6 +389,9 @@ public final class LiveShadowsR27 {
             Map<String,Object> future=CertificateGateR27.futureSummary(v2.opportunities,st.acts,st.hits);
             if(!Boolean.TRUE.equals(future.get("coveragePass"))){issued=false;failing.add("FUTURE_COVERAGE_BELOW_15_PERCENT");}
             if(!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))){issued=false;failing.add("FUTURE_PAYOFF_NOT_POSITIVE");}
+            String prefixProblem=CertificateGateR27.futurePrefixProblem(qualificationBinding,e,latestOrd,st.lastOrdinal,future);
+            if(prefixProblem!=null){issued=false;failing.add(prefixProblem);}
+            if(support.reason!=null){issued=false;failing.add("WAIT_PAIRED_ORIGINALS_"+support.reason);}
             RuntimeR27.AtomPublicationR30 modelPublication=rt.atomPublicationR30;
             final Map<String,Object> modelBinding=MainlineModelBindingR31.capture(w.ro,s.id,s.spec,s.tau,s.semanticAbi,modelPublication==null?null:modelPublication.model);
             if(!"BOUND".equals(modelBinding.get("state"))){issued=false;failing.add("MODEL_PUBLICATION_RECEIPT_REQUIRED");}
@@ -387,6 +402,11 @@ public final class LiveShadowsR27 {
             if(prefixBlocked){issued=false;failing.add("QUALIFICATION_GAP_OR_CONFLICT");}
             if(!"BOUND".equals(qualificationBinding.get("state"))){issued=false;failing.add("QUALIFICATION_ORIGINALS_BINDING_REQUIRED");}
             Map<String, Object> g = new LinkedHashMap<>(v.gates); g.put("gateVersion",CertificateGateR27.GATE_VERSION); g.put("failing", new ArrayList<Object>(failing));
+            if(support.record!=null)g.put(PairedSupportR27.KEY,support.record);
+            if(issued){
+                executableByExperiment.put(s.id,s.spec.policyHash());
+                b.guardBefore(db->PairedSupportR27.current(db,s.id,support.record,v2.registeredOrdinal,latestOrd,e)?0:-1);
+            }
             g.put("modelStateBindingR31",modelBinding);g.put("registeredFutureR34",future);
             g.put("gateEvidenceR31",MainlineFreezeProofR31.gateEvidence(e));g.put("calibrationBindingR31",calibrationBinding);
             g.put("qualificationBindingR31",qualificationBinding);
@@ -421,6 +441,10 @@ public final class LiveShadowsR27 {
                 if(c.moveToFirst()&&!CertificateRevocationR30.blockedPolicy(db,"R27",e.policyHash))committed.add(e);
             }
             String actual=CertificateGateR27.choose(committed);Map<String,Object> saved=new LinkedHashMap<>(m);saved.put("qualified",(long)committed.size());saved.put("choice",actual==null?"PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE":actual);saved.put("at",committedAt);
+            java.util.Set<String> distinct=new java.util.HashSet<>();
+            for(CertificateGateR27.Evidence e:committed)distinct.add(executableByExperiment.get(e.policyHash));
+            saved.put("distinctExecutablePolicyTexts",distinct.contains(null)?null:Long.valueOf(distinct.size()));
+            saved.put("qualifiedScope","COMMITTED_ACTIVE_V1_EXPERIMENTS_NOT_FAMILIES_OR_REAL");
             db.execSQL("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('mainline','choice',?,?)",new Object[]{JsonR27.write(saved),committedAt});
             // R31-B10-C01: the same transaction is the only writer of the typed authority; a failure rolls both back.
             if(MainlineChoiceStoreR31.ready(db)){
@@ -442,33 +466,22 @@ public final class LiveShadowsR27 {
         return 0; // bookkeeping only; progress is reported by settle/freeze
     }
 
-    static String controlId(SQLiteDatabase db, String status) { try (Cursor c = db.rawQuery("SELECT policy_hash FROM r27_live_shadow WHERE status=? ORDER BY promoted_at DESC LIMIT 1", new String[] {status})) { return c.moveToFirst() ? c.getString(0) : null; } }
+    static String controlId(SQLiteDatabase db,String status){return ControlRegistryR24.single(db,status);}
 
     static double ece(SQLiteDatabase db, String id) { try (Cursor c = db.rawQuery("SELECT ece FROM r27_calibration WHERE policy_hash=? AND state='FITTED'", new String[] {id})) { return c.moveToFirst() && !c.isNull(0) ? c.getDouble(0) : Double.NaN; } }
 
     /** {worst 720-ordinal block hit rate (blocks with ≥ 20 acts), longest losing streak in the latest 720 ordinals}. */
     static double[] blocks(SQLiteDatabase db, String id) {
-        Map<Long, int[]> bl = new LinkedHashMap<>(); List<long[]> acts = new ArrayList<>();
-        try (Cursor c = db.rawQuery("SELECT target_ordinal,hit FROM r27_live_frozen f WHERE policy_hash=? AND status='FROZEN' AND act=1 AND hit>=0 AND "+FreezeReturnR24.proven("f")+" ORDER BY target_ordinal", new String[] {id})) {
-            while (c.moveToNext()) { long o = c.getLong(0); int h = c.getInt(1); int[] a = bl.computeIfAbsent(Math.floorDiv(o, 720L), k -> new int[2]); a[0]++; a[1] += h; acts.add(new long[] {o, h}); }
-        }
-        double worst = Double.NaN; for (int[] a : bl.values()) if (a[0] >= 20) worst = Double.isNaN(worst) ? a[1] / (double) a[0] : Math.min(worst, a[1] / (double) a[0]);
-        long last = acts.isEmpty() ? 0 : acts.get(acts.size() - 1)[0]; int streak = 0, max = 0;
-        for (long[] r : acts) { if (last - r[0] >= 720) continue; if (r[1] == 0) { streak++; max = Math.max(max, streak); } else streak = 0; }
-        return new double[] {worst, max};
+        String head=RuntimeR27.latestIssue(db);
+        return head==null?new double[]{Double.NaN,-1}:PairedSupportR27.read(db,id,
+                com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(head)).blocks();
     }
 
-    /** One-sided 95% lower bound of mean(u_a − u_b) over target ordinals both have settled (FUTURE only). */
-    static double paired(SQLiteDatabase db, String a, String b) {
-        if (b == null) return Double.NaN;
-        StatsR27.Moments m = new StatsR27.Moments();
-        try (Cursor c = db.rawQuery("SELECT x.act,x.hit,x.status,y.act,y.hit,y.status FROM r27_live_frozen x JOIN r27_live_frozen y ON y.target_ordinal=x.target_ordinal AND y.policy_hash=? WHERE x.policy_hash=? AND x.target_issue=y.target_issue AND x.hit>=0 AND y.hit>=0 AND "+FreezeReturnR24.proven("x")+" AND "+FreezeReturnR24.proven("y"), new String[] {b, a})) {
-            while (c.moveToNext()) {
-                double ua = "FROZEN".equals(c.getString(2)) && c.getInt(0) == 1 ? c.getInt(1) - StatsR27.BASE : 0, ub = "FROZEN".equals(c.getString(5)) && c.getInt(3) == 1 ? c.getInt(4) - StatsR27.BASE : 0;
-                m.add(ua - ub);
-            }
-        }
-        return m.n < 2 ? Double.NaN : m.lcb(StatsR27.Z95_ONE_SIDED);
+    /** Diagnostic reader of the same closed and bound comparison as V1. */
+    static double paired(SQLiteDatabase db,String a,String b){
+        String head=RuntimeR27.latestIssue(db);
+        if(head==null||b==null)return Double.NaN;
+        return PairedSupportR27.read(db,a,com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(head)).lcb(b);
     }
 
     // ---------------------------------------------------------------- semantic ABI for shadows (R27-011)
