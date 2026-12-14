@@ -51,4 +51,54 @@ public class SnapshotChunkR24AndroidTest {
             catch(IllegalStateException e){assertTrue(e.getMessage().contains("SNAPSHOT_CORRUPT"));}
         }
     }
+
+    @Test public void finalWriterRevalidatesAllTablesAndTriggersEvenInAnOpenTransaction(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            assertFalse(exactSchemaR24(db));
+            db.beginTransaction();
+            try{ensureSchemaR31(db);db.setTransactionSuccessful();}finally{db.endTransaction();}
+            assertTrue(exactSchemaR24(db));
+            for(String[] object:schemaObjectsR31()){
+                if("index".equals(object[0]))continue;
+                db.beginTransaction();
+                try{
+                    requireSchemaR31(db);
+                    db.execSQL("DROP "+object[0]+" "+object[1]);
+                    if("trigger".equals(object[0]))db.execSQL("CREATE TRIGGER "+object[1]+
+                            " AFTER DELETE ON r31_evolution_publication BEGIN SELECT 1; END");
+                    assertFalse(object[1],exactSchemaR24(db));
+                    try{requireSchemaR31(db);fail("unverified "+object[1]);}
+                    catch(RuntimeException changed){
+                        assertTrue(changed.toString(),changed.toString().contains("SCHEMA")
+                                ||changed.toString().contains("IMMUTABILITY_TRIGGER_MISMATCH"));
+                    }
+                }finally{db.endTransaction();}
+                assertTrue(object[1],exactSchemaR24(db));
+            }
+            db.execSQL("ALTER TABLE r31_evolution_value ADD COLUMN legacy INTEGER DEFAULT 0");
+            assertFalse(exactSchemaR24(db));
+            requireSchemaR31(db); // preserved compatible migrated layout
+        }
+    }
+    @Test public void sameTriggerNameNewBodyDoesNotReuseTheCheckedDefinition(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r27_policy(policy_hash TEXT PRIMARY KEY,spec_json TEXT,state TEXT)");
+            db.execSQL("CREATE TABLE mirror(value TEXT)");
+            db.execSQL("CREATE TRIGGER a AFTER DELETE ON r27_policy BEGIN INSERT INTO mirror VALUES(OLD.state); END");
+            var b=new ResearchWriteQueueR27.Batch();
+            b.add("UPDATE r27_policy SET state=? WHERE policy_hash=?","BORN","p");
+            var plan=new EvolutionPublicationSqlR31.Plan(db,b.ops);
+            db.beginTransaction();
+            try{
+                plan.requireCurrentTriggers(db);
+                db.execSQL("DROP TRIGGER a");
+                db.execSQL("CREATE TRIGGER a AFTER UPDATE ON r27_policy BEGIN INSERT INTO mirror VALUES(NEW.state); END");
+                try{plan.requireCurrentTriggers(db);fail("name-only trigger cache");}
+                catch(IllegalStateException changed){
+                    assertTrue(changed.toString(),changed.toString().contains("CANONICAL_TRIGGER_REQUIRES_EXPLICIT_OWNER_PLAN"));
+                }
+            }finally{db.endTransaction();}
+            plan.requireCurrentTriggers(db);
+        }
+    }
 }

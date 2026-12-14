@@ -298,7 +298,41 @@ public final class EvolutionPublicationStoreR31 {
     }
     private static void currentTaskFence(SQLiteDatabase db){RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();if(claim==null||!"r27-evolution".equals(claim.task))throw new Stale();RuntimeCoordinatorR26.requireFence(db,claim);}
     static boolean sameCursor(CursorState a,CursorState b){return a.loop.equals(b.loop)&&a.exists==b.exists&&a.generation==b.generation&&a.step==b.step&&a.rng==b.rng&&a.updatedAt==b.updatedAt&&a.dataset.equals(b.dataset)&&a.snapshot.equals(b.snapshot);}
-    private static void requireSchema(SQLiteDatabase db){com.ethk3.novaonepro.DatabaseCoordinator.requireSchemaObjectsR31(db,ABI,new String[][]{{"r31_evolution_publication","publication_id,loop,owner_epoch,fence,payload_hash,reserved_bytes,old_snapshot_bytes,snapshot_bytes,snapshot_hash,dataset_hash,generation,step,rng_state,envelope_json,state"},{"r31_evolution_op","publication_id,op_seq,kind,chunk_mask,blob_mask,a0,a19,key0,key3,row_hash"},{"r31_evolution_value","publication_id,op_seq,arg_index,chunk_seq,payload,chunk_hash"}},new String[0][]);for(String trigger:new String[]{"r31_evolution_manifest_immutable","r31_evolution_manifest_protected","r31_evolution_op_immutable","r31_evolution_value_immutable","r31_evolution_op_protected","r31_evolution_value_protected"})try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?",new String[]{trigger})){if(!c.moveToFirst())throw new IllegalStateException("R31_EVOLUTION_IMMUTABILITY_TRIGGER_MISSING:"+trigger);String expected=null;for(String ddl:DDL)if(ddl.startsWith("CREATE TRIGGER IF NOT EXISTS "+trigger+" "))expected=ddl;if(expected==null||!canonicalDdl(expected).equals(canonicalDdl(c.getString(0))))throw new IllegalStateException("R31_EVOLUTION_IMMUTABILITY_TRIGGER_MISMATCH:"+trigger);}}
+    /** Verify all three tables and the six immutability guards in one SQLite
+     * snapshot. A migrated column order or a noncanonical spelling takes the
+     * original column-by-column path. No readiness crosses a transaction. */
+    private static final class ExactSchemaR24 {
+        static final Map<String,String> expected=new LinkedHashMap<>();
+        static final String[] names;
+        static final String sql;
+        static {
+            for(String ddl:DDL){
+                if(!ddl.startsWith("CREATE TABLE IF NOT EXISTS ")&&!ddl.startsWith("CREATE TRIGGER IF NOT EXISTS "))continue;
+                String stored=ddl.replaceFirst(" IF NOT EXISTS "," ");
+                int start=stored.indexOf(' ',7)+1;
+                int end=stored.indexOf(ddl.startsWith("CREATE TABLE")?'(':' ',start);
+                if(expected.put(stored.substring(start,end),stored)!=null)
+                    throw new IllegalStateException("R24_DUPLICATE_EVOLUTION_SCHEMA");
+            }
+            names=expected.keySet().toArray(new String[0]);
+            sql="SELECT name,sql FROM main.sqlite_master WHERE name IN ("+
+                    String.join(",",Collections.nCopies(names.length,"?"))+")";
+        }
+    }
+    static boolean exactSchemaR24(SQLiteDatabase db){
+        if(db==null||ExactSchemaR24.names.length!=9)return false;
+        Set<String> seen=new HashSet<>();
+        try(Cursor c=db.rawQuery(ExactSchemaR24.sql,ExactSchemaR24.names)){
+            while(c.moveToNext()){
+                String name=c.getString(0),sql=ExactSchemaR24.expected.get(name);
+                if(sql==null||!sql.equals(c.getString(1))||!seen.add(name))return false;
+            }
+            return seen.size()==ExactSchemaR24.names.length;
+        }
+    }
+    private static void requireSchema(SQLiteDatabase db){
+        if(exactSchemaR24(db))return;
+        com.ethk3.novaonepro.DatabaseCoordinator.requireSchemaObjectsR31(db,ABI,new String[][]{{"r31_evolution_publication","publication_id,loop,owner_epoch,fence,payload_hash,reserved_bytes,old_snapshot_bytes,snapshot_bytes,snapshot_hash,dataset_hash,generation,step,rng_state,envelope_json,state"},{"r31_evolution_op","publication_id,op_seq,kind,chunk_mask,blob_mask,a0,a19,key0,key3,row_hash"},{"r31_evolution_value","publication_id,op_seq,arg_index,chunk_seq,payload,chunk_hash"}},new String[0][]);for(String trigger:new String[]{"r31_evolution_manifest_immutable","r31_evolution_manifest_protected","r31_evolution_op_immutable","r31_evolution_value_immutable","r31_evolution_op_protected","r31_evolution_value_protected"})try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?",new String[]{trigger})){if(!c.moveToFirst())throw new IllegalStateException("R31_EVOLUTION_IMMUTABILITY_TRIGGER_MISSING:"+trigger);String expected=null;for(String ddl:DDL)if(ddl.startsWith("CREATE TRIGGER IF NOT EXISTS "+trigger+" "))expected=ddl;if(expected==null||!canonicalDdl(expected).equals(canonicalDdl(c.getString(0))))throw new IllegalStateException("R31_EVOLUTION_IMMUTABILITY_TRIGGER_MISMATCH:"+trigger);}}
     private static String canonicalDdl(String ddl){
         String text=ddl.replace(" IF NOT EXISTS "," ").trim();
         if(text.indexOf("  ")<0&&text.indexOf('\t')<0&&text.indexOf('\n')<0&&text.indexOf('\r')<0

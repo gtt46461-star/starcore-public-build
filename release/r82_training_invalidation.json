@@ -5109,20 +5109,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0c8199ecc8711c268aa51f815c9bdb9940fc4c876cd9aa0e728506caf92229c7",
+      "after_sha256": "7bf9d5529a0ddb070c01075756d9833c3c8a183aff29a7fe68831a0c484fd3f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W08 Reconcile chart weights to exact original receipts, separate counter gaps and bound writes to staged evolution keys",
+      "rationale": "REV24 W09 Verify evolution tables and immutability guards in a single read and reuse trigger parsing only for the exact prechecked SQL within a shape",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fd2c45f935f32b05bd1c0adb5fc46b90c11fb6513b371232d66dca8be6684ea6",
+      "after_sha256": "464c75176e7e185d9fab1f5cd7de9e6c4bc2dcfe9042b1c88856d4d47739a821",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W09 Verify evolution tables and immutability guards in a single read and reuse trigger parsing only for the exact prechecked SQL within a shape",
       "reviewer": "Codex REV24"
     },
     {
@@ -14072,7 +14072,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2fa47e267ffe7939373a00f33e07e4a0bb0ced11ecff3ceb4aa017c05f4b27e0",
+  "reviewed_input_provenance_sha256": "41bca7b66238b7866291d95c3e8e55f7659b3e3c714e951910002bbdbacac61c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

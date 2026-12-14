@@ -25,6 +25,9 @@ final class EvolutionPublicationSqlR31 {
         private final Set<String> updatedColumns = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         private final Set<String> nonemptyColumns = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         private String originalClearDefinition;
+        // Only definitions verified against this shape and every staged binding.
+        // The writer still reopens the current trigger set unconditionally.
+        private final Set<String> checkedTriggers=new HashSet<>();
         private final boolean cursorRecoveryRows;
         boolean firstUpdate;long chunkedArguments;
         Shape(SQLiteDatabase read,String sql){
@@ -79,6 +82,7 @@ final class EvolutionPublicationSqlR31 {
                         originalClearDefinition = definition;
                     }
                     requireCompatibleTrigger(definition);
+                    checkedTriggers.add(definition);
                 }
             }
         }
@@ -196,8 +200,9 @@ final class EvolutionPublicationSqlR31 {
                     "SELECT tbl_name,sql FROM main.sqlite_master WHERE type='trigger' AND tbl_name COLLATE NOCASE IN (" + marks + ")",
                     byTable.keySet().toArray(new String[0]))) {
                 while (triggers.moveToNext()) {
+                    String definition=triggers.getString(1);
                     for (Shape shape : byTable.get(triggers.getString(0)))
-                        shape.requireCompatibleTrigger(triggers.getString(1));
+                        if(!shape.checkedTriggers.contains(definition))shape.requireCompatibleTrigger(definition);
                 }
             }
         }
