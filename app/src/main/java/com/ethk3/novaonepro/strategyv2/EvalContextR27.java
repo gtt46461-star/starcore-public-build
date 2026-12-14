@@ -19,7 +19,7 @@ public final class EvalContextR27 implements AutoCloseable {
 
     public EvalContextR27(FeatureCacheR27 cache, SplitR27 split, int[][] labels) {
         this.cache = cache; this.data = cache.data; this.split = split; this.labels = labels == null ? cache.data.draws : labels;
-        this.scoreByteCapacityR31=Math.max(128,Math.min(8L<<20,((Number)cache.memoryBudgetR31().snapshot().get("maxHeapBytes")).longValue()/64));
+        this.scoreByteCapacityR31=Math.max(128,Math.min(8L<<20,cache.memoryBudgetR31().heapLimitR24()/64));
         REGISTERED_R31.put(this,Boolean.TRUE);
     }
 

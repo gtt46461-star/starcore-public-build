@@ -54,6 +54,10 @@ public final class GateV2R29 {
         if (c.invalidRows > 0) { c.status = "INVALID_INPUT"; return c; }
         double[] sp = new double[BINS], sy = new double[BINS];
         for (int i = 0; i < n; i++) { int b = bin(p[i]); c.count[b]++; sp[b] += p[i]; sy[b] += y[i]; }
+        return finish(c,sp,sy);
+    }
+    static Calibration finish(Calibration c,double[] sp,double[] sy){
+        long n=c.n;
         if (n == 0) { c.status = "INSUFFICIENT"; return c; }
         double e = 0, supported = 0;
         for (int b = 0; b < BINS; b++) {
@@ -77,6 +81,9 @@ public final class GateV2R29 {
     // ---------------------------------------------------------------- evidence and verdict
     public static final class Evidence {
         public String policyHash, sequentialState; public long registeredOrdinal = -1, latestOrdinal = -1, opportunities, frozen, actDecisions, settledActs, pendingActs, hits;
+        QualityFoldR24 fold;
+        String pendingProof;
+        Calibration calibrationResult(){return fold==null?calibration(p,y,p.length):fold.calibration();}
         public double[] p = new double[0]; public int[] y = new int[0]; public long[] actOrdinal = new long[0];
         public String inputHash,registrationOrigin;public long qualificationPrefix=-1,rawSettledActs,rawHits,missingFrozen,lateFrozen;
         public double pairedLcbVsI00 = Double.NaN, pairedLcbVsNull = Double.NaN; public boolean deployed;
@@ -86,6 +93,14 @@ public final class GateV2R29 {
     public static Verdict evaluate(Evidence e) {
         Verdict v = new Verdict();
         Map<String,Object> provenance=new LinkedHashMap<>();provenance.put("policy",POLICY);provenance.put("enabled",ENABLED);provenance.put("authority","REPORT_ONLY_WOULD_ISSUE; ACTIVE_CERTIFICATE_AUTHORITY="+CertificateGateR27.GATE_VERSION);provenance.put("sourcePrefixHash",e.inputHash);provenance.put("inputHash",inputHash(e));provenance.put("registrationOrigin",e.registrationOrigin);provenance.put("qualificationPrefix",e.qualificationPrefix);provenance.put("settledActSource","unique r29_qual_receipt through the contiguous prefix");provenance.put("rawFrozenSettledActs",e.rawSettledActs);provenance.put("rawFrozenHits",e.rawHits);v.sections.put("provenance",provenance);
+        if(e.pendingProof!=null){
+            provenance.put("evidence","PENDING_VERIFIED_PREFIX");
+            provenance.put("reason",e.pendingProof);
+            provenance.put("scheduledOpportunities",e.opportunities);
+            provenance.put("measurementAvailable",false);
+            v.failing.add("WAIT_VERIFIED_ORIGINALS");v.wouldIssue=false;
+            return v;
+        }
         // statistics
         double hr = e.settledActs == 0 ? Double.NaN : e.hits / (double) e.settledActs; double[] hrCi = wilson(e.hits, e.settledActs);
         Map<String, Object> st = new LinkedHashMap<>(); st.put("sequentialState", e.sequentialState); st.put("settledActs", e.settledActs); st.put("pendingActs", e.pendingActs);
@@ -98,7 +113,7 @@ public final class GateV2R29 {
         st.put("pairedLcbVsI00", fin(e.pairedLcbVsI00)); st.put("pairedLcbVsNull", fin(e.pairedLcbVsNull));
         v.sections.put("statistics", st);
         // calibration support
-        Calibration c = calibration(e.p, e.y, e.p.length);
+        Calibration c = e.calibrationResult();
         gate(v, "calibrationSupportedEce", "PASS".equals(c.status));
         v.sections.put("calibration", c.json());
         // time blocks registered before the first outcome: block = floor(ordinal/720), complete when fully elapsed after registration
@@ -111,7 +126,7 @@ public final class GateV2R29 {
         // Selecting any three blocks with >=80 ACTs after seeing their outcomes would cherry-pick stability.
         for (int j = 0; j < MIN_BLOCKS; j++) {
             long key = firstBlock + j, start = key * BLOCK, end = start + BLOCK - 1; boolean done = e.registeredOrdinal >= 0 && end <= e.latestOrdinal;
-            long[] values = blocks.get(key); if (values == null) values = new long[2];
+            long[] values = e.fold==null?blocks.get(key):new long[]{e.fold.fullActs[j],e.fold.fullHits[j]}; if (values == null) values = new long[2];
             Map<String, Object> x = new LinkedHashMap<>(); x.put("block", key); x.put("acts", values[0]); x.put("hits", values[1]); x.put("complete", done); rows.add(x);
             if (!done) continue; complete++;
             if (values[0] >= MIN_BLOCK_ACTS) { eligible++; double r = values[1] / (double) values[0]; worst = Double.isNaN(worst) ? r : Math.min(worst, r); }
@@ -130,7 +145,9 @@ public final class GateV2R29 {
         v.sections.put("frequency", fr);
         // risk: longest losing streak and its tail probability under the observed hit rate (registered report, no hard cap)
         int streak = 0, max = 0; for (int y : e.y) { if (y == 0) { streak++; max = Math.max(max, streak); } else streak = 0; }
-        double tail = Double.isFinite(hr) ? streakTail(e.y.length, max, 1 - hr) : Double.NaN;
+        if(e.fold!=null)max=Math.toIntExact(e.fold.longest);
+        double tail = !Double.isFinite(hr)?Double.NaN:e.fold==null?streakTail(e.y.length,max,1-hr):
+                StreakTailR24.compute(e.settledActs,max,1-hr);
         Map<String, Object> rk = new LinkedHashMap<>(); rk.put("maxLosingStreak", max); rk.put("tailProbabilityAtObservedHr", fin(tail));
         rk.put("riskReview", Double.isFinite(tail) && tail < RISK_TAIL ? "REVIEW_REQUIRED" : "NONE"); rk.put("staking", "fixed; martingale/chasing forbidden");
         v.sections.put("risk", rk);
@@ -198,7 +215,9 @@ public final class GateV2R29 {
         e.inputHash=StatsR27.sha256(input.toString());return e;
     }
 
-    public static String inputHash(Evidence e){StringBuilder b=new StringBuilder(POLICY).append('|').append(e.policyHash).append('|').append(e.sequentialState).append('|').append(e.registeredOrdinal).append('|').append(e.latestOrdinal).append('|').append(e.qualificationPrefix).append('|').append(e.opportunities).append('|').append(e.frozen).append('|').append(e.actDecisions).append('|').append(e.settledActs).append('|').append(e.pendingActs).append('|').append(e.hits).append('|').append(e.deployed).append('|').append(Double.toHexString(e.pairedLcbVsI00)).append('|').append(Double.toHexString(e.pairedLcbVsNull)).append('|').append(e.inputHash).append('|').append(e.rawSettledActs).append('|').append(e.rawHits).append("|P_LENGTH=").append(e.p.length);for(double p:e.p)b.append('|').append(Double.toHexString(p));b.append("|Y_LENGTH=").append(e.y.length);for(int y:e.y)b.append('|').append(y);b.append("|ORDINAL_LENGTH=").append(e.actOrdinal.length);for(long ordinal:e.actOrdinal)b.append('|').append(ordinal);return StatsR27.sha256(b.toString());}
+    public static String inputHash(Evidence e){StringBuilder b=new StringBuilder(POLICY).append('|').append(e.policyHash).append('|').append(e.sequentialState).append('|').append(e.registeredOrdinal).append('|').append(e.latestOrdinal).append('|').append(e.qualificationPrefix).append('|').append(e.opportunities).append('|').append(e.frozen).append('|').append(e.actDecisions).append('|').append(e.settledActs).append('|').append(e.pendingActs).append('|').append(e.hits).append('|').append(e.deployed).append('|').append(Double.toHexString(e.pairedLcbVsI00)).append('|').append(Double.toHexString(e.pairedLcbVsNull)).append('|').append(e.inputHash).append('|').append(e.rawSettledActs).append('|').append(e.rawHits).append("|P_LENGTH=").append(e.p.length);for(double p:e.p)b.append('|').append(Double.toHexString(p));b.append("|Y_LENGTH=").append(e.y.length);for(int y:e.y)b.append('|').append(y);b.append("|ORDINAL_LENGTH=").append(e.actOrdinal.length);for(long ordinal:e.actOrdinal)b.append('|').append(ordinal);if(e.fold!=null)b.append("|FOLD=").append(JsonR27.write(e.fold.snapshot()));
+        if(e.pendingProof!=null)b.append("|PENDING=").append(e.pendingProof);
+        return StatsR27.sha256(b.toString());}
 
     /** Statement recording one V2 evaluation (added to the certify batch). */
     public static void record(ResearchWriteQueueR27.Batch b, Evidence e, Verdict v) {

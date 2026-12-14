@@ -8,6 +8,7 @@ import static com.ethk3.novaonepro.strategyv2.FreezeReturnR24.hash;
  * observes the same first e-process crossing as a single pass. */
 final class PairedFoldR24 {
     final long first;
+    final QualityFoldR24 quality;
     final SequentialQualificationR27.State paid;
     final StatsR27.Moments random=new StatsR27.Moments(),shuffled=new StatsR27.Moments();
     long crossed=-1,block=-1,blockActs,blockHits,blockPeriods,eligible,sparse,lastAct=-1;
@@ -15,14 +16,14 @@ final class PairedFoldR24 {
     long randomSame,nullSame;
     String losses="",root,behavior;
     PairedFoldR24(long first,String version,SequentialQualificationR27.State owner){
-        this.first=first;
+        this.first=first;quality=new QualityFoldR24(first);
         paid=new SequentialQualificationR27.State(owner.policyHash,owner.globalIndex,owner.targetActRate);
         root=hash("R24_ARM_LEDGER_1",version,first,paid.policyHash,paid.globalIndex,paid.alpha,paid.targetActRate);
         behavior=hash("R24_PAIRED_ACTIONS_1",first);
     }
     long through(){return first+paid.n-1;}
     boolean exact(SequentialQualificationR27.State source){
-        return source!=null&&schema(paid).equals(schema(source));
+        return source!=null&&quality.exact(source)&&schema(paid).equals(schema(source));
     }
     private static List<Object> schema(SequentialQualificationR27.State s){
         return Arrays.asList(s.policyHash,s.globalIndex,s.targetActRate,s.alpha,s.n,s.acts,s.hits,s.logUp,s.logDown,
@@ -58,6 +59,7 @@ final class PairedFoldR24 {
                 ||!"CONTROL_NOT_ELIGIBLE".equals(b.state)||!"CONTROL_NOT_ELIGIBLE".equals(z.state))return false;
         String state=paid.observeContiguousR341(ordinal,ordinal,x.act==1,x.hit==1);
         if(!state.equals(x.state))return false;
+        quality.accept(ordinal,x.act==1,x.hit,x.act==1?x.mass():0,paid);
         if(crossed<0&&!SequentialQualificationR27.ACCUMULATING.equals(state))crossed=ordinal;
         long next=Math.floorDiv(ordinal,720L);
         if(block!=next){
@@ -87,7 +89,7 @@ final class PairedFoldR24 {
     String save(){
         return JsonR27.write(Arrays.asList(first,schema(paid),pair(random),pair(shuffled),crossed,block,blockActs,
                 blockHits,blockPeriods,eligible,sparse,lastAct,drawdown,peak,Double.isFinite(worst)?worst:null,
-                brier,referenceBrier,randomSame,nullSame,losses,root,behavior));
+                brier,referenceBrier,randomSame,nullSame,losses,root,behavior,quality.snapshot()));
     }
     void restore(String input){
         List<?> a=(List<?>)JsonR27.parse(input),s=(List<?>)a.get(1);
@@ -98,13 +100,15 @@ final class PairedFoldR24 {
         eligible=n(a,9);sparse=n(a,10);lastAct=n(a,11);drawdown=f(a,12);peak=f(a,13);
         worst=a.get(14)==null?Double.NaN:f(a,14);brier=f(a,15);referenceBrier=f(a,16);
         randomSame=n(a,17);nullSame=n(a,18);losses=(String)a.get(19);root=(String)a.get(20);behavior=(String)a.get(21);
-        if(!input.equals(save())||paid.n<1||paid.lastOrdinal!=through()||paid.n!=random.n||random.n!=shuffled.n||
+        quality.restore((List<?>)a.get(22));
+        if(!quality.exact(paid)||!input.equals(save())||paid.n<1||paid.lastOrdinal!=through()||paid.n!=random.n||random.n!=shuffled.n||
                 losses.length()>720||!ResearchDutyR24.hex(root)||!ResearchDutyR24.hex(behavior))
             throw new IllegalArgumentException("R24_PAIR_CHECKPOINT");
     }
     static Double finite(double x){return Double.isFinite(x)?x:null;}
     Map<String,Object> summary(){
         Map<String,Object> m=new LinkedHashMap<>();
+        m.put("qualityFold",hash(quality.snapshot()));
         m.put("opportunities",paid.n);m.put("acts",paid.acts);m.put("hits",paid.hits);
         m.put("globalIndex",paid.globalIndex);m.put("alpha",paid.alpha);m.put("threshold",paid.threshold());
         m.put("logUp",paid.logUp);m.put("logDown",paid.logDown);m.put("firstCrossing",crossed<0?null:crossed);

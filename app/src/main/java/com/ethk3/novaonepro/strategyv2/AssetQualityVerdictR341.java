@@ -15,16 +15,17 @@ public final class AssetQualityVerdictR341 {
                 &&evidence.latestOrdinal>=evidence.registeredOrdinal&&evidence.latestOrdinal<Long.MAX_VALUE
                 &&evidence.opportunities==evidence.latestOrdinal-evidence.registeredOrdinal+1;
         boolean supportAligned=sequence.acts==evidence.settledActs&&sequence.hits==evidence.hits
-                &&evidence.p.length==evidence.settledActs&&evidence.y.length==evidence.settledActs;
+                &&(evidence.fold==null?evidence.p.length==evidence.settledActs&&evidence.y.length==evidence.settledActs:
+                   evidence.fold.exact(sequence));
         boolean complete=calendarKnown&&!prefixConflict&&evidence.opportunities>0
                 &&evidence.frozen==evidence.opportunities&&evidence.missingFrozen==0&&evidence.lateFrozen==0
                 &&evidence.pendingActs==0&&sequence.n==evidence.opportunities&&supportAligned
                 &&sequence.lastOrdinal==evidence.latestOrdinal&&evidence.qualificationPrefix==sequence.lastOrdinal
                 &&evidence.actDecisions==evidence.settledActs&&evidence.settledActs<=evidence.opportunities
                 &&sequence.policyHash!=null&&sequence.policyHash.equals(evidence.policyHash)
-                &&evidence.hits>=0&&evidence.hits<=evidence.settledActs&&evidence.actOrdinal.length==evidence.settledActs;
+                &&evidence.hits>=0&&evidence.hits<=evidence.settledActs&&(evidence.fold!=null||evidence.actOrdinal.length==evidence.settledActs)&&evidence.pendingProof==null;
         long checkedHits=0, prior=-1;
-        if (complete) {
+        if (complete&&evidence.fold==null) {
             for (int i=0;i<evidence.actOrdinal.length;i++) {
                 long ordinal=evidence.actOrdinal[i];
                 if(ordinal<=prior||ordinal<evidence.registeredOrdinal||ordinal>evidence.latestOrdinal
@@ -51,7 +52,7 @@ public final class AssetQualityVerdictR341 {
         checks.put("Q03",measurement(!complete?"INSUFFICIENT":state(v1,"sequentialTest"),sequence.logUp,"ORIGINAL_E_PROCESS_AND_PERMANENT_ALPHA"));
         checks.put("Q04",measurement(!complete?"INSUFFICIENT":combine(state(v1,"worst720Block>=0.26"),state(v1,"losingStreak<=6")),
             v1.gates.get("worst720Block>=0.26"),"ORIGINAL_V1_BLOCK_AND_LOSING_STREAK"));
-        GateV2R29.Calibration calibration=GateV2R29.calibration(evidence.p,evidence.y,evidence.p.length);
+        GateV2R29.Calibration calibration=evidence.calibrationResult();
         Map<String,Object> calibrationResult=calibration.json();
         long valid=0;double forecastBrier=0,referenceBrier=0;
         if(evidence.p.length==evidence.y.length)for(int i=0;i<evidence.p.length;i++){
@@ -59,7 +60,11 @@ public final class AssetQualityVerdictR341 {
             if(!Double.isFinite(probability)||probability<0||probability>1||(hit!=0&&hit!=1))continue;
             forecastBrier+=(probability-hit)*(probability-hit);referenceBrier+=(.3-hit)*(.3-hit);valid++;
         }
-        boolean calibrationComplete=valid>0&&valid==evidence.settledActs&&evidence.settledActs==evidence.p.length;
+        if(evidence.fold!=null){
+            valid=evidence.fold.acts;forecastBrier=evidence.fold.forecast;referenceBrier=evidence.fold.reference;
+        }
+        boolean calibrationComplete=valid>0&&valid==evidence.settledActs&&
+                (evidence.fold!=null||evidence.settledActs==evidence.p.length);
         calibrationResult.put("brier",calibrationComplete?forecastBrier/valid:null);
         calibrationResult.put("bss",calibrationComplete&&referenceBrier>0?1-forecastBrier/referenceBrier:null);
         checks.put("Q05",measurement(complete||"INVALID_INPUT".equals(calibration.status)?calibration.status:"INSUFFICIENT",calibrationResult,"ACT_EVENT_SPECIFIC_FROZEN_PREDICTIONS"));

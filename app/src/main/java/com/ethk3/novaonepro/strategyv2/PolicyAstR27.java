@@ -231,7 +231,7 @@ public final class PolicyAstR27 {
     static final class ScratchPoolR31 implements AutoCloseable {
         private final MemoryBudgetR31 memory;private final SharedFeatureStoreR31 shared;private final int length;private final long capacity;private final java.util.List<ScratchBlockR31> blocks=new java.util.ArrayList<>();private long bytes,pending,allocations,reuses;private boolean closed;
         ScratchPoolR31(MemoryBudgetR31 memory,int length){this(memory,length,null);}
-        ScratchPoolR31(MemoryBudgetR31 memory,int length,SharedFeatureStoreR31 shared){this.memory=memory;this.shared=shared;this.length=length;capacity=Math.max(128,Math.min(16L<<20,((Number)memory.snapshot().get("maxHeapBytes")).longValue()/32));}
+        ScratchPoolR31(MemoryBudgetR31 memory,int length,SharedFeatureStoreR31 shared){this.memory=memory;this.shared=shared;this.length=length;capacity=Math.max(128,Math.min(16L<<20,memory.heapLimitR24()/32));}
         ScopedScoresR31 borrow(){return borrow(false);}
         ScopedScoresR31 borrow(boolean critical){
             CooperativeContinuationR26.poll();long needed=128L+8L*length;

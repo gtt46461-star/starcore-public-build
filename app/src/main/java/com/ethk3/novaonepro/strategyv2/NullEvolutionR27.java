@@ -25,6 +25,7 @@ public final class NullEvolutionR27 {
         if (families != EvolutionLoopR27.FAMILIES) throw new IllegalArgumentException("R30_CONTROL_REQUIRES_MAIN_FAMILY_REGISTRY");
         lastSeed = rng.nextLong();
         ReplayDatasetR27 permuted = ReplayEvaluatorR27.shuffledDataset(cache.data,split.trainFrom,split.selectTo,lastSeed);
+        CooperativeContinuationR26.poll();
         EvolutionLoopR27.Config cfg = new EvolutionLoopR27.Config(); cfg.births = Math.max(1,n); cfg.minPerFamily = 0;
         cfg.nullControl = false; cfg.i00PerGeneration = 0; cfg.populationCap = popCap; cfg.seed = lastSeed;
         cfg.expertShare = n < 10 ? 0 : 0.10;

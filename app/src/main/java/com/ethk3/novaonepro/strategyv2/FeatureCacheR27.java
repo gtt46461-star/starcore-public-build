@@ -131,7 +131,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
     }
     public FeatureCacheR27(ReplayDatasetR27 data,int capacity,MemoryBudgetR31 memory,SharedFeatureStoreR31 shared) {
         this.data=data;this.capacity=Math.max(4,capacity);this.memory=java.util.Objects.requireNonNull(memory);this.sharedR31=java.util.Objects.requireNonNull(shared);
-        this.rawByteCapacity=Math.max(128,Math.min(16L<<20,((Number)memory.snapshot().get("maxHeapBytes")).longValue()/32));
+        this.rawByteCapacity=Math.max(128,Math.min(16L<<20,memory.heapLimitR24()/32));
         memory.registerReclaimer(RAW_RECLAIMER_R31);
         memory.registerPressureReclaimerR31("FEATURE_AND_SCORE_CACHE",()->trimRegisteredCachesR31(memory,true));
         cache=new LinkedHashMap<String,double[]>(64,.75f,true);REGISTERED_R31.put(this,Boolean.TRUE);

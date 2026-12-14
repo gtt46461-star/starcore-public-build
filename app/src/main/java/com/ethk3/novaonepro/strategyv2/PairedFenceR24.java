@@ -71,7 +71,7 @@ final class PairedFenceR24 {
             if(!c.moveToFirst())throw new IllegalStateException("R24_PAIR_EPOCH_MISSING");
             generation=c.getLong(0);
         }
-        return FreezeReturnR24.hash("R24_PAIRED_FOLD_1",generation,SchemaR27.liveSourceSchemaVersion(db),
+        return FreezeReturnR24.hash("R24_PAIRED_FOLD_2",QualityFoldR24.VERSION,generation,SchemaR27.liveSourceSchemaVersion(db),
                 FrozenConfirmationR30.currentSemantics());
     }
     private PairedFenceR24(){}

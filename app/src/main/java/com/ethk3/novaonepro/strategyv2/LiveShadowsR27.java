@@ -386,7 +386,7 @@ public final class LiveShadowsR27 {
             e.pairedLcbVsI00=support.lcb(support.scope==null?null:support.scope.pair.random.id);
             e.pairedLcbVsNull=support.lcb(support.scope==null?null:support.scope.pair.shuffled.id);
             CertificateGateR27.Verdict v = CertificateGateR27.evaluate(e);
-            GateV2R29.Evidence v2=GateV2R29.evidence(w.ro,s.id,latestOrd);
+            GateV2R29.Evidence v2=QualityFoldR24.report(w.ro,s.id,latestOrd,support,st);
             v2.pairedLcbVsI00=e.pairedLcbVsI00;v2.pairedLcbVsNull=e.pairedLcbVsNull;v2.deployed=s.id.equals(deployed);
             // R29-035: an isolated result conflict blocks the certificate until it is resolved (never overwritten).
             List<String> failing = new ArrayList<>(v.failing); boolean issued = v.active;

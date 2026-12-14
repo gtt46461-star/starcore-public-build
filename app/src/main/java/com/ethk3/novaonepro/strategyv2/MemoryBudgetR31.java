@@ -337,6 +337,23 @@ public final class MemoryBudgetR31 {
     }
     private Measurement readProbe(){reapCollectedPrivateBackings();List<Runnable> cleanup;synchronized(this){cleanup=new ArrayList<>(reclaimers);}for(Runnable reclaimer:cleanup)reclaimer.run();try{return probe.measure();}catch(RuntimeException failure){synchronized(this){sampleFailure=failure.getClass().getName();}return null;}}
     public Map<String,Object> sample(){Measurement current=readProbe();synchronized(this){if(current!=null)update(current,false);return measurementMap();}}
+    // Cache sizing uses only the current process heap limit. A diagnostic
+    // report (including owner rankings) is not part of memory admission.
+    synchronized long heapLimitR24(){return observed.maxHeapBytes;}
+    private List<Lease> largestOwners(){
+        List<Lease> top=new ArrayList<>(32);
+        for(Lease l:leases){
+            if(top.size()==32&&top.get(31).bytes>=l.bytes)continue;
+            int lo=0,hi=top.size();
+            while(lo<hi){
+                int i=(lo+hi)>>>1;
+                if(top.get(i).bytes>=l.bytes)lo=i+1;else hi=i;
+            }
+            if(top.size()==32)top.remove(31);
+            top.add(lo,l);
+        }
+        return top;
+    }
     public synchronized Map<String,Object> snapshot(){
         reapCollectedPrivateBackings();
         Map<String,Object> out=measurementMap();long java=0,nativeBytes=0,queued=declaredByKind.getOrDefault(Kind.QUEUED,0L);Map<String,Object> kinds=new LinkedHashMap<>();
@@ -345,7 +362,7 @@ public final class MemoryBudgetR31 {
         out.put("optionalUnallocatedHeadroomBytes",availableJavaBytes(Kind.RESEARCH,false));out.put("criticalUnallocatedHeadroomBytes",availableJavaBytes(Kind.REALTIME,true));
         out.put("privateBackingOwnersAwaitingCollectionOrClose",privateBackingOwners.size());out.put("privateOwnersClosedAfterObservedCollection",collectedPrivateOwners);
         out.put("declaredJavaWorkingBytes",java);out.put("pendingJavaAllocationBytes",pending);out.put("allocatedJavaPayloadCoveredByHeapSampleBytes",java-pending);out.put("allocatedPayloadMeaning","PROVEN_PRIMITIVE_PAYLOAD_ONLY; NOT_LIVE_HEAP_OR_RELEASE_EVIDENCE");out.put("declaredNativeWorkingBytes",nativeBytes);out.put("declaredQueuedBytes",queued);out.put("declaredByKind",kinds);out.put("activeLeaseCount",leases.size());out.put("explicitOwnerLeaseCount",explicitOwnerLeaseCountR31());out.put("pressureReclaimAttempts",pressureReclaims);out.put("pressureReclaimFailure",pressureReclaimFailure);
-        List<Lease> largest=new ArrayList<>(leases);largest.sort((a,b)->Long.compare(b.bytes,a.bytes));List<Object> owners=new ArrayList<>();for(int i=0;i<Math.min(32,largest.size());i++){Lease l=largest.get(i);Map<String,Object> row=new LinkedHashMap<>();row.put("owner",l.owner);row.put("fence",l.fence);row.put("kind",l.kind.name());row.put("declaredBytes",l.bytes);row.put("pendingJavaAllocationBytes",l.kind.nativeMemory()?null:pendingJavaBytes(l));row.put("provenAllocatedPrimitivePayloadBytes",l.allocatedPayloadBytes);row.put("primitiveAllocationBasis",l.allocatedPrimitive==null?"NOT_MATERIALIZED":l.allocatedPrimitiveGraph?"OWNER_ENUMERATED_PRIVATE_MODEL_ARRAYS":"SINGLE_PRIMITIVE_BACKING");row.put("measurement","ESTIMATED_WORKING_SET_NOT_ACTUAL_HEAP");owners.add(row);}out.put("largestOwners",owners);out.put("ownersTruncated",largest.size()>32);
+        List<Lease> largest=largestOwners();List<Object> owners=new ArrayList<>();for(int i=0;i<Math.min(32,largest.size());i++){Lease l=largest.get(i);Map<String,Object> row=new LinkedHashMap<>();row.put("owner",l.owner);row.put("fence",l.fence);row.put("kind",l.kind.name());row.put("declaredBytes",l.bytes);row.put("pendingJavaAllocationBytes",l.kind.nativeMemory()?null:pendingJavaBytes(l));row.put("provenAllocatedPrimitivePayloadBytes",l.allocatedPayloadBytes);row.put("primitiveAllocationBasis",l.allocatedPrimitive==null?"NOT_MATERIALIZED":l.allocatedPrimitiveGraph?"OWNER_ENUMERATED_PRIVATE_MODEL_ARRAYS":"SINGLE_PRIMITIVE_BACKING");row.put("measurement","ESTIMATED_WORKING_SET_NOT_ACTUAL_HEAP");owners.add(row);}out.put("largestOwners",owners);out.put("ownersTruncated",leases.size()>32);
         Map<String,Object> caps=new LinkedHashMap<>();for(Kind kind:nativeCaps.keySet()){Map<String,Object> row=new LinkedHashMap<>();row.put("bytes",nativeCaps.get(kind));row.put("basis",nativeBasis.get(kind));caps.put(kind.name(),row);}out.put("nativeDeclaredCapacities",caps);out.put("nativeHardCapacityVerdict","UNMANAGED_NATIVE_OWNERS_NOT_COVERED");Map<String,Object> failures=new LinkedHashMap<>();for(Map.Entry<WaitReason,Long> e:waits.entrySet())failures.put(e.getKey().name(),e.getValue());out.put("admissionWaitCounts",failures);return out;
     }
     private Map<String,Object> measurementMap(){
