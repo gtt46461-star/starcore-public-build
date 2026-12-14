@@ -7,12 +7,56 @@ import android.database.sqlite.SQLiteDatabase;
 public final class ConfirmReadStoreR30 {
     private ConfirmReadStoreR30() {}
 
+    static final String BLOCK_INDEX="CREATE INDEX IF NOT EXISTS r30_confirm_block_r24 ON r30_confirm_read(block_id,control,policy_hash)";
+    static final String LIMIT_REACHED="R30_CONFIRM_BUDGET_EXHAUSTED";
+
+    // The permanent control exemption belongs only to the two identities
+    // constructed by FrozenConfirmationR30.Policy, never to a caller-supplied bit.
+    static boolean controlKey(String id){
+        if(id==null||id.length()>160)return false;
+        String[] p=id.split(":",-1);
+        if(p.length!=4||!("CONTROL_I00".equals(p[0])||"CONTROL_NULL".equals(p[0]))
+                ||p[1].length()!=64)return false;
+        for(int i=0;i<64;i++){
+            char c=p[1].charAt(i);
+            if(!(c>='0'&&c<='9'||c>='a'&&c<='f'))return false;
+        }
+        try{
+            long seed=Long.parseLong(p[2]);double tau=Double.parseDouble(p[3]);
+            return ("CONTROL_NULL".equals(p[0])||seed==0L)&&Long.toString(seed).equals(p[2])
+                    &&tau>0&&Double.isFinite(tau)&&Double.toHexString(tau).equals(p[3]);
+        }catch(NumberFormatException bad){return false;}
+    }
+
+    /** No stale in-memory counter authorizes a new look. Hold only distinct
+     * paid identities, rejecting the first excess identity before returning.
+     * The old table did not carry the dataset or the control role. */
+    static void requireCapacity(SQLiteDatabase db,HoldoutLedgerR27.ConfirmRead read){
+        if(!db.inTransaction())throw new IllegalStateException("R24_CONFIRM_WRITER_REQUIRED");
+        if(read.control!=controlKey(read.policyHash)||(!read.control&&read.policyHash.startsWith("CONTROL_")))
+            throw new IllegalStateException("R30_CONFIRM_EXPERIMENT_IDENTITY");
+        String block=Long.toString(read.block);
+        java.util.Set<String> paid=new java.util.HashSet<>();
+        try(Cursor c=db.rawQuery("SELECT policy_hash,0 FROM r27_holdout_exposure WHERE block_id=?"
+                +" UNION ALL SELECT DISTINCT policy_hash,control FROM r30_confirm_read WHERE block_id=?",
+                new String[]{block,block})){
+            while(c.moveToNext()){
+                String policy=c.getString(0);
+                if(c.getLong(1)==1L&&controlKey(policy))continue;
+                paid.add(policy);
+                if(paid.size()>HoldoutLedgerR27.MAX_DISTINCT_LOOKS)throw new IllegalStateException(LIMIT_REACHED);
+            }
+        }
+        if(!read.control&&!paid.contains(read.policyHash)&&paid.size()>=HoldoutLedgerR27.MAX_DISTINCT_LOOKS)
+            throw new IllegalStateException(LIMIT_REACHED);
+    }
+
     /** Reattach all committed reservations after a process restart, including pre-R30 exposures of unknown dataset. */
     public static void restore(SQLiteDatabase db, HoldoutLedgerR27 ledger) {
         try (Cursor c = db.rawQuery("SELECT policy_hash,dataset_hash,block_id,range_from,range_to,read_at,control FROM r30_confirm_read", null)) {
-            while (c.moveToNext()) ledger.restoreConfirm(c.getString(0), c.getString(1), c.getLong(2), c.getInt(3), c.getInt(4), c.getLong(5), c.getInt(6) != 0);
+            while (c.moveToNext()) ledger.restoreConfirm(c.getString(0), c.getString(1), c.getLong(2), c.getInt(3), c.getInt(4), c.getLong(5), c.getLong(6)==1&&controlKey(c.getString(0)));
         }
-        try (Cursor c = db.rawQuery("SELECT e.policy_hash,e.block_id FROM r27_holdout_exposure e WHERE NOT EXISTS (SELECT 1 FROM r30_confirm_read r WHERE r.policy_hash=e.policy_hash AND r.block_id=e.block_id)", null)) {
+        try (Cursor c = db.rawQuery("SELECT e.policy_hash,e.block_id FROM r27_holdout_exposure e", null)) {
             while (c.moveToNext()) ledger.restoreLegacyExposure(c.getString(0), c.getLong(1));
         }
     }
@@ -33,16 +77,37 @@ public final class ConfirmReadStoreR30 {
                 if (c.moveToFirst()) throw reused(read);
             }
             String[] legacy = {read.policyHash, Long.toString(read.block)};
-            try (Cursor c = db.rawQuery("SELECT 1 FROM r27_holdout_exposure e WHERE e.policy_hash=? AND e.block_id=? AND NOT EXISTS (SELECT 1 FROM r30_confirm_read r WHERE r.policy_hash=e.policy_hash AND r.block_id=e.block_id)", legacy)) {
+            try (Cursor c = db.rawQuery("SELECT 1 FROM r27_holdout_exposure e WHERE e.policy_hash=? AND e.block_id=?", legacy)) {
                 if (c.moveToFirst()) throw reused(read);
             }
+            requireCapacity(db,read);
             return 0;
         });
         batch.add("INSERT INTO r30_confirm_read(policy_hash,dataset_hash,block_id,range_from,range_to,read_at,control) VALUES(?,?,?,?,?,?,?)",
                 read.policyHash, read.datasetHash, read.block, read.from, read.to, read.readAt, read.control ? 1 : 0);
+        batch.guardAfter(db->{
+            try(Cursor c=db.rawQuery("SELECT range_from,range_to,read_at,control FROM r30_confirm_read"
+                    +" WHERE policy_hash=? AND dataset_hash=? AND block_id=?",
+                    new String[]{read.policyHash,read.datasetHash,Long.toString(read.block)})){
+                if(!c.moveToFirst()||c.getLong(0)!=read.from||c.getLong(1)!=read.to
+                        ||c.getLong(2)!=read.readAt||c.getLong(3)!=(read.control?1:0))
+                    throw new IllegalStateException("R24_CONFIRM_READBACK_CONFLICT");
+            }
+            return 0;
+        });
         return batch;
     }
 
+    static boolean committed(SQLiteDatabase db,FrozenConfirmationR30.Task task,
+            FrozenConfirmationR30.Policy policy,long recorded){
+        if(policy.control!=controlKey(policy.experimentId)||recorded<=0)return false;
+        try(Cursor c=db.rawQuery("SELECT range_from,range_to,read_at,control FROM r30_confirm_read"
+                +" WHERE policy_hash=? AND dataset_hash=? AND block_id=?",
+                new String[]{policy.experimentId,policy.evaluationDatasetHash,Long.toString(task.block)})){
+            return c.moveToFirst()&&c.getLong(0)==task.from&&c.getLong(1)==task.to
+                    &&c.getLong(2)>0&&c.getLong(2)<=recorded&&c.getLong(3)==(policy.control?1:0);
+        }
+    }
     private static IllegalStateException reused(HoldoutLedgerR27.ConfirmRead read) {
         return new IllegalStateException(HoldoutLedgerR27.CONFIRM_REUSED + ":" + read.policyHash + "@" + read.block);
     }

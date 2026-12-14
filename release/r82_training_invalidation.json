@@ -4686,12 +4686,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6221f6888201f3f4e13f53e8155b5372b608a3596bf12db1e4831d6910eb0d0c",
+      "after_sha256": "bbaff86ebffb42db3db2bc80d687f3152309213d83ec48dc3eff074ead55cc63",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmReadStoreR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Charge the last independent confirmation slot in its reservation transaction recheck old exposures and authenticate replay before reading labels",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5568,11 +5568,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0fb3714b5e431795787b614bdc4cf909b00dc42e12907c6a0a5075e09cfdc2f7",
+      "after_sha256": "18152d9048d1a6d3732dca410ab3c377bf6137e14acb94e05f347c796e9fe0ff",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
+      "rationale": "REV24 W09 Charge the last independent confirmation slot in its reservation transaction recheck old exposures and authenticate replay before reading labels",
       "reviewer": "Codex REV24"
     },
     {
@@ -8178,11 +8178,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "82f18d629b7ada12c4e8f401c313c6cc68825ca5fcc6aa6e78afd392f2178b35",
+      "after_sha256": "71a57a42553e2b5d434f2b1553015743db679ad2b8d424c59b63e01bc123e2f9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "rationale": "REV24 W09 Charge the last independent confirmation slot in its reservation transaction recheck old exposures and authenticate replay before reading labels",
       "reviewer": "Codex REV24"
     },
     {
@@ -14072,7 +14072,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "41bca7b66238b7866291d95c3e8e55f7659b3e3c714e951910002bbdbacac61c",
+  "reviewed_input_provenance_sha256": "81e1ea1587e205c3b3dd03ed7e604b2d955fea7bd317d743e420020af5591b7f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -136,9 +136,11 @@ public final class FrozenConfirmationStoreR30 {
     public static FrozenConfirmationR30.Evidence evidence(SQLiteDatabase ro, Writer writer) {
         return new FrozenConfirmationR30.Evidence() {
             public ReplayEvaluatorR27.Trace load(FrozenConfirmationR30.Task task, FrozenConfirmationR30.Policy policy) {
-                try (Cursor c = ro.rawQuery("SELECT policy_hash,temperature,trace_json,trace_hash FROM r30_confirm_trace WHERE experiment_id=? AND dataset_hash=? AND block_id=?",
+                try (Cursor c = ro.rawQuery("SELECT policy_hash,temperature,trace_json,trace_hash,recorded_at FROM r30_confirm_trace WHERE experiment_id=? AND dataset_hash=? AND block_id=?",
                         new String[]{policy.experimentId,task.datasetHash,Long.toString(task.block)})) {
                     if (!c.moveToFirst()) return null;
+                    if(!ConfirmReadStoreR30.committed(ro,task,policy,c.getLong(4)))
+                        throw new IllegalStateException("R30_CONFIRM_TRACE_CORRUPT");
                     String text = c.getString(2);
                     if (!policy.policyHash.equals(c.getString(0)) || Double.doubleToLongBits(policy.temperature) != Double.doubleToLongBits(c.getDouble(1)) || !StatsR27.sha256(text).equals(c.getString(3)))
                         throw new IllegalStateException("R30_CONFIRM_TRACE_CORRUPT");
@@ -148,15 +150,14 @@ public final class FrozenConfirmationStoreR30 {
             public void save(FrozenConfirmationR30.Task task, FrozenConfirmationR30.Policy policy, ReplayEvaluatorR27.Trace trace) {
                 String text = encode(task,trace); // materialize and hash outside the database transaction
                 ResearchWriteQueueR27.Batch batch = new ResearchWriteQueueR27.Batch();
+                long recorded=System.currentTimeMillis();
                 batch.guardBefore(db -> {
-                    try (Cursor c = db.rawQuery("SELECT 1 FROM r30_confirm_read WHERE policy_hash=? AND dataset_hash=? AND block_id=?",
-                            new String[]{policy.experimentId,policy.evaluationDatasetHash,Long.toString(task.block)})) {
-                        if (!c.moveToFirst()) throw new IllegalStateException("R30_CONFIRM_TRACE_WITHOUT_COMMITTED_RESERVATION");
-                    }
+                    if(!ConfirmReadStoreR30.committed(db,task,policy,recorded))
+                        throw new IllegalStateException("R30_CONFIRM_TRACE_WITHOUT_COMMITTED_RESERVATION");
                     return 0;
                 });
                 batch.add("INSERT INTO r30_confirm_trace(experiment_id,policy_hash,dataset_hash,block_id,temperature,trace_json,trace_hash,recorded_at) VALUES(?,?,?,?,?,?,?,?)",
-                        policy.experimentId,policy.policyHash,task.datasetHash,task.block,policy.temperature,text,StatsR27.sha256(text),System.currentTimeMillis());
+                        policy.experimentId,policy.policyHash,task.datasetHash,task.block,policy.temperature,text,StatsR27.sha256(text),recorded);
                 if (!policy.control) {
                     StoreR27.EvolutionSink sink = new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");
                     sink.score(policy.policyHash,task.datasetHash,ReplayScoreR27.of(SplitR27.HOLDOUT,trace,task.from,task.to));

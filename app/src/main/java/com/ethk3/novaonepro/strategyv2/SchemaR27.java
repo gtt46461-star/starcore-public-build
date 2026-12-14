@@ -130,6 +130,7 @@ public final class SchemaR27 {
         for (String sql : FrozenConfirmationStoreR30.DDL) db.execSQL(sql);
         column(db,"r30_frozen_confirm","registration_state","TEXT NOT NULL DEFAULT 'PENDING'");
         column(db, "r30_confirm_read", "control", "INTEGER NOT NULL DEFAULT 0");
+        db.execSQL(ConfirmReadStoreR30.BLOCK_INDEX);
         ensureLiveSourceRevision(db);
         // Same source precondition as ensureLiveSourceRevision and the former ResearchInputPinR30R1.ensure:
         // without the canonical source tables there is nothing to journal. Pin readiness then stays
