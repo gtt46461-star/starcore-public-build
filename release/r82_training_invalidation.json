@@ -4713,11 +4713,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1e29df3aa327a3cbbcae88a90ec0774f0ede4ee6293fb96cc4aeb1e28fcb2fab",
+      "after_sha256": "62ce75c41d7b191b08cd2b2358f673dfca616b44da139aa0d2e1ef049737e482",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationQueueR24.java",
-      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24"
     },
     {
@@ -5586,11 +5586,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "18152d9048d1a6d3732dca410ab3c377bf6137e14acb94e05f347c796e9fe0ff",
+      "after_sha256": "f7a0280785416fa8c700c5a93e7739d9a1fb03a03326bebb2a7aa20f5a1c86fd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W09 Charge the last independent confirmation slot in its reservation transaction recheck old exposures and authenticate replay before reading labels",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24"
     },
     {
@@ -6071,6 +6071,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "85dc6efbd2f313518734c5a5ebe886ba04c6334d773c244876a2cb6410d1985a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LateSegmentR24.java",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "a174ee450128704e56070de2f779fec3c1043fb40710fa23499bb9b8b784c0d4",
       "before_role": "",
@@ -6324,12 +6333,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "533886d0034b7a7a557fadd1f9fba8c40742fbb1c466714c3475b41b0415156a",
+      "after_sha256": "52b40a485edf362a45a4a0fca3c30972111c1ac91add5fbc4c6e9b5e0c5091b2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineModelBindingR31.java",
-      "rationale": "R34-B09 certify only the registered immutable model identity and validate it on the current row",
-      "reviewer": "R34 B09"
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7215,20 +7224,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f5446a4faeee8bd896c44a89c14c6ff40ed409de4eb32912c21ec14e44b7759c",
+      "after_sha256": "a8b157de35cbbba8a0d71d4bf1038479508470e1b2d513e0c80b1fb32bcc3206",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationGapRepairR30R1.java",
-      "rationale": "Require archived inputs to contain actual legal timely prediction or explicit support abstention before replaying the original projection.",
-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c43ee2df745e0b3e028a959f448776564c4693e0cdfb73f08dc5743887bc57a",
+      "after_sha256": "d75bdc2d076cb51d5b180c9e7947d6031d4b134aa025836af917221448592597",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationInboxR29.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24"
     },
     {
@@ -7368,11 +7377,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ce398baa9948e2572efd2f7be7d981b739ae4565229b565ede2235d9a96879e8",
+      "after_sha256": "6ed791d0cfe9353f6a20718d02aafa69f8514a13edf236057c55120f49c3a523",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegistrationProofR24.java",
-      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24"
     },
     {
@@ -7683,11 +7692,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "303b1f9550407a9994886c1f6f3b76747e0c255d85989c0b02116f7bfa30f8ce",
+      "after_sha256": "41e2399ada0451aeae28bec4e9a67981301179b20d945588432a041394be279c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W08 Verify confirmation curves and exact stage receipts while retaining searchable generation originals",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24"
     },
     {
@@ -8151,11 +8160,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d6ae68bb7ad0348c0d0e0cbc5fd3c31a561a6ccddd6ff0050b2590226ce7dfa",
+      "after_sha256": "433ea4f17640b817dffeec292ec606869a4ad51dcce9bc84b63df0458fe1fd6f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24"
     },
     {
@@ -8660,6 +8669,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessiveHalvingR27.java",
       "rationale": "REV24 W08 Slice replay scoring and reuse halving utilities while verifying seeded research counterfactuals",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "598e88776c6aa58b64b70b9f23c64b6f481074ec7e8e3cbd385def875a325da8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessorR24.java",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
       "reviewer": "Codex REV24"
     },
     {
@@ -9230,7 +9248,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "821a8c288b9e68aae9efed8ef2bab90d4b98331ac9aaf2a909d273001ef1654d",
+  "current_controlled_roles_sha256": "a7cb59d0589c4ec55b2624261b103a32001ede6bc541b9d1225fbe552e5c1ddf",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14098,11 +14116,23 @@
       "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LateSegmentR24.java",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessorR24.java",
+      "rationale": "REV24 W09 Seal only proven permanent predraw failures and require a new independent paid holdout and checked predecessor on every successor",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9dd99413ce2675f460442efa4e4130cc5e25f3d021aab5a7bc59a56029447fd3",
+  "reviewed_input_provenance_sha256": "62291fabe7d1a54703ba5af85d0288a5c71bebbb34b6a78926107d9d7c3ab072",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

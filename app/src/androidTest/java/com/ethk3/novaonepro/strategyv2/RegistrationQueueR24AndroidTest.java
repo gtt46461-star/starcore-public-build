@@ -32,19 +32,25 @@ public final class RegistrationQueueR24AndroidTest {
         return pending(db,model,window,order,"queue input");
     }
     static FrozenConfirmationR30.Task pending(SQLiteDatabase db,boolean model,int window,int order,String data) {
+        return packetAt(db,model,window,order,data,BASE+order,4);
+    }
+    static FrozenConfirmationR30.Task packetAt(SQLiteDatabase db,boolean model,int window,int order,String data,
+                                               long frozenAt,long holdout){
         PolicyAstR27.Node term=model?PolicyAstR27.leaf("model_surface",1):PolicyAstR27.leaf("freq",1,window);
         PolicySpecR27 spec=new PolicySpecR27(PolicyAstR27.op("zscore",term),1,PolicySpecR27.Rule.ALWAYS,
                 0,1,1,false,0,0,new PolicySpecR27.Meta("I01","GENERATE",Collections.emptyList(),0,17,"queue"));
         FrozenConfirmationR30.Task t=FrozenConfirmationR30.Task.parse(JsonR27.write(map(
                 "dataset",sha256(data),"sourceCommit",BuildConfig.SOURCE_COMMIT_R26,
-                "generation",order,"block",4,"from",0,"to",720,"frozenAt",BASE+order,
+                "generation",order,"block",holdout,"from",0,"to",720,"frozenAt",frozenAt,
                 "champion",map("spec",spec.fullJson(),"tau",1.0,"kind","MAIN","seed",0L),
                 "selectionProcessR31",map("owner","fixture"),"researchSemanticHash",FrozenConfirmationR30.currentSemantics())));
         assertEquals(model,t.champion.spec().ast.modelPositions!=0);
         db.execSQL("INSERT INTO "+TABLE+"(task_key,policy_hash,dataset_hash,block_id,generation,packet_json,state,"
                         +"result_json,verified,created_at,completed_at) VALUES(?,?,?,?,?,?,'DONE',?,1,?,?)",
                 new Object[]{t.key,spec.policyHash(),t.datasetHash,t.block,t.generation,t.json(),
-                        JsonR27.write(map("status","COMPLETED","verified",true,"taskKey",t.key)),BASE+order,BASE+order+1});
+                        JsonR27.write(map("status","COMPLETED","verified",true,"taskKey",t.key,
+                                "datasetHash",t.datasetHash,"frozenAt",frozenAt,"holdoutBlock",holdout,
+                                "confirmationOutsideEvolution",true)),frozenAt,frozenAt+1});
         return t;
     }
 
@@ -151,10 +157,25 @@ public final class RegistrationQueueR24AndroidTest {
             assertEquals("COVERED_BY_ACTIVE_EXPERIMENT",scalar(db,"SELECT registration_state FROM "+TABLE+" WHERE task_key='"+later.key+"'"));
             assertEquals(1,count(db,"r27_eprocess"));
             assertNull(RegistrationProofR24.reopen(db,later,ABI));
-            db.execSQL("UPDATE r27_live_shadow SET status=?,updated_at=?",new Object[]{QualificationGapRepairR30R1.SEALED,BASE+4});
+            for(String sql:SchemaR27.DDL)db.execSQL(sql);
+            long sealed=System.currentTimeMillis()+1;
+            db.execSQL("UPDATE r27_live_shadow SET status=?,updated_at=?",new Object[]{QualificationGapRepairR30R1.SEALED,sealed});
             var stale=pending(db,false,32,3,"three");run(db,4,null);
             assertEquals("BLOCKED_BEFORE_SEALED_SEGMENT",scalar(db,"SELECT registration_state FROM "+TABLE+" WHERE task_key='"+stale.key+"'"));
-            var current=pending(db,false,32,5,"four");run(db,4,null);
+            // A status string alone no longer proves exhaustion of the R30 archive.
+            Thread.sleep(6);
+            var fake=packetAt(db,false,32,4,"only-status",sealed+1,5);run(db,4,null);
+            assertEquals("BLOCKED_SEAL_OR_HOLDOUT_UNPROVEN",scalar(db,"SELECT registration_state FROM "+TABLE+" WHERE task_key='"+fake.key+"'"));
+            assertEquals(1,count(db,"r27_eprocess"));
+            long missing=QualificationInboxR29.calendarStart(db,key);
+            db.execSQL("INSERT INTO r29_qual_cursor VALUES(?,?,?,0,0,?)",new Object[]{key,missing,QualificationGapRepairR30R1.SEALED,sealed});
+            db.execSQL("INSERT INTO r27_chart_cache VALUES(?,?,?,?)",new Object[]{QualificationGapRepairR30R1.PANEL,
+                    key+"|"+missing,JsonR27.write(map("version","R30_REPAIR_GAP_1","experiment",key,"missingOrdinal",missing,
+                    "originalGlobalIndex",1,"originalPrefixLast",-1,"originalPrefixPeriods",0,"dispositionAt",sealed,
+                    "archiveCursor",0,"archiveUpper",0,"archiveSchemaHash",sha256("archive columns"),
+                    "originalConflict",false,"status","SEALED_NO_AVAILABLE_IMMUTABLE_ORIGINAL")),sealed});
+            db.execSQL("UPDATE draws SET issue=?",new Object[]{com.ethk3.novaonepro.TargetIssueResolver.fromSequenceOrdinalSU1(missing)});
+            var current=packetAt(db,false,32,5,"four",sealed+1,5);run(db,4,null);
             assertEquals(2,count(db,"r27_eprocess"));
             String id=scalar(db,"SELECT registration_experiment_id FROM "+TABLE+" WHERE task_key='"+current.key+"'");
             assertNotEquals(key,id);

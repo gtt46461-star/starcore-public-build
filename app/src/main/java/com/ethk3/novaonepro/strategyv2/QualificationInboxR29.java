@@ -110,14 +110,19 @@ public final class QualificationInboxR29 {
         private final long frozen,deadline;
         private final int position;
         private final String original;
+        private final boolean awaitingLabel;
         private Row(Row r,int position,long frozen,long deadline,String original,int number,boolean timely){
+            this(r,position,frozen,deadline,original,number,timely,false);
+        }
+        private Row(Row r,int position,long frozen,long deadline,String original,int number,boolean timely,boolean pending){
+            awaitingLabel=pending;
             this.ordinal=r.ordinal;this.issue=r.issue;this.status=r.status;this.act=r.act;
             this.n1=r.n1;this.n2=r.n2;this.n3=r.n3;this.hit=r.hit;this.actual=number;
             this.frozen=frozen;this.deadline=deadline;this.position=position;
             this.original=original;this.originalTimely=timely;
         }
         private boolean same(Row r){
-            return r.originalTimely&&r.ordinal==ordinal&&issue.equals(r.issue)&&status.equals(r.status)&&act==r.act
+            return !r.awaitingLabel&&r.originalTimely&&r.ordinal==ordinal&&issue.equals(r.issue)&&status.equals(r.status)&&act==r.act
                     &&r.n1==n1&&r.n2==n2&&r.n3==n3&&r.hit==hit&&r.actual==actual
                     &&r.position==position&&frozen==r.frozen&&deadline==r.deadline
                     &&java.util.Objects.equals(original,r.original);
@@ -128,7 +133,7 @@ public final class QualificationInboxR29 {
         }
         Row(long ordinal,String issue,String status,int act,int n1,int n2,int n3,int hit,int actual,boolean originalTimely) {
             this.ordinal = ordinal; this.issue = issue; this.status = status; this.act = act; this.n1 = n1; this.n2 = n2; this.n3 = n3; this.hit = hit; this.actual = actual;
-            this.originalTimely=originalTimely;frozen=deadline=0;position=0;original=null;
+            this.originalTimely=originalTimely;frozen=deadline=0;position=0;original=null;awaitingLabel=false;
         }
         public boolean registeredAct() { return "FROZEN".equals(status) && act == 1; }
     }
@@ -172,6 +177,10 @@ public final class QualificationInboxR29 {
                     ||r.n1<1||r.n1>10||r.n2<1||r.n2>10||r.n3<1||r.n3>10
                     ||r.n1==r.n2||r.n1==r.n3||r.n2==r.n3)) {
                 p.block=BLOCK_INVALID_FREEZE;p.blockedOrdinal=r.ordinal;break;
+            }
+            if(r.awaitingLabel&&!r.registeredAct()){
+                p.block=r.actual<1?"NO_ACT_PENDING_DRAW":"NO_ACT_PENDING_SETTLE";
+                p.blockedOrdinal=r.ordinal;break;
             }
             boolean act = r.registeredAct(), hit = false;
             if (act) {
@@ -225,10 +234,10 @@ public final class QualificationInboxR29 {
                 boolean same=fact!=null&&fact.calendar&&fact.f.freeze==r.frozen&&fact.f.deadline==r.deadline
                         &&fact.f.pos==r.position&&fact.f.act==r.act&&fact.f.a==r.n1&&fact.f.b==r.n2&&fact.f.c==r.n3
                         &&fact.status.equals(r.status)&&fact.f.issue.equals(r.issue)&&fact.f.hit==r.hit;
-                boolean pending=same&&r.registeredAct()&&r.hit<0&&fact.verdict==null&&fact.predraw()==null;
+                boolean pending=same&&r.hit<0&&fact.f.settled==0&&fact.verdict==null&&fact.predraw()==null;
                 boolean verified=same&&hash!=null&&fact.same(originals.get(r.issue));
                 out.set(i,new Row(r,r.position,r.frozen,r.deadline,verified?fact.verdict.seal:null,
-                        verified||pending&&hash!=null?r.actual:-1,r.originalTimely&&(verified||pending)));
+                        verified||pending&&hash!=null?r.actual:-1,r.originalTimely&&(verified||pending),pending));
             }
         }
         return out;

@@ -954,9 +954,13 @@ public final class RuntimeR27 implements AutoCloseable {
             boolean have; try (Cursor x = w.ro.rawQuery("SELECT 1 FROM r27_live_shadow WHERE status=?", new String[] {status})) { have = x.moveToFirst(); }
             if (have) continue;
             final double tau = (Double) c[2];String previousId=StatsR27.sha256(status+"|"+spec.policyHash());String previousStatus=QualificationGapRepairR30R1.text(w.ro,"SELECT status FROM r27_live_shadow WHERE policy_hash=?",previousId);
-            final String id=QualificationGapRepairR30R1.SEALED.equals(previousStatus)?StatsR27.sha256(status+"|"+spec.policyHash()+"|R30_REPAIR_NEW_FUTURE_SEGMENT|"+latestIssue(w.ro)):previousId;
+            final String id=LateSegmentR24.closed(previousStatus)?StatsR27.sha256(status+"|"+spec.policyHash()+"|R30_REPAIR_NEW_FUTURE_SEGMENT|"+latestIssue(w.ro)):previousId;
             ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch();
-            b.guardBefore(db -> { StoreR27.insertShadow(db, spec, tau, status + ":same-period negative control", semanticAbi(spec), id, spec.policyHash());
+            b.guardBefore(db -> {
+                try(Cursor locked=db.rawQuery("SELECT 1 FROM r27_live_shadow WHERE policy_hash=? OR status=? LIMIT 1",new String[]{id,status})){
+                    if(locked.moveToFirst())return 0;
+                }
+                StoreR27.insertShadow(db, spec, tau, status + ":same-period negative control", semanticAbi(spec), id, spec.policyHash());
                 db.execSQL("UPDATE r27_live_shadow SET status=? WHERE policy_hash=?", new Object[] {status, id}); db.execSQL("UPDATE r27_eprocess SET state='CONTROL_NOT_ELIGIBLE' WHERE policy_hash=?", new Object[] {id}); return 0; });
             submit(w, "LIVE_CONTROL", b);
         }

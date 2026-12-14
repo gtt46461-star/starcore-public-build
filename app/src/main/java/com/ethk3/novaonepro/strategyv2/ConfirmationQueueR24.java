@@ -25,6 +25,8 @@ final class ConfirmationQueueR24 {
         for(String[] column:WAIT_COLUMNS) SchemaR27.column(db,TABLE,column[0],column[1]);
         db.execSQL(INDEX);
         RegistrationProofR24.ensure(db);
+        LateSegmentR24.ensure(db);
+        SuccessorR24.ensure(db);
     }
 
     static String dependency(ModelSurfaceProviderR30.FrozenModelRef model) {

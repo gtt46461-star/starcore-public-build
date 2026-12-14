@@ -389,6 +389,12 @@ public final class ReportSnapshotR30 {
         q.rows("tasks","r26_task",new String[]{"task_id","lane","status","owner","fence","blocked_reason","wait_kind","wait_detail","pending","last_committed_seq","cursor","steps","last_cpu_ms"},null,100,null,512);
         q.rows("qualificationGaps","r29_qual_cursor",new String[]{"experiment_id","blocked_ordinal","blocked_reason","consumed_total","updated_at"},"experiment_id",100,null,512);
         q.rows("qualificationGapDisposition","r27_chart_cache",new String[]{"panel_id","key","payload_json","updated_at"},"key",100,"panel_id='r30-qualification-gap'",16384);
+        q.rows("permanentFreezeGaps",LateSegmentR24.TABLE,new String[]{"id","base","global_index","role",
+                "first_ordinal","through_ordinal","periods","acts","hits","prefix_hash","ordinal","issue","cause",
+                "freeze_hash","original_hash","cursor_hash","sealed_at","proof"},"id",32,null,128);
+        q.rows("freezeReviewDebt","r29_gap_review_r24",new String[]{"id","ordinal","reason","checked_at","retry_at"},"id",32,null,128);
+        q.rows("registeredSuccessors",SuccessorR24.TABLE,new String[]{"id","parent","base","parent_index","parent_status",
+                "seal_hash","sealed_at","task_key","global_index","first_ordinal","registered_at","link_hash"},"id",32,null,128);
         q.rows("qualificationConflicts","r29_qual_conflict",new String[]{"experiment_id","target_ordinal","kind","detail","detected_at","resolved_at"},null,20,null,512);
         q.rows("pit","r30_pit_violation",new String[]{"policy_hash","target_ordinal","code","source","recorded_at"},null,20,null,256);
         q.rows("checkpoints","r29_model_checkpoint",new String[]{"owner","feature_abi","dataset_hash","trained_through","state_hash","updated_at"},null,16,null,256);

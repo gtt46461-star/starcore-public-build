@@ -64,7 +64,7 @@ public final class MainlineModelBindingR31 {
         }return null;
     }
     /** The original independent-confirmation owner may start a new experiment
-     * after sealing a missing-opportunity segment. Its packet and registration
+     * after verifying a predecessor and its original gap disposition. Its packet and registration
      * are authenticated through primary-key reads, never by an ID-prefix grant. */
     private static Map<String,Object> registeredFutureSegmentR31(SQLiteDatabase db,String experiment,PolicySpecR27 spec,String reason,long index,long promoted,double temperature){
         String prefix="INDEPENDENT_CONFIRMATION:";if(reason==null||!reason.startsWith(prefix))return null;String taskKey=reason.substring(prefix.length());
@@ -78,11 +78,13 @@ public final class MainlineModelBindingR31 {
         try{task=FrozenConfirmationR30.Task.parse(packet);Object parsed=JsonR27.parse(result);if(!(parsed instanceof Map))return null;verdict=(Map<?,?>)parsed;}
         catch(RuntimeException malformedPacket){return null;}
         if(!taskKey.equals(task.key)||!spec.fullJson().equals(task.champion.spec().fullJson())||Double.compare(temperature,task.champion.temperature)!=0||!spec.policyHash().equals(task.champion.policyHash)||!dataset.equals(task.datasetHash)||block!=task.block||registered<=0||registered<promoted||registered<task.frozenAt||!Boolean.TRUE.equals(verdict.get("verified"))||!"COMPLETED".equals(verdict.get("status"))||!taskKey.equals(verdict.get("taskKey"))||!dataset.equals(verdict.get("datasetHash"))||!(verdict.get("holdoutBlock") instanceof Number)||((Number)verdict.get("holdoutBlock")).longValue()!=block)return null;
-        long parentIndex,sealedAt;
-        try(Cursor c=db.rawQuery("SELECT status,updated_at,global_index,spec_json FROM r27_live_shadow WHERE policy_hash=?",new String[]{spec.policyHash()})){
-            if(!c.moveToFirst()||!QualificationGapRepairR30R1.SEALED.equals(c.getString(0))||!spec.canonical().equals(PolicySpecR27.parse(c.getString(3)).canonical()))return null;sealedAt=c.getLong(1);parentIndex=c.getLong(2);
-        }
-        if(task.frozenAt<=sealedAt||promoted<=sealedAt||index<=parentIndex)return null;
-        Map<String,Object> identity=new LinkedHashMap<>();identity.put("experimentIdentity","VERIFIED_NEW_FUTURE_SEGMENT");identity.put("confirmationTask",taskKey);identity.put("confirmationPacketHash",StatsR27.sha256(packet));identity.put("confirmationResultHash",StatsR27.sha256(result));identity.put("registeredAt",registered);identity.put("sealedParent",spec.policyHash());identity.put("sealedAt",sealedAt);return identity;
+        String abi=QualificationGapRepairR30R1.text(db,"SELECT semantic_abi FROM r27_live_shadow WHERE policy_hash=?",experiment);
+        if(registered!=promoted||abi==null||RegistrationProofR24.reopen(db,task,abi)==null)return null;
+        SuccessorR24 parent=SuccessorR24.previous(db,spec.policyHash(),index);
+        if(parent==null)return null;
+        Map<String,Object> identity=new LinkedHashMap<>();identity.put("experimentIdentity","VERIFIED_NEW_FUTURE_SEGMENT");identity.put("confirmationTask",taskKey);identity.put("confirmationPacketHash",StatsR27.sha256(packet));identity.put("confirmationResultHash",StatsR27.sha256(result));identity.put("registeredAt",registered);identity.put("sealedParent",parent.id);
+        identity.put("sealedAt",parent.at);identity.put("sealedStatus",parent.status);
+        identity.put("sealedGlobalIndex",parent.index);identity.put("sealedLink",QualificationGapRepairR30R1.text(db,
+                "SELECT link_hash FROM "+SuccessorR24.TABLE+" WHERE id=?",experiment));return identity;
     }
 }

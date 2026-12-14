@@ -209,23 +209,23 @@ public final class FrozenConfirmationStoreR30 {
             if(!expectedModel.isEmpty()&&!expectedModel.equals(ConfirmationQueueR24.dependency(publishedModel)))
                 throw new IllegalStateException("R34_CONFIRM_WAIT_IMMUTABLE_PUBLICATION");
             String experiment=spec.policyHash();
-            try(Cursor current=db.rawQuery("SELECT status,updated_at,spec_json,temperature,semantic_abi FROM r27_live_shadow WHERE policy_hash=?",new String[]{experiment})){
-                if(current.moveToFirst()){
-                    String status=current.getString(0);
-                    if(!spec.fullJson().equals(current.getString(2))||Double.compare(task.champion.temperature,current.getDouble(3))!=0
-                            ||!abi.equals(current.getString(4))){
-                        RegistrationProofR24.decline(db,task.key,"BLOCKED_EXPERIMENT_CHANGED");return 0;
-                    }
-                    if(!QualificationGapRepairR30R1.SEALED.equals(status)){
-                        RegistrationProofR24.decline(db,task.key,RepairCompatibilityR30R1.active(status)
-                                ?"COVERED_BY_ACTIVE_EXPERIMENT":"BLOCKED_RETIRED_EXPERIMENT");
-                        return 0;
-                    }
-                    if(task.frozenAt<=current.getLong(1)){
-                        RegistrationProofR24.decline(db,task.key,"BLOCKED_BEFORE_SEALED_SEGMENT");return 0;
-                    }
-                    experiment=StatsR27.sha256("R30_REPAIR_NEW_FUTURE_SEGMENT|"+spec.policyHash()+"|"+task.key);
+            SuccessorR24 previous=SuccessorR24.previous(db,experiment,Long.MAX_VALUE);
+            if(previous!=null){
+                if(!previous.same(task,abi)){
+                    RegistrationProofR24.decline(db,task.key,"BLOCKED_EXPERIMENT_CHANGED");return 0;
                 }
+                if(!LateSegmentR24.closed(previous.status)){
+                    RegistrationProofR24.decline(db,task.key,RepairCompatibilityR30R1.active(previous.status)
+                            ?"COVERED_BY_ACTIVE_EXPERIMENT":"BLOCKED_RETIRED_EXPERIMENT");
+                    return 0;
+                }
+                if(task.frozenAt<=previous.at){
+                    RegistrationProofR24.decline(db,task.key,"BLOCKED_BEFORE_SEALED_SEGMENT");return 0;
+                }
+                if(previous.proof(db,task)==null){
+                    RegistrationProofR24.decline(db,task.key,"BLOCKED_SEAL_OR_HOLDOUT_UNPROVEN");return 0;
+                }
+                experiment=SuccessorR24.child(task);
             }
             if(RegistrationProofR24.occupied(db,experiment)){
                 RegistrationProofR24.decline(db,task.key,"BLOCKED_PREVIOUS_EXPOSURE");return 0;

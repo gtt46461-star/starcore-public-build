@@ -7961,6 +7961,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortQueueR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LateSegmentR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessorR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

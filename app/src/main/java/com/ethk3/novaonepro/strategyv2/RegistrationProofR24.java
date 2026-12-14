@@ -66,6 +66,7 @@ final class RegistrationProofR24 {
                     ||c.getLong(15)!=0||c.getLong(16)!=0||!SequentialQualificationR27.ACCUMULATING.equals(c.getString(17))
                     ||!("INDEPENDENT_CONFIRMATION:"+t.key).equals(c.getString(27))||c.getLong(28)!=-1
                     ||c.getDouble(29)!=0||c.getDouble(30)!=0||c.getDouble(31)!=0||c.getDouble(32)!=0))return null;
+            if(!id.equals(spec.policyHash())&&SuccessorR24.verify(db,t,abi,id,index,first,registered,create)==null)return null;
             String model=model(db,id,spec,first,registered);if(model==null)return null;
             String digest=FreezeReturnR24.hash("R24_REGISTRATION_1",id,index,first,registered,head,headOpen,
                     t.key,StatsR27.sha256(t.json()),StatsR27.sha256(c.getString(18)),c.getLong(26),
