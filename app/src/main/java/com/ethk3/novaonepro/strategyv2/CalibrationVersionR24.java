@@ -18,6 +18,7 @@ final class CalibrationVersionR24 {
     static void ensure(SQLiteDatabase db){
         witness(db);
         PairedFenceR24.ensure(db);
+        QualificationCalibrationR24.ensure(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+VERSION+"(experiment_id TEXT NOT NULL,input_hash TEXT NOT NULL,"+
                 "output_hash TEXT NOT NULL,projection_hash TEXT NOT NULL,quality_hash TEXT NOT NULL,originals TEXT NOT NULL,"+
                 "published_at INTEGER NOT NULL,PRIMARY KEY(experiment_id,input_hash))");
@@ -218,6 +219,7 @@ final class CalibrationVersionR24 {
                 last=t;
             }
             Map<String,Object> refs=new LinkedHashMap<>();
+            refs.put("validationContract",QualificationCalibrationR24.CONTRACT);
             refs.put("algorithm",ALGORITHM);refs.put("policy",source.policy);
             refs.put("semanticABI",source.abi);refs.put("tau",Double.toHexString(owner.tau));
             refs.put("modelBinding",source.model);refs.put("registration",source.registration);
@@ -271,7 +273,9 @@ final class CalibrationVersionR24 {
     static String prepare(ResearchWriteQueueR27.Batch b,Fit fit,long started){
         Source s=fit.source;String id=s.policy,input=fit.input;
         Object[] values=values(id,fit.result);
-        String projection=hash(values),chart=quality(fit),quality=sha256(chart);
+        String projection=hash(values),chart=quality(fit),chartHash=sha256(chart);
+        String metrics=QualificationCalibrationR24.summary(fit);
+        String quality=QualificationCalibrationR24.seal(id,input,chartHash,metrics);
         String output=hash(ALGORITHM,projection,quality);
         Head before=s.head;
         b.guardBefore(db->{s.check(db);return 0;});
@@ -290,6 +294,8 @@ final class CalibrationVersionR24 {
         if(before.input==null&&before.prior!=null)
             b.add("INSERT INTO "+LEGACY+" VALUES(?,?,?)",id,before.prior,before.published);
         b.add("INSERT INTO "+VERSION+" VALUES(?,?,?,?,?,?,"+NOW+")",id,input,output,projection,quality,fit.originals);
+        b.add("INSERT INTO "+QualificationCalibrationR24.TABLE+" VALUES(?,?,?,?,?,?)",
+                QualificationCalibrationR24.id(id,input),id,input,chartHash,metrics,quality);
         String time="(SELECT published_at FROM "+VERSION+" WHERE experiment_id=? AND input_hash=?)";
         if(before.input==null)
             b.add("INSERT INTO "+ACTIVE+" VALUES(?,?,?,"+time+")",id,input,output,id,input);
@@ -354,6 +360,10 @@ final class CalibrationVersionR24 {
                 var model=MainlineModelBindingR31.capture(db,policy,PolicySpecR27.parse(c.getString(0)),c.getDouble(1),abi,null);
                 if(!"BOUND".equals(model.get("state"))||!refs.get("modelBinding").equals(model.get("bindingSha256")))return false;
             }
+            if(!QualificationCalibrationR24.CONTRACT.equals(refs.get("validationContract")))return false;
+            var quality=QualificationCalibrationR24.read(db,policy,h);
+            if(quality==null)return false;
+            target.put(QualificationCalibrationR24.KEY,quality);
             target.put("version",ALGORITHM);target.put("inputSha256",h.input);target.put("outputSha256",h.output);
             target.put("datasetHash",dataset);target.put("sourceRevision",refs.get("sourceRevision"));
             target.put("prefixDigest",prefix.digest);target.put("prefixThrough",prefix.through);

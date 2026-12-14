@@ -199,6 +199,21 @@ public class PairedCalendarR24AndroidTest {
                 var v=PairedSupportR27.read(db,id,FIRST+64);
                 assertNull(v.reason,v.reason);
                 var e=evidence(v);
+                var compact=QualityFoldR24.report(db,id,FIRST+64,v,v.fold.paid);
+                var rawFuture=GateV2R29.evidence(db,id,FIRST+64);
+                assertNotNull(compact.fold);
+                assertEquals(0,compact.actOrdinal.length);
+                var a=GateV2R29.evaluate(compact);var b=GateV2R29.evaluate(rawFuture);
+                assertEquals(b.failing,a.failing);
+                for(String name:new String[]{"statistics","calibration","frequency","timeBlocks"})
+                    assertEquals(name,JsonR27.write(b.sections.get(name)),JsonR27.write(a.sections.get(name)));
+                var q=QualityDecisionR24.review(id,v,new java.util.LinkedHashMap<>(),new LineageDecisionR24.Result("PENDING_FIXED_WINDOW"));
+                assertTrue(q.veto.contains("Q01_BELOW_250"));
+                assertFalse(QualityDecisionR24.matches(JsonR27.parse(JsonR27.write(q.document)),q));
+                double committed=e.logE;
+                e.logE=Math.nextUp(committed);
+                assertFalse(PairedSupportR27.current(db,id,v.record,FIRST,FIRST+64,e));
+                e.logE=committed;
                 assertEquals(65,e.acts);assertEquals(33,e.hits);assertEquals(1,e.maxLosingStreak);
                 for(int j=1;j<=2;j++){
                     var raw=new StatsR27.Moments();

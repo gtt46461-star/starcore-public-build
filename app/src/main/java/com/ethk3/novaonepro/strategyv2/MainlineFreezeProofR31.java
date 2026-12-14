@@ -31,7 +31,7 @@ public final class MainlineFreezeProofR31 {
                 &&SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31QualificationReceiptContract());
     }
     public static Map<String,Object> gateEvidence(CertificateGateR27.Evidence e){
-        Map<String,Object> m=new LinkedHashMap<>();m.put("policyHash",e.policyHash);m.put("gateVersion",e.gateVersion);m.put("sequentialState",e.sequentialState);m.put("acts",e.acts);m.put("hits",e.hits);m.put("ece",finite(e.ece));m.put("worstBlock",finite(e.worstBlock));m.put("maxLosingStreak",(long)e.maxLosingStreak);m.put("abiEquivalent",e.abiEquivalent);m.put("pairedLcbVsI00",finite(e.pairedLcbVsI00));m.put("pairedLcbVsNull",finite(e.pairedLcbVsNull));return m;
+        Map<String,Object> m=new LinkedHashMap<>();m.put("policyHash",e.policyHash);m.put("gateVersion",e.gateVersion);m.put("sequentialState",e.sequentialState);m.put("logEUp",finite(e.logE));m.put("acts",e.acts);m.put("hits",e.hits);m.put("ece",finite(e.ece));m.put("worstBlock",finite(e.worstBlock));m.put("maxLosingStreak",(long)e.maxLosingStreak);m.put("abiEquivalent",e.abiEquivalent);m.put("pairedLcbVsI00",finite(e.pairedLcbVsI00));m.put("pairedLcbVsNull",finite(e.pairedLcbVsNull));return m;
     }
     private static Object finite(double n){return Double.isFinite(n)?n:null;}
     /** Snapshot the actual R27 raw-score calibrator; never the SU2 logit model. */
@@ -112,6 +112,8 @@ public final class MainlineFreezeProofR31 {
         if(!choice.certificateDigest.equals(StatsR27.sha256(JsonR27.write(digestInput)))||!choice.certificateDigest.equals(g.get("inputHash"))||!CertificateGateR27.GATE_VERSION.equals(g.get("gateVersion"))||!CertificateGateR27.GATE_VERSION.equals(g.get("authority"))||!CertificateGateR27.contract().get("contractHash").equals(g.get("thresholdContractHash"))||!(g.get("failing") instanceof List)||!((List<?>)g.get("failing")).isEmpty()||number(g,"sourceRevision")!=choice.sourceRevision||number(g,"evaluatedAt")!=issued)return null;
         Map<String,Object> ev=map(g.get("gateEvidenceR31"));CertificateGateR27.Evidence evidence=new CertificateGateR27.Evidence();
         evidence.policyHash=text(ev,"policyHash");evidence.gateVersion=text(ev,"gateVersion");evidence.sequentialState=text(ev,"sequentialState");evidence.acts=number(ev,"acts");evidence.hits=number(ev,"hits");evidence.ece=decimal(ev,"ece");evidence.worstBlock=decimal(ev,"worstBlock");evidence.maxLosingStreak=Math.toIntExact(number(ev,"maxLosingStreak"));evidence.abiEquivalent=Boolean.TRUE.equals(ev.get("abiEquivalent"));evidence.pairedLcbVsI00=decimal(ev,"pairedLcbVsI00");evidence.pairedLcbVsNull=decimal(ev,"pairedLcbVsNull");
+        if(!(ev.get("logEUp") instanceof Number))return null;
+        evidence.logE=decimal(ev,"logEUp");
         CertificateGateR27.Verdict verdict=CertificateGateR27.evaluate(evidence);if(!choice.policyHash.equals(evidence.policyHash)||!verdict.active||evidence.hits<0||evidence.hits>evidence.acts||evidence.maxLosingStreak<0)return null;
         for(Map.Entry<String,Object> gate:verdict.gates.entrySet())if(!"gateVersion".equals(gate.getKey())&&!JsonR27.write(gate.getValue()).equals(JsonR27.write(g.get(gate.getKey()))))return null;
         Map<String,Object> model=map(g.get("modelStateBindingR31")),cal=map(g.get("calibrationBindingR31"));
@@ -131,9 +133,8 @@ public final class MainlineFreezeProofR31 {
                 || !(g.get("qualificationPrefix") instanceof Long) || target<=0 || number(g,"throughOrdinal")!=target-1
                 || CertificateGateR27.futurePrefixProblem(qualification,evidence,number(g,"throughOrdinal"),
                         number(g,"qualificationPrefix"),map(g.get("registeredFutureR34")))!=null) return null;
-        if(!PairedSupportR27.current(db,choice.policyHash,g.get(PairedSupportR27.KEY),
-                number(map(qualification.get("calendar")),"first_ordinal"),target-1,evidence))return null;
-        if(!LineageDecisionR24.valid(db,choice.policyHash,g.get(LineageReviewR24.KEY),target-1,now))return null;
+        if(!QualityDecisionR24.current(db,choice.policyHash,g,cal,
+                number(map(qualification.get("calendar")),"first_ordinal"),target-1,evidence,now))return null;
         Map<String,Object> observed=map(qualification.get("eprocess"));
         Map<String,Object> future=CertificateGateR27.futureSummary(number(observed,"n"),evidence.acts,evidence.hits);
         if(!Boolean.TRUE.equals(future.get("coveragePass"))||!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))

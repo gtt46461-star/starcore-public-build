@@ -4254,11 +4254,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b27ea9e05bd1f35815e6423a17b78e44932d52ca584d8f5c79047d18398b0dc",
+      "after_sha256": "d97447ecae075cc35a2611487fe4aa75ac601cb3a721c850012473264333d54d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
-      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
       "reviewer": "Codex REV24"
     },
     {
@@ -6297,11 +6297,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a7d2673544fa9e9cdfc2bbaf25c286186d7e02ef4917f30e4ff908cce55591c9",
+      "after_sha256": "37baa754dad68fe4053f87d709039d05fdbd6fce834086dcc99ddc133c0637cf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
+      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
       "reviewer": "Codex REV24"
     },
     {
@@ -6396,11 +6396,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb7eb00341c4d495b2e119b4ace33b1c95130fc45c9c442cedab82594eea7a48",
+      "after_sha256": "95b7f3118961c54cd9980f4943023fac1a4f195e5474f40d9bb608359554a2f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
+      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
       "reviewer": "Codex REV24"
     },
     {
@@ -7323,6 +7323,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "c1cc1cf9aaa05ddbb3a3be72a2a83a1b676668db02779e505a27625216ed7c54",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationCalibrationR24.java",
+      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "759335451da8240716477025640980c88325282de093ba32fc0e39d84e90b7f7",
       "before_role": "",
       "before_sha256": "",
@@ -7383,6 +7392,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationWindowR26.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b29efb6212fc3fbd29da2337d00c5840b86e655dd8550681ea59c8ccbabd0f33",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityDecisionR24.java",
+      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9392,7 +9410,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "cdd0e0668e4fe139d79bd10296cd09120245b19f887ed0587883809f79fbd805",
+  "current_controlled_roles_sha256": "27638b1eda16f04bfc68f073b29844b8447149b11ebe63ded01650dfd3b39f79",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14368,11 +14386,23 @@
       "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationCalibrationR24.java",
+      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityDecisionR24.java",
+      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "83b1f3ec009d963baa9058f68cb5cd92d688b170c384e95d23b8f42afa127f72",
+  "reviewed_input_provenance_sha256": "9bd738cc6d0a75588eb7868fef34f4a1c49bbcc5b7b2df9902a532b925a78806",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

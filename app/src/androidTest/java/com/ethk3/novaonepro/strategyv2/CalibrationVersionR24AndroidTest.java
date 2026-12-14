@@ -172,6 +172,20 @@ public class CalibrationVersionR24AndroidTest {
                 apply(db,world.plan(db,"PUBLISHED"),true);
                 issued=MainlineFreezeProofR31.calibrationBinding(db,world.policy);
                 assertEquals(issued.toString(),"BOUND",issued.get("state"));
+                var cut=new QualityFoldR24(Original.FIRST);cut.lastOrdinal=Original.FIRST+139;cut.acts=140;
+                assertEquals("ACT_COUNT",QualificationCalibrationR24.validate(issued,cut));
+                var copy=MetricEvaluatorR29.map(JsonR27.parse(JsonR27.write(issued)));
+                assertTrue(MainlineFreezeProofR31.calibrationStillCommitted(db,copy));
+                MetricEvaluatorR29.map(copy.get(QualificationCalibrationR24.KEY)).put("n",200L);
+                assertFalse(MainlineFreezeProofR31.calibrationStillCommitted(db,copy));
+                // A dashboard entry cannot grant or withdraw validation authority.
+                db.execSQL("DELETE FROM r27_chart_cache WHERE panel_id='calibration-r30'");
+                assertTrue(MainlineFreezeProofR31.calibrationStillCommitted(db,issued));
+                assertEquals(1,value(db,"SELECT count(*) FROM "+QualificationCalibrationR24.TABLE));
+                boolean denied=false;
+                try{db.execSQL("UPDATE "+QualificationCalibrationR24.TABLE+" SET metrics='{}'");}
+                catch(android.database.sqlite.SQLiteException sealed){denied=true;}
+                assertTrue(denied);
                 assertEquals(1,value(db,"SELECT count(*) FROM r27_calibration_version_r24"));
                 apply(db,world.plan(db,"IDENTICAL_CHECK"),true);
                 assertTrue(MainlineFreezeProofR31.calibrationStillCommitted(db,issued));
