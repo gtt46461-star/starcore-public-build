@@ -180,22 +180,60 @@ public final class WriterHoldFaultsR31 {
     /** A failed business diagnostic never changes the outcome of the transaction that produced it. */
     public static void observe(android.content.Context app, String operation, boolean critical,
             long wait, long hold, boolean failed, DatabaseCoordinator.CommitOutcome outcome) {
+        receiveR24(null,app,operation,critical,wait,hold,failed,outcome);
+    }
+
+    // One local queue per cooperative research call (at most one receipt
+    // per bounded lock attempt). Capture clock, claim, outcome and order at
+    // unlock. No shared executor, no handoff across threads or change of owner.
+    public static final class AfterUnlockR24 {
+        private final ArrayDeque<Runnable> writes=new ArrayDeque<>();
+        public void capture(android.content.Context app,String operation,boolean critical,long wait,long hold,
+                            boolean failed,DatabaseCoordinator.CommitOutcome outcome){
+            receiveR24(this,app,operation,critical,wait,hold,failed,outcome);
+        }
+        void enqueue(Runnable persist){writes.addLast(persist);}
+        public boolean pending(){return !writes.isEmpty();}
+        public void flush(){
+            if(writes.isEmpty())return;
+            // The coordinator has already given back the lane, lock and
+            // non-yieldable section. Cancellation must still attempt the
+            // original write before this writer returns its commit outcome.
+            try{CooperativeContinuationR26.poll();}
+            finally{while(!writes.isEmpty())writes.removeFirst().run();}
+        }
+    }
+
+    private static int spoolingR24;
+    private static void receiveR24(AfterUnlockR24 after,android.content.Context app,String operation,
+            boolean critical,long wait,long hold,boolean failed,DatabaseCoordinator.CommitOutcome outcome){
         if (hold <= 200 || "R31_WRITER_HOLD_FAULT".equals(operation)
                 || RuntimeFaultOriginalStoreR335.OVERFLOW_OPERATION.equals(operation)) return;
         long sequence;
         synchronized (WriterHoldFaultsR31.class) { sequence = ++observed; }
-        try {
-            Event event = new Event(operation, critical, wait, hold, failed, outcome, sequence, null);
-            DurableSpool.append(app, event);
-        } catch (IOException | RuntimeException failure) {
-            Error fatal = FailureDispositionR31.processFatalCause(failure);
-            if (fatal != null) throw fatal;
-            synchronized (WriterHoldFaultsR31.class) {
-                recordDrop(sequence);
-                lastFailure = "WRITER_SPOOL_UNAVAILABLE:" + RuntimeFaultEvidenceR31.clean(failure.getMessage(), 160);
-            }
-            DurableSpool.recordLoss(app, sequence);
+        final Event event;
+        try { event=new Event(operation, critical, wait, hold, failed, outcome, sequence, null); }
+        catch(RuntimeException bad){unavailableR24(app,sequence,bad);return;}
+        Runnable write=()->{
+            try {DurableSpool.append(app,event);}
+            catch(IOException | RuntimeException failure){unavailableR24(app,sequence,failure);}
+            finally{if(after!=null)synchronized(WriterHoldFaultsR31.class){spoolingR24--;}}
+        };
+        if(after==null)write.run();
+        else{
+            after.enqueue(write);
+            synchronized(WriterHoldFaultsR31.class){spoolingR24++;}
         }
+    }
+
+    private static void unavailableR24(android.content.Context app,long sequence,Exception failure){
+        Error fatal = FailureDispositionR31.processFatalCause(failure);
+        if (fatal != null) throw fatal;
+        synchronized (WriterHoldFaultsR31.class) {
+            recordDrop(sequence);
+            lastFailure = "WRITER_SPOOL_UNAVAILABLE:" + RuntimeFaultEvidenceR31.clean(failure.getMessage(), 160);
+        }
+        DurableSpool.recordLoss(app, sequence);
     }
 
     /** The business writer has been released before these bounded, independent file operations. */
@@ -778,7 +816,8 @@ public final class WriterHoldFaultsR31 {
         out.put("drainStatus",drainStatus); out.put("nextDrainElapsedMs",nextDrainElapsed);
         out.put("droppedFirstSequence",firstDroppedSequence); out.put("droppedLastSequence",lastDroppedSequence);
         out.put("observedOver200ms", observed); out.put("pending", PENDING.size()); out.put("pendingMemory", PENDING.size());
-        out.put("totalPendingOriginals",PENDING.size()+DurableSpool.pending);
+        out.put("spoolWriteInProgress",spoolingR24);
+        out.put("totalPendingOriginals",PENDING.size()+DurableSpool.pending+spoolingR24);
         out.put("spoolReadFailure", DurableSpool.spoolReadFailure);
         out.put("spooledOriginals", DurableSpool.pending); out.put("maxSpooledOriginals", DurableSpool.MAX_FILES);
         out.put("spoolLossCount", DurableSpool.durableLoss); out.put("spoolLossRanges", DurableSpool.lossIntervals);
@@ -809,6 +848,6 @@ public final class WriterHoldFaultsR31 {
         return PENDING.size()+admitting+DurableSpool.pending>=RESEARCH_BACKPRESSURE_AT-DRAIN_ROWS;
     }
     public static synchronized boolean deferResearch() {
-        return PENDING.size() + admitting + DurableSpool.pending >= RESEARCH_BACKPRESSURE_AT;
+        return PENDING.size() + admitting + spoolingR24 + DurableSpool.pending >= RESEARCH_BACKPRESSURE_AT;
     }
 }

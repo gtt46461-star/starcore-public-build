@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.content.Context;
+import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.AfterUnlockR24;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteDatabaseLockedException;
@@ -1203,6 +1204,8 @@ public final class DatabaseCoordinator {
         final boolean faultArchiveR342=researchControl&&context.operation.startsWith("R335_FAULT_ARCHIVE_")
                 && OPERATION_REGISTRY_R31.get(context.operation)==WriteClass.RESEARCH_CONTROL;
         final boolean faultControl=faultDrainR33||faultArchiveR342;
+        final AfterUnlockR24 afterUnlock=!reentrant&&research&&
+                com.ethk3.novaonepro.strategyv2.CooperativeContinuationR26.installed()?new AfterUnlockR24():null;
         long now=TimeSourceR811.monoNowMs();
         Long scoped=WRITE_DEADLINE_CP3.get();
         long deadline=now+(critical?2000L:250L);
@@ -1326,7 +1329,7 @@ public final class DatabaseCoordinator {
                         return fallback;
                     }
                     if(locked){budget.releasing(TimeSourceR811.monoNowMs());writeLock.unlock();locked=false;final long hold=TimeSourceR811.monoNowMs()-heldSince;final long waited=localWait;
-                        diagnosticR31(attemptState,"WRITER_HOLD",()->recordUnlockedWriterR30(operation,critical,waited,hold,true));}
+                        diagnosticR31(attemptState,"WRITER_HOLD",()->recordUnlockedWriterR30(afterUnlock,operation,critical,waited,hold,true));}
                     sleepBackoff(retry,writeDeadline);
                 } finally {
                     try {
@@ -1334,7 +1337,7 @@ public final class DatabaseCoordinator {
                     } finally {
                         try {
                             if(locked){final long hold=TimeSourceR811.monoNowMs()-heldSince,waited=localWait;final boolean didFail=failed;
-                                try{budget.releasing(TimeSourceR811.monoNowMs());writeLock.unlock();}finally{if(!reentrant)diagnosticR31(attemptState,"WRITER_HOLD",()->recordUnlockedWriterR30(operation,critical,waited,hold,didFail));}}
+                                try{budget.releasing(TimeSourceR811.monoNowMs());writeLock.unlock();}finally{if(!reentrant)diagnosticR31(attemptState,"WRITER_HOLD",()->recordUnlockedWriterR30(afterUnlock,operation,critical,waited,hold,didFail));}}
                         } finally {
                             final com.ethk3.novaonepro.strategyv2.CooperativeContinuationR26.Critical closing=continuation;
                             if(closing!=null)diagnosticR31(attemptState,"WRITER_CONTINUATION_CLOSE",closing::close);
@@ -1352,19 +1355,25 @@ public final class DatabaseCoordinator {
             if(context.writeClass==WriteClass.MIGRATION){
                 if(serviceSlot)MIGRATION_SERVICE_SLOT_R34.set(false);
             }else if(serviceSlot)(faultControl?FAULT_SERVICE_SLOT_R34:RESEARCH_SERVICE_SLOT_R31).set(false);
-            if(previousAttempt==null)ATTEMPT_R31.remove();
-            if (parentBudget == null) BUDGET_R341.remove(); else BUDGET_R341.set(parentBudget);
-            if (!reentrant) budget.finish(TimeSourceR811.monoNowMs(), attemptState.phase, attemptState.outcome, budgetFailure);
+            try {
+                if(afterUnlock!=null&&afterUnlock.pending())
+                    diagnosticR31(attemptState,"WRITER_SPOOL_AFTER_RELEASE",afterUnlock::flush);
+            } finally {
+                if(previousAttempt==null)ATTEMPT_R31.remove();
+                if (parentBudget == null) BUDGET_R341.remove(); else BUDGET_R341.set(parentBudget);
+                if (!reentrant) budget.finish(TimeSourceR811.monoNowMs(), attemptState.phase, attemptState.outcome, budgetFailure);
+            }
         }
     }
-    private void recordUnlockedWriterR30(String operation,boolean critical,long wait,long hold,boolean failed){
+    private void recordUnlockedWriterR30(AfterUnlockR24 afterUnlock,String operation,boolean critical,long wait,long hold,boolean failed){
         if(writeLock.isHeldByCurrentThread())return;
         AttemptR31 attempt=ATTEMPT_R31.get();
         try {
             com.ethk3.novaonepro.strategyv2.WriterHoldLedgerR30.record(operation,critical,Math.max(0,wait),Math.max(0,hold),failed,attempt==null?null:attempt.outcome.name());
         } finally {
-            com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.observe(app,operation,critical,wait,hold,failed,
-                    attempt==null?CommitOutcome.UNKNOWN:attempt.outcome);
+            CommitOutcome result=attempt==null?CommitOutcome.UNKNOWN:attempt.outcome;
+            if(afterUnlock==null)com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.observe(app,operation,critical,wait,hold,failed,result);
+            else afterUnlock.capture(app,operation,critical,wait,hold,failed,result);
         }
     }
 

@@ -17,6 +17,7 @@ def main():
     old='for (int i = 0; i < n; i++) o[i] = r.getObject(i + 1);';assert old in text
     text=text.replace(old,'for (int i = 0; i < n; i++) {o[i] = r.getObject(i + 1);if(o[i] instanceof String && ((String)o[i]).getBytes(java.nio.charset.StandardCharsets.UTF_8).length>2097152)throw new SQLiteException("HOST_CURSOR_WINDOW_2_MIB");}')
    target.write_text(text);paths.append(target)
+  paths.append(ROOT/'tools/r344/testing/jdbc/android/os/SystemClock.java')
   product=work/'product';product.mkdir();cp=os.pathsep.join(map(str,[platform,product,classes,jdbc,sdk,*sorted(jdbc.parent.glob("slf4j-*.jar"))]));hosts=[ROOT/'tools/r31/unified_host'/name for name in ['FactoryTransportR31Host.java','EvidenceContractStoreR31Host.java']]
   commands=[['javac','-encoding','UTF-8','-cp',str(sdk),'-d',str(platform),*map(str,paths)],['javac','-encoding','UTF-8','-cp',cp,'-d',str(product),*map(str,sources)],['javac','-encoding','UTF-8','-cp',cp,'-d',str(platform),*map(str,hosts)],['java','-Xmx512m','-cp',cp,'com.ethk3.novaonepro.strategyv2.FactoryTransportR31Host'],['java','-Xmx512m','-cp',cp,'com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31Host']]
   for i,command in enumerate(commands):

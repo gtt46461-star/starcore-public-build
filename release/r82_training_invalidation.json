@@ -528,11 +528,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f5445ec53fb22b54e3da9d9f159ddaae77033e3c45ee1a9fe08a26c85bf0e301",
+      "after_sha256": "26d6dfaa26935220ffc2d6ebfd09900bd84289d6bed8b89533808cb9a327b4bb",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W08 Reopen harmful component proofs and distinguish service reoffers from a retest on changed inputs",
+      "rationale": "REV24 W09 Separate unlocked research diagnostics from the SQLite critical section while retaining claims and original receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9195,11 +9195,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad63ce79ddfac6b32b4b910cdee4fec4d100ff0b6cec6c1e4abb88e6b9479df3",
+      "after_sha256": "4150ecd7e220339d7b564744b30b7f61d6587d1f52a441a069ca59213ef6ceb9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "rationale": "REV24 W09 Separate unlocked research diagnostics from the SQLite critical section while retaining claims and original receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -14447,7 +14447,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "43789700c8aeaa1c01926c86f217ddd3fe7af6f1ffc95519afc8d35f9a91aca7",
+  "reviewed_input_provenance_sha256": "947d58f9077679fd1b4a4161288629d1d905cd24e567786826bc842834702da5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
