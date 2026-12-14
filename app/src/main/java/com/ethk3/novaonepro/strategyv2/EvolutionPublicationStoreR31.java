@@ -188,14 +188,41 @@ public final class EvolutionPublicationStoreR31 {
                                    CursorState old,ResearchWriteQueueR27.Batch logical,int promotionCount){
         if(read.inTransaction())throw new IllegalStateException("R31_EVOLUTION_PREPARE_OUTSIDE_TRANSACTION");
         if(logical==null||old==null||claim==null)throw new IllegalArgumentException("R31_EVOLUTION_PREPARED_INPUT");
-        long bytes=utf8Bytes(old.snapshot);for(ResearchWriteQueueR27.Op op:logical.ops)if(op.args!=null)for(Object arg:op.args)bytes+=arg instanceof String?utf8Bytes((String)arg):arg instanceof byte[]?((byte[])arg).length:8;
+        CooperativeContinuationR26.poll();
+        long bytes=utf8Bytes(old.snapshot);int operations=0;
+        for(ResearchWriteQueueR27.Op op:logical.ops){
+            if((operations++&7)==0)CooperativeContinuationR26.poll();
+            if(op.args!=null)for(Object arg:op.args)
+                bytes+=arg instanceof String?utf8Bytes((String)arg):arg instanceof byte[]?((byte[])arg).length:8;
+        }
+        CooperativeContinuationR26.poll();
         if(bytes>2L*MAX_LOGICAL_BYTES||logical.ops.size()>MAX_OPS)throw new Capacity("PREPARED_MEMORY_ENVELOPE");
         long declared=Math.addExact(8*bytes,4096L*logical.ops.size()+65536);
         MemoryBudgetR31.Admission admitted=MemoryBudgetR31.processBudget().tryAcquire("evolution-publication:"+loop,claim.fence,MemoryBudgetR31.Kind.CHECKPOINT,declared,()->Thread.currentThread().isInterrupted());
         if(!admitted.acquired())throw new MemoryBudgetR31.CapacityWait(admitted.reason);
         boolean adopted=false;try{Prepared result=new Prepared(read,loop,claim,source,old,logical,promotionCount,admitted.lease);adopted=true;return result;}finally{if(!adopted)admitted.lease.close();}
     }
-    private static long utf8Bytes(String text){long bytes=0;for(int i=0;i<text.length();i++){char c=text.charAt(i);if(c<128)bytes++;else if(c<2048)bytes+=2;else if(Character.isHighSurrogate(c)&&i+1<text.length()&&Character.isLowSurrogate(text.charAt(i+1))){bytes+=4;i++;}else bytes+=Character.isSurrogate(c)?1:3;}return bytes;}
+    /** Exact getBytes(UTF_8) length before admission, including a single
+     * replacement byte for an unpaired UTF-16 surrogate. No large temporary
+     * array or writer is held. A pair can straddle a scheduling boundary. */
+    static long utf8Bytes(String text){
+        final int length=text.length();
+        long bytes=length;
+        for(int i=0,next=2048;i<length;i++){
+            if(i>=next){
+                CooperativeContinuationR26.poll();
+                next=i+2048;
+            }
+            char c=text.charAt(i);
+            if(c<128)continue;
+            if(c<2048)bytes++;
+            else if(!Character.isSurrogate(c))bytes+=2;
+            else if(Character.isHighSurrogate(c)&&i+1<length&&Character.isLowSurrogate(text.charAt(i+1))){
+                bytes+=2;i++;
+            }
+        }
+        return bytes;
+    }
     /** Startup migration hook; the sole writer/SchemaDomain supplies the MIGRATION context. */
     public static void ensureSchemaR31(SQLiteDatabase db){if(!db.inTransaction())throw new IllegalStateException("R31_EVOLUTION_MIGRATION_TRANSACTION_REQUIRED");for(String ddl:DDL)db.execSQL(ddl);Set<String> columns=new HashSet<>();try(Cursor c=db.rawQuery("PRAGMA table_info(r31_evolution_publication)",null)){while(c.moveToNext())columns.add(c.getString(1));}for(String addition:new String[]{"reserved_bytes INTEGER NOT NULL DEFAULT -1","old_snapshot_bytes INTEGER NOT NULL DEFAULT -1","dataset_hash TEXT NOT NULL DEFAULT ''","generation INTEGER NOT NULL DEFAULT -1","step INTEGER NOT NULL DEFAULT -1","rng_state INTEGER NOT NULL DEFAULT 0","envelope_json TEXT NOT NULL DEFAULT '{}'"})if(!columns.contains(addition.substring(0,addition.indexOf(' '))))db.execSQL("ALTER TABLE r31_evolution_publication ADD COLUMN "+addition);requireSchema(db);}
     public static String[][] schemaObjectsR31(){return new String[][]{{"table","r31_evolution_publication"},{"table","r31_evolution_op"},{"table","r31_evolution_value"},{"index","r31_evolution_publication_loop"},{"index","r31_evolution_op_lookup"},{"trigger","r31_evolution_manifest_immutable"},{"trigger","r31_evolution_manifest_protected"},{"trigger","r31_evolution_op_immutable"},{"trigger","r31_evolution_value_immutable"},{"trigger","r31_evolution_op_protected"},{"trigger","r31_evolution_value_protected"}};}

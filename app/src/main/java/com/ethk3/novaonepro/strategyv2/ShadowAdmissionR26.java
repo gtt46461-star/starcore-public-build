@@ -17,9 +17,13 @@ public final class ShadowAdmissionR26 {
      * Mainline/current certificates and the family's last active state are never evicted. */
     static long retireOne(SQLiteDatabase db,long nextTarget,long now){
         if(!db.inTransaction())throw new IllegalStateException("R26_SHADOW_RETIRE_WRITER");String choice=ModelStoreSU2.currentChoice(db,nextTarget);
-        try(Cursor c=db.rawQuery("SELECT l.policy_hash,l.family_id,a.expires_sequence FROM r26_shadow_admission a JOIN r26_live_model l ON l.policy_hash=a.policy_hash JOIN r26_cohort q ON q.genome_key=l.policy_hash WHERE a.role='CHALLENGER' AND l.status='ACTIVE' AND a.expires_sequence<=? AND q.checked_sequence>=a.expires_sequence AND q.protocol=? ORDER BY a.expires_sequence,l.policy_hash",new String[]{String.valueOf(nextTarget),QualificationWindowR26.PROTOCOL})){while(c.moveToNext()){
+        try(Cursor c=db.rawQuery("SELECT l.policy_hash,l.family_id,a.expires_sequence,a.birth_sequence FROM r26_shadow_admission a JOIN r26_live_model l ON l.policy_hash=a.policy_hash JOIN r26_cohort q ON q.genome_key=l.policy_hash WHERE a.role='CHALLENGER' AND l.status='ACTIVE' AND a.expires_sequence<=CAST(? AS INTEGER) AND q.from_sequence=a.birth_sequence AND l.born_ordinal=a.birth_sequence AND l.family_id=a.family_id AND q.protocol=? ORDER BY a.expires_sequence,l.policy_hash",new String[]{String.valueOf(nextTarget),QualificationWindowR26.PROTOCOL})){while(c.moveToNext()){
             String policy=c.getString(0);if(choice.equals("SU2:"+policy)||count(db,c.getString(1))<2||CertificateSU2.read(db,policy,now)!=null)continue;
+            if(!CohortFinalR24.mayRetire(db,policy,c.getLong(3),c.getLong(2),nextTarget))continue;
             db.execSQL("UPDATE r26_live_model SET status='RETIRED_PREREGISTERED_CHALLENGER' WHERE policy_hash=? AND status='ACTIVE'",new Object[]{policy});
+            try(Cursor change=db.rawQuery("SELECT changes()",null)){
+                if(!change.moveToFirst()||change.getInt(0)!=1)throw new IllegalStateException("R24_CHALLENGER_RETIRE_CAS");
+            }
             db.execSQL("UPDATE su2_league SET state='RETIRED' WHERE genome_key=?",new Object[]{policy});db.execSQL("UPDATE su2_model_genome SET state='RETIRED' WHERE genome_key=?",new Object[]{policy});
             db.execSQL("UPDATE r26_cohort SET state='RETIRED_CHALLENGER_WINDOW_COMPLETE' WHERE genome_key=?",new Object[]{policy});
             db.execSQL("INSERT OR IGNORE INTO r26_certificate_revocation SELECT certificate_id,'CHALLENGER_RETIRED_AFTER_PREREGISTERED_WINDOW',? FROM su2_certificate WHERE genome_key=?",new Object[]{now,policy});

@@ -23,6 +23,7 @@ public final class QualificationCaseR24 {
     private QualificationCaseR24(){}
     public static void install(SQLiteDatabase db){
         SettlementSourceR24.install(db);
+        CohortFinalR24.install(db);
         QualificationTrialR24.install(db);
         StrictIntersectionR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+CASES+"(id TEXT PRIMARY KEY NOT NULL,policy TEXT NOT NULL,"

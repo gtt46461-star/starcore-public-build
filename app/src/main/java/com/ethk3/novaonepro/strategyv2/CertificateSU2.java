@@ -51,10 +51,14 @@ public final class CertificateSU2 {
         db.execSQL("INSERT INTO r26_cohort(genome_key,from_sequence,to_sequence,incumbent,protocol,family_alpha) VALUES(?,?,?,?,?,?)",new Object[]{genome,birth,Math.addExact(birth,QualificationWindowR26.LENGTH),benchmark,QualificationWindowR26.PROTOCOL,alpha});
     }
     public static long maintainOne(DbStore store,long seq){
-        String policy=null;
-        try(Cursor c=store.readable().rawQuery("SELECT l.policy_hash FROM r26_live_model l LEFT JOIN r26_cohort q ON q.genome_key=l.policy_hash WHERE l.status='ACTIVE' AND coalesce(q.checked_sequence,-1)<? ORDER BY coalesce(q.checked_sequence,-1),l.policy_hash LIMIT 1",new String[]{String.valueOf(seq)})){if(c.moveToFirst())policy=c.getString(0);}
-        if(policy==null)return 0;final String g=policy,result=maintainPolicy(store,"SU2:"+policy,seq);
-        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_QUALIFICATION_RECEIPT",db->{db.execSQL("UPDATE r26_cohort SET checked_sequence=?,state=? WHERE genome_key=?",new Object[]{seq,result,g});return 0;});return 1;
+        String policy=CohortQueueR24.assessment(store.readable(),seq,System.currentTimeMillis());
+        if(policy==null)return 0;
+        long through=CohortQueueR24.progress(store.readable(),policy);
+        String result=maintainPolicy(store,"SU2:"+policy,seq);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_QUALIFICATION_RECEIPT",db->{
+            CohortQueueR24.checked(db,policy,seq,result,System.currentTimeMillis(),through);return 0;
+        });
+        return 1;
     }
     private static String maintainPolicy(DbStore store,String member,long seq){
         SQLiteDatabase r=store.readable();
@@ -62,7 +66,8 @@ public final class CertificateSU2 {
         if (!member.startsWith("SU2:") && !incumbent) return "SU2_CERT_NO_SU2_MAINLINE";
         String genome = member.substring(member.indexOf(':') + 1);
         if(CertificateRevocationR30.blockedPolicy(r,"SU2",genome))return "R30_SOURCE_REVISION_REQUIRES_NEW_FUTURE_BINDING";
-        if (read(r, genome, System.currentTimeMillis()) != null) return "SU2_CERT_VALID";
+        CohortFinalR24.checkRange(seq);
+        if(!CohortFinalR24.available(r))return "R26_CERT_SCHEMA_PENDING";
         if (!RuntimeSchemaR26.ready(r)) return "R26_CERT_SCHEMA_PENDING";
         final String canonical;
         try(Cursor c=r.rawQuery("SELECT canonical_text FROM su2_model_genome WHERE genome_key=?",new String[]{genome})){
@@ -77,14 +82,17 @@ public final class CertificateSU2 {
         }
         if(birth<0){store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_COHORT_PREREGISTER",db->{preregister(db,genome,seq);return 0;});return "R26_CERT_COHORT_PREREGISTERED";}
         if(!QualificationWindowR26.PROTOCOL.equals(protocol)||!(registeredAlpha>0))return "R26_CERT_PREREGISTRATION_REBIND_REQUIRED";
-        QualificationWindowR26.Window window=QualificationWindowR26.completed(birth,seq);
+        QualificationWindowR26.Window window=CohortFinalR24.due(r,genome,birth,seq);
+        if(window==null&&read(r,genome,System.currentTimeMillis())!=null)return "SU2_CERT_VALID";
         if(!incumbent&&benchmark.isEmpty()){
             QualificationCaseR24.waitFor(store,genome,birth,window,"BENCHMARK_MISSING_FROM_BIRTH");
             return "R26_CERT_BENCHMARK_MISSING_FROM_BIRTH_REQUIRES_NEW_IDENTITY";
         }
-        if(window==null)return "R26_CERT_ACCUMULATING:"+Math.max(0,seq-birth)+"/"+QualificationWindowR26.LENGTH;
-        final long from=window.from,endpoint=window.to;
-        final int lk=window.look;final double familyAlpha=registeredAlpha;
+        if(window==null)return QualificationWindowR26.completed(birth,seq)!=null?"R24_LOOK_UP_TO_DATE":
+                "R26_CERT_ACCUMULATING:"+Math.max(0,seq-birth)+"/"+QualificationWindowR26.LENGTH;
+        final long born=birth;
+        final String base=benchmark;
+        final double familyAlpha=registeredAlpha;
         final EvidenceAccumulatorR26.Window aggregate;
         final QualificationCaseR24.Look look;
         // Persist the exact evidence and research obligation before the latest
@@ -93,6 +101,10 @@ public final class CertificateSU2 {
         try{
             aggregate=EvidenceAccumulatorR26.read(r,genome,window,true);
             if(aggregate==null){
+                if(CohortQueueR24.progress(r,genome)>=window.from+122L*QualificationWindowR26.STRIDE-1
+                        &&store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_QUALIFICATION_METRICS",
+                        db->CohortFinalR24.expired(db,genome,born,window,canonical,base,familyAlpha,System.currentTimeMillis())))
+                    return "R24_FINAL_INVALID:PRUNED_BEFORE_UPGRADE";
                 QualificationCaseR24.waitFor(store,genome,birth,window,"FOLD_NOT_READY");
                 return "R26_CERT_AGGREGATES_NOT_COMPLETE";
             }
@@ -103,25 +115,23 @@ public final class CertificateSU2 {
             android.util.Log.e("STARCORE_R26","qualification aggregate corrupt",corrupt);
             return "R26_CERT_AGGREGATE_CORRUPT:"+corrupt.getMessage();
         }
-        SelectiveEvidenceSU2.Verdict v=look.metrics.verdict;
-        final double ece=look.metrics.ece;
-        final String digest=aggregate.digest,cohort=from+":"+endpoint;
-        if(!store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_QUALIFICATION_METRICS",
-                db->QualificationCaseR24.metricsWithin(db,look)))return "R26_FIXED_WINDOW_EVIDENCE_CONFLICT";
-        if(!Double.isFinite(ece)||ece>.04||!"SOURCE_COMPLETE".equals(look.health))
-            return "R26_CERT_PREFLIGHT:"+look.reason;
-        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_IDEMPOTENT_LOOK",db->{
-            try(Cursor c=db.rawQuery("SELECT evidence_digest,look,family_alpha FROM r26_look WHERE genome_key=? AND cohort=?",new String[]{genome,cohort})){
-                if(c.moveToFirst()){if(!digest.equals(c.getString(0))||c.getInt(1)!=lk||Double.compare(c.getDouble(2),familyAlpha)!=0)throw new IllegalStateException("R26_FIXED_WINDOW_EVIDENCE_CONFLICT");return 0;}
-            }
-            AlphaLedgerSU1.reserveClaim(db,HashingSU1.fields("R26_PREDECLARED_LOOK",genome,cohort),familyAlpha,lk);
-            db.execSQL("INSERT INTO r26_look VALUES(?,?,?,?,?)",new Object[]{genome,cohort,digest,lk,familyAlpha});return 0;
-        });
-        final boolean pass=v.pass;
-        String program; try (Cursor c = r.rawQuery("SELECT canonical_text FROM su2_model_genome WHERE genome_key=?", new String[]{genome})) { if (!c.moveToFirst()) return "SU2_CERT_GENOME_MISSING"; program = HashingSU1.text(c.getString(0)); }
-        final String prog = program; final long now = System.currentTimeMillis();
-        if(pass&&!store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU2_CERT_LOOK",db->issueWithin(db,genome,prog,window,digest,now)))return "R26_CERT_COMMIT_REVALIDATION_REFUSED";
-        return (pass ? "SU2_CERT_ISSUED" : "SU2_CERT_REFUSED:" + (v.pass ? "ECE_GT_004" : v.reason)) + "|acts=" + v.acts + "|rate=" + String.format(java.util.Locale.ROOT, "%.4f", v.rate) + "|lower=" + String.format(java.util.Locale.ROOT, "%.4f", v.lower) + "|look=" + lk;
+        if(CohortFinalR24.waiting(look)&&!CohortFinalR24.oldUnverifiable(r,look)){
+            QualificationCaseR24.waitFor(store,genome,birth,window,look.health);
+            return "R26_CERT_WAIT:"+look.health;
+        }
+        // This is one atomic claim. The same owner checks original blocks,
+        // writes the look and alpha, issues when eligible and seals its verdict.
+        try{
+            return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU2_CERT_LOOK",
+                    db->CohortFinalR24.finish(db,look,seq,System.currentTimeMillis()));
+        }catch(IllegalStateException failure){
+            for(Throwable cause=failure;cause!=null&&cause.getCause()!=cause;cause=cause.getCause())
+                if(cause instanceof CohortFinalR24.PendingIssue){
+                    QualificationCaseR24.waitFor(store,genome,birth,window,"COMMIT_REVALIDATION_REFUSED");
+                    return "R26_CERT_COMMIT_REVALIDATION_REFUSED";
+                }
+            throw failure;
+        }
     }
     /** Single production issuance path, also exercised on an isolated SYNTHETIC Android database. */
     static boolean issueWithin(SQLiteDatabase db,String genome,String program,QualificationWindowR26.Window window,String digest,long now)throws java.io.IOException {

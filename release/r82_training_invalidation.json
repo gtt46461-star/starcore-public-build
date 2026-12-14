@@ -4416,11 +4416,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d13d78502266fda4fa175a414cdae3561d2640ad86807919abe65f13bc95509",
+      "after_sha256": "516a934295799e9ba66a975bd151d22135554f6238a60f32b53644097adf5cb6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU2.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -4601,6 +4601,24 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ClosedSegmentR24.java",
       "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "26ecf8e214583410650e286790922843193568b57a8942e8f4edcdeb95009ac5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortFinalR24.java",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "459dd11e16d2c0ff9b0074dd569110916cc9157b04c6276dca6d3c19ededa799",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortQueueR24.java",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -5037,11 +5055,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b90682b08a074e65b0468153245bc597e5b2cdd8693131de7c59d4c93aed512e",
+      "after_sha256": "505a3c40c66e2afc4a4c1c64744217fe7cf15c5b6a10ffb13395c898b48614b9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceAccumulatorR26.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -5118,11 +5136,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "464c75176e7e185d9fab1f5cd7de9e6c4bc2dcfe9042b1c88856d4d47739a821",
+      "after_sha256": "d7405eca5f0996ec56c1c643e61a9e7fc40200c89d0371b6a5a82972282b500b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W09 Verify evolution tables and immutability guards in a single read and reuse trigger parsing only for the exact prechecked SQL within a shape",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -7179,11 +7197,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9f745e7dee4bae96e5af54b11ea0c5a4694d768ca27cb612895578c825b23508",
+      "after_sha256": "759335451da8240716477025640980c88325282de093ba32fc0e39d84e90b7f7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationCaseR24.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -8151,11 +8169,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c3f5777aea9f6945ba67a53aed63b53a0a8c07b72b6eca7c5d21d397e998d2e3",
+      "after_sha256": "5af8957c5c9dc871e9f557a03a7e2d999e5fc9ea6a551fed0405ca2ca83e481d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeSchemaR26.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -8322,12 +8340,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1a7f4567dc52aaa7454d81844baf324ecdf7d6cc5e1765046b7b0d00e2d9482b",
+      "after_sha256": "7add271ea59530cac15d30f951322f1d6645e3e2b0e8ac321481ea915519e06d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ShadowAdmissionR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9212,7 +9230,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f3280a0e18ff6907efe35ede7df5b3031e3b3cb0b9c710d4de39b4e8bb9a811e",
+  "current_controlled_roles_sha256": "821a8c288b9e68aae9efed8ef2bab90d4b98331ac9aaf2a909d273001ef1654d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14068,11 +14086,23 @@
       "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortFinalR24.java",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortQueueR24.java",
+      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "81e1ea1587e205c3b3dd03ed7e604b2d955fea7bd317d743e420020af5591b7f",
+  "reviewed_input_provenance_sha256": "9dd99413ce2675f460442efa4e4130cc5e25f3d021aab5a7bc59a56029447fd3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

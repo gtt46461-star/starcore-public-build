@@ -99,6 +99,7 @@ public final class RuntimeSchemaR26 {
         SchemaDomainCoordinatorR926.migrateR31RuntimeBase(db,RuntimeSchemaR26::ensureBaseR31);
         SchemaDomainCoordinatorR926.migrateR31Feedback(db);
         Su2OriginalR24.ensure(db);
+        CohortFinalR24.install(db);
     }
     private static void ensureBaseR31(SQLiteDatabase db){if(!db.inTransaction())throw new IllegalStateException("R26_WRITER_REQUIRED");for(String sql:DDL)db.execSQL(sql);
         column(db,"r26_task","last_served","INTEGER NOT NULL DEFAULT 0");

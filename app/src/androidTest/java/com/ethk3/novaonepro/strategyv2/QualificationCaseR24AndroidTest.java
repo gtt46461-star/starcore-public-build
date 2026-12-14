@@ -55,6 +55,7 @@ public final class QualificationCaseR24AndroidTest {
                 boolean hit=j%10<4;
                 if(kind.equals(LOW))hit=j%10<3;
                 if(kind.equals(PAIR))ratio=6;
+                if(kind.equals("AD04_40_30"))ratio=3;
                 if(kind.equals(CAL))hit=j%10<(i<72?8:4);
                 if(kind.equals("GAP")){
                     hit=j%10<(i<72?5:1);
