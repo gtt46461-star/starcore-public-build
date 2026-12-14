@@ -57,8 +57,20 @@ public final class LivePoolR26 {
         Models.Draw actual=store.getDrawByIssue(input[1]);if(actual==null||!source.equals(DrawHashR36.sha256V2(actual)))throw new IOException("R26_LIVE_SOURCE_MISSING_OR_REVISED");int[] draw=actual.numbers.clone();
         PolicyRuntimeR26 learner=PolicyCheckpointR26.restore(CheckpointArtifactsR26.forStore(store),r.text,r.state,r.hash);Map<String,Long> diagnosticCounters=TrainingStepStoreR26.counters(learner.diagnosticHub());budget.checkpointOrYield();if(gap)learner.onGap();
         List<Models.Draw> history=store.getDrawsBeforeIssue(actual.issue,480);long[] issues=new long[history.size()+1],open=new long[issues.length],available=new long[issues.length];int[][] d=new int[issues.length][10];for(int i=0;i<history.size();i++){Models.Draw h=history.get(i);issues[i]=Long.parseLong(h.issue);open[i]=h.openTime;available[i]=h.fetchTime;d[i]=h.numbers.clone();}issues[history.size()]=Long.parseLong(actual.issue);open[history.size()]=actual.openTime;available[history.size()]=actual.fetchTime;d[history.size()]=draw;
+        final Su2OriginalR24.Fact original;
         LegacyTeacherOwnerR26.enter(issues,open,available,d,history.size());try{ModelLiveSU2.Decision replayed=learner.forecast();
-            try(Cursor c=store.readable().rawQuery("SELECT position,number_mask,act,phat FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal=?",new String[]{r.policy,String.valueOf(ordinal)})){if(c.moveToFirst()&&(c.getInt(0)!=replayed.position||c.getInt(1)!=replayed.mask||c.getInt(2)!=(replayed.act?1:0)||(!c.isNull(3)&&Math.abs(c.getDouble(3)-replayed.phat)>1e-8)))throw new IOException("R26_FROZEN_REPLAY_MISMATCH");}
+            original=Su2OriginalR24.read(store.readable(),r.policy,ordinal);
+            if(original!=null&&!"MISSING_ORIGINAL".equals(original.reason)
+                    &&!"MISSING_ACT_PROBABILITY".equals(original.reason)){
+                if(!Su2OriginalR24.replay(original,replayed,r.checkpoint,r.hash,r.through)
+                        ||!Arrays.equals(original.prediction.table,ForecastSnapshotR26.encodeTable(learner.table())))
+                    throw new IOException("R26_FROZEN_REPLAY_MISMATCH");
+                if(original.pending){claims.get().reason("WAITING_ORIGINAL_DECISION_SETTLEMENT");return 0;}
+                if(original.hit!=((original.prediction.action.mask&(1<<(draw[replayed.position-1]-1)))!=0))
+                    throw new IOException("R26_FROZEN_LABEL_MISMATCH");
+            }
+            // A missing forecast is never interpreted as a labelled ACT.
+            // The canonical revealed draw still teaches the causal model.
             learner.learn(draw,ordinal);
         }finally{LegacyTeacherOwnerR26.leave();}
         final ForecastSnapshotR26 nextForecast=new ForecastSnapshotR26(learner.forecast(),learner.table());
@@ -71,7 +83,10 @@ public final class LivePoolR26 {
             TrainingStepStoreR26.record(db,trainingSteps,checkpoint);
             db.execSQL("UPDATE r26_capability SET state='LIVE_TRAINING_PROGRESS',last_progress=?,reason='Canonical revealed label and full live checkpoint committed' WHERE kind='FAMILY' AND mechanism=(SELECT family_id FROM r26_live_model WHERE policy_hash=?)",new Object[]{System.currentTimeMillis(),previous.policy});
             if(!PreparedForecastStoreR26.install(db,previous.policy,checkpoint,stateHash,ordinal,nextForecast))throw new IllegalStateException("R26_NEXT_FORECAST_CHECKPOINT_CAS");
-            if(!eventId.isEmpty())db.execSQL("INSERT INTO r26_consumption VALUES(?,?,?,'REVEALED_LIVE_LABEL')",new Object[]{eventId,previous.policy,checkpoint});
+            Su2OriginalR24.Fact recheck=Su2OriginalR24.read(db,previous.policy,ordinal);
+            if(!Su2OriginalR24.unchanged(original,recheck))throw new IllegalStateException("R24_SU2_FEEDBACK_CHANGED");
+            if(!eventId.isEmpty())db.execSQL("INSERT INTO r26_consumption VALUES(?,?,?,?)",new Object[]{eventId,previous.policy,
+                    checkpoint,original==null||original.reason!=null?"REVEALED_DRAW_ONLY":"REVEALED_LIVE_LABEL"});
             if(gap){db.execSQL("INSERT OR IGNORE INTO r26_gap_receipt VALUES(?,?,?,?,?,?)",new Object[]{previous.policy,previous.through,ordinal,ordinal-previous.through-1,"UNKNOWN_LABELS; PARAMETERS_RETAINED; TEMPORAL_CONTEXT_REBUILT",System.currentTimeMillis()});db.execSQL("INSERT OR IGNORE INTO r26_certificate_revocation SELECT certificate_id,'DATA_GAP_REQUIRES_NEW_QUALIFICATION',? FROM su2_certificate WHERE genome_key=?",new Object[]{System.currentTimeMillis(),previous.policy});}
             return 0;});}return 1;
     }
@@ -79,9 +94,26 @@ public final class LivePoolR26 {
         Collections.rotate(rows,rows.isEmpty()?0:(int)(seq%rows.size()));Map<Row,ModelLiveSU2.Decision> decisions=new LinkedHashMap<>();Map<String,byte[]> tables=new HashMap<>();long stop=System.nanoTime()+1_000_000_000L;
         BudgetTokenSU1 forecastBudget=new BudgetTokenSU1(1000,3000000,()->SettlementExecutionGateR819.isActive());
         ExecutionBudgetR26.enter(forecastBudget);try{for(Row r:rows){if(System.nanoTime()>stop||SettlementExecutionGateR819.isActive())break;try{if(!CurrentPolicyR26.matches(r.text,r.policy))continue;ForecastSnapshotR26 forecast=PreparedForecastStoreR26.read(store.readable(),r.policy,r.checkpoint,r.hash,r.through);if(forecast==null){PolicyRuntimeR26 state=PolicyCheckpointR26.restore(CheckpointArtifactsR26.forStore(store),r.text,r.state,r.hash);forecast=new ForecastSnapshotR26(state.forecast(),state.table());}tables.put(r.policy,forecast.tableBytes());decisions.put(r,forecast.decision);}catch(BudgetTokenSU1.Yield yield){break;}catch(IOException|IllegalArgumentException bad){android.util.Log.w("STARCORE_R26","live forecast blocked",bad);}}}finally{ExecutionBudgetR26.leave();}
-        if(decisions.isEmpty())return 0;return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_LIVE_FREEZE",db->{if(!EventFrameBuilderSU1.unchanged(store,frame))return 0;long now=System.currentTimeMillis();if(now>=frame.targetOpenTime)return 0;int count=0;for(Map.Entry<Row,ModelLiveSU2.Decision> e:decisions.entrySet()){Row r=e.getKey();try(Cursor c=db.rawQuery("SELECT 1 FROM r26_live_model WHERE policy_hash=? AND checkpoint_hash=? AND through_ordinal=? AND status='ACTIVE'",new String[]{r.policy,r.checkpoint,String.valueOf(seq-1)})){if(!c.moveToFirst())continue;}
-            db.execSQL("INSERT OR IGNORE INTO r26_frozen VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{r.policy,seq,seq-1,r.checkpoint,r.hash,frame.sourceVersionHash,frame.sourceGeneration,now,frame.targetOpenTime,tables.get(r.policy)});ModelStoreSU2.insertDecision(db,r.policy,seq,e.getValue(),now,frame.targetOpenTime);count++;}return count;});
+        if(decisions.isEmpty())return 0;
+        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_LIVE_FREEZE",db->{
+            if(!EventFrameBuilderSU1.unchanged(store,frame))return 0;
+            int count=0;
+            for(Map.Entry<Row,ModelLiveSU2.Decision> e:decisions.entrySet()){
+                Row r=e.getKey();
+                if(!ModelStoreSU2.exists(db,"SELECT 1 FROM r26_live_model WHERE policy_hash=? AND checkpoint_hash=?"+
+                        " AND state_hash=? AND through_ordinal=? AND status='ACTIVE'",r.policy,r.checkpoint,r.hash,String.valueOf(seq-1)))continue;
+                long now=System.currentTimeMillis();
+                if(now>=frame.targetOpenTime)break;
+                var p=new Su2OriginalR24.Prediction(Su2OriginalR24.LIVE,r.policy,seq,r.through,r.checkpoint,r.hash,
+                        frame.sourceVersionHash,frame.sourceGeneration,frame.targetOpenTime,e.getValue(),tables.get(r.policy));
+                count+=Su2OriginalR24.commit(db,p,now);
+            }
+            return count;
+        });
     }
-    private static byte[] encodeTable(float[][] table)throws IOException{return ForecastSnapshotR26.encodeTable(table);}
-    public static float[][] frozenTable(SQLiteDatabase db,String policy,long seq){if(!RuntimeSchemaR26.ready(db))return null;try(Cursor c=db.rawQuery("SELECT probability_table FROM r26_frozen WHERE policy_hash=? AND target_ordinal=? AND input_through<? AND frozen_at<deadline_at",new String[]{policy,String.valueOf(seq),String.valueOf(seq)})){if(!c.moveToFirst())return null;try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(c.getBlob(0)))){float[][] p=new float[10][10];for(int i=0;i<10;i++)for(int j=0;j<10;j++)p[i][j]=in.readFloat();encodeTable(p);return p;}}catch(IOException bad){throw new IllegalStateException("R26_FROZEN_TABLE_CORRUPT",bad);}}
+    public static float[][] frozenTable(SQLiteDatabase db,String policy,long seq){
+        if(!RuntimeSchemaR26.ready(db))return null;
+        var original=Su2OriginalR24.read(db,policy,seq);
+        return original==null||original.reason!=null?null:original.table;
+    }
 }

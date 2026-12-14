@@ -115,11 +115,19 @@ public final class ModelStoreSU2 {
 
     // ------------------------------------------------------------- decisions (every period, acted or not)
     public static void insertDecision(SQLiteDatabase db, String genome, long seq, ModelLiveSU2.Decision d, long frozenAt, long openTime) {
+        insertDecisionOnceR24(db,genome,seq,d,frozenAt,openTime);
+    }
+    static boolean insertDecisionOnceR24(SQLiteDatabase db,String genome,long seq,ModelLiveSU2.Decision d,long frozenAt,long openTime){
         writer(db);
         if (frozenAt >= openTime) throw new IllegalStateException("SU2_DECISION_AFTER_OPEN");
         db.execSQL("INSERT OR IGNORE INTO su2_live_decision(genome_key,sequence_ordinal,position,number_mask,act,gscore,phat,frozen_at,target_open_time) VALUES(?,?,?,?,?,?,?,?,?)",
             new Object[]{genome, seq, d.position, d.mask, d.act ? 1 : 0, Double.isNaN(d.gscore) ? -1.0 : d.gscore, Double.isNaN(d.phat) ? null : d.phat, frozenAt, openTime});
-        if(d.act&&MatrixFreezeR24.ready(db))MatrixFreezeR24.bindNewDecision(db,genome,seq,frozenAt);
+        try(Cursor changed=db.rawQuery("SELECT changes()",null)){
+            if(!changed.moveToFirst()||changed.getInt(0)!=1)return false;
+        }
+        if(d.act&&Su2OriginalR24.probability(d.phat)&&MatrixFreezeR24.ready(db))
+            MatrixFreezeR24.bindNewDecision(db,genome,seq,frozenAt);
+        return true;
     }
     /** Inside the settlement owner transaction: every frozen decision of this period gets its label. */
     public static int settle(SQLiteDatabase db, long seq, int[] draw, long completedAt) {

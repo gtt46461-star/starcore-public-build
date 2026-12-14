@@ -48,21 +48,21 @@ public final class IncumbentLoopSU2 {
         long committed=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_INCUMBENT_FREEZE",db->{
             RuntimeCoordinatorR26.requireFence(db,claims.get());long now=System.currentTimeMillis();
             if(!EventFrameBuilderSU1.unchanged(store,frame)||now>=frame.targetOpenTime){claims.get().reason("INCUMBENT_SOURCE_CHANGED_OR_DEADLINE");return 0L;}
-            try(Cursor c=db.rawQuery("SELECT 1 FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal=?",new String[]{KEY,String.valueOf(seq)})){if(c.moveToFirst())return 0L;}
             IncumbentLoopSU2.seedWithin(db,seq);
-            ModelStoreSU2.insertDecision(db,KEY,seq,d,now,frame.targetOpenTime);
-            db.execSQL("INSERT INTO r26_incumbent_frozen VALUES(?,?,?,?,?,?,?,?,?)",new Object[]{seq,seq-1,frame.sourceVersionHash,frame.sourceGeneration,ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256,now,frame.targetOpenTime,preferences,hash});
-            return 1L;
+            var original=new Su2OriginalR24.Prediction(Su2OriginalR24.INCUMBENT,KEY,seq,seq-1,
+                    ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256,hash,frame.sourceVersionHash,frame.sourceGeneration,
+                    frame.targetOpenTime,d,preferences);
+            return (long)Su2OriginalR24.commit(db,original,now);
         });
         if(committed>0)CooperativeContinuationR26.recordCheckpoint("INCUMBENT_FROZEN");
         return committed;
     }
     /** Read persisted original preferences after restart; never project them into claimed joint marginals. */
     public static float[][] pendingTable(SQLiteDatabase db,long seq){
-        if(!RuntimeSchemaR26.ready(db))return null;
-        try(Cursor installed=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name='r26_incumbent_frozen'",null)){if(!installed.moveToFirst())return null;}
-        try(Cursor c=db.rawQuery("SELECT f.preference_table,f.payload_hash,f.source_generation FROM r26_incumbent_frozen f JOIN su2_live_decision d ON d.genome_key=? AND d.sequence_ordinal=f.target_ordinal AND d.frozen_at=f.frozen_at AND d.target_open_time=f.deadline_at WHERE f.target_ordinal=? AND f.input_through=f.target_ordinal-1 AND f.frozen_at<f.deadline_at AND f.numerical_abi=?",new String[]{KEY,String.valueOf(seq),ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256})){
-            if(!c.moveToFirst()||c.getLong(2)!=EventFrameBuilderSU1.generation(db))return null;byte[] bytes=c.getBlob(0);if(!LiveStateR26.hash(bytes).equals(c.getString(1)))throw new IOException("R26_INCUMBENT_PREFERENCE_HASH");return LegacyPreferenceTableR26.decode(bytes);
-        }catch(IOException corrupt){android.util.Log.w("STARCORE_R26","original preference freeze corrupt",corrupt);return null;}
+        if(!RuntimeSchemaR26.ready(db)||!SchemaR27.tableExists(db,"r26_incumbent_frozen")
+                ||!SchemaR27.tableExists(db,Su2OriginalR24.RECEIPT))return null;
+        var original=Su2OriginalR24.read(db,KEY,seq);
+        return original==null||original.reason!=null||!original.pending||
+                original.prediction.generation!=EventFrameBuilderSU1.generation(db)?null:original.table;
     }
 }

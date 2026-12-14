@@ -27,9 +27,9 @@ public final class RealAuthoritySU2 {
         long seq = TargetIssueResolver.sequenceOrdinalSU1(target);
         String chosen = ModelStoreSU2.currentChoice(store.readable(), seq);
         if (!("SU2:" + genome).equals(chosen) && !("XI_INCUMBENT:" + genome).equals(chosen)) return false;
-        try (Cursor c = store.readable().rawQuery("SELECT act FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal=? AND hit IS NULL", new String[]{genome, String.valueOf(seq)})) {
-            if(!c.moveToFirst() || c.getInt(0)!=1)return false;
-        }
+        var fact=Su2OriginalR24.read(store.readable(),genome,seq);
+        if(fact==null||!fact.live(now,EventFrameBuilderSU1.generation(store.readable()))
+                ||fact.prediction.deadline!=openTime||!Double.isFinite(fact.display(a)))return false;
         return completeFreezeAndNoRealR30(store,candidate,certificate,target,seq,openTime,now);
     }
 

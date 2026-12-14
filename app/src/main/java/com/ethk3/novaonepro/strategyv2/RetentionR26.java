@@ -90,12 +90,13 @@ public final class RetentionR26 {
                 return 0;
             }
             case 10:{
-        db.execSQL("DELETE FROM r26_incumbent_frozen WHERE target_ordinal IN (SELECT target_ordinal FROM r26_incumbent_frozen WHERE target_ordinal<? ORDER BY target_ordinal LIMIT 512)",new Object[]{seq-10080});
+        db.execSQL("DELETE FROM r26_incumbent_frozen WHERE target_ordinal IN (SELECT target_ordinal FROM r26_incumbent_frozen f WHERE f.target_ordinal<? AND NOT EXISTS(SELECT 1 FROM su2_live_decision d WHERE d.genome_key=? AND d.sequence_ordinal=f.target_ordinal) ORDER BY f.target_ordinal LIMIT 512)",new Object[]{seq-10080,IncumbentLoopSU2.KEY});
                 return 0;
             }
             case 11:{
-        db.execSQL("DELETE FROM r26_frozen WHERE rowid IN (SELECT rowid FROM r26_frozen WHERE target_ordinal<? ORDER BY target_ordinal LIMIT 512)",new Object[]{seq-10080});
+        db.execSQL("DELETE FROM r26_frozen WHERE rowid IN (SELECT rowid FROM r26_frozen f WHERE f.target_ordinal<? AND NOT EXISTS(SELECT 1 FROM su2_live_decision d WHERE d.genome_key=f.policy_hash AND d.sequence_ordinal=f.target_ordinal) ORDER BY f.target_ordinal LIMIT 512)",new Object[]{seq-10080});
         long frozen=count(db,"SELECT changes()");fold(db,"frozen_rows",frozen);
+        Su2OriginalR24.retire(db,seq-10080);
                 return frozen;
             }
             case 12:{

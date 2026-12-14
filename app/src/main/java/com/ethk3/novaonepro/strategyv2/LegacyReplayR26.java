@@ -79,6 +79,8 @@ public final class LegacyReplayR26 {
         if(r.status.equals("BOOTSTRAP")&&latestOrdinal-verifiedSource.ordinal[0]>=5000){store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_LEGACY_BOOTSTRAP_EXPIRE",db->{RuntimeCoordinatorR26.requireFence(db,claims.get());db.execSQL("UPDATE r26_legacy_runtime SET status='EXPIRED_RETENTION',snapshot=X'' WHERE singleton=1 AND checkpoint_hash=?",new Object[]{previous.checkpoint});return 0;});working=null;return 1;}
         LegacyReplayStateR26 state=working!=null&&workingCheckpoint.equals(r.checkpoint)&&working.through()==r.through&&working.genesis==r.genesis?working:decode(store,r);
         FoundryCampaignR26.Snapshot snapshot=verifiedSource;
+        // At most one revealed period is committed by this slice.
+        Map<String,Su2OriginalR24.Fact> predictions=new LinkedHashMap<>();
         int before=r.cursor,after=before;long oldThrough=r.through,newThrough=oldThrough;CheckpointArtifactsR26.Prepared lastGood=null;List<String[]> events=new ArrayList<>();
         boolean interrupted=false;long stop=budget.activeNanos()+140_000_000L;
         try{
@@ -87,7 +89,19 @@ public final class LegacyReplayR26 {
                 else{
                     String[] event=nextInput(store,newThrough);if(event==null)break;if(event[0].isEmpty()){claims.get().reason("WAITING_TERMINAL_FEEDBACK");break;}ordinal=Long.parseLong(event[3]);Models.Draw actual=store.getDrawByIssue(event[1]);if(actual==null||!DrawHashR36.sha256V2(actual).equals(event[2]))throw new IOException("R26_LEGACY_EVENT_SOURCE");draw=actual.numbers.clone();if(!event[0].isEmpty())events.add(event);
                 }
-                state.advance(draw,ordinal);lastGood=CheckpointArtifactsR26.forStore(store).prepareLegacy(state);after++;newThrough=ordinal;
+                if(events.isEmpty())state.advance(draw,ordinal);
+                else state.advance(draw,ordinal,(policy,live,decision,samples)->{
+                    var original=Su2OriginalR24.read(store.readable(),policy,ordinal);
+                    predictions.put(policy,original);
+                    if(original==null||"MISSING_ORIGINAL".equals(original.reason)||"MISSING_ACT_PROBABILITY".equals(original.reason))
+                        return;
+                    if(!Su2OriginalR24.LEGACY.equals(original.prediction.lane)
+                            ||!Su2OriginalR24.replay(original,decision,previous.checkpoint,previous.stateHash,previous.through)
+                            ||!Arrays.equals(original.prediction.table,LegacyPreferenceTableR26.encode(live.pendingTable(samples)))
+                            ||original.pending||original.hit!=((decision.mask&(1<<(draw[decision.position-1]-1)))!=0))
+                        throw new IOException("R24_LEGACY_FEEDBACK_MISMATCH");
+                });
+                lastGood=CheckpointArtifactsR26.forStore(store).prepareLegacy(state);after++;newThrough=ordinal;
                 if(snapshot!=null&&after==snapshot.draws.length)break;
             }
         }catch(BudgetTokenSU1.Yield yielded){working=null;interrupted=true;}
@@ -101,7 +115,14 @@ public final class LegacyReplayR26 {
                 db.execSQL("UPDATE r26_legacy_runtime SET cursor=?,through_ordinal=?,state=?,state_hash=?,parent_hash=?,checkpoint_hash=?,status=?,snapshot=CASE WHEN ?=1 THEN X'' ELSE snapshot END,updated_at=? WHERE singleton=1 AND checkpoint_hash=? AND through_ordinal=? AND cursor=? AND snapshot_hash=? AND source_through=? AND state_hash=? AND numerical_abi=? AND status=? AND roster_hash=? AND parent_hash=? AND snapshot=?",new Object[]{committedCursor,committedThrough,file.reference(),hash,previous.checkpoint,checkpoint,bootDone?"LIVE":previous.status,bootDone?1:0,System.currentTimeMillis(),previous.checkpoint,oldThrough,previous.cursor,previous.source,previous.sourceThrough,previous.stateHash,previous.abi,previous.status,previous.roster,previous.parent,previous.snapshot});
                 try(Cursor c=db.rawQuery("SELECT changes()",null)){if(!c.moveToFirst()||c.getInt(0)!=1)throw new IllegalStateException("R26_LEGACY_PARENT_CAS");}
                 CheckpointManifestR26.record(db,checkpoint,"LEGACY:"+previous.roster,previous.source,previous.checkpoint,committedThrough,file.reference());
-                for(String[] event:events){long ordinal=Long.parseLong(event[3]);if(ordinal>committedThrough)continue;if(!terminalFeedback(db,event[0],event[1],event[2],event[4]))throw new IllegalStateException("R26_LEGACY_EVENT_CAS");for(String text:state.canonical)db.execSQL("INSERT OR IGNORE INTO r26_consumption VALUES(?,?,?,'REVEALED_LIVE_LABEL')",new Object[]{event[0],LegacyReplayStateR26.key(text),checkpoint});}
+                for(String[] event:events){long ordinal=Long.parseLong(event[3]);if(ordinal>committedThrough)continue;if(!terminalFeedback(db,event[0],event[1],event[2],event[4]))throw new IllegalStateException("R26_LEGACY_EVENT_CAS");for(String text:state.canonical){
+                    String policy=LegacyReplayStateR26.key(text);
+                    var original=predictions.get(policy);
+                    if(!predictions.containsKey(policy)||!Su2OriginalR24.unchanged(original,Su2OriginalR24.read(db,policy,ordinal)))
+                        throw new IllegalStateException("R24_LEGACY_FEEDBACK_CHANGED");
+                    db.execSQL("INSERT OR IGNORE INTO r26_consumption VALUES(?,?,?,?)",new Object[]{event[0],policy,checkpoint,
+                            original==null||original.reason!=null?"REVEALED_DRAW_ONLY":"REVEALED_LIVE_LABEL"});
+                }}
                 return 0;});
             working=state;workingCheckpoint=checkpoint;
             Row committed=row(store.readable());if(committed!=null&&committed.status.equals("LIVE")&&committed.through==latestOrdinal)activate(store,committed);
@@ -191,12 +212,26 @@ public final class LegacyReplayR26 {
     public static int capture(DbStore store,String target){
         if(!RuntimeSchemaR26.ready(store.readable()))return 0;long seq=TargetIssueResolver.sequenceOrdinalSU1(target);Row current=row(store.readable());if(current==null||!current.status.equals("LIVE")||current.through!=seq-1||!current.abi.equals(ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256))return 0;
         try{activate(store,current);}catch(IOException bad){android.util.Log.w("STARCORE_R26","legacy restore blocked",bad);return 0;}
-        EventFrameSU1 frame=EventFrameBuilderSU1.captureWithGapsR26(store,target);Prepared ready=active;Map<String,ModelLiveSU2.Decision> decisions=new LinkedHashMap<>();
+        EventFrameSU1 frame=EventFrameBuilderSU1.captureWithGapsR26(store,target);Prepared ready=active;
+        Map<String,Su2OriginalR24.Prediction> decisions=new LinkedHashMap<>();
         synchronized(FORECAST_LOCK){if(ready==null||!ready.checkpoint.equals(current.checkpoint))return 0;BudgetTokenSU1 budget=new BudgetTokenSU1(1500,3000000,()->SettlementExecutionGateR819.isActive());ExecutionBudgetR26.enter(budget);
-            try{List<Map.Entry<String,LiveStrategySU2>> order=new ArrayList<>(ready.state.lives.entrySet());Collections.rotate(order,order.isEmpty()?0:(int)(seq%order.size()));for(Map.Entry<String,LiveStrategySU2> e:order){budget.checkpointOrYield();decisions.put(e.getKey(),e.getValue().decide());}}
+            try{List<Map.Entry<String,LiveStrategySU2>> order=new ArrayList<>(ready.state.lives.entrySet());Collections.rotate(order,order.isEmpty()?0:(int)(seq%order.size()));for(Map.Entry<String,LiveStrategySU2> e:order){budget.checkpointOrYield();var action=e.getValue().decide();
+                float[][] pending=e.getValue().pendingTable(ready.state.samples());
+                if(pending==null)continue;
+                try{
+                    byte[] preferences=LegacyPreferenceTableR26.encode(pending);
+                    decisions.put(e.getKey(),new Su2OriginalR24.Prediction(Su2OriginalR24.LEGACY,e.getKey(),seq,
+                            current.through,current.checkpoint,current.stateHash,frame.sourceVersionHash,frame.sourceGeneration,
+                            frame.targetOpenTime,action,preferences));
+                }catch(IOException malformed){android.util.Log.w("STARCORE_R26","legacy preference unavailable",malformed);}
+                }}
             catch(BudgetTokenSU1.Yield exhausted){}finally{ExecutionBudgetR26.leave();}}
         if(decisions.isEmpty())return 0;
-        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_LEGACY_FREEZE",db->{if(!EventFrameBuilderSU1.unchanged(store,frame))return 0;Row now=row(db);if(now==null||!now.checkpoint.equals(current.checkpoint)||now.through!=seq-1||!now.status.equals("LIVE"))return 0;long wall=System.currentTimeMillis();if(wall>=frame.targetOpenTime)return 0;for(Map.Entry<String,ModelLiveSU2.Decision> e:decisions.entrySet())ModelStoreSU2.insertDecision(db,e.getKey(),seq,e.getValue(),wall,frame.targetOpenTime);return decisions.size();});
+        return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R26_LEGACY_FREEZE",db->{if(!EventFrameBuilderSU1.unchanged(store,frame))return 0;Row now=row(db);if(now==null||!now.checkpoint.equals(current.checkpoint)||now.through!=seq-1||!now.status.equals("LIVE"))return 0;long wall=System.currentTimeMillis();if(wall>=frame.targetOpenTime)return 0;
+            if(!Objects.equals(current.stateHash,now.stateHash))return 0;
+            int inserted=0;
+            for(var p:decisions.values())inserted+=Su2OriginalR24.commit(db,p,System.currentTimeMillis());
+            return inserted;});
     }
     public static float[][] pendingTable(String policy,long seq){synchronized(FORECAST_LOCK){Prepared p=active;if(p==null||p.state.through()!=seq-1)return null;LiveStrategySU2 live=p.state.lives.get(policy);if(live==null)return null;float[][] table=live.pendingTable(p.state.samples());if(table==null)return null;float[][] copy=new float[10][];for(int i=0;i<10;i++)copy[i]=table[i].clone();return copy;}}
 }

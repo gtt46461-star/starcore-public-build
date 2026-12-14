@@ -106,15 +106,14 @@ public final class MainlineBridgeSU2 {
         // selective SU1 members keep their existing lane
         if (!member.startsWith("SU2:") && !member.startsWith("XI_INCUMBENT:")) return null;
         String genome = member.substring(member.indexOf(':') + 1);
-        int position, mask; double phat; boolean act;
-        try (Cursor c = db.rawQuery("SELECT position,number_mask,act,phat FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal=? AND hit IS NULL", new String[]{genome, String.valueOf(seq)})) {
-            if (!c.moveToFirst()) return null;
-            position = c.getInt(0); mask = c.getInt(1); act = c.getInt(2) == 1; phat = c.isNull(3) ? Double.NaN : c.getDouble(3);
-        }
-        if (!act) return null;
-        // REAL needs a valid selective certificate (issued by CertificateSU2.maintain from live evidence)
-        CertificateSU2.Authority cert = CertificateSU2.read(db, genome, System.currentTimeMillis());
-        return new Intent(member, genome, position, mask, phat, cert != null, cert != null ? "CERTIFIED:" + cert.certificate : "NO_VALID_SU2_CERTIFICATE_SHADOW_ONLY");
+        long now=System.currentTimeMillis();
+        var fact=Su2OriginalR24.read(db,genome,seq);
+        if(fact==null||!fact.live(now,EventFrameBuilderSU1.generation(db))||!fact.prediction.action.act
+                ||member.startsWith("XI_INCUMBENT:")!=Su2OriginalR24.INCUMBENT.equals(fact.prediction.lane))return null;
+        var d=fact.prediction.action;
+        CertificateSU2.Authority cert=CertificateSU2.read(db,genome,now);
+        boolean valid=Double.isFinite(fact.display(cert));
+        return new Intent(member,genome,d.position,d.mask,d.phat,valid,valid?"CERTIFIED:"+cert.certificate:"NO_VALID_SU2_CERTIFICATE_SHADOW_ONLY");
     }
 
     /** The R27 request query (also executed by tools/r27/test_r27_migration.py, H15): only a FROZEN, acting,
@@ -173,15 +172,15 @@ public final class MainlineBridgeSU2 {
             CertificateSU2.Authority a=CertificateSU2.read(db,genome,now);out.certificateActive=a!=null;out.selectorConfirmed=a!=null;
             if(a!=null){out.certificate=a.certificate;out.modelHash=a.program;out.modelAvailable=true;out.sources.put("modelReferenceKind","SU2_CANONICAL_PROGRAM_HASH");out.sources.put("expiresAt",a.expires);}
             else out.modelAvailable=null;
-            try(Cursor c=db.rawQuery("SELECT act,frozen_at,target_open_time,hit FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal=?",new String[]{genome,String.valueOf(seq)})){
-                if(!c.moveToFirst()){out.freezeComplete=false;out.sources.put("freezeReason","MISSING_ORIGINAL_FREEZE");return out;}
-                out.actRuleFired=c.getInt(0)==1;boolean timely=c.getLong(2)>now&&c.getLong(2)-c.getLong(1)>=LiveShadowsR27.FREEZE_MARGIN_MS&&c.isNull(3);
-                boolean table=member.startsWith("XI_INCUMBENT:")?IncumbentLoopSU2.pendingTable(db,seq)!=null:LivePoolR26.frozenTable(db,genome,seq)!=null;
-                out.freezeComplete=timely&&table;out.sources.put("frozenAt",c.getLong(1));out.sources.put("deadlineAt",c.getLong(2));
-                if(!member.startsWith("XI_INCUMBENT:"))try(Cursor f=db.rawQuery("SELECT source_generation,input_through FROM r26_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{genome,String.valueOf(seq)})){
-                    out.freezeComplete=out.freezeComplete&&f.moveToFirst()&&f.getLong(0)==EventFrameBuilderSU1.generation(db)&&f.getLong(1)==seq-1;
-                }
-            }
+            var fact=Su2OriginalR24.read(db,genome,seq);
+            if(fact==null){out.freezeComplete=false;out.sources.put("freezeReason","MISSING_ORIGINAL_FREEZE");return out;}
+            out.actRuleFired=fact.prediction.action.act;
+            out.freezeComplete=fact.live(now,EventFrameBuilderSU1.generation(db))
+                    &&member.startsWith("XI_INCUMBENT:")==Su2OriginalR24.INCUMBENT.equals(fact.prediction.lane)
+                    &&(!out.actRuleFired||a==null||Double.isFinite(fact.display(a)));
+            out.sources.put("frozenAt",fact.frozen);out.sources.put("deadlineAt",fact.prediction.deadline);
+            out.sources.put("su2Original",fact.commitment);
+            if(fact.reason!=null)out.sources.put("freezeReason",fact.reason);
         }catch(RuntimeException missing){if(Boolean.TRUE.equals(out.freezeComplete))out.freezeComplete=null;out.sources.put("su2ProjectionError",missing.getClass().getSimpleName());}
         return out;
     }

@@ -31,10 +31,20 @@ public final class LegacyReplayStateR26 {
     public long samples(){return hub.t;}
     public long through(){return through;}
     public void advance(int[] draw){try{advance(draw,through+1);}catch(IOException gap){throw new IllegalStateException(gap);}}
-    public void advance(int[] draw,long ordinal)throws IOException{
+    public void advance(int[] draw,long ordinal)throws IOException{advance(draw,ordinal,null);}
+    interface BeforeLearning {
+        void verify(String policy,LiveStrategySU2 strategy,ModelLiveSU2.Decision decision,long samples)throws IOException;
+    }
+    void advance(int[] draw,long ordinal,BeforeLearning feedback)throws IOException{
         OnlineModelsSU2.requireDraw(draw);if(ordinal<=through)throw new IOException("R26_LEGACY_ORDINAL_BACKWARDS");if(ordinal>through+1&&gapStart!=hub.t)onGap();
         for(LiveStrategySU2 live:lives.values())alignOrdinal(live,ordinal);
-        for(LiveStrategySU2 live:lives.values()){ExecutionBudgetR26.poll();live.decide();live.settle(draw);}
+        for(var entry:lives.entrySet()){
+            ExecutionBudgetR26.poll();
+            LiveStrategySU2 live=entry.getValue();
+            var decision=live.decide();
+            if(feedback!=null)feedback.verify(entry.getKey(),live,decision,hub.t);
+            live.settle(draw);
+        }
         hub.update(draw);through=ordinal;
     }
     private static void alignOrdinal(LiveStrategySU2 live,long ordinal){if(live instanceof StageStrategySU2){StageStrategySU2 stage=(StageStrategySU2)live;if(ordinal>stage.def.through&&stage.t<stage.start)stage.start=stage.t;for(LiveStrategySU2 child:stage.subs)alignOrdinal(child,ordinal);}}

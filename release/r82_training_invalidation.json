@@ -330,11 +330,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6dc6b0e39edafd66e01c95b4756e383804e3291a0426e09c7ff6f78f2ce490d9",
+      "after_sha256": "783e2a30eea3eaaa03db909a2d402b5bafede9f54dae1415500aeae22ba1b7b4",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -4416,11 +4416,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "74a7ef67f3dfff7cc057b3bbeef924dc67fe60a76b9187cc4fb727816c0289b0",
+      "after_sha256": "4d13d78502266fda4fa175a414cdae3561d2640ad86807919abe65f13bc95509",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU2.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -5037,11 +5037,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e9f8762127bca9b8fbd8ac2b6e67a7877e4a0c119e2416611794c79b6fb43bcf",
+      "after_sha256": "b90682b08a074e65b0468153245bc597e5b2cdd8693131de7c59d4c93aed512e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceAccumulatorR26.java",
-      "rationale": "REV24 W07 Preserve immutable qualification windows and test strict cross position intersections in the original R27 study worker",
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -5937,12 +5937,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f00b6741c6faf96cbeed451603a5e8912d79fbcd144fa93d4ea85005cbef7bd6",
+      "after_sha256": "d9ad0beab0fc9112657d5bd5395835705bc6bef369df9ce17874ad78a133c660",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IncumbentLoopSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6135,21 +6135,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40fc433f98f985f27f6eb279f633e681de953a7df08e9b2cde52ce9913178978",
+      "after_sha256": "9fc436165228f794dd04f6dc7d26b561ac8f9a36421148173112ed19980eaa5b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyReplayR26.java",
-      "rationale": "Authenticate future live-model and legacy-training labels against the exact confirmed-draw outbox plus the settlement task under its owner, status, completion, and current or legacy draw identity. Check again when committing the checkpoint.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "067c40c6ef3411ff6bd37ef015890514e123fd9e6d816da78a374d5cb7c5e122",
+      "after_sha256": "50bf764785458b10078342499ef331207a7cf28aa5fcc3056e6f5b571356ffaa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LegacyReplayStateR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6171,11 +6171,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c4c69aaf9561979efd2470dc967cea4108e3df4eceeff32e740ee1c6c7c6b762",
+      "after_sha256": "b8e3cd579bbbed0d18779120151299b8918495d31f9e52e08da5b0852c9afdb7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LivePoolR26.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -6252,21 +6252,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e3625ddf0815343d54ac19daba96a78f9ded2a7d837f05ece321fb60f447a0a9",
+      "after_sha256": "b0a04633a1d3335aa8839f62a4309467dcd29cbcf55c142d08384a39405caaf4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "915704b12522440b7696886affb69e3a2fefce5b7cd13608a5e94a00e2c76032",
+      "after_sha256": "2e0cbbcf2fe4b92f92d92a60728817fc403aedccff53f68b4dfc9a36e9e9afb3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineBridgeSU2.java",
-      "rationale": "当首选R27缺typed proof时仅允许已有完整合法SU2证据的精确候选作为备用；所有冻结与证书字段一致后仍走唯一DecisionGate。 本次审阅不授予旧数值规则、历史证书或自然未来成绩继承；原R967/R82判定器与政策保持。",
-      "reviewer": "R32.4_SOURCE_AND_DOMAIN_REVIEW"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6684,11 +6684,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "589265654b5d32c73df37f4fb7551f764fd123a10a5c32f257c4a4d1517f2e6f",
+      "after_sha256": "c97c0ac80e2182e6d631b3344d2d9582b198b93b9e07252e55e79630000eaef1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelStoreSU2.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
       "reviewer": "Codex REV24"
     },
     {
@@ -7305,12 +7305,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "065eb9790252f2423d5a9b6f516fdc6e5b031c8a3d00218238bc45ef8414f03f",
+      "after_sha256": "aa9df8b94012cdeecdec137d2104db1a338ca2df33bfa9c0e6f49ea64d2dc4ab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RealAuthoritySU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8079,12 +8079,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ef73a2a060a14e3bc23f2c8052a8b82c53169e2ffbc7212c3574791c515400f",
+      "after_sha256": "a654c4aaf4fd7b3f8ebbec22d4a816589786184c13dfc2abae635336d394a0bd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionR26.java",
-      "rationale": "R34-B06 retain raw inputs for active expert consumers and preserve metadata for a zero-training cold successor",
-      "reviewer": "R34 B06"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8142,12 +8142,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "49016804fbb87c302cc5b6350bb99f18cca3b4caf203e686d93b3aac651d6062",
+      "after_sha256": "c3f5777aea9f6945ba67a53aed63b53a0a8c07b72b6eca7c5d21d397e998d2e3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeSchemaR26.java",
-      "rationale": "B02/RT05,RT06: validate source clocks and exact previous issue at both typed-producer and residual-consumer readback. Replay bounded V3 from originals independently of preserved V2 state.",
-      "reviewer": "R33.5 second source review 2026-11-20"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8610,12 +8610,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "098c567e7a9ef3f4d5321d520e16aff50126034c8321bc9c467fa32221948328",
+      "after_sha256": "2fa5b7d381a79d2e85c2c7dc84eb2ead3d4508892225be14a3b6cdff254cc0d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su2CommitAuthorityR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "47666449bbbf53bf926b918a21c3fd1a281028042f10bdddb9c861d3d419112c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su2OriginalR24.java",
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9194,7 +9203,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "feedeacba8f804e96c14121b90b1bb7fb11e35417ec943f5e7d757094665939e",
+  "current_controlled_roles_sha256": "b4d8417ee821d3b18b164927719bd1eff61daebf6ddd74c0d0733dce27f1f04b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14038,11 +14047,17 @@
       "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su2OriginalR24.java",
+      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b88a0ab7142d4b9bb61b2923d515a2af401e2f62a50bb3d74bb6fbccacd38f26",
+  "reviewed_input_provenance_sha256": "95560e52b85e0cea9d1ca230e5583b646071fd46512c0bd461d30c2ea0802b75",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

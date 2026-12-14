@@ -28,6 +28,8 @@ public final class CertificateSU2 {
         try (Cursor c = db.rawQuery("SELECT c.certificate_id,c.program_hash,c.calibration_a,c.calibration_b,c.issued_at,c.expires_at,g.canonical_text FROM su2_certificate c JOIN su2_model_genome g ON g.genome_key=c.genome_key "
             + "WHERE NOT EXISTS(SELECT 1 FROM r26_certificate_revocation revoked WHERE revoked.certificate_id=c.certificate_id) AND EXISTS(SELECT 1 FROM r26_certificate_protocol p WHERE p.certificate_id=c.certificate_id AND p.protocol='R26_PREREGISTERED_AGGREGATE_LCB_V3') AND c.genome_key=? AND c.issued_at<=? AND c.expires_at>? AND g.state='LEAGUE' ORDER BY c.issued_at DESC LIMIT 1", new String[]{genome, String.valueOf(now), String.valueOf(now)})) {
             if (!c.moveToFirst()) return null;
+            if(c.isNull(2)||c.isNull(3)||!Double.isFinite(c.getDouble(2))||!Double.isFinite(c.getDouble(3))
+                    ||c.getLong(4)<=0||c.getLong(5)<=c.getLong(4))return null;
             String canonical=c.getString(6);
             if(!CurrentPolicyR26.matches(canonical,genome))return null;
             if (!HashingSU1.text(c.getString(6)).equals(c.getString(1))) return null;        // certificate bound to the exact program

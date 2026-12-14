@@ -10,11 +10,19 @@ import java.util.*;
 public final class EvidenceAccumulatorR26 {
     private EvidenceAccumulatorR26() {}
     public static final int BLOCK=720;
-    private static final class Row {int state;boolean hit;double phat;long frozen,deadline,settled;}
-    private static Map<Long,Row> rows(SQLiteDatabase db,String policy,long from,long to){
+    static final class Row {int state;boolean hit;double phat;long frozen,deadline,settled;String original;}
+    static Map<Long,Row> rows(SQLiteDatabase db,String policy,long from,long to){
         Map<Long,Row> result=new HashMap<>();
-        try(Cursor c=db.rawQuery("SELECT sequence_ordinal,act,hit,phat,frozen_at,target_open_time,settled_at FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal>=? AND sequence_ordinal<? ORDER BY sequence_ordinal",new String[]{policy,String.valueOf(from),String.valueOf(to)})){
-            while(c.moveToNext()){Row r=new Row();r.frozen=c.getLong(4);r.deadline=c.getLong(5);r.settled=c.isNull(6)?0:c.getLong(6);r.state=r.frozen>=r.deadline?0:c.isNull(2)?1:c.getInt(1)==1?3:2;r.hit=!c.isNull(2)&&c.getInt(2)==1;r.phat=c.isNull(3)?Double.NaN:c.getDouble(3);if(r.state==3&&(!Double.isFinite(r.phat)||r.phat<0||r.phat>1))r.state=0;result.put(c.getLong(0),r);}
+        try(Cursor c=db.rawQuery(Su2OriginalR24.SQL+">=? AND d.sequence_ordinal<? ORDER BY d.sequence_ordinal",
+                new String[]{policy,String.valueOf(from),String.valueOf(to)})){
+            while(c.moveToNext()){
+                if((result.size()&7)==0)CooperativeContinuationR26.poll();
+                Su2OriginalR24.Fact f=new Su2OriginalR24.Fact(c);
+                Row r=new Row();
+                r.state=f.state();r.frozen=f.frozen;r.deadline=f.prediction.deadline;r.settled=f.settled;
+                r.hit=f.hit;r.phat=f.prediction.action.phat;r.original=f.commitment;
+                result.put(f.prediction.target,r);
+            }
         }
         return result;
     }
@@ -38,7 +46,7 @@ public final class EvidenceAccumulatorR26 {
             if(a!=null)timing.observe(a.state,a.frozen,a.deadline,a.settled,observedAt);
             if(b!=null)timing.observe(b.state,b.frozen,b.deadline,b.settled,observedAt);
             block.add(a==null?0:a.state,a!=null&&a.hit,a==null?Double.NaN:a.phat,b==null?0:b.state,b!=null&&b.hit);
-            chain=HashingSU1.fields("R26_SETTLED_CALENDAR_FOLD_V1",chain,key,incumbent,String.valueOf(ordinal),a==null?"MISSING":a.state+":"+a.hit+":"+Double.toHexString(a.phat)+":"+a.frozen+":"+a.deadline+":"+a.settled,b==null?"MISSING":b.state+":"+b.hit+":"+b.frozen+":"+b.deadline+":"+b.settled);through=ordinal;processed++;
+            chain=HashingSU1.fields("R26_SETTLED_CALENDAR_FOLD_V1",chain,key,incumbent,String.valueOf(ordinal),a==null?"MISSING":a.original+":"+a.state+":"+a.hit+":"+Double.toHexString(a.phat)+":"+a.frozen+":"+a.deadline+":"+a.settled,b==null?"MISSING":b.original+":"+b.state+":"+b.hit+":"+Double.toHexString(b.phat)+":"+b.frozen+":"+b.deadline+":"+b.settled);through=ordinal;processed++;
         }
         if(processed==0){claim.reason("EVIDENCE_WAITING_TERMINAL_SETTLEMENT");return 0;}
         final long completed=through,index=(through-birth)/BLOCK;final byte[] state=block.bytes(),empty=new EvidenceBlockR26().bytes();final boolean sealed=block.calendar==BLOCK;final String sourceChain=chain,hash=LiveStateR26.hash(state);

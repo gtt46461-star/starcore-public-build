@@ -39,7 +39,7 @@ public final class CertifiedPredictionR974 {
             candidate=e.id;structure=a.program;certificate=a.certificate;evidence=e.evidence;modelHash=a.program;
             base=c.baseIssue;target=c.targetIssue;bundle=c.artifactBundleHash;history=c.historyHash;
             recipe=prepared.recipe;actionHash=prepared.rankOne.checksum;capturedAt=ModelBundleRuntimeR932.capturedAt();deadlineAt=request.deadlineAt;deadlineMono=request.deadlineMonoAt;
-            calibrationHash=V51ChecksumEngine.sha256("SU2_PLATT|"+Double.toHexString(a.a)+"|"+Double.toHexString(a.b));selectionHash=com.ethk3.novaonepro.strategyv2.MainlineAdapterSU2.CONTRACT;
+            calibrationHash=prepared.calibrationHash;selectionHash=com.ethk3.novaonepro.strategyv2.MainlineAdapterSU2.CONTRACT;
             scopePolicyHash=exactScopePolicyHash(candidate,structure,modelHash,selectionHash);selectedHitP=prepared.selectedHitP;hash=digest();
         }
         private Proof(UnifiedResearchChoiceR932.Evidence e,com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.Prepared prepared,V51Models.PredictionContext c,AnalysisSingleFlightR36.Request request){

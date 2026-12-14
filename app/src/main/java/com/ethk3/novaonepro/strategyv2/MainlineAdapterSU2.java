@@ -1,6 +1,5 @@
 package com.ethk3.novaonepro.strategyv2;
 
-import android.database.Cursor;
 import com.ethk3.novaonepro.*;
 import java.util.*;
 
@@ -13,11 +12,11 @@ import java.util.*;
  */
 public final class MainlineAdapterSU2 {
     private MainlineAdapterSU2() {}
-    public static final String CONTRACT = HashingSU1.text("SU2_MAINLINE_V1|LEAGUE_CHOICE|FROZEN_ACT_ONLY|SELECTIVE_CERT|PLATT_CAL|ONE_REAL_PER_PERIOD");
+    public static final String CONTRACT = HashingSU1.text("SU2_MAINLINE_R24_ORIGINAL_1|LEAGUE_CHOICE|FROZEN_ACT_ONLY|SELECTIVE_CERT|PLATT_CAL|ONE_REAL_PER_PERIOD");
 
     public static final class Prepared {
-        public final CertificateSU2.Authority authority; public final V51Models.PositionAction[] actions; public final V51Models.PositionAction rankOne; public final String recipe; public final double selectedHitP;
-        Prepared(CertificateSU2.Authority a, V51Models.PositionAction[] x, V51Models.PositionAction r, String recipe, double p) { authority = a; actions = x; rankOne = r; this.recipe = recipe; selectedHitP = p; }
+        public final CertificateSU2.Authority authority; public final V51Models.PositionAction[] actions; public final V51Models.PositionAction rankOne; public final String recipe,calibrationHash; public final double selectedHitP;
+        Prepared(CertificateSU2.Authority a, V51Models.PositionAction[] x, V51Models.PositionAction r, String recipe, double p,String calibration) { calibrationHash=calibration; authority = a; actions = x; rankOne = r; this.recipe = recipe; selectedHitP = p; }
     }
 
     public static Prepared prepare(DbStore store, V51Models.PredictionContext context, V51Models.PositionAction[] actions) {
@@ -29,15 +28,14 @@ public final class MainlineAdapterSU2 {
         String genome = member.substring(member.indexOf(':') + 1);
         CertificateSU2.Authority a = CertificateSU2.read(store.readable(), genome, System.currentTimeMillis());
         if (a == null) return null;
-        int position, mask; double phat; boolean act;
-        try (Cursor c = store.readable().rawQuery("SELECT position,number_mask,act,phat FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal=? AND hit IS NULL", new String[]{genome, String.valueOf(seq)})) {
-            if (!c.moveToFirst()) return null;
-            position = c.getInt(0); mask = c.getInt(1); act = c.getInt(2) == 1; phat = c.isNull(3) ? Double.NaN : c.getDouble(3);
-        }
-        if (!act) return null;                                             // the strategy waits for its window
-        float[][] P = incumbent ? IncumbentLoopSU2.pendingTable(store.readable(),seq) : LivePoolR26.frozenTable(store.readable(),genome,seq);
-        if(P==null&&!incumbent)P=ModelLiveLoopSU2.pendingTable(genome,seq);
-        if (P == null) return null;                                         // never re-derive after the freeze
+        Su2OriginalR24.Fact fact=Su2OriginalR24.read(store.readable(),genome,seq);
+        if(fact==null||!fact.live(System.currentTimeMillis(),EventFrameBuilderSU1.generation(store.readable()))
+                ||incumbent!=Su2OriginalR24.INCUMBENT.equals(fact.prediction.lane))return null;
+        double selected=fact.display(a);
+        if(!Double.isFinite(selected))return null;
+        String calibration=fact.calibration(a);
+        int position=fact.prediction.action.position,mask=fact.prediction.action.mask;
+        float[][] P=fact.table;
         int[] k = new int[3]; int j = 0; for (int n = 0; n < 10; n++) if ((mask & (1 << n)) != 0) k[j++] = n + 1;
         int headOrdinal = K3ActionSpaceEngine.globalOrdinal(position, k[0], k[1], k[2]);
         double[] mass = new double[1200]; int headIndex = -1;
@@ -51,8 +49,12 @@ public final class MainlineAdapterSU2 {
         final int hi = headIndex; Integer[] order = new Integer[1200]; for (int i = 0; i < 1200; i++) order[i] = i;
         Arrays.sort(order, (x, y) -> { if (x == hi) return y == hi ? 0 : -1; if (y == hi) return 1; int d = Double.compare(mass[y], mass[x]);
             return d != 0 ? d : Integer.compare(K3ActionSpaceEngine.globalOrdinal(actions[x].position, actions[x].n1, actions[x].n2, actions[x].n3), K3ActionSpaceEngine.globalOrdinal(actions[y].position, actions[y].n1, actions[y].n2, actions[y].n3)); });
-        double p = Double.isNaN(phat) ? 0.30 : new SelectiveCalibrationSU2.Platt(a.a, a.b).apply(EvidenceBlockR26.quantized(phat));
-        String recipe = "{\"contract\":\"" + CONTRACT + "\",\"certificate\":\"" + a.certificate + "\",\"genome\":\"" + genome + "\",\"program\":\"" + a.program + "\",\"target\":\"" + context.targetIssue + "\",\"position\":" + position + ",\"mask\":" + mask + "}";
+        Map<String,Object> proof=new LinkedHashMap<>();
+        proof.put("contract",CONTRACT);proof.put("certificate",a.certificate);proof.put("genome",genome);
+        proof.put("program",a.program);proof.put("target",context.targetIssue);
+        proof.put("position",position);proof.put("mask",mask);proof.put("original",fact.commitment);
+        proof.put("calibration",calibration);
+        String recipe=JsonR27.write(proof);
         String digest = HashingSU1.text(recipe);
         V51Models.PositionAction[] out = new V51Models.PositionAction[1200];
         for (int rank = 0; rank < 1200; rank++) {
@@ -61,6 +63,6 @@ public final class MainlineAdapterSU2 {
                 V51ChecksumEngine.sha256("CERTIFIED_EXACT_K3_R974|" + x.checksum + '|' + digest + '|' + i + '|' + rank + '|' + mass[i]));
         }
         K3ActionSpaceEngine.validateOrThrow(out);
-        return new Prepared(a, out, out[headIndex], recipe, p);
+        return new Prepared(a, out, out[headIndex], recipe, selected,calibration);
     }
 }

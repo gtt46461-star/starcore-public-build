@@ -61,8 +61,9 @@ public final class R30DecisionChainAndroidTest {
                 w.execSQL("INSERT INTO su2_mainline_choice VALUES(?,?,1,0,'R30_SYNTHETIC',?,?)",new Object[]{seq,"SU2:"+key,seq-1,now});
                 w.execSQL("INSERT INTO su2_certificate(certificate_id,genome_key,program_hash,window_start,window_end,acts,hits,lower_bound,coverage,worst_block,look,alpha,calibration_a,calibration_b,ece,issued_at,expires_at) VALUES(?,?,?,1,70000,1000,400,.35,.2,.3,1,.001,1,0,.03,?,?)",new Object[]{certificate,key,HashingSU1.text(genome.text()),now-1000,now+3600000});
                 w.execSQL("INSERT INTO r26_certificate_protocol VALUES(?,'R26_PREREGISTERED_AGGREGATE_LCB_V3',.02,?)",new Object[]{certificate,HashingSU1.text("SYNTHETIC_NOT_NATURAL_QUALITY")});
-                w.execSQL("INSERT INTO su2_live_decision(genome_key,sequence_ordinal,position,number_mask,act,gscore,phat,frozen_at,target_open_time) VALUES(?,?,1,7,1,.5,.4,?,?)",new Object[]{key,seq,now,deadline});
-                w.execSQL("INSERT INTO r26_frozen VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{key,seq,seq-1,HashingSU1.text("SYNTHETIC_CHECKPOINT"),HashingSU1.text("SYNTHETIC_STATE"),HashingSU1.text("SYNTHETIC_SOURCE"),EventFrameBuilderSU1.generation(w),now,deadline,bytes.toByteArray()});return 0;
+                com.ethk3.novaonepro.strategyv2.Su2OriginalR24AndroidTest.bindControlled(w,key,seq,now,deadline,
+                        EventFrameBuilderSU1.generation(w),bytes.toByteArray());
+                return 0;
             });
             store.setState(RealAuthoritySU2.USER_SWITCH,"1");assertTrue(RealAuthoritySU2.allows(store,candidate(),certificate,target,deadline));
         }
