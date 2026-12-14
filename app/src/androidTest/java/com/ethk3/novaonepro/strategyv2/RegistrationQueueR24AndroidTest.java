@@ -48,7 +48,7 @@ public final class RegistrationQueueR24AndroidTest {
         return t;
     }
 
-    private static ModelSurfaceProviderR30.FrozenModelRef publish(SQLiteDatabase db,int seed) throws Exception {
+    static ModelSurfaceProviderR30.FrozenModelRef publish(SQLiteDatabase db,int seed) throws Exception {
         AtomNetR27 net=new AtomNetR27(12,seed);
         byte[] weights=net.encode();
         ModelSurfaceProviderR30.FrozenModelRef ref=new ModelSurfaceProviderR30.FrozenModelRef(weights,100,900);

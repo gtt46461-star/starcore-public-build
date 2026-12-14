@@ -27,10 +27,17 @@ public final class ChampionPairR24AndroidTest {
                 new PolicySpecR27.Meta("I01","GENERATE",Collections.emptyList(),0,9,"fixture"));
         return map("spec",policy.fullJson(),"tau",1.0,"kind","MAIN","seed",0L);
     }
+    static Map<String,Object> selection(){
+        return map("protocol",ImprovementStoreR31.VERSION,"sourceCommit",BuildConfig.SOURCE_COMMIT_R26,
+                "semanticAbi",FrozenConfirmationR30.currentSemantics(),"datasetHash",sha256("fixture"),
+                "generation",3,"trainThrough",1600L,"selectedFrom",1601L,"selectedThrough",2700L,
+                "confirmFrom",2880L,"confirmThrough",3599L,"snapshotThrough",3600L,"block",4L,
+                "confirmBeginIndex",1440L,"confirmEndIndex",2160L,"selectionStateSha256",sha256("fixture snapshot"));
+    }
     static FrozenConfirmationR30.Task task(int w,int previous){
         return FrozenConfirmationR30.Task.parse(JsonR27.write(map("dataset",sha256("fixture"),"sourceCommit",
-                BuildConfig.SOURCE_COMMIT_R26,"generation",3,"block",4,"from",0,"to",720,"frozenAt",BASE,
-                "champion",arm(w),"previous",previous==0?null:arm(previous),"selectionProcessR31",map("owner","fixture"),
+                BuildConfig.SOURCE_COMMIT_R26,"generation",3,"block",4,"from",1440,"to",2160,"frozenAt",BASE,
+                "champion",arm(w),"previous",previous==0?null:arm(previous),"selectionProcessR31",selection(),
                 "researchSemanticHash",FrozenConfirmationR30.currentSemantics())));
     }
     static String scalar(SQLiteDatabase db,String sql){

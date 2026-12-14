@@ -4425,11 +4425,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc210725f5487fd240728926f120c963375a2f5e8de64283034b767c5ff4fb18",
+      "after_sha256": "11fb3d37b45b9e2017cf03fcac8607648ad9176e1be2bfbcc923146a86c6b4b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChampionPairR24.java",
-      "rationale": "REV24 W07 Keep paired champion observations outside qualification and bind both original freezes, clocks and settlement receipts with donor matrix provenance",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -5568,11 +5568,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8bc882d8bfc930d54faadb0cd20ee56fa7bd857909db4cf9d2f0aeb5868ee86",
+      "after_sha256": "0fb3714b5e431795787b614bdc4cf909b00dc42e12907c6a0a5075e09cfdc2f7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W09 Bind every new registration to the original task and prospective calendar before serving live predictions and slice feature cache initialization",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -5928,11 +5928,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "55eaf53751fbb41d80dd792a7a6cbd4418ddccb4206c3dc2d4ce88cd332f3e49",
+      "after_sha256": "3222027df0572ba9ba76840f1bd8f29625e92d44a2c206bd35fac8d1f7ccce5e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -6189,11 +6189,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1dc22bc3a0e6ea08a3a5f59244ba63e199a52456dceb331ee00d8e8142593d32",
+      "after_sha256": "261a6bed642400da62a56da86d741255b2c3df22e316daec1d019f31961fa778",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -6702,11 +6702,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c23c19e93396126d680e817a39757419b260ddf9ac66ac6c7142940b5ba4bc47",
+      "after_sha256": "a18de64e687f1a3f4464ef017f11639eb404c150bbebec3034826027efdf2f49",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -6897,6 +6897,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedComponentStudyR30R1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3348ce2f0e7bce5692ec378e5d1ec1b7b9374fcdaf4986e6d5b1f399873a221d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedEnrollmentR24.java",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8124,11 +8133,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7bc6587eeb3c50511aded2125e37fc7cac286abe85f260c30e6dbb5878a3c02a",
+      "after_sha256": "5d6ae68bb7ad0348c0d0e0cbc5fd3c31a561a6ccddd6ff0050b2590226ce7dfa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
       "reviewer": "Codex REV24"
     },
     {
@@ -9203,7 +9212,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b4d8417ee821d3b18b164927719bd1eff61daebf6ddd74c0d0733dce27f1f04b",
+  "current_controlled_roles_sha256": "f3280a0e18ff6907efe35ede7df5b3031e3b3cb0b9c710d4de39b4e8bb9a811e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14053,11 +14062,17 @@
       "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedEnrollmentR24.java",
+      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "95560e52b85e0cea9d1ca230e5583b646071fd46512c0bd461d30c2ea0802b75",
+  "reviewed_input_provenance_sha256": "2fa47e267ffe7939373a00f33e07e4a0bb0ced11ecff3ceb4aa017c05f4b27e0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

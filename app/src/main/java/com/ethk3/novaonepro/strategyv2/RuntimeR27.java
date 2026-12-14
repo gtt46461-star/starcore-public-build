@@ -629,7 +629,11 @@ public final class RuntimeR27 implements AutoCloseable {
             if(stepBefore==3)loop.commitResearchAdmissions(b,System.currentTimeMillis());
             if(stepBefore==4)loop.commitActualTrainingR24(b,w.ro);
             if(stepBefore==5)loop.registerResearchSurvivorsR24(b);
-            if (stepBefore == 8 && loop.confirmationDispatched) FrozenConfirmationStoreR30.freeze(b,loop.pendingConfirmation,loop.context().data);
+            if (stepBefore == 8 && loop.confirmationDispatched) {
+                AtomPublicationR30 publication=atomPublicationR30;
+                FrozenConfirmationStoreR30.freeze(b,loop.pendingConfirmation,loop.context().data,
+                        publication==null?null:publication.model);
+            }
             if (confirmResult != null) FrozenConfirmationStoreR30.generationReport(b,w.ro,genBefore,confirmTask,confirmResult);
             b.add("INSERT OR REPLACE INTO r27_evolution_cursor(loop,generation,step,dataset_hash,rng_state,snapshot,updated_at) VALUES(?,?,?,?,?,?,?)", LOOP, loop.generation, loop.step, selectedData.datasetHash, loop.rng.state, loop.snapshot(), System.currentTimeMillis());
             if (!sink.promotions.isEmpty()) {

@@ -103,6 +103,19 @@ public final class ChampionPairR24 {
         if(start instanceof Number&&stop instanceof Number&&seq instanceof Number&&SCOPE.equals(claim.get("comparisonScope"))){
             changed=correction(db,((Number)seq).longValue(),((Number)start).longValue(),((Number)stop).longValue());
         }
+        if(changed==0){
+            Object hash=claim.get("registrationHash");
+            boolean bound=false;
+            if(hash instanceof String&&table(db,"r31_improvement_registration")){
+                try(Cursor c=db.rawQuery("SELECT registration_json FROM r31_improvement_registration WHERE registration_hash=? AND window_from=? AND window_to=?",
+                        new String[]{(String)hash,start.toString(),stop.toString()})){
+                    bound=c.moveToFirst()&&ImprovementStoreR31.registrationIsBound(db,c.getString(0),(String)hash);
+                }
+            }
+            if(!bound){
+                out.put("recordedStatus",out.get("status"));out.put("status","UNVERIFIED_PAIRED_INPUT");
+            }
+        }
         if(changed!=0){
             out.put("recordedStatus",out.get("status"));
             out.put("status",changed<0?"UNVERIFIED_SOURCE_HISTORY":"INVALIDATED_SOURCE_EVENT");

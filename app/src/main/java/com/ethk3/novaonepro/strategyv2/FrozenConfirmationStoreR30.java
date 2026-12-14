@@ -63,13 +63,20 @@ public final class FrozenConfirmationStoreR30 {
     }
 
     public static void freeze(ResearchWriteQueueR27.Batch batch, FrozenConfirmationR30.Task task, ReplayDatasetR27 data) {
+        freeze(batch,task,data,null);
+    }
+    static void freeze(ResearchWriteQueueR27.Batch batch,FrozenConfirmationR30.Task task,ReplayDatasetR27 data,
+            ModelSurfaceProviderR30.FrozenModelRef model){
         if (task == null) return;
         if (!task.datasetHash.equals(data.datasetHash)) throw new IllegalArgumentException("R30_FROZEN_DATASET_MISMATCH");
         byte[] payload = datasetBytes(data);
         batch.add("INSERT OR IGNORE INTO r30_confirm_dataset(dataset_hash,payload,payload_hash,recorded_at) VALUES(?,?,?,?)",data.datasetHash,payload,hexHash(payload),task.frozenAt);
         batch.add("INSERT OR IGNORE INTO r30_frozen_confirm(task_key,policy_hash,dataset_hash,block_id,generation,packet_json,created_at) VALUES(?,?,?,?,?,?,?)",
                 task.key,task.champion.policyHash,task.datasetHash,task.block,task.generation,task.json(),task.frozenAt);
-        ImprovementStoreR31.appendRegistration(batch,task);
+        if(PairedEnrollmentR24.exactPacket(task,data))ImprovementStoreR31.appendRegistration(batch,task,model);
+        else batch.guardAfter(db->{
+            ChampionPairR24.refused(db,task.key,"PAIRED_PACKET_CUT_MISMATCH",System.currentTimeMillis());return 0;
+        });
     }
     public static FrozenConfirmationR30.Task nextPending(SQLiteDatabase ro) {
         try (Cursor c = ro.rawQuery("SELECT "+PACKET_COLUMNS+" FROM r30_frozen_confirm WHERE state='PENDING' ORDER BY created_at,task_key LIMIT 1",null)) {

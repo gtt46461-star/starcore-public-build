@@ -212,21 +212,32 @@ public final class LiveShadowsR27 {
             }
             ModelSurfaceStoreR30.Prepared historical=null;
             Map<String,ModelSurfaceStoreR30.Prepared> modelCache=new LinkedHashMap<>();
+            if(pair)for(Shadow s:todo)if(s.spec.ast.modelPositions!=0){
+                historical=ModelSurfaceStoreR30.archived(w.ro,cache.data);break;
+            }
             for (Shadow s : todo) {
+                long startCpu=pair?android.os.Debug.threadCpuTimeNanos():-1;
                 ModelSurfaceStoreR30.Prepared modelPrepared=null;
                 if(s.spec.ast.modelPositions!=0){
                     if(historical==null)historical=ModelSurfaceStoreR30.archived(w.ro,cache.data);
                     RuntimeR27.AtomPublicationR30 atom=rt.atomPublicationR30;
-                    boolean fixed=opportunity&&!"CONTROL_I00".equals(s.status)&&!"CONTROL_NULL".equals(s.status);
-                    ModelSurfaceProviderR30.FrozenModelRef ref=fixed?FutureModelRegistrationR34.read(w.ro,s.id):atom==null?null:atom.model;
+                    boolean fixed=pair||opportunity&&!"CONTROL_I00".equals(s.status)&&!"CONTROL_NULL".equals(s.status);
+                    ModelSurfaceProviderR30.FrozenModelRef ref;
+                    try{ref=fixed?FutureModelRegistrationR34.read(w.ro,s.id):atom==null?null:atom.model;}
+                    catch(ModelSurfaceProviderR30.Blocked invalid){
+                        if(!pair)throw invalid;
+                        recordSourceWait(w,todo,target,"PAIRED_PUBLICATION_CORRUPT");return 0;
+                    }
+                    if(pair&&ref==null){
+                        recordSourceWait(w,todo,target,"PAIRED_PUBLICATION_MISSING");return 0;
+                    }
                     String key=(fixed?"FIXED|":"OBSERVE|")+(ref==null?"MISSING":ref.modelHash);
-                    modelPrepared=modelCache.get(key);
+                    modelPrepared=pair?null:modelCache.get(key);
                     if(modelPrepared==null){
                         modelPrepared=ModelSurfaceStoreR30.prepareLive(historical,cache,deadline,ref,fixed);
-                        modelCache.put(key,modelPrepared);
+                        if(!pair)modelCache.put(key,modelPrepared);
                     }else modelPrepared.bind(cache);
                 }
-                long startCpu=pair?android.os.Debug.threadCpuTimeNanos():-1;
                 double[] out = ReplayEvaluatorR27.predictNext(s.spec, cache, s.tau);
                 if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);

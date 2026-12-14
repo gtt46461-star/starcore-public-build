@@ -68,7 +68,7 @@ public final class ModelSurfaceStoreR30 {
         int row=cache.data.size()-1;
         if(ref!=null)for(Map.Entry<Long,ModelSurfaceProviderR30.Surface> entry:original.rows.entrySet()){
             ModelSurfaceProviderR30.Surface surface=entry.getValue();
-            if(surface.targetOrdinal!=cache.data.ordinals[row]&&(!fixed||ref.modelHash.equals(surface.modelHash)))
+            if(surface.targetOrdinal!=cache.data.ordinals[row]&&(!fixed||ref!=null&&ref.modelHash.equals(surface.modelHash)))
                 p.rows.put(entry.getKey(),surface);
         }
         p.blocked.putAll(original.blocked);
