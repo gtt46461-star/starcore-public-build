@@ -132,6 +132,10 @@ public final class ProviderJourneyR24AndroidTest {
                 Thread.sleep(800);
             }while(SystemClock.elapsedRealtime()<until);
             assertTrue("SCHEMA_OWNER_NOT_READY",db.coordinatorR36().isLegacyRuntimeSchemaReady());
+            if("true".equals(args.getString("r24MatrixExercise","false"))){
+                com.ethk3.novaonepro.strategyv2.ReportMatrixExerciseR24.beforeExport(app,db);
+                Log.i(TAG,"ISOLATED_MATRICES_R24 SOURCE_ROWS=1200 PUBLISHED=2 RETRIED=2");
+            }
             inst.runOnMainSync(()->app.startActivity(new Intent(app,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
             Thread.sleep(3000);
             String request=ReportExportServiceCP4.requestExport(app,ReportExportServiceCP4.ExportMode.FULL_REPORT,true);
@@ -165,8 +169,20 @@ public final class ProviderJourneyR24AndroidTest {
             assertEquals("SNAPSHOT_READ",layer.getJSONObject("journey").getString("stage"));
             assertEquals(0,layer.getJSONObject("metrics").getJSONArray("unsupportedClaims").length());
             assertFalse(layer.getBoolean("canGrant"));assertFalse(layer.getBoolean("independentFutureAccepted"));
-            ReportPublicationCP12.grant(job,System.currentTimeMillis());
-            String trace=consume(app,id,job,ReportPublicationCP12.delivery(job));
+            JSONObject index;
+            int polls=0;
+            for(;;){
+                try{
+                    index=ReportPublicationCP12.grantedDeliveryR24(job,System.currentTimeMillis());
+                    break;
+                }catch(Exception error){
+                    if(!ReportPublicationCP12.retryDelivery(error)||SystemClock.elapsedRealtime()>=until) throw error;
+                    polls=CompleteReportFileR927.nextDeliveryPoll(polls);
+                    Log.i(TAG,"RETRY_DELIVERY "+polls+" "+error.getClass().getSimpleName());
+                    Thread.sleep(polls<1200?750:5000);
+                }
+            }
+            String trace=consume(app,id,job,index);
             Log.i(TAG,trace);
             System.out.println("R24_PROVIDER "+trace+" scope=ISOLATED");
         }finally{db.close();}
