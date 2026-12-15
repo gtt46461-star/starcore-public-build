@@ -414,6 +414,19 @@ public final class DatabaseCoordinator {
     }
 
     boolean outsideWriterR24(){return !writeLock.isHeldByCurrentThread();}
+    // No new writer or deadline. A background schema turn may service one
+    // existing Health receipt only while no worker owns a bounded slice.
+    boolean idleForSchemaDrainR24() {
+        return this == instance && isCriticalSchemaReady() && !explicitMaintenanceR82
+                && !Thread.currentThread().isInterrupted()
+                && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()
+                && WRITE_DEADLINE_CP3.get() == null && BUDGET_R341.get() == null
+                && !ResearchWorkBudgetR927.isActive()
+                && !com.ethk3.novaonepro.strategyv2.CooperativeContinuationR26.installed()
+                && !writeLock.isLocked() && !writeLock.hasQueuedThreads()
+                && FREEZE_WAITERS_R31.get() == 0 && criticalBusinessWaitersR914.get() == 0
+                && !liveOwnerR24();
+    }
     public interface WriteCallable<T> {
         T call(SQLiteDatabase db) throws Exception;
     }

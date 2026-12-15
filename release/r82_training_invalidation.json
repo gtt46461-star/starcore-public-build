@@ -618,11 +618,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8b2fcb2a44bfc5e110f8e06f16d869d8b53d56c67cfdfda18b2e0499f6fccea",
+      "after_sha256": "6c42604826a973fcf7680cb7166ff92e174a2c0e680683b49a8d7a02d7294ada",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Yield heavy background starts only at the active target original monotonic opening and retain first write and readback times before publication. Prove actual projection overlap and read original application spool receipts",
+      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
       "reviewer": "Codex REV24"
     },
     {
@@ -654,11 +654,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d77989a8ca0a06e8e05e89f0e65296a349247c786422932283ebd6c81c142ba",
+      "after_sha256": "c4472afdc51c29c1519e67e9859dc5bd83a86a886163973ef35595af20148ffc",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W10 Bounded idle control slices for durable Health backlog before historical page admission. Preserve single rollback retry, original cutoffs, pre-draw suffix isolation, independent receipt readback and per-unlock writer budget",
+      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
       "reviewer": "Codex REV24"
     },
     {
@@ -2310,11 +2310,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "de14e93dbf2d0ce3dbcf82174cf73e5788c662ddadca2ee032a1b479bb9e252f",
+      "after_sha256": "9b646c910734e4a7e96359ab805b32149d73319d1c648a6a959e715c01ce0fe7",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
+      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
       "reviewer": "Codex REV24"
     },
     {
@@ -2607,11 +2607,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5c990d8ffdea28d4598224021f391d53d4e061577bcfad5198bfe478abb032f4",
+      "after_sha256": "8baee468a0b020829369ac0e352ad6341eef3555e1d8e6ca5a45cab855c2790a",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
       "reviewer": "Codex REV24"
     },
     {
@@ -3957,11 +3957,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d09103da46bdeaa219a9a1001aee220d5b171b5e185b9355745b2c78e9481d04",
+      "after_sha256": "ed1bf55fc589a1a85216e4ceadeb82112d749b919d68eaa7d841c0e943982489",
       "before_role": "NUMERIC",
       "before_sha256": "69e393355dfd40b53e19ef4eb97f9c32773aa90473739c97a06681452a2c0ff2",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PITSnapshotContractR952.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
       "reviewer": "Codex REV24"
     },
     {
@@ -15692,7 +15692,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "fb07e6250511df4b6090959b5486e20c0541725c0a9edd8a7a0e9fa23247d372",
+  "reviewed_input_provenance_sha256": "3d2914bd2e2a0ffc8b191e8e4cb97d9f16382cb879c74b8996303a83a06c37b5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

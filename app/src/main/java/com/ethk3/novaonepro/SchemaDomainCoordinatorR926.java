@@ -730,10 +730,10 @@ public final class SchemaDomainCoordinatorR926 {
                     ||exactReplacements.put(named.group(1),normalizedTriggerR31(expected))!=null)
                 throw new IllegalArgumentException("R3251_RESEARCH_REPLACEMENT_DECLARATION");
         }
-        String before=fingerprint(db,critical);
+        AttachmentCatalog beforeCatalog=readAttachmentCatalogR24(db,critical);
+        String before=beforeCatalog.fingerprint;
         String reason=matchReason(db,critical,before);
         boolean trusted=reason.startsWith("MATCH"),recovered=false;
-        java.util.Map<String,String[]> beforeObjects=criticalObjectsForDeltaR3251(db,critical);
         if(!trusted&&!"STAMP_MISSING".equals(reason)){
             String core=fingerprint(db,critical,false,null,delta);
             String sealed=null;
@@ -747,7 +747,7 @@ public final class SchemaDomainCoordinatorR926 {
                     "R3251_RESEARCH_ATTACHMENT","UNTRUSTED_CRITICAL:"+reason);
             before=sealed;
         }
-        return new AttachmentPreimage(roots,exactReplacements,beforeObjects,declaration,before,trusted,recovered);
+        return new AttachmentPreimage(roots,exactReplacements,beforeCatalog.objects,declaration,before,trusted,recovered);
     }
 
     private static void installWithAttachmentPreimage(SQLiteDatabase db,Contract critical,String[] definitions,
@@ -759,9 +759,10 @@ public final class SchemaDomainCoordinatorR926 {
             // The sole original extension owner also installs declared guards
             // outside CP8. Existing objects stay exact, except for the original
             // CP4 guard replacements whose complete definitions are declared.
+            AttachmentCatalog installed=readAttachmentCatalogR24(db,critical);
             requireAdditiveCriticalAttachmentsR3251(prepared.objects,
-                    criticalObjectsForDeltaR3251(db,critical),prepared.roots,prepared.replacements);
-            String after=fingerprint(db,critical);
+                    installed.objects,prepared.roots,prepared.replacements);
+            String after=installed.fingerprint;
             if(prepared.recovered||prepared.trusted&&!prepared.before.equals(after)){
                 long now=System.currentTimeMillis();
                 db.execSQL("INSERT OR IGNORE INTO "+TABLE_JOURNAL
@@ -917,7 +918,13 @@ public final class SchemaDomainCoordinatorR926 {
 
     /** Read exactly the matching root and attachment rows, keeping unusual identifiers for the Java check. */
     private static Cursor contractCatalogRows(SQLiteDatabase db,Set<String> wanted,boolean includeSqlite){
-        String sql = "SELECT type,name,tbl_name,COALESCE(sql,'') FROM sqlite_master WHERE " + (includeSqlite ? "1=1" : "name NOT LIKE 'sqlite_%'");
+        // The attachment guard includes auto-indexes. The seal uses its historical
+        // SQLite NOT LIKE predicate on the raw name, including the '_' wildcard,
+        // the connection's LIKE semantics and NULL treatment before Java trim().
+        String seal = "name NOT LIKE 'sqlite_%'";
+        String sql = "SELECT type,name,tbl_name,COALESCE(sql,'')"
+                + (includeSqlite ? ",(" + seal + ")" : "")
+                + " FROM sqlite_master WHERE " + (includeSqlite ? "1=1" : seal);
         String[] args = null;
         boolean filter = !wanted.isEmpty() && wanted.size() <= 499;
         for (String name : wanted) {
@@ -955,17 +962,32 @@ public final class SchemaDomainCoordinatorR926 {
         return db.rawQuery(sql + " ORDER BY type,name", args);
     }
 
-    private static java.util.Map<String,String[]> criticalObjectsForDeltaR3251(SQLiteDatabase db,Contract contract){
+    private static final class AttachmentCatalog {
+        final java.util.Map<String,String[]> objects;
+        final String fingerprint;
+        AttachmentCatalog(java.util.Map<String,String[]> objects,String fingerprint) {
+            this.objects=objects;
+            this.fingerprint=fingerprint;
+        }
+    }
+
+    /** One fresh cursor for both projections of this exact pre- or post-DDL image.
+     * The seal is a multiset, never a digest of the keyed map. Keep duplicates
+     * whose distinct raw identifiers normalize to the same key. No reuse across DDL. */
+    private static AttachmentCatalog readAttachmentCatalogR24(SQLiteDatabase db,Contract contract){
         Set<String> roots=new HashSet<>(Arrays.asList(contract.objects));
         java.util.Map<String,String[]> objects=new java.util.LinkedHashMap<>();
+        ArrayList<String> rows=new ArrayList<>();
         try(Cursor row=contractCatalogRows(db,roots,true)){
             while(row.moveToNext()){
                 String type=safe(row.getString(0)),name=safe(row.getString(1)),table=safe(row.getString(2));
-                if(roots.contains(name)||roots.contains(table))
-                    objects.put(type+'|'+name,new String[]{type,name,table,safe(row.getString(3))});
+                if(!roots.contains(name)&&!roots.contains(table))continue;
+                String sql=safe(row.getString(3));
+                objects.put(type+'|'+name,new String[]{type,name,table,sql});
+                if(row.getInt(4)!=0)rows.add(type+'|'+name+'|'+table+'|'+sql);
             }
         }
-        return objects;
+        return new AttachmentCatalog(objects,digestRows(contract,rows));
     }
 
     private static void requireAdditiveCriticalAttachmentsR3251(java.util.Map<String,String[]> before,

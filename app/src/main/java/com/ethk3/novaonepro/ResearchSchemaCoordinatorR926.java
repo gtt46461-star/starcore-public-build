@@ -90,6 +90,7 @@ public final class ResearchSchemaCoordinatorR926 {
         if (owner == null) return new StepResult(false,false,"WRITER_FAILED","OWNER_REQUIRED",null);
         final boolean[] entered = {false};
         try {
+            DbStore.drainBeforeSchemaStepR24(owner);
             return owner.runWriteOrThrowF01("R958_RESEARCH_SCHEMA_STEP",new DatabaseCoordinator.WriteCallable<StepResult>() {
                 public StepResult call(SQLiteDatabase db) {
                     entered[0]=true;

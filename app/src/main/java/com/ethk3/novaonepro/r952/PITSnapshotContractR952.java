@@ -15,6 +15,19 @@ public final class PITSnapshotContractR952 {
     // directly rather than serializing and parsing the same issues for each matrix.
     static final int RECORD_BYTES_R24=34;
     private final String[] matrixIssues;
+    // Snapshot-owned strings never alias a caller's mutable Draw. Share only the
+    // verified length, never a timestamp, qualification, target or model result.
+    // Zero means not inspected. Any concurrent first scans are equivalent.
+    private volatile int verifiedPrefixLengthR24;
+    private int contiguousRowsR24(){
+        int length=verifiedPrefixLengthR24;
+        if(length!=0)return length;
+        length=1;
+        while(length<matrixIssues.length
+                &&TargetIssueResolver.exact(matrixIssues[length],matrixIssues[length-1]).valid)length++;
+        verifiedPrefixLengthR24=length;
+        return length;
+    }
     private final byte[] records;
     private final java.nio.ByteBuffer clock;
     String issueAtR24(int i){return matrixIssues[i];}
@@ -95,17 +108,14 @@ public final class PITSnapshotContractR952 {
      * provider gaps; requiring all 5000 rows to be consecutive failed every SU1 frame (HISTORY_SEQUENCE_GAP) and
      * quarantined incumbent-forecast on device. Deterministic for a given history, so preparation and freeze agree. */
     public PITSnapshotContractR952 newestContiguous() {
-        int k=1;
-        while(k<history.size()&&TargetIssueResolver.exact(history.get(k).issue,history.get(k-1).issue).valid)k++;
+        int k=contiguousRowsR24();
         if(k==history.size()||k<20)return this;
         return prepare(targetIssue,new ArrayList<Models.Draw>(history.subList(0,k)),null);
     }
     /** Modern temporal atoms require contiguous support and the immediately previous draw. */
     public void requireConsecutive() {
         if(!TargetIssueResolver.exact(lastIssue,targetIssue).valid)throw new IllegalArgumentException("PIT_TARGET_GAP");
-        for(int i=history.size()-1;i>0;i--)
-            if(!TargetIssueResolver.exact(history.get(i).issue,history.get(i-1).issue).valid)
-                throw new IllegalArgumentException("HISTORY_SEQUENCE_GAP");
+        if(contiguousRowsR24()!=matrixIssues.length)throw new IllegalArgumentException("HISTORY_SEQUENCE_GAP");
     }
     private static Models.Draw copyDraw(Models.Draw source){
         int[] numbers=source.numbers;

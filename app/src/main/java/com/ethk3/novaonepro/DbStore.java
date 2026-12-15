@@ -2593,6 +2593,18 @@ public final class DbStore {
                 && !SettlementExecutionGateR819.isActive() && !readable().inTransaction();
     }
 
+    // Long cold migrations can enqueue one writer-hold original per step.
+    // Keep the drain out of both the schema transaction and the schema monitor.
+    // Use the already opened owner; do not re-enter DbStore startup or change
+    // readiness. The normal drainer alone resolves the outbox and verifies rows.
+    static void drainBeforeSchemaStepR24(DatabaseCoordinator owner) {
+        if (!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
+                || !owner.idleForSchemaDrainR24() || owner.readable().inTransaction()) return;
+        DbStore view = new DbStore(owner.appContextR925(), owner);
+        if (owner.idleForSchemaDrainR24())
+            com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(view);
+    }
+
     private void drainBetweenHistoryPagesR24() {
         if (!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
                 || android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
