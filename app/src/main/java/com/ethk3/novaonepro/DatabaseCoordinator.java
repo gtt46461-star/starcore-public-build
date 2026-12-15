@@ -1698,24 +1698,35 @@ public final class DatabaseCoordinator {
     boolean tryInstallGrowthMeterR24(String table) {
         if (!RetentionTableRegistryCP12.GROWTH_TABLES.contains(table))
             throw new IllegalArgumentException("R344_RETENTION_METER_OWNER");
+        return tryMaintenanceSchemaR24("R344_RETENTION_METER_INSTALL",
+                db -> RetentionRevisionSchemaCP12.installGrowthMeter(db,table));
+    }
+
+    /** One transaction for the original fenced storage bootstrap and incumbent seed. */
+    public boolean tryStrategySchemaSU2R24(WriteRunnable task) {
+        if (task == null) throw new IllegalArgumentException("R24_STRATEGY_SCHEMA_BODY");
+        return tryMaintenanceSchemaR24("R26_SU2_SCHEMA",task);
+    }
+
+    private boolean tryMaintenanceSchemaR24(String operation,WriteRunnable task) {
         if (startupDdlTurnR343.isHeldByCurrentThread() || writeLock.isHeldByCurrentThread())
-            throw new IllegalStateException("R24_GROWTH_NESTED_OWNER");
+            throw new IllegalStateException("R24_SCHEMA_NESTED_OWNER");
         if (startupDdlTurnR343.hasQueuedThreads() || !startupDdlTurnR343.tryLock()) return false;
         try {
-            WriteContext context = WriteContext.of(WriteClass.MIGRATION,"R344_RETENTION_METER_INSTALL");
+            WriteContext context = WriteContext.of(WriteClass.MIGRATION,operation);
             WriteCallable<Boolean> atomic = atomicCallableF01(context.operation, db -> {
-                RetentionRevisionSchemaCP12.installGrowthMeter(db,table);
+                task.run(db);
                 return true;
             });
             return runWriteOrThrowF01(context, main -> {
-                if (main.inTransaction()) throw new IllegalStateException("R24_GROWTH_NESTED_WRITE");
+                if (main.inTransaction()) throw new IllegalStateException("R24_SCHEMA_NESTED_WRITE");
                 SQLiteDatabase ddl = openDdlHandleR31Q(main);
                 if (ddl == null) return false;
-                if (ddl == main) throw new IllegalStateException("R24_GROWTH_PRIMARY_POOL");
+                if (ddl == main) throw new IllegalStateException("R24_SCHEMA_PRIMARY_POOL");
                 try {
                     helper.onConfigure(ddl);
                     if (!main.getPath().equals(ddl.getPath()) || ddl.inTransaction())
-                        throw new IllegalStateException("R24_GROWTH_POOL_IDENTITY");
+                        throw new IllegalStateException("R24_SCHEMA_POOL_IDENTITY");
                     return atomic.call(ddl);
                 } finally {
                     ddl.close();

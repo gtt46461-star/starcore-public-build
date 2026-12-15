@@ -528,11 +528,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e59f0b087f94295c525bd4bb3ae90db3a302d8b7520be9e6633052bab13f595d",
+      "after_sha256": "c4a3b1204ea142d6d5e4e6dbbd7decb18ad94d1acea20f340b47f837d2ef869b",
       "before_role": "PRESENTATION",
       "before_sha256": "4f83011a94c578a78479ba9362c64813a3d746f8e30a6b68e16b762ec98075e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
-      "rationale": "REV24 W01 Keep the original full export selected during retention, worker recovery and concurrent diagnosis",
+      "rationale": "REV24 W01 Lease one verified delivery index through the durable share grant without dropping busy or corrupt errors",
       "reviewer": "Codex REV24"
     },
     {
@@ -609,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "965d0e7c82a0d9c683cb13f2268f6c46f6d4805c32f9de725a490ffb90e03898",
+      "after_sha256": "913174f910ad4569711085a2fbe53765af895d8409eac0778b32f516fdd8f749",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Keep growth meter DDL off the active fetch pool and authenticate the receipt",
+      "rationale": "REV24 W10 Protect delivery leases and isolate the SU2 schema transaction from fetch",
       "reviewer": "Codex REV24"
     },
     {
@@ -1959,11 +1959,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8c9657b2e691a3f708e298ee0a1449783d6000e17d430592bc6e176be7185564",
+      "after_sha256": "9960cd48979d55609d8ceca257bb85307d835a4ea50d6d36a8ac7e2e52680cc4",
       "before_role": "NUMERIC",
       "before_sha256": "89361bf6c0e1ace0627bf596a4f5c3ca824886afd5fc538184f63cd2980eecda",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportPublicationCP12.java",
-      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "rationale": "REV24 W10 Protect delivery leases and isolate the SU2 schema transaction from fetch",
       "reviewer": "Codex REV24"
     },
     {
@@ -8934,11 +8934,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2022c3c0bc6effac3c52b21c75e69c0680cdafd1dc42c59e4511e584325655aa",
+      "after_sha256": "208cd6eadf89081b9d7fd33df4d20b8b7bfdb1d488e79d83f603ae5dfaf67d8d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "rationale": "REV24 W10 Protect delivery leases and isolate the SU2 schema transaction from fetch",
       "reviewer": "Codex REV24"
     },
     {
@@ -15611,7 +15611,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ed89b59ba50644da2a970426564df02616f3086e99906aeac1a45306fb96f887",
+  "reviewed_input_provenance_sha256": "bba52a10ccfea26dd3d9a3676d2ea99fdd8792abec28b2c31dede0454d0a8c7d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

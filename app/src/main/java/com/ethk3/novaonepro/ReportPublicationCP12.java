@@ -95,7 +95,37 @@ public final class ReportPublicationCP12 {
  }
  public static final class Lease implements Closeable{final String key;boolean closed;Lease(String key){this.key=key;}public void close()throws IOException{synchronized(OPEN){if(closed)return;closed=true;Shared state=OPEN.get(key);if(--state.refs==0){OPEN.remove(key);try{state.lock.release();}finally{state.io.close();}}}}}
  public static Lease shared(File job)throws IOException{String key=ReportArchiveVerifierCP12.inside(job,"share.lock").getPath();synchronized(OPEN){Shared state=OPEN.get(key);if(state!=null){state.refs++;return new Lease(key);}if(OPEN.size()>=8)throw new IOException("REPORT_SHARE_LEASE_LIMIT");RandomAccessFile io=new RandomAccessFile(key,"rw");try{FileLock lock=io.getChannel().tryLock(0,Long.MAX_VALUE,true);if(lock==null)throw new ShareBusyR31();OPEN.put(key,new Shared(io,lock));return new Lease(key);}catch(Exception bad){try{io.close();}catch(IOException close){bad.addSuppressed(close);}if(bad instanceof IOException)throw(IOException)bad;if(bad instanceof OverlappingFileLockException)throw new ShareBusyR31(bad);throw new IOException("REPORT_SHARE_IO",bad);}}}
- public static JSONObject delivery(File job)throws Exception{File file=ReportArchiveVerifierCP12.inside(job,"delivery/index.json");JSONObject index=new JSONObject(ReportJobJournalCP12.readAtomic(file,65536));ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(job,"job.json"),65536));if(state.stage.equals("READY_TO_SHARE")){JSONObject pointer=new JSONObject(ReportJobJournalCP12.readAtomic(new File(job,"published.json"),4096));if(!state.jobId.equals(index.getString("jobId"))||!state.manifestSha.equals(index.getString("manifestSha256"))||state.evidenceComplete!=index.getBoolean("evidenceComplete")||state.checksComplete!=index.getBoolean("checksComplete")||state.allChecksPassed!=index.getBoolean("allChecksPassed")||!pointer.getString("deliveryIndexSha256").equals(ReportArchiveCP4.hash(file,()->true)))throw new IOException("REPORT_DELIVERY_INDEX_INTEGRITY");}return index;}
+ public static JSONObject delivery(File job)throws Exception{return deliveryIndexR24(job,false);}
+
+ /** One shared pin from validation through the durable grant. Cleanup contention
+  * goes back to the existing delivery poll, never to a tight reader retry. */
+ static JSONObject grantedDeliveryR24(File job,long now)throws Exception{
+  try(Lease pin=shared(job)){
+   JSONObject index=deliveryIndexR24(job,true);
+   grant(job,now);
+   return index;
+  }
+ }
+
+ private static JSONObject deliveryIndexR24(File job,boolean granting)throws Exception{
+  File file=ReportArchiveVerifierCP12.inside(job,"delivery/index.json");
+  JSONObject index=new JSONObject(ReportJobJournalCP12.readAtomic(file,65536));
+  ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(
+          ReportJobJournalCP12.readAtomic(new File(job,"job.json"),65536));
+  if(granting&&(!"READY_TO_SHARE".equals(state.stage)||!state.jobId.equals(job.getName())))
+   throw new IOException("REPORT_SHARE_NOT_READY");
+  if(state.stage.equals("READY_TO_SHARE")){
+   JSONObject pointer=new JSONObject(ReportJobJournalCP12.readAtomic(new File(job,"published.json"),4096));
+   if(!state.jobId.equals(index.getString("jobId"))
+        ||!state.manifestSha.equals(index.getString("manifestSha256"))
+        ||state.evidenceComplete!=index.getBoolean("evidenceComplete")
+        ||state.checksComplete!=index.getBoolean("checksComplete")
+        ||state.allChecksPassed!=index.getBoolean("allChecksPassed")
+        ||!pointer.getString("deliveryIndexSha256").equals(ReportArchiveCP4.hash(file,()->true)))
+    throw new IOException("REPORT_DELIVERY_INDEX_INTEGRITY");
+  }
+  return index;
+ }
  public static File job(File files,String id)throws Exception{if(id==null||!id.matches("[0-9a-f]{64}"))throw new IOException("REPORT_PUBLISHED_ID");File directory=ReportArchiveVerifierCP12.inside(ReportDirectoriesCP12.root(files),"jobs/"+id);ReportJobJournalCP12.Job state=ReportJobJournalCP12.Job.parse(ReportJobJournalCP12.readAtomic(new File(directory,"job.json"),65536));if(!state.stage.equals("READY_TO_SHARE")||!state.jobId.equals(id))throw new IOException("REPORT_NOT_PUBLISHED");return directory;}
  /** Every exported item, including a large manifest segment, is <=8MiB. Full manifest stays native-verifiable in archive/. */
  public static long prepare(File job,File archive,String id,String manifestHash,boolean complete,boolean checks,boolean passed,ReportNativeCP4.Control control)throws Exception{
