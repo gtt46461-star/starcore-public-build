@@ -89,10 +89,11 @@ def test_case(idx, out, summary, appdigest):
             matches=re.findall(rb'^verified job=([0-9a-f]{64}) bytes=([0-9]+) sha256=([0-9a-f]{64})\s*$',log,re.M)
             require(len(matches)==1,'ONE_JOB_ONLY')
             job,length,digest=[s.decode() for s in matches[0]]
-            data=adb('exec-out','run-as',PKG,'cat','files/r981_reports/jobs/'+job+'/delivery/STARCORE_FULL_REPORT.zip')
-            require(int(length)==len(data) and sha256(data).hexdigest()==digest,'PROVIDER_BYTES')
-            (out/'private.zip').write_bytes(data)
-            summary.update(job=job,bytes=len(data),zip=digest)
+            sys.path.insert(0,str(SOURCE/'tools/r344/testing/coverage'))
+            from provider_restore_r24 import reopen,device_reader
+            opened=reopen(device_reader(serial,job),out,job,int(length),digest)
+            summary.update(job=job,bytes=opened['bytes'],zip=digest,volumes=len(opened['volumes']),
+                           deliveryIndexSha256=opened['deliveryIndexSha256'])
     finally:
         (out/'system.txt').write_bytes(adb('logcat','-d','-v','threadtime','-t','5000'))
         copy_database(sandbox,out)
