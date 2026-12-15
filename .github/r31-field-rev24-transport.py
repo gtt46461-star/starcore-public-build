@@ -61,6 +61,8 @@ def test_case(idx, out, summary, appdigest):
     cmd=['adb','-s',serial,'shell','am','instrument','-r','-w','-e','class',PREFIX+method,
          '-e','r30Sandbox',scope,'-e','field173Context',base64.urlsafe_b64encode(json.dumps(obj).encode()).decode()]
     extra=['-e','r31qRealService','true','-e','r24Source',os.environ['SOURCE'],'-e','r24Apk',appdigest]
+    if idx == 1:
+        extra += ['-e','r24MatrixExercise','true']
     try:
         with (continuity_provider(serial,out/'continuity.json') if idx==0 else contextlib.nullcontext(extra)) as options:
             cmd.extend(options)
