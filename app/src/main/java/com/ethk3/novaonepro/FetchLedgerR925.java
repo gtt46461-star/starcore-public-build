@@ -44,17 +44,36 @@ public final class FetchLedgerR925 {
         private final java.util.List<java.util.Map<String,Object>> attempts=new java.util.ArrayList<>();
         private final java.util.Map<String,Object> round;
         private int omitted,rateLimited;
+        private final FetchTimingBatchR24 timings;
+        private java.util.Map<String,Object> current;
         RoundHttpR344(java.util.Map<String,Object> round){
+            this(round, null);
+        }
+        RoundHttpR344(java.util.Map<String,Object> round, FetchTimingBatchR24 timings){
+            this.timings=timings;
             this.round=round;previous=OWNER.get();OWNER.set(this);
+        }
+        private static void mark(String id, String key) {
+            RoundHttpR344 owner = OWNER.get();
+            if (owner != null && owner.current != null && id.equals(owner.current.get("requestId")))
+                owner.current.putIfAbsent(key, TimeSourceR811.monoNowMs());
+        }
+        private static boolean defer(DatabaseCoordinator writer, TransportTraceR31 trace) {
+            RoundHttpR344 owner = OWNER.get();
+            return owner != null && owner.timings != null
+                    && owner.timings.defer(trace.id, trace.payload, writer, () -> submitTraceR24(writer, trace));
         }
         static void record(String id,int httpCode,long completedMono,String hash){
             RoundHttpR344 owner=OWNER.get();
             if(owner==null)return;
+            owner.current = null;
             if(httpCode==429)owner.rateLimited++;
             if(owner.attempts.size()>=16){owner.omitted++;return;}
             java.util.Map<String,Object> row=new java.util.LinkedHashMap<>();
             row.put("requestId",id);row.put("httpCode",httpCode);
             row.put("bodyCompleteMono",completedMono>0?completedMono:null);row.put("payloadSha256",hash);
+            if (owner.timings != null) owner.timings.register(id, hash);
+            owner.current = row;
             owner.attempts.add(java.util.Collections.unmodifiableMap(row));
         }
         @Override public void close(){
@@ -74,17 +93,29 @@ public final class FetchLedgerR925 {
     public static java.util.Map<String,Object> transportTimingSnapshotR31(){java.util.Map<String,Object> out=new java.util.LinkedHashMap<>();synchronized(TRANSPORT_R31){out.put("pendingTraceCount",TRANSPORT_R31.size());}out.put("memoryTraceEvictions",traceEvictionsR31.get());out.put("requestReceiptEvictions",requestReceiptDropsR31.get());out.put("deferredOrRejectedWrites",traceDeferredR31.get());out.put("capacityAdmissionDrops",traceAdmissionDropsR31.get());out.put("maximumPersistedRows",R31_TIMING_MAX_ROWS);out.put("missingTimingIsUnknown",true);return java.util.Collections.unmodifiableMap(out);}
     private static void observeTransportR31(DbStore store,String id,ApiClient.RawHttpResult raw,String bodyHash){
         if(raw==null||safe(id).isEmpty())return;TransportTraceR31 trace=new TransportTraceR31(id,raw,bodyHash);
-        synchronized(TRANSPORT_R31){if(TRANSPORT_R31.containsKey(id))return;TRANSPORT_R31.put(id,trace);while(TRANSPORT_R31.size()>128){TRANSPORT_R31.remove(TRANSPORT_R31.keySet().iterator().next());traceEvictionsR31.incrementAndGet();}}
-        persistTraceR31(store,trace);
+        TransportTraceR31 snapshot;
+        synchronized (TRANSPORT_R31) {
+            if (TRANSPORT_R31.containsKey(id)) return;
+            snapshot = new TransportTraceR31(trace);
+            TRANSPORT_R31.put(id, trace);
+            while (TRANSPORT_R31.size() > 128) {
+                TRANSPORT_R31.remove(TRANSPORT_R31.keySet().iterator().next());
+                traceEvictionsR31.incrementAndGet();
+            }
+        }
+        persistTraceR31(store, snapshot);
     }
     private static void observeStageR31(DbStore store,String id,String issue,boolean accepted,boolean parsed){
         TransportTraceR31 snapshot;long wall=TimeSourceR811.wallNowMs(),mono=TimeSourceR811.monoNowMs();
-        synchronized(TRANSPORT_R31){TransportTraceR31 row=TRANSPORT_R31.get(id);if(row==null)return;int offset=parsed?8:10;if(row.clocks[offset]==0){row.clocks[offset]=wall;row.clocks[offset+1]=mono;}if(!safe(issue).isEmpty())row.issue=issue;row.accepted|=accepted;snapshot=new TransportTraceR31(row);}
+        synchronized(TRANSPORT_R31){TransportTraceR31 row=TRANSPORT_R31.get(id);if(row==null)return;int offset=parsed?8:10;if(row.clocks[offset]==0){row.clocks[offset]=wall;row.clocks[offset+1]=mono;}if(row.issue.isEmpty()&&!safe(issue).isEmpty())row.issue=issue;row.accepted|=accepted;snapshot=new TransportTraceR31(row);}
         persistTraceR31(store,snapshot);
     }
     private static Long knownTimeR31(long value){return value>0?value:null;}
     private static void persistTraceR31(DbStore store,TransportTraceR31 trace){
         DatabaseCoordinator timingOwner=store==null?DatabaseCoordinator.peek():store.coordinatorR36();if(timingOwner==null)return;
+        if (!RoundHttpR344.defer(timingOwner, trace)) submitTraceR24(timingOwner, trace);
+    }
+    private static void submitTraceR24(DatabaseCoordinator timingOwner, TransportTraceR31 trace) {
         try{timingOwner.submitBackgroundWrite("R31_FETCH_TIMING",db->{
             try{
             boolean exists;try(Cursor row=db.rawQuery("SELECT 1 FROM r31_fetch_timing WHERE request_id=?",new String[]{trace.id})){exists=row.moveToFirst();}
@@ -222,7 +253,13 @@ public final class FetchLedgerR925 {
         }
         observeTransportR31(store,id,raw,payloadHash);
         try{
-            boolean saved=store.coordinatorR36().runAtomicWrite("R925_FETCH_COMPLETE",db->ensureReceiptWithinR31(db,id));
+            RoundHttpR344.mark(id, "receiptSubmitMono");
+            boolean saved=store.coordinatorR36().runAtomicWrite("R925_FETCH_COMPLETE",db->{
+                RoundHttpR344.mark(id, "receiptEnterMono");
+                ensureReceiptWithinR31(db,id);
+                RoundHttpR344.mark(id, "receiptBodyEndMono");
+            });
+            RoundHttpR344.mark(id, "receiptReturnMono");
             if(saved){receiptDurableR31(id);lastWriteError="";}
             else {
                 discardConflictingResponseR344(store,id,admitted);
@@ -245,6 +282,10 @@ public final class FetchLedgerR925 {
             synchronized(TRANSPORT_R31){
                 TransportTraceR31 trace=TRANSPORT_R31.get(id);
                 if(trace!=null && trace.payload.equals(rejected.hash))TRANSPORT_R31.remove(id);
+            }
+            RoundHttpR344 owner = RoundHttpR344.OWNER.get();
+            if (owner != null && owner.timings != null) {
+                owner.timings.rejectOriginal(id, rejected.hash);
             }
         }catch(RuntimeException unavailable){
             Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(unavailable);
@@ -272,10 +313,12 @@ public final class FetchLedgerR925 {
                 +"|request_id="+safe(id)+"|payload_hash=";
         final String eventReason="|reason="+trim(reason,500);
         try {
+            RoundHttpR344.mark(id, "payloadSubmitMono");
             boolean saved = store.coordinatorR36().runWrite(
                     "R925_FETCH_PAYLOAD",
                     new DatabaseCoordinator.WriteRunnable() {
                         @Override public void run(SQLiteDatabase db) {
+                            RoundHttpR344.mark(id, "payloadEnterMono");
                             boolean owns = !db.inTransaction();
                             if (owns) db.beginTransaction();
                             try {
@@ -306,6 +349,7 @@ public final class FetchLedgerR925 {
                             } finally { if (owns) db.endTransaction(); }
                         }
                     });
+            RoundHttpR344.mark(id, "payloadReturnMono");
             if(saved)receiptDurableR31(id);
             if (!saved) {
                 lastWriteError = "PAYLOAD:WRITE_REJECTED:" + rejectedR27(store, "PAYLOAD");

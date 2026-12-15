@@ -3122,7 +3122,9 @@ public final class AutoFetchService extends Service {
         ApiClient.LatestRoundR342 round = null;
         String timedTarget = "", roundOutcome = "INTERRUPTED", workStage = "ADMISSION";
 
-        try {
+        // Observation rows must not queue ahead of the original HTTP receipt,
+        // validation, live draw, settlement handoff or analysis dispatch.
+        try (FetchTimingBatchR24 timings = new FetchTimingBatchR24()) {
             long now = System.currentTimeMillis();
             lastFetchLoopAt = now;
 
@@ -3163,7 +3165,7 @@ public final class AutoFetchService extends Service {
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_BEFORE_HTTP":"SERVICE_STOPPED_BEFORE_HTTP";
                 FETCH_R30.end(true);return;
             }
-            try (FetchLedgerR925.RoundHttpR344 httpOwner=new FetchLedgerR925.RoundHttpR344(clocks);
+            try (FetchLedgerR925.RoundHttpR344 httpOwner=new FetchLedgerR925.RoundHttpR344(clocks, timings);
                  com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.RequestScope timelineRole=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.LIVE)) {
                 // The last confirmed head guides provider selection. Refresh it only after
                 // transport returns, so a busy SQLite connection cannot delay sending HTTP.

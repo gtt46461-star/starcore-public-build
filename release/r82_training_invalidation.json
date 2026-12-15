@@ -231,11 +231,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1e029f1e498415eb08fe864e0bfceaae660f484a4fe004c1327bf7ea56e81a3e",
+      "after_sha256": "5426a1f81ff687fce20ed0fdf3f197665bb2f7930b4ab24ef4f296213fd8227c",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
+      "rationale": "REV24 W10 Coalesce isolated per-poll timing snapshots after synchronous ledger receipts and live handoff. Keep original request hashes, validation and transaction paths and record callback boundaries before measuring handoff",
       "reviewer": "Codex REV24"
     },
     {
@@ -969,12 +969,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db409c51da5184736da64b4652bf502bcea16bcf00c8269f81a86fb22386efee",
+      "after_sha256": "b88d4e792190c01806430f120853ea531687d577df6c626c0dc4033e4b2a8d5a",
       "before_role": "NUMERIC",
       "before_sha256": "a295f734ff385166ea91e75bc4e0aefcacdbd977722e63343d8ef3a7dddd0f37",
       "path": "app/src/main/java/com/ethk3/novaonepro/FetchLedgerR925.java",
-      "rationale": "R344-018/022 bind monotonic markers to the immutable received body. Hoist request formatting and binding preparation, share one transaction read, retain the first committed response, and discard a conflicting retry only after cold readback of the winner.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W10 Coalesce isolated per-poll timing snapshots after synchronous ledger receipts and live handoff. Keep original request hashes, validation and transaction paths and record callback boundaries before measuring handoff",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9156854217c1493b26de3ee8f557418bd4cfb2ef4dfc3095cd215d114d7c8373",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FetchTimingBatchR24.java",
+      "rationale": "REV24 W10 Coalesce isolated per-poll timing snapshots after synchronous ledger receipts and live handoff. Keep original request hashes, validation and transaction paths and record callback boundaries before measuring handoff",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10202,7 +10211,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "13e9a89cb64d97a70052d6f4a4066489460fe0482b0a5940a1cd4e3ac11ef222",
+  "current_controlled_roles_sha256": "5061c568ebb2279aa48cb8b5388bb3af19b0543f07ed9c67d08470060e5b1c75",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15664,11 +15673,17 @@
       "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FetchTimingBatchR24.java",
+      "rationale": "REV24 W10 Coalesce isolated per-poll timing snapshots after synchronous ledger receipts and live handoff. Keep original request hashes, validation and transaction paths and record callback boundaries before measuring handoff",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "da87e53322aef5af7c305317b515faa0fdd11d9b748334a0d839ef4ed09f4b99",
+  "reviewed_input_provenance_sha256": "87a92e030c36da43550d7f2b37fa38dab94484d82f1e735418bf1327a5609b10",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
