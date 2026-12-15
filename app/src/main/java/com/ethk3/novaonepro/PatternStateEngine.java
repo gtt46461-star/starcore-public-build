@@ -912,6 +912,9 @@ public final class PatternStateEngine {
             DrawRecord copy = new DrawRecord();
             copy.issue = safe(d.issue);
             copy.openCode = formatNumbers(nums);
+            // Only the private, validated copy owns this array. Never tag caller records.
+            copy.parsedCodeR24 = copy.openCode;
+            copy.parsedNumbersR24 = nums;
             copy.openTimeMs = d.openTimeMs;
             list.add(copy);
         }
@@ -1117,7 +1120,9 @@ public final class PatternStateEngine {
             return -1;
         }
 
-        int[] nums = parseOpenCode(draw.openCode);
+        String code = draw.openCode;
+        int[] nums = draw.parsedNumbersR24 != null && code == draw.parsedCodeR24
+                ? draw.parsedNumbersR24 : parseOpenCode(code);
         if (nums == null || nums.length < position) {
             return -1;
         }
@@ -1322,6 +1327,8 @@ public final class PatternStateEngine {
     }
 
     public static final class DrawRecord {
+        private transient String parsedCodeR24;
+        private transient int[] parsedNumbersR24;
         public String issue;
         public String openCode;
         public long openTimeMs;

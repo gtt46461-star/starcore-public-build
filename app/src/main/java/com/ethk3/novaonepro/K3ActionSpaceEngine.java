@@ -1,7 +1,6 @@
 package com.ethk3.novaonepro;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 
 /**
  * B10 formal action-space owner.
@@ -258,8 +257,13 @@ public final class K3ActionSpaceEngine {
         ArrayList<ValidationFinding> findings = new ArrayList<ValidationFinding>();
         int rows = actions == null ? 0 : actions.length;
         int[] perPosition = new int[POSITIONS + 1];
-        HashSet<String> identities = new HashSet<String>();
-        StringBuilder payload = hashPayload ? new StringBuilder(Math.max(4096, rows * 72)) : null;
+        // Ordinals are a checked bijection over the same universe (see buildIdentityUniverse).
+        // Track exact duplicates without 1,200 HashSet nodes at each validation boundary.
+        boolean[] seen = new boolean[TOTAL_ACTIONS];
+        int distinct = 0;
+        StringBuilder payload = hashPayload
+                ? new StringBuilder(Math.min(TOTAL_ACTIONS, rows) * 208 + 32)
+                        .append("B10_ACTION_PAYLOAD|") : null;
 
         if (actions == null) {
             findings.add(new ValidationFinding(-1, "ACTION_ARRAY_NULL", "Expected 1200 rows"));
@@ -296,8 +300,11 @@ public final class K3ActionSpaceEngine {
                 int ordinal = (action.position - 1) * COMBINATIONS_PER_POSITION
                         + combinationOrdinal(action.n1, action.n2, action.n3);
                 ActionIdentity id = Universe.IDENTITIES[ordinal];
-                if (!identities.add(id.canonical)) {
+                if (seen[ordinal]) {
                     findings.add(new ValidationFinding(i, "DUPLICATE", id.canonical));
+                } else {
+                    seen[ordinal] = true;
+                    distinct++;
                 }
                 if (!validFourthBoundary(action.n1, action.n2, action.n3, action.n4)) {
                     findings.add(
@@ -311,8 +318,7 @@ public final class K3ActionSpaceEngine {
                             new ValidationFinding(
                                     i, "RAW_ACTION_P", String.valueOf(action.rawActionP)));
                 }
-                if (payload != null) payload.append(
-                        canonicalPayloadRow(
+                if (payload != null) appendPayloadRow(payload, ordinal,
                                 action.position,
                                 action.n1,
                                 action.n2,
@@ -322,7 +328,7 @@ public final class K3ActionSpaceEngine {
                                 action.rankScore,
                                 action.rank,
                                 action.fingerprint,
-                                action.checksum));
+                                action.checksum);
             }
         }
 
@@ -341,10 +347,10 @@ public final class K3ActionSpaceEngine {
             }
         }
 
-        if (identities.size() == TOTAL_ACTIONS) {
+        if (distinct == TOTAL_ACTIONS) {
             ActionIdentity[] expected = Universe.IDENTITIES;
             for (int i = 0; i < expected.length; i++) {
-                if (!identities.contains(expected[i].canonical)) {
+                if (!seen[expected[i].globalOrdinal]) {
                     findings.add(
                             new ValidationFinding(-1, "MISSING_IDENTITY", expected[i].canonical));
                 }
@@ -353,11 +359,11 @@ public final class K3ActionSpaceEngine {
 
         return new ValidationReport(
                 rows,
-                identities.size(),
+                distinct,
                 perPosition,
                 findings,
                 expectedIdentityUniverseHash(),
-                payload == null ? "" : V51ChecksumEngine.sha256("B10_ACTION_PAYLOAD|" + payload));
+                payload == null ? "" : V51ChecksumEngine.sha256(payload.toString()));
     }
 
     public static void validateOrThrow(V51Models.PositionAction[] actions) {
@@ -416,28 +422,18 @@ public final class K3ActionSpaceEngine {
                             + n2
                             + ','
                             + n3);
-        return ordinal
-                + ":"
-                + position
-                + '|'
-                + n1
-                + '|'
-                + n2
-                + '|'
-                + n3
-                + '|'
-                + n4
-                + '|'
-                + rawActionP
-                + '|'
-                + rankScore
-                + '|'
-                + rank
-                + '|'
-                + safe(fingerprint)
-                + '|'
-                + safe(checksum)
-                + ';';
+        return appendPayloadRow(new StringBuilder(208), ordinal, position, n1, n2, n3, n4,
+                rawActionP, rankScore, rank, fingerprint, checksum).toString();
+    }
+
+    private static StringBuilder appendPayloadRow(
+            StringBuilder out, int ordinal, int position, int n1, int n2, int n3, int n4,
+            double rawActionP, double rankScore, int rank, String fingerprint, String checksum) {
+        return out.append(ordinal).append(':').append(position)
+                .append('|').append(n1).append('|').append(n2).append('|').append(n3)
+                .append('|').append(n4).append('|').append(rawActionP).append('|').append(rankScore)
+                .append('|').append(rank).append('|').append(safe(fingerprint))
+                .append('|').append(safe(checksum)).append(';');
     }
 
     /** Recomputes the producer hash from the canonical rows stored in a deferred snapshot. */

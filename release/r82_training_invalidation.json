@@ -1194,12 +1194,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "caf7e7b579c0026fd4cbffdd5aed86bb88676a5767300db653cfbc1effee1f93",
+      "after_sha256": "27f8d0b495b49aa081815083626de2e286e52f435646e6386db3db39ab3672c3",
       "before_role": "NUMERIC",
       "before_sha256": "25925852af63bed57b010e30051fbacee9d150c98c6b11de2ea7fb2e5295ec85",
       "path": "app/src/main/java/com/ethk3/novaonepro/K3ActionSpaceEngine.java",
-      "rationale": "Keep the full action universe exact while removing repeated validation payload hashing. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "REV24 W10 Reuse parsed private history rows, exact ordinal coverage and one ranker snapshot. Preserve all K3 identities, payload bytes, guard refusals and phase budgets",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1596,6 +1596,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/PairedDiversityMetricsR81.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d3ff141df7d4121ffdcb9780a78d9fde8d618a8438d3a0469c14115582b6159c",
+      "before_role": "NUMERIC",
+      "before_sha256": "d609761eba576bb88717ae93340d95f27a140f1e4fbe59adf91127cc4eca1eb9",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PatternStateEngine.java",
+      "rationale": "REV24 W10 Reuse parsed private history rows, exact ordinal coverage and one ranker snapshot. Preserve all K3 identities, payload bytes, guard refusals and phase budgets",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3089,6 +3098,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/V20TailR24.java",
       "rationale": "REV24 W10 Declare V20 columns once on empty installs and keep the exact nonempty upgrade path and 155 ordered checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c2f306573044ae462247dd6722a6bedc29bc93c7f7a41f6b935c331e2f5afc15",
+      "before_role": "NUMERIC",
+      "before_sha256": "2bc69350aa9f61879bda9bcf3f5fd185bf9e992f2b74e5c4cd298a056d7bd889",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51ActionRankerEngine.java",
+      "rationale": "REV24 W10 Reuse parsed private history rows, exact ordinal coverage and one ranker snapshot. Preserve all K3 identities, payload bytes, guard refusals and phase budgets",
       "reviewer": "Codex REV24"
     },
     {
@@ -15650,7 +15668,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5d23aa5ec7aa6ef5195f8e207e6b307c2fde8cd4786e3596c9ffcbcc4a543dee",
+  "reviewed_input_provenance_sha256": "80bdb3d7c597adb8f82c4523fbb0222232b07fc55503abca49732f464b708a56",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

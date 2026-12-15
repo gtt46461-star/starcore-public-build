@@ -52,26 +52,29 @@ public final class V51ActionRankerEngine {
                 || meta == null
                 || meta.length != actions.length)
             throw new IllegalArgumentException("B10_RANK_GROUP_NOT_1200");
-        java.util.HashSet<Integer> actionKeys=new java.util.HashSet<Integer>();
+        // The ten-bit K3 mask plus the position is the same key as before. No boxing.
+        boolean[] actionKeys = new boolean[(K3ActionSpaceEngine.POSITIONS + 1) << 10];
         for(V51Models.PositionAction action:actions){
             if(action==null||action.position<1||action.position>10||action.n4>0
                     ||!DecisionGateEngine.b12K3(action.n1,action.n2,action.n3)
                     ||!Double.isFinite(action.rawActionP)||action.rawActionP<0||action.rawActionP>1)
                 throw new IllegalArgumentException("F03_RANK_ACTION_IDENTITY");
             int key=(action.position<<10)|AppConfig.buildK3Mask(action.n1,action.n2,action.n3);
-            if(!actionKeys.add(key))throw new IllegalArgumentException("F03_RANK_DUPLICATE_ACTION");
+            if (actionKeys[key]) throw new IllegalArgumentException("F03_RANK_DUPLICATE_ACTION");
+            actionKeys[key] = true;
         }
         double[] score = new double[actions.length];
+        ModelBundleParametersR932.Ranker parameters = ModelBundleRuntimeR932.ranker();
         boolean proven =
-                ModelBundleRuntimeR932.ranker().PROVEN
-                        && ModelBundleRuntimeR932.ranker().RANK_ORDER_PASSED
-                        && ModelBundleRuntimeR932.ranker().STABLE_FOLDS >= 4;
+                parameters.PROVEN
+                        && parameters.RANK_ORDER_PASSED
+                        && parameters.STABLE_FOLDS >= 4;
         for (int i = 0; i < actions.length; i++)
             {
             if(actions[i]==null || meta[i]==null || meta[i].length!=96 || !Double.isFinite(actions[i].rawActionP))
                 throw new IllegalArgumentException("R932_RANK_INPUT_INVALID");
             for(double value:meta[i])if(!Double.isFinite(value))throw new IllegalArgumentException("R932_RANK_NONFINITE_INPUT");
-            score[i] = (proven || ModelBundleRuntimeR932.ranker().TRAINED_MODEL!=null) ? artifactScore(meta[i],actions[i].rawActionP) : researchScore(actions[i], meta[i]);
+            score[i] = (proven || parameters.TRAINED_MODEL!=null) ? artifactScore(parameters,meta[i],actions[i].rawActionP) : researchScore(actions[i], meta[i]);
             if(!Double.isFinite(score[i]))throw new IllegalArgumentException("R932_RANK_NONFINITE_SCORE");
         }
         int[] order = order(score,actions);
@@ -124,10 +127,10 @@ public final class V51ActionRankerEngine {
         return null;
     }
 
-    private static double artifactScore(double[] x,double rawP) {
-        if(ModelBundleRuntimeR932.ranker().TRAINED_MODEL!=null)return ModelBundleRuntimeR932.ranker().TRAINED_MODEL.score(x,rawP);
-        return RankerMathR925.score(x,ModelBundleRuntimeR932.ranker().MEAN,
-                ModelBundleRuntimeR932.ranker().SCALE,ModelBundleRuntimeR932.ranker().WEIGHT,ModelBundleRuntimeR932.ranker().BIAS);
+    private static double artifactScore(ModelBundleParametersR932.Ranker parameters, double[] x,double rawP) {
+        if(parameters.TRAINED_MODEL!=null)return parameters.TRAINED_MODEL.score(x,rawP);
+        return RankerMathR925.score(x,parameters.MEAN,
+                parameters.SCALE,parameters.WEIGHT,parameters.BIAS);
     }
 
     private static double researchScore(V51Models.PositionAction a, double[] x) {
