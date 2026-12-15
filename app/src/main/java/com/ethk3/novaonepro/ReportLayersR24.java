@@ -118,8 +118,10 @@ final class ReportLayersR24 {
             Object hash=row.get("sourceReceiptSha256"),den=row.get("denominator");
             boolean proof="VERIFIED_ORIGINAL_MEASUREMENT".equals(row.get("sourceReceiptKind"))
                     &&hash instanceof String&&((String)hash).matches("[0-9a-f]{64}")
-                    &&hash.equals(inner.get("receiptHash"))&&den instanceof Number&&((Number)den).doubleValue()>0
-                    &&row.get("sampleCount") instanceof Number&&definition.get("minimumSample") instanceof Number
+                    &&hash.equals(inner.get("receiptHash"))&&den instanceof Number&&Double.isFinite(((Number)den).doubleValue())
+                    &&((Number)den).doubleValue()>0
+                    &&(row.get("sampleCount") instanceof Integer||row.get("sampleCount") instanceof Long)
+                    &&definition.get("minimumSample") instanceof Number
                     &&((Number)row.get("sampleCount")).longValue()>=((Number)definition.get("minimumSample")).longValue()
                     &&(!quality||(control?"SYNTHETIC":"NATURAL_FUTURE").equals(inner.get("role")));
             if(("PASS".equals(state)||"PASS".equals(verdict))&&!proof)invalid.add(id);
@@ -144,6 +146,45 @@ final class ReportLayersR24 {
         out.put("syntheticQ08",byId.get("Q08"));out.put("reportedDeviceState",document.get("physicalDevice"));
         return out;
     }
+    /** Role-specific absence is evidence. A missing request cannot carry
+     * settlement data, and stale means a measured gap from the clean head. */
+    static void scope(String role,Map<?,?> row,String stage)throws IOException{
+        String absent=ReportJourneyR24.CURRENT.equals(role)?"NO_CLEAN_BASE":
+                ReportJourneyR24.LAST.equals(role)?"NO_REQUEST":"NO_EXACT_RESULT";
+        if(absent.equals(stage)){
+            require(row.size()==1,"NONEMPTY_ROLE");return;
+        }
+        if("UNVERIFIED_SOURCE".equals(stage)){
+            require(text(row,"reason").matches("[A-Z][A-Z0-9_]{1,75}")
+                    &&row.size()==(row.containsKey("target")?3:2),"UNVERIFIED_ROLE");return;
+        }
+        String target=text(row,"target");
+        require(TargetIssueResolver.isValid(target),"JOURNEY_TARGET");
+        if("STALE_BASE".equals(stage)){
+            long gap=count(row,"missing");
+            require(ReportJourneyR24.CURRENT.equals(role)&&gap>0&&gap<Integer.MAX_VALUE
+                    &&TargetIssueResolver.distance(text(row,"base"),target)==gap+1&&row.size()==4,"STALE_BASE");
+            return;
+        }
+        if("MISSING_REQUEST".equals(stage)){
+            require(row.size()==2,"MISSING_REQUEST");return;
+        }
+        require(Arrays.asList("MISSING_OPENING","MISSING_CANONICAL","NO_FORMAL_ACTION","PENDING_SETTLEMENT",
+                "SETTLED_FEEDBACK_INCOMPLETE","SETTLED_UPDATED_AND_USED").contains(stage),"JOURNEY_ROLE");
+        require(TargetIssueResolver.exact(text(row,"base"),target).valid&&count(row,"requestAt")>0
+                &&text(row,"requestToken").matches("[0-9a-f]{64}"),"REQUEST_BINDING");
+        boolean paid=stage.startsWith("SETTLED_");
+        for(String k:new String[]{"learning","result","settledAt","committedAt","hit","net"})
+            require(paid==row.containsKey(k),"PARTIAL_RESULT");
+        if(!paid)return;
+        require(row.get("serviceBound") instanceof Boolean
+                &&("SETTLED_UPDATED_AND_USED".equals(stage)==
+                "UPDATED_AND_USED".equals(map(row.get("learning")).get("state"))),"TRANSFER_STATE");
+        for(String k:new String[]{"proof","result","certificate","version"})
+            require(text(row,k).matches("[0-9a-f]{64}"),"JOURNEY_SHA");
+        long requested=count(row,"requestAt"),frozen=count(row,"frozenAt"),committed=count(row,"committedAt");
+        require(requested<=frozen&&frozen<=committed&&committed<=count(row,"settledAt"),"SETTLEMENT_ORDER");
+    }
     static Map<String,Object> journey(Map<?,?> sources,Map<?,?> watermark)throws IOException{
         var out=new LinkedHashMap<String,Object>();
         if(!sources.containsKey(ReportJourneyR24.KEY)){
@@ -165,6 +206,9 @@ final class ReportLayersR24 {
         var targets=new TreeMap<String,Map<?,?>>();
         for(String role:new String[]{ReportJourneyR24.CURRENT,ReportJourneyR24.LAST,ReportJourneyR24.PAID}){
             var row=map(journey.get(role));String stage=text(row,"stage");
+            scope(role,row,stage);
+            if(row.containsKey("requestAt"))require(count(row,"requestAt")<=count(journey,"factsReadAt"),"FUTURE_REQUEST");
+            if(row.containsKey("settledAt"))require(count(row,"settledAt")<=count(journey,"factsReadAt"),"FUTURE_RESULT");
             out.put(role,stage);
             if(row.containsKey("target")){
                 String target=text(row,"target");

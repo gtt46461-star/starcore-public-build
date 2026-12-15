@@ -1905,11 +1905,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e9bd3b82bcf5457400d6a8ba48ac75e529f4666dbf95ef83267b7b9b49587efe",
+      "after_sha256": "8f114a292eb1ec6c8dc7e64a0642871212ee9d903af1784de9df5207a9f42666",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportLayersR24.java",
-      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
+      "rationale": "REV24 W10 Recompute report layers from original members and verify the Android provider independently",
       "reviewer": "Codex REV24"
     },
     {
@@ -15596,7 +15596,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4c1154e7d327a52dfc4c72f92c69d5b6a2ee7a476bc1f420236aa5789a63f7e0",
+  "reviewed_input_provenance_sha256": "46b73041356223a2c52b681b6eed42ddd6824fd56071f2bfa22049865b835f02",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

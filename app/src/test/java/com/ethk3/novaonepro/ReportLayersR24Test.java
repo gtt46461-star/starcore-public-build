@@ -83,4 +83,35 @@ public final class ReportLayersR24Test {
             r.put(k,old);
         }
     }
+    @Test public void rolesMustShowGapsOrTheirOwnMeasuredResults()throws Exception{
+        var stale=new HashMap<String,Object>();
+        stale.put("stage","STALE_BASE");stale.put("target","202701010002");
+        stale.put("base","202612311440");stale.put("missing",1L);
+        ReportLayersR24.scope(ReportJourneyR24.CURRENT,stale,"STALE_BASE");
+        assertThrows(IOException.class,()->ReportLayersR24.scope(ReportJourneyR24.PAID,stale,"STALE_BASE"));
+        stale.put("missing",2L);
+        assertThrows(IOException.class,()->ReportLayersR24.scope(ReportJourneyR24.CURRENT,stale,"STALE_BASE"));
+        var row=new HashMap<String,Object>();
+        row.put("target","202701010001");row.put("stage","MISSING_REQUEST");
+        ReportLayersR24.scope(ReportJourneyR24.LAST,row,"MISSING_REQUEST");
+        row.put("result",H);
+        assertThrows(IOException.class,()->ReportLayersR24.scope(ReportJourneyR24.LAST,row,"MISSING_REQUEST"));
+        row.put("base","202612311440");row.put("requestAt",1L);row.put("requestToken",H);
+        row.put("proof",H);row.put("certificate",H);row.put("version",H);row.put("serviceBound",true);
+        row.put("frozenAt",2L);row.put("committedAt",3L);row.put("settledAt",4L);
+        row.put("hit",0);row.put("net",-1);row.put("learning",Map.of("state","UPDATE_PENDING"));
+        String stage="SETTLED_FEEDBACK_INCOMPLETE";
+        row.put("stage",stage);
+        ReportLayersR24.scope(ReportJourneyR24.PAID,row,stage);
+        for(String k:List.of("version","certificate","proof","result","requestToken","requestAt","serviceBound","hit","net")){
+            Object was=row.remove(k);
+            assertThrows(k,IOException.class,()->ReportLayersR24.scope(ReportJourneyR24.PAID,row,stage));
+            row.put(k,was);
+        }
+        row.put("committedAt",5L);
+        assertThrows(IOException.class,()->ReportLayersR24.scope(ReportJourneyR24.PAID,row,stage));
+        row.put("committedAt",3L);
+        row.put("learning",Map.of("state","UPDATED_AND_USED"));
+        assertThrows(IOException.class,()->ReportLayersR24.scope(ReportJourneyR24.PAID,row,stage));
+    }
 }

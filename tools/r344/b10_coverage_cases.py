@@ -85,6 +85,7 @@ def metric_layers(rows, layers, owner):
                 valid_role = 'SYNTHETIC' if identifier == 'Q08' else 'NATURAL_FUTURE'
                 require(nested.get('role') == valid_role, f'B10_METRIC_ROLE:{identifier}.r31Evaluation.role')
             require(row.get('sourceReceiptKind') == 'VERIFIED_ORIGINAL_MEASUREMENT'
+                    and nested.get('receiptHash') == row.get('sourceReceiptSha256')
                     and isinstance(row.get('sourceReceiptSha256'), str) and HEX.fullmatch(row['sourceReceiptSha256'])
                     and type(row.get('sampleCount')) is int and row['sampleCount'] >= definition['minimumSample']
                     and type(row['denominator']) in (int, float) and row['denominator'] > 0,
@@ -116,6 +117,42 @@ def object_state(rows, expected, kind):
     return result
 
 
+def link_readback(payload, by_id):
+    """Pin the reopened source, separately observed semantic receipt and displayed layers."""
+    v = sibling('report_review_r24')
+    trace = payload.get('sourceReadbackR24', {})
+    require(trace.get('source') == payload['sourceCommit'] and trace.get('apk') == payload['apkSha256']
+            and trace.get('jobId') == payload['reportJob'] and trace.get('snapshotSha256') == payload['snapshotSha256']
+            and trace.get('reportSha256') == payload['reportSha256']
+            and trace.get('semanticSha256') == payload['semanticSha256'] and trace.get('layerDelivered') is True
+            and trace.get('waveAccepted') is False and trace.get('scope') == 'DIAGNOSTIC_READBACK_ONLY',
+            'B10_FOREIGN_SOURCE_READBACK')
+    layer = trace['recalculated']
+    kinds = v.registries()
+    require(layer['format']=='R24_REOPENED_LAYERS_1' and layer['jobId']==trace['jobId']
+            and layer['snapshotSha256']==trace['snapshotSha256'] and layer['canGrant'] is False
+            and layer['independentFutureAccepted'] is False and layer['journey']['stage']=='SNAPSHOT_READ'
+            and layer['execution']==v.check_view(payload['checks'],kinds), 'B10_SOURCE_SCOPE')
+    for name, category in (('researchCharts','researchObjects'), ('matrices','matrices')):
+        rows = {row['objectId']: [row['lifecycleR31'][key] for key in
+                ('ran','produced','consumed','effective','status')] for row in payload[category]}
+        require(set(rows)==set(kinds[name]) and sha(canonical(rows))==layer['objects'][name]['rowsSha256'],
+                'B10_SOURCE_LIFECYCLE_'+name)
+    require(set(layer['objects'])==set(v.KINDS)
+            and all(layer['objects'][k]['registered']==len(kinds[k]) for k in v.KINDS),
+            'B10_SOURCE_OBJECT_SCOPE')
+    measured = layer['metrics']
+    require(measured['registered']==len(by_id)==44 and not measured['unsupportedClaims']
+            and measured['measurements']==payload['statusLayers']['measurementStatusCounts']
+            and measured['evaluations']==payload['statusLayers']['r31EvaluationStatusCounts'],
+            'B10_SOURCE_METRICS')
+    comparable = {identifier: v.metric_record(row) for identifier,row in by_id.items()}
+    require(measured['rowsSha256']==sha(canonical(comparable))
+            and measured['syntheticQ08']==comparable['Q08']
+            and measured['naturalRows']=={k:value for k,value in comparable.items() if k.startswith('Q') and k!='Q08'},
+            'B10_SOURCE_QUALITY')
+
+
 def validate_report_payload(payload, owners):
     check_contract, metric_contract, chart_contract, matrix_contract = owners
     require(set(payload['checks']) == set(check_contract), 'B10_CHECK_ID_SET')
@@ -130,11 +167,14 @@ def validate_report_payload(payload, owners):
     object_state(payload['researchObjects'], chart_contract, 'RESEARCH_CHART')
     object_state(payload['matrices'], matrix_contract, 'MATRIX')
     require(payload['snapshotSha256'] and HEX.fullmatch(payload['snapshotSha256']), 'B10_SOURCE_SNAPSHOT_HASH')
+    link_readback(payload, by_id)
     return by_id
 
 
 def capture_report(archive, identity, report):
     """Read the candidate's provider ZIP before preserving its existing encrypted original."""
+    verifier = sibling('report_review_r24')
+    source_readback = verifier.read(archive,verifier.registries(),identity['sourceCommit'],identity['apkSha256'])
     receipt_raw = archive.read('R31_SEMANTIC_RECEIPT.json')
     report_raw = archive.read('R30_REPORT.json')
     markdown_raw = archive.read('R30_REPORT.md')
@@ -161,7 +201,7 @@ def capture_report(archive, identity, report):
         keys = ('objectId','objectKind','sourceOwner','sourceScope','artifactReference','nextAction','inputAvailable',
                 'produced','consumed','effective','lifecycleR31','retainedCount','runtimeReference','researchEvidenceR342')
         return [{key: row[key] for key in keys if key in row} for row in index[category]['objects']]
-    observed = dict(identity, reportJob=report['jobId'], archiveSha256=report['sha256'],
+    observed = dict(identity, sourceReadbackR24=source_readback, reportJob=report['jobId'], archiveSha256=report['sha256'],
                     semanticSha256=sha(receipt_raw), reportSha256=sha(report_raw), markdownSha256=sha(markdown_raw),
                     snapshotSha256=receipt['snapshotSha256'], checks=receipt['checks'], checkAssessment=receipt['checkAssessmentR342'],
                     metricRows=metrics, statusLayers=document['metricStatusLayersR344'],
@@ -498,7 +538,7 @@ def project_formal_originals(current, get, apk, run):
                             reportReference='R30_REPORT.json#/objectIndex/'+('researchCharts' if category=='researchObjects' else 'matrices')
                             +'/objects[objectId='+row['objectId']+']')
                             for row in report[category]}
-    positive = dict(context, checks=check_observations, metrics=metric_evidence, objectCoverage=objects,
+    positive = dict(context, sourceReadbackR24=report['sourceReadbackR24'], checks=check_observations, metrics=metric_evidence, objectCoverage=objects,
                     statusLayers=report['statusLayers'], historySha256=sha(historical_raw),
                     boundedTimelineCapture=observed['readback']['boundedCapture'],
                     historicalCoverage={name: len(data['rows']) for name,data in historical['inventories'].items()},
