@@ -76,21 +76,88 @@ public final class FairModelsR24 {
         }
     }
 
+    /** Comparable metrics for a single-position development tape or a
+     * complete ten-position evaluation. Never mix those two domains. */
+    public static final class Point {
+        public final String id,artifact,comparison;
+        public final int periods;
+        public final double crossEntropy,brier,rankOneHitRate;
+        public final long p95CostNs;
+        public Point(String id,String artifact,String comparison,int periods,
+                     double ce,double brier,double hit,long p95){
+            this.id=id;this.artifact=artifact;this.comparison=comparison;this.periods=periods;
+            crossEntropy=ce;this.brier=brier;rankOneHitRate=hit;p95CostNs=p95;
+        }
+    }
+    public static final class Selection {
+        public final String selected,reason;
+        public final List<String> qualified,frontier;
+        Selection(String id,String why,List<String> good,List<String> best){
+            selected=id;reason=why;qualified=Collections.unmodifiableList(good);
+            frontier=Collections.unmodifiableList(best);
+        }
+    }
     private static boolean valid(double x){return Double.isFinite(x)&&x>=0&&x<=1;}
-    private static boolean improves(Metrics a,Metrics base){
+    private static boolean improves(Point a,Point base){
         return a.crossEntropy+1e-9<base.crossEntropy&&a.brier<=base.brier+1e-9
                 &&a.rankOneHitRate+1e-9>=base.rankOneHitRate&&a.p95CostNs<=base.p95CostNs;
     }
     // Component comparisons here are exact. Applying an epsilon to each pair
     // can create a non-transitive relation and even an empty frontier.
-    private static boolean dominates(Metrics a,Metrics b){
+    private static boolean dominates(Point a,Point b){
         return a.crossEntropy<=b.crossEntropy&&a.brier<=b.brier&&a.rankOneHitRate>=b.rankOneHitRate
                 &&a.p95CostNs<=b.p95CostNs&&(a.crossEntropy<b.crossEntropy||a.brier<b.brier
                 ||a.rankOneHitRate>b.rankOneHitRate||a.p95CostNs<b.p95CostNs);
     }
-    private static boolean equal(Metrics a,Metrics b){
+    private static boolean equal(Point a,Point b){
         return a.crossEntropy==b.crossEntropy&&a.brier==b.brier&&a.rankOneHitRate==b.rankOneHitRate
                 &&a.p95CostNs==b.p95CostNs;
+    }
+    /** A development screen can redirect research, never a live prediction. */
+    public static Selection paired(Collection<Point> points,String baseline,int length,long max,
+                                   String comparison,Collection<String> participants,List<String> priority){
+        check(points!=null&&participants!=null&&length>0&&max>0&&comparison!=null&&!comparison.isEmpty(),
+                "PAIRED_REGISTRATION");
+        var byId=new TreeMap<String,Point>();
+        var artifacts=new HashSet<String>();
+        for(Point p:points){
+            check(p!=null&&p.id!=null&&!p.id.isEmpty()&&byId.put(p.id,p)==null&&p.artifact!=null&&
+                    !p.artifact.isEmpty()&&artifacts.add(p.artifact),"PAIRED_IDENTITY");
+            check(p.periods==length&&comparison.equals(p.comparison)&&p.p95CostNs>0&&p.p95CostNs<=max&&
+                    Double.isFinite(p.crossEntropy)&&p.crossEntropy>=0&&valid(p.brier)&&valid(p.rankOneHitRate),
+                    "PAIRED_WINDOW_COST_OR_METRIC");
+        }
+        check(participants.size()==byId.size()&&new HashSet<>(participants).equals(byId.keySet())&&
+                byId.containsKey(baseline)&&priority!=null&&(priority.isEmpty()||
+                priority.size()==byId.size()&&byId.keySet().equals(new HashSet<>(priority))),"PAIRED_ROSTER");
+        return select(byId,baseline,true,priority);
+    }
+    private static Selection select(SortedMap<String,Point> byId,String baselineId,boolean registered,List<String> priority){
+        List<String> qualified=new ArrayList<>(),best=new ArrayList<>();
+        for(var p:byId.values())if(improves(p,byId.get(baselineId)))qualified.add(p.id);
+        for(String id:qualified){
+            boolean dominated=false;
+            for(String challenger:qualified){
+                if(dominates(byId.get(challenger),byId.get(id))){dominated=true;break;}
+            }
+            if(!dominated)best.add(id);
+        }
+        String selected=baselineId;
+        String reason="BASELINE_RETAINED";
+        if(!best.isEmpty()){
+            boolean tie=true;
+            for(String id:best)tie&=equal(byId.get(id),byId.get(best.get(0)));
+            if(registered&&!priority.isEmpty()){
+                for(String id:priority)if(best.contains(id)){selected=id;break;}
+                reason="REGISTERED_ORDER";
+            }else if(!tie)reason="TRADEOFF_REQUIRES_INDEPENDENT_COMPARISON";
+            else if(!registered)reason="WAIT_COMMON_INPUTS";
+            else{
+                selected=best.get(0);
+                reason=best.size()==1?"UNIQUE_FRONTIER":"EXACT_TIE_STABLE_ID";
+            }
+        }
+        return new Selection(selected,reason,qualified,best);
     }
     public static Review review(List<Metrics> metrics,Map<String,ModelCandidate> candidates,String baselineId){
         check(metrics!=null&&!metrics.isEmpty()&&candidates!=null&&baselineId!=null,"CHAMPION_INPUT");
@@ -106,7 +173,7 @@ public final class FairModelsR24 {
             check(plan.baseline.isEmpty()||plan.baseline.equals(baselineId),"CHANGED_BASELINE");
             check(plan.roster.keySet().equals(candidates.keySet()),"CHANGED_ROSTER");
         }
-        List<String> qualified=new ArrayList<>(),best=new ArrayList<>();
+        var points=new TreeMap<String,Point>();
         Set<String> artifacts=new HashSet<>();
         for(Metrics m:byId.values()){
             ModelCandidate c=candidates.get(m.candidateId);
@@ -119,30 +186,10 @@ public final class FairModelsR24 {
             check(m.medianCostNs>=0&&m.p95CostNs>=m.medianCostNs&&m.p95CostNs<=c.maximumCostNs
                     &&Double.isFinite(m.crossEntropy)&&m.crossEntropy>=0&&valid(m.brier)
                     &&valid(m.rankOneHitRate),"INVALID_METRIC_OR_COST");
-            if(improves(m,base))qualified.add(m.candidateId);
+            points.put(m.candidateId,new Point(m.candidateId,c.artifactHash,m.comparison,m.issueN,
+                    m.crossEntropy,m.brier,m.rankOneHitRate,m.p95CostNs));
         }
-        for(String id:qualified){
-            boolean dominated=false;
-            for(String challenger:qualified){
-                if(dominates(byId.get(challenger),byId.get(id))){dominated=true;break;}
-            }
-            if(!dominated)best.add(id);
-        }
-        String selected=baselineId;
-        String reason="BASELINE_RETAINED";
-        if(!best.isEmpty()){
-            boolean tie=true;
-            for(String id:best)tie&=equal(byId.get(id),byId.get(best.get(0)));
-            if(plan!=null&&!plan.priority.isEmpty()){
-                for(String id:plan.priority)if(best.contains(id)){selected=id;break;}
-                reason="REGISTERED_ORDER";
-            }else if(!tie)reason="TRADEOFF_REQUIRES_INDEPENDENT_COMPARISON";
-            else if(plan==null)reason="WAIT_COMMON_INPUTS";
-            else{
-                selected=best.get(0);
-                reason=best.size()==1?"UNIQUE_FRONTIER":"EXACT_TIE_STABLE_ID";
-            }
-        }
-        return new Review(reason,selected,base.comparison,candidates,qualified,best);
+        var result=select(points,baselineId,plan!=null,plan==null?Collections.emptyList():plan.priority);
+        return new Review(result.reason,result.selected,base.comparison,candidates,result.qualified,result.frontier);
     }
 }

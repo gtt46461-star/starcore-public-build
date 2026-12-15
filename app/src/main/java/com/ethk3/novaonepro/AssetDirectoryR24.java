@@ -4,13 +4,15 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
 import java.util.*;
+import com.ethk3.novaonepro.r952.FactorComparisonR24;
 import static com.ethk3.novaonepro.AssetProgressR24.Stage;
 
 /** Projections are computed on the read worker, never in a row binding or
  * on the main thread. The dialog retains the full identities and hashes. */
 final class AssetDirectoryR24 {
-    static final int STAGES=Stage.values().length,POOL=STAGES,SHADOW=STAGES+1;
+    static final int STAGES=Stage.values().length,POOL=STAGES,SHADOW=STAGES+1,FACTORS=STAGES+2;
     static String name(int page){
+        if(page==FACTORS)return "因子对照";
         if(page==POOL)return "逐期仲裁";
         if(page==SHADOW)return "影子排序";
         return Stage.values()[page].label;
@@ -23,6 +25,8 @@ final class AssetDirectoryR24 {
         }
     }
     final List<Card> cards=new ArrayList<>();
+    FactorComparisonR24 study;
+    int chart=-1;
     final int page;
     String issue="",earlier="",later="",summary="";
     AssetDirectoryR24(int page){this.page=page;}
@@ -35,6 +39,21 @@ final class AssetDirectoryR24 {
     static String present(String s){return s==null||s.isEmpty()?"—":s;}
     static String fact(String s){
         switch(s){
+            case "NO_PAIR":return "尚未提出配对研究";
+            case "WAIT_SCHEMA":return "等待研究表就绪";
+            case "NO_PREDECLARATION":return "旧记录缺少预登记";
+            case "OTHER_VERSION":return "其他版本的配对原件";
+            case "WAIT_BOTH_ORIGINALS":return "等待两侧完成训练和五轮计时";
+            case "UNIQUE_FRONTIER":return "实验组开发期领先";
+            case "BASELINE_RETAINED":return "保留对照组";
+            case "WORST_BLOCK_REGRESSION":return "最差段退化";
+            case "IDENTICAL_ACTION_PATH":return "两侧动作完全相同";
+            case "INCOMPARABLE_COST":return "评分成本超限";
+            case "OVER_BUDGET":return "本侧超时";
+            case "PEER_OVER_BUDGET":return "另一侧超时";
+            case "DEVELOPMENT_LEAD":return "开发期领先";
+            case "CONTROL_TRAILS":return "对照落后";
+            case "RETAIN_CONTROL":return "保留对照";
             case "UPDATED_AND_USED":return "已核实更新和预测";
             case "UPDATED_NO_FORWARD_PASS":return "已更新，未核实后续预测";
             case "UPDATE_REJECTED":return "更新被拒绝";
@@ -168,10 +187,59 @@ final class AssetDirectoryR24 {
         for(var item:r.excluded.entrySet())
             cards.add(new Card("未计入 · "+item.getKey(),item.getValue(),true,""));
     }
+    private static String arm(String value){
+        switch(value){
+            case "WITHOUT_INTERACTION":return "移除交互项";
+            case "WITH_INTERACTION":return "加入交互项";
+            case "OWN_LAG":return "本位置滞后";
+            case "CROSS_LAG":return "跨位置滞后";
+            default:return value;
+        }
+    }
+    private void side(FactorComparisonR24.Side p){
+        add(arm(p.arm)+" · "+fact(p.reason)+"\n"+p.hits+" / "+p.actions+" · "+pct((double)p.hits/p.actions)
+                +String.format(Locale.ROOT,"\n交叉熵 %.4f · Brier %.4f · P95 %.3f ms",p.ce,p.brier,p.p95/1.e6),
+                "程序 "+p.candidate+"\n模型制品 "+p.artifact+"\n未校准前三概率的 Brier 分数 "+p.rawTop3Brier+
+                "\n对照凭据 "+p.seal+"\n"+p.receipt);
+    }
+    void comparison(FactorComparisonR24 group){
+        issue=group.pair;earlier=group.before;later=group.after;study=group;
+        summary=(issue.isEmpty()?"":"实验组 "+(1+Integer.parseInt(issue))+" · ")+
+                (group.why.isEmpty()?fact(group.decision):fact(group.why));
+        if(!group.why.isEmpty()){
+            for(String state:group.states)cards.add(new Card(state,group.why,true,""));
+            return;
+        }
+        add("开发验证 · 位置 "+group.position+"\n"+group.first+" 至 "+group.last+
+                "\n每段 30 期，柱顶显示命中数",
+                "同日历比较。开发样本不计入独立未来或正式盈亏。计时使用相同环境下各五轮评分。"+
+                "\n分组原件 "+group.proof);
+        chart=cards.size();
+        var a=group.control;var b=group.variant;
+        StringBuilder values=new StringBuilder();
+        for(int i=0;i<4;i++)values.append("第 ").append(i+1).append(" 段 · 对照 ").append(a.hits(i))
+                .append("/30 · 实验 ").append(b.hits(i)).append("/30\n");
+        add("分段命中对比",values.toString());
+        side(a);side(b);
+        if(!group.hint.isEmpty())add("下一次研究优先方向 · "+group.hint+
+                (group.application.isEmpty()?"\n尚无采用凭据":"\n已执行搜索，点击查看选择差异"),present(group.application));
+        for(int i=0;i<a.rows.size();i++){
+            String[] x=a.rows.get(i).split("\\|"),y=b.rows.get(i).split("\\|");
+            add(x[0]+" · 开出 "+x[2]+"\n对照 "+digits(x)+" · 实验 "+digits(y),
+                    "原始前三概率和（未校准）\n对照 "+pct(Double.valueOf(x[4]))+
+                            "\n实验 "+pct(Double.valueOf(y[4]))+"\n"+a.rows.get(i)+"\n"+b.rows.get(i));
+        }
+    }
+    private static String digits(String[] row){
+        int mask=Integer.parseInt(row[1]);
+        var b=new StringBuilder();for(int i=0;i<10;i++)if((mask&(1<<i))!=0)b.append(i+1).append(' ');
+        return b+("1".equals(row[3])?"中":"未中");
+    }
     static AssetDirectoryR24 load(SQLiteDatabase db,int page,String issue,CancellationSignal stop){
         var result=new AssetDirectoryR24(page);
         long revision=FormalCalendarR24.scalar(db,"PRAGMA data_version"),at=System.currentTimeMillis();
         if(page==POOL)result.arbitration(db,issue,at,stop);
+        else if(page==FACTORS)result.comparison(FactorComparisonR24.read(db,issue,at,stop));
         else if(page==SHADOW)result.ordering(ShadowEvidenceR24.read(db,stop),stop);
         else result.population(AssetAuditR24.read(db,at,stop),stop);
         stop.throwIfCanceled();

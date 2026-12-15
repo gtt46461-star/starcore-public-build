@@ -8297,6 +8297,22 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaExecutionR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FactorChartR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorComparisonR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorFrontierR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OpportunityPlanR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

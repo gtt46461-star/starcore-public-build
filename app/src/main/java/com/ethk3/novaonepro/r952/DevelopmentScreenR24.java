@@ -401,6 +401,7 @@ public final class DevelopmentScreenR24 {
     static boolean maintain(DbStore store,long deadline){
         if(System.nanoTime()+65_000_000L>=deadline)return false;
         SQLiteDatabase db=store.readable();
+        if(FactorFrontierR24.maintain(store,deadline))return true;
         if(pending(db))return Boolean.TRUE.equals(store.coordinatorForResearchR952().runAtomicWrite(
                 "R24_TRAIN_SCREEN",w->compare(w,System.currentTimeMillis()),false));
         long now=System.currentTimeMillis();

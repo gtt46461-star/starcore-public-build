@@ -49,7 +49,7 @@ public final class AssetDirectoryScreenR24AndroidTest {
             screen.onActivity(a->{
                 assertNotNull(find(root(a),"公式盈亏"));assertFalse(find(root(a),"上期").isEnabled());
                 assertFalse(find(root(a),"下期").isEnabled());
-                for(int i=0;i<=AssetDirectoryR24.SHADOW;i++)
+                for(int i=0;i<=AssetDirectoryR24.FACTORS;i++)
                     assertNotNull(find(root(a),AssetDirectoryR24.name(i)));
             });
             try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){

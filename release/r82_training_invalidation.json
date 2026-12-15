@@ -159,20 +159,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d62bd6f7bed35aa61440f8200528174c6fab4d17465ab1646f04342223932847",
+      "after_sha256": "c806836679427cf8e7586f96d214b454fa14868fa0e636112023c803937e02bc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AssetDirectoryActivityR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cc107129bdc0e2767558ef7de4b6075ead7be31984c2cd9ae102e70ce35d4b6e",
+      "after_sha256": "04e7561ab896efaf403ffec4d45e92b211701cdf0a5eb11643eef65e2137be2d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AssetDirectoryR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24"
     },
     {
@@ -915,11 +915,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7d275f28e5aff8d62dbaca30799074556b813b748d1b98a0d34432333a6a56aa",
+      "after_sha256": "462b586e9ff5cd5f21e783211bdf6ce60a90b4fba64578fcde6c65b367574cbd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FactorChartR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "30d2d2e53e62cf2d554cc0546264cb779fc6cba8be0ab27ce69c2c18f4ea82d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FairModelsR24.java",
-      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24"
     },
     {
@@ -3354,11 +3363,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ad5dba041e19e38ffabd605f3683d457bc918452d717f974701cc477fc01268",
+      "after_sha256": "28834a29cd7576035582101a4ce7a8ca237d9e304bdd931b73b8fe6d720268da",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentScreenR24.java",
-      "rationale": "REV24 W07 Bind reachable graph inputs to predeclared development calendars and route repeated actions across hypotheses",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24"
     },
     {
@@ -3381,11 +3390,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a5e02ab43051052a583a7cfd011f1d259ec78281a18e08e8dba4074408863b9b",
+      "after_sha256": "f33b156ee2a0e2c366fd8b9ce3dc1e30dc2936ac05af5d481902067269ff53b8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorComparisonR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "511f70670b689e0edc691ec6bdbc2f760c5055c4860a77b60cd8dbbb0e8c9154",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorFrontierR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d1135fb968f8a7d759bd51ccd3882661e31b8f136507bc5f34425931eb4fc7b5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorStudyR24.java",
-      "rationale": "REV24 W07 Admit unparented paired learners on clean imports and replay exact 541 boundaries without displacing existing cohorts or hiding damaged source inputs",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24"
     },
     {
@@ -3804,6 +3831,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f13c46e2939c003363b0003ead251a074e08139ca276710162b8aa64e1bf8f03",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OpportunityPlanR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "cb8f3512e2f639562a83e4e0b0283555cb84fe60205d0376b744b65c9b685c0d",
       "before_role": "",
       "before_sha256": "",
@@ -4038,11 +4074,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "182ab890a5a133c8d1f5648c189785a5e3b4fb5d609ef7dd7eb0908e6f60846c",
+      "after_sha256": "d5f2d906904b44fb924e1e5b463c73adbfd386a1ea3c5d9998739a3094349eb5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
-      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24"
     },
     {
@@ -10040,7 +10076,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "959910c60e8c19bcb0443e3505deb059c01ca94f8cf83253d59ce85d1d252282",
+  "current_controlled_roles_sha256": "b3a3141f8bd1d4f82902db96adc741abc45c6424edfd2eff7a66e6c14ac33af6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15412,11 +15448,35 @@
       "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FactorChartR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorComparisonR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorFrontierR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/OpportunityPlanR24.java",
+      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7109ff63d00ea5dc0d0a278710ad012749b57eccebb9e7ff74652c76f9310747",
+  "reviewed_input_provenance_sha256": "cdcc6ec299ff2e47e0d2f8d0270233ea2ad0d2374f9ebe4a52075da34618681d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -90,7 +90,17 @@ public final class SearchR24Host {
         }).get(1800,java.util.concurrent.TimeUnit.SECONDS);}
         finally{exec.shutdownNow();}
     }
+    // This isolated fixture drives individual production lanes. Restore the
+    // durable writer drain normally serviced by the outer scheduler instead
+    // of spinning on refused admissions, purging records or raising a limit.
+    static void serviceWriter(DbStore store){
+        if(com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.deferResearch()){
+            R344B05CheckpointNativeTest.drainWriter(store);
+            System.out.println("R24_CONTROL_WRITER_DRAINED");
+        }
+    }
     static String turn(DbStore store){
+        serviceWriter(store);
         long until=System.nanoTime()+8000000000L;
         return MolecularToolWorldR947.importSeedBatchCP4(store,until);
     }
@@ -101,6 +111,7 @@ public final class SearchR24Host {
                 +" ALL="+read(db,"SELECT group_concat(state||'/'||reason||'/'||n) FROM (SELECT state,reason,count(*) n FROM "+W+" GROUP BY state,reason)");
     }
     static void drainOne(DbStore store){
+        serviceWriter(store);
         ResearchWorkBudgetR927.Scope scope=ResearchWorkBudgetR927.enter(1800);
         try{ResearchTrainingHookRegistryR952.drainTrainingSlotCP11(store,System.nanoTime()+1800000000L);}
         catch(ResearchWorkBudgetR927.Yield pause){}
@@ -140,6 +151,7 @@ public final class SearchR24Host {
             assertTrue("Atom registry did not finish",imported);
             System.out.println("FRESH_CATALOG "+count(db,"research_atom_spec_v2"));
             assertEquals(0,count(db,"r952_candidate"));
+            serviceWriter(store);
             assertEquals(541,R344B05CheckpointNativeTest.saveHistory(store,syntheticMinimum()));
             assertEquals(541,count(db,"draws"));source=store.getLatestDrawIssue();
             factorTurn(store,false);
@@ -185,6 +197,31 @@ public final class SearchR24Host {
                 }
             }
             assertNull(store.getDrawByIssue(future));assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
+            // Drive the ordinary training wheel beyond the first frozen
+            // forecast to pay both timing obligations. The development
+            // frontier must be found again after a database reopen.
+            for(int i=0;i<180&&count(db,FactorFrontierR24.FINAL)==0;i++){
+                drainOne(store);
+                if(i%10==0)System.out.println("R24_DEV_FRONTIER "+i+" "+read(db,
+                        "SELECT group_concat(state||'/'||pass_no||'/'||next_index||'/'||reason) FROM "+DevelopmentScreenR24.CLOCK)
+                        +" gaps="+read(db,"SELECT group_concat(why) FROM "+FactorFrontierR24.WAIT));
+            }
+            assertEquals(1,count(db,FactorFrontierR24.FINAL));
+        }finally{store.close();}
+        store=R343TrainingNativeTest.open(app);
+        try{
+            SQLiteDatabase db=store.readable();
+            long now=System.currentTimeMillis();
+            var comparison=new FactorFrontierR24.Group(db,0,now,null);
+            comparison.verify(db,now);
+            assertEquals(2,count(db,FactorFrontierR24.POINT+" WHERE pair=0"));
+            for(var p:comparison.points){
+                assertEquals(120,p.audit.selected);
+                assertFalse(p.audit.canGrant);assertFalse(p.audit.independent);
+                System.out.println("R24_QF02_REOPEN "+p.arm+" "+p.audit.identity+" "+comparison.outcomes[p.side]
+                        +" count="+p.audit.selected+" hits="+p.audit.hits+" p95="+p.time.p95+" comparison="+comparison.comparison);
+            }
+            assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
         }finally{store.close();}
     }
     static void exercise(Application app)throws Exception{

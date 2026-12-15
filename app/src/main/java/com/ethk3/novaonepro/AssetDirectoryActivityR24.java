@@ -51,7 +51,7 @@ public final class AssetDirectoryActivityR24 extends Activity {
         super.onCreate(state);
         setTitle("资产全程核对");
         if(state!=null){
-            page=Math.max(0,Math.min(SHADOW,state.getInt("page",0)));
+            page=Math.max(0,Math.min(FACTORS,state.getInt("page",0)));
             target=state.getString("issue","");position=state.getInt("position",0);
         }
         LinearLayout root=new LinearLayout(this);
@@ -110,7 +110,13 @@ public final class AssetDirectoryActivityR24 extends Activity {
     }
     private void links(){
         navigator.removeAllViews();
-        navigator.setVisibility(page==POOL?View.VISIBLE:View.GONE);
+        navigator.setVisibility(page==POOL||page==FACTORS?View.VISIBLE:View.GONE);
+        if(page==FACTORS){
+            button(navigator,"上一组",false,()->show(FACTORS,view.earlier,0)).setEnabled(view!=null&&!view.earlier.isEmpty());
+            button(navigator,"下一组",false,()->show(FACTORS,view.later,0)).setEnabled(view!=null&&!view.later.isEmpty());
+            button(navigator,"最新一组",false,()->show(FACTORS,"",0));
+            for(int i=0;i<2;i++)if(!navigator.getChildAt(i).isEnabled())navigator.getChildAt(i).setAlpha(.4f);
+        }
         if(page!=POOL)return;
         button(navigator,"上期",false,()->show(POOL,view.earlier,0)).setEnabled(view!=null&&!view.earlier.isEmpty());
         button(navigator,"查期号",false,this::jump);
@@ -123,7 +129,7 @@ public final class AssetDirectoryActivityR24 extends Activity {
         view=null;page=section;target=issue;position=index;list.setAdapter(null);
         tabs.removeAllViews();links();
         final int turn=ticket;
-        for(int i=0;i<=SHADOW;i++){
+        for(int i=0;i<=FACTORS;i++){
             int key=i;
             Button b=button(tabs,name(i),page==key,()->show(key,"",0));
             if(i==page)scroller.post(()->{
@@ -154,7 +160,11 @@ public final class AssetDirectoryActivityR24 extends Activity {
                             public int getCount(){return result.cards.size();}
                             public Card getItem(int i){return result.cards.get(i);}
                             public long getItemId(int i){return i;}
+                            public int getViewTypeCount(){return 2;}
+                            public int getItemViewType(int i){return i==result.chart?1:0;}
                             public View getView(int pos,View old,ViewGroup parent){
+                                if(pos==result.chart)return old instanceof FactorChartR24?old:new FactorChartR24(
+                                        AssetDirectoryActivityR24.this,result.study.control,result.study.variant);
                                 TextView cell=old instanceof TextView?(TextView)old:label(15,INK);
                                 var v=getItem(pos);
                                 cell.setText(v.title);cell.setTextColor(v.warning?ROSE:INK);

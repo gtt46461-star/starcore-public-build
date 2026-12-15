@@ -14,9 +14,10 @@ import static com.ethk3.novaonepro.r952.RuleDirectorR24.*;
  * observing either fit. No optimized parameters, credit or rank are shared. */
 public final class FactorStudyR24 {
     private FactorStudyR24(){}
-    public static final String STEP="R24_FACTOR_STUDY_1";
+    public static final String STEP="R24_FACTOR_STUDY_2";
     static final String TABLE="r24_factor_arm";
     public static void install(SQLiteDatabase db){
+        FactorFrontierR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(pair INTEGER NOT NULL,side INTEGER NOT NULL,arm TEXT NOT NULL,"
                 +"position INTEGER NOT NULL,digit INTEGER NOT NULL,source TEXT NOT NULL,ast TEXT NOT NULL,ast_hash TEXT NOT NULL,"
                 +"candidate TEXT NOT NULL UNIQUE,evidence TEXT NOT NULL,proof TEXT NOT NULL,action_id TEXT NOT NULL UNIQUE,"
@@ -46,6 +47,7 @@ public final class FactorStudyR24 {
     static boolean installed(SQLiteDatabase db){return FeatureProofR24.exists(db,TABLE);}
     static void report(SQLiteDatabase db,Map<String,Object> out){
         if(!installed(db))return;
+        FactorFrontierR24.report(db,out);
         out.put("pairedFactorResearch",TrainingEvidenceR24.rows(db,
                 "SELECT a.pair,a.side,a.position,a.digit,a.arm,a.source,a.proof,a.ast_hash,a.candidate,a.action_id,"
                 +"a.generation,a.state,a.reason,a.due,a.task,a.protocol,a.input,a.calendar,t.artifact,t.actions,t.scores,"
@@ -163,6 +165,7 @@ public final class FactorStudyR24 {
                 wa.record(tx,"FACTOR:A");wb.record(tx,"FACTOR:B");
                 if(!wa.reason.isEmpty()||!wb.reason.isEmpty())return "FACTOR_WAIT:"+(!wa.reason.isEmpty()?wa:wb).proposalWait();
                 long at=now();a.insert(tx,at);b.insert(tx,at);
+                FactorFrontierR24.freeze(tx,a,b,at);
                 return "FACTOR_PROPOSED:"+pair;
             });
         }
