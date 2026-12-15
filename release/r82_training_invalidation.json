@@ -582,11 +582,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d49c8c7e7068feacd9bfa3015ec5b67038afe7e4b403324aadb1635f0f92dc23",
+      "after_sha256": "5aec090ba364ecaa26b1415a1733543c4f613d711d13dd70c877fd5040296dee",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W10 Keep growth meter DDL off the active fetch pool and authenticate the receipt",
       "reviewer": "Codex REV24"
     },
     {
@@ -609,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "680a392d7f848a83ac2cc370031d00e68792be7d9874817fd0185ca85d541e17",
+      "after_sha256": "965d0e7c82a0d9c683cb13f2268f6c46f6d4805c32f9de725a490ffb90e03898",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Keep retention migration off the live reader pool with ticketed atomic commits",
+      "rationale": "REV24 W10 Keep growth meter DDL off the active fetch pool and authenticate the receipt",
       "reviewer": "Codex REV24"
     },
     {
@@ -2355,12 +2355,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "139a6b4e2be3cf6faf23f8d02e2ed2402e220343adc14a8e9c5935a57183e6ff",
+      "after_sha256": "526aee3458e672bbd7e962300147b1bddaee7e57530f73448071a408a5a2b6da",
       "before_role": "NUMERIC",
       "before_sha256": "2295bd5dbb47ca20313393710a7fc9b42fdb41b9c2b307cc6ccba93c7482eea8",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
-      "rationale": "Verify and install the declared counter pair in the same transaction as affected domain seals.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W01 Isolate growth trigger installation from live fetch connections and verify the transactional meter receipt",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -15611,7 +15611,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f012d9c79bf6d5a8f0636ecc165896bf4a6655b5a6494c273fc1624aabe03783",
+  "reviewed_input_provenance_sha256": "ed89b59ba50644da2a970426564df02616f3086e99906aeac1a45306fb96f887",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
