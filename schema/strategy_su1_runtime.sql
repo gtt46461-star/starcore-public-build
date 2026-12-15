@@ -403,3 +403,21 @@ CREATE TRIGGER IF NOT EXISTS su1_audit_cancelled_no_delete BEFORE DELETE ON su1_
 BEGIN SELECT RAISE(ABORT,'SU1_EVIDENCE_DELETE_DISABLED_V1'); END;
 CREATE TRIGGER IF NOT EXISTS su1_audit_cancelled_retention AFTER INSERT ON su1_campaign_audit_cancelled
 BEGIN UPDATE su1_retention_clock SET generation=generation+1 WHERE singleton=1; END;
+
+CREATE TABLE IF NOT EXISTS su1_preflight_r24 (
+ target_issue INTEGER PRIMARY KEY NOT NULL,
+ prediction_id TEXT NOT NULL UNIQUE REFERENCES su1_prediction(prediction_id),
+ certificate_id TEXT NOT NULL REFERENCES su1_certificate(certificate_id),
+ bundle_hash TEXT NOT NULL CHECK(length(bundle_hash)=64),
+ roster_hash TEXT NOT NULL CHECK(length(roster_hash)=64),
+ seal TEXT NOT NULL CHECK(length(seal)=64),
+ frozen_at INTEGER NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS su1_preflight_insert_r24 BEFORE INSERT ON su1_preflight_r24
+WHEN EXISTS(SELECT 1 FROM su1_preflight_r24 WHERE target_issue=NEW.target_issue OR prediction_id=NEW.prediction_id)
+BEGIN SELECT RAISE(ABORT,'SU1_PREFLIGHT_ALREADY_FROZEN'); END;
+CREATE TRIGGER IF NOT EXISTS su1_preflight_update_r24 BEFORE UPDATE ON su1_preflight_r24
+BEGIN SELECT RAISE(ABORT,'SU1_PREFLIGHT_IMMUTABLE'); END;
+CREATE TRIGGER IF NOT EXISTS su1_preflight_delete_r24 BEFORE DELETE ON su1_preflight_r24
+BEGIN SELECT RAISE(ABORT,'SU1_PREFLIGHT_IMMUTABLE'); END;
+CREATE INDEX IF NOT EXISTS su1_preflight_queue_r24 ON su1_eval_cohort(strategy_id,first_issue,evidence_role,cohort_id);
