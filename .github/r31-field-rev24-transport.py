@@ -101,8 +101,67 @@ def test_case(idx, out, summary, appdigest):
         copy_database(sandbox,out)
         summary.update(dbCopies={p.name:sha256(p.read_bytes()).hexdigest() for p in out.glob('*.db*')})
 
+
+def offline_writer(out, summary, appdigest):
+    serial=adb('get-serialno').decode().strip()
+    require(re.fullmatch(r'emulator-\d+',serial), 'VIRTUAL_DEVICE')
+    sys.path.insert(0,str(SOURCE/'tools/r344'))
+    from b01_report_cases import verify_native_log
+    from b03_scheduler_cases import case_readback
+    from b04_realtime_cases import NATIVE,read_native
+    require(check_shell('settings','get','global','airplane_mode_on')=='1', 'OFFLINE_ONLY')
+    cases=["fetch-fences","fetch-writer","writer-window","source-invalid","business-scope","rank-after-reveal","rank-deadline","rank-source-hash","current","backlog","ready","rank-certified","rank-base"]
+    identity=dict(sourceCommit=os.environ['SOURCE'],sourceTree=os.environ['TREE'],apkSha256=appdigest,
+             run=os.environ['GITHUB_RUN_ID'],scope='W10_ISOLATED_OFFLINE_AVD_RECHECK')
+    summary.update(offline={},failed=[])
+    for case in cases:
+        scope='R344-reopen-'+secrets.token_hex(10)
+        method=NATIVE[case]
+        test=method.split('#')[-1]
+        value=base64.urlsafe_b64encode(json.dumps(dict(identity,case=case)).encode()).decode()
+        cmd=['adb','-s',serial,'shell','am','instrument','-r','-w','-e','class',PREFIX+method,
+             '-e','r30Sandbox',scope,'-e','field173Context',value,PKG+'.test/'+RUNNER]
+        entry=dict(method=method,ok=False)
+        summary['offline'][case]=entry
+        started=time.monotonic_ns()
+        try:
+            adb('shell','am','force-stop',PKG)
+            require(check_shell('settings','get','global','airplane_mode_on')=='1','OFFLINE_LOST')
+            try:
+                p=subprocess.run(cmd,capture_output=True,timeout=430)
+                raw=p.stdout+p.stderr
+                rc=p.returncode
+            except subprocess.TimeoutExpired as e:
+                raw=(e.stdout or b'')+(e.stderr or b'')
+                rc=-999
+            (out/(case+'.log')).write_bytes(raw)
+            entry.update(elapsedMs=(time.monotonic_ns()-started)//1_000_000,adbExit=rc,raw=sha256(raw).hexdigest())
+            codes=re.findall(rb'^INSTRUMENTATION_STATUS_CODE: (-?\d+)',raw,re.M)
+            require(rc==0 and [c for c in codes if c!=b'2']==[b'1',b'0'] and
+                    len(re.findall(rb'^INSTRUMENTATION_STATUS: test='+test.encode()+rb'\s*$',raw,re.M))==2 and
+                    re.findall(rb'^INSTRUMENTATION_CODE: (-?\d+)',raw,re.M)==[b'-1'],'INSTRUMENTATION_STATUS')
+            result=read_native(raw,case,identity,verify_native_log,case_readback)
+            if case=='fetch-fences':
+                r=result['readback']
+                require(r['staleStatusProjectionRejected'] and r['confirmedHeadHintSurvivedOldGeneration'],'STALE')
+            entry['ok']=True
+        except Exception as exc:
+            entry['failureType']=type(exc).__name__
+        finally:
+            if case=='fetch-fences':
+                try:
+                    copy_database('no_backup/r30-instrumentation/'+scope+'/'+PKG+'/',out)
+                    summary.update(dbCopies={p.name:sha256(p.read_bytes()).hexdigest() for p in out.glob('*.db*')})
+                except Exception as exc:
+                    entry.update(ok=False,dbFailureType=type(exc).__name__)
+            if not entry['ok']:
+                summary['failed'].append(case)
+                (out/(case+'.system.txt')).write_bytes(adb('logcat','-d','-v','threadtime','-t','1200'))
+            print(case,'PASS' if entry['ok'] else 'FAILED',flush=True)
+    require(not summary['failed'] and len(summary['offline'])==len(cases),'OFFLINE_CASES')
+
 def run(idx):
-    require(idx in (0,1), 'TRANSPORT_INDEX')
+    require(idx in (0,1,2), 'TRANSPORT_INDEX')
     base = Path(os.environ['RUNNER_TEMP'])/'bundle'
     out = Path('private')
     out.mkdir()
@@ -117,7 +176,7 @@ def run(idx):
             and identity['source_dirty'] is False and identity['inspectionOnly']['publishable'] is False, 'APK_SOURCE')
     require(check_shell('getprop','ro.boot.qemu')=='1' and check_shell('getprop','ro.build.version.sdk')=='34', 'REQUIRES_34_AVD')
     require(PKG not in check_shell('pm','list','packages'), 'FRESH_AVD_REQUIRED')
-    if idx==1:
+    if idx in (1,2):
         for target in ('wifi','data'):
             adb('shell','svc',target,'disable')
         adb('shell','cmd','connectivity','airplane-mode','enable')
@@ -133,7 +192,8 @@ def run(idx):
                    case=idx,independentFuture=False,releaseAccepted=False,realDevice=False)
     summary['ok']=False
     try:
-        test_case(idx,out,summary,appdigest)
+        if idx==2: offline_writer(out,summary,appdigest)
+        else: test_case(idx,out,summary,appdigest)
         require(installed(PKG,apk)==appdigest and installed(PKG+'.test',test)==testdigest, 'APK_CHANGED')
         summary['ok']=True
     finally:
