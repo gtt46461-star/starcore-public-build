@@ -94,6 +94,26 @@ public final class DeploymentR24AndroidTest {
             }
         }
     }
+    @Test public void onlyAnOpenSeenBeforeConsentCanAnchorTheFirstUncompressedMinute()throws Exception{
+        for(boolean before:new boolean[]{false,true})try(var db=SQLiteDatabase.create(null)){
+            ledger(db);CohortFinalR24AndroidTest.directoryFixture(db,0,T);
+            anchor(db,EDGE,T); // last compressed training row
+            if(before)enable(db,T+1);
+            anchor(db,"202612101439",T+40); // first ordinary decision base
+            if(!before)enable(db,T+42);
+            anchor(db,"202612101440",T+40+MIN);
+            try{
+                var schedule=readAt(db,T+45+MIN);
+                assertFalse("training calendar authorized the real minute",before);
+                assertEquals(TargetIssueResolver.sequenceOrdinalSU1("202612101440"),schedule.first);
+                assertEquals(1,schedule.periods);
+                assertNull(schedule.active(schedule.first-1));
+                assertNotNull(schedule.active(schedule.first));
+            }catch(IllegalArgumentException e){
+                assertTrue(before);assertEquals("SOURCE_CLOCK_DRIFT",e.getMessage());
+            }
+        }
+    }
     @Test public void lateReceiptsDoNotMoveEitherSideOfTheRegisteredMinute()throws Exception{
         try(var db=SQLiteDatabase.create(null)){
             ledger(db);CohortFinalR24AndroidTest.directoryFixture(db,0,T);
