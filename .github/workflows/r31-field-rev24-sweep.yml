@@ -10,8 +10,8 @@ concurrency:
   group: r344-rev24-w10-inspection-checks
   cancel-in-progress: false
 env:
-  SOURCE: 3315cb986cfc16dd32bd5ccbd0b34fcacf3e0b2f
-  TREE: 679dd4bce8a61b0485944fbc759f220748e57dd2
+  SOURCE: 8de1c76e224db6c58f98a38fad2837c292a42d0e
+  TREE: 9d02724f846a64dcc6d19643a285a62584b0734b
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 3315cb986cfc16dd32bd5ccbd0b34fcacf3e0b2f
+          ref: 8de1c76e224db6c58f98a38fad2837c292a42d0e
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
