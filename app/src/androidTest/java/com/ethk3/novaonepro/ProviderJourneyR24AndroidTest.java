@@ -133,7 +133,7 @@ public final class ProviderJourneyR24AndroidTest {
             }while(SystemClock.elapsedRealtime()<until);
             assertTrue("SCHEMA_OWNER_NOT_READY",db.coordinatorR36().isLegacyRuntimeSchemaReady());
             if("true".equals(args.getString("r24MatrixExercise","false"))){
-                com.ethk3.novaonepro.strategyv2.ReportMatrixExerciseR24.beforeExport(app,db);
+                com.ethk3.novaonepro.strategyv2.ReportMatrixExerciseR24.beforeExport(app,db,until);
                 Log.i(TAG,"ISOLATED_MATRICES_R24 SOURCE_ROWS=1200 PUBLISHED=2 RETRIED=2");
             }
             inst.runOnMainSync(()->app.startActivity(new Intent(app,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));

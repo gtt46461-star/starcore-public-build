@@ -35,7 +35,7 @@ public final class ReportMatrixExerciseR24 {
         return data;
     }
 
-    public static void beforeExport(Context app,DbStore store)throws Exception{
+    public static void beforeExport(Context app,DbStore store,long migrationDeadline)throws Exception{
         assertEquals("com.starcore.research.r13.inspection",app.getPackageName());
         assertEquals(1,Settings.Global.getInt(app.getContentResolver(),Settings.Global.AIRPLANE_MODE_ON,0));
         DatabaseCoordinator.WriteContext migration=DatabaseCoordinator.WriteContext.of(
@@ -59,14 +59,48 @@ public final class ReportMatrixExerciseR24 {
                 long now=System.currentTimeMillis();
                 // A duplicate retry must not count a second observation.
                 for(int attempt=0;attempt<2;attempt++){
-                    ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
-                    MatrixTensorR30R1.append(batch,t,now);
-                    store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("R930_MATRIX_SNAPSHOT_PUT",db->{
-                        ResearchWriteQueueR27.execute(db,batch,"R24_ISOLATED_MATRIX_DELIVERY");
-                        return 1;
-                    });
+                    writeSnapshot(store,t,now,migrationDeadline);
                     read(store.readable(),t);
                 }
+            }
+        }
+    }
+
+    private static final String PUT="R930_MATRIX_SNAPSHOT_PUT";
+
+    static boolean backlog(DatabaseCoordinator.WriteRejectedR31 rejected,long elapsed,long deadline){
+        Throwable cause=rejected.getCause();
+        return elapsed>=0&&elapsed<deadline&&PUT.equals(rejected.operation)
+                &&"RESOURCE_QUEUE".equals(rejected.category)&&"ADMISSION".equals(rejected.phase)
+                &&rejected.commitOutcome==DatabaseCoordinator.CommitOutcome.ROLLED_BACK
+                &&cause instanceof IllegalStateException
+                &&"R31_WRITER_HOLD_FAULT_BACKLOG_PENDING_DURABLE_DRAIN".equals(cause.getMessage());
+    }
+
+    // The provider test has no normal fetch loop. Give the existing durable fault drainer its
+    // turn, with the same writer, priorities and migration deadline. Never replay a work body
+    // that might have committed. The two intentional duplicate writes above are checked separately.
+    private static void writeSnapshot(DbStore store,MatrixTensorR30R1.Tensor tensor,long now,long deadline)
+            throws InterruptedException{
+        int deferred=0;
+        for(;;){
+            if(android.os.SystemClock.elapsedRealtime()>=deadline)
+                throw new AssertionError("R24_MATRIX_ADMISSION_DEADLINE "+tensor.kind+" "+deferred);
+            ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
+            MatrixTensorR30R1.append(batch,tensor,now);
+            try{
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(PUT,db->{
+                    ResearchWriteQueueR27.execute(db,batch,"R24_ISOLATED_MATRIX_DELIVERY");
+                    return 1;
+                });
+                return;
+            }catch(DatabaseCoordinator.WriteRejectedR31 rejected){
+                if(!backlog(rejected,android.os.SystemClock.elapsedRealtime(),deadline))throw rejected;
+                android.util.Log.i("R24MatrixAdmission",tensor.kind+" durable drain "+(++deferred));
+                WriterHoldFaultsR31.drainControlSliceR32(store);
+                long remaining=deadline-android.os.SystemClock.elapsedRealtime();
+                if(remaining<=0)throw rejected;
+                Thread.sleep(Math.min(500L,remaining));
             }
         }
     }
