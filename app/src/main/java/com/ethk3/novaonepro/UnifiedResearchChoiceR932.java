@@ -73,9 +73,12 @@ public final class UnifiedResearchChoiceR932 {
                             }
                             for(String[] rejected:prepared.rejections)db.execSQL("INSERT OR IGNORE INTO r974_prediction_rejection VALUES(?,?,?,?,?)",
                                     new Object[]{target,rejected[0],rejected[1],rejected[2],System.currentTimeMillis()});
+                            long frozenAt=System.currentTimeMillis();
                             db.execSQL("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?)",
                                     new Object[]{target,bundle,prepared.consumer,prepared.candidate,prepared.certificate,
-                                            prepared.rosterHash,System.currentTimeMillis()});
+                                            prepared.rosterHash,frozenAt});
+                            FormalCalendarR24.deploy(db,target,bundle,prepared.consumer,prepared.candidate,
+                                    prepared.certificate,prepared.rosterHash,frozenAt);
                             return Boolean.TRUE;
                         }
                     },Boolean.FALSE);

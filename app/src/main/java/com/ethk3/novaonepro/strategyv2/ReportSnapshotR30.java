@@ -168,6 +168,8 @@ public final class ReportSnapshotR30 {
             lifecycle.put("legacyLearnerLineageR24",lifecycleReadR31(()->com.ethk3.novaonepro.r952.ArtifactLineageR24.read(db),lifecyclePinnedRead));
             lifecycle.put("replayKnowledgeR31",lifecycleReadR31(()->ReplayKnowledgeStoreR31.report(db),lifecyclePinnedRead));
             lifecycle.put("startupCheckpointR31",lifecycleReadR31(()->StartupCheckpointIdentityR31.report(db),lifecyclePinnedRead));
+            data.put(com.ethk3.novaonepro.FormalCalendarR24.KEY,
+                    com.ethk3.novaonepro.FormalCalendarR24.capture(db,facts.get("factsReadAt"),cancellation));
             data.put("researchHeadAuthorityR24",lifecycleReadR31(()->ResearchHeadR24.capture(db),lifecyclePinnedRead));
             data.put("chartReadbackR24",com.ethk3.novaonepro.ChartReadbackR24.capture(db,cancellation,
                     own||immutableCounts!=null,data.get("researchHeadAuthorityR24"),

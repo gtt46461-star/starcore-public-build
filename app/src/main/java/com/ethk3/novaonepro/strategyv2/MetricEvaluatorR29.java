@@ -130,6 +130,22 @@ public final class MetricEvaluatorR29 {
     static Number number(Object x){return x instanceof Number&&Double.isFinite(((Number)x).doubleValue())?(Number)x:null;}
     static long count(Object x){Number n=number(x);return n==null?-1:n.longValue();}
     static List<?> rows(ReportR27.R30Input in,String key){Object x=in.data.get(key);return x instanceof List?(List<?>)x:java.util.Collections.emptyList();}
+    static void formalFrequencyR24(Map<String,Object> formal,Map<String,Object> r){
+        r.put("role","FORMAL_DEPLOYMENT_ONLY");
+        r.put("qualityDecision","INSUFFICIENT");
+        if(!com.ethk3.novaonepro.FormalCalendarR24.consistent(formal)){
+            boolean none="NOT_DEPLOYED".equals(formal.get("state"));
+            r.put("status",none?"NOT_DEPLOYED":"MEASURED".equals(formal.get("state"))?"DATA_CONFLICT":"INSUFFICIENT");
+            r.put("missingReason",none?"尚无正式部署起点，覆盖率无样本":"正式窗口原件不足或冲突，不能缩短分母："+formal.get("state"));
+            return;
+        }
+        boolean floor=Boolean.TRUE.equals(formal.get("observationFloorMet"));
+        observed(r,formal.get("coverage"),formal.get("uniqueFrozen"),formal.get("periods"),
+                ((Number)formal.get("periods")).longValue(),String.valueOf(formal.get("population")),
+                floor?"OBSERVED":"FAIL","正式冻结按应到期去重，最低观察线 15%，目标 30%。不得按频率强制出手");
+        r.put("qualityDecision",formal.get("qualityDecision"));
+        r.put("targetMet",formal.get("targetMet"));
+    }
     static void observed(Map<String,Object> r,Object value,Object numerator,Object denominator,long samples,String population,String status,String reason){
         r.put("value",value);r.put("numerator",numerator);r.put("denominator",denominator);r.put("sampleCount",samples<0?null:samples);r.put("population",population);r.put("status",status);r.put("missingReason",reason);
     }
@@ -188,7 +204,17 @@ public final class MetricEvaluatorR29 {
                 if(hits!=null&&acts!=null&&acts.longValue()>0)observed(r,hits.doubleValue()/acts.doubleValue(),hits,acts,acts.longValue(),"ACTIVE_EXPERIMENT_FUTURE_ACT_ROWS_NOT_INDEPENDENT_ISSUES","DESCRIPTIVE_ONLY","多策略重叠期不能合并为独立样本或证明自然质量；按每个预登记策略原件验证Q01");break;
             }
             case "Q02": {
-                source(in,r,"realRows","activeCertificates");if(count(in.facts.get("realRows"))==0&&count(in.facts.get("activeCertificates"))==0){r.put("status","NOT_DEPLOYED");r.put("missingReason","当前没有原REAL行且没有有效ACTIVE证书；FUTURE_ACT_RATE与正式REAL频率分列");}break;
+                var formal=map(in.data.get(com.ethk3.novaonepro.FormalCalendarR24.KEY));
+                if(formal.isEmpty()){
+                    source(in,r,"realRows","activeCertificates");
+                    if(count(in.facts.get("realRows"))==0&&count(in.facts.get("activeCertificates"))==0){
+                        r.put("status","NOT_DEPLOYED");r.put("missingReason","没有正式部署及可复核日历，未来影子频率另列");
+                    }
+                }else{
+                    source(in,r,com.ethk3.novaonepro.FormalCalendarR24.KEY);
+                    formalFrequencyR24(formal,r);
+                }
+                break;
             }
             case "Q03":source(in,r,"qualification","certificates");break;
             case "Q04":source(in,r,"qualification");r.put("missingReason","需事前固定块规则及逐策略同角色日历块；不从本次展示子集事后挑好窗口");break;
