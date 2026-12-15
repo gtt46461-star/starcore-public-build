@@ -27,7 +27,7 @@ public final class MainlineAdapterSU2 {
         if (!member.startsWith("SU2:") && !incumbent) return null;
         String genome = member.substring(member.indexOf(':') + 1);
         CertificateSU2.Authority a = CertificateSU2.read(store.readable(), genome, System.currentTimeMillis());
-        if (a == null) return null;
+        if (a == null || a.windowEnd>seq) return null;
         Su2OriginalR24.Fact fact=Su2OriginalR24.read(store.readable(),genome,seq);
         if(fact==null||!fact.live(System.currentTimeMillis(),EventFrameBuilderSU1.generation(store.readable()))
                 ||incumbent!=Su2OriginalR24.INCUMBENT.equals(fact.prediction.lane))return null;

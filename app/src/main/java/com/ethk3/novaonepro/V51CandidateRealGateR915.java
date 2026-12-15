@@ -44,12 +44,8 @@ public final class V51CandidateRealGateR915 {
                 || compiled.policy.lane != V51Enums.Lane.CONTROLLED_PROBE
                 || !compiled.policy.realEligible)
             return fail("POLICY", "CONTROLLED_PROBE_REAL_ELIGIBLE_REQUIRED");
-        if (compiled.checksum.length() != 64
-                || compiled.featureHash.length() == 0
-                || compiled.stateHash.length() == 0
-                || compiled.expertHash.length() == 0
-                || compiled.probabilityHash.length() == 0
-                || compiled.actionHash.length() == 0)
+        if(store==null)return fail("INPUT","ORIGINAL_STORE_REQUIRED");
+        if (!compiled.completeR24()||compiled.selected.lane!=V51Enums.Lane.CONTROLLED_PROBE)
             return fail("COMPILED_HASH", "COMPILED_CHAIN_INCOMPLETE");
         if(compiled.certifiedPrediction!=null)return CertifiedPredictionR974.evaluate(store,compiled.selected,compiled.certifiedPrediction);
         return evaluate(store, compiled.selected, compiled.stability);
@@ -59,12 +55,20 @@ public final class V51CandidateRealGateR915 {
             DbStore store,
             V51CompiledActionContract compiled,
             V51Models.AuthorizedDecision authorized) {
-        if (authorized == null
-                || authorized.action != V51Enums.DecisionAction.BET
-                || authorized.rejectCode != V51Enums.RejectCode.NONE
-                || authorized.selected != (compiled == null ? null : compiled.selected)) return false;
-        Evaluation gate = evaluate(store, compiled);
-        return gate.eligible && V51AuthorizationCore.verify(authorized, compiled);
+        if(store==null||!verifyAuthorizedEnvelopeR24(compiled,authorized))return false;
+        return evaluate(store,compiled).eligible;
+    }
+
+    /** For the immutable envelope inside a transaction. This cannot grant authority.
+     * The only writer also verifies the live issuer, choice and consent in beforeInsert. */
+    static boolean verifyAuthorizedEnvelopeR24(V51CompiledActionContract compiled,V51Models.AuthorizedDecision authorized){
+        return authorized!=null&&compiled!=null&&compiled.completeR24()
+                &&authorized.action==V51Enums.DecisionAction.BET&&authorized.rejectCode==V51Enums.RejectCode.NONE
+                &&authorized.selected==compiled.selected&&compiled.policy.realEligible
+                &&compiled.policy.lane==V51Enums.Lane.CONTROLLED_PROBE
+                &&compiled.selected.lane==V51Enums.Lane.CONTROLLED_PROBE&&releaseBoundary()
+                &&compiled.certifiedPrediction!=null&&compiled.certifiedPrediction.matches(compiled.selected)
+                &&V51AuthorizationCore.verify(authorized,compiled);
     }
 
     public static boolean releaseBoundary() {

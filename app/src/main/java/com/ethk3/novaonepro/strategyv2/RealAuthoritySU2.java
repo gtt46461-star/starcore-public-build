@@ -25,6 +25,7 @@ public final class RealAuthoritySU2 {
         CertificateSU2.Authority a = CertificateSU2.read(store.readable(), genome, now);
         if (a == null || !a.certificate.equals(certificate)) return false;
         long seq = TargetIssueResolver.sequenceOrdinalSU1(target);
+        if(a.windowEnd>seq)return false;
         String chosen = ModelStoreSU2.currentChoice(store.readable(), seq);
         if (!("SU2:" + genome).equals(chosen) && !("XI_INCUMBENT:" + genome).equals(chosen)) return false;
         var fact=Su2OriginalR24.read(store.readable(),genome,seq);

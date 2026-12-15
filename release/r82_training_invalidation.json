@@ -321,20 +321,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f63d1f383936b9f215a97c8ec335b1800246609d2d31798f02300d81adef422d",
+      "after_sha256": "7e85b1241d59ae71ffc49962d4c96f4c764aaa7909369325eed78379fa65ef4b",
       "before_role": "NUMERIC",
       "before_sha256": "cfceaf1ae257d90de6668a3855c7f95ac9b373e7935438aeca8c36116e6d8a19",
       "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalObservationWriterR36.java",
-      "rationale": "Verify base, authorized identity and the actual frozen bit during duplicate canonical receipt replay.",
-      "reviewer": "R34.1 B04 implementation review"
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1af6f9d037b747ae4a8c214381e18530ca64560d34bb921deded4973fba2818f",
+      "after_sha256": "eafb737a2f0ea736c297d05969ed43ed636bdc38f760b7d135993f8d0ffe2756",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertificateOriginR24.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -348,11 +348,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7253ca6c15ae6889df71f2f82e1bdd44c23b66a42cdccc1cfef6be9182d486a0",
+      "after_sha256": "7679afdb6717c639393064c77241a8f9f5d31056b4837648ea3baf88ed6395c8",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -600,29 +600,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "77a0a1eea27cdee7d60475519256999f00bfdde89f71eacc5f26066909466bee",
+      "after_sha256": "6869adeea4155c91032e0733265cd4dac50c7c8e5e24092b6083b96a09f38187",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "87f92d9ebc09ce3e6c904dce924eb5ddd15f36577cd2d220a55d0781faf6ae9b",
+      "after_sha256": "40ff1e350bab021b102802a5be5610546ce49b713a0c84396d873be8265e4ada",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionExplanationR30.java",
-      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6becc35060384bfade3ebcb8e1f9e724c3d00f898dd948773ec48983e01f9c1b",
+      "after_sha256": "4d8d3de8455b3da1acd118801032b9428dc4f0574d5f64fc736950ebbc9f43d4",
       "before_role": "NUMERIC",
       "before_sha256": "6b23e180c28a5bcc2a55ce9a8ed5623ad2ce42a669d43da7b20ac79c3b6ba0d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -780,11 +780,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ef593aa85b412fce58047dd310b05e677490db4d8dddc75c7208871a096fb09",
+      "after_sha256": "238fbddc7de25b28879cd1a4f61005cd8168703daf9463b50b7afdc82d94369f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExactOriginR24.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -987,11 +987,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c54d48b18a13e3e2467146834aae782b443ab8a32a072f6254d62520c1aa8a96",
+      "after_sha256": "42cd82c8e3c21f502c599d1882886d840b817ca6f4f6ce5e0ed07d8eeb54e6ab",
       "before_role": "NUMERIC",
       "before_sha256": "f2d1d58bde726143f6444e62c880d4a4ce9262806891e696610623cea09aabfd",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenConsumerRecipeR932.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -1473,6 +1473,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "961ed291abac3663ff881e4234435fd279108be3bf4aeeacb1db06198bd5000a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginalRankR24.java",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e6d3abe57c3faf29330381efcaaa5f0b1faab9a1b5e4b14c0b80886ed5f370f6",
       "before_role": "",
       "before_sha256": "",
@@ -1506,6 +1515,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/PostCanonicalObservationR33.java",
       "rationale": "R335 B02 精确源码复核：PostCanonicalObservationR33.java。该完整后态为固定施工批次已审源代码；用于原登记能力的真实生产/消费与失败恢复接线，前后完整文件及方法差异列在该批源码卡，不把类型编译或宿主样本升级为自然资格。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4d8b5294f5e810d884600d563d4c2686234e71473712f6ccd9b4488e9522ec76",
+      "before_role": "NUMERIC",
+      "before_sha256": "60566f4aa485aa332dd7d4b0acb1310487e7331f1d0c30b01f4c842108bc519c",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PredictionOutputContractR815.java",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2895,11 +2913,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3aa477927f7abbd1f2e5899a5278124c2d4aeaee0e1e984daa0786c66bca46f6",
+      "after_sha256": "9cc34145ee3bdc6700cbd5b4f3532df067819835af01b35fefe8165bf302ca65",
       "before_role": "NUMERIC",
       "before_sha256": "568fb8c29f04b0ddd4735455667cd29708a187c205cdce918662ecdcbcf58c96",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java",
-      "rationale": "REV24 W06 Bind isolated R926 projection to verified release input and forbid inspection authority",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -2913,12 +2931,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "98ce82691fba5c65df95372c49dc1855e66410501837f1e591f0f8c75629995a",
+      "after_sha256": "12b266af3adafd9973d6f147e65c4e5617a4f279a1959b037bb96f778c823cce",
       "before_role": "NUMERIC",
       "before_sha256": "537fdd1ab00187c8241453efb94141557a4f5d5e1b571bbeb5a576c7430a665a",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51CompiledActionContract.java",
-      "rationale": "R335 B02 精确源码复核：V51CompiledActionContract.java。C04完整prepared结果恢复构造与冻结DTO精确字段序列化；保留正常canonical事务快路、精确读回、失败重试与原K3数值契约，拒绝不完整字段和未知状态。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c4cfaa134a12da261f5c322f9719785e9ca978d505f5ba0a20f98aad86065c1e",
+      "before_role": "NUMERIC",
+      "before_sha256": "63341a9d65087cff33d441a7ced63232c5f6b7d5680113d6fed3afe522f7cce4",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51DecisionGateCore.java",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2967,11 +2994,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9a05f6723186db3a6e21c3d3968142b67e9a306f21fd3dcd106cf84d92ba1415",
+      "after_sha256": "e24c2f4de179b7a2e37930662b086a4bfacfd8f6bacb60d3a2bf4d4c3bbbe08a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java",
-      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -3003,11 +3030,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aada49587cd709b96ac859a82e267c4f432281bd18d7582cc5e12ac95ebceb72",
+      "after_sha256": "0eb48f80ae9d489bb8d4332d4bce96485d23098a8b8b701fd49ddb61b58b9ef6",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -4677,11 +4704,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f5849bb14469f79fb267c8a8b5a3476ca8ba800d334d79c471c89145d665930",
+      "after_sha256": "2779c5fc582a2345dcf2fe310ab5bdaff1bb7a34b969fd5b420cc35d8e261391",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU2.java",
-      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -6414,11 +6441,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "23c098781df3a7debde9f1293ba002af136f7159f0b17554f700e22565023817",
+      "after_sha256": "88f08ec9a87329531326362c423796e95fcf69ff63d42ee5a83ea56e96128dd8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LeagueOriginR24.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -6684,11 +6711,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b0a04633a1d3335aa8839f62a4309467dcd29cbcf55c142d08384a39405caaf4",
+      "after_sha256": "29ac10d35925ec3f03a8a48511aa067f3e4305b07bfe93d5493f7300816e6164",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterSU2.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -7296,11 +7323,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fa3d8b69e1f27a9a61d621e7564f642ee63df3310b24e4f3c81cd10b6756c953",
+      "after_sha256": "1d2ddb9a27787d811d150bb50991d20e16134148291d0ac4a65ae956c52c46d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OpportunityR24.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -7845,11 +7872,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8d2a4d48f11e2b7d79d20431e6308ea9556ba26eb8e46e8017a87f534c0777a",
+      "after_sha256": "4026cf846bea68a8f00edd71b4fb2c1c4818f98a470a0cf22f4e190d04af7ea8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RealAuthoritySU2.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -8277,11 +8304,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e08c113e5a2fa97ab57820d19efae54e55a2df148a7374692de5303722616a89",
+      "after_sha256": "a483b9e33f35bb14fddbdac7ec0217f1a307829826e284a69bf3ed54e446eb45",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchConsumptionStoreR31.java",
-      "rationale": "REV24 W08 Verify each failure edit against actual admissions and repair native mechanism control",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -8633,6 +8660,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionR26.java",
       "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "53a227d8f41f85be13b6bec2d6811c7b325db4377bb8db91685fcfc2170afa28",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleUseReportR24.java",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24"
     },
     {
@@ -9824,7 +9860,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "48d9f2176e082be24c3dd759374b7bb503757efe1d3adc7dac93843c6ec61a34",
+  "current_controlled_roles_sha256": "21b7786e65e089c142692554b97738aee425b5524b9f04cf216e930950b5580a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15070,11 +15106,23 @@
       "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginalRankR24.java",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleUseReportR24.java",
+      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "db119fd1eb563ac1edf4ac1b371f3196c0214d02fa6ae7b33366a0d0d614339e",
+  "reviewed_input_provenance_sha256": "7f1842d396dc07d08e8aa958e884458581d6c9c86b0213b288e8b556a4729a48",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

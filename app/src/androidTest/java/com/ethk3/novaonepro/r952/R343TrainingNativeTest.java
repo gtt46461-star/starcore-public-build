@@ -191,6 +191,8 @@ public final class R343TrainingNativeTest {
                 long deadline=System.nanoTime()+150_000_000_000L;
                 while(!AtomCatalogImportCP12.completeCP12(store.readable())){
                     checks.require(System.nanoTime()<deadline,"original registered atom catalog");
+                    if(com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.deferResearch())
+                        R344B05CheckpointNativeTest.drainWriter(store);
                     AtomCatalogImportCP12.drainOneCP12(store,deadline);
                 }
                 List<Models.Draw> history=new ArrayList<>();

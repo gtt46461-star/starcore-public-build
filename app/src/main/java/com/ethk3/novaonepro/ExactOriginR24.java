@@ -109,6 +109,9 @@ final class ExactOriginR24 {
     static Prepared prepare(SQLiteDatabase db,V51RuntimeResult result){
         if(!V51OwnerReceiptR24.applies(result))return null;
         var p=result.contract.certifiedPrediction;
+        if(RealConsentR24.route(p.candidate)==RealConsentR24.Route.R958&&
+                !OriginalRankR24.matches(p,result.selected.action,!db.inTransaction()))
+            throw new IllegalStateException("R958_RANK_NOT_VERIFIED");
         // A coordinator replay must reach its existing complete readback even
         // after settlement or rotation. A first write still requires inputs.
         try(Cursor prior=db.rawQuery("SELECT 1 FROM "+TABLE+" WHERE target_issue=?",new String[]{p.target})){

@@ -72,6 +72,12 @@ public final class R343TypedRuleReportAndroidTest {
 
             score(db, first, TARGET, SplitR27.SELECT, USE_AT + 1);
             assertObserved(stages(db), "childrenWithRetainedDevScores", 1);
+            // Two equal but invented hashes do not establish an original birth.
+            proposal(db,rule,"twin",TARGET,2000,second,production,"CONSUMED",false);
+            consumption(db,rule,"twin",TARGET,second,false);
+            score(db,second,TARGET,SplitR27.SELECT,USE_AT+1);
+            assertObserved(stages(db),"exactConsumedChildren",1);
+            assertObserved(stages(db),"childrenWithRetainedDevScores",1);
         }
     }
 
@@ -111,7 +117,7 @@ public final class R343TypedRuleReportAndroidTest {
         String run = StatsR27.sha256("run:" + name);
         String proposal = StatsR27.sha256("proposal:" + name);
         String consumer = "ORIGINAL_BIRTH_GATE_R30_REPAIR1";
-        String useReceipt = HashingSU1.fields("R342_RULE_BORN_USE", rule.ruleId, dataset, run, proposal, child, "2");
+        String useReceipt = "twin".equals(name)?StatsR27.sha256("invented"):HashingSU1.fields("R342_RULE_BORN_USE", rule.ruleId, dataset, run, proposal, child, "2");
         String consumeReceipt = ResearchContractR30R1.hash(proposal + '|' + child + "|2|" + consumer);
         db.execSQL("INSERT INTO " + AtomPublicationStoreR31.RULE_USES_R342 + " VALUES(?,?,?,?,?,?,?,?)",
                 new Object[]{proposal, rule.ruleId, child, dataset, 2, run, useReceipt, USE_AT});

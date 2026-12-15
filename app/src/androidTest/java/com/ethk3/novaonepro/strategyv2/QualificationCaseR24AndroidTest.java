@@ -27,6 +27,9 @@ public final class QualificationCaseR24AndroidTest {
             this(db,kind,FamilyRegistryR26.genome("F01"));
         }
         Fixture(SQLiteDatabase db,String kind,ModelGenomeSU2 genome)throws Exception{
+            this(db,kind,genome,false);
+        }
+        Fixture(SQLiteDatabase db,String kind,ModelGenomeSU2 genome,boolean allocate)throws Exception{
             this.db=db;install(db);install(db);
             for(String sql:RuntimeSchemaR26.DDL)
                 for(String t:Arrays.asList("evidence_block","cohort","qualification_result","live_model"))
@@ -38,7 +41,8 @@ public final class QualificationCaseR24AndroidTest {
                     +"born_campaign,born_sequence,state,created_at) VALUES(?,?,'formula','F15','CONTROL','CONTROL',?,"
                     +"'LEAGUE',1)",new Object[]{policy,g.text(),BIRTH});
             db.execSQL("INSERT INTO r26_cohort(genome_key,from_sequence,to_sequence,incumbent,protocol,"
-                    +"family_alpha) VALUES(?,?,?,?,?,?)",new Object[]{policy,BIRTH,BIRTH+LENGTH,BENCH,PROTOCOL,ALPHA});
+                    +"family_alpha) VALUES(?,?,?,?,?,?)",new Object[]{policy,BIRTH,BIRTH+LENGTH,BENCH,PROTOCOL,
+                    allocate?AlphaLedgerSU1.family(db,HashingSU1.fields("SU2_LIFETIME_FAMILY",policy)):ALPHA});
             db.execSQL("INSERT INTO r26_live_model(policy_hash,canonical_text,state,state_hash,checkpoint_hash,"
                     +"parent_hash,through_ordinal,genesis_ordinal,born_ordinal,status,updated_at)"
                     +" VALUES(?,?,X'01','controlled','','',?,?,?,'ACTIVE',1)",new Object[]{policy,g.text(),BIRTH-1,BIRTH-1,BIRTH});

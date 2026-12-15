@@ -130,8 +130,7 @@ public final class PredictionOutputContractR815 {
             return fail(target, PredictionAvailabilityR815.PRODUCER_FAILED, "RANK_ONE_INVALID", numberRows, actions.length, rankOne);
         boolean controlledBet = result.authorized != null
                 && result.authorized.action == V51Enums.DecisionAction.BET
-                && V51CandidateRealGateR915.verifyAuthorized(
-                        null, result.contract, result.authorized);
+                && V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract, result.authorized);
         if (result.selected == null
                 || result.selected.action == null
                 || result.selected.action.rank != 1

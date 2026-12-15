@@ -643,8 +643,7 @@ public final class V51Repository {
             throw new IllegalStateException("R36_CANONICAL_PIT_INVALID");
         String action = result.authorized.action.name();
         if ("BET".equals(action)
-                && !V51CandidateRealGateR915.verifyAuthorized(
-                        null, result.contract, result.authorized))
+                && !V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract, result.authorized))
             throw new IllegalStateException("R915_REAL_AUTHORIZATION_INVALID");
     }
 

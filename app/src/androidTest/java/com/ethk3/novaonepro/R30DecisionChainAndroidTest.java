@@ -37,14 +37,33 @@ public final class R30DecisionChainAndroidTest {
     static final class Fixture implements AutoCloseable {
         final Sandbox app=new Sandbox(InstrumentationRegistry.getInstrumentation().getTargetContext());final DbStore store=new DbStore(app);final SQLiteDatabase db=store.readable();
         final ArrayList<Models.Draw> history=new ArrayList<>();final String base="202610310240",target="202610310241";final long seq=TargetIssueResolver.sequenceOrdinalSU1(target);
-        final String certificate=HashingSU1.text("R30_SYNTHETIC_CERTIFICATE_MECHANICS_ONLY");final ModelGenomeSU2 genome=FamilyRegistryR26.genome("F17").bindBirth(HashingSU1.text("R30_SYNTHETIC_SOURCE"),seq-1);
+        final String certificate;
+        final ModelGenomeSU2 genome;
         final long deadline;
         Fixture()throws Exception {
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R30_DECISION_SCHEMA",w->{RuntimeSchemaR26.ensure(w);R31FixtureSchemaOwners.installSu1WithinWriterR31(w);StrategySchemaSU2.ensure(w);SchemaR27.ensure(w);R30OriginalReceiptFixture.schema(w);return 0;});
             OriginalDecisionFixtureR24.localCredential(app);
-            long latest=System.currentTimeMillis()-1000;
+            CertificateSU2.Authority authority=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                    "SYNTHETIC_R24_COHORT_ISSUER",w->{
+                        try{return CohortFinalR24AndroidTest.originalGateFixture(w,System.currentTimeMillis());}
+                        catch(Exception failure){throw new IllegalStateException("R24_COHORT_ISSUER",failure);}
+                    });
+            certificate=authority.certificate;
+            try(Cursor row=db.rawQuery("SELECT canonical_text FROM su2_model_genome WHERE genome_key=?",
+                    new String[]{authority.genome})){
+                assertTrue(row.moveToFirst());genome=ModelGenomeSU2.parse(row.getString(0));
+                assertEquals(authority.genome,genome.key());assertFalse(row.moveToNext());
+            }
+            long latest=System.currentTimeMillis();
             for(int i=1;i<=240;i++){Models.Draw d=new Models.Draw();d.issue=String.format(Locale.ROOT,"20261031%04d",i);d.openTime=latest-(240-i)*60000L;d.fetchTime=d.openTime+500;for(int p=0;p<10;p++)d.numbers[p]=(p+i-1)%10+1;history.add(d);}
-            assertEquals(240,store.saveDraws(history));deadline=TargetIssueResolver.predrawDeadlineWallR20261008(store.getLatestDraw());
+            // Seed old history first. The 240th draw is a separate live input with both original clocks.
+            assertEquals(239,store.saveDraws(history.subList(0,239)));
+            assertEquals("0",store.getState(RealAuthoritySU2.USER_SWITCH,"0"));
+            OriginalDecisionFixtureR24.confirm(store,RealConsentR24.Route.SU2,certificate);
+            Models.Draw current=history.get(239);
+            current.openTime=System.currentTimeMillis();current.fetchTime=current.openTime;
+            assertEquals(1,store.saveDraws(Collections.singletonList(current)));
+            deadline=TargetIssueResolver.predrawDeadlineWallR20261008(store.getLatestDraw());
             long sourceStarted=android.os.SystemClock.elapsedRealtime();
             String sourceRequest=FetchLedgerR925.begin(store,"SYNTHETIC_FIXTURE","https://127.0.0.1/SYNTHETIC_NOT_NETWORK_OR_NATURAL");assertFalse(sourceRequest.isEmpty());
             ApiClient.RawHttpResult source=new ApiClient.RawHttpResult();source.ok=true;source.httpCode=200;
@@ -54,21 +73,15 @@ public final class R30DecisionChainAndroidTest {
             try(Cursor receipt=db.rawQuery("SELECT status,payload_hash,first_available_at,received_at FROM "+SchemaRevisionR925.TABLE_FETCH_LEDGER+" WHERE request_id=?",new String[]{sourceRequest})){
                 assertTrue(receipt.moveToFirst());assertEquals("HTTP_PAYLOAD_ACCEPTED",receipt.getString(0));assertEquals(V51ChecksumEngine.sha256(source.body),receipt.getString(1));assertTrue(receipt.getLong(2)>0);assertTrue(receipt.getLong(3)>=receipt.getLong(2));
             }
-            assertEquals("0",store.getState(RealAuthoritySU2.USER_SWITCH,"0"));
+            assertEquals("1",store.getState(RealAuthoritySU2.USER_SWITCH,"0"));
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(DataOutputStream out=new DataOutputStream(bytes)){for(int i=0;i<100;i++)out.writeFloat(.1f);}
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R30_CERTIFICATE_AND_FORECAST",w->{
                 long now=System.currentTimeMillis();String key=genome.key();
-                w.execSQL("INSERT INTO su2_model_genome(genome_key,canonical_text,formula,tier,origin_op,born_campaign,born_sequence,state,created_at) VALUES(?,?,'synthetic','F15','SEED','R30_SYNTHETIC',?,'LEAGUE',?)",new Object[]{key,genome.text(),seq-1,now});
                 w.execSQL("INSERT INTO su2_mainline_choice VALUES(?,?,1,0,'R30_SYNTHETIC',?,?)",new Object[]{seq,"SU2:"+key,seq-1,now});
-                w.execSQL("INSERT INTO su2_certificate(certificate_id,genome_key,program_hash,window_start,window_end,acts,hits,lower_bound,coverage,worst_block,look,alpha,calibration_a,calibration_b,ece,issued_at,expires_at) VALUES(?,?,?,1,70000,1000,400,.35,.2,.3,1,.001,1,0,.03,?,?)",new Object[]{certificate,key,HashingSU1.text(genome.text()),now-1000,now+3600000});
-                w.execSQL("INSERT INTO r26_certificate_protocol VALUES(?,'R26_PREREGISTERED_AGGREGATE_LCB_V3',.02,?)",new Object[]{certificate,HashingSU1.text("SYNTHETIC_NOT_NATURAL_QUALITY")});
-                CertificateOriginR24.su2(w,certificate);
                 com.ethk3.novaonepro.strategyv2.Su2OriginalR24AndroidTest.bindControlled(w,key,seq,now,deadline,
                         EventFrameBuilderSU1.generation(w),bytes.toByteArray());
                 return 0;
             });
-            assertFalse(RealAuthoritySU2.allows(store,candidate(),certificate,target,deadline));
-            OriginalDecisionFixtureR24.confirm(store,RealConsentR24.Route.SU2,certificate);
             assertTrue("SU2 preflight, remaining="+(deadline-System.currentTimeMillis()),RealAuthoritySU2.allows(store,candidate(),certificate,target,deadline));
         }
         String candidate(){return CertificateSU2.PREFIX+genome.key();}

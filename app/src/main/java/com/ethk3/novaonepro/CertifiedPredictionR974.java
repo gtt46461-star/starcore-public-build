@@ -322,7 +322,13 @@ public final class CertifiedPredictionR974 {
             double margin=r<1199?Math.max(0,scores[ordinal]-scores[next]):0;
             out[i]=new V51Models.PositionAction(a.position,a.n1,a.n2,a.n3,a.n4,scores[ordinal],scores[ordinal],margin,a.thirdMargin,a.entropy,a.stability,a.metaFeatures,a.fingerprint,r+1,V51ChecksumEngine.sha256(LANE+'|'+a.checksum+'|'+recipeHash+'|'+ordinal+'|'+r+'|'+scores[ordinal]));
         }
-        K3ActionSpaceEngine.validateOrThrow(out);return new FrozenConsumerRecipeR932.Mixed(out,out[order[0]]);
+        K3ActionSpaceEngine.validateOrThrow(out);
+        var picked=out[order[0]];
+        var winner=new OriginalRankR24.Winner(scores);
+        if(!winner.matches(picked.position,picked.n1,picked.n2,picked.n3,picked.rawActionP))
+            throw new IllegalArgumentException("R958_EXACT_RANK_ACTION");
+        OriginalRankR24.remember(SourceManifestR815.SOURCE_TREE_SHA256,recipeHash,winner);
+        return new FrozenConsumerRecipeR932.Mixed(out,picked);
     }
     /** Reconstruct and hash-check every frozen gate; a loose all_gates_pass flag is insufficient. */
     static boolean certificateContract(SQLiteDatabase db,String certificate){
@@ -338,17 +344,18 @@ public final class CertifiedPredictionR974 {
         String error="";
         if(!V51CandidateRealGateR915.releaseBoundary())error="RELEASE_BOUNDARY";
         else if(proof==null||!proof.matches(selected))error="PIT_IDENTITY_OR_DEADLINE";
-        else if(store!=null){
+        else if(store==null)error="ORIGINAL_STORE_REQUIRED";
+        else{
             if(!BuildIdentity.isBetCompatible(store.getState(BuildIdentity.STATE_STATUS,"")))error="BUILD_IDENTITY";
             else if(store.hasDrawIssue(proof.target))error="POST_DRAW";
             else if(store.getTradeByTargetIssue(proof.target)!=null||hasCanonicalBetR34(store.readable(),proof.target))error="DUPLICATE";
             else{
                 error=RealConsentR24.problem(store.readable(),proof);
-                if(error.isEmpty())error=verifyCertificate(store,proof);
+                if(error.isEmpty())error=verifyCertificate(store,proof,selected.action);
                 if(error.isEmpty()&&!ExactOriginR24.indexed(store.readable(),proof,System.currentTimeMillis()))
                     error="ORIGINAL_CERTIFICATE_UNAVAILABLE";
                 if(error.isEmpty()&&proof.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU2.PREFIX)
-                        &&!com.ethk3.novaonepro.strategyv2.RealAuthoritySU2.allows(store,proof.candidate,proof.certificate,proof.target,proof.deadlineAt))
+                        &&!com.ethk3.novaonepro.strategyv2.Su2CommitAuthorityR30.verifyFrozen(store,store.readable(),proof,selected.action))
                     error="SU2_ORIGINAL_REAL_AUTHORITY_REJECTED";
             }
         }
@@ -363,9 +370,12 @@ public final class CertifiedPredictionR974 {
         }
     }
     static String verifyCertificate(DbStore store,Proof proof){
+        return verifyCertificate(store,proof,null);
+    }
+    private static String verifyCertificate(DbStore store,Proof proof,V51Models.PositionAction selected){
         try{
             if(com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.candidate(proof.candidate)){
-                if(!com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.verifyFrozen(store,proof,null))return "R31_R27_TYPED_PROOF_OR_AUTHORITY_CHANGED";
+                if(!com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.verifyFrozen(store,proof,selected))return "R31_R27_TYPED_PROOF_OR_AUTHORITY_CHANGED";
                 try(Cursor choice=store.readable().rawQuery("SELECT bundle_hash,consumer,candidate_id,certificate_hash FROM "+UnifiedResearchChoiceR932.TABLE+" WHERE target_issue=?",new String[]{proof.target})){
                     if(!choice.moveToFirst()||!proof.bundle.equals(choice.getString(0))||!"INVENTED_ALGORITHM".equals(choice.getString(1))||!proof.candidate.equals(choice.getString(2))||!proof.certificate.equals(choice.getString(3)))return "R31_R27_FROZEN_SELECTION_CHANGED";
                 }return "";
@@ -379,11 +389,13 @@ public final class CertifiedPredictionR974 {
             }
             if(proof.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU1.PREFIX)){
                 com.ethk3.novaonepro.strategyv2.CertificateSU1.Authority authority=com.ethk3.novaonepro.strategyv2.MainlineAdapterSU1.authority(store,proof.candidate,proof.structure,proof.target,proof.certificate);
-                if(authority==null||!authority.artifact.equals(proof.modelHash)||!authority.evidence.equals(proof.evidence)||!com.ethk3.novaonepro.strategyv2.MainlineAdapterSU1.verifyFrozen(store.readable(),proof,null))return "SU1_CERTIFICATE_OR_FROZEN_ACTION_CHANGED";
+                if(authority==null||!authority.artifact.equals(proof.modelHash)||!authority.evidence.equals(proof.evidence)||!com.ethk3.novaonepro.strategyv2.MainlineAdapterSU1.verifyFrozen(store.readable(),proof,selected))return "SU1_CERTIFICATE_OR_FROZEN_ACTION_CHANGED";
                 try(Cursor choice=store.readable().rawQuery("SELECT bundle_hash,consumer,candidate_id,certificate_hash FROM "+UnifiedResearchChoiceR932.TABLE+" WHERE target_issue=?",new String[]{proof.target})){
                     if(!choice.moveToFirst()||!proof.bundle.equals(choice.getString(0))||!"INVENTED_ALGORITHM".equals(choice.getString(1))||!proof.candidate.equals(choice.getString(2))||!proof.certificate.equals(choice.getString(3)))return "SU1_FROZEN_SELECTION_CHANGED";
                 }return "";
             }
+            if(selected!=null&&!OriginalRankR24.matches(proof,selected,!store.readable().inTransaction()))
+                return "R958_EXACT_RANK_CHANGED";
             ResearchPlatformStoreR929.Authorization a=ResearchPlatformStoreR929.authorizeCurrent(store,CertificateBundleServiceR929.Consumer.INVENTED_ALGORITHM,proof.candidate,proof.structure,proof.target,.05);
             if(!a.authorized||!a.certificateHash.equals(proof.certificate)||!certificateContract(store.readable(),proof.certificate))return "CERTIFICATE_INVALID_OR_CHANGED";
             FrozenCandidateAdapterR958.Frozen f=FrozenCandidateAdapterR958.load(store.readable(),proof.candidate);
@@ -410,6 +422,8 @@ public final class CertifiedPredictionR974 {
         if(proof.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU1.PREFIX)){
             if(!com.ethk3.novaonepro.strategyv2.MainlineAdapterSU1.verifyFrozen(db,proof,compiled.selected.action))throw new IllegalStateException("SU1_EXACT_COMMIT_ACTION_CHANGED");return;
         }
+        if(!OriginalRankR24.matches(proof,compiled.selected.action,false))
+            throw new IllegalStateException("R958_RANK_NOT_PREPARED");
         if(!exactCalibrationMatchesR24(db,proof,compiled.selected.action))
             throw new IllegalStateException("R974_EXACT_COMMIT_CALIBRATION_CHANGED");
     }

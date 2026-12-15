@@ -480,13 +480,20 @@ public final class R342QualificationTestCases {
             }
             checks.equal(2,windows.size(),"registered scopes retain two exact formal opportunities");
             if(i==0){
-                long originalBindings=DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+ResearchGatePlanR967.CP4_BINDING
+                long originalBindings=0;
+                try(Cursor models=db.rawQuery("SELECT m.model_json FROM "+ResearchGatePlanR967.CP4_BINDING
                         +" b JOIN "+FixedResearchWindowR932.PAIR+" p ON p.window_id=b.window_id"
                         +" JOIN "+ResearchGatePlanR967.CP4_LIFETIME+" l ON l.lifetime_id=b.lifetime_id"
                         +" JOIN "+CandidateCalibrationR932.MODEL+" m ON m.model_hash=p.calibration_hash"
                         +" AND l.candidate_key=m.candidate_key WHERE p.target_issue=? AND b.stage=1"
-                        +" AND json_extract(m.model_json,'$.revision')=?",
-                        new String[]{target,CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12});
+                        +" LIMIT 3",new String[]{target})){
+                    while(models.moveToNext()){
+                        checks.equal(CandidateCalibrationR932.COMPARED_MODEL_REVISION_CP12,
+                                new org.json.JSONObject(models.getString(0)).getString("revision"),
+                                "exact compared calibration model revision");
+                        originalBindings++;
+                    }
+                }
                 checks.equal(2L,originalBindings,"both first formal windows bind their exact compared model");
                 checks.record("modernComparedModelBindings",originalBindings);
                 android.os.Bundle stage=new android.os.Bundle();
@@ -705,6 +712,9 @@ public final class R342QualificationTestCases {
             }
         }
         checks.record("modernEligibleSameTarget",certificates.size());
+        OriginalDecisionFixtureR24.confirm(store,RealConsentR24.Route.R958,certificates.values().iterator().next());
+        checks.require(RealConsentR24.enabled(store.readable(),RealConsentR24.Route.R958),
+                "reviewed the modern source and the first eligible certificate before selection");
         V51RuntimeOrchestrator.OutcomeR36 outcome=runOriginalAnalysis(store,checks,base,target,cutoff,
                 "B09_MODERN_ORIGINAL_OWNER");
         checks.equal(V51Enums.DecisionAction.BET,outcome.runtime.authorized.action,

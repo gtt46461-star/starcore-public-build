@@ -40,24 +40,36 @@ public final class LeagueOriginR24 {
         }
         return out;
     }
-    @SuppressWarnings("unchecked")
-    public static void verify(FrozenTradeR24 t){
-        Map<String,Object> c=child(t.cert,"record"),o=child(t.facts,"forecast"),choice=child(t.facts,"choice");
-        String genome=text(c,"genome_key"),canonical=text(c,"canonical_text");
+    // The exact same test applies before selection and after a later revocation.
+    static void certificate(Map<String,Object> c){
+        String genome=text(c,"genome_key"),canonical=text(c,"canonical_text"),program=text(c,"program_hash");
         long from=integer(c,"window_start"),to=integer(c,"window_end"),look=integer(c,"look");
+        long issued=integer(c,"issued_at"),expires=integer(c,"expires_at");
+        String evidence=text(c,"evidence_digest");
         check(QualificationWindowR26.PROTOCOL.equals(c.get("protocol"))&&CurrentPolicyR26.matches(canonical,genome)
-                &&t.candidate.equals(CertificateSU2.PREFIX+genome)&&t.model.equals(t.structure)&&t.model.equals(c.get("program_hash"))
-                &&t.model.equals(HashingSU1.text(canonical))&&t.certificate.equals(c.get("certificate_id"))
-                &&t.evidence.equals(c.get("evidence_digest"))&&t.issued==integer(c,"issued_at")&&t.expires==integer(c,"expires_at")
-                &&t.expires-t.issued==86400000L&&from>=0&&to-from==QualificationWindowR26.LENGTH&&to<=t.seq&&look>0
-                &&t.certificate.equals(HashingSU1.fields("R26_CERTIFICATE_V3",genome,t.model,Long.toString(from),
-                    Long.toString(to),Long.toString(look),t.evidence)),"SU2_CERTIFICATE_ORIGINAL");
+                &&program.equals(HashingSU1.text(canonical))&&issued>0&&expires-issued==86400000L
+                &&from>=0&&to-from==QualificationWindowR26.LENGTH&&look>0&&evidence.matches("[a-f0-9]{64}")
+                &&text(c,"certificate_id").equals(HashingSU1.fields("R26_CERTIFICATE_V3",genome,program,Long.toString(from),
+                    Long.toString(to),Long.toString(look),evidence)),"SU2_CERTIFICATE_ORIGINAL");
         int acts=Math.toIntExact(integer(c,"acts")),hits=Math.toIntExact(integer(c,"hits"));
         double alpha=value(c,"alpha"),lower=value(c,"lower_bound"),coverage=value(c,"coverage");
         check(acts>=600&&acts<=QualificationWindowR26.LENGTH&&hits<=acts&&hits/(double)acts>=.35
                 &&alpha>0&&alpha<1&&Double.compare(lower,SelectiveEvidenceSU2.hoeffdingLower(hits,acts,alpha))==0&&lower>.30
                 &&coverage>=.15&&Double.compare(coverage,acts/(double)QualificationWindowR26.LENGTH)==0
-                &&value(c,"worst_block")>=.28&&value(c,"paired_lower")>=-.01&&value(c,"ece")<=.04,"SU2_GATE_EVIDENCE");
+                &&value(c,"worst_block")>=.28&&value(c,"paired_lower")>=-.01&&value(c,"ece")>=0
+                &&value(c,"ece")<=.04,"SU2_GATE_EVIDENCE");
+        value(c,"calibration_a");value(c,"calibration_b");
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void verify(FrozenTradeR24 t){
+        Map<String,Object> c=child(t.cert,"record"),o=child(t.facts,"forecast"),choice=child(t.facts,"choice");
+        certificate(c);
+        String genome=text(c,"genome_key");
+        check(t.candidate.equals(CertificateSU2.PREFIX+genome)&&t.model.equals(t.structure)
+                &&t.model.equals(c.get("program_hash"))&&t.certificate.equals(c.get("certificate_id"))
+                &&t.evidence.equals(c.get("evidence_digest"))&&t.issued==integer(c,"issued_at")
+                &&t.expires==integer(c,"expires_at")&&integer(c,"window_end")<=t.seq,"SU2_CERTIFICATE_ORIGINAL");
         long frozen=integer(o,"frozen");
         String member=text(choice,"member_id");
         check(integer(choice,"from_sequence")<=t.seq&&integer(choice,"chosen_at")<=t.authorized

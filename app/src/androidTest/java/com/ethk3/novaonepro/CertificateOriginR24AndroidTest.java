@@ -64,4 +64,24 @@ public final class CertificateOriginR24AndroidTest {
         try{OriginBodyR24.read(data.digest,"other",data.length,data.bytes);fail();}
         catch(IllegalArgumentException expected){}
     }
-}
+
+    @Test public void mutableLeagueRowCannotReplaceItsIssuedProgramOrEvidence()throws Exception{
+        try(var db=SQLiteDatabase.create(null)){
+            long at=1712000001234L;
+            var a=CohortFinalR24AndroidTest.directoryFixture(db,0,at);
+            assertNotNull(CertificateSU2.read(db,a.genome,at+2));
+            for(String change:List.of("hits=hits-1","acts=acts-1","issued_at=issued_at+1",
+                    "expires_at=expires_at-1","lower_bound=.99","window_start=window_start+1",
+                    "coverage=.62","ece=.039","worst_block=.27","calibration_b=calibration_b+.01",
+                    "alpha=alpha+.001","paired_upper=paired_upper+.001","look=look+1")){
+                db.beginTransaction();
+                try{
+                    db.execSQL("UPDATE su2_certificate SET "+change);
+                    assertNull(change,CertificateSU2.read(db,a.genome,at+2));
+                }finally{db.endTransaction();}
+                assertNotNull(CertificateSU2.read(db,a.genome,at+2));
+            }
+            db.execSQL("UPDATE r26_certificate_protocol SET evidence_digest=?",new Object[]{HashingSU1.text("changed")});
+            assertNull(CertificateSU2.read(db,a.genome,at+2));
+        }
+    }}

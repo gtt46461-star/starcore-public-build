@@ -137,6 +137,11 @@ public final class V51DecisionGateCore {
             return fail(
                     V51Enums.RejectCode.ARTIFACT_BUNDLE_MISMATCH, "IDENTITY_OR_BUNDLE_MISMATCH");
         }
+        // Preserve the primary controlled-candidate refusal through shadow conversion.
+        if (c.policy!=null&&!c.policy.realEligible && c.policy.lane==V51Enums.Lane.SHADOW
+                && "B12_HARD_BLOCK".equals(c.policy.proofReason)
+                && c.policy.rejectCode==V51Enums.RejectCode.MODEL_NOT_PROVEN)
+            return fail(V51Enums.RejectCode.MODEL_NOT_PROVEN,"B12_HARD_BLOCK");
         if (!nonEmpty(c.featureHash)
                 || !nonEmpty(c.stateHash)
                 || !nonEmpty(c.expertHash)

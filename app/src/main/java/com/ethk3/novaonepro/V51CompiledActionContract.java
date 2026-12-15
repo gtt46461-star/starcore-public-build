@@ -32,8 +32,18 @@ public final class V51CompiledActionContract {
         this.expertHash = expertHash;
         this.probabilityHash = probabilityHash;
         this.actionHash = actionHash;
-        this.checksum =
-                V51ChecksumEngine.sha256(
+        this.checksum = computedChecksum();
+    }
+
+    boolean completeR24(){
+        return selected!=null && policy!=null && policy.lane!=null && checksum!=null
+                && present(featureHash)&&present(stateHash)&&present(expertHash)&&present(probabilityHash)
+                && present(actionHash)&&checksum.length()==64&&checksum.equals(computedChecksum());
+    }
+    private static boolean present(String value){return value!=null&&!value.trim().isEmpty();}
+    private String computedChecksum(){
+        CertifiedPredictionR974.Proof proof=certifiedPrediction;
+        return V51ChecksumEngine.sha256(
                         selected.contractHash
                                 + '|'
                                 + policy.lane.name()

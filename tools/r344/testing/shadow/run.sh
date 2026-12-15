@@ -3,7 +3,7 @@
 # inspection variant and Android tests from the same commit.
 set -euo pipefail
 case "${R24_STUDY:-reopen}" in
-    duty|foundry|minimum|pin|refusal|cold|observers|resume|qualification) sample="$PWD" ;;
+    duty|foundry|minimum|pin|refusal|cold|observers|resume|qualification|owners) sample="$PWD" ;;
     *) sample=$(realpath -e "${1:?synthetic app data folder}");test -d "$sample/databases";;
 esac
 apk=$(realpath -e "${2:?matching inspection APK}")
@@ -26,10 +26,16 @@ runner=ShadowReopenR24Host
 jvm=()
 case "${R24_STUDY:-reopen}" in
     reopen) ;;
-    search|duty|foundry|minimum|pin|refusal|cold|observers|resume|qualification)
+    search|duty|foundry|minimum|pin|refusal|cold|observers|resume|qualification|owners)
         case "$R24_STUDY" in pin|refusal|cold|observers|resume|qualification) jvm+=("-Dr24.pin=$R24_STUDY");; esac
         if [[ $R24_STUDY == minimum ]];then jvm+=("-Dr24.minimum=true");fi
         runner=SearchR24Host
+        if [[ $R24_STUDY == owners ]];then
+            runner=AuthorityR24Host
+            bash tools/r344/testing/owner/compile.sh "$H"
+            cp tools/r344/testing/owner/AuthorityR24Host.java "$H"
+            jvm+=("-Dr24.control=${R24_CONTROL:-gate}")
+        fi
         if [[ $R24_STUDY == duty ]];then jvm+=("-Dr24.foundry=true" "-Dr24.duty=true");fi
         if [[ $R24_STUDY == foundry ]];then jvm+=("-Dr24.foundry=true");fi
         bash tools/r344/testing/shadow/host-jni.sh "$H/jni"
@@ -58,5 +64,6 @@ for line in Path("libs.list").read_text().splitlines():
 Path('classpath').write_text(':'.join(libs))
 PY
 cp="$(cat classpath):$base/inspection/compileInspectionJavaWithJavac/classes:$base/inspectionAndroidTest/compileInspectionAndroidTestJavaWithJavac/classes:$bundle/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
+if [[ "$runner" == AuthorityR24Host ]];then cp="$H:$H/bin:$H/test:$H/R.jar:$(cat classpath)"; fi
 javac -d "runtime" -encoding UTF-8 -proc:none -cp "$cp:$ANDROID_HOME/platforms/android-36/android.jar" *.java
 java "${jvm[@]}" -Xmx2400m -Dsample="$sample" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$H/platform" -cp "runtime:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952."$runner"

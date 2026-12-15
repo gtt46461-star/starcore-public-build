@@ -45,7 +45,7 @@ final class OpportunityR24 {
             "sum(frozen) AS n_frozen,sum(acted) AS n_act,sum(settled) AS n_settled,sum(missed) AS deadline_missed,"+
             "role,'REGISTERED' AS coverage FROM ("+DETAILS+") GROUP BY role"+
             " UNION ALL SELECT count(*),sum(scheduled),sum(frozen),sum(acted),sum(settled),sum(deadline_missed),"+
-            "'LEGACY_UNKNOWN','UNKNOWN' FROM r27_opportunity o WHERE NOT ("+KNOWN+") HAVING count(*)>0";
+            "'LEGACY_UNKNOWN','UNKNOWN' FROM r27_opportunity o WHERE NOT ("+KNOWN+") GROUP BY (1+0)";
     static void register(ResearchWriteQueueR27.Batch b,List<LiveShadowsR27.Shadow> roster,long target,String issue,long at){
         if(roster.isEmpty())return;
         if(!LiveInputR24.exact(issue,target))throw new IllegalArgumentException("R24_ROSTER_ISSUE");

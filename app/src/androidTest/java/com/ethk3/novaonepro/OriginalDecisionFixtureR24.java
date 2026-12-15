@@ -15,11 +15,13 @@ final class OriginalDecisionFixtureR24 {
         var entry=page.entries.stream().filter(e->certificate.equals(e.certificate)).findFirst()
                 .orElseThrow(()->new AssertionError("Original review absent "+route+" "+page.reason));
         assertTrue("Original review rejected "+route+" "+entry.reason,entry.valid());
-        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R24_SOURCE_REVIEW",db->{
-            var authorization=ConsentDirectoryR24.commit(db,store,page,entry,System.currentTimeMillis());
-            assertTrue(authorization.enabled(route));
-            return 0;
-        });
+        try(var active=route==RealConsentR24.Route.R958?
+                ModelBundleRuntimeR932.forEvidence(entry.bundle,entry.target,System.currentTimeMillis()):null){
+            store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R24_SOURCE_REVIEW",db->{
+                var authorization=ConsentDirectoryR24.commit(db,store,page,entry,System.currentTimeMillis());
+                assertTrue(authorization.enabled(route));return 0;
+            });
+        }
     }
     static void off(DbStore store){
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R24_SOURCE_OFF",db->{

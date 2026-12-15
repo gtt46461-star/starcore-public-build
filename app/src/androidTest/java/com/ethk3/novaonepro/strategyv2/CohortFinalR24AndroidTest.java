@@ -345,4 +345,18 @@ public class CohortFinalR24AndroidTest {
         assertNotNull(issued);
         return issued;
     }
-}
+
+    /** Uses the installed trigger set. Alpha is paid at birth, before the first block. */
+    public static CertificateSU2.Authority originalGateFixture(SQLiteDatabase db,long now)throws Exception{
+        assertTrue(db.inTransaction());
+        var f=new Fixture(db,"AD04_40_30",FamilyRegistryR26.genome("F01"),true);
+        readyForCheck(db,f.policy);
+        double family=AlphaLedgerSU1.family(db,HashingSU1.fields("SU2_LIFETIME_FAMILY",f.policy));
+        var w=completed(BIRTH,END);
+        var first=new QualificationCaseR24.Look(db,f.policy,f.g.text(),BIRTH,BENCH,family,true,w,
+                EvidenceAccumulatorR26.read(db,f.policy,w,true),AT);
+        assertEquals("PASS",first.reason);
+        String answer=CohortFinalR24.finish(db,first,END,now);
+        assertTrue(answer,answer.startsWith("SU2_CERT_ISSUED"));
+        return Objects.requireNonNull(CertificateSU2.read(db,f.policy,now+1));
+    }}

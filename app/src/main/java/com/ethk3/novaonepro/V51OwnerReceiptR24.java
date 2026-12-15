@@ -102,7 +102,7 @@ public final class V51OwnerReceiptR24 {
     static void finish(SQLiteDatabase db,V51RuntimeResult result,long trade,String canonical,ExactOriginR24.Prepared inputs){
         if(!applies(result))return;
         if(!db.inTransaction()||trade<=0||!result.contract.certifiedPrediction.matches(result.selected)||
-                !V51CandidateRealGateR915.verifyAuthorized(null,result.contract,result.authorized))
+                !V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract,result.authorized))
             throw new IllegalStateException("SU1_CANONICAL_PROOF_REQUIRED");
         V51OwnerReceiptR24 original=read(db,result,trade,canonical);
         if(original.proof.candidate.startsWith(CertificateSU1.PREFIX)){

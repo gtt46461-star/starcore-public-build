@@ -154,35 +154,22 @@ public final class ResearchConsumptionStoreR31 {
     }
     private static final String TYPED_RULE_CATALOG_R343 = "SELECT count(*),count(CASE WHEN abi=? THEN 1 END) FROM "
             + AtomPublicationStoreR31.RULES_R342;
-    private static final String TYPED_RULE_TRANSFER_R343 = "SELECT p.proposal_id,p.state,p.run_id,a.dataset_hash,"
-            + "g.rule_id,CASE WHEN json_valid(p.payload_json) THEN json_extract(p.payload_json,'$.candidateHash') END AS child_hash"
-            + " FROM r30r1_proposal p JOIN r30r1_analysis_run a ON a.run_id=p.run_id"
-            + " JOIN " + AtomPublicationStoreR31.RULES_R342 + " g ON g.rule_id=CASE"
-            + " WHEN json_valid(p.payload_json) THEN json_extract(p.payload_json,'$.typedRule') END"
-            + " WHERE p.kind='TYPED_GENERATION_RULE' AND a.status='COMMITTED' AND a.role='SELECT'"
-            + " AND a.source_commit=? AND a.dataset_hash=CASE WHEN json_valid(p.payload_json)"
-            + " THEN json_extract(p.payload_json,'$.ruleTransferDataset') END"
-            + " AND a.dataset_hash<>g.dataset_hash AND a.from_ordinal>g.through_ordinal";
-    private static final String TYPED_RULE_BORN_R343 = "SELECT u.child_hash,u.dataset_hash,u.created_at FROM "
-            + AtomPublicationStoreR31.RULE_USES_R342 + " u"
-            + " JOIN transfer p ON p.proposal_id=u.proposal_id AND p.run_id=u.source_run"
-            + " AND p.rule_id=u.rule_id AND p.child_hash=u.child_hash AND p.dataset_hash=u.dataset_hash"
-            + " JOIN r30r1_consume c ON c.proposal_id=u.proposal_id AND c.child_policy_hash=u.child_hash"
-            + " AND c.source_generation=u.generation AND c.consumer_version='ORIGINAL_BIRTH_GATE_R30_REPAIR1'"
-            + " JOIN r30r1_research_measure m ON m.run_id=u.source_run AND m.measure_key='CONSUMED_BY:'||u.proposal_id"
-            + " AND m.kind='RESEARCH_SOURCE_CONSUMPTION' AND m.parent_hash=u.child_hash"
-            + " AND m.block_id='ORIGINAL_BIRTH_GATE_RECEIPT'"
-            + " WHERE p.state='CONSUMED' AND CASE WHEN json_valid(m.payload_json) THEN"
-            + " json_extract(m.payload_json,'$.typedRuleUseReceipt')=u.receipt_hash"
-            + " AND json_extract(m.payload_json,'$.receiptHash')=c.receipt_hash END";
-    private static final String TYPED_RULE_PROPOSALS_R343 = "WITH transfer AS (" + TYPED_RULE_TRANSFER_R343
-            + ") SELECT count(*),count(DISTINCT dataset_hash) FROM transfer";
-    private static final String TYPED_RULE_RESULTS_R343 = "WITH transfer AS (" + TYPED_RULE_TRANSFER_R343
-            + "), born AS (" + TYPED_RULE_BORN_R343 + ") SELECT"
-            + " (SELECT count(DISTINCT child_hash) FROM born),"
-            + " (SELECT count(DISTINCT b.child_hash) FROM born b JOIN r27_replay_score s"
-            + " ON s.policy_hash=b.child_hash AND s.dataset_hash=b.dataset_hash AND s.split=?"
-            + " AND s.n_sched>0 AND s.computed_at>=b.created_at)";
+    private static void transferCountsR24(SQLiteDatabase db,boolean ready,Map<String,Object> stages,
+            boolean born,String first,String second){
+        if(ready){
+            try{
+                long[] v=born?RuleUseReportR24.births(db):RuleUseReportR24.transfers(db);
+                stages.put(first,typedRuleStageR343(v[0],null));
+                stages.put(second,typedRuleStageR343(v[1],null));
+                return;
+            }catch(SQLiteException|IllegalArgumentException unreadable){
+                // Report a missing stage without discarding other original tables.
+            }
+        }
+        String reason=ready?"ORIGINAL_READ_FAILED":"ORIGINAL_SCHEMA_UNAVAILABLE";
+        stages.put(first,typedRuleStageR343(null,reason));
+        stages.put(second,typedRuleStageR343(null,reason));
+    }
 
     /** Retained originals for R343-028. Missing observations have no numeric denominator. */
     static Map<String,Object> typedRuleReportR343(SQLiteDatabase db) {
@@ -205,7 +192,7 @@ public final class ResearchConsumptionStoreR31 {
             // An incomplete schema cannot prove an observed empty set.
         }
         if (ready) {
-            try (Cursor observed = db.rawQuery("SELECT count(*) FROM r344_typed_raw_child WHERE source_commit=? AND abi=? HAVING count(*)>0",
+            try (Cursor observed = db.rawQuery("SELECT count(*) FROM r344_typed_raw_child WHERE source_commit=? AND abi=? GROUP BY source_commit,abi",
                     new String[]{BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics()})) {
                 if (observed.moveToFirst()) stages.put("rawChildProposals", typedRuleStageR343(observed.getLong(0), null));
             } catch (SQLiteException unavailable) {
@@ -214,7 +201,7 @@ public final class ResearchConsumptionStoreR31 {
             // A pre-upgrade database has no observed attempts for this source. Preserve UNKNOWN.
             try (Cursor pairs = db.rawQuery("SELECT count(*),sum(CASE WHEN outcome IN "
                     + "('POSITION_MISMATCH','INCOMPATIBLE_TYPED_SLOTS') THEN 1 ELSE 0 END) FROM "
-                    + AtomPublicationStoreR31.RULE_PAIRS_R344 + " WHERE source_commit=? AND abi=? HAVING count(*)>0",
+                    + AtomPublicationStoreR31.RULE_PAIRS_R344 + " WHERE source_commit=? AND abi=? GROUP BY source_commit,abi",
                     new String[]{BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics()})) {
                 if (pairs.moveToFirst()) {
                     stages.put("eligibleDonorPairs", typedRuleStageR343(pairs.getLong(0), null));
@@ -227,10 +214,8 @@ public final class ResearchConsumptionStoreR31 {
         }
         readTypedRuleStagesR343(db, ready, stages, TYPED_RULE_CATALOG_R343,
                 new String[]{FrozenConfirmationR30.currentSemantics()}, "retainedRulesAllSources", "retainedRulesCurrentAbi");
-        readTypedRuleStagesR343(db, ready, stages, TYPED_RULE_PROPOSALS_R343,
-                new String[]{BuildConfig.SOURCE_COMMIT_R26}, "persistedTransferProposals", "distinctTransferDatasets");
-        readTypedRuleStagesR343(db, ready, stages, TYPED_RULE_RESULTS_R343,
-                new String[]{BuildConfig.SOURCE_COMMIT_R26, SplitR27.SELECT}, "exactConsumedChildren", "childrenWithRetainedDevScores");
+        transferCountsR24(db,ready,stages,false,"persistedTransferProposals","distinctTransferDatasets");
+        transferCountsR24(db,ready,stages,true,"exactConsumedChildren","childrenWithRetainedDevScores");
         return result;
     }
 
@@ -261,8 +246,11 @@ public final class ResearchConsumptionStoreR31 {
     /** Bounded read-only report consumer. Unknown schema is never zero success. */
     public static Map<String,Object> report(SQLiteDatabase db){
         Map<String,Object> out=map();out.put("version",VERSION);out.put("nonBornActions",nonBornReportR335(db));out.put("typedGenerationR343",typedRuleReportR343(db));out.put("typedSweepR24",TypedFrontierR24.report(db));out.put("state","UNKNOWN");out.put("scope","CURRENT_SOURCE_SELECT_RESEARCH_ACTIONS_NOT_REAL_OR_NATURAL_QUALITY");
-        try(Cursor c=db.rawQuery("SELECT count(*),sum(CASE WHEN json_extract(m.payload_json,'$.resultContractR31.validated')=1 THEN 1 ELSE 0 END) FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE m.kind='RESEARCH_SOURCE_CONSUMPTION' AND r.source_commit=?",new String[]{BuildConfig.SOURCE_COMMIT_R26})){
-            if(c.moveToFirst()){out.put("sourceConsumptionReceipts",c.getLong(0));out.put("validatedActionReceipts",c.isNull(1)?0:c.getLong(1));out.put("state","OBSERVED_RECEIPTS_ONLY");}
+        try{
+            long[] counts=RuleUseReportR24.receipts(db);
+            out.put("sourceConsumptionReceipts",counts[0]);
+            out.put("validatedActionReceipts",counts[1]);
+            out.put("state","OBSERVED_RECEIPTS_ONLY");
         }catch(RuntimeException unavailable){out.put("reason","ACTION_RECEIPTS_UNAVAILABLE");return out;}
         List<Object> effects=new ArrayList<>();try(Cursor c=db.rawQuery("SELECT m.run_id,m.measure_key,m.payload_json FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE m.kind=? AND r.source_commit=? ORDER BY r.recorded_at DESC,m.measure_key LIMIT 8",new String[]{ABLATION,BuildConfig.SOURCE_COMMIT_R26})){
             while(c.moveToNext()){String original=c.getString(2);if(original==null||original.length()>16384)throw new IllegalStateException("R31_ACTION_ABLATION_RECEIPT_BOUND");Map<String,Object> raw=object(JsonR27.parse(original)),row=map();row.put("sourceRun",c.getString(0));row.put("receiptSha256",StatsR27.sha256(original));for(String field:Arrays.asList("state","effectiveness","withHash","withoutHash","budgetWith","budgetWithout","evaluatedCalendarIssues","lower95","upper95","intervalScope"))if(raw.containsKey(field))row.put(field,raw.get(field));effects.add(row);}

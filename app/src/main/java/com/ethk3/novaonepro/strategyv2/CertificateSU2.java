@@ -18,23 +18,32 @@ public final class CertificateSU2 {
     public static final String PREFIX = "SU2-F-";
 
     public static final class Authority {
-        public final String certificate, genome, program; public final double a, b; public final long issued, expires;
-        Authority(String c, String g, String p, double a, double b, long i, long e) { certificate = c; genome = g; program = p; this.a = a; this.b = b; issued = i; expires = e; }
+        public final String certificate, genome, program; public final double a, b; public final long issued, expires, windowEnd;
+        Authority(String c, String g, String p, double a, double b, long i, long e) { this(c,g,p,a,b,i,e,0); }
+        private Authority(String c,String g,String p,double a,double b,long i,long e,long end) {
+            windowEnd=end;certificate = c; genome = g; program = p; this.a = a; this.b = b; issued = i; expires = e; }
         public String candidate() { return PREFIX + genome; }
     }
 
     public static Authority read(SQLiteDatabase db, String genome, long now) {
         if (!RuntimeSchemaR26.ready(db)) return null;
-        try (Cursor c = db.rawQuery("SELECT c.certificate_id,c.program_hash,c.calibration_a,c.calibration_b,c.issued_at,c.expires_at,g.canonical_text FROM su2_certificate c JOIN su2_model_genome g ON g.genome_key=c.genome_key "
-            + "WHERE NOT EXISTS(SELECT 1 FROM r26_certificate_revocation revoked WHERE revoked.certificate_id=c.certificate_id) AND EXISTS(SELECT 1 FROM r26_certificate_protocol p WHERE p.certificate_id=c.certificate_id AND p.protocol='R26_PREREGISTERED_AGGREGATE_LCB_V3') AND c.genome_key=? AND c.issued_at<=? AND c.expires_at>? AND g.state='LEAGUE' ORDER BY c.issued_at DESC LIMIT 1", new String[]{genome, String.valueOf(now), String.valueOf(now)})) {
-            if (!c.moveToFirst()) return null;
-            if(c.isNull(2)||c.isNull(3)||!Double.isFinite(c.getDouble(2))||!Double.isFinite(c.getDouble(3))
-                    ||c.getLong(4)<=0||c.getLong(5)<=c.getLong(4))return null;
-            String canonical=c.getString(6);
-            if(!CurrentPolicyR26.matches(canonical,genome))return null;
-            if (!HashingSU1.text(c.getString(6)).equals(c.getString(1))) return null;        // certificate bound to the exact program
-            return new Authority(c.getString(0), genome, c.getString(1), c.getDouble(2), c.getDouble(3), c.getLong(4), c.getLong(5));
-        }
+        String sql="SELECT c.*,p.protocol,p.paired_lower,p.evidence_digest,g.canonical_text FROM su2_certificate c"+
+                " JOIN r26_certificate_protocol p ON p.certificate_id=c.certificate_id"+
+                " JOIN su2_model_genome g ON g.genome_key=c.genome_key"+
+                " WHERE NOT EXISTS(SELECT 1 FROM r26_certificate_revocation r WHERE r.certificate_id=c.certificate_id)"+
+                " AND p.protocol=? AND c.genome_key=? AND c.issued_at<=? AND c.expires_at>? AND g.state='LEAGUE'"+
+                " ORDER BY c.issued_at DESC,c.certificate_id LIMIT 2";
+        try(Cursor c=db.rawQuery(sql,new String[]{QualificationWindowR26.PROTOCOL,genome,Long.toString(now),Long.toString(now)})){
+            if(!c.moveToFirst())return null;
+            var row=CertificateOriginR24.currentLeague(db,c);
+            if(row==null)return null;
+            LeagueOriginR24.certificate(row);
+            long at=FrozenTradeR24.integer(row,"issued_at");
+            if(c.moveToNext()&&c.getLong(c.getColumnIndexOrThrow("issued_at"))==at)return null;
+            return new Authority(FrozenTradeR24.text(row,"certificate_id"),genome,FrozenTradeR24.text(row,"program_hash"),
+                    FrozenTradeR24.value(row,"calibration_a"),FrozenTradeR24.value(row,"calibration_b"),
+                    at,FrozenTradeR24.integer(row,"expires_at"),FrozenTradeR24.integer(row,"window_end"));
+        }catch(ArithmeticException|IllegalArgumentException malformed){return null;}
     }
 
     /** Compatibility entry: all new live policies also receive independent round-robin checks. */

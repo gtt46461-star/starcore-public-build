@@ -11314,6 +11314,7 @@ public final class DecisionGateEngine {
                 || c.selected.action == null
                 || c.policy == null) return V51Enums.RejectCode.DATA_INCOMPLETE;
         if (c.policy.realEligible && (c.certifiedPrediction == null
+                ||c.policy.lane!=V51Enums.Lane.CONTROLLED_PROBE||!c.completeR24()
                 ||!CertifiedPredictionR974.validSelectedProbability(c.selected.selectedHitP)))
             return V51Enums.RejectCode.MODEL_NOT_PROVEN;
         if (store != null && TradeHistoryR24.any(store.readable(),c.selected.context.targetIssue))

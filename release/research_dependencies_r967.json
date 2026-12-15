@@ -8213,6 +8213,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/NaturalDeploymentR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginalRankR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleUseReportR24.java",
+      "role": "PRESENTATION"
     }
   ],
   "review_notes": {

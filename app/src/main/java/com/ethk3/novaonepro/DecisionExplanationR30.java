@@ -18,7 +18,9 @@ public final class DecisionExplanationR30 {
                 CertifiedPredictionR974.Proof proof=compiled.certifiedPrediction;
                 String verification=CertifiedPredictionR974.verifyCertificate(store,proof);
                 if(!verification.isEmpty())facts.certificateActive=false;
-                if(!proof.matches(compiled.selected))facts.freezeComplete=false;
+                boolean contractComplete=compiled.completeR24();
+                if(!proof.matches(compiled.selected)||!contractComplete)facts.freezeComplete=false;
+                sources.put("completeCompiledContract",contractComplete);
                 sources.put("typedProofHash",proof.hash);sources.put("typedCertificateVerification",verification.isEmpty()?"PASS":verification);
             }
             record(store,c.targetIssue,"V51_B12",compiled.checksum,original!=null&&original.action==V51Enums.DecisionAction.BET,original==null?"NO_AUTHORIZED_DECISION":original.rejectCode.name(),facts,sources);

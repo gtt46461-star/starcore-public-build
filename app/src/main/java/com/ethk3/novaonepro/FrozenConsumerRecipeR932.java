@@ -68,20 +68,23 @@ public final class FrozenConsumerRecipeR932 {
      * compare the complete recorded score vector across a build change. */
     static void verifyOriginalRankR24(FrozenTradeR24 t,double raw)throws Exception{
         String source=FrozenTradeR24.text(t.facts,"sourceTree");
+        if(!winnerR24(t.recipe,source).matches(t.position,t.n1,t.n2,t.n3,raw))
+            throw new IllegalArgumentException("R958_ORIGINAL_RANK");
+    }
+    static OriginalRankR24.Winner winnerR24(String encoded,String source)throws Exception{
         if(!source.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("R958_ORIGINAL_SOURCE");
+        String digest=V51ChecksumEngine.sha256(encoded);
+        var seen=OriginalRankR24.lookup(source,digest);
+        if(seen!=null)return seen;
         try(RecipeBudgetScopeCP12 scope=RecipeBudgetScopeCP12.open()){
-            Recipe r=new Recipe(new JSONObject(t.recipe),source);
+            Recipe r=new Recipe(new JSONObject(encoded),source);
+            if(!CertifiedPredictionR974.LANE.equals(r.lane)||r.weight!=1.0||!r.id.startsWith(FrozenCandidateAdapterR958.PREFIX))
+                throw new IllegalArgumentException("R958_ORIGINAL_LANE");
             var ast=com.ethk3.novaonepro.r952.CandidateAstR952.parse(r.spec);
             var model=com.ethk3.novaonepro.r952.CandidateCompilerR952.Model.parse(r.state);
-            double[] scores=FrozenCandidateAdapterR958.scoreRecipeCP8(r,ast,model).scores;
-            int best=0;
-            for(int i=0;i<scores.length;i++){
-                if(!Double.isFinite(scores[i]))throw new IllegalArgumentException("R958_NONFINITE_RANK");
-                if(Double.compare(scores[i],scores[best])>0)best=i;
-            }
-            if(scores.length!=1200||K3ActionSpaceEngine.globalOrdinal(t.position,t.n1,t.n2,t.n3)!=best||
-                    Double.compare(V51Math.clamp(scores[best],0,1),raw)!=0)
-                throw new IllegalArgumentException("R958_ORIGINAL_RANK");
+            var winner=new OriginalRankR24.Winner(FrozenCandidateAdapterR958.scoreRecipeCP8(r,ast,model).scores);
+            OriginalRankR24.remember(source,digest,winner);
+            return winner;
         }
     }
 

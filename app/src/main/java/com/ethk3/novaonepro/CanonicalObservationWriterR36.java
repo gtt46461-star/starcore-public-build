@@ -283,8 +283,7 @@ public final class CanonicalObservationWriterR36 {
         V51Models.PositionAction action = result.selected.action;
         String decisionAction = result.authorized.action.name();
         if ("BET".equals(decisionAction)
-                && !V51CandidateRealGateR915.verifyAuthorized(
-                        null, result.contract, result.authorized))
+                && !V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract, result.authorized))
             throw new IllegalStateException("R915_CANONICAL_CONTROLLED_BET_INVALID");
         String recordHash =
                 V51ChecksumEngine.sha256(

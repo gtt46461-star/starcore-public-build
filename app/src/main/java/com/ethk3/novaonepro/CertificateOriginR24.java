@@ -47,6 +47,23 @@ public final class CertificateOriginR24 {
         System.arraycopy(new Object[]{policy,cert,start,end,gateVersion,gates},0,all,args.length,6);
         batch.add(INSERT+" FROM r27_certificate WHERE status='ACTIVE' AND policy_hash=? AND evidence_digest=? AND issued_at=? AND expires_at=? AND gate_version=? AND gates_json=?",all);
     }
+    /** A filtered, editable table row is insufficient. Read the exact immutable issuer
+     * version and compare every typed certificate field, including calibration. */
+    public static Map<String,Object> currentLeague(SQLiteDatabase db,Cursor current){
+        Map<String,Object> facts=row(current);
+        String id=string(facts,"certificate_id");
+        try(Cursor c=db.rawQuery("SELECT "+COLUMNS+" FROM "+TABLE+
+                " WHERE protocol='SU2' AND certificate_hash=? AND issued_at=?",
+                new String[]{id,Long.toString(number(facts,"issued_at"))})){
+            if(!c.moveToFirst())return null;
+            var issued=decode(c);
+            if(c.moveToNext()||!string(facts,"program_hash").equals(issued.get("model"))
+                    ||!(CertificateSU2.PREFIX+string(facts,"genome_key")).equals(issued.get("candidate"))
+                    ||!JsonR27.write(facts).equals(JsonR27.write(map(issued.get("record")))))return null;
+            return facts;
+        }
+    }
+
     public static void su2(SQLiteDatabase db,String id){
         Map<String,Object> cert=one(db,"SELECT c.*,p.protocol,p.paired_lower,p.evidence_digest,g.canonical_text"+
                 " FROM su2_certificate c JOIN r26_certificate_protocol p ON p.certificate_id=c.certificate_id"+
