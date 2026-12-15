@@ -6432,11 +6432,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "95b7f3118961c54cd9980f4943023fac1a4f195e5474f40d9bb608359554a2f2",
+      "after_sha256": "cd8d446a91325370ebf3072c05d4419da5922e54313a03260fe867e0daa267a6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
+      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -6675,11 +6675,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5e6422b8399b5fee10689a2cdbb80efdf647dad4620b4e678adcc216c2af2bc0",
+      "after_sha256": "0a00e2de0ba9a5bc3f7dac5c4565808a1a9215502f90df008014dde0f3f0527c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "REV24 W09 Anchor formal coverage to first deployment and all due issues with unique verified pending and settled actions",
+      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -7251,6 +7251,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0d2076df4a4f480e4600e927ef7eb70ca2aeca5fc21038432329db73e706ad89",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PortfolioActionsR24.java",
+      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b51d5d3a15ce66665e3d345de6f7a2653685dc6b4749c32e28c41102f57135f8",
       "before_role": "",
       "before_sha256": "",
@@ -7445,6 +7454,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityFoldR24.java",
       "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a9387ecfab51014673c612782f397ffdafda2197bbc2a813cb389d8ae7b2ec0a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityPortfolioR24.java",
+      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -7872,11 +7890,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "48fee74c4ea7fa8c2f85a3257bfc7ccce7ad3388b8cfc8d4677841dd667f9cfd",
+      "after_sha256": "7021dd244909b3a0ff5ca7b70888b54a6064009870d98f088829865008fa43e1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W09 Anchor formal coverage to first deployment and all due issues with unique verified pending and settled actions",
+      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
       "reviewer": "Codex REV24"
     },
     {
@@ -9446,7 +9464,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "109bcd4ddbe7b1f7cf0418b6b6005062cb939cd3ba2481f7c57c8a59ebc47a7d",
+  "current_controlled_roles_sha256": "43ecd7ff4896467506c67b2c44d6d16ca4318dc9a552d269fcb60602eef45dc2",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14458,11 +14476,23 @@
       "rationale": "REV24 W09 Anchor formal coverage to first deployment and all due issues with unique verified pending and settled actions",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PortfolioActionsR24.java",
+      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityPortfolioR24.java",
+      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8fbe185c2fe613d89750f00390cddc4b39ca0e5c6fa88882bbb0df803f06bb82",
+  "reviewed_input_provenance_sha256": "11585809c1b055a8e54ec6a19341ad251b756612282bc1e2eb8265aadee992d7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

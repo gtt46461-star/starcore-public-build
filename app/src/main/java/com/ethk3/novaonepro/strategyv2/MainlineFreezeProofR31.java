@@ -103,44 +103,58 @@ public final class MainlineFreezeProofR31 {
         if(!"TYPED_READ".equals(MainlineChoiceStoreR31.authorityMode(db)))return null;
         MainlineChoiceStoreR31.Authorization auth=MainlineChoiceStoreR31.authorizedChoice(db,now,target);if(!auth.authorized())return null;
         MainlineChoiceStoreR31.Choice choice=MainlineChoiceStoreR31.current(db);
-        if(choice==null||!choice.policyHash.matches("[0-9a-f]{64}")||!choice.policyHash.equals(choice.experimentId)||!gateContract().equals(choice.gateContract)||choice.selectionFence<0||!SchemaR27.liveSourceTriggersValid(db)||choice.sourceRevision!=SchemaR27.liveSourceRevision(db))return null;
+        if(choice==null||choice.modelStateHash==null||!choice.policyHash.matches("[0-9a-f]{64}")||!choice.policyHash.equals(choice.experimentId)||!gateContract().equals(choice.gateContract)||choice.selectionFence<0||!SchemaR27.liveSourceTriggersValid(db)||choice.sourceRevision!=SchemaR27.liveSourceRevision(db))return null;
+        var a=verifiedAsset(db,choice.policyHash,choice.certificateDigest,choice.modelStateHash,choice.sourceRevision,target,now);
+        if(a==null)return null;
+        long created;try(Cursor q=db.rawQuery("SELECT created_at FROM r31_mainline_choice WHERE choice_id=?",new String[]{choice.choiceId})){if(!q.moveToFirst())return null;created=q.getLong(0);}
+        return new Certificate(choice,a.model,a.calibration,a.abi,a.spec,a.issued,created);
+    }
+    /** Asset verification does not make a selection or convey user authority. */
+    static final class Asset {
+        final Map<String,Object> model,calibration,gates;final String abi;final PolicySpecR27 spec;final long issued;
+        private Asset(Map<String,Object> m,Map<String,Object> c,Map<String,Object> g,String a,PolicySpecR27 p,long t){
+            model=m;calibration=c;gates=g;abi=a;spec=p;issued=t;
+        }
+    }
+    static Asset verifiedAsset(SQLiteDatabase db,String policy,String digest,String modelHash,long revision,long target,long now){
+        if(policy==null||!policy.matches("[0-9a-f]{64}")||digest==null||!digest.matches("[0-9a-f]{64}")||
+                revision<0||target<=0||now<=0)return null;
         Map<String,Object> g;long issued;
-        try(Cursor c=db.rawQuery("SELECT gates_json,evidence_digest,issued_at FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>? AND length(CAST(gates_json AS BLOB))<=65536",new String[]{choice.policyHash,CertificateGateR27.GATE_VERSION,String.valueOf(now),String.valueOf(now)})){
-            if(!c.moveToFirst()||!choice.certificateDigest.equals(c.getString(1)))return null;g=map(JsonR27.parse(c.getString(0)));issued=c.getLong(2);
+        try(Cursor c=db.rawQuery("SELECT gates_json,evidence_digest,issued_at FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>? AND length(CAST(gates_json AS BLOB))<=65536",new String[]{policy,CertificateGateR27.GATE_VERSION,String.valueOf(now),String.valueOf(now)})){
+            if(!c.moveToFirst()||!digest.equals(c.getString(1)))return null;g=map(JsonR27.parse(c.getString(0)));issued=c.getLong(2);
         }
         Map<String,Object> digestInput=new LinkedHashMap<>(g);digestInput.remove("inputHash");digestInput.remove("evaluatedAt");
-        if(!choice.certificateDigest.equals(StatsR27.sha256(JsonR27.write(digestInput)))||!choice.certificateDigest.equals(g.get("inputHash"))||!CertificateGateR27.GATE_VERSION.equals(g.get("gateVersion"))||!CertificateGateR27.GATE_VERSION.equals(g.get("authority"))||!CertificateGateR27.contract().get("contractHash").equals(g.get("thresholdContractHash"))||!(g.get("failing") instanceof List)||!((List<?>)g.get("failing")).isEmpty()||number(g,"sourceRevision")!=choice.sourceRevision||number(g,"evaluatedAt")!=issued)return null;
+        if(!digest.equals(StatsR27.sha256(JsonR27.write(digestInput)))||!digest.equals(g.get("inputHash"))||!CertificateGateR27.GATE_VERSION.equals(g.get("gateVersion"))||!CertificateGateR27.GATE_VERSION.equals(g.get("authority"))||!CertificateGateR27.contract().get("contractHash").equals(g.get("thresholdContractHash"))||!(g.get("failing") instanceof List)||!((List<?>)g.get("failing")).isEmpty()||number(g,"sourceRevision")!=revision||number(g,"evaluatedAt")!=issued)return null;
         Map<String,Object> ev=map(g.get("gateEvidenceR31"));CertificateGateR27.Evidence evidence=new CertificateGateR27.Evidence();
         evidence.policyHash=text(ev,"policyHash");evidence.gateVersion=text(ev,"gateVersion");evidence.sequentialState=text(ev,"sequentialState");evidence.acts=number(ev,"acts");evidence.hits=number(ev,"hits");evidence.ece=decimal(ev,"ece");evidence.worstBlock=decimal(ev,"worstBlock");evidence.maxLosingStreak=Math.toIntExact(number(ev,"maxLosingStreak"));evidence.abiEquivalent=Boolean.TRUE.equals(ev.get("abiEquivalent"));evidence.pairedLcbVsI00=decimal(ev,"pairedLcbVsI00");evidence.pairedLcbVsNull=decimal(ev,"pairedLcbVsNull");
         if(!(ev.get("logEUp") instanceof Number))return null;
         evidence.logE=decimal(ev,"logEUp");
-        CertificateGateR27.Verdict verdict=CertificateGateR27.evaluate(evidence);if(!choice.policyHash.equals(evidence.policyHash)||!verdict.active||evidence.hits<0||evidence.hits>evidence.acts||evidence.maxLosingStreak<0)return null;
+        CertificateGateR27.Verdict verdict=CertificateGateR27.evaluate(evidence);if(!policy.equals(evidence.policyHash)||!verdict.active||evidence.hits<0||evidence.hits>evidence.acts||evidence.maxLosingStreak<0)return null;
         for(Map.Entry<String,Object> gate:verdict.gates.entrySet())if(!"gateVersion".equals(gate.getKey())&&!JsonR27.write(gate.getValue()).equals(JsonR27.write(g.get(gate.getKey()))))return null;
         Map<String,Object> model=map(g.get("modelStateBindingR31")),cal=map(g.get("calibrationBindingR31"));
-        if(!choice.policyHash.equals(model.get("policyHash"))||!choice.modelStateHash.equals(model.get("bindingSha256"))||!MainlineModelBindingR31.stillCommitted(db,model)||!calibrationStillCommitted(db,cal)||Double.compare(evidence.ece,decimal(cal,"ece"))!=0||number(cal,"updatedAt")>issued||!choice.policyHash.equals(cal.get("policyHash")))return null;
+        if(!policy.equals(model.get("policyHash"))||modelHash!=null&&!modelHash.equals(model.get("bindingSha256"))||!MainlineModelBindingR31.stillCommitted(db,model)||!calibrationStillCommitted(db,cal)||Double.compare(evidence.ece,decimal(cal,"ece"))!=0||number(cal,"updatedAt")>issued||!policy.equals(cal.get("policyHash")))return null;
         String abi=text(g,"semanticAbi");PolicySpecR27 spec;
-        try(Cursor c=db.rawQuery("SELECT spec_json,semantic_abi FROM r27_live_shadow WHERE policy_hash=? AND status IN ('ACTIVE','ACTIVE_REPAIR1')",new String[]{choice.policyHash})){
+        try(Cursor c=db.rawQuery("SELECT spec_json,semantic_abi FROM r27_live_shadow WHERE policy_hash=? AND status IN ('ACTIVE','ACTIVE_REPAIR1')",new String[]{policy})){
             if(!c.moveToFirst()||abi.isEmpty()||!abi.equals(c.getString(1)))return null;spec=PolicySpecR27.parse(c.getString(0));if(!spec.policyHash().equals(model.get("executablePolicyHash"))||!spec.canonical().equals(model.get("policyText")))return null;
         }
         if(spec.ast.modelPositions!=0&&!SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31AtomNetPublicationContract()))return null;
-        try(Cursor c=db.rawQuery("SELECT 1 FROM r27_semantic_fingerprint WHERE policy_hash=? AND build=? AND length(fingerprint)>0 AND length(operator_abi)>0",new String[]{choice.policyHash,BuildConfig.SOURCE_COMMIT_R26})){if(!c.moveToFirst())return null;}
-        try(Cursor c=db.rawQuery("SELECT state,last_ordinal,acts,global_index,alpha FROM r27_eprocess WHERE policy_hash=?",new String[]{choice.policyHash})){
+        try(Cursor c=db.rawQuery("SELECT 1 FROM r27_semantic_fingerprint WHERE policy_hash=? AND build=? AND length(fingerprint)>0 AND length(operator_abi)>0",new String[]{policy,BuildConfig.SOURCE_COMMIT_R26})){if(!c.moveToFirst())return null;}
+        try(Cursor c=db.rawQuery("SELECT state,last_ordinal,acts,global_index,alpha FROM r27_eprocess WHERE policy_hash=?",new String[]{policy})){
             if(!c.moveToFirst()||!SequentialQualificationR27.QUALIFIED.equals(c.getString(0))||c.getLong(1)<number(g,"qualificationPrefix")||c.getLong(2)<evidence.acts||Double.compare(c.getDouble(4),SequentialQualificationR27.alpha(c.getLong(3)))!=0)return null;
         }
         Map<String,Object> qualification=map(g.get("qualificationBindingR31"));
-        if(!choice.policyHash.equals(qualification.get("policyHash"))||!qualificationStillCommitted(db,qualification)||CertificateRevocationR30.blockedPolicy(db,"R27",choice.policyHash))return null;
+        if(!policy.equals(qualification.get("policyHash"))||!qualificationStillCommitted(db,qualification)||CertificateRevocationR30.blockedPolicy(db,"R27",policy))return null;
         if (!(g.get("registeredFutureR34") instanceof Map) || !(g.get("throughOrdinal") instanceof Long)
                 || !(g.get("qualificationPrefix") instanceof Long) || target<=0 || number(g,"throughOrdinal")!=target-1
                 || CertificateGateR27.futurePrefixProblem(qualification,evidence,number(g,"throughOrdinal"),
                         number(g,"qualificationPrefix"),map(g.get("registeredFutureR34")))!=null) return null;
-        if(!QualityDecisionR24.current(db,choice.policyHash,g,cal,
+        if(!QualityDecisionR24.current(db,policy,g,cal,
                 number(map(qualification.get("calendar")),"first_ordinal"),target-1,evidence,now))return null;
         Map<String,Object> observed=map(qualification.get("eprocess"));
         Map<String,Object> future=CertificateGateR27.futureSummary(number(observed,"n"),evidence.acts,evidence.hits);
         if(!Boolean.TRUE.equals(future.get("coveragePass"))||!Boolean.TRUE.equals(future.get("expectedPayoffPositive"))
                 ||g.containsKey("registeredFutureR34")&&!JsonR27.write(future).equals(JsonR27.write(g.get("registeredFutureR34"))))return null;
-        long created;try(Cursor q=db.rawQuery("SELECT created_at FROM r31_mainline_choice WHERE choice_id=?",new String[]{choice.choiceId})){if(!q.moveToFirst())return null;created=q.getLong(0);}
-        return new Certificate(choice,model,cal,abi,spec,issued,created);
+        return new Asset(model,cal,g,abi,spec,issued);
     }
     public static final class Authority {
         public final String candidate,policy,choiceId,certificate,modelStateHash,modelHash,calibrationHash,semanticAbi,target,freezeHash,recipe,proofHash;

@@ -225,6 +225,8 @@ public final class MetricEvaluatorR29 {
             }
             default:break; // Device, migration and export receipts are unavailable in the database read view.
         }
+        if(in.data.containsKey(QualityPortfolioR24.KEY)&&("Q07".equals(id)||java.util.Arrays.asList(QualityPortfolioR24.CHECKS).contains(id)))
+            QualityPortfolioR24.project(in,id,r);
     }
     private static Map<String,Object> writerWindowR344(ReportR27.R30Input in) {
         Map<String,Object> result=new LinkedHashMap<>();
