@@ -231,11 +231,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5426a1f81ff687fce20ed0fdf3f197665bb2f7930b4ab24ef4f296213fd8227c",
+      "after_sha256": "96e57034d39651357e3bb116256dfbae82ce2099af128428b495f1df7143bf6d",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W10 Coalesce isolated per-poll timing snapshots after synchronous ledger receipts and live handoff. Keep original request hashes, validation and transaction paths and record callback boundaries before measuring handoff",
+      "rationale": "REV24 W10 Yield heavy background starts only at the active target original monotonic opening and retain first write and readback times before publication. Prove actual projection overlap and read original application spool receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -563,6 +563,15 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "9bb314f0c18c096ce182ac9c9c26bb60a0f7d43391efc472f4024fd36fb82e6e",
+      "before_role": "NUMERIC",
+      "before_sha256": "bc2a23386ece6bcd13134c2b43431fc97b24045c3ef4a9bbdd6add4a4b1ca6df",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CountdownClock.java",
+      "rationale": "REV24 W10 Yield heavy background starts only at the active target original monotonic opening and retain first write and readback times before publication. Prove actual projection overlap and read original application spool receipts",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "12fe5086aad1db934885f422de955469e63020254d9908b02a533a76c36f393d",
       "before_role": "",
@@ -609,11 +618,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "23fe5fd49455ca3a53ba22b622bcad31774cd5c32adc6644b218ffb7033518a4",
+      "after_sha256": "b8b2fcb2a44bfc5e110f8e06f16d869d8b53d56c67cfdfda18b2e0499f6fccea",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
+      "rationale": "REV24 W10 Yield heavy background starts only at the active target original monotonic opening and retain first write and readback times before publication. Prove actual projection overlap and read original application spool receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -15683,7 +15692,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b4380c7b26609c0300cfc0fec7104914441ed2b750ac138612603c00adb2d493",
+  "reviewed_input_provenance_sha256": "fb07e6250511df4b6090959b5486e20c0541725c0a9edd8a7a0e9fa23247d372",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

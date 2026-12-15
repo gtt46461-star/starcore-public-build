@@ -3816,7 +3816,11 @@ public final class AutoFetchService extends Service {
         try {
             // Latest settlement/clock progress must not wait behind historical backfill.
             if (result.latestDraw != null && result.latestDraw.isValid()) {
-                if (clocks != null) clocks.put("originalReadMono",TimeSourceR811.monoNowMs());
+                if (clocks != null) {
+                    // A failed attempt belongs to its input. It confers no durable identity.
+                    clocks.put("attemptedIssue", result.latestDraw.issue);
+                    clocks.put("originalReadMono", TimeSourceR811.monoNowMs());
+                }
                 Models.Draw previous = store.getDrawByIssue(result.latestDraw.issue);
                 if (clocks != null) clocks.put("writeSubmittedMono", TimeSourceR811.monoNowMs());
                 long row;
@@ -3825,6 +3829,11 @@ public final class AutoFetchService extends Service {
                     row = DrawPollingReplayR67.alreadyDurable(previous,result.latestDraw)
                             && !FetchLedgerR925.hasDrawBindingR82(result.latestDraw) ? 0L : store.saveDraw(result.latestDraw);
                 } catch (DatabaseCoordinator.WriteRejectedR31 failure) {
+                    if (clocks != null) {
+                        clocks.put("writerCategory", failure.category);
+                        clocks.put("writerPhase", failure.phase);
+                        clocks.put("writerOutcome", failure.commitOutcome.name());
+                    }
                     if (failure.commitOutcome != DatabaseCoordinator.CommitOutcome.UNKNOWN) throw failure;
                     Models.Draw observed = store.getDrawByIssue(result.latestDraw.issue);
                     if (!DrawPollingReplayR67.alreadyDurable(observed, result.latestDraw)) throw failure;
@@ -3834,6 +3843,7 @@ public final class AutoFetchService extends Service {
                 if(row>0L){
                     latestCommitReturnElapsed=TimeSourceR811.monoNowMs();
                     latestCommitReturnWall=TimeSourceR811.wallNowMs();
+                    if (clocks != null) clocks.put("commitReturnMono", latestCommitReturnElapsed);
                 }
                 Models.Draw committed = store.getDrawByIssue(result.latestDraw.issue);
                 latestDurableR50 = clocks!=null?DrawPollingReplayR67.alreadyDurable(committed,result.latestDraw)
@@ -3843,17 +3853,18 @@ public final class AutoFetchService extends Service {
                     getAuthoritativeLatest(result.latestDraw); // exact pending state + existing retention owner
                     throw new IllegalStateException("R50_LATEST_DRAW_NOT_DURABLE|issue=" + result.latestDraw.issue);
                 }
-                if (!historyPage && previous == null && latestCommitReturnElapsed > 0L) {
-                    openingR24.draw(committed,latestCommitReturnWall,latestCommitReturnElapsed);
-                    FetchLedgerR925.observeDrawCommitReturnR341(result.latestDraw, latestCommitReturnWall,
-                            latestCommitReturnElapsed);
-                }
+                // Retain the actual receipt before optional observers or dispatch can fail.
+                // A replay or an UNKNOWN resolution never adopts a new return time.
                 if (clocks != null) {
                     clocks.put("readbackMono", TimeSourceR811.monoNowMs());
                     clocks.put("drawHash", DrawHashR36.sha256V2(committed));
                     clocks.put("issue", committed.issue);
                     clocks.put("writeOutcome", row > 0 ? "NEW_COMMIT" : unknown ? "UNKNOWN_RESOLVED" : "DURABLE_REPLAY");
-                    if (row > 0) clocks.put("commitReturnMono", latestCommitReturnElapsed);
+                }
+                if (!historyPage && previous == null && latestCommitReturnElapsed > 0L) {
+                    openingR24.draw(committed,latestCommitReturnWall,latestCommitReturnElapsed);
+                    FetchLedgerR925.observeDrawCommitReturnR341(result.latestDraw, latestCommitReturnWall,
+                            latestCommitReturnElapsed);
                 }
                 if (row > 0L) inserted++;
                 if (durableLatestConsumerR57 != null) {

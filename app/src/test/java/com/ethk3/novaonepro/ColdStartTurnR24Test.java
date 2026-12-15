@@ -5,6 +5,24 @@ import static org.junit.Assert.*;
 import static com.ethk3.novaonepro.DatabaseCoordinator.WriteClass.*;
 
 public class ColdStartTurnR24Test {
+    @Test public void onlyAFreshMatchingOriginalAnchorCanYieldAndItsQuietWindowExpires() {
+        String issue = "202612010845";
+        long start = 50000L - AppConfig.REALTIME_OPEN_PREPARE_SEC * 1000L;
+        long end = 50000L + AppConfig.R811_LIVE_QUIET_MS;
+        var a = CountdownProjectionR971.Anchor.received(issue, 4L, "boot", 1010000L, 50000L, 40000L);
+        for (long at : new long[] {start, 49999L, 50000L, end - 1}) {
+            assertTrue(CountdownClock.insideOpeningR24(a, issue, 4L, "boot", at));
+            assertFalse(CountdownClock.insideOpeningR24(a, issue, 5L, "boot", at));
+            assertFalse(CountdownClock.insideOpeningR24(a, "202612010846", 4L, "boot", at));
+            assertFalse(CountdownClock.insideOpeningR24(a, issue, 4L, "restart", at));
+            assertFalse(CountdownClock.insideOpeningR24(null, issue, 4L, "boot", at));
+        }
+        for (long at : new long[] {39999L, start - 1, end, 300000L})
+            assertFalse(CountdownClock.insideOpeningR24(a, issue, 4L, "boot", at));
+        var future = CountdownProjectionR971.Anchor.received(issue, 4, "boot", 1010000L, 50000L, 50001L);
+        assertFalse(CountdownClock.insideOpeningR24(future, issue, 4L, "boot", 50000L));
+    }
+
     @Test public void yieldIsExactAndCannotInterfereWithAReentrantOrLiveWrite() {
         int yielding = 0;
         String[] names = {"R34_RUNTIME_BASE", "R31_LEGACY_SCHEMA_PREPARE", "R26_SU2_SCHEMA",

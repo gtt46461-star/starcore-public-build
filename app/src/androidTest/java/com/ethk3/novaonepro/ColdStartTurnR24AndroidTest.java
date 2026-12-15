@@ -19,6 +19,45 @@ public class ColdStartTurnR24AndroidTest {
         assertEquals(0, entered.get());
     }
 
+    @Test public void runningTargetHoldsBackgroundStartAndExpiredOrStoppedTargetReleasesIt() throws Exception {
+        FutureTask<Void> test = new FutureTask<>(() -> {
+            var owner = DatabaseCoordinator.get(InstrumentationRegistry.getInstrumentation().getTargetContext());
+            SQLiteDatabase live = owner.writable();
+            AtomicInteger entered = new AtomicInteger();
+            CountdownClock clock = new CountdownClock();
+            try (var turn = owner.startupRetentionTurnR343()) {
+                assertTrue(turn.acquire());
+                clock.syncIssueOnly("202612010844");
+                clock.forceNextOpenTime(System.currentTimeMillis() + 500L);
+                assertFalse(CountdownClock.nearLiveOpeningR24());
+                clock.start();
+                try {
+                    assertTrue(CountdownClock.nearLiveOpeningR24());
+                    refused(owner, entered);
+                    clock.forceNextOpenTime(System.currentTimeMillis() - AppConfig.R811_LIVE_QUIET_MS - 1L);
+                    assertFalse(CountdownClock.nearLiveOpeningR24());
+                    int actual = owner.runRuntimeBaseMigrationR344(db -> {
+                        assertEquals(live.getPath(), db.getPath());
+                        assertTrue(db.inTransaction());
+                        return entered.incrementAndGet();
+                    });
+                    assertEquals(1, actual);
+                    clock.syncIssueOnly("202612010845");
+                    assertFalse(CountdownClock.nearLiveOpeningR24());
+                    clock.forceNextOpenTime(System.currentTimeMillis() + 500L);
+                    assertTrue(CountdownClock.nearLiveOpeningR24());
+                } finally {
+                    clock.stop();
+                }
+                assertFalse(CountdownClock.nearLiveOpeningR24());
+                assertEquals(1, entered.get());
+            }
+            return null;
+        });
+        new Thread(test, "r24-opening-preemption").start();
+        test.get(180, TimeUnit.SECONDS);
+    }
+
     @Test public void activeDecisionOrSettlementKeepsHeavyDdlOutOfTheWriterUntilIdle() throws Exception {
         FutureTask<Void> test = new FutureTask<>(() -> {
             var owner = DatabaseCoordinator.get(InstrumentationRegistry.getInstrumentation().getTargetContext());

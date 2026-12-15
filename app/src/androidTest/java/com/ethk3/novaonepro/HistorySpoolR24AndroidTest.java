@@ -4,6 +4,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
+import com.ethk3.novaonepro.strategyv2.HashingSU1;
+import java.io.File;
+import org.json.JSONObject;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.Test;
@@ -27,8 +30,10 @@ public class HistorySpoolR24AndroidTest {
 
     @Test public void durableBacklogAfterACommittedPrefixYieldsExactlyOneTaskPerIssue() throws Exception {
         FutureTask<Void> run = new FutureTask<>(() -> {
-            android.content.Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
-            DbStore store = new DbStore(app);
+            DbStore store = new DbStore(InstrumentationRegistry.getInstrumentation().getTargetContext());
+            // The runner routes Application storage before the database owner opens.
+            // The raw instrumentation context can point outside that sandbox.
+            android.content.Context app = store.contextForR26();
             try {
                 assertNull("isolated database required", store.getLatestDraw());
                 List<Models.Draw> draws = new ArrayList<>();
@@ -39,6 +44,21 @@ public class HistorySpoolR24AndroidTest {
                 for (int n = 0; n < 48; ++n)
                     WriterHoldFaultsR31.observe(app, operation, false, 0, 211, false,
                             DatabaseCoordinator.CommitOutcome.COMMITTED);
+                Map<String, JSONObject> originals = new HashMap<>();
+                File directory = new File(app.getNoBackupFilesDir(), "r344-writer-fault-spool");
+                File[] files = directory.listFiles((dir, name) -> name.endsWith(".evt"));
+                assertNotNull("missing application spool", files);
+                for (File file : files) {
+                    JSONObject envelope = new JSONObject(ReportJobJournalCP12.readAtomic(file, 8192));
+                    String body = envelope.getString("body");
+                    assertEquals(envelope.getString("sha256"), HashingSU1.fields(envelope.getString("session"), body));
+                    JSONObject event = new JSONObject(body);
+                    if (operation.equals(event.getString("operation"))) {
+                        assertEquals("COMMITTED", event.getString("outcome"));
+                        assertNull(originals.put(event.getString("id"), event));
+                    }
+                }
+                assertEquals(48, originals.size());
                 Map<String, Object> status = WriterHoldFaultsR31.snapshot();
                 assertTrue(status.toString(), ((Number)status.get("spooledOriginals")).longValue() >= 48);
                 assertTrue(WriterHoldFaultsR31.deferResearch());
@@ -61,6 +81,21 @@ public class HistorySpoolR24AndroidTest {
                 try (SQLiteDatabase other = SQLiteDatabase.openDatabase(path, null, SQLiteDatabase.OPEN_READONLY)) {
                     assertEquals(48, count(other, seen));
                     assertEquals(48, count(other, seen.replace("count(*)","count(DISTINCT event_id)")));
+                    try (Cursor rows = other.rawQuery("SELECT event_id,cause_chain_json,commit_outcome,boot_id,"
+                            + "first_wall_ms,first_elapsed_ms,occurrences FROM r31_runtime_fault WHERE operation=?",
+                            new String[]{operation})) {
+                        while (rows.moveToNext()) {
+                            JSONObject original = originals.remove(rows.getString(0));
+                            assertNotNull("missing or duplicate original", original);
+                            assertEquals(original.getString("details"), rows.getString(1));
+                            assertEquals(original.getString("outcome"), rows.getString(2));
+                            assertEquals(original.getString("boot"), rows.getString(3));
+                            assertEquals(original.getLong("wall"), rows.getLong(4));
+                            assertEquals(original.getLong("elapsed"), rows.getLong(5));
+                            assertEquals(1, rows.getInt(6));
+                        }
+                    }
+                    assertTrue("unconsumed originals", originals.isEmpty());
                     assertEquals(80, count(other, "SELECT count(*) FROM draws"));
                     String tasks = " FROM " + DbHelper.TABLE_R36_SETTLEMENT_TASK;
                     assertEquals(80, count(other, "SELECT count(*)" + tasks));

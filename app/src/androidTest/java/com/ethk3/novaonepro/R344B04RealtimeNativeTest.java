@@ -76,14 +76,24 @@ public final class R344B04RealtimeNativeTest {
                         tx.execSQL("DROP TRIGGER r344_test_reject_controlled_draw");return null;
                     });
                 }
-                checks.require(!rejected.containsKey("readbackMono") && sideEffects.get()==0,
-                        "The rejected write did not invoke the after-commit consumer");
+                checks.equal(source.issue,rejected.get("attemptedIssue"),"The unsuccessful attempt retained its input issue");
+                checks.require(rejected.containsKey("writeSubmittedMono") && !rejected.containsKey("commitReturnMono")
+                                && !rejected.containsKey("issue") && !rejected.containsKey("writeOutcome")
+                                && !rejected.containsKey("readbackMono") && sideEffects.get()==0,
+                        "The rejected write had neither a verified receipt nor a consumer");
                 checks.equal("0",scalar(db,"SELECT count(*) FROM draws WHERE issue=?",source.issue),"The write rolled back");
                 checks.equal("0",scalar(db,"SELECT count(*) FROM "+TASKS+" WHERE target_issue=?",source.issue),
                         "Rollback left no partial settlement task");
                 java.util.Map<String,Object> failedSide=fetchGenerationClocksR344(version);
                 requireFetchSideFailureR344(ingest,owner,value,()->{throw new IllegalStateException("CONTROLLED_POST_COMMIT_FAILURE");},failedSide,checks);
                 checks.equal("NEW_COMMIT",failedSide.get("writeOutcome"),"The original durable draw preceded the side failure");
+                checks.equal(source.issue,failedSide.get("attemptedIssue"),"The attempted issue matched the original");
+                checks.equal(source.issue,failedSide.get("issue"),"Readback independently matched the submitted issue");
+                checks.require((long)failedSide.get("writeSubmittedMono")<=(long)failedSide.get("commitReturnMono")
+                                && (long)failedSide.get("commitReturnMono")<=(long)failedSide.get("readbackMono")
+                                && (long)failedSide.get("readbackMono")<=(long)failedSide.get("dispatchMono")
+                                && !failedSide.containsKey("dispatchReturnedMono"),
+                        "Only actual phases through dispatch survived the failed consumer");
                 String hash=DrawHashR36.sha256V2(source);
                 checks.equal(hash,scalar(db,"SELECT draw_hash_v2 FROM draws WHERE issue=?",source.issue),"The verified draw survived");
                 remember.invoke(owner,version,store.getDrawByIssue(source.issue));
@@ -336,19 +346,22 @@ public final class R344B04RealtimeNativeTest {
                 String issue1=TargetIssueResolver.fromSequenceOrdinalSU1(base+1);
                 String issue2=TargetIssueResolver.fromSequenceOrdinalSU1(base+2);
                 java.util.List<Object> proof=new java.util.ArrayList<>();
-                long[] delay={0L,0L};
+                long[] delay={0L,0L,0L,0L};
                 java.util.concurrent.CountDownLatch delayedDone=new java.util.concurrent.CountDownLatch(1);
                 for(String issue:new String[]{issue1,issue2}){
                     if(issue.equals(issue2)){
-                        long until=opened+119000L-System.currentTimeMillis();
-                        if(until>0)SystemClock.sleep(until);
                         android.os.Handler projections=activeBackgroundProjectionR344();
-                        checks.require(projections.postAtFrontOfQueue(()->{
+                        // Schedule directly on the original worker after the first result.
+                        // Tester wake-up latency must not shift the intended opening window.
+                        long until=Math.max(0L,opened+119000L-System.currentTimeMillis());
+                        delay[2]=SystemClock.elapsedRealtime();
+                        delay[3]=delay[2]+until;
+                        checks.require(projections.postAtTime(()->{
                             delay[0]=SystemClock.elapsedRealtime();
                             SystemClock.sleep(2500L);
                             delay[1]=SystemClock.elapsedRealtime();
                             delayedDone.countDown();
-                        }),"Injected delay was posted to the original projection handler");
+                        },SystemClock.uptimeMillis()+until),"Injected delay was posted to the original projection handler");
                     }
                     while(SystemClock.elapsedRealtime()<limit && !"COMPLETED".equals(
                             scalar(db,"SELECT status FROM "+TASKS+" WHERE target_issue=?",issue)))SystemClock.sleep(100);
@@ -442,6 +455,7 @@ public final class R344B04RealtimeNativeTest {
                     org.json.JSONObject raw=new org.json.JSONObject();
                     raw.put("issue",issue2);
                     raw.put("sampleMono",SystemClock.elapsedRealtime());
+                    raw.put("pauseQueued",delay[2]);raw.put("pauseDue",delay[3]);
                     raw.put("pauseStart",delay[0]);raw.put("pauseEnd",delay[1]);
                     raw.put("newCommit",secondCommit!=null);
                     raw.put("projected",secondProjection!=null);
@@ -450,11 +464,18 @@ public final class R344B04RealtimeNativeTest {
                     for(String key:new String[]{"recentRoundClocks","recentProjectionClocks"}){
                         org.json.JSONArray source=cadence.optJSONArray(key);
                         org.json.JSONArray matching=new org.json.JSONArray();
-                        if(source!=null)for(int i=0;i<source.length()&&matching.length()<5;i++){
-                            org.json.JSONObject row=source.getJSONObject(i);
-                            if(issue2.equals(row.optString("issue")) ||
-                                    (key.equals("recentRoundClocks") && row.optLong("finishedMono",0)>=delay[0]
-                                    && row.optLong("wakeMono",0)<=delay[1])) matching.put(row);
+                        if(source!=null)for(int pass=0;pass<3;pass++) {
+                            for(int i=0;i<source.length()&&matching.length()<5;i++){
+                                org.json.JSONObject row=source.getJSONObject(i);
+                                boolean same=issue2.equals(row.optString("issue"))
+                                        || issue2.equals(row.optString("attemptedIssue"));
+                                boolean interval=key.equals("recentRoundClocks")
+                                        && row.optLong("finishedMono",0)>=delay[3]-3000L
+                                        && row.optLong("wakeMono",0)<=delay[1];
+                                int rank=same && ("NEW_COMMIT".equals(row.optString("writeOutcome"))
+                                        || !row.has("readbackMono")) ? 0 : same ? 1 : interval ? 2 : 3;
+                                if(rank==pass)matching.put(row);
+                            }
                         }
                         raw.put(key,matching);
                     }
@@ -469,7 +490,9 @@ public final class R344B04RealtimeNativeTest {
                 checks.require(secondCommit.getLong("writeSubmittedMono")<=secondCommit.getLong("commitReturnMono")
                         && secondCommit.getLong("commitReturnMono")<=secondCommit.getLong("readbackMono")
                         && secondCommit.getLong("readbackMono")<=secondCommit.getLong("dispatchMono")
+                        && delay[0]<=secondCommit.getLong("commitReturnMono")
                         && secondCommit.getLong("readbackMono")<delay[1]
+                        && secondCommit.getLong("dispatchMono")<delay[1]
                         && delay[1]<=secondProjection.getLong("startedMono")
                         && secondProjection.getLong("startedMono")<=secondProjection.getLong("finishedMono"),
                         "Durable ingest and dispatch were independent of the delayed projection worker");

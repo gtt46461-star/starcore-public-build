@@ -46,7 +46,7 @@ public final class CountdownClock {
 
     private long nextOpenTime;
     private long roundIntervalMs;
-    private CountdownProjectionR971.Anchor clockAnchorCP12;
+    private volatile CountdownProjectionR971.Anchor clockAnchorCP12;
 
     private long lastFetchAt;
     private long lastFetchMonoR72=-1L;
@@ -55,7 +55,7 @@ public final class CountdownClock {
     private long lastMoveRoundAt;
 
     private String currentIssue;
-    private String targetIssue;
+    private volatile String targetIssue;
     private final AtomicLong clockRevision = new AtomicLong(0L);
 
     private String realtimeIssueKey;
@@ -308,6 +308,30 @@ public final class CountdownClock {
         if(owner==null)return null;
         synchronized(owner){return owner.running&&liveOwnerR72==owner?owner.clockAnchorCP12:null;}
     }
+    // Only a hint to *background* admission. Never enter the clock monitor from
+    // the SQLite owner, extend a deadline, infer an issue or start a live action.
+    static boolean nearLiveOpeningR24() {
+        CountdownClock owner = liveOwnerR72;
+        if (owner == null || !owner.running) return false;
+        CountdownProjectionR971.Anchor anchor = owner.clockAnchorCP12;
+        if (anchor == null) return false;
+        long revision = owner.clockRevision.get();
+        String target = owner.targetIssue;
+        return insideOpeningR24(anchor, target, revision, TimeSourceR811.clockSessionCP12(),
+                TimeSourceR811.monoNowMs()) && owner == liveOwnerR72 && owner.running
+                && anchor == owner.clockAnchorCP12 && revision == owner.clockRevision.get()
+                && anchor.targetIssue.equals(owner.targetIssue);
+    }
+
+    static boolean insideOpeningR24(CountdownProjectionR971.Anchor anchor, String target,
+            long revision, String session, long now) {
+        if (anchor == null) return false;
+        long remaining = anchor.signedRemaining(target, revision, session, now);
+        return remaining != CountdownProjectionR971.STALE_CLOCK
+                && remaining <= AppConfig.REALTIME_OPEN_PREPARE_SEC * 1000L
+                && remaining > -AppConfig.R811_LIVE_QUIET_MS;
+    }
+
     private void captureClockAnchorCP12(long sampledWall){
         try{
             final long sampledMono=TimeSourceR811.monoNowMs();

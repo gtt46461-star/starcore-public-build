@@ -283,7 +283,8 @@ public final class DatabaseCoordinator {
     }
 
     private static boolean liveOwnerR24() {
-        return RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive();
+        return RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive()
+                || CountdownClock.nearLiveOpeningR24();
     }
 
     private static final AtomicLong LAST_MIGRATION_SERVICE_R34=new AtomicLong();
