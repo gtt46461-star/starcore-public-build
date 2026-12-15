@@ -70,4 +70,81 @@ public final class PendingForkR24Test {
         deep.spec=program(0).withAst(tooDeep,program(0).meta);
         assertThrows(IllegalArgumentException.class,()->EvolutionLoopR27.detachedPendingR24(deep));
     }
+
+    @SuppressWarnings("unchecked")
+    static List<EvolutionLoopR27.Pending> batch(EvolutionLoopR27 loop)throws Exception{
+        var field=EvolutionLoopR27.class.getDeclaredField("pending");
+        field.setAccessible(true);
+        return (List<EvolutionLoopR27.Pending>)field.get(loop);
+    }
+
+    @Test public void reopenComputesTrainingBehaviorOnlyForSurvivorsAndNeverUsesSelectAsBirth()throws Exception{
+        compareColdReplay(true);
+    }
+    @Test public void noSurvivorsDoNotTriggerBehaviorRecomputation()throws Exception{
+        compareColdReplay(false);
+    }
+    private void compareColdReplay(boolean signal)throws Exception{
+        ReplayDatasetR27 sample=ReplayDatasetR27.synthetic(3000,71,null);
+        var cfg=new EvolutionLoopR27.Config();cfg.nullControl=false;
+        try(var cache=new FeatureCacheR27(signal?sample.planted(.46,5):sample);
+            var original=new EvolutionLoopR27(cfg,cache,new R27BirthGateTest.Recorder(),()->100L)){
+            original.step();
+            PolicySpecR27 probe=program(0);
+            original.addPendingForTest(probe.withAst(leaf("cross",2,1),probe.meta));
+            for(int i=1;i<10;i++)original.addPendingForTest(program(i));
+            original.step=3;original.step();
+            Map<String,int[]> born=new TreeMap<>();
+            for(var p:batch(original))if("BORN".equals(p.state)){
+                assertNotNull(p.sig);born.put(p.spec.policyHash(),p.sig.clone());
+            }
+            assertTrue("real gate admissions "+born.size(),born.size()>=3);
+            String text=original.snapshot();
+            long begin=System.nanoTime();
+            try(var cold=EvolutionLoopR27.restore(text,cfg,cache,new R27BirthGateTest.Recorder(),()->100L)){
+                assertEquals(text,cold.snapshot());
+                long recovered=System.nanoTime()-begin;
+                assertEquals(0,batch(cold).stream().filter(p->p.sig!=null).count());
+                cold.step();
+                assertEquals(5,cold.step);
+                try(var reopen=EvolutionLoopR27.restore(cold.snapshot(),cfg,cache,new R27BirthGateTest.Recorder(),()->100L)){
+                    assertEquals(0,batch(reopen).stream().filter(p->p.sig!=null).count());
+                    original.step();
+                    original.step();
+                    reopen.step();
+                    assertEquals(original.population.size(),reopen.population.size());
+                    assertEquals("selection",signal,!reopen.population.isEmpty());
+                    assertTrue(reopen.population.size()<born.size());
+                    for(int i=0;i<reopen.population.size();i++){
+                        var survivor=reopen.population.get(i);
+                        assertEquals(original.population.get(i).hash(),survivor.hash());
+                        assertArrayEquals(born.get(survivor.hash()),survivor.sig);
+                        var full=new BirthGateR27(cache,reopen.context().split.trainTo).check(survivor.spec);
+                        assertTrue(full.ok);assertArrayEquals(full.signature,survivor.sig);
+                    }
+                    assertEquals(reopen.population.size(),batch(reopen).stream().filter(p->p.sig!=null).count());
+                    System.out.println("R24_COLD_BIRTH_RESTORE signal="+signal+" admitted="+born.size()+" selected="+reopen.population.size()+" ns="+recovered);
+                }
+            }
+        }
+    }
+
+    @Test public void coldBornCannotHideAProgramOutsideTheConfiguredDepth()throws Exception{
+        var cfg=new EvolutionLoopR27.Config();
+        try(var cache=new FeatureCacheR27(ReplayDatasetR27.synthetic(3000,71,null));
+            var original=new EvolutionLoopR27(cfg,cache,new R27BirthGateTest.Recorder(),()->100L)){
+            original.step();
+            Node deep=leaf("cross",2,1);
+            for(int n=0;n<BirthGateR27.MAX_DEPTH+1;n++)deep=op("zscore",deep);
+            original.addPendingForTest(program(0).withAst(deep,program(0).meta));
+            batch(original).get(0).state="BORN";
+            for(int step:new int[]{4,5}){
+                original.step=step;
+                String text=original.snapshot();
+                var invalid=assertThrows(IllegalStateException.class,()->EvolutionLoopR27.restore(
+                        text,cfg,cache,new R27BirthGateTest.Recorder(),()->100L));
+                assertTrue(invalid.getMessage(),invalid.getMessage().startsWith("R24_INVALID_PENDING_PROGRAM:"));
+            }
+        }
+    }
 }

@@ -910,6 +910,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (SuccessiveHalvingR27.Candidate c : r.survivors) {
             CooperativeContinuationR26.poll();
             Pending p = byHash.get(c.spec.policyHash());
+            // Only a survivor consumes a transient duplicate signature. Use the
+            // original training probe, never the later selection or holdout trace.
+            if(p.sig==null){
+                BirthGateR27.Verdict checked=gate.check(p.spec);
+                if(!checked.ok||checked.signature==null)
+                    throw new IllegalStateException("R24_RESTORED_BIRTH_PROBE:"+checked.reason+":"+checked.detail);
+                p.sig=checked.signature;
+            }
             Member m = new Member(); m.spec = c.spec; m.tau = c.temperature; m.trace = c.trace; m.sig = p.sig; m.island = island(c.spec);
             refresh(m);
             creation.record(familyR31(c.spec), "devSurvivor", 1);
@@ -1297,7 +1305,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
         }else for (Object o : (List<Object>) s.get("pending")) { CooperativeContinuationR26.poll();
             Map<String, Object> x = (Map<String, Object>) o; Pending p = new Pending(); p.spec = spec(x.get("spec")); p.state = (String) x.get("state"); p.reason = (String) x.get("reason");
-            if ("BORN".equals(p.state)) { BirthGateR27.Verdict v = l.gate.check(p.spec); p.sig = v.ok ? v.signature : new int[0]; }
+            // Pending signatures are transient. A restored pending row is
+            // never registered here. Validate executable bounds immediately
+            // and reconstruct the original signature at the sole consumer.
+            if ("BORN".equals(p.state)&&(l.step==4||l.step==5)) {
+                var invalid=l.gate.structuralProblemR24(p.spec);
+                if(invalid!=null)throw new IllegalStateException("R24_INVALID_PENDING_PROGRAM:"+invalid.reason);
+            }
             p.tau = x.get("tau") == null ? Double.NaN : JsonR27.num(x.get("tau")); p.structural = (Boolean) x.get("structural");p.expertTicketR24=(String)x.get(ExpertTraceR24.FIELD);p.researchProposal=x.get("researchProposal") instanceof String?(String)x.get("researchProposal"):null;p.componentPreparationR24=(String)x.get(PruneLinkR24.KEY); l.pending.add(p);
         }
         for (Object o : (List<Object>) s.get("live")) { Map<String, Object> x = (Map<String, Object>) o; PolicySpecR27 sp = spec(x.get("spec")); l.live.add(sp); l.liveTau.put(sp.policyHash(), JsonR27.num(x.get("tau"))); }

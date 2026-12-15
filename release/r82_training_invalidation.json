@@ -4155,11 +4155,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8fde07e6c7b50183f469abe50a74e62ac031fffdb345ae5ec25d66d3770b081f",
+      "after_sha256": "73f5a866136c34e0e5667a69cc5e46f7494fc8260e30a396c1e479034757f5a0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W08 Page fixed graph birth probes before rebuilding admissions and pause private policy encoding without changing canonical bytes",
+      "rationale": "REV24 W09 Rebuild cold pending behavior only on halving survivors with original training probe and immediate static validation",
       "reviewer": "Codex REV24"
     },
     {
@@ -5163,11 +5163,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae330a066927e2a340e1bd4095f6d24aaf324fa666f56b1444fb340946cdfdb7",
+      "after_sha256": "9a7e363320a2551105150d425468498e8201f5c5b8490656e3edb4210fcc4e0f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W09 Rebuild cold pending behavior only on halving survivors with original training probe and immediate static validation",
       "reviewer": "Codex REV24"
     },
     {
@@ -14576,7 +14576,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bea96484146419c5b1be79da9b6880c17dc95df7dce169aaba0705ec65238f32",
+  "reviewed_input_provenance_sha256": "3975f56f3122abaccfb2e98257800a335673accdb8d19b1a11280630bd937681",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

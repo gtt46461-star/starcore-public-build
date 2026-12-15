@@ -73,7 +73,10 @@ public final class BirthGateR27 {
     }
     String probeConfigurationR24(){return scopeR31+"|"+maxDepth+"|"+Double.toHexString(costLimitMs);}
 
-    public Verdict check(PolicySpecR27 spec) {
+    /** Always recheck structure, cost bounds and causality when restoring
+     * pending work. A null problem here is not a behavior admission. */
+    Verdict structuralProblemR24(PolicySpecR27 spec) {
+        if(spec==null||spec.ast==null)return reject(Reason.TYPE,"MISSING_PROGRAM");
         PolicyAstR27.Node ast = spec.ast;
         if(SetIntersectionPolicyR30.exact(spec) || BranchUpdateR24.present(ast)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
         if (ast.depth() > maxDepth || ast.size() > MAX_NODES || ast.constants() > MAX_CONSTANTS)
@@ -87,6 +90,13 @@ public final class BirthGateR27 {
         long state = 160L;
         for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
+        return null;
+    }
+
+    public Verdict check(PolicySpecR27 spec) {
+        Verdict issue=structuralProblemR24(spec);
+        if(issue!=null)return issue;
+        PolicyAstR27.Node ast=spec.ast;
         // Measure time spent evaluating the policy. The worker yields its permit entirely during a
         // scheduled pause. Real delays while the evaluation is running still count against the limit.
         PolicyAstR27.ScopedScoresR31 s;
