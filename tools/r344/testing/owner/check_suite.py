@@ -38,6 +38,7 @@ def check(folder,source,work):
     require("R24_LAB_R27_REVIEW [Q05_SUPPORT] " in logs["unsupported"],"insufficient support")
     require("R24_LAB_CERT status=ACTIVE failing=[]" in logs["paired"] and
             "TYPED_RETURN_BEFORE_FIRST_CHOICE" in logs["paired"],"typed live selection")
+    require("R24_SYNTHETIC_SU1_PARENT original=4096 baseline=4096 comparisons=2" in logs["sealed"],"missing paired parent")
     require("R24_SYNTHETIC_PAIRED controls=2 planned=4096 qualified=1 NO_FUTURE_CLAIM" in logs["sealed"],"fixed sealed endpoint")
     checked={}
     for name,route in LANES.items():

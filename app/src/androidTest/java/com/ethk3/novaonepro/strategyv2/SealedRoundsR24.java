@@ -31,7 +31,11 @@ public final class SealedRoundsR24 {
         candidate=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_SU1_PLAN",w->{
             long at=System.currentTimeMillis();
             String campaign=beginCampaign(w,"LIVE_REFRESH",through,"{\"kind\":\"LAB_SYNTHETIC_CALIBRATION_ONLY\"}",at);
-            String id=candidate(w,"EXPERT(0)",1,false,"EXPERT_MIX",null,campaign,through,
+            // A predeclared structural parent is required for this positive
+            // control. Recalibrating an identical action has no paired gain.
+            String parent=candidate(w,"EXPERT(1)",1,false,"EXPERT_MIX",null,campaign,through,
+                    HashingSU1.text("SYNTHETIC_PARENT_ONLY_"+through),-1,at);
+            String id=candidate(w,"EXPERT(0)",1,false,"EXPERT_MIX",parent,campaign,through,
                     HashingSU1.text("SYNTHETIC_CONTROL_ONLY_"+through),-1,at);
             w.execSQL("UPDATE su1_campaign SET status='DONE',finished_at=? WHERE campaign_id=?",new Object[]{at,campaign});
             w.execSQL("UPDATE su1_runtime_control SET mode='SHADOW',contract_hash=?,updated_at=?,reason='SYNTHETIC' WHERE singleton=1",
@@ -75,7 +79,7 @@ public final class SealedRoundsR24 {
         var page=confirm?new Su1EvidenceQueueR24.Page(db,Su1EvidenceQueueR24.Phase.CAPTURE,issue):null;
         var ids=new LinkedHashSet<String>();ids.add(candidate);
         if(confirm){
-            assertEquals(3,page.rows.size());
+            assertEquals(4,page.rows.size());
             for(var pair:page.rows){ids.add(pair.parent);ids.add(pair.child);}
         }
         try(var atoms=new AtomLiftSU1(history)){
@@ -126,7 +130,7 @@ public final class SealedRoundsR24 {
             });
             if(!confirm)assertEquals("1",text("SELECT count(*) FROM su1_live_shadow WHERE strategy_id=? "+
                     "AND sequence_ordinal=? AND hit IS NOT NULL",candidate,""+next()));
-            else assertEquals("6",text("SELECT count(*) FROM su1_prediction p JOIN su1_settlement s "+
+            else assertEquals("8",text("SELECT count(*) FROM su1_prediction p JOIN su1_settlement s "+
                     "ON s.prediction_id=p.prediction_id WHERE p.target_issue=?",d.issue));
         }
         past.add(d);past.removeFirst();through++;selected=null;

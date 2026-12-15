@@ -4722,11 +4722,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d749e1cc9b0e6582aced7e429f60ba1688b16c2073ac9a3d125a62f450fd7dbd",
+      "after_sha256": "5c3fd3a89831dc1b89c9cd3c4a01d013045d54d8d4c2296158ae4e9b68f25ccd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU1.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Bind SU1 parent comparisons to the original sealed calendar before issuance and each use",
       "reviewer": "Codex REV24"
     },
     {
@@ -7674,12 +7674,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "142522815fe9c618860540c37b088faeff3fbe9849bcf38240861d4cbaa02745",
+      "after_sha256": "0fd4bbfba08df8cf792e13bb8c274a015f3c5ff36a9b111aa2e9ec7a6c894cf3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PromotionPipelineSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Bind SU1 parent comparisons to the original sealed calendar before issuance and each use",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8817,12 +8817,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "211f42d5172a1e56d5f16c5dd9931a71aef64fb4e164e959a19842abf2640b64",
+      "after_sha256": "b5e0888eade24cf2a28e71a5ab94bcdaa67cad67ad2a876bf175ea68ddf91baa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SealedPlannerSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Bind SU1 parent comparisons to the original sealed calendar before issuance and each use",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9281,6 +9281,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1OriginalR24.java",
       "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "42304bbf8d1dfdf4c874dc7bf1bc2ae30efd62a415c54668342e1d3511b1b8e5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1ParentClaimR24.java",
+      "rationale": "REV24 W09 Bind SU1 parent comparisons to the original sealed calendar before issuance and each use",
       "reviewer": "Codex REV24"
     },
     {
@@ -9914,7 +9923,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d8695e1eb04b8c885e9c0c9af6246c723095158c5a234718774049ecb01a678a",
+  "current_controlled_roles_sha256": "32e934a4fb310fc55f98f520abf3e8e67e0ea7b547805e7e1e2f1fa8729e2a68",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15208,11 +15217,17 @@
       "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1ParentClaimR24.java",
+      "rationale": "REV24 W09 Bind SU1 parent comparisons to the original sealed calendar before issuance and each use",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "486dab632d1de9b41eed7e9be4212f1b8cddae8944512a3224b9c94d3fa61469",
+  "reviewed_input_provenance_sha256": "4e716189765e496182c9c402338d384af559a466df1dd9a47140135666052110",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

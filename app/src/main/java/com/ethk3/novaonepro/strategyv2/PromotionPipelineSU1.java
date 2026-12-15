@@ -54,6 +54,9 @@ public final class PromotionPipelineSU1 {
             if(!c.moveToFirst())throw new IllegalStateException("SU1_RUNTIME_PROGRAM_MISSING");
             if(c.getDouble(0)<.999){if(StrategySchemaSU2.ready(db))ModelStoreSU2.joinLeague(db,"SU1:"+strategy,"SU1",family+"@selective",null,registeredSequence);return new ArrayList<>();}
         }
+        String declared=Su1ParentClaimR24.declared(db,strategy);
+        if("".equals(declared)||!java.util.Objects.equals(parent,declared))
+            throw new IllegalStateException("SU1_SEALED_PARENT_MISMATCH");
         List<String> ids=new ArrayList<>();String baseline=nullBaseline(db);ids.add(register(db,strategy,baseline,family,nextIssue,registeredSequence,planned,"VS_NULL_BASELINE","CONFIRM"));if(parent!=null)ids.add(register(db,strategy,parent,family,nextIssue,registeredSequence,planned,"PARENT_CHILD","CONFIRM"));ids.add(register(db,nullControl(db),baseline,family,nextIssue,registeredSequence,planned,"NULL_CONTROL","CONFIRM"));ids.add(register(db,shuffledControl(db),baseline,family,nextIssue,registeredSequence,planned,"NULL_CONTROL","CONFIRM"));return ids;
     }
 }

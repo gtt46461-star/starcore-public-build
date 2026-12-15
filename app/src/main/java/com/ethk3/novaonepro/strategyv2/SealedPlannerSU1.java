@@ -51,7 +51,8 @@ public final class SealedPlannerSU1 {
                 StrategyRepositorySU1.row(db,"su1_sealed_result","plan_campaign",r[0],"open_campaign",campaign,"eligibility",passes?"PASS_SCREEN":"FAIL_SCREEN","recorded_at",now);
                 db.execSQL("UPDATE su1_campaign SET status='DONE',finished_at=?,programs_evaluated=1 WHERE campaign_id=?",new Object[]{now,campaign});
                 if(passes&&StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_runtime_program WHERE strategy_id=? AND coverage>=0.999 AND EXISTS(SELECT 1 FROM su1_strategy_version v WHERE v.strategy_id=su1_runtime_program.strategy_id AND v.calibration_state='FROZEN')",r[1])){
-                    Models.Draw latest=store.getLatestDraw();if(latest!=null){String next=issue(TargetIssueResolver.firstFutureOrdinalSU1(latest,now));String parent=null;try(Cursor ancestry=db.rawQuery("SELECT parent_id FROM su1_runtime_program WHERE strategy_id=?",new String[]{r[1]})){if(ancestry.moveToFirst())parent=ancestry.getString(0);}
+                    Models.Draw latest=store.getLatestDraw();if(latest!=null){String next=issue(TargetIssueResolver.firstFutureOrdinalSU1(latest,now));String parent=Su1ParentClaimR24.declared(db,r[1]);
+                    if("".equals(parent))return 0;
                     PromotionPipelineSU1.fromSealed(db,campaign,r[1],parent,HashingSU1.fields("SU1_FOUNDRY_LINEAGE_V1",TrainingCodeIdentityR964.SHA256),next,TargetIssueResolver.sequenceOrdinalSU1(latest.issue),4096);}
                 }
                 return 0;

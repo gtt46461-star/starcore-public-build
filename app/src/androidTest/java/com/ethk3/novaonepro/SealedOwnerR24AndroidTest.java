@@ -44,9 +44,9 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         String attempt=HashingSU1.text("LAB_ONLY_NO_BET_"+target);
         long at=System.currentTimeMillis();
         // Only the stress fixture uses compressed openings. A heavily loaded
-        // test JVM can spend over 100 ms in a safepoint. The final isolated
+        // test JVM can spend over 300 ms in a safepoint. The final isolated
         // decision still uses the actual 60,000 ms opening and original limits.
-        long open=at+(turn<3?1500:300);
+        long open=at+(turn<3?1500:650);
         if(turn>=0)rounds.freeze(open,confirm);
         // Original owner; only a NO_BET on the controlled accelerated clocks.
         String hist=HashingSU1.fields("LAB",base,attempt);
@@ -116,7 +116,8 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
     public void paired()throws Exception{
         screen();
         seal();
-        assertEquals(3,count(db,"SELECT count(*) FROM su1_eval_cohort"));
+        assertEquals(4,count(db,"SELECT count(*) FROM su1_eval_cohort"));
+        assertEquals(1,count(db,"SELECT count(*) FROM su1_eval_cohort WHERE claim_kind='PARENT_CHILD'"));
         long first=TargetIssueResolver.sequenceOrdinalSU1(rounds.text("SELECT DISTINCT first_issue FROM su1_eval_cohort"));
         while(rounds.next()<first)one(-1,false);
         assertEquals(first,rounds.next());
@@ -128,10 +129,14 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
             one(i,true);
         }
         EvidenceQualitySU1.maintain(store);
-        assertEquals(1,count(db,"SELECT count(*) FROM su1_evidence_look WHERE result_state='PASS'"));
+        assertEquals(2,count(db,"SELECT count(*) FROM su1_evidence_look WHERE result_state='PASS'"));
+        assertEquals(1,count(db,"SELECT count(*) FROM su1_evidence_look e JOIN su1_eval_cohort c "+
+                "ON c.cohort_id=e.cohort_id WHERE c.claim_kind='PARENT_CHILD' AND e.result_state='PASS' "+
+                "AND e.paired_n=4096 AND e.planned_opportunities=4096 AND e.lower_bound>0"));
         assertEquals(2,count(db,"SELECT count(*) FROM su1_evidence_look WHERE result_state='FAIL'"));
         assertEquals(0,count(db,"SELECT count(*) FROM trades"));
         System.out.println("R24_SYNTHETIC_PAIRED controls=2 planned=4096 qualified=1 NO_FUTURE_CLAIM");
+        System.out.println("R24_SYNTHETIC_SU1_PARENT original=4096 baseline=4096 comparisons=2");
         CertificateSU1.maintain(store);
         assertEquals(1,count(db,"SELECT count(*) FROM su1_certificate"));
         MainlineHeadSU1.maintain(store);
