@@ -31,7 +31,8 @@ public final class UnifiedResearchChoiceR932 {
             // executable candidates before acquiring the existing canonical write owner.
             final RealConsentR24.State consent=RealConsentR24.capture(store.readable());
             final long captureTime=ModelBundleRuntimeR932.capturedAt();
-            final PreparedChoiceCP12 prepared=prepareChoiceCP12(store,target,bundle);
+            final SelectionReceiptR24 first=new SelectionReceiptR24(target,bundle,captureTime);
+            final PreparedChoiceCP12 prepared=prepareChoiceCP12(store,target,bundle,first);
             final String[] commitFailure={"RESEARCH_OVERLAY_DISABLED_WRITE_FAILED"};
             Boolean ok=store.coordinatorR36().runAtomicWrite(
                     "R932_FREEZE_ONE_RESEARCH_CONSUMER",
@@ -86,6 +87,7 @@ public final class UnifiedResearchChoiceR932 {
                                 prepared.original.freeze(db,target,bundle,prepared.candidate,prepared.certificate,prepared.rosterHash,frozenAt);
                                 commitFailure[0]="RESEARCH_OVERLAY_DISABLED_WRITE_FAILED";
                             }
+                            first.freeze(db,prepared.candidate,prepared.certificate,prepared.rosterHash,frozenAt);
                             RealConsentR24.freeze(db,consent,target,bundle,prepared.consumer,prepared.candidate,
                                     prepared.certificate,prepared.rosterHash,captureTime,frozenAt);
                             FormalCalendarR24.deploy(db,target,bundle,prepared.consumer,prepared.candidate,
@@ -129,7 +131,7 @@ public final class UnifiedResearchChoiceR932 {
             roster.append('|').append(lane).append(':').append(reason);
         }
     }
-    private static PreparedChoiceCP12 prepareChoiceCP12(DbStore store,String target,String bundle){
+    private static PreparedChoiceCP12 prepareChoiceCP12(DbStore store,String target,String bundle,SelectionReceiptR24 first){
         if(store.readable().inTransaction())throw new IllegalStateException("R932_CHOICE_PREFLIGHT_REQUIRES_NO_WRITER");
         Su1PreflightR24.Receipt original=null;
         String consumer="",candidate="",structure="",certificate="";
@@ -184,7 +186,9 @@ public final class UnifiedResearchChoiceR932 {
         }else notVisited(rejections,roster,"SU1","R27","SU2");
         if(consumer.isEmpty()){
             // R13-P30: league choice; ACT + valid selective certificate -> certified lane, otherwise shadow only
-            com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.Intent su2=com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.intent(store.readable(),TargetIssueResolver.sequenceOrdinalSU1(target));
+            com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.Intent su2=com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.intentForFirstSelectionR24(
+                    store.readable(),TargetIssueResolver.sequenceOrdinalSU1(target),typed->first.accept(store.readable(),typed));
+            roster.append("|R24_FIRST_RETURN:").append(first.reason).append('|').append(first.proof);
             if(su2!=null&&su2.real&&su2.memberId.startsWith("R27:")){
                 com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.Authority typed=su2.typedR31;
                 if(typed!=null){consumer="INVENTED_ALGORITHM";candidate=typed.candidate;structure=typed.policy;certificate=typed.certificate;roster.append("|R31_TYPED_R27:").append(typed.proofHash);notVisited(rejections,roster,"SU2");}

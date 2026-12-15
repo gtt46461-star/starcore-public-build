@@ -144,6 +144,7 @@ public final class ResearchPlatformStoreR929 {
         {TABLE_REVOCATION,"certificate_hash,reason,revoked_at","certificate_hash"},
         {TABLE_CERT_GATE,"certificate_hash,gate_id,observed,required,pass,source,source_hash,detail,gate_hash","certificate_hash,gate_id"},
         {TABLE_CONTRIBUTION,"target_issue,consumer,candidate_id,certificate_hash,bundle_hash,requested_weight,authorized_weight,before_rank1_hash,after_rank1_hash,input_hash,status,reason,record_hash,created_at","record_hash"},
+        {SelectionReceiptR24.TABLE,SelectionReceiptR24.COLUMNS,"target_issue"},
         {RealConsentR24.TABLE,RealConsentR24.COLUMNS,"target_issue"},
         {UnifiedResearchChoiceR932.TABLE,"target_issue,bundle_hash,consumer,candidate_id,certificate_hash,roster_hash,frozen_at","target_issue"},
         {TABLE_EVENT,"event_hash,event_type,entity_id,previous_hash,current_hash,status,reason,created_at","event_hash"}
@@ -211,6 +212,7 @@ public final class ResearchPlatformStoreR929 {
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_r929_contribution_issue ON "
                 + TABLE_CONTRIBUTION + "(target_issue,status,created_at)");
         RealConsentR24.ensure(db);
+        SelectionReceiptR24.ensure(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS " + UnifiedResearchChoiceR932.TABLE
                 + "(target_issue TEXT PRIMARY KEY,bundle_hash TEXT NOT NULL,consumer TEXT NOT NULL,"
                 + "candidate_id TEXT NOT NULL,certificate_hash TEXT NOT NULL,roster_hash TEXT NOT NULL,"

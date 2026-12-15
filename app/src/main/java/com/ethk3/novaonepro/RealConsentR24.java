@@ -175,6 +175,8 @@ public final class RealConsentR24 {
             var old=parse(id,c.getString(6));
             if(old.generation!=generation||!old.enabled(route)||old.changed!=c.getLong(7)||
                     old.changed>=captured||captured>at)return CHANGED;
+            if(route==Route.R31_R27&&!SelectionReceiptR24.original(db,target,bundle,candidate,certificate,
+                    c.getString(0),at,captured,checkCurrent))return "R27_ORIGINAL_HANDOFF_MISSING";
             if(checkCurrent){
                 State live=read(db);
                 String fail=live.problem(route);

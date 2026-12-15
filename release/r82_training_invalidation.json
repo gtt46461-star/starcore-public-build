@@ -105,11 +105,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b557bf3020cbde48ca4cc4b041017ee29a7a3e8fbd099b8fc485daa8c7e96f89",
+      "after_sha256": "60557ea0e1db2632747b6bbc94c9f6bbbb39b1dced22693c3fbc89d462f755fa",
       "before_role": "NUMERIC",
       "before_sha256": "f7b1da0722b62dee468382820396ba4c4e359bdddd10d2e0636a77b4c3f62f36",
       "path": "app/src/main/java/com/ethk3/novaonepro/AnalysisRequestStoreR36.java",
-      "rationale": "REV24 W06 Repair Android 3.32 request and post-retry authority and verify rolling publication through next canonical prediction",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -177,11 +177,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "563c3ef134861cce14de6c8522a2ad6336cacf6e6467262b41c5838aeaf708f3",
+      "after_sha256": "6353d21487ff17329978da3a069735b4bccbf1e336359256b1e1711f91a84433",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -1464,11 +1464,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "668ddbfdb75d7d45d3d3d275b17014faefc8ac81bd8f70f0f375f8182799021d",
+      "after_sha256": "2e1ad593f3cb42373e996a85684de42b24703d9eced7221f244c1f4432404202",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RealConsentR24.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -1941,11 +1941,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ca6e9ed55ed43c96dd53deb73cbc0440bb588984d18b843428c415fb7a858d8",
+      "after_sha256": "4dcf205149661f422d5364e4d61d25fb99db51ebf889f70bde0e3f3944372121",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -2310,6 +2310,33 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "1135cca43d117fc6557046f76d90f7e272b2799585fcd479cfb7c8de0afc0877",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SelectionDispatchR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "24e0e35d943364ff706a79fa4b1703c29728d2a1a0f39c58a7bb7524ff2a7d88",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SelectionReceiptR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "64f38257a45e5aa6bf21911c1896ff85402d22bc5b032e9c1300efeeb73e2150",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/SelectionWindowR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "66feaec8b72c11c3853b043e9fedd00308630a6eb460361cc1de344aebf8ad1a",
       "before_role": "NUMERIC",
       "before_sha256": "5df02033dc65ea99cca42e45a59cbdc3840dc3326bc9246fbda309b46778655f",
@@ -2670,11 +2697,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f28723f156e1656d5af6ea4d8192a9a305d50cff3ebe6dfa4620be115d2ce420",
+      "after_sha256": "061850a8a8ffdb7da904da2a4808fb7ea7ad9d50e5484f0b04029794c6d5f470",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -6378,6 +6405,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "cdd7026148b151bddde1e46aaeff71a76ea7ecfad24a7b2e196b642f09b0e763",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveOpeningR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b8e3cd579bbbed0d18779120151299b8918495d31f9e52e08da5b0852c9afdb7",
       "before_role": "",
       "before_sha256": "",
@@ -6468,11 +6504,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e0cbbcf2fe4b92f92d92a60728817fc403aedccff53f68b4dfc9a36e9e9afb3",
+      "after_sha256": "5641ab5d38a7de2216e1b9e9a8bd51b2024cfaa8554af86be49ac98c12cf7b7e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineBridgeSU2.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -8394,11 +8430,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e9793e7af3af250eefce4b2368ef5ed1613e486c0af35329411c59ba2ce1e809",
+      "after_sha256": "119537886581eec75d863aa51e68b73d954e7c2f44b39fe09714cbdb58df8846",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -8430,11 +8466,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "15d7b14ad3edd1eccfa5de3fafd9700def649ffcda534bce87cb0260f8106609",
+      "after_sha256": "68cac14d6efea6be9bfdc5cca2032698c0942def2a7b89c9b85bfdaa1345e670",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Capture one consistent admission for an immutable staging group and reread final source at publication",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
       "reviewer": "Codex REV24"
     },
     {
@@ -9572,7 +9608,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "90e6c35aecff0a33edccd14d08eec802c2a2216cc2306c5111cdfd7bead6569d",
+  "current_controlled_roles_sha256": "c44033339d18f25d9f9ac3a5fc5a36e94b313a1d9acd8c98f1c6bb332a6dd241",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14662,11 +14698,35 @@
       "rationale": "REV24 W09 Capture one consistent admission for an immutable staging group and reread final source at publication",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SelectionDispatchR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SelectionReceiptR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/SelectionWindowR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveOpeningR24.java",
+      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ac6c0b6efae50928c588649b22c6ee81d7c6ce9d878465e3dcb254f9e6bef79b",
+  "reviewed_input_provenance_sha256": "8240e8b578efc62bccd275797120d2c1523af14bbcdf3537622de0842f43a6e9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -950,6 +950,7 @@ public final class RuntimeR27 implements AutoCloseable {
     }
 
     // ------------------------------------------------------------------ r27-live (R27-008/032/040/041/042)
+    final LiveOpeningR24 openingR24=new LiveOpeningR24();
     final class LiveTask implements ResearchPoolR27.Task {
         public String id() { return "r27-live"; }
         public ResearchPoolR27.Outcome step(ResearchPoolR27.Worker w) throws Exception {
@@ -967,6 +968,8 @@ public final class RuntimeR27 implements AutoCloseable {
             });
             units+=LiveShadowsR27.certify(RuntimeR27.this,w,latestOrd,deadline);
             units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline);
+            // The callback only posts a wakeup. It never transfers a selection or a grant.
+            openingR24.returned(latestOrd+1);
             units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LiveShadowsR27.OBSERVE_STATES,false);
             try{units+=QualificationGapRepairR30R1.step(w.ro,(operation,batch)->{submit(w,operation,batch);return true;});}catch(RuntimeException sourceFailure){QualificationGapRepairR30R1.observeFailure(sourceFailure);}
             ensureControls(w);

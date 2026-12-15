@@ -76,10 +76,18 @@ public final class MainlineBridgeSU2 {
      * (or has no frozen decision - MISSING is never turned into an action).
      */
     public static Intent intent(SQLiteDatabase db, long seq) {
+        return intentForFirstSelectionR24(db,seq,null);
+    }
+    public static Intent intentForFirstSelectionR24(SQLiteDatabase db,long seq,
+            java.util.function.Predicate<MainlineFreezeProofR31.Authority> atOpening){
         // R27-042: an R27 shadow with an ACTIVE certificate (FUTURE e-process + unchanged quality gates) is the
         // first candidate, chosen by logE × calibration quality. The intent is still only a request: the single
         // DecisionGateEngine decides REAL under its unchanged rules (≤1 REAL per issue, no chase/doubling).
         Intent r27 = r27Intent(db, seq);
+        if(atOpening!=null&&!atOpening.test(r27==null||!r27.real?null:r27.typedR31)&&r27!=null&&r27.real){
+            r27=new Intent(r27.memberId,r27.genomeKey,r27.position,r27.mask,r27.phat,false,
+                    "R24_R27_NOT_READY_AT_FIRST_SELECTION");
+        }
         if (r27 != null && r27.real) return r27;
         Intent selective = selectiveIntentR32(db, seq);
         if (r27 == null) return selective;

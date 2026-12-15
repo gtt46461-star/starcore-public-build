@@ -76,6 +76,22 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
     /** Pause signal for numerical continuation workers. R27-005: the minutes-long realtime-analysis pressure gate is
      * no longer a pause reason; only stop, real resources and the millisecond settlement write window are. */
     static boolean hasCriticalPressure(){RuntimeCoordinatorR26 a=active;return a!=null&&(a.cancelled||a.resourceBlocked!=null)||SettlementExecutionGateR819.isActive();}
+    public boolean liveOwnerR24(DbStore expected){
+        RuntimeR27 runtime=r27;
+        return expected==store&&active==this&&isRunning()&&runtime!=null&&!runtime.pool().isClosed();
+    }
+    public boolean wakeLiveR24(DbStore expected,long target,long until,LiveOpeningR24.Listener listener){
+        RuntimeR27 runtime=r27;
+        if(runtime==null||!liveOwnerR24(expected)||hasCriticalPressure()||listener==null
+                ||SystemClock.elapsedRealtime()>=until||runtime!=r27
+                ||!runtime.openingR24.attach(target,until,listener))return false;
+        runtime.pool().wake("r27-live");
+        return true;
+    }
+    public void detachLiveR24(LiveOpeningR24.Listener listener){
+        RuntimeR27 runtime=r27;
+        if(runtime!=null)runtime.openingR24.detach(listener);
+    }
     public static void wake(){RuntimeCoordinatorR26 a=active;if(a!=null)synchronized(a.signal){a.signal.notifyAll();}}
     /** R27-005: research computation no longer yields to the realtime-pressure gate for whole minutes. Only user stop,
      * interruption and real resources (memory, thermal) pre-empt a slice; writes yield in millisecond windows. */

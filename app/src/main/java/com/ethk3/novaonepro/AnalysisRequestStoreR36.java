@@ -508,6 +508,13 @@ public final class AnalysisRequestStoreR36 {
                 canonicalExists(db,request.targetIssue))==R36AnalysisLeasePolicyR365.Decision.CLAIM_AVAILABLE;
     }
 
+    // Advice for the pre-flight notification only. Actual ownership is still
+    // acquired through claimDetailed() and its writer-side CAS.
+    static boolean availableBeforeClaimR24(SQLiteDatabase db,AnalysisSingleFlightR36.Request request,long now){
+        AnalysisSingleFlightR36.Request row=read(db,request.targetIssue);
+        return row!=null&&row.requestAt==request.requestAt&&row.baseIssue.equals(request.baseIssue)
+                &&claimableR24(db,request,"R24_PRE_FLIGHT_READER",now);
+    }
     private boolean reserveRecoveryR24(AnalysisSingleFlightR36.Request r,String owner,
                                         DatabaseCoordinator.TransactionResult<ClaimResult> result) {
         final long reserve=1250L;

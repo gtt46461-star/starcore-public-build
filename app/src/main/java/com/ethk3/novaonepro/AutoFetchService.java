@@ -396,6 +396,7 @@ public final class AutoFetchService extends Service {
             exitedAnalysisReleasesR77 = new java.util.concurrent.ConcurrentHashMap<String, ExitedAnalysisReleaseR77>();
 
     private Handler analysisHandler;
+    private final SelectionDispatchR24 openingR24=new SelectionDispatchR24();
     private final Object analysisWorkerRepairLockR811 = new Object();
 
     private HandlerThread deferredThreadR341;
@@ -1145,6 +1146,7 @@ public final class AutoFetchService extends Service {
     /** Ensures a failed heavy-init attempt cannot leave duplicate HandlerThread owners behind. */
     private void resetPartialRuntimeAfterInitFailureR363() {
         running = false;
+        openingR24.reset();
         researchCaptureQueueR946.stop();
         clearHandlerCallbacksR363(fetchHandler);
         clearHandlerCallbacksR363(runtimeGuardHandler);
@@ -2056,6 +2058,7 @@ public final class AutoFetchService extends Service {
 
     @Override
     public void onDestroy() {
+        openingR24.reset();
         realtimeReadR341.invalidate();
         realtimeReadExecutorR341.shutdown();
         if(faultMaintenanceR335!=null)faultMaintenanceR335.close();
@@ -2940,6 +2943,7 @@ public final class AutoFetchService extends Service {
         if(apiClient!=null)apiClient.cancelInFlightR31();
         if (continuousRuntimeR26 != null) continuousRuntimeR26.close();
         cancelExitedAnalysisReleasesR77();
+        openingR24.reset();
         running = false;
         // Preserve the active legal pre-draw issue before callbacks are cleared.
         researchCaptureQueueR946.stop();
@@ -3800,6 +3804,7 @@ public final class AutoFetchService extends Service {
                     throw new IllegalStateException("R50_LATEST_DRAW_NOT_DURABLE|issue=" + result.latestDraw.issue);
                 }
                 if (!historyPage && previous == null && latestCommitReturnElapsed > 0L) {
+                    openingR24.draw(committed,latestCommitReturnWall,latestCommitReturnElapsed);
                     FetchLedgerR925.observeDrawCommitReturnR341(result.latestDraw, latestCommitReturnWall,
                             latestCommitReturnElapsed);
                 }
@@ -4150,6 +4155,7 @@ public final class AutoFetchService extends Service {
         // Reading an already committed prediction is not a new critical analysis.
         // Frequent polling used to preempt the research worker even on this no-work path.
         // Only new request preparation and the admitted single-flight own pressure.
+        AnalysisSingleFlightR36.Request afterPreparationR24=null;
         RealtimePressureGateR811.beginAnalysis();
         try {
         long now = System.currentTimeMillis();
@@ -4173,7 +4179,7 @@ public final class AutoFetchService extends Service {
                 oomBackoffR947
                         ? "R947分析请求已落库；OOM熔断仅暂停执行：" + target
                         : "R3.6分析已请求，等待唯一执行权：" + target);
-        if (!oomBackoffR947) submitAnalysisRequestR36(request);
+        if (!oomBackoffR947) afterPreparationR24=request;
         else {
             try {
                 store.setState("r947_oom_request_preserved_target", target);
@@ -4183,6 +4189,7 @@ public final class AutoFetchService extends Service {
         } finally {
             RealtimePressureGateR811.endAnalysis();
         }
+        if(afterPreparationR24!=null)submitAnalysisRequestR36(afterPreparationR24);
     }
 
     private void submitAnalysisRequestR36(final AnalysisSingleFlightR36.Request request) {
@@ -4196,6 +4203,26 @@ public final class AutoFetchService extends Service {
             catch (Throwable ignored) {}
         }
         final AnalysisSingleFlightR36.Request effectiveRequest = prepared == null ? request : prepared;
+        final DbStore scope=store;
+        final Handler owner=analysisHandler;
+        if(!running||userRequestedStopV5||scope==null||owner==null)return;
+        String immediate;
+        try {
+            immediate=openingR24.offer(scope,effectiveRequest,owner,continuousRuntimeR26,
+                    ()->running&&!userRequestedStopV5&&store==scope&&analysisHandler==owner&&
+                            analysisOomBackoffUntilR3610<=System.currentTimeMillis(),
+                    this::submitAfterOpeningR24);
+        }catch(RuntimeException unavailable){
+            immediate="OPTIONAL_OPENING_UNAVAILABLE";
+        }
+        if(immediate!=null)submitAfterOpeningR24(effectiveRequest,SelectionDispatchR24.Cut.immediate(effectiveRequest,immediate));
+    }
+
+    private void submitAfterOpeningR24(final AnalysisSingleFlightR36.Request effectiveRequest,
+                                      final SelectionDispatchR24.Cut cut){
+        if(!running||userRequestedStopV5||analysisHandler==null||store==null||!cut.matches(effectiveRequest)
+                ||effectiveRequest.deadlineAt<=System.currentTimeMillis()
+                ||effectiveRequest.deadlineMonoAt<=TimeSourceR811.monoNowMs())return;
         final AnalysisSingleFlightR36.SubmitResult submit;
         try {
             submit = AnalysisSingleFlightR36.shared().submit(effectiveRequest);
@@ -4226,7 +4253,9 @@ public final class AutoFetchService extends Service {
                         synchronized (submit.lease) {
                             if (!admittedR45[0]) return;
                         }
-                        runAnalysisRequestR36(submit.lease);
+                        openingR24.enter(cut);
+                        try { runAnalysisRequestR36(submit.lease); }
+                        finally { openingR24.exit(); }
                     }
                 });
                 admittedR45[0] = posted;
@@ -4445,6 +4474,8 @@ public final class AutoFetchService extends Service {
                 recordCriticalCatchR926("HEARTBEAT_CANONICAL_COMMITTED", request.targetIssue, ignore);
             }
             Models.Decision view = CanonicalDecisionViewAdapterR36.read(store, request.targetIssue);
+            openingR24.measured(request,System.currentTimeMillis(),TimeSourceR811.monoNowMs(),
+                    canonicalCommitted&&view!=null);
             if (view != null) {
                 broadcastDecision(view);
                 long observedWall=System.currentTimeMillis(),observedMono=TimeSourceR811.monoNowMs();
