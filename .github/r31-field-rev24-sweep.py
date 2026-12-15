@@ -17,6 +17,7 @@ OWNER = {
     'SealedOwnerR24AndroidTest': 'owner fixture',
 }
 SPECIAL = {
+    'OriginalGateR24AndroidTest': 'requires original gate authority, distinct from the mandatory inspection refusal',
     'DeviceJourneysR24AndroidTest': 'separate signed owner capture',
     'OverlayPopulationR24AndroidTest': 'two original installed package versions required',
     'ProviderJourneyR24AndroidTest': 'dedicated real service and URI transport readback',
@@ -50,27 +51,70 @@ def catalog():
     independent.sort(key=lambda r: sha256(r['name'].encode()).digest())
     return independent, special
 
-def read_events(raw, name, expected):
+NATIVE = {'AfterWriterR24AndroidTest', 'strategyv2.OnlineStructureR24AndroidTest',
+          'strategyv2.RegisteredLiveR24AndroidTest'}
+
+def read_events(raw, name, expected, context):
     if not isinstance(raw, str):
         raw = raw.decode('utf-8', 'replace')
-    started = []
-    ended = []
-    codes = []
-    method = cls = None
+    started, ended, codes = [], [], []
+    active = method = cls = entry = None
+    position = 0
+    def bad():
+        return False, 'UNEXPECTED_EVENT', started, ended, codes
     for line in raw.splitlines():
         if line.startswith('INSTRUMENTATION_STATUS: test='):
+            if method is not None: return bad()
             method = line.split('=',1)[1]
         elif line.startswith('INSTRUMENTATION_STATUS: class='):
+            if cls is not None: return bad()
             cls = line.split('=',1)[1]
+        elif line.startswith('INSTRUMENTATION_STATUS: field173'):
+            if entry is not None or name not in NATIVE: return bad()
+            try:
+                kind, item = line[len('INSTRUMENTATION_STATUS: '):].split('=', 1)
+                entry = (kind, json.loads(item))
+            except ValueError:
+                return bad()
         elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
-            code = int(line.split(': ')[1])
-            if cls != PREFIX+name or method not in expected:
-                return False, 'UNEXPECTED_EVENT', started, ended, codes+[code]
-            (started if code == 1 else ended).append(method)
+            try:
+                code = int(line.split(': ')[1])
+            except ValueError:
+                return bad()
             codes.append(code)
+            if code == 2:
+                if (entry is None or method or cls or active is None or
+                        name not in NATIVE or position >= 3): return bad()
+                kind, row = entry
+                if not isinstance(row, dict) or any(row.get(k) != v for k,v in context.items()): return bad()
+                if position == 1:
+                    data, values = row.get('dataScope'), row.get('readback')
+                    if (kind != 'field173Readback' or not isinstance(data,dict)
+                            or data.get('role') != 'ENGINEERING_SYNTHETIC'
+                            or not data.get('databaseIdentity')
+                            or not isinstance(values,dict) or not values): return bad()
+                else:
+                    if kind != 'field173Event' or row.get('event') != ('CASE_ENTER' if position == 0 else 'CASE_ASSERTIONS_COMPLETE'): return bad()
+                    if position == 2 and (row.get('status') != 'PASS' or
+                            type(row.get('assertionCount')) is not int or row['assertionCount'] <= 0): return bad()
+                entry = None
+                position += 1
+                continue
+            if cls != PREFIX+name or method not in expected or entry is not None: return bad()
+            if code == 1:
+                if active is not None: return bad()
+                active = method
+                position = 0
+                started.append(method)
+            else:
+                if method != active: return bad()
+                if code == 0 and name in NATIVE and position != 3: return bad()
+                ended.append(method)
+                active = None
             method = cls = None
     exact = sorted(started) == sorted(ended) == sorted(expected)
-    clean = codes == [1, 0]*len(expected) and started == ended
+    if any(x is not None for x in (entry, method, cls, active)): return bad()
+    clean = codes == ([1,2,2,2,0] if name in NATIVE else [1,0])*len(expected) and started == ended
     done = re.findall(r'^OK \((\d+) tests?\)\s*$', raw, re.M) == [str(len(expected))]
     terminated = re.findall(r'^INSTRUMENTATION_CODE: (-?\d+)\s*$', raw, re.M) == ['-1']
     if not exact: reason = 'PARTIAL'
@@ -147,7 +191,7 @@ def run(idx):
             adb('shell','am','force-stop',PKG)
         elapsed = (time.monotonic_ns()-start)//1_000_000
         (out/(name+'.log')).write_bytes(raw)
-        ok, reason, started, ended, codes = read_events(raw, name, item['methods'])
+        ok, reason, started, ended, codes = read_events(raw, name, item['methods'], obj)
         if code: ok, reason = False, 'ADB_TIMEOUT' if code == -999 else 'ADB_EXIT'
         if not ok:
             errors.append(name)
