@@ -23,7 +23,7 @@ final class FormulaMechanismR24 {
         idea=HashingSU1.fields(KEY,"IDEA",relation);
         strategy=HashingSU1.fields(KEY,"STRATEGY",idea,describe(ast,false));
     }
-    private static boolean hasRelation(Node node){
+    static boolean hasRelation(Node node){
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
             case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":

@@ -6216,11 +6216,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "81383646e7daaef36e0323abc8faf2e87765a45608b5694f4846292a38c5c812",
+      "after_sha256": "d002b45bee51664521c932d8d0c329cb23227a8d898465099454ae5b535bd2de",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
       "reviewer": "Codex REV24"
     },
     {
@@ -6639,11 +6639,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8d623443ebe2966e55cef5a32397256af5c8fb0c87b844b857638103236e14e4",
+      "after_sha256": "fbaa7218bd27f6a27b35484173da5833708cac38306be2f38bdd70a18a59429c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
+      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
       "reviewer": "Codex REV24"
     },
     {
@@ -9627,6 +9627,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "978f179371dd8c9dff40078772f4473194c80afdab167feb8b3445c664dc0091",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubtreeFrontierR24.java",
+      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "474fb047b629d34775b87c9a0e36af927e883bb2efdf91cdab2e83ae4ab025a4",
       "before_role": "",
       "before_sha256": "",
@@ -9663,11 +9672,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f134d13dee476d11de25f09521e167d9950c23fa3eafd2891dbabfe7248d7687",
+      "after_sha256": "a2583029f6ce7b2bb09fb442e361a883003186cb9103e89410088dee4c253d54",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
+      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
       "reviewer": "Codex REV24"
     },
     {
@@ -10220,7 +10229,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5061c568ebb2279aa48cb8b5388bb3af19b0543f07ed9c67d08470060e5b1c75",
+  "current_controlled_roles_sha256": "f9f7add89df871e6a8bff1869e0d3b0c6a2fc7a75d6d4f25231c66e454ad3feb",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15688,11 +15697,17 @@
       "rationale": "REV24 W10 Coalesce isolated per-poll timing snapshots after synchronous ledger receipts and live handoff. Keep original request hashes, validation and transaction paths and record callback boundaries before measuring handoff",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubtreeFrontierR24.java",
+      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3d2914bd2e2a0ffc8b191e8e4cb97d9f16382cb879c74b8996303a83a06c37b5",
+  "reviewed_input_provenance_sha256": "230fb23091a28a237927aa60c4d9e2774273702d8cd1faa92a8eb2eec67c1835",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

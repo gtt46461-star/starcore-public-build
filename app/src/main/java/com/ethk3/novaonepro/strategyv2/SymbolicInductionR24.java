@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_7", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_8", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final long SCRATCH=2L<<20;
@@ -32,7 +32,8 @@ final class SymbolicInductionR24 {
         // the full causal prefix for the input columns, all pair probes,
         // forward extensions, and a final executable readback.
         long joins=(MAX_BASE*(MAX_BASE-1)/2L+WIDTH*MAX_BASE*(terms-2))*JOIN.length;
-        return c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
+        long compositions=terms==MAX_TERMS?SubtreeFrontierR24.cost(MAX_ROWS):0;
+        return compositions+c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
                 +MAX_ROWS*(joins+MAX_BASE+256+3L*MAX_BASE*MAX_BASE
                         +20L*(1+2*ConditionalModelTreeR24.MAX_CONTROLS));
     }
@@ -98,6 +99,7 @@ final class SymbolicInductionR24 {
     private final List<Column> bases=new ArrayList<>();
     private final double[] work;
     private final List<Column> layer=new ArrayList<>();
+    private final SubtreeFrontierR24 branches;
     private ConditionalModelTreeR24.Fit tree;
     private int tested;
     private final Set<String> discouraged;
@@ -106,6 +108,7 @@ final class SymbolicInductionR24 {
                                  int termLimit,int depth,Set<String> blocked,Result r){
         ctx=c;row=rows;target=t;generation=gen;serial=cursor;discouraged=blocked;
         terms=termLimit;limit=Math.min(BirthGateR27.MAX_DEPTH,depth);
+        branches=terms==MAX_TERMS&&limit>=4?new SubtreeFrontierR24():null;
         result=r;paper=r.paper;
         fit=rows.length*2/3;y=new int[rows.length];work=new double[rows.length*10];
         for(int i=0;i<rows.length;i++)y[i]=c.labels[row[i]][target-1]-1;
@@ -288,7 +291,11 @@ final class SymbolicInductionR24 {
      * never a p-value, and never evidence of a realized gain.
      */
     private Column screen(Node n,double[] values,long mask){
-        double g=0,v=0;
+        return screen(n,values,mask,-1);
+    }
+    private Column screen(Node n,double[] values,long mask,int kind){
+        double g=0,v=0,first=0;
+        int early=0;
         for(int i=0;i<fit;i++){
             int k=10*i;
             double m=0,s=0;
@@ -299,16 +306,21 @@ final class SymbolicInductionR24 {
             if(!Double.isFinite(sd))return null;
             if(sd<1e-12)continue;
             v++;g+=(values[k+y[i]]-m)/sd;
+            if(i<fit/2){first=g;early=(int)v;}
         }
         tested++;
         if(v<fit/4.0)return null;
         int count=Long.bitCount(mask);
         double strength=g*g/(2*(v+8));
         double cost=count*StrictMath.log(MAX_BASE)+(count-1)*StrictMath.log(2*JOIN.length);
-        double score=strength-cost;
-        if(values==work&&layer.size()>=WIDTH&&layer.get(WIDTH-1).score>=score)return null;
+        double score=strength-cost-(count==4?SubtreeFrontierR24.extra(n):0);
+        boolean keep=branches!=null&&kind>=0&&count==2;
+        boolean pruned=values==work&&layer.size()>=WIDTH&&layer.get(WIDTH-1).score>=score;
+        if(!keep&&pruned)return null;
         if(n.depth()+(g<0?1:0)>limit||n.size()+(g<0?1:0)>BirthGateR27.MAX_NODES)return null;
-        return new Column(n,values,mask,g<0,score);
+        Column result=new Column(n,values,mask,g<0,score);
+        if(keep)branches.consider(kind,result,fit,first,g-first,early,(int)v-early);
+        return pruned?null:result;
     }
 
     private void join(Column left,Column right,int kind){
@@ -324,7 +336,7 @@ final class SymbolicInductionR24 {
             case 4:for(int p=0;p<end;p++)work[p]=Math.max(a[p],b[p]);break;
             default:throw new AssertionError();
         }
-        Column c=screen(op(JOIN[kind],left.expression,right.expression),work,left.used|right.used);
+        Column c=screen(op(JOIN[kind],left.expression,right.expression),work,left.used|right.used,kind);
         if(c==null)return;
         for(Column other:layer)if(c.used==other.used&&Math.abs(c.score-other.score)<1e-10)return;
         int rank=0;
@@ -438,6 +450,7 @@ final class SymbolicInductionR24 {
         double[] x=oriented(c);
         double cost=c.count*StrictMath.log(MAX_BASE)+(c.count-1)*StrictMath.log(2*JOIN.length);
         if(tree!=null&&tree.function==c)cost=tree.cost;
+        else cost+=SubtreeFrontierR24.extra(c.expression);
         return fit*StrictMath.log(10)-fitGrid(x,y,fit).loss-cost;
     }
     private double pooledBest=Double.NEGATIVE_INFINITY;
@@ -459,7 +472,7 @@ final class SymbolicInductionR24 {
         return pooled-study.penalty;
     }
 
-    private static Node drop(Node n,Node deleted){
+    static Node drop(Node n,Node deleted){
         if(n==deleted)return null;
         if(n.kids.length==0||n.op.equals("zscore"))return n;
         if(n.kids.length!=2)throw new IllegalStateException("R24_UNKNOWN_TERM");
@@ -523,6 +536,12 @@ final class SymbolicInductionR24 {
         List<Map<String,Object>> removals=new ArrayList<>();
         double weakest=Double.POSITIVE_INFINITY;
         List<ConditionalModelTreeR24.Control> probes=new ArrayList<>();
+        if(SubtreeFrontierR24.shape(leader.expression)){
+            // Test each original branch alone, in addition to each leaf omission.
+            // The development replay receives the same six calibrated controls.
+            probes.add(new ConditionalModelTreeR24.Control("DROP_RIGHT",leader.expression.kids[0]));
+            probes.add(new ConditionalModelTreeR24.Control("DROP_LEFT",leader.expression.kids[1]));
+        }
         if(tree!=null&&leader==tree.function)probes.addAll(tree.controls);
         else for(int i=0;i<bases.size();i++)if((leader.used&(1L<<i))!=0){
             Column base=bases.get(i);
@@ -569,6 +588,7 @@ final class SymbolicInductionR24 {
         Column leader=null;double top=Double.NEGATIVE_INFINITY;
         for(int size=2;size<=terms;size++){
             extend(frontier,size);
+            if(size==4&&branches!=null)branches.expand(this::join);
             if(layer.isEmpty())break;
             frontier=new ArrayList<>(layer);
             for(Column c:frontier){
@@ -593,7 +613,9 @@ final class SymbolicInductionR24 {
             }
             paper.put("conditional",branch);
         }
-        paper.put("model",leader==null?"NONE":tree!=null&&leader==tree.function?"CONDITIONAL_NEWTON":"INTERACTION");
+        if(branches!=null)paper.put("subtrees",branches.audit());
+        paper.put("model",leader==null?"NONE":tree!=null&&leader==tree.function?"CONDITIONAL_NEWTON":
+                SubtreeFrontierR24.shape(leader.expression)?SubtreeFrontierR24.MODEL:"INTERACTION");
         paper.put("search",path);paper.put("tested",tested);
         if(leader==null)return result.stop("EMPTY_BEAM");
         if(offset==7){

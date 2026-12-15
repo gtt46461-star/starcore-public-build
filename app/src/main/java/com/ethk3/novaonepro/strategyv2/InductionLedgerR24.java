@@ -91,6 +91,7 @@ final class InductionLedgerR24 {
             String relation=idea(s.ast);
             FormulaMechanismR24 kind=new FormulaMechanismR24(s);
             require(kind.substantive);
+            SubtreeFrontierR24.verify(s.ast,r.paper);
             String idea=kind.idea;
             String structure=FormulaIdentityR341.structure(s);
             String strategy=kind.strategy;
@@ -273,7 +274,8 @@ final class InductionLedgerR24 {
                 &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
         Map<String,Object> fit=object(m.get("fit"));
         boolean prior="R24_SYMBOLIC_INDUCTION_1".equals(fit.get("version"));
-        boolean semanticKeys=VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_6".equals(fit.get("version"));
+        boolean stabilityKeys=VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_7".equals(fit.get("version"));
+        boolean semanticKeys=stabilityKeys||"R24_SYMBOLIC_INDUCTION_6".equals(fit.get("version"));
         require((semanticKeys||"R24_SYMBOLIC_INDUCTION_5".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
         if(m.containsKey("candidate")){
@@ -281,7 +283,8 @@ final class InductionLedgerR24 {
             PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),s.next,"已推导的表达式");
             require(prior!=fit.containsKey("margin"));
             policy=calibrated(policy,fit);
-            if(VERSION.equals(fit.get("version")) && expected==7)
+            if(VERSION.equals(fit.get("version")))SubtreeFrontierR24.verify(n,fit);
+            if(stabilityKeys && expected==7)
                 FitRegimesR24.verify(fit);
             if(semanticKeys){
                 FormulaMechanismR24 kind=new FormulaMechanismR24(policy);

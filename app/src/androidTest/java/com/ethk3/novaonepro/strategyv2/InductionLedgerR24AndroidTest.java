@@ -45,9 +45,48 @@ public class InductionLedgerR24AndroidTest {
         return d.withDraws(x);
     }
     static Map<String,Object> asMap(Object v){return (Map<String,Object>)v;}
+    /** Two interacting sources in a disposable permutation stream. The generator
+     * sees only prefixes. No program, fitted weights or labels enter production. */
+    static ReplayDatasetR27 dualFixture(){
+        ReplayDatasetR27 original=ReplayDatasetR27.synthetic(3000,31242L,null);
+        int[][] x=new int[original.size()][];
+        int[][][] counts=new int[2][10][10];
+        StatsR27.SplitMix random=new StatsR27.SplitMix(31243L);
+        for(int t=0;t<x.length;t++){
+            int[] a=x[t]=original.draws[t].clone();
+            if(t>=40&&random.chance(.91)){
+                int[] last=x[t-1];
+                double[] one=controlScale(counts[0][last[0]-1]),two=controlScale(counts[1][x[t-2][0]-1]);
+                double best=Double.NEGATIVE_INFINITY;int at=0;
+                for(int d=1;d<=10;d++){
+                    double l=(d==last[1]?3:-1./3)*one[d-1];
+                    double r=Math.max(d==last[2]?3:-1./3,two[d-1]);
+                    double y=Math.min(l,r)+1.e-5*random.nextInt(100);
+                    if(y>best){best=y;at=d;}
+                }
+                int j=0;while(a[j]!=at)j++;
+                a[j]=a[0];a[0]=at;
+            }
+            for(int k=0;k<2;k++)if(t>k)counts[k][x[t-1-k][0]-1][a[0]-1]++;
+        }
+        return original.withDraws(x);
+    }
+    private static double[] controlScale(int[] row){
+        double[] result=new double[10];
+        double mu=Arrays.stream(row).average().getAsDouble(),s=0;
+        for(int i=0;i<10;i++){result[i]=row[i]-mu;s+=result[i]*result[i];}
+        if(s>0)for(int i=0;i<10;i++)result[i]/=StrictMath.sqrt(s/10);
+        return result;
+    }
+
     @Test public void committedCursorResumesMinedStructureAndActualStoreReportsPairedOutcomes()throws Exception{
+        verifyGeneration(fixture(),false);
+    }
+    @Test public void learnedBranchesRemainBoundAfterEverySqliteReopenAndPayAllSixComparisons()throws Exception{
+        verifyGeneration(dualFixture(),true);
+    }
+    private void verifyGeneration(ReplayDatasetR27 d,boolean composed)throws Exception{
         File file=file();
-        ReplayDatasetR27 d=fixture();
         try(FeatureCacheR27 cache=new FeatureCacheR27(d)){
             EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
             cfg.births=8;cfg.minPerFamily=0;cfg.expertShare=0;cfg.nullControl=false;
@@ -101,6 +140,22 @@ public class InductionLedgerR24AndroidTest {
                 double acted=JsonR27.num(asMap(paired.get("candidate")).get("coverage"));
                 assertTrue(acted>=SuccessiveHalvingR27.MIN_ACT&&acted<=SuccessiveHalvingR27.MAX_ACT);
                 assertTrue(((List<?>)paired.get("ablation")).size()>=2);
+                if(composed){
+                    Map<String,Object> fit=asMap(receipt.get("fit"));
+                    assertEquals("TWO_SUBTREES",fit.get("model"));
+                    List<?> measured=(List<?>)paired.get("ablation"),registered=(List<?>)fit.get("leaveOneOut");
+                    assertEquals(6,measured.size());assertEquals(6,registered.size());
+                    Set<Object> names=new HashSet<>();
+                    for(int i=0;i<6;i++){
+                        var arm=asMap(measured.get(i));
+                        assertEquals(asMap(registered.get(i)).get("removed"),arm.get("drop"));
+                        assertTrue(names.add(arm.get("drop")));
+                        assertEquals(true,arm.get("gain"));
+                        assertNotEquals(policy,arm.get("control"));
+                    }
+                    assertTrue(names.contains("DROP_LEFT")&&names.contains("DROP_RIGHT"));
+                    assertEquals(false,fit.get("formal"));
+                }
                 assertEquals("0",value(db,"SELECT verified FROM r27_generation"));
                 String saved=value(db,"SELECT spec_json FROM r27_policy WHERE policy_hash='"+policy+"'");
                 assertEquals(policy,PolicySpecR27.parse(saved).policyHash());
