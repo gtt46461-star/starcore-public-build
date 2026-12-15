@@ -94,4 +94,23 @@ public final class DeploymentR24AndroidTest {
             }
         }
     }
+    @Test public void lateReceiptsDoNotMoveEitherSideOfTheRegisteredMinute()throws Exception{
+        try(var db=SQLiteDatabase.create(null)){
+            ledger(db);CohortFinalR24AndroidTest.directoryFixture(db,0,T);
+            anchor(db,EDGE,T);enable(db,T+5);
+            long at=T+2*MIN+12;
+            anchor(db,"202612101439",T+MIN);
+            assertEquals(2,readAt(db,at).periods);
+            for(long delta:new long[]{1,-1,MIN-1,-MIN+1}){
+                db.beginTransaction();
+                try{
+                    db.execSQL("UPDATE draws SET open_time=open_time+? WHERE issue=?",
+                            new Object[]{delta,"202612101439"});
+                    try{readAt(db,at);fail("registered minute changed by "+delta);}
+                    catch(IllegalArgumentException e){assertEquals("SOURCE_CLOCK_DRIFT",e.getMessage());}
+                }finally{db.endTransaction();}
+            }
+            assertEquals(2,readAt(db,at).periods);
+        }
+    }
 }

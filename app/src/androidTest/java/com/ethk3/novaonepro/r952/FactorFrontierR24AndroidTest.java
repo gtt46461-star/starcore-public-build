@@ -163,4 +163,42 @@ public final class FactorFrontierR24AndroidTest {
             tx(db,()->g.write(db,AT));assertNull(preferred(db,AT));
         }
     }
+    @Test public void unverifiedEarlierPairCannotConsumeOrStarveTheNextOriginal()throws Exception{
+        try(var db=SQLiteDatabase.create(null)){
+            renderFixture(db);
+            tx(db,()->{
+                RuleStreamR24.install(db);
+                // Public keys and a claimed lead with no matching original
+                // scores simulate an incomplete older page on a restored DB.
+                db.execSQL("INSERT INTO "+FactorFrontierR24.GROUP+" VALUES(?,?,?,?,?,?,?,?,?)",
+                        new Object[]{1,REGISTERED,issue(FIRST),issue(LAST),3,sha("a"),sha("b"),
+                                FactorFrontierR24.VERSION,sha("inconsistent-plan")});
+                db.execSQL("INSERT INTO "+FactorFrontierR24.FINAL+" VALUES(?,?,?,?,?,?,?,?)",
+                        new Object[]{1,sha("wrong-plan"),sha("comparison"),sha("artifact"),"CLAIMED",
+                                "COACTIVATION",AT-1,sha("unverified")});
+            });
+            assertNull(preferred(db,AT));
+            var p=RuleSearchR24.prepare(db,AT+1);
+            assertNull(p.paired);assertNotNull(p.frontier);
+            assertEquals(1,p.frontier.pair);
+            db.beginTransaction();
+            try{
+                assertNotEquals("STALE_SELECTION",RuleSearchR24.commit(db,p,AT+1));
+                assertEquals("1",value(db,"SELECT attempts FROM "+FactorFrontierR24.WAIT));
+            }finally{db.endTransaction();}
+            assertEquals("0",value(db,"SELECT count(*) FROM "+FactorFrontierR24.WAIT));
+            assertNull(preferred(db,AT+2));
+            tx(db,()->assertNotEquals("STALE_SELECTION",RuleSearchR24.commit(db,p,AT+3)));
+            tx(db,()->assertEquals("STALE_SELECTION",RuleSearchR24.commit(db,p,AT+4)));
+            assertEquals("1",value(db,"SELECT attempts FROM "+FactorFrontierR24.WAIT+" WHERE pair=1"));
+            assertEquals("0",value(db,"SELECT count(*) FROM "+FactorFrontierR24.ACTION));
+            var next=RuleSearchR24.prepare(db,AT+70000L);
+            assertNotNull(next.paired);assertEquals(0,next.paired.pair);
+            tx(db,()->assertNotEquals("STALE_SELECTION",RuleSearchR24.commit(db,next,AT+70001L)));
+            assertEquals("0",value(db,"SELECT pair FROM "+FactorFrontierR24.ACTION));
+            assertNull(preferred(db,AT+70002L));
+            var retry=FactorFrontierR24.review(db,AT+70002L);
+            assertNotNull(retry);assertNull(retry.hint);assertEquals(1,retry.pair);
+        }
+    }
 }

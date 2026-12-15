@@ -735,11 +735,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d8753061659b8504af23d05f96f0e5bd5f4a144b43a72c77d3345d606f5ad382",
+      "after_sha256": "a15f03ee6fd39899b2d695ba51d404b12e463fc127b415d4a4cddb508ff95c15",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeploymentR24.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Require a common registration clock and defer damaged paired hints without starving verified research",
       "reviewer": "Codex REV24"
     },
     {
@@ -3399,11 +3399,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "511f70670b689e0edc691ec6bdbc2f760c5055c4860a77b60cd8dbbb0e8c9154",
+      "after_sha256": "3ef30de318ca6c4857602a5546974360b665f403915585e245868ef8a9155662",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/FactorFrontierR24.java",
-      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "rationale": "REV24 W09 Require a common registration clock and defer damaged paired hints without starving verified research",
       "reviewer": "Codex REV24"
     },
     {
@@ -4074,11 +4074,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5f2d906904b44fb924e1e5b463c73adbfd386a1ea3c5d9998739a3094349eb5",
+      "after_sha256": "5a5607e2788a067247ddce4aaddc28d808251ba60f67f723173baae3165a6005",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
-      "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
+      "rationale": "REV24 W09 Require a common registration clock and defer damaged paired hints without starving verified research",
       "reviewer": "Codex REV24"
     },
     {
@@ -15476,7 +15476,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "cdcc6ec299ff2e47e0d2f8d0270233ea2ad0d2374f9ebe4a52075da34618681d",
+  "reviewed_input_provenance_sha256": "e4276ebe4e118dba183fa6176b1fc535502825a9b7f51296c0cd98d31b814c1d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -69,7 +69,11 @@ public final class R30DecisionChainAndroidTest {
             assertEquals("0",store.getState(RealAuthoritySU2.USER_SWITCH,"0"));
             OriginalDecisionFixtureR24.confirm(store,RealConsentR24.Route.SU2,certificate);
             Models.Draw current=history.get(239);
-            current.openTime=System.currentTimeMillis();current.fetchTime=current.openTime;
+            // Keep the immutable period agreed at consent. Saving 239 past rows
+            // and reviewing a candidate consumes time, but only moves receipt time.
+            current.fetchTime=System.currentTimeMillis();
+            assertEquals(TargetIssueResolver.predrawDeadlineWallR20261008(history.get(238)),current.openTime);
+            assertTrue(current.fetchTime>=current.openTime);
             assertEquals(1,store.saveDraws(Collections.singletonList(current)));
             deadline=TargetIssueResolver.predrawDeadlineWallR20261008(store.getLatestDraw());
             long sourceStarted=android.os.SystemClock.elapsedRealtime();

@@ -107,7 +107,11 @@ final class DeploymentR24 {
                 first=TargetIssueResolver.sequenceOrdinalSU1((String)x.get(9));
                 require("NEXT_DUE_TARGET".equals(reason)&&first==start.due+1||
                         "AFTER_FROZEN_TARGET".equals(reason)&&first==start.due+2,"SCHEDULE_EDGE");
-                if(clock!=null)require(clock.dueAt(start.open)==start.ordinal,"SOURCE_CLOCK_DRIFT");
+                // floorDiv projects a timestamp onto an interval. Testing
+                // only one direction admits an earlier open by up to 59,999 ms.
+                // Check that both original clocks lie on the same minute grid.
+                if(clock!=null)require(clock.dueAt(start.open)==start.ordinal
+                        &&start.dueAt(clock.open)==clock.ordinal,"SOURCE_CLOCK_DRIFT");
             }
         }
         Map<String,Object> summary(){

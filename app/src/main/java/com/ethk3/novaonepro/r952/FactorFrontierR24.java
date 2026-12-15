@@ -377,25 +377,54 @@ final class FactorFrontierR24 {
         }
         void consume(SQLiteDatabase db,String baseline,String actual,long variant,String program,String state,long at){
             check(db.inTransaction(),"REDIRECT_TRANSACTION");
+            db.execSQL("DELETE FROM "+WAIT+" WHERE pair=?",new Object[]{pair});
             db.execSQL("INSERT INTO "+ACTION+" VALUES(?,?,?,?,?,?,?,?,?)",new Object[]{pair,proof,baseline,actual,variant,
                     program,state,at,receipt(pair,proof,baseline,actual,variant,program,state,at)});
         }
     }
+    /** A corrupt early point must never redirect a formula, or occupy all
+     * future turns. Probe exactly one outstanding item. Only a successful
+     * ordinary search transaction may put a verified gap on the retry queue.
+     * This does not consume the original comparison or alter either score. */
+    static final class Review {
+        final int pair;
+        final Hint hint;
+        final String seal;
+        Review(int pair,String seal,Hint hint){this.pair=pair;this.seal=seal;this.hint=hint;}
+        void deferIfUnchanged(SQLiteDatabase db,long at){
+            check(db.inTransaction()&&hint==null,"RETRY_TRANSACTION");
+            Review current=review(db,at);
+            if(current==null||current.pair!=pair||current.hint!=null||!seal.equals(current.seal))return;
+            String why="REDIRECT_UNVERIFIED";
+            db.execSQL("INSERT OR IGNORE INTO "+WAIT+" VALUES(?,?,?,0,0)",new Object[]{pair,why,at});
+            db.execSQL("UPDATE "+WAIT+" SET why=?,at=?,due=?,attempts=attempts+1 WHERE pair=?",
+                    new Object[]{why,at,Math.addExact(at,60000L),pair});
+        }
+    }
     static Hint preferred(SQLiteDatabase db,long at){
+        Review r=review(db,at);
+        return r==null?null:r.hint;
+    }
+    static Review review(SQLiteDatabase db,long at){
         if(!FeatureProofR24.exists(db,FINAL))return null;
-        int pair;
-        try(Cursor c=db.rawQuery("SELECT j.pair FROM "+FINAL+" j LEFT JOIN "+ACTION+" h ON h.pair=j.pair JOIN "+
-                GROUP+" g ON g.pair=j.pair WHERE h.pair IS NULL AND g.policy=? AND j.research_hint<>''"+
-                " ORDER BY j.committed,j.pair LIMIT 1",new String[]{VERSION})){
+        int pair;String seal;
+        try(Cursor c=db.rawQuery("SELECT j.pair,j.seal FROM "+FINAL+" j LEFT JOIN "+ACTION+" h ON h.pair=j.pair JOIN "+
+                GROUP+" g ON g.pair=j.pair LEFT JOIN "+WAIT+" w ON w.pair=j.pair "+
+                "WHERE h.pair IS NULL AND g.policy=? AND j.research_hint<>'' AND (w.due IS NULL OR w.due<=?) "+
+                "ORDER BY coalesce(w.due,j.committed),j.committed,j.pair LIMIT 1",new String[]{VERSION,""+at})){
             if(!c.moveToFirst())return null;
-            pair=c.getInt(0);
+            pair=c.getInt(0);seal=c.getString(1);
         }
         try{
             var g=new Group(db,pair,at,null);
             g.verify(db,at);
             long committed=g.committed(db);
-            return g.winner==1&&!g.hint.isEmpty()?new Hint(pair,g.seal(committed),g.hint):null;
-        }catch(IllegalArgumentException changed){return null;}
+            if(g.winner==1&&!g.hint.isEmpty()&&g.seal(committed).equals(seal))
+                return new Review(pair,seal,new Hint(pair,seal,g.hint));
+        }catch(IllegalArgumentException invalid){
+            // Leave the immutable original available for independent readback.
+        }
+        return new Review(pair,seal,null);
     }
     static void report(SQLiteDatabase db,Map<String,Object> out){
         if(!FeatureProofR24.exists(db,GROUP))return;

@@ -95,6 +95,7 @@ public final class RuleSearchR24 {
         final Design design;
         final TransferBranchR24.Hint hint;
         final FactorFrontierR24.Hint paired;
+        final FactorFrontierR24.Review frontier;
         final RuleProgramR24 program;
         final String witness,refusal,withoutSignal;
         final long variant,served,redirect;
@@ -104,8 +105,9 @@ public final class RuleSearchR24 {
             this(db,d,v,turn,bad,signal,withoutSignal,null,null);
         }
         Proposal(SQLiteDatabase db,Design d,long v,long turn,int bad,RuleReactionR24.Pending signal,String withoutSignal,
-                TransferBranchR24.Hint hint,FactorFrontierR24.Hint paired){
-            this.hint=hint;this.paired=paired;
+                TransferBranchR24.Hint hint,FactorFrontierR24.Review frontier){
+            this.hint=hint;this.frontier=frontier;
+            this.paired=frontier==null?null:frontier.hint;
             this.redirect=signal.id;this.withoutSignal=withoutSignal;
             design=d;variant=v;served=turn;failures=bad;
             RuleProgramR24 p=null;String proof="",reason="";
@@ -130,7 +132,8 @@ public final class RuleSearchR24 {
         // An unresolved failure has priority. A forecast can redirect one
         // attempt, with the unassisted choice recorded as a counterfactual.
         TransferBranchR24.Hint hint=signal.id==0?TransferBranchR24.preferred(db,now):null;
-        var paired=signal.id==0&&hint==null?FactorFrontierR24.preferred(db,now):null;
+        var frontier=signal.id==0&&hint==null?FactorFrontierR24.review(db,now):null;
+        var paired=frontier==null?null:frontier.hint;
         if(signal.id!=0||hint!=null||paired!=null)try(Cursor c=db.rawQuery(SELECT_DESIGN,new String[]{VERSION,""+now,"",""})){
             if(!c.moveToFirst())return null;
             baseline=c.getString(1);
@@ -144,7 +147,7 @@ public final class RuleSearchR24 {
             require(ordinal>=0&&ordinal<DESIGNS.length&&DESIGNS[ordinal].mechanism.equals(c.getString(1))
                     &&DESIGNS[ordinal].description.equals(c.getString(5)),"R24_PROGRAM_IDENTITY");
         }
-        return new Proposal(db,DESIGNS[ordinal],variant,turn,failures,signal,baseline,hint,paired);
+        return new Proposal(db,DESIGNS[ordinal],variant,turn,failures,signal,baseline,hint,frontier);
     }
     /** A genome and a normalized program are separate identities. Link an
      * equivalent discovery to its owner without awarding a second proposal.
@@ -225,6 +228,7 @@ public final class RuleSearchR24 {
         if(number(db,"SELECT changes()")!=1)return "STALE_SELECTION";
         db.execSQL("INSERT INTO "+ATTEMPT+" VALUES(?,?,?,?,?,?,?,?)",
                 new Object[]{d.mechanism,p.variant,chosen,expression,prior,p.witness,result,now});
+        if(p.frontier!=null&&p.paired==null)p.frontier.deferIfUnchanged(db,now);
         if(p.paired!=null)p.paired.consume(db,p.withoutSignal,d.mechanism,p.variant,chosen,result,now);
         if(p.hint!=null)p.hint.record(db,p.withoutSignal,d.mechanism,p.variant,chosen,result,now);
         if(accepted){
