@@ -140,10 +140,18 @@ final class PermutationSearchR24 {
     static boolean advantage(PolicyContrastR24 t,PolicyContrastR24 b,PolicyContrastR24.Pair pair){
         // A prospective research budget preference only. No selection by ROI,
         // no adjustment of qualification or consumption of confirmation rows.
-        return pair.valid>=200&&pair.common>=30&&pair.distinct>0&&pair.delta>0&&pair.gain>0
-                &&t.net>0&&t.available>0&&b.available>0&&t.logLoss/t.available<b.logLoss/b.available
-                &&(t.opportunities<PolicyContrastR24.WINDOW||t.blocks>0&&t.blocks==b.blocks
-                        &&t.worst>=b.worst&&t.worst>=StatsR27.BASE);
+        return advantage(pair.valid,pair.common,pair.distinct,pair.delta,pair.gain,t.net,
+                t.available==0?Double.NaN:t.logLoss/t.available,b.available==0?Double.NaN:b.logLoss/b.available,
+                t.opportunities,t.blocks,b.blocks,t.worst,b.worst);
+    }
+    // Frozen readback and fresh replay must agree on every cutoff.
+    static boolean advantage(int valid,int common,int distinct,int hitDelta,double gain,double net,
+                             double loss,double controlLoss,int opportunities,int blocks,int controlBlocks,
+                             Double worst,Double controlWorst){
+        return valid>=200&&common>=30&&distinct>0&&hitDelta>0&&gain>0
+                &&net>0&&loss<controlLoss
+                &&(opportunities<PolicyContrastR24.WINDOW||blocks>0&&blocks==controlBlocks
+                        &&worst>=controlWorst&&worst>=StatsR27.BASE);
     }
     static Map<String,Object> compare(EvalContextR27 c,EvolutionLoopR27.Pending p,
                                       CreationBudgetR31 budget,EvolutionEvaluationR24 evaluations){

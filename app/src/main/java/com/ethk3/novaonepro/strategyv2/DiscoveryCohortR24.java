@@ -27,6 +27,12 @@ final class DiscoveryCohortR24 {
     void invalidate(){for(InductionLedgerR24 lane:lanes)lane.invalidate();}
     boolean active(){for(InductionLedgerR24 lane:lanes)if(lane.active())return true;return false;}
     boolean tracks(PolicySpecR27 s){for(InductionLedgerR24 lane:lanes)if(lane.tracks(s))return true;return false;}
+    void verifyCursor(int step,int generation,String source,List<EvolutionLoopR27.Pending> submitted){
+        for(InductionLedgerR24 lane:lanes)lane.verifyCursor(step,generation,source,submitted);
+    }
+    void verifyRetained(EvalContextR27 c,EvolutionLoopR27.Pending p){
+        for(InductionLedgerR24 lane:lanes)lane.verifyRetained(c,p);
+    }
     String retirement(PolicySpecR27 s){
         for(InductionLedgerR24 lane:lanes)if(lane.retired(s))return lane.reason();
         return null;

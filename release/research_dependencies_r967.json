@@ -8365,6 +8365,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubtreeFrontierR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionReadbackR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

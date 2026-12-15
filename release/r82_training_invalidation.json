@@ -5154,11 +5154,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a275b0242bf9f2347901cb6faf25332fbf8db1ccbd5bfad984a125071554f23e",
+      "after_sha256": "dc8d1b47574a3a5566a78612634242eb2b2488017cd18c25a6e38dacd1a62e04",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChronologyControlR24.java",
-      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
       "reviewer": "Codex REV24"
     },
     {
@@ -5604,11 +5604,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4741dd95f2571702ba3da09916f369d4eed5faf1a8c588bc44d5279519c4d901",
+      "after_sha256": "3a0af34c7460d82b02a2af3ca9dd26c9028db39943cd1878e239a1b77d1ff894",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryCohortR24.java",
-      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
+      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
       "reviewer": "Codex REV24"
     },
     {
@@ -5748,11 +5748,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b0be97b7e064c70e6f7033bfd5bf86b445b7c56149a97bb45986b4a3ce8788c4",
+      "after_sha256": "30d9439c6abb9b8c0c975303040104a5ad906746492ef3f0116f18ae6f7dbbca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
       "reviewer": "Codex REV24"
     },
     {
@@ -6639,11 +6639,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5090eb39d5192871ce923913de654bb9564e5dd66f541df4862d77159247878a",
+      "after_sha256": "dd6e8978e4af20037bff54329e635637f747db3f06f31cc6083a3b3cf6e8e4b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W10 Rebuild disjoint trial counts from the recorded fit channels, bind them to the charged search, and reconcile both chronological gains and all six controls before resuming. Keep older pending versions readable.",
+      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "78c0abdd78e1f492bb055314caff6273724990e387cd8a4cd6dadb46c745dd95",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionReadbackR24.java",
+      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
       "reviewer": "Codex REV24"
     },
     {
@@ -7773,11 +7782,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ef49ee93d5160f7beb7be9e4a7c2d4902d047c668eb8cc39d8e7cd9295508bb",
+      "after_sha256": "19d4c77fa93a42382241bd9556ab2919513797135a6f1f5fcfc1bfaaf6c0fa0f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationSearchR24.java",
-      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
       "reviewer": "Codex REV24"
     },
     {
@@ -10229,7 +10238,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f9f7add89df871e6a8bff1869e0d3b0c6a2fc7a75d6d4f25231c66e454ad3feb",
+  "current_controlled_roles_sha256": "c8f61a8d371dfdd1b4208bdc1204799255480e5b0d6065b4e28a061967a8951b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15703,11 +15712,17 @@
       "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionReadbackR24.java",
+      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "57d3b0a5c70fbbb07adef010819ae731691a0dbbc4d1fff945710b2afb8d92b7",
+  "reviewed_input_provenance_sha256": "9ddcb7e4a44083de20abf027a35aa4d900fd8f52da249b6fb5d9a529706af4f5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

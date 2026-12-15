@@ -893,6 +893,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 continue;
             }
             if (p.trace == null) { if (Double.isNaN(p.tau)) p.tau = ctx.temperature(p.spec); p.trace = ctx.selectTrace(p.spec, p.tau); }
+            induction.verifyRetained(ctx,p);
             cands.add(new SuccessiveHalvingR27.Candidate(p.spec, p.trace, p.tau)); byHash.put(p.spec.policyHash(), p);
         }
         SuccessiveHalvingR27.Result r = SuccessiveHalvingR27.run(cands, ctx.split);
@@ -1332,6 +1333,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             l.confirmationDispatched = Boolean.TRUE.equals(s.get("confirmationDispatched"));
         }
         l.induction = DiscoveryCohortR24.restore(s);
+        l.induction.verifyCursor(l.step,l.generation,(String)s.get("datasetHash"),l.pending);
         l.permutation = PermutationSearchR24.restore(s.get(PermutationSearchR24.KEY));
         l.onlineBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.ONLINE),BranchScheduleR24.ONLINE);
         l.staticBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.STATIC),BranchScheduleR24.STATIC);

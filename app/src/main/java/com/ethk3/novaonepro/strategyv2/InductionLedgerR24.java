@@ -115,10 +115,7 @@ final class InductionLedgerR24 {
         List<PolicySpecR27> controls=new ArrayList<>();
         long units=0;
         for(Map<String,Object> arm:fit){
-            PolicyAstR27.Node node=PolicyAstR27.parse((String)arm.get("remaining"));
-            PolicySpecR27 reduced=calibrated(proposed.spec.withAst(node,proposed.spec.meta),arm);
-            require(PolicyContractR30.violations(reduced).isEmpty()
-                    &&!proposed.spec.policyHash().equals(reduced.policyHash()));
+            PolicySpecR27 reduced=InductionReadbackR24.control(proposed.spec,arm);
             controls.add(reduced);units+=CreationBudgetR31.costUnits(reduced,c.split.selectTo);
         }
         long temporalUnits=ChronologyControlR24.units(c.split.selectSize());
@@ -150,10 +147,9 @@ final class InductionLedgerR24 {
         ChronologyControlR24.Verdict chronology=ChronologyControlR24.run(c,proposed.trace,
                 Math.addExact(((Number)pending.get("cursor")).longValue(),1));
         obs.put("chronology",chronology.audit);
-        boolean wins=better&&Boolean.TRUE.equals(obs.get("explore"))&&chronology.passed();
-        obs.put("retained",wins);
-        obs.put("decision",!better?"NOT_BETTER_THAN_EVERY_ABLATION":!chronology.passed()?chronology.cause:
-                !wins?"CONTROL_NOT_CLEARED":"DEVELOPMENT_GAIN");
+        String reason=InductionReadbackR24.decision(better,Boolean.TRUE.equals(obs.get("explore")),chronology);
+        obs.put("retained","DEVELOPMENT_GAIN".equals(reason));
+        obs.put("decision",reason);
     }
     void measure(EvalContextR27 c,int generation,List<EvolutionLoopR27.Pending> submitted,CreationBudgetR31 budget,
                  EvolutionEvaluationR24 pages){
@@ -165,6 +161,30 @@ final class InductionLedgerR24 {
         obs.put("retained",false);obs.put("decision",obs.get("comparison"));
         if("BORN".equals(p.state))ablate(c,p,budget,pages,obs);
         pending.put("paired",obs);pending.put("receipt",sha(Arrays.asList(pending.get("plan"),obs)));
+    }
+    // The external Pending list is a different envelope from this ledger.
+    // Neither side may move a measured decision before/after its replay.
+    void verifyCursor(int step,int generation,String source,List<EvolutionLoopR27.Pending> submitted){
+        if(!active()||!VERSION.equals(object(pending.get("fit")).get("version")))return;
+        InductionReadbackR24.check(step>=3&&step<=5&&generation==integer(pending.get("generation"))
+                &&Objects.equals(source,pending.get("source")));
+        if(!pending.containsKey("candidate"))return;
+        EvolutionLoopR27.Pending p=locate(submitted);
+        Map<String,Object> pair=object(pending.get("paired"));
+        InductionReadbackR24.check((step==5)==(pair!=null));
+        if(pair!=null)InductionReadbackR24.check(Objects.equals(p.state,pair.get("state"))
+                &&Objects.equals(p.reason,pair.get("reason")));
+    }
+    // The halving owner already needs this exact trace. Read it before
+    // a retained study can consume population space. Never rescore a loser.
+    void verifyRetained(EvalContextR27 c,EvolutionLoopR27.Pending p){
+        if(!tracks(p.spec)||!VERSION.equals(object(pending.get("fit")).get("version")))return;
+        Map<String,Object> obs=object(pending.get("paired"));
+        InductionReadbackR24.check(obs!=null&&Boolean.TRUE.equals(obs.get("retained"))
+                &&c.data.datasetHash.equals(pending.get("source"))&&c.split.selectFrom==integer(pending.get("selectFrom"))
+                &&c.split.selectTo==integer(pending.get("selectTo"))&&p.trace.position==p.spec.position);
+        InductionReadbackR24.same(obs.get("candidate"),new PolicyContrastR24(p.trace,c).summary());
+        InductionReadbackR24.same(obs.get("chronology"),ChronologyControlR24.run(c,p.trace,Math.addExact(next,1)).audit);
     }
     String reason(){
         return "R24_INDUCED:"+object(pending.get("paired")).get("decision");
@@ -278,8 +298,12 @@ final class InductionLedgerR24 {
         boolean semanticKeys=stabilityKeys||"R24_SYMBOLIC_INDUCTION_6".equals(fit.get("version"));
         require((semanticKeys||"R24_SYMBOLIC_INDUCTION_5".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
-        if(VERSION.equals(fit.get("version"))&&!m.containsKey("candidate"))
-            SubtreeFrontierR24.verifySearch(fit);
+        if(VERSION.equals(fit.get("version"))){
+            InductionReadbackR24.check((s.pending.containsKey("receipt")== (receipt!=null))
+                    &&(s.pending.containsKey("paired")== (paired!=null))
+                    &&(m.containsKey("candidate")||paired==null));
+            if(!m.containsKey("candidate"))SubtreeFrontierR24.verifySearch(fit);
+        }
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));
             PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),s.next,"已推导的表达式");
@@ -296,6 +320,7 @@ final class InductionLedgerR24 {
             require(policy.policyHash().equals(m.get("candidate"))&&policy.policyHash().equals(fit.get("policy"))
                     &&idea(n).equals(m.get("relation"))
                     &&FormulaIdentityR341.structure(policy).equals(m.get("structuralKey")));
+            if(VERSION.equals(fit.get("version")))InductionReadbackR24.verify(policy,m,paired);
         }
         return s;
     }

@@ -92,6 +92,7 @@ public class InductionLedgerR24AndroidTest {
             cfg.births=8;cfg.minPerFamily=0;cfg.expertShare=0;cfg.nullControl=false;
             String root=null,policy=null;
             for(int stage=1;stage<=7;stage++){
+                if(stage==5&&composed)reopenAlteredSelection(file,cfg,cache);
                 try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                     if(stage==1)schema(db);
                     StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(OWNER,d.issues[d.size()-1]);
@@ -173,6 +174,54 @@ public class InductionLedgerR24AndroidTest {
                         +" state="+value(db,"SELECT state FROM r27_policy WHERE policy_hash='"+policy+"'"));
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+
+    private static String digest(Object x){return StatsR27.sha256(JsonR27.write(x));}
+
+    // Exercise actual SQLite persistence across process-style cold reads.
+    // Rewrite the nested receipt, digest and channel binding in each case.
+    // An intact cursor must still finish through the original owner below.
+    private static void reopenAlteredSelection(File file,EvolutionLoopR27.Config cfg,FeatureCacheR27 cache){
+        String sql="SELECT snapshot FROM r27_evolution_cursor";
+        String original;
+        try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            original=value(db,sql);
+        }
+        for(boolean alterTrace:new boolean[]{false,true}){
+            Map<String,Object> cursor=asMap(JsonR27.parse(original));
+            Map<String,Object> main=asMap(cursor.get(InductionLedgerR24.KEY));
+            Map<String,Object> trial=asMap(main.get("trial"));
+            Map<String,Object> obs=asMap(trial.get("paired"));
+            assertEquals(true,obs.get("retained"));
+            if(alterTrace)asMap(obs.get("candidate")).put("actionHash",digest("other selection"));
+            else Collections.swap((List<?>)obs.get("ablation"),0,1);
+            trial.put("receipt",digest(Arrays.asList(trial.get("plan"),obs)));
+            main.remove("digest");main.put("digest",digest(main));
+            Map<String,Object> extra=asMap(cursor.get(DiscoveryCohortR24.KEY));
+            extra.remove("binding");extra.put("binding",digest(Arrays.asList(main,extra)));
+            String broken=JsonR27.write(cursor);
+            assertNotEquals(original,broken);
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                db.execSQL("UPDATE r27_evolution_cursor SET snapshot=?",new Object[]{broken});
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                String loaded=value(db,sql);
+                assertEquals(broken,loaded);
+                StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(OWNER,"");
+                boolean[] opened={false};
+                IllegalStateException bad=assertThrows(IllegalStateException.class,()->{
+                    try(EvolutionLoopR27 loop=EvolutionLoopR27.restore(loaded,cfg,cache,sink,()->777L)){
+                        opened[0]=true;
+                        loop.step();
+                    }
+                });
+                assertEquals("R24_INDUCTION_SELECT_EVIDENCE",bad.getMessage());
+                assertEquals(alterTrace,opened[0]);
+                assertEquals(broken,value(db,sql));
+                assertEquals("0",value(db,"SELECT count(*) FROM r27_generation"));
+                db.execSQL("UPDATE r27_evolution_cursor SET snapshot=?",new Object[]{original});
+            }
+        }
     }
 
     @Test public void robustDiscoveryReadsBackEachTemperatureWindowAndRestoresOriginalPolicy()throws Exception{
