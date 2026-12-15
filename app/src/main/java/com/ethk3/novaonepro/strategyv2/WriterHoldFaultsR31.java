@@ -496,6 +496,11 @@ public final class WriterHoldFaultsR31 {
         drainBatchR33(store,DRAIN_ROWS);
     }
 
+    /** Only a completed and independently read-back four-row control slice is progress. */
+    public static int drainHistorySliceR24(DbStore store) {
+        return drainBatchR33(store, DRAIN_ROWS);
+    }
+
     public static boolean drainOne(DbStore store) { return drainBatchR33(store,1)>0; }
 
     private static int drainBatchR33(DbStore store,int maximum) {
@@ -845,7 +850,7 @@ public final class WriterHoldFaultsR31 {
     public static synchronized boolean historyDrainDueR24(){
         // Leave one ordinary four-row control slice of headroom for a burst
         // of historical writes. The existing admission limit stays intact.
-        return PENDING.size()+admitting+DurableSpool.pending>=RESEARCH_BACKPRESSURE_AT-DRAIN_ROWS;
+        return PENDING.size()+admitting+spoolingR24+DurableSpool.pending>=RESEARCH_BACKPRESSURE_AT-DRAIN_ROWS;
     }
     public static synchronized boolean deferResearch() {
         return PENDING.size() + admitting + spoolingR24 + DurableSpool.pending >= RESEARCH_BACKPRESSURE_AT;

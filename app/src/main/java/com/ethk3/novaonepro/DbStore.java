@@ -2588,13 +2588,29 @@ public final class DbStore {
                 received,inserted,observed,observed>=needed);
     }
 
-    private void drainBetweenHistoryPagesR24(){
-        if(!coordinator.outsideWriterR24()||!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
-                ||RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive()
-                ||readable().inTransaction())return;
-        // Never retry a write with an unknown outcome. Service the existing
-        // verified observation drainer before admitting the next distinct page.
-        com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(this);
+    private boolean idleHistoryOwnerR24() {
+        return coordinator.outsideWriterR24() && !RealtimePressureGateR811.hasActiveCriticalWork()
+                && !SettlementExecutionGateR819.isActive() && !readable().inTransaction();
+    }
+
+    private void drainBetweenHistoryPagesR24() {
+        if (com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24() && idleHistoryOwnerR24())
+            com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(this);
+    }
+
+    boolean recoverHistoryAdmissionR24() {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+                || Thread.currentThread().isInterrupted() || !idleHistoryOwnerR24()) return false;
+        final long start = android.os.SystemClock.elapsedRealtime();
+        // The underlying drainer verifies its durable receipt and retires only those original
+        // events. A concurrent owner, backoff or unresolved commit ends this opportunity.
+        for (int slice = 0; slice < 3; slice++) {
+            if (com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainHistorySliceR24(this) <= 0) return false;
+            if (Thread.currentThread().isInterrupted() || !idleHistoryOwnerR24()) return false;
+            if (!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.deferResearch()) return true;
+            if (android.os.SystemClock.elapsedRealtime() - start >= 200L) return false;
+        }
+        return false;
     }
 
     private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase) {
@@ -2620,7 +2636,7 @@ public final class DbStore {
                     valid.subList(from, Math.min(valid.size(), from + chunk)));
             final Integer saved;
             try {
-                saved = coordinator.runWriteOrThrowF01(
+                saved = HistoryAdmissionR24.submit(
                     operation,
                     new DatabaseCoordinator.WriteCallable<Integer>() {
                         @Override public Integer call(SQLiteDatabase db) {
@@ -2655,7 +2671,7 @@ public final class DbStore {
                                 if (owns && db.inTransaction()) db.endTransaction();
                             }
                         }
-                    });
+                    }, coordinator::runWriteOrThrowF01, this::recoverHistoryAdmissionR24);
             } catch(RuntimeException writeFailure) {
                 throw new IllegalStateException(operation + "_WRITE_FAILED|committedRows="
                         +inserted+"|fromOrdinal="+from+"|chunkCount="+batch.size(),writeFailure);

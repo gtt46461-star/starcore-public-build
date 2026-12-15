@@ -645,11 +645,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7c7c3fb6d9ed7830bd60a9f77e0e780417c53e7df7f9b414f7f299c9d3ca320b",
+      "after_sha256": "ec52b94fb49bbb76839ed2902a22c6a5bf1d4099eab01210d08432c19d8c182d",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W10 Reuse immutable V20 index contracts with a fresh complete catalog per migration turn",
+      "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
       "reviewer": "Codex REV24"
     },
     {
@@ -1145,6 +1145,15 @@
       "before_sha256": "004affb2abd7a06610ecd0e707e4a77738370fbf3f13f349e1bcd6f7cf2d06ee",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoryActivity.java",
       "rationale": "REV24 W08 Pin draw history to cancellable keyset windows and reject edits across browse sessions",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4c77b704bf31a922d4d16903a2fc8873fb49557f922cdb5d97cc2131e92d477f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoryAdmissionR24.java",
+      "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
       "reviewer": "Codex REV24"
     },
     {
@@ -9933,11 +9942,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4150ecd7e220339d7b564744b30b7f61d6587d1f52a441a069ca59213ef6ceb9",
+      "after_sha256": "5d7cdf151432e4cb247b73da96c67f5493c5729a9a8d6947f160a5db5f4264d7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W09 Separate unlocked research diagnostics from the SQLite critical section while retaining claims and original receipts",
+      "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
       "reviewer": "Codex REV24"
     },
     {
@@ -10175,7 +10184,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5932ffe473ed991f4a233ad6c9da2b9a60ed75514253102d7d671bc33ece82e4",
+  "current_controlled_roles_sha256": "13e9a89cb64d97a70052d6f4a4066489460fe0482b0a5940a1cd4e3ac11ef222",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15631,11 +15640,17 @@
       "rationale": "REV24 W10 Publish verified current draw state and coalesce poll telemetry after service projection",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoryAdmissionR24.java",
+      "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f1944feb1eb0776b52aa14ee2d7046e664d2b0e03de16a4833f586e560439b39",
+  "reviewed_input_provenance_sha256": "c52407b21b72c78acbed01d10b321efd2746a477793c39e8e780c189533ddf37",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
