@@ -8,6 +8,18 @@ import java.util.*;
 /** Append-compatible rendering with a 16Ki-character resident buffer. Large reports spill, never disappear. */
 public final class ReportTextCP12 implements Appendable,CharSequence {
     public static final String REF_BEGIN="\u001eSTARCORE_REPORT_REF_CP12|",REF_END="\u001e";
+    // String.trim() consumes U+001E. A spilled detail can itself be the first
+    // or last part of a composite. It must survive until append() can verify
+    // and stream the original bytes, including any text before or after it.
+    static String trimSnapshot(String value) {
+        if (value == null) return "";
+        if (value.indexOf(REF_BEGIN) < 0) return value.trim();
+        int first = 0, end = value.length();
+        char separator = REF_END.charAt(0);
+        while (first < end && value.charAt(first) <= ' ' && value.charAt(first) != separator) first++;
+        while (end > first && value.charAt(end-1) <= ' ' && value.charAt(end-1) != separator) end--;
+        return value.substring(first,end);
+    }
     private static final int CHARS=16384;
     public interface Context {void checkpoint();File jobDirectory();void trackRenderer(ReportTextCP12 text);void releaseRenderer(ReportTextCP12 text);void recordTextArtifact(File file,String sha,long bytes)throws IOException;}
     private final Context context;private final StringBuilder buffer=new StringBuilder(CHARS);
@@ -19,7 +31,7 @@ public final class ReportTextCP12 implements Appendable,CharSequence {
     public ReportTextCP12 append(CharSequence text,int start,int end){if(text==null)text="null";if(start<0||end<start||end>text.length())throw new IndexOutOfBoundsException();
         try {check();String value=text.subSequence(start,end).toString();int at=0;
             while(at<value.length()){int ref=value.indexOf(REF_BEGIN,at);if(ref<0){literal(value,at,value.length());break;}literal(value,at,ref);int finish=value.indexOf(REF_END,ref+REF_BEGIN.length());if(finish<0)throw new IOException("REPORT_RENDER_REFERENCE_UNTERMINATED");
-                String[] fields=value.substring(ref+REF_BEGIN.length(),finish).split("\\|",-1);if(fields.length!=3||!fields[0].matches("report-text-[0-9a-f]{64}\\.txt")||!fields[1].matches("[0-9a-f]{64}"))throw new IOException("REPORT_RENDER_REFERENCE");
+                String[] fields=value.substring(ref+REF_BEGIN.length(),finish).split("\\|",-1);if(fields.length!=3||!fields[1].matches("[0-9a-f]{64}")||!fields[0].equals("report-text-"+fields[1]+".txt")||!fields[2].matches("[0-9]+"))throw new IOException("REPORT_RENDER_REFERENCE");
                 File file=ReportArchiveVerifierCP12.inside(context.jobDirectory(),fields[0]);long bytes=Long.parseLong(fields[2]);if(bytes<0||file.length()!=bytes||!fields[1].equals(ReportArchiveCP4.hash(file,()->{context.checkpoint();return true;})))throw new IOException("REPORT_RENDER_REFERENCE_HASH");
                 try(Reader in=new InputStreamReader(new FileInputStream(file),StandardCharsets.UTF_8)){char[] block=new char[8192];int n;while((n=in.read(block))!=-1){context.checkpoint();literal(new String(block,0,n),0,n);}}
                 at=finish+REF_END.length();

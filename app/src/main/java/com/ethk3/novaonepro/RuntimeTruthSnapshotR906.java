@@ -913,7 +913,7 @@ public final class RuntimeTruthSnapshotR906 {
     private static String joinNonEmpty(String separator,String... values){StringBuilder b=new StringBuilder();if(values!=null)for(String value:values){String x=safe(value);if(x.length()==0)continue;if(b.length()>0)b.append(separator);b.append(x);}return b.toString();}
     private static String k3(TruthRow r){return two(r.n1)+"/"+two(r.n2)+"/"+two(r.n3);} private static String two(int n){return n<10?"0"+n:String.valueOf(n);}
     private static String shortHash(String s){String x=safe(s);return x.length()==0?"N/A":(x.length()<=12?x:x.substring(0,12));}
-    private static String explicit(String s,String d){String x=safe(s);return x.length()==0?d:x;} private static String safe(String s){return s==null?"":s.trim();}
+    private static String explicit(String s,String d){String x=safe(s);return x.length()==0?d:x;} private static String safe(String s){return ReportTextCP12.trimSnapshot(s);}
     private static final class TruthRow{final String issue,action,reject;final int position,n1,n2,n3,actual,hit;TruthRow(String i,int p,int a,int b,int c,int actual,int hit,String action,String reject){issue=safe(i);position=p;n1=a;n2=b;n3=c;this.actual=actual;this.hit=hit;this.action=safe(action);this.reject=safe(reject);}}
     private static final class Evidence{String recordHash="",rawStatus="UNAVAILABLE",rankStatus="UNAVAILABLE",thirdStatus="UNAVAILABLE",entropyStatus="UNAVAILABLE",stabilityStatus="UNAVAILABLE",windowStatus="UNAVAILABLE",assignmentStatus="UNAVAILABLE";long frozenAt;int rankNo;double raw=Double.NaN,rankScore=Double.NaN,third=Double.NaN,entropy=Double.NaN,stability=Double.NaN,window=Double.NaN,assignment=Double.NaN;}
     private static final class ExplanationEvidence{String preDraw="",whyHit="",whyMiss="",postSettlement="";}
@@ -955,7 +955,7 @@ public static TruthCard[] buildTruthCardsSnapshotCP4(com.ethk3.novaonepro.Report
 public static String explicitSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, String s,String d){String x=safeSnapshotCP4(report, s);return x.length()==0?d:x;}
 
     // CP12 source-bound immutable-snapshot overload: safe
-public static String safeSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, String s){return s==null?"":s.trim();}
+public static String safeSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, String s){return ReportTextCP12.trimSnapshot(s);}
 
     // CP12 source-bound immutable-snapshot overload: clip
 public static String clipSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, String s,int max){String x=safeSnapshotCP4(report, s);int n=Math.max(8,max);return x.length()<=n?x:x.substring(0,n)+"…";}
