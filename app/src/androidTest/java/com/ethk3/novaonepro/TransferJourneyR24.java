@@ -96,6 +96,30 @@ final class TransferJourneyR24 {
         r.put("proposal",com.ethk3.novaonepro.r952.TransferProposalR24.afterClaim(store));
         long network=ApiClient.connectionAttemptsR24();
         assertEquals(0L,network);r.put("externalCalls",network);
+        // Re-read the real holder and payment from the same public A29
+        // read model used on the phone. These controlled observations have
+        // no independent score or authority of their own.
+        long inspectAt=System.currentTimeMillis();
+        var decisionView=ArbitrationR24.read(db,t.target,inspectAt,null);
+        assertEquals("VERIFIED",decisionView.original);
+        assertEquals(t.candidate,decisionView.winner);
+        assertEquals(t.certificate,decisionView.certificate);
+        assertEquals(t.trade,decisionView.trade);assertEquals(t.generation,decisionView.generation);
+        assertEquals("SETTLED_EXACT",decisionView.ledger);assertNotNull(decisionView.net);
+        assertEquals(t.proof,decisionView.proof);assertEquals(t.version,decisionView.version);
+        assertEquals("UPDATED_AND_USED",decisionView.learning.get("state"));
+        for(String key:new String[]{"postedAt","updatedAt","learningBase","nextModel","usedAt","usedFor","search"})
+            assertEquals(key,r.get(key),decisionView.learning.get(key));
+        assertEquals(r.get("feedbackTerminal"),decisionView.learning.get("terminal"));
+        System.out.println("R24_POOL_CONTROL "+route+" "+com.ethk3.novaonepro.strategyv2.JsonR27.write(decisionView.details()));
+        var inventory=AssetAuditR24.read(db,inspectAt,null);
+        assertTrue(inventory.inventory.stage(AssetProgressR24.Stage.frozen).rows().stream()
+                .anyMatch(x->t.target.equals(x.id)&&t.proof.equals(x.evidence)&&t.candidate.equals(x.identity)&&x.scope.endsWith("|"+t.version)));
+        assertTrue(inventory.inventory.stage(AssetProgressR24.Stage.settled).rows().stream()
+                .anyMatch(x->t.target.equals(x.id)&&t.candidate.equals(x.identity)));
+        assertTrue(inventory.inventory.stage(AssetProgressR24.Stage.certified).rows().stream()
+                .anyMatch(x->t.version.equals(x.id)&&t.candidate.equals(x.identity)&&x.scope.endsWith("|"+t.certificate)));
+        System.out.println("R24_AUDIT_CONTROL "+route+" "+com.ethk3.novaonepro.strategyv2.JsonR27.write(inventory.details()));
         var instrumentation=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
         var arguments=androidx.test.platform.app.InstrumentationRegistry.getArguments();
         // The host JVM has no Android test runner. Do not even resolve that

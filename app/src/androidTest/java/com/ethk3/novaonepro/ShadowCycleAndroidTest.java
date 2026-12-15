@@ -165,6 +165,12 @@ public final class ShadowCycleAndroidTest {
             assertEquals(receipt,proof.getString("prediction_hash"));
             assertEquals(target,proof.getString("target_issue"));
             assertEquals(1200,proof.getInt("action_count"));
+            var roster=new AssetProgressR24();
+            com.ethk3.novaonepro.r952.ModelRosterR24.read(store.readable(),roster,null);
+            var used=roster.stage(AssetProgressR24.Stage.used);
+            String published=c.getString(0);
+            assertTrue("applied model readback "+used.blocked()+" "+roster.stage(AssetProgressR24.Stage.trained).blocked(),
+                    used.rows().stream().anyMatch(r->published.equals(r.actor)&&("PREDRAW|"+target).equals(r.scope)));
             assertFalse(c.moveToNext());
             return receipt;
         }

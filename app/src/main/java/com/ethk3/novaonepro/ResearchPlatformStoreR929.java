@@ -153,6 +153,7 @@ public final class ResearchPlatformStoreR929 {
         {ExposureResultR24.TABLE,ExposureResultR24.COLUMNS,"target_issue"},
         {ExactOriginR24.TABLE,ExactOriginR24.COLUMNS,"target_issue"},
         {CertificateOriginR24.TABLE,CertificateOriginR24.COLUMNS,"version_id"},
+        {ArbitrationR24.TABLE,ArbitrationR24.FIELDS,"target_issue"},
         {SelectionReceiptR24.TABLE,SelectionReceiptR24.COLUMNS,"target_issue"},
         {RealConsentR24.TABLE,RealConsentR24.COLUMNS,"target_issue"},
         {UnifiedResearchChoiceR932.TABLE,"target_issue,bundle_hash,consumer,candidate_id,certificate_hash,roster_hash,frozen_at","target_issue"},

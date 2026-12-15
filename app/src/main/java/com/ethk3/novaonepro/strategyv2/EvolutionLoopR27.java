@@ -41,6 +41,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 String category, boolean behaviorNovel) {
             policy(spec,"BORN",reason,generation,datasetHash);
         }
+        default void development(EvalContextR27 ctx,PolicySpecR27 spec,int generation,ReplayEvaluatorR27.Trace trace){}
         void lineage(String child, String parent, String role, String operator, int generation);
         void score(String policyHash, String datasetHash, ReplayScoreR27 score);
         void generation(Map<String, Object> record);
@@ -788,6 +789,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (Pending candidate : born) if ("M_PRUNE".equals(candidate.spec.meta.operator))
             prunedReplay.add(PruneStudyR24.replay(candidate.spec,candidate.trace,ctx));
         if (!prunedReplay.isEmpty()) genStats.put("pairedPruneReplayR24",prunedReplay);
+        // Record all completed comparisons before halving can remove even
+        // one child. Production publishes this with the same durable cursor.
+        for(Pending candidate:born)sink.development(ctx,candidate.spec,generation,candidate.trace);
         MechanismStudyR24.account(genStats,pending,ctx,true);
         genStats.put("developmentReplayCompleted",(long)born.size());
         genStats.put("creationDeferred", deferred); genStats.put("creationSpentUnits", creation.spentThisGeneration());
@@ -848,9 +852,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         ReplayResultR31(double tau, ReplayEvaluatorR27.Trace trace, long millis) { this.tau = tau; this.trace = trace; this.millis = millis; }
     }
     private ReplayResultR31 calculateReplayR31(Pending p) {
-        long start = System.nanoTime(); double tau = ctx.temperature(p.spec);
-        ReplayEvaluatorR27.Trace trace = ctx.selectTrace(p.spec, tau);
-        return new ReplayResultR31(tau, trace, (System.nanoTime() - start) / 1_000_000L);
+        return FormulaExecutionR24.evaluate(ctx,p.spec);
     }
     private void applyReplayR31(Pending p, ReplayResultR31 result) {
         p.tau = result.tau; p.trace = result.trace;

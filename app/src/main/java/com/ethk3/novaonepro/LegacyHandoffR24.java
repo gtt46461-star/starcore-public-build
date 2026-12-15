@@ -30,9 +30,10 @@ public final class LegacyHandoffR24 {
                 " WHEN EXISTS(SELECT 1 FROM "+JOURNAL+" WHERE generation=NEW.generation OR before_token=NEW.before_token"
                 +" OR after_token=NEW.after_token) BEGIN SELECT RAISE(ABORT,'R24_HANDOFF_EXISTS'); END");
     }
-    private static final String DRAWS="SELECT d.issue,d.open_time,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,"
+    static final String PERIOD_COLUMNS="d.issue,d.open_time,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,"
             +"t.status,t.draw_hash,t.settlement_hash,c.draw_hash,c.settlement_hash,c.previous_task_status,c.predraw_record_hash,"
-            +"c.oos_record_hash,c.eligibility,c.core_status,c.actual_number,c.hit_label,c.completed_at,c.record_hash "
+            +"c.oos_record_hash,c.eligibility,c.core_status,c.actual_number,c.hit_label,c.completed_at,c.record_hash ";
+    private static final String DRAWS="SELECT "+PERIOD_COLUMNS
             +"FROM "+DbHelper.TABLE_DRAWS+" d LEFT JOIN "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" t ON t.target_issue=d.issue "
             +"LEFT JOIN "+DbHelper.TABLE_R906_ISSUE_CLOSURE+" c ON c.target_issue=d.issue "
             +"WHERE d.dirty=0 ORDER BY d.issue DESC LIMIT 1440";
@@ -76,7 +77,7 @@ public final class LegacyHandoffR24 {
             feedback|=compact?1:2;
         }
     }
-    private static final class Hold extends RuntimeException {Hold(String reason){super(reason);}}
+    static final class Hold extends RuntimeException {Hold(String reason){super(reason);}}
     static void ready(int n,boolean match,boolean inFlight){
         if(n<MIN)throw new Hold("并行观察只核到 "+n+" / 1440 期");
         if(!match)throw new Hold("两路回执仍有缺失或差异");

@@ -20,7 +20,7 @@ public final class EvolutionEvaluationR24 {
     public static final String STEP="R24_EVOLUTION_WORK_1";
     static final String TABLE="r24_evolution_calculation";
     static final int PAGE=24,MAX_BYTES=524288,MAX_ROWS=5000;
-    // A replay stores a 36-byte header, 20 final doubles and at most
+    // A replay stores a 44-byte header, 20 final doubles and at most
     // 30 bytes per target. Reserve the next result before running it.
     static final int WRITE_PAGE=128*1024,RECLAIM_PAGE=64*1024;
     static final long TIME_NS=4_000_000_000L;
@@ -137,7 +137,8 @@ public final class EvolutionEvaluationR24 {
         require(t.probabilityRows==null&&t.to<=MAX_ROWS,"REPLAY_SIZE");
         ByteArrayOutputStream b=new ByteArrayOutputStream();
         try(DataOutputStream d=new DataOutputStream(b)){
-            d.writeInt(0x52325231);d.writeDouble(r.tau);d.writeLong(r.millis);
+            d.writeInt(0x52325232);d.writeDouble(r.tau);d.writeLong(r.millis);
+            d.writeInt(t.fittedSamplesR24);d.writeInt(t.changedTrainingStepsR24);
             d.writeInt(t.from);d.writeInt(t.to);d.writeInt(t.position);d.writeInt(t.act.length);
             for(int i=t.from;i<t.to;i++){
                 if((i&63)==0)CooperativeContinuationR26.poll();
@@ -153,8 +154,11 @@ public final class EvolutionEvaluationR24 {
     }
     static EvolutionLoopR27.ReplayResultR31 decodeReplay(byte[] bytes,int size,int from,int to,int pos)throws IOException{
         try(DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes))){
-            require(d.readInt()==0x52325231,"REPLAY_ABI");
+            int version=d.readInt();
+            require(version==0x52325231||version==0x52325232,"REPLAY_ABI");
             double tau=d.readDouble();long ms=d.readLong();
+            int fitted=version==0x52325232?d.readInt():-1,changed=version==0x52325232?d.readInt():-1;
+            require(fitted>=-1&&changed>=-1&&fitted<=to-from&&changed<=to-from,"REPLAY_FIT");
             require(ms>=0&&tau>0&&Double.isFinite(tau)&&from>=0&&size<=MAX_ROWS&&to<=size&&from<to
                     &&d.readInt()==from&&d.readInt()==to&&d.readInt()==pos&&d.readInt()==size,"REPLAY_DOMAIN");
             ReplayEvaluatorR27.Trace t=new ReplayEvaluatorR27.Trace(size,from,to,pos,tau);
@@ -174,6 +178,7 @@ public final class EvolutionEvaluationR24 {
             for(int i=0;i<10;i++){t.bias[i]=d.readDouble();require(Double.isFinite(t.bias[i]),"BIAS");}
             for(int i=0;i<10;i++){t.lastProbs[i]=d.readDouble();require(Double.isFinite(t.lastProbs[i]),"LAST");}
             require(d.read()==-1,"REPLAY_TAIL");
+            t.fittedSamplesR24=fitted;t.changedTrainingStepsR24=changed;
             return new EvolutionLoopR27.ReplayResultR31(tau,t,ms);
         }
     }
@@ -203,7 +208,7 @@ public final class EvolutionEvaluationR24 {
         }catch(IOException invalid){throw new IllegalStateException("R24_CALCULATION_DECODE",invalid);}
     }
     private void checkCapacity(){
-        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?196+30*(to-from):8192)>WRITE_PAGE||CooperativeContinuationR26.computeClockR24()>=until))
+        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?204+30*(to-from):8192)>WRITE_PAGE||CooperativeContinuationR26.computeClockR24()>=until))
             throw new Pause();
     }
     private void add(String key,Object value,byte[] encoded){

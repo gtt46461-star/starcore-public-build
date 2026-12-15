@@ -19,6 +19,7 @@ final class SelectionReceiptR24 {
     static void enter(SelectionDispatchR24.Cut cut){CURRENT.set(cut);}
     static void exit(){CURRENT.remove();}
     static void ensure(SQLiteDatabase db){
+        ArbitrationR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(target_issue TEXT PRIMARY KEY,bundle_hash TEXT NOT NULL,"+
                 "candidate_id TEXT NOT NULL,certificate_hash TEXT NOT NULL,roster_hash TEXT NOT NULL,frozen_at INTEGER NOT NULL,"+
                 "game TEXT NOT NULL,base_issue TEXT NOT NULL,generation INTEGER NOT NULL,request_hash TEXT NOT NULL,"+
@@ -98,6 +99,12 @@ final class SelectionReceiptR24 {
         row[row.length-1]=seal(row);
         db.execSQL("INSERT INTO "+TABLE+"("+COLUMNS+") VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",row);
     }
+    static boolean sealedRow(Cursor c){
+        if(c.getColumnCount()<25)return false;
+        Object[] fields=new Object[25];
+        for(int i=0;i<fields.length;i++)fields[i]=c.getString(i);
+        return seal(fields).equals(c.getString(24));
+    }
     private static String seal(Object[] row){
         String[] parts=new String[row.length];parts[0]=TABLE;
         for(int i=1;i<parts.length;i++)parts[i]=String.valueOf(row[i-1]);
@@ -109,8 +116,7 @@ final class SelectionReceiptR24 {
                 "AND candidate_id=? AND certificate_hash=? AND roster_hash=? AND frozen_at=?",
                 new String[]{target,bundle,candidate,certificate,roster,String.valueOf(frozen)})){
             if(!c.moveToFirst()||c.getColumnCount()!=25||!VALID.equals(c.getString(18))||c.getString(19).length()!=64)return false;
-            Object[] row=new Object[25];for(int i=0;i<row.length;i++)row[i]=c.getString(i);
-            if(!seal(row).equals(c.getString(24))||c.getLong(22)!=capture||capture>c.getLong(12)
+            if(!sealedRow(c)||c.getLong(22)!=capture||capture>c.getLong(12)
                     ||c.getLong(23)>frozen||frozen>=c.getLong(10)||!VALID.equals(timing(c.getLong(12),c.getLong(13),c.getLong(14),
                     c.getLong(10),c.getLong(20),c.getLong(21),c.getLong(23))))return false;
             SelectionWindowR24.Key k=new SelectionWindowR24.Key(c.getString(6),c.getString(7),target,c.getLong(8),c.getString(9));

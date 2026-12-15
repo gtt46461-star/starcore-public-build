@@ -7,7 +7,7 @@ import java.util.function.BooleanSupplier;
  * Cross-version totals are an explicitly exposed legacy sensitivity study. */
 public final class ShadowOrderingR24 {
     public static final String PROTOCOL="R24_R35_PRIOR_PAID_TOP15_TOP30_V1";
-    public static final String ARCHIVE="ARCHIVE_294_CROSS_VERSION_ONLY";
+    public static final String ARCHIVE="EXPOSED_CROSS_VERSION_ONLY";
     public static final String UNKNOWN="MODEL_OR_SELECTION_NOT_RECONCILED";
     public static final String NO_PROBABILITY="UNPROVEN_SHADOW_NO_FROZEN_CALIBRATION";
     private ShadowOrderingR24(){}
@@ -42,9 +42,9 @@ public final class ShadowOrderingR24 {
         public final Double top15,top30;
         public final Count all=new Count(),high=new Count(),broad=new Count();
         public final String evidence;
-        Day(String day,List<Row> rows,List<Row> earlier){
+        Day(String day,List<Row> rows,List<Row> earlier,long dayOpening){
             this.day=day;
-            long first=Long.MAX_VALUE;
+            long first=dayOpening;
             for(Row r:rows)first=Math.min(first,r.commit);
             before=first;
             var available=new ArrayList<Double>();
@@ -74,7 +74,7 @@ public final class ShadowOrderingR24 {
         public final List<Day> days;
         public final Count warmup=new Count(),all=new Count(),high=new Count(),broad=new Count();
         public final String digest;
-        Study(String version,List<Row> rows,BooleanSupplier stop){
+        Study(String version,List<Row> rows,BooleanSupplier stop,Map<String,Long> openings){
             this.version=version;
             List<Day> daily=new ArrayList<>();
             Map<String,List<Row>> groups=new TreeMap<>();
@@ -83,7 +83,7 @@ public final class ShadowOrderingR24 {
             StringBuilder b=new StringBuilder(PROTOCOL).append('|').append(version);
             for(var entry:groups.entrySet()){
                 if(stop!=null&&stop.getAsBoolean())throw new java.util.concurrent.CancellationException();
-                Day day=new Day(entry.getKey(),entry.getValue(),earlier);
+                Day day=new Day(entry.getKey(),entry.getValue(),earlier,openings.getOrDefault(entry.getKey(),Long.MAX_VALUE));
                 daily.add(day);earlier.addAll(entry.getValue());
                 if(day.priorPaid==0)warmup.plus(day.all);
                 else{all.plus(day.all);high.plus(day.high);broad.plus(day.broad);}
@@ -113,6 +113,9 @@ public final class ShadowOrderingR24 {
         }
     }
     static List<Study> compare(List<Row> original,BooleanSupplier stop){
+        return compare(original,stop,Collections.emptyMap());
+    }
+    static List<Study> compare(List<Row> original,BooleanSupplier stop,Map<String,Long> openings){
         var ordered=new ArrayList<>(original);
         ordered.sort(Comparator.comparing(r->r.target));
         var groups=new TreeMap<String,List<Row>>();
@@ -123,8 +126,8 @@ public final class ShadowOrderingR24 {
             if(!UNKNOWN.equals(r.version))groups.computeIfAbsent(r.version,k->new ArrayList<>()).add(r);
         }
         List<Study> results=new ArrayList<>();
-        if(!ordered.isEmpty())results.add(new Study(ARCHIVE,ordered,stop));
-        for(var g:groups.entrySet())results.add(new Study(g.getKey(),g.getValue(),stop));
+        if(!ordered.isEmpty())results.add(new Study(ARCHIVE,ordered,stop,openings));
+        for(var g:groups.entrySet())results.add(new Study(g.getKey(),g.getValue(),stop,openings));
         return Collections.unmodifiableList(results);
     }
 }

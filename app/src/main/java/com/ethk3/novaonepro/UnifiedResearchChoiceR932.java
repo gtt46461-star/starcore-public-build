@@ -87,6 +87,7 @@ public final class UnifiedResearchChoiceR932 {
                                 prepared.original.freeze(db,target,bundle,prepared.candidate,prepared.certificate,prepared.rosterHash,frozenAt);
                                 commitFailure[0]="RESEARCH_OVERLAY_DISABLED_WRITE_FAILED";
                             }
+                            prepared.audit.insert(db,target);
                             first.freeze(db,prepared.candidate,prepared.certificate,prepared.rosterHash,frozenAt);
                             RealConsentR24.freeze(db,consent,target,bundle,prepared.consumer,prepared.candidate,
                                     prepared.certificate,prepared.rosterHash,captureTime,frozenAt);
@@ -115,10 +116,12 @@ public final class UnifiedResearchChoiceR932 {
     private static final class PreparedChoiceCP12 {
         final String consumer,candidate,structure,certificate,rosterHash;
         final List<String[]> rejections;
+        final ArbitrationR24.Plan audit;
         final Su1PreflightR24.Receipt original;
         PreparedChoiceCP12(String consumer,String candidate,String structure,String certificate,String rosterHash,List<String[]> rejections,Su1PreflightR24.Receipt original){
             this.original=original;
-            this.consumer=consumer;this.candidate=candidate;this.structure=structure;this.certificate=certificate;this.rosterHash=rosterHash;
+            this.consumer=consumer;this.candidate=candidate;this.structure=structure;this.certificate=certificate;
+            audit=new ArbitrationR24.Plan(rosterHash,rejections);this.rosterHash=audit.roster;
             ArrayList<String[]> copy=new ArrayList<String[]>();for(String[] r:rejections)copy.add(r.clone());this.rejections=Collections.unmodifiableList(copy);
         }
     }
@@ -149,6 +152,14 @@ public final class UnifiedResearchChoiceR932 {
                 new String[]{bundle,String.valueOf(ModelBundleRuntimeR932.capturedAt())})){
             while(c.moveToNext()){
                 ResearchWorkBudgetR927.checkpoint();
+                if(!consumer.isEmpty()){
+                    // The same cursor already owns the ordered eligible pool.
+                    // Keep unused identities without touching another model.
+                    String why=ArbitrationR24.LATER;
+                    rejections.add(new String[]{c.getString(1),c.getString(3),why});
+                    roster.append("|DEFERRED:").append(c.getString(1)).append(':').append(c.getString(3));
+                    continue;
+                }
                 String scopeReason=CertifiedPredictionR974.certificatePreflightReasonF05(store,c.getString(3),c.getString(1),c.getString(2),target);
                 if(!scopeReason.isEmpty()){
                     roster.append('|').append(c.getString(3)).append(':').append(scopeReason);
@@ -168,7 +179,7 @@ public final class UnifiedResearchChoiceR932 {
                 ResearchPlatformStoreR929.Authorization auth=ResearchPlatformStoreR929.authorizeCurrent(store,type,c.getString(1),c.getString(2),target,.30);
                 roster.append('|').append(c.getString(3)).append(':').append(auth.authorized).append(':').append(auth.grantedWeight);
                 if(auth.authorized){consumer=type.name();candidate=c.getString(1);structure=c.getString(2);certificate=c.getString(3);
-                    roster.append("|POOL_LIMIT=NONE|REMAINDER=NOT_PREFLIGHTED_AFTER_HIGHER_PRIORITY_SELECTION");break;}
+                    roster.append("|POOL_LIMIT=NONE|REMAINDER=NOT_PREFLIGHTED_AFTER_HIGHER_PRIORITY_SELECTION");continue;}
                 rejections.add(new String[]{c.getString(1),c.getString(3),"AUTHORIZE_CURRENT_REJECTED:"+auth.reason});
                 roster.append('|').append(auth.reason);
             }
@@ -185,6 +196,7 @@ public final class UnifiedResearchChoiceR932 {
             }
         }else notVisited(rejections,roster,"SU1","R27","SU2");
         if(consumer.isEmpty()){
+            first.reason="NO_TYPED_R27_OFFER";
             // R13-P30: league choice; ACT + valid selective certificate -> certified lane, otherwise shadow only
             com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.Intent su2=com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.intentForFirstSelectionR24(
                     store.readable(),TargetIssueResolver.sequenceOrdinalSU1(target),typed->first.accept(store.readable(),typed));

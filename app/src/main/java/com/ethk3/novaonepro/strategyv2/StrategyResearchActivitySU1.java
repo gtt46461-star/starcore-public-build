@@ -33,11 +33,15 @@ public final class StrategyResearchActivitySU1 extends Activity {
             authority.setText("正在关闭全部来源，已拦截本进程的新动作");
             refreshConsent();
         });
+        add(root,"资产全程核对",()->startActivity(new android.content.Intent(this,AssetDirectoryActivityR24.class)));
         authority=new TextView(this);authority.setTextSize(16);authority.setPadding(8,20,8,20);
         root.addView(authority);
         text=new TextView(this);text.setTextSize(15);text.setTextIsSelectable(true);root.addView(text);ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(root);setContentView(scroll);refresh(null);
     }
     private void add(LinearLayout parent,int label,Runnable action){
+        add(parent,getText(label),action);
+    }
+    private void add(LinearLayout parent,CharSequence label,Runnable action){
         LinearLayout row=parent.getChildCount()==0?null:(LinearLayout)parent.getChildAt(parent.getChildCount()-1);
         if(row==null||row.getChildCount()==2){row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);parent.addView(row);}
         Button button=new Button(this);button.setText(label);button.setOnClickListener(v->action.run());row.addView(button,new LinearLayout.LayoutParams(0,-2,1));

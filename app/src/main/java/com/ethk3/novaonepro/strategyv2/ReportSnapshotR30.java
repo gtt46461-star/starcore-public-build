@@ -170,6 +170,11 @@ public final class ReportSnapshotR30 {
             lifecycle.put("startupCheckpointR31",lifecycleReadR31(()->StartupCheckpointIdentityR31.report(db),lifecyclePinnedRead));
             data.put(QualityPortfolioR24.KEY,QualityPortfolioR24.capture(db,facts.get("factsReadAt"),
                     own||db.isReadOnly()&&immutableCounts!=null,cancellation));
+            lifecycle.put("shadowOrderingR24",lifecycleReadR31(
+                    ()->com.ethk3.novaonepro.ShadowEvidenceR24.read(db,cancellation).details(),lifecyclePinnedRead));
+            data.put(com.ethk3.novaonepro.AssetProgressR24.KEY,
+                    com.ethk3.novaonepro.AssetAuditR24.capture(db,facts.get("factsReadAt"),
+                            own||db.isReadOnly()&&immutableCounts!=null,cancellation));
             data.put(com.ethk3.novaonepro.FormalCalendarR24.KEY,
                     com.ethk3.novaonepro.ExposureReportR24.capture(db,facts.get("factsReadAt"),cancellation));
             data.put("researchHeadAuthorityR24",lifecycleReadR31(()->ResearchHeadR24.capture(db),lifecyclePinnedRead));

@@ -15,11 +15,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "bd7e5b8015d225cb4f4044c1c852ec77f59846033c7ac3566d68af59a6070939",
+      "after_sha256": "1f56e46b617552ec11ab523c6ece6a9fc068527ec6389aa82f099a5487d97a6a",
       "before_role": "PRESENTATION",
       "before_sha256": "8e95947c5bae693960cd0730336d144b7967a5551bb2a3d4d7281f458a7368e8",
       "path": "app/src/main/AndroidManifest.xml",
-      "rationale": "REV24 W08 Bind separate formula statistics to selection scores frozen observations and reconciled authorized receipts",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -141,12 +141,57 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "09734ba8c2a3920e1a536775837ca3cb548e72c3dd247c4b6d8f1b8c2f533e4b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ArbitrationR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d1414762f1e16a1caba44534a491908685739e8b77215e7db0d86b76f3b7524e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetAuditR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d62bd6f7bed35aa61440f8200528174c6fab4d17465ab1646f04342223932847",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetDirectoryActivityR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cc107129bdc0e2767558ef7de4b6075ead7be31984c2cd9ae102e70ce35d4b6e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetDirectoryR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "2ebb89d0c1da8f29d45dcc8e772ea189178854371e9bf3b8fef4a98f597f3d26",
       "before_role": "NUMERIC",
       "before_sha256": "29014e95e9efb17e61535ad760a0d1a54451ee2c68276b5063b022f9c7e975d8",
       "path": "app/src/main/java/com/ethk3/novaonepro/AssetGenesisEngineR915.java",
       "rationale": "Verify all declared registry fields inside SQLite, retain the exact longest contiguous prefix across damaged or surplus rows, and publish both authenticated complete manifests in the existing transaction.",
       "reviewer": "Codex R33.5 vivo field repair"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "73d58b183eb05251cc458e4d77df1a81acf99ad8cd12936ef9edb16c3fdb8a4a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetProgressR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -564,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "732ba01336e45620ee0a466c041c285d391bbf3e1b4494b8f087e3daa99de60c",
+      "after_sha256": "abb23f11ac2e639d4b3b2d8ded7e6d8ebd0b359f62c913823da8bf3f80818994",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -825,11 +870,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "c9648f5e95024bc9c76f50061b03f0fd086cf2717e14e2fdb082a8a5fc7fa8fa",
+      "after_sha256": "487d9991c63531396b52ddd2d6f029e7c7b4c365d130cdef131fa2e0b9e1ba12",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExposureReportR24.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -1239,11 +1284,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "16342906c9920a9ae0ce160fcdab0f17d168ab2bff8792e09bad1a8a28975170",
+      "after_sha256": "69ce46b0b7e8e99c7bbb8d6b97564543c249c788db815f958273f3e6c937f88f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyHandoffR24.java",
-      "rationale": "REV24 W06 Guard retirement with 1440 matched shadow, settlement and owner receipts and a current-switch compare-and-set",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -2139,11 +2184,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4fd3c612647bdb2656531a1878dfb077d459abeaac1f75695d72aee6bd94088b",
+      "after_sha256": "ffb1ac5f8105cbf3d2907dbea5c260b26e4e09ebac0104ea971c3df11e6f33ee",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -2517,11 +2562,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24e0e35d943364ff706a79fa4b1703c29728d2a1a0f39c58a7bb7524ff2a7d88",
+      "after_sha256": "0899a4581495179633f57c19f9350f2a980ff91433171b239c87ec069726fe3e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/SelectionReceiptR24.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -2652,11 +2697,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d16ec2c97e343dfe2b1f813ba54296817c341ca01d5b78fb96e25af5adda7335",
+      "after_sha256": "5851d389765e20c7054ecf249fb61ba8efd9cc12520c09c1de838586004bb376",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowEvidenceR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "688aa8dabebab22fc1897f5052f820ec8eeeebd637624123f0801fa54a4b0f05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowOrderingR24.java",
-      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -2895,6 +2949,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2249d3bf3fe7d80e1291a0aac5403241cf45e8624394f45b63a6582ae44f3c98",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferReceiptR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "8dca92b2824bfd134c96c342a166f39f59cff0b80525483849b0dc360f27e3db",
       "before_role": "",
       "before_sha256": "",
@@ -2931,11 +2994,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "061850a8a8ffdb7da904da2a4808fb7ea7ad9d50e5484f0b04029794c6d5f470",
+      "after_sha256": "4e1ae7998de1ca2517b656f7af75fa50ad830d708ff8b9cb5761532ec7e6cf97",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -3656,6 +3719,15 @@
       "before_sha256": "ea7c3dc7891b5ce1343012d09ad10f4c73470624324be4c08a83ec5d1042dadd",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModelBundleLoaderR952.java",
       "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cfdf5906839f4e316c6841ed5d852c54bb53bad1f3b3ca6c8f755e885bfa9b23",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModelRosterR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -5235,6 +5307,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "229ad64298d8138f39c7761ba8e411f5842deadb1e265b2e75997d7c0b6ff889",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DevelopmentRosterR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "640bd8c8c0d45d8ff4a2b9f6ed1dcb0117c7bec619470dc025c4e43a8f293249",
       "before_role": "",
       "before_sha256": "",
@@ -5487,20 +5568,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c44bb564c9dbbfeb6e2003c3d3e982dfc9ab9288f04e4f90794e16676347bf0d",
+      "after_sha256": "f9456ef958b6f0b91d972cb0020c19ed8c95266d569548079ad5d565e7c9e82a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9a7e363320a2551105150d425468498e8201f5c5b8490656e3edb4210fcc4e0f",
+      "after_sha256": "b0be97b7e064c70e6f7033bfd5bf86b445b7c56149a97bb45986b4a3ce8788c4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W09 Rebuild cold pending behavior only on halving survivors with original training probe and immediate static validation",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -5919,11 +6000,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "950dee48b2716bf1b5af3903a1205e3a1f13f6be98e012b2b6e85e7272996670",
+      "after_sha256": "fda068bbd050ebc8b03d1b60265b06b48bd1291aac0f43856341ce67a9ac5ef3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCatalogR24.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -5933,6 +6014,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
       "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "abca5d349003d199ce3e15898a23bed998202b4af784581389255672664b5d81",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaExecutionR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -8142,11 +8232,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0147276fe51c904929196e0b21fe632f2be70f4adfea92db8ac7d7920a4d9f99",
+      "after_sha256": "af3d31c5302f16205dc2e3898f9a022c5af7091c328f996c84a48e6d3eec08da",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -8286,11 +8376,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2d7dc37988168fa8d9cc141e2e4d7c988bbaba757592cb08089322ffe1e2f7b3",
+      "after_sha256": "d549fced93caccbc4ee791fdae45c4c738ed0ca0c795f76f8a1c823d07af2a06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -9114,11 +9204,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "764ff33ccc50a8dcff0cdc25cbda8ab262d1072ed3ed5aa759a5614e28c2db7a",
+      "after_sha256": "ca6fa0da716f10dae78cc7bfb28f789ed50ef557154f7ea82d5e59d059865ae5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -9177,11 +9267,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "640a3661282b1157cf5011d7b64a297d9dc4cd75cec2bc5fc55a7cf374704e82",
+      "after_sha256": "eda5ff0d3d82c112a7b9ca71cfb77c96762c322cc81c8b1f1a520371ad1ab5d5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyResearchActivitySU1.java",
-      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
       "reviewer": "Codex REV24"
     },
     {
@@ -9950,7 +10040,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "11cb9f370a13a389ff41b422d26a9676d6e22d99c5ae06635001da51afc420d7",
+  "current_controlled_roles_sha256": "959910c60e8c19bcb0443e3505deb059c01ca94f8cf83253d59ce85d1d252282",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15262,11 +15352,71 @@
       "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ArbitrationR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetAuditR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetDirectoryActivityR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetDirectoryR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AssetProgressR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowEvidenceR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferReceiptR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/ModelRosterR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DevelopmentRosterR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaExecutionR24.java",
+      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4e331e7d428349125859401ea080827f6be29136246de1f9416c8471975e9c48",
+  "reviewed_input_provenance_sha256": "7109ff63d00ea5dc0d0a278710ad012749b57eccebb9e7ff74652c76f9310747",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

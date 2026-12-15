@@ -3,6 +3,7 @@ import argparse
 import re
 from pathlib import Path
 from check_host import examine,require,canon,load,hashlib
+from check_populations import examine_audit
 
 LANES={"modern":"R958","sealed":"SU1","paired":"R31_R27","league":"SU2"}
 CONTROLS=("gate","trade","canonical","after","revoke","comparison","unsupported",*LANES)
@@ -44,6 +45,7 @@ def check(folder,source,work):
     for name,route in LANES.items():
         row=examine(folder/(name+".log"),source)
         require(row["route"]==route and row["updates"]==1 and row["rejected"]>0 and row["externalCalls"]==0,route)
+        row["assetAudit"]=examine_audit(folder/(name+".log"),source)
         checked[route]=row
     require(len({v["target"] for v in checked.values()})==len(LANES),"shared target")
     require(set(card["ids"])==set(card["pinned"])|{"integratedOnce","reentry","revoke","rollback","settle"},

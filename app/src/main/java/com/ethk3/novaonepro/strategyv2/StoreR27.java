@@ -144,6 +144,10 @@ public final class StoreR27 {
         }
 
         @Override public void catalog(FormulaCatalogR24.Entry row){row.append(batch);}
+        @Override public void development(EvalContextR27 context,PolicySpecR27 spec,int generation,ReplayEvaluatorR27.Trace trace){
+            FormulaExecutionR24.Record r=FormulaExecutionR24.measure(context,spec,generation,trace);
+            if(r!=null)r.append(batch);
+        }
         @Override public void admitted(PolicySpecR27 spec,String reason,int generation,String datasetHash,
                 String category,boolean behaviorNovel) {
             recordPolicy(spec,"BORN",reason,generation,datasetHash,category,behaviorNovel);

@@ -34,6 +34,8 @@ public final class ReplayEvaluatorR27 {
         public final boolean[] skipped, act; public final byte[] hit; public final int[] k3; public final double[] pHit, pActual, u;
         public final double[] bias = new double[10], lastProbs = new double[10];
         public final double[][] probabilityRows;
+        // Only populated by a real development fit and its following replay.
+        int fittedSamplesR24=-1,changedTrainingStepsR24=-1;
         Trace(int n,int from,int to,int position,double temperature){this(n,from,to,position,temperature,false);}
         Trace(int n, int from, int to, int position, double temperature,boolean capture) {
             probabilityRows=capture?new double[n][]:null;
@@ -112,7 +114,7 @@ public final class ReplayEvaluatorR27 {
             ledger.confirm(experimentId, ctx.data.datasetHash, sp.holdoutBlock, sp.holdoutFrom, sp.holdoutTo, control);
             to = sp.holdoutTo;
         } else throw new IllegalArgumentException("R30_UNKNOWN_ROLE:" + role);
-        try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR24(spec, to)){return runInputR31(spec,scores,ctx.data,ctx.labels,tau,sp.trainFrom,to,capture);}
+        try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR24(spec, to)){return runInputR31(spec,scores,ctx.data,ctx.labels,tau,sp.trainFrom,to,capture,SplitR27.SELECT.equals(role)?sp.trainTo:-1);}
     }
 
     public static double[] scores(PolicySpecR27 spec, FeatureCacheR27 f) { return PolicyAstR27.eval(spec.ast, f, spec.position); }
@@ -126,6 +128,11 @@ public final class ReplayEvaluatorR27 {
         return fitTemperatureScopedR31(spec,scores,labels,trainFrom,trainTo,null);
     }
     static double fitTemperatureScopedR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,int[][] labels,int trainFrom,int trainTo,ReplayDatasetR27 source){
+        return fitTemperatureScopedR31(spec,scores,labels,trainFrom,trainTo,source,null);
+    }
+    static double fitTemperatureScopedR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,
+            int[][] labels,int trainFrom,int trainTo,ReplayDatasetR27 source,int[] selectedCount){
+        if(selectedCount!=null)selectedCount[0]=0;
         checkEvolutionRangeR30(trainTo);
         if(SetIntersectionPolicyR30.exact(spec))return 1;
         if (!spec.fitTemperature) return spec.temperature;
@@ -139,7 +146,7 @@ public final class ReplayEvaluatorR27 {
                 softmax(z, tau, null, p);
                 loss -= Math.log(Math.max(1e-12, p[labels[t][spec.position - 1] - 1])); n++;
             }
-            if (n > 0 && loss / n < bestLoss - 1e-12) { bestLoss = loss / n; best = tau; }
+            if (n > 0 && loss / n < bestLoss - 1e-12) { bestLoss = loss / n; best = tau; if(selectedCount!=null)selectedCount[0]=n; }
         }
         return best;
     }
@@ -194,8 +201,13 @@ public final class ReplayEvaluatorR27 {
         }
     }
     private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,int[][] labels,double temperature,int from,int to,boolean capture){
+        return runInputR31(spec,scores,data,labels,temperature,from,to,capture,-1);
+    }
+    private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
+            int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd){
         checkEvolutionRangeR30(to);
         int tp = spec.position - 1; Trace tr = new Trace(data.size(), from, to, spec.position, temperature,capture);
+        if(trainingEnd>=0)tr.changedTrainingStepsR24=0;
         double[] z = new double[10], p = new double[10]; int[] order = new int[10],sortedK3=new int[3],guardK3=new int[3];
         SelectorStateR31 selector=new SelectorStateR31(spec);
         for (int t = 0; t < to; t++) {
@@ -231,7 +243,8 @@ public final class ReplayEvaluatorR27 {
             }
             if(data.causal.placeholder(t))continue;
             // Online update: identical in every segment and in live operation (registered rule).
-            updateR24(tr.bias, spec.lr, spec.forget, y, p);
+            if(updateAndCompare(tr.bias,spec.lr,spec.forget,y,p)&&t>=from&&t<trainingEnd)
+                tr.changedTrainingStepsR24++;
         }
         return tr;
     }
@@ -265,8 +278,16 @@ public final class ReplayEvaluatorR27 {
     }
 
     static void updateR24(double[] bias, double lr, double forget, int y, double[] p) {
-        for (int k = 0; k < 10; k++)
+        updateAndCompare(bias,lr,forget,y,p);
+    }
+    private static boolean updateAndCompare(double[] bias,double lr,double forget,int y,double[] p){
+        boolean changed=false;
+        for(int k=0;k<10;k++){
+            double before=bias[k];
             bias[k] = bias[k] * (1 - forget) + lr * ((k == y ? 1 : 0) - p[k]);
+            changed|=before!=bias[k];
+        }
+        return changed;
     }
 
     static void softmax(double[] z, double tau, double[] bias, double[] p) {

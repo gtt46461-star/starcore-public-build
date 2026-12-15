@@ -53,10 +53,18 @@ public final class ExposureReportR24 {
         }
         return DeploymentR24.read(db,source,at,cancel);
     }
+    /** Optional A29 consumer sees both sealed segments and the hot tail
+     * only after the original per-period, user-scope and payment checks. */
+    private java.util.function.Consumer<ExposureRowsR24.Period> originalActions;
     static ExposureReportR24 read(SQLiteDatabase db,long at,CancellationSignal cancel){
+        return read(db,at,cancel,null);
+    }
+    static ExposureReportR24 read(SQLiteDatabase db,long at,CancellationSignal cancel,
+            java.util.function.Consumer<ExposureRowsR24.Period> originals){
         if(cancel!=null)cancel.throwIfCanceled();
         long revision=FormalCalendarR24.scalar(db,"PRAGMA data_version");
         var report=new ExposureReportR24(at);
+        report.originalActions=originals;
         if(!AuditRetentionR24.installed(db))return report.missing(UNKNOWN,"BOOKS_NOT_INSTALLED");
         var schedule=schedule(db,at,cancel);
         if(schedule.first==0){
@@ -101,6 +109,7 @@ public final class ExposureReportR24 {
         boolean inside=event!=null;
         account.add(row,inside,!firstRecent.isEmpty()&&row.issue.compareTo(firstRecent)>=0);
         if(inside&&ExposureTotalsR24.verified(row)){
+            if(originalActions!=null)originalActions.accept(row);
             verified.put(row.issue,row.proof);
             if(verified.size()>HOT)verified.remove(verified.keySet().iterator().next());
         }

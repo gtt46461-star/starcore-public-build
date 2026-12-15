@@ -12,6 +12,7 @@ import java.util.*;
  */
 public final class FormulaCatalogR24 {
     public static final String STEP="R24_FORMULA_CATALOG_1";
+    public static final String INSTALL_STEP="R24_FORMULA_CATALOG_EXECUTION_2";
     static final String TABLE="r24_formula_catalog",MIGRATION="r24_formula_import";
     static final int PAGE=24;
     private static final String FIELDS="policy,program,idea,strategy,structure,probe,actions,source,proof";
@@ -20,6 +21,7 @@ public final class FormulaCatalogR24 {
     private final long boundary;
     private final Set<String> newIdeas=new HashSet<>(),newStrategies=new HashSet<>();
     public static void install(SQLiteDatabase db){
+        FormulaExecutionR24.install(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(policy TEXT PRIMARY KEY,program TEXT NOT NULL,"
                 +"idea TEXT NOT NULL,strategy TEXT NOT NULL,structure TEXT NOT NULL,probe TEXT NOT NULL,"
                 +"actions TEXT NOT NULL,source TEXT NOT NULL,proof TEXT NOT NULL)");
