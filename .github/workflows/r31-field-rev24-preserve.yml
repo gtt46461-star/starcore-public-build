@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 19797c38409c7f842b7da6de2b0e5613d9fa663d
+          ref: 883161bc456d9e94f6043c9c9ac7532876783e40
           path: app-source
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: r344-rev24-W01-ci-trial-not-published
-          run-id: 49566306404
+          run-id: 49579997619
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/reopened
       - uses: actions/download-artifact@v4
@@ -47,7 +47,7 @@ jobs:
       - name: Verify the pinned inputs and restore the engineering schema
         run: |
           set -euo pipefail
-          test "$(git -C app-source rev-parse HEAD)" = 19797c38409c7f842b7da6de2b0e5613d9fa663d
+          test "$(git -C app-source rev-parse HEAD)" = 883161bc456d9e94f6043c9c9ac7532876783e40
           mkdir "$RUNNER_TEMP/rev4"
           (cd "$RUNNER_TEMP/reopened" && sha256sum -c engineering/TEST_SHA256SUMS)
           (cd "$RUNNER_TEMP/reopened/public" && sha256sum -c ../engineering/SHA256SUMS)
@@ -56,7 +56,7 @@ jobs:
             "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/signer.txt"
             grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/signer.txt"
           done
-          grep -Fq 83b0431e590b2346782315a7811bc04dbef9eaa8ed4534e623bf846d904a80f9 "$RUNNER_TEMP/reopened/engineering/SHA256SUMS"
+          grep -Fq bb8f372c693a8419d17440f3918ff73f2534cc4bbdb0ca2bd636ed6c971a0c84 "$RUNNER_TEMP/reopened/engineering/SHA256SUMS"
           mkdir "$RUNNER_TEMP/engineering"
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
@@ -153,12 +153,12 @@ jobs:
         run: |
           set -euo pipefail
           cd received
-          tag=r344-rev24-w01-trial-49566306404
+          tag=r344-rev24-w01-trial-49579997619
           file="W01-android-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz.cms"
           test -f "$file" && test ! -L "$file"
           test "$(sha256sum "$file")" = "$(cat "$file.sha256")"
           openssl cms -cmsout -inform DER -in "$file" -out /dev/null
-          gh release view "$tag" --json isDraft,targetCommitish | jq -e '.isDraft and .targetCommitish=="19797c38409c7f842b7da6de2b0e5613d9fa663d"' >/dev/null
+          gh release view "$tag" --json isDraft,targetCommitish | jq -e '.isDraft and .targetCommitish=="883161bc456d9e94f6043c9c9ac7532876783e40"' >/dev/null
           gh release upload "$tag" "$file" "$file.sha256"
           gh release download "$tag" -p "$file" -D readback
           cmp "$file" "readback/$file"

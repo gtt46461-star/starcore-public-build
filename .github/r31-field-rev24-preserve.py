@@ -6,8 +6,8 @@ from pathlib import Path
 from functools import partial
 
 BASE='3d1743718be7905fd700856f6a336e26afe9f7c9'
-SOURCE='19797c38409c7f842b7da6de2b0e5613d9fa663d'
-APK='83b0431e590b2346782315a7811bc04dbef9eaa8ed4534e623bf846d904a80f9'
+SOURCE='883161bc456d9e94f6043c9c9ac7532876783e40'
+APK='bb8f372c693a8419d17440f3918ff73f2534cc4bbdb0ca2bd636ed6c971a0c84'
 OLD='e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
