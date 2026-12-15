@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.content.Context;
+import com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -41,5 +42,15 @@ final class OriginalDecisionFixtureR24 {
         });
         assertTrue("Disposable fixture provider unavailable",latch.await(30,TimeUnit.SECONDS)&&ok.get());
         assertTrue(KeyProvider.policyReady());
+    }
+    static void drainAfterSchema(DbStore store){
+        // This isolated fixture has no Health service. Complete its ordinary
+        // bounded drain after schema writes, preserving the admission fence.
+        int slices=0;
+        while(WriterHoldFaultsR31.historyDrainDueR24()&&slices<128){
+            WriterHoldFaultsR31.drainControlSliceR32(store);slices++;
+        }
+        if(slices>0)System.out.println("R24_ORIGINAL_HEALTH_SLICES "+slices+" "+WriterHoldFaultsR31.snapshot());
+        assertFalse(WriterHoldFaultsR31.snapshot().toString(),WriterHoldFaultsR31.deferResearch());
     }
 }

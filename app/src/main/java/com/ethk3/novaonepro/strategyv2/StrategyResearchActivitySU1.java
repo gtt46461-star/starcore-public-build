@@ -138,10 +138,16 @@ public final class StrategyResearchActivitySU1 extends Activity {
                     if(mode!=null)owner.runAtomicWriteOrThrowF01("SU1_USER_MODE",db->{
                         if(mode.equals("ROLLBACK_MODEL")){lastAction=MainlineHeadSU1.rollback(db,System.currentTimeMillis())?"已回退到仍持有效证书的父代；自动晋级已暂停。":"没有仍持有效证书的父代，已保留当前策略和原始证据。";return 0;}
                         if(mode.equals("MAINLINE_ADAPTER")){
-                            boolean valid=false;try(Cursor c=db.rawQuery("SELECT certificate_id FROM su1_certificate ORDER BY issued_at DESC LIMIT 32",null)){while(c.moveToNext())if(CertificateSU1.read(db,c.getString(0),System.currentTimeMillis(),false)!=null){valid=true;break;}}
-                            if(!valid){lastAction="尚无通过全部独立验证的策略，已继续保留研究状态。";return 0;}
+                            lastAction=MainlineHeadSU1.selectForReview(db,System.currentTimeMillis())?
+                                    "已选用在役持证策略，正式出手仍按来源授权执行。":
+                                    "尚无可用的在役持证策略，已保留原状态。";
+                            return 0;
                         }
-                        db.execSQL("UPDATE su1_runtime_control SET mode=?,contract_hash=?,updated_at=?,reason='USER_CONTROL' WHERE singleton=1",new Object[]{mode,mode.equals("MAINLINE_ADAPTER")?MainlineAdapterSU1.CONTRACT:StrategyRepositorySU1.ACTION,System.currentTimeMillis()});return 0;
+                        if(!mode.equals("DISABLED")&&!mode.equals("SHADOW"))
+                            throw new IllegalArgumentException("SU1_USER_MODE");
+                        db.execSQL("UPDATE su1_runtime_control SET mode=?,contract_hash=?,updated_at=?,reason='USER_CONTROL' WHERE singleton=1",
+                                new Object[]{mode,StrategyRepositorySU1.ACTION,System.currentTimeMillis()});
+                        return 0;
                     });
                     result=(lastAction.isEmpty()?"":lastAction+"\n\n")+ResearchDashboardSU1.render(owner.readable());
                 }

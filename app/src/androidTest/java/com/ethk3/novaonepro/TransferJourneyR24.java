@@ -48,7 +48,7 @@ final class TransferJourneyR24 {
         r.put("terminalRows",count(db,DbHelper.TABLE_R36_SETTLEMENT_TASK,t.target));
         try(Cursor c=db.rawQuery("SELECT a.request_at,b.open_time,d.open_time,d.first_seen_at,d.draw_hash_v2,"+
                 "s.snapshot_hash,s.action_space_hash,o.record_hash,o.actual_number,o.hit_label,x.completed_at,"+
-                "g.generation,r.generation,g.grant_id,r.grant_id,h.authorization_id,h.n1,h.n2,h.n3,s.commit_at "+
+                "g.generation,r.generation,g.grant_id,r.grant_id,h.authorization_id,h.n1,h.n2,h.n3,s.commit_at,h.position "+
                 "FROM "+DbHelper.TABLE_R36_ANALYSIS_REQUEST+" a JOIN draws b ON b.issue=a.base_issue JOIN draws d "+
                 "ON d.issue=a.target_issue JOIN "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" s ON s.target_issue=d.issue "+
                 "JOIN "+DbHelper.TABLE_R35_OOS_LABEL+" o ON o.target_issue=d.issue JOIN "+
@@ -62,6 +62,7 @@ final class TransferJourneyR24 {
                 if(i>=4&&i<=7)r.put(keys[i],c.getString(i));else r.put(keys[i],c.getLong(i));
             }
             r.put("canonicalAt",c.getLong(19));
+            r.put("ledgerPosition",c.getInt(20));
             assertEquals(c.getString(13),c.getString(14));assertEquals(t.grant,c.getString(13));
             r.put("enabled",RealConsentR24.read(db).enabled(route));
             r.put("ledgerAuth",V51ChecksumEngine.sha256(c.getString(15)));
@@ -97,15 +98,21 @@ final class TransferJourneyR24 {
         assertEquals(0L,network);r.put("externalCalls",network);
         var instrumentation=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
         var arguments=androidx.test.platform.app.InstrumentationRegistry.getArguments();
-        boolean isolated=instrumentation instanceof R30FaultAndroidRunner
-                &&arguments.getString("r30Sandbox","").length()>0&&!"true".equals(arguments.getString("r31qRealService"));
+        // The host JVM has no Android test runner. Do not even resolve that
+        // class unless this process received the explicit device sandbox token.
+        boolean isolated=arguments!=null&&arguments.getString("r30Sandbox","").matches("[A-Za-z0-9_-]{1,80}")
+                &&!"true".equals(arguments.getString("r31qRealService"))
+                &&instrumentation instanceof R30FaultAndroidRunner;
         r.put("mode",isolated?"ISOLATED_APP":"HOST_CONTROL");
         String trace=new org.json.JSONObject(r).toString();
+        String readback=JourneyReadbackR24.acquire(store,draw.issue,observed,(String)r.get("mode"));
         if(isolated){
             var report=new android.os.Bundle();
             report.putString("r344Journey24",trace);
+            report.putString("r344Readback24",readback);
             instrumentation.sendStatus(2,report);
         }
         System.out.println("R24_TRANSFER_CONTROL "+trace);
+        System.out.println("R24_READBACK_ORIGINAL "+readback);
     }
 }

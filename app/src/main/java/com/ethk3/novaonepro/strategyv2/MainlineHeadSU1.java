@@ -33,6 +33,20 @@ public final class MainlineHeadSU1 {
         String hash=HashingSU1.fields(POLICY,String.valueOf(generation),old.hash,String.valueOf(strategy),String.valueOf(cert),operation,String.valueOf(now));
         StrategyRepositorySU1.row(db,"su1_mainline_head_event","generation",generation,"event_hash",hash,"previous_hash",old.hash,"strategy_id",strategy,"certificate_id",cert,"operation",operation,"policy_hash",POLICY,"recorded_at",now);
     }
+    /** Invoked only by the explicit use-verified control. Enabling the SU1
+     * adapter neither grants nor edits any route's real-action permission. */
+    public static boolean selectForReview(SQLiteDatabase db,long now){
+        if(!db.inTransaction())throw new IllegalStateException("SU1_REVIEW_WRITER");
+        var head=read(db);
+        if(head.certificate==null||head.strategy==null)return false;
+        var a=CertificateSU1.read(db,head.certificate,now,false);
+        if(a==null||!head.strategy.equals(a.strategy)||!head.certificate.equals(a.certificate))return false;
+        db.execSQL("UPDATE su1_runtime_control SET mode='MAINLINE_ADAPTER',contract_hash=?,"+
+                "updated_at=?,reason='USER_CONTROL' WHERE singleton=1",new Object[]{MainlineAdapterSU1.CONTRACT,now});
+        if(StrategyRepositorySU1.count(db,"SELECT changes()")!=1)
+            throw new IllegalStateException("SU1_REVIEW_STATE_MISSING");
+        return true;
+    }
     public static void maintain(DbStore store){
         long now=System.currentTimeMillis();Head old=read(store.readable());List<MainlineChoiceSU1.Candidate> valid=valid(store.readable(),now);
         boolean hold=StrategyRepositorySU1.exists(store.readable(),"SELECT 1 FROM su1_runtime_control WHERE singleton=1 AND reason='USER_MODEL_ROLLBACK'");

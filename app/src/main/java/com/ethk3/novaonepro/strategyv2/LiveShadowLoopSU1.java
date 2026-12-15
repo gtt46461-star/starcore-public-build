@@ -31,7 +31,7 @@ public final class LiveShadowLoopSU1 {
             return 20;
         });
     }
-    private static final class Prepared {
+    static final class Prepared {
         final StrategyRepositorySU1.Member member;final int position,mask;final String outcome,detail;
         Prepared(StrategyRepositorySU1.Member m,int p,int mask,String outcome,String detail){member=m;position=p;this.mask=mask;this.outcome=outcome;this.detail=detail;}
     }
@@ -60,7 +60,7 @@ public final class LiveShadowLoopSU1 {
                     }
                     int k3mask=(1<<(action[1]-1))|(1<<(action[2]-1))|(1<<(action[3]-1));
                     // R13-P06: a GATE_SKIP period keeps its would-be action, so it is settled and trains the gate too
-                    prepared.add(new Prepared(m,action[0],k3mask,act?"FROZEN":"GATE_SKIP","POS="+action[0]+"|MASK="+k3mask+"|RAW_K3_HEX="+Double.toHexString(HistoricalReplayEngineSU1.positionMasses(scores)[action[0]-1])));
+                    prepared.add(new Prepared(m,action[0],k3mask,act?"FROZEN":"GATE_SKIP",Su1LiveScoreR24.encode(action[0],k3mask,HistoricalReplayEngineSU1.positionMasses(scores)[action[0]-1])));
                 }catch(BudgetTokenSU1.Yield yield){prepared.add(new Prepared(m,0,0,"BUDGET_SKIP",yield.getMessage()));}
                 catch(IllegalArgumentException failure){prepared.add(new Prepared(m,0,0,"COMPUTE_FAILED",failure.toString()));}
             }
@@ -68,21 +68,30 @@ public final class LiveShadowLoopSU1 {
         if(prepared.isEmpty())return 0;SnapshotPayloadSU1 packed=SnapshotPayloadSU1.prepare(frame);
         return store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU1_LIVE_FREEZE",db->{
             if(!EventFrameBuilderSU1.unchanged(store,frame))return 0;
-            String snapshot=frame.contentHash;
-            try(Cursor c=db.rawQuery("SELECT t.snapshot_hash,s.source_version_hash FROM su1_live_target t JOIN su1_snapshot s ON s.snapshot_hash=t.snapshot_hash WHERE t.sequence_ordinal=?",new String[]{String.valueOf(seq)})){
-                if(c.moveToFirst()){if(!frame.sourceVersionHash.equals(c.getString(1)))throw new IllegalStateException("SU1_FROZEN_SOURCE_REVISION_CONFLICT");snapshot=c.getString(0);}
-                else{StrategyRepositorySU1.snapshot(db,frame,packed);db.execSQL("INSERT INTO su1_live_target(sequence_ordinal,target_issue,target_open_time,snapshot_hash) VALUES(?,?,?,?)",new Object[]{seq,target,frame.targetOpenTime,snapshot});}
-            }
-            int count=0;long now=System.currentTimeMillis();if(now>=frame.targetOpenTime)return 0;
-            StrategyRepositorySU1.relationAudit(db,snapshot,cache.relationAudit(),now);
-            for(Prepared p:prepared){
-                if(StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_live_attempt WHERE strategy_id=? AND sequence_ordinal=?",p.member.id,String.valueOf(seq)))continue;
-                if(!StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_research_pool WHERE strategy_id=? AND state='ACTIVE' AND born_sequence<=?",p.member.id,String.valueOf(seq)))continue;
-                if(p.outcome.equals("FROZEN")){db.execSQL("INSERT INTO su1_live_shadow(strategy_id,sequence_ordinal,day_key,position,number_mask,captured_at,target_open_time) VALUES(?,?,?,?,?,?,?)",new Object[]{p.member.id,seq,Integer.parseInt(target.substring(0,8)),p.position,p.mask,now,frame.targetOpenTime});count++;}
-                db.execSQL("INSERT INTO su1_live_attempt VALUES(?,?,?,?,?)",new Object[]{p.member.id,seq,p.outcome,p.detail,now});
-            }
-            return count;
+            return freezeWithin(db,frame,packed,cache,prepared);
         });
+    }
+    static int freezeWithin(SQLiteDatabase db,EventFrameSU1 frame,SnapshotPayloadSU1 packed,
+                            ScoreHistoryCacheSU1 cache,List<Prepared> prepared){
+        if(!db.inTransaction())throw new IllegalStateException("SU1_LIVE_WRITER");
+        String target=String.valueOf(frame.targetIssue);
+        long seq=sequence(target);
+        String snapshot=frame.contentHash;
+        try(Cursor c=db.rawQuery("SELECT t.snapshot_hash,s.source_version_hash,t.target_open_time FROM su1_live_target t JOIN su1_snapshot s ON s.snapshot_hash=t.snapshot_hash WHERE t.sequence_ordinal=?",new String[]{String.valueOf(seq)})){
+            if(c.moveToFirst()){if(!frame.sourceVersionHash.equals(c.getString(1))||c.getLong(2)!=frame.targetOpenTime)throw new IllegalStateException("SU1_FROZEN_SOURCE_REVISION_CONFLICT");snapshot=c.getString(0);}
+            else{StrategyRepositorySU1.snapshot(db,frame,packed);db.execSQL("INSERT INTO su1_live_target(sequence_ordinal,target_issue,target_open_time,snapshot_hash) VALUES(?,?,?,?)",new Object[]{seq,target,frame.targetOpenTime,snapshot});}
+        }
+        int count=0;long now=System.currentTimeMillis();if(now<frame.cutoff||now>=frame.targetOpenTime)return 0;
+        StrategyRepositorySU1.relationAudit(db,snapshot,cache.relationAudit(),now);
+        for(Prepared p:prepared){
+            if(StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_live_attempt WHERE strategy_id=? AND sequence_ordinal=?",p.member.id,String.valueOf(seq)))continue;
+            if(!StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_research_pool WHERE strategy_id=? AND state='ACTIVE' AND born_sequence<=?",p.member.id,String.valueOf(seq)))continue;
+            if(p.outcome.equals("FROZEN")){
+                Su1LiveScoreR24.read(p.detail,p.position,p.mask);
+                db.execSQL("INSERT INTO su1_live_shadow(strategy_id,sequence_ordinal,day_key,position,number_mask,captured_at,target_open_time) VALUES(?,?,?,?,?,?,?)",new Object[]{p.member.id,seq,Integer.parseInt(target.substring(0,8)),p.position,p.mask,now,frame.targetOpenTime});count++;}
+            db.execSQL("INSERT INTO su1_live_attempt VALUES(?,?,?,?,?)",new Object[]{p.member.id,seq,p.outcome,p.detail,now});
+        }
+        return count;
     }
     /** Only called inside the original post-COMPLETED owner transaction, or its verified recovery. */
     public static int settleWithin(SQLiteDatabase db,Models.Draw draw,String settlementHash,long completedAt){

@@ -649,7 +649,7 @@ public final class R342QualificationTestCases {
         }
     }
 
-    private static V51RuntimeOrchestrator.OutcomeR36 runOriginalAnalysis(DbStore store,
+    static V51RuntimeOrchestrator.OutcomeR36 runOriginalAnalysis(DbStore store,
                         Field173NativeEvidence.Checks checks,String base,String target,long cutoff,String reason)
             throws Exception {
         String source=FetchLedgerR925.begin(store,"SYNTHETIC_FIXTURE","https://127.0.0.1/ENGINEERING_MODERN_PREDRAW");
@@ -690,7 +690,7 @@ public final class R342QualificationTestCases {
         }
     }
 
-    private static void waitForOpeningR24(long scheduled)throws InterruptedException {
+    static void waitForOpeningR24(long scheduled)throws InterruptedException {
         long wait;
         while((wait=scheduled-System.currentTimeMillis())>0){
             if(wait>65_000L)throw new AssertionError("Invalid upcoming opening");

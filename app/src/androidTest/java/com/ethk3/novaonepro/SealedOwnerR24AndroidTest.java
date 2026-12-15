@@ -1,0 +1,179 @@
+package com.ethk3.novaonepro;
+
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.platform.app.InstrumentationRegistry;
+import com.ethk3.novaonepro.strategyv2.*;
+import java.util.*;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.R30DecisionChainAndroidTest.*;
+
+/** Accelerated, isolated synthetic calendar for the original SU1 writer.
+ * Evidence of executable paths only. It cannot contribute to a live statistic. */
+public final class SealedOwnerR24AndroidTest implements AutoCloseable {
+    final Sandbox app=new Sandbox(InstrumentationRegistry.getInstrumentation().getTargetContext());
+    final DbStore store=new DbStore(app);
+    final SQLiteDatabase db=store.readable();
+    final SealedRoundsR24 rounds;
+    final SettlementEngine engine=new SettlementEngine();
+    final long begin=System.currentTimeMillis();
+    int completed;
+    public SealedOwnerR24AndroidTest(){this(false);}
+    public SealedOwnerR24AndroidTest(boolean full){
+        if(full){
+            long until=System.nanoTime()+2_400_000_000_000L;
+            while(!ResearchSchemaCoordinatorR926.ensureToReady(store.coordinatorForResearchR952(),8))
+                assertTrue(ResearchSchemaCoordinatorR926.summary(),System.nanoTime()<until);
+        }
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R24_SEALED_SCHEMA",w->{
+            RuntimeSchemaR26.ensure(w);R31FixtureSchemaOwners.installSu1WithinWriterR31(w);
+            StrategySchemaSU2.ensure(w);SchemaR27.ensure(w);R30OriginalReceiptFixture.schema(w);return 0;
+        });
+        OriginalDecisionFixtureR24.drainAfterSchema(store);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R24_REVIEW_CLOSED",w->{
+            assertFalse(MainlineHeadSU1.selectForReview(w,System.currentTimeMillis()));
+            return 0;
+        });
+        rounds=new SealedRoundsR24(store);
+    }
+    @Override public void close(){store.close();remove(app.root);}
+    void one(int turn,boolean confirm)throws Exception{
+        for(int i=0;i<8&&WriterHoldFaultsR31.historyDrainDueR24();i++)
+            WriterHoldFaultsR31.drainControlSliceR32(store);
+        assertFalse(WriterHoldFaultsR31.deferResearch());
+        String base=rounds.base(),target=TargetIssueResolver.next(base).targetIssue;
+        String attempt=HashingSU1.text("LAB_ONLY_NO_BET_"+target);
+        long at=System.currentTimeMillis();
+        long open=at+(turn<3?1200:100);
+        if(turn>=0)rounds.freeze(open,confirm);
+        // Original owner; only a NO_BET on the controlled accelerated clocks.
+        String hist=HashingSU1.fields("LAB",base,attempt);
+        var commit=store.coordinatorR36().runCanonicalTransactionR36(target,attempt,open,(w,tx)->{
+            long now=System.currentTimeMillis();
+            var row=new CanonicalObservationWriterR36.CanonicalRecord(base,target,1,1,2,3,.3,0,
+                    "SHADOW","NO_BET","MODEL_NOT_PROVEN",hist,hist,hist,
+                    HashingSU1.fields(hist,attempt,"OBSERVATION"),attempt,hist,hist,hist,at,at,now,open);
+            return CanonicalObservationWriterR36.insertWithinTransaction(w,tx,row).success;
+        },false);
+        assertTrue(target+" "+commit.code,commit.success&&commit.value);
+        long wait;
+        while((wait=open-System.currentTimeMillis())>0)Thread.sleep(wait);
+        Models.Draw draw=rounds.generateAfterOpening(open,turn);
+        assertEquals(target,draw.issue);
+        assertEquals(1,store.saveDraws(Collections.singletonList(draw)));
+        var report=engine.settleAfterDrawSaved(store,draw);
+        var paid=SettlementTaskStoreR36.terminal(store,target);
+        assertNotNull(report.detail,paid);
+        assertEquals(report.detail+" "+paid.error,"COMPLETED",paid.status);
+        rounds.accept(draw,paid,confirm,turn>=0);
+        if(++completed<=4||completed%128==0)System.out.println("R24_SYNTHETIC_SU1 "+
+                completed+" "+target+" "+(System.currentTimeMillis()-begin)+" ms db="+
+                count(db,"PRAGMA page_count")+" pages");
+    }
+    public void trial(int n)throws Exception{
+        while(rounds.next()<rounds.first())one(-1,false);
+        for(int i=0;i<n;i++)one(i,false);
+        assertEquals(n,count(db,"SELECT count(*) FROM su1_live_shadow WHERE hit IS NOT NULL"));
+        assertEquals(0,count(db,"SELECT count(*) FROM trades"));
+        System.out.println("R24_SYNTHETIC_SU1_TRIAL "+n+" REAL=0");
+    }
+
+    private void seal()throws Exception{
+        long first=rounds.first();
+        while(rounds.next()<first)one(-1,false);
+        assertEquals(first,rounds.next());
+        for(int i=0;i<1440;i++){
+            if(i==1439){
+                SealedPlannerSU1.maintain(store);
+                assertEquals("0",rounds.text("SELECT count(*) FROM su1_sealed_result s JOIN su1_sealed_plan p "+
+                        "ON p.campaign_id=s.plan_campaign WHERE p.strategy_id=?",rounds.candidate));
+            }
+            one(i,false);
+        }
+        SealedPlannerSU1.maintain(store);
+        assertEquals("PASS_SCREEN",rounds.text("SELECT eligibility FROM su1_sealed_result s JOIN su1_sealed_plan p "+
+                "ON p.campaign_id=s.plan_campaign WHERE p.strategy_id=?",rounds.candidate));
+        assertEquals(0,count(db,"SELECT count(*) FROM trades"));
+        System.out.println("R24_SYNTHETIC_SCREEN originalRows=1440 trades=0");
+    }
+    public void screen()throws Exception{
+        String original=rounds.candidate;
+        seal();
+        CalibrationPipelineSU1.maintain(store);
+        assertEquals(1,count(db,"SELECT count(*) FROM su1_calibration_attempt"));
+        rounds.candidate=rounds.text("SELECT calibrated_strategy FROM su1_calibration_attempt WHERE source_strategy=?",original);
+        assertNotEquals(original,rounds.candidate);
+        assertEquals(0,count(db,"SELECT count(*) FROM su1_evidence_look"));
+        assertEquals(0,count(db,"SELECT count(*) FROM su1_certificate"));
+        assertEquals(0,count(db,"SELECT count(*) FROM su1_eval_cohort"));
+        assertEquals("FROZEN",rounds.text("SELECT calibration_state FROM su1_strategy_version WHERE strategy_id=?",rounds.candidate));
+        CalibrationPipelineSU1.maintain(store);
+        assertEquals(1,count(db,"SELECT count(*) FROM su1_calibration_attempt"));
+        System.out.println("R24_SYNTHETIC_CALIBRATION freshVersion=true inherited=0");
+    }
+    public void paired()throws Exception{
+        screen();
+        seal();
+        assertEquals(3,count(db,"SELECT count(*) FROM su1_eval_cohort"));
+        long first=TargetIssueResolver.sequenceOrdinalSU1(rounds.text("SELECT DISTINCT first_issue FROM su1_eval_cohort"));
+        while(rounds.next()<first)one(-1,false);
+        assertEquals(first,rounds.next());
+        for(int i=0;i<4096;i++){
+            if(i==4095){
+                EvidenceQualitySU1.maintain(store);
+                assertEquals(0,count(db,"SELECT count(*) FROM su1_evidence_look"));
+            }
+            one(i,true);
+        }
+        EvidenceQualitySU1.maintain(store);
+        assertEquals(1,count(db,"SELECT count(*) FROM su1_evidence_look WHERE result_state='PASS'"));
+        assertEquals(2,count(db,"SELECT count(*) FROM su1_evidence_look WHERE result_state='FAIL'"));
+        assertEquals(0,count(db,"SELECT count(*) FROM trades"));
+        System.out.println("R24_SYNTHETIC_PAIRED controls=2 planned=4096 qualified=1 NO_FUTURE_CLAIM");
+        CertificateSU1.maintain(store);
+        assertEquals(1,count(db,"SELECT count(*) FROM su1_certificate"));
+        MainlineHeadSU1.maintain(store);
+        String cert=rounds.text("SELECT certificate_id FROM su1_certificate");
+        assertNotNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),false));
+        assertNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),true));
+        System.out.println("R24_SYNTHETIC_CERTIFICATE_SU1 userOff=true trades=0");
+    }
+
+    /** The authority check has its own new draw and the full one-minute period.
+     * No compressed calibration interval can be reported as the decision. */
+    public static void exercise(DbStore store)throws Exception{
+        var db=store.readable();
+        var head=MainlineHeadSU1.read(db);
+        String cert=head.certificate;
+        assertNotNull(cert);
+        OriginalDecisionFixtureR24.drainAfterSchema(store);
+        store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_USER_SU1_MODE",w->{
+            assertTrue(MainlineHeadSU1.selectForReview(w,System.currentTimeMillis()));
+            return 0;
+        });
+        var route=RealConsentR24.Route.SU1;
+        assertFalse(RealConsentR24.read(db).enabled(route));
+        assertNotNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),true));
+        OriginalDecisionFixtureR24.confirm(store,route,cert);
+        assertTrue(RealConsentR24.read(db).enabled(route));
+        var base=TargetIssueResolver.next(store.getLatestDraw().issue).targetIssue;
+        String target=TargetIssueResolver.next(base).targetIssue;
+        var d=OriginalGateR24AndroidTest.outcome(base,System.currentTimeMillis());
+        assertEquals(1,store.saveDraws(Collections.singletonList(d)));
+        long cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(d);
+        var result=R342QualificationTestCases.runOriginalAnalysis(store,new Field173NativeEvidence.Checks(),
+                base,target,cutoff,"SYNTHETIC_SEALED_R24");
+        long observed=System.currentTimeMillis();
+        System.out.println("R24_SYNTHETIC_SU1_DECISION "+result.runtime.authorized.action+" "+
+                result.runtime.authorized.rejectCode+" "+(observed-d.openTime));
+        assertEquals(V51Enums.DecisionAction.BET,result.runtime.authorized.action);
+        assertEquals(cert,result.runtime.contract.certifiedPrediction.certificate);
+        assertEquals(V51Enums.RejectCode.DUPLICATE_TRADE,
+                new DecisionGateEngine().decideV51B12(store,result.runtime.contract).rejectCode);
+        R342QualificationTestCases.waitForOpeningR24(cutoff);
+        var actual=OriginalGateR24AndroidTest.outcome(target,cutoff);
+        OriginalGateR24AndroidTest.settle(store,target,actual,route);
+        TransferJourneyR24.reach(store,result,observed,actual,route);
+        OriginalDecisionFixtureR24.off(store);
+        assertFalse(RealConsentR24.read(db).enabled(route));
+    }
+    public void exerciseOwner()throws Exception{exercise(store);}}

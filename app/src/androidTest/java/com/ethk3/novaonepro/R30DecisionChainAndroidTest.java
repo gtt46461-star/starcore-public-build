@@ -50,6 +50,7 @@ public final class R30DecisionChainAndroidTest {
             }
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R30_DECISION_SCHEMA",w->{RuntimeSchemaR26.ensure(w);R31FixtureSchemaOwners.installSu1WithinWriterR31(w);StrategySchemaSU2.ensure(w);SchemaR27.ensure(w);R30OriginalReceiptFixture.schema(w);return 0;});
             OriginalDecisionFixtureR24.localCredential(app);
+            OriginalDecisionFixtureR24.drainAfterSchema(store);
             CertificateSU2.Authority authority=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
                     "SYNTHETIC_R24_COHORT_ISSUER",w->{
                         try{return CohortFinalR24AndroidTest.originalGateFixture(w,System.currentTimeMillis());}

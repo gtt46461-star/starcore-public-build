@@ -4137,12 +4137,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e8eab1cec331fa54de0579bad9a757da72d7a024c4cadaec96c986ee7d09d87",
+      "after_sha256": "304c4bb6bd58b21be052256cef39ae758d13ae4c8c827aebd9618eee6f4a529e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ArchiveStoreSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4524,12 +4524,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6207012f8a27d72cc843055934aeee3acfd219c91aae32e1628c70d33b14b1eb",
+      "after_sha256": "6590050ee7b37328fc9d786b43cf8415e0e1db382024917eec548b1e5b3ec301",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationPipelineSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6666,12 +6666,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "182054cfecd189beb2973672554de30410eda9f83510baf4679e602465206015",
+      "after_sha256": "77311f9db3ba73aa7b639b10a3f2d0f297daadde503be05eb618b7121879d33f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowLoopSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6783,12 +6783,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "218df172fff54ad93deb0d7b7a0ff6e7ae4e13d15a21d85f8ba372365e00e53e",
+      "after_sha256": "895c7ddd665fc551921886452964e18076a2ee8adc0c8d3e7802acf089bc16e9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineHeadSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9141,11 +9141,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "48015de4d37c78a0f0b7987ada0fd284b6fabfeca4a61ae096ea484e6c6239c0",
+      "after_sha256": "640a3661282b1157cf5011d7b64a297d9dc4cd75cec2bc5fc55a7cf374704e82",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyResearchActivitySU1.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
       "reviewer": "Codex REV24"
     },
     {
@@ -9240,11 +9240,29 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0794d553539e639a61f521da909d48b45177cc98b5463bacaf6de2876b5c329f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1CalibrationWindowR24.java",
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "1d9f94a309cddd90c772f76fef1fc268f4ea146a19e7949dee115cc63bff90e9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1EvidenceQueueR24.java",
       "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3c0aa3ad3f5f8a6dd8e4a1eb16825df46d9107f1746de42cb3e6d46826ceed60",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1LiveScoreR24.java",
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
       "reviewer": "Codex REV24"
     },
     {
@@ -9887,7 +9905,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3384192946ecdb3c322615fe3fa0045dc8482d260bbd734ad3fdddb557be6dcc",
+  "current_controlled_roles_sha256": "89adbb99b47de7c5e5c8c82746f8fde3abbb028581f7edf5b60ac2b1c7d62152",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15163,11 +15181,23 @@
       "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1CalibrationWindowR24.java",
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1LiveScoreR24.java",
+      "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a4695a7ce28501581bb04e95ea26fc48adb9a3d35f38980d92a1e53cab29c3bf",
+  "reviewed_input_provenance_sha256": "3c9ede33f0fc0ea8ccc22109f90ab0aceff14ec139ff88c7d656790f7d8e8507",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

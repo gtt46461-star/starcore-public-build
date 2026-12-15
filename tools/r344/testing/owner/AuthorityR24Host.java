@@ -86,6 +86,12 @@ public final class AuthorityR24Host {
                 case "rollback": gates.failedOwnerRetainsTheOriginalButNeverATrade();break;
                 case "canonical": gates.canonicalReceiptBlocksEvenWithoutALegacyTradeRow();break;
                 case "after": gates.afterDrawBlocksTheExactPreDrawDecision();break;
+                case "sealed":
+                    try(var isolated=new SealedOwnerR24AndroidTest(true)){
+                        isolated.paired();
+                        isolated.exerciseOwner();
+                    }
+                    break;
                 case "league": gates.liveIntervalReachesFeedbackOwnerSU2();break;
                 case "settle": gates.selectedSU2ReplaysAndSettlesOnce();break;
                 case "revoke": new R30DecisionChainAndroidTest().correctionRevokesAndNextAuthorityReadRejectsWithinFiveSeconds();break;
