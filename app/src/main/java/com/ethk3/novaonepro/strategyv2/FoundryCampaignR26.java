@@ -206,7 +206,7 @@ public final class FoundryCampaignR26 {
         try(TeacherLedgerR24.Batch teacher=TeacherLedgerR24.Batch.open(r,teacherSource,id,snapshotHash,key,
                 parentHash,expectedStateHash,cursor,live)) {
         FamilyReviewR24.Sample savedControl=null;
-        int before=cursor;long stop=budget.activeNanos()+160_000_000L;int devEnd=snap.draws.length*3/5;
+        int before=cursor;final int previousActionsR24=dn+vn;long stop=budget.activeNanos()+160_000_000L;int devEnd=snap.draws.length*3/5;
         while(cursor<snap.draws.length&&cursor-before<sampleLimit&&budget.activeNanos()<stop){
             try{budget.checkpointOrYield();}catch(BudgetTokenSU1.Yield yield){break;}
             // A missing issue is never represented as an adjacent observed transition.
@@ -247,12 +247,15 @@ public final class FoundryCampaignR26 {
             if(screen!=null)QualificationFoundryR24.page(db,id,policy,screen,selectSamples,snap,checkpointHash);
             if(after==snap.draws.length&&!dedicated)ResearchDutyR24.capture(db,g,id,snapshotHash,snap.through,numericalAbi,after,fvn,checkpointHash);
             if(teacher!=null)teacher.seal(db,checkpointHash,after,System.currentTimeMillis());
+            long acceptedLabelsR24=0;
             for(int sample=before;sample<after;sample++)try(Cursor event=db.rawQuery("SELECT event_id,payload FROM r26_feedback WHERE issue_ordinal=?",new String[]{String.valueOf(snap.ordinal[sample])})){if(event.moveToFirst()){
                 String[] payload=event.getString(1).split(",");if(payload.length!=11)throw new IllegalStateException("R26_EVENT_PAYLOAD");for(int p=0;p<10;p++)if(Integer.parseInt(payload[p+1])!=snap.draws[sample][p])throw new IllegalStateException("R26_EVENT_SOURCE_CHANGED");
                 db.execSQL("INSERT OR IGNORE INTO r26_consumption VALUES(?,?,?,'EXPOSED_HISTORY')",new Object[]{event.getString(0),policy,checkpointHash});
+                acceptedLabelsR24+=CapabilityMeterR24.changed(db);
             }}
             if(selectedControl!=null)FamilyReviewR24.offer(db,selectedControl,id,snapshotHash,policy,numericalAbi,
                     checkpointHash,snap.draws[selectedControl.index],System.currentTimeMillis());
+            if(!dedicated)CapabilityMeterR24.trained(db,g,fdn+fvn-previousActionsR24,after-before,acceptedLabelsR24);
             if(!dedicated&&!StructuralProposalR26.control(g))for(ModelGenomeSU2.Member member:g.members)if(member.kind.equals("MATCHING")||member.kind.startsWith("R26"))db.execSQL("UPDATE r26_capability SET state='TRAINED',last_progress=?,reason='Actual sample checkpoint committed; complete experiments and natural qualification pending' WHERE mechanism=?",new Object[]{System.currentTimeMillis(),member.kind.equals("MATCHING")?"F17":member.kind.substring(3)});
             return 0;});}
         if(reviewEnabled&&!reviewFirst&&budget.activeNanos()<stop)

@@ -136,6 +136,7 @@ final class MatrixFreezeR24 {
         final int position,mask,hit;
         final String source;
         String effect,support;
+        boolean hasSupportR24;
         Action(Cursor c,long available){
             sequence=c.getLong(0);position=c.getInt(1);mask=c.getInt(2);frozen=c.getLong(3);open=c.getLong(4);
             this.available=available;source=c.getString(5);
@@ -153,9 +154,11 @@ final class MatrixFreezeR24 {
             int alternate=((mask<<3)|(mask>>>7))&1023;
             Map<String,Double> other=MatrixSnapshotSU2.support(p.factors,p.stream,position,alternate);
             boolean changed=false;
+            hasSupportR24=false;
             for(Map.Entry<String,Double> entry:evidence.entrySet()){
                 double value=entry.getValue(),contrast=other.get(entry.getKey());
                 require(Double.isFinite(value)&&Double.isFinite(contrast),"NONFINITE_FACTOR");
+                hasSupportR24|=value!=0D;
                 if(Math.abs(value-contrast)<=1e-12)continue;
                 changed=true;
                 long[] count=stats.computeIfAbsent(entry.getKey(),k->new long[4]);
@@ -219,6 +222,11 @@ final class MatrixFreezeR24 {
                     new Object[]{stats,state,end,at,used,used>0?at:null,base.key,base.sequence,base.graded,base.consumed,
                             base.available,base.key,base.sequence,end});
             changed(db);
+            if(used>0){
+                int supported=0;
+                for(Action action:actions)if(action.hasSupportR24)supported++;
+                CapabilityMeterR24.graded(db,supported,used-supported);
+            }
         }
         private static void changed(SQLiteDatabase db){
             try(Cursor c=db.rawQuery("SELECT changes()",null)){require(c.moveToFirst()&&c.getInt(0)==1,"STALE_OR_CHANGED");}

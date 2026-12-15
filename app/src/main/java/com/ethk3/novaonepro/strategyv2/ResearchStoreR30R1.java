@@ -385,6 +385,7 @@ public final class ResearchStoreR30R1 {
                 Map<?,?> action=PruneLinkR24.action(db,run,proposal,child,generation,payload,proof.getString(4),arm,link);
                 ResearchConsumptionStoreR31.completeWithin(db,run,proposal,child,generation,consumer,action,proof.getString(4),link);db.execSQL("INSERT OR IGNORE INTO r30r1_research_measure VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{run,"CONSUMED_BY:"+proposal,"RESEARCH_SOURCE_CONSUMPTION",child,"ORIGINAL_BIRTH_GATE_RECEIPT",proof.getLong(5),proof.getLong(6),0,null,null,null,JsonR27.write(link)});
                 MatrixUseR24.verifyPersistentLink(db,run,proposal,child,link);
+                CapabilityMeterR24.matrixBirth(db,run,proposal,child,link);
                 if(runs.size()==1){singleProducer=run;}
                 dataset=proof.getString(0);
             }}}

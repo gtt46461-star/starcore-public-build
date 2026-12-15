@@ -9,6 +9,10 @@ public final class MatrixRegistryR30 {
     public static final String SU2_ID="SU2:LEARNED_FACTOR_TEACHER_CHECKPOINT";
     private static final String ROOT="com.ethk3.novaonepro.",STRATEGY=ROOT+"strategyv2.";
     private static final String[] NATIVE={"EVIDENCE_TEACHER","STUDENT_ERROR","FORWARD_REASONING","REVERSE_REASONING","COUNTERFACTUAL","FEEDBACK","CONTRADICTION","TEACHER_DIVERSITY","TEMPORAL_PRECEDENCE","INVARIANCE","CAUSAL_SUPPORT","COUNTER_EVIDENCE","RESIDUAL_MECHANISM","NUMBER_POSITION_COMPATIBILITY","CROSS_POSITION_FLOW","ACTION_UTILITY","ALGORITHM_COMPLEMENTARITY","EVOLUTION_CREDIT","RESOURCE_EFFICIENCY"};
+    static boolean measuredKindR24(String kind) {
+        for (String key:NATIVE) if (key.equals(kind)) return true;
+        return false;
+    }
     public static final class Definition {
         public final String id,namespace,kind,producerClass,producerMethod,consumerClass,table,outputScope,algorithmConsumer;
         public final List<String> consumerMethods;

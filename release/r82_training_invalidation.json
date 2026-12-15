@@ -15,11 +15,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "1f56e46b617552ec11ab523c6ece6a9fc068527ec6389aa82f099a5487d97a6a",
+      "after_sha256": "e221a2cb9e7dbdac9873656f1d8629c644d45b40d14dd2785890b4e939566d51",
       "before_role": "PRESENTATION",
       "before_sha256": "8e95947c5bae693960cd0730336d144b7967a5551bb2a3d4d7281f458a7368e8",
       "path": "app/src/main/AndroidManifest.xml",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -609,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "abb23f11ac2e639d4b3b2d8ded7e6d8ebd0b359f62c913823da8bf3f80818994",
+      "after_sha256": "e7808d3f0f1aed2bcef50b3f9212fa0c0de9f83d4a2ebffcb537806bdc84d05e",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -1392,11 +1392,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "1ab260c305111d97ee1909ef9a0225ce5a314d7b3305e4de53ef805bb432759a",
+      "after_sha256": "a6b1ac60b281cc77ad01709653762e001c6cbb470e434f61cd641ecf83542fe6",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -2103,12 +2103,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "586f25f22c17be6d22a49113732d7955906740711c5fb0c0a37603609f9623a2",
+      "after_sha256": "da2d65a57bd2ab090549fa619630aedce147c1af07077766a55443563c9e8ffa",
       "before_role": "NUMERIC",
       "before_sha256": "078a9b99c445a6e414b9e1e7358556ab0b3dbe42195e4268422ed207b00f45db",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvolutionStoreR930.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4766,6 +4766,33 @@
       "reviewer": "Codex REV24"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "aef39cce21626683072a522120358795aa8e4f2b5d765091cd8e4a3387fdf435",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryActivityR24.java",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "f4ee4f55b24d182ffe297291a976bff1912246085763633fa1cb13886f816e2d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryR24.java",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "26e7153721ba83ac76c9c958c8c0c85af96859ecec614d4d482dfa6ee94bba17",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityMeterR24.java",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "d524a5b88139d7de73dd5480ce88b7276445cc75c4b49bdf889044d23ed08614",
       "before_role": "",
@@ -4803,11 +4830,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d33d7c6e23210f1da911a3d73a8dbf9b2b2341a99f804903cd76085449f65ae4",
+      "after_sha256": "14f321e47ae649c826ae3f218b7d4a44aacb13ebbee63a5e7028a822edb4d792",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityReportR24.java",
-      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
       "reviewer": "Codex REV24"
     },
     {
@@ -5730,12 +5757,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "053d30a8c5862e63b3c2ce89a11dd2145a64c66dc4cc13f0ca1d9434c2b6b3b8",
+      "after_sha256": "d010b7959cf0c8e225c9e353e3e57e686ebe0459a3c27dbd8eb21cf92ea9be01",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertWorkshopR26.java",
-      "rationale": "Isolate a malformed expert checkout with its original checkpoint identity and object-specific reason, without blocking other expert slots or claiming a paired update.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6099,11 +6126,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "695e61aa7ae85de59da09b46359a5e72096669c5de4dac503c1024236224e494",
+      "after_sha256": "c7cf8360198cc4245225e97c4dfe6af1354ba5217a9e38304adaf74a2187bebe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -6828,11 +6855,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8e3cd579bbbed0d18779120151299b8918495d31f9e52e08da5b0852c9afdb7",
+      "after_sha256": "c3fd7ea9fc8aefa30c0413ac1685d1c72c4068cd22601b9060f144e8665e21a6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LivePoolR26.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -7044,21 +7071,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2113eeb74f5d03e1a9c214a3244053fcf76e679e61278768f72e2a7ffb26d956",
+      "after_sha256": "3398996c62b031e2b42066fd406a202c4046f6e8ea72394c1caca9ee16bb2702",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixFreezeR24.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0c00876e882076d7c3da0e97444f26376969651a1e3cec5d2bd7085d38b5d5a",
+      "after_sha256": "93144f0e722309d51f3f25ebd9af666eca22d73f90dfda950e325720143868e0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7089,11 +7116,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e16539072b94b89a1b078d4ef366e509c0f896292066cd2c609a2625e7920ed7",
+      "after_sha256": "19a07fbadd5eff9eec37b86aab003d905bdadf4c8e3249b5cb7520bac5ad4b6b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -8430,11 +8457,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d549fced93caccbc4ee791fdae45c4c738ed0ca0c795f76f8a1c823d07af2a06",
+      "after_sha256": "64a58b7c2ebf85efae3e3140bf528dd4f7d336c3474115dab8b9209cc21ccd4f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -8772,11 +8799,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a00b46cf3e875a520f70231069e236f9a3cb0fdfd36095c778157f4ccf45d257",
+      "after_sha256": "5d8b8bd0420a658673868784ead0e0991cd9c7a2a6301ef1c7d7371729e2eccd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "REV24 W08 Rebuild visible research values from original machine observations and retain ordered session receipts",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -8817,11 +8844,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed233e3775961e6286a929145ea7d0df1ebd6f44ef371d4a53f49682232eabf1",
+      "after_sha256": "cdf08c694e05ff0e2e1717b71fdb79ec80adf31406a697efb0415ff3c450d87b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
       "reviewer": "Codex REV24"
     },
     {
@@ -10094,7 +10121,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1625adbf90c1598efaf33d4cda8b3c59816f864390fe265052c15130031861be",
+  "current_controlled_roles_sha256": "57974b89699ea3363c399052f2925476899c7cf97e89912a5027e2fac740b8d7",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15502,11 +15529,29 @@
       "rationale": "REV24 W09 Commit report observation prerequisites before extended sampling and keep partial snapshots intact on retry",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryActivityR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityMeterR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "79f01ba1c8e2ae11e575e7b7b9c5542e1e45cb2cbe34862e340179f4c60ee28b",
+  "reviewed_input_provenance_sha256": "286d0401a8a90d64171ebb9809fe338fd2f3206a05eaf5717bec104ef243d9fa",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

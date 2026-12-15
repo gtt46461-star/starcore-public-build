@@ -16,6 +16,7 @@ public final class MatrixStoreSU2 {
     public static void save(SQLiteDatabase db,String key,long through,MatrixSnapshotSU2.Data data,long now){
         if(!db.inTransaction())throw new IllegalStateException("SU2_MATRIX_WRITER");
         db.execSQL("INSERT OR IGNORE INTO su2_matrix_snapshot(genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,graded_through,updated_at,input_through_ordinal,available_at,consumed_actions) VALUES(?,?,?,?,?,?,?,?,NULL,0)",new Object[]{key,through,data.json,data.factors,data.stream,through,now,through});
+        CapabilityMeterR24.teacher(db,CapabilityMeterR24.changed(db));
         MatrixFreezeR24.record(db,key,through,data);
         db.execSQL("DELETE FROM su2_matrix_snapshot WHERE checkpoint_sequence<(SELECT min(checkpoint_sequence) FROM (SELECT checkpoint_sequence FROM su2_matrix_snapshot ORDER BY checkpoint_sequence DESC LIMIT 8))"+MatrixFreezeR24.KEEP_PENDING);
     }
@@ -26,7 +27,9 @@ public final class MatrixStoreSU2 {
         p.put("MATRIX",key+":"+through,key,through,json,p.payload(data.factors),p.payload(data.stream),"{}",through,p.now,through,null,0L,null,
                 product.digest,product.source,product.abi,MatrixFreezeR24.progress(product.digest,through,data.stream,"{}",0));
     }
-    static void projectPreparedR31(SQLiteDatabase db,ModelPublicationR31.Plan p){if(p.count("MATRIX")>0){db.execSQL("INSERT OR IGNORE INTO su2_matrix_snapshot(genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,stats_json,graded_through,updated_at,input_through_ordinal,available_at,consumed_actions,last_consumed_at) "+ModelPublicationR31.select(p,"MATRIX","c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11"));MatrixFreezeR24.project(db,p);}}
+    static void projectPreparedR31(SQLiteDatabase db,ModelPublicationR31.Plan p){if(p.count("MATRIX")>0){db.execSQL("INSERT OR IGNORE INTO su2_matrix_snapshot(genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,stats_json,graded_through,updated_at,input_through_ordinal,available_at,consumed_actions,last_consumed_at) "+ModelPublicationR31.select(p,"MATRIX","c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11"));
+        CapabilityMeterR24.teacher(db,CapabilityMeterR24.changed(db));
+        MatrixFreezeR24.project(db,p);}}
     static void pruneR31(DbStore store,RuntimeCoordinatorR26.Claim claim){
         List<Row> old=new ArrayList<>();String guard="checkpoint_sequence<(SELECT min(checkpoint_sequence) FROM (SELECT checkpoint_sequence FROM su2_matrix_snapshot ORDER BY checkpoint_sequence DESC LIMIT 8))"+MatrixFreezeR24.KEEP_PENDING;
         try(Cursor c=store.readable().rawQuery("SELECT genome_key,checkpoint_sequence FROM su2_matrix_snapshot WHERE "+guard+" ORDER BY checkpoint_sequence,genome_key LIMIT 8",null)){while(c.moveToNext()){Row r=new Row();r.key=c.getString(0);r.checkpoint=c.getLong(1);old.add(r);}}

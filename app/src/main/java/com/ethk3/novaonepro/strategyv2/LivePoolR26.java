@@ -87,6 +87,7 @@ public final class LivePoolR26 {
             if(!Su2OriginalR24.unchanged(original,recheck))throw new IllegalStateException("R24_SU2_FEEDBACK_CHANGED");
             if(!eventId.isEmpty())db.execSQL("INSERT INTO r26_consumption VALUES(?,?,?,?)",new Object[]{eventId,previous.policy,
                     checkpoint,original==null||original.reason!=null?"REVEALED_DRAW_ONLY":"REVEALED_LIVE_LABEL"});
+            CapabilityMeterR24.live(db,previous.policy,!eventId.isEmpty()&&original!=null&&original.reason==null);
             if(gap){db.execSQL("INSERT OR IGNORE INTO r26_gap_receipt VALUES(?,?,?,?,?,?)",new Object[]{previous.policy,previous.through,ordinal,ordinal-previous.through-1,"UNKNOWN_LABELS; PARAMETERS_RETAINED; TEMPORAL_CONTEXT_REBUILT",System.currentTimeMillis()});db.execSQL("INSERT OR IGNORE INTO r26_certificate_revocation SELECT certificate_id,'DATA_GAP_REQUIRES_NEW_QUALIFICATION',? FROM su2_certificate WHERE genome_key=?",new Object[]{System.currentTimeMillis(),previous.policy});}
             return 0;});}return 1;
     }

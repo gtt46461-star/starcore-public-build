@@ -795,6 +795,8 @@ public final class DatabaseCoordinator {
                     SchemaDomainCoordinatorR926.migrateR31TransportTiming(existingDb);
                     SchemaDomainCoordinatorR926.migrateR341ObservationScope(existingDb);
                     SchemaDomainCoordinatorR926.migrateR341AnalysisInput(existingDb);
+                    SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R344_CAPABILITY_METER_V1",
+                            com.ethk3.novaonepro.strategyv2.CapabilityMeterR24::install);
                     if (initializer != null) initializer.run(existingDb);
                     // Initializers run before re-stamping: if one changed the schema, the
                     // second compatibility check below refuses to certify unknown drift.
@@ -957,6 +959,8 @@ public final class DatabaseCoordinator {
                 SchemaDomainCoordinatorR926.migrateR31TransportTiming(db);
                 SchemaDomainCoordinatorR926.migrateR341ObservationScope(db);
                 SchemaDomainCoordinatorR926.migrateR341AnalysisInput(db);
+                SchemaDomainCoordinatorR926.runStep(db,critical,"R344_CAPABILITY_METER_V1",
+                        com.ethk3.novaonepro.strategyv2.CapabilityMeterR24::install);
 
                 criticalSchemaReady.set(true);
                 criticalSchemaStage = "READY";

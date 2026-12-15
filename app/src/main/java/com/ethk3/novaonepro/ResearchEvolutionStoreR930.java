@@ -258,6 +258,8 @@ public final class ResearchEvolutionStoreR930 {
             if(db.insertWithOnConflict(T_MATRIX,null,values,SQLiteDatabase.CONFLICT_IGNORE)<0L){
                 try(Cursor c=db.rawQuery("SELECT matrix_hash,payload_json FROM "+T_MATRIX+" WHERE snapshot_hash=? AND kind=?",new String[]{snapshot.snapshotHash,matrix.kind.name()})){if(!c.moveToFirst()||!matrix.matrixHash.equals(c.getString(0))||!c.isNull(1)&&!matrix.payloadJsonR30().equals(c.getString(1)))throw new IllegalStateException("R930_MATRIX_KEY_CONFLICT");}
                 db.execSQL("UPDATE "+T_MATRIX+" SET payload_json=?,producer_version=? WHERE matrix_hash=? AND payload_json IS NULL",new Object[]{matrix.payloadJsonR30(),"R930_LEGACY_POSITION_NUMBER_V1",matrix.matrixHash});
+            } else {
+                com.ethk3.novaonepro.strategyv2.CapabilityMeterR24.nativeMatrix(db,matrix.kind.name(),matrix.presentCells());
             }
         }
         event(db, "COMMON_MATRIX_SNAPSHOT", snapshot.targetIssue,

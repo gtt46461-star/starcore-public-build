@@ -15,7 +15,7 @@ import java.util.*;
 public final class ReportSnapshotR30 {
     private ReportSnapshotR30() {}
     static final String READ_CLOCK="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER)";
-    static final String[] TABLES={DecisionGapR24.TABLE,ControlRegistryR24.ORIGIN,ControlRegistryR24.ARM,ControlRegistryR24.SCOPE,
+    static final String[] TABLES={CapabilityMeterR24.TABLE,DecisionGapR24.TABLE,ControlRegistryR24.ORIGIN,ControlRegistryR24.ARM,ControlRegistryR24.SCOPE,
             ControlRegistryR24.BAD,PairedFenceR24.TIP,PairedFenceR24.PAGE,PairedFenceR24.DEBT,PairedClosureR24.TABLE,
             "r24_atom_input","r27_atomnet_epoch",TeacherLedgerR24.SOURCE,TeacherLedgerR24.BIND,TeacherLedgerR24.UPDATE,
             TeacherLedgerR24.USE,"r26_checkpoint_receipt","r24_post_retry","research_action_v2","r33_research_input_head","r33_research_applied","r335_s5_refit_original","r335_checkpoint_recovery","r335_checkpoint_recovery_cursor","r335_fault_original","r335_fault_archive_work","r26_candidate","r26_consumption","r26_expert_audit","r26_expert_experiment","r31_startup_checkpoint_source","r31_startup_checkpoint_receipt","r31_gap_reference_batch","r31_gap_reference_item","r31_gap_reference_permit","r31_gap_reference_original","r31_mainline_freeze","r31_keep_row_retirement","r31_gc_checkpoint_scratch","r31_keep_cutover","r31_keep_retire_permit","r31_keep_mismatch_original","r31_keep_mismatch_permit","r31_gc_publication","r31_keep_checkpoint","r31_keep_original","r31_gc_artifact","r31_gc_edge","r31_gc_pin","r31_gc_receipt","r31_gc_status","r31_hypothesis_registry","r31_hypothesis_binding","r31_hypothesis_select","r31_hypothesis_outcome","r31_hypothesis_quota","r31_atomnet_publication","r30_atomnet_forecast","r31_history_import_run","r31_history_import_row","r31_atom_score_visible","r31_molecule_visible","r31_atom_contribution_visible","r31_atom_result_run","r31_atom_result_chunk","r31_atom_result_active","r31_feedback_event","r31_feedback_receipt","r31_frozen_feedback_effect","r31_fetch_timing","r31_commit_receipt","r31_task_lease","r31_recovery_clock","r31_runtime_fault","r31_task_control","r31_task_observation","r31_telemetry_counter","r29_gate_v2","r29_qual_calendar","r30r1_task_progress","r30r1_analysis_run","r30r1_research_measure","r30r1_proposal","r30r1_consume","r30r1_chart_cache","trades","r952_research_outbox","r30_research_chart_frame","draws","r27_history_import","r26_task","r26_progress","r26_work_total","r26_capability","r26_capability_source","r26_live_model","r26_evolution","r26_cohort","r26_certificate_revocation","r27_policy","r27_lineage","r30_behavior_dup","r27_generation","r27_evolution_cursor","r27_replay_dataset","r27_replay_score","r27_live_shadow","r27_live_frozen","r27_eprocess","r27_certificate","r27_calibration","r27_atom_score","r27_molecule","r27_expert_proposal","r27_ablation","r27_chart_cache","r27_legacy_export","r27_opportunity","r27_semantic_fingerprint","r27_abi_continuity","r29_qual_receipt","r29_qual_conflict","r29_qual_cursor","r29_qual_rebuild","r29_pending_draw","r29_model_checkpoint","r30_frozen_confirm","r30_confirm_read","r30_writer_hold","r30_issue_timeline","r30_pit_violation","r30_atom_contribution","r30_model_artifact","r30_model_surface","r30_model_call","r30_decision_explain","r30_decision_mismatch","r30_certificate_revocation_event","r30_revoked_policy","r30_revoked_certificate","r30_live_source_revision","research_matrix_snapshot_r930","su2_matrix_snapshot","su2_live_decision","su2_certificate","su2_mainline_choice","su2_storage_budget","su2_track_block","su2_diag_snapshot","su2_diag_state","su1_model_ablation","r30_retention_archive_index","r30_retention_run","r30_retention_file_action"};
@@ -84,6 +84,7 @@ public final class ReportSnapshotR30 {
             q.add("actionAxisGroupsR24", q.has("research_action_v2","action_type","operator")
                 ? "(SELECT count(*) FROM (SELECT 1 FROM research_action_v2 GROUP BY action_type,operator))":"NULL",true);
             CapabilityRuntimeEvidenceR33.register(q);
+            CapabilityHistoryR24.register(q);
             Map<String,Object> values=new LinkedHashMap<>();try(Cursor c=cancellation==null?db.rawQuery(q.sql(),null):db.rawQuery(q.sql(),null,cancellation)){
                 if(!c.moveToFirst())throw new IllegalStateException("REPORT_SNAPSHOT_ROW_MISSING");
                 for(int i=0;i<q.cells.size();i++){Cell cell=q.cells.get(i);Object value=c.isNull(i)?null:cell.numeric?number(c,i):c.getString(i);values.put(cell.key,value);if(cell.fields!=null)data.put(cell.key.substring(5),decode((String)value,cell.table,cell.fields));}
@@ -103,6 +104,7 @@ public final class ReportSnapshotR30 {
             List<CapabilityRegistryR30.Definition> definitions = CapabilityRegistryR30.all();
             facts.put("registeredCapabilities", (long) definitions.size());
             List<Object> capabilities = new ArrayList<>();
+            CapabilityHistoryR24 historyR24=new CapabilityHistoryR24(values.get(CapabilityHistoryR24.KEY));
             for (CapabilityRegistryR30.Definition definition : definitions) {
                 Map<String,Object> row = new LinkedHashMap<>(definition.json());
                 row.put("effective", null);
@@ -116,6 +118,7 @@ public final class ReportSnapshotR30 {
                     row.put("runtimeRegistrationLastProgress", values.get("teacherRegistryLastProgress"));
                     row.put("runtimeRegistrationScope", "SAME_SQL_SNAPSHOT_R26_CAPABILITY_F23");
                 }
+                row.put("measuredR24",historyR24.describe(definition.id));
                 capabilities.add(row);
             }
             data.put("capabilities", capabilities);

@@ -9215,6 +9215,11 @@ public final class MainActivity extends Activity {
             panel.addView(txtR919ResearchTruth);
             panel.addView(txtR919RealGateTruth);
 
+            Button measuredR24=new Button(this);
+            measuredR24.setText("能力执行与消费 · 本版和累计");
+            measuredR24.setOnClickListener(v->startActivity(new android.content.Intent(
+                    MainActivity.this,com.ethk3.novaonepro.strategyv2.CapabilityHistoryActivityR24.class)));
+            panel.addView(measuredR24);
             String[] capabilityNames={"打开深度学习与训练明细","打开动态迭代与证书","打开创造能力明细","打开原子与分子质量"};
             final String[] capabilityPages={"deep","evolution","creation","atoms"};
             for(int page=0;page<capabilityNames.length;page++){
