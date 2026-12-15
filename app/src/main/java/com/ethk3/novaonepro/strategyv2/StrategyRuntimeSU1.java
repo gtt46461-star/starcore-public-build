@@ -13,8 +13,11 @@ public final class StrategyRuntimeSU1 {
     }
     public static void capture(DbStore store,String target){
         if(StrategySchemaSU1.ready(store.readable())&&StrategyRepositorySU1.exists(store.readable(),"SELECT 1 FROM su1_runtime_control WHERE singleton=1 AND mode='DISABLED' AND reason='USER_CONTROL'"))return;
-        try{LiveShadowLoopSU1.capture(store,target);EvidenceLoopSU1.capture(store,target);}catch(BudgetTokenSU1.Yield yield){failure(store,"PREDRAW_YIELD",yield);}
+        try{LiveShadowLoopSU1.capture(store,target);}catch(BudgetTokenSU1.Yield yield){failure(store,"PREDRAW_YIELD",yield);}
         catch(RuntimeException failed){failure(store,"PREDRAW_FAILED",failed);}
+        try{EvidenceLoopSU1.capture(store,target);}
+        catch(BudgetTokenSU1.Yield yield){failure(store,"EVIDENCE_PREDRAW_YIELD",yield);}
+        catch(RuntimeException failed){failure(store,"EVIDENCE_PREDRAW_FAILED",failed);}
         try{LivePoolR26.capture(store,target);}catch(RuntimeException failed){failure(store,"R26_PREDRAW_FAILED",failed);}
         // R13-P06: every SU2 strategy decides every period (act or not); frozen before open
         try{ModelLiveLoopSU2.capture(store,target);}catch(RuntimeException failed){failure(store,"SU2_PREDRAW_FAILED",failed);}
@@ -31,7 +34,8 @@ public final class StrategyRuntimeSU1 {
             // R13-P06: same owner transaction - every SU2 decision of this period is labelled, then models train
             try{live+=ModelLiveLoopSU2.settleWithin(db,draw,completedAt);}catch(java.io.IOException checkpoint){throw new IllegalStateException("SU2_CHECKPOINT",checkpoint);}
             live+=EvidenceLoopSU1.settleWithin(db,draw,hash,completedAt);
-            com.ethk3.novaonepro.r952.PostQueueR24.ack(db,"BRIDGE",draw.issue,hash,job,owner);
+            if(!EvidenceLoopSU1.pending(db,draw.issue,Su1EvidenceQueueR24.Phase.SETTLE))
+                com.ethk3.novaonepro.r952.PostQueueR24.ack(db,"BRIDGE",draw.issue,hash,job,owner);
             return live;});
             IncumbentLoopSU2.scheduleAfterSettlement(store,draw.issue);   // R13-P03: incumbent decision for the next target
         }

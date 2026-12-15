@@ -1054,11 +1054,24 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
         }
         if(!c.task.equals("retention")&&!store.coordinatorForResearchR952().isR811ResearchSchemaReady()){c.reason("WAITING_LEGACY_RESEARCH_SCHEMA:"+ResearchSchemaCoordinatorR926.summary());return 0;}
         // A persisted event cursor prevents repeated maintenance over unchanged evidence.
-        if(c.cursor>=seq&&!c.task.equals("retention"))return 0;budget.checkpointOrYield();
+        if(c.cursor>=seq&&!c.task.equals("retention")){
+            // A completed scheduler event is not a receipt for each
+            // prediction. Revisit this period when another page is due.
+            if("evidence-recover".equals(c.task)&&EvidenceLoopSU1.continuation(store,latest,target,budget)){
+                c.reason("SU1_EVIDENCE_PAGE");return 1;
+            }
+            return 0;
+        }
+        budget.checkpointOrYield();
         switch(c.task){
             case "kernel":KernelTransitionSU1.ensure(store,seq);break;
             case "shadow-recover":LiveShadowLoopSU1.recover(store,8);break;
-            case "evidence-recover":EvidenceLoopSU1.recover(store);break;
+            case "evidence-recover":
+                EvidenceLoopSU1.recover(store);
+                budget.checkpointOrYield();
+                if(System.currentTimeMillis()<TargetIssueResolver.predrawDeadlineWallR20261008(latest))
+                    EvidenceLoopSU1.capture(store,target);
+                break;
             case "evidence-quality":EvidenceQualitySU1.maintain(store);break;
             case "sealed-planner":SealedPlannerSU1.maintain(store);break;
             case "calibration":CalibrationPipelineSU1.maintain(store);break;

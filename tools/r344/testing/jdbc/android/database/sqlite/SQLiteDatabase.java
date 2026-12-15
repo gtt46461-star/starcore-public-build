@@ -43,6 +43,21 @@ public final class SQLiteDatabase implements Closeable {
     public static SQLiteDatabase openOrCreateDatabase(File path,CursorFactory f){return new SQLiteDatabase(path.getAbsolutePath());}
     public static SQLiteDatabase openOrCreateDatabase(String path,CursorFactory f){return new SQLiteDatabase(path);}
     public boolean inTransaction(){return tx;}
+    public long insertOrThrow(String table,String nullable,android.content.ContentValues values){
+        if(nullable!=null||!table.matches("[a-zA-Z_][a-zA-Z0-9_]*")||values.valueSet().isEmpty())
+            throw new IllegalArgumentException("host adapter only supports explicit column names");
+        List<String> keys=new ArrayList<>();List<Object> args=new ArrayList<>();
+        for(var entry:values.valueSet()){
+            if(!entry.getKey().matches("[a-zA-Z_][a-zA-Z0-9_]*"))throw new IllegalArgumentException();
+            keys.add(entry.getKey());args.add(entry.getValue());
+        }
+        execSQL("INSERT INTO "+table+"("+String.join(",",keys)+") VALUES("+
+                String.join(",",Collections.nCopies(keys.size(),"?"))+")",args.toArray());
+        try(Cursor c=rawQuery("SELECT last_insert_rowid()",null)){
+            if(!c.moveToFirst())throw new IllegalStateException("no SQLite insert result");
+            return c.getLong(0);
+        }
+    }
     public boolean isReadOnly(){try{return db.isReadOnly();}catch(SQLException e){throw failure(e);}}
     public boolean isOpen(){try{return !db.isClosed();}catch(SQLException e){throw failure(e);}}
     public String getPath(){return path;}

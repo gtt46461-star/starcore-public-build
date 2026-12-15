@@ -5118,12 +5118,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1a3fa29e3ba2f5a77c660c58ce0f932987a6c8c60e0322fb332a4b866f5ebf50",
+      "after_sha256": "47deee1ba5324a242c5ae6fc5b80a35943c6cc76052a4a0303ed890b99c6af14",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvidenceLoopSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8322,11 +8322,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ea074de5e02702c9a5092a195f9e7f600147bfb357558a0ccd9dc6c24d1f27bf",
+      "after_sha256": "e9793e7af3af250eefce4b2368ef5ed1613e486c0af35329411c59ba2ce1e809",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W08 Bind R16 allocations to actual task executions and original training windows under an owned writer",
+      "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
       "reviewer": "Codex REV24"
     },
     {
@@ -8763,11 +8763,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "842363aab3da5609c2b7baf07eecfced07c883fb397749d9e746d5ca724c3101",
+      "after_sha256": "93f7bff514edef95c841a2a679457494cf6472ec88ad0cce376341eb86b60a17",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyRuntimeSU1.java",
-      "rationale": "REV24 W04 Fence per-candidate replays, restore missing derived events and reopen rolling and SU1 receipts",
+      "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
       "reviewer": "Codex REV24"
     },
     {
@@ -8849,6 +8849,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyOutcomeR24.java",
       "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1d9f94a309cddd90c772f76fef1fc268f4ea146a19e7949dee115cc63bff90e9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1EvidenceQueueR24.java",
+      "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
       "reviewer": "Codex REV24"
     },
     {
@@ -9464,7 +9473,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "43ecd7ff4896467506c67b2c44d6d16ca4318dc9a552d269fcb60602eef45dc2",
+  "current_controlled_roles_sha256": "062626bc185bb63bb951c56583723e0dd7d3ad6d3ce00800d2aadf82f1ca46f5",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14488,11 +14497,17 @@
       "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1EvidenceQueueR24.java",
+      "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "11585809c1b055a8e54ec6a19341ad251b756612282bc1e2eb8265aadee992d7",
+  "reviewed_input_provenance_sha256": "de5f8049f00cccdab508ec1e7fd35e0f237ffe01888c43caf86b9b54da88503b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
