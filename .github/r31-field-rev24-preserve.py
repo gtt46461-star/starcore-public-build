@@ -6,8 +6,8 @@ from pathlib import Path
 from functools import partial
 
 BASE='3d1743718be7905fd700856f6a336e26afe9f7c9'
-SOURCE='cf422c67f8a708677c8ab72fb661edc608b02a2d'
-APK='a69a7e372faab2b117fd973ac484d525624798e6e4cc47bf967f5198b26ed99c'
+SOURCE='19797c38409c7f842b7da6de2b0e5613d9fa663d'
+APK='83b0431e590b2346782315a7811bc04dbef9eaa8ed4534e623bf846d904a80f9'
 OLD='e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -313,7 +313,7 @@ def campaign():
     end=rows.capture(adb,ui.DEVICE,ROOT/'last',PACKAGE,DB)
     require(first==check_rows(end,expected,'end'),'END_RETENTION')
     save('end',rows.verify(before,end))
-    for name in ["strategyv2.CapabilityMeterR24AndroidTest#upgradeUsesNewBuildScopeAndRetainsCumulativeDates","strategyv2.CapabilityMeterR24AndroidTest#noAutoCommitOrGuessedHistoryOrBorrowedCapability","strategyv2.CapabilityMeterR24AndroidTest#allRegisteredObjectsRetainSeparateUnitsInOneReportSnapshot","strategyv2.CapabilityMeterR24AndroidTest#businessRowsAreFencedAndReadInTheirOwnLanes","strategyv2.CapabilityMeterR24AndroidTest#committeeCreditsEachFamilyOnceAndRejectsControls","strategyv2.CapabilityMeterR24AndroidTest#matrixProductionAndActualBirthRemainSeparateOnReplayAndTamper","strategyv2.CapabilityMeterR24AndroidTest#atomNetworkNeedsMatchingArtifactAndStrictDeadline"]:
+    for name in ["strategyv2.CapabilityMeterR24AndroidTest#upgradeUsesNewBuildScopeAndRetainsCumulativeDates","strategyv2.CapabilityMeterR24AndroidTest#noAutoCommitOrGuessedHistoryOrBorrowedCapability","strategyv2.CapabilityMeterR24AndroidTest#allRegisteredObjectsRetainSeparateUnitsInOneReportSnapshot","strategyv2.CapabilityMeterR24AndroidTest#businessRowsAreFencedAndReadInTheirOwnLanes","strategyv2.CapabilityMeterR24AndroidTest#committeeCreditsEachFamilyOnceAndRejectsControls","strategyv2.CapabilityMeterR24AndroidTest#matrixProductionAndActualBirthRemainSeparateOnReplayAndTamper","strategyv2.CapabilityMeterR24AndroidTest#atomNetworkNeedsMatchingArtifactAndStrictDeadline","ReportSourceBoundR24AndroidTest#inputAndSealedOutputHaveSeparateLimitsAndDoNotReplaceEachOther"]:
         command=instrument_command(ui.DEVICE,name,'R344-observation-'+uuid.uuid4().hex,real=True)
         raw=subprocess.check_output(command,timeout=180)
         (BOOK/(name.replace('#','-')+'.log')).write_bytes(raw)
