@@ -8430,11 +8430,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "07c1f3d84eea97d464799ee01032cfce738e4b32e090dbc67421030dde48f14a",
+      "after_sha256": "15d7b14ad3edd1eccfa5de3fafd9700def649ffcda534bce87cb0260f8106609",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
+      "rationale": "REV24 W09 Capture one consistent admission for an immutable staging group and reread final source at publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -8966,6 +8966,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su2OriginalR24.java",
       "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "dc2b3f9201c5fd8675143fee9c40dc14e56def761f5970ab7b009f83819106df",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubmissionSourceR24.java",
+      "rationale": "REV24 W09 Capture one consistent admission for an immutable staging group and reread final source at publication",
       "reviewer": "Codex REV24"
     },
     {
@@ -9563,7 +9572,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "275c6a5fb0d2f554a9725e6ef5ec3ed20415b9222e267db80c6a9263c33d049a",
+  "current_controlled_roles_sha256": "90e6c35aecff0a33edccd14d08eec802c2a2216cc2306c5111cdfd7bead6569d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14647,11 +14656,17 @@
       "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubmissionSourceR24.java",
+      "rationale": "REV24 W09 Capture one consistent admission for an immutable staging group and reread final source at publication",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f34a3e69f487036c82d4f7f74233ef41bbf08d72fe0f970559c4304827ff9880",
+  "reviewed_input_provenance_sha256": "ac6c0b6efae50928c588649b22c6ee81d7c6ce9d878465e3dcb254f9e6bef79b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

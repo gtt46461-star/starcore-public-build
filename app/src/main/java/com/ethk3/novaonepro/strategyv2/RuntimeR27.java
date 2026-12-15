@@ -219,12 +219,24 @@ public final class RuntimeR27 implements AutoCloseable {
     private static void submit(ResearchPoolR27.Worker w,String op,ResearchWriteQueueR27.Batch b,
                                boolean freezeWrite,String ownerInputSnapshot,
                                DatabaseCoordinator.ReplayDatasetPhaseR344 phase)throws InterruptedException {
+        submit(w,op,b,freezeWrite,ownerInputSnapshot,phase,null,-1);
+    }
+
+    private static void submit(ResearchPoolR27.Worker w,String op,ResearchWriteQueueR27.Batch b,
+                               boolean freezeWrite,String ownerInputSnapshot,
+                               DatabaseCoordinator.ReplayDatasetPhaseR344 phase,SubmissionSourceR24 source,int page)throws InterruptedException {
         RuntimeCoordinatorR26.Claim claim=RuntimeCoordinatorR26.currentClaimR30();
         if(claim==null)throw new IllegalStateException("R31_DEPENDENCY_TASK_CLAIM_REQUIRED");
+        if(source!=null){
+            if(phase!=null||freezeWrite)throw new IllegalArgumentException("R24_EVOLUTION_SOURCE_SCOPE");
+            source.require(claim,op,ownerInputSnapshot,page);
+        }else if(op.startsWith("EVOLUTION_STAGING_")||op.startsWith("EVOLUTION_STEP_")){
+            throw new IllegalStateException("R24_EVOLUTION_ADMISSION_REQUIRED");
+        }
         final long sequence=claim.nextCommitChunkR31();
-        String latest=latestIssue(w.ro);
+        String latest=source==null?latestIssue(w.ro):source.latest;
         Map<String,Object> input=new LinkedHashMap<>();input.put("task",claim.task);input.put("committedWorkCursor",claim.cursor);
-        input.put("sourceRevision",SchemaR27.liveSourceRevision(w.ro));input.put("latestVisibleIssue",latest);
+        input.put("sourceRevision",source==null?SchemaR27.liveSourceRevision(w.ro):source.revision);input.put("latestVisibleIssue",latest);
         input.put("ownerInputSnapshot",ownerInputSnapshot);
         // Input scope is explicit: owner snapshots bind the actual frozen dataset/checkpoint when supplied.
         input.put("scope",ownerInputSnapshot==null?"TASK_CHECKPOINT_AND_SOURCE_ADMISSION_SNAPSHOT":"OWNER_IMMUTABLE_INPUT_SNAPSHOT");
@@ -650,14 +662,16 @@ public final class RuntimeR27 implements AutoCloseable {
                 b.guardBefore(db -> { for (Object[] p : promos) { PolicySpecR27 s = (PolicySpecR27) p[0]; StoreR27.insertShadow(db, s, (Double) p[1], (String) p[3], semanticAbi(s), s.policyHash(), s.policyHash()); } return 0; });
             }
             try(EvolutionPublicationStoreR31.Prepared publication=prepareEvolutionPublicationR344(w.ro,sink,RuntimeCoordinatorR26.currentClaimR30(),BuildConfig.SOURCE_COMMIT_R26,expectedEvolutionCursor)){
+                SubmissionSourceR24 group=SubmissionSourceR24.forGroup(w.ro,RuntimeCoordinatorR26.currentClaimR30(),publication,stepBefore);
                 int publicationSlice=0;
                 for(ResearchWriteQueueR27.Batch stage:publication.stagingBatches()){
-                    submit(w,"EVOLUTION_STAGING_"+stepBefore+"_"+publicationSlice,stage,false,publication.id+"|slice="+publicationSlice);
+                    submit(w,"EVOLUTION_STAGING_"+stepBefore+"_"+publicationSlice,stage,false,publication.id+"|slice="+publicationSlice,null,group,publicationSlice);
                     publicationSlice++;
                     CooperativeContinuationR26.poll();
                 }
                 publication.verifyPrepared(w.ro); // Hash/codec verification stays outside the writer.
-                submit(w,"EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[stepBefore],publication.publicationBatch(),false,publication.id);
+                submit(w,"EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[stepBefore],publication.publicationBatch(),false,publication.id,
+                        null,group.publication(w.ro,RuntimeCoordinatorR26.currentClaimR30()),-1);
             }catch(RuntimeException stale){boolean benign=false;for(Throwable cause=stale;cause!=null&&cause.getCause()!=cause;cause=cause.getCause())if(cause instanceof ResearchStoreR30R1.StaleResearch)benign=true;if(benign)return ResearchPoolR27.Outcome.idle("NO_NEW_EVENT:RESEARCH_SOURCE_RETRY",(long)committed.generation*10+committed.step,-1);throw stale;}
             EvolutionPublicationStoreR31.CursorState consumed=EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP);
             if(!consumed.exists||!consumed.dataset.equals(selectedData.datasetHash)
