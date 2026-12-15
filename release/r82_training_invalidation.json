@@ -438,11 +438,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "daaad91f0637a850918e85dc6838c4c64cabbc5f3ae72d9822cfa7a86e1d1852",
+      "after_sha256": "36eb02fa584b4b064e022d97f6f5de948febb9a3ea1beefb86610b0a900f183d",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W01 Isolate growth trigger installation from live fetch connections and verify the transactional meter receipt",
+      "rationale": "REV24 W01 Fence SU2 storage migration and protected seed on a short lived schema pool sharing the original writer",
       "reviewer": "Codex REV24"
     },
     {
@@ -6036,12 +6036,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "813caeec6b4c989eda7857da906c97e2500e46b745e8f79db463d4f335d39dab",
+      "after_sha256": "16f48d64db3e1553b2f2fcba12db4b129b2367d04153a9a7d1adf7f38cf2dbb8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "R344-018/020 move the original runtime-base startup migration to the existing dedicated handle without changing schema, proof, or journal ownership. R344-031 record the exact outer source owner fence and before/after admitted budget.",
-      "reviewer": "STARCORE B06 REV4"
+      "rationale": "REV24 W01 Fence SU2 storage migration and protected seed on a short lived schema pool sharing the original writer",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10499,7 +10499,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7fe0577e9b1d72468b0b69f944f92cb3df3296bdfceb7030c8ae92be6f043078",
+  "reviewed_input_provenance_sha256": "9e6cb7377b57a2cd880a303fc394d777e970ac43e8e84c47c484df0b23347b76",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
