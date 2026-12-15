@@ -337,7 +337,7 @@ public final class ReportAttachmentClosureCP12 {
             throw new IOException("REPORT_STARTUP_FIXED_MEMBER_COUNT");
         startup.put("attached",attachedStartupBodies).put("verifiedAndAttached",attachedStartupBodies)
                 .put("closedSegmentsAttached",attachedStartupSegments);
-        File sourceManifest=new File(job,"source-manifest.json");ReportJobJournalCP12.writeAtomic(sourceManifest,source.toString());
+        File sourceManifest=new File(job,ReportCoverageR24.SOURCE);ReportJobJournalCP12.writeSourceAtomic(sourceManifest,source.toString());
         ReportMemberPlanCP12.append(members,ReportCoverageR24.ORIGINAL,sourceManifest.getName(),ReportArchiveCP4.hash(sourceManifest,control),sourceManifest.length());
         ReportMemberPlanCP12.append(members,"attachments.jsonl",manifest.getName(),ReportArchiveCP4.hash(manifest,control),manifest.length());
         JSONObject complete=new JSONObject();complete.put("format","CP12_FIXED_INPUT_CLOSURE_V1");complete.put("snapshotSha256",snapshotHash);complete.put("attachmentsSha256",ReportArchiveCP4.hash(manifest,control));complete.put("sourceSha256",ReportArchiveCP4.hash(sourceManifest,control));if(source.has("snapshotPinR344"))complete.put("snapshotPinSha256",source.getJSONObject("snapshotPinR344").getString("sha256"));complete.put("observationSha256",ReportArchiveCP4.hash(observation,control));

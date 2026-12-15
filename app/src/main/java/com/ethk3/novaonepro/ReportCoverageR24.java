@@ -13,6 +13,21 @@ final class ReportCoverageR24 {
     static final String SOURCE="source-manifest.json";
     static final String ORIGINAL="source-input-r24.json";
     static final String SEALED="source-result-r24.json";
+    // The two fixed source documents carry the retention counters for every
+    // owner plus the pinned writer evidence. They are not 64 KiB job journals.
+    // Leave room for the measured 96-check closure without modifying the input.
+    static final int INPUT_BYTES=192*1024;
+    static final int RESULT_BYTES=INPUT_BYTES+4096;
+    static int limit(File file)throws IOException{
+        switch(file.getName()){
+            case SOURCE:return INPUT_BYTES;
+            case SEALED:return RESULT_BYTES;
+            default:throw new IOException("REPORT_SOURCE_MEMBER");
+        }
+    }
+    static String readSource(File file)throws IOException{
+        return ReportJobJournalCP12.readAtomic(file,limit(file));
+    }
     private final Set<String> remaining=new HashSet<>();
     private final int total;
     private int executed,readErrors,cancelled;
@@ -59,9 +74,9 @@ final class ReportCoverageR24 {
         JSONObject closure=new JSONObject(ReportJobJournalCP12.readAtomic(new File(directory,"inputs-complete.json"),4096));
         if (!hash.equals(closure.getString("sourceSha256"))||!snapshot.equals(closure.getString("snapshotSha256")))
             throw new IOException("REPORT_COVERAGE_SOURCE_CHANGED");
-        JSONObject original=new JSONObject(ReportJobJournalCP12.readAtomic(input,65536));
+        JSONObject original=new JSONObject(readSource(input));
         File report=ReportArchiveVerifierCP12.inside(directory,SEALED);
-        ReportJobJournalCP12.writeAtomic(report,seal(original,job,snapshot,hash).toString());
+        ReportJobJournalCP12.writeSourceAtomic(report,seal(original,job,snapshot,hash).toString());
         ReportMemberPlanCP12.append(members,SOURCE,SEALED,ReportArchiveCP4.hash(report,control),report.length());
     }
 

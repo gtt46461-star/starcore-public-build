@@ -554,7 +554,15 @@ public final class ReportJobJournalCP12 implements Closeable {
             while((n=in.read(b))!=-1){if(n>maximum-out.size())throw new IOException("REPORT_JSON_BOUND");out.write(b,0,n);}return new String(out.toByteArray(),StandardCharsets.UTF_8);}
     }
     public static void writeAtomic(File file,String json)throws IOException {
-        byte[] bytes=json.getBytes(StandardCharsets.UTF_8);if(bytes.length>MAX_JSON)throw new IOException("REPORT_JSON_BOUND");File parent=file.getParentFile();if(!parent.isDirectory()&&!parent.mkdirs())throw new IOException("REPORT_JSON_PARENT");
+        writeBoundedAtomic(file,json,MAX_JSON);
+    }
+    static void writeSourceAtomic(File file,String json)throws IOException {
+        writeBoundedAtomic(file,json,ReportCoverageR24.limit(file));
+        if(!json.equals(ReportCoverageR24.readSource(file)))throw new IOException("REPORT_SOURCE_READBACK");
+    }
+    private static void writeBoundedAtomic(File file,String json,int maximum)throws IOException {
+        if(json.length()>maximum)throw new IOException("REPORT_JSON_BOUND");
+        byte[] bytes=json.getBytes(StandardCharsets.UTF_8);if(bytes.length>maximum)throw new IOException("REPORT_JSON_BOUND");File parent=file.getParentFile();if(!parent.isDirectory()&&!parent.mkdirs())throw new IOException("REPORT_JSON_PARENT");
         if(!file.getCanonicalFile().equals(file.getAbsoluteFile()))throw new IOException("REPORT_JSON_PATH");
         try(ReportIoR31.AtomicPermit permit=ReportIoR31.beforeAtomic(file,bytes.length)){
             AtomicFile atomic=new AtomicFile(file);FileOutputStream out=null;

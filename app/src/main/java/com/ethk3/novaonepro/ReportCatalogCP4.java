@@ -187,7 +187,7 @@ public final class ReportCatalogCP4 {
             out.write("证据归档完整="+result.evidenceCatalogComplete+"；检查执行完整="+result.checksComplete+"；全部检查通过="+result.allChecksPassed+"\n");
             out.write("以上三项含义不同。报告能完整导出，不代表功能全部完成，也不代表高胜率已获验证。\n");
             out.write("结构对象="+result.objects+"；数据表="+result.tables+"；数据行="+result.rows+"；检测项="+result.checks+"；未执行="+result.unevaluated+"；查询错误="+result.queryErrors+"\n");
-            JSONObject source=new JSONObject(ReportJobJournalCP12.readAtomic(new File(job,"source-manifest.json"),65536));
+            JSONObject source=new JSONObject(ReportCoverageR24.readSource(new File(job,ReportCoverageR24.SOURCE)));
             JSONObject checkpointAudit=source.optJSONObject("r26CheckpointAuditR32");if(checkpointAudit!=null)out.write("原始检查点附件状态="+checkpointAudit.optString("state")+"；源证据闭包已核验="+checkpointAudit.optBoolean("sourceClosureVerified")+"；缺失="+checkpointAudit.optLong("missingObjects")+"；损坏="+checkpointAudit.optLong("corruptObjects")+"；无法读取="+checkpointAudit.optLong("unreadableObjects")+"；未核验="+checkpointAudit.optLong("byteVerificationNotRun")+"；逐项详情="+CheckpointReportAuditR32.MEMBER+"。这些缺口不等于健康或已修复。\n");
             boolean raw=source.optBoolean("rawEvidenceIncluded",false);
             out.write(raw?"完整原始证据：snapshot.db包含一致快照的全部表、全部行；关联训练输入、模型、保留归档、安装包和源码调用索引按清单收齐并校验。压缩无损，不裁剪数据。\n":"完整诊断：全部检测基于同一完整快照；包含全表结构与计数、完整研究元数据、运行证据、文件状态、源码调用索引及当前升级清单。原始数据库页与训练二进制留在原位置，另存备份不影响这些检查。逐项取证范围见DIAGNOSTIC_SCOPE.json；未运行、缺失与检查失败不代表通过。\n");
