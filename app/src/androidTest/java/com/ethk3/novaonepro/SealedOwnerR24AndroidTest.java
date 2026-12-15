@@ -165,13 +165,22 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         var route=RealConsentR24.Route.SU1;
         assertFalse(RealConsentR24.read(db).enabled(route));
         assertNotNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),true));
-        OriginalDecisionFixtureR24.confirm(store,route,cert);
-        assertTrue(RealConsentR24.read(db).enabled(route));
+        // The accelerated training calendar has ended. Start the real-minute
+        // control BEFORE review so that the grant and both actual openings
+        // refer to a single grid. No training clock can authorize an action.
         var base=TargetIssueResolver.next(store.getLatestDraw().issue).targetIssue;
         String target=TargetIssueResolver.next(base).targetIssue;
         var d=OriginalGateR24AndroidTest.outcome(base,System.currentTimeMillis());
         assertEquals(1,store.saveDraws(Collections.singletonList(d)));
         long cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(d);
+        assertFalse(RealConsentR24.read(db).enabled(route));
+        OriginalDecisionFixtureR24.confirm(store,route,cert);
+        assertTrue(RealConsentR24.read(db).enabled(route));
+        var schedule=ExposureReportR24.schedule(db,System.currentTimeMillis(),null);
+        long ordinal=TargetIssueResolver.sequenceOrdinalSU1(target);
+        assertEquals(ordinal,schedule.first);
+        assertEquals(cert,schedule.active(ordinal).certificate);
+        assertEquals(d.openTime+DeploymentR24.MINUTE,cutoff);
         var result=R342QualificationTestCases.runOriginalAnalysis(store,new Field173NativeEvidence.Checks(),
                 base,target,cutoff,"SYNTHETIC_SEALED_R24");
         long observed=System.currentTimeMillis();
@@ -183,6 +192,7 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
                 new DecisionGateEngine().decideV51B12(store,result.runtime.contract).rejectCode);
         R342QualificationTestCases.waitForOpeningR24(cutoff);
         var actual=OriginalGateR24AndroidTest.outcome(target,cutoff);
+        assertEquals(DeploymentR24.MINUTE,actual.openTime-d.openTime);
         OriginalGateR24AndroidTest.settle(store,target,actual,route);
         TransferJourneyR24.reach(store,result,observed,actual,route);
         OriginalDecisionFixtureR24.off(store);
