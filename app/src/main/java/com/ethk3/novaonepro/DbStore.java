@@ -2594,8 +2594,16 @@ public final class DbStore {
     }
 
     private void drainBetweenHistoryPagesR24() {
-        if (com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24() && idleHistoryOwnerR24())
-            com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(this);
+        if (!com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.historyDrainDueR24()
+                || android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+                || Thread.currentThread().isInterrupted() || !idleHistoryOwnerR24()) return;
+        // This first control turn can finish a schema prerequisite. Only the
+        // following calls can count committed, independently read-back events.
+        com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainControlSliceR32(this);
+        HistoryAdmissionR24.makeRoom(this::idleHistoryOwnerR24,
+                com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31::deferResearch,
+                () -> com.ethk3.novaonepro.strategyv2.WriterHoldFaultsR31.drainHistorySliceR24(this),
+                android.os.SystemClock::elapsedRealtime);
     }
 
     boolean recoverHistoryAdmissionR24() {

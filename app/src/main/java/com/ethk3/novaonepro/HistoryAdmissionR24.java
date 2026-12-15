@@ -11,6 +11,25 @@ final class HistoryAdmissionR24 {
         boolean drain();
     }
 
+    /**
+     * Only an idle background producer may take this pre-admission turn. Each slice
+     * is a separate call through the existing Health writer. The caller grants no
+     * page admission. The coordinator will check the actual queue again.
+     */
+    static void makeRoom(java.util.function.BooleanSupplier idle,
+                         java.util.function.BooleanSupplier blocked,
+                         java.util.function.IntSupplier drain,
+                         java.util.function.LongSupplier monotonicMillis) {
+        long start = monotonicMillis.getAsLong();
+        // At most eight independently fenced, up-to-four-row slices. No sleeps,
+        // no retry on an ambiguous outcome, no lock across the intervening checks.
+        for (int slice = 0; slice < 8; ++slice) {
+            if (Thread.currentThread().isInterrupted() || !blocked.getAsBoolean() || !idle.getAsBoolean()) return;
+            long elapsed = monotonicMillis.getAsLong() - start;
+            if (elapsed < 0 || elapsed >= 800L || drain.getAsInt() <= 0) return;
+        }
+    }
+
     static Integer submit(String operation, DatabaseCoordinator.WriteCallable<Integer> page,
                           Writer writer, Recovery recovery) {
         if (!"R914_DRAW_HISTORY_BATCH".equals(operation)) return writer.enter(operation, page);

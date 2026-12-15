@@ -645,11 +645,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec52b94fb49bbb76839ed2902a22c6a5bf1d4099eab01210d08432c19d8c182d",
+      "after_sha256": "5d77989a8ca0a06e8e05e89f0e65296a349247c786422932283ebd6c81c142ba",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
+      "rationale": "REV24 W10 Bounded idle control slices for durable Health backlog before historical page admission. Preserve single rollback retry, original cutoffs, pre-draw suffix isolation, independent receipt readback and per-unlock writer budget",
       "reviewer": "Codex REV24"
     },
     {
@@ -1149,11 +1149,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c77b704bf31a922d4d16903a2fc8873fb49557f922cdb5d97cc2131e92d477f",
+      "after_sha256": "3311507de6c373256738ec54e51571c44f3e532cb83dcaa1ff45da9c60e806ad",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/HistoryAdmissionR24.java",
-      "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
+      "rationale": "REV24 W10 Bounded idle control slices for durable Health backlog before historical page admission. Preserve single rollback retry, original cutoffs, pre-draw suffix isolation, independent receipt readback and per-unlock writer budget",
       "reviewer": "Codex REV24"
     },
     {
@@ -15668,7 +15668,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "326eded05c7719e453b8189198dee5b8ed9f401f0b96fa4efdf0962ea8cc0659",
+  "reviewed_input_provenance_sha256": "da87e53322aef5af7c305317b515faa0fdd11d9b748334a0d839ef4ed09f4b99",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

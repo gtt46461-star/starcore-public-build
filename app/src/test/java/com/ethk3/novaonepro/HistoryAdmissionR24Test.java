@@ -92,4 +92,47 @@ public final class HistoryAdmissionR24Test {
         assertArrayEquals(new int[]{1,1,1},effects);assertEquals(24,inserted);
         assertEquals(4,attempt.get());assertEquals(1,drain.get());
     }
+
+    @Test public void idleDebtControlCannotHoldTheOwnerOrAssumeProgress() {
+        AtomicInteger slices = new AtomicInteger();
+        HistoryAdmissionR24.makeRoom(() -> true, () -> true, () -> {slices.incrementAndGet(); return 4;}, () -> 100L);
+        assertEquals(8, slices.get());
+        slices.set(0);
+        HistoryAdmissionR24.makeRoom(() -> true, () -> slices.get() < 6,
+                () -> {slices.incrementAndGet(); return 4;}, () -> 100L);
+        assertEquals(6, slices.get());
+        slices.set(0);
+        HistoryAdmissionR24.makeRoom(() -> slices.get() == 0, () -> true,
+                () -> {slices.incrementAndGet(); return 4;}, () -> 100L);
+        assertEquals(1, slices.get());
+        for (int refused : new int[]{0, -1}) {
+            slices.set(0);
+            HistoryAdmissionR24.makeRoom(() -> true, () -> true,
+                    () -> {slices.incrementAndGet(); return refused;}, () -> 100L);
+            assertEquals(1, slices.get());
+        }
+        HistoryAdmissionR24.makeRoom(() -> false, () -> true, () -> {throw new AssertionError();}, () -> 0L);
+        HistoryAdmissionR24.makeRoom(() -> true, () -> false, () -> {throw new AssertionError();}, () -> 0L);
+    }
+
+    @Test public void clockOrInterruptionStopsBeforeTheNextDrain() {
+        for (int tick : new int[]{-1, 800, 801}) {
+            AtomicInteger clock = new AtomicInteger(50);
+            HistoryAdmissionR24.makeRoom(() -> true, () -> true,
+                    () -> {throw new AssertionError();}, () -> clock.getAndAdd(tick));
+        }
+        AtomicInteger slices = new AtomicInteger();
+        HistoryAdmissionR24.makeRoom(() -> true, () -> true,
+                () -> {slices.incrementAndGet(); return 4;}, () -> 200L * slices.get());
+        assertEquals(4, slices.get());
+        try {
+            slices.set(0);
+            HistoryAdmissionR24.makeRoom(() -> true, () -> true,
+                    () -> {slices.incrementAndGet(); Thread.currentThread().interrupt(); return 4;}, () -> 50L);
+            assertTrue(Thread.currentThread().isInterrupted());
+            assertEquals(1, slices.get());
+        } finally {
+            Thread.interrupted();
+        }
+    }
 }
