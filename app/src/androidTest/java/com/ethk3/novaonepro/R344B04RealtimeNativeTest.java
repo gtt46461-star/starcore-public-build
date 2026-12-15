@@ -524,7 +524,28 @@ public final class R344B04RealtimeNativeTest {
                 checks.equal("0",late,"The replayed then skipped draw did not manufacture a late predraw");
                 checks.equal("1",scalar(db,"SELECT count(*) FROM "+TASKS+" WHERE target_issue=?",jumped),
                         "Source recovery retained a single subsequent settlement duty");
-                org.json.JSONObject finalCadence=new org.json.JSONObject(heartbeat.fetchCadenceJsonR31());
+                // A committed draw can be visible before the asynchronous round publication.
+                // Wait for the same owner and input, never for a threshold or a particular result.
+                org.json.JSONObject finalCadence,jumpReceipt;
+                String jumpedHash=DrawHashR36.sha256V2(received);
+                do {
+                    finalCadence=new org.json.JSONObject(heartbeat.fetchCadenceJsonR31());
+                    jumpReceipt=matchingReadbackR24(finalCadence,secondCommit,jumped,jumpedHash);
+                    long left=waitForJump-SystemClock.elapsedRealtime();
+                    if(jumpReceipt!=null||left<=0)break;
+                    SystemClock.sleep(Math.min(100L,left));
+                } while(true);
+                org.json.JSONObject diagnosticCounts=new org.json.JSONObject();
+                diagnosticCounts.put("jumped",jumped);
+                diagnosticCounts.put("ownerGeneration",secondCommit.getLong("generation"));
+                diagnosticCounts.put("readback",jumpReceipt==null?org.json.JSONObject.NULL:jumpReceipt);
+                diagnosticCounts.put("counts",finalCadence.optJSONObject("durableRoundCountsR344"));
+                diagnosticCounts.put("recoveries",finalCadence.optJSONArray("recentRecoveryClocksR24"));
+                android.os.Bundle receiptStatus=new android.os.Bundle();
+                receiptStatus.putString("r24DurableReadback",diagnosticCounts.toString());
+                instrument.sendStatus(2,receiptStatus);
+                checks.require(jumpReceipt!=null,"The same process and service generation published the exact subsequent draw readback");
+                checks.record("jumpReceipt",jumpReceipt);
                 org.json.JSONObject counts=finalCadence.getJSONObject("durableRoundCountsR344");
                 checks.equal(counts.getLong("observed"),counts.getLong("newCommits")+counts.getLong("durableReplays")
                         +counts.getLong("recoveredUnknownCommits")+counts.getLong("withoutDurableReadback"),
@@ -655,6 +676,25 @@ public final class R344B04RealtimeNativeTest {
         android.os.Handler projection=(android.os.Handler)handler.get(owner);
         if(projection==null)throw new AssertionError("The normal service projection worker is absent");
         return projection;
+    }
+
+    private static org.json.JSONObject matchingReadbackR24(org.json.JSONObject cadence,org.json.JSONObject owner,
+            String issue,String hash) throws org.json.JSONException {
+        for(String key:new String[]{"recentRoundClocks","recentRecoveryClocksR24"}){
+            org.json.JSONArray rows=cadence.optJSONArray(key);
+            if(rows==null)continue;
+            for(int i=0;i<rows.length();i++){
+                org.json.JSONObject row=rows.getJSONObject(i);
+                if(!issue.equals(row.optString("issue"))||!hash.equals(row.optString("drawHash")))continue;
+                if(row.getLong("generation")!=owner.getLong("generation")
+                        ||!row.getString("process").equals(owner.getString("process"))
+                        ||!row.getString("boot").equals(owner.getString("boot"))
+                        ||!row.getString("sourceCommit").equals(owner.getString("sourceCommit")))continue;
+                long read=row.optLong("readbackMono",0);
+                if(read>0 && row.optLong("finishedMono",0)>=read)return row;
+            }
+        }
+        return null;
     }
 
     private static org.json.JSONObject findTimelineR344(org.json.JSONArray records,String issue,String field,String value)

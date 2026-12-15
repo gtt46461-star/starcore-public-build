@@ -1,6 +1,6 @@
 package com.ethk3.novaonepro.strategyv2;
 
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -16,7 +16,8 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class FetchBackoffR30 {
     public static final long HEALTHY_MS = 1000L, RELAXED_MS = 3000L, MAX_BACKOFF_MS = 15000L, RELAX_WINDOW_MS = 20000L, REQUEST_TIMEOUT_MS = 4000L;
-    private final AtomicBoolean inFlight = new AtomicBoolean(false);
+    private final Object poll=new Object();
+    private final AtomicReference<Object> owner=new AtomicReference<>();
     private final AtomicInteger consecutiveFailures = new AtomicInteger(0);
     private final AtomicLong rejectedConcurrent = new AtomicLong(0);
     private final java.util.function.LongSupplier random; // 返回 [0, 1_000_000)
@@ -26,14 +27,33 @@ public final class FetchBackoffR30 {
 
     /** 单飞入口：返回 true 才能发请求；必须在 finally 中调用 {@link #end}。 */
     public boolean tryBegin() {
-        if (inFlight.compareAndSet(false, true)) return true;
+        return acquire(poll);
+    }
+
+    private boolean acquire(Object token) {
+        if (owner.compareAndSet(null,token)) return true;
         rejectedConcurrent.incrementAndGet();
         return false;
     }
 
     public void end(boolean success) {
+        if (owner.get()!=poll) return;
         if (success) consecutiveFailures.set(0); else consecutiveFailures.incrementAndGet();
-        inFlight.set(false);
+        owner.compareAndSet(poll,null);
+    }
+
+    /** No HTTP was sent. Preserve any earlier failure backoff. */
+    public void abandonUnsentPollR24() { owner.compareAndSet(poll,null); }
+
+    /** A history recovery uses the same request slot. A stale close cannot
+     * release a newer owner or affect the scheduled poll's failure budget. */
+    public final class RecoveryR24 implements AutoCloseable {
+        private RecoveryR24() {}
+        @Override public void close(){owner.compareAndSet(this,null);}
+    }
+    public RecoveryR24 tryRecoveryR24(){
+        RecoveryR24 attempt=new RecoveryR24();
+        return acquire(attempt)?attempt:null;
     }
 
     /**
@@ -54,5 +74,5 @@ public final class FetchBackoffR30 {
 
     public int consecutiveFailures() { return consecutiveFailures.get(); }
     public long rejectedConcurrent() { return rejectedConcurrent.get(); }
-    public boolean inFlight() { return inFlight.get(); }
+    public boolean inFlight() { return owner.get()!=null; }
 }

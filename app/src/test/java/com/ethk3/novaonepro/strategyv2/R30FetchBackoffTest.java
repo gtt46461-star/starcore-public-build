@@ -35,4 +35,49 @@ public class R30FetchBackoffTest {
         assertTrue(lo.nextDelayMs(false, 0) >= 3200 && lo.nextDelayMs(false, 0) <= 3201);
         assertTrue(hi.nextDelayMs(false, 0) >= 4799 && hi.nextDelayMs(false, 0) <= 4800);
     }
+
+    @Test public void abandonedAndRecoveryRequestsDoNotForgeHealthOrReleaseANewerRequest(){
+        var f=new FetchBackoffR30(()->500000L);
+        for(int i=0;i<3;i++){
+            assertTrue(f.tryBegin());
+            assertNull(f.tryRecoveryR24());
+            f.end(false);
+        }
+        assertTrue(f.tryBegin());
+        f.abandonUnsentPollR24();
+        var prior=f.tryRecoveryR24();
+        assertNotNull(prior);
+        assertFalse(f.tryBegin());
+        f.end(true);
+        f.abandonUnsentPollR24();
+        assertNull(f.tryRecoveryR24());
+        prior.close();
+        try(var next=f.tryRecoveryR24()){
+            assertNotNull(next);
+            prior.close();
+            assertFalse(f.tryBegin());
+            assertNull(f.tryRecoveryR24());
+        }
+        assertTrue(f.tryBegin());
+        prior.close();
+        assertTrue(f.inFlight());
+        assertEquals(4000,f.nextDelayMs(false,Long.MIN_VALUE));
+        f.end(true);
+        assertEquals(0,f.consecutiveFailures());
+        assertFalse(f.inFlight());
+    }
+
+    @Test public void aThrowingRecoveryLeavesTheSingleSlotUsable() {
+        var f=new FetchBackoffR30();
+        assertThrows(IllegalStateException.class,()->{
+            try(var recovery=f.tryRecoveryR24()){
+                assertNotNull(recovery);
+                throw new IllegalStateException("offline");
+            }
+        });
+        assertTrue(f.tryBegin());
+        assertNull(f.tryRecoveryR24());
+        f.end(true);
+        assertEquals(1,f.rejectedConcurrent());
+    }
 }

@@ -40,4 +40,42 @@ public class ColdStartTurnR24Test {
         }
         assertEquals(4, yielding);
     }
+
+    @Test public void ordinaryReplayRequiresTheSameUnexpiredTargetAndSession() {
+        String issue="202612010845";
+        var anchor=CountdownProjectionR971.Anchor.received(issue,4,"boot",1010000,50000,40000);
+        assertTrue(CountdownClock.beforeTargetR24(anchor,issue,4,"boot",40000));
+        assertTrue(CountdownClock.beforeTargetR24(anchor,issue,4,"boot",49999));
+        for(long at:new long[]{39999,50000,50001,230000})
+            assertFalse(CountdownClock.beforeTargetR24(anchor,issue,4,"boot",at));
+        assertFalse(CountdownClock.beforeTargetR24(null,issue,4,"boot",42000));
+        assertFalse(CountdownClock.beforeTargetR24(anchor,"202612010846",4,"boot",42000));
+        assertFalse(CountdownClock.beforeTargetR24(anchor,issue,5,"boot",42000));
+        assertFalse(CountdownClock.beforeTargetR24(anchor,issue,4,"restart",42000));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test public void recoveryEvidenceNeverFeedsScheduledCountsOrAliasesAMutableMap(){
+        var cadence=new AutoFetchService.PollCadenceR31();
+        java.util.Map<String,Object> sample=new java.util.LinkedHashMap<>();
+        sample.put("writeOutcome","NEW_COMMIT");
+        sample.put("source","HISTORY_FRESH");
+        for(int i=0;i<18;i++)cadence.retainRecoveryR24(sample,"target"+i,"SAVED",100L+i);
+        sample.clear();
+        var snapshot=cadence.snapshot();
+        var saved=(java.util.List<java.util.Map<String,Object>>)snapshot.get("recentRecoveryClocksR24");
+        assertEquals(16,saved.size());
+        assertEquals(102L,saved.get(0).get("finishedMono"));
+        assertEquals("target2",saved.get(0).get("target"));
+        assertEquals("NEW_COMMIT",saved.get(15).get("writeOutcome"));
+        assertThrows(UnsupportedOperationException.class,()->saved.get(0).put("source","LATEST"));
+        for(Object count:((java.util.Map<?,?>)snapshot.get("durableRoundCountsR344")).values())
+            assertEquals(0L,count);
+        sample.put("writeOutcome","DURABLE_REPLAY");
+        cadence.retainRound(sample,"target17","DRAW_INGEST_RETURNED",118L);
+        var counts=(java.util.Map<?,?>)cadence.snapshot().get("durableRoundCountsR344");
+        assertEquals(1L,counts.get("observed"));
+        assertEquals(1L,counts.get("durableReplays"));
+        assertEquals(0L,counts.get("newCommits"));
+    }
 }

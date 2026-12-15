@@ -654,6 +654,7 @@ public final class AutoFetchService extends Service {
         private final java.util.ArrayDeque<java.util.Map<String,Object>> roundClocks =
                 new java.util.ArrayDeque<>();
         private final java.util.ArrayDeque<java.util.Map<String,Object>> projectionClocks = new java.util.ArrayDeque<>();
+        private final java.util.ArrayDeque<java.util.Map<String,Object>> recoveryClocks = new java.util.ArrayDeque<>();
         private final long[][] phases = new long[PHASES.length][PHASE_WINDOW];
         private int phaseCursor, phaseCount;
         private final java.util.Map<String,Long> outcomes = new java.util.LinkedHashMap<>();
@@ -702,12 +703,21 @@ public final class AutoFetchService extends Service {
             row.put("boot", com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId());
             row.put("process", ProcessBootIdentityR906.id());
             row.put("generation", generation);
+            row.put("source","LATEST");
             row.put("wakeSequence", wakes);
             row.put("scheduledMono", scheduledWake);
             row.put("wakeMono", lastWake);
             return row;
         }
-        synchronized void retainRound(java.util.Map<String,Object> row, String target, String outcome) {
+        synchronized void retainRecoveryR24(java.util.Map<String,Object> row,String target,String outcome,long finishedMono){
+            // A page read is independent of a scheduled poll, including its denominator.
+            row.put("target",target);
+            row.put("outcome",outcome);
+            row.put("finishedMono",finishedMono);
+            if (recoveryClocks.size()==16) recoveryClocks.removeFirst();
+            recoveryClocks.addLast(java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(row)));
+        }
+        synchronized void retainRound(java.util.Map<String,Object> row, String target, String outcome,long finishedMono) {
             observedRounds++;
             Object writeOutcome=row.get("writeOutcome");
             if("NEW_COMMIT".equals(writeOutcome))newCommits++;
@@ -724,7 +734,7 @@ public final class AutoFetchService extends Service {
             }
             row.put("target", target);
             row.put("outcome", outcome);
-            row.put("finishedMono", TimeSourceR811.monoNowMs());
+            row.put("finishedMono", finishedMono);
             if (roundClocks.size() == PHASE_WINDOW) roundClocks.removeFirst();
             roundClocks.addLast(java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(row)));
         }
@@ -758,6 +768,7 @@ public final class AutoFetchService extends Service {
             out.put("recentRoundPhases",phaseSummaryR342());
             out.put("recentRoundClocks",new java.util.ArrayList<>(roundClocks));
             out.put("recentProjectionClocks",new java.util.ArrayList<>(projectionClocks));
+            out.put("recentRecoveryClocksR24",new java.util.ArrayList<>(recoveryClocks));
             out.put("durableRoundCountsR344",java.util.Map.of("observed",observedRounds,"newCommits",newCommits,
                     "durableReplays",durableReplays,"recoveredUnknownCommits",recoveredUnknownCommits,
                     "withoutDurableReadback",withoutDurableReadback,"failed",failedRounds));
@@ -3031,7 +3042,7 @@ public final class AutoFetchService extends Service {
         if (backfillHandler != null) {
             backfillHandler.removeCallbacksAndMessages(null);
         }
-        quickHistoryQueuedR71.set(false); // cancelled queued callback will not execute its finally
+        quickHistoryQueuedR71.set(null); // cancelled queued callback will not execute its finally
 
         if (backtestHandler != null) {
             backtestHandler.removeCallbacksAndMessages(null);
@@ -3163,7 +3174,7 @@ public final class AutoFetchService extends Service {
             boolean waitingForIssue = false;
             if(!liveFetchGenerationR344(generationR31)){
                 roundOutcome=generationR31!=fetchGenerationR31?"STALE_GENERATION_BEFORE_HTTP":"SERVICE_STOPPED_BEFORE_HTTP";
-                FETCH_R30.end(true);return;
+                FETCH_R30.abandonUnsentPollR24();return;
             }
             try (FetchLedgerR925.RoundHttpR344 httpOwner=new FetchLedgerR925.RoundHttpR344(clocks, timings);
                  com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.RequestScope timelineRole=com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.requestScope(com.ethk3.novaonepro.strategyv2.IssueTimelineR30.EventRole.LIVE)) {
@@ -3343,10 +3354,19 @@ public final class AutoFetchService extends Service {
                     && !dataGuard.isNewDraw(authoritativeLatest, oldLatest)
                     && realtimeLike
                     && !staleRecoveryAttempted) {
-                realtimeMissCount++;
+                boolean ordinaryReplay=oldLatest!=null && oldLatest.isValid()
+                        && oldLatest.issue.equals(authoritativeLatest.issue)
+                        && oldLatest.issue.equals(latestFromApi.issue)
+                        && "DURABLE_REPLAY".equals(clocks.get("writeOutcome"))
+                        && CountdownClock.waitingForOpeningR24(expectedTarget);
+                if(ordinaryReplay){
+                    clocks.put("historyAction","CURRENT_DURABLE_BEFORE_NEXT_OPENING");
+                } else {
+                    realtimeMissCount++;
 
-                if (shouldPostRealtimeHistory100()) {
-                    scheduleQuickHistorySyncR71("实时窗口latest未见新期，异步history100兜底");
+                    if (shouldPostRealtimeHistory100()) {
+                        scheduleQuickHistorySyncR71("实时窗口latest未见新期，异步history100兜底");
+                    }
                 }
             }
 
@@ -3361,7 +3381,7 @@ public final class AutoFetchService extends Service {
             lastError = safeError(e);
             postLiveRuntimeStateR344(generationR31, AppConfig.SERVICE_STATUS_API_ERROR, lastError);
         } finally {
-            fetchCadenceR31.retainRound(clocks, timedTarget, roundOutcome);
+            fetchCadenceR31.retainRound(clocks, timedTarget, roundOutcome,TimeSourceR811.monoNowMs());
             fetchCadenceR31.finishRoundR342(timedTarget,roundOutcome,
                     round == null || round.attempts == 0 ? -1L : round.httpMs,
                     round == null || round.parsedBody == null ? -1L : round.decodeMs,
@@ -3874,6 +3894,7 @@ public final class AutoFetchService extends Service {
                     if (clocks != null) clocks.put("dispatchReturnedMono", TimeSourceR811.monoNowMs());
                 }
             }
+            if (clocks!=null && !liveFetchGenerationR344((Long)clocks.get("generation"))) return;
             if (writeHistoricalRows && result.draws != null && !result.draws.isEmpty()) {
                 if (historyPage) recoverPredrawSuffixFromPageR343(result.draws);
                 try {
@@ -3903,7 +3924,7 @@ public final class AutoFetchService extends Service {
                 ingestState.put("r34_last_draw_commit_boot",com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId());
                 ingestState.put("r34_last_draw_source_to_commit","NOT_MEASURABLE_SOURCE_PUBLICATION_UNCONFIRMED");
             }
-            if (clocks != null) {
+            if (clocks != null && !historyPage) {
                 // The exact draw and its settlement task are already durable. Optional
                 // ingest diagnostics do not re-enter or delay the business transaction.
                 store.trySetTelemetryStatesR77(ingestState);
@@ -11551,24 +11572,28 @@ public final class AutoFetchService extends Service {
         }
     }
 
-    private final java.util.concurrent.atomic.AtomicBoolean quickHistoryQueuedR71 = new java.util.concurrent.atomic.AtomicBoolean();
+    private final java.util.concurrent.atomic.AtomicReference<Object> quickHistoryQueuedR71 =
+            new java.util.concurrent.atomic.AtomicReference<>();
 
     /** Reuses the one backfill lane. A slow history/date request cannot stop latest polling. */
     private void scheduleQuickHistorySyncR71(final String reason) {
         final Handler owner=backfillHandler;
-        if (!running||owner==null||!quickHistoryQueuedR71.compareAndSet(false,true)) return;
+        final long generation=fetchGenerationR31;
+        final Object ticket=new Object();
+        if (!liveFetchGenerationR344(generation)||owner==null||!quickHistoryQueuedR71.compareAndSet(null,ticket)) return;
         boolean posted=false;
         try {
             posted=owner.postAtFrontOfQueue(new Runnable(){@Override public void run(){
                 try {
-                    if (!running||store==null) return;
-                    performQuickHistorySync(reason);
-                } finally { quickHistoryQueuedR71.set(false); }
+                    if (quickHistoryQueuedR71.get()!=ticket||!liveFetchGenerationR344(generation)
+                            ||owner!=backfillHandler||store==null) return;
+                    performQuickHistorySync(reason,generation);
+                } finally { quickHistoryQueuedR71.compareAndSet(ticket,null); }
             }});
-        } finally { if(!posted)quickHistoryQueuedR71.set(false); }
+        } finally { if(!posted)quickHistoryQueuedR71.compareAndSet(ticket,null); }
     }
 
-    private Models.Draw performQuickHistorySync(String reason) {
+    private Models.Draw performQuickHistorySync(String reason,long generation) {
         if (store == null || apiClient == null) {
             return null;
         }
@@ -11585,38 +11610,53 @@ public final class AutoFetchService extends Service {
             }
         }
 
-        lastQuickHistorySyncAt = now;
         int inserted = 0;
-
         try {
-            store.updateBackfillStatus("RUNNING", 0, reason == null ? "快速同步最新开奖" : reason);
-            store.setState("quick_history_sync_status", "RUNNING");
-            store.setState("quick_history_sync_reason", reason == null ? "" : reason);
-            store.setState("quick_history_sync_at", String.valueOf(now));
-
+            if (!liveFetchGenerationR344(generation)||FETCH_R30.inFlight()) return null;
             Models.Draw localBefore = store.getLatestDraw();
             String expectedTarget =
                     localBefore == null || !localBefore.isValid()
                             ? ""
                             : AppConfig.nextIssueText(localBefore.issue);
 
-            Models.ApiResult r =
-                    apiClient.fetchHistoryFresh(
-                            AppConfig.BACKFILL_LATEST_LIMIT, expectedTarget);
-            String failedResponse=ApiClient.failureSummary(r);
-
-            if (r == null || !r.ok || r.draws == null || r.draws.size() == 0) {
+            Models.ApiResult r;
+            String failedResponse;
+            String origin="HISTORY_FRESH";
+            long requestMono;
+            if (!liveFetchGenerationR344(generation)) return null;
+            try(var probe=FETCH_R30.tryRecoveryR24()){
+                if(probe==null||!liveFetchGenerationR344(generation))return null;
+                lastQuickHistorySyncAt = now;
+                requestMono=TimeSourceR811.monoNowMs();
+                r=apiClient.fetchHistoryFresh(AppConfig.BACKFILL_LATEST_LIMIT,expectedTarget);
+                failedResponse=ApiClient.failureSummary(r);
+            }
+            if (!liveFetchGenerationR344(generation)) return null;
+            // Emit optional diagnostics in one write after releasing the HTTP slot.
+            String message=reason==null?"快速同步最新开奖":reason;
+            store.trySetTelemetryStatesR77(java.util.Map.of(
+                    "backfill_status","RUNNING","backfill_inserted","0","backfill_message",message,
+                    "backfill_time",String.valueOf(now),"quick_history_sync_status","RUNNING",
+                    "quick_history_sync_reason",safe(reason),"quick_history_sync_at",String.valueOf(now)));
+            if (r == null || !r.ok || r.draws == null || r.draws.isEmpty()) {
                 long freshNow = System.currentTimeMillis();
                 if (lastDateFreshnessRecoveryAtR3611 <= 0L
                         || freshNow - lastDateFreshnessRecoveryAtR3611
                                 >= R3611_DATE_FRESHNESS_RECOVERY_MIN_INTERVAL_MS) {
-                    lastDateFreshnessRecoveryAtR3611 = freshNow;
-                    Models.ApiResult dated = apiClient.fetchTodayBackfillFresh(expectedTarget);
-                    if (dated != null && dated.ok) r = dated;
-                    else failedResponse+="|TODAY="+ApiClient.failureSummary(dated);
+                    // A scheduled poll arriving between probes has priority.
+                    try(var probe=FETCH_R30.tryRecoveryR24()){
+                        if(probe!=null && liveFetchGenerationR344(generation)){
+                            lastDateFreshnessRecoveryAtR3611 = freshNow;
+                            origin="TODAY_FRESH";
+                            requestMono=TimeSourceR811.monoNowMs();
+                            Models.ApiResult dated = apiClient.fetchTodayBackfillFresh(expectedTarget);
+                            if (dated != null && dated.ok) r = dated;
+                            else failedResponse+="|TODAY="+ApiClient.failureSummary(dated);
+                        }
+                    }
                 }
             }
-
+            if (!liveFetchGenerationR344(generation)) return null;
             if(r==null||!r.ok||r.draws==null||r.draws.isEmpty()) {
                 lastError=failedResponse;
                 store.updateBackfillStatus("ERROR",0,lastError);
@@ -11629,9 +11669,27 @@ public final class AutoFetchService extends Service {
             if (r != null && r.ok && r.draws != null && r.draws.size() > 0) {
                 final Models.Draw previousR71=localBefore;
                 final Models.ApiResult pageR71=r;
-                saveApiResultDraws(r,new Runnable(){@Override public void run(){
-                    handleLatestDrawAfterSave(getAuthoritativeLatest(pageR71.latestDraw),previousR71,false,"R71_HISTORY_LATEST_FIRST");
-                }}, true);
+                java.util.Map<String,Object> recovery=new java.util.LinkedHashMap<>();
+                recovery.put("process",ProcessBootIdentityR906.id());
+                recovery.put("boot",com.ethk3.novaonepro.strategyv2.IssueTimelineWriterR30.bootId());
+                recovery.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);
+                recovery.put("generation",generation);
+                recovery.put("source",origin);
+                recovery.put("requestMono",requestMono);
+                String outcome="RECOVERY_SAVE_FAILED";
+                try {
+                    saveApiResultDraws(r,()->{
+                        if(!liveFetchGenerationR344(generation))return;
+                        Models.Draw durable=getAuthoritativeLatest(pageR71.latestDraw);
+                        rememberLiveFetchHeadR344(generation,durable);
+                        handleLatestDrawAfterSave(durable,previousR71,false,"R71_HISTORY_LATEST_FIRST",generation);
+                    },true,true,recovery);
+                    outcome=liveFetchGenerationR344(generation)?"RECOVERY_SAVE_RETURNED":"RECOVERY_INTERRUPTED";
+                } finally {
+                    fetchCadenceR31.retainRecoveryR24(recovery,expectedTarget,outcome,TimeSourceR811.monoNowMs());
+                    if(liveFetchGenerationR344(generation))publishFetchCadenceR24();
+                }
+                if(!liveFetchGenerationR344(generation))return null;
                 inserted = parseInt(store.getState("draw_save_inserted","0"),0);
                 persistProviderFreshnessR3611("QUICK_HISTORY");
                 if (r.apiLine != null && r.apiLine.length() > 0) {
@@ -11679,6 +11737,9 @@ public final class AutoFetchService extends Service {
             }
             return latest;
         } catch (Throwable e) {
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(e);
+            if(fatal!=null)throw fatal;
+            if(!liveFetchGenerationR344(generation))return null;
             lastError = safeError(e);
             store.updateBackfillStatus("ERROR", inserted, "快速history100同步异常：" + lastError);
             store.setState("quick_history_sync_status", "ERROR");

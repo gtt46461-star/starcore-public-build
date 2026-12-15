@@ -323,6 +323,25 @@ public final class CountdownClock {
                 && anchor.targetIssue.equals(owner.targetIssue);
     }
 
+    // A valid response with the already committed head is normal before the
+    // next scheduled opening. Suppress only a redundant history recovery. Never
+    // suppress the scheduled poll, an actual failure, or an overdue target.
+    static boolean waitingForOpeningR24(String expected){
+        CountdownClock owner=liveOwnerR72;
+        if(owner==null||!owner.running||expected==null||!expected.equals(owner.targetIssue))return false;
+        CountdownProjectionR971.Anchor anchor=owner.clockAnchorCP12;
+        long revision=owner.clockRevision.get();
+        return beforeTargetR24(anchor,expected,revision,TimeSourceR811.clockSessionCP12(),
+                TimeSourceR811.monoNowMs())&&owner==liveOwnerR72&&owner.running
+                &&anchor==owner.clockAnchorCP12&&revision==owner.clockRevision.get()&&expected.equals(owner.targetIssue);
+    }
+    static boolean beforeTargetR24(CountdownProjectionR971.Anchor anchor,String target,
+            long revision,String session,long now){
+        if(anchor==null||target==null||target.isEmpty())return false;
+        long remaining=anchor.signedRemaining(target,revision,session,now);
+        return remaining!=CountdownProjectionR971.STALE_CLOCK && remaining>0L;
+    }
+
     static boolean insideOpeningR24(CountdownProjectionR971.Anchor anchor, String target,
             long revision, String session, long now) {
         if (anchor == null) return false;
