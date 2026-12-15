@@ -1,4 +1,4 @@
-name: STARCORE rev24 W01 direct 296 verify active job against retained ZIP
+name: STARCORE rev24 W01 direct 296 retain state and quota for every interrupted export
 on:
   push:
     branches: [construction/r27-20261028]

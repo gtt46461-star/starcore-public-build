@@ -329,5 +329,22 @@ if __name__=='__main__':
     try:campaign()
     except BaseException as e:
         (BOOK/'diagnosis.txt').write_text(traceback.format_exc())
+        # Store only the controlled emulator's app-specific report evidence in the sealed proof.
+        try:
+            save('stop-current',read(menu.ROOT+'/current-job.json'))
+            failures={}
+            for j in shell('ls','-t',menu.ROOT+'/jobs').splitlines()[:16]:
+                if re.fullmatch(r'[A-Za-z0-9._-]+',j) and j not in ('.','..'):
+                    try:
+                        details=jobstate(j)
+                        failures[j]={key:details.get(key) for key in ('stage','mode','resumeStage','createdWallMs','updatedWallMs','lastReason','failureAttempts','waitReasonR335','publishedQuotaBytes','temporaryReservationBytes','snapshotBytes')}
+                    except Exception:pass
+            save('stop-jobs',failures)
+        except Exception:pass
+        try:
+            for item in ui.OUT.glob('*-progress.json'):
+                if item.stat().st_size<1000000:shutil.copyfile(item,BOOK/item.name)
+            save('stop-fs',{'appStorage':shell('df','-k',menu.ROOT)})
+        except Exception:pass
         milestone('interrupted-'+type(e).__name__)
         raise SystemExit(1)
