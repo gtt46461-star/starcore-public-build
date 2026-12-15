@@ -14,7 +14,7 @@ DB='binance_k3_nova_one_pro_v57.db'
 ROOT=Path(os.environ['RUNNER_TEMP'])
 APP=Path(os.environ['GITHUB_WORKSPACE'])/'app-source'
 BOOK=ROOT/'proof'
-sys.path[:0]=[str(APP/'tools'/v) for v in ('r344','r342','r33')]
+sys.path[:0]=[str(APP/'tools'/v) for v in ('r342','r33','r344')]
 from b01_report_cases import instrument_command,verify_native_log
 import report_interactions as menu
 import upgrade_readback as rows
@@ -243,6 +243,8 @@ def campaign():
     require(__debug__ and re.fullmatch('emulator-[0-9]+',ui.DEVICE) and shell('getprop','ro.kernel.qemu')=='1' and
             shell('getprop','ro.build.version.sdk')=='34','DISPOSABLE_34_ONLY')
     milestone('initial')
+    probe=instrument_command(ui.DEVICE,'VivoReportOverlayTest#overlayReadsThePreviousWrite','R344-preservation-check',real=True)
+    require(probe[-1].startswith(PACKAGE+'.test/'),'PROBE_RUNNER')
     old=ROOT/'previous294.apk';new,=(ROOT/'reopened/public').glob('*.apk')
     require(digest(new)==APK and digest(old)==OLD,'GITHUB_SIGNED_INPUT')
     ui.adb('root');ui.adb('wait-for-device')
