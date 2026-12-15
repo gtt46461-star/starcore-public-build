@@ -180,6 +180,9 @@ public final class ReportSnapshotR30 {
                             own||db.isReadOnly()&&immutableCounts!=null,cancellation));
             data.put(com.ethk3.novaonepro.FormalCalendarR24.KEY,
                     com.ethk3.novaonepro.ExposureReportR24.capture(db,facts.get("factsReadAt"),cancellation));
+            data.put(com.ethk3.novaonepro.ReportJourneyR24.KEY,
+                    com.ethk3.novaonepro.ReportJourneyR24.capture(db,watermark,
+                            own||db.isReadOnly()&&immutableCounts!=null,cancellation));
             data.put("researchHeadAuthorityR24",lifecycleReadR31(()->ResearchHeadR24.capture(db),lifecyclePinnedRead));
             data.put("chartReadbackR24",com.ethk3.novaonepro.ChartReadbackR24.capture(db,cancellation,
                     own||immutableCounts!=null,data.get("researchHeadAuthorityR24"),

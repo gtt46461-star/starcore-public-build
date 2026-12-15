@@ -118,6 +118,7 @@ public final class ReportSemanticVerifierR31 {
         ReportCoverageR24.verify(map(map(document.get("snapshotWatermark")).get("sourceManifest")),
                 observedAssessmentR24,job.jobId,job.snapshotSha);
         receipt.put("checkAssessmentR342",observedAssessmentR24);
+        receipt.put(ReportLayersR24.KEY,ReportLayersR24.read(document,checks));
         File sourceOutput=new File(directory,ReportCoverageR24.SEALED);
         String sourceText=ReportJobJournalCP12.readAtomic(sourceOutput,ReportJobJournalCP12.MAX_JSON);
         Map<?,?> sourceMap=map(JsonR27.parse(sourceText));

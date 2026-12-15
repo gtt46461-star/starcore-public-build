@@ -166,10 +166,19 @@ public final class ArbitrationR24 {
         }
     }
     public static ArbitrationR24 read(SQLiteDatabase db,String target,long now,CancellationSignal stop){
+        return read(db,target,now,stop,true);
+    }
+    // The export only needs the selected proof and its actual rejections.
+    // Keep the optional historical certificate inventory on the interactive page.
+    static ArbitrationR24 forReport(SQLiteDatabase db,String target,long now,CancellationSignal stop){
+        return read(db,target,now,stop,false);
+    }
+    private static ArbitrationR24 read(SQLiteDatabase db,String target,long now,CancellationSignal stop,boolean hints){
         check(TargetIssueResolver.isValid(target),"TARGET");
         long revision=FormalCalendarR24.scalar(db,"PRAGMA data_version");
         var original=new ArbitrationR24(target);
-        original.choose(db,stop);original.authority(db,stop);original.payment(db,now,stop);original.unused(db,stop);
+        original.choose(db,stop);original.authority(db,stop);original.payment(db,now,stop);
+        if(hints)original.unused(db,stop);
         if(revision!=FormalCalendarR24.scalar(db,"PRAGMA data_version"))throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
         return original;
     }

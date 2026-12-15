@@ -16,7 +16,9 @@ public final class ReportAssessmentR33 {
         double n=((Number)value).doubleValue();return Double.isFinite(n)?n:null;
     }
     private static boolean verifiedPass(Map<?,?> row,String id){
-        if("SNAPSHOT_PROJECTION_ONLY".equals(row.get("sourceReceiptKind")))return false;
+        if(!"VERIFIED_ORIGINAL_MEASUREMENT".equals(row.get("sourceReceiptKind")))return false;
+        Double denominator=finite(row.get("denominator"));
+        if(denominator==null||denominator<=0)return false;
         Object receipt=row.get("sourceReceiptSha256");
         Map<?,?> evaluation=map(row.get("r31Evaluation")),definition=map(row.get("r31Definition"));
         Double samples=finite(row.get("sampleCount")),value=finite(row.get("value"));
@@ -24,8 +26,8 @@ public final class ReportAssessmentR33 {
         Double minimum=finite(evaluation.get("minimumSample")),declaredMinimum=finite(definition.get("minimumSample"));
         if(!(receipt instanceof String)||!((String)receipt).matches("[0-9a-f]{64}")
                 ||samples==null||value==null||evaluatedSamples==null||evaluatedValue==null||minimum==null||declaredMinimum==null)return false;
-        boolean role="Q08".equals(id)?"SYNTHETIC".equals(row.get("role"))
-                :!id.startsWith("Q")||"NATURAL_FUTURE".equals(row.get("role"));
+        String required="Q08".equals(id)?"SYNTHETIC":"NATURAL_FUTURE";
+        boolean role=!id.startsWith("Q")||required.equals(row.get("role"))&&required.equals(evaluation.get("role"));
         Object version=row.get("definitionVersion");
         return samples>0&&samples==Math.rint(samples)&&samples.equals(evaluatedSamples)
                 &&value.equals(evaluatedValue)&&minimum>0&&minimum==Math.rint(minimum)

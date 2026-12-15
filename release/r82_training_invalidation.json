@@ -141,11 +141,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "09734ba8c2a3920e1a536775837ca3cb548e72c3dd247c4b6d8f1b8c2f533e4b",
+      "after_sha256": "1e0a69e7c15cde080fa7a3eab08bbd438127675a8d9c704961f7a46bd61f702b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ArbitrationR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
       "reviewer": "Codex REV24"
     },
     {
@@ -1887,12 +1887,30 @@
     },
     {
       "after_role": "PRESENTATION",
+      "after_sha256": "b4f5f8ea56efd6bc17db6d28529666c0c6b9f80e57c5bb380ee6455f616d4df6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportJourneyR24.java",
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
       "after_sha256": "31351f788485470c908b722e83fd5043d9615d86c8ddd3810ddbc9cf75a6ef6d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJsonWriterR31.java",
       "rationale": "Limit R26 preview cursor work before materialization, retain exact totals, stream the existing R26 JSON and R27 markdown, and propagate cancellation and per-section progress while generating the same report members.",
       "reviewer": "STARCORE B12 report generation correction"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "e9bd3b82bcf5457400d6a8ba48ac75e529f4666dbf95ef83267b7b9b49587efe",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportLayersR24.java",
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2004,11 +2022,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "a051da2d6af4fcda2d3ee88ea425d2feadaade35f4c56fb540a604e2a8f91a25",
+      "after_sha256": "a8adc4725404047f66cd399d933a1343f9900602451fcee2e4b43103c40b07eb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
       "reviewer": "Codex REV24"
     },
     {
@@ -8367,12 +8385,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40b9664eda261e905b0152ddeda1343a21f8b32f3ab193272a623da3e41cb4ef",
+      "after_sha256": "19d966f3fecb828f8c2a8322f6ecfdf28f35ab167c08d7b0f73545b89edb3c42",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportAssessmentR33.java",
-      "rationale": "Prevent report-generated projection hashes from satisfying independent evidence requirements in engineering, device and natural assessments.",
-      "reviewer": "STARCORE R34.2 B11 source review"
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8466,11 +8484,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "64a58b7c2ebf85efae3e3140bf528dd4f7d336c3474115dab8b9209cc21ccd4f",
+      "after_sha256": "b3b42911465292ca64d28e02f7b5f81edd20733c8bae0704007e997671268675",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
       "reviewer": "Codex REV24"
     },
     {
@@ -10130,7 +10148,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "19ce1c204d51995ea49ad326cc7c37987bc659a57321ae213deab03d124d305f",
+  "current_controlled_roles_sha256": "ed638db076164b6f0d727366b3dfd503166e96939ab182f9746dcbfd9eb2a37d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15562,11 +15580,23 @@
       "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportJourneyR24.java",
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportLayersR24.java",
+      "rationale": "REV24 W10 Reopen each actual service request and exact payment through first use, bind all report layers to the original snapshot",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0b6f444243987b74b740ff6871bb612e1e59b8a1cdc9368019cd0a5eb3ef80af",
+  "reviewed_input_provenance_sha256": "4c1154e7d327a52dfc4c72f92c69d5b6a2ee7a476bc1f420236aa5789a63f7e0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

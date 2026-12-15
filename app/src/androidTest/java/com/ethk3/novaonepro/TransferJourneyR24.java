@@ -112,6 +112,25 @@ final class TransferJourneyR24 {
             assertEquals(key,r.get(key),decisionView.learning.get(key));
         assertEquals(r.get("feedbackTerminal"),decisionView.learning.get("terminal"));
         System.out.println("R24_POOL_CONTROL "+route+" "+com.ethk3.novaonepro.strategyv2.JsonR27.write(decisionView.details()));
+        // Reopen the terminal through the new A30 production projection.
+        // Direct owner controls remain distinct from a real service hand-off.
+        db.beginTransactionNonExclusive();
+        try {
+            Map<String,Object> w=new LinkedHashMap<>();
+            w.put("factsReadAt",inspectAt);w.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);
+            w.put("reportJobId",V51ChecksumEngine.sha256("ISOLATED_REPORT|"+t.target));
+            w.put("sourceManifest",Map.of("snapshotSha256",V51ChecksumEngine.sha256("ISOLATED_COPY|"+t.proof)));
+            var chain=ReportJourneyR24.capture(db,w,true,null);
+            var paid=(Map<?,?>)chain.get(ReportJourneyR24.PAID);
+            assertEquals("stop="+paid.get("reason"),"SETTLED_UPDATED_AND_USED",paid.get("stage"));
+            assertEquals(t.target,paid.get("target"));assertEquals(t.proof,paid.get("proof"));
+            assertEquals(t.certificate,paid.get("certificate"));assertEquals(t.generation,paid.get("authorityGeneration"));
+            assertEquals(route.name(),paid.get("route"));
+            assertEquals(r.get("usedFor"),((Map<?,?>)paid.get("learning")).get("usedFor"));
+            assertEquals(r.get("nextModel"),((Map<?,?>)paid.get("learning")).get("nextModel"));
+            ReportLayersR24.journey(Map.of(ReportJourneyR24.KEY,chain),w);
+            System.out.println("R24_REOPEN_CONTROL "+route+" "+com.ethk3.novaonepro.strategyv2.JsonR27.write(paid));
+        } finally {db.endTransaction();}
         var inventory=AssetAuditR24.read(db,inspectAt,null);
         assertTrue(inventory.inventory.stage(AssetProgressR24.Stage.frozen).rows().stream()
                 .anyMatch(x->t.target.equals(x.id)&&t.proof.equals(x.evidence)&&t.candidate.equals(x.identity)&&x.scope.endsWith("|"+t.version)));
