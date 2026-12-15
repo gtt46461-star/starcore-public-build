@@ -7057,6 +7057,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityReportR24.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportObservationR24.java",
+      "role": "PRESENTATION"
     }
   ],
   "review_notes": {

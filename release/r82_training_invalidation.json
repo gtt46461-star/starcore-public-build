@@ -1266,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e487855da715e89945a853f7a3b9dc617c2e73cf4bd21030a1fa9de8282b51fb",
+      "after_sha256": "ff97be752cdb391806354117fbb87fb62406c47bad6fe83b7cd9e26ab03e0017",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "R344-020/021 append optional durable business owner receipts and process-scoped failure and memory observations via the original bounded report collector.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W01 Commit report observation prerequisites before cold extended sampling and pin old reader inodes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1293,12 +1293,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c6e163d8b470ea5f0cf568b6d4af177228f7f21e05154df69581732665c0cc11",
+      "after_sha256": "dfabb815075e7588c4baa9a22d323a83f862984001983a81d11142166a01e3f7",
       "before_role": "NUMERIC",
       "before_sha256": "7eeeb9f1901a6160363f919ceeffe03efc940c0c30492ef530848338fb58df82",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
-      "rationale": "R344-009 binds persisted native quick-check readback to the frozen snapshot identity before resumed exports.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "REV24 W01 Commit report observation prerequisites before cold extended sampling and pin old reader inodes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -1335,6 +1335,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportNativeCP4.java",
       "rationale": "Expose the worker's existing optional diagnostic SQLite cancellation signal without changing backup or compression calls.",
       "reviewer": "CODEX_R344_005"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "19c430473ceaafab13965d48b386daf5453b70ffc53208680fe52cf74ca834bf",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportObservationR24.java",
+      "rationale": "REV24 W01 Commit report observation prerequisites before cold extended sampling and pin old reader inodes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6908,7 +6917,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b8a297a51b276a571b9c8f1167d48cd1eccf4f5bf77850d8cf320616e5a148fd",
+  "current_controlled_roles_sha256": "20b45092f3d3bf6fc90fd756fc4762eaf3fd284369a0fd96ddebbe55936ad03e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10420,11 +10429,17 @@
       "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportObservationR24.java",
+      "rationale": "REV24 W01 Commit report observation prerequisites before cold extended sampling and pin old reader inodes",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "64a81275bd3d32b9c4cbe8f75e48c8426a0688a731dc8f9f65e5fd6e048820a8",
+  "reviewed_input_provenance_sha256": "67156d08936f5779329553202b7e867315aeaad53e340150a152c41053703435",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
