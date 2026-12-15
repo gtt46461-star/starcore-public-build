@@ -271,6 +271,21 @@ public final class DatabaseCoordinator {
     public static void replayDatasetUnavailableR341(String visibleHead) { DATASET_SERVICE_R341.unavailable(visibleHead); }
     private static final AtomicLong LAST_FAULT_SERVICE_R33=new AtomicLong();
     private static final AtomicBoolean RESEARCH_SERVICE_SLOT_R31=new AtomicBoolean();
+    // Live phases extend across multiple short writes. Between those writes there can
+    // be zero lock waiters even though the next decision still owns the finite window.
+    // Only independent background starts may yield. Never suspend an existing owner.
+    static boolean deferColdStartR24(WriteClass kind, String operation, boolean reentrant) {
+        if (reentrant) return false;
+        if (kind == WriteClass.MIGRATION)
+            return "R34_RUNTIME_BASE".equals(operation) || "R26_SU2_SCHEMA".equals(operation)
+                    || "R31_LEGACY_SCHEMA_PREPARE".equals(operation);
+        return kind == WriteClass.RESEARCH_CONTROL && "R967_LANE_CLAIM".equals(operation);
+    }
+
+    private static boolean liveOwnerR24() {
+        return RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive();
+    }
+
     private static final AtomicLong LAST_MIGRATION_SERVICE_R34=new AtomicLong();
     private static final AtomicBoolean MIGRATION_SERVICE_SLOT_R34=new AtomicBoolean();
     static boolean migrationServiceDue(WriteContext context,long now,long last,int freezeWaiters) {
@@ -1206,6 +1221,7 @@ public final class DatabaseCoordinator {
         final String operation=context.operation;
         final boolean critical=context.critical(),background=!critical;
         final boolean reentrant=writeLock.isHeldByCurrentThread();
+        final boolean coldStartR24 = deferColdStartR24(context.writeClass, operation, reentrant);
         final boolean research=context.writeClass==WriteClass.RESEARCH_DATA;
         final boolean researchControl=context.writeClass==WriteClass.RESEARCH_CONTROL;
         final boolean faultDrainR33=researchControl&&"R31_WRITER_HOLD_FAULT".equals(context.operation);
@@ -1262,7 +1278,9 @@ public final class DatabaseCoordinator {
                         if(Thread.currentThread().isInterrupted())throw new InterruptedException("CP3_DB_WAIT_INTERRUPTED");
                         long left=writeDeadline-TimeSourceR811.monoNowMs();
                         if(left<=0)budget.beforeStatement("WAIT", TimeSourceR811.monoNowMs());
-                        boolean waitForPriority=background&&!reentrant&&context.readyReplay!=null && SettlementExecutionGateR819.isActive();
+                        boolean waitForPriority = (coldStartR24 && liveOwnerR24())
+                                || (background && !reentrant && context.readyReplay != null
+                                    && SettlementExecutionGateR819.isActive());
                         if(background&&!reentrant&&criticalBusinessWaitersR914.get()>0&&(!serviceSlot||FREEZE_WAITERS_R31.get()>0))
                             waitForPriority=true;
                         if(waitForPriority) {
@@ -1274,7 +1292,8 @@ public final class DatabaseCoordinator {
                         boolean migrationTurn=serviceSlot&&context.writeClass==WriteClass.MIGRATION;
                         long wait=migrationTurn?left:Math.min(background?10L:50L,left);
                         if(writeLock.tryLock(wait,TimeUnit.MILLISECONDS)) {
-                            if(background&&!reentrant&&FREEZE_WAITERS_R31.get()>0){
+                            if ((background && !reentrant && FREEZE_WAITERS_R31.get() > 0)
+                                    || (coldStartR24 && liveOwnerR24())) {
                                 writeLock.unlock();
                                 continue;
                             }
@@ -1769,7 +1788,8 @@ public final class DatabaseCoordinator {
         return backgroundWriter.submit(() -> {
             // The existing control tick retries this same pending schema operation.
             // An admission wait must not sit on the background executor or SQLite writer.
-            if (legacy && (startupDdlTurnR343.hasQueuedThreads() || !startupDdlTurnR343.tryLock())) return;
+            if (legacy && (liveOwnerR24() || startupDdlTurnR343.hasQueuedThreads()
+                    || !startupDdlTurnR343.tryLock())) return;
             try {
                 runWrite(operation, task);
             } finally {

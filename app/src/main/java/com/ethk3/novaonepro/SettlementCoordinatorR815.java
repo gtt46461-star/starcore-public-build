@@ -83,6 +83,16 @@ public final class SettlementCoordinatorR815 {
     /** R906 P0 path: one exact draw only. No historical seeding or backlog scan is allowed here. */
     public static SettlementEngine.SettlementReport closeCurrentExactR906(
             DbStore store, Models.Draw draw, Reason reason) {
+        CurrentDisplayR24 display = new CurrentDisplayR24();
+        try {
+            return closeCurrentExactR906(store, draw, reason, display);
+        } finally {
+            display.publish(store);
+        }
+    }
+
+    static SettlementEngine.SettlementReport closeCurrentExactR906(
+            DbStore store, Models.Draw draw, Reason reason, CurrentDisplayR24 display) {
         if (store == null || draw == null || !draw.isValid()) {
             SettlementEngine.SettlementReport r = new SettlementEngine.SettlementReport();
             r.ok = 0; r.issue = draw == null ? "" : safe(draw.issue); r.detail = "R906_CURRENT_EXACT_INVALID";
@@ -98,11 +108,15 @@ public final class SettlementCoordinatorR815 {
         SettlementEngine.SettlementReport r = settleNow(store, draw, reason == null ? Reason.RECONCILER : reason);
         SettlementTaskStoreR36.Terminal terminal = SettlementTaskStoreR36.terminal(store, draw.issue);
         try {
-            store.setState("r909_current_exact_issue", draw.issue);
-            store.setState("r909_current_exact_closed", SettlementCoreTruthR909.businessClosed(store, draw.issue) ? "1" : "0");
-            store.setState("r909_current_exact_terminal", terminal == null ? "OPEN" : terminal.status);
-            store.setState("r909_current_exact_settled_prediction", SettlementCoreTruthR909.settledPrediction(store, draw.issue) ? "1" : "0");
-        } catch (Throwable ignore) {}
+            boolean closed = SettlementCoreTruthR909.businessClosed(store, draw.issue);
+            boolean settled = SettlementCoreTruthR909.settledPrediction(store, draw.issue);
+            display.state.put("r909_current_exact_issue", draw.issue);
+            display.state.put("r909_current_exact_closed", closed ? "1" : "0");
+            display.state.put("r909_current_exact_terminal", terminal == null ? "OPEN" : terminal.status);
+            display.state.put("r909_current_exact_settled_prediction", settled ? "1" : "0");
+        } catch (RuntimeException unavailable) {
+            // Do not publish mixed terminal fields when the independent read fails.
+        }
         return r;
     }
 
@@ -111,24 +125,45 @@ public final class SettlementCoordinatorR815 {
      * SettlementEngine on the fetch/analysis caller thread.
      */
     public static boolean queueCurrentExactR914(DbStore store, Models.Draw draw, Reason reason) {
+        CurrentDisplayR24 display = new CurrentDisplayR24();
+        try {
+            return queueCurrentExactR914(store, draw, reason, display);
+        } finally {
+            display.publish(store);
+        }
+    }
+
+    // One handoff, one owner. These values never determine a claim, a request or a retry.
+    static final class CurrentDisplayR24 {
+        final java.util.LinkedHashMap<String, String> state = new java.util.LinkedHashMap<>();
+
+        boolean publish(DbStore store) {
+            if (state.isEmpty()) return true;
+            if (store == null) return false;
+            try {
+                return store.trySetTelemetryStatesR77(state);
+            } catch (RuntimeException unavailable) {
+                return false;
+            }
+        }
+    }
+
+    static boolean queueCurrentExactR914(DbStore store, Models.Draw draw, Reason reason,
+            CurrentDisplayR24 display) {
         if (store == null || draw == null || !draw.isValid()) return false;
         // R947 P0 request-first boundary: the just-drawn issue has a durable settlement queue,
         // while the next issue has a finite pre-draw analysis window. Persist its request before
         // settlement-table work can delay the caller. Execution remains owned by AutoFetchService.
-        primeNextAnalysisRequestR947(store, draw);
+        primeNextAnalysisRequestR947(store, draw, display);
         boolean queued = SettlementTaskStoreR36.handoffCurrentExactR914(store, draw);
-        try {
-            java.util.LinkedHashMap<String, String> state =
-                    new java.util.LinkedHashMap<String, String>();
-            state.put("r914_current_exact_handoff_issue", draw.issue);
-            state.put("r914_current_exact_handoff_status", queued ? "DURABLE_QUEUED" : "REJECTED");
-            state.put("r914_current_exact_handoff_at", String.valueOf(System.currentTimeMillis()));
-            store.setStates(state);
-        } catch (Throwable ignoredTelemetry) {}
+        display.state.put("r914_current_exact_handoff_issue", draw.issue);
+        display.state.put("r914_current_exact_handoff_status", queued ? "DURABLE_QUEUED" : "REJECTED");
+        display.state.put("r914_current_exact_handoff_at", String.valueOf(System.currentTimeMillis()));
         return queued;
     }
 
-    private static void primeNextAnalysisRequestR947(DbStore store, Models.Draw draw) {
+    private static void primeNextAnalysisRequestR947(DbStore store, Models.Draw draw,
+            CurrentDisplayR24 display) {
         try {
             TargetIssueResolver.Resolution next = TargetIssueResolver.next(draw.issue);
             if (!next.valid || CanonicalObservationWriterR36.hasCanonical(store, next.targetIssue)) return;
@@ -141,19 +176,13 @@ public final class SettlementCoordinatorR815 {
             AnalysisSingleFlightR36.Request request = new AnalysisRequestStoreR36(store).ensurePending(
                     draw.issue, next.targetIssue, deadline,
                     "R947_SETTLEMENT_HANDOFF_REQUEST_FIRST");
-            java.util.LinkedHashMap<String, String> state = new java.util.LinkedHashMap<String, String>();
-            state.put("r947_request_first_base", draw.issue);
-            state.put("r947_request_first_target", request == null ? next.targetIssue : request.targetIssue);
-            state.put("r947_request_first_status", request == null ? "NO_REQUEST" : "DURABLE_REQUESTED");
-            state.put("r947_request_first_at", String.valueOf(now));
-            store.trySetTelemetryStatesR77(state);
+            display.state.put("r947_request_first_base", draw.issue);
+            display.state.put("r947_request_first_target", request == null ? next.targetIssue : request.targetIssue);
+            display.state.put("r947_request_first_status", request == null ? "NO_REQUEST" : "DURABLE_REQUESTED");
+            display.state.put("r947_request_first_at", String.valueOf(now));
         } catch (Throwable failure) {
-            try {
-                java.util.LinkedHashMap<String,String> telemetry=new java.util.LinkedHashMap<>();
-                telemetry.put("r947_request_first_status","ERROR:" + failure.getClass().getSimpleName() + ':'
-                        + (failure.getMessage() == null ? "" : failure.getMessage()));
-                store.trySetTelemetryStatesR77(telemetry);
-            } catch (Throwable ignored) {}
+            display.state.put("r947_request_first_status", "ERROR:" + failure.getClass().getSimpleName() + ':'
+                    + (failure.getMessage() == null ? "" : failure.getMessage()));
         }
     }
 

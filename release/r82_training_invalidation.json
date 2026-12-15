@@ -231,11 +231,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8fe44ba4686396b02e401a14d597ebea3b48df486723cf1f13691f0cd299ebf",
+      "after_sha256": "1e029f1e498415eb08fe864e0bfceaae660f484a4fe004c1327bf7ea56e81a3e",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W10 Keep monotonic phase boundaries for the first accepted draw readback without any second operation or relaxation of the dispatch deadline",
+      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
       "reviewer": "Codex REV24"
     },
     {
@@ -609,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "913174f910ad4569711085a2fbe53765af895d8409eac0778b32f516fdd8f749",
+      "after_sha256": "23fe5fd49455ca3a53ba22b622bcad31774cd5c32adc6644b218ffb7033518a4",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Protect delivery leases and isolate the SU2 schema transaction from fetch",
+      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
       "reviewer": "Codex REV24"
     },
     {
@@ -2697,12 +2697,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "040e825813cb37d837a8108adbdbf6dd9f927638bfec609709acf2db30bb9b55",
+      "after_sha256": "1a70de2e513e11afd0f0e98aebb2f883739009b114a8083b915782bbb46890d6",
       "before_role": "NUMERIC",
       "before_sha256": "cab709a7a7bfd8083c7a74fcae0c97909214eeaffdaef03a24e7c41fba1ba016",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementCoordinatorR815.java",
-      "rationale": "R344-023 preserves missing-source obligations on all three original drain lanes and guards the original settlement owner with the selected draw identity.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8979,11 +8979,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "208cd6eadf89081b9d7fd33df4d20b8b7bfdb1d488e79d83f603ae5dfaf67d8d",
+      "after_sha256": "b166ce062bfbc329475c1d624b40050adca7f361d3b0a98a34173f274792af16",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W10 Protect delivery leases and isolate the SU2 schema transaction from fetch",
+      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
       "reviewer": "Codex REV24"
     },
     {
@@ -15668,7 +15668,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "80bdb3d7c597adb8f82c4523fbb0222232b07fc55503abca49732f464b708a56",
+  "reviewed_input_provenance_sha256": "40c723e94edd6ad181255abb5930bd96bfd7c06f020855cd61835068ba4923ee",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

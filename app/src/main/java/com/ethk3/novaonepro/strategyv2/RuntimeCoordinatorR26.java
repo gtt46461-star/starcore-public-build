@@ -850,6 +850,13 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             int unchangedWaits=0;
             while (!cancelled && !initialized) {
                 if (!user.isUserEnabled()) { cancelled = true; break; }
+                // This owner has no DDL turn, writer, journal token or transaction yet.
+                // A new boot can coincide with the initial draw. Let the active owner
+                // publish first, then recheck user enablement and cancellation as usual.
+                if (RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive()) {
+                    await(20L);
+                    continue;
+                }
                 powerLease.keepAlive();
                 startupAttempt = java.util.UUID.randomUUID().toString();
                 StartupStageJournalR341.Token attempt = startupJournal.begin(owner, startupAttempt,

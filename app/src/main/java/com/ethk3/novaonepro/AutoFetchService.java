@@ -2498,49 +2498,71 @@ public final class AutoFetchService extends Service {
 
     private static final int R915_CURRENT_EXACT_IMMEDIATE_RETRY_LIMIT = 8;
 
-    private void handoffCurrentExactSettlementR915(Models.Draw draw, String detail) {
+    private void handoffCurrentExactSettlementR915(Models.Draw draw, String detail,
+            SettlementCoordinatorR815.CurrentDisplayR24 display) {
         if (draw == null || !draw.isValid() || store == null) return;
         boolean durable = SettlementTaskStoreR36.handoffCurrentExactR914(store, draw);
         currentExactSettlementPendingR908.set(false);
         currentExactSettlementIssueR908 = "";
-        try {
-            store.setState("r908_current_exact_retry_status",
-                    "R915_DURABLE_HANDOFF:" + (durable ? "QUEUED" : "ALREADY_OWNED") + ':' + safe(detail));
-            store.setState("r908_current_exact_retry_issue", draw.issue);
-        } catch (Throwable ignored) {}
+        display.state.put("r908_current_exact_retry_status",
+                "R915_DURABLE_HANDOFF:" + (durable ? "QUEUED" : "ALREADY_OWNED") + ':' + safe(detail));
+        display.state.put("r908_current_exact_retry_issue", draw.issue);
         scheduleSettlementBacklogMaintenanceR817("R915_CURRENT_EXACT_DURABLE_HANDOFF", 0L);
     }
 
+    private void deferCurrentRetryR24(Handler owner, Models.Draw draw, int nextAttempt,
+            SettlementCoordinatorR815.CurrentDisplayR24 display, long delay) {
+        try {
+            if (owner.postDelayed(() -> postCurrentExactSettlementRetryR908(draw, nextAttempt), delay)) return;
+        } catch (RuntimeException rejected) {
+            display.state.put("r905_new_draw_settlement_error", safeError(rejected));
+        }
+        display.state.put("r908_current_exact_retry_status", "DELAYED_POST_UNAVAILABLE:" + nextAttempt);
+        scheduleSettlementBacklogMaintenanceR817("R24_DELAYED_POST_UNAVAILABLE", 0L);
+    }
+
     private void postCurrentExactSettlementRetryR908(final Models.Draw draw, final int attempt) {
+        SettlementCoordinatorR815.CurrentDisplayR24 display = new SettlementCoordinatorR815.CurrentDisplayR24();
+        if (!postCurrentExactSettlementRetryR908(draw, attempt, display)) {
+            display.publish(store);
+            scheduleSettlementBacklogMaintenanceR817("R24_RETRY_POST_UNAVAILABLE", 0L);
+        }
+    }
+
+    private boolean postCurrentExactSettlementRetryR908(final Models.Draw draw, final int attempt,
+            final SettlementCoordinatorR815.CurrentDisplayR24 display) {
         final Handler owner = settlementRecoveryHandlerR908;
-        if (!running || owner == null || store == null || draw == null || !draw.isValid()) return;
+        if (!running || owner == null || store == null || draw == null || !draw.isValid()) return false;
         Runnable task = new Runnable() {
             @Override public void run() {
-                if (!running || store == null) return;
+                if (!running || store == null) {
+                    display.publish(store);
+                    return;
+                }
+                display.state.put("r908_current_exact_retry_issue", draw.issue);
                 try {
                     SettlementEngine.SettlementReport report =
                             SettlementCoordinatorR815.closeCurrentExactR906(
-                                    store, draw, SettlementCoordinatorR815.Reason.RECONCILER);
+                                    store, draw, SettlementCoordinatorR815.Reason.RECONCILER, display);
                     SettlementTaskStoreR36.Terminal terminal = SettlementTaskStoreR36.terminal(store, draw.issue);
                     if (terminal != null) {
                         if (SettlementTaskStoreR36.COMPLETED.equals(terminal.status)
                                 || SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL.equals(terminal.status)) {
                             currentExactSettlementPendingR908.set(false);
                             currentExactSettlementIssueR908 = "";
-                            store.setState("r908_current_exact_retry_status", "CLOSED:" + terminal.status);
-                            store.setState("r908_current_exact_retry_issue", draw.issue);
+                            display.state.put("r908_current_exact_retry_status", "CLOSED:" + terminal.status);
                             return;
                         }
                         if (SettlementTaskStoreR36.FAILED_TERMINAL.equals(terminal.status)
                                 && SettlementTaskStoreR36.reopenCurrentRecoverableFailedR911(store, draw.issue)) {
                             terminal = null;
-                            store.setState("r908_current_exact_retry_status",
+                            display.state.put("r908_current_exact_retry_status",
                                     "R911_REOPENED_RETRYABLE_FAILED:" + attempt);
                         } else if (SettlementTaskStoreR36.INVALID_DRAW_TERMINAL.equals(terminal.status)
                                 || SettlementTaskStoreR36.FAILED_TERMINAL.equals(terminal.status)) {
                             currentExactSettlementPendingR908.set(false);
                             currentExactSettlementIssueR908 = "";
-                            store.setState("r908_current_exact_retry_status",
+                            display.state.put("r908_current_exact_retry_status",
                                     "R911_BLOCKED_PERMANENT_TERMINAL:" + terminal.status + ':' + terminal.error);
                             return;
                         }
@@ -2551,46 +2573,46 @@ public final class AutoFetchService extends Service {
                         if (activeIssue.length() > 0 && !draw.issue.equals(activeIssue)
                                 && TargetIssueResolver.compare(activeIssue, draw.issue) > 0) {
                             currentExactSettlementPendingR908.set(false);
-                            store.setState("r908_current_exact_retry_status",
+                            display.state.put("r908_current_exact_retry_status",
                                     "R911_SUPERSEDED_BY_NEWER_DRAW:" + activeIssue);
                             return;
                         }
                         if (attempt >= R915_CURRENT_EXACT_IMMEDIATE_RETRY_LIMIT) {
                             handoffCurrentExactSettlementR915(draw,
-                                    "BOUNDED_RETRY_EXHAUSTED:" + attempt + ':' + detail);
+                                    "BOUNDED_RETRY_EXHAUSTED:" + attempt + ':' + detail, display);
                             return;
                         }
-                        store.setState("r908_current_exact_retry_status",
+                        display.state.put("r908_current_exact_retry_status",
                                 "R911_RETRY_UNTIL_TERMINAL:" + attempt + ':' + detail);
                         // One strictly bounded fairness slice per retry.  The supervisor orders
                         // LIVE_CURRENT first, so this can also close the exact row itself.
                         runSettlementBacklogMaintenanceR912(
                                 "R912_AFTER_CURRENT_EXACT_ATTEMPT_" + attempt, 180L);
-                        final int nextAttempt = attempt + 1;
-                        owner.postDelayed(new Runnable() {
-                            @Override public void run() {
-                                postCurrentExactSettlementRetryR908(draw, nextAttempt);
-                            }
-                        }, Math.min(1200L, 100L + 25L * Math.min(40, attempt)));
+                        deferCurrentRetryR24(owner, draw, attempt + 1, display,
+                                Math.min(1200L, 100L + 25L * Math.min(40, attempt)));
                     }
                 } catch (Throwable e) {
-                    try { store.setState("r908_current_exact_retry_status", "ERROR:" + safeError(e)); }
-                    catch (Throwable ignore) {}
+                    display.state.put("r908_current_exact_retry_status", "ERROR:" + safeError(e));
                     if (attempt >= R915_CURRENT_EXACT_IMMEDIATE_RETRY_LIMIT) {
                         handoffCurrentExactSettlementR915(draw,
-                                "BOUNDED_ERROR_RETRY_EXHAUSTED:" + attempt + ':' + safeError(e));
+                                "BOUNDED_ERROR_RETRY_EXHAUSTED:" + attempt + ':' + safeError(e), display);
                         return;
                     }
-                    final int nextAttempt = attempt + 1;
-                    owner.postDelayed(new Runnable() {
-                        @Override public void run() {
-                            postCurrentExactSettlementRetryR908(draw, nextAttempt);
-                        }
-                    }, Math.min(1500L, 140L + 30L * Math.min(40, attempt)));
+                    deferCurrentRetryR24(owner, draw, attempt + 1, display,
+                            Math.min(1500L, 140L + 30L * Math.min(40, attempt)));
+                } finally {
+                    // A diagnostic lock wait or rollback can no longer precede settlement
+                    // or turn a completed business task into another attempt.
+                    display.publish(store);
                 }
             }
         };
-        if (attempt == 0) owner.postAtFrontOfQueue(task); else owner.post(task);
+        try {
+            return attempt == 0 ? owner.postAtFrontOfQueue(task) : owner.post(task);
+        } catch (RuntimeException rejected) {
+            display.state.put("r905_new_draw_settlement_error", safeError(rejected));
+            return false;
+        }
     }
 
     private void startWork() {
@@ -3525,34 +3547,37 @@ public final class AutoFetchService extends Service {
 
     private void queueConfirmedSettlementR57(Models.Draw authoritativeLatest) {
         if (store == null || authoritativeLatest == null || !authoritativeLatest.isValid()) return;
+        SettlementCoordinatorR815.CurrentDisplayR24 display = new SettlementCoordinatorR815.CurrentDisplayR24();
+        String issue = safe(authoritativeLatest.issue);
+        currentExactSettlementPendingR908.set(true);
+        currentExactSettlementIssueR908 = issue;
+        display.state.put("r906_new_draw_current_exact", issue);
+        display.state.put("r908_current_exact_retry_issue", issue);
+        boolean transferred = false;
         try {
-            if (store != null) {
-                currentExactSettlementPendingR908.set(true);
-                currentExactSettlementIssueR908 = safe(authoritativeLatest.issue);
+            try {
                 boolean queued = SettlementCoordinatorR815.queueCurrentExactR914(
-                        store, authoritativeLatest, SettlementCoordinatorR815.Reason.RECONCILER);
-                SettlementTaskStoreR36.Terminal exactTerminal = SettlementTaskStoreR36.terminal(store, safe(authoritativeLatest.issue));
-                boolean closed = exactTerminal != null
-                        && (SettlementTaskStoreR36.COMPLETED.equals(exactTerminal.status)
-                            || SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL.equals(exactTerminal.status));
-                if (closed) {
+                        store, authoritativeLatest, SettlementCoordinatorR815.Reason.RECONCILER, display);
+                SettlementTaskStoreR36.Terminal terminal = SettlementTaskStoreR36.terminal(store, issue);
+                if (terminal != null && (SettlementTaskStoreR36.COMPLETED.equals(terminal.status)
+                        || SettlementTaskStoreR36.NO_PREDRAW_CANONICAL_TERMINAL.equals(terminal.status))) {
                     currentExactSettlementPendingR908.set(false);
                     currentExactSettlementIssueR908 = "";
-                    store.setState("r908_current_exact_retry_status", "ALREADY_CLOSED:" + exactTerminal.status);
-                } else {
-                    store.setState("r908_current_exact_retry_status",
-                            queued ? "R914_DURABLE_QUEUED_PRIORITY" : "R914_QUEUE_REJECTED_RETRY");
-                    postCurrentExactSettlementRetryR908(authoritativeLatest, 0);
+                    display.state.put("r908_current_exact_retry_status", "ALREADY_CLOSED:" + terminal.status);
+                    return;
                 }
-                store.setState("r906_new_draw_current_exact", safe(authoritativeLatest.issue));
+                display.state.put("r908_current_exact_retry_status",
+                        queued ? "R914_DURABLE_QUEUED_PRIORITY" : "R914_QUEUE_REJECTED_RETRY");
+            } catch (Throwable settlementFirstFailure) {
+                display.state.put("r905_new_draw_settlement_error", safeError(settlementFirstFailure));
+                display.state.put("r908_current_exact_retry_status", "R914_HANDOFF_ERROR_RETRY");
             }
-        } catch (Throwable settlementFirstFailure) {
-            try {
-                store.setState("r905_new_draw_settlement_error", safeError(settlementFirstFailure));
-                currentExactSettlementPendingR908.set(true);
-                currentExactSettlementIssueR908 = safe(authoritativeLatest.issue);
-                postCurrentExactSettlementRetryR908(authoritativeLatest, 0);
-            } catch (Throwable ignored) {}
+            transferred = postCurrentExactSettlementRetryR908(authoritativeLatest, 0, display);
+            if (!transferred) scheduleSettlementBacklogMaintenanceR817("R24_SETTLEMENT_POST_UNAVAILABLE", 0L);
+        } finally {
+            // Only the accepted callback owns the display after post. Without a handler,
+            // preserve the durable queue and report the handoff from the current thread.
+            if (!transferred) display.publish(store);
         }
     }
 
