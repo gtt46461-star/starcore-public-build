@@ -78,4 +78,44 @@ public class ColdStartTurnR24Test {
         assertEquals(1L,counts.get("durableReplays"));
         assertEquals(0L,counts.get("newCommits"));
     }
+
+    @Test public void firstCommitOnlyKeepsWhatRemainsOfTheActualOpening(){
+        var first=CountdownClock.CommitWindowR24.next(null,100,50000L,50800L,90000L,"boot");
+        assertNotNull(first);
+        assertFalse(first.active(89999L,"boot"));
+        assertTrue(first.active(90000L,"boot"));
+        assertTrue(first.active(94199L,"boot"));
+        assertFalse(first.active(94200L,"boot"));
+        assertFalse(first.active(90100L,"new-boot"));
+        for(long id:new long[]{-1,0,99,100})
+            assertSame(first,CountdownClock.CommitWindowR24.next(first,id,51000,51001,90800,"boot"));
+        assertSame(first,CountdownClock.CommitWindowR24.next(first,101,0,51001,90800,"boot"));
+        assertSame(first,CountdownClock.CommitWindowR24.next(first,101,50000,51001,90800,""));
+        assertSame(first,CountdownClock.CommitWindowR24.next(first,101,50000,51001,90800,null));
+        assertSame(first,CountdownClock.CommitWindowR24.next(first,101,50000,51001,89999,"boot"));
+        assertSame(first,CountdownClock.CommitWindowR24.next(first,101,51002,51001,91101,"boot"));
+        assertSame(first,CountdownClock.CommitWindowR24.next(first,101,51001,56001,98000,"boot"));
+        var next=CountdownClock.CommitWindowR24.next(first,102,170000,174999,200000,"boot");
+        assertNotSame(first,next);
+        assertTrue(next.active(200000,"boot"));
+        assertFalse(next.active(200001,"boot"));
+    }
+
+    @Test public void onlyTheFourIndependentSchemaUnitsDeferInTheAdditionalWindow(){
+        int actual=0;
+        for(var kind:DatabaseCoordinator.WriteClass.values()){
+            for(String op:new String[]{"R26_RUNTIME_SCHEMA","R26_STRATEGY_STORAGE_UNIT",
+                    "R31_LIFECYCLE_SCHEMA_UNIT","R958_RESEARCH_SCHEMA_STEP"}){
+                assertFalse(DatabaseCoordinator.timedSchemaR24(kind,op,true));
+                assertFalse(DatabaseCoordinator.timedSchemaR24(kind,op+"_REPLAY",false));
+                boolean candidate=DatabaseCoordinator.timedSchemaR24(kind,op,false);
+                assertEquals(kind==MIGRATION,candidate);
+                if(candidate)actual++;
+            }
+            for(String op:new String[]{"R914_DRAW_HISTORY_BATCH","R914_SETTLEMENT_HANDOFF_CURRENT",
+                    "R31_WRITER_HOLD_FAULT","R932_DOMAIN_ROUTE","R26_SU2_SCHEMA",null,""})
+                assertFalse(DatabaseCoordinator.timedSchemaR24(kind,op,false));
+        }
+        assertEquals(4,actual);
+    }
 }

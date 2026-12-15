@@ -282,6 +282,17 @@ public final class DatabaseCoordinator {
         return kind == WriteClass.RESEARCH_CONTROL && "R967_LANE_CLAIM".equals(operation);
     }
 
+    // The startup/recovery domains must still make progress during routine
+    // background analysis. Only a real, bounded opening excludes a new unit.
+    static boolean timedSchemaR24(WriteClass kind,String operation,boolean reentrant){
+        return !reentrant&&kind==WriteClass.MIGRATION
+                &&("R26_RUNTIME_SCHEMA".equals(operation)||"R26_STRATEGY_STORAGE_UNIT".equals(operation)
+                ||"R31_LIFECYCLE_SCHEMA_UNIT".equals(operation)||"R958_RESEARCH_SCHEMA_STEP".equals(operation));
+    }
+    private static boolean deferForOpeningR24(boolean cold,boolean timed){
+        return cold&&liveOwnerR24()||timed&&CountdownClock.nearLiveOpeningR24();
+    }
+
     private static boolean liveOwnerR24() {
         return RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive()
                 || CountdownClock.nearLiveOpeningR24();
@@ -1236,6 +1247,7 @@ public final class DatabaseCoordinator {
         final boolean critical=context.critical(),background=!critical;
         final boolean reentrant=writeLock.isHeldByCurrentThread();
         final boolean coldStartR24 = deferColdStartR24(context.writeClass, operation, reentrant);
+        final boolean timedSchema = timedSchemaR24(context.writeClass, operation, reentrant);
         final boolean research=context.writeClass==WriteClass.RESEARCH_DATA;
         final boolean researchControl=context.writeClass==WriteClass.RESEARCH_CONTROL;
         final boolean faultDrainR33=researchControl&&"R31_WRITER_HOLD_FAULT".equals(context.operation);
@@ -1292,7 +1304,7 @@ public final class DatabaseCoordinator {
                         if(Thread.currentThread().isInterrupted())throw new InterruptedException("CP3_DB_WAIT_INTERRUPTED");
                         long left=writeDeadline-TimeSourceR811.monoNowMs();
                         if(left<=0)budget.beforeStatement("WAIT", TimeSourceR811.monoNowMs());
-                        boolean waitForPriority = (coldStartR24 && liveOwnerR24())
+                        boolean waitForPriority = deferForOpeningR24(coldStartR24,timedSchema)
                                 || (background && !reentrant && context.readyReplay != null
                                     && SettlementExecutionGateR819.isActive());
                         if(background&&!reentrant&&criticalBusinessWaitersR914.get()>0&&(!serviceSlot||FREEZE_WAITERS_R31.get()>0))
@@ -1307,7 +1319,7 @@ public final class DatabaseCoordinator {
                         long wait=migrationTurn?left:Math.min(background?10L:50L,left);
                         if(writeLock.tryLock(wait,TimeUnit.MILLISECONDS)) {
                             if ((background && !reentrant && FREEZE_WAITERS_R31.get() > 0)
-                                    || (coldStartR24 && liveOwnerR24())) {
+                                    || deferForOpeningR24(coldStartR24,timedSchema)) {
                                 writeLock.unlock();
                                 continue;
                             }

@@ -100,4 +100,47 @@ public class ColdStartTurnR24AndroidTest {
         new Thread(test, "r24-runtime-base-preemption").start();
         test.get(180, TimeUnit.SECONDS);
     }
+
+    @Test public void durableOpenKeepsDdlOutAfterClockAdvancedButNeverStopsALiveWrite() throws Exception {
+        FutureTask<Void> test=new FutureTask<>(()->{
+            var owner=DatabaseCoordinator.get(InstrumentationRegistry.getInstrumentation().getTargetContext());
+            owner.writable();
+            AtomicInteger entered=new AtomicInteger();
+            CountdownClock clock=new CountdownClock();
+            clock.syncIssueOnly("202612010844");
+            clock.forceNextOpenTime(System.currentTimeMillis()+55000L);
+            clock.start();
+            try{
+                assertFalse(CountdownClock.nearLiveOpeningR24());
+                long wall=TimeSourceR811.wallNowMs(),mono=TimeSourceR811.monoNowMs();
+                clock.committedOpeningR24("202612010845",wall-5500,wall,mono);
+                clock.committedOpeningR24("invalid",wall,wall,mono);
+                assertFalse(CountdownClock.nearLiveOpeningR24());
+                clock.committedOpeningR24("202612010845",wall,wall,mono);
+                clock.syncIssueOnly("202612010845");
+                clock.forceNextOpenTime(wall+60000L);
+                assertTrue(CountdownClock.nearLiveOpeningR24());
+                assertTrue(CountdownClock.waitingForOpeningR24("202612010846"));
+                var live=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.LIVE_FREEZE,"R932_DOMAIN_ROUTE");
+                assertEquals(1,(int)owner.runAtomicWriteOrThrowF01(live,db->{
+                    assertTrue(db.inTransaction());
+                    return 1;
+                }));
+                var migration=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R26_RUNTIME_SCHEMA");
+                var e=assertThrows(DatabaseCoordinator.WriteRejectedR31.class,
+                        ()->owner.runAtomicWriteOrThrowF01(migration,db->entered.incrementAndGet()));
+                assertEquals("TEMP_TIMEOUT",e.category);
+                assertEquals("WAIT",e.phase);
+                assertEquals(DatabaseCoordinator.CommitOutcome.ROLLED_BACK,e.commitOutcome);
+                assertEquals(0,entered.get());
+            }finally{clock.stop();}
+            assertFalse(CountdownClock.nearLiveOpeningR24());
+            var migration=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R26_RUNTIME_SCHEMA");
+            assertEquals(1,(int)owner.runAtomicWriteOrThrowF01(migration,db->entered.incrementAndGet()));
+            assertEquals(1,entered.get());
+            return null;
+        });
+        new Thread(test,"r24-committed-opening").start();
+        test.get(180,TimeUnit.SECONDS);
+    }
 }

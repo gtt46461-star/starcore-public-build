@@ -308,11 +308,49 @@ public final class CountdownClock {
         if(owner==null)return null;
         synchronized(owner){return owner.running&&liveOwnerR72==owner?owner.clockAnchorCP12:null;}
     }
+    // The next target is published immediately on a draw. Keep the finite
+    // remainder of the opening we just left for background DDL admission.
+    // It is never a prediction, polling target, claim or deadline extension.
+    static final class CommitWindowR24 {
+        final long ordinal,returned,remaining;
+        final String session;
+        private CommitWindowR24(long ordinal,long returned,long remaining,String session){
+            this.ordinal=ordinal;this.returned=returned;this.remaining=remaining;this.session=session;
+        }
+        static CommitWindowR24 next(CommitWindowR24 previous,long ordinal,long opened,
+                long wall,long mono,String session){
+            if(ordinal<=0||opened<=0||mono<=0||wall<opened||session==null||session.isEmpty())return previous;
+            if(previous!=null&&previous.session.equals(session)
+                    &&(ordinal<=previous.ordinal||mono<previous.returned))return previous;
+            long left=AppConfig.R811_LIVE_QUIET_MS-(wall-opened);
+            if(left<=0)return previous;
+            return new CommitWindowR24(ordinal,mono,left,session);
+        }
+        boolean active(long now,String currentSession){
+            return session.equals(currentSession)&&now>=returned&&now-returned<remaining;
+        }
+    }
+    private final java.util.concurrent.atomic.AtomicReference<CommitWindowR24> commitWindowR24=
+            new java.util.concurrent.atomic.AtomicReference<>();
+
+    void committedOpeningR24(String issue,long opened,long wall,long mono){
+        if(!running||liveOwnerR72!=this||issue==null||wall<opened||opened<=0
+                ||wall-opened>=AppConfig.R811_LIVE_QUIET_MS)return;
+        final long ordinal;
+        try{ordinal=TargetIssueResolver.sequenceOrdinalSU1(issue);}
+        catch(IllegalArgumentException invalid){return;}
+        String session=TimeSourceR811.clockSessionCP12();
+        commitWindowR24.updateAndGet(prior->CommitWindowR24.next(prior,ordinal,opened,wall,mono,session));
+    }
+
     // Only a hint to *background* admission. Never enter the clock monitor from
     // the SQLite owner, extend a deadline, infer an issue or start a live action.
     static boolean nearLiveOpeningR24() {
         CountdownClock owner = liveOwnerR72;
         if (owner == null || !owner.running) return false;
+        CommitWindowR24 draw=owner.commitWindowR24.get();
+        if(draw!=null&&draw.active(TimeSourceR811.monoNowMs(),TimeSourceR811.clockSessionCP12()))
+            return owner==liveOwnerR72&&owner.running&&draw==owner.commitWindowR24.get();
         CountdownProjectionR971.Anchor anchor = owner.clockAnchorCP12;
         if (anchor == null) return false;
         long revision = owner.clockRevision.get();

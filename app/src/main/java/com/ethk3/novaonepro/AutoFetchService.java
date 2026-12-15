@@ -3882,6 +3882,10 @@ public final class AutoFetchService extends Service {
                     clocks.put("writeOutcome", row > 0 ? "NEW_COMMIT" : unknown ? "UNKNOWN_RESOLVED" : "DURABLE_REPLAY");
                 }
                 if (!historyPage && previous == null && latestCommitReturnElapsed > 0L) {
+                    CountdownClock clock=countdownClock;
+                    if(clock!=null&&clocks!=null&&liveFetchGenerationR344((Long)clocks.get("generation")))
+                        clock.committedOpeningR24(committed.issue,committed.openTime,
+                                latestCommitReturnWall,latestCommitReturnElapsed);
                     openingR24.draw(committed,latestCommitReturnWall,latestCommitReturnElapsed);
                     FetchLedgerR925.observeDrawCommitReturnR341(result.latestDraw, latestCommitReturnWall,
                             latestCommitReturnElapsed);

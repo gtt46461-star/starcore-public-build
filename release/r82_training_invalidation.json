@@ -231,11 +231,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b5bf675b6b4f63e2991884ff3311db3c22129d60cfc3c38181fb6027dc40a410",
+      "after_sha256": "0ba0c552e08d70abc785440971e39332259d4f98133242af77c4f58c6050af74",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W10 Share the HTTP slot between current and recovery requests, preserve poll backoff, isolate owner generation and evidence, and distinguish a normal preopening replay from a true overdue draw. Keep consumer qualification and accounting unchanged.",
+      "rationale": "REV24 W10 Keep only the residual monotonic quiet window after a new read-back draw rotates the live clock. Defer independent startup migration units at both original admission checks. No change to prediction, writer deadlines, exposure, request retry, user authorization or settlement authority.",
       "reviewer": "Codex REV24"
     },
     {
@@ -564,11 +564,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b7f875072946783099654af033d4bfa1998498af3186389ab04b454e82d4349b",
+      "after_sha256": "0eeface35a8518ae05cc51337517dd9c87c4d04a786442e23ae84766a3413112",
       "before_role": "NUMERIC",
       "before_sha256": "bc2a23386ece6bcd13134c2b43431fc97b24045c3ef4a9bbdd6add4a4b1ca6df",
       "path": "app/src/main/java/com/ethk3/novaonepro/CountdownClock.java",
-      "rationale": "REV24 W10 Share the HTTP slot between current and recovery requests, preserve poll backoff, isolate owner generation and evidence, and distinguish a normal preopening replay from a true overdue draw. Keep consumer qualification and accounting unchanged.",
+      "rationale": "REV24 W10 Keep only the residual monotonic quiet window after a new read-back draw rotates the live clock. Defer independent startup migration units at both original admission checks. No change to prediction, writer deadlines, exposure, request retry, user authorization or settlement authority.",
       "reviewer": "Codex REV24"
     },
     {
@@ -618,11 +618,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6c42604826a973fcf7680cb7166ff92e174a2c0e680683b49a8d7a02d7294ada",
+      "after_sha256": "015de115a70024bc9e01415a0d7f210b925448bba170907a8041f038bdfc211d",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
+      "rationale": "REV24 W10 Keep only the residual monotonic quiet window after a new read-back draw rotates the live clock. Defer independent startup migration units at both original admission checks. No change to prediction, writer deadlines, exposure, request retry, user authorization or settlement authority.",
       "reviewer": "Codex REV24"
     },
     {
@@ -15722,7 +15722,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9ddcb7e4a44083de20abf027a35aa4d900fd8f52da249b6fb5d9a529706af4f5",
+  "reviewed_input_provenance_sha256": "7caa8beeb1be6621cbcbf46f33771d160f831912d62eae81e1fb5d5ea2684471",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
