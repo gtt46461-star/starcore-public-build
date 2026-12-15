@@ -10,8 +10,8 @@ concurrency:
   group: r344-rev24-w10-inspection-checks
   cancel-in-progress: false
 env:
-  SOURCE: 7c9c5400c87ff50ca18ca37e74c1eeab6a11a0dd
-  TREE: dfbab87017f668d5b948e40ca856f7dd7fcb3bdb
+  SOURCE: 3315cb986cfc16dd32bd5ccbd0b34fcacf3e0b2f
+  TREE: 679dd4bce8a61b0485944fbc759f220748e57dd2
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
@@ -88,7 +88,7 @@ jobs:
               assert all(int(root.attrib[x])==0 for x in ('failures','skipped','errors'))
               for t in root.findall('testcase'):
                   records.append(t.attrib['classname']+'#'+t.attrib['name'])
-          assert len(records)==len(set(records)) and len(records)>=310
+          assert len(records)==len(set(records)) and len(records)>=312
           (dst/'tests.json').write_text(json.dumps(records))
           print('JVM',len(records))
           with zipfile.ZipFile(dst/'inspection.apk') as z:
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 7c9c5400c87ff50ca18ca37e74c1eeab6a11a0dd
+          ref: 3315cb986cfc16dd32bd5ccbd0b34fcacf3e0b2f
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
