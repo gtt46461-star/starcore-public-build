@@ -435,6 +435,28 @@ public final class R344B04RealtimeNativeTest {
                     if(secondCommit!=null && secondProjection!=null)break;
                     SystemClock.sleep(150);
                 }while(SystemClock.elapsedRealtime()<sampleLimit);
+                if(secondCommit==null || secondProjection==null){
+                    android.os.Bundle gap=new android.os.Bundle();
+                    org.json.JSONObject raw=new org.json.JSONObject();
+                    raw.put("issue",issue2);
+                    raw.put("sampleMono",SystemClock.elapsedRealtime());
+                    raw.put("pauseStart",delay[0]);raw.put("pauseEnd",delay[1]);
+                    raw.put("newCommit",secondCommit!=null);
+                    raw.put("projected",secondProjection!=null);
+                    raw.put("latestPersisted",store.getState("latest_draw_issue",""));
+                    raw.put("lastUpdate",store.getState("latest_draw_updated_at",""));
+                    for(String key:new String[]{"recentRoundClocks","recentProjectionClocks"}){
+                        org.json.JSONArray source=cadence.optJSONArray(key);
+                        org.json.JSONArray matching=new org.json.JSONArray();
+                        if(source!=null)for(int i=0;i<source.length()&&matching.length()<5;i++){
+                            org.json.JSONObject row=source.getJSONObject(i);
+                            if(issue2.equals(row.optString("issue")))matching.put(row);
+                        }
+                        raw.put(key,matching);
+                    }
+                    gap.putString("r24ProjectionGap",raw.toString());
+                    instrument.sendStatus(2,gap);
+                }
                 checks.require(secondCommit!=null && secondProjection!=null,"The service retained both post-commit original clocks");
                 long wakes=cadence.getLong("wakes"),early=cadence.getLong("earlyExplicitWakes"),missed=cadence.getLong("missed_tick");
                 long targetSlots=cadence.getLong("targetSlots");

@@ -231,11 +231,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6353d21487ff17329978da3a069735b4bccbf1e336359256b1e1711f91a84433",
+      "after_sha256": "714c4a0b2026f0c1615afda557ab910910b414516f41b8a1be606d589366d107",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "rationale": "REV24 W10 Publish verified current draw state and coalesce poll telemetry after service projection",
       "reviewer": "Codex REV24"
     },
     {
@@ -645,11 +645,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "634409dfb3ec720fa26fe7554e50015bfcb4fdb26c7ae661b1fe2af8a4dbcb21",
+      "after_sha256": "00689f28efb27dad452296f9a70aef0f0fb43a8b1fa1082d25a74e0bb8362b64",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
+      "rationale": "REV24 W10 Publish verified current draw state and coalesce poll telemetry after service projection",
       "reviewer": "Codex REV24"
     },
     {
@@ -1371,6 +1371,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/LifecycleSchemaR31.java",
       "rationale": "Admit only the exact DDL declared by the typed rule owner so the real isolated migration succeeds without allowing unknown schema objects.",
       "reviewer": "STARCORE R34.2 B07 corrective source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6bfd576dd9fac3e4bff425a18bdaccc6592a74e4903b4f449e6b776f5659d608",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LiveProjectionR24.java",
+      "rationale": "REV24 W01 Coalesce identical pending draws, check the active head under the existing writer and publish real projection clocks in order",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10166,7 +10175,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "cfd1a995ab108956764450b5dc4201ace946fc755817ac4cdeee8ef597549914",
+  "current_controlled_roles_sha256": "5932ffe473ed991f4a233ad6c9da2b9a60ed75514253102d7d671bc33ece82e4",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15616,11 +15625,17 @@
       "rationale": "REV24 W10 Declare V20 columns once on empty installs and keep the exact nonempty upgrade path and 155 ordered checks",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LiveProjectionR24.java",
+      "rationale": "REV24 W10 Publish verified current draw state and coalesce poll telemetry after service projection",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "06616bd7cffb8523d2855fbf217ed5055c40d504a0e798e942a055f2366662b8",
+  "reviewed_input_provenance_sha256": "72d8b885d5d00160707f77d150290ede7dc0f124785856db017957f2443c9350",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
