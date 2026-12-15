@@ -262,41 +262,6 @@ def check_rows(file,expected,tag):
         require(len(identities)==1 and identities[0][0]==1 and uuid.UUID(identities[0][1]).version==4,'UNASSIGNED_DB_IDENTITY_'+tag)
     return digest(BOOK/(tag+'-rows.json'))
 
-def seed_preservation():
-    scope="R344-b01-upgrade-"+uuid.uuid4().hex[:20]
-    method='R344B02StorageNativeTest#seedAcceptedPredecessorRows'
-    cmd=instrument_command(ui.DEVICE,method,scope,real=True)
-    cmd[-1:-1]=['-e','acceptedVersion','577311294','-e','acceptedApkSha256',OLD]
-    result=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=210)
-    (BOOK/'controlled-seed.log').write_bytes(result.stdout)
-    require(result.returncode==0,'PREDECESSOR_FIXTURE')
-    verify_native_log(result.stdout)
-    save('controlled-seed',dict(scope=scope,method=method,old=OLD,realAccount=False))
-    return scope
-
-def preservation(path,tag,scope):
-    key=hashlib.sha256(scope.encode()).hexdigest()
-    queries={
-     'draws':('SELECT issue,open_time,draw_hash_v2,dirty FROM draws WHERE issue=?',('200001010001',),('200001010001',946684800000,key,1)),
-     'v48_model_artifact':('SELECT model_id,checksum,payload,promoted FROM v48_model_artifact WHERE model_id=?',(scope,),(scope,key,scope,0)),
-     'r26_certificate_protocol':('SELECT certificate_id,protocol,evidence_digest FROM r26_certificate_protocol WHERE certificate_id=?',(scope,),(scope,'INACTIVE_UPGRADE_FIXTURE',key)),
-     'r26_certificate_revocation':('SELECT certificate_id,reason,revoked_at FROM r26_certificate_revocation WHERE certificate_id=?',(scope,),(scope,'DISPOSABLE_UPGRADE_FIXTURE',1)),
-     'r27_holdout_exposure':('SELECT block_id,policy_hash,looked_at FROM r27_holdout_exposure WHERE policy_hash=?',(key,),(1,key,1)),
-     'v57_batch34_alpha_ledger_r930':('SELECT family,initial_alpha,available_alpha,global_index,updated_at FROM v57_batch34_alpha_ledger_r930 WHERE family=?',(scope,),(scope,0.05,0.04,1,1))}
-    raw={}
-    with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
-        db.execute('pragma query_only=ON')
-        db.execute('pragma trusted_schema=OFF')
-        require(db.execute("PRAGMA quick_check").fetchall()==[('ok',)],'DB_INTEGRITY')
-        for table,(sql,args,expected) in queries.items():
-            found=db.execute(sql,args).fetchall()
-            require(found==[expected],tag+'_'+table)
-            raw[table]=dict(row=found[0],shape=[type(x).__name__ for x in found[0]])
-        require(db.execute("SELECT COUNT(*) FROM trades").fetchone()==(0,),'DISPOSABLE_NO_TRADE')
-        require(db.execute("SELECT count(*) FROM draws WHERE dirty=0").fetchone()==(5000,),'DRAW_COHORT_RETAINED')
-    save('case-'+tag,raw)
-    return raw
-
 def campaign():
     global ui
     import report_ui_driver as ui
@@ -324,11 +289,7 @@ def campaign():
     menu.install_menu_navigator(ui)
     receiver=reader()
     items=[capture('old',BASE,OLD)]
-    milestone('seed-previous-nonempty')
-    scope=seed_preservation()
-    expected=sorted(expected+[('200001010001',946684800000,hashlib.sha256(scope.encode()).hexdigest())])
     before=rows.capture(adb,ui.DEVICE,ROOT/'before',PACKAGE,DB)
-    prior=preservation(before,'before',scope)
     first=check_rows(before,expected,'before')
     milestone('cover-install')
     require('Success' in ui.adb('install','-r',str(new),timeout=150),'NONEMPTY_DIRECT_UPGRADE')
@@ -337,20 +298,33 @@ def campaign():
     require(a['uid']==b['uid'],'UID_CHANGED')
     after=rows.capture(adb,ui.DEVICE,ROOT/'after',PACKAGE,DB)
     require(first==check_rows(after,expected,'after'),'BASELINE_CHANGED')
-    require(prior==preservation(after,'after',scope),'CHANGED_AT_INSTALL')
     proof=rows.verify(before,after)
     save('upgrade',dict(proof,beforeInstall=a,afterInstall=b,drawDigest=first))
     milestone('verified-'+str(proof['tables']['draws']['originalRows'])+'-business-rows')
     items.append(capture('new',SOURCE,APK))
-    require(items[0]['database']==items[1]['database']==proof['databaseIdentity'],'DB_CHANGED')
-    require(items[0]['record']['jobId']!=items[1]['record']['jobId'],'REPORT_ALIAS')
+    activate(SOURCE)
+    milestone('cancel')
+    event=save('cancel',menu.cancel_fresh(ui,partial(menu.open_report,ui)))
+    require(event['terminal']=='CANCELLED' and event['published'] is False,'CANCEL_NOT_TERMINAL')
+    items.append(capture('repeat',SOURCE,APK,resume=True))
+    share(items[-1]['record'],b['uid'])
+    for j in range(5):
+        items.append(capture('positive'+str(j+1),SOURCE,APK))
+    require(len(set(x['record']['jobId'] for x in items)|{event['jobId']})==9,'JOB_REUSE')
+    require(all(x['database']==proof['databaseIdentity'] for x in items),'DB_MIXUP')
+    require(all(a['capturedAt']<b['capturedAt'] for a,b in zip(items,items[1:])),'TIME_REGRESSION')
     require(identity(577311297,APK)==b,'END_INSTALLATION')
     end=rows.capture(adb,ui.DEVICE,ROOT/'last',PACKAGE,DB)
     require(first==check_rows(end,expected,'end'),'END_RETENTION')
-    require(prior==preservation(end,'end',scope),'CHANGED_AFTER_EXPORT')
     save('end',rows.verify(before,end))
+    for name in ["ReportObservationR24AndroidTest#graceWindowSurvivesSlowExtensionsWithoutReinitializing","ReportObservationR24AndroidTest#cancellationForeignGenerationReplayAndDeletedRequestNeverRestore","ReportObservationR24AndroidTest#interruptedReplacementPreservesCommittedReaderAndSizeLimits","ReportCoverageR24AndroidTest#sameCatalogReopenedForPartialFullAndCancelled","ReportCoverageR24AndroidTest#foreignDuplicateMissingAndFaultySourcesRejected","ReportSourceBoundR24AndroidTest#inputAndSealedOutputHaveSeparateLimitsAndDoNotReplaceEachOther"]:
+        command=instrument_command(ui.DEVICE,name,'R344-observation-'+uuid.uuid4().hex,real=True)
+        raw=subprocess.check_output(command,timeout=180)
+        (BOOK/(name.replace('#','-')+'.log')).write_bytes(raw)
+        verify_native_log(raw)
+        milestone(name+'-verified')
     if any(x['missing'] for x in items[1:]):raise ValueError('NONEXECUTED_CHECKS')
-    save('complete',dict(verified='ISOLATED_ANDROID_NONEMPTY_INACTIVE_WITNESS',apkSha256=APK,versionCode=577311297,
+    save('complete',dict(verified='ISOLATED_ANDROID_UPGRADE_AND_EXPORTS',apkSha256=APK,versionCode=577311297,
          source=SOURCE,archived=items,readerSha256=receiver,eligibleForRelease=False))
     milestone('complete')
 

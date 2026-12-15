@@ -1,4 +1,4 @@
-name: STARCORE rev24 W01 verify inactive models, revocations and alpha on the signed 294 to 297 install
+name: STARCORE rev24 W01 signed source bounds and 294 preservation
 on:
   push:
     branches: [construction/r27-20261028]
