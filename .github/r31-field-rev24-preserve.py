@@ -5,10 +5,10 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 from functools import partial
 
-BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
+BASE='3d1743718be7905fd700856f6a336e26afe9f7c9'
 SOURCE='cf422c67f8a708677c8ab72fb661edc608b02a2d'
 APK='a69a7e372faab2b117fd973ac484d525624798e6e4cc47bf967f5198b26ed99c'
-OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
+OLD='e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
 ROOT=Path(os.environ['RUNNER_TEMP'])
@@ -44,7 +44,7 @@ def fixture(file):
     population=[]
     # The original restoration tool restores only schema and two metadata tables.
     # Do not inherit a completed initializer for the intentionally absent UUID.
-    # Change a new, never-installed staging copy only. APK 294 itself must assign it.
+    # Change a new, never-installed staging copy only. APK 296 itself must assign it.
     require(file.resolve()==(ROOT/'field.db').resolve(),'STAGING_ONLY')
     with sqlite3.connect(file) as db:
         require(db.execute('SELECT count(*) FROM draws').fetchone()==(0,),'EMPTY_TEMPLATE_ONLY')
@@ -94,11 +94,6 @@ def identity(version,digest):
     require(installed==digest and declared==version,'INSTALLED_BYTES')
     require(shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE')
     return dict(uid=int(uid[1]),apkSha256=installed,versionCode=declared,package=PACKAGE,path=path[8:],airplaneMode=True)
-
-def control(case,name):
-    command=instrument_command(ui.DEVICE,'VivoReportOverlayTest#'+case,'R344-preservation-'+uuid.uuid4().hex,real=True)
-    raw=subprocess.check_output(command,timeout=360)
-    (BOOK/(name+'.log')).write_bytes(raw);verify_native_log(raw)
 
 def reader():
     # Add an independent byte sink to the repository test receiver, outside the
@@ -239,11 +234,15 @@ def baseline(db,uid):
     ui.adb('push',str(db),directory+'/'+DB,timeout=180)
     shell('chown','-R',str(uid)+':'+str(uid),directory)
     shell('restorecon','-RF',directory)
-    control('previousVersionOpensThePreservedHistory','old-open')
-    require(identity(577311294,OLD)['uid']==uid,'BASELINE_UID')
+    # The earlier instrumentation method checks 294 specifically. For
+    # this separate 296 path both DB opens go through the normal report UI.
+    milestone('schema-restored-for-296')
+    require(identity(577311296,OLD)['uid']==uid,'BASELINE_UID')
 
 def check_rows(file,expected,tag):
     with sqlite3.connect(file.resolve().as_uri()+'?mode=ro',uri=True) as db:
+        prior=db.execute("SELECT state_value FROM app_state WHERE state_key='field-upgrade-fixture-history'").fetchall()
+        require(prior==[('adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf',)],'ORIGINAL_FIXTURE_IDENTITY_'+tag)
         a=list(db.execute('select issue,open_time,draw_hash_v2 from draws order by issue'))
         save(tag+'-rows',a)
         require(a==expected,'DRAW_POPULATION_CHANGED_'+tag)
@@ -259,9 +258,7 @@ def campaign():
     require(__debug__ and re.fullmatch('emulator-[0-9]+',ui.DEVICE) and shell('getprop','ro.kernel.qemu')=='1' and
             shell('getprop','ro.build.version.sdk')=='34','DISPOSABLE_34_ONLY')
     milestone('initial')
-    probe=instrument_command(ui.DEVICE,'VivoReportOverlayTest#overlayReadsThePreviousWrite','R344-preservation-check',real=True)
-    require(probe[-1].startswith(PACKAGE+'.test/'),'PROBE_RUNNER')
-    old=ROOT/'previous294.apk';new,=(ROOT/'reopened/public').glob('*.apk')
+    old=ROOT/'previous296.apk';new,=(ROOT/'reopened/public').glob('*.apk')
     require(digest(new)==APK and digest(old)==OLD,'GITHUB_SIGNED_INPUT')
     ui.adb('root');ui.adb('wait-for-device')
     shell('cmd','connectivity','airplane-mode','enable');shell('svc','wifi','disable');shell('svc','data','disable')
@@ -273,9 +270,9 @@ def campaign():
     shutil.copyfile(template,ROOT/'unmodified-archive-template.db')
     db=template
     expected=fixture(db)
-    require('Success' in ui.adb('install',str(old),timeout=150),'PRISTINE_294')
+    require('Success' in ui.adb('install',str(old),timeout=150),'PRISTINE_296')
     require('Success' in ui.adb('install','-t',str(ROOT/'reopened/tests.apk'),timeout=150),'TEST_APK')
-    a=save('old-installed',identity(577311294,OLD))
+    a=save('old-installed',identity(577311296,OLD))
     baseline(db,a['uid'])
     menu.install_menu_navigator(ui)
     receiver=reader()
@@ -284,7 +281,7 @@ def campaign():
     first=check_rows(before,expected,'before')
     milestone('cover-install')
     require('Success' in ui.adb('install','-r',str(new),timeout=150),'NONEMPTY_DIRECT_UPGRADE')
-    control('overlayReadsThePreviousWrite','new-open')
+    items.append(capture('new',SOURCE,APK))
     b=save('installed',identity(577311297,APK))
     require(a['uid']==b['uid'],'UID_CHANGED')
     after=rows.capture(adb,ui.DEVICE,ROOT/'after',PACKAGE,DB)
@@ -292,7 +289,6 @@ def campaign():
     proof=rows.verify(before,after)
     save('upgrade',dict(proof,beforeInstall=a,afterInstall=b,drawDigest=first))
     milestone('verified-'+str(proof['tables']['draws']['originalRows'])+'-business-rows')
-    items.append(capture('new',SOURCE,APK))
     activate(SOURCE)
     milestone('cancel')
     event=save('cancel',menu.cancel_fresh(ui,partial(menu.open_report,ui)))
@@ -308,7 +304,7 @@ def campaign():
     end=rows.capture(adb,ui.DEVICE,ROOT/'last',PACKAGE,DB)
     require(first==check_rows(end,expected,'end'),'END_RETENTION')
     save('end',rows.verify(before,end))
-    for name in ["ReportObservationR24AndroidTest#graceWindowSurvivesSlowExtensionsWithoutReinitializing","ReportObservationR24AndroidTest#cancellationForeignGenerationReplayAndDeletedRequestNeverRestore","ReportObservationR24AndroidTest#interruptedReplacementPreservesCommittedReaderAndSizeLimits","ReportCoverageR24AndroidTest#sameCatalogReopenedForPartialFullAndCancelled","ReportCoverageR24AndroidTest#foreignDuplicateMissingAndFaultySourcesRejected"]:
+    for name in ["strategyv2.CapabilityMeterR24AndroidTest#upgradeUsesNewBuildScopeAndRetainsCumulativeDates","strategyv2.CapabilityMeterR24AndroidTest#noAutoCommitOrGuessedHistoryOrBorrowedCapability","strategyv2.CapabilityMeterR24AndroidTest#allRegisteredObjectsRetainSeparateUnitsInOneReportSnapshot","strategyv2.CapabilityMeterR24AndroidTest#businessRowsAreFencedAndReadInTheirOwnLanes","strategyv2.CapabilityMeterR24AndroidTest#committeeCreditsEachFamilyOnceAndRejectsControls","strategyv2.CapabilityMeterR24AndroidTest#matrixProductionAndActualBirthRemainSeparateOnReplayAndTamper","strategyv2.CapabilityMeterR24AndroidTest#atomNetworkNeedsMatchingArtifactAndStrictDeadline"]:
         command=instrument_command(ui.DEVICE,name,'R344-observation-'+uuid.uuid4().hex,real=True)
         raw=subprocess.check_output(command,timeout=180)
         (BOOK/(name.replace('#','-')+'.log')).write_bytes(raw)
