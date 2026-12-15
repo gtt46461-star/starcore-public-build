@@ -25,19 +25,19 @@ jobs:
         run: |
           set -euo pipefail
           base="repos/$GH_REPO/actions"
-          gh api "$base/jobs/152686810015" | jq -e '.run_id==49585107480 and .conclusion=="success" and .name=="build-and-test" and .head_sha=="f09d04089d8a403ee782cf134077b10c357a0dad"' >/dev/null
-          gh api "$base/artifacts/16903580343" | jq -e '.name=="r344-rev24-W01-ci-trial-not-published" and .workflow_run.id==49585107480 and .expired==false and .digest=="sha256:f8b1c007ddc823eec995b888349e3235780da797af9efbab38659052b51b3915"' >/dev/null
-          gh api "$base/artifacts/16903580343/zip" > W01-49585107480-evidence.zip 2>/dev/null
-          echo 'f8b1c007ddc823eec995b888349e3235780da797af9efbab38659052b51b3915  W01-49585107480-evidence.zip' | sha256sum -c -
-          unzip -p W01-49585107480-evidence.zip engineering/CI_BUILD_RECEIPT.json | jq -e '.ciRun=="49585107480" and .repairWaveR344.repairWave=="W01" and .sourceClean and .sourceCommit=="c0a8c1604e16837bd5a0567b9708642e68dfbf02" and .gradleRelease=="PASS"' >/dev/null
+          gh api "$base/jobs/152723266614" | jq -e '.run_id==49595228998 and .conclusion=="success" and .name=="build-and-test" and .head_sha=="c3a9b326bd80bacd459c632a7e825c4fdefdb8e3"' >/dev/null
+          gh api "$base/artifacts/16906423018" | jq -e '.name=="r344-rev24-W01-ci-trial-not-published" and .workflow_run.id==49595228998 and .expired==false and .digest=="sha256:6241cdb9bfbf5cb1b28a1bb9766d55b446a69a397ced015941374e43db4fb0d1"' >/dev/null
+          gh api "$base/artifacts/16906423018/zip" > W01-49595228998-evidence.zip 2>/dev/null
+          echo '6241cdb9bfbf5cb1b28a1bb9766d55b446a69a397ced015941374e43db4fb0d1  W01-49595228998-evidence.zip' | sha256sum -c -
+          unzip -p W01-49595228998-evidence.zip engineering/CI_BUILD_RECEIPT.json | jq -e '.ciRun=="49595228998" and .repairWaveR344.repairWave=="W01" and .sourceClean and .sourceCommit=="07f04311ce3f7eb4dac9e2c5436be11348dee044" and .gradleRelease=="PASS"' >/dev/null
       - name: Store and reopen only the CI evidence, no published tag or installation asset
         run: |
           set -euo pipefail
-          tag=r344-rev24-w01-trial-49585107480
-          source=c0a8c1604e16837bd5a0567b9708642e68dfbf02
-          asset=W01-49585107480-evidence.zip
+          tag=r344-rev24-w01-trial-49595228998
+          source=07f04311ce3f7eb4dac9e2c5436be11348dee044
+          asset=W01-49595228998-evidence.zip
           if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" --target "$source" --draft --latest=false --title "STARCORE W01 · 试签证据保全草稿 · 不可发布" --notes "仅保留工作流 49585107480 生成的试验原件，供修订 24 再校验。此 ZIP 含测试组件，没有通过逐批交付验收，不是安装包。"
+            gh release create "$tag" --target "$source" --draft --latest=false --title "STARCORE W01 · 试签证据保全草稿 · 不可发布" --notes "仅保留工作流 49595228998 生成的试验原件，供修订 24 再校验。此 ZIP 含测试组件，没有通过逐批交付验收，不是安装包。"
           fi
           gh release view "$tag" --json isDraft,targetCommitish | jq -e --arg s "$source" '.isDraft and .targetCommitish==$s' >/dev/null
           if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
