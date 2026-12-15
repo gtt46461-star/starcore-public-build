@@ -160,7 +160,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         line(body,basis,13,MUTED);
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
         if(page.items.isEmpty()){
-            line(body,page.status,16,INK);navigation(curve);return;
+            String why=domain.empty.equals(page.status)?"暂无样本 · "+domain.empty:
+                    "来源不完整，无法核实统计结果\n"+page.status;
+            line(body,why,16,INK).setTag("formula_empty_r24");navigation(curve);return;
         }
         String title=curve?"页内累计 · "+page.items.get(0).label():
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 个候选";
@@ -225,8 +227,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             });
         }
     }
-    private static String rate(FormulaWindowR24 w){return format(false,w.rate());}
-    private static String net(FormulaWindowR24 w){return w.acts==0?"—":format(true,w.cents);}
+    private static String rate(FormulaWindowR24 w){return w.acts==0?"暂无样本":format(false,w.rate());}
+    private static String net(FormulaWindowR24 w){return w.acts==0?"未计净额":format(true,w.cents);}
     private static String cut(String key){return key.substring(0,Math.min(key.length(),12));}
     private void highlight(int index){
         selected=index;
@@ -245,9 +247,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         b.append(curve?"本页合计":entry.label()).append("  ·  ").append(entry.status);
         if(!w.first.isEmpty())b.append("\n").append(w.first).append(" 至 ").append(w.last);
         if(!entry.note.isEmpty())b.append("\n").append(entry.note);
+        if(w.acts==0)b.append("\n暂无样本 · ").append(domain.unit).append("未计入");
         if(w.scheduled==0&&entry.note.isEmpty())b.append("\n").append(domain.empty);
         if(w.scheduled>0){
-            b.append("\n命中 ").append(w.hits).append(" / ").append(w.acts).append("  ·  ").append(rate(w))
+            if(w.acts>0)b.append("\n命中 ").append(w.hits).append(" / ").append(w.acts).append("  ·  ").append(rate(w))
                     .append("  ·  ").append(domain.unit).append(" ").append(net(w));
             b.append("\n记录 ").append(w.scheduled).append("  ·  未出手 ").append(w.pass)
                     .append("  ·  待结 ").append(w.pending).append(domain==Domain.SELECT?"  ·  缺期 ":"  ·  未核实 ").append(w.invalid);

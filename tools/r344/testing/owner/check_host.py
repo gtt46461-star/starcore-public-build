@@ -133,12 +133,17 @@ def examine(path,source):
     p,c=pair(writer,reader,source,"HOST_CONTROL")
     paid=record(lines,'R24_REOPEN_CONTROL '+p['route']+' ')
     originals=record(lines,'R24_SOURCE_ROWS '+p['route']+' ')
-    scope=check_sources(p,paid,originals)
+    # FIELDS is the frozen original protocol. Bind the additional facts to
+    # separate columns, then keep the protocol untouched for its own negatives.
+    require(writer['ownerCommittedAt']==reader['proof'][6] and
+            writer['search']==originals['use'][8] and paid['proof']==reader['proof'][3],'extra writer identity')
+    extended=dict(p,ownerCommittedAt=writer['ownerCommittedAt'],search=writer['search'])
+    scope=check_sources(extended,paid,originals)
     times=[line for line in lines if line.startswith('R24_TIMELINE_CONTROL ')]
     require(times==['R24_TIMELINE_CONTROL '+p['route']+' decisionMs='+str(p['commitObservedAt']-p['baseOpen'])
                     +' settlementMs='+str(p['settledAt']-p['openAt'])],'timeline discrepancy')
     n=test_changes(writer,reader,source)
-    corrupt=changed_sources(p,paid,originals)
+    corrupt=changed_sources(extended,paid,originals)
     return dict(mode=p['mode'],source=p['source'],route=p['route'],target=p['target'],
                 decisionMs=p['commitObservedAt']-p['baseOpen'],settlementMs=p['settledAt']-p['openAt'],
                 firstUseMs=p['usedAt']-p['openAt'],externalCalls=p['externalCalls'],updates=p['learningUpdates'],

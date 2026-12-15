@@ -87,6 +87,24 @@ public class FormulaPlotR24AndroidTest {
         }
         fail("Missing "+snippet+" in "+latest);
     }
+    static void empty(ActivityScenario<FormulaStatisticsActivityR24> screen,String snippet){
+        long until=SystemClock.elapsedRealtime()+30000;
+        AtomicBoolean found=new AtomicBoolean();
+        while(SystemClock.elapsedRealtime()<until){
+            screen.onActivity(a->{
+                TextView v=root(a).findViewWithTag("formula_empty_r24");
+                if(v==null)return;
+                assertNull(root(a).findViewWithTag("formula_selected_r24"));
+                assertNull(root(a).findViewWithTag("formula_plot_r24"));
+                assertTrue(v.getText().toString(),v.getText().toString().contains(snippet));
+                assertFalse(v.getText().toString().matches("(?s).*(%|[+-]?[0-9]+[.][0-9]+).*"));
+                found.set(true);
+            });
+            if(found.get())return;
+            SystemClock.sleep(60);
+        }
+        fail("Missing empty state "+snippet);
+    }
     static void click(ActivityScenario<FormulaStatisticsActivityR24> s,String text){
         s.onActivity(a->{TextView v=find(root(a),text);assertNotNull(text,v);assertTrue(v.performClick());});
     }
@@ -125,7 +143,9 @@ public class FormulaPlotR24AndroidTest {
             click(screen,"下一页");loaded(screen,"-3.00");
             screen.onActivity(a->{assertNull(find(root(a),"下一页"));assertNotNull(find(root(a),"上一页"));});
             screen.recreate();loaded(screen,"-3.00");click(screen,"上一页");loaded(screen,"30.0%");
-            click(screen,"正式出手");click(screen,"刷新");click(screen,"逐期观察");
+            click(screen,"正式出手");empty(screen,"来源不完整");
+            capture(screen,"missing-real");
+            click(screen,"刷新");click(screen,"逐期观察");
             loaded(screen,"+414.00");
         }
     }

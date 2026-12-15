@@ -1023,11 +1023,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ee9175889e0cc8b60391c6b911d8075078f7db4c172b08a5dd4f1084eebaaab",
+      "after_sha256": "382cb9e731d4916e391d26c5837c90139ce344afdcc946decf324bc3a872676e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W10 Distinguish empty accounts and unavailable sources and verify historic result, step, use and timing",
       "reviewer": "Codex REV24"
     },
     {
@@ -15596,7 +15596,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "ecf470d3fc0bc160c33b62de62003dbaee23a01942cae6053e7e852e463d2f05",
+  "reviewed_input_provenance_sha256": "545357de7d710490780a530a8ddb8efbc277df96e7045bfb93e3b8afb766e693",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
