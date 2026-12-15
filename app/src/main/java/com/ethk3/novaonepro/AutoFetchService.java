@@ -637,13 +637,10 @@ public final class AutoFetchService extends Service {
     private volatile long fetchGenerationR31;
     private final PollCadenceR31 fetchCadenceR31=new PollCadenceR31();
     private volatile int offlineStreakR31;
-    private final Object liveProjectionTokenR344 = new Object();
+    private final LiveProjectionR24 liveProjectionTokenR344 = new LiveProjectionR24();
+    private final LiveProjectionR24.Cadence cadencePublicationR24 = new LiveProjectionR24.Cadence();
     private final Object liveRuntimeProjectionTokenR344 = new Object();
     private String liveFetchBaseIssueR344 = "";
-    private String pendingProjectionIssueR344 = "";
-    private long pendingProjectionGenerationR344 = -1L;
-    private boolean pendingClockHistoryR344;
-    private long liveProjectionSequenceR344;
     private final java.util.concurrent.atomic.AtomicReference<Object> latestHistoryTicketR342 =
             new java.util.concurrent.atomic.AtomicReference<>();
 
@@ -3080,10 +3077,16 @@ public final class AutoFetchService extends Service {
         if(offlineStreakR31>0){backoffR30=Math.max(backoffR30,Math.min(15000L,1000L<<Math.min(4,offlineStreakR31-1)));reason="NETWORK_UNAVAILABLE_BACKOFF";}
         long delay=fetchCadenceR31.nextDelay(android.os.SystemClock.elapsedRealtime(),backoffR30,reason,1L);
         fetchTicketR341.request(fetchGenerationR31, fetchHandler, delay, true, fetchLoop);
-        try { heartbeatStateV8().markFetchCadenceR31(fetchCadenceR31.snapshot()); }
-        catch (RuntimeException unavailable) {
-            android.util.Log.w("AutoFetchService", "Fetch cadence telemetry unavailable", unavailable);
-        }
+        publishFetchCadenceR24();
+    }
+
+    private void publishFetchCadenceR24(){
+        cadencePublicationR24.request(()->{
+            try { heartbeatStateV8().markFetchCadenceR31(fetchCadenceR31.snapshot()); }
+            catch (RuntimeException unavailable) {
+                android.util.Log.w("AutoFetchService", "Fetch cadence telemetry unavailable", unavailable);
+            }
+        });
     }
 
     private void runFetchChannelOnce() {
@@ -3615,26 +3618,26 @@ public final class AutoFetchService extends Service {
         final long generation = fetchGenerationR31;
         if (handler == null || active == null) return;
         synchronized (liveProjectionTokenR344) {
-            if (generation != pendingProjectionGenerationR344 || !draw.issue.equals(pendingProjectionIssueR344)) {
-                pendingClockHistoryR344 = false;
-            }
-            pendingClockHistoryR344 |= newIssue;
-            pendingProjectionGenerationR344 = generation;
-            pendingProjectionIssueR344 = draw.issue;
-            long ticket=++liveProjectionSequenceR344;
+            final long ticket=liveProjectionTokenR344.offer(generation,draw,newIssue);
+            if(ticket==0L)return;
             handler.removeCallbacksAndMessages(liveProjectionTokenR344);
-            handler.postAtTime(new Runnable(){
+            Runnable task=new Runnable(){
                 private boolean retried;
                 private boolean needHistory;
+
+                private boolean current(){
+                    return liveFetchGenerationR344(generation) && store==active
+                            && liveProjectionTokenR344.sameHead(generation,draw);
+                }
+
                 @Override public void run(){
-                    if(!liveFetchGenerationR344(generation) || store!=active)return;
-                    synchronized(liveProjectionTokenR344){
-                        if(ticket!=liveProjectionSequenceR344)return;
-                        needHistory |= pendingClockHistoryR344;
-                        pendingClockHistoryR344=false;
-                    }
+                    Boolean required=liveProjectionTokenR344.begin(ticket);
+                    if(required==null||!current())return;
+                    needHistory|=required;
+                    boolean reportNow=newIssue||needHistory||retried;
                     long began=TimeSourceR811.monoNowMs();
                     String outcome="HEAD_REPLACED";
+                    boolean writerEntered=false;
                     try{
                         Models.Draw head=active.getLatestDraw();
                         if(!DrawPollingReplayR67.alreadyDurable(head,draw))return;
@@ -3642,38 +3645,43 @@ public final class AutoFetchService extends Service {
                         if(clock!=null && needHistory){
                             ArrayList<Models.Draw> clean=dataGuard.normalizeHistory(active.getRecentDraws(300));
                             synchronized(clock){
-                                if(liveFetchGenerationR344(generation) && draw.issue.equals(clock.getCurrentIssue()))
+                                if(current() && draw.issue.equals(clock.getCurrentIssue()))
                                     clock.onNewDrawArrived(head,clean);
                             }
                             needHistory=false;
                         }
-                        if(liveFetchGenerationR344(generation) && store==active){
-                            saveLatestDrawState(head,source);
-                            broadcastDrawsUpdated(true);
-                            outcome="PROJECTED";
-                        }else outcome="STALE_GENERATION";
+                        if(!current()){outcome="STALE_GENERATION";return;}
+                        java.util.Map<String,String> values=drawProjectionValuesR24(active,head,source);
+                        writerEntered=true;
+                        if(!active.projectCurrentDrawR24(head,values,this::current))return;
+                        if(!current()){outcome="STALE_GENERATION";return;}
+                        broadcastDrawsUpdated(true);
+                        outcome="PROJECTED";
                     }catch(RuntimeException failure){
                         Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(failure);
                         if(fatal!=null)throw fatal;
                         outcome="SIDE_EFFECT_FAILED";
                         recordCriticalCatchR926("R344_DRAW_PROJECTION_DEFERRED",draw.issue,failure);
+                        boolean retryable=!writerEntered||LiveProjectionR24.rolledBack(failure);
                         synchronized(liveProjectionTokenR344){
-                            if(liveFetchGenerationR344(generation) && store==active
-                                    && draw.issue.equals(pendingProjectionIssueR344)
-                                    && pendingProjectionGenerationR344==generation){
-                                pendingClockHistoryR344 |= needHistory;
-                                if(!retried && ticket==liveProjectionSequenceR344){
-                                    retried=true;
-                                    if(handler.postAtTime(this,liveProjectionTokenR344,android.os.SystemClock.uptimeMillis()+250L))
-                                        outcome="SIDE_EFFECT_RETRY_SCHEDULED";
-                                }
+                            if(retryable && current() &&
+                                    liveProjectionTokenR344.retry(ticket,generation,draw,needHistory,retried)){
+                                retried=true;
+                                if(handler.postAtTime(this,liveProjectionTokenR344,android.os.SystemClock.uptimeMillis()+250L))
+                                    outcome="SIDE_EFFECT_RETRY_SCHEDULED";
+                                else liveProjectionTokenR344.rejected(ticket);
                             }
                         }
                     }finally{
                         fetchCadenceR31.recordProjectionR344(generation,draw.issue,began,outcome);
+                        if(reportNow||!"PROJECTED".equals(outcome))publishFetchCadenceR24();
                     }
                 }
-            }, liveProjectionTokenR344, android.os.SystemClock.uptimeMillis());
+            };
+            if(!handler.postAtTime(task,liveProjectionTokenR344,android.os.SystemClock.uptimeMillis())){
+                liveProjectionTokenR344.rejected(ticket);
+                fetchCadenceR31.recordProjectionR344(generation,draw.issue,TimeSourceR811.monoNowMs(),"LOOPER_REJECTED");
+            }
         }
     }
 
@@ -11588,34 +11596,41 @@ public final class AutoFetchService extends Service {
         }
     }
 
-    private void saveLatestDrawState(Models.Draw draw, String source) {
-        if (store == null || draw == null || !draw.isValid()) {
-            return;
+    private java.util.Map<String,String> drawProjectionValuesR24(DbStore active,Models.Draw draw,String source){
+        String issue = draw.issue == null ? "" : draw.issue;
+        String target = dataGuard == null ? "" : dataGuard.buildNextIssue(issue);
+        String now = String.valueOf(System.currentTimeMillis());
+        java.util.LinkedHashMap<String, String> values =
+                new java.util.LinkedHashMap<String, String>();
+        values.put("current_issue", issue);
+        values.put("target_issue", target);
+        values.put("latest_draw_issue", issue);
+        values.put("latest_draw_target_issue", target);
+        values.put("latest_draw_numbers", buildDrawNumbersText(draw));
+        values.put("latest_draw_open_time", String.valueOf(draw.openTime));
+        values.put("latest_draw_updated_at", now);
+        values.put("draws_updated_at", now);
+        values.put("draws_latest_source", source == null ? "" : source);
+        values.put("draw_count", String.valueOf(active.getDrawCount()));
+
+        if (countdownClock != null) {
+            values.put("countdown_text", countdownClock.countdownText());
+            values.put("fetch_mode_text", countdownClock.fetchModeText());
         }
+        return values;
+    }
 
-        try {
-            String issue = draw.issue == null ? "" : draw.issue;
-            String target = dataGuard == null ? "" : dataGuard.buildNextIssue(issue);
-            String now = String.valueOf(System.currentTimeMillis());
-            java.util.LinkedHashMap<String, String> values =
-                    new java.util.LinkedHashMap<String, String>();
-            values.put("current_issue", issue);
-            values.put("target_issue", target);
-            values.put("latest_draw_issue", issue);
-            values.put("latest_draw_target_issue", target);
-            values.put("latest_draw_numbers", buildDrawNumbersText(draw));
-            values.put("latest_draw_open_time", String.valueOf(draw.openTime));
-            values.put("latest_draw_updated_at", now);
-            values.put("draws_updated_at", now);
-            values.put("draws_latest_source", source == null ? "" : source);
-            values.put("draw_count", String.valueOf(store.getDrawCount()));
-
-            if (countdownClock != null) {
-                values.put("countdown_text", countdownClock.countdownText());
-                values.put("fetch_mode_text", countdownClock.fetchModeText());
-            }
-            store.setStates(values);
-        } catch (Throwable e) {
+    private void saveLatestDrawState(Models.Draw draw, String source) {
+        final DbStore active=store;
+        if(active==null||draw==null||!draw.isValid())return;
+        long generation=fetchGenerationR31;
+        try{
+            active.projectCurrentDrawR24(draw,drawProjectionValuesR24(active,draw,source),
+                    ()->store==active && fetchGenerationR31==generation);
+        }catch(RuntimeException failure){
+            Error fatal=com.ethk3.novaonepro.strategyv2.FailureDispositionR31.processFatalCause(failure);
+            if(fatal!=null)throw fatal;
+            recordCriticalCatchR926("R344_LATEST_PROJECTION_FAILED",draw.issue,failure);
         }
     }
 

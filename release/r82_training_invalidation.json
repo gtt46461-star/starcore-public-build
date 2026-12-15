@@ -159,12 +159,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3d9b97fd2fedae1c25b7053230479a9ee02ada0236d051f7e5af26ef1a412056",
+      "after_sha256": "07e0d69b8e352c61bcbc1e1b24b7f70127d5840326ff2dbf6f274e9a3b5b174f",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
       "path": "app/src/main/java/com/ethk3/novaonepro/AutoFetchService.java",
-      "rationale": "Admit both new and replayed durable heads before blocking projections while preserving target freshness and settlement rules.",
-      "reviewer": "STARCORE 294 field export and writer review"
+      "rationale": "REV24 W01 Coalesce identical pending draws, check the active head under the existing writer and publish real projection clocks in order",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -474,12 +474,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb2f1db7760d53189d5cfd058fe6bf0041dc7d0b68769a0c2fa391ee6949408d",
+      "after_sha256": "2515f91c0f2da8a1fe6a678e81a7e5a3e468330d73489f0d0d55682e05ef7251",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "Bind bootstrap history to the exact durable head and require contiguous committed readback before redispatching an eligible predraw request.",
-      "reviewer": "STARCORE R34.2 B04 source review"
+      "rationale": "REV24 W01 Coalesce identical pending draws, check the active head under the existing writer and publish real projection clocks in order",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -912,6 +912,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/LifecycleSchemaR31.java",
       "rationale": "Admit only the exact DDL declared by the typed rule owner so the real isolated migration succeeds without allowing unknown schema objects.",
       "reviewer": "STARCORE R34.2 B07 corrective source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6bfd576dd9fac3e4bff425a18bdaccc6592a74e4903b4f449e6b776f5659d608",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/LiveProjectionR24.java",
+      "rationale": "REV24 W01 Coalesce identical pending draws, check the active head under the existing writer and publish real projection clocks in order",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6962,7 +6971,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "8d73a3c4108a667c3f7bc8ddd736ab599d5c68546272e07baacca9e218cb3ed5",
+  "current_controlled_roles_sha256": "862c9aaa2c197f12355037bb8b6ca89549abf968f403c87bc6aaad81179a3272",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10504,11 +10513,17 @@
       "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/LiveProjectionR24.java",
+      "rationale": "REV24 W01 Coalesce identical pending draws, check the active head under the existing writer and publish real projection clocks in order",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "81471b7f67a13e91c460c624512d45ae055e6fc1a44b0b05ffd82a1b056be1f5",
+  "reviewed_input_provenance_sha256": "8e1448fb1539355e32a1db3a0f83c9932e87109db4ec7e4d613fbac2a9635938",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

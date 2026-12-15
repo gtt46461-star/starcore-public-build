@@ -2691,11 +2691,15 @@ public final class DbStore {
     }
 
     public Models.Draw getLatestDraw() {
+        return latestDrawR24(readable());
+    }
+
+    private Models.Draw latestDrawR24(SQLiteDatabase db) {
         Cursor c = null;
 
         try {
             c =
-                    readable()
+                    db
                             .query(
                                     DbHelper.TABLE_DRAWS,
                                     DrawHistoryProjectionR817.COLUMNS,
@@ -20594,23 +20598,55 @@ public final class DbStore {
                 "R914_TELEMETRY_STATE_BATCH",
                 new DatabaseCoordinator.WriteCallable<Boolean>() {
                     @Override public Boolean call(SQLiteDatabase db) {
-                        long now = System.currentTimeMillis();
-                        for (Map.Entry<String, String> e : values.entrySet()) {
-                            if (e == null || e.getKey() == null || e.getKey().length() == 0)
-                                continue;
-                            ContentValues cv = new ContentValues();
-                            cv.put("state_key", e.getKey());
-                            cv.put("state_value", e.getValue() == null ? "" : e.getValue());
-                            cv.put("updated_at", now);
-                            long inserted = db.insertWithOnConflict(
-                                    DbHelper.TABLE_APP_STATE, null, cv,
-                                    SQLiteDatabase.CONFLICT_REPLACE);
-                            if (inserted < 0L)
-                                throw new IllegalStateException("R77_STATE_BATCH_INSERT_FAILED");
-                        }
+                        writeStateBatchR24(db,values);
                         return Boolean.TRUE;
                     }
                 });
+    }
+
+    private static void writeStateBatchR24(SQLiteDatabase db,Map<String,String> values){
+        long now = System.currentTimeMillis();
+        for (Map.Entry<String, String> e : values.entrySet()) {
+            if (e == null || e.getKey() == null || e.getKey().length() == 0)
+                continue;
+            ContentValues cv = new ContentValues();
+            cv.put("state_key", e.getKey());
+            cv.put("state_value", e.getValue() == null ? "" : e.getValue());
+            cv.put("updated_at", now);
+            long inserted = db.insertWithOnConflict(
+                    DbHelper.TABLE_APP_STATE, null, cv,
+                    SQLiteDatabase.CONFLICT_REPLACE);
+            if (inserted < 0L)
+                throw new IllegalStateException("R77_STATE_BATCH_INSERT_FAILED");
+        }
+    }
+
+    // Only a post-commit display projection. The head comparison and all state rows
+    // must share the existing independent writer transaction, including revalidation
+    // before success. This path cannot create a draw, a prediction or a trade.
+    private static final java.util.Set<String> DRAW_PROJECTION_KEYS_R24=
+            java.util.Collections.unmodifiableSet(new java.util.HashSet<>(java.util.Arrays.asList(
+                "current_issue","target_issue","latest_draw_issue","latest_draw_target_issue",
+                "latest_draw_numbers","latest_draw_open_time","latest_draw_updated_at","draws_updated_at",
+                "draws_latest_source","draw_count","countdown_text","fetch_mode_text")));
+
+    boolean projectCurrentDrawR24(Models.Draw expected, Map<String,String> provided,
+                                  java.util.function.BooleanSupplier live) {
+        Map<String,String> values=provided==null?null:new java.util.LinkedHashMap<>(provided);
+        if(expected==null||!expected.isValid()||values==null
+                ||!DRAW_PROJECTION_KEYS_R24.containsAll(values.keySet())
+                ||!expected.issue.equals(values.get("latest_draw_issue"))
+                ||!expected.issue.equals(values.get("current_issue"))
+                ||!String.valueOf(expected.openTime).equals(values.get("latest_draw_open_time")))
+            throw new IllegalArgumentException("R24_DRAW_PROJECTION_INPUT");
+        if(readable().inTransaction())throw new IllegalStateException("R24_DRAW_PROJECTION_NESTED");
+        return coordinator.runAtomicWriteOrThrowF01("R914_TELEMETRY_STATE_BATCH",db->{
+            if(!live.getAsBoolean()||!DrawPollingReplayR67.alreadyDurable(latestDrawR24(db),expected))
+                return false;
+            writeStateBatchR24(db,values);
+            if(!live.getAsBoolean())throw new IllegalStateException("R24_DRAW_PROJECTION_REPLACED");
+            return true;
+        });
     }
 
     /** Optional display projection after its authoritative owner has committed.
