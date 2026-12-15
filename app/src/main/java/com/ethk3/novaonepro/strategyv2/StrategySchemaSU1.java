@@ -47,12 +47,44 @@ public final class StrategySchemaSU1 {
             int n=0;while(c.moveToNext()){if(n>=SqlStatementsSU1.SQL.length||c.getInt(0)!=n||!HashingSU1.text(SqlStatementsSU1.SQL[n]).equals(c.getString(1)))return false;n++;}
             if(n!=SqlStatementsSU1.SQL.length)return false;
         }catch(android.database.sqlite.SQLiteException absent){return false;}
-        for(String sql:JOURNAL_GUARDS)if(!objectMatches(db,sql))return false;
-        for(String sql:SqlStatementsSU1.SQL)if(!objectMatches(db,sql))return false;
-        VERIFIED.put(db,version);
+        if(!objectsMatchR24(db))return false;
+        try(Cursor c=db.rawQuery("PRAGMA schema_version",null)){
+            if(!c.moveToFirst()||c.getInt(0)!=version)return false;
+        }
+        // A rolled-back migration can give its schema_version to unrelated DDL.
+        // A check inside the writer transaction must not publish a readiness cache.
+        if(!db.inTransaction())VERIFIED.put(db,version);
         return true;
     }
-    private static boolean objectMatches(SQLiteDatabase db,String sql){java.util.regex.Matcher m=java.util.regex.Pattern.compile("^CREATE (?:UNIQUE )?(?:TABLE|INDEX|TRIGGER) IF NOT EXISTS ([a-z0-9_]+)").matcher(sql);if(!m.find())return true;try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE name=?",new String[]{m.group(1)})){return c.moveToFirst()&&normal(sql).equals(normal(c.getString(0)));}}
+
+    private static final java.util.regex.Pattern CREATE_R24=java.util.regex.Pattern.compile(
+            "^CREATE (?:UNIQUE )?(?:TABLE|INDEX|TRIGGER) IF NOT EXISTS ([a-z0-9_]+)");
+
+    /** Every required statement is still checked. Avoid hundreds of separate
+     * sqlite_master scans each time an unrelated migration bumps schema_version. */
+    private static boolean objectsMatchR24(SQLiteDatabase db){
+        java.util.Map<String,String> required=new java.util.LinkedHashMap<>();
+        for(String[] group:new String[][]{JOURNAL_GUARDS,SqlStatementsSU1.SQL}){
+            for(String sql:group){
+                java.util.regex.Matcher name=CREATE_R24.matcher(sql);
+                if(name.find()){
+                    if(required.put(name.group(1),sql)!=null)return false;
+                }else if(sql.startsWith("CREATE "))return false;
+            }
+        }
+        if(required.isEmpty()||required.size()>999)return false;
+        String[] names=required.keySet().toArray(new String[0]);
+        StringBuilder query=new StringBuilder("SELECT name,sql FROM main.sqlite_master WHERE name IN (?");
+        for(int i=1;i<names.length;i++)query.append(",?");
+        query.append(')');
+        try(Cursor c=db.rawQuery(query.toString(),names)){
+            while(c.moveToNext()){
+                String sql=required.remove(c.getString(0));
+                if(sql==null||c.isNull(1)||!normal(sql).equals(normal(c.getString(1))))return false;
+            }
+        }
+        return required.isEmpty();
+    }
     private static boolean column(SQLiteDatabase db,String table,String name){try(Cursor c=db.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext())if(name.equals(c.getString(1)))return true;return false;}}
     private static boolean upgradePreview(SQLiteDatabase db){
         // Preserve the immutable V1 journal and all its evidence. Each ALTER is one atomic
@@ -68,5 +100,11 @@ public final class StrategySchemaSU1 {
             }
         }return false;
     }
-    private static String normal(String sql){return sql.replace("DEFAULT '0000000000000000000000000000000000000000000000000000000000000000'","").replace("IF NOT EXISTS ","").replaceAll("\\s+","").replaceAll(";+$","");}
+    private static final java.util.regex.Pattern SPACE_R24=java.util.regex.Pattern.compile("\\s+");
+    private static final java.util.regex.Pattern END_R24=java.util.regex.Pattern.compile(";+$");
+    private static String normal(String sql){
+        String text=sql.replace("DEFAULT '0000000000000000000000000000000000000000000000000000000000000000'","")
+                .replace("IF NOT EXISTS ","");
+        return END_R24.matcher(SPACE_R24.matcher(text).replaceAll("")).replaceAll("");
+    }
 }

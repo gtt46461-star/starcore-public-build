@@ -1063,6 +1063,10 @@ public final class NumberBehaviorEngine {
             DrawRecord c = new DrawRecord();
             c.issue = safe(d.issue);
             c.openCode = formatNumbers(nums);
+            // This is a new private row, never an alias of a caller's draw.
+            // All ten positions and their windows can share its validated digits.
+            c.normalizedNumbersR24 = nums;
+            c.normalizedCodeR24 = c.openCode;
             c.openTimeMs = d.openTimeMs;
             list.add(c);
         }
@@ -1091,7 +1095,9 @@ public final class NumberBehaviorEngine {
         if (draw == null || !isValidPosition(position)) {
             return -1;
         }
-        int[] nums = parseOpenCode(draw.openCode);
+        String code = draw.openCode;
+        int[] nums = draw.normalizedCodeR24 == code && draw.normalizedNumbersR24 != null
+                ? draw.normalizedNumbersR24 : parseOpenCode(code);
         if (nums == null || nums.length < position) {
             return -1;
         }
@@ -1293,6 +1299,8 @@ public final class NumberBehaviorEngine {
         public String issue;
         public String openCode;
         public long openTimeMs;
+        private transient int[] normalizedNumbersR24;
+        private transient String normalizedCodeR24;
 
         public DrawRecord() {
             this.issue = "";
