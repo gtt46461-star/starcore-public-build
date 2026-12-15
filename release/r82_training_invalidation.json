@@ -330,11 +330,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d45fb320d77fda0b6f23f7b1956fa150ce9fa320f3ea3a3ca61f11ed8c1df53",
+      "after_sha256": "36194cc2265e67078756c6fdd400596274bca6187970becbe2fae6da053e94a9",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
       "reviewer": "Codex REV24"
     },
     {
@@ -582,12 +582,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "901da2beccd72e480e68eb6b1d35cf6e7490a840dc10e53dd06b63890c375bd7",
+      "after_sha256": "87f92d9ebc09ce3e6c904dce924eb5ddd15f36577cd2d220a55d0781faf6ae9b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionExplanationR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -596,6 +596,15 @@
       "before_sha256": "6b23e180c28a5bcc2a55ce9a8ed5623ad2ce42a669d43da7b20ac79c3b6ba0d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
       "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "793e7454f7f1a2834365b63dfd66728da4e1143ea354f6154fe924c4bfff543e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DecisionSourceR24.java",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
       "reviewer": "Codex REV24"
     },
     {
@@ -4938,12 +4947,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25a4f54dbae51e39ee8bce2ee4fb7a5b5bfd82d73146b40062d9adc1ae4dc552",
+      "after_sha256": "31e718b38ad0d69a397c45d019fee2c8331a3b24647b9df52ccb9bd47900f5eb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionExplanationStoreR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "fb8970506c2c1ebedfb68532f4cc07f0a905015f2e498385d01162f13e388a91",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionGapR24.java",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6774,11 +6792,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0a00e2de0ba9a5bc3f7dac5c4565808a1a9215502f90df008014dde0f3f0527c",
+      "after_sha256": "1c06c0c0b80256c57c1382c465aa593c94a5bc04ea93edc9bb2a9624d2a6688a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8007,11 +8025,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7021dd244909b3a0ff5ca7b70888b54a6064009870d98f088829865008fa43e1",
+      "after_sha256": "58ba7f05785c7fd5b4788e9d3bd9d83b870ace625ed9c30430f394f5cf5c5163",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8997,11 +9015,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2fa5b7d381a79d2e85c2c7dc84eb2ead3d4508892225be14a3b6cdff254cc0d8",
+      "after_sha256": "0799b7c7fd0145b6d6c578eb98f721555ff28c4c34c7ad389e6cc5ae26ad977d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su2CommitAuthorityR30.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
       "reviewer": "Codex REV24"
     },
     {
@@ -9617,7 +9635,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "47f8ddc4d81fdfbb596463e39d3d48d45df0a2a6aef2af44df7bc1d046a55d8b",
+  "current_controlled_roles_sha256": "24b3018d15c1dbf2ef8690f933a3fccf53432bccf7b63486150d3b778a2dda37",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14737,11 +14755,23 @@
       "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DecisionSourceR24.java",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionGapR24.java",
+      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a56a0266ed5be79fbd0b46aa5e4e821c1624d78d9b994e62ebc00224e7f79eae",
+  "reviewed_input_provenance_sha256": "bcf7b14d233eefbe8120618d73768e2b0ad3493fcbe7779ada3b3ad12460f931",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

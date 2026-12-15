@@ -10,7 +10,8 @@ public final class DecisionExplanationStoreR30 {
     public static final String[] DDL={
         "CREATE TABLE IF NOT EXISTS r30_decision_explain(issue TEXT NOT NULL,decision_key TEXT NOT NULL,entry_point TEXT NOT NULL,original_allow INTEGER NOT NULL,explain_allow INTEGER NOT NULL,original_reason TEXT NOT NULL,certificate_active INTEGER,first_blocker TEXT,items_json TEXT NOT NULL,source_json TEXT NOT NULL,recorded_at INTEGER NOT NULL,PRIMARY KEY(issue,decision_key))",
         "CREATE TABLE IF NOT EXISTS r30_decision_mismatch(issue TEXT NOT NULL,decision_key TEXT NOT NULL,original_allow INTEGER NOT NULL,explain_allow INTEGER NOT NULL,direction TEXT NOT NULL,original_reason TEXT NOT NULL,first_blocker TEXT,recorded_at INTEGER NOT NULL,PRIMARY KEY(issue,decision_key))",
-        "CREATE INDEX IF NOT EXISTS r30_decision_explain_time ON r30_decision_explain(recorded_at,issue)"
+        "CREATE INDEX IF NOT EXISTS r30_decision_explain_time ON r30_decision_explain(recorded_at,issue)",
+        DecisionGapR24.DDL
     };
     public static final class Observation {
         public final String issue,key,entry,originalReason,firstBlocker,items,sources,direction;
@@ -43,6 +44,7 @@ public final class DecisionExplanationStoreR30 {
         if(!table(db,"r30_decision_explain")){out.put("status","UNKNOWN_SOURCE_MISSING");out.put("decisions",null);out.put("mismatches",null);return out;}
         long n=count(db,"SELECT count(*) FROM r30_decision_explain");out.put("status",n==0?"NOT_RUN":"RECORDED");out.put("decisions",n);
         out.put("mismatches",count(db,KeepMismatchReferenceR31.countSql(db,null)));
+        out.put("explanationCoverageR24",DecisionGapR24.report(db));
         out.put("originalMorePermissive",count(db,KeepMismatchReferenceR31.countSql(db,"ORIGINAL_MORE_PERMISSIVE")));
         out.put("originalStricter",count(db,KeepMismatchReferenceR31.countSql(db,"ORIGINAL_STRICTER")));
         Map<String,Object> blockers=new LinkedHashMap<>();

@@ -405,10 +405,14 @@ public final class CertifiedPredictionR974 {
         if(proof.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU1.PREFIX)){
             if(!com.ethk3.novaonepro.strategyv2.MainlineAdapterSU1.verifyFrozen(db,proof,compiled.selected.action))throw new IllegalStateException("SU1_EXACT_COMMIT_ACTION_CHANGED");return;
         }
-        ExactCalibration current=readExactCalibration(db,proof.certificate,proof.candidate,proof.structure,
-                proof.target,compiled.selected.action.rawActionP,proof.capturedAt);
-        if(!proof.calibrationHash.equals(current.hash)||!proof.selectionHash.equals(current.selector)
-                ||Double.compare(proof.selectedHitP,current.probability)!=0)
+        if(!exactCalibrationMatchesR24(db,proof,compiled.selected.action))
             throw new IllegalStateException("R974_EXACT_COMMIT_CALIBRATION_CHANGED");
+    }
+    static boolean exactCalibrationMatchesR24(SQLiteDatabase db,Proof proof,V51Models.PositionAction action){
+        ExactCalibration current=readExactCalibration(db,proof.certificate,proof.candidate,proof.structure,
+                proof.target,action.rawActionP,proof.capturedAt);
+        return proof.calibrationHash.equals(current.hash)&&proof.selectionHash.equals(current.selector)
+                &&proof.scopePolicyHash.equals(current.scope)
+                &&Double.compare(proof.selectedHitP,current.probability)==0;
     }
 }

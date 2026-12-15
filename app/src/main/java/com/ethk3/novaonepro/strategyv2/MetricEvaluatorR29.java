@@ -189,7 +189,16 @@ public final class MetricEvaluatorR29 {
                 Number n=number(in.facts.get("openQualificationConflicts"));source(in,r,"qualificationConflicts","qualification");
                 if(n!=null)observed(r,n,n,in.facts.get("qualificationReceipts"),count(in.facts.get("qualificationReceipts")),"CURRENT_QUALIFICATION_CONFLICT_LEDGER",zeroState(n),"未解决冲突数；全局序号、预算不重置与连续游标需联合原件");break;
             }
-            case "M28":case "M30":source(in,r,"decisions","unsafeDecisionMismatches");if(count(in.facts.get("unsafeDecisionMismatches"))>0)observed(r,in.facts.get("unsafeDecisionMismatches"),null,null,count(in.facts.get("decisionRecords")),"ORIGINAL_REAL_AUTHORITY_COMPARISON","FAIL","原授权比逐项解释更宽；保持唯一原授权，必须逐期修复和复测");break;
+            case "M28":case "M30":
+                source(in,r,"decisions","unsafeDecisionMismatches","strictDecisionMismatches","decisionProtocolsR24",
+                        "decisionReadFailedR24","decisionWriteUnconfirmedR24");
+                r.put("retainedProtocolAndDirection",DecisionGapR24.unpack(in.facts.get("decisionProtocolsR24")));
+                r.put("originalMorePermissive",in.facts.get("unsafeDecisionMismatches"));
+                r.put("originalStricter",in.facts.get("strictDecisionMismatches"));
+                r.put("explanationReadErrors",in.facts.get("decisionReadFailedR24"));
+                r.put("unconfirmedExplanationWrites",in.facts.get("decisionWriteUnconfirmedR24"));
+                r.put("counterScope","协议与方向为保留的解释原件，方向总数含既有归档。错误计数从本版安装起，仅计已保存的故障记录");
+                if(count(in.facts.get("unsafeDecisionMismatches"))>0)observed(r,in.facts.get("unsafeDecisionMismatches"),null,null,count(in.facts.get("decisionRecords")),"ORIGINAL_REAL_AUTHORITY_COMPARISON","FAIL","原授权比逐项解释更宽；保持唯一原授权，必须逐期修复和复测");break;
             case "M29":source(in,r,"confirmation");break;
             case "M31": {
                 Map<String,Object> d=DiagnosisRulesR30.evaluate(in.facts,in.data,in.watermark,in.errors);source(in,r,"upgradeSnapshots","upgradeState");
