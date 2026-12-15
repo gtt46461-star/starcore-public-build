@@ -106,6 +106,7 @@ def offline_writer(out, summary, appdigest):
     serial=adb('get-serialno').decode().strip()
     require(re.fullmatch(r'emulator-\d+',serial), 'VIRTUAL_DEVICE')
     sys.path.insert(0,str(SOURCE/'tools/r344'))
+    sys.path.insert(0,str(SOURCE/'tools/r33'))
     from b01_report_cases import verify_native_log
     from b03_scheduler_cases import case_readback
     from b04_realtime_cases import NATIVE,read_native
