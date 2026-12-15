@@ -90,26 +90,42 @@ public final class ReportExportServiceCP4 extends Service {
             try{enqueueCommittedRequestR31(root,id,"FULL_REPORT",generation);kick(app,ACTION_EXPORT,id);
                 lastRequestOutcomeR31Q="KICKED|request="+id+"|at="+System.currentTimeMillis();
             }catch(Exception wait){lastRequestOutcomeR31Q="PERSISTED_WAITING_FOR_SERVICE|request="+id+"|"+describeR31Q(wait);}
-            JSONObject observation=new JSONObject();observation.put("pid",android.os.Process.myPid());observation.put("sampleWallMs",System.currentTimeMillis());observation.put("sampleElapsedMs",SystemClock.elapsedRealtime());
-            ReportJobJournalCP12.collectObservation(root,id,observation,"frameSummary",()->FrameMetricsR906.latestSummary());observation.put("process",app.getPackageName());
-            // Filesystem observations are sampled before backup and remain distinct from
-            // immutable snapshot page/size evidence. A missing source is not zero bytes.
+            // A cold preference read, journal, stack walk or business observer can
+            // outlive the owner's entire grace window. Publish measured prerequisites
+            // before starting those extensions. Do not restart the original deadline.
+            JSONObject observation=new JSONObject(initialObservation.toString());
+            observation.put("sampleWallMs",System.currentTimeMillis()).put("sampleElapsedMs",SystemClock.elapsedRealtime());
+            DatabaseCoordinator coordinator=DatabaseCoordinator.peek();
+            if(coordinator!=null){
+                observation.put("dbWaitMs",coordinator.lastDbLockWaitMs());
+                observation.put("dbWaitMaxMs",coordinator.longestDbLockWaitMs());
+                observation.put("researchSchemaReady",coordinator.isR811ResearchSchemaReady());
+            }
+            observation.put("realtimePressure",RealtimePressureGateR811.isUnderPressure());
             File liveDatabase=app.getDatabasePath(AppConfig.DB_NAME);
             observation.put("storageSampleWallMs",System.currentTimeMillis());
-            ReportJobJournalCP12.collectObservation(root,id,observation,"storageMaintenanceSummary",()->StorageMaintenanceServiceR82.summary(app));
-            observation.put("liveDatabaseFilePresent",liveDatabase.isFile());
-            if(liveDatabase.isFile()){
+            boolean live=liveDatabase.isFile();
+            observation.put("liveDatabaseFilePresent",live);
+            if(live){
                 observation.put("liveDatabaseFileBytes",liveDatabase.length());
                 File walFile=new File(liveDatabase.getPath()+"-wal");
-                observation.put("liveWalFilePresent",walFile.isFile());
-                observation.put("liveWalFileBytes",walFile.isFile()?walFile.length():0L);
+                boolean wal=walFile.isFile();
+                observation.put("liveWalFilePresent",wal);
+                observation.put("liveWalFileBytes",wal?walFile.length():0L);
             }
-
+            ReportObservationR24.publish(root,id,request,observation,ReportObservationR24.UNKNOWN,ReportObservationR24.FILES,
+                    USER_REQUEST_GENERATION,generation,System.currentTimeMillis());
+            ReportJobJournalCP12.collectObservation(root,id,observation,"frameSummary",()->FrameMetricsR906.latestSummary());
+            ReportJobJournalCP12.collectObservation(root,id,observation,"fetchWriteError",FetchLedgerR925::reportWriteErrorObservationCP12);
+            ReportJobJournalCP12.collectObservation(root,id,observation,"storageMaintenanceSummary",()->StorageMaintenanceServiceR82.summary(app));
             ReportJobJournalCP12.collectObservation(root,id,observation,"crashSummary",()->CrashRecorder.detailedSummary(app));
-            ReportJobJournalCP12.collectObservation(root,id,observation,"processStabilityR344",()->processStabilityR344(app));
+            if(coordinator!=null)ReportJobJournalCP12.collectObservation(root,id,observation,"schemaStartupSummary",coordinator::startupSchemaSummary);
             ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(app);
             observation.put("servicePrefsReadStartedWallMs",System.currentTimeMillis()).put("servicePrefsReadStartedElapsedMs",SystemClock.elapsedRealtime()).put("servicePrefsObserverPid",android.os.Process.myPid());
             ReportJobJournalCP12.collectObservation(root,id,observation,"heartbeatSummary",heartbeat::detailedSummary);
+            ReportObservationR24.publish(root,id,request,observation,ReportObservationR24.FILES,ReportObservationR24.CORE,
+                    USER_REQUEST_GENERATION,generation,System.currentTimeMillis());
+            ReportJobJournalCP12.collectObservation(root,id,observation,"processStabilityR344",()->processStabilityR344(app));
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341ProcessStartScope",heartbeat::processStartScopeR341);
             ReportJobJournalCP12.collectObservation(root,id,observation,"r341BusinessScope",()->RuntimeObservationScopeR341.checkedBusinessScope(heartbeat.readBusinessTruth().observationScope));
             ReportJobJournalCP12.collectObservation(root,id,observation,"businessReceiptsR344",()->businessReceiptsR344(app,heartbeat));
@@ -123,7 +139,6 @@ public final class ReportExportServiceCP4 extends Service {
             observation.put("servicePrefsReadFinishedWallMs",System.currentTimeMillis()).put("servicePrefsReadFinishedElapsedMs",SystemClock.elapsedRealtime())
                     .put("servicePrefsEvidenceScope","PROCESS_LOCAL_SHARED_PREFERENCES_OBSERVATION; CROSS_PID_VISIBILITY_NOT_ATOMIC; NOT_SQL_SNAPSHOT_WATERMARK");
             ReportJobJournalCP12.collectObservation(root,id,observation,"backgroundRuntimeCapabilityR31",()->backgroundRuntimeObservationR31(app));
-            DatabaseCoordinator coordinator=DatabaseCoordinator.peek();if(coordinator!=null){observation.put("dbWaitMs",coordinator.lastDbLockWaitMs());observation.put("dbWaitMaxMs",coordinator.longestDbLockWaitMs());observation.put("researchSchemaReady",coordinator.isR811ResearchSchemaReady());ReportJobJournalCP12.collectObservation(root,id,observation,"schemaStartupSummary",()->coordinator.startupSchemaSummary());}observation.put("realtimePressure",RealtimePressureGateR811.isUnderPressure());ReportJobJournalCP12.collectObservation(root,id,observation,"fetchWriteError",()->FetchLedgerR925.reportWriteErrorObservationCP12());
             // R27.3: where every app thread is right now (a stalled business loop names its blocking frame).
             ReportJobJournalCP12.collectObservation(root,id,observation,"threadStacks",ReportExportServiceCP4::threadStacksR27);
             ReportJobJournalCP12.collectObservation(root,id,observation,"ftrlWritePhases",()->com.ethk3.novaonepro.strategyv2.JsonR27.write(FtrlWriteTraceR30.snapshot()));
@@ -131,13 +146,8 @@ public final class ReportExportServiceCP4 extends Service {
             RealtimePressureGateR811.Snapshot pressure=RealtimePressureGateR811.snapshot();
             observation.put("analysisDepth",pressure.analysisDepth).put("settlementDepth",pressure.settlementDepth)
                     .put("quietForMs",pressure.quietForMs).put("settlementExecutionActive",SettlementExecutionGateR819.isActive());
-            request.put("observation",observation);
-            observation.put("observationState","COLLECTED_OUTSIDE_SQL_WATERMARK");
-            request.put("observationState","COLLECTED_OUTSIDE_SQL_WATERMARK");
-            synchronized(USER_REQUEST_GENERATION){
-                if(generation!=USER_REQUEST_GENERATION.get())throw new IOException("REPORT_SUPERSEDED_BY_USER");
-                ReportJobJournalCP12.writeAtomic(new File(root,"requests/"+id+".json"),request.toString());
-            }
+            ReportObservationR24.publish(root,id,request,observation,ReportObservationR24.CORE,ReportObservationR24.COMPLETE,
+                    USER_REQUEST_GENERATION,generation,System.currentTimeMillis());
         }catch(Throwable error){
             if(!durable)requestFailure(app,id,error);
             else {lastRequestOutcomeR31Q="PERSISTED_OBSERVATION_OR_KICK_PENDING|request="+id+"|"+describeR31Q(error);android.util.Log.w("ReportExportCP12","Optional request observation unavailable; durable export retained",error);}
@@ -377,7 +387,7 @@ public final class ReportExportServiceCP4 extends Service {
                 request=loadRequest(journal.root(),selected);
                 if(!selected.equals(request.getString("requestId")))throw new IOException("REPORT_REQUEST_INTENT_IDENTITY");
                 long now=System.currentTimeMillis();
-                if(observationPreparationPendingR31(request,now)){observationDelayR31=Math.max(1L,5000L-(now-request.optLong("createdWallMs",0)));return;}
+                if(observationPreparationPendingR31(request,now)){observationDelayR31=Math.max(1L,ReportObservationR24.GRACE_MS-(now-request.optLong("createdWallMs",0)));return;}
                 String requestId=request.getString("requestId"),mode=request.getString("mode");requireHash(requestId);
                 if(mode.equals("SAF_TRANSFER")){runSafRequest(request,journal.root());return;}
                 if(job!=null&&(job.stage.equals("READY_TO_SHARE")||job.stage.equals("RETENTION_READY"))&&job.requestId.equals(requestId)){ActiveControl ready=new ActiveControl(job,journal.root());try(ReportIoR31.Scope outputScope=ReportIoR31.bind(journal.directory(job),ready)){verifyReady(job,journal.directory(job),ready);enqueueCleanupR31(journal,job);journal.acknowledge(requestId,job);clearPending(journal.root(),request);}catch(Exception callback){if(!ready.validatedDeliveryR31)throw callback;android.util.Log.w("ReportExportCP12","Verified READY replay callback pending",callback);}finally{ready.releaseResourcesR31();}runCleanupR31(journal);return;}
@@ -879,9 +889,7 @@ public final class ReportExportServiceCP4 extends Service {
      * pending-FIFO alarm remains the process-death fallback. No sleep, SQL or writer is held. Clock rollback
      * and process death cannot create an indefinite dependency on observers. */
     static boolean observationPreparationPendingR31(JSONObject request,long wallNow){
-        if(!"FULL_REPORT".equals(request.optString("mode"))||!"UNKNOWN_NOT_COLLECTED".equals(request.optString("observationState")))return false;
-        long created=request.optLong("createdWallMs",0);
-        return created>0&&wallNow>=created&&wallNow-created<5000;
+        return ReportObservationR24.pending(request,wallNow);
     }
     /** At most one live preparation timer; no journal, SQLite or input lease is held. */
     boolean scheduleObservationRetryR31(long delayMs){

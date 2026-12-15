@@ -8317,6 +8317,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FitRegimesR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportObservationR24.java",
+      "role": "PRESENTATION"
     }
   ],
   "review_notes": {

@@ -543,7 +543,14 @@ public final class ReportJobJournalCP12 implements Closeable {
     private void check()throws IOException{if(closed||!lease.isValid())throw new IOException("REPORT_LEASE_NOT_OWNED");}
     public void close()throws IOException{if(!closed){closed=true;try{lease.release();}finally{lock.close();}}}
     public static String readAtomic(File file,int maximum)throws IOException {
-        try(InputStream in=new AtomicFile(file).openRead()){ByteArrayOutputStream out=new ByteArrayOutputStream(Math.min(4096,maximum));byte[] b=new byte[4096];int n;
+        // Android's AtomicFile.openRead can delete a concurrent writer's .new
+        // whenever a base file is present. A committed observation is
+        // replaced by rename. Pin its inode without touching the staging file.
+        // Legacy requests may have .bak. Preserve their recovery behaviour.
+        boolean committedRequest=file.getParentFile()!=null
+                &&"requests".equals(file.getParentFile().getName())&&file.getName().matches("[0-9a-f]{64}[.]json")
+                &&file.isFile()&&!new File(file.getPath()+".bak").exists();
+        try(InputStream in=committedRequest?new FileInputStream(file):new AtomicFile(file).openRead()){ByteArrayOutputStream out=new ByteArrayOutputStream(Math.min(4096,maximum));byte[] b=new byte[4096];int n;
             while((n=in.read(b))!=-1){if(n>maximum-out.size())throw new IOException("REPORT_JSON_BOUND");out.write(b,0,n);}return new String(out.toByteArray(),StandardCharsets.UTF_8);}
     }
     public static void writeAtomic(File file,String json)throws IOException {
