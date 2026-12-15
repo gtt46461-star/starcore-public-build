@@ -88,9 +88,34 @@ public final class DrawDependencyInputCP12 {
         }
         Reference reference = referenceSql(db, "e.issue");
         List<String> releasable = new ArrayList<>();
-        try (Cursor rows = db.rawQuery("SELECT e.issue FROM " + TABLE + " e WHERE NOT (" + reference.sql
-                + ") ORDER BY e.issue LIMIT " + Math.max(1, Math.min(32, limit)), null)) {
-            while (rows.moveToNext()) releasable.add(rows.getString(0));
+        // LIMIT after the dependency predicate walks the entire pinned prefix
+        // on every rotation. Limit inspected inputs instead. This cursor affects
+        // scheduling only. Every deletion still needs the full negative proof.
+        String after = "";
+        try (Cursor c = db.rawQuery("SELECT state_value FROM app_state WHERE state_key='r24_dependency_sweep'", null)) {
+            if (c.moveToFirst() && !c.isNull(0) && TargetIssueResolver.isValid(c.getString(0)))
+                after = c.getString(0);
+        }
+        int remaining = Math.max(1, Math.min(32, limit));
+        String last = "";
+        for (int pass = 0; pass < 2 && remaining > 0; pass++) {
+            if (pass == 1 && after.isEmpty()) break;
+            // Disjoint ranges in the same writer, including a wrap after a
+            // retired cursor row. Never touch the same retained input twice.
+            String bound = pass == 0 ? ">" : "<=";
+            String sql = "SELECT e.issue, NOT (" + reference.sql + ") FROM " + TABLE
+                    + " e WHERE e.issue " + bound + " ? ORDER BY e.issue LIMIT " + remaining;
+            try (Cursor rows = db.rawQuery(sql, new String[]{after})) {
+                while (rows.moveToNext()) {
+                    last = rows.getString(0);
+                    remaining--;
+                    if (!rows.isNull(1) && rows.getInt(1) == 1) releasable.add(last);
+                }
+            }
+        }
+        if (!after.equals(last)) {
+            db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at)"
+                    + " VALUES('r24_dependency_sweep',?,?)", new Object[]{last, System.currentTimeMillis()});
         }
         int removed = 0;
         for (String issue : releasable) {

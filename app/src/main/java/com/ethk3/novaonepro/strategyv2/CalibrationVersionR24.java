@@ -18,6 +18,8 @@ final class CalibrationVersionR24 {
     static void ensure(SQLiteDatabase db){
         witness(db);
         PairedFenceR24.ensure(db);
+        if(SchemaR27.tableExists(db,com.ethk3.novaonepro.DrawDependencyInputCP12.TABLE))
+            com.ethk3.novaonepro.SchemaDomainCoordinatorR926.migrateEvidenceInputsR24(db);
         CalibrationCarryR24.ensure(db);
         QualificationCalibrationR24.ensure(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+VERSION+"(experiment_id TEXT NOT NULL,input_hash TEXT NOT NULL,"+
@@ -40,18 +42,22 @@ final class CalibrationVersionR24 {
 
     // Changing ancillary draw fields or an already paid freeze does not
     // always advance the replay journal. Fence those mutations separately.
+    static String[] criticalDefinitions(){
+        List<String> ddl=new ArrayList<>();
+        String advance=" BEGIN UPDATE r27_calibration_epoch_r24 SET generation=generation+1 WHERE singleton=1; END";
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r24_calibration_metadata AFTER UPDATE OF _id,fetch_time,source_line,"+
+                    "dirty_reason,draw_hash_version,draw_hash_v2 ON draws WHEN NEW._id IS NOT OLD._id OR NEW.fetch_time IS NOT OLD.fetch_time"+
+                    " OR NEW.source_line IS NOT OLD.source_line OR NEW.dirty_reason IS NOT OLD.dirty_reason"+
+                    " OR NEW.draw_hash_version IS NOT OLD.draw_hash_version OR NEW.draw_hash_v2 IS NOT OLD.draw_hash_v2"+advance);
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r24_calibration_retained AFTER UPDATE ON "+
+                    com.ethk3.novaonepro.DrawDependencyInputCP12.TABLE+advance);
+        PairedFenceR24.drawDefinitions(ddl);
+        return ddl.toArray(new String[0]);
+    }
     static void witness(SQLiteDatabase db){
         db.execSQL("CREATE TABLE IF NOT EXISTS r27_calibration_epoch_r24(singleton INTEGER PRIMARY KEY CHECK(singleton=1),generation INTEGER NOT NULL)");
         db.execSQL("INSERT OR IGNORE INTO r27_calibration_epoch_r24 VALUES(1,0)");
         String advance=" BEGIN UPDATE r27_calibration_epoch_r24 SET generation=generation+1 WHERE singleton=1; END";
-        if(SchemaR27.tableExists(db,com.ethk3.novaonepro.DrawDependencyInputCP12.TABLE)){
-            db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_calibration_metadata AFTER UPDATE OF _id,fetch_time,source_line,"+
-                    "dirty_reason,draw_hash_version,draw_hash_v2 ON draws WHEN NEW._id IS NOT OLD._id OR NEW.fetch_time IS NOT OLD.fetch_time"+
-                    " OR NEW.source_line IS NOT OLD.source_line OR NEW.dirty_reason IS NOT OLD.dirty_reason"+
-                    " OR NEW.draw_hash_version IS NOT OLD.draw_hash_version OR NEW.draw_hash_v2 IS NOT OLD.draw_hash_v2"+advance);
-            db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_calibration_retained AFTER UPDATE ON "+
-                    com.ethk3.novaonepro.DrawDependencyInputCP12.TABLE+advance);
-        }
         for(String op:new String[]{"UPDATE","DELETE"}){
             String tag=op.toLowerCase(Locale.ROOT);
             db.execSQL("CREATE TRIGGER IF NOT EXISTS r24_calibration_paid_"+tag+" AFTER "+op+

@@ -405,8 +405,15 @@ public final class Batch2GateEvidenceR926 {
                 return new CertificateEvidence(V51ChecksumEngine.sha256("E02D_EXACT_NO_REAL|"+targetIssue+'|'+proof.hash+'|'+persistedAuthorization+'|'+certificateBlock),
                         "R974_EXACT_NO_REAL_AUTHORIZATION|certificate_reason="+(certificateBlock.isEmpty()?"GATE_REJECTED":certificateBlock));
             }
-            String invalid=CertifiedPredictionR974.verifyCertificate(store,proof);
-            if(!invalid.isEmpty())throw new IllegalStateException("B11_EXACT_CERTIFICATE_INVALID:"+invalid);
+            if(com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.candidate(proof.candidate)){
+                RealConsentR24.require(db,proof);
+                if(!com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.verifyWritten(
+                        db,proof,compiled.selected.action,persistedAuthorization,snapshot.bundleHash))
+                    throw new IllegalStateException("B11_EXACT_CERTIFICATE_INVALID:R27_WRITTEN_BINDING");
+            }else{
+                String invalid=CertifiedPredictionR974.verifyCertificate(store,proof);
+                if(!invalid.isEmpty())throw new IllegalStateException("B11_EXACT_CERTIFICATE_INVALID:"+invalid);
+            }
             // These are the immutable rows just written in THIS canonical transaction. Never
             // substitute an R906 shadow certificate for the current R974 exact consumer.
             try(Cursor exact=BudgetedQueryR927.query(db,

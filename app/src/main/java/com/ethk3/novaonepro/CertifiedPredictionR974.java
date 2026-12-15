@@ -412,10 +412,16 @@ public final class CertifiedPredictionR974 {
         // The original canonical decision remains authoritative when an older trade projection is missing.
         if(hasCanonicalBetR34(db,proof.target))throw new IllegalStateException("R34_ORIGINAL_REAL_TRADE_PROJECTION_MISSING");
         RealConsentR24.require(db,proof);
-        String error=verifyCertificate(store,proof);if(!error.isEmpty())throw new IllegalStateException("R974_EXACT_COMMIT_"+error);
+        // Within this transaction, verify the action in the same fresh
+        // certificate read. The R27 verifier checks all three numbers,
+        // position, rank and proof before accepting the bundle binding.
         if(com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.candidate(proof.candidate)){
-            if(!com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.verifyFrozen(store,proof,compiled.selected.action))throw new IllegalStateException("R31_R27_EXACT_COMMIT_ACTION_CHANGED");return;
+            if(compiled.selected.action==null)throw new IllegalStateException("R31_R27_EXACT_COMMIT_ACTION_CHANGED");
+            String typed=verifyCertificate(store,proof,compiled.selected.action);
+            if(!typed.isEmpty())throw new IllegalStateException("R974_EXACT_COMMIT_"+typed);
+            return;
         }
+        String error=verifyCertificate(store,proof);if(!error.isEmpty())throw new IllegalStateException("R974_EXACT_COMMIT_"+error);
         if(proof.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU2.PREFIX)){
             if(!com.ethk3.novaonepro.strategyv2.Su2CommitAuthorityR30.verifyFrozen(store,db,proof,compiled.selected.action))throw new IllegalStateException("SU2_EXACT_COMMIT_ACTION_CHANGED");return;
         }

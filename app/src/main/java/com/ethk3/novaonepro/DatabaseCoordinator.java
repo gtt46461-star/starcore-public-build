@@ -700,6 +700,10 @@ public final class DatabaseCoordinator {
                 SQLiteDatabase existingDb = writable();
                 SchemaDomainCoordinatorR926.requireExistingResearchCriticalGuardsR31(existingDb);
                 SchemaDomainCoordinatorR926.ensureInfrastructure(existingDb);
+                // The display lane must already exist before freezing the schema
+                // version. Its first decision may never run DDL in the commit.
+                SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_R83_EXPLORATION_OWNER_V1",
+                        ExplorationLaneR83::ensure);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_POST_RECOVERY_V1",
                         com.ethk3.novaonepro.r952.PostQueueR24::install);
                 SchemaDomainCoordinatorR926.runStep(existingDb,critical,"R24_TRAIN_RECEIPTS_V1",

@@ -15,8 +15,8 @@ public final class MainlineAdapterR31 {
     public static Prepared prepare(DbStore store,V51Models.PredictionContext context,V51Models.PositionAction[] actions,String candidate,String certificate){
         if(store==null||context==null||!MainlineFreezeProofR31.candidate(candidate)
                 ||!TargetIssueResolver.isValid(context.targetIssue)||!TargetIssueResolver.exact(context.baseIssue,context.targetIssue).valid)return null;
-        MainlineFreezeProofR31.Authority proof=MainlineFreezeProofR31.read(store.readable(),TargetIssueResolver.sequenceOrdinalSU1(context.targetIssue),System.currentTimeMillis());
-        if(proof==null||!proof.candidate.equals(candidate)||!proof.certificate.equals(certificate)||!MainlineFreezeProofR31.allows(store,proof,context.targetIssue,proof.deadlineAt))return null;
+        MainlineFreezeProofR31.Authority proof=MainlineFreezeProofR31.authorizedRead(store,context.targetIssue);
+        if(proof==null||!proof.candidate.equals(candidate)||!proof.certificate.equals(certificate))return null;
         return rank(proof,actions);
     }
     static Prepared rank(MainlineFreezeProofR31.Authority proof,V51Models.PositionAction[] actions){
@@ -33,8 +33,43 @@ public final class MainlineAdapterR31 {
     }
     public static boolean verifyFrozen(DbStore store,CertifiedPredictionR974.Proof proof,V51Models.PositionAction action){
         if(store==null||proof==null||!MainlineFreezeProofR31.candidate(proof.candidate)||!TargetIssueResolver.isValid(proof.target))return false;
-        MainlineFreezeProofR31.Authority current=MainlineFreezeProofR31.read(store.readable(),TargetIssueResolver.sequenceOrdinalSU1(proof.target),System.currentTimeMillis());
-        if(current==null||!MainlineFreezeProofR31.allows(store,current,proof.target,proof.deadlineAt)||!current.candidate.equals(proof.candidate)||!current.policy.equals(proof.structure)||!current.certificate.equals(proof.certificate)||!current.proofHash.equals(proof.evidence)||!current.modelHash.equals(proof.modelHash)||!current.recipe.equals(proof.recipe)||!MainlineFreezeProofR31.SELECTOR.equals(proof.selectionHash)||!current.calibrationHash.equals(proof.calibrationHash)||Double.compare(current.selectedHitP,proof.selectedHitP)!=0)return false;
+        MainlineFreezeProofR31.Authority current=MainlineFreezeProofR31.authorizedRead(store,proof.target);
+        return matches(current,proof,action);
+    }
+
+    /** Read-only, after insertion in the original writer. This must never be
+     * used for preflight or authorization. A second authorization would
+     * (correctly) fail now that the very trade being audited exists. */
+    public static boolean verifyWritten(android.database.sqlite.SQLiteDatabase db,
+            CertifiedPredictionR974.Proof proof,V51Models.PositionAction action,String auth,String canonicalBundle){
+        if(db==null||!db.inTransaction()||proof==null||action==null||auth==null||auth.isEmpty()||
+                canonicalBundle==null||canonicalBundle.isEmpty()||
+                !MainlineFreezeProofR31.candidate(proof.candidate)||!TargetIssueResolver.isValid(proof.target)
+                ||proof.expired()||!RealConsentR24.enabled(db,RealConsentR24.Route.R31_R27))return false;
+        // The opening choice is bound to the artifact bundle. The canonical row
+        // is bound to the completed decision snapshot. Verify both originals.
+        String sql="SELECT t._id FROM trades t JOIN r974_exact_real_receipt e "+
+                "ON e.target_issue=t.target_issue AND e.trade_id=t._id "+
+                "JOIN "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" o ON o.target_issue=t.target_issue "+
+                "JOIN "+UnifiedResearchChoiceR932.TABLE+" u ON u.target_issue=t.target_issue "+
+                "AND u.consumer='INVENTED_ALGORITHM' AND u.candidate_id=e.candidate_id "+
+                "AND u.certificate_hash=e.certificate_hash AND o.bundle_hash=? "+
+                "WHERE t.target_issue=? AND t.action='BET' AND t.stat_scope='REAL_TRADE' AND t.settled=0 "+
+                "AND t.authorization_id=? AND t.authorization_id=e.authorization_hash "+
+                "AND o.authorization_hash=e.authorization_hash AND o.decision_action='BET' AND o.pre_draw_frozen=1 "+
+                "AND e.proof_hash=? AND e.candidate_id=? AND e.certificate_hash=? AND u.bundle_hash=? "+
+                "AND NOT EXISTS(SELECT 1 FROM trades other WHERE other.target_issue=t.target_issue AND other._id<>t._id) "+
+                "AND NOT EXISTS(SELECT 1 FROM draws d WHERE d.issue=t.target_issue) LIMIT 2";
+        try(var c=db.rawQuery(sql,new String[]{canonicalBundle,proof.target,auth,proof.hash,proof.candidate,proof.certificate,proof.bundle})){
+            if(!c.moveToFirst()||c.getLong(0)<=0||c.moveToNext())return false;
+        }
+        var fresh=MainlineFreezeProofR31.read(db,TargetIssueResolver.sequenceOrdinalSU1(proof.target),System.currentTimeMillis());
+        return matches(fresh,proof,action);
+    }
+
+    private static boolean matches(MainlineFreezeProofR31.Authority current,
+                                   CertifiedPredictionR974.Proof proof,V51Models.PositionAction action){
+        if(current==null||current.deadlineAt!=proof.deadlineAt||!current.candidate.equals(proof.candidate)||!current.policy.equals(proof.structure)||!current.certificate.equals(proof.certificate)||!current.proofHash.equals(proof.evidence)||!current.modelHash.equals(proof.modelHash)||!current.recipe.equals(proof.recipe)||!MainlineFreezeProofR31.SELECTOR.equals(proof.selectionHash)||!current.calibrationHash.equals(proof.calibrationHash)||Double.compare(current.selectedHitP,proof.selectedHitP)!=0)return false;
         return action==null||action.position==current.position&&action.n1==current.n1&&action.n2==current.n2&&action.n3==current.n3&&action.rank==1;
     }
 }

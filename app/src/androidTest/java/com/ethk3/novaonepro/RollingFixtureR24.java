@@ -21,7 +21,7 @@ public final class RollingFixtureR24 {
         Object[] args=new Object[15];args[0]=d.issue;args[1]=d.openTime;args[2]=d.openTime+10;
         for(int i=0;i<10;i++)args[i+3]=d.numbers[i];
         args[13]=d.openTime+10;args[14]=DrawHashR36.sha256V2(d);
-        db.execSQL("INSERT INTO draws VALUES(NULL,?,?,?,'LOCAL',?,?,?,?,?,?,?,?,?,?,0,'',?,2,?,'')",args);
+        db.execSQL("INSERT INTO draws(_id,issue,open_time,fetch_time,source_line,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,dirty,dirty_reason,first_seen_at,draw_hash_version,draw_hash_v2,raw_json) VALUES(NULL,?,?,?,'LOCAL',?,?,?,?,?,?,?,?,?,?,0,'',?,2,?,'')",args);
     }
     public static void evict(SQLiteDatabase db,String issue){
         long id;

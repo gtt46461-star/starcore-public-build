@@ -43,7 +43,10 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
         String base=rounds.base(),target=TargetIssueResolver.next(base).targetIssue;
         String attempt=HashingSU1.text("LAB_ONLY_NO_BET_"+target);
         long at=System.currentTimeMillis();
-        long open=at+(turn<3?1200:100);
+        // Only the stress fixture uses compressed openings. A heavily loaded
+        // test JVM can spend over 100 ms in a safepoint. The final isolated
+        // decision still uses the actual 60,000 ms opening and original limits.
+        long open=at+(turn<3?1500:300);
         if(turn>=0)rounds.freeze(open,confirm);
         // Original owner; only a NO_BET on the controlled accelerated clocks.
         String hist=HashingSU1.fields("LAB",base,attempt);
@@ -150,6 +153,10 @@ public final class SealedOwnerR24AndroidTest implements AutoCloseable {
             assertTrue(MainlineHeadSU1.selectForReview(w,System.currentTimeMillis()));
             return 0;
         });
+        String previous=store.getState(BuildIdentity.STATE_STATUS,"");
+        String identity=BuildIdentity.verifyAndPersist(store.contextForR26(),store);
+        System.out.println("R24_LAB_BUILD prior="+previous+" current="+identity);
+        assertTrue(identity,BuildIdentity.isBetCompatible(identity));
         var route=RealConsentR24.Route.SU1;
         assertFalse(RealConsentR24.read(db).enabled(route));
         assertNotNull(CertificateSU1.read(db,cert,System.currentTimeMillis(),true));

@@ -105,11 +105,52 @@ public final class SharedFeatureStoreR31 implements AutoCloseable {
     private Backing recycleMatching(Type type,int length){
         Iterator<Map.Entry<Key,Entry>> it=entries.entrySet().iterator();while(it.hasNext()){Entry e=it.next().getValue();if(e.readers==0&&e.backing.reusable&&e.type==type&&e.length==length){it.remove();bytes-=e.bytes;e.values=null;recycledEntries++;backingReuses++;return e.backing;}}return null;
     }
-    private Production reserve(Type type,int length,long needed,boolean reusable,boolean reuseOnly){
+    /** No allocation or suspension while holding the store monitor. Long
+     * rolling histories may run out of slots before they run out of bytes.
+     * First exchange an exact, idle, private backing. A shape transition
+     * (e.g. historical -> realtime) may instead drop ONE unused owner and
+     * request a NEW lease, still subject to the original admission limits.
+     * Never count an evicted reference as a measured decrease in heap. */
+    private MemoryBudgetR31.WaitReason admit(Production p,String owner,Type type,int length,
+                                              boolean reusable,boolean critical,BooleanSupplier cancel){
+        var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.FEATURE_CACHE;
+        var a=memory.tryAcquire(owner,kind,p.bytes,cancel);
+        if(a.acquired()){p.lease=a.lease;return MemoryBudgetR31.WaitReason.NONE;}
+        if(!reusable||a.reason!=MemoryBudgetR31.WaitReason.DECLARED_CAPACITY
+                &&a.reason!=MemoryBudgetR31.WaitReason.OWNER_LIMIT)return a.reason;
+        synchronized(this){
+            if(closed)return MemoryBudgetR31.WaitReason.CLOSED_LEASE;
+            Backing exact=takeIdle(type,length);
+            if(exact==null)exact=recycleMatching(type,length);
+            if(exact!=null){
+                // reserve() already charged the unallocated production.
+                ownedBytes-=p.bytes;
+                p.backing=exact;p.lease=exact.lease;
+                return MemoryBudgetR31.WaitReason.NONE;
+            }
+            if(a.reason!=MemoryBudgetR31.WaitReason.OWNER_LIMIT)return a.reason;
+            if(!idle.isEmpty()){
+                Backing first=idle.removeFirst();
+                idleBytes-=first.bytes;drop(first);
+            }else{
+                Entry oldest=null;
+                for(Entry e:entries.values())if(e.readers==0&&e.backing.reusable){oldest=e;break;}
+                if(oldest==null)return a.reason;
+                remove(oldest,false);
+            }
+        }
+        // A concurrent reader may have taken the available owner slot.
+        // There is no retry loop and no kernel runs before admission.
+        a=memory.tryAcquire(owner,kind,p.bytes,cancel);
+        if(!a.acquired())return a.reason;
+        p.lease=a.lease;
+        return MemoryBudgetR31.WaitReason.NONE;
+    }
+    private Production reserve(Type type,int length,long needed,boolean reusable){
         reapWorking();if(productions.size()+working.size()>=1024)return null;
         Backing b=reusable?takeIdle(type,length):null;
-        if(b==null&&reusable&&(reuseOnly||ownedBytes>capacityBytes-needed))b=recycleMatching(type,length);
-        if(b==null){if(reuseOnly)return null;dropIdleUntil(capacityBytes-needed);Iterator<Map.Entry<Key,Entry>> it=entries.entrySet().iterator();while(ownedBytes>capacityBytes-needed&&it.hasNext()){Entry e=it.next().getValue();if(e.readers==0){it.remove();bytes-=e.bytes;e.values=null;drop(e.backing);}}if(ownedBytes>capacityBytes-needed)return null;ownedBytes+=needed;}
+        if(b==null&&reusable&&ownedBytes>capacityBytes-needed)b=recycleMatching(type,length);
+        if(b==null){dropIdleUntil(capacityBytes-needed);Iterator<Map.Entry<Key,Entry>> it=entries.entrySet().iterator();while(ownedBytes>capacityBytes-needed&&it.hasNext()){Entry e=it.next().getValue();if(e.readers==0){it.remove();bytes-=e.bytes;e.values=null;drop(e.backing);}}if(ownedBytes>capacityBytes-needed)return null;ownedBytes+=needed;}
         Production production=new Production(needed,b);productions.add(production);inflightBytes+=needed;return production;
     }
     private void drop(Backing b){if(b.values==null)throw new IllegalStateException("R31_PRIVATE_BACKING_DOUBLE_RELEASE");b.values=null;ownedBytes-=b.bytes;declaredReleased+=b.bytes;b.lease.close();}
@@ -129,12 +170,14 @@ public final class SharedFeatureStoreR31 implements AutoCloseable {
     }
     PrivateWorkingR31 borrowPrivateWorkingR31(String owner,int length,BooleanSupplier cancel,boolean critical){
         validOwner(owner);if(length<0)throw new IllegalArgumentException("R31_FEATURE_LENGTH");long needed=272L+8L*length;Production production;
-        synchronized(this){if(closed)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.CLOSED_LEASE);if(needed>capacityBytes)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);production=reserve(Type.DOUBLE,length,needed,true,false);if(production==null)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);}
+        synchronized(this){if(closed)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.CLOSED_LEASE);if(needed>capacityBytes)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);production=reserve(Type.DOUBLE,length,needed,true);if(production==null)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);}
         boolean allocated=false;try{
             if(production.backing==null){
                 // Never suspend while holding the store or the memory admission monitor.
                 CooperativeContinuationR26.poll();
-                MemoryBudgetR31.Admission admission=memory.tryAcquire("private-shared-work:"+storeId,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.FEATURE_CACHE,needed,cancel);if(!admission.acquired()){synchronized(this){finish(production,false);production=null;if(!closed&&admission.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)production=reserve(Type.DOUBLE,length,needed,true,true);}if(production==null)throw new MemoryBudgetR31.CapacityWait(admission.reason);}else production.lease=admission.lease;}
+                var result=admit(production,"private-shared-work:"+storeId,Type.DOUBLE,length,true,critical,cancel);
+                if(result!=MemoryBudgetR31.WaitReason.NONE)throw new MemoryBudgetR31.CapacityWait(result);
+            }
             if(cancel!=null&&cancel.getAsBoolean())throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.CANCELLED);
             if(production.backing==null){double[] values=new double[length];production.lease.allocatedPrimitiveArrayR31(values);production.lease.closeWhenPrivateBackingCollectedR31(values);synchronized(this){production.backing=new Backing(Type.DOUBLE,length,needed,++nextBackingId,values,production.lease,true);backingAllocations++;allocated=true;}}
             Arrays.fill((double[])production.backing.values,Double.NaN);
@@ -143,17 +186,15 @@ public final class SharedFeatureStoreR31 implements AutoCloseable {
     }
     private Publication publish(String owner,Key key,Object source,Type type,int length,BooleanSupplier cancel,Supplier<double[]> privateProducer,DoubleTargetProducerR31 targetProducer,boolean critical){
         validOwner(owner);Objects.requireNonNull(key);long needed=272L+(long)length*type.width;boolean reusable=targetProducer!=null;Production production;
-        synchronized(this){if(closed)return denied(MemoryBudgetR31.WaitReason.CLOSED_LEASE);Entry old=entries.get(key);if(old!=null)return existing(old,type,length,owner);if(needed>capacityBytes)return denied(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);production=reserve(type,length,needed,reusable,false);if(production==null)return denied(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);}
+        synchronized(this){if(closed)return denied(MemoryBudgetR31.WaitReason.CLOSED_LEASE);Entry old=entries.get(key);if(old!=null)return existing(old,type,length,owner);if(needed>capacityBytes)return denied(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);production=reserve(type,length,needed,reusable);if(production==null)return denied(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);}
         boolean adopted=false;
         try{
             if(production.backing==null){
                 // Never suspend while holding the store or the memory admission monitor.
                 CooperativeContinuationR26.poll();
-                MemoryBudgetR31.Admission admission=memory.tryAcquire(reusable?"private-feature-backing:"+storeId:owner,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.FEATURE_CACHE,needed,cancel);
-                if(!admission.acquired()){
-                    synchronized(this){finish(production,false);production=null;if(!closed&&reusable&&admission.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)production=reserve(type,length,needed,true,true);}
-                    if(production==null)return denied(admission.reason);
-                }else production.lease=admission.lease;
+                var result=admit(production,reusable?"private-feature-backing:"+storeId:owner,type,length,
+                        reusable,critical,cancel);
+                if(result!=MemoryBudgetR31.WaitReason.NONE)return denied(result);
             }
             if(cancel!=null&&cancel.getAsBoolean())return denied(MemoryBudgetR31.WaitReason.CANCELLED);
             if(production.backing==null){Object values;

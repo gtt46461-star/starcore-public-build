@@ -1296,6 +1296,84 @@ public final class SchemaDomainCoordinatorR926 {
         }finally{if(own)db.endTransaction();}
     }
 
+    // These eight guards live on the original hot and retained draw tables.
+    // Their installer owns only this exact change to the Critical domain.
+    private static final String EVIDENCE_STEP_R24="R24_PAIRED_CALIBRATION_ORIGINALS_V1";
+    private static Set<String> evidenceNamesR24(String[] definitions) {
+        Set<String> names=new HashSet<>();
+        for(String ddl:definitions) {
+            String p="CREATE TRIGGER IF NOT EXISTS ";
+            if(!ddl.startsWith(p)||!names.add(ddl.substring(p.length(),ddl.indexOf(' ',p.length()))))
+                throw new IllegalStateException("R24_CRITICAL_EVIDENCE_DECLARATION");
+        }
+        if(names.size()!=8)throw new IllegalStateException("R24_CRITICAL_EVIDENCE_COUNT");
+        return names;
+    }
+    private static boolean exactEvidenceR24(SQLiteDatabase db,String[] definitions,boolean missingAllowed) {
+        for(String ddl:definitions){
+            String name=ddl.split(" ",7)[5];
+            try(Cursor c=db.rawQuery("SELECT type,sql FROM sqlite_master WHERE name=? COLLATE NOCASE",new String[]{name})){
+                if(!c.moveToFirst()){if(missingAllowed)continue;return false;}
+                if(!"trigger".equals(c.getString(0))||!ddl.replace(" IF NOT EXISTS "," ").equals(c.getString(1))
+                        ||c.moveToNext())return false;
+            }
+        }
+        return true;
+    }
+    private static void sealEvidenceR24(SQLiteDatabase db,Contract contract,String prior,String current){
+        if(current.equals(prior))return;
+        long now=System.currentTimeMillis();
+        db.execSQL("INSERT INTO "+TABLE_JOURNAL
+                +"(domain,revision,step_id,status,attempt,cursor,before_hash,after_hash,started_at,completed_at,error_code)"
+                +" VALUES(?,?,?,'COMPLETED',1,'EXACT_EIGHT_DRAW_GUARDS',?,?,?,?,'')",
+                new Object[]{contract.domain,contract.revision,EVIDENCE_STEP_R24,prior,current,now,now});
+        verifyAndStamp(db,contract);
+        if(!"MATCH".equals(matchReason(db,contract)))
+            throw new IllegalStateException("R24_CRITICAL_EVIDENCE_READBACK");
+    }
+    public static void migrateEvidenceInputsR24(SQLiteDatabase db){
+        if(!db.inTransaction())throw new IllegalStateException("R24_EVIDENCE_ORIGINAL_WRITER_REQUIRED");
+        String[] definitions=com.ethk3.novaonepro.strategyv2.SchemaR27.criticalEvidenceInputsR24();
+        Set<String> delta=evidenceNamesR24(definitions);
+        Contract contract=criticalContract();
+        String reason=schemaObjectExists(db,TABLE_DOMAIN)?matchReason(db,contract):"STAMP_MISSING";
+        boolean trusted=reason.startsWith("MATCH");
+        if(!trusted&&!"STAMP_MISSING".equals(reason))
+            throw new DatabaseCoordinator.SchemaPendingR31(EVIDENCE_STEP_R24,"UNTRUSTED_CRITICAL:"+reason);
+        if(exactEvidenceR24(db,definitions,false))return;
+        if(!exactEvidenceR24(db,definitions,true))
+            throw new DatabaseCoordinator.SchemaPendingR31(EVIDENCE_STEP_R24,"WRONG_EVIDENCE_GUARD");
+        String before=trusted?fingerprint(db,contract):"";
+        String other=trusted?fingerprint(db,contract,false,null,delta):"";
+        for(String ddl:definitions)db.execSQL(ddl);
+        if(!exactEvidenceR24(db,definitions,false))
+            throw new IllegalStateException("R24_EVIDENCE_GUARD_READBACK");
+        if(!trusted)return; // Initial installation is sealed by its own schema owner.
+        if(!other.equals(fingerprint(db,contract,false,null,delta)))
+            throw new IllegalStateException("R24_UNRELATED_CRITICAL_CHANGE");
+        sealEvidenceR24(db,contract,before,fingerprint(db,contract));
+    }
+
+    /** An interim build installed the entire group without advancing its stamp.
+     * Accept only an exact previous catalog plus all eight known definitions. */
+    private static boolean recoverEvidenceInputsR24(SQLiteDatabase db,Contract contract){
+        boolean own=!db.inTransaction();
+        if(own)db.beginTransaction();
+        try{
+            String[] definitions=com.ethk3.novaonepro.strategyv2.SchemaR27.criticalEvidenceInputsR24();
+            if(!exactEvidenceR24(db,definitions,false)||!completeCriticalJournal(db,contract)
+                    ||stepComplete(db,contract,EVIDENCE_STEP_R24))return false;
+            if(!schemaObjectExists(db,"r27_calibration_epoch_r24")
+                    ||!schemaObjectExists(db,"r29_pair_revision_r24")
+                    ||!schemaObjectExists(db,"r29_freeze_verdict_r24"))return false;
+            String prior=fingerprint(db,contract,false,null,evidenceNamesR24(definitions));
+            if(!"MATCH".equals(matchReason(db,contract,prior)))return false;
+            sealEvidenceR24(db,contract,prior,fingerprint(db,contract));
+            if(own)db.setTransactionSuccessful();
+            return true;
+        }finally{if(own)db.endTransaction();}
+    }
+
     private static boolean recoverMeterSeal(SQLiteDatabase db,Contract contract) {
         if (!RetentionRevisionSchemaCP12.GROWTH_SCHEMA.equals(
                 RetentionRevisionSchemaCP12.definition(db,RetentionRevisionSchemaCP12.GROWTH))) return false;
@@ -1373,7 +1451,7 @@ public final class SchemaDomainCoordinatorR926 {
     static void migrateLegacyPredrawCriticalFromVerifiedStampR341(SQLiteDatabase db) throws Exception {
         Contract current = criticalContract();
         String currentReason = matchReason(db, current);
-        if (currentReason.startsWith("MATCH") || "FINGERPRINT_MISMATCH".equals(currentReason) && recoverMeterSeal(db,current)) return;
+        if (currentReason.startsWith("MATCH") || "FINGERPRINT_MISMATCH".equals(currentReason) && (recoverEvidenceInputsR24(db,current)||recoverMeterSeal(db,current))) return;
         Contract previous = previousCriticalContractR341();
         String previousReason = matchReason(db, previous);
         if ("FINGERPRINT_MISMATCH".equals(previousReason) && recoverMeterSeal(db,previous)) previousReason="MATCH";

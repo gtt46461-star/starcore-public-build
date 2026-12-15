@@ -153,7 +153,7 @@ public final class MainlineFreezeProofR31 {
             if(!c.moveToFirst()||abi.isEmpty()||!abi.equals(c.getString(1)))return null;spec=PolicySpecR27.parse(c.getString(0));if(!spec.policyHash().equals(model.get("executablePolicyHash"))||!spec.canonical().equals(model.get("policyText")))return null;
         }
         if(spec.ast.modelPositions!=0&&!SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31AtomNetPublicationContract()))return null;
-        try(Cursor c=db.rawQuery("SELECT 1 FROM r27_semantic_fingerprint WHERE policy_hash=? AND build=? AND length(fingerprint)>0 AND length(operator_abi)>0",new String[]{policy,BuildConfig.SOURCE_COMMIT_R26})){if(!c.moveToFirst())return null;}
+        if(!SemanticReceiptR24.matches(db,policy,g.get(SemanticReceiptR24.KEY),issued))return null;
         try(Cursor c=db.rawQuery("SELECT state,last_ordinal,acts,global_index,alpha FROM r27_eprocess WHERE policy_hash=?",new String[]{policy})){
             if(!c.moveToFirst()||!SequentialQualificationR27.QUALIFIED.equals(c.getString(0))||c.getLong(1)<number(g,"qualificationPrefix")||c.getLong(2)<evidence.acts||Double.compare(c.getDouble(4),SequentialQualificationR27.alpha(c.getLong(3)))!=0)return null;
         }
@@ -227,9 +227,26 @@ public final class MainlineFreezeProofR31 {
             return new Authority(c,p,json,hash,probabilities);
         }catch(RuntimeException unavailable){if(unavailable instanceof ResearchWorkBudgetR927.Yield)throw unavailable;return null;}
     }
+    private static boolean uncontested(DbStore store,String target){
+        if(!RealConsentR24.enabled(store.readable(),RealConsentR24.Route.R31_R27)
+                ||store.hasDrawIssue(target)||store.getTradeByTargetIssue(target)!=null)return false;
+        try(Cursor q=store.readable().rawQuery("SELECT 1 FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+
+                " WHERE target_issue=? AND decision_action IN ('BET','REAL','REAL_TRADE') LIMIT 1",new String[]{target})){
+            return !q.moveToFirst();
+        }
+    }
+    /** Take one fresh, complete proof per check, with permission and
+     * non-duplication checked across the read. No proof passes between
+     * attempts and the transaction still independently reads all originals. */
+    static Authority authorizedRead(DbStore store,String target){
+        if(store==null||!TargetIssueResolver.isValid(target)||!uncontested(store,target))return null;
+        Authority a=read(store.readable(),TargetIssueResolver.sequenceOrdinalSU1(target),System.currentTimeMillis());
+        return a!=null&&target.equals(a.target)&&System.currentTimeMillis()<a.deadlineAt
+                &&uncontested(store,target)?a:null;
+    }
     public static boolean allows(DbStore store,Authority proof,String target,long deadline){
-        if(store==null||proof==null||!target.equals(proof.target)||proof.deadlineAt!=deadline||!RealConsentR24.enabled(store.readable(),RealConsentR24.Route.R31_R27)||store.hasDrawIssue(target)||store.getTradeByTargetIssue(target)!=null)return false;
-        try(Cursor q=store.readable().rawQuery("SELECT 1 FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" WHERE target_issue=? AND decision_action IN ('BET','REAL','REAL_TRADE') LIMIT 1",new String[]{target})){if(q.moveToFirst())return false;}
-        Authority actual=read(store.readable(),proof.targetOrdinal,System.currentTimeMillis());return actual!=null&&proof.proofHash.equals(actual.proofHash)&&proof.choiceId.equals(actual.choiceId);
+        if(proof==null||!proof.target.equals(target)||proof.deadlineAt!=deadline)return false;
+        Authority actual=authorizedRead(store,target);
+        return actual!=null&&proof.proofHash.equals(actual.proofHash)&&proof.choiceId.equals(actual.choiceId);
     }
 }

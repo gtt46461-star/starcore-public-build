@@ -105,6 +105,8 @@ public final class SchemaR27 {
         {"r26_task", "error_count", "INTEGER NOT NULL DEFAULT 0"},
     };
 
+    public static String[] criticalEvidenceInputsR24(){return CalibrationVersionR24.criticalDefinitions();}
+
     public static void ensure(SQLiteDatabase db) {
         if (!db.inTransaction()) throw new IllegalStateException("R27_WRITER_REQUIRED");
         for (String sql : DDL) db.execSQL(sql);

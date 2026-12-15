@@ -35,7 +35,6 @@ final class ExplorationLaneR83 {
     /** Called by CanonicalObservationWriterR36 after the canonical insert, same transaction. */
     static void decideWithinTransaction(SQLiteDatabase db, String targetIssue, int position, int n1, int n2, int n3,
             double selectedHitP, double predictability, String decisionAction) {
-        ensure(db);
         try (Cursor exists = db.rawQuery("SELECT 1 FROM " + TABLE + " WHERE target_issue=?", new String[] {targetIssue})) {
             if (exists.moveToFirst()) return;
         }

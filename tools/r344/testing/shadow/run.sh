@@ -66,4 +66,23 @@ PY
 cp="$(cat classpath):$base/inspection/compileInspectionJavaWithJavac/classes:$base/inspectionAndroidTest/compileInspectionAndroidTestJavaWithJavac/classes:$bundle/intermediates/compile_and_runtime_not_namespaced_r_class_jar/inspection/processInspectionResources/R.jar"
 if [[ "$runner" == AuthorityR24Host ]];then cp="$H:$H/bin:$H/test:$H/R.jar:$(cat classpath)"; fi
 javac -d "runtime" -encoding UTF-8 -proc:none -cp "$cp:$ANDROID_HOME/platforms/android-36/android.jar" *.java
+if [[ "$runner" == AuthorityR24Host && "${R24_CONTROL:-}" == suite ]];then
+    # Each case starts its own tightly isolated JVM. Only the source,
+    # Android artifact, native library and compile inputs are shared.
+    result=${R24_SUITE_OUTPUT:?absolute non-existing directory outside the worktree}
+    [[ "$result" == /* && ! -e "$result" ]]
+    mkdir -m 700 "$result"
+    printf '%s\n' "$commit" > "$result/source"
+    failed=0
+    for control in gate trade canonical after revoke comparison unsupported modern paired league sealed;do
+        echo "R24_OWNER_BEGIN $control"
+        if java "${jvm[@]}" "-Dr24.control=$control" -Xmx2400m -Dsample="$sample" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$H/platform" -cp "runtime:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952."$runner" >"$result/$control.log" 2>&1;then
+            echo "R24_OWNER_PASS $control"
+        else
+            echo "R24_OWNER_FAILED $control" >&2
+            failed=1
+        fi
+    done
+    exit "$failed"
+fi
 java "${jvm[@]}" -Xmx2400m -Dsample="$sample" -Dinspection="$apk" -Drobolectric.offline=true -Drobolectric.dependency.dir="$H/platform" -cp "runtime:$cp:$(cat sdk.list)" org.junit.runner.JUnitCore com.ethk3.novaonepro.r952."$runner"

@@ -407,10 +407,16 @@ public final class LiveShadowsR27 {
             boolean prefixBlocked=QualificationInboxR29.blockedForCertificate(w.ro,s.id);
             if(prefixBlocked){issued=false;failing.add("QUALIFICATION_GAP_OR_CONFLICT");}
             if(!"BOUND".equals(qualificationBinding.get("state"))){issued=false;failing.add("QUALIFICATION_ORIGINALS_BINDING_REQUIRED");}
+            // Matching operator names alone do not establish a current build
+            // replay. Never publish an ACTIVE row that the original reader
+            // would have to reject for a missing or changed golden result.
+            String semantics=rt.operatorAbiHash==null?null:SemanticReceiptR24.read(w.ro,s.id,rt.operatorAbiHash,now);
+            if(semantics==null){issued=false;failing.add("WAIT_CURRENT_GOLDEN_FINGERPRINT");}
             var lineage=LineageDecisionR24.evaluate(w.ro,support.scope,latestOrd,now);
             var quality=QualityDecisionR24.review(s.id,support,calibrationBinding,lineage);
             if(!quality.veto.isEmpty()){issued=false;failing.addAll(quality.veto);}
             Map<String, Object> g = new LinkedHashMap<>(v.gates); g.put("gateVersion",CertificateGateR27.GATE_VERSION);
+            if(semantics!=null)g.put(SemanticReceiptR24.KEY,semantics);
             g.put(QualityDecisionR24.KEY,quality.document);
             if(support.record!=null)g.put(PairedSupportR27.KEY,support.record);
             if(lineage.binding!=null)g.put(LineageReviewR24.KEY,lineage.binding);
@@ -424,6 +430,7 @@ public final class LiveShadowsR27 {
             g.put("failing",new ArrayList<Object>(failing));
             if(issued){
                 b.guardBefore(db->DecisionClockR24.firstProblem(db,s.id,target,deadline,System.currentTimeMillis())==null?0:-1);
+                b.guardBefore(db->SemanticReceiptR24.matches(db,s.id,semantics,now)?0:-1);
                 executableByExperiment.put(s.id,s.spec.policyHash());
                 b.guardBefore(db->QualityDecisionR24.current(db,s.id,g,calibrationBinding,v2.registeredOrdinal,
                         latestOrd,e,System.currentTimeMillis())?0:-1);

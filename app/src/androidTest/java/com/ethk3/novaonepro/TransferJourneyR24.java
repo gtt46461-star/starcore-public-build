@@ -110,6 +110,9 @@ final class TransferJourneyR24 {
             var report=new android.os.Bundle();
             report.putString("r344Journey24",trace);
             report.putString("r344Readback24",readback);
+            String scope=arguments.getString("r30Sandbox","");
+            report.putString("r344JourneyScope",scope);
+            report.putString("r344JourneyPair",V51ChecksumEngine.sha256(scope+"\n"+trace+"\n"+readback));
             instrumentation.sendStatus(2,report);
         }
         System.out.println("R24_TRANSFER_CONTROL "+trace);

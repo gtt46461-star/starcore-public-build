@@ -663,6 +663,15 @@ public final class R342QualificationTestCases {
                 "ENGINEERING_SECTOR_ONLY");
         AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(store);
         AnalysisSingleFlightR36.Request request=requests.ensurePending(base,target,cutoff,reason);
+        // These fixtures already ran the live slice, with no running service
+        // timer. Use the same immediate handoff as AutoFetchService, after
+        // the durable request and before the single flight. No clock injection.
+        var opening=new SelectionDispatchR24();
+        var immediate=opening.offer(store,request,null,null,()->true,(r,c)->{
+            throw new AssertionError("Unexpected deferred handoff");
+        });
+        checks.require(immediate!=null,"current request, immediate service handoff");
+        var cut=SelectionDispatchR24.Cut.immediate(request,immediate);
         AnalysisSingleFlightR36.SubmitResult started=AnalysisSingleFlightR36.shared().submit(request);
         checks.require(started.startNow&&started.lease!=null,"acquired the existing sole decision owner");
         AnalysisSingleFlightR36.Lease lease=started.lease;
@@ -676,7 +685,10 @@ public final class R342QualificationTestCases {
             resources=RuntimeResourceAuditR927.begin(store,lease);
             V51RuntimeInputR36 input=V51RuntimeInputR36.freeze(store.getRecentDraws(1200),request);
             request=requests.bindHistoryHash(request,input.historyHash,lease.ownerId);
-            V51RuntimeOrchestrator.OutcomeR36 outcome=V51AutoFetchBridge.runR36(store,input,request,lease);
+            V51RuntimeOrchestrator.OutcomeR36 outcome;
+            opening.enter(cut);
+            try{outcome=V51AutoFetchBridge.runR36(store,input,request,lease);}
+            finally{opening.exit();}
             committed=outcome.commit!=null&&outcome.commit.success;
             checks.require(committed&&outcome.runtime.success,"normal mainline commit: "+target
                     +"|source="+store.coordinatorR36().snapshot().lastError);

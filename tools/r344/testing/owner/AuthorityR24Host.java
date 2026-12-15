@@ -84,8 +84,21 @@ public final class AuthorityR24Host {
             switch(System.getProperty("r24.control")){
                 case "gate": gates.onlyControlledOriginalMayAct();break;
                 case "rollback": gates.failedOwnerRetainsTheOriginalButNeverATrade();break;
+                case "trade": gates.legacyTradeBlocksEvenWithoutACanonicalReceipt();break;
                 case "canonical": gates.canonicalReceiptBlocksEvenWithoutALegacyTradeRow();break;
                 case "after": gates.afterDrawBlocksTheExactPreDrawDecision();break;
+                case "paired":
+                    try(var isolated=new PairedAuthorityR24AndroidTest(true,1,true)){
+                        isolated.exerciseOwner();
+                    }
+                    break;
+                case "comparison":
+                case "unsupported":
+                    boolean support="unsupported".equals(System.getProperty("r24.control"));
+                    try(var isolated=new PairedAuthorityR24AndroidTest(false,support?9:1,support)){
+                        isolated.world.prefix(1439);
+                    }
+                    break;
                 case "sealed":
                     try(var isolated=new SealedOwnerR24AndroidTest(true)){
                         isolated.paired();

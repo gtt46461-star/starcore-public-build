@@ -227,7 +227,10 @@ public final class PostQueueR24 {
      * window, with a bounded deletion and a durable count/watermark. */
     public static int trim(SQLiteDatabase db,String before){
         if(!db.inTransaction()||!TargetIssueResolver.isValid(before))return 0;
-        db.execSQL("DELETE FROM r24_post_retry WHERE rowid IN(SELECT rowid FROM r24_post_retry WHERE state IN('DONE','REJECTED')"
+        // At the hot-window boundary almost every row is DONE. Suppress the
+        // state-first plan (full history scan and sort). The target range
+        // can instead stop at the first live issue. Both states are TEXT.
+        db.execSQL("DELETE FROM r24_post_retry WHERE rowid IN(SELECT rowid FROM r24_post_retry WHERE +state IN('DONE','REJECTED')"
                 +" AND target<? AND NOT EXISTS(SELECT 1 FROM draws d WHERE d.issue=r24_post_retry.target) ORDER BY target LIMIT 32)",new Object[]{before});
         int count;
         try(Cursor c=db.rawQuery("SELECT changes()",null)){c.moveToFirst();count=c.getInt(0);}

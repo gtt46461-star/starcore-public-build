@@ -185,7 +185,7 @@ public final class R343TrainingNativeTest {
         Field173NativeEvidence.run((app,checks) -> pairedOwnersR24(app,checks,false));
     }
 
-    static void pairedOwnersR24(Context app,Field173NativeEvidence.Checks checks,boolean runtime) throws Exception {
+    public static void pairedOwnersR24(Context app,Field173NativeEvidence.Checks checks,boolean runtime) throws Exception {
             DbStore store=open(app);
             try {
                 long deadline=System.nanoTime()+150_000_000_000L;

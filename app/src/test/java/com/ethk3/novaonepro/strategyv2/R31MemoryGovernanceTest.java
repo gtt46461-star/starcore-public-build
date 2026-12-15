@@ -84,4 +84,45 @@ public final class R31MemoryGovernanceTest {
         try{try{executor.submit("admission-fatal",100,100,()->null);fail();}catch(OutOfMemoryError actual){assertSame(fatal,actual);}assertEquals(0,number(memory.snapshot(),"activeLeaseCount"));assertTrue(executor.ownerTerminated("admission-fatal"));}finally{executor.close();}
     }
 
+
+    @Test public void ownerCapRecyclesOnlyIdleSameShapePrivateFeatures(){
+        Probe p=new Probe();p.max=64L<<20;
+        MemoryBudgetR31 memory=budget(p);
+        List<MemoryBudgetR31.Lease> held=new ArrayList<>();
+        try(var store=new SharedFeatureStoreR31(memory,1L<<20)){
+            var original=store.fillPrivateDoublesR31("original",key("one"),8,
+                    values->Arrays.fill(values,4d),null,false);
+            long identity=original.reader.privateBackingIdentityR31();
+            for(int i=1;i<1024;i++){
+                var a=memory.tryAcquire("fixture"+i,MemoryBudgetR31.Kind.FEATURE_CACHE,256,null);
+                assertTrue(a.reason.toString(),a.acquired());held.add(a.lease);
+            }
+            var cap=MemoryBudgetR31.WaitReason.OWNER_LIMIT;
+            assertEquals(cap,store.fillPrivateDoublesR31("other",key("two"),8,v->{fail();},null,false).reason);
+            assertEquals(cap,store.fillPrivateDoublesR31("wrong",key("wide"),9,v->{fail();},null,false).reason);
+            original.reader.close();
+            var replacement=store.fillPrivateDoublesR31("other",key("two"),8,v->Arrays.fill(v,8d),null,true);
+            assertTrue(replacement.reason.toString(),replacement.stored);
+            assertEquals(identity,replacement.reader.privateBackingIdentityR31());
+            assertNull(store.acquire(key("one"),"deleted"));
+            replacement.reader.close();
+            try(var scratch=store.borrowPrivateWorkingR31("critical",8,null,true)){
+                assertFalse(scratch.allocatedBackingR31());
+                assertEquals(identity,scratch.privateBackingIdentityR31());
+                for(double v:scratch.exclusiveValuesR31())assertTrue(Double.isNaN(v));
+                assertNull(store.acquire(key("two"),"deleted"));
+                assertEquals(cap,memory.tryAcquire("extra",MemoryBudgetR31.Kind.FEATURE_CACHE,100,null).reason);
+            }
+            var wide=store.fillPrivateDoublesR31("new-shape",key("wide"),9,v->Arrays.fill(v,5d),null,true);
+            assertTrue(wide.reason.toString(),wide.stored);
+            assertNotEquals(identity,wide.reader.privateBackingIdentityR31());
+            assertEquals(9,wide.reader.length());
+            wide.reader.close();
+            try(var critical=store.borrowPrivateWorkingR31("resize",10,null,true)){
+                assertTrue(critical.allocatedBackingR31());
+                assertEquals(10,critical.exclusiveValuesR31().length);
+                assertEquals(cap,memory.tryAcquire("extra",MemoryBudgetR31.Kind.FEATURE_CACHE,100,null).reason);
+            }
+        }finally{for(var lease:held)lease.close();}
+    }
 }

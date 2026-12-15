@@ -222,12 +222,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4bad79c10c497bfe21449a00968b8a760538ecae12bae035fe685d7ffb718f3f",
+      "after_sha256": "6608033bcd871c8c599d072e141ff6e1aa8d90176ddbfed59dc4fb66ee756e69",
       "before_role": "NUMERIC",
       "before_sha256": "4d9d9c660a5e72bb9d5be966f2cf675e449eff0a45fc5598757b80c17386b015",
       "path": "app/src/main/java/com/ethk3/novaonepro/Batch2GateEvidenceR926.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -348,11 +348,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7679afdb6717c639393064c77241a8f9f5d31056b4837648ea3baf88ed6395c8",
+      "after_sha256": "989785f0f9db22f768df92e2a1ee80eb4cd0b38107e4677de652ee6ccec34cac",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -564,11 +564,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "20a01fe024a5f18f5b08df9902c400ecaffae3fda389f580a80c627acb49d3aa",
+      "after_sha256": "732ba01336e45620ee0a466c041c285d391bbf3e1b4494b8f087e3daa99de60c",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -735,11 +735,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "641b65dcd05c342a07974d75f8e7c0230b1e878e10060fea135299def5482807",
+      "after_sha256": "702b389b0de89b18398705538bfd976e1762e11c9cc0370a97735e58e7701883",
       "before_role": "NUMERIC",
       "before_sha256": "9e2364ddafaecc196302584ebc84c03768004adb34f913665a1581290795e943",
       "path": "app/src/main/java/com/ethk3/novaonepro/DrawDependencyInputCP12.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -789,12 +789,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3fe7a9cd49eb999ff4a379436cd2b332c398acce694281cb977785c4b0980bcc",
+      "after_sha256": "dec3f10c521a8eb7fa82909743cdef754ef359ecc957c10765b7f4f1e611ea06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExplorationLaneR83.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2445,11 +2445,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40ae502b0ac049ec788186aea8e5f4ab060ff6153d5aa5335eec904ca081f231",
+      "after_sha256": "5c990d8ffdea28d4598224021f391d53d4e061577bcfad5198bfe478abb032f4",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W06 Recognize the exact CP4 retention guard and pin feature reuse to the same training task incarnation",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -3732,11 +3732,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d16f79115138c9db06a63a7ec4987103e38ccabb8015f4b0caff414f376dce6",
+      "after_sha256": "bd00f2a98b28c1f2e80b416664772499a99c50ce5979009b3a82e98aa25e6d0e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
-      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -4569,11 +4569,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b18d4c541d74104df23fd66b3382dd1e4fa607272cc44384b9801ea7d19a78c",
+      "after_sha256": "e0e4aef8f67b6adb815a131113bac9310735f7f24df91ebac65e80cec9aae064",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
-      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -6675,11 +6675,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c1df798ba1ad4b8e89aaae9e605f8377592fd9f99ab97918a3e903abff920bbe",
+      "after_sha256": "cdd0d95b47b87f698c45ff999e890a0281f227fb1f1834b4fe44773581cf76ab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -6720,12 +6720,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "991ac070326275e4f59986389caccb417ac86511c69b8f0a2dfa0cfcadc08457",
+      "after_sha256": "32c46359d8cdc36ab6d6bcb7f2c0e700dc0a72a4d5a5ca07a21a08629b465036",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
-      "rationale": "Reject malformed or non-successor target inputs before touching the normal immutable frozen authority selector.",
-      "reviewer": "R34.1 B09 original qualification and synthetic isolation review"
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6774,11 +6774,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "033b951137d422f55e89e45db187e3eab85c737531c0fcfe3dea2419294624d6",
+      "after_sha256": "dc2049c6cd0376dba56b563581624ecb559445362e9522cf6c1172492f3d8e97",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -7413,11 +7413,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1d56e7d5b5bf0e491f7aad15fa51e00c9c34d76981819150a8c97f944301eda5",
+      "after_sha256": "1893a7cb2c206227fe50bfd365b144ca71238e91a0d2dc9c754b6f20079b76ee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedFenceR24.java",
-      "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -8781,11 +8781,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "35c87612d406d278aa76b29e36981f620cd248e9dcbe538b138e5145b46ddf43",
+      "after_sha256": "fafdae3d90b476b6e3f35064c1de00ef14c1963101190272e6ed800dbb2415fd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -8862,6 +8862,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e9f19a7938c8f8f93bd7b9079bcbc7f1b2e3765cc248514d1ae85f32091bdfc8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SemanticReceiptR24.java",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "88c93df87efeb3b127fdd9b37bb1a838bc66f6bd5e1b8f6ed2f072921b04ee35",
       "before_role": "",
       "before_sha256": "",
@@ -8934,11 +8943,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "54c002f4679ce3aa6d52e792444edfa93cb9b8079c78625202aaa76b0ca696f5",
+      "after_sha256": "849d200b4b6b5e8cc1fa7ff6f44400dd71787e308dfbea15b4cd64f646f92109",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SharedFeatureStoreR31.java",
-      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
       "reviewer": "Codex REV24"
     },
     {
@@ -9905,7 +9914,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "89adbb99b47de7c5e5c8c82746f8fde3abbb028581f7edf5b60ac2b1c7d62152",
+  "current_controlled_roles_sha256": "d8695e1eb04b8c885e9c0c9af6246c723095158c5a234718774049ecb01a678a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15193,11 +15202,17 @@
       "rationale": "REV24 W09 Recover SU1 live calibration from ordered original labels and verify transfer receipts from a read only database",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SemanticReceiptR24.java",
+      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3c9ede33f0fc0ea8ccc22109f90ab0aceff14ec139ff88c7d656790f7d8e8507",
+  "reviewed_input_provenance_sha256": "486dab632d1de9b41eed7e9be4212f1b8cddae8944512a3224b9c94d3fa61469",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -7,6 +7,7 @@ import java.util.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
 import static com.ethk3.novaonepro.strategyv2.LineageLedgerR24.*;
 import static com.ethk3.novaonepro.strategyv2.LineageReviewR24.*;
 import static com.ethk3.novaonepro.strategyv2.LineageLedgerR24AndroidTest.*;
@@ -17,7 +18,11 @@ import static com.ethk3.novaonepro.strategyv2.RetainedSettlementR24AndroidTest.a
 @RunWith(AndroidJUnit4.class)
 public class LineageDecisionR24AndroidTest {
     static void offer(SQLiteDatabase db,ResearchWriteQueueR27.Batch b,FrozenConfirmationR30.Task task,
-                      ReplayDatasetR27 data)throws Exception{
+                      ReplayDatasetR27 data,long historical)throws Exception{
+        offer(db,b,task,data,historical,false);
+    }
+    static void offer(SQLiteDatabase db,ResearchWriteQueueR27.Batch b,FrozenConfirmationR30.Task task,
+                      ReplayDatasetR27 data,long historical,boolean permutation)throws Exception{
         for(var s:MainlineChoiceStoreR31.DDL)db.execSQL(s);
         var child=task.champion.spec();
         record(db,child);
@@ -26,9 +31,19 @@ public class LineageDecisionR24AndroidTest {
             loop.sourceCommit=BuildConfig.SOURCE_COMMIT_R26;loop.generation=task.generation;
             loop.creation.record(child.meta.idea,"attempts",21);
             loop.champion=child;loop.championTau=task.champion.temperature;
-            member(loop,child,1,.19);member(loop,signal(1),1,.02);
+            PolicySpecR27 reference=signal(1);
+            // Separate controlled scenario. Three prior slots determine the
+            // reference set, with the same causal online updater and position.
+            // The one-slot adaptive comparator remains the negative case.
+            if(permutation)reference=reference.withAst(op("zscore",op("add",leaf("cross",2,1),
+                    op("add",leaf("cross",3,1),leaf("cross",4,1)))),reference.meta);
+            member(loop,child,1,.19);member(loop,reference,1,.02);
             loop.pendingConfirmation=task;
-            LineageLedgerR24.offer(b,db,loop,null);
+            if(historical==0)LineageLedgerR24.offer(b,db,loop,null);
+            else{
+                var proposal=new Offer(new LineageSourceR24(db,task,null).compile(db,loop));
+                b.guardAfter(w->{proposal.commit(w,historical);return 0;});
+            }
         }
     }
     static void controlledSubsequentPeriod(SQLiteDatabase db,Window w,int i,long epoch)throws Exception{

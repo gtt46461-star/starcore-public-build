@@ -51,21 +51,36 @@ public class ControlSupportR24AndroidTest {
         return confirmed(db,open,false);
     }
     static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister)throws Exception{
+        return confirmed(db,open,preregister,false);
+    }
+    static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister,boolean installed)throws Exception{
+        return confirmed(db,open,preregister,installed,1,false);
+    }
+    static FrozenConfirmationR30.Task confirmed(SQLiteDatabase db,long open,boolean preregister,boolean installed,int planted,boolean permutation)throws Exception{
         db.execSQL(HoldoutLedgerR27.CONFIRM_DDL);
-        CalibrationVersionR24AndroidTest.Original.schema(db);
+        if(!installed)CalibrationVersionR24AndroidTest.Original.schema(db);
         List<ReplayDatasetR27.Row> rows=new ArrayList<>();
         var rng=new StatsR27.SplitMix(419);
         for(int i=-2520;i<0;i++){
             int[] numbers=ReplayDatasetR27.randomPermutation(rng);
-            for(int j=1;j<10;j++)if(numbers[j]==1){numbers[j]=numbers[0];numbers[0]=1;break;}
+            if(!installed||i%4!=0)for(int j=1;j<10;j++)if(numbers[j]==planted){numbers[j]=numbers[0];numbers[0]=planted;break;}
             var d=CalibrationVersionR24AndroidTest.Original.sample(i,numbers);
             d.openTime=open+(i+1)*60_000L;d.fetchTime=d.openTime+10;
-            if(i==-1)RollingFixtureR24.save(db,d);
+            if(installed||i==-1)RollingFixtureR24.save(db,d);
             rows.add(new ReplayDatasetR27.Row(d.issue,FIRST+i,d.numbers,d.openTime,d.fetchTime,
                     ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
         }
         var data=ReplayDatasetR27.of(rows);
         SplitR27 split=SplitR27.of(data,null);assertTrue(split.holdoutAvailable);
+        if(installed){
+            long revision=SchemaR27.liveSourceRevision(db),at=open+100;
+            var pin=new ResearchWriteQueueR27.Batch();
+            ResearchInputPinR30R1.append(pin,data,revision,at);
+            ReplayKnowledgeStoreR31.appendR31(pin,data,revision,"NEW_INPUT_PINNED",at);
+            pin.add("INSERT INTO r27_replay_dataset VALUES(?,?,?,?,?,?,?,?)",data.datasetHash,data.issues[0],
+                    data.issues[data.size()-1],data.size(),data.segments(),split.describe(),at,1);
+            apply(db,pin,true);
+        }
         var selection=ChampionPairR24AndroidTest.selection();
         selection.put("datasetHash",data.datasetHash);selection.put("split",split.describe());
         PairedEnrollmentR24.cuts(selection,data,split);
@@ -84,7 +99,7 @@ public class ControlSupportR24AndroidTest {
         assertTrue(ControlOriginR24.complete(t));
         var frozen=new ResearchWriteQueueR27.Batch();
         FrozenConfirmationStoreR30.freeze(frozen,t,data);
-        if(preregister)LineageDecisionR24AndroidTest.offer(db,frozen,t,data);
+        if(preregister)LineageDecisionR24AndroidTest.offer(db,frozen,t,data,installed?open+250:0,permutation);
         apply(db,frozen,true);
         var original=FrozenConfirmationStoreR30.originalDataset(db,t);
         var ledger=new HoldoutLedgerR27();

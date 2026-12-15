@@ -1,0 +1,270 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.*;
+import java.util.*;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.LineageLedgerR24.*;
+import static com.ethk3.novaonepro.strategyv2.CalibrationVersionR24AndroidTest.Original.FIRST;
+import static com.ethk3.novaonepro.strategyv2.RetainedSettlementR24AndroidTest.apply;
+
+/** Deliberately artificial, isolated opportunities for the R27 authority.
+ * Exercise the original owners. No provider, external action or field data. */
+public final class PairedOwnerR24 implements AutoCloseable {
+    final SQLiteDatabase db;
+    final DbStore store;
+    final RuntimeR27 rt;
+    final String owner="LAB_R27_"+UUID.randomUUID();
+    final long origin=System.currentTimeMillis()-1445*60000L;
+    final FrozenConfirmationR30.Task task;
+    final String id;
+    final ReplayDatasetR27 data;
+    final ControlRegistryR24.Scope scope;
+    final Window window;
+    final Deque<ReplayDatasetR27.Row> prior=new ArrayDeque<>();
+    final StatsR27.SplitMix outcomes=new StatsR27.SplitMix(6102026);
+    // Controlled positive and shared-low-rank-signal negative. Identical
+    // learners and gates. The planted label is set before any training.
+    final int planted;
+    final boolean permutation;
+    public PairedOwnerR24(DbStore store,int planted,boolean permutation)throws Exception{
+        this.permutation=permutation;
+        this.planted=planted;
+        this.store=store;db=store.readable();
+        assertTrue(db.getPath().contains("r30-synthetic-decision-"));
+        assertEquals(0,number(db,"SELECT count(*) FROM draws"));
+        assertEquals(0,number(db,"SELECT count(*) FROM trades"));
+        rt=new RuntimeR27(store,owner);
+        rt.ensureGolden();
+        db.beginTransaction();
+        try{
+            for(var sql:MainlineChoiceStoreR31.DDL)db.execSQL(sql);
+            RuntimeCoordinatorR26.registerSessionR34(db,owner);
+            task=ControlSupportR24AndroidTest.confirmed(db,origin-60000,true,true,planted,permutation);
+            id=task.champion.policyHash;
+            // These are timestamps of the isolated historical test calendar only.
+            db.execSQL("UPDATE r30_confirm_read SET read_at=?",new Object[]{origin-59000});
+            db.execSQL("UPDATE r30_confirm_trace SET recorded_at=?",new Object[]{origin-58000});
+            db.execSQL("UPDATE r30_frozen_confirm SET completed_at=?",new Object[]{origin-57000});
+            data=FrozenConfirmationStoreR30.originalDataset(db,task);
+            assertNotNull(read(db,task.key));
+            QualificationInboxR29.ensureLegacyReceiptGuardsR31(db);
+            var plan=new ControlRegistryR24.Plan(db,task,rt::semanticAbi);
+            assertTrue("paired controls",plan.valid());
+            long at=origin-50000;
+            String head=RuntimeR27.latestIssue(db);
+            var pair=ControlRegistryR24.enroll(db,task,plan,head,FIRST,at,null);
+            String abi=rt.semanticAbi(task.champion.spec());
+            assertFalse(abi.isEmpty());
+            StoreR27.insertShadow(db,task.champion.spec(),task.champion.temperature,
+                    "INDEPENDENT_CONFIRMATION:"+task.key,abi,id,id,()->at);
+            String proof=RegistrationProofR24.verify(db,task,abi,id,head,origin-60000,at,true);
+            assertNotNull(proof);
+            pair.bind(db,id,task.key,FIRST,at,proof);
+            db.execSQL("UPDATE r30_frozen_confirm SET registered_at=?,registration_state='REGISTERED',registration_experiment_id=?"+
+                    " WHERE task_key=?",new Object[]{at,id,task.key});
+            db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+        for(int i=data.size()-320;i<data.size();i++)
+            prior.addLast(new ReplayDatasetR27.Row(data.issues[i],data.ordinals[i],data.draws[i],
+                    data.openTimeR31[i],data.knownAtR31[i],ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
+        scope=ControlRegistryR24.scope(db,id);assertNotNull("calendar",scope);
+        long at=origin-45000;
+        var selection=schedule(db,at,()->at);
+        assertNotNull("schedule",selection);apply(db,selection,true);
+        window=open(db,number(db,"SELECT max(id) FROM "+SLOT));
+        assertNotNull("lineage",window);
+        assertEquals(2,window.e.arms);
+        assertEquals(FIRST+719,window.from);
+        apply(db,LineageObserverR24.route(db,at+1),true);
+        System.out.println("R24_LAB_R27 enrolled=3 lineage="+window.e.arms+" first="+scope.first+" until="+window.to);
+    }
+    @Override public void close(){rt.close();}
+
+    // Synthetic original table coverage in the lab. Do not issue a live
+    // prediction from these fixtures. Only the next fresh target uses the app.
+    void before(int i,long open)throws Exception{
+        long ord=FIRST+i;
+        String issue=TargetIssueResolver.fromSequenceOrdinalSU1(ord);
+        long stamp=open-11000;
+        var b=new ResearchWriteQueueR27.Batch();
+        var keys=new ArrayList<FreezeReturnR24.Key>();
+        var roster=LiveShadowsR27.shadows(db,LiveShadowsR27.LIVE_STATES);
+        assertEquals(3,roster.size());
+        var compare=ord>=window.from&&ord<=window.to?LiveShadowsR27.shadows(db,LineageObserverR24.STATES):
+                Collections.<LiveShadowsR27.Shadow>emptyList();
+        var known=ReplayDatasetR27.of(new ArrayList<>(prior));
+        assertEquals(320,known.size());
+        assertEquals(ord-1,known.ordinals[known.size()-1]);
+        assertTrue(known.knownAtR31[known.size()-1]<stamp);
+        var input=known.append(new ReplayDatasetR27.Row("PLACEHOLDER",ord,new int[]{1,2,3,4,5,6,7,8,9,10}));
+        var costs=new HashMap<String,Long>();
+        var values=new HashMap<String,double[]>();
+        try(var cache=new FeatureCacheR27(input,64)){
+            for(var group:List.of(roster,compare)){
+                OpportunityR24.register(b,group,ord,issue,stamp-60);
+                for(var row:group){
+                    long start=android.os.Debug.threadCpuTimeNanos();
+                    double[] out=ReplayEvaluatorR27.predictNext(row.spec,cache,row.tau);
+                    long cost=LiveShadowsR27.measuredPairCpu(start,android.os.Debug.threadCpuTimeNanos());
+                    if(group==compare)costs.put(row.id,cost);
+                    assertTrue(row.id,Double.isFinite(out[0]));
+                    assertTrue(out[13]==0d||out[13]==1d);
+                    var other=values.put(row.spec.policyHash(),out);
+                    if(other!=null)assertArrayEquals(other,out,0);
+                    b.add("INSERT INTO r27_live_frozen VALUES(?,?,?,?,?,?,?,?,?,'FROZEN',?,?,-1,0)",
+                            row.id,ord,issue,row.spec.position,StoreR27.pack(Arrays.copyOf(out,10)),
+                            1+(int)out[10],1+(int)out[11],1+(int)out[12],(int)out[13],stamp,open);
+                    keys.add(new FreezeReturnR24.Key(row.id,ord));
+                }
+            }
+        }
+        if(!compare.isEmpty())LineageObserverR24.guard(window,compare,ord,costs,b);
+        var f=new FreezeReturnR24.Attempt(b,keys,new FreezeReturnR24.Edge("test-boot",stamp-50,50));
+        apply(db,b,true);
+        for(var a:f.returned(new FreezeReturnR24.Edge("test-boot",stamp+50,150)))apply(db,a,true);
+    }
+    private Models.Draw drawAfter(int i,long open){
+        assertTrue(System.currentTimeMillis()>=open);
+        // The generator is fixed before the test, and sees no prediction.
+        int[] numbers=ReplayDatasetR27.randomPermutation(outcomes);
+        if(i%4!=0)for(int j=1;j<10;j++)if(numbers[j]==planted){
+            numbers[j]=numbers[0];numbers[0]=planted;break;
+        }
+        var draw=CalibrationVersionR24AndroidTest.Original.sample(i,numbers);
+        draw.openTime=open;draw.fetchTime=open+10;
+        return draw;
+    }
+    public void prefix(int length)throws Exception{
+        final long start=System.currentTimeMillis();
+        for(int i=0;i<length;i++){
+            long open=origin+60000L*i;before(i,open);
+            var draw=drawAfter(i,open);
+            RollingFixtureR24.save(db,draw);
+            prior.removeFirst();prior.addLast(new ReplayDatasetR27.Row(draw.issue,FIRST+i,draw.numbers,
+                    draw.openTime,draw.fetchTime,ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"));
+            if((i+1)%240==0)System.out.println("R24_LAB_R27 draws="+(i+1)+" ms="+(System.currentTimeMillis()-start));
+        }
+        if(length>719)for(int i=719;i<length;i+=8)
+            LineageReviewR24AndroidTest.pay(db,FIRST+Math.min(i+7,length-1));
+        closeThrough(length,length);
+        System.out.println("R24_LAB_R27 paid="+length+" ms="+(System.currentTimeMillis()-start));
+        if(length>=1439){
+            for(int i=0;i<=LineageReviewR24.PAGES;i++){
+                var page=LineageReviewR24.step(db,System.currentTimeMillis());
+                assertNotNull("lineage page "+i,page);apply(db,page,true);
+            }
+            try(var cursor=db.rawQuery("SELECT decision,details FROM "+CLOSED,null)){
+                while(cursor.moveToNext())System.out.println("R24_LAB_LINEAGE "+cursor.getString(0)+" "+cursor.getString(1));
+            }
+            var lineage=LineageDecisionR24.evaluate(db,scope,window.to,System.currentTimeMillis());
+            if(!permutation){
+                assertEquals("COMPARISONS_NO_UPGRADE",lineage.reason);
+                assertEquals(0,number(db,"SELECT count(*) FROM r27_certificate WHERE status='ACTIVE'"));
+                return;
+            }
+            assertNull(lineage.reason,lineage.reason);
+        }
+        prepare(length);
+    }
+    void closeThrough(int length,int expected)throws Exception{
+        var n=PairedCalendarR24AndroidTest.close(db,length-1);
+        assertEquals(3L*expected,n);
+        assertEquals(length,ClosedSegmentR24.read(db,id).n);
+    }
+    void prepare(int length)throws Exception{
+        long end=FIRST+length-1;
+        int pages=0;
+        for(;pages<64;pages++){
+            var next=PairedSupportR27.prepare(db,id,end);
+            if(next==null)break;
+            apply(db,next,true);
+        }
+        var support=PairedSupportR27.read(db,id,end);
+        assertNull(support.reason,support.reason);
+        System.out.println("R24_LAB_R27 pages="+pages+" random="+support.fold.random.n+" coverage="+length);
+        var s=LiveShadowsR27.shadows(db,"('ACTIVE','ACTIVE_REPAIR1')").get(0);
+        var b=new ResearchWriteQueueR27.Batch();
+        try(var features=new FeatureCacheR27(data);var ctx=new EvalContextR27(features,SplitR27.of(data,null),null)){
+            String verdict=CalibrationVersionR24.append(db,b,s,ctx);
+            System.out.println("R24_LAB_R27_CALIBRATION "+verdict);
+            assertEquals("PUBLISHED",verdict);
+            apply(db,b,true);
+        }
+        Map<String,Object> cal=MainlineFreezeProofR31.calibrationBinding(db,id);
+        var review=QualityDecisionR24.review(id,support,cal,
+                LineageDecisionR24.evaluate(db,scope,end,System.currentTimeMillis()));
+        System.out.println("R24_LAB_R27_REVIEW "+review.veto+" "+JsonR27.write(cal.get(QualificationCalibrationR24.KEY)));
+        if(length>=1439){
+            if(planted==9){
+                assertEquals(List.of("Q05_SUPPORT"),new ArrayList<>(review.veto));
+                return;
+            }
+            assertTrue(review.veto.toString(),review.veto.isEmpty());
+        }
+    }
+
+    public void semantic()throws Exception{
+        var task=rt.new AbiTask();
+        var lease=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                RuntimeCoordinatorR26.controlContextR31("SYNTHETIC_R27_SEMANTICS"),
+                w->RuntimeCoordinatorR26.claimWithinR31(w,task.id(),owner,"R27",null));
+        assertNotNull("r27-abi lease",lease);
+        RuntimeCoordinatorR26.bindBackgroundClaim(lease);
+        try{
+            var w=rt.pool.new Worker(db,task.id());
+            assertEquals(3,LiveShadowsR27.semanticCheck(rt,w));
+            assertEquals(0,LiveShadowsR27.semanticCheck(rt,w));
+        }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+        assertEquals(3,number(db,"SELECT count(*) FROM r27_semantic_fingerprint WHERE build=? AND length(fingerprint)>0 AND length(operator_abi)>0",BuildConfig.SOURCE_COMMIT_R26));
+    }
+    public Models.Draw head()throws Exception{
+        long open=System.currentTimeMillis()+11500;
+        before(1439,open);
+        long wait;
+        while((wait=open-System.currentTimeMillis())>0)Thread.sleep(wait);
+        Models.Draw current=drawAfter(1439,open);
+        current.fetchTime=System.currentTimeMillis();
+        assertEquals(1,store.saveDraws(Collections.singletonList(current)));
+        assertEquals(current.issue,RuntimeR27.latestIssue(db));
+        return current;
+    }
+
+    public String select(Models.Draw current)throws Exception{
+        var task=rt.new LiveTask();
+        var claim=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                RuntimeCoordinatorR26.controlContextR31("SYNTHETIC_R27_CLAIM"),
+                w->RuntimeCoordinatorR26.claimWithinR31(w,task.id(),owner,"R27",null));
+        assertNotNull("r27-live original lease",claim);
+        RuntimeCoordinatorR26.bindBackgroundClaim(claim);
+        try{
+            var worker=rt.pool.new Worker(db,task.id());
+            task.step(worker);
+        }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
+        long end=FIRST+1439;
+        var paid=ClosedSegmentR24.read(db,id);
+        var support=PairedSupportR27.read(db,id,end);
+        System.out.println("R24_LAB_LIVE paid="+paid.n+" paired="+support.reason+
+                " freeze="+number(db,"SELECT count(*) FROM r27_live_frozen WHERE target_ordinal=?",Long.toString(end+1))+
+                " ms="+(System.currentTimeMillis()-current.openTime));
+        try(var c=db.rawQuery("SELECT status,evidence_digest,gates_json,issued_at FROM r27_certificate WHERE policy_hash=?",new String[]{id})){
+            assertTrue("live certificate absent",c.moveToFirst());
+            var gates=(Map<String,Object>)JsonR27.parse(c.getString(2));
+            System.out.println("R24_LAB_CERT status="+c.getString(0)+" failing="+gates.get("failing"));
+            assertEquals(1440,paid.n);
+            assertEquals("ACTIVE",c.getString(0));
+            var e=MainlineFreezeProofR31.originalGates(gates,c.getString(1),id,SchemaR27.liveSourceRevision(db),c.getLong(3));
+            assertNotNull("reparsed original gates",e);
+            var cal=(Map<String,Object>)gates.get("calibrationBindingR31");
+            var model=(Map<String,Object>)gates.get("modelStateBindingR31");
+            var q=(Map<String,Object>)gates.get("qualificationBindingR31");
+            assertTrue("calibration",MainlineFreezeProofR31.calibrationStillCommitted(db,cal));
+            assertTrue("model",MainlineModelBindingR31.stillCommitted(db,model));
+            assertTrue("qualification",MainlineFreezeProofR31.qualificationStillCommitted(db,q));
+            assertTrue("current",QualityDecisionR24.current(db,id,gates,cal,FIRST,end,e,System.currentTimeMillis()));
+            assertTrue("certificate gate bytes="+c.getString(2).length(),
+                    MainlineFreezeProofR31.usableCertificateR24(db,id,c.getString(1),end+1,System.currentTimeMillis()));
+            return c.getString(1);
+        }
+    }
+}

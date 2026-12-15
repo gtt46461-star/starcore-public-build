@@ -170,6 +170,26 @@ public final class OriginalGateR24AndroidTest {
             assertEquals(0,count(f.db,"SELECT count(*) FROM trades"));
         }
     }
+    @Test public void legacyTradeBlocksEvenWithoutACanonicalReceipt()throws Exception{
+        try(Fixture f=new Fixture()){
+            var c=rollbackAtCommit(f);
+            // Historical partial row, with no newer authority, simulated only
+            // in a disposable DB. It must block duplicate issuance but cannot
+            // acquire a credential, feedback or settlement of its own.
+            f.store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_EXISTING_TRADE",db->{
+                db.execSQL("INSERT INTO trades(target_issue) VALUES(?)",new Object[]{f.target});
+                return 0;
+            });
+            assertTrue(TradeHistoryR24.any(f.db,f.target));
+            assertFalse(CertifiedPredictionR974.hasCanonicalBetR34(f.db,f.target));
+            assertEquals("",observe(f.store,c,"tradeExists","DUPLICATE_TRADE"));
+            assertEquals(1,count(f.db,"SELECT count(*) FROM trades"));
+            assertEquals(0,count(f.db,"SELECT count(*) FROM "+ExactOriginR24.TABLE));
+            assertEquals(0,count(f.db,"SELECT count(*) FROM "+ExposureResultR24.TABLE));
+            assertFalse(TradeHistoryR24.read(f.db,f.target).exact());
+        }
+    }
+
     @Test public void canonicalReceiptBlocksEvenWithoutALegacyTradeRow()throws Exception{
         try(Fixture f=new Fixture()){
             var c=rollbackAtCommit(f);

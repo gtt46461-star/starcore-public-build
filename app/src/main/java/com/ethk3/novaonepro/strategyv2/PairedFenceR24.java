@@ -47,7 +47,8 @@ final class PairedFenceR24 {
         db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_pair_freeze_new_update BEFORE UPDATE ON r27_live_frozen"+
                 " WHEN (NEW.policy_hash IS NOT OLD.policy_hash OR NEW.target_ordinal IS NOT OLD.target_ordinal) AND "+
                 PAID.replace("X.","NEW.")+INC);
-        if(!SchemaR27.tableExists(db,INPUT))return;
+    }
+    static void drawDefinitions(List<String> ddl){
         String used="EXISTS(SELECT 1 FROM r29_freeze_verdict_r24 v WHERE v.target_issue=X.issue AND v.reason='VALID')";
         String old=used.replace("X.","OLD."),latest=used.replace("X.","NEW.");
         String moved="EXISTS(SELECT 1 FROM "+INPUT+" pin WHERE pin.issue=OLD.issue";
@@ -57,12 +58,12 @@ final class PairedFenceR24 {
             moved+=" AND pin."+k+" IS OLD."+k;
             changed.add("NEW."+k+" IS NOT OLD."+k);
         }
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_pair_draw_update AFTER UPDATE ON draws WHEN ("+changed+") AND ("+old+" OR "+latest+")"+INC);
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_pair_draw_insert BEFORE INSERT ON draws WHEN "+latest+INC);
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_pair_draw_delete BEFORE DELETE ON draws WHEN "+old+" AND NOT "+moved+")"+INC);
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_pair_pin_update BEFORE UPDATE ON "+INPUT+" WHEN "+old+INC);
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_pair_pin_delete BEFORE DELETE ON "+INPUT+" WHEN "+old+INC);
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_pair_pin_replace BEFORE INSERT ON "+INPUT+" WHEN "+latest+
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r29_pair_draw_update AFTER UPDATE ON draws WHEN ("+changed+") AND ("+old+" OR "+latest+")"+INC);
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r29_pair_draw_insert BEFORE INSERT ON draws WHEN "+latest+INC);
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r29_pair_draw_delete BEFORE DELETE ON draws WHEN "+old+" AND NOT "+moved+")"+INC);
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r29_pair_pin_update BEFORE UPDATE ON "+INPUT+" WHEN "+old+INC);
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r29_pair_pin_delete BEFORE DELETE ON "+INPUT+" WHEN "+old+INC);
+        ddl.add("CREATE TRIGGER IF NOT EXISTS r29_pair_pin_replace BEFORE INSERT ON "+INPUT+" WHEN "+latest+
                 " AND EXISTS(SELECT 1 FROM "+INPUT+" x WHERE x.issue=NEW.issue)"+INC);
     }
     static String epoch(SQLiteDatabase db){

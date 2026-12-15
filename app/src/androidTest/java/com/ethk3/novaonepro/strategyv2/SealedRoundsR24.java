@@ -96,7 +96,11 @@ public final class SealedRoundsR24 {
                 assertEquals(1,LiveShadowLoopSU1.freezeWithin(w,f,payload,cache,Collections.singletonList(prepared)));
             }else{
                 assertTrue(page.unchanged(w));snapshot(w,f,payload);
-                for(var cohort:page.rows)assertEquals(2,EvidenceLoopSU1.save(w,cohort,f,predictions));
+                for(var cohort:page.rows){
+                    int saved=EvidenceLoopSU1.save(w,cohort,f,predictions);
+                    assertEquals(issue+" "+cohort.id+" remainingMs="+(open-System.currentTimeMillis())+
+                            " eligible="+EvidenceLoopSU1.eligible(w,cohort,f),2,saved);
+                }
                 page.advance(w,page.rows.get(page.rows.size()-1),false);
             }
             return 0;
