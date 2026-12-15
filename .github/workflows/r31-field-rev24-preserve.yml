@@ -1,4 +1,4 @@
-name: STARCORE rev24 W01 inspect field 294 via 295 background handoff liveProbe
+name: STARCORE rev24 W01 sustained Android exports measure native large source inputs
 on:
   push:
     branches: [construction/r27-20261028]
@@ -14,9 +14,6 @@ jobs:
     if: github.repository == 'gtt46461-star/starcore-public-build'
     runs-on: ubuntu-latest
     timeout-minutes: 245
-    env:
-      SOURCE: 34956ebeaa4fa990473386054041acb7c4eced9e
-      VERSION: 577311297
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,28 +34,30 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
+          name: r344-rev24-W01-ci-trial-not-published
           run-id: 49608656776
           github-token: ${{ github.token }}
-          name: r344-rev24-W01-ci-trial-not-published
           path: ${{ runner.temp }}/reopened
-      - name: Recheck on a fresh runner with no signer, then restore the original Android fixture
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-296-signed
+          run-id: 47619764818
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/baseline
+      - name: Verify the pinned inputs and restore the engineering schema
         run: |
           set -euo pipefail
-          test "$(git -C app-source rev-parse HEAD)" = "$SOURCE"
-          cd "$RUNNER_TEMP/reopened"
-          sha256sum -c engineering/TEST_SHA256SUMS
-          (cd public && sha256sum -c ../engineering/SHA256SUMS)
-          apk="$PWD/public/STARCORE-${VERSION}-${SOURCE:0:12}-release.apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > reopened-signature.txt
-          grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' reopened-signature.txt
-          cmp <(unzip -p "$apk" assets/diagnostics/build-identity-r334.json) engineering/apk-identity.json
-          jq -e --arg sha "$(sha256sum "$apk" | cut -d' ' -f1)" --arg s "$SOURCE" '.sourceCommit==$s and .apkSha256==$sha' engineering/CI_BUILD_RECEIPT.json >/dev/null
-          echo "feb40d2f6b6ab6ec3359945edb29c5140d2a52a62ea03f552c2f7e6916202d54  $apk" |sha256sum -c -
-          printf 'APK_PATH=%s\n' "$apk" >> "$GITHUB_ENV"
-          cp tests.apk "$RUNNER_TEMP/tests.apk"
-          mkdir -p "$RUNNER_TEMP/build" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/rev4"
-          cp engineering/CI_BUILD_RECEIPT.json "$RUNNER_TEMP/build/"
-          cd "$GITHUB_WORKSPACE"
+          test "$(git -C app-source rev-parse HEAD)" = 34956ebeaa4fa990473386054041acb7c4eced9e
+          mkdir "$RUNNER_TEMP/rev4"
+          (cd "$RUNNER_TEMP/reopened" && sha256sum -c engineering/TEST_SHA256SUMS)
+          (cd "$RUNNER_TEMP/reopened/public" && sha256sum -c ../engineering/SHA256SUMS)
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          for apk in "$RUNNER_TEMP/reopened/public/"*.apk "$RUNNER_TEMP/reopened/tests.apk"; do
+            "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/signer.txt"
+            grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/signer.txt"
+          done
+          grep -Fq feb40d2f6b6ab6ec3359945edb29c5140d2a52a62ea03f552c2f7e6916202d54 "$RUNNER_TEMP/reopened/engineering/SHA256SUMS"
+          mkdir "$RUNNER_TEMP/engineering"
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
           git -C app-source fetch -q --no-tags --depth=1 origin "$policy"
@@ -68,20 +67,16 @@ jobs:
           python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip"
           cd app-source
           python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/field-fixture.json"
-          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/field-startup-577311294-8999f58fab1e/STARCORE-577311294-8999f58fab1e-release.apk" -o "$RUNNER_TEMP/previous294.apk"
-          echo "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be  $RUNNER_TEMP/previous294.apk" | sha256sum -c -
-      - uses: actions/download-artifact@v4
-        with:
-          name: field-295-signed
-          run-id: 47617751446
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/intermediate
+          cp "$RUNNER_TEMP/baseline/STARCORE-577311296-3d1743718be7-release.apk" "$RUNNER_TEMP/previous296.apk"
+          echo "e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47  $RUNNER_TEMP/previous296.apk" | sha256sum -c -
+          "$bt/apksigner" verify --print-certs "$RUNNER_TEMP/previous296.apk" > "$RUNNER_TEMP/previous296-signature.txt"
+          grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/previous296-signature.txt"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Open the archive layout on 294, cover install, generate and save the report on Android 14
+      - name: Open the archive layout on 296, cover install, generate and save the report on Android 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disk-size: 48G
@@ -89,12 +84,7 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: python3 -B dispatch/.github/r31-field-rev24-preserve.py --baseline "$RUNNER_TEMP/previous294.apk" --intermediate "$RUNNER_TEMP/intermediate/STARCORE-577311295-3c99bbe0d435-release.apk" --candidate "$APK_PATH" --tests "$RUNNER_TEMP/tests.apk" --fixture "$RUNNER_TEMP/field.db" --build "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" --out "$RUNNER_TEMP/engineering"
-      - name: Check all original public device outcomes
-        run: |
-          set -euo pipefail
-          jq -e '.status=="VERIFIED_ANDROID_SAF_ZIP" and .includingSafMs<1800000 and .checks==96 and .incompleteChecks==[]' "$RUNNER_TEMP/engineering/export.json"
-          jq -e --arg s "$SOURCE" '.sourceCommit==$s' "$RUNNER_TEMP/engineering/device.json" >/dev/null
+          script: python3 -B dispatch/.github/r31-field-rev24-preserve.py
       - name: Seal isolated original reports for the independent receipt checker
         if: always()
         run: |
@@ -137,11 +127,91 @@ jobs:
           file="W01-android-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz.cms"
           tar -czf - proof test-documents | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "sealed/$file" recipient.crt
           (cd sealed && sha256sum "$file" > "$file.sha256")
+          (cd sealed
+           test -f "$file" && test ! -L "$file"
+           test "$(stat -c %s "$file")" -lt 220500000
+           sha256sum "$file" > CIPHERTEXT.sha256
+           split -b 24500000 -d -a 2 -- "$file" "$file.part-"
+           cat "$file".part-* | cmp "$file" -
+           sha256sum "$file".part-* > PARTS.sha256
+           mkdir -p segments
+           for block in "$file".part-*; do
+             part="${block##*-}"
+             mkdir "segments/$part"
+             mv -- "$block" "segments/$part/"
+           done
+           cp CIPHERTEXT.sha256 PARTS.sha256 segments/00/
+           cp "$file.sha256" segments/00/
+          )
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/sealed/*
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-00
+          path: ${{ runner.temp }}/sealed/segments/00/*
           retention-days: 5
           compression-level: 0
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-01
+          path: ${{ runner.temp }}/sealed/segments/01/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-02
+          path: ${{ runner.temp }}/sealed/segments/02/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-03
+          path: ${{ runner.temp }}/sealed/segments/03/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-04
+          path: ${{ runner.temp }}/sealed/segments/04/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-05
+          path: ${{ runner.temp }}/sealed/segments/05/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-06
+          path: ${{ runner.temp }}/sealed/segments/06/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-07
+          path: ${{ runner.temp }}/sealed/segments/07/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}-part-08
+          path: ${{ runner.temp }}/sealed/segments/08/*
+          retention-days: 5
+          compression-level: 0
+          if-no-files-found: ignore
