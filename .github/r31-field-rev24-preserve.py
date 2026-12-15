@@ -6,8 +6,8 @@ from pathlib import Path
 from functools import partial
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='9cae001250881bfc44976d579ec29ba399ab8ef2'
-APK='ad82a641e7fb1b7577358f9a44a232faccb52a785aaa65df134832278868cb50'
+SOURCE='cf422c67f8a708677c8ab72fb661edc608b02a2d'
+APK='a69a7e372faab2b117fd973ac484d525624798e6e4cc47bf967f5198b26ed99c'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -308,7 +308,7 @@ def campaign():
     end=rows.capture(adb,ui.DEVICE,ROOT/'last',PACKAGE,DB)
     require(first==check_rows(end,expected,'end'),'END_RETENTION')
     save('end',rows.verify(before,end))
-    for name in ["ReportObservationR24AndroidTest#graceWindowSurvivesSlowExtensionsWithoutReinitializing","ReportObservationR24AndroidTest#cancellationForeignGenerationReplayAndDeletedRequestNeverRestore","ReportObservationR24AndroidTest#interruptedReplacementPreservesCommittedReaderAndSizeLimits"]:
+    for name in ["ReportObservationR24AndroidTest#graceWindowSurvivesSlowExtensionsWithoutReinitializing","ReportObservationR24AndroidTest#cancellationForeignGenerationReplayAndDeletedRequestNeverRestore","ReportObservationR24AndroidTest#interruptedReplacementPreservesCommittedReaderAndSizeLimits","ReportCoverageR24AndroidTest#sameCatalogReopenedForPartialFullAndCancelled","ReportCoverageR24AndroidTest#foreignDuplicateMissingAndFaultySourcesRejected"]:
         command=instrument_command(ui.DEVICE,name,'R344-observation-'+uuid.uuid4().hex,real=True)
         raw=subprocess.check_output(command,timeout=180)
         (BOOK/(name.replace('#','-')+'.log')).write_bytes(raw)
