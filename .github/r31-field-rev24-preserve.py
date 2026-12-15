@@ -5,10 +5,10 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 from functools import partial
 
-BASE='3d1743718be7905fd700856f6a336e26afe9f7c9'
+BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
 SOURCE='6ac5e21fbe4f87fe7e830fd486e8f7c8a09f92e3'
 APK='3d89b6cf03d8a681258ec88f2c90123f3b4169709b8e088f47f0acd4f240e5ae'
-OLD='e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47'
+OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
 ROOT=Path(os.environ['RUNNER_TEMP'])
@@ -44,7 +44,7 @@ def fixture(file):
     population=[]
     # The original restoration tool restores only schema and two metadata tables.
     # Do not inherit a completed initializer for the intentionally absent UUID.
-    # Change a new, never-installed staging copy only. APK 296 itself must assign it.
+    # Change a new, never-installed staging copy only. APK 294 itself must assign it.
     require(file.resolve()==(ROOT/'field.db').resolve(),'STAGING_ONLY')
     with sqlite3.connect(file) as db:
         require(db.execute('SELECT count(*) FROM draws').fetchone()==(0,),'EMPTY_TEMPLATE_ONLY')
@@ -94,6 +94,11 @@ def identity(version,digest):
     require(installed==digest and declared==version,'INSTALLED_BYTES')
     require(shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE')
     return dict(uid=int(uid[1]),apkSha256=installed,versionCode=declared,package=PACKAGE,path=path[8:],airplaneMode=True)
+
+def control(case,name):
+    command=instrument_command(ui.DEVICE,'VivoReportOverlayTest#'+case,'R344-preservation-'+uuid.uuid4().hex,real=True)
+    raw=subprocess.check_output(command,timeout=360)
+    (BOOK/(name+'.log')).write_bytes(raw);verify_native_log(raw)
 
 def reader():
     # Add an independent byte sink to the repository test receiver, outside the
@@ -243,15 +248,11 @@ def baseline(db,uid):
     ui.adb('push',str(db),directory+'/'+DB,timeout=180)
     shell('chown','-R',str(uid)+':'+str(uid),directory)
     shell('restorecon','-RF',directory)
-    # The earlier instrumentation method checks 294 specifically. For
-    # this separate 296 path both DB opens go through the normal report UI.
-    milestone('schema-restored-for-296')
-    require(identity(577311296,OLD)['uid']==uid,'BASELINE_UID')
+    control('previousVersionOpensThePreservedHistory','old-open')
+    require(identity(577311294,OLD)['uid']==uid,'BASELINE_UID')
 
 def check_rows(file,expected,tag):
     with sqlite3.connect(file.resolve().as_uri()+'?mode=ro',uri=True) as db:
-        prior=db.execute("SELECT state_value FROM app_state WHERE state_key='field-upgrade-fixture-history'").fetchall()
-        require(prior==[('adbeffd5ebae9305cfbd2057589d882448bbf04a94e11e984eecf71bd3ca30bf',)],'ORIGINAL_FIXTURE_IDENTITY_'+tag)
         a=list(db.execute('select issue,open_time,draw_hash_v2 from draws order by issue'))
         save(tag+'-rows',a)
         require(a==expected,'DRAW_POPULATION_CHANGED_'+tag)
@@ -261,13 +262,50 @@ def check_rows(file,expected,tag):
         require(len(identities)==1 and identities[0][0]==1 and uuid.UUID(identities[0][1]).version==4,'UNASSIGNED_DB_IDENTITY_'+tag)
     return digest(BOOK/(tag+'-rows.json'))
 
+def seed_preservation():
+    scope="R344-b01-upgrade-"+uuid.uuid4().hex[:20]
+    method='R344B02StorageNativeTest#seedAcceptedPredecessorRows'
+    cmd=instrument_command(ui.DEVICE,method,scope,real=True)
+    cmd[-1:-1]=['-e','acceptedVersion','577311294','-e','acceptedApkSha256',OLD]
+    result=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=210)
+    (BOOK/'controlled-seed.log').write_bytes(result.stdout)
+    require(result.returncode==0,'PREDECESSOR_FIXTURE')
+    verify_native_log(result.stdout)
+    save('controlled-seed',dict(scope=scope,method=method,old=OLD,realAccount=False))
+    return scope
+
+def preservation(path,tag,scope):
+    key=hashlib.sha256(scope.encode()).hexdigest()
+    queries={
+     'draws':('SELECT issue,open_time,draw_hash_v2,dirty FROM draws WHERE issue=?',('200001010001',),('200001010001',946684800000,key,1)),
+     'v48_model_artifact':('SELECT model_id,checksum,payload,promoted FROM v48_model_artifact WHERE model_id=?',(scope,),(scope,key,scope,0)),
+     'r26_certificate_protocol':('SELECT certificate_id,protocol,evidence_digest FROM r26_certificate_protocol WHERE certificate_id=?',(scope,),(scope,'INACTIVE_UPGRADE_FIXTURE',key)),
+     'r26_certificate_revocation':('SELECT certificate_id,reason,revoked_at FROM r26_certificate_revocation WHERE certificate_id=?',(scope,),(scope,'DISPOSABLE_UPGRADE_FIXTURE',1)),
+     'r27_holdout_exposure':('SELECT block_id,policy_hash,looked_at FROM r27_holdout_exposure WHERE policy_hash=?',(key,),(1,key,1)),
+     'v57_batch34_alpha_ledger_r930':('SELECT family,initial_alpha,available_alpha,global_index,updated_at FROM v57_batch34_alpha_ledger_r930 WHERE family=?',(scope,),(scope,0.05,0.04,1,1))}
+    raw={}
+    with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
+        db.execute('pragma query_only=ON')
+        db.execute('pragma trusted_schema=OFF')
+        require(db.execute("PRAGMA quick_check").fetchall()==[('ok',)],'DB_INTEGRITY')
+        for table,(sql,args,expected) in queries.items():
+            found=db.execute(sql,args).fetchall()
+            require(found==[expected],tag+'_'+table)
+            raw[table]=dict(row=found[0],shape=[type(x).__name__ for x in found[0]])
+        require(db.execute("SELECT COUNT(*) FROM trades").fetchone()==(0,),'DISPOSABLE_NO_TRADE')
+        require(db.execute("SELECT count(*) FROM draws WHERE dirty=0").fetchone()==(5000,),'DRAW_COHORT_RETAINED')
+    save('case-'+tag,raw)
+    return raw
+
 def campaign():
     global ui
     import report_ui_driver as ui
     require(__debug__ and re.fullmatch('emulator-[0-9]+',ui.DEVICE) and shell('getprop','ro.kernel.qemu')=='1' and
             shell('getprop','ro.build.version.sdk')=='34','DISPOSABLE_34_ONLY')
     milestone('initial')
-    old=ROOT/'previous296.apk';new,=(ROOT/'reopened/public').glob('*.apk')
+    probe=instrument_command(ui.DEVICE,'VivoReportOverlayTest#overlayReadsThePreviousWrite','R344-preservation-check',real=True)
+    require(probe[-1].startswith(PACKAGE+'.test/'),'PROBE_RUNNER')
+    old=ROOT/'previous294.apk';new,=(ROOT/'reopened/public').glob('*.apk')
     require(digest(new)==APK and digest(old)==OLD,'GITHUB_SIGNED_INPUT')
     ui.adb('root');ui.adb('wait-for-device')
     shell('cmd','connectivity','airplane-mode','enable');shell('svc','wifi','disable');shell('svc','data','disable')
@@ -279,78 +317,40 @@ def campaign():
     shutil.copyfile(template,ROOT/'unmodified-archive-template.db')
     db=template
     expected=fixture(db)
-    require('Success' in ui.adb('install',str(old),timeout=150),'PRISTINE_296')
+    require('Success' in ui.adb('install',str(old),timeout=150),'PRISTINE_294')
     require('Success' in ui.adb('install','-t',str(ROOT/'reopened/tests.apk'),timeout=150),'TEST_APK')
-    a=save('old-installed',identity(577311296,OLD))
+    a=save('old-installed',identity(577311294,OLD))
     baseline(db,a['uid'])
     menu.install_menu_navigator(ui)
     receiver=reader()
     items=[capture('old',BASE,OLD)]
+    milestone('seed-previous-nonempty')
+    scope=seed_preservation()
+    expected=sorted(expected+[('200001010001',946684800000,hashlib.sha256(scope.encode()).hexdigest())])
     before=rows.capture(adb,ui.DEVICE,ROOT/'before',PACKAGE,DB)
+    prior=preservation(before,'before',scope)
     first=check_rows(before,expected,'before')
     milestone('cover-install')
     require('Success' in ui.adb('install','-r',str(new),timeout=150),'NONEMPTY_DIRECT_UPGRADE')
-    items.append(capture('new',SOURCE,APK))
+    control('overlayReadsThePreviousWrite','new-open')
     b=save('installed',identity(577311297,APK))
     require(a['uid']==b['uid'],'UID_CHANGED')
     after=rows.capture(adb,ui.DEVICE,ROOT/'after',PACKAGE,DB)
     require(first==check_rows(after,expected,'after'),'BASELINE_CHANGED')
+    require(prior==preservation(after,'after',scope),'CHANGED_AT_INSTALL')
     proof=rows.verify(before,after)
     save('upgrade',dict(proof,beforeInstall=a,afterInstall=b,drawDigest=first))
     milestone('verified-'+str(proof['tables']['draws']['originalRows'])+'-business-rows')
-    activate(SOURCE)
-    milestone('cancel')
-    event=save('cancel',menu.cancel_fresh(ui,partial(menu.open_report,ui)))
-    require(event['terminal']=='CANCELLED' and event['published'] is False,'CANCEL_NOT_TERMINAL')
-    items.append(capture('repeat',SOURCE,APK,resume=True))
-    share(items[-1]['record'],b['uid'])
-    for j in range(5):
-        items.append(capture('positive'+str(j+1),SOURCE,APK))
-    require(len(set(x['record']['jobId'] for x in items)|{event['jobId']})==9,'JOB_REUSE')
-    require(all(x['database']==proof['databaseIdentity'] for x in items),'DB_MIXUP')
-    require(all(a['capturedAt']<b['capturedAt'] for a,b in zip(items,items[1:])),'TIME_REGRESSION')
-    # Measure native input and delivered manifests separately. Only real APK
-    # outputs count. Keep all originals within a bounded trial, even on failure.
-    def sizes(tag):
-        with zipfile.ZipFile(BOOK/(tag+'.zip')) as z:
-            return {n:z.getinfo(n).file_size for n in ('source-input-r24.json','source-manifest.json')}
-    extra=[]
-    crossed=[]
-    measured={}
-    def observed(row):
-        n=row['tag']
-        result=sizes(n)
-        measured[n]=result
-        if min(result.values())>65536:
-            crossed.append(n)
-            milestone('large-original-'+n)
-    for sample in items[1:]:
-        observed(sample)
-    for j in range(13):
-        if len(crossed)>=2:break
-        r=capture('burst'+str(j+1),SOURCE,APK)
-        require(not r['missing'] and r['database']==proof['databaseIdentity'],'BURST_EXECUTION')
-        rows_so_far=items+extra
-        require(r['record']['jobId'] not in {x['record']['jobId'] for x in rows_so_far}|{event['jobId']} and
-                r['capturedAt']>rows_so_far[-1]['capturedAt'],'BURST_ORDER')
-        observed(r)
-        extra.append(r)
-    save('overflow',dict(bytesByMember=measured,above=crossed,additional=extra,priorBound=65536,
-                         status='OBSERVED' if crossed else 'BOUND_NOT_REACHED',
-                         source=SOURCE,apk=APK,independentFuture=False,release=False))
-    require(bool(crossed),'SOURCE_LIMIT_NOT_OBSERVED')
+    items.append(capture('new',SOURCE,APK))
+    require(items[0]['database']==items[1]['database']==proof['databaseIdentity'],'DB_CHANGED')
+    require(items[0]['record']['jobId']!=items[1]['record']['jobId'],'REPORT_ALIAS')
     require(identity(577311297,APK)==b,'END_INSTALLATION')
     end=rows.capture(adb,ui.DEVICE,ROOT/'last',PACKAGE,DB)
     require(first==check_rows(end,expected,'end'),'END_RETENTION')
+    require(prior==preservation(end,'end',scope),'CHANGED_AFTER_EXPORT')
     save('end',rows.verify(before,end))
-    for name in ["strategyv2.CapabilityMeterR24AndroidTest#upgradeUsesNewBuildScopeAndRetainsCumulativeDates","strategyv2.CapabilityMeterR24AndroidTest#noAutoCommitOrGuessedHistoryOrBorrowedCapability","strategyv2.CapabilityMeterR24AndroidTest#allRegisteredObjectsRetainSeparateUnitsInOneReportSnapshot","strategyv2.CapabilityMeterR24AndroidTest#businessRowsAreFencedAndReadInTheirOwnLanes","strategyv2.CapabilityMeterR24AndroidTest#committeeCreditsEachFamilyOnceAndRejectsControls","strategyv2.CapabilityMeterR24AndroidTest#matrixProductionAndActualBirthRemainSeparateOnReplayAndTamper","strategyv2.CapabilityMeterR24AndroidTest#atomNetworkNeedsMatchingArtifactAndStrictDeadline","ReportSourceBoundR24AndroidTest#inputAndSealedOutputHaveSeparateLimitsAndDoNotReplaceEachOther"]:
-        command=instrument_command(ui.DEVICE,name,'R344-observation-'+uuid.uuid4().hex,real=True)
-        raw=subprocess.check_output(command,timeout=180)
-        (BOOK/(name.replace('#','-')+'.log')).write_bytes(raw)
-        verify_native_log(raw)
-        milestone(name+'-verified')
     if any(x['missing'] for x in items[1:]):raise ValueError('NONEXECUTED_CHECKS')
-    save('complete',dict(verified='ISOLATED_ANDROID_UPGRADE_AND_EXPORTS',apkSha256=APK,versionCode=577311297,
+    save('complete',dict(verified='ISOLATED_ANDROID_NONEMPTY_INACTIVE_WITNESS',apkSha256=APK,versionCode=577311297,
          source=SOURCE,archived=items,readerSha256=receiver,eligibleForRelease=False))
     milestone('complete')
 
