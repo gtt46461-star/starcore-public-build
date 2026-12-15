@@ -133,13 +133,64 @@ public class SubtreeFrontierR24Test {
             var policy=ledger.reserve(c,0,8,6,b);
             assertNotNull(policy);assertEquals(need,b.spentThisGeneration());
             assertTrue(reopen(ledger).tracks(policy));
-            var snapshot=ledger.snapshot();
-            Map<String,Object> trial=obj(snapshot.get("trial")),fit=obj(trial.get("fit"));
-            assertEquals("TWO_SUBTREES",fit.get("model"));
-            ((List<?>)fit.get("leaveOneOut")).remove(0);
-            trial.remove("plan");
-            trial.put("plan",StatsR27.sha256(JsonR27.write(trial)));
-            assertThrows(IllegalStateException.class,()->InductionLedgerR24.restore(snapshot));
+            Map<String,Object> clean=obj(JsonR27.parse(JsonR27.write(ledger.snapshot())));
+            assertTrue(InductionLedgerR24.restore(seal(clean)).tracks(policy));
+            for(int kind=0;kind<12;kind++){
+                var snapshot=obj(JsonR27.parse(JsonR27.write(clean)));
+                Map<String,Object> trial=obj(snapshot.get("trial")),fit=obj(trial.get("fit"));
+                assertEquals("TWO_SUBTREES",fit.get("model"));
+                var book=obj(fit.get("subtrees"));
+                var recorded=(List<List<Object>>)book.get("branches");
+                int probes=((Number)book.get("comparisons")).intValue();
+                assertTrue(probes>1);
+                switch(kind){
+                    case 0: ((List<?>)fit.get("leaveOneOut")).remove(0); break;
+                    case 1: book.put("comparisons",probes-1); break;
+                    case 2: book.put("comparisons",probes+.5); break;
+                    case 3: recorded.get(1).set(0,recorded.get(0).get(0)); break;
+                    case 4: recorded.get(0).set(0,"(sub (zscore (trans2)) (zscore (trans2)))"); break;
+                    case 5: fit.remove("subtrees"); break;
+                    case 6: ((List<?>)fit.get("atoms")).clear(); break;
+                    case 7: fit.put("tested",1+((Number)fit.get("tested")).intValue()); break;
+                    case 8: fit.put("vetoGainNats",Arrays.asList(5,-1)); break;
+                    case 9: fit.put("vetoLogLoss",0.001); break;
+                    case 10: fit.put("vetoFullRows",0); break;
+                    case 11: book.put("fitOnly",false); break;
+                    default: throw new AssertionError();
+                }
+                var rehashed=seal(snapshot);
+                var failure=assertThrows(IllegalStateException.class,()->InductionLedgerR24.restore(rehashed));
+                assertEquals("changed field "+kind,"R24_SUBTREE_EVIDENCE",failure.getMessage());
+            }
+        }
+    }
+
+    // Change both checksums in the same canonical payload as a genuine restart.
+    private static Map<String,Object> seal(Map<String,Object> snapshot){
+        Map<String,Object> trial=obj(snapshot.get("trial"));
+        trial.remove("plan");
+        trial.put("plan",StatsR27.sha256(JsonR27.write(trial)));
+        snapshot.remove("digest");
+        snapshot.put("digest",StatsR27.sha256(JsonR27.write(snapshot)));
+        return obj(JsonR27.parse(JsonR27.write(snapshot)));
+    }
+
+    @Test public void rejectedBranchesMustAlsoAccountForActualTestsBeforeExclusion(){
+        var history=dataset(2,3,1,31242L,1);
+        try(FeatureCacheR27 cache=new FeatureCacheR27(history);
+            EvalContextR27 c=new EvalContextR27(cache,SplitR27.of(history,null),null)){
+            long cost=SymbolicInductionR24.units(c,4);
+            var ledger=new InductionLedgerR24();
+            assertNull(ledger.reserve(c,0,8,6,new CreationBudgetR31(7,cost,cost)));
+            assertTrue(reopen(ledger).active());
+            var snapshot=obj(JsonR27.parse(JsonR27.write(ledger.snapshot())));
+            var fit=obj(obj(snapshot.get("trial")).get("fit"));
+            assertEquals("REDUNDANT_TERM",fit.get("result"));
+            var pool=obj(fit.get("subtrees"));
+            pool.put("comparisons",1+((Number)pool.get("comparisons")).intValue());
+            var rehashed=seal(snapshot);
+            assertEquals("R24_SUBTREE_EVIDENCE",assertThrows(IllegalStateException.class,
+                    ()->InductionLedgerR24.restore(rehashed)).getMessage());
         }
     }
 }

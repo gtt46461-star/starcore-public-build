@@ -6639,11 +6639,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fbaa7218bd27f6a27b35484173da5833708cac38306be2f38bdd70a18a59429c",
+      "after_sha256": "5090eb39d5192871ce923913de654bb9564e5dd66f541df4862d77159247878a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
+      "rationale": "REV24 W10 Rebuild disjoint trial counts from the recorded fit channels, bind them to the charged search, and reconcile both chronological gains and all six controls before resuming. Keep older pending versions readable.",
       "reviewer": "Codex REV24"
     },
     {
@@ -9627,11 +9627,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "978f179371dd8c9dff40078772f4473194c80afdab167feb8b3445c664dc0091",
+      "after_sha256": "2016b75bd59337be8b8ab2756458ae013d40a0163d57a891d93e6d1584f04935",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubtreeFrontierR24.java",
-      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
+      "rationale": "REV24 W10 Rebuild disjoint trial counts from the recorded fit channels, bind them to the charged search, and reconcile both chronological gains and all six controls before resuming. Keep older pending versions readable.",
       "reviewer": "Codex REV24"
     },
     {
@@ -15707,7 +15707,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1244f16191fd567e4e37d6649b9a52c8378de209306286c2d3daf67efc327052",
+  "reviewed_input_provenance_sha256": "cf1db907edc2e4a8e93a13fb5a6d7aa18e0fbeb03eb0957cea3b6d0d86e753b9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

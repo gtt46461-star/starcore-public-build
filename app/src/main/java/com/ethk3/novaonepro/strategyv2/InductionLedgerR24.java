@@ -278,6 +278,8 @@ final class InductionLedgerR24 {
         boolean semanticKeys=stabilityKeys||"R24_SYMBOLIC_INDUCTION_6".equals(fit.get("version"));
         require((semanticKeys||"R24_SYMBOLIC_INDUCTION_5".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
+        if(VERSION.equals(fit.get("version"))&&!m.containsKey("candidate"))
+            SubtreeFrontierR24.verifySearch(fit);
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));
             PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),s.next,"已推导的表达式");
