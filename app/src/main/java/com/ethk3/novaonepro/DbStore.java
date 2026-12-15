@@ -16039,74 +16039,77 @@ public final class DbStore {
                     V20_TABLE_REAL_TRADE_LEDGER
                 };
 
-        for (int i = 0; i < tables.length; i++) {
-            ensureV20IndexesForTable(db, tables[i]);
-        }
-    }
-
-    private void ensureV20IndexesForTable(SQLiteDatabase db, String table) {
-        if (db == null || table == null || table.length() == 0) {
+        if(!LegacyDdlR31.owned(db)){
+            requireRuntimeReadyReadOnlyR31(db);
             return;
         }
+        v20IndexSetR24(tables).advance(db);
+    }
 
-        try {
-            execMigrationDdlOnlyR31(db,
+    private static volatile LegacyDdlR31.IndexSetR24 v20IndexesR24;
+    private static LegacyDdlR31.IndexSetR24 v20IndexSetR24(String[] tables){
+        LegacyDdlR31.IndexSetR24 plan=v20IndexesR24;
+        if(plan!=null)return plan;
+        java.util.ArrayList<String> definitions=new java.util.ArrayList<>(tables.length*9);
+        for(String table:tables){
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_target ON "
                             + table
                             + "(target_issue)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_state ON "
                             + table
                             + "(state_key,position)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_pos_num ON "
                             + table
                             + "(position,number)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_rank ON "
                             + table
                             + "(target_issue,rank_no)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_rule ON "
                             + table
                             + "(rule_key,source_key,state_key)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_false ON "
                             + table
                             + "(false_strong_key,frozen,freeze_level)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_window_state ON "
                             + table
                             + "(window_state_key,position,feature_distance)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_replay ON "
                             + table
                             + "(replay_key)");
-            execMigrationDdlOnlyR31(db,
+            definitions.add(
                     "CREATE INDEX IF NOT EXISTS idx_"
                             + table
                             + "_updated ON "
                             + table
                             + "(updated_at)");
-        } catch (Throwable e) {
-            LegacyDdlR31.failed(e);
         }
+        plan=new LegacyDdlR31.IndexSetR24(definitions);
+        v20IndexesR24=plan;
+        return plan;
     }
 
     private void normalizeV20EvidenceCv(ContentValues cv, String table) {

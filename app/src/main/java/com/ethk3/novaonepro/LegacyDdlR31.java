@@ -148,6 +148,72 @@ final class LegacyDdlR31 {
             });
         } catch(RuntimeException e) { failed(e); throw e; }
     }
+    /** Definitions are immutable code. No inspection result, column census, schema cookie
+     * or data from a particular database escapes its own legacy callback. */
+    static final class IndexSetR24 {
+        private final String[] statements,keys,required;
+        private final String query;
+
+        IndexSetR24(java.util.List<String> definitions){
+            statements=definitions.toArray(new String[0]);
+            if(statements.length==0||statements.length>256)
+                throw new IllegalArgumentException("LEGACY_INDEX_SET_SIZE");
+            keys=new String[statements.length];required=new String[statements.length];
+            HashSet<String> names=new HashSet<>();
+            StringBuilder sql=new StringBuilder("SELECT name,sql FROM sqlite_master WHERE type='index' AND name IN (");
+            for(int i=0;i<statements.length;i++){
+                Matcher create=CREATE.matcher(statements[i]);
+                if(!create.find()||!"index".equalsIgnoreCase(create.group(1))
+                        ||!names.add(create.group(2).toLowerCase(Locale.ROOT)))
+                    throw new IllegalArgumentException("LEGACY_INDEX_SET_IDENTITY");
+                keys[i]=create.group(2);
+                required[i]=normalize(statements[i]);
+                if(i!=0)sql.append(',');
+                sql.append('?');
+            }
+            query=sql.append(')').toString();
+        }
+
+        // A missing declaration still passes through exec, including the owner, read-only,
+        // interruption, one-DDL budget, bounded repair and exact postcondition checks.
+        void advance(SQLiteDatabase db){
+            Scope s=CURRENT.get();
+            if(s==null||s.db!=db)throw new IllegalStateException("LEGACY_DDL_WRONG_HANDLE");
+            try{
+                s.check();
+                long before=cacheSchemaVersion(db,s);
+                if(before<0||db.inTransaction()){
+                    for(String ddl:statements)exec(db,ddl);
+                    return;
+                }
+                java.util.HashMap<String,String> actual=new java.util.HashMap<>();
+                try(Cursor c=db.rawQuery(query,keys)){
+                    while(c.moveToNext()){
+                        String name=c.getString(0),ddl=c.getString(1);
+                        if(ddl==null||actual.put(name,ddl)!=null)
+                            throw new IllegalStateException("LEGACY_INDEX_CATALOG:"+name);
+                    }
+                }
+                if(cacheSchemaVersion(db,s)!=before)throw new Pending("LEGACY_SCHEMA_CHANGED_DURING_INDEX_CENSUS");
+                int initial=s.statements;
+                for(int i=0;i<keys.length;i++){
+                    s.check();
+                    if(Thread.currentThread().isInterrupted())
+                        throw new java.util.concurrent.CancellationException("LEGACY_DDL_CANCELLED");
+                    String stored=actual.get(keys[i]);
+                    if(stored==null)exec(db,statements[i]);
+                    else if(!required[i].equals(normalize(stored)))
+                        throw new IllegalStateException("LEGACY_DDL_DEFINITION_DRIFT:"+keys[i]);
+                }
+                if(cacheSchemaVersion(db,s)!=before+s.statements-initial)
+                    throw new Pending("LEGACY_SCHEMA_CHANGED_AFTER_INDEX_CENSUS");
+            }catch(RuntimeException failure){
+                failed(failure);
+                throw failure;
+            }
+        }
+    }
+
     private static boolean retiredIndexPresent(SQLiteDatabase db) {
         try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='index' AND name='idx_v26_oos_one_action_target'",null)){return c.moveToFirst();}
     }
@@ -178,6 +244,7 @@ final class LegacyDdlR31 {
             return true;
         }
     }
+    private static final Pattern IF_MISSING_R24=Pattern.compile("^(create(?:unique)?(?:index|trigger))ifnotexists");
     private static String normalize(String sql) {
         // Only layout and unquoted token case are insignificant. Quoted tokens
         // are part of the canonical owner definition. Preserve them byte for
@@ -194,6 +261,6 @@ final class LegacyDdlR31 {
             } else if(value=='\''||value=='"'||value=='`'||value=='[') {quote=value=='['?']':value;out.append(value);}
             else if(!Character.isWhitespace(value)&&value!=';')out.append(Character.toLowerCase(value));
         }
-        return out.toString().replaceFirst("^(create(?:unique)?(?:index|trigger))ifnotexists","$1");
+        return IF_MISSING_R24.matcher(out).replaceFirst("$1");
     }
 }

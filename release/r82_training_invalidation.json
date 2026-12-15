@@ -474,11 +474,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2515f91c0f2da8a1fe6a678e81a7e5a3e468330d73489f0d0d55682e05ef7251",
+      "after_sha256": "33c589e382bd5e6c68fdaaf35884105249003316ee2d070840dcdcc6e1273c54",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W01 Coalesce identical pending draws, check the active head under the existing writer and publish real projection clocks in order",
+      "rationale": "REV24 W01 Verify all V20 index definitions with a bounded catalog read while retaining one migration statement per turn",
       "reviewer": "Codex REV24"
     },
     {
@@ -834,12 +834,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "468c8f58cacb58a1a4f87bd124156988065b24a5597477c51c74163b87d96772",
+      "after_sha256": "652b2538b25db8f8d3eaeaebd89a1245aef25cf71b7b07fc3a3e21a402ee7cd6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyDdlR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W01 Verify all V20 index definitions with a bounded catalog read while retaining one migration statement per turn",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10523,7 +10523,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8e1448fb1539355e32a1db3a0f83c9932e87109db4ec7e4d613fbac2a9635938",
+  "reviewed_input_provenance_sha256": "6249d58f71a4c393a1e707447b80aa7e94e9616e1e040bd1a1838b67e2a89d75",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
