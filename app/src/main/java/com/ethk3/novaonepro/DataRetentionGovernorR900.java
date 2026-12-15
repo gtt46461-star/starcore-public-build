@@ -111,12 +111,9 @@ public final class DataRetentionGovernorR900 {
             int retried=store.replayRetentionDeferredDrawsCP12(8);if(retried>0)return "RETENTION_DEFERRED_DRAWS_APPLIED:"+retried;
             String archiveExpiry=expireOneArchiveCP12(store,files);if(!archiveExpiry.equals("RETENTION_EXPIRY_NONE"))return archiveExpiry;
             String unmeasured=RetentionRevisionSchemaCP12.nextGrowthMeter(store.readable());
-            if(unmeasured!=null){
-                DatabaseCoordinator.WriteContext migration=DatabaseCoordinator.WriteContext.of(
-                        DatabaseCoordinator.WriteClass.MIGRATION,"R344_RETENTION_METER_INSTALL");
-                store.coordinatorR36().runAtomicWriteOrThrowF01(migration,db->{
-                    RetentionRevisionSchemaCP12.installGrowthMeter(db,unmeasured);return 1;
-                });
+            if(unmeasured!=null && !store.coordinatorR36().tryInstallGrowthMeterR24(unmeasured)){
+                // A concurrent schema owner has priority. Preserve the other bounded maintenance work.
+                store.setState("r979_retention_due_at","0");
             }
             final long expiryDeadline=TimeSourceR811.monoNowMs()+Math.max(1,Math.min(50,budgetMs));
             Integer expired=store.coordinatorR36().runAtomicWrite("RETENTION_CP12_EXPIRE_POST_TRAIN",new DatabaseCoordinator.WriteCallable<Integer>(){

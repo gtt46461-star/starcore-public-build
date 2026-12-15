@@ -411,12 +411,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d811405537dab386b6d574b737c54382f894aa3c313cbdf0eabe6ba24835cf49",
+      "after_sha256": "88a39bde4ac232ef1d9e2a61478a2ebb1eae65d059b73538674d0c8f7d294ac2",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "R344-010 counts actual committed archive and prune work within the original retention transaction.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "REV24 W01 Isolate growth trigger installation from live fetch connections and verify the transactional meter receipt",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -438,11 +438,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e55da23bc16376bbde19abc3f29a9fc8bb8adefae7f426aa91a0df1a4598d2e3",
+      "after_sha256": "daaad91f0637a850918e85dc6838c4c64cabbc5f3ae72d9822cfa7a86e1d1852",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W01 Isolate retention DDL from live readers while preserving the single writer, fences, receipts and rollback",
+      "rationale": "REV24 W01 Isolate growth trigger installation from live fetch connections and verify the transactional meter receipt",
       "reviewer": "Codex REV24"
     },
     {
@@ -1698,12 +1698,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "139a6b4e2be3cf6faf23f8d02e2ed2402e220343adc14a8e9c5935a57183e6ff",
+      "after_sha256": "526aee3458e672bbd7e962300147b1bddaee7e57530f73448071a408a5a2b6da",
       "before_role": "NUMERIC",
       "before_sha256": "2295bd5dbb47ca20313393710a7fc9b42fdb41b9c2b307cc6ccba93c7482eea8",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionRevisionSchemaCP12.java",
-      "rationale": "Verify and install the declared counter pair in the same transaction as affected domain seals.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W01 Isolate growth trigger installation from live fetch connections and verify the transactional meter receipt",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10499,7 +10499,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6347a02e4287c48633811837ff842a612a315bdee9ae4fe7c88454484389602c",
+  "reviewed_input_provenance_sha256": "aadabb9d86374030dfcfc7638ebcf05a8db77ed767a9a36faec6d03b57320ab6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

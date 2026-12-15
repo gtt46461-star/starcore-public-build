@@ -1496,6 +1496,40 @@ public final class DatabaseCoordinator {
         return new StartupRetentionTurnR343();
     }
 
+    /** Install one growth trigger pair on the same file without evicting the fetch pool.
+     * The next retention tick can retry admission. A broken DDL or seal is still fatal to this write.
+     */
+    boolean tryInstallGrowthMeterR24(String table) {
+        if (!RetentionTableRegistryCP12.GROWTH_TABLES.contains(table))
+            throw new IllegalArgumentException("R344_RETENTION_METER_OWNER");
+        if (startupDdlTurnR343.isHeldByCurrentThread() || writeLock.isHeldByCurrentThread())
+            throw new IllegalStateException("R24_GROWTH_NESTED_OWNER");
+        if (startupDdlTurnR343.hasQueuedThreads() || !startupDdlTurnR343.tryLock()) return false;
+        try {
+            WriteContext context = WriteContext.of(WriteClass.MIGRATION,"R344_RETENTION_METER_INSTALL");
+            WriteCallable<Boolean> atomic = atomicCallableF01(context.operation, db -> {
+                RetentionRevisionSchemaCP12.installGrowthMeter(db,table);
+                return true;
+            });
+            return runWriteOrThrowF01(context, main -> {
+                if (main.inTransaction()) throw new IllegalStateException("R24_GROWTH_NESTED_WRITE");
+                SQLiteDatabase ddl = openDdlHandleR31Q(main);
+                if (ddl == null) return false;
+                if (ddl == main) throw new IllegalStateException("R24_GROWTH_PRIMARY_POOL");
+                try {
+                    helper.onConfigure(ddl);
+                    if (!main.getPath().equals(ddl.getPath()) || ddl.inTransaction())
+                        throw new IllegalStateException("R24_GROWTH_POOL_IDENTITY");
+                    return atomic.call(ddl);
+                } finally {
+                    ddl.close();
+                }
+            });
+        } finally {
+            startupDdlTurnR343.unlock();
+        }
+    }
+
     /** Keep the runtime-base DDL out of the live reader pool while using the sole writer. */
     public <T> T runRuntimeBaseMigrationR344(WriteCallable<T> task) {
         if (!startupDdlTurnR343.isHeldByCurrentThread() || writeLock.isHeldByCurrentThread())

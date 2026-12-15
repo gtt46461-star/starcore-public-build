@@ -140,7 +140,7 @@ db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_archive_guard_research_formal_obse
             if (oldInsert!=null) db.execSQL("DROP TRIGGER "+insertName);
             db.execSQL(wanted);
         }
-        if (!wanted.equals(definition(db,insertName)) || !deletion.equals(definition(db,"r344_meter_DELETE_"+table)))
+        if (!hasMeterReceipt(db,table) || !wanted.equals(definition(db,insertName)) || !deletion.equals(definition(db,"r344_meter_DELETE_"+table)))
             throw new IllegalStateException("R344_GROWTH_DDL_READBACK:"+table);
         for (SchemaDomainCoordinatorR926.Contract seal:seals) SchemaDomainCoordinatorR926.verifyAndStamp(db,seal);
     }
