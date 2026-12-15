@@ -1,0 +1,107 @@
+name: STARCORE W10 API 34 inspection HTTPS and provider readback
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/r31-field-rev24-transport.py, .github/workflows/r31-field-rev24-transport.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: r344-rev24-w10-transport-checks
+  cancel-in-progress: false
+env:
+  SOURCE: 77fd6cf4faef3024711cd691d1d80bd927d27f2f
+  TREE: c23b4908c7fff223a37d43fccec9960199745839
+  PLAN: 932a83f347b49353f8639c205fcf583885ea9213
+  PYTHONDONTWRITEBYTECODE: 1
+jobs:
+  emulator:
+    if: github.repository == 'gtt46461-star/starcore-public-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 140
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        index: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: dispatch
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: app-source
+          ref: 77fd6cf4faef3024711cd691d1d80bd927d27f2f
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 49574338318
+          github-token: ${{ github.token }}
+          name: w10-offline-inspection-do-not-publish
+          path: ${{ runner.temp }}/bundle
+      - name: Reconfirm source and installation inputs
+        run: |
+          set -euo pipefail
+          test "$(git -C app-source rev-parse HEAD)" = "$SOURCE"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
+          (cd "$RUNNER_TEMP/bundle" && sha256sum -c SHA256SUMS)
+          echo "7bd09ef538c094161b8b1d78b70b4f70130c48b861dba114d9ebbe9cf3915e85  $RUNNER_TEMP/bundle/inspection.apk" | sha256sum -c -
+          echo "d2d0184655158b3717b3e55887a08aae1d494a9fa2413cbfc37920d832a5a086  $RUNNER_TEMP/bundle/instrument.apk" | sha256sum -c -
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Closed transport via local fixture or offline provider
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          disk-size: 22G
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: python3 -B dispatch/.github/r31-field-rev24-transport.py ${{ matrix.index }}
+      - name: Retain only summary and encrypted original instrumentation
+        if: always()
+        run: |
+          set -euo pipefail
+          test -s summaries/android-${{ matrix.index }}.json
+          cat > recipient.crt <<'PEM'
+          -----BEGIN CERTIFICATE-----
+          MIIEZjCCAs6gAwIBAgIUE79gE5KyD3eaNjbAD8d1k78y07QwDQYJKoZIhvcNAQEL
+          BQAwPDE6MDgGA1UEAwwxU1RBUkNPUkUgcmV2MjQgaXNvbGF0ZWQgZW5naW5lZXJp
+          bmcgZXZpZGVuY2Ugb25seTAeFw0yNjEyMTUxMTU1MjNaFw0yNzA2MTMxMTU1MjNa
+          MDwxOjA4BgNVBAMMMVNUQVJDT1JFIHJldjI0IGlzb2xhdGVkIGVuZ2luZWVyaW5n
+          IGV2aWRlbmNlIG9ubHkwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCW
+          PzKRcvS7v2q5T0tVcZc7ky4bdqpyp092UjQwtuwqGujpH795NwHBzbzbv3DOjJ3E
+          6oOcySuy9INgRw6eZcqrPn2WAkcsfvvm8Pkyuy/TWN9vDlnJ1nbV7P1yECDOPjjT
+          7Dx3SDp5PGxFuwsW2PVaB7HMCgxGmononxYYjgP+sx7okZiwxn7iGI7T88FfM8Ho
+          pbaoMxCFBG28vbXUjFt6FP2CpXhe2EZ32irVDArwIGYV6Xd81FKh0dU0fLySjfBa
+          31q1mL8ezXVlPSDUK+uHuy0w8HM4kWcyuyd8LeAGSLkmbdjWVWWpXIGLWt5cp5X2
+          RbC1Kl8qYnTzLpUh1gRA2Buwmw0aTgONeSBpZt5rA1z7/mfD/tCAnts7dyVoVP2r
+          yoDGtfpkS7DJ3sgfF1EBYNNpEZrcwxft2eFSjRQJdZQRN9hj5/XA/iFrW5ba7r7O
+          OQAbBX3pxvFHksCeMDIU6+ZUaJD+ut3IaSel9z9mFrA9dML0gHbr/Nw72jOnRaUC
+          AwEAAaNgMF4wHQYDVR0OBBYEFO7MwU0ZIh6+EvdHLNMCdDnEh+/AMB8GA1UdIwQY
+          MBaAFO7MwU0ZIh6+EvdHLNMCdDnEh+/AMA8GA1UdEwEB/wQFMAMBAf8wCwYDVR0P
+          BAQDAgUgMA0GCSqGSIb3DQEBCwUAA4IBgQBBpVmPyFy87wHc4waqAC/KpYacFz7p
+          I/R8FUHZLCmpjl0W7cUhVRtvc1bzqJpa0oCUMkS+khryTAqr6sk2OJtG+hYbrF34
+          tV5OBZvTA1/SwRXeLpJSfb0mGKxXENN6yx67ntnjWkN6saVtRDCipkccc+iS7Dud
+          Xl5XxGfnXNurmbbxrR1oEzqoY/3Fo0jIAacznbNUs0wtwAcVDZRmIXGxxAM9yyqY
+          OVSs/R4+y1dOUMhdqTk0Iwr/1Rm0Zjc5jjIzVzH7fXyRKdk/qksyV0+j0W6OHtMV
+          2b7JzEfYFZaLe0kmoar9UcHf9Ycv6JadiSyekY3NIGFuZGGPN/hc4fm3iJfBp/CR
+          HcpKhQgJYSTkI0dB/OS3F/mxRGVPoIvIoqqsei8FDR9EJv5JkRDUeAAtkZX7qo+H
+          Z7/EnKxXn/vkYk8qllo7IgbKZt4VllPTA5vu+uAwTRDzt6v+V053KuRrOZ34EZQ2
+          uFboJGqYdxH5Hlj6iodXvegRgpPal76wQns=
+          -----END CERTIFICATE-----
+          PEM
+          file="logs-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.index }}.tar.gz.cms"
+          tar -czf - private | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "summaries/$file" recipient.crt
+          (cd summaries && sha256sum "$file" *.json |tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w10-api-34-transport-${{ matrix.index }}-${{ github.run_attempt }}
+          path: summaries
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
