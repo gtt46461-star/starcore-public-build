@@ -13,7 +13,9 @@ import static org.junit.Assert.*;
 public class ReportCoverageReplayR24 {
     static String read(ZipFile z,String key)throws Exception {
         ZipEntry e=z.getEntry(key);
-        if(e==null||e.getSize()<0||e.getSize()>65536)throw new IOException(key);
+        int bound=ReportCoverageR24.SOURCE.equals(key)?ReportCoverageR24.RESULT_BYTES:
+                ReportCoverageR24.ORIGINAL.equals(key)?ReportCoverageR24.INPUT_BYTES:ReportJobJournalCP12.MAX_JSON;
+        if(e==null||e.getSize()<0||e.getSize()>bound)throw new IOException(key);
         try(InputStream stream=z.getInputStream(e)){return new String(stream.readAllBytes(),StandardCharsets.UTF_8);}
     }
     @Test public void recountActualZIPs()throws Exception {
@@ -25,7 +27,7 @@ public class ReportCoverageReplayR24 {
                 File scratch=java.nio.file.Files.createTempDirectory("source-coverage").toFile();
                 File raw=new File(scratch,ReportCoverageR24.SOURCE);
                 String text=read(z,z.getEntry(ReportCoverageR24.ORIGINAL)==null?ReportCoverageR24.SOURCE:ReportCoverageR24.ORIGINAL);
-                ReportJobJournalCP12.writeAtomic(raw,text);
+                ReportJobJournalCP12.writeSourceAtomic(raw,text);
                 String original=ReportArchiveCP4.hash(raw);
                 ReportJobJournalCP12.writeAtomic(new File(scratch,"inputs-complete.json"),new JSONObject()
                     .put("sourceSha256",original).put("snapshotSha256",snapshot).toString());
@@ -52,7 +54,7 @@ public class ReportCoverageReplayR24 {
                 tally.append(scratch,job,snapshot,members,()->true);
                 assertEquals(original,ReportArchiveCP4.hash(raw));
                 File output=new File(scratch,ReportCoverageR24.SEALED);
-                String result=ReportJobJournalCP12.readAtomic(output,65536);
+                String result=ReportCoverageR24.readSource(output);
                 ReportCoverageR24.verify((Map<?,?>)JsonR27.parse(result),actual,job,snapshot);
                 assertEquals(ReportCoverageR24.SOURCE,new JSONObject(members.toString()).getString("name"));
                 if(z.getEntry(ReportCoverageR24.ORIGINAL)!=null) {
@@ -63,7 +65,7 @@ public class ReportCoverageReplayR24 {
                 ReportJobJournalCP12.writeAtomic(raw,"{}");
                 try {tally.append(scratch,job,snapshot,members,()->true);fail("changed original");}
                 catch(IOException refused){assertEquals("REPORT_COVERAGE_SOURCE_CHANGED",refused.getMessage());}
-                assertEquals(result,ReportJobJournalCP12.readAtomic(output,65536));
+                assertEquals(result,ReportCoverageR24.readSource(output));
                 System.out.println("R24_RECOUNT "+input.getName()+" "+ReportArchiveCP4.hash(input)
                         +" pages="+pages+" "+new JSONObject(result).getJSONObject("coverageR24").getInt("executed")
                         +" measured="+(z.getEntry(ReportCoverageR24.ORIGINAL)!=null?"DELIVERED_COVERAGE":"PRE_UPGRADE_RECOUNT"));

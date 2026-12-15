@@ -499,7 +499,7 @@ public final class ReportExportServiceCP4 extends Service {
                     java.util.List<java.util.Map<String,Object>> catalogSourceFailures;
                     try(ReportReadContextCP4 ctx=new ReportReadContextCP4(copy,job.jobId,job.snapshotSha,job.snapshotWallMs,
                             new ReportReadContextCP4.RuntimeObservationCP4(ReportJobJournalCP12.readAtomic(new File(directory,"runtime-observation.json"),65536)),
-                            new ReportReadContextCP4.SourceManifestCP4(ReportJobJournalCP12.readAtomic(new File(directory,"source-manifest.json"),65536)),cancellation,3*MiB)) {
+                            new ReportReadContextCP4.SourceManifestCP4(ReportCoverageR24.readSource(new File(directory,ReportCoverageR24.SOURCE))),cancellation,3*MiB)) {
                         active.readCancellationR30=cancellation;
                         ctx.setCheckProgress(active::onCheckStep);
                         try {
@@ -557,7 +557,7 @@ public final class ReportExportServiceCP4 extends Service {
                     try (java.io.Writer w = new java.io.BufferedWriter(new java.io.OutputStreamWriter(
                             active.protectOutput(r26Report,new java.io.FileOutputStream(r26Report)),StandardCharsets.UTF_8),16384)) {
                         com.ethk3.novaonepro.strategyv2.RuntimeReportR26.writeSnapshot(copy, new org.json.JSONObject(
-                                ReportJobJournalCP12.readAtomic(new File(directory,"source-manifest.json"),65536)),
+                                ReportCoverageR24.readSource(new File(directory,ReportCoverageR24.SOURCE))),
                                 r27Chapters, r26Cancellation, active::onLegacyReportStep, w);
                     } finally {
                         active.readCancellationR30 = null;
@@ -575,7 +575,7 @@ public final class ReportExportServiceCP4 extends Service {
                     }catch(Exception r27Failure){try(java.io.Writer w=new java.io.OutputStreamWriter(active.protectOutput(r27Report,new java.io.FileOutputStream(r27Report)),StandardCharsets.UTF_8)){w.write("# R27 报告生成失败\n\n"+r27Failure);}}
                     ReportMemberPlanCP12.append(members,r27Report.getName(),r27Report.getName(),ReportArchiveCP4.hash(r27Report,active),r27Report.length());
                     // R30 primary report: capture once, then serialize the identical twelve chapters twice.
-                    java.util.Map<String,Object> r30Source=(java.util.Map<String,Object>)com.ethk3.novaonepro.strategyv2.JsonR27.parse(ReportJobJournalCP12.readAtomic(new File(directory,ReportCoverageR24.SEALED),65536));
+                    java.util.Map<String,Object> r30Source=(java.util.Map<String,Object>)com.ethk3.novaonepro.strategyv2.JsonR27.parse(ReportCoverageR24.readSource(new File(directory,ReportCoverageR24.SEALED)));
                     r30Source.put("reportJobId",job.jobId);r30Source.put("snapshotSha256",job.snapshotSha);
                     r30Source.put("catalogSourceFailuresR341",catalogSourceFailures);
                     java.util.Map<String,Object> performedChecks=new java.util.LinkedHashMap<>();
