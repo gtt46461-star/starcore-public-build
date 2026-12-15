@@ -609,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e7808d3f0f1aed2bcef50b3f9212fa0c0de9f83d4a2ebffcb537806bdc84d05e",
+      "after_sha256": "680a392d7f848a83ac2cc370031d00e68792be7d9874817fd0185ca85d541e17",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
+      "rationale": "REV24 W10 Keep retention migration off the live reader pool with ticketed atomic commits",
       "reviewer": "Codex REV24"
     },
     {
@@ -8898,12 +8898,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1781144ac63f95a232a1dfb12edc3b5d16b7aabf2b69a3062602fa2b7f74f4e7",
+      "after_sha256": "e5978a234214e57ba33f35d1a9e377338d3904a17ce36673db82d2b4498842e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
-      "rationale": "R344-014 records the actual preparation, queue and SQL durations, and backs off repeated unchanged source waits with the existing checkpoint protocol.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "REV24 W01 Isolate retention DDL from live readers while preserving the single writer, fences, receipts and rollback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -15596,7 +15596,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "446c5c08cd79355bcfc23f531649302b87776f39e9c7784dd213b91f23f407ed",
+  "reviewed_input_provenance_sha256": "12dfa18e26ad80964d4158076b8747ceb21af0770da0fef12c94f56f6694c881",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
