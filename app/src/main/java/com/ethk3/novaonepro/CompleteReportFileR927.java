@@ -325,7 +325,10 @@ String failure=ReportRequestStatusR31.failure(request);if(failure!=null)throw ne
          File root = ReportDirectoriesCP12.root(app.getFilesDir());
          StringBuilder r = new StringBuilder();
          r.append("root=").append(root.getName()).append('\n');
-         File current = new File(root, "current-job.json");
+         File owner = new File(root, ReportJobJournalCP12.OWNER_R24);
+         r.append(ReportJobJournalCP12.OWNER_R24).append("=");
+         r.append(owner.isFile()?ReportJobJournalCP12.readAtomic(owner,4096):"LEGACY_OR_NO_WORKER").append((char)10);
+         File current = new File(root, ReportJobJournalCP12.EXPORT_R24);
          r.append("current-job.json=");
          if (current.isFile()) r.append(ReportJobJournalCP12.readAtomic(current, 4096));
          else r.append("ABSENT");

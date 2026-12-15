@@ -163,24 +163,104 @@ public final class ReportJobJournalCP12 implements Closeable {
     }
     public File root(){return root;}
     public void assertOwned()throws IOException {check();}
-    public void forgetCurrent(String id)throws Exception {check();hash(id);File pointer=new File(root,"current-job.json");
-        if(pointer.exists()&&id.equals(new JSONObject(readAtomic(pointer,4096)).getString("jobId"))){new AtomicFile(pointer).delete();if(pointer.exists())throw new IOException("REPORT_CURRENT_POINTER_DELETE");}}
+    // The service has one writer and may own either kind of job.  A retention
+    // page (including a paused or completed one) is never the user's ZIP.
+    // Before R24 both identities lived in the same locator.
+    static final String OWNER_R24="owner-job-r24.json";
+    static final String EXPORT_R24="current-job.json";
+
+    private static boolean hasPointer(File file){
+        return file.exists()||new File(file.getPath()+".bak").exists();
+    }
+
+    private static void removePointer(File file)throws IOException{
+        new AtomicFile(file).delete();
+        if(hasPointer(file))throw new IOException("REPORT_CURRENT_POINTER_DELETE");
+    }
+
+    private static void forgetIfNamed(File file,String id)throws Exception{
+        if(hasPointer(file)&&id.equals(new JSONObject(readAtomic(file,4096)).getString("jobId")))
+            removePointer(file);
+    }
+
+    public void forgetCurrent(String id)throws Exception {
+        check();hash(id);
+        // Remove the secondary entry first. An interrupted forget must not
+        // promote another job or leave a live id pointing at a deleted journal.
+        forgetIfNamed(new File(root,EXPORT_R24),id);
+        forgetIfNamed(new File(root,OWNER_R24),id);
+    }
+
+    private static JSONObject pointer(Job job)throws Exception{
+        return new JSONObject().put("jobId",job.jobId).put("requestId",job.requestId);
+    }
+
+    private void select(Job job)throws Exception{
+        check();
+        String body=pointer(job).toString();
+        // Commit scheduling first. The queue is only released by the caller
+        // after this returns. A restart between renames repairs the mirror.
+        writeAtomic(new File(root,OWNER_R24),body);
+        if("FULL_REPORT".equals(job.mode))writeAtomic(new File(root,EXPORT_R24),body);
+    }
+
+    private void preserveMalformed(File file,String original,Exception cause)throws Exception{
+        String quarantine=StorageBudgetR31.sha((original+"|"+UUID.randomUUID()).getBytes(StandardCharsets.UTF_8));
+        writeAtomic(new File(root,"quarantine/"+quarantine+".json"),new JSONObject().put("originalPointer",original)
+                .put("name",file.getName()).put("reason",boundedFailureR32(cause,384)).toString());
+        removePointer(file);
+        android.util.Log.w("ReportJournalCP12","Orphan locator quarantined; original job preserved",cause);
+    }
+
+    private void repairExport(Job owner)throws Exception{
+        File file=new File(root,EXPORT_R24);
+        if("FULL_REPORT".equals(owner.mode)){
+            String body=pointer(owner).toString();
+            if(!hasPointer(file)||!body.equals(readAtomic(file,4096)))writeAtomic(file,body);
+            return;
+        }
+        // New retention owners leave an existing export untouched. On a
+        // pre-R24 database the old entry can instead be a retention journal.
+        if(!hasPointer(file))return;
+        String original=readAtomic(file,4096);
+        try {
+            JSONObject prior=new JSONObject(original);
+            String id=prior.getString("jobId");hash(id);
+            String request=prior.getString("requestId");hash(request);
+            if(!id.equals(owner.jobId))return;
+            if(!owner.requestId.equals(request))throw new IOException("REPORT_RECOVERY_IDENTITY");
+        } catch(Exception malformed) {
+            preserveMalformed(file,original,malformed);
+            return;
+        }
+        Job full=latestFullReport(root);
+        if(full==null)removePointer(file);
+        else writeAtomic(file,pointer(full).toString());
+    }
+
     public File directory(Job j)throws IOException {check();File directory=ReportArchiveVerifierCP12.inside(root,"jobs/"+j.jobId);
         if(!directory.isDirectory()&&!directory.mkdirs())throw new IOException("REPORT_JOB_CREATE");return directory;}
     public Job current()throws Exception {
-        check();File current=new File(root,"current-job.json");if(!current.exists())return null;
+        check();
+        File worker=new File(root,OWNER_R24);
+        boolean inherited=!hasPointer(worker);
+        File current=inherited?new File(root,EXPORT_R24):worker;
+        if(!hasPointer(current))return null;
         String original=readAtomic(current,4096);
+        Job job;
         try {
             JSONObject pointer=new JSONObject(original);String id=pointer.getString("jobId");hash(id);
-            Job job=Job.parse(readAtomic(ReportArchiveVerifierCP12.inside(root,"jobs/"+id+"/job.json"),MAX_JSON));
-            if(!id.equals(job.jobId))throw new IOException("REPORT_JOB_POINTER");return job;
+            job=Job.parse(readAtomic(ReportArchiveVerifierCP12.inside(root,"jobs/"+id+"/job.json"),MAX_JSON));
+            if(!id.equals(job.jobId)||!job.requestId.equals(pointer.getString("requestId")))throw new IOException("REPORT_JOB_POINTER");
         } catch(Exception malformed) {
-            String quarantine=StorageBudgetR31.sha((original+"|"+UUID.randomUUID()).getBytes(StandardCharsets.UTF_8));
-            // Preserve the exact pointer; the suspect job directory is untouched.
-            writeAtomic(new File(root,"quarantine/"+quarantine+".json"),new JSONObject().put("originalPointer",original).put("reason",malformed.getClass().getSimpleName()+":"+String.valueOf(malformed.getMessage())).toString());
-            new AtomicFile(current).delete();if(current.exists())throw new IOException("REPORT_ORPHAN_POINTER_QUARANTINE_PENDING",malformed);
-            android.util.Log.w("ReportJournalCP12","Orphan current pointer quarantined; other durable requests can continue",malformed);return null;
+            preserveMalformed(current,original,malformed);
+            return null;
         }
+        // I/O failures during promotion are retryable. Do not quarantine a
+        // valid original or consume a queue request on an incomplete mirror.
+        if(inherited)writeAtomic(worker,pointer(job).toString());
+        repairExport(job);
+        return job;
     }
     /** Read-only UI recovery lookup: retention jobs cannot hide the latest full export. */
     public static Job latestFullReport(File root)throws Exception {
@@ -200,7 +280,7 @@ public final class ReportJobJournalCP12 implements Closeable {
         return latest;
     }
     public void create(Job j)throws Exception {check();File d=directory(j);File journal=new File(d,"job.json");if(journal.exists())throw new IOException("REPORT_JOB_EXISTS");
-        writeAtomic(journal,j.json().toString());JSONObject pointer=new JSONObject();pointer.put("jobId",j.jobId);pointer.put("requestId",j.requestId);writeAtomic(new File(root,"current-job.json"),pointer.toString());}
+        writeAtomic(journal,j.json().toString());select(j);}
     public void transition(Job j,Stage next,long now)throws Exception {check();Stage prior=Stage.valueOf(j.stage);if(!allowed(prior,next))throw new IOException("REPORT_STAGE_TRANSITION|"+prior+"|"+next);
         // Persist a detached copy first. The in-memory state must not claim success if fsync fails.
         Job copy=Job.parse(j.json().toString());copy.stage=next.name();copy.updatedWallMs=now;copy.revision=Math.addExact(copy.revision,1);
@@ -293,7 +373,7 @@ public final class ReportJobJournalCP12 implements Closeable {
         check();Job existing=findRequestR31(root,request);
         if(existing==null){existing=new Job(request,request,release,mode,System.currentTimeMillis());create(existing);return existing;}
         if(!existing.releaseHash.equals(release)||!existing.mode.equals(mode))throw new IOException("REPORT_RECOVERY_IDENTITY");
-        JSONObject pointer=new JSONObject();pointer.put("jobId",existing.jobId);pointer.put("requestId",request);writeAtomic(new File(root,"current-job.json"),pointer.toString());return existing;
+        select(existing);return existing;
     }
     public void reconcileAcknowledgementsR31()throws Exception {
         check();File jobs=new File(root,"jobs");if(!jobs.isDirectory())return;
@@ -546,11 +626,15 @@ public final class ReportJobJournalCP12 implements Closeable {
         // Android's AtomicFile.openRead can delete a concurrent writer's .new
         // whenever a base file is present. A committed observation is
         // replaced by rename. Pin its inode without touching the staging file.
-        // Legacy requests may have .bak. Preserve their recovery behaviour.
-        boolean committedRequest=file.getParentFile()!=null
-                &&"requests".equals(file.getParentFile().getName())&&file.getName().matches("[0-9a-f]{64}[.]json")
-                &&file.isFile()&&!new File(file.getPath()+".bak").exists();
-        try(InputStream in=committedRequest?new FileInputStream(file):new AtomicFile(file).openRead()){ByteArrayOutputStream out=new ByteArrayOutputStream(Math.min(4096,maximum));byte[] b=new byte[4096];int n;
+        // Failure details read both locators off the owner thread. The
+        // exporter keeps exclusive responsibility for committing their .new.
+        // Legacy requests and locators can still have an AtomicFile .bak.
+        File parent=file.getParentFile();
+        boolean request=parent!=null&&"requests".equals(parent.getName())&&file.getName().matches("[0-9a-f]{64}[.]json");
+        boolean locator=parent!=null&&"r981_reports".equals(parent.getName())
+                &&(OWNER_R24.equals(file.getName())||EXPORT_R24.equals(file.getName()));
+        boolean pinCommitted=(request||locator)&&file.isFile()&&!new File(file.getPath()+".bak").exists();
+        try(InputStream in=pinCommitted?new FileInputStream(file):new AtomicFile(file).openRead()){ByteArrayOutputStream out=new ByteArrayOutputStream(Math.min(4096,maximum));byte[] b=new byte[4096];int n;
             while((n=in.read(b))!=-1){if(n>maximum-out.size())throw new IOException("REPORT_JSON_BOUND");out.write(b,0,n);}return new String(out.toByteArray(),StandardCharsets.UTF_8);}
     }
     public static void writeAtomic(File file,String json)throws IOException {

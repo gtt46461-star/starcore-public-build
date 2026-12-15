@@ -375,12 +375,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "a62d846cffd9cd3b2b17e6805105b7f1a58c84164cacbb28127d54491db13b0b",
+      "after_sha256": "e59f0b087f94295c525bd4bb3ae90db3a302d8b7520be9e6633052bab13f595d",
       "before_role": "PRESENTATION",
       "before_sha256": "4f83011a94c578a78479ba9362c64813a3d746f8e30a6b68e16b762ec98075e5",
       "path": "app/src/main/java/com/ethk3/novaonepro/CompleteReportFileR927.java",
-      "rationale": "Preserve the B01 report completion and coverage labels while inheriting the source of the original-signed single ZIP Android chooser and its separate multipart action.",
-      "reviewer": "R344-B01-merge-review"
+      "rationale": "REV24 W01 Keep the original full export selected during retention, worker recovery and concurrent diagnosis",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1302,11 +1302,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "522a84ba692d54b3540a266eeda590b242bf9c42c732295e234b22b3150a197b",
+      "after_sha256": "cf69fad114a59acd77325d8daed43ae12dd00ac91f1553835e4dd3286e8238f4",
       "before_role": "NUMERIC",
       "before_sha256": "7eeeb9f1901a6160363f919ceeffe03efc940c0c30492ef530848338fb58df82",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportJobJournalCP12.java",
-      "rationale": "REV24 W01 Isolate full source manifest budgets and verify each publication without losing retention or fault receipts",
+      "rationale": "REV24 W01 Keep the original full export selected during retention, worker recovery and concurrent diagnosis",
       "reviewer": "Codex REV24"
     },
     {
@@ -10499,7 +10499,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7baafa2faebf9b6286fcfaf89717a5a27788a4e79b612bed165698b1b49f1829",
+  "reviewed_input_provenance_sha256": "96a0aebccf78d1fd2b9eaa571b2fdd14c284003a747f3372a182f0aac7a0384d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
