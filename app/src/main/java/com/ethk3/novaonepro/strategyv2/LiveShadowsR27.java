@@ -444,10 +444,7 @@ public final class LiveShadowsR27 {
             if("BOUND".equals(calibrationBinding.get("state")))b.guardBefore(db->MainlineFreezeProofR31.calibrationStillCommitted(db,calibrationBinding)?0:-1);
             if("BOUND".equals(qualificationBinding.get("state")))b.guardBefore(db->MainlineFreezeProofR31.qualificationStillCommitted(db,qualificationBinding)?0:-1);
             String status=sourceRevoked?"REVOKED":issued?"ACTIVE":"NOT_ISSUED";
-            // An unchanged, unexpired certificate keeps its original issuance
-            // and expiry. Repeated scheduling must neither extend authority nor
-            // turn an earlier freeze into a post-certificate prediction.
-            b.add("INSERT OR REPLACE INTO r27_certificate(policy_hash,status,gates_json,evidence_digest,issued_at,expires_at,gate_version) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND ?='ACTIVE' AND evidence_digest=? AND gate_version=? AND issued_at<=? AND expires_at>?)",s.id,status,JsonR27.write(g),digest,now,now+CertificateGateR27.VALID_MS,CertificateGateR27.GATE_VERSION,s.id,status,digest,CertificateGateR27.GATE_VERSION,now,now);
+            recordCertificateR24(b,s.id,status,JsonR27.write(g),digest,now,(String)modelBinding.get("bindingSha256"));
             // R29-036: R29_GATE_V2 evaluated beside the unchanged R27 gate and recorded separately (report only).
             GateV2R29.record(b, v2, GateV2R29.evaluate(v2));
             if (issued) active.add(e); else nearest.add(new Object[] {s.id, failing.size(), failing, st.progress()});
@@ -652,4 +649,14 @@ public final class LiveShadowsR27 {
     }
     static long calibrationOrdinalR30(String issue){try{return TargetIssueResolver.sequenceOrdinalSU1(issue);}catch(RuntimeException invalid){return Long.MIN_VALUE;}}
     static Object f(double d) { return Double.isFinite(d) ? (Object) d : null; }
+
+    static void recordCertificateR24(ResearchWriteQueueR27.Batch b,String id,String status,String gateText,
+                                     String digest,long now,String model){
+        // An unchanged, unexpired certificate keeps its original issuance
+        // and expiry. Repeated scheduling must neither extend authority nor
+        // turn an earlier freeze into a post-certificate prediction.
+        b.add("INSERT OR REPLACE INTO r27_certificate(policy_hash,status,gates_json,evidence_digest,issued_at,expires_at,gate_version) SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND ?='ACTIVE' AND evidence_digest=? AND gate_version=? AND issued_at<=? AND expires_at>?)",id,status,gateText,digest,now,now+CertificateGateR27.VALID_MS,CertificateGateR27.GATE_VERSION,id,status,digest,CertificateGateR27.GATE_VERSION,now,now);
+        if("ACTIVE".equals(status)) CertificateOriginR24.r27(b,id,digest,now,now+CertificateGateR27.VALID_MS,
+                model,gateText,CertificateGateR27.GATE_VERSION);
+    }
 }

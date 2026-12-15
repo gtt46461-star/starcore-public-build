@@ -147,7 +147,8 @@ public final class CertificateSU2 {
         String id=HashingSU1.fields("R26_CERTIFICATE_V3",genome,program,String.valueOf(window.from),String.valueOf(window.to),String.valueOf(window.look),digest);
         try(Cursor c=db.rawQuery("SELECT 1 FROM su2_certificate WHERE certificate_id=?",new String[]{id})){if(c.moveToFirst())return true;}
         db.execSQL("INSERT INTO su2_certificate(certificate_id,genome_key,program_hash,window_start,window_end,acts,hits,lower_bound,coverage,worst_block,paired_upper,look,alpha,calibration_a,calibration_b,ece,issued_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{id,genome,program,window.from,window.to,v.acts,v.hits,v.lower,v.coverage,v.worstBlock,v.pairedUpper,window.look,SelectiveEvidenceSU2.alphaForLook(family,window.look),cal.a,cal.b,ece,now,now+86400000L});
-        db.execSQL("INSERT INTO r26_certificate_protocol VALUES(?,?,?,?)",new Object[]{id,QualificationWindowR26.PROTOCOL,v.pairedLower,digest});return true;
+        db.execSQL("INSERT INTO r26_certificate_protocol VALUES(?,?,?,?)",new Object[]{id,QualificationWindowR26.PROTOCOL,v.pairedLower,digest});
+        CertificateOriginR24.su2(db,id);return true;
     }
 
 }

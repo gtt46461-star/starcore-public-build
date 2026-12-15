@@ -30,6 +30,7 @@ public final class SchemaR27 {
         "CREATE TABLE IF NOT EXISTS r31_migration(revision INTEGER PRIMARY KEY,applied_at INTEGER NOT NULL,source_commit TEXT NOT NULL)"
     };
     public static final String[] DDL = {
+        CertificateOriginR24.DDL,CertificateOriginR24.LOCK,CertificateOriginR24.UNIQUE,
         "CREATE TABLE IF NOT EXISTS r27_migration(revision INTEGER PRIMARY KEY,applied_at INTEGER NOT NULL,source_commit TEXT NOT NULL)",
         "CREATE TABLE IF NOT EXISTS r27_task_error(error_id INTEGER PRIMARY KEY,task_id TEXT NOT NULL,error_class TEXT NOT NULL,message TEXT NOT NULL,stack TEXT NOT NULL,recorded_at INTEGER NOT NULL)",
         "CREATE INDEX IF NOT EXISTS r27_task_error_order ON r27_task_error(task_id,recorded_at)",

@@ -19,6 +19,9 @@ import static com.ethk3.novaonepro.strategyv2.StatsR27.sha256;
 public class CohortFinalR24AndroidTest {
     static final long END=BIRTH+LENGTH;
     static void create(SQLiteDatabase db){
+        db.execSQL(com.ethk3.novaonepro.CertificateOriginR24.DDL);
+        db.execSQL(com.ethk3.novaonepro.CertificateOriginR24.LOCK);
+        db.execSQL(com.ethk3.novaonepro.CertificateOriginR24.UNIQUE);
         for(String sql:RuntimeSchemaR26.DDL)
             if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_"))db.execSQL(sql);
         for(String sql:StrategySchemaSU2.DDL)

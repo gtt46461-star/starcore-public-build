@@ -94,7 +94,8 @@ public final class CalibrationCarryR24AndroidTest {
     @Test public void liveWorkerAdvancesQualifiedPrefixExactlyOnce()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null);Original w=new Original(db,0,.31)){
             DecisionClockR24.ensure(db);
-            long shift=System.currentTimeMillis()-Original.OPEN-60000L*319-1000;
+            long preparationStart=System.currentTimeMillis();
+            long shift=preparationStart-Original.OPEN-60000L*319-1000;
             w.extend(db,0,249,4,shift);
             apply(db,w.plan(db,"PUBLISHED"),true);
             var old=MainlineFreezeProofR31.calibrationBinding(db,w.policy);
@@ -106,7 +107,15 @@ public final class CalibrationCarryR24AndroidTest {
             assertTrue(st.logUp<st.threshold());
             w.extend(db,250,319,4,shift);
             apply(db,w.plan(db,"PUBLISHED"),true);
-            w.extend(db,319,320,4,shift);
+            // Heavy controlled prefix creation can take several minutes on
+            // an emulated CPU. Admit a *new* final controlled period only
+            // now. No old freeze is moved, no deadline is extended and the
+            // original test of the prior 319 paid opportunities is retained.
+            long finalOpen=System.currentTimeMillis()-1000;
+            long priorOpen=RuntimeR27.latestOpen(db);
+            assertTrue(finalOpen>=priorOpen+60000);
+            w.extend(db,319,320,4,finalOpen-Original.OPEN-60000L*319);
+            assertEquals(finalOpen,RuntimeR27.latestOpen(db));
             st=StoreR27.readEprocess(db,w.policy);
             assertEquals(320,st.acts);assertEquals(128,st.hits);
             System.out.println("R24_CARRY_GATE controlled=true logUp="+st.logUp+" target="+st.threshold());
@@ -119,7 +128,14 @@ public final class CalibrationCarryR24AndroidTest {
             };
             assertEquals(0,CalibrationCarryR24.advance(db,head,System.currentTimeMillis(),save));
             assertEquals(0,CalibrationCarryR24.advance(db,head-1,deadline,save));
-            assertEquals(1,CalibrationCarryR24.advance(db,head,deadline,save));
+            long offered=System.currentTimeMillis();
+            long writes=CalibrationCarryR24.advance(db,head,deadline,save);
+            long finished=System.currentTimeMillis();
+            System.out.println("R24_CARRY_REAL_CLOCK controlled=true preparationMs="+(finalOpen+1000-preparationStart)
+                    +" priorOpen="+priorOpen+" headOpen="+finalOpen+" offered="+offered+" returned="+finished
+                    +" deadline="+deadline+" margin="+LiveShadowsR27.FREEZE_MARGIN_MS+" writes="+writes);
+            assertEquals("remaining ms at offer="+(deadline-offered)+" at return="+(deadline-finished),1,writes);
+            assertTrue(finished<deadline-LiveShadowsR27.FREEZE_MARGIN_MS);
             assertEquals(0,CalibrationCarryR24.advance(db,head,deadline,save));
             var current=MainlineFreezeProofR31.calibrationBinding(db,w.policy);
             assertEquals("BOUND",current.get("state"));

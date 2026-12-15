@@ -33,6 +33,7 @@ public final class RuntimeSchemaR26 {
     public static final String FEEDBACK_ORDER_R31="CREATE INDEX IF NOT EXISTS r26_feedback_order ON r26_feedback(issue_ordinal)";
     public static String[] criticalBaseDefinitionsR31(){return new String[]{FEEDBACK,FEEDBACK_ORDER_R31};}
     public static final String[] DDL = {
+        CertificateOriginR24.DDL,CertificateOriginR24.LOCK,CertificateOriginR24.UNIQUE,
         FEEDBACK,
         "CREATE TABLE IF NOT EXISTS r26_training_step(policy_hash TEXT NOT NULL,campaign_id TEXT NOT NULL,sample_ordinal INTEGER NOT NULL,sample_issue TEXT NOT NULL,member_key TEXT NOT NULL,source_hash TEXT NOT NULL,source_kind TEXT NOT NULL,kernel_update INTEGER NOT NULL CHECK(kernel_update>0),loss_before REAL NOT NULL,loss_after REAL NOT NULL,gradient_norm REAL NOT NULL CHECK(gradient_norm>=0),parameter_delta_norm REAL NOT NULL CHECK(parameter_delta_norm>=0),input_hash TEXT NOT NULL,objective TEXT NOT NULL,before_state_hash TEXT NOT NULL,after_state_hash TEXT NOT NULL,gap_reset INTEGER NOT NULL CHECK(gap_reset IN (0,1)),optimizer TEXT NOT NULL,scope TEXT NOT NULL,batch_checkpoint TEXT NOT NULL,receipt_hash TEXT NOT NULL CHECK(length(receipt_hash)=64),recorded_at INTEGER NOT NULL,PRIMARY KEY(policy_hash,campaign_id,sample_ordinal,member_key))",
         "CREATE TRIGGER IF NOT EXISTS r26_training_step_no_update BEFORE UPDATE ON r26_training_step BEGIN SELECT RAISE(ABORT,'R26_TRAINING_STEP_IMMUTABLE'); END",

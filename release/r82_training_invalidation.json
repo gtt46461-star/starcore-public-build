@@ -321,6 +321,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "830cee4b90205c9e813d2d6ea551438a523c04b520690e3b8aa0432312b6d950",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/CertificateOriginR24.java",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "4a58d31b6c42a48bc3451db2feebf4accee386ee759759e6d946398510c0d72a",
       "before_role": "NUMERIC",
       "before_sha256": "5173fd807f4030c43efa6dfba6fa28be8e6cca41eb5e74213ac5e3d1cc494673",
@@ -1329,6 +1338,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "19881aaad491f15265eaddb931d610719d6ededdf3c8b93612d40ba3a5fc66f5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginBodyR24.java",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e6d3abe57c3faf29330381efcaaa5f0b1faab9a1b5e4b14c0b80886ed5f370f6",
       "before_role": "",
       "before_sha256": "",
@@ -1950,11 +1968,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4dcf205149661f422d5364e4d61d25fb99db51ebf889f70bde0e3f3944372121",
+      "after_sha256": "d3cd09786952d18978acf43716af95c652a08fb975d81a2c0045699fc354c026",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
       "reviewer": "Codex REV24"
     },
     {
@@ -4506,20 +4524,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fe071aa4c48c1699dc159538b4e92e75185abe8f99842a99f9a29ba7893d36c6",
+      "after_sha256": "9cf6c8d83894509dbd571d7a2ddbb1b6166b3a76cd184a46f47e5a8a37abd342",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "516a934295799e9ba66a975bd151d22135554f6238a60f32b53644097adf5cb6",
+      "after_sha256": "1f5849bb14469f79fb267c8a8b5a3476ca8ba800d334d79c471c89145d665930",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU2.java",
-      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
       "reviewer": "Codex REV24"
     },
     {
@@ -6450,11 +6468,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b16603728601856d35bec322a327156d5a3ef3a3cdf0fadff3f26a2e11c503b1",
+      "after_sha256": "ffd9dcf4fd3f7814ba14588f3a47bd2414ce86b998d7b40646f61e7353657756",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
       "reviewer": "Codex REV24"
     },
     {
@@ -8511,11 +8529,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5af8957c5c9dc871e9f557a03a7e2d999e5fc9ea6a551fed0405ca2ca83e481d",
+      "after_sha256": "4e8174548bda124e3c7179c377acb7f353b9fe98fc95d85b875c7b100f9ae48d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeSchemaR26.java",
-      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
       "reviewer": "Codex REV24"
     },
     {
@@ -8538,11 +8556,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d546e8198e1a1829c72529ba3e41fd7634fdf4b9e3e79eb73bd46d3a84f08951",
+      "after_sha256": "35c87612d406d278aa76b29e36981f620cd248e9dcbe538b138e5145b46ddf43",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
       "reviewer": "Codex REV24"
     },
     {
@@ -9635,7 +9653,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "24b3018d15c1dbf2ef8690f933a3fccf53432bccf7b63486150d3b778a2dda37",
+  "current_controlled_roles_sha256": "9294df9af868a637ff32ff3e7dbd55ae21daf47f43092bde37c9a50362755052",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14767,11 +14785,23 @@
       "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CertificateOriginR24.java",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginBodyR24.java",
+      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bcf7b14d233eefbe8120618d73768e2b0ad3493fcbe7779ada3b3ad12460f931",
+  "reviewed_input_provenance_sha256": "5b608da4a2bf4af0eafccef74274726c6dedc69397a2abe44176946074d60be7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

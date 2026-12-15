@@ -8137,6 +8137,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionGapR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/CertificateOriginR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/OriginBodyR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {
