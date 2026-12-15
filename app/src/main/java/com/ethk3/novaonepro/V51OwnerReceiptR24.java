@@ -89,6 +89,11 @@ public final class V51OwnerReceiptR24 {
                     !proof.history.equals(c.getString(23))||!proof.base.equals(c.getString(24)))
                 throw new IllegalStateException("SU1_OWNER_RECEIPT_MISMATCH");
             long trade=c.getLong(0),committed=c.getLong(8);
+            try(Cursor row=db.rawQuery(TradeHistoryR24.ORIGINAL_OWNER,new String[]{proof.target})){
+                if(!TradeHistoryR24.owner(row,trade,proof.base,result.contract.checksum,selected.contractHash,
+                        auth.decisionId,raw.text,x.position,x.n1,x.n2,x.n3,proof.selectedHitP,c.getLong(21)))
+                    throw new IllegalStateException("R24_ORIGINAL_TRADE_MISMATCH");
+            }
             if(trade<=0||c.moveToNext())throw new IllegalStateException("SU1_AMBIGUOUS_OWNER");
             return new V51OwnerReceiptR24(trade,result,raw,committed);
         }
@@ -111,10 +116,12 @@ public final class V51OwnerReceiptR24 {
     /** Idempotent receipt audit only. No new choice, permission or writes on
      * duplicate requests, and no expiry check on already committed obligations. */
     static boolean committed(SQLiteDatabase db,V51RuntimeResult result,String canonical){
-        if(!applies(result))return true;
+        if(!applies(result))return result.authorized.action!=V51Enums.DecisionAction.BET;
         try{
             var owner=read(db,result,0,canonical);
-            return owner.proof.matchesOriginal(result.selected)&&ExactOriginR24.linked(db,owner,canonical,null)
+            var reopened=TradeHistoryR24.read(db,owner.proof.target);
+            return reopened.exact()&&owner.trade==reopened.origin.trade&&owner.proof.hash.equals(reopened.origin.proof)
+                    &&owner.proof.matchesOriginal(result.selected)&&ExactOriginR24.linked(db,owner,canonical,null)
                     &&(!owner.proof.candidate.startsWith(CertificateSU1.PREFIX)||MainlineAdapterSU1.bound(db,owner));
         }
         catch(IllegalStateException|IllegalArgumentException mismatch){return false;}

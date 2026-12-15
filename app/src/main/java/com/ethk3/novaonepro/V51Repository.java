@@ -602,15 +602,9 @@ public final class V51Repository {
                     || !encodedHash.equals(rows.getString(10)) || !canonicalHash.equals(rows.getString(11))
                     || !AnalysisRequestStoreR36.CANONICAL_COMMITTED.equals(rows.getString(12)) || rows.moveToNext()) return false;
         }
-        try (Cursor real = db.rawQuery("SELECT position,n1,n2,n3,authorization_id FROM " + DbHelper.TABLE_TRADES
-                + " WHERE target_issue=? AND (action='BET' OR stat_scope='REAL_TRADE') LIMIT 2", new String[]{issue})) {
-            if (result.authorized.action != V51Enums.DecisionAction.BET) return !real.moveToFirst();
-            V51Models.PositionAction action = result.selected.action;
-            return real.moveToFirst() && action.position == real.getInt(0) && action.n1 == real.getInt(1)
-                    && action.n2 == real.getInt(2) && action.n3 == real.getInt(3)
-                    && result.authorized.authorizationHash.equals(real.getString(4)) && !real.moveToNext()
-                    && V51OwnerReceiptR24.committed(db,result,canonicalHash);
-        }
+        if(result.authorized.action!=V51Enums.DecisionAction.BET)
+            return !TradeHistoryR24.any(db,issue);
+        return V51OwnerReceiptR24.committed(db,result,canonicalHash);
     }
 
     private static void validateCanonicalInputR36(

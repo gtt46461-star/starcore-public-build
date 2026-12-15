@@ -38,7 +38,7 @@ public final class CandidateCalibrationR932 {
         db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_cal_quality_no_delete BEFORE DELETE ON "+QUALITY_CP12+" BEGIN SELECT RAISE(ABORT,'CALIBRATION_QUALITY_PERMANENT'); END");
         db.execSQL("CREATE TRIGGER IF NOT EXISTS cp12_cal_quality_no_replace BEFORE INSERT ON "+QUALITY_CP12+" WHEN EXISTS(SELECT 1 FROM "+QUALITY_CP12+" q WHERE q.study_hash=NEW.study_hash) BEGIN SELECT RAISE(ABORT,'CALIBRATION_QUALITY_REPLACE_FORBIDDEN'); END");
     }
-    private static Qualification evaluateQualityCP12(JSONObject model,String study)throws JSONException{
+    static Qualification evaluateQualityCP12(JSONObject model,String study)throws JSONException{
         String until=model.optString("validation_last","");
         if(!QUALITY_POLICY_HASH_CP12.equals(model.optString("quality_policy_hash","")))return new Qualification(QualificationState.FITTED_BUT_NOT_QUALIFIED,"CALIBRATION_POLICY_MISMATCH",until,0,0,0);
         if(!study.equals(model.getString("study_hash"))||!model.getString("evidence_hash").matches("[0-9a-f]{64}"))throw new IllegalStateException("CALIBRATION_QUALITY_IDENTITY");

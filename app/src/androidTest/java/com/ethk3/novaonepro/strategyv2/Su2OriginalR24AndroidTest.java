@@ -203,4 +203,19 @@ public class Su2OriginalR24AndroidTest {
             }
         }
     }
+
+    /** Committed engineering ACT and its released calibration. Never a live order. */
+    public static java.util.Map<String,Object> archivedAct(SQLiteDatabase db,CertificateSU2.Authority a,
+                String target,long at,long deadline)throws Exception{
+        schema(db);
+        long seq=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(target);
+        byte[] original=uniform();
+        tx(db,()->bindControlled(db,a.genome,seq,at,deadline,1,original));
+        var fact=Su2OriginalR24.read(db,a.genome,seq);assertNotNull(fact);
+        java.util.Map<String,Object> out=new java.util.TreeMap<>();
+        out.put("forecast",LeagueOriginR24.freeze(db,a.genome,target,fact.commitment));
+        out.put("calibration",fact.calibration(a));out.put("probability",Double.toHexString(fact.display(a)));
+        out.put("original",fact.commitment);
+        return out;
+    }
 }

@@ -11316,6 +11316,8 @@ public final class DecisionGateEngine {
         if (c.policy.realEligible && (c.certifiedPrediction == null
                 ||!CertifiedPredictionR974.validSelectedProbability(c.selected.selectedHitP)))
             return V51Enums.RejectCode.MODEL_NOT_PROVEN;
+        if (store != null && TradeHistoryR24.any(store.readable(),c.selected.context.targetIssue))
+            return V51Enums.RejectCode.DUPLICATE_TRADE;
         if (c.certifiedPrediction != null
                 && (store == null || !CertifiedPredictionR974.verifyCertificate(
                         store, c.certifiedPrediction).isEmpty()))
@@ -11363,8 +11365,8 @@ public final class DecisionGateEngine {
             if (c.stability == null || !c.stability.stable)
                 return V51Enums.RejectCode.RANK_UNSTABLE;
             if (store != null) {
-                Models.Trade existing = store.getTradeByTargetIssue(c.selected.context.targetIssue);
-                if (existing != null) return V51Enums.RejectCode.DUPLICATE_TRADE;
+                // All target rows were checked before eligibility. The writer
+                // repeats the check inside the transaction.
                 if (c.certifiedPrediction==null&&store.hasOpenRealTrade()) return V51Enums.RejectCode.UNSETTLED_TRADE_EXISTS;
             }
         }

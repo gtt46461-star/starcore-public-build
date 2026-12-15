@@ -112,6 +112,15 @@ public final class V51AuthorizationCore {
                                 + at);
     }
 
+    /** Audit the exact bytes from the signing build. Do not substitute today's
+     * build identity or return any value usable as a new authorization. */
+    static boolean matchesOriginalR24(String raw,String id,String contract,String compiled,String build,String registry){
+        if(!isBetEnvelope(raw)||build==null||registry==null||build.isEmpty()||registry.isEmpty())return false;
+        long at=authorizationTime(raw);
+        return raw.equals(prefix(id,contract,compiled,V51Enums.DecisionAction.BET,V51Enums.RejectCode.NONE)
+                +at+'|'+V51ChecksumEngine.sha256(build+'|'+registry+'|'+at));
+    }
+
     private static String prefix(
             String id,
             String contract,

@@ -444,7 +444,8 @@ public final class LiveShadowsR27 {
             if("BOUND".equals(calibrationBinding.get("state")))b.guardBefore(db->MainlineFreezeProofR31.calibrationStillCommitted(db,calibrationBinding)?0:-1);
             if("BOUND".equals(qualificationBinding.get("state")))b.guardBefore(db->MainlineFreezeProofR31.qualificationStillCommitted(db,qualificationBinding)?0:-1);
             String status=sourceRevoked?"REVOKED":issued?"ACTIVE":"NOT_ISSUED";
-            recordCertificateR24(b,s.id,status,JsonR27.write(g),digest,now,(String)modelBinding.get("bindingSha256"));
+            recordCertificateR24(b,s.id,status,JsonR27.write(g),digest,now,
+                    MainlineFreezeProofR31.originalModel(modelBinding,(String)modelBinding.get("bindingSha256")));
             // R29-036: R29_GATE_V2 evaluated beside the unchanged R27 gate and recorded separately (report only).
             GateV2R29.record(b, v2, GateV2R29.evaluate(v2));
             if (issued) active.add(e); else nearest.add(new Object[] {s.id, failing.size(), failing, st.progress()});

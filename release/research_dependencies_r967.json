@@ -8153,6 +8153,26 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LeagueOriginR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenTradeR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModernOriginR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TradeHistoryR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegisteredOriginR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyOriginR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

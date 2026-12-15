@@ -121,13 +121,9 @@ public final class MainlineFreezeProofR31 {
     public static boolean usableCertificateR24(SQLiteDatabase db,String policy,String digest,long target,long now){
         return verifiedAsset(db,policy,digest,null,SchemaR27.liveSourceRevision(db),target,now)!=null;
     }
-    static Asset verifiedAsset(SQLiteDatabase db,String policy,String digest,String modelHash,long revision,long target,long now){
-        if(policy==null||!policy.matches("[0-9a-f]{64}")||digest==null||!digest.matches("[0-9a-f]{64}")||
-                revision<0||target<=0||now<=0)return null;
-        Map<String,Object> g;long issued;
-        try(Cursor c=db.rawQuery("SELECT gates_json,evidence_digest,issued_at FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>? AND length(CAST(gates_json AS BLOB))<=65536",new String[]{policy,CertificateGateR27.GATE_VERSION,String.valueOf(now),String.valueOf(now)})){
-            if(!c.moveToFirst()||!digest.equals(c.getString(1)))return null;g=map(JsonR27.parse(c.getString(0)));issued=c.getLong(2);
-        }
+    /** The identical V1 arithmetic for the original issue. State, consent,
+     * deadlines and eligibility remain in the live reader. */
+    static CertificateGateR27.Evidence originalGates(Map<String,Object> g,String digest,String policy,long revision,long issued){
         Map<String,Object> digestInput=new LinkedHashMap<>(g);digestInput.remove("inputHash");digestInput.remove("evaluatedAt");
         if(!digest.equals(StatsR27.sha256(JsonR27.write(digestInput)))||!digest.equals(g.get("inputHash"))||!CertificateGateR27.GATE_VERSION.equals(g.get("gateVersion"))||!CertificateGateR27.GATE_VERSION.equals(g.get("authority"))||!CertificateGateR27.contract().get("contractHash").equals(g.get("thresholdContractHash"))||!(g.get("failing") instanceof List)||!((List<?>)g.get("failing")).isEmpty()||number(g,"sourceRevision")!=revision||number(g,"evaluatedAt")!=issued)return null;
         Map<String,Object> ev=map(g.get("gateEvidenceR31"));CertificateGateR27.Evidence evidence=new CertificateGateR27.Evidence();
@@ -136,6 +132,20 @@ public final class MainlineFreezeProofR31 {
         evidence.logE=decimal(ev,"logEUp");
         CertificateGateR27.Verdict verdict=CertificateGateR27.evaluate(evidence);if(!policy.equals(evidence.policyHash)||!verdict.active||evidence.hits<0||evidence.hits>evidence.acts||evidence.maxLosingStreak<0)return null;
         for(Map.Entry<String,Object> gate:verdict.gates.entrySet())if(!"gateVersion".equals(gate.getKey())&&!JsonR27.write(gate.getValue()).equals(JsonR27.write(g.get(gate.getKey()))))return null;
+        return evidence;
+    }
+    static String originalModel(Map<String,Object> model,String binding){
+        return (String)model.getOrDefault("modelHash",binding);
+    }
+    static Asset verifiedAsset(SQLiteDatabase db,String policy,String digest,String modelHash,long revision,long target,long now){
+        if(policy==null||!policy.matches("[0-9a-f]{64}")||digest==null||!digest.matches("[0-9a-f]{64}")||
+                revision<0||target<=0||now<=0)return null;
+        Map<String,Object> g;long issued;
+        try(Cursor c=db.rawQuery("SELECT gates_json,evidence_digest,issued_at FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>? AND length(CAST(gates_json AS BLOB))<=65536",new String[]{policy,CertificateGateR27.GATE_VERSION,String.valueOf(now),String.valueOf(now)})){
+            if(!c.moveToFirst()||!digest.equals(c.getString(1)))return null;g=map(JsonR27.parse(c.getString(0)));issued=c.getLong(2);
+        }
+        CertificateGateR27.Evidence evidence=originalGates(g,digest,policy,revision,issued);
+        if(evidence==null)return null;
         Map<String,Object> model=map(g.get("modelStateBindingR31")),cal=map(g.get("calibrationBindingR31"));
         if(!policy.equals(model.get("policyHash"))||modelHash!=null&&!modelHash.equals(model.get("bindingSha256"))||!MainlineModelBindingR31.stillCommitted(db,model)||!calibrationStillCommitted(db,cal)||Double.compare(evidence.ece,decimal(cal,"ece"))!=0||number(cal,"updatedAt")>issued||!policy.equals(cal.get("policyHash")))return null;
         String abi=text(g,"semanticAbi");PolicySpecR27 spec;
@@ -166,7 +176,7 @@ public final class MainlineFreezeProofR31 {
         public final String candidate,policy,choiceId,certificate,modelStateHash,modelHash,calibrationHash,semanticAbi,target,freezeHash,recipe,proofHash;
         public final long targetOrdinal,deadlineAt,frozenAt,sourceRevision,sourceSchema,selectionFence;public final int position,n1,n2,n3;public final double selectedHitP;private final double[] probabilities;
         Authority(Certificate c,Map<String,Object> p,String json,String hash,double[] probabilities){
-            policy=c.choice.policyHash;candidate=PREFIX+policy;choiceId=c.choice.choiceId;certificate=c.choice.certificateDigest;modelStateHash=c.choice.modelStateHash;modelHash=String.valueOf(c.model.getOrDefault("modelHash",modelStateHash));calibrationHash=text(c.calibration,"calibrationSha256");semanticAbi=c.semanticAbi;target=text(p,"targetIssue");targetOrdinal=number(p,"targetOrdinal");deadlineAt=number(p,"deadlineAt");frozenAt=number(p,"frozenAt");sourceRevision=c.choice.sourceRevision;sourceSchema=number(p,"sourceSchema");selectionFence=c.choice.selectionFence;position=Math.toIntExact(number(p,"position"));n1=Math.toIntExact(number(p,"n1"));n2=Math.toIntExact(number(p,"n2"));n3=Math.toIntExact(number(p,"n3"));selectedHitP=decimal(p,"selectedHitP");freezeHash=text(p,"freezeHash");recipe=json;proofHash=hash;this.probabilities=probabilities.clone();
+            policy=c.choice.policyHash;candidate=PREFIX+policy;choiceId=c.choice.choiceId;certificate=c.choice.certificateDigest;modelStateHash=c.choice.modelStateHash;modelHash=originalModel(c.model,modelStateHash);calibrationHash=text(c.calibration,"calibrationSha256");semanticAbi=c.semanticAbi;target=text(p,"targetIssue");targetOrdinal=number(p,"targetOrdinal");deadlineAt=number(p,"deadlineAt");frozenAt=number(p,"frozenAt");sourceRevision=c.choice.sourceRevision;sourceSchema=number(p,"sourceSchema");selectionFence=c.choice.selectionFence;position=Math.toIntExact(number(p,"position"));n1=Math.toIntExact(number(p,"n1"));n2=Math.toIntExact(number(p,"n2"));n3=Math.toIntExact(number(p,"n3"));selectedHitP=decimal(p,"selectedHitP");freezeHash=text(p,"freezeHash");recipe=json;proofHash=hash;this.probabilities=probabilities.clone();
         }
         public double[] probabilities(){return probabilities.clone();}
     }

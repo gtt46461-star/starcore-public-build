@@ -78,6 +78,7 @@ final class ExactOriginR24 {
                 facts.put("prediction",one(db,"SELECT d.*,s.source_version_hash FROM su1_prediction d"+
                         " JOIN su1_snapshot s ON s.snapshot_hash=d.snapshot_hash JOIN su1_preflight_r24 a"+
                         " ON a.prediction_id=d.prediction_id AND a.target_issue=d.target_issue WHERE a.target_issue=?",p.target));
+                StrategyOriginR24.freeze(db,facts);
                 break;
             case SU2:
                 facts.put("choice",one(db,"SELECT * FROM su2_mainline_choice WHERE from_sequence<=? ORDER BY from_sequence DESC LIMIT 1",Long.toString(seq)));
@@ -127,7 +128,7 @@ final class ExactOriginR24 {
         m.put("artifact",V51ArtifactBundleManifest.BUNDLE_HASH);m.put("compiled",result.contract.checksum);
         m.put("decision",result.authorized.decisionId);m.put("contract",result.selected.contractHash);
         var x=result.selected.action;
-        m.put("position",x.position);m.put("n1",x.n1);m.put("n2",x.n2);m.put("n3",x.n3);
+        m.put("raw",Double.toHexString(x.rawActionP));m.put("position",x.position);m.put("n1",x.n1);m.put("n2",x.n2);m.put("n3",x.n3);
         m.put("facts",facts(db,p));
         return new Prepared(version,p.target,p.hash,HashingSU1.text(raw),consent(db,p.target),m);
     }

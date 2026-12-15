@@ -17,7 +17,7 @@ public final class CertificateSU1 {
         Authority(Cursor c){strategy=c.getString(0);program=c.getString(1);artifact=c.getString(2);selector=c.getString(3);calibration=c.getString(4);certificate=c.getString(5);evidence=c.getString(6);source=c.getString(7);family=c.getString(8);quality=c.getString(9);issued=c.getLong(10);expires=c.getLong(11);}
         public String candidate(){return PREFIX+strategy;}
     }
-    private static boolean metrics(String json){
+    static boolean metrics(String json){
         Map<String,Object> m=StrictCanonicalJson.readObject(json);Object b=m.get("brier"),e=m.get("ece"),base=m.get("baselineBrier");if(!(b instanceof String)||!(e instanceof String)||!(base instanceof String)||"UNKNOWN".equals(b)||"UNKNOWN".equals(e)||"UNKNOWN".equals(base))return false;
         double bv=Double.valueOf((String)b),ev=Double.valueOf((String)e),nv=Double.valueOf((String)base);if(!Double.isFinite(bv)||!Double.isFinite(ev)||bv>.24||bv>=nv||ev>.04||((Number)m.get("probabilityN")).intValue()<240||((Number)m.get("maxLossStreak")).intValue()>30)return false;
         List<?> blocks=(List<?>)m.get("blocks");if(blocks.size()!=4)return false;for(Object block:blocks){List<?> a=(List<?>)block;int n=((Number)a.get(0)).intValue(),k=((Number)a.get(1)).intValue();if(n<30||k/(double)n<=.30)return false;}return true;

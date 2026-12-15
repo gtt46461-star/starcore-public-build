@@ -20,12 +20,13 @@ public final class FrozenConsumerRecipeR932 {
         final double weight;final int historyRows;final long elapsedMs;
         final HistoricalStrategyInventionR908.Profile profile;
         final List<Models.Draw> frozenHistory;
-        Recipe(JSONObject root)throws Exception {
+        Recipe(JSONObject root)throws Exception {this(root,SourceManifestR815.SOURCE_TREE_SHA256);}
+        private Recipe(JSONObject root,String originalSource)throws Exception {
             RecipeBudgetScopeCP12.beginRecipe();
             if(root.getString("spec").getBytes(java.nio.charset.StandardCharsets.UTF_8).length>32768||root.getString("state").getBytes(java.nio.charset.StandardCharsets.UTF_8).length>262144)throw new IllegalArgumentException("RECIPE_MODEL_BOUND");
             revision=root.getString("revision");
             boolean legacy=LEGACY_REVISION.equals(revision);
-            if((!REVISION.equals(revision)&&!PRIOR_REVISION.equals(revision)&&!legacy)||!SourceManifestR815.SOURCE_TREE_SHA256.equals(root.getString("source_sha256")))throw new IllegalArgumentException("FROZEN_CONSUMER_REVISION");
+            if((!REVISION.equals(revision)&&!PRIOR_REVISION.equals(revision)&&!legacy)||!originalSource.equals(root.getString("source_sha256")))throw new IllegalArgumentException("FROZEN_CONSUMER_REVISION");
             lane=root.getString("lane");id=root.getString("id");
             evaluationRule=root.optString("evaluation_rule","");evaluationEpoch=root.optString("evaluation_epoch","");
             if(ResearchEvaluationRunR967.versioned(id)&&(!ResearchEvaluationRunR967.eligibleEvaluation(id,root.getString("target"))||!TrainingContinuationR973.compatible(evaluationRule)||!evaluationEpoch.matches("[0-9a-f]{64}")))throw new IllegalArgumentException("R969_FROZEN_RECIPE_SEMANTIC_BINDING");
@@ -63,6 +64,27 @@ public final class FrozenConsumerRecipeR932 {
             encoded=root.toString();if(encoded.length()>1048576)throw new IllegalArgumentException("RECIPE_ENCODED_BOUND");
         }
     }
+    /** No export as a live recipe. Only the read-only archived audit can
+     * compare the complete recorded score vector across a build change. */
+    static void verifyOriginalRankR24(FrozenTradeR24 t,double raw)throws Exception{
+        String source=FrozenTradeR24.text(t.facts,"sourceTree");
+        if(!source.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("R958_ORIGINAL_SOURCE");
+        try(RecipeBudgetScopeCP12 scope=RecipeBudgetScopeCP12.open()){
+            Recipe r=new Recipe(new JSONObject(t.recipe),source);
+            var ast=com.ethk3.novaonepro.r952.CandidateAstR952.parse(r.spec);
+            var model=com.ethk3.novaonepro.r952.CandidateCompilerR952.Model.parse(r.state);
+            double[] scores=FrozenCandidateAdapterR958.scoreRecipeCP8(r,ast,model).scores;
+            int best=0;
+            for(int i=0;i<scores.length;i++){
+                if(!Double.isFinite(scores[i]))throw new IllegalArgumentException("R958_NONFINITE_RANK");
+                if(Double.compare(scores[i],scores[best])>0)best=i;
+            }
+            if(scores.length!=1200||K3ActionSpaceEngine.globalOrdinal(t.position,t.n1,t.n2,t.n3)!=best||
+                    Double.compare(V51Math.clamp(scores[best],0,1),raw)!=0)
+                throw new IllegalArgumentException("R958_ORIGINAL_RANK");
+        }
+    }
+
     static Recipe freeze(String lane,String id,String spec,String state,String structure,String evidence,String certificate,double weight,
             String base,String target,HistoricalStrategyInventionR908.Profile profile,V51RuntimeResult runtime)throws Exception {
         RecipeBudgetScopeCP12.requireActive();

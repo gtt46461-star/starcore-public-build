@@ -124,12 +124,23 @@ final class Su1OriginalR24 {
             "WHERE z.opportunity_id=p.opportunity_id) AND NOT EXISTS(SELECT 1 FROM su1_settlement z "+
             "WHERE z.prediction_id=p.prediction_id)";
 
-    private String rowSeal(Cursor c){
+    static String[] originalValues(String prediction,Cursor c){
         String[] values=new String[c.getColumnCount()+2];
         values[0]="SU1_PREDICTION_FULL_R24";values[1]=prediction;
         for(int i=0;i<c.getColumnCount();i++)
             values[i+2]=c.isNull(i)?"N":"V"+(i==10||i==11||i==48?Double.toHexString(c.getDouble(i)):c.getString(i));
-        return HashingSU1.fields(values);
+        return values;
+    }
+    private String rowSeal(Cursor c){
+        return HashingSU1.fields(originalValues(prediction,c));
+    }
+    static java.util.List<String> atIssue(SQLiteDatabase db,String prediction){
+        try(Cursor c=db.rawQuery(ROW,new String[]{prediction})){
+            require(c.moveToFirst(),"ORIGINAL_ROW");
+            String[] values=originalValues(prediction,c);
+            require(!c.moveToNext(),"AMBIGUOUS_ORIGINAL_ROW");
+            return java.util.Arrays.asList(values);
+        }
     }
 
     String readSeal(SQLiteDatabase db,long now){

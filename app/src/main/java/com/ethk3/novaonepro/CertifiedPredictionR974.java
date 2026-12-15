@@ -181,7 +181,7 @@ public final class CertifiedPredictionR974 {
         if(n!=CandidateCalibrationR932.OBSERVATIONS)throw new IllegalStateException("F05_CAL_EXACT_SCOPE_DENOMINATOR:"+n);
         return V51ChecksumEngine.sha256(digest.toString());
     }
-    private static String calibrationScopeBinding(String candidate,String structure,String bundle,String selector,String model,String cal,String scope,String study){
+    static String calibrationScopeBinding(String candidate,String structure,String bundle,String selector,String model,String cal,String scope,String study){
         return "F05_CAL_SCOPE_BINDING|"+candidate+'|'+structure+'|'+bundle+'|'+selector+'|'+model+'|'+cal+'|'+scope+'|'+study;
     }
     /** Heavy 241-row validation is only called during off-writer certificate preparation. */

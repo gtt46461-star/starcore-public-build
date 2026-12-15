@@ -5367,10 +5367,17 @@ public final class DbStore {
 
     public long saveTradeFromDecision(Models.Decision d) {
         if (d==null || d.targetIssue==null) return -1L;
-        Models.Trade existing=getTradeByTargetIssue(d.targetIssue);
-        if(existing==null || existing.position!=d.position || existing.n1!=d.n1
-                || existing.n2!=d.n2 || existing.n3!=d.n3) return -1L;
-        return existing.id; // Read-only compatibility. Missing REAL is never backfilled.
+        // Read-only compatibility. Neither a partial match nor an old alias
+        // is a reason to manufacture or attach a REAL obligation.
+        TradeHistoryR24.Verdict original=TradeHistoryR24.read(readable(),d.targetIssue);
+        if(!original.exact())return -1L;
+        var t=original.origin;
+        return t.base.equals(d.baseIssue)&&t.position==d.position&&t.n1==d.n1&&t.n2==d.n2&&t.n3==d.n3&&t.mask==d.k3Mask
+                &&t.authorization.equals(d.authorizationId)&&t.fields.get("decision").equals(d.contractDecisionId)
+                &&t.fields.get("compiled").equals(d.candidateHash)&&t.fields.get("contract").equals(d.preDrawReasonFingerprint)
+                &&d.authorizationValid==1&&"BET".equals(d.authorizedMode)&&"BET".equals(d.action)
+                &&"REAL_TRADE".equals(d.statScope)&&Double.compare(d.authorizationProbability,t.probability)==0
+                &&Double.compare(d.finalP,t.probability)==0?t.trade:-1L;
     }
 
     /**
@@ -5398,25 +5405,11 @@ public final class DbStore {
                         new String[] {target}) != 0L)
             throw new IllegalStateException("R915_REAL_TARGET_ALREADY_DRAWN");
 
-        Cursor existing = null;
-        try {
-            existing = db.rawQuery(
-                    "SELECT _id,position,n1,n2,n3,authorization_id FROM "
-                            + DbHelper.TABLE_TRADES
-                            + " WHERE target_issue=? AND (action='BET' OR stat_scope='REAL_TRADE')"
-                            + " ORDER BY _id ASC LIMIT 1",
-                    new String[] {target});
-            if (existing.moveToFirst()) {
-                boolean exact = existing.getInt(1) == action.position
-                        && existing.getInt(2) == action.n1
-                        && existing.getInt(3) == action.n2
-                        && existing.getInt(4) == action.n3
-                        && result.authorized.authorizationHash.equals(existing.getString(5));
-                if (!exact) throw new IllegalStateException("R915_REAL_FIRST_WRITE_CONFLICT");
-                return existing.getLong(0);
-            }
-        } finally {
-            if (existing != null) existing.close();
+        if(TradeHistoryR24.any(db,target)){
+            TradeHistoryR24.Verdict previous=TradeHistoryR24.read(db,target);
+            if(!previous.exact()||!V51OwnerReceiptR24.committed(db,result,previous.origin.record))
+                throw new IllegalStateException("R915_REAL_FIRST_WRITE_CONFLICT:"+previous.reason);
+            return previous.origin.trade;
         }
         CertifiedPredictionR974.beforeInsert(this,db,result.contract);
         // Exact branch already requires its Proof; only same target is unique. Legacy writers retain their separate policy.
@@ -6014,6 +6007,11 @@ public final class DbStore {
         putFinalVersionFallback(cv, t);
         putV24ContractValues(cv, t);
 
+        // V51AuthorizationCore verifies these exact owner inputs on readback.
+        // The legacy reflected field set omits the fingerprint and v46 aliases.
+        cv.put("pre_draw_reason_fingerprint", t.preDrawReasonFingerprint);
+        cv.put("v46_final_contract_hash", t.v46ContractHash);
+        cv.put("v46_lane", t.laneCandidate);
         // R924 typed provenance survives the legacy reflection field bridge.
         cv.put("source_type", t.sourceType);
         cv.put("is_realtime_real", t.isRealtimeReal);
@@ -13841,7 +13839,9 @@ public final class DbStore {
         t.v46FinalRank = getInt(c, "v46_final_rank");
         t.v46FormalCandidateCount = getInt(c, "v46_formal_candidate_count");
         t.v46ContractHash = getString(c, "v46_final_contract_hash");
-        t.laneCandidate = getString(c, "v46_lane");
+        t.preDrawReasonFingerprint = getString(c, "pre_draw_reason_fingerprint");
+        String recordedLane = getString(c, "v46_lane");
+        if (recordedLane != null && !recordedLane.isEmpty()) t.laneCandidate = recordedLane;
 
         return t;
     }

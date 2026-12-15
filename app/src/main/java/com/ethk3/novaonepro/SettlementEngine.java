@@ -169,7 +169,8 @@ public final class SettlementEngine {
                                             long now = System.currentTimeMillis();
                                             if (oos.success && now < oos.labelSettledAt)
                                                 throw new IllegalStateException("R335_TERMINAL_CLOCK_RETRY");
-                                            String terminalStatus =
+                                            boolean isolated=real.status.startsWith("QUARANTINED_");
+                                            String terminalStatus = isolated ? SettlementTaskStoreR36.FAILED_TERMINAL :
                                                     oos.success
                                                             ? SettlementTaskStoreR36.COMPLETED
                                                             : ("FROZEN_OBSERVATION_MISSING"
@@ -201,13 +202,13 @@ public final class SettlementEngine {
                                                     claim,
                                                     terminalStatus,
                                                     settlementHash,
-                                                    oos.status,
-                                                    oos.success ? "" : oos.summary(),
+                                                    isolated ? real.status : oos.status,
+                                                    isolated ? real.status : oos.success ? "" : oos.summary(),
                                                     now);
                                             RuntimeEventHooksR926.settledWithinTransaction(
                                                     db, draw.issue, settlementHash, terminalStatus, claim.drawHash);
                                             SettlementReport report = new SettlementReport();
-                                            report.ok = oos.success ? 1 : 0;
+                                            report.ok = !isolated && oos.success ? 1 : 0;
                                             report.issue = draw.issue;
                                             report.createdAt = now;
                                             report.terminalStatusR334 = terminalStatus;
@@ -345,6 +346,10 @@ public final class SettlementEngine {
             SQLiteDatabase db, OwnerToken token, Models.Draw draw) {
         if (!isOwnerTokenR36(token, draw.issue))
             throw new SecurityException("R36_REAL_SETTLEMENT_OWNER_REQUIRED");
+        var original=TradeHistoryR24.read(db,draw.issue);
+        if(original.state==TradeHistoryR24.State.ABSENT)return RealSettlementR36.none();
+        if(original.state==TradeHistoryR24.State.OTHER)return RealSettlementR36.ignored();
+        if(!original.exact())return RealSettlementR36.quarantined(draw.issue,original.reason);
         Cursor c = null;
         try {
             c =
@@ -366,7 +371,8 @@ public final class SettlementEngine {
                     oldHit = c.getInt(10);
             String oldResult = safe(c.getString(11));
             double oldPnl = c.getDouble(12);
-            if (c.moveToNext()) throw new IllegalStateException("R36_MULTIPLE_REAL_ROWS_FOR_ISSUE");
+            if(id!=original.origin.trade||c.moveToNext())throw new IllegalStateException("R36_MULTIPLE_REAL_ROWS_FOR_ISSUE");
+            if(settled!=0&&settled!=1)return RealSettlementR36.quarantined(draw.issue,"INVALID_SETTLED_FLAG");
             if (!AppConfig.DECISION_BET.equals(action)
                     || !AppConfig.STAT_SCOPE_REAL_TRADE.equals(scope))
                 return RealSettlementR36.ignored();
@@ -378,8 +384,10 @@ public final class SettlementEngine {
             boolean hit = actual == n1 || actual == n2 || actual == n3;
             double pnl = hit ? AppConfig.WIN_PNL_K3 : AppConfig.MISS_PNL_K3;
             if (settled == 1) {
-                if (oldActual != actual || oldHit != (hit ? 1 : 0))
-                    throw new IllegalStateException("R36_REAL_SETTLEMENT_CONFLICT");
+                if (oldActual != actual || oldHit != (hit ? 1 : 0)
+                        ||!(hit?AppConfig.RESULT_WIN:AppConfig.RESULT_MISS).equals(oldResult)
+                        ||Double.compare(oldPnl,pnl)!=0)
+                    return RealSettlementR36.quarantined(draw.issue,"R36_REAL_SETTLEMENT_CONFLICT");
                 return new RealSettlementR36(
                         true,
                         true,
@@ -495,6 +503,10 @@ public final class SettlementEngine {
             return new RealSettlementR36(false, false, false, false, 0, 0.0d, "NO_REAL_TRADE", "");
         }
 
+        static RealSettlementR36 quarantined(String target,String reason){
+            return new RealSettlementR36(true,false,true,false,0,0d,"QUARANTINED_"+reason,
+                    V51ChecksumEngine.sha256("R24_REAL_QUARANTINE|"+target+"|"+reason));
+        }
         static RealSettlementR36 ignored() {
             return new RealSettlementR36(
                     true, false, true, false, 0, 0.0d, "NON_REAL_ROW_IGNORED", "");

@@ -156,7 +156,7 @@ public final class R343TypedRuleDonorAndroidTest {
                 assertEquals(1L,count(store,"SELECT count(*) FROM r27_replay_dataset"));
                 EvolutionPublicationStoreR31.CursorState prior=
                         EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
-                assertTrue(prior.exists&&prior.step>=3&&prior.step<=9);
+                checks.require(prior.exists&&prior.step>=3&&prior.step<=9,"A previously durable, unfinished generation is present");
                 assertEquals(0L,count(store,"SELECT count(*) FROM r27_generation WHERE loop=?",RuntimeR27.LOOP));
                 requireOriginalRows(ResearchInputPinR30R1.load(db,prior.dataset));
                 int pages;
@@ -169,14 +169,14 @@ public final class R343TypedRuleDonorAndroidTest {
                 }
                 EvolutionPublicationStoreR31.CursorState after=
                         EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
-                assertTrue(after.exists);
-                assertEquals(prior.dataset,after.dataset);
+                checks.require(after.exists,"Durable cursor is present after publication");
+                checks.equal(prior.dataset,after.dataset,"The original dataset was not replaced");
                 assertEquals(1L,count(store,"SELECT count(*) FROM r27_generation WHERE loop=? AND dataset_hash=?",
                         RuntimeR27.LOOP,prior.dataset));
                 long policies=count(store,"SELECT count(*) FROM r27_policy WHERE dataset_hash=?",prior.dataset);
                 long replays=count(store,"SELECT count(*) FROM r27_replay_score WHERE dataset_hash=?",prior.dataset);
                 long lineage=count(store,"SELECT count(*) FROM r27_lineage WHERE origin=?",RuntimeR27.LOOP);
-                assertTrue(policies>0&&replays>0&&lineage>0);
+                checks.require(policies>0&&replays>0&&lineage>0,"Policy, score and lineage originals are all present");
                 assertEquals(0L,count(store,"SELECT count(*) FROM "+com.ethk3.novaonepro.DbHelper.TABLE_REAL_TRADE_LEDGER));
                 checks.record("generationResume",java.util.Map.of("dataset",prior.dataset,"priorStep",prior.step,
                         "nextStep",after.step,"policies",policies,"replays",replays,"lineage",lineage,
@@ -184,6 +184,41 @@ public final class R343TypedRuleDonorAndroidTest {
                 checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
                         com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(db),
                         "Fenced continuation of previously published generation prefix");
+            }finally{store.close();}
+        });
+    }
+
+    /** Independent process readback. Does not create a dataset, resume a task,
+     * drain pending items, insert assertions, or infer how many turns ran. */
+    @Test public void publishedGenerationReadOnlyAfterRestartR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                SQLiteDatabase db=store.readable();
+                var before=EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
+                checks.require(before.exists&&!before.dataset.isEmpty(),"Original dataset and cursor survived");
+                var pin=ResearchInputPinR30R1.load(db,before.dataset);
+                requireOriginalRows(pin);
+                checks.equal(0L,count(store,"SELECT count(*) FROM draws"),"No hot draw reacquisition");
+                checks.equal(1L,count(store,"SELECT count(*) FROM r27_replay_dataset"),"One original replay pin");
+                checks.equal(1L,count(store,"SELECT count(*) FROM r27_generation WHERE loop=? AND dataset_hash=?",
+                        RuntimeR27.LOOP,before.dataset),"Exactly one original generation");
+                long policies=count(store,"SELECT count(*) FROM r27_policy WHERE dataset_hash=?",before.dataset);
+                long replays=count(store,"SELECT count(*) FROM r27_replay_score WHERE dataset_hash=?",before.dataset);
+                long lineage=count(store,"SELECT count(*) FROM r27_lineage WHERE origin=?",RuntimeR27.LOOP);
+                long matched=count(store,"SELECT count(DISTINCT p.policy_hash) FROM r27_policy p JOIN r27_replay_score s"+
+                        " ON p.policy_hash=s.policy_hash AND p.dataset_hash=s.dataset_hash WHERE p.dataset_hash=?",before.dataset);
+                long families=count(store,"SELECT count(DISTINCT idea_family) FROM r27_policy WHERE dataset_hash=?",before.dataset);
+                checks.require(policies>0&&replays>0&&lineage>0&&matched>0&&families>0,"Joined research ledger readback");
+                checks.equal(0L,count(store,"SELECT count(*) FROM "+com.ethk3.novaonepro.DbHelper.TABLE_REAL_TRADE_LEDGER),
+                        "No formal trading evidence in the engineering scope");
+                checks.equal(before.hash(),EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP).hash(),
+                        "Readback did not advance or replace the generation");
+                checks.record("reopenedGeneration",java.util.Map.of("dataset",before.dataset,"step",before.step,
+                        "policies",policies,"replays",replays,"lineage",lineage,"joinedPolicies",matched,
+                        "families",families,"cursor",before.hash(),"pinRows",pin.data.size()));
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(db),
+                        "Independent readback only of the retained generation in the original synthetic scope");
             }finally{store.close();}
         });
     }

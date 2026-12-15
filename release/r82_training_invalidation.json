@@ -294,11 +294,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad7ca4604712e28f32b271543f045166effd1b7e201ee2f831b59b628d4e0136",
+      "after_sha256": "e3d40e1f97d90382b762de2a3b1abfb0f3dd47e2f3c3a8d838e3563247f16c81",
       "before_role": "NUMERIC",
       "before_sha256": "54dbebebe3b3ac1fdde8fc911863d730cfa6b4f96df82f0d8ba76d4ce72edf34",
       "path": "app/src/main/java/com/ethk3/novaonepro/CandidateCalibrationR932.java",
-      "rationale": "REV24 W09 Bind calibration to original full-action executions and labels while scheduling confirmed programs past missing model dependencies",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -321,11 +321,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "830cee4b90205c9e813d2d6ea551438a523c04b520690e3b8aa0432312b6d950",
+      "after_sha256": "1af6f9d037b747ae4a8c214381e18530ca64560d34bb921deded4973fba2818f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertificateOriginR24.java",
-      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -339,11 +339,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d9f243ed5b07aa7aba1edd08827903a1486e2c4ac4b4f0afee491baed56a28b2",
+      "after_sha256": "7253ca6c15ae6889df71f2f82e1bdd44c23b66a42cdccc1cfef6be9182d486a0",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -500,6 +500,15 @@
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
     },
     {
+      "after_role": "NUMERIC",
+      "after_sha256": "0fd94cb499dc7f4d97dc72887e40b3e98fdff9ee88ea62f4b30d5d36abc248eb",
+      "before_role": "NUMERIC",
+      "before_sha256": "1f67788d402240e953acf2db7c12c2a5f32453be1d5f76f3df2e98533941347d",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ControlledRealContractAuditR922.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "PRESENTATION",
       "after_sha256": "12fe5086aad1db934885f422de955469e63020254d9908b02a533a76c36f393d",
       "before_role": "",
@@ -582,11 +591,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a0bbc47e8ce757205f643180e50526288d4fb37e2bc466ed5505af670c9b4d60",
+      "after_sha256": "70823969db26394760d788913cd74c31f518fb5387f10c65a87caee15d6be9b8",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -600,11 +609,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7afd51524c798039763e5816c22b21d36aebcbced975ff738b39fc180ba87e0f",
+      "after_sha256": "6becc35060384bfade3ebcb8e1f9e724c3d00f898dd948773ec48983e01f9c1b",
       "before_role": "NUMERIC",
       "before_sha256": "6b23e180c28a5bcc2a55ce9a8ed5623ad2ce42a669d43da7b20ac79c3b6ba0d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -753,11 +762,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "94259849510f535b58c8f4ccfec8c4928be49aa9f454c355dcf10ed02320f41e",
+      "after_sha256": "9ef593aa85b412fce58047dd310b05e677490db4d8dddc75c7208871a096fb09",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExactOriginR24.java",
-      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -897,12 +906,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5273f3c111c854cee399cfa9ce646e0e7664326eda26c5e5670bf5f4bfecae80",
+      "after_sha256": "c54d48b18a13e3e2467146834aae782b443ab8a32a072f6254d62520c1aa8a96",
       "before_role": "NUMERIC",
       "before_sha256": "f2d1d58bde726143f6444e62c880d4a4ce9262806891e696610623cea09aabfd",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenConsumerRecipeR932.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -930,6 +939,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenInputStabilityR82.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d1466c8813d6a73b1acf1b3b767921eaedd5e8575cdf8792c4fba38288df666a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenTradeR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1289,6 +1307,15 @@
       "before_sha256": "623e77e276f89b4faa552977e24171dac812c24caf2808c65913292d931eda22",
       "path": "app/src/main/java/com/ethk3/novaonepro/Models.java",
       "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d5429dc8b2c8aa282b331f8ce585c2f93c2ad8b4c91f07c5dddb2c7cfe8c989d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModernOriginR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -2427,12 +2454,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b438d6640611a1d413b8b7a1b6faaac2321c1887ef9bee313350ae817ecd7c9",
+      "after_sha256": "5a949f511b04e5aeccdc65971a837bb2c3055eb17df304e9ccc7cda1a71ef9c0",
       "before_role": "NUMERIC",
       "before_sha256": "f571e7503c40ecfe38dcdfefe4f97725c46f4394b188d640462a35bd6881015d",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
-      "rationale": "B02/C01: roll back the sole settlement transaction if the terminal clock precedes the immutable label; existing coordinator retries.",
-      "reviewer": "R33.5 second source review 2026-11-20"
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2688,6 +2715,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3ef2bb30d3c7072166f977dd07048410b13b2c8e8459a7bb75843825100bbeb1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TradeHistoryR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "63706b4f929ad41fc0599915260448eec73eb883d2f3d0df69bc7cbe48d80598",
       "before_role": "",
       "before_sha256": "",
@@ -2748,6 +2784,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedSoftwareStatusR923.java",
       "rationale": "Render the R923 overview to its final report output, avoiding intermediate copies, and reuse immutable R924 dashboard sections in both checks. Preserve check contents, source queries and saved ZIP verification.",
       "reviewer": "STARCORE B12 RSEC-010 report correction"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4f4c8619f3b38f6f83eb5d37ca873d49589f0cbbed6f7a82bb922c3a58e1fe65",
+      "before_role": "NUMERIC",
+      "before_sha256": "76128c4f27fd536c925d551231644795d060f17598f94ea7638760b2bf41786f",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51AuthorizationCore.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2832,11 +2877,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee8b4930fccce600a4dcd99cb8f36f0b6f7af20aac201a892ab815040fa0edd4",
+      "after_sha256": "72dc1508932a91a8c9ac912696b6c826ee2464cdc9a79c859e2de7608d6be300",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java",
-      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -2868,11 +2913,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7572c848cff695bd26aa2c8db44733390abb022dbdc23696f4b505bb2a610eb",
+      "after_sha256": "aada49587cd709b96ac859a82e267c4f432281bd18d7582cc5e12ac95ebceb72",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -4533,11 +4578,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9cf6c8d83894509dbd571d7a2ddbb1b6166b3a76cd184a46f47e5a8a37abd342",
+      "after_sha256": "d749e1cc9b0e6582aced7e429f60ba1688b16c2073ac9a3d125a62f450fd7dbd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateSU1.java",
-      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -6279,11 +6324,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed16b9c95b8d31466fb0481d6c6e1d0841f4342011212341fb02050897562793",
+      "after_sha256": "23c098781df3a7debde9f1293ba002af136f7159f0b17554f700e22565023817",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LeagueOriginR24.java",
-      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -6486,11 +6531,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ffd9dcf4fd3f7814ba14588f3a47bd2414ce86b998d7b40646f61e7353657756",
+      "after_sha256": "048a42f38f2a9ddb0f12cd6becc3495d5cf776b8d9b46e1859b55ae9b7893722",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -6585,11 +6630,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1eaa0814dded52414fd903a6da3677290ebef2dcce20e1bcc492d875dff169ae",
+      "after_sha256": "033b951137d422f55e89e45db187e3eab85c737531c0fcfe3dea2419294624d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -7743,6 +7788,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegimeHypothesisR31.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2dda095e3792d0564603901ff503623b9ccd8ed1215dff34de853ac5ed4f8635",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegisteredOriginR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8907,6 +8961,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "1e83aedaa42d1d5f404882723fbac95bed57b9765598c9bab98f10c7e27cf056",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyOriginR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f026bf15c23e3cd98f67bbf8dcaa1642bfb832816c611214fccd1375b8419b33",
       "before_role": "",
       "before_sha256": "",
@@ -9033,11 +9096,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b1d622a6b9ad2cfeb87338615f38ed336769d5f84be1da6658bcc6ef08d6be2b",
+      "after_sha256": "7ad37a89ed068ddfedadaa3bd553619e513382fd83155cb9d9f5009a713983e5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1OriginalR24.java",
-      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -9671,7 +9734,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "65234a8b68022a8a7439df978ded0b79f7bb31bacb7cd761ecbb5352b81d0f5f",
+  "current_controlled_roles_sha256": "0912d9d24e4c0b7cde9776c3f61bb8b876d20a3819a8f9cb3ced5eb11bed2486",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14827,11 +14890,41 @@
       "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenTradeR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ModernOriginR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TradeHistoryR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegisteredOriginR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyOriginR24.java",
+      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "995e0cd96a2aaa618d362b7d0b7c512603bf28811b795bdd08414dd5e48350d5",
+  "reviewed_input_provenance_sha256": "85eaef150bc1fecc4a3a722dd8d48eef72d81d998b81c41fcedfb6faeb053976",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

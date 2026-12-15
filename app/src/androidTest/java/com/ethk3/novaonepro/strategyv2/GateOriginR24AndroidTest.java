@@ -34,4 +34,13 @@ public final class GateOriginR24AndroidTest {
             assertEquals(2,number(db,n));assertEquals(2,number(db,"SELECT count(DISTINCT version_id) FROM "+CertificateOriginR24.TABLE));
         }
     }
+
+    @Test public void learnedWeightsAndStateBindingAreDifferentIdentities(){
+        var model=new java.util.TreeMap<String,Object>();
+        String weights=StatsR27.sha256("precommitted-model");
+        assertEquals(MODEL,MainlineFreezeProofR31.originalModel(model,MODEL));
+        model.put("modelHash",weights);model.put("bindingSha256",MODEL);
+        assertEquals(weights,MainlineFreezeProofR31.originalModel(model,MODEL));
+        assertNotEquals(weights,MODEL);
+    }
 }

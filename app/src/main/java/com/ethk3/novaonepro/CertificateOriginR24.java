@@ -69,7 +69,8 @@ public final class CertificateOriginR24 {
         body.put("quality",CampaignStateSU1.localBlob(db,string(cert,"quality_hash")));
         body.put("calibration",CampaignStateSU1.localBlob(db,string(cert,"calibration_hash")));
         for(String key:new String[]{"evidence_hash","baseline_evidence_hash"})
-            body.put(key,one(db,"SELECT * FROM su1_evidence_look WHERE evidence_hash=?",string(cert,key)));
+            body.put(key,one(db,"SELECT e.*,c.family_alpha,c.global_claim_ordinal AS claim_index FROM su1_evidence_look e"+
+                    " JOIN su1_eval_cohort c ON c.cohort_id=e.cohort_id WHERE e.evidence_hash=?",string(cert,key)));
         body.put("controls",rows(db,2,"SELECT m.model_kind,min(e.evidence_hash) AS evidence_hash FROM su1_eval_cohort c"+
                 " JOIN su1_evidence_look e ON e.cohort_id=c.cohort_id JOIN su1_strategy_version v ON v.strategy_id=c.strategy_id"+
                 " JOIN su1_model_artifact m ON m.artifact_hash=v.artifact_hash JOIN su1_eval_cohort x ON x.cohort_id=(SELECT cohort_id FROM su1_evidence_look WHERE evidence_hash=?)"+
@@ -88,6 +89,9 @@ public final class CertificateOriginR24 {
         Map<String,Object> body=new TreeMap<>();body.put("record",cert);
         body.put("gates",rows(db,64,"SELECT * FROM "+ResearchPlatformStoreR929.TABLE_CERT_GATE+
                 " WHERE certificate_hash=? ORDER BY gate_id",id));
+        body.put("lifetime",rows(db,1,"SELECT lifetime_id,identity_json,identity_hash,policy_hash,registration_json,candidate_key"+
+                " FROM "+ResearchGatePlanR967.CP4_LIFETIME+" WHERE lifetime_id=(SELECT source_hash FROM "+
+                ResearchPlatformStoreR929.TABLE_CERT_GATE+" WHERE certificate_hash=? AND gate_id='CP4_LIFETIME')",id));
         body.put("frozen",one(db,"SELECT candidate_id,learner_id,ast,model_payload,structural_hash,model_hash,trained_until_issue,created_issue,"+
                 "run_hash,rule_hash,integrity_epoch,update_endpoint,created_at,source_artifact FROM "+ResearchEvaluationRunR967.ALL+" WHERE candidate_id=?",candidate));
         body.put("calibration",one(db,"SELECT * FROM "+CandidateCalibrationR932.MODEL+" WHERE model_hash=?",string(cert,"calibration_hash")));

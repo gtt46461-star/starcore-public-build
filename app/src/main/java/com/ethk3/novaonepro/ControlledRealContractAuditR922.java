@@ -23,12 +23,13 @@ public final class ControlledRealContractAuditR922 {
     private ControlledRealContractAuditR922() {}
 
     public static Report capture(DbStore store) {
-        if (store == null) return Report.readError("STORE_NULL");
-        Cursor cursor = null;
-        try {
-            SQLiteDatabase db = store.readable();
-            cursor = db.rawQuery(
-                    "SELECT target_issue,settled,action,stat_scope,source_type,is_realtime_real,"
+        if(store==null)return Report.readError("STORE_NULL");
+        try{return captureOriginal(new TradeHistoryR24.Source(store.readable()));}
+        catch(ResearchWorkBudgetR927.Yield pause){throw pause;}
+        catch(RuntimeException failure){return Report.readError(failure.getClass().getSimpleName());}
+    }
+
+    private static final String HEADS="SELECT target_issue,settled,action,stat_scope,source_type,is_realtime_real,"
                             + "authorization_valid,authorized_mode,authorization_id,contract_valid,"
                             + "contract_status,lane_candidate,position,n1,n2,n3,k3_mask,raw_p,"
                             + "calibrated_p,final_p,authorization_probability,"
@@ -40,27 +41,17 @@ public final class ControlledRealContractAuditR922 {
                             + " AND a.contract_hash=s.contract_hash AND a.contract_hash=o.contract_hash"
                             + " AND s.decision_action='BET' AND o.decision_action='BET' AND o.pre_draw_frozen=1"
                             + " AND o.position=t.position AND o.n1=t.n1 AND o.n2=t.n2 AND o.n3=t.n3"
-                            + " AND s.position=t.position AND s.n1=t.n1 AND s.n2=t.n2 AND s.n3=t.n3),"
-                            + "EXISTS(SELECT 1 FROM research_exact_probability_f05 q JOIN r974_exact_real_receipt e"
-                            + " ON e.target_issue=q.target_issue AND e.trade_id=q.trade_id JOIN research_certificate_r929 c"
-                            + " ON c.certificate_hash=q.certificate_hash JOIN research_candidate_cal_model_r932 m"
-                            + " ON m.model_hash=q.calibration_hash JOIN research_calibration_quality_cp12 z"
-                            + " ON z.study_hash=m.study_hash AND z.model_hash=m.model_hash WHERE q.game_code='"+V51Repository.GAME_CODE+"'"
-                            + " AND q.target_issue=t.target_issue AND q.trade_id=t._id AND q.authorization_hash=t.authorization_id"
-                            + " AND e.authorization_hash=q.authorization_hash AND e.candidate_id=q.candidate_id AND e.model_hash=q.model_hash"
-                            + " AND e.certificate_hash=q.certificate_hash AND e.proof_hash=q.proof_hash AND e.action_hash=q.action_hash"
-                            + " AND c.candidate_id=q.candidate_id AND c.model_hash=q.model_hash AND c.calibration_hash=q.calibration_hash"
-                            + " AND c.selection_hash=q.selection_hash AND EXISTS(SELECT 1 FROM research_certificate_gate_r932 g WHERE g.certificate_hash=q.certificate_hash AND g.gate_id='EXACT_SELECTION_SCOPE' AND g.source='F05_EXACT_MODEL_SELECTION_POLICY' AND g.source_hash=q.scope_policy_hash AND g.pass=1) AND m.candidate_key='algorithm:'||q.candidate_id"
-                            + " AND m.validation_until<q.target_issue AND m.frozen_at<q.captured_at AND q.captured_at<=q.committed_at"
-                            + " AND z.state='CALIBRATION_QUALIFIED' AND q.selected_hit_p>0 AND q.selected_hit_p<1"
-                            + " AND q.selected_hit_p=t.calibrated_p AND q.selected_hit_p=t.final_p"
-                            + " AND q.selected_hit_p=t.authorization_probability) FROM "
-                            + DbHelper.TABLE_TRADES
-                            + " t WHERE action='BET' OR stat_scope='REAL_TRADE' OR is_realtime_real=1"
-                            + " ORDER BY target_issue ASC,_id ASC",
-                    null);
-            java.util.ArrayList<Row> rows = new java.util.ArrayList<Row>();
-            while (cursor.moveToNext()) {
+                            + " AND s.position=t.position AND s.n1=t.n1 AND s.n2=t.n2 AND s.n3=t.n3)"
+                + " FROM "+DbHelper.TABLE_TRADES+" t WHERE upper(trim(action)) IN ('BET','REAL_BET','TRADE')"+
+                " OR upper(trim(stat_scope)) IN ('REAL_TRADE','REAL') OR is_realtime_real=1"+
+                " OR contract_status='"+FORMAL_EXACT_STATUS+"' ORDER BY target_issue ASC,_id ASC";
+
+    static Report captureOriginal(TradeHistoryR24.Source source){
+        java.util.ArrayList<Row> rows=new java.util.ArrayList<>();
+        int exact=0,exactSettled=0,unknown=0,legacy=0;
+        Map<String,Integer> later=new LinkedHashMap<>();
+        try(Cursor cursor=source.query(HEADS)){
+            while(cursor.moveToNext()){
                 Row row = new Row(
                         safe(cursor.getString(0)), cursor.getInt(1), safe(cursor.getString(2)),
                         safe(cursor.getString(3)), safe(cursor.getString(4)), cursor.getInt(5),
@@ -70,15 +61,33 @@ public final class ControlledRealContractAuditR922 {
                         cursor.getInt(16), cursor.getDouble(17), cursor.getDouble(18),
                         cursor.getDouble(19), cursor.getDouble(20));
                 row.durableEvidenceMatches = cursor.getInt(21) == 1;
-                row.exactCertificateEvidenceMatches = cursor.getInt(22) == 1;
+                var verdict=TradeHistoryR24.read(source,row.targetIssue);
+                if(verdict.exact()){
+                    row.exactCertificateEvidenceMatches=true;
+                    if(verdict.origin.route==RealConsentR24.Route.R958){
+                        try{ModernOriginR24.fullRank(verdict.origin);}
+                        catch(ResearchWorkBudgetR927.Yield pause){throw pause;}
+                        catch(IllegalArgumentException|IllegalStateException bad){
+                            row.originalIssue="R958_ARCHIVED_RANK_NOT_VERIFIED";
+                        }
+                    }
+                    if(!verdict.later.isEmpty())for(String marker:verdict.later.split("[|]"))increment(later,marker);
+                    if(invalidReason(row).isEmpty()){
+                        exact++;
+                        if(row.settled==1)exactSettled++;
+                    }
+                }else if(verdict.state==TradeHistoryR24.State.LEGACY){
+                    legacy++;
+                    if(!EXACT_CONTRACT_STATUS.equals(row.contractStatus))row.originalIssue="LEGACY_NEEDS_REVIEW";
+                }else{
+                    if(verdict.state==TradeHistoryR24.State.UNKNOWN)unknown++;
+                    row.originalIssue=verdict.state.name()+"_"+verdict.reason;
+                }
                 rows.add(row);
             }
-            return evaluate(rows.toArray(new Row[rows.size()]));
-        } catch (Throwable failure) {
-            return Report.readError(failure.getClass().getSimpleName() + ':' + safe(failure.getMessage()));
-        } finally {
-            if (cursor != null) cursor.close();
         }
+        Report result=evaluate(rows.toArray(new Row[0]));
+        return new Report(result,exact,exactSettled,legacy,unknown,later);
     }
 
     /** Pure host-testable contract evaluator. */
@@ -115,6 +124,7 @@ public final class ControlledRealContractAuditR922 {
     }
 
     private static String invalidReason(Row r) {
+        if(!r.originalIssue.isEmpty())return r.originalIssue;
         if (!TargetIssueResolver.isValid(r.targetIssue)) return "TARGET_INVALID";
         if (!"BET".equals(r.action)) return "ACTION_NOT_BET";
         if (!AppConfig.STAT_SCOPE_REAL_TRADE.equals(r.statScope)) return "SCOPE_NOT_REAL_TRADE";
@@ -174,6 +184,7 @@ public final class ControlledRealContractAuditR922 {
         // evaluate(Row[]) is a pure field-contract test. capture() also checks persisted witnesses.
         private boolean durableEvidenceMatches = true;
         private boolean exactCertificateEvidenceMatches = false;
+        private String originalIssue="";
         public final String targetIssue, action, statScope, sourceType, authorizedMode;
         public final String authorizationId, contractStatus, lane;
         public final int settled, isRealtimeReal, authorizationValid, contractValid;
@@ -216,11 +227,22 @@ public final class ControlledRealContractAuditR922 {
         public final boolean passed;
         public final int total, settled, open, invalid, duplicateTargets;
         public final Map<String, Integer> rejectReasons;
+        public final Map<String,Integer> laterChanges;
+        public final int exactSubmitted,exactSettled,historicalOnly,unknownOriginals;
+        private Report(Report r,int exact,int closed,int legacy,int unknown,Map<String,Integer> later){
+            readStatus=r.readStatus;passed=r.passed;total=r.total;settled=r.settled;open=r.open;
+            invalid=r.invalid;duplicateTargets=r.duplicateTargets;rejectReasons=r.rejectReasons;
+            status=r.status;error=r.error;
+            exactSubmitted=exact;exactSettled=closed;historicalOnly=legacy;unknownOriginals=unknown;
+            laterChanges=java.util.Collections.unmodifiableMap(new LinkedHashMap<>(later));
+        }
 
         Report(String readStatus, boolean passed, int total, int settled, int open,
                 int invalid, int duplicateTargets, Map<String, Integer> reasons,
                 String status, String error) {
             this.readStatus = safe(readStatus);
+            exactSubmitted=exactSettled=historicalOnly=unknownOriginals=0;
+            laterChanges=java.util.Collections.emptyMap();
             this.passed = passed;
             this.total = Math.max(0, total);
             this.settled = Math.max(0, settled);
@@ -244,6 +266,8 @@ public final class ControlledRealContractAuditR922 {
                     + "|settled=" + settled + "|open=" + open + "|invalid=" + invalid
                     + "|duplicate=" + duplicateTargets + "|reasons=" + rejectReasons
                     + (error.length() == 0 ? "" : "|error=" + error)
+                    + "|exactSubmitted="+exactSubmitted+"|exactClosed="+exactSettled+"|exactOpen="+(exactSubmitted-exactSettled)
+                    + "|historicalOnly="+historicalOnly+"|unknownOriginals="+unknownOriginals+"|laterChanges="+laterChanges
                     + "|rawScoreIsCalibratedProbability=FALSE";
         }
 
@@ -253,62 +277,14 @@ public final class ControlledRealContractAuditR922 {
         }
     }
 
-public static Report captureSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, com.ethk3.novaonepro.ReportReadContextCP4 store) {
-        if (store == null) return Report.readError("STORE_NULL");
-        Cursor cursor = null;
-        try {
-            SQLiteDatabase db = store.readable();
-            cursor = report.select(
-                    "SELECT target_issue,settled,action,stat_scope,source_type,is_realtime_real,"
-                            + "authorization_valid,authorized_mode,authorization_id,contract_valid,"
-                            + "contract_status,lane_candidate,position,n1,n2,n3,k3_mask,raw_p,"
-                            + "calibrated_p,final_p,authorization_probability,"
-                            + "EXISTS(SELECT 1 FROM " + V51Repository.AUTH + " a JOIN "
-                            + V51Repository.SELECTED + " s ON s.decision_id=a.decision_id AND s.target_issue=a.target_issue"
-                            + " JOIN " + DbHelper.TABLE_R35_SHADOW_OBSERVATION + " o ON o.target_issue=a.target_issue"
-                            + " WHERE a.target_issue=t.target_issue AND a.authorization_hash=t.authorization_id"
-                            + " AND s.authorization_hash=t.authorization_id AND o.authorization_hash=t.authorization_id"
-                            + " AND a.contract_hash=s.contract_hash AND a.contract_hash=o.contract_hash"
-                            + " AND s.decision_action='BET' AND o.decision_action='BET' AND o.pre_draw_frozen=1"
-                            + " AND o.position=t.position AND o.n1=t.n1 AND o.n2=t.n2 AND o.n3=t.n3"
-                            + " AND s.position=t.position AND s.n1=t.n1 AND s.n2=t.n2 AND s.n3=t.n3),"
-                            + "EXISTS(SELECT 1 FROM research_exact_probability_f05 q JOIN r974_exact_real_receipt e"
-                            + " ON e.target_issue=q.target_issue AND e.trade_id=q.trade_id JOIN research_certificate_r929 c"
-                            + " ON c.certificate_hash=q.certificate_hash JOIN research_candidate_cal_model_r932 m"
-                            + " ON m.model_hash=q.calibration_hash JOIN research_calibration_quality_cp12 z"
-                            + " ON z.study_hash=m.study_hash AND z.model_hash=m.model_hash WHERE q.game_code='"+V51Repository.GAME_CODE+"'"
-                            + " AND q.target_issue=t.target_issue AND q.trade_id=t._id AND q.authorization_hash=t.authorization_id"
-                            + " AND e.authorization_hash=q.authorization_hash AND e.candidate_id=q.candidate_id AND e.model_hash=q.model_hash"
-                            + " AND e.certificate_hash=q.certificate_hash AND e.proof_hash=q.proof_hash AND e.action_hash=q.action_hash"
-                            + " AND c.candidate_id=q.candidate_id AND c.model_hash=q.model_hash AND c.calibration_hash=q.calibration_hash"
-                            + " AND c.selection_hash=q.selection_hash AND EXISTS(SELECT 1 FROM research_certificate_gate_r932 g WHERE g.certificate_hash=q.certificate_hash AND g.gate_id='EXACT_SELECTION_SCOPE' AND g.source='F05_EXACT_MODEL_SELECTION_POLICY' AND g.source_hash=q.scope_policy_hash AND g.pass=1) AND m.candidate_key='algorithm:'||q.candidate_id"
-                            + " AND m.validation_until<q.target_issue AND m.frozen_at<q.captured_at AND q.captured_at<=q.committed_at"
-                            + " AND z.state='CALIBRATION_QUALIFIED' AND q.selected_hit_p>0 AND q.selected_hit_p<1"
-                            + " AND q.selected_hit_p=t.calibrated_p AND q.selected_hit_p=t.final_p"
-                            + " AND q.selected_hit_p=t.authorization_probability) FROM "
-                            + DbHelper.TABLE_TRADES
-                            + " t WHERE action='BET' OR stat_scope='REAL_TRADE' OR is_realtime_real=1"
-                            + " ORDER BY target_issue ASC,_id ASC",
-                    null);
-            java.util.ArrayList<Row> rows = new java.util.ArrayList<Row>();
-            while (cursor.moveToNext()) {
-                Row row = new Row(
-                        safeSnapshotCP4(report, cursor.getString(0)), cursor.getInt(1), safeSnapshotCP4(report, cursor.getString(2)),
-                        safeSnapshotCP4(report, cursor.getString(3)), safeSnapshotCP4(report, cursor.getString(4)), cursor.getInt(5),
-                        cursor.getInt(6), safeSnapshotCP4(report, cursor.getString(7)), safeSnapshotCP4(report, cursor.getString(8)),
-                        cursor.getInt(9), safeSnapshotCP4(report, cursor.getString(10)), safeSnapshotCP4(report, cursor.getString(11)),
-                        cursor.getInt(12), cursor.getInt(13), cursor.getInt(14), cursor.getInt(15),
-                        cursor.getInt(16), cursor.getDouble(17), cursor.getDouble(18),
-                        cursor.getDouble(19), cursor.getDouble(20));
-                row.durableEvidenceMatches = cursor.getInt(21) == 1;
-                row.exactCertificateEvidenceMatches = cursor.getInt(22) == 1;
-                rows.add(row);
-            }
-            return evaluateSnapshotCP4(report, rows.toArray(new Row[rows.size()]));
-        } catch (Throwable failure) {throw new com.ethk3.novaonepro.ReportReadContextCP4.ReportReadFailureCP4("REPORT_QUERY_OR_FORMAT_FAILED",failure);} finally {
-            if (cursor != null) cursor.close();
-        }
-    }
+public static Report captureSnapshotCP4(ReportReadContextCP4 report,ReportReadContextCP4 store) {
+    if(report==null||store==null)return Report.readError("STORE_NULL");
+    // Only report owns the pinned transaction. The compatibility argument
+    // cannot provide live state, the clock, or a substitute witness.
+    try{return captureOriginal(new TradeHistoryR24.Source(report));}
+    catch(ReportReadContextCP4.ReportReadFailureCP4 error){throw error;}
+    catch(RuntimeException failure){throw new ReportReadContextCP4.ReportReadFailureCP4("REPORT_QUERY_OR_FORMAT_FAILED",failure);}
+}
 
 public static String safeSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 report, String value) {
         return value == null ? "" : value.trim();
