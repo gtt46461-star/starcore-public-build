@@ -1,0 +1,53 @@
+name: STARCORE W10 retain exact isolated check receipts in draft
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/workflows/r31-field-rev24-receipts.yml]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: r344-rev24-w10-offline-readback
+  cancel-in-progress: false
+jobs:
+  preserve:
+    if: github.repository == 'gtt46461-star/starcore-public-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Read only preselected GitHub archives and confirm their published transport digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: r344-rev24-w10-inspection-49574338318
+          APP: 77fd6cf4faef3024711cd691d1d80bd927d27f2f
+        run: |
+          set -euo pipefail
+          test "$GH_REPO" = gtt46461-star/starcore-public-build
+          while read -r run id digest name; do
+            file="w10-$run-$id.zip"
+            gh api "repos/$GH_REPO/actions/artifacts/$id" | jq -e --arg run "$run" --arg d "sha256:$digest" --arg n "$name" '.digest==$d and .name==$n and (.workflow_run.id|tostring)==$run and (.expired|not)' >/dev/null
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$file"
+            echo "$digest  $file" |sha256sum -c -
+          done <<'PINS'
+          49574338318 16899300007 f80807b5d0e8264fc688c8325a11632601c394e5150ac90fd1960f8ec4a2f50f w10-api-34-inspection-1-1
+          49574338318 16898951376 398ccae3b41c1c27e767e84f8fc6d8180fd4c68e0ffa1959e6658cf3fffbe597 w10-api-34-inspection-2-1
+          49574338318 16897901625 f0efc750ae5f695c4e5f534852ae715fdf5567059614ecf5a125286364d4645f w10-offline-inspection-do-not-publish
+          49574338318 16897192927 8895cc0695e401735d7ce8c31f910208b158abba3eedc4ee77dea542a09d97f8 w10-api-34-inspection-0-1
+          49576042720 16898828161 94dd9f172294a829df4998fcbae06b550ce504101ef3565e1546cd2505e30025 w10-api-34-transport-1-1
+          49576042720 16898762200 25565d0dbf4b2d6a2d3076574e682a8ac5d1d1d1ff30d980abf2379dd4791228 w10-api-34-transport-0-1
+          PINS
+          if ! gh release view "$TAG" --json isDraft > /dev/null 2>&1; then
+            gh release create "$TAG" --target "$APP" --draft --title 'W10 inspection check readback 49574338318 - not a release' --notes 'Internal transfer of exact offline test artifacts. Inspection package only. Not for public release or installation over the production app.'
+          fi
+          gh release view "$TAG" --json isDraft,targetCommitish |jq -e --arg sha "$APP" '.isDraft and .targetCommitish==$sha' >/dev/null
+          mkdir readback
+          for file in w10-*.zip; do
+            if ! gh release view "$TAG" --json assets | jq -e --arg name "$file" 'any(.assets[]; .name==$name)' >/dev/null; then
+              gh release upload "$TAG" "$file"
+            fi
+            gh release download "$TAG" -p "$file" -D readback/
+            cmp "$file" "readback/$file"
+            sha256sum "readback/$file"
+          done
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
