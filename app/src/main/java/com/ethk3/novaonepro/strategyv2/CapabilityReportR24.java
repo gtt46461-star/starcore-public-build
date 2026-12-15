@@ -31,7 +31,9 @@ final class CapabilityReportR24 {
         out.put("state",blocked?"BLOCKED":used?"CONSUMER_RECEIPT":produced?"EXECUTED":
                 total==null?"MISSING_SOURCE":"WAITING");
         out.put("next",blocked?"核对原始失败及恢复任务":used?"做同机会去支与禁反馈检验":produced?"追踪首次消费的业务键":"复核输入时间与调度回执");
-        out.put("currentReleaseAndLifetime","缺逐行版本或归档分母，保留行不能推断本版或累计效果");
+        Object measured=row.get("measuredR24");
+        out.put("currentReleaseAndLifetime",measured instanceof Map?measured:
+                Collections.singletonMap("status","METER_NOT_CAPTURED"));
         return out;
     }
 }

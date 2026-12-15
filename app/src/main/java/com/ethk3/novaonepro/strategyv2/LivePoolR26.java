@@ -67,6 +67,7 @@ public final class LivePoolR26 {
             db.execSQL("UPDATE r26_capability SET state='LIVE_TRAINING_PROGRESS',last_progress=?,reason='Canonical revealed label and full live checkpoint committed' WHERE kind='FAMILY' AND mechanism=(SELECT family_id FROM r26_live_model WHERE policy_hash=?)",new Object[]{System.currentTimeMillis(),previous.policy});
             if(!PreparedForecastStoreR26.install(db,previous.policy,checkpoint,stateHash,ordinal,nextForecast))throw new IllegalStateException("R26_NEXT_FORECAST_CHECKPOINT_CAS");
             if(!eventId.isEmpty())db.execSQL("INSERT INTO r26_consumption VALUES(?,?,?,'REVEALED_LIVE_LABEL')",new Object[]{eventId,previous.policy,checkpoint});
+            CapabilityMeterR24.live(db,previous.policy,!eventId.isEmpty());
             if(gap){db.execSQL("INSERT OR IGNORE INTO r26_gap_receipt VALUES(?,?,?,?,?,?)",new Object[]{previous.policy,previous.through,ordinal,ordinal-previous.through-1,"UNKNOWN_LABELS; PARAMETERS_RETAINED; TEMPORAL_CONTEXT_REBUILT",System.currentTimeMillis()});db.execSQL("INSERT OR IGNORE INTO r26_certificate_revocation SELECT certificate_id,'DATA_GAP_REQUIRES_NEW_QUALIFICATION',? FROM su2_certificate WHERE genome_key=?",new Object[]{System.currentTimeMillis(),previous.policy});}
             return 0;});}return 1;
     }

@@ -16,13 +16,18 @@ public final class MatrixStoreSU2 {
     public static void save(SQLiteDatabase db,String key,long through,MatrixSnapshotSU2.Data data,long now){
         if(!db.inTransaction())throw new IllegalStateException("SU2_MATRIX_WRITER");
         db.execSQL("INSERT OR IGNORE INTO su2_matrix_snapshot(genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,graded_through,updated_at,input_through_ordinal,available_at,consumed_actions) VALUES(?,?,?,?,?,?,?,?,NULL,0)",new Object[]{key,through,data.json,data.factors,data.stream,through,now,through});
+        CapabilityMeterR24.teacher(db,CapabilityMeterR24.changed(db));
         db.execSQL("DELETE FROM su2_matrix_snapshot WHERE checkpoint_sequence<(SELECT min(checkpoint_sequence) FROM (SELECT checkpoint_sequence FROM su2_matrix_snapshot ORDER BY checkpoint_sequence DESC LIMIT 8))");
     }
     static void prepareR31(ModelPublicationR31.Plan p,String key,long through,MatrixSnapshotSU2.Data data){
         String json=new String(p.payload(data.json.getBytes(java.nio.charset.StandardCharsets.UTF_8)),java.nio.charset.StandardCharsets.US_ASCII);
         p.put("MATRIX",key+":"+through,key,through,json,p.payload(data.factors),p.payload(data.stream),"{}",through,p.now,through,null,0L,null);
     }
-    static void projectPreparedR31(SQLiteDatabase db,ModelPublicationR31.Plan p){if(p.count("MATRIX")>0)db.execSQL("INSERT OR IGNORE INTO su2_matrix_snapshot(genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,stats_json,graded_through,updated_at,input_through_ordinal,available_at,consumed_actions,last_consumed_at) "+ModelPublicationR31.select(p,"MATRIX","c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11"));}
+    static void projectPreparedR31(SQLiteDatabase db,ModelPublicationR31.Plan p){
+        if(p.count("MATRIX")<=0)return;
+        db.execSQL("INSERT OR IGNORE INTO su2_matrix_snapshot(genome_key,checkpoint_sequence,snapshot_json,factors_blob,reason_state,stats_json,graded_through,updated_at,input_through_ordinal,available_at,consumed_actions,last_consumed_at) "+ModelPublicationR31.select(p,"MATRIX","c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11"));
+        CapabilityMeterR24.teacher(db,CapabilityMeterR24.changed(db));
+    }
     static void pruneR31(DbStore store,RuntimeCoordinatorR26.Claim claim){
         List<Row> old=new ArrayList<>();String guard="checkpoint_sequence<(SELECT min(checkpoint_sequence) FROM (SELECT checkpoint_sequence FROM su2_matrix_snapshot ORDER BY checkpoint_sequence DESC LIMIT 8))";
         try(Cursor c=store.readable().rawQuery("SELECT genome_key,checkpoint_sequence FROM su2_matrix_snapshot WHERE "+guard+" ORDER BY checkpoint_sequence,genome_key LIMIT 8",null)){while(c.moveToNext()){Row r=new Row();r.key=c.getString(0);r.checkpoint=c.getLong(1);old.add(r);}}
@@ -70,16 +75,24 @@ public final class MatrixStoreSU2 {
                 long missing=Math.max(0,first-r.graded-1);
                 if(missing==0)stream.read(new java.io.DataInputStream(new java.io.ByteArrayInputStream(r.state)));
                 int begin=missing>0?0:(int)Math.max(0,r.graded+1-first);
+                int supportedR24=0;
                 for(int i=begin;i<history.length&&first+i<=end;i++){
                     int[] decision=decisions.get(first+i);
+                    boolean supported=false;
                     if(decision!=null)for(Map.Entry<String,Double> support:MatrixSnapshotSU2.support(factors,stream,decision[0],decision[1]).entrySet()){
+                        if(support.getValue()!=0D)supported=true;
                         long[] count=stats.computeIfAbsent(support.getKey(),k->new long[4]);int sign=support.getValue()>0?0:2;count[sign]++;count[sign+1]+=decision[2];
                     }
+                    if(supported)supportedR24++;
                     stream.update(history[i]);
                 }
                 if(missing>0){long[] loss=stats.computeIfAbsent("__MISSING_SOURCE",k->new long[4]);loss[0]+=missing;}
+                final int creditedR24=supportedR24;
                 final long done=end;final String encoded=statsJson(stats);final Row row=r;final byte[] state=MatrixSnapshotSU2.streamBytes(stream);
-                int advanced=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU2_MATRIX_GRADES",w->{if(EventFrameBuilderSU1.generation(w)!=frame.sourceGeneration)throw new IllegalStateException("SU2_MATRIX_SOURCE_CHANGED");w.execSQL("UPDATE su2_matrix_snapshot SET stats_json=?,reason_state=?,graded_through=?,updated_at=?,consumed_actions=coalesce(consumed_actions,0)+?,last_consumed_at=coalesce(?,last_consumed_at) WHERE genome_key=? AND checkpoint_sequence=? AND graded_through=?",new Object[]{encoded,state,done,System.currentTimeMillis(),decisions.size(),decisions.isEmpty()?null:System.currentTimeMillis(),row.key,row.checkpoint,row.graded});try(Cursor changed=w.rawQuery("SELECT changes()",null)){return changed.moveToFirst()?changed.getInt(0):0;}});
+                int advanced=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SU2_MATRIX_GRADES",w->{if(EventFrameBuilderSU1.generation(w)!=frame.sourceGeneration)throw new IllegalStateException("SU2_MATRIX_SOURCE_CHANGED");w.execSQL("UPDATE su2_matrix_snapshot SET stats_json=?,reason_state=?,graded_through=?,updated_at=?,consumed_actions=coalesce(consumed_actions,0)+?,last_consumed_at=coalesce(?,last_consumed_at) WHERE genome_key=? AND checkpoint_sequence=? AND graded_through=?",new Object[]{encoded,state,done,System.currentTimeMillis(),decisions.size(),decisions.isEmpty()?null:System.currentTimeMillis(),row.key,row.checkpoint,row.graded});
+                    int affected=(int)CapabilityMeterR24.changed(w);
+                    if(affected==1)CapabilityMeterR24.graded(w,creditedR24,decisions.size()-creditedR24);
+                    return affected;});
                 if(advanced!=1)return "SU2_MATRIX_CURSOR_CHANGED";
                 return"SU2_MATRIX_GRADED:"+decisions.size(); // bounded slice: at most 64 frozen actions, one snapshot
             }

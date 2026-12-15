@@ -185,7 +185,7 @@ public final class FoundryCampaignR26 {
         boolean hypothesisTracked=HypothesisStoreR31.tracksPolicyR31(r,id,key);List<HypothesisStoreR31.Sample> selectSamples=new ArrayList<>();String snapshotHash=PolicyIdentityR26.sha256(Base64.getEncoder().encodeToString(snapshotBytes));
         // Give each unserved family a complete learned checkpoint before longer batches.
         int sampleLimit=16;if(cursor==0)for(ModelGenomeSU2.Member member:g.members){String family=member.kind.equals("MATCHING")?"F17":member.kind.startsWith("R26F")?member.kind.substring(3):"";if(!family.isEmpty())try(Cursor served=r.rawQuery("SELECT last_progress FROM r26_capability WHERE mechanism=?",new String[]{family})){if(served.moveToFirst()&&served.getLong(0)==0)sampleLimit=1;}}
-        int before=cursor;long stop=budget.activeNanos()+160_000_000L;int devEnd=snap.draws.length*3/5;
+        int before=cursor;final int previousActionsR24=dn+vn;long stop=budget.activeNanos()+160_000_000L;int devEnd=snap.draws.length*3/5;
         while(cursor<snap.draws.length&&cursor-before<sampleLimit&&budget.activeNanos()<stop){
             try{budget.checkpointOrYield();}catch(BudgetTokenSU1.Yield yield){break;}
             // A missing issue is never represented as an adjacent observed transition.
@@ -215,11 +215,14 @@ public final class FoundryCampaignR26 {
             TrainingStepStoreR26.record(db,trainingSteps,checkpointHash);
             if(hypothesisTracked)HypothesisStoreR31.recordSelectWithinR31(db,id,policy,snapshotHash,selectSamples);
             db.execSQL("INSERT INTO r26_checkpoint_receipt VALUES(?,?,?,?,?,?,'EXPOSED_HISTORY',?)",new Object[]{checkpointHash,policy,id,parent,after,stateHash,System.currentTimeMillis()});
+            long acceptedLabelsR24=0;
             for(int sample=before;sample<after;sample++)try(Cursor event=db.rawQuery("SELECT event_id,payload FROM r26_feedback WHERE issue_ordinal=?",new String[]{String.valueOf(snap.ordinal[sample])})){if(event.moveToFirst()){
                 String[] payload=event.getString(1).split(",");if(payload.length!=11)throw new IllegalStateException("R26_EVENT_PAYLOAD");for(int p=0;p<10;p++)if(Integer.parseInt(payload[p+1])!=snap.draws[sample][p])throw new IllegalStateException("R26_EVENT_SOURCE_CHANGED");
                 db.execSQL("INSERT OR IGNORE INTO r26_consumption VALUES(?,?,?,'EXPOSED_HISTORY')",new Object[]{event.getString(0),policy,checkpointHash});
+                acceptedLabelsR24+=CapabilityMeterR24.changed(db);
             }}
             if(!StructuralProposalR26.control(g))for(ModelGenomeSU2.Member member:g.members)if(member.kind.equals("MATCHING")||member.kind.startsWith("R26"))db.execSQL("UPDATE r26_capability SET state='TRAINED',last_progress=?,reason='Actual sample checkpoint committed; complete experiments and natural qualification pending' WHERE mechanism=?",new Object[]{System.currentTimeMillis(),member.kind.equals("MATCHING")?"F17":member.kind.substring(3)});
+            CapabilityMeterR24.trained(db,g,fdn+fvn-previousActionsR24,after-before,acceptedLabelsR24);
             return 0;});}return after-before;
     }
     private static byte[] encode(ModelLiveSU2.Hub hub,ModelLiveSU2 live)throws IOException{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new CooperativeOutputStreamR26(new GZIPOutputStream(bytes)),32768))){hub.write(out);live.write(out);}return bytes.toByteArray();}

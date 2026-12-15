@@ -15,12 +15,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "2d7d2347c49c36562df32816966488fb8ee28aed537eaeb274b4e34b49538629",
+      "after_sha256": "a7e9981e01dd26aa2ee0ed666ade7f57af58610f071958b4731ec42548529fb3",
       "before_role": "PRESENTATION",
       "before_sha256": "8e95947c5bae693960cd0730336d144b7967a5551bb2a3d4d7281f458a7368e8",
       "path": "app/src/main/AndroidManifest.xml",
-      "rationale": "Prepare registered report sources in the business process before freezing a new backup, preserve stable snapshots, and retain the original catalog errors on genuine failure.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -438,12 +438,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4828da9429472671bea890c156a5caccc889a3697e6a166c26e2a9da21607227",
+      "after_sha256": "ae4f25c39899fdaac9004f26c16069f72cbd285c22b5046885f0d0c641c67ff5",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "Report the schema comparison observed by the failed critical owner.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -933,12 +933,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "15dd90d7c622958a9d91f65cfa49420e2e7a984dcfe8917026f9a6d6db298cbb",
+      "after_sha256": "a3c89253050bb91cbcd718e608dcc425ff99e45c9de3462da147c667891ba9ae",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "Back off repeated UI database initialization failures and clear the delay after recovery.",
-      "reviewer": "STARCORE 293 field startup review"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1500,12 +1500,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "586f25f22c17be6d22a49113732d7955906740711c5fb0c0a37603609f9623a2",
+      "after_sha256": "da2d65a57bd2ab090549fa619630aedce147c1af07077766a55443563c9e8ffa",
       "before_role": "NUMERIC",
       "before_sha256": "078a9b99c445a6e414b9e1e7358556ab0b3dbe42195e4268422ed207b00f45db",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchEvolutionStoreR930.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3029,6 +3029,33 @@
       "reviewer": "Codex SU1 source integration"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "aef39cce21626683072a522120358795aa8e4f2b5d765091cd8e4a3387fdf435",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryActivityR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "f4ee4f55b24d182ffe297291a976bff1912246085763633fa1cb13886f816e2d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "26e7153721ba83ac76c9c958c8c0c85af96859ecec614d4d482dfa6ee94bba17",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityMeterR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "d524a5b88139d7de73dd5480ce88b7276445cc75c4b49bdf889044d23ed08614",
       "before_role": "",
@@ -3066,11 +3093,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d33d7c6e23210f1da911a3d73a8dbf9b2b2341a99f804903cd76085449f65ae4",
+      "after_sha256": "14f321e47ae649c826ae3f218b7d4a44aacb13ebbee63a5e7028a822edb4d792",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityReportR24.java",
-      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
       "reviewer": "Codex REV24"
     },
     {
@@ -3732,12 +3759,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "053d30a8c5862e63b3c2ce89a11dd2145a64c66dc4cc13f0ca1d9434c2b6b3b8",
+      "after_sha256": "d010b7959cf0c8e225c9e353e3e57e686ebe0459a3c27dbd8eb21cf92ea9be01",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertWorkshopR26.java",
-      "rationale": "Isolate a malformed expert checkout with its original checkpoint identity and object-specific reason, without blocking other expert slots or claiming a paired update.",
-      "reviewer": "R34.1 B06 implementation review"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3966,12 +3993,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "68b381062422fe1f9ff85fe99887093d33671292d8b2da9753ffe934317d0c8e",
+      "after_sha256": "24dec6963c32271e53c5b7f00a3a9158bddf6e40ac076c40bc1f65bbb910374c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
-      "rationale": "Select the legal contiguous visible training tail, isolate malformed sources before publication, and protect referenced parents during cleanup. R344-035 validate the exact legacy teacher identity before admitting F23 training and preserving independent families.",
-      "reviewer": "STARCORE B07 REV4"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4479,12 +4506,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ef2cdf733b5f40b08bd7099a5c106b77360a58414bf3330bc235e6f056c4a0c6",
+      "after_sha256": "8c936a58611c2b259655f7309c3dee2876d6552c29b1f7cd6d124ea50945269d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LivePoolR26.java",
-      "rationale": "Authenticate future live-model and legacy-training labels against the exact confirmed-draw outbox plus the settlement task under its owner, status, completion, and current or legacy draw identity. Check again when committing the checkpoint.",
-      "reviewer": "Codex R33.5 vivo field repair"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4650,12 +4677,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0c00876e882076d7c3da0e97444f26376969651a1e3cec5d2bd7085d38b5d5a",
+      "after_sha256": "93144f0e722309d51f3f25ebd9af666eca22d73f90dfda950e325720143868e0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4686,12 +4713,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9f65cb6ff06f9639fc6025249ef87a3c4865f959ad4ae670ef022c4ae4de7a7a",
+      "after_sha256": "b970b2c6ca0f973992cb60d393a93f80f2b0d73ff8740b8c7803a7a3a10c38b7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStoreSU2.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-038 match the original same-genome matrix at the recorded freeze time, stop before unsettled eligible actions, and count only actions covered by retained history.",
-      "reviewer": "STARCORE B08 REV4"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5613,11 +5640,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "76a4cc4365b4352bc76b5859977f5981cda89bdbe68d9b5de5933db5fe4e9a62",
+      "after_sha256": "eb9eece5fac330a4e1e4db41174e1940e9e4e2e07c793a75e424f38788ef0406",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W01 Validate wave against clean Git and separate test builds. Read central directory before atomic report promotion. Preserve capability source gaps.",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
       "reviewer": "Codex REV24"
     },
     {
@@ -5910,12 +5937,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2d5695a42013c3a8478f7fa71c73c7312cced8074ef4edc7351f83c9b1247dd4",
+      "after_sha256": "56260658ae22ac7e7f00f457e164797a25e030594588f350b40d85632d51ad9c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStoreR30R1.java",
-      "rationale": "R344-017 joins the immutable research producer, source, commit payload, lease owner, input and consumer original before declaring owner-scoped work.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5955,12 +5982,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e63b663362fd331cb9b5c56a57bd71cb81d014ca693d32c8a06d79600ee66f2",
+      "after_sha256": "9930dc5249280d64688e7d0c84b15e51e47c446118c15b2c49197f972aba8129",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "R344-015 and R344-016 retain the immutable batch through precise admission failures and carry its typed fair ticket to the sole coordinator; R344-017 records actual newly committed objects. Counts actual keyed preparations separately from the publication compiler sizing its internal SQL.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6917,7 +6944,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "20b45092f3d3bf6fc90fd756fc4762eaf3fd284369a0fd96ddebbe55936ad03e",
+  "current_controlled_roles_sha256": "13d84ed2f2b9d91bf75751c67745694d674d6b01f496f0ace711ada2e4a95492",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -10435,11 +10462,29 @@
       "rationale": "REV24 W01 Commit report observation prerequisites before cold extended sampling and pin old reader inodes",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryActivityR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityHistoryR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CapabilityMeterR24.java",
+      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "67156d08936f5779329553202b7e867315aeaad53e340150a152c41053703435",
+  "reviewed_input_provenance_sha256": "17bb0fa1139201d66b65d22b07060f59618097e7ca73e21d8bd9ed1f09599718",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -245,8 +245,9 @@ public final class ResearchWriteQueueR27 {
         if (!db.inTransaction()) throw new IllegalStateException("R29_BATCH_TRANSACTION_REQUIRED");
         checkCancelledR31();
         if (batch.before != null) require(batch.before.call(db), operation);
-        exec(db, batch);
+        CapabilityMeterR24.Research meter = execMeasuredR24(db,batch);
         // Any automatic task facts precede the original final deadline/source guard.
+        meter.finish(db);
         ResearchStoreR30R1.afterOwnedArtifact(db,"R27_"+operation,RuntimeCoordinatorR26.currentClaimR30());
         if (batch.after != null) require(batch.after.call(db), operation);
         checkCancelledR31();
@@ -259,15 +260,19 @@ public final class ResearchWriteQueueR27 {
         if(current!=null && current.task.equals(batch.identityR31.taskId) && current.fence==batch.identityR31.fence
                 && current.owner.equals(batch.identityR31.ownerEpoch))current.admittedR344.incrementAndGet();
         List<ResearchStoreR30R1.PreparedObject> inserted=null;
+        CapabilityMeterR24.Research meter=new CapabilityMeterR24.Research();
         for(int i=0;i<batch.ops.size();i++){
             Op op=batch.ops.get(i);
+            meter.before(db,op);
             db.execSQL(op.sql,copyArgsR31(op.args));
+            meter.changedRow(db,op);
             ResearchStoreR30R1.PreparedObject object=batch.researchObjects.get(i);
             if (object!=null && current!=null && android.database.DatabaseUtils.longForQuery(db,"SELECT changes()",null)==1) {
                 if (inserted==null) inserted=new ArrayList<>();
                 inserted.add(object);
             }
         }
+        meter.finish(db);
         ResearchStoreR30R1.afterOwnedArtifact(db,"R27_"+operation,RuntimeCoordinatorR26.currentClaimR30());
         if(batch.after!=null)require(batch.after.call(db),operation);
         if (inserted!=null) for (ResearchStoreR30R1.PreparedObject object:inserted)
@@ -323,5 +328,14 @@ public final class ResearchWriteQueueR27 {
         }catch(RuntimeException failure){try{android.util.Log.w("STARCORE_R27","write-wait receipt deferred",failure);}catch(RuntimeException ignored){/* diagnostics do not change business commit */}}
     }
 
-    static void exec(SQLiteDatabase db, Batch b) { for (Op op : b.ops) db.execSQL(op.sql, op.args); }
+    private static CapabilityMeterR24.Research execMeasuredR24(SQLiteDatabase db,Batch b) {
+        CapabilityMeterR24.Research meter=new CapabilityMeterR24.Research();
+        for (Op op:b.ops) {
+            meter.before(db,op);
+            db.execSQL(op.sql,op.args);
+            meter.changedRow(db,op);
+        }
+        return meter;
+    }
+    static void exec(SQLiteDatabase db, Batch b) { execMeasuredR24(db,b).finish(db); }
 }

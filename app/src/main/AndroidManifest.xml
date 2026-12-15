@@ -40,6 +40,8 @@
         <activity android:name=".ModelLearningActivity" android:exported="false" />
         <activity android:name=".DeepLearningActivity" android:exported="false" />
         <activity android:name=".EvolutionActivity" android:exported="false" />
+        <activity android:name=".strategyv2.CapabilityHistoryActivityR24" android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <activity android:name=".CreationActivity" android:exported="false" />
         <activity android:name=".AtomQualityActivity" android:exported="false" />
         <activity android:name=".DatabaseHealthActivity" android:exported="false" />
