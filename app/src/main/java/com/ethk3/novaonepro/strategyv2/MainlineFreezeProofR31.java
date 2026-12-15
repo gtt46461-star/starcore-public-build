@@ -57,8 +57,7 @@ public final class MainlineFreezeProofR31 {
     private static final FreezeDefinitions DEFINITIONS=new FreezeDefinitions();
     public static boolean ready(SQLiteDatabase db){
         return DEFINITIONS.present(db)
-                &&SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31MainlineChoiceContract())
-                &&SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31QualificationReceiptContract());
+                &&SchemaDomainCoordinatorR926.mainlineContractsReadyR24(db);
     }
     public static Map<String,Object> gateEvidence(CertificateGateR27.Evidence e){
         Map<String,Object> m=new LinkedHashMap<>();m.put("policyHash",e.policyHash);m.put("gateVersion",e.gateVersion);m.put("sequentialState",e.sequentialState);m.put("logEUp",finite(e.logE));m.put("acts",e.acts);m.put("hits",e.hits);m.put("ece",finite(e.ece));m.put("worstBlock",finite(e.worstBlock));m.put("maxLosingStreak",(long)e.maxLosingStreak);m.put("abiEquivalent",e.abiEquivalent);m.put("pairedLcbVsI00",finite(e.pairedLcbVsI00));m.put("pairedLcbVsNull",finite(e.pairedLcbVsNull));return m;

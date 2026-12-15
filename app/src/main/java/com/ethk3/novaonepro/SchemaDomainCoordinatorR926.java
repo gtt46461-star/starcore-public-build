@@ -918,12 +918,16 @@ public final class SchemaDomainCoordinatorR926 {
 
     /** Read exactly the matching root and attachment rows, keeping unusual identifiers for the Java check. */
     private static Cursor contractCatalogRows(SQLiteDatabase db,Set<String> wanted,boolean includeSqlite){
+        return contractCatalogRows(db,wanted,includeSqlite,null);
+    }
+    private static Cursor contractCatalogRows(SQLiteDatabase db,Set<String> wanted,boolean includeSqlite,
+                                              Contract[] stamps){
         // The attachment guard includes auto-indexes. The seal uses its historical
         // SQLite NOT LIKE predicate on the raw name, including the '_' wildcard,
         // the connection's LIKE semantics and NULL treatment before Java trim().
         String seal = "name NOT LIKE 'sqlite_%'";
         String sql = "SELECT type,name,tbl_name,COALESCE(sql,'')"
-                + (includeSqlite ? ",(" + seal + ")" : "")
+                + (includeSqlite ? ",(" + seal + ")" : stamps==null ? "" : ",0")
                 + " FROM sqlite_master WHERE " + (includeSqlite ? "1=1" : seal);
         String[] args = null;
         boolean filter = !wanted.isEmpty() && wanted.size() <= 499;
@@ -959,7 +963,18 @@ public final class SchemaDomainCoordinatorR926 {
             values.addAll(new ArrayList<String>(values));
             args = values.toArray(new String[values.size()]);
         }
-        return db.rawQuery(sql + " ORDER BY type,name", args);
+        if(stamps==null)return db.rawQuery(sql + " ORDER BY type,name", args);
+        if(includeSqlite||stamps.length!=2)throw new IllegalArgumentException("R24_DOMAIN_PAIR");
+        List<String> bindings=new ArrayList<>();
+        if(args!=null)Collections.addAll(bindings,args);
+        for(int i=0;i<stamps.length;i++){
+            sql+=" UNION ALL SELECT revision,contract_hash,fingerprint,state,"+(i+1)
+                    +" FROM "+TABLE_DOMAIN+" WHERE domain=?";
+            bindings.add(stamps[i].domain);
+        }
+        // The seal orders the complete multiset in digestRows. UNION ALL
+        // preserves identical values after SQLite extraction and Java trim.
+        return db.rawQuery(sql,bindings.toArray(new String[0]));
     }
 
     private static final class AttachmentCatalog {
@@ -1691,6 +1706,58 @@ public final class SchemaDomainCoordinatorR926 {
                 + "error_code TEXT NOT NULL DEFAULT '',PRIMARY KEY(domain,revision,step_id))");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_r926_migration_status ON " + TABLE_JOURNAL
                 + "(domain,revision,status,started_at)");
+    }
+
+    /** One SQLite statement, two separately authenticated roots. Nothing from
+     * this read is retained across attempts, writers, approvals or revocations.
+     * Each named trigger also belongs to every matched tbl_name. */
+    public static boolean mainlineContractsReadyR24(SQLiteDatabase db){
+        if(db==null)return false;
+        Contract choice=r31MainlineChoiceContract(), receipt=r31QualificationReceiptContract();
+        Set<String> left=new HashSet<>(Arrays.asList(choice.objects));
+        Set<String> right=new HashSet<>(Arrays.asList(receipt.objects));
+        Set<String> all=new HashSet<>(left);
+        all.addAll(right);
+        List<String> first=new ArrayList<>(),second=new ArrayList<>();
+        String choiceSeal=null,receiptSeal=null;
+        try(Cursor c=contractCatalogRows(db,all,false,new Contract[]{choice,receipt})){
+            while(c.moveToNext()){
+                int kind=c.getInt(4);
+                if(kind!=0){
+                    Contract one=kind==1?choice:receipt;
+                    if((kind!=1&&kind!=2)||c.getInt(0)!=one.revision
+                            ||!one.contractHash.equals(c.getString(1))||!"READY".equals(c.getString(3))
+                            ||c.isNull(2))return false;
+                    if(kind==1){
+                        if(choiceSeal!=null)return false;
+                        choiceSeal=c.getString(2);
+                    }else{
+                        if(receiptSeal!=null)return false;
+                        receiptSeal=c.getString(2);
+                    }
+                    continue;
+                }
+                String name=safe(c.getString(1)),table=safe(c.getString(2));
+                boolean a=left.contains(name)||left.contains(table);
+                boolean b=right.contains(name)||right.contains(table);
+                if(!a&&!b)continue;
+                String row=safe(c.getString(0))+'|'+name+'|'+table+'|'+safe(c.getString(3));
+                if(a)first.add(row);
+                if(b)second.add(row);
+            }
+            // A cursor spanning multiple windows can execute the query again.
+            // Outside a transaction, use the original fresh independent checks
+            // in this unusual case instead of mixing window snapshots.
+            if(c instanceof android.database.AbstractWindowedCursor&&!db.inTransaction()){
+                android.database.CursorWindow window=((android.database.AbstractWindowedCursor)c).getWindow();
+                if(window==null||window.getStartPosition()!=0||window.getNumRows()!=c.getCount())
+                    return matches(db,choice)&&matches(db,receipt);
+            }
+            return choiceSeal!=null&&receiptSeal!=null&&digestRows(choice,first).equals(choiceSeal)
+                    &&digestRows(receipt,second).equals(receiptSeal);
+        }catch(RuntimeException unreadable){
+            return false;
+        }
     }
 
     public static boolean matches(SQLiteDatabase db, Contract contract) {

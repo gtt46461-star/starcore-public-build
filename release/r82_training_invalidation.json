@@ -2607,11 +2607,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8baee468a0b020829369ac0e352ad6341eef3555e1d8e6ca5a45cab855c2790a",
+      "after_sha256": "75de0af4da498d290de6050844f8932f54c7b5825d03a0d70515b1586f3821d0",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
+      "rationale": "REV24 W10 Read the two mainline contract catalogues and stamps in one SQLite statement. Preserve both exact fingerprint multisets, all attachment checks, rollback isolation, revocation checks and the original gate. Include concurrent poll and recovery tests in the inspection suite.",
       "reviewer": "Codex REV24"
     },
     {
@@ -7071,11 +7071,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d40710c816e7bdd2f24f3fd68c60e1911099badba72bafa2c43921bf8181dc0d",
+      "after_sha256": "229f615359f1d006fa07935373c5644a9eb742dadb8a5f2c02b292f070ee2ad9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "rationale": "REV24 W10 Read the two mainline contract catalogues and stamps in one SQLite statement. Preserve both exact fingerprint multisets, all attachment checks, rollback isolation, revocation checks and the original gate. Include concurrent poll and recovery tests in the inspection suite.",
       "reviewer": "Codex REV24"
     },
     {
@@ -15707,7 +15707,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "cf1db907edc2e4a8e93a13fb5a6d7aa18e0fbeb03eb0957cea3b6d0d86e753b9",
+  "reviewed_input_provenance_sha256": "57d3b0a5c70fbbb07adef010819ae731691a0dbbc4d1fff945710b2afb8d92b7",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
