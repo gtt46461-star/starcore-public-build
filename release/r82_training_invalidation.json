@@ -1374,12 +1374,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e52697e4d9e86614f89ee4305ff0691fca16aeb7e095121759aabea10bf026c8",
+      "after_sha256": "3c800a39cb9ab93c25d893413c4dd3f8dfd23d6e3eb0035434f30ae74d3bd822",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LifecycleSchemaR31.java",
-      "rationale": "Admit only the exact DDL declared by the typed rule owner so the real isolated migration succeeds without allowing unknown schema objects.",
-      "reviewer": "STARCORE R34.2 B07 corrective source review"
+      "rationale": "REV24 W10 Validate all lifecycle schema sections with ordered bounded pages, reject conflicts across sections, and verify individual step receipts on every ready check. Continue one object at a time with the original journal and critical fingerprint guard",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -15668,7 +15668,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "40c723e94edd6ad181255abb5930bd96bfd7c06f020855cd61835068ba4923ee",
+  "reviewed_input_provenance_sha256": "326eded05c7719e453b8189198dee5b8ed9f401f0b96fa4efdf0962ea8cc0659",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
