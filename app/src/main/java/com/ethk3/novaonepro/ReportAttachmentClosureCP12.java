@@ -138,7 +138,7 @@ public final class ReportAttachmentClosureCP12 {
         String sourcePreparation = request.optString("reportSourcePreparation");
         if (!sourcePreparation.isEmpty()) source.put("reportSourcePreparation", sourcePreparation);
         source.put("omittedPayloads", compact ? "installed APK; raw SQLite; model/training/retention binaries; historical duplicate ledgers" : "NONE");
-        source.put("coverage", "All 96 checks evaluated on one immutable full snapshot; all schema objects and table counts; exact source call index; current construction ledgers; runtime observations. No omitted payload is claimed to be exported.");
+        source.put("coverage","PENDING_CATALOG_READBACK");
         long total,seedRows=0,seedMismatches=0;
         File seedEvidence=new File(job,"seed-bundle-observations.jsonl");
         source.put("installedSeedBundleSha256",V51ArtifactBundleManifest.BUNDLE_HASH);
@@ -338,7 +338,7 @@ public final class ReportAttachmentClosureCP12 {
         startup.put("attached",attachedStartupBodies).put("verifiedAndAttached",attachedStartupBodies)
                 .put("closedSegmentsAttached",attachedStartupSegments);
         File sourceManifest=new File(job,"source-manifest.json");ReportJobJournalCP12.writeAtomic(sourceManifest,source.toString());
-        ReportMemberPlanCP12.append(members,"source-manifest.json",sourceManifest.getName(),ReportArchiveCP4.hash(sourceManifest,control),sourceManifest.length());
+        ReportMemberPlanCP12.append(members,ReportCoverageR24.ORIGINAL,sourceManifest.getName(),ReportArchiveCP4.hash(sourceManifest,control),sourceManifest.length());
         ReportMemberPlanCP12.append(members,"attachments.jsonl",manifest.getName(),ReportArchiveCP4.hash(manifest,control),manifest.length());
         JSONObject complete=new JSONObject();complete.put("format","CP12_FIXED_INPUT_CLOSURE_V1");complete.put("snapshotSha256",snapshotHash);complete.put("attachmentsSha256",ReportArchiveCP4.hash(manifest,control));complete.put("sourceSha256",ReportArchiveCP4.hash(sourceManifest,control));if(source.has("snapshotPinR344"))complete.put("snapshotPinSha256",source.getJSONObject("snapshotPinR344").getString("sha256"));complete.put("observationSha256",ReportArchiveCP4.hash(observation,control));
         ReportJobJournalCP12.writeAtomic(new File(job,"inputs-complete.json"),complete.toString());
@@ -674,7 +674,8 @@ public final class ReportAttachmentClosureCP12 {
         JSONObject closure=new JSONObject(ReportJobJournalCP12.readAtomic(new File(job,"inputs-complete.json"),4096));
         if (closure.has("snapshotPinSha256")) appendPin(job,members,closure.getString("snapshotPinSha256"),control);
         try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(new File(job,"attachments.jsonl")),8192)){byte[] line;while((line=rows.next())!=null){JSONObject ref=new JSONObject(new String(line,StandardCharsets.UTF_8));String hash=ref.getString("sha256");ReportMemberPlanCP12.append(members,ref.getString("logicalName"),fixedPath(hash),hash,ref.getLong("bytes"));}}
-        for(String file:new String[]{"attachments.jsonl","source-manifest.json","runtime-observation.json"}){File fixed=ReportArchiveVerifierCP12.inside(job,file);ReportMemberPlanCP12.append(members,file,file,ReportArchiveCP4.hash(fixed,control),fixed.length());}
+        for(String file:new String[]{"attachments.jsonl","source-manifest.json","runtime-observation.json"}){File fixed=ReportArchiveVerifierCP12.inside(job,file);String member=ReportCoverageR24.SOURCE.equals(file)?ReportCoverageR24.ORIGINAL:file;
+            ReportMemberPlanCP12.append(members,member,file,ReportArchiveCP4.hash(fixed,control),fixed.length());}
     }
 
     private static boolean hasTable(SQLiteDatabase snapshot,String table) {

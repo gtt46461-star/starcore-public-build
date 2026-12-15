@@ -1761,12 +1761,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "977c02baa39f9281d868801ab85334da3a45fe06d96c2198eb2f4b48ecf3404e",
+      "after_sha256": "21ff51d8653d72617a99c57a921b8db8ea7fc2fd621cfb11aa09d2c3c95c06e4",
       "before_role": "NUMERIC",
       "before_sha256": "1eae3bc0597be6dfd60274b8b8f30b20ab85c412ba0d6f32ef138c8476d07a8c",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportAttachmentClosureCP12.java",
-      "rationale": "R344-009/013 binds original startup journal segments and readback metadata into the report attachment closure.",
-      "reviewer": "STARCORE B02 REV4"
+      "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -1779,12 +1779,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "255063a8f62ea04b50c8af33b2238a6b2eb926bc72fb2dfb5ecb19efd986a522",
+      "after_sha256": "c69f5d3eac5af8715d1c4d2c29774e5f24f015e14d7416724bb2b592f7beadda",
       "before_role": "NUMERIC",
       "before_sha256": "a1050003b7a2238cdc1d276c69242d27395b3ecd5837194c63b75ea815e4b957",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportCatalogCP4.java",
-      "rationale": "Retry a timed out native check on the same snapshot with its existing bounded cursor.",
-      "reviewer": "STARCORE 294 field export and writer review"
+      "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1823,6 +1823,15 @@
       "reviewer": "STARCORE B12 report delivery correction"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "4fcff8b15561e18f5e8bdea7aaa1d36152baf5956c386948fff90104f9bdebb0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCoverageR24.java",
+      "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "fee40ee5973d07210ef8c0d4cebd9534274f88bab65406872623c347f45c590b",
       "before_role": "NUMERIC",
@@ -1842,11 +1851,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7de855bb4a2a443efbbbfde277cfd437c99db51acfb25fa109bd13484a1aef73",
+      "after_sha256": "4bc0a75be5b3356eac0fe40abb79a930430f754c02185faddc25528f3336eb7d",
       "before_role": "NUMERIC",
       "before_sha256": "db380466ffa8b042269e4b543218c914692867445658fac824824de0a6893859",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportExportServiceCP4.java",
-      "rationale": "REV24 W09 Commit report observation prerequisites before extended sampling and keep partial snapshots intact on retry",
+      "rationale": "REV24 W09 Read the real number of checks executed in the same report before publishing source coverage",
       "reviewer": "Codex REV24"
     },
     {
@@ -1995,12 +2004,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5f16fccb3ca65d8e4be8d619e79dfaf39de36638c2859d3ba5d055752205175d",
+      "after_sha256": "a051da2d6af4fcda2d3ee88ea425d2feadaade35f4c56fb540a604e2a8f91a25",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportSemanticVerifierR31.java",
-      "rationale": "R344-007 checks training member identities against the original-coverage inventory and the exported ZIP.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10121,7 +10130,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "57974b89699ea3363c399052f2925476899c7cf97e89912a5027e2fac740b8d7",
+  "current_controlled_roles_sha256": "19ce1c204d51995ea49ad326cc7c37987bc659a57321ae213deab03d124d305f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15547,11 +15556,17 @@
       "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ReportCoverageR24.java",
+      "rationale": "REV24 W01 Derive actual check execution totals from catalog readback and bind both source manifests to the same report",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "286d0401a8a90d64171ebb9809fe338fd2f3206a05eaf5717bec104ef243d9fa",
+  "reviewed_input_provenance_sha256": "0b6f444243987b74b740ff6871bb612e1e59b8a1cdc9368019cd0a5eb3ef80af",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

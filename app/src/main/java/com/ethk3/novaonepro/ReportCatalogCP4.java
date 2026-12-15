@@ -177,6 +177,10 @@ public final class ReportCatalogCP4 {
     }
     /** Human-readable results retain every evaluated check and link to the complete raw evidence. */
     public static File writeReadableSummary(File job,Result result,ReportNativeCP4.Control control)throws Exception {
+        return writeReadableSummary(job,result,control,new ReportCoverageR24());
+    }
+    static File writeReadableSummary(File job,Result result,ReportNativeCP4.Control control,
+                                     ReportCoverageR24 coverage)throws Exception {
         File file=new File(job,"REPORT_DETAILS.txt");
         try(FileOutputStream fd=new FileOutputStream(file);Writer out=new BufferedWriter(new OutputStreamWriter(ReportIoR31.protect(file,fd,control),StandardCharsets.UTF_8),8192)) {
             out.write("STARCORE 全软件检测报告\n版本："+ReleaseManifestR926.VERSION_NAME+"\n发布哈希："+ReleaseManifestR926.MANIFEST_SHA256+"\n");
@@ -193,6 +197,7 @@ public final class ReportCatalogCP4 {
             for(File page:result.indexFiles)try(ReportArchiveVerifierCP12.LineReader rows=new ReportArchiveVerifierCP12.LineReader(new FileInputStream(page),131072)){
                 byte[] line;while((line=rows.next())!=null){if(!control.shouldContinue())throw new InterruptedIOException("REPORT_CANCELLED");
                     JSONObject row=new JSONObject(new String(line,StandardCharsets.UTF_8));String kind=row.optString("kind","");
+                    coverage.observe(row);
                     if(kind.equals("check_spec")||kind.equals("check_result")||kind.contains("error")||kind.equals("catalog_result")){out.write(row.toString());out.write('\n');}
                 }
             }
