@@ -40,10 +40,25 @@ public final class ResearchMainlineContributionAuditR922 {
         if(db==null||!db.inTransaction())throw new IllegalStateException("F05_CONTRIBUTION_TX");
         if(compiled==null||compiled.certifiedPrediction==null)return;
         CertifiedPredictionR974.Proof p=compiled.certifiedPrediction;
-        if(row==null||!row.applied||!row.controlledInfluenceEligible
-                ||!p.target.equals(row.targetIssue)||!p.candidate.equals(row.candidateId)
-                ||!p.evidence.equals(row.evidenceHash)||!p.actionHash.equals(row.rankOneHash)
-                ||!p.matches(compiled.selected))throw new IllegalStateException("F05_CONTRIBUTION_EXACT_IDENTITY");
+        String mismatch=identityProblemR24(row,p.target,p.candidate,p.evidence,p.actionHash);
+        if(mismatch!=null)throw new IllegalStateException("F05_CONTRIBUTION_EXACT_IDENTITY:"+mismatch);
+        if(!p.matchesOriginal(compiled.selected))
+            throw new IllegalStateException("F05_CONTRIBUTION_EXACT_IDENTITY:PREDICTION_BINDING");
+        // A slow commit must never turn an expired proof into a usable contribution.
+        // Sample the same two clocks as Proof.matches exactly once, after the immutable checks.
+        String time=p.deadlineRefusalR24();
+        if(time!=null)throw new IllegalStateException("F05_CONTRIBUTION_COMMIT_CLOCK:"+time);
+    }
+
+    static String identityProblemR24(Contribution row,String target,String candidate,String evidence,String action){
+        if(row==null)return "MISSING";
+        if(!row.applied)return "NOT_APPLIED";
+        if(!row.controlledInfluenceEligible)return "INELIGIBLE";
+        if(target==null||!target.equals(row.targetIssue))return "TARGET";
+        if(candidate==null||!candidate.equals(row.candidateId))return "CANDIDATE";
+        if(evidence==null||!evidence.equals(row.evidenceHash))return "EVIDENCE";
+        if(action==null||!action.equals(row.rankOneHash))return "RANK_ONE";
+        return null;
     }
 
     static void insertWithinTransaction(SQLiteDatabase db, Contribution row) {
