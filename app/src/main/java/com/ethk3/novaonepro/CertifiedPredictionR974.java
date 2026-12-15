@@ -53,6 +53,9 @@ public final class CertifiedPredictionR974 {
         public boolean expired(){return !ClaimRecoveryR24.timely(System.currentTimeMillis(),
                 TimeSourceR811.monoNowMs(),deadlineAt,deadlineMono,0);}
         boolean matches(V51Models.SelectedActionEnvelope selected){
+            return matchesOriginal(selected)&&!expired();
+        }
+        boolean matchesOriginal(V51Models.SelectedActionEnvelope selected){
             if(selected==null||selected.action==null||selected.context==null||!hash.equals(digest()))return false;
             V51Models.PredictionContext c=selected.context;
             return TargetIssueResolver.exact(base,target).valid&&base.equals(c.baseIssue)&&base.equals(c.historyMaxIssue)
@@ -64,7 +67,7 @@ public final class CertifiedPredictionR974 {
                 && Double.compare(selectedHitP,selected.selectedHitP)==0
                 && selectionHash.equals(selected.selectionPolicyHash)
                 && scopePolicyHash.equals(exactScopePolicyHash(candidate,structure,modelHash,selectionHash))
-                && calibrationHash.matches("[0-9a-f]{64}")&&capturedAt>0&&!expired();
+                && calibrationHash.matches("[0-9a-f]{64}")&&capturedAt>0;
         }
     
         /** R33.5 exact prepared-payload hydration; invoked only by the closed codec.
@@ -342,6 +345,8 @@ public final class CertifiedPredictionR974 {
             else{
                 error=RealConsentR24.problem(store.readable(),proof);
                 if(error.isEmpty())error=verifyCertificate(store,proof);
+                if(error.isEmpty()&&!ExactOriginR24.indexed(store.readable(),proof,System.currentTimeMillis()))
+                    error="ORIGINAL_CERTIFICATE_UNAVAILABLE";
                 if(error.isEmpty()&&proof.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU2.PREFIX)
                         &&!com.ethk3.novaonepro.strategyv2.RealAuthoritySU2.allows(store,proof.candidate,proof.certificate,proof.target,proof.deadlineAt))
                     error="SU2_ORIGINAL_REAL_AUTHORITY_REJECTED";

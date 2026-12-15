@@ -23,10 +23,12 @@ public final class V51OwnerReceiptR24 {
     }
 
     public final long trade;
+    final long committed;
     public final CertifiedPredictionR974.Proof proof;
     public final V51Models.PositionAction action;
     public final Digest digest;
-    private V51OwnerReceiptR24(long id,V51RuntimeResult result,Raw raw){
+    private V51OwnerReceiptR24(long id,V51RuntimeResult result,Raw raw,long at){
+        committed=at;
         trade=id;proof=result.contract.certifiedPrediction;action=result.selected.action;digest=raw.digest();
     }
 
@@ -59,8 +61,7 @@ public final class V51OwnerReceiptR24 {
 
     static boolean applies(V51RuntimeResult result){
         return result.authorized.action==V51Enums.DecisionAction.BET&&result.contract!=null&&
-                result.contract.certifiedPrediction!=null&&
-                result.contract.certifiedPrediction.candidate.startsWith(CertificateSU1.PREFIX);
+                result.contract.certifiedPrediction!=null;
     }
 
     private static V51OwnerReceiptR24 read(SQLiteDatabase db,V51RuntimeResult result,long id,String canonical){
@@ -87,28 +88,35 @@ public final class V51OwnerReceiptR24 {
                     proof.capturedAt>at||at>c.getLong(21)||c.getLong(21)>c.getLong(8)||!canonical.equals(c.getString(22))||
                     !proof.history.equals(c.getString(23))||!proof.base.equals(c.getString(24)))
                 throw new IllegalStateException("SU1_OWNER_RECEIPT_MISMATCH");
-            long trade=c.getLong(0);
+            long trade=c.getLong(0),committed=c.getLong(8);
             if(trade<=0||c.moveToNext())throw new IllegalStateException("SU1_AMBIGUOUS_OWNER");
-            return new V51OwnerReceiptR24(trade,result,raw);
+            return new V51OwnerReceiptR24(trade,result,raw,committed);
         }
     }
 
-    static void finish(SQLiteDatabase db,V51RuntimeResult result,long trade,String canonical){
+    static void finish(SQLiteDatabase db,V51RuntimeResult result,long trade,String canonical,ExactOriginR24.Prepared inputs){
         if(!applies(result))return;
         if(!db.inTransaction()||trade<=0||!result.contract.certifiedPrediction.matches(result.selected)||
                 !V51CandidateRealGateR915.verifyAuthorized(null,result.contract,result.authorized))
             throw new IllegalStateException("SU1_CANONICAL_PROOF_REQUIRED");
         V51OwnerReceiptR24 original=read(db,result,trade,canonical);
-        MainlineAdapterSU1.bind(db,original);
-        if(!MainlineAdapterSU1.bound(db,original)||original.proof.expired())
-            throw new IllegalStateException("SU1_BINDING_READBACK");
+        if(original.proof.candidate.startsWith(CertificateSU1.PREFIX)){
+            MainlineAdapterSU1.bind(db,original);
+            if(!MainlineAdapterSU1.bound(db,original))throw new IllegalStateException("SU1_BINDING_READBACK");
+        }
+        ExactOriginR24.bind(db,inputs,original,canonical,original.committed);
+        if(original.proof.expired())throw new IllegalStateException("R24_ORIGIN_LATE");
     }
 
     /** Idempotent receipt audit only. No new choice, permission or writes on
      * duplicate requests, and no expiry check on already committed obligations. */
     static boolean committed(SQLiteDatabase db,V51RuntimeResult result,String canonical){
         if(!applies(result))return true;
-        try{return MainlineAdapterSU1.bound(db,read(db,result,0,canonical));}
+        try{
+            var owner=read(db,result,0,canonical);
+            return owner.proof.matchesOriginal(result.selected)&&ExactOriginR24.linked(db,owner,canonical,null)
+                    &&(!owner.proof.candidate.startsWith(CertificateSU1.PREFIX)||MainlineAdapterSU1.bound(db,owner));
+        }
         catch(IllegalStateException|IllegalArgumentException mismatch){return false;}
     }
 }

@@ -339,11 +339,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36194cc2265e67078756c6fdd400596274bca6187970becbe2fae6da053e94a9",
+      "after_sha256": "d9f243ed5b07aa7aba1edd08827903a1486e2c4ac4b4f0afee491baed56a28b2",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -750,6 +750,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/EssentialSettlementFeedbackR923.java",
       "rationale": "R335 B02 精确源码复核：EssentialSettlementFeedbackR923.java。rows0只在精确原post解释已存在并通过原recordhash/predraw/canonical/draw/deadline等读回时ALREADY_VERIFIED；无predraw/无解释不能成功。单飞CAS、单调预算、公平issue游标持久读回、低优先telemetry投影，fatal传播。；另重新计算predraw九段canonical hash、验证原K3/实际hit/draw_hash_v2及shadow commit同时早于deadline/open/firstSeen。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "94259849510f535b58c8f4ccfec8c4928be49aa9f454c355dcf10ed02320f41e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExactOriginR24.java",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1968,11 +1977,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d3cd09786952d18978acf43716af95c652a08fb975d81a2c0045699fc354c026",
+      "after_sha256": "7282dec41fba6eaef0c03dffc05fca19696d78455723c9ec0013af7b9c02582f",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2823,11 +2832,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "51e295904f42f9ddbdc18f740f6d82113522092390af518396fa19480c1de7d9",
+      "after_sha256": "ee8b4930fccce600a4dcd99cb8f36f0b6f7af20aac201a892ab815040fa0edd4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java",
-      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -2859,11 +2868,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6843e08fea5e37c8d29b3cb4d642b4231bfbbe9a903cabce14d5e0bd5d7a6bc2",
+      "after_sha256": "d7572c848cff695bd26aa2c8db44733390abb022dbdc23696f4b505bb2a610eb",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -6270,6 +6279,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "ed16b9c95b8d31466fb0481d6c6e1d0841f4342011212341fb02050897562793",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LeagueOriginR24.java",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "328dd1627aa26ebb5d12989c86038e1f4f74844a16a502cfd975cf8db2b63bdc",
       "before_role": "",
       "before_sha256": "",
@@ -9653,7 +9671,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9294df9af868a637ff32ff3e7dbd55ae21daf47f43092bde37c9a50362755052",
+  "current_controlled_roles_sha256": "65234a8b68022a8a7439df978ded0b79f7bb31bacb7cd761ecbb5352b81d0f5f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14797,11 +14815,23 @@
       "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExactOriginR24.java",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LeagueOriginR24.java",
+      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3825cd87311af3161549663ca221dd7c8bbaa1dfd4e9e8057262936ab6a96d14",
+  "reviewed_input_provenance_sha256": "995e0cd96a2aaa618d362b7d0b7c512603bf28811b795bdd08414dd5e48350d5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

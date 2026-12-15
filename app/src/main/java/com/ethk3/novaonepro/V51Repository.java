@@ -423,6 +423,8 @@ public final class V51Repository {
                 || !request.baseIssue.equals(snapshot.baseIssue)
                 || !result.context.historyHash.equals(snapshot.historyHash))
             throw new IllegalStateException("R36_SNAPSHOT_CONTEXT_MISMATCH");
+        final ExactOriginR24.Prepared inputs=V51OwnerReceiptR24.applies(result)
+                ?ExactOriginR24.prepare(store.readable(),result):null;
         final long commitAt = System.currentTimeMillis();
         final CanonicalObservationWriterR36.CanonicalRecord canonical =
                 CanonicalObservationWriterR36.fromRuntime(
@@ -479,7 +481,7 @@ public final class V51Repository {
                                                                         db, tx, canonical)
                                                         : existing;
                                         V51OwnerReceiptR24.finish(
-                                                db,result,realTradeId,written.recordHash);
+                                                db,result,realTradeId,written.recordHash,inputs);
                                         insertDeferredJobR36(
                                                 db,
                                                 snapshot,
@@ -532,8 +534,11 @@ public final class V51Repository {
                                         RuntimeEventHooksR926.canonicalWithinTransaction(
                                                 db,store,request,snapshot,snapshotHash,trace,written.recordHash,result.contract);
                                         // Revoke can be requested while the original writer holds the DB lock.
-                                        if(realTradeId>0&&!written.replay)
+                                        if(realTradeId>0&&!written.replay){
                                             RealConsentR24.require(db,result.contract.certifiedPrediction);
+                                            if(result.contract.certifiedPrediction.expired())
+                                                throw new IllegalStateException("R24_CANONICAL_RETURN_DEADLINE");
+                                        }
                                         return new CanonicalCommitResult(
                                                 true,
                                                 written.replay,
