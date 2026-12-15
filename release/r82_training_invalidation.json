@@ -5280,11 +5280,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5abb94a8c7fa0f1a10d0c22ed90244d617a772408b7347583b57666f7ec95372",
+      "after_sha256": "4850c20a1690a0eeadb62919509197eb0191b432ec363c8346d0731a740d2750",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W09 Yield between publication SQL groups and cursor scans while preserving atomic owner replay and snapshot bytes",
+      "rationale": "REV24 W09 Group publication trigger reads across shapes with cursor-closed suspension and independent migration recheck",
       "reviewer": "Codex REV24"
     },
     {
@@ -14801,7 +14801,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5b608da4a2bf4af0eafccef74274726c6dedc69397a2abe44176946074d60be7",
+  "reviewed_input_provenance_sha256": "3825cd87311af3161549663ca221dd7c8bbaa1dfd4e9e8057262936ab6a96d14",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

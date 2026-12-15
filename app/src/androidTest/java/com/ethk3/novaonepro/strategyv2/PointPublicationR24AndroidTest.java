@@ -82,4 +82,40 @@ public final class PointPublicationR24AndroidTest {
             }
         }
     }
+
+    @Test public void groupedTriggerDiscoveryAndWriterFenceReachTheLastPage(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            var batch=new ResearchWriteQueueR27.Batch();
+            int limit=EvolutionPublicationSqlR31.Catalog.PAGE;
+            db.execSQL("CREATE TABLE side_effect(id INTEGER PRIMARY KEY)");
+            for(int i=0;i<=limit;i++){
+                String table="owner_"+i;
+                db.execSQL("CREATE TABLE "+table+"(id INTEGER PRIMARY KEY,a TEXT,b INTEGER)");
+                db.execSQL("CREATE TRIGGER guarded_"+i+" BEFORE INSERT ON "+table+
+                        " WHEN NEW.id<0 BEGIN SELECT RAISE(ABORT,'DOMAIN'); END");
+                batch.add("INSERT INTO "+table+"(id,a,b) VALUES(?,?,?)",i,"observed",1);
+                batch.add("UPDATE "+table+" SET b=? WHERE id=?",4,i);
+                if(i==limit-1){
+                    var first=new EvolutionPublicationSqlR31.Plan(db,batch.ops);
+                    assertEquals(limit*2,first.shapes.size());
+                    assertEquals(1,first.catalogScans);
+                    first.requireCurrentTriggers(db);
+                }
+            }
+            var staged=new EvolutionPublicationSqlR31.Plan(db,batch.ops);
+            assertEquals((limit+1)*2,staged.shapes.size());
+            assertEquals(2,staged.catalogScans);
+            staged.requireCurrentTriggers(db);
+            for(int table:new int[]{0,limit}){
+                db.execSQL("CREATE TRIGGER changed AFTER UPDATE ON OWNER_"+table+
+                        " BEGIN INSERT INTO side_effect VALUES(NEW.id); END");
+                try{staged.requireCurrentTriggers(db);fail("mutation after rehearsal");}
+                catch(IllegalStateException expected){assertTrue(expected.getMessage(),expected.getMessage().contains("TRIGGER"));}
+                try{new EvolutionPublicationSqlR31.Plan(db,batch.ops);fail("new plan must independently reject");}
+                catch(IllegalStateException expected){assertTrue(expected.getMessage(),expected.getMessage().contains("TRIGGER"));}
+                db.execSQL("DROP TRIGGER changed");
+                staged.requireCurrentTriggers(db);
+            }
+        }
+    }
 }

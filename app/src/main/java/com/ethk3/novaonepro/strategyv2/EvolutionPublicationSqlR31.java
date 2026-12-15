@@ -45,18 +45,23 @@ final class EvolutionPublicationSqlR31 {
             this(read,sql,Collections.emptyList());
         }
         Shape(SQLiteDatabase read,String sql,List<ResearchWriteQueueR27.Op> rows){
+            this(read,sql,rows,null);
+        }
+        private Shape(SQLiteDatabase read,String sql,List<ResearchWriteQueueR27.Op> rows,Catalog catalog){
             boolean canPause=CooperativeContinuationR26.installed()&&!read.inTransaction();
             if(canPause)CooperativeContinuationR26.poll();
             this.sql=sql;Matcher insert=Pattern.compile("(?is)^(INSERT(?: OR (?:IGNORE|REPLACE))?) INTO ([a-zA-Z0-9_]+)(?:\\(([^)]*)\\))? VALUES\\((.*)\\)$").matcher(sql);
-            List<String> schema=new ArrayList<>(),pk=new ArrayList<>();Map<Integer,String> ordered=new TreeMap<>();
+            List<String> schema=new ArrayList<>(),pk=new ArrayList<>();
             Matcher update=Pattern.compile("(?is)^UPDATE ([a-zA-Z0-9_]+) SET (.+?) WHERE (.+)$").matcher(sql);
             boolean isInsert=insert.matches();if(!isInsert&&!update.matches())throw unsupported(sql);
             table=isInsert?insert.group(2):update.group(1);identifier(table);
-            paddedLookup=!isInsert&&publicationLookup(read);
+            paddedLookup=!isInsert&&(catalog==null?publicationLookup(read):catalog.padded(read));
             if(canPause)CooperativeContinuationR26.poll();
-            try(Cursor c=read.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext()){schema.add(c.getString(1));if(c.getInt(5)>0)ordered.put(c.getInt(5),c.getString(1));}}
-            pk.addAll(ordered.values());if(schema.isEmpty()||pk.isEmpty())throw unsupported("TABLE_OR_PRIMARY_KEY:"+table);primaryKeys=Collections.unmodifiableList(pk);
-            try(Cursor c=read.rawQuery("PRAGMA foreign_key_list("+table+")",null)){while(c.moveToNext())foreignTables.add(c.getString(2));}
+            Catalog.Layout layout=(catalog==null?new Catalog():catalog).load(read,table,canPause);
+            schema.addAll(layout.columns);
+            pk.addAll(layout.primary);
+            primaryKeys=Collections.unmodifiableList(pk);
+            foreignTables.addAll(layout.parents);
             keyArguments=new ArrayList<>();keyLiterals=new ArrayList<>();
             if(canPause)CooperativeContinuationR26.poll();
             if(isInsert){verb=insert.group(1);where=null;assignments=Collections.emptyList();columns=insert.group(3)==null?schema:split(insert.group(3));values=split(insert.group(4));whereArgument=0;
@@ -89,19 +94,14 @@ final class EvolutionPublicationSqlR31 {
             cursorRecoveryRows = verb.equals("INSERT OR IGNORE") && table.equals("r30r1_analysis_run")
                     && onlyCursorRecoveryStatuses(rows);
             if(canPause)CooperativeContinuationR26.poll();
-            try (Cursor triggers = read.rawQuery(
-                    "SELECT sql FROM main.sqlite_master WHERE type='trigger' AND tbl_name=? COLLATE NOCASE",
-                    new String[]{table})) {
-                while (triggers.moveToNext()) {
-                    String definition = triggers.getString(0);
-                    if (!nonemptyColumns.isEmpty() && RETENTION_CLEAR_HEADER.matcher(definition).lookingAt()
-                            && ResearchRetentionStoreR30.isOriginalClearTriggerR335(read,table,definition)) {
-                        originalClearDefinition = definition;
-                    }
-                    requireCompatibleTrigger(definition);
-                    checkedTriggers.add(definition);
-                }
-            }
+            if(catalog==null)new Catalog().inspect(read,Collections.singletonList(this),canPause);
+        }
+        private void rehearse(SQLiteDatabase read,String definition){
+            if (!nonemptyColumns.isEmpty() && RETENTION_CLEAR_HEADER.matcher(definition).lookingAt()
+                    && ResearchRetentionStoreR30.isOriginalClearTriggerR335(read,table,definition))
+                originalClearDefinition=definition;
+            requireCompatibleTrigger(definition);
+            checkedTriggers.add(definition);
         }
 
         // A recovery receipt preserves the old snapshot. The journal owner only captures
@@ -191,7 +191,73 @@ final class EvolutionPublicationSqlR31 {
             return "UPDATE "+table+" SET "+String.join(",",sets)+" WHERE "+candidates+" AND EXISTS(SELECT 1 FROM "+selected+" AND ("+predicate+"))";
         }
     }
+    /** Rehearsal-only cache. Never shared across plans or connections.
+     * main.sqlite_master is not indexed by tbl_name. Scan once for a bounded set
+     * of tables, close the cursor, then validate each shape against every definition.
+     * Neither this cache nor its trigger list is reused to discover current triggers. */
+    static final class Catalog {
+        static final int PAGE=48;
+        private static final class Layout {
+            final List<String> columns=new ArrayList<>(),primary=new ArrayList<>();
+            final Set<String> parents=new HashSet<>();
+        }
+        private final Map<String,Layout> tables=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        private Boolean lookup;
+        int scans;
+        boolean padded(SQLiteDatabase db){
+            if(lookup==null)lookup=Shape.publicationLookup(db);
+            return lookup;
+        }
+        Layout load(SQLiteDatabase db,String name,boolean canPause){
+            Layout table=tables.get(name);
+            if(table!=null)return table;
+            table=new Layout();
+            Map<Integer,String> ordered=new TreeMap<>();
+            try(Cursor c=db.rawQuery("PRAGMA table_info("+name+")",null)){
+                while(c.moveToNext()){
+                    table.columns.add(c.getString(1));
+                    if(c.getInt(5)>0)ordered.put(c.getInt(5),c.getString(1));
+                }
+            }
+            table.primary.addAll(ordered.values());
+            if(table.columns.isEmpty()||table.primary.isEmpty())throw unsupported("TABLE_OR_PRIMARY_KEY:"+name);
+            if(canPause)CooperativeContinuationR26.poll();
+            try(Cursor c=db.rawQuery("PRAGMA foreign_key_list("+name+")",null)){
+                while(c.moveToNext())table.parents.add(c.getString(2));
+            }
+            tables.put(name,table);
+            return table;
+        }
+        void inspect(SQLiteDatabase db,List<Shape> shapes,boolean canPause){
+            Map<String,List<Shape>> all=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+            for(Shape s:shapes)all.computeIfAbsent(s.table,k->new ArrayList<>()).add(s);
+            List<String> names=new ArrayList<>(all.keySet());
+            for(int start=0;start<names.size();start+=PAGE){
+                if(canPause)CooperativeContinuationR26.poll();
+                List<String> part=names.subList(start,Math.min(start+PAGE,names.size()));
+                String marks=String.join(",",Collections.nCopies(part.size(),"?"));
+                Map<String,List<String>> found=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+                int bytes=0;
+                scans++;
+                try(Cursor rows=db.rawQuery("SELECT tbl_name,sql FROM main.sqlite_master WHERE type='trigger'"+
+                        " AND tbl_name COLLATE NOCASE IN ("+marks+")",part.toArray(new String[0]))){
+                    while(rows.moveToNext()){
+                        String definition=rows.getString(1);
+                        if(definition==null||definition.length()>1048576-bytes)throw unsupported("TRIGGER_CATALOG_CAPACITY");
+                        bytes+=definition.length();
+                        found.computeIfAbsent(rows.getString(0),k->new ArrayList<>()).add(definition);
+                    }
+                }
+                if(canPause)CooperativeContinuationR26.poll();
+                for(String name:found.keySet())for(Shape s:all.get(name))for(String sql:found.get(name)){
+                    if(canPause)CooperativeContinuationR26.poll();
+                    s.rehearse(db,sql);
+                }
+            }
+        }
+    }
     static final class Plan {
+        final int catalogScans;
         final List<Shape> shapes;final List<Integer> kinds;final List<Integer> ordered;
         Plan(SQLiteDatabase read,List<ResearchWriteQueueR27.Op> ops){
             final boolean canPause=CooperativeContinuationR26.installed()&&!read.inTransaction();
@@ -211,6 +277,7 @@ final class EvolutionPublicationSqlR31 {
                 if(canPause&&(++checked&7)==0)CooperativeContinuationR26.poll();
             }
             if(canPause)CooperativeContinuationR26.poll();
+            Catalog catalog=new Catalog();
             shapes=new ArrayList<>();kinds=new ArrayList<>();
             Map<String,Integer> bySql=new LinkedHashMap<>(),last=new HashMap<>();
             List<Set<Integer>> edges=new ArrayList<>();
@@ -219,7 +286,7 @@ final class EvolutionPublicationSqlR31 {
                 if(kind==null){
                     kind=shapes.size();
                     bySql.put(op.sql,kind);
-                    shapes.add(new Shape(read,op.sql,sourceRows.get(op.sql)));
+                    shapes.add(new Shape(read,op.sql,sourceRows.get(op.sql),catalog));
                     edges.add(new LinkedHashSet<>());
                     if(canPause)CooperativeContinuationR26.poll();
                 }
@@ -230,6 +297,8 @@ final class EvolutionPublicationSqlR31 {
                 kinds.add(kind);
                 if(canPause&&(++checked&7)==0)CooperativeContinuationR26.poll();
             }
+            catalog.inspect(read,shapes,canPause);
+            catalogScans=catalog.scans;
             for(int child=0;child<shapes.size();child++){
                 Shape dependent=shapes.get(child);
                 if(dependent.verb.equals("UPDATE")||dependent.foreignTables.isEmpty())continue;
