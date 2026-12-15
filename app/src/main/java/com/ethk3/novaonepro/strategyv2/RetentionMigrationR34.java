@@ -286,10 +286,9 @@ public final class RetentionMigrationR34 {
     static String prepare(DbStore store, String ownerEpoch, java.util.function.BooleanSupplier cancelled, Runnable yield,
             com.ethk3.novaonepro.StartupStageJournalR341 journal, String attempt,
             DatabaseCoordinator.StartupRetentionTurnR343 ddlTurn) {
-        DatabaseCoordinator owner=store.coordinatorForResearchR952();
         try (SQLiteDatabase read = SQLiteDatabase.openDatabase(store.readable().getPath(), null,
                     SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS)) {
-            Writer writer=(context,task)->owner.runAtomicWriteOrThrowF01(context,db->{task.run(db);return 0;});
+            Writer writer=(context,task)->ddlTurn.runRetentionUnitR24(context,db->{task.run(db);return 0;});
             Session session=null;
             long nextJournalSample = 0L;
             int resourceWaits = 0;
@@ -322,6 +321,7 @@ public final class RetentionMigrationR34 {
                     }
                     // Bootstrap can miss the writer just like an individual unit. Keep an
                     // already completed base migration and this read connection across retries.
+                    ddlTurn.prepareRetentionPoolR24();
                     if(session==null)session=new Session(read,writer,ownerEpoch);
                     boolean done = session.step();
                     boolean waiting = session.lastObservation.startsWith("WAIT_");
@@ -355,7 +355,8 @@ public final class RetentionMigrationR34 {
                     if(!ResearchPoolR27.retryRolledBackLock(failure)
                             && !(failure.commitOutcome==DatabaseCoordinator.CommitOutcome.ROLLED_BACK
                             && failure.getCause() instanceof DatabaseCoordinator.SchemaPendingR31
-                            && "SCHEMA_PENDING:R34_RETENTION:WAIT_PREPARED_PROOF".equals(failure.getCause().getMessage())))throw failure;
+                            && ("SCHEMA_PENDING:R34_RETENTION:WAIT_PREPARED_PROOF".equals(failure.getCause().getMessage())
+                                || "SCHEMA_PENDING:R34_RETENTION:DEDICATED_HANDLE_UNAVAILABLE".equals(failure.getCause().getMessage()))))throw failure;
                     long due = SystemClock.elapsedRealtime() + SchemaUnitPlanR34.retryDelayMs(
                             ResearchPoolR27.retryRolledBackLock(failure) ? SchemaUnitPlanR34.Wait.WRITER_BUSY : SchemaUnitPlanR34.Wait.INPUT_CHANGED,
                             resourceWaits);

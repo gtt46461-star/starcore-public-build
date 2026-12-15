@@ -1425,10 +1425,69 @@ public final class DatabaseCoordinator {
             }
         }
 
+        // CREATE/ALTER invalidates all non-primary connections in the Android pool.
+        // Give the existing migration owner a pool for this turn only. Keep the exact
+        // per-unit deadline, shared writer, transaction, cursor and receipt together.
+        private SQLiteDatabase retentionPoolR24;
+
+        private void requireRetentionOwnerR24() {
+            if (!held || !startupDdlTurnR343.isHeldByCurrentThread()
+                    || writeLock.isHeldByCurrentThread())
+                throw new IllegalStateException("R24_RETENTION_STARTUP_TURN_REQUIRED");
+        }
+
+        /** Configure once before the unit ticket starts. This performs no schema work. */
+        public void prepareRetentionPoolR24() {
+            requireRetentionOwnerR24();
+            if (retentionPoolR24 != null) return;
+            runWriteOrThrowF01(WriteContext.of(WriteClass.MIGRATION, "R34_RETENTION_POOL_OPEN"), main -> {
+                if (main.inTransaction())
+                    throw new IllegalStateException("R24_RETENTION_NESTED_OPEN");
+                SQLiteDatabase ddl = openDdlHandleR31Q(main);
+                if (ddl == null)
+                    throw new SchemaPendingR31("R34_RETENTION", "DEDICATED_HANDLE_UNAVAILABLE");
+                try {
+                    helper.onConfigure(ddl);
+                    if (ddl == main || !main.getPath().equals(ddl.getPath()) || ddl.inTransaction())
+                        throw new IllegalStateException("R24_RETENTION_POOL_IDENTITY");
+                    retentionPoolR24 = ddl;
+                } finally {
+                    if (ddl != retentionPoolR24) ddl.close();
+                }
+                return null;
+            });
+        }
+
+        public <T> T runRetentionUnitR24(WriteContext context, WriteCallable<T> task) {
+            requireRetentionOwnerR24();
+            if (context == null || task == null || context.writeClass != WriteClass.MIGRATION
+                    || !("R34_RETENTION_BOOTSTRAP".equals(context.operation)
+                        || "R34_RETENTION_RUN".equals(context.operation)
+                        || "R34_RETENTION_REVERIFY".equals(context.operation)
+                        || "R34_RETENTION_UNIT".equals(context.operation) && context.deadlineMonoMs > 0))
+                throw new IllegalArgumentException("R24_RETENTION_OPERATION");
+            final SQLiteDatabase ddl = retentionPoolR24;
+            if (ddl == null) throw new IllegalStateException("R24_RETENTION_POOL_NOT_PREPARED");
+            WriteCallable<T> atomic = atomicCallableF01(context.operation, task);
+            return runWriteOrThrowF01(context, main -> {
+                if (main.inTransaction() || ddl.inTransaction() || ddl != retentionPoolR24
+                        || !main.getPath().equals(ddl.getPath()))
+                    throw new IllegalStateException("R24_RETENTION_POOL_IDENTITY");
+                return atomic.call(ddl);
+            });
+        }
+
         @Override public void close() {
             if (held) {
+                requireRetentionOwnerR24();
+                SQLiteDatabase ddl = retentionPoolR24;
+                retentionPoolR24 = null;
                 held = false;
-                startupDdlTurnR343.unlock();
+                try {
+                    if (ddl != null) ddl.close();
+                } finally {
+                    startupDdlTurnR343.unlock();
+                }
             }
         }
     }

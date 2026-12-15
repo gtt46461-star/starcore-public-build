@@ -438,11 +438,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae4f25c39899fdaac9004f26c16069f72cbd285c22b5046885f0d0c641c67ff5",
+      "after_sha256": "e55da23bc16376bbde19abc3f29a9fc8bb8adefae7f426aa91a0df1a4598d2e3",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W01 Attribute committed training, forecasts and matrix receipts by release and lifetime with read only history",
+      "rationale": "REV24 W01 Isolate retention DDL from live readers while preserving the single writer, fences, receipts and rollback",
       "reviewer": "Codex REV24"
     },
     {
@@ -6018,12 +6018,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1781144ac63f95a232a1dfb12edc3b5d16b7aabf2b69a3062602fa2b7f74f4e7",
+      "after_sha256": "e5978a234214e57ba33f35d1a9e377338d3904a17ce36673db82d2b4498842e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RetentionMigrationR34.java",
-      "rationale": "R344-014 records the actual preparation, queue and SQL durations, and backs off repeated unchanged source waits with the existing checkpoint protocol.",
-      "reviewer": "STARCORE B03 REV4"
+      "rationale": "REV24 W01 Isolate retention DDL from live readers while preserving the single writer, fences, receipts and rollback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10499,7 +10499,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "96a0aebccf78d1fd2b9eaa571b2fdd14c284003a747f3372a182f0aac7a0384d",
+  "reviewed_input_provenance_sha256": "6347a02e4287c48633811837ff842a612a315bdee9ae4fe7c88454484389602c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
