@@ -32,10 +32,11 @@ jobs:
           done <<'PINS'
           49574338318 16899300007 f80807b5d0e8264fc688c8325a11632601c394e5150ac90fd1960f8ec4a2f50f w10-api-34-inspection-1-1
           49574338318 16898951376 398ccae3b41c1c27e767e84f8fc6d8180fd4c68e0ffa1959e6658cf3fffbe597 w10-api-34-inspection-2-1
+          49574338318 16898718532 28f6e70c85fcfe49a662970b6dcb674218a183b0325fc5de6c05f1dd3f96647f w10-api-34-inspection-5-1
+          49574338318 16898327776 824b54061782444d26ea64605d399084220ac9f800adf39f5ab16796b5b6bea5 w10-api-34-inspection-3-1
           49574338318 16897901625 f0efc750ae5f695c4e5f534852ae715fdf5567059614ecf5a125286364d4645f w10-offline-inspection-do-not-publish
+          49574338318 16897553426 b8b4e3bf1f391574d8df80d22a8d775ebc975fbdf6dbe64f910524eba406429e w10-api-34-inspection-4-1
           49574338318 16897192927 8895cc0695e401735d7ce8c31f910208b158abba3eedc4ee77dea542a09d97f8 w10-api-34-inspection-0-1
-          49576042720 16898828161 94dd9f172294a829df4998fcbae06b550ce504101ef3565e1546cd2505e30025 w10-api-34-transport-1-1
-          49576042720 16898762200 25565d0dbf4b2d6a2d3076574e682a8ac5d1d1d1ff30d980abf2379dd4791228 w10-api-34-transport-0-1
           PINS
           if ! gh release view "$TAG" --json isDraft > /dev/null 2>&1; then
             gh release create "$TAG" --target "$APP" --draft --title 'W10 inspection check readback 49574338318 - not a release' --notes 'Internal transfer of exact offline test artifacts. Inspection package only. Not for public release or installation over the production app.'
