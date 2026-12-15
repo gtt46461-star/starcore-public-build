@@ -14,13 +14,17 @@ final class FactorySpectrumR24 {
                 FactoryDesignR24.strength(tier),FactoryDesignR24.preflight(tier)));
         return all;
     }
-    private static String[] units(Map<String,Object> artifact){
+    static String[] units(Map<String,Object> artifact){
         String group=String.valueOf(artifact.get("sourceCommit"))+":"+FactoryDesignR24.VERSION+":";
         return new String[]{group+"input/"+artifact.get("inputSha256"),group+"seed/"+artifact.get("dataSeed"),
                 group+"seed/"+artifact.get("searchSeed")};
     }
     static void verifyUnit(SQLiteDatabase db,String id,Map<String,Object> artifact,String encoded){
-        String expected=JsonR27.write(Arrays.asList(id,StatsR27.sha256(encoded)));
+        verifyLink(db,id,artifact,StatsR27.sha256(encoded));
+    }
+    static void verifyLink(SQLiteDatabase db,String id,Map<String,Object> artifact,String digest){
+        if(!FactoryDesignR24.digest(digest))throw new IllegalArgumentException("R24_FACTORY_UNIT_DIGEST");
+        String expected=JsonR27.write(Arrays.asList(id,digest));
         for(String key:units(artifact))
             if(!expected.equals(EvidenceContractStoreR31.read(db,CELLS,key)))
                 throw new IllegalArgumentException("R24_FACTORY_UNIT_LINK");
@@ -64,22 +68,29 @@ final class FactorySpectrumR24 {
                 var row=state.pendingArtifact();
                 if(row!=null){
                     String key=id+":SIGNAL:"+row.get("seed");
-                    original(db,batch,key,row,FactoryFramesR24.original(batch,key,JsonR27.write(row),now),now);
+                    String encoded=FactoryFramesR24.original(batch,key,JsonR27.write(row),now);
+                    original(db,batch,key,row,encoded,now);
+                    Q08CompanionR24.stage(db,batch,registration,tier,row,encoded,now);
                 }
                 String next=FactoryFramesR24.checkpoint(batch,id,state.storeSnapshot(),now);
                 batch.guardBefore(write->Objects.equals(old,FactoryCapabilityStoreR31.read(write,id))?0:-1);
                 batch.add("INSERT OR REPLACE INTO r27_chart_cache VALUES('r31-factory',?,?,?)",id,next,now);
                 var summary=state.summary();
-                Map<String,Object> doc=new LinkedHashMap<>();
-                for(String name:new String[]{"protocolHash","sourceCommit","designSensitivity","completedTrials","failedTrials",
-                        "detectionStages","distinctRandomizationUnits","status","realPermission","naturalQuality"})doc.put(name,summary.get(name));
-                doc.put("tier",tier);doc.put("complete",state.complete());doc.put("binding",registration.binding);
-                doc.put("checkpointHash",StatsR27.sha256(next));doc.put("recordSha256",EvidenceContractStoreR31.recordHash(doc));
+                var doc=header(registration,tier,summary,state.complete(),next);
                 EvidenceContractStoreR31.sameBefore(db,batch,PANEL,id,prior);
                 batch.add("INSERT OR REPLACE INTO r27_chart_cache VALUES(?,?,?,?)",PANEL,id,JsonR27.write(doc),now);
                 return;
             }
         }
+    }
+    static Map<String,Object> header(EvidenceContractStoreR31.Registration registration,int tier,
+                                     Map<String,Object> summary,boolean complete,String next){
+        Map<String,Object> doc=new LinkedHashMap<>();
+        for(String name:new String[]{"protocolHash","sourceCommit","designSensitivity","completedTrials","failedTrials",
+                "detectionStages","distinctRandomizationUnits","status","realPermission","naturalQuality"})doc.put(name,summary.get(name));
+        doc.put("tier",tier);doc.put("complete",complete);doc.put("binding",registration.binding);
+        doc.put("checkpointHash",StatsR27.sha256(next));doc.put("recordSha256",EvidenceContractStoreR31.recordHash(doc));
+        return doc;
     }
     private FactorySpectrumR24(){}
 }

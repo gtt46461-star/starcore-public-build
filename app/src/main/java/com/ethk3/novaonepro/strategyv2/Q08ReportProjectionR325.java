@@ -33,6 +33,8 @@ public final class Q08ReportProjectionR325 {
         row.put("realPermission",false);row.put("naturalQualityEligible",false);
         row.put("receiptAuthority","REPORT_ONLY; ORIGINAL_REGISTERED_PRODUCERS_AND_V1_CERTIFICATE_GATES_UNCHANGED");
         Object src=in.watermark.get("sourceCommit");
+        var companions=Q08CompanionR24.project(r,originals,map(in.data.get(Q08CompanionR24.KEY)),src);
+        observations.put("currentFactoryCompanionsR24",companions);
         String state=String.valueOf(f.get("status"));
         if(source(view,f,"r30/q08-factory-r31",src)&&("FAULTED".equals(state)||"FACTORY_TRANSPORT_FAILED".equals(state))){result(row,"FAIL","当前源码完整工厂已有执行/传输失败；保留failedTrials/transportFailure，其他缺证不得遮盖。");row.put("producerFailure",state);return;}
         if(!"READ_OK_NOT_A_HEALTH_VERDICT".equals(life.get("status"))||!Boolean.TRUE.equals(life.get("readOnly"))||r.isEmpty()){result(row,"UNKNOWN_REGISTERED_VALIDATION_SOURCE","缺少同源只读风险注册表投影；120条缓存记录不能替代原统计验证。");return;}
@@ -63,6 +65,14 @@ public final class Q08ReportProjectionR325 {
         if(!"ACTIVE".equals(r.get("state"))||!((List<?>)reasons).isEmpty()||!hash(r.get("validationOriginalsSha256"))||!n(r.get("nullTrials"),60)||!n(r.get("signalTrials"),20)
                 ||far==null||power==null||far<0||far>1||power<0||power>1
                 ||!close(contract.get("errorBudget"),.15)||!close(contract.get("powerTarget"),.70)||far>.15||power<.70){result(row,"DATA_CONFLICT","生产者通过声明与注册CI/功效、原件集合或权限状态冲突。");return;}
+        if("FAILED_TRIALS".equals(companions.get("status"))){
+            result(row,"FAIL","补充工厂试验存在执行故障，保留原分阶段结果。");return;
+        }
+        if(!"COMPLETE_DESCRIPTIVE".equals(companions.get("status"))){
+            String issue=String.valueOf(companions.get("status"));
+            result(row,"DATA_CONFLICT".equals(issue)?issue:"RECORDED_UNVALIDATED",
+                    "34、37、40% 三档工厂试验需各自核对 20 份同源记录。当前状态 "+issue);return;
+        }
         if(!source(nullView,nulls,"r30/q08",src)){result(row,"RECORDED_UNVALIDATED","完整工厂原设计验证通过；仍缺当前源码34/37/40%功效与空信号独立实验原结果。");return;}
         if(!"READ_OK_NOT_A_HEALTH_VERDICT".equals(nullView.get("status"))||!Boolean.TRUE.equals(nullView.get("readOnly"))||!readScope(nullView)||!digest(nulls).equals(nullView.get("originalSha256"))){result(row,"RECORDED_UNVALIDATED","原功效/空信号结果未由固定主键只读完整采集，或其原始JSON摘要不一致。");return;}
         problem=nullSuiteProblem(nulls);

@@ -18,7 +18,7 @@ public class QualityDecisionR24Test {
 
     static void quality(String key,String expected,String observed){
         assertEquals(key,expected,observed);
-        System.out.println("R24_QUALITY_CONTROLLED "+JsonR27.write(Arrays.asList("qualityDecision",key,expected,observed)));
+        System.out.println("R24_QUALITY_CONTROLLED "+JsonR27.write(Arrays.asList("qualityDecision",key,expected==null?"VALID":expected,observed==null?"VALID":observed)));
     }
     @Test public void futureRateNeedsSupportAndSeparatePreference(){
         quality("Q01|negative","INSUFFICIENT",QualityDecisionR24.point(249,249));

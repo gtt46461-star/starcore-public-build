@@ -5325,11 +5325,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e42b1630bb76ac4cc73ab614d60225d4af3389553aba7ef9377bff934e7e020d",
+      "after_sha256": "0c099bcf3c113395a5e43bbbdd63ed91a6ff7e0cff38f25a16598a1c7f385f8c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorySpectrumR24.java",
-      "rationale": "REV24 W09 Reopen bounded originals and disjoint units through the scheduled Android owner and independent factory audit",
+      "rationale": "REV24 W09 Project all three preregistered signal tiers from sealed unit links with disjoint primary inputs and bounded read queries",
       "reviewer": "Codex REV24"
     },
     {
@@ -7368,20 +7368,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b9e509be68ac2523cc115406066d1e5ddef0ce1658c30c47d463395d5f7a122c",
+      "after_sha256": "4c5a0d34abb6103d58371cc670c06296d85326766bbd53305c525ee0017e3ce3",
       "before_role": "",
       "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Q08EvidenceReaderR325.java",
-      "rationale": "原报告缺少稳定的 Q08 原始统计账读取入口，展示缓存不能替代独立验证原件。；新增仅 SELECT 的有界专用采集：原 r31-risk-contract-trial 最多 120 条/256 KiB、单格16 KiB；用第121条探测越界；r30/q08 固定主键最多256 KiB；工厂展示缓存维持16 KiB并明确引用状态。保留原始字符串、集合hash、来源和分次读取范围。；保留数据角色、独立未来资格和原审批门，不继承旧证书。",
-      "reviewer": "R32.5 independent source review and root integration"
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Q08CompanionR24.java",
+      "rationale": "REV24 W09 Project all three preregistered signal tiers from sealed unit links with disjoint primary inputs and bounded read queries",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "88d9934416871e9f1d820a7b9c17e45f354e0c5a2881fab61bd0bc49b52122db",
+      "after_sha256": "4411894aa994836b0f935c107bbc04f27fcd35254868850b7f3021ffa5e27509",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Q08EvidenceReaderR325.java",
+      "rationale": "REV24 W09 Project all three preregistered signal tiers from sealed unit links with disjoint primary inputs and bounded read queries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "e3b64502099213c1358671c9a8c03d092ea7e676476c1c35fec58694d9701e8f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Q08ReportProjectionR325.java",
-      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "rationale": "REV24 W09 Project all three preregistered signal tiers from sealed unit links with disjoint primary inputs and bounded read queries",
       "reviewer": "Codex REV24"
     },
     {
@@ -9509,7 +9518,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c49809ebefc027228a757f6b77c50b4ccedbe3cc947cded837a219f991d0a798",
+  "current_controlled_roles_sha256": "33cefc25a640b390c8533e8638807f370e580031e8726585631dbc987e27d193",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14557,11 +14566,17 @@
       "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Q08CompanionR24.java",
+      "rationale": "REV24 W09 Project all three preregistered signal tiers from sealed unit links with disjoint primary inputs and bounded read queries",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "adaf27721b24aa3c7fc78710d7e4a5280049e825fe96270c817bf0dfe7f28dda",
+  "reviewed_input_provenance_sha256": "bea96484146419c5b1be79da9b6880c17dc95df7dce169aaba0705ec65238f32",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

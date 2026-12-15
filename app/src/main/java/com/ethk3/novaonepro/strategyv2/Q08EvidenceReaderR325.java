@@ -27,6 +27,7 @@ public final class Q08EvidenceReaderR325 {
      * live reads can therefore never be silently combined into PASS. */
     public static void capture(SQLiteDatabase db,Map<String,Object> data,boolean pinned,android.os.CancellationSignal cancellation){
         Map<?,?> registry=map(map(map(data.get("lifecycleEvidenceR31")).get("evidenceContractR31")).get("value"));
+        var companions=new Q08CompanionR24.Scan(registry,pinned);
         Map<String,Object> originals=receipt(pinned);
         originals.put("sourceTable","r27_chart_cache");originals.put("panel","r31-risk-contract-trial");
         originals.put("maximumRows",120L);originals.put("maximumBytes",TOTAL_TRIAL_BYTES);
@@ -37,11 +38,12 @@ public final class Q08EvidenceReaderR325 {
             if(!(binding instanceof String)||!((String)binding).matches("[0-9a-f]{64}"))originals.put("status","UNKNOWN_REGISTRY_BINDING");
             else{
                 SortedMap<String,String> rows=new TreeMap<>();int bytes=0;
-                String query="SELECT key,CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END FROM r27_chart_cache WHERE panel_id=? AND key>=? AND key<? ORDER BY key LIMIT 121";
-                String[] args={Integer.toString(TRIAL_BYTES),"r31-risk-contract-trial",binding+":",binding+";"};
+                String query=companions.query("SELECT key,CASE WHEN length(CAST(payload_json AS BLOB))<=CAST(? AS INTEGER) THEN payload_json ELSE NULL END AS payload FROM r27_chart_cache WHERE panel_id=? AND key>=? AND key<? ORDER BY key LIMIT 121");
+                String[] args=companions.args(Integer.toString(TRIAL_BYTES),"r31-risk-contract-trial",binding+":",binding+";");
                 try(Cursor c=cancellation==null?db.rawQuery(query,args):db.rawQuery(query,args,cancellation)){
                     while(c.moveToNext()){
                         if(cancellation!=null)cancellation.throwIfCanceled();
+                        if(companions.consume(c))continue;
                         String text=c.getString(1),key=c.getString(0);
                         if(text==null||(bytes+=text.getBytes(StandardCharsets.UTF_8).length)>TOTAL_TRIAL_BYTES||rows.size()>=120||rows.put(key,text)!=null)
                             throw new IllegalStateException("Q08_ORIGINAL_SET_CAPACITY_OR_DUPLICATE_KEY");
@@ -52,6 +54,7 @@ public final class Q08EvidenceReaderR325 {
             }
         }catch(RuntimeException unavailable){fault(originals,unavailable);}
         originals.put("readFinishedAt",System.currentTimeMillis());data.put("q08FactoryOriginalsR325",originals);
+        data.put(Q08CompanionR24.KEY,companions.finish(originals));
         // Fixed primary keys: a busy chart stream cannot evict these originals
         // from the report. The factory cache is only progress/failure display;
         // PASS is determined from the original registered trial set above.

@@ -43,6 +43,9 @@ public class FormalCalendarR24AndroidTest {
             assertEquals(90.0,(Double)pos.get("netPnl"),1e-6);
             var neg=view(db,2001);
             assertTrue(consistent(neg));assertEquals("FAIL",neg.get("qualityDecision"));
+            for(var value:new Object[][]{{"Q02|positive","PASS",pos},{"Q02|negative","FAIL",neg}})
+                System.out.println("R24_QUALITY_CONTROLLED "+com.ethk3.novaonepro.strategyv2.JsonR27.write(
+                        Arrays.asList("qualityDecision",value[0],value[1],((Map<?,?>)value[2]).get("qualityDecision"))));
             assertEquals(300L,neg.get("uniqueFrozen"));assertEquals(2001L,neg.get("periods"));
             assertEquals(true,view(db,1000).get("targetMet"));
             assertEquals(false,view(db,1001).get("targetMet"));

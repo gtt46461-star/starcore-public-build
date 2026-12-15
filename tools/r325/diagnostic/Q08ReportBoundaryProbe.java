@@ -44,6 +44,38 @@ public final class Q08ReportBoundaryProbe {
             life.put("originalProjectionSha256",hash(registry));life.put("originalProjectionBytes",JsonR27.write(registry).getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
             originals.putAll(m("sourceCommit",SRC,"protocolHash",registration.protocolHash,"binding",registration.binding,"registryRecordSha256",registry.get("recordSha256"),"originalsSha256",hash(rows),"rowCount",rows.size()));
             nullView.put("originalSha256",hash(nulls));
+            data.put(Q08CompanionR24.KEY,companions());
+        }
+        /** Isolated pass fixture only. Never append these values to a producer ledger. */
+        Map<String,Object> companions(){
+            SortedMap<String,String> headers=new TreeMap<>(),cells=new TreeMap<>();long bytes=0;
+            for(int tier:new int[]{34,37,40}){
+                String protocol=FactoryCapabilityExperimentR31.protocolHash(tier);
+                var parts=new ArrayList<Map<String,Object>>();
+                for(long seed=710000;seed<710020;seed++){
+                    var ledger=m("fixtureOnly",true,"tier",tier,"slot",seed);
+                    var trial=m("sourceCommit",SRC,"protocolHash",protocol,"arm","SIGNAL","seed",seed,
+                            "candidateLedger",ledger,"candidateLedgerSha256",hash(ledger),"status","DETECTED",
+                            "generatorCheck",m("recognizable",true),"confirmation",m("verified",true),
+                            "certificateFailures",Collections.emptyList(),"realPermission",false,"naturalQualityEligible",false);
+                    FactoryDesignR24.addIdentity(trial,tier,ResearchCapabilityExperimentR31.Arm.SIGNAL,seed,hash(ledger));
+                    String cell=Q08CompanionR24.cell(registration,tier,trial,JsonR27.write(trial));
+                    cells.put(Q08CompanionR24.key(registration.factoryKey(),tier,seed),cell);
+                    parts.add(trial);bytes+=cell.length();
+                }
+                var summary=m("sourceCommit",SRC,"protocolHash",protocol,"designSensitivity",FactoryDesignR24.preflight(tier),
+                        "completedTrials",20L,"failedTrials",0L,"distinctRandomizationUnits",true,
+                        "detectionStages",Collections.singletonList(FactoryDesignR24.funnel(parts,ResearchCapabilityExperimentR31.Arm.SIGNAL)),
+                        "status","COMPLETE_MEASURED_REQUIRES_REGISTERED_POWER_ASSESSMENT","realPermission",false,
+                        "naturalQuality","NOT_PROVEN_SYNTHETIC_ONLY");
+                String header=JsonR27.write(FactorySpectrumR24.header(registration,tier,summary,true,"isolated fixture"));
+                headers.put(""+tier,header);bytes+=header.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+            }
+            return m("version",Q08CompanionR24.VERSION,"readOnly",true,"pinned",true,"readStartedAt",10006L,
+                    "readFinishedAt",10007L,"realPermission",false,"binding",registration.binding,"sourceCommit",SRC,
+                    "headers",headers,"cells",cells,"bytes",bytes,"originalsSha256",hash(Arrays.asList(headers,cells)),
+                    "registryRecordSha256",registry.get("recordSha256"),"primaryOriginalsSha256",hash(rows),
+                    "status","READ_OK_NOT_A_HEALTH_VERDICT");
         }
         ReportR27.R30Input input(){return new ReportR27.R30Input(m("activeCertificates",1L,"qualifiedExperiments",1L),m("sourceCommit",SRC,"factsReadAt",10000L),data,Collections.emptyList());}
         Map<String,Object> row(){for(Map<String,Object> row:input().metricResults)if("Q08".equals(row.get("metricId")))return row;throw new AssertionError("Q08 missing");}
@@ -77,6 +109,7 @@ public final class Q08ReportBoundaryProbe {
     }
     public static void main(String[] args){
         Fixture f=new Fixture();Map<String,Object> row=f.row();
+        System.out.println("R24_QUALITY_CONTROLLED "+JsonR27.write(Arrays.asList("qualityDecision","Q08|positive","PASS",row.get("status"))));
         check("PASS".equals(row.get("status")),"complete source-bound original producer validation reaches Q08 consumer");
         check("PASS".equals(map(row.get("r31Evaluation")).get("status")),"current versioned evaluator consumes actual Q08 row");
         check("SYNTHETIC".equals(row.get("role"))&&Boolean.FALSE.equals(row.get("naturalQualityEligible"))&&Boolean.FALSE.equals(row.get("realPermission")),"Q08 remains synthetic and grants no REAL");
@@ -95,6 +128,7 @@ public final class Q08ReportBoundaryProbe {
         f=new Fixture();f.registry.put("falseAlarmUpper95",.16);f.seal();check("DATA_CONFLICT".equals(status(f)),"registered FAR upper bound cannot be relaxed");
         f=new Fixture();f.registry.put("signalPowerLower95",.69);f.seal();check("DATA_CONFLICT".equals(status(f)),"registered power lower bound cannot be relaxed");
         f=new Fixture();f.registry.put("validationPassed",false);f.registry.put("state","OBSERVE_ONLY");f.registry.put("validationReasons",Arrays.asList("SIGNAL_POWER_LOWER95_BELOW_REGISTERED_TARGET"));f.seal();check("FAIL".equals(status(f)),"original full design refusal remains FAIL with 120 records");
+        System.out.println("R24_QUALITY_CONTROLLED "+JsonR27.write(Arrays.asList("qualityDecision","Q08|negative","FAIL",status(f))));
         f=new Fixture();f.factory.put("status","FAULTED");check("FAIL".equals(status(f)),"known current factory execution failure reaches Q08");
         f=new Fixture();f.factory.put("status","FACTORY_TRANSPORT_FAILED");f.data.remove("lifecycleEvidenceR31");check("FAIL".equals(status(f)),"known transport failure is not hidden by another missing source");
         f=new Fixture();f.factory.put("sourceCommit","old");f.factory.put("status","FAULTED");check("PASS".equals(status(f)),"stale display cache cannot override current original validation");

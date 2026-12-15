@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""42 real-report boundary + 18 native SQLite source-reader assertions.
+"""43 real-report boundary + 18 native SQLite source-reader assertions.
 
 Requires whole-app compiled dependency classes, never substitutes business code.
 Fixture trial outcomes are NOT executed factory studies, natural quality or REAL
@@ -20,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 BASE = Path("app/src/main/java/com/ethk3/novaonepro/strategyv2")
 PACKAGE = "com.ethk3.novaonepro.strategyv2."
 PRODUCTION = ["MetricEvaluatorR29", "MetricDefinitionsR29", "RepairDiagnosisR32",
-              "ReportSnapshotR30", "Q08ReportProjectionR325", "Q08EvidenceReaderR325"]
+              "ReportSnapshotR30", "Q08ReportProjectionR325", "Q08EvidenceReaderR325",
+              "Q08CompanionR24", "FactorySpectrumR24"]
 
 
 def sha(data: bytes) -> str:
@@ -53,7 +54,7 @@ def main() -> int:
     p.add_argument("--slf4j-jar", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--baseline-only", action="store_true",
-                   help="Compile original report sources and run the same 42 consumer assertions; failures are expected evidence.")
+                   help="Compile original report sources and run the same 43 consumer assertions; failures are expected evidence.")
     p.add_argument("--java", default="java")
     p.add_argument("--timeout-seconds", type=int, default=60)
     a = p.parse_args()
@@ -79,7 +80,7 @@ def main() -> int:
         "scope": "ACTUAL_PRODUCTION_REPORT_CONSUMERS_AND_NATIVE_SQLITE_READS; FIXTURE_TRIAL_OUTCOMES_ONLY; NOT_120_EXECUTED_RESEARCH_EXPERIMENTS",
         "naturalQuality": "NOT_PROVEN", "realAuthorizationGranted": False,
         "baselineOnly": a.baseline_only, "businessStubs": [],
-        "expectedAssertions": 42 if a.baseline_only else 60,
+        "expectedAssertions": 43 if a.baseline_only else 61,
         "sourceSha256": {}, "dependencyClassSha256": {},
         "inputsUnmodifiedByRunner": True, "suites": [],
         "startedAtUtc": datetime.now(timezone.utc).isoformat(),
@@ -121,7 +122,7 @@ def main() -> int:
             "passed": result["exitCode"] == 0 and observed == expected and failed == 0, "run": result})
 
     if compiled["exitCode"] == 0:
-        run_suite("report_boundaries", "Q08ReportBoundaryProbe", fullcp, 42)
+        run_suite("report_boundaries", "Q08ReportBoundaryProbe", fullcp, 43)
         if not a.baseline_only:
             platform = [snapshot(f, Path("host") / f.relative_to(HERE / "host"))
                         for f in sorted((HERE / "host").rglob("*.java"))]

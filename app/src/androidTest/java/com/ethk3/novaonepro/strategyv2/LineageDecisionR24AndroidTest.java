@@ -71,6 +71,8 @@ public class LineageDecisionR24AndroidTest {
             Object receipt=JsonR27.parse(JsonR27.write(result.binding));
             assertTrue(LineageDecisionR24.valid(db,id,receipt,w.to,at));
             assertFalse(LineageDecisionR24.valid(db,id,receipt,w.to-1,at));
+            System.out.println("R24_QUALITY_CONTROLLED "+JsonR27.write(java.util.Arrays.asList(
+                    "qualityDecision","Q06|positive",true,LineageDecisionR24.valid(db,id,receipt,w.to,at))));
             assertFalse(LineageDecisionR24.valid(db,id,receipt,w.to,System.currentTimeMillis()));
             assertFalse(LineageDecisionR24.valid(db,scope.pair.random.id,receipt,w.to,at));
             assertFalse(LineageDecisionR24.valid(db,scope.pair.shuffled.id,receipt,w.to,at));
@@ -88,6 +90,8 @@ public class LineageDecisionR24AndroidTest {
             db.execSQL("INSERT INTO r30_pit_violation VALUES(?,?,'FORCED_INPUT_CHANGE','LIVE',?)",
                     new Object[]{w.ids()[1],w.from+104,at+1});
             assertFalse(LineageDecisionR24.valid(db,id,receipt,w.to,at+1));
+            System.out.println("R24_QUALITY_CONTROLLED "+JsonR27.write(java.util.Arrays.asList(
+                    "qualityDecision","Q06|negative",false,LineageDecisionR24.valid(db,id,receipt,w.to,at+1))));
             assertNull(step(db,at+2));
         }
     }

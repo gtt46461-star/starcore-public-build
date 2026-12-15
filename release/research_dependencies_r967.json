@@ -8081,6 +8081,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Q08CompanionR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

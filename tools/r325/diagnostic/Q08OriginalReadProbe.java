@@ -22,6 +22,26 @@ public final class Q08OriginalReadProbe {
             execute(c,"CREATE TABLE r27_chart_cache(panel_id TEXT NOT NULL,key TEXT NOT NULL,payload_json TEXT,updated_at INTEGER,PRIMARY KEY(panel_id,key))");
             SQLiteDatabase db=new SQLiteDatabase(c);Q08ReportBoundaryProbe.Fixture f=new Q08ReportBoundaryProbe.Fixture();
             for(Map.Entry<String,String> r:f.rows.entrySet())store(c,"r31-risk-contract-trial",r.getKey(),r.getValue(),2000L);
+            var separate=map(f.data.get(Q08CompanionR24.KEY));
+            String prefix=f.registration.factoryKey()+":TIER:";
+            for(var e:map(separate.get("headers")).entrySet())
+                store(c,FactorySpectrumR24.PANEL,prefix+e.getKey(),(String)e.getValue(),2000L);
+            for(var e:map(separate.get("cells")).entrySet()){
+                String id=e.getKey(),value=(String)e.getValue();
+                var cell=map(JsonR27.parse(value));
+                long seed=((Number)cell.get("seed")).longValue();
+                int tier=((Number)cell.get("tier")).intValue();
+                var ledger=Q08ReportBoundaryProbe.m("fixtureOnly",true,"tier",tier,"slot",seed);
+                var trial=new LinkedHashMap<>(cell);
+                for(String name:new String[]{"version","binding","artifactCellSha256","artifactLength","recordSha256"})trial.remove(name);
+                trial.put("naturalQualityEligible",false);trial.put("candidateLedger",ledger);
+                String artifact=JsonR27.write(trial),digest=StatsR27.sha256(artifact);
+                if(!digest.equals(cell.get("artifactCellSha256")))throw new AssertionError("fixture companion");
+                store(c,Q08CompanionR24.PANEL,id,value,2000L);
+                store(c,"r31-factory-trial",id,artifact,2000L);
+                for(String unit:FactorySpectrumR24.units(cell))store(c,FactorySpectrumR24.CELLS,unit,
+                        JsonR27.write(Arrays.asList(id,digest)),2000L);
+            }
             f.nulls.put("retainedOriginalDetail","x".repeat(20000));f.seal();String nullText=JsonR27.write(f.nulls);
             store(c,"r30","q08",nullText,10000L);
             Map<String,Object> factory=new LinkedHashMap<>(f.factory);factory.put("largeOriginalDetails","x".repeat(20000));
