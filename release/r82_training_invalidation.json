@@ -1023,6 +1023,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "7155e00e2bcc166c1ba7d05540fce91bcb0c64b5cacff2a7ac1ac6e6ed8004e8",
+      "before_role": "NUMERIC",
+      "before_sha256": "df036d6dc267fbe0d29ac94854c1a01947b3cc9d513f3d75ffbc574c20c89e85",
+      "path": "app/src/main/java/com/ethk3/novaonepro/NumberBehaviorEngine.java",
+      "rationale": "REV24 W01 Decode normalized rows once per analysis and batch the SU1 catalog read without caching rolled back DDL",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "dab1f4f34b4762b45963feefc4e49c603e3952d3f56effacc2c95e59505b7689",
       "before_role": "NUMERIC",
       "before_sha256": "e339879f762bdae5074c772996b9dbf0bd7c3679bafce1ee2b14602212e65ddb",
@@ -6450,12 +6459,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "571436ca05cd806989d0f6ee1fc65ae7a09d973f0cf6b55b6aac15627e8fb0a1",
+      "after_sha256": "5fcd350ebef4e99297e72c48e788eb03633f6c9fa2fe38656f6bf9292b1bf6c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategySchemaSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W01 Decode normalized rows once per analysis and batch the SU1 catalog read without caching rolled back DDL",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10499,7 +10508,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9e6cb7377b57a2cd880a303fc394d777e970ac43e8e84c47c484df0b23347b76",
+  "reviewed_input_provenance_sha256": "81471b7f67a13e91c460c624512d45ae055e6fc1a44b0b05ffd82a1b056be1f5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
