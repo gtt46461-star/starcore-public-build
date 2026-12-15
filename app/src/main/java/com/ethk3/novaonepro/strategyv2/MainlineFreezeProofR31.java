@@ -107,6 +107,7 @@ public final class MainlineFreezeProofR31 {
         var a=verifiedAsset(db,choice.policyHash,choice.certificateDigest,choice.modelStateHash,choice.sourceRevision,target,now);
         if(a==null)return null;
         long created;try(Cursor q=db.rawQuery("SELECT created_at FROM r31_mainline_choice WHERE choice_id=?",new String[]{choice.choiceId})){if(!q.moveToFirst())return null;created=q.getLong(0);}
+        if(!DecisionClockR24.selected(db,target,choice,created))return null;
         return new Certificate(choice,a.model,a.calibration,a.abi,a.spec,a.issued,created);
     }
     /** Asset verification does not make a selection or convey user authority. */
@@ -144,7 +145,8 @@ public final class MainlineFreezeProofR31 {
         }
         Map<String,Object> qualification=map(g.get("qualificationBindingR31"));
         if(!policy.equals(qualification.get("policyHash"))||!qualificationStillCommitted(db,qualification)||CertificateRevocationR30.blockedPolicy(db,"R27",policy))return null;
-        if (!(g.get("registeredFutureR34") instanceof Map) || !(g.get("throughOrdinal") instanceof Long)
+        if (!DecisionClockR24.exact(g.get(DecisionClockR24.KEY),target,qualification)
+                || !(g.get("registeredFutureR34") instanceof Map) || !(g.get("throughOrdinal") instanceof Long)
                 || !(g.get("qualificationPrefix") instanceof Long) || target<=0 || number(g,"throughOrdinal")!=target-1
                 || CertificateGateR27.futurePrefixProblem(qualification,evidence,number(g,"throughOrdinal"),
                         number(g,"qualificationPrefix"),map(g.get("registeredFutureR34")))!=null) return null;

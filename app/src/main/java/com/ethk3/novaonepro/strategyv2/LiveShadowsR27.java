@@ -360,7 +360,10 @@ public final class LiveShadowsR27 {
     }
 
     // ---------------------------------------------------------------- certificates and mainline choice
-    static long certify(RuntimeR27 rt, ResearchPoolR27.Worker w, long latestOrd) throws Exception {
+    static long certify(RuntimeR27 rt, ResearchPoolR27.Worker w,long latestOrd,long deadline) throws Exception {
+        final long target=latestOrd+1;
+        if(DecisionClockR24.locked(w.ro,target))return 0;
+        boolean due=false;
         List<CertificateGateR27.Evidence> active = new ArrayList<>(); List<Object[]> nearest = new ArrayList<>();
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
         RuntimeCoordinatorR26.Claim certifierR31=RuntimeCoordinatorR26.currentClaimR30();final long selectionFenceR31=certifierR31==null?0:certifierR31.fence;
@@ -387,6 +390,7 @@ public final class LiveShadowsR27 {
             e.pairedLcbVsNull=support.lcb(support.scope==null?null:support.scope.pair.shuffled.id);
             CertificateGateR27.Verdict v = CertificateGateR27.evaluate(e);
             GateV2R29.Evidence v2=QualityFoldR24.report(w.ro,s.id,latestOrd,support,st);
+            due|=v2.registeredOrdinal>0&&v2.registeredOrdinal<=target;
             v2.pairedLcbVsI00=e.pairedLcbVsI00;v2.pairedLcbVsNull=e.pairedLcbVsNull;v2.deployed=s.id.equals(deployed);
             // R29-035: an isolated result conflict blocks the certificate until it is resolved (never overwritten).
             List<String> failing = new ArrayList<>(v.failing); boolean issued = v.active;
@@ -408,11 +412,20 @@ public final class LiveShadowsR27 {
             var lineage=LineageDecisionR24.evaluate(w.ro,support.scope,latestOrd,now);
             var quality=QualityDecisionR24.review(s.id,support,calibrationBinding,lineage);
             if(!quality.veto.isEmpty()){issued=false;failing.addAll(quality.veto);}
-            Map<String, Object> g = new LinkedHashMap<>(v.gates); g.put("gateVersion",CertificateGateR27.GATE_VERSION); g.put("failing", new ArrayList<Object>(failing));
+            Map<String, Object> g = new LinkedHashMap<>(v.gates); g.put("gateVersion",CertificateGateR27.GATE_VERSION);
             g.put(QualityDecisionR24.KEY,quality.document);
             if(support.record!=null)g.put(PairedSupportR27.KEY,support.record);
             if(lineage.binding!=null)g.put(LineageReviewR24.KEY,lineage.binding);
+            Object clock=DecisionClockR24.record(v2.registeredOrdinal,latestOrd,st.lastOrdinal,st.n);
+            g.put(DecisionClockR24.KEY,clock);
+            if(!DecisionClockR24.exact(clock,target,qualificationBinding)){
+                issued=false;failing.add("WAIT_PAID_DECISION_CLOCK");
+            }
+            String first=issued?DecisionClockR24.firstProblem(w.ro,s.id,target,deadline,now):null;
+            if(first!=null){issued=false;failing.add(first);}
+            g.put("failing",new ArrayList<Object>(failing));
             if(issued){
+                b.guardBefore(db->DecisionClockR24.firstProblem(db,s.id,target,deadline,System.currentTimeMillis())==null?0:-1);
                 executableByExperiment.put(s.id,s.spec.policyHash());
                 b.guardBefore(db->QualityDecisionR24.current(db,s.id,g,calibrationBinding,v2.registeredOrdinal,
                         latestOrd,e,System.currentTimeMillis())?0:-1);
@@ -437,6 +450,7 @@ public final class LiveShadowsR27 {
             GateV2R29.record(b, v2, GateV2R29.evaluate(v2));
             if (issued) active.add(e); else nearest.add(new Object[] {s.id, failing.size(), failing, st.progress()});
         }
+        final boolean decide=due;
         String choice = CertificateGateR27.choose(active);
         nearest.sort((x, y) -> (Integer) x[1] != (Integer) y[1] ? (Integer) x[1] - (Integer) y[1] : Double.compare((Double) y[3], (Double) x[3]));
         StringBuilder near = new StringBuilder();
@@ -464,14 +478,22 @@ public final class LiveShadowsR27 {
                     if(!(raw instanceof Map)||!MainlineModelBindingR31.stillCommitted(db,(Map<String,Object>)raw))throw new IllegalStateException("R31_MAINLINE_MODEL_RECEIPT_CHANGED");
                     modelState=String.valueOf(((Map<?,?>)raw).get("bindingSha256"));
                 }}
-                MainlineChoiceStoreR31.appendChoice(db,actual,actual,CertificateGateR27.GATE_VERSION+"|"+CertificateGateR27.contract().get("contractHash"),digest,modelState,sourceRevision,latestOrd+1,selectionFenceR31,committedAt);
+                var original=MainlineChoiceStoreR31.appendChoice(db,actual,actual,CertificateGateR27.GATE_VERSION+"|"+CertificateGateR27.contract().get("contractHash"),digest,modelState,sourceRevision,latestOrd+1,selectionFenceR31,committedAt);
                 // The existing certificate owner performs the migration only after
                 // this same atomic dual write compares equal. Fallback stays legal.
+                if(decide){
+                    if(actual!=null&&(!actual.equals(original.policyHash)||!digest.equals(original.certificateDigest)
+                            ||!modelState.equals(original.modelStateHash)||sourceRevision!=original.sourceRevision
+                            ||DecisionClockR24.firstProblem(db,actual,target,deadline,System.currentTimeMillis())!=null))
+                        throw new IllegalStateException("R27_WRITE_PRECONDITION");
+                    DecisionClockR24.seal(db,target,original,committedAt,actual==null?"NO_CURRENT_CERTIFICATE":"SELECTED");
+                }
                 if(!"TYPED_READ".equals(MainlineChoiceStoreR31.authorityMode(db)))MainlineChoiceStoreR31.switchToTypedRead(db,committedAt);
             }
             return 0;
         };
-        b.guardBefore(db->sourceRevision>=0&&sourceRevision==SchemaR27.liveSourceRevision(db)?0:-1);
+        b.guardBefore(db->sourceRevision>=0&&sourceRevision==SchemaR27.liveSourceRevision(db)
+                &&!DecisionClockR24.locked(db,target)&&sameDrawHead(db,TargetIssueResolver.fromSequenceOrdinalSU1(latestOrd),deadline)?0:-1);
         try{RuntimeR27.submit(w,"LIVE_CERTIFY",b);}catch(IllegalStateException changed){if(!QualificationInboxR29.precondition(changed))throw changed;}
         return 0; // bookkeeping only; progress is reported by settle/freeze
     }

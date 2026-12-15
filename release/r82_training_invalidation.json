@@ -4866,6 +4866,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "5f773b88f67646d2a4fd894fb0b98df487541e5c1a91f87dfb7a17b09e76165d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionClockR24.java",
+      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "25a4f54dbae51e39ee8bce2ee4fb7a5b5bfd82d73146b40062d9adc1ae4dc552",
       "before_role": "",
       "before_sha256": "",
@@ -6351,11 +6360,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "37baa754dad68fe4053f87d709039d05fdbd6fce834086dcc99ddc133c0637cf",
+      "after_sha256": "5a6ac54ee4b7e1fd4e75b29c9825ca2a453f87b9a65095a65c3bae26ecdb0840",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
+      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
       "reviewer": "Codex REV24"
     },
     {
@@ -6450,11 +6459,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd8d446a91325370ebf3072c05d4419da5922e54313a03260fe867e0daa267a6",
+      "after_sha256": "8968ca8720f28644b8f70f33f6164af132054154d53508eb02b77417c40b6434",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Recheck the original certificate for each live asset and compare paid K3 actions across a common calendar",
+      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
       "reviewer": "Codex REV24"
     },
     {
@@ -8385,11 +8394,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6959d3aea9beeb287ebb59922c10526f38d4abdaba9752de7c6f2a58ca4f2c9b",
+      "after_sha256": "b69d99b9d43047014f46669b240c35372da9c098e498754f7af414315f8f22d3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
+      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
       "reviewer": "Codex REV24"
     },
     {
@@ -8430,11 +8439,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "71a57a42553e2b5d434f2b1553015743db679ad2b8d424c59b63e01bc123e2f9",
+      "after_sha256": "d546e8198e1a1829c72529ba3e41fd7634fdf4b9e3e79eb73bd46d3a84f08951",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Charge the last independent confirmation slot in its reservation transaction recheck old exposures and authenticate replay before reading labels",
+      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
       "reviewer": "Codex REV24"
     },
     {
@@ -9518,7 +9527,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "33cefc25a640b390c8533e8638807f370e580031e8726585631dbc987e27d193",
+  "current_controlled_roles_sha256": "f822bc8bb22d5531d7753c318b6197bf31692bc6dc4b47595d22d248c641b5d6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14572,11 +14581,17 @@
       "rationale": "REV24 W09 Project all three preregistered signal tiers from sealed unit links with disjoint primary inputs and bounded read queries",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DecisionClockR24.java",
+      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3975f56f3122abaccfb2e98257800a335673accdb8d19b1a11280630bd937681",
+  "reviewed_input_provenance_sha256": "32b49191cf7ef63a149cd34d6c71276a3fd997f9e8766c55249d208aeaf6bec0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

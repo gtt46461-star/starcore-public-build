@@ -940,12 +940,15 @@ public final class RuntimeR27 implements AutoCloseable {
             String latest = latestIssue(w.ro); if (latest == null) return ResearchPoolR27.Outcome.idle("WAITING_DRAWS", 0, 0);
             long latestOrd = TargetIssueResolver.sequenceOrdinalSU1(latest), deadline = latestOpen(w.ro) + 60_000L;
             w.writes().setNextDeadline(deadline);
-            // Publish/freeze on the existing settled prefix before consuming overdue research labels.
-            long units=LiveShadowsR27.certify(RuntimeR27.this,w,latestOrd);
-            units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline);
-            units += LiveShadowsR27.freeze(RuntimeR27.this, w, latest, latestOrd, deadline, LiveShadowsR27.OBSERVE_STATES, false);
-            units+=LiveShadowsR27.settle(RuntimeR27.this,w,latestOrd);
+            // Close T before selecting for T+1. Each owner still uses its
+            // own fenced, bounded pages. A missing receipt is a wait, never
+            // permission to shorten the calendar or backfill a first freeze.
+            long units=LiveShadowsR27.settle(RuntimeR27.this,w,latestOrd);
             units+=LiveShadowsR27.qualify(RuntimeR27.this,w,latestOrd);
+            if(!LiveShadowsR27.sameDrawHead(w.ro,latest,deadline))return ResearchPoolR27.Outcome.idle("DRAW_HEAD_CHANGED",latestOrd,latestOrd);
+            units+=LiveShadowsR27.certify(RuntimeR27.this,w,latestOrd,deadline);
+            units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline);
+            units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LiveShadowsR27.OBSERVE_STATES,false);
             try{units+=QualificationGapRepairR30R1.step(w.ro,(operation,batch)->{submit(w,operation,batch);return true;});}catch(RuntimeException sourceFailure){QualificationGapRepairR30R1.observeFailure(sourceFailure);}
             ensureControls(w);
             // Last, observer only. No impact on a decision already frozen by the original path.

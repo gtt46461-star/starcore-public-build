@@ -85,11 +85,36 @@ public class RegisteredLiveR24AndroidTest {
             assertEquals(1,store.saveDraws(Collections.singletonList(draw(head+1,System.currentTimeMillis()-2))));
             bind(store);
             try{
-                assertEquals(1,LiveShadowsR27.settle(owner,w,head+1));
+                // Exercise the production order. The first pass must consume
+                // T, even though one paid opportunity cannot certify anyone.
+                owner.new LiveTask().step(w);
                 assertEquals(0,LiveShadowsR27.settle(owner,w,head+1));
-                assertEquals(1,LiveShadowsR27.qualify(owner,w,head+1));
                 assertEquals(0,LiveShadowsR27.qualify(owner,w,head+1));
                 assertEquals(1,count(db,"SELECT count(*) FROM r27_opportunity WHERE scheduled=1 AND frozen=1 AND settled=1"));
+                try(Cursor c=db.rawQuery("SELECT gates_json FROM r27_certificate WHERE policy_hash=?",new String[]{policy})){
+                    assertTrue(c.moveToFirst());
+                    Map<?,?> gates=(Map<?,?>)JsonR27.parse(c.getString(0));
+                    assertEquals(head+1,gates.get("throughOrdinal"));
+                    System.out.println("R24_D127 head="+(head+1)+" paid="+gates.get("qualificationPrefix"));
+                    assertEquals(head+1,gates.get("qualificationPrefix"));
+                    Map<?,?> clock=(Map<?,?>)gates.get("decisionClockR24");
+                    assertNotNull(clock);
+                    assertEquals(first.f.ordinal,clock.get("registeredFirst"));
+                    assertEquals(head+2,clock.get("decisionTarget"));
+                    assertEquals(head+1,clock.get("drawHead"));
+                    assertEquals(head+1,clock.get("paidThrough"));
+                    assertEquals(1L,clock.get("consumed"));
+                }
+                assertNull(MainlineFreezeProofR31.read(db,head+2,System.currentTimeMillis()));
+                assertTrue(DecisionClockR24.locked(db,head+2));
+                var selected=MainlineChoiceStoreR31.current(db);
+                assertTrue(selected.fallback());
+                assertEquals(head+2,selected.effectiveFromOrdinal);
+                owner.new LiveTask().step(w);
+                assertEquals(selected.choiceId,MainlineChoiceStoreR31.current(db).choiceId);
+                assertEquals(1,count(db,"SELECT count(*) FROM "+DecisionClockR24.TABLE+" WHERE id="+(head+2)));
+                assertEquals(1,count(db,"SELECT count(*) FROM r27_live_frozen WHERE target_ordinal="+(head+2)));
+                assertFalse(DecisionClockR24.locked(db,head+3));
                 var settled=FreezeReturnR24.one(db,policy,head+1);
                 assertTrue(settled.valid());
                 assertEquals(first.proof,settled.proof);
