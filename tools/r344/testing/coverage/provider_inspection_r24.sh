@@ -45,13 +45,13 @@ fi
 read -r job length ziphash < <(sed -n -E 's/^verified job=([0-9a-f]{64}) bytes=([0-9]+) sha256=([0-9a-f]{64})$/\1 \2 \3/p' "$out/service.log")
 test "$(grep -c '^verified job=' "$out/service.log")" = 1
 [[ "$job" =~ ^[0-9a-f]{64}$ && "$ziphash" =~ ^[0-9a-f]{64}$ ]]
-adb exec-out run-as "$app" cat "files/r981_reports/jobs/$job/delivery/STARCORE_FULL_REPORT.zip" >"$out/private.zip"
+root="$(cd "$(dirname "$0")" && pwd)"
+python3 -B "$root/provider_restore_r24.py" "$serial" "$out" "$job" "$length" "$ziphash"
 test "$length" = "$(stat -c %s "$out/private.zip")"
 test "$ziphash" = "$(sha256sum "$out/private.zip"|cut -d' ' -f1)"
 echo "$ziphash  private.zip" >"$out/delivery.sha256"
 echo "Reopened provider and adb bytes. $length $ziphash"
 if test -n "${R24_CONTRACTS:-}";then
- root="$(cd "$(dirname "$0")" && pwd)"
  python3 -B "$root/../../report_review_r24.py" "$out/private.zip" --source "$source" --apk "$sha" --contracts "$R24_CONTRACTS" >"$out/report.json"
  python3 -B "$root/reject_report_r24.py" "$out/private.zip" --source "$source" --apk "$sha" --contracts "$R24_CONTRACTS" >"$out/negatives.json"
 fi

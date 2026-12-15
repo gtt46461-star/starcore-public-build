@@ -51,7 +51,7 @@ public final class MatrixPairR24AndroidTest {
             db.execSQL("CREATE TABLE research_candidate_execution_r932(candidate_key,target_issue,proof_hash)");
             db.execSQL("CREATE TABLE r958_frozen_predraw(target_issue,record_hash,captured_at,position,n1,n2,n3,settled)");
             db.execSQL("CREATE TABLE r967_frozen_candidate_all(candidate_id,learner_id,ast,model_payload,"
-                    +"structural_hash,model_hash,trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch)");
+                    +"structural_hash,model_hash,trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch,update_endpoint INTEGER,created_at INTEGER,source_artifact TEXT)");
             for(String key:new String[]{"A","B"}){
                 db.execSQL("INSERT INTO research_fixed_window_r932 VALUES(?,?,?,?,?,?,'OPEN','R967_FORMAL_PLAN_V1')",
                         new Object[]{key,key,sha(key),issue(10),issue(19),row(9).openTime});
@@ -160,8 +160,8 @@ public final class MatrixPairR24AndroidTest {
         Model model=Model.fromModern(fixture);
         String structure=FrozenCandidateAdapterR958.structure(ast,model);
         String id=FrozenCandidateAdapterR958.PREFIX+structure.substring(0,24);
-        db.execSQL("INSERT INTO r967_frozen_candidate_all VALUES(?,?,?,?,?,?,?,?,'','','')",
-                new Object[]{id,id,ast.canonical,model.payload(),structure,model.hash(),issue(1),issue(born)});
+        db.execSQL("INSERT INTO r967_frozen_candidate_all VALUES(?,?,?,?,?,?,?,?,'','','',0,?,?)",
+                new Object[]{id,id,ast.canonical,model.payload(),structure,model.hash(),issue(1),issue(born),row(born).openTime,sha("fixture|"+id)});
         return new ExpertRef(structure,model.hash(),m.hash,ast.position);
     }
     @Test public void genuineFrozenExpertReferencesAreDirectionalAndPositionScoped()throws Exception{

@@ -29,8 +29,8 @@ public final class PeerSearchR24AndroidTest {
         s.fingerprint=h("fixture|"+s.life+"|"+s.key);return s;
     }
     static void graph(SQLiteDatabase db,PeerFixtureR24 f){
-        db.execSQL("INSERT INTO "+ResearchEvaluationRunR967.ALL+" VALUES(?,?,?,?,?,?,?,?,'','','')",
-                new Object[]{f.id,f.learner,f.ast.canonical,f.model.payload(),f.structure,f.model.hash(),issue(-2),issue(-1)});
+        db.execSQL("INSERT INTO "+ResearchEvaluationRunR967.ALL+" VALUES(?,?,?,?,?,?,?,?,'','','',0,?,?)",
+                new Object[]{f.id,f.learner,f.ast.canonical,f.model.payload(),f.structure,f.model.hash(),issue(-2),issue(-1),1L,h("fixture|"+f.id)});
         db.execSQL("INSERT INTO r952_candidate VALUES(?,?,?,'ACTIVE')",new Object[]{f.learner,f.ast.canonical,f.ast.structuralHash});
         db.execSQL("INSERT INTO "+ResearchLifecycleR932.TABLE+" VALUES(?,'OBSERVING')",new Object[]{f.key});
     }

@@ -34,12 +34,12 @@ public class RegisteredLiveR24AndroidTest {
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);try{
                 Field173NativeEvidence.prepareResearchSchema(store);
-                exercise(store);
-                checks.require(true,"controlled registration to a single paid live receipt");
+                exercise(store,checks);
             }finally{store.close();}
         });
     }
-    public static void exercise(DbStore store)throws Exception{
+    public static void exercise(DbStore store)throws Exception{exercise(store,null);}
+    private static void exercise(DbStore store,Field173NativeEvidence.Checks checks)throws Exception{
         // The runtime schema owner runs after the business research schema.
         var migration=DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R344_B05_CHECKPOINT_FIXTURE_SCHEMA");
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration,writer->{
@@ -121,6 +121,20 @@ public class RegisteredLiveR24AndroidTest {
                 assertEquals(1,count(db,"SELECT count(*) FROM r29_qual_receipt"));
                 assertEquals(1,count(db,"SELECT n FROM r27_eprocess WHERE last_ordinal="+(head+1)));
                 assertEquals(0,count(db,"SELECT count(*) FROM r27_certificate WHERE status='ACTIVE'"));
+                if(checks!=null){
+                    long paid=count(db,"SELECT count(*) FROM r29_qual_receipt");
+                    long active=count(db,"SELECT count(*) FROM r27_certificate WHERE status='ACTIVE'");
+                    checks.require(settled.valid()&&paid==1&&active==0,"controlled shadow registration and settlement");
+                    checks.database("ENGINEERING_SYNTHETIC",TargetIssueResolver.fromSequenceOrdinalSU1(head+1),
+                            head,RuntimeObservationScopeR341.databaseIdentity(db));
+                    checks.record("registeredFirst",first.f.ordinal);
+                    checks.record("policyHash",policy);
+                    checks.record("nextDecision",selected.choiceId);
+                    checks.record("receiptCount",paid);
+                    checks.record("verdict",settled.verdict.seal);
+                    checks.record("originalProof",first.proof);
+                    checks.record("activeCertificates",active);
+                }
                 System.out.println("R24_GD1 controlled label="+settled.verdict.seal+" receipts=1 originalProof="+first.proof+" formal=0");
             }finally{RuntimeCoordinatorR26.unbindBackgroundClaimR31();}
         }

@@ -72,6 +72,11 @@ public class ScoreSeparationR24AndroidTest {
                     assertTrue(support.getJSONArray("positions").getJSONObject(1).isNull("brier"));
                     db.execSQL("UPDATE "+OBS+" SET position=2 WHERE target_issue=?",new Object[]{issue(160)});
                     try{tx(db,()->publishFit(db,snap,json));fail();}
+                    catch(IllegalStateException expected){assertEquals("R24_CAL_INPUT_LABEL",expected.getMessage());}
+                    // Position five preserves the miss. A consistent label still
+                    // cannot mask replacement of a row used by the original fit.
+                    db.execSQL("UPDATE "+OBS+" SET position=5 WHERE target_issue=?",new Object[]{issue(160)});
+                    try{tx(db,()->publishFit(db,snap,json));fail();}
                     catch(IllegalStateException expected){assertEquals("R948_CAL_FIT_SOURCE_CHANGED",expected.getMessage());}
                     db.execSQL("UPDATE "+OBS+" SET position=1 WHERE target_issue=?",new Object[]{issue(160)});
                     tx(db,()->assertTrue(publishFit(db,snap,json)));

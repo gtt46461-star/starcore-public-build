@@ -54,7 +54,7 @@ public final class FeedbackCursorR24AndroidTest {
         db.execSQL("CREATE TABLE research_fixed_pair_r932(window_id TEXT,target_issue TEXT,candidate_hash,candidate_hit,"
                 +"champion_hit,settled_at,frozen_at,calibration_hash,position,n1,n2,n3,selected_hit_p,PRIMARY KEY(window_id,target_issue))");
         db.execSQL("CREATE TABLE "+ResearchEvaluationRunR967.ALL+"(candidate_id TEXT PRIMARY KEY,learner_id,ast,"
-                +"model_payload,structural_hash,model_hash,trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch)");
+                +"model_payload,structural_hash,model_hash,trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch,update_endpoint INTEGER,created_at INTEGER,source_artifact TEXT)");
         db.execSQL("CREATE TABLE r958_frozen_predraw(candidate_id,target_issue,record_hash,position,n1,n2,n3,hit,settled,"
                 +"label_hash,settlement_hash,captured_at,proof_error,input_hash,PRIMARY KEY(candidate_id,target_issue))");
         db.execSQL("CREATE TABLE "+ResearchPlatformStoreR929.TABLE_CERTIFICATE+"(certificate_hash TEXT PRIMARY KEY,state,reason,updated_at)");
@@ -71,8 +71,8 @@ public final class FeedbackCursorR24AndroidTest {
             for(int i=0;i<120;i++)model=model.update(probabilities,1+i%10);
             structure=FrozenCandidateAdapterR958.structure(ast,model);
             id=FrozenCandidateAdapterR958.PREFIX+structure.substring(0,24);key="algorithm:"+id;
-            db.execSQL("INSERT INTO "+ResearchEvaluationRunR967.ALL+" VALUES(?,'parent',?,?,?,?,?,?,'','','')",
-                new Object[]{id,ast.canonical,model.payload(),structure,model.hash(),issue(-2),issue(-1)});
+            db.execSQL("INSERT INTO "+ResearchEvaluationRunR967.ALL+" VALUES(?,'parent',?,?,?,?,?,?,'','','',0,?,?)",
+                new Object[]{id,ast.canonical,model.payload(),structure,model.hash(),issue(-2),issue(-1),1L,V51ChecksumEngine.sha256("fixture|"+id)});
             db.execSQL("INSERT INTO r952_candidate VALUES('parent',?,?,'ACTIVE')",new Object[]{ast.canonical,ast.structuralHash});
             JSONObject o=new JSONObject().put("candidate",key).put("structure",structure);
             StringBuilder b=new StringBuilder("CP4_FREEZE1|"+key+'|'+structure);
