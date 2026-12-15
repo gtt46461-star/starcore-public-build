@@ -1437,12 +1437,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "99dda3e9c7a3ca3f5c28492613554bee6d7ea5c46a0764897cbf8735cd828d5b",
+      "after_sha256": "052e2d99d1a97b458b079c4fce3cd2973bfac2796eeca133c330d11f8fda44f7",
       "before_role": "NUMERIC",
       "before_sha256": "0287d509326446a8942182744e329e92d0ba17b9c4177c290d83811022dbb4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportTextCP12.java",
-      "rationale": "Reopen the original content-addressed rendered member before reusing its bytes and hash in the original report.",
-      "reviewer": "STARCORE R34.4 B01 report owner review"
+      "rationale": "REV24 W01 Preserve valid CP12 control delimiters in rendered truth snapshots and reject mismatched content addressed names without changing model inputs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -1833,12 +1833,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1344f449de33c3ab07406a439d623558baf8655e155ebbef18e84f47f67d695b",
+      "after_sha256": "f107d284bf6615c212c1fee5a5937c2660079138e5688d40dc2bb2ff6f8df535",
       "before_role": "NUMERIC",
       "before_sha256": "0ff99a844ed2e2015180360b235b21f1bc8b9f09b48fbee568113386937b0b16",
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeTruthSnapshotR906.java",
-      "rationale": "Keep the full field report moving through indexed coverage and independent evidence. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "REV24 W01 Preserve valid CP12 control delimiters in rendered truth snapshots and reject mismatched content addressed names without changing model inputs",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10424,7 +10424,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e1d5d5b1851c03a213fa850a3a8faba180e8593b82818396c1e437576d85efdd",
+  "reviewed_input_provenance_sha256": "64a81275bd3d32b9c4cbe8f75e48c8426a0688a731dc8f9f65e5fd6e048820a8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
