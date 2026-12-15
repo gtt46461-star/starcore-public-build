@@ -103,12 +103,12 @@ public final class RankedResultR24 {
         if((hit==-1||hit==-2)&&settled==0){reason="PENDING";return false;}
         if(hit<0||hit>1||settled<=freeze||settled>now){reason="INVALID_SETTLEMENT";return false;}
         if(raw==null||raw.length!=80){reason="MISSING_PROBABILITIES";return false;}
-        double[] p=StoreR27.unpack(raw);
-        double sum=0;for(double v:p){
-            if(!Double.isFinite(v)||v<0||v>1){reason="INVALID_PROBABILITIES";return false;}
-            sum+=v;
+        double[] p;
+        try{p=ProbabilityOriginalR24.decode(raw,null,1e-7);}
+        catch(IllegalArgumentException invalid){
+            reason=ProbabilityOriginalR24.MASS.equals(invalid.getMessage())?"INVALID_MASS":"INVALID_PROBABILITIES";
+            return false;
         }
-        if(Math.abs(sum-1)>1e-7){reason="INVALID_MASS";return false;}
         rank=MatrixConsistencyR27.rank3(MatrixConsistencyR27.surface(pos,p),pos);
         int[] k=rank.clone();Arrays.sort(k);
         if(k[0]!=a||k[1]!=b||k[2]!=c){reason="K3_CONFLICT";return false;}

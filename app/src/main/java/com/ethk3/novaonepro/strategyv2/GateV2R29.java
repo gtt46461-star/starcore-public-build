@@ -199,7 +199,11 @@ public final class GateV2R29 {
         List<double[]> rows = new ArrayList<>();
         try (Cursor c = ro.rawQuery("SELECT r.target_ordinal,f.probabilities,f.n1,f.n2,f.n3,r.hit,r.digest FROM r29_qual_receipt r LEFT JOIN r27_live_frozen f ON f.policy_hash=r.experiment_id AND f.target_ordinal=r.target_ordinal AND f.status='FROZEN' AND f.act=1 WHERE r.experiment_id=? AND r.act=1 AND r.target_ordinal>=? AND r.target_ordinal<=? ORDER BY r.target_ordinal", new String[] {id,String.valueOf(registered<0?Long.MAX_VALUE:registered),String.valueOf(Math.min(latestOrdinal,e.qualificationPrefix))})) {
             while (c.moveToNext()) {
-                byte[] frozen=c.getBlob(1);double[] pr=frozen==null||frozen.length!=80?new double[0]:StoreR27.unpack(frozen);double p=Double.NaN;
+                byte[] frozen=c.getType(1)==Cursor.FIELD_TYPE_BLOB?c.getBlob(1):null;
+                double[] pr;
+                try{pr=ProbabilityOriginalR24.decode(frozen,null,PitGuardR30.PROB_SUM_TOLERANCE);}
+                catch(IllegalArgumentException corrupt){pr=new double[0];}
+                double p=Double.NaN;
                 input.append('|').append(c.getLong(0)).append(':').append(c.getString(6)).append(':').append(frozen==null?"MISSING_ORIGINAL":StatsR27.sha256(frozen));
                 int a = c.getInt(2), b = c.getInt(3), z = c.getInt(4);
                 if (pr.length == 10 && a >= 1 && a <= 10 && b >= 1 && b <= 10 && z >= 1 && z <= 10 && a != b && a != z && b != z) {

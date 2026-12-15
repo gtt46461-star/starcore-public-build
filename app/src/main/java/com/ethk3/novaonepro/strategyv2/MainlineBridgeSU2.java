@@ -201,7 +201,7 @@ public final class MainlineBridgeSU2 {
         if (choice == null || choice.startsWith("PRODUCTION_FALLBACK")) return null;
         try (Cursor c = db.rawQuery(R27_INTENT_SQL, new String[] {choice, String.valueOf(seq), String.valueOf(now), SequentialQualificationR27.QUALIFIED})) {
             if (!c.moveToFirst() || !"FROZEN".equals(c.getString(6)) || c.getInt(4) != 1) return null; // MISSING / abstain is never turned into an action
-            int position = c.getInt(0), n1 = c.getInt(1), n2 = c.getInt(2), n3 = c.getInt(3); double[] p = StoreR27.unpack(c.getBlob(5));
+            int position = c.getInt(0), n1 = c.getInt(1), n2 = c.getInt(2), n3 = c.getInt(3); double[] p = ProbabilityOriginalR24.read(c,5,null);
             int mask = (1 << (n1 - 1)) | (1 << (n2 - 1)) | (1 << (n3 - 1));
             MainlineFreezeProofR31.Authority typed=MainlineFreezeProofR31.read(db,seq,now);
             return new Intent("R27:"+choice,choice,position,mask,typed==null?p[n1-1]+p[n2-1]+p[n3-1]:typed.selectedHitP,typed!=null,typed==null?"R27_SHADOW_WAIT_TYPED_FREEZE_PROOF":"R31_TYPED_R27:"+typed.proofHash,typed);

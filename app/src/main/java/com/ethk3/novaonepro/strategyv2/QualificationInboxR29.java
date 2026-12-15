@@ -489,7 +489,7 @@ public final class QualificationInboxR29 {
     private static final class LegacySourceR31 {
         String original;boolean verified=true;
         final Row row;final int position;final byte[] probabilities;final long frozen,deadline,open;final Object[] receipt;
-        LegacySourceR31(Cursor c){row=new Row(c.getLong(0),c.getString(1),c.getString(2),c.getInt(3),c.getInt(4),c.getInt(5),c.getInt(6),c.getInt(7),c.isNull(8)?-1:c.getInt(8));position=c.getInt(9);probabilities=c.getBlob(10);frozen=c.getLong(11);deadline=c.getLong(12);open=c.getLong(13);
+        LegacySourceR31(Cursor c){row=new Row(c.getLong(0),c.getString(1),c.getString(2),c.getInt(3),c.getInt(4),c.getInt(5),c.getInt(6),c.getInt(7),c.isNull(8)?-1:c.getInt(8));position=c.getInt(9);probabilities=c.getType(10)==Cursor.FIELD_TYPE_BLOB?c.getBlob(10):null;frozen=c.getLong(11);deadline=c.getLong(12);open=c.getLong(13);
             receipt=c.isNull(14)?null:new Object[]{c.getString(14),c.getLong(15),c.getLong(16),c.getDouble(17),c.getString(18),c.getString(19),c.getLong(20)};}
     }
     private static final String LEGACY_SOURCE_SQL_R31="SELECT f.target_ordinal,f.target_issue,f.status,f.act,f.n1,f.n2,f.n3,f.hit,"
@@ -527,10 +527,12 @@ public final class QualificationInboxR29 {
         if(!source.verified)return false;
         Row r=source.row;
         if(!TargetIssueResolver.isValid(r.issue)||TargetIssueResolver.sequenceOrdinalSU1(r.issue)!=r.ordinal)return false;
-        if(!r.registeredAct())return r.act==0&&("FROZEN".equals(r.status)||"ABSTAIN_SET_SUPPORT".equals(r.status));
+        if(!r.registeredAct())return r.act==0&&("FROZEN".equals(r.status)
+                ?ProbabilityOriginalR24.valid(source.probabilities,1e-9)
+                :"ABSTAIN_SET_SUPPORT".equals(r.status)&&r.n1==0&&r.n2==0&&r.n3==0&&ProbabilityOriginalR24.abstention(source.probabilities));
         if(source.position<1||source.position>10||r.n1<1||r.n1>10||r.n2<1||r.n2>10||r.n3<1||r.n3>10||r.n1==r.n2||r.n1==r.n3||r.n2==r.n3
                 ||source.frozen<=0||source.deadline-source.frozen<LiveShadowsR27.FREEZE_MARGIN_MS||source.open-source.frozen<=LiveShadowsR27.FREEZE_MARGIN_MS||source.probabilities==null||source.probabilities.length!=80)return false;
-        double sum=0;for(double p:StoreR27.unpack(source.probabilities)){if(!Double.isFinite(p)||p<0||p>1)return false;sum+=p;}return Math.abs(sum-1)<=1e-9;
+        return ProbabilityOriginalR24.valid(source.probabilities,1e-9);
     }
     private static final class LegacyProofR31 {String reason;final List<Consumed> missing=new ArrayList<>();final List<LegacySourceR31> missingSources=new ArrayList<>();long missingCount;}
     private static LegacyProofR31 legacyProofR31(SQLiteDatabase ro,String id,Object[] state,Object[] calendar,Object[] receipt,Object[] cursor) {

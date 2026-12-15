@@ -78,13 +78,8 @@ final class FreezeReturnR24 {
         String key(){return FreezeReturnR24.key(f.policy,f.ordinal);}
         boolean hold(){return "ABSTAIN_SET_SUPPORT".equals(status)&&f.act==0&&f.a==0&&f.b==0&&f.c==0;}
         boolean validProbability(){
-            if(f.raw==null||f.raw.length!=80)return false;
-            double sum=0;
-            for(double p:StoreR27.unpack(f.raw)){
-                if(!Double.isFinite(p)||p<0||p>1)return false;
-                sum+=p;
-            }
-            return hold()?sum==0:Math.abs(sum-1)<=PitGuardR30.PROB_SUM_TOLERANCE;
+            return hold()?ProbabilityOriginalR24.abstention(f.raw)
+                    :ProbabilityOriginalR24.valid(f.raw,PitGuardR30.PROB_SUM_TOLERANCE);
         }
         String predraw(){
             if(proof==null)return "RETURN_MISSING";

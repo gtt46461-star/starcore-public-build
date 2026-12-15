@@ -264,7 +264,9 @@ public final class LiveShadowsR27 {
                     if("ABSTAIN_INTERSECTION_LT3".equals(support)||"ABSTAIN_CONDITION".equals(support))status="ABSTAIN_SET_SUPPORT";
                 }
                 b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,?,?,?,?,?,CAST(strftime('%s','now') AS INTEGER)*1000+CAST(substr(strftime('%f','now'),4,3) AS INTEGER),?)",
-                        s.id, target, targetIssue, s.spec.position, StoreR27.pack(p), n1, n2, n3, act, status, deadline);
+                        s.id, target, targetIssue, s.spec.position,
+                        ok?ProbabilityOriginalR24.encode(p):new byte[ProbabilityOriginalR24.BYTES],
+                        n1, n2, n3, act, status, deadline);
                 ModelSurfaceStoreR30.calls(b,s.id,s.spec,target,cache,modelPrepared,ok,"POLICY_PREDICTION_UNAVAILABLE");
                 if (ok||"ABSTAIN_SET_SUPPORT".equals(status)) frozen++;
                 acted += act;
@@ -585,7 +587,7 @@ public final class LiveShadowsR27 {
                 boolean legal=verified&&f.frozen;
                 double score=Double.NaN;
                 if(legal){
-                    double[] p=StoreR27.unpack(f.raw);
+                    double[] p=ProbabilityOriginalR24.decode(f.raw,null,PitGuardR30.PROB_SUM_TOLERANCE);
                     score=p[f.a-1]+p[f.b-1]+p[f.c-1];
                 }
                 if(publication){

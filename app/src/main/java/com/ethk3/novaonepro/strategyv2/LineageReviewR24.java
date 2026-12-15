@@ -136,7 +136,7 @@ final class LineageReviewR24 {
                         if(bad!=null){cells[i][k]=bad;missing++;continue;}
                         double prob=0;
                         if(f.act==1){
-                            double[] p=StoreR27.unpack(f.raw);
+                            double[] p=ProbabilityOriginalR24.decode(f.raw,null,PitGuardR30.PROB_SUM_TOLERANCE);
                             prob=Math.min(1,p[f.a-1]+p[f.b-1]+p[f.c-1]);
                         }
                         var a=new Original(f.act==1?f.hit:LineageContrastR24.HOLD,cpu,prob,

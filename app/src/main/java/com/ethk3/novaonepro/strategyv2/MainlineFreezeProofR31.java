@@ -179,13 +179,16 @@ public final class MainlineFreezeProofR31 {
         db.execSQL("INSERT OR IGNORE INTO r31_mainline_freeze VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",new Object[]{c.choice.policyHash,target,p.get("targetIssue"),c.choice.choiceId,c.choice.certificateDigest,c.choice.modelStateHash,sourceRevision,sourceSchema,c.choice.selectionFence,json,hash,now});
     }
     static Map<String,Object> freeze(SQLiteDatabase db,Certificate c,long target,long now,long schema){
-        String policy=c.choice.policyHash;Map<String,Object> p=new LinkedHashMap<>();double[] probabilities;long frozen,deadline;int position,n1,n2,n3;String issue;
-        try(Cursor q=db.rawQuery("SELECT target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at,hit FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{policy,String.valueOf(target)})){
-            if(!q.moveToFirst()||q.getInt(6)!=1||!"FROZEN".equals(q.getString(7))||q.getInt(10)!=-1)return null;issue=q.getString(0);position=q.getInt(1);probabilities=StoreR27.unpack(q.getBlob(2));n1=q.getInt(3);n2=q.getInt(4);n3=q.getInt(5);frozen=q.getLong(8);deadline=q.getLong(9);
+        String policy=c.choice.policyHash;Map<String,Object> p=new LinkedHashMap<>();double[] probabilities;byte[] original;long frozen,deadline;int position,n1,n2,n3;String issue;
+        try(Cursor q=db.rawQuery("SELECT target_issue,position,CASE WHEN typeof(probabilities)='blob' AND length(probabilities)=80 THEN probabilities END,n1,n2,n3,act,status,frozen_at,deadline_at,hit FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{policy,String.valueOf(target)})){
+            if(!q.moveToFirst()||q.getInt(6)!=1||!"FROZEN".equals(q.getString(7))||q.getInt(10)!=-1)return null;issue=q.getString(0);position=q.getInt(1);try{
+                original=ProbabilityOriginalR24.raw(q,2);
+                probabilities=ProbabilityOriginalR24.decode(original,null,PitGuardR30.PROB_SUM_TOLERANCE);
+            }catch(IllegalArgumentException invalid){return null;}
+            n1=q.getInt(3);n2=q.getInt(4);n3=q.getInt(5);frozen=q.getLong(8);deadline=q.getLong(9);
         }
         if(!TargetIssueResolver.isValid(issue)||TargetIssueResolver.sequenceOrdinalSU1(issue)!=target||position!=c.spec.position||probabilities.length!=10||!DecisionGateEngine.b12K3(n1,n2,n3)||frozen<=0||frozen>deadline-LiveShadowsR27.FREEZE_MARGIN_MS||now>=deadline||c.issuedAt>frozen||c.choiceCreatedAt>frozen||number(c.calibration,"updatedAt")>frozen)return null;
         if(c.model.containsKey("publicationId")&&(number(c.model,"publishedAt")>frozen||number(c.model,"modelAvailableAt")>frozen||number(c.model,"trainedThroughOrdinal")>=target))return null;
-        double sum=0;for(double value:probabilities){if(!Double.isFinite(value)||value<0||value>1)return null;sum+=value;}if(Math.abs(sum-1)>PitGuardR30.PROB_SUM_TOLERANCE)return null;
         String base=TargetIssueResolver.fromSequenceOrdinalSU1(target-1);if(!TargetIssueResolver.exact(base,issue).valid||!LiveShadowsR27.sameDrawHead(db,base,deadline))return null;
         try(Cursor draw=db.rawQuery("SELECT 1 FROM draws WHERE issue=?",new String[]{issue})){if(draw.moveToFirst())return null;}
         if(c.spec.ast.modelPositions!=0){
@@ -196,7 +199,7 @@ public final class MainlineFreezeProofR31 {
             if(count!=c.spec.ast.modelPositions)return null;
         }
         double raw=probabilities[n1-1]+probabilities[n2-1]+probabilities[n3-1];double selected=CalibrationRowsR27.sigmoid(decimal(c.calibration,"a")*raw+decimal(c.calibration,"b"));if(!Double.isFinite(selected)||selected<=0||selected>=1)return null;
-        p.put("format",FORMAT);p.put("policyHash",policy);p.put("choiceId",c.choice.choiceId);p.put("certificateDigest",c.choice.certificateDigest);p.put("certificateIssuedAt",c.issuedAt);p.put("choiceCreatedAt",c.choiceCreatedAt);p.put("modelStateHash",c.choice.modelStateHash);p.put("sourceRevision",c.choice.sourceRevision);p.put("sourceSchema",schema);p.put("selectionFence",c.choice.selectionFence);p.put("gateContract",c.choice.gateContract);p.put("semanticAbi",c.semanticAbi);p.put("selectorHash",SELECTOR);p.put("calibrationHash",c.calibration.get("calibrationSha256"));p.put("targetOrdinal",target);p.put("targetIssue",issue);p.put("baseIssue",base);p.put("position",(long)position);p.put("n1",(long)n1);p.put("n2",(long)n2);p.put("n3",(long)n3);p.put("probabilityHash",StatsR27.sha256(StoreR27.pack(probabilities)));p.put("frozenAt",frozen);p.put("deadlineAt",deadline);p.put("selectedHitP",selected);p.put("readout","ORIGINAL_FROZEN_TARGET_POSITION_PROBABILITIES_OTHERS_UNIFORM");p.put("calibrationFormula","R27_SIGMOID_CLAMP30_A_TIMES_RAW_K3_SUM_PLUS_B");p.put("freezeHash",StatsR27.sha256(JsonR27.write(p)));return p;
+        p.put("format",FORMAT);p.put("policyHash",policy);p.put("choiceId",c.choice.choiceId);p.put("certificateDigest",c.choice.certificateDigest);p.put("certificateIssuedAt",c.issuedAt);p.put("choiceCreatedAt",c.choiceCreatedAt);p.put("modelStateHash",c.choice.modelStateHash);p.put("sourceRevision",c.choice.sourceRevision);p.put("sourceSchema",schema);p.put("selectionFence",c.choice.selectionFence);p.put("gateContract",c.choice.gateContract);p.put("semanticAbi",c.semanticAbi);p.put("selectorHash",SELECTOR);p.put("calibrationHash",c.calibration.get("calibrationSha256"));p.put("targetOrdinal",target);p.put("targetIssue",issue);p.put("baseIssue",base);p.put("position",(long)position);p.put("n1",(long)n1);p.put("n2",(long)n2);p.put("n3",(long)n3);p.put("probabilityHash",StatsR27.sha256(original));p.put("frozenAt",frozen);p.put("deadlineAt",deadline);p.put("selectedHitP",selected);p.put("readout","ORIGINAL_FROZEN_TARGET_POSITION_PROBABILITIES_OTHERS_UNIFORM");p.put("calibrationFormula","R27_SIGMOID_CLAMP30_A_TIMES_RAW_K3_SUM_PLUS_B");p.put("freezeHash",StatsR27.sha256(JsonR27.write(p)));return p;
     }
     /** Pure read, bounded to one typed choice/certificate/freeze and <=10 calls. */
     public static Authority read(SQLiteDatabase db,long target,long now){
@@ -208,7 +211,7 @@ public final class MainlineFreezeProofR31 {
             long schema=SchemaR27.liveSourceSchemaVersion(db);if(schema!=number(p,"sourceSchema"))return null;Map<String,Object> actual=freeze(db,c,target,now,schema);if(actual==null||!json.equals(JsonR27.write(actual)))return null;
             var live=FreezeReturnR24.one(db,c.choice.policyHash,target);
             if(live==null||!live.calendar||live.predraw()!=null||live.end.wall>now||live.verdict!=null)return null;
-            double[] probabilities;try(Cursor q=db.rawQuery("SELECT probabilities FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{c.choice.policyHash,String.valueOf(target)})){if(!q.moveToFirst())return null;probabilities=StoreR27.unpack(q.getBlob(0));}
+            double[] probabilities;try(Cursor q=db.rawQuery("SELECT CASE WHEN typeof(probabilities)='blob' AND length(probabilities)=80 THEN probabilities END FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?",new String[]{c.choice.policyHash,String.valueOf(target)})){if(!q.moveToFirst())return null;probabilities=ProbabilityOriginalR24.read(q,0,text(p,"probabilityHash"));}
             MainlineChoiceStoreR31.Choice finalChoice=MainlineChoiceStoreR31.effectiveChoice(db,System.currentTimeMillis());
             if(finalChoice==null||!c.choice.choiceId.equals(finalChoice.choiceId)||c.choice.sourceRevision!=SchemaR27.liveSourceRevision(db)||schema!=SchemaR27.liveSourceSchemaVersion(db))return null;
             return new Authority(c,p,json,hash,probabilities);

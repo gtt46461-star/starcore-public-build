@@ -61,7 +61,7 @@ final class ObserverResidualR24 {
             +" AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash=s.policy_hash)";
     private static final String ORIGINAL=
             "SELECT target_ordinal,target_issue,position,frozen_at,deadline_at,settled_at,hit,n1,n2,n3,"
-            +" CASE WHEN length(probabilities)=80 THEN probabilities ELSE NULL END FROM r27_live_frozen"
+            +" CASE WHEN typeof(probabilities)='blob' AND length(probabilities)=80 THEN probabilities ELSE NULL END FROM r27_live_frozen"
             +" WHERE policy_hash=? AND target_ordinal BETWEEN ? AND ? AND act=1 AND status='FROZEN'"
             +" AND settled_at>0 AND settled_at<? ORDER BY target_ordinal DESC LIMIT "+CAP;
     private static final class Row {
@@ -118,10 +118,9 @@ final class ObserverResidualR24 {
                 r.frozen>=r.deadline-LiveShadowsR27.FREEZE_MARGIN_MS||
                 r.settled<d.knownAtR31[t]||r.settled>=cut)return Double.NaN;
         int actual=d.draws[t][position-1];
-        double[] p=StoreR27.unpack(r.scores);
-        double sum=0;
-        for(double v:p){if(!Double.isFinite(v)||v<0||v>1)return Double.NaN;sum+=v;}
-        if(Math.abs(sum-1)>1e-8)return Double.NaN;
+        double[] p;
+        try{p=ProbabilityOriginalR24.decode(r.scores,null,1e-8);}
+        catch(IllegalArgumentException corrupt){return Double.NaN;}
         int[] order=new int[10];ReplayEvaluatorR27.top3(p,order);
         double strength=p[order[0]]+p[order[1]]+p[order[2]];
         int[] top={order[0]+1,order[1]+1,order[2]+1};Arrays.sort(top);

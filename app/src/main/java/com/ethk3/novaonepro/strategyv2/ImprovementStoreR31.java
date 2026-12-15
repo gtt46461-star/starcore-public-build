@@ -525,12 +525,12 @@ public final class ImprovementStoreR31 {
     private static boolean hit(Cursor c,int off,int actual){return actual==c.getInt(off)||actual==c.getInt(off+1)||actual==c.getInt(off+2);}
     static boolean validArm(Cursor c,int off,long registered,long observed,PolicySpecR27 program,boolean retained){
         for(int k=0;k<10;k++)if(c.isNull(off+k))return false;
-        if(program==null||program.position!=c.getInt(off+1)||c.getInt(off+1)<1||c.getInt(off+1)>10||c.getBlob(off+2)==null||c.getBlob(off+2).length!=80||c.getLong(off+8)<=registered||c.getLong(off+8)>=observed||c.getLong(off+9)-LiveShadowsR27.FREEZE_MARGIN_MS<c.getLong(off+8)||c.getInt(off+6)<0||c.getInt(off+6)>1)return false;
+        if(program==null||program.position!=c.getInt(off+1)||c.getInt(off+1)<1||c.getInt(off+1)>10||c.getType(off+2)!=Cursor.FIELD_TYPE_BLOB||c.getBlob(off+2).length!=80||c.getLong(off+8)<=registered||c.getLong(off+8)>=observed||c.getLong(off+9)-LiveShadowsR27.FREEZE_MARGIN_MS<c.getLong(off+8)||c.getInt(off+6)<0||c.getInt(off+6)>1)return false;
         int a=c.getInt(off+3),b=c.getInt(off+4),d=c.getInt(off+5);
         if("ABSTAIN_SET_SUPPORT".equals(c.getString(off+7)))return retained&&SetIntersectionPolicyR30.exact(program)
                 &&c.getLong(off+6)==0&&a==0&&b==0&&d==0&&Arrays.equals(c.getBlob(off+2),new byte[80]);
         if(!"FROZEN".equals(c.getString(off+7))||retained&&program.rule==PolicySpecR27.Rule.ALWAYS&&c.getInt(off+6)==0)return false;
-        if(a<1||a>10||b<1||b>10||d<1||d>10||a==b||a==d||b==d)return false;double sum=0;for(double v:StoreR27.unpack(c.getBlob(off+2))){if(!Double.isFinite(v)||v<0||v>1)return false;sum+=v;}return Math.abs(sum-1)<=PitGuardR30.PROB_SUM_TOLERANCE;
+        if(a<1||a>10||b<1||b>10||d<1||d>10||a==b||a==d||b==d)return false;return ProbabilityOriginalR24.valid(c.getBlob(off+2),PitGuardR30.PROB_SUM_TOLERANCE);
     }
     /** Bounded SQL projection; reports never start/settle a comparison. */
     public static Map<String,Object> report(SQLiteDatabase db){Map<String,Object> out=map();out.put("version",VERSION);out.put("role","PROSPECTIVE_OBSERVER_NOT_CHAMPION_OR_REAL_AUTHORITY");out.put("championReplaced",false);ChampionPairR24.report(db,out);if(!ready(db)){out.put("state","UNKNOWN_SCHEMA_OR_QUOTA");out.put("registrations",null);out.put("claims",null);return out;}

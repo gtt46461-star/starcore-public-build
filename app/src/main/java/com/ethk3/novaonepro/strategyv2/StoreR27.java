@@ -86,7 +86,9 @@ public final class StoreR27 {
     }
 
     public static byte[] pack(double[] v) { ByteBuffer b = ByteBuffer.allocate(v.length * 8); for (double x : v) b.putDouble(x); return b.array(); }
-    public static double[] unpack(byte[] b) { ByteBuffer x = ByteBuffer.wrap(b); double[] v = new double[b.length / 8]; for (int i = 0; i < v.length; i++) v[i] = x.getDouble(); return v; }
+    public static double[] unpack(byte[] b) {
+        if (b==null || (b.length & 7)!=0)throw new IllegalArgumentException("R24_PARTIAL_DOUBLE");
+        ByteBuffer x = ByteBuffer.wrap(b).order(java.nio.ByteOrder.BIG_ENDIAN); double[] v = new double[b.length / 8]; for (int i = 0; i < v.length; i++) v[i] = x.getDouble(); return v; }
 
     /** Only the proposed identities are queried, regardless of the number of previous generations. */
     private static final String RETRYABLE_INPUT_REJECTION = "state='REJECTED' "
