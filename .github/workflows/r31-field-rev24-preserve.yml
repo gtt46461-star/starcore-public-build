@@ -1,4 +1,4 @@
-name: STARCORE rev24 W01 direct 296 nonempty upgrade and diagnostic retention
+name: STARCORE rev24 W01 direct nonempty upgrade and diagnostic retention
 on:
   push:
     branches: [construction/r27-20261028]
@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 4dbbaed6a508e97f6e73fbe8c80227c801e2a6e1
+          ref: 9cae001250881bfc44976d579ec29ba399ab8ef2
           path: app-source
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -35,19 +35,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: r344-rev24-W01-ci-trial-not-published
-          run-id: 49540534539
+          run-id: 49546260103
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/reopened
-      - uses: actions/download-artifact@v4
-        with:
-          name: field-296-signed
-          run-id: 47619764818
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/baseline
       - name: Verify the pinned inputs and restore the engineering schema
         run: |
           set -euo pipefail
-          test "$(git -C app-source rev-parse HEAD)" = 4dbbaed6a508e97f6e73fbe8c80227c801e2a6e1
+          test "$(git -C app-source rev-parse HEAD)" = 9cae001250881bfc44976d579ec29ba399ab8ef2
           mkdir "$RUNNER_TEMP/rev4"
           (cd "$RUNNER_TEMP/reopened" && sha256sum -c engineering/TEST_SHA256SUMS)
           (cd "$RUNNER_TEMP/reopened/public" && sha256sum -c ../engineering/SHA256SUMS)
@@ -56,7 +50,7 @@ jobs:
             "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/signer.txt"
             grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/signer.txt"
           done
-          grep -Fq 3a25ee67c50ed7fca133a46fcd4a70f5aea4e55e56d4197f5707b4e81003683c "$RUNNER_TEMP/reopened/engineering/SHA256SUMS"
+          grep -Fq ad82a641e7fb1b7577358f9a44a232faccb52a785aaa65df134832278868cb50 "$RUNNER_TEMP/reopened/engineering/SHA256SUMS"
           mkdir "$RUNNER_TEMP/engineering"
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
@@ -67,16 +61,14 @@ jobs:
           python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip"
           cd app-source
           python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/field-fixture.json"
-          cp "$RUNNER_TEMP/baseline/STARCORE-577311296-3d1743718be7-release.apk" "$RUNNER_TEMP/previous296.apk"
-          echo "e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47  $RUNNER_TEMP/previous296.apk" | sha256sum -c -
-          "$bt/apksigner" verify --print-certs "$RUNNER_TEMP/previous296.apk" > "$RUNNER_TEMP/previous296-signature.txt"
-          grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/previous296-signature.txt"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/field-startup-577311294-8999f58fab1e/STARCORE-577311294-8999f58fab1e-release.apk" -o "$RUNNER_TEMP/previous294.apk"
+          echo "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be  $RUNNER_TEMP/previous294.apk" | sha256sum -c -
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Open the archive layout on 296, cover install, generate and save the report on Android 14
+      - name: Open the archive layout on 294, cover install, generate and save the report on Android 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disk-size: 48G
@@ -153,12 +145,12 @@ jobs:
         run: |
           set -euo pipefail
           cd received
-          tag=r344-rev24-w01-trial-49540534539
+          tag=r344-rev24-w01-trial-49546260103
           file="W01-android-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz.cms"
           test -f "$file" && test ! -L "$file"
           test "$(sha256sum "$file")" = "$(cat "$file.sha256")"
           openssl cms -cmsout -inform DER -in "$file" -out /dev/null
-          gh release view "$tag" --json isDraft,targetCommitish | jq -e '.isDraft and .targetCommitish=="4dbbaed6a508e97f6e73fbe8c80227c801e2a6e1"' >/dev/null
+          gh release view "$tag" --json isDraft,targetCommitish | jq -e '.isDraft and .targetCommitish=="9cae001250881bfc44976d579ec29ba399ab8ef2"' >/dev/null
           gh release upload "$tag" "$file" "$file.sha256"
           gh release download "$tag" -p "$file" -D readback
           cmp "$file" "readback/$file"
