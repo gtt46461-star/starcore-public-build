@@ -19,7 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: r344-rev24-w10-inspection-49591343993
+          TAG: r344-rev24-w10-inspection-49589279127
           APP: 3315cb986cfc16dd32bd5ccbd0b34fcacf3e0b2f
         run: |
           set -euo pipefail
@@ -30,11 +30,16 @@ jobs:
             gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$file"
             echo "$digest  $file" |sha256sum -c -
           done <<'PINS'
-          49591343993 16905621631 7630a53545aa33aae9183be9e75ed73e88fc925f04e86c2ec7fa072ed5da0446 w10-api-34-transport-0-1
-          49591343993 16902944346 b961c0aa7637347988c6ffb9dba1baa7ca655e28aae89db7386148f1d11cde63 w10-api-34-transport-1-1
+          49589279127 16906570398 644690f2ab01d7c6d145daf7c151115141d74a702f1b0b4593e77a32702dbe02 w10-api-34-inspection-5-1
+          49589279127 16905337169 a39fd4813d49791aa542bc3fdd874329b5acf719e0ed77780e3c1ba98feaf72d w10-api-34-inspection-2-1
+          49589279127 16905188367 a77a9b430df079be7e6fdece0a9a714d4daed417c1dcef8a3e14b601fa766174 w10-api-34-inspection-3-1
+          49589279127 16904588727 7e158b0585e8dbb7aeaa2fb89f5777f83f4e6c92d05115a0a1db109a66e606d2 w10-offline-inspection-do-not-publish
+          49589279127 16904138609 5c2c6ad66fb9cdf41898b94c7425494dcd1b1c4c9cb095a21909001a367690a5 w10-api-34-inspection-0-1
+          49589279127 16903943609 4fea9ca263d22a09719cb0f930d36274d69e3a5fa2ab39df8d69c04265fe5b80 w10-api-34-inspection-1-1
+          49589279127 16903884418 e6465fdaff5ea13125c7684d6a95f0be90ea4cb2a8e46402aea399618752f256 w10-api-34-inspection-4-1
           PINS
           if ! gh release view "$TAG" --json isDraft > /dev/null 2>&1; then
-            gh release create "$TAG" --target "$APP" --draft --title 'W10 inspection check readback 49591343993 - not a release' --notes 'Internal transfer of exact offline test artifacts. Inspection package only. Not for public release or installation over the production app.'
+            gh release create "$TAG" --target "$APP" --draft --title 'W10 inspection check readback 49589279127 - not a release' --notes 'Internal transfer of exact offline test artifacts. Inspection package only. Not for public release or installation over the production app.'
           fi
           gh release view "$TAG" --json isDraft,targetCommitish |jq -e --arg sha "$APP" '.isDraft and .targetCommitish==$sha' >/dev/null
           mkdir readback
