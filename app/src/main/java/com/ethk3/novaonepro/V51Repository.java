@@ -642,9 +642,10 @@ public final class V51Repository {
                 || !TargetIssueResolver.exact(request.baseIssue, request.targetIssue).valid)
             throw new IllegalStateException("R36_CANONICAL_PIT_INVALID");
         String action = result.authorized.action.name();
-        if ("BET".equals(action)
-                && !V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract, result.authorized))
-            throw new IllegalStateException("R915_REAL_AUTHORIZATION_INVALID");
+        if ("BET".equals(action)) {
+            String reason=V51CandidateRealGateR915.envelopeRefusalR24(result.contract,result.authorized);
+            if(reason!=null)throw new IllegalStateException("R915_REAL_AUTHORIZATION_INVALID|"+reason);
+        }
     }
 
     private static void assertPreDrawR36(

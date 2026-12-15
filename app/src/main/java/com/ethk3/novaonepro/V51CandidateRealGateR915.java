@@ -64,11 +64,8 @@ public final class V51CandidateRealGateR915 {
     static String authorizationRefusalR24(DbStore store,V51CompiledActionContract compiled,
                                            V51Models.AuthorizedDecision authorized){
         if(store==null)return "ORIGINAL_STORE_REQUIRED";
-        if(!verifyAuthorizedEnvelopeR24(compiled,authorized)){
-            if(compiled!=null&&compiled.certifiedPrediction!=null&&compiled.certifiedPrediction.expired())
-                return "PIT_DEADLINE";
-            return "ENVELOPE_REJECTED";
-        }
+        String denied=envelopeRefusalR24(compiled,authorized);
+        if(denied!=null)return denied;
         Evaluation result=evaluate(store,compiled);
         if(result.eligible)return null;
         return result.code!=null&&result.code.matches("[A-Z][A-Z_0-9]{0,95}")?
@@ -78,13 +75,26 @@ public final class V51CandidateRealGateR915 {
     /** For the immutable envelope inside a transaction. This cannot grant authority.
      * The only writer also verifies the live issuer, choice and consent in beforeInsert. */
     static boolean verifyAuthorizedEnvelopeR24(V51CompiledActionContract compiled,V51Models.AuthorizedDecision authorized){
-        return authorized!=null&&compiled!=null&&compiled.completeR24()
-                &&authorized.action==V51Enums.DecisionAction.BET&&authorized.rejectCode==V51Enums.RejectCode.NONE
-                &&authorized.selected==compiled.selected&&compiled.policy.realEligible
-                &&compiled.policy.lane==V51Enums.Lane.CONTROLLED_PROBE
-                &&compiled.selected.lane==V51Enums.Lane.CONTROLLED_PROBE&&releaseBoundary()
-                &&compiled.certifiedPrediction!=null&&compiled.certifiedPrediction.matches(compiled.selected)
-                &&V51AuthorizationCore.verify(authorized,compiled);
+        return envelopeRefusalR24(compiled,authorized)==null;
+    }
+
+    /** Preserve the original short circuit order. Return only a bounded code.
+     * The live authority read and the original transaction checks still follow. */
+    static String envelopeRefusalR24(V51CompiledActionContract compiled,V51Models.AuthorizedDecision authorized){
+        if(authorized==null||compiled==null)return "MISSING_AUTHORIZED_CONTRACT";
+        if(!compiled.completeR24())return "INCOMPLETE_AUTHORIZED_CONTRACT";
+        if(authorized.action!=V51Enums.DecisionAction.BET||authorized.rejectCode!=V51Enums.RejectCode.NONE)
+            return "NOT_AUTHORIZED_BET";
+        if(authorized.selected!=compiled.selected)return "SELECTION_REBOUND";
+        if(!compiled.policy.realEligible)return "POLICY_INELIGIBLE";
+        if(compiled.policy.lane!=V51Enums.Lane.CONTROLLED_PROBE
+                ||compiled.selected.lane!=V51Enums.Lane.CONTROLLED_PROBE)return "WRONG_CONTROLLED_LANE";
+        if(!releaseBoundary())return "RELEASE_AUTHORITY_REQUIRED";
+        if(compiled.certifiedPrediction==null)return "MISSING_CERTIFIED_PREDICTION";
+        if(!compiled.certifiedPrediction.matchesOriginal(compiled.selected))return "PREDICTION_BINDING";
+        String deadline=compiled.certifiedPrediction.deadlineRefusalR24();
+        if(deadline!=null)return deadline;
+        return V51AuthorizationCore.verify(authorized,compiled)?null:"AUTHORIZATION_SIGNATURE";
     }
 
     public static boolean releaseBoundary() {

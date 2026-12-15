@@ -133,6 +133,16 @@ public final class OriginalGateR24AndroidTest {
         boolean verified=V51CandidateRealGateR915.verifyAuthorized(store,c,auth);
         String refusal=V51CandidateRealGateR915.authorizationRefusalR24(store,c,auth);
         assertEquals("same gate status "+test,verified,refusal==null);
+        if("controlled".equals(test)){
+            assertNull(V51CandidateRealGateR915.envelopeRefusalR24(c,auth));
+            var changed=new V51Models.AuthorizedDecision(auth.action,auth.rejectCode,auth.selected,
+                    auth.decisionId,auth.authorizationHash+"0",auth.artifactBundleHash);
+            assertEquals("AUTHORIZATION_SIGNATURE",V51CandidateRealGateR915.envelopeRefusalR24(c,changed));
+            assertFalse(V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(c,changed));
+            var withheld=new V51Models.AuthorizedDecision(V51Enums.DecisionAction.HOLD,auth.rejectCode,auth.selected,
+                    auth.decisionId,auth.authorizationHash,auth.artifactBundleHash);
+            assertEquals("NOT_AUTHORIZED_BET",V51CandidateRealGateR915.envelopeRefusalR24(c,withheld));
+        }
         if(refusal!=null)assertTrue(refusal.matches("[A-Z][A-Z_0-9]{0,95}"));
         assertEquals("ORIGINAL_STORE_REQUIRED",V51CandidateRealGateR915.authorizationRefusalR24(null,c,auth));
         System.out.println("R24_GATE "+test+" "+auth.rejectCode+" "+auth.action+" "+verified);

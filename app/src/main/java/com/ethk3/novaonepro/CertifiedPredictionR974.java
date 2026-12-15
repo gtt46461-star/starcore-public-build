@@ -50,8 +50,11 @@ public final class CertifiedPredictionR974 {
             calibrationHash=a.calibrationHash;selectionHash=com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.SELECTOR;scopePolicyHash=exactScopePolicyHash(candidate,structure,modelHash,selectionHash);selectedHitP=a.selectedHitP;hash=digest();
         }
         private String digest(){return V51ChecksumEngine.sha256(LANE+'|'+candidate+'|'+structure+'|'+certificate+'|'+evidence+'|'+modelHash+'|'+base+'|'+target+'|'+bundle+'|'+history+'|'+V51ChecksumEngine.sha256(recipe)+'|'+actionHash+'|'+capturedAt+'|'+deadlineAt+'|'+deadlineMono+'|'+calibrationHash+'|'+selectionHash+'|'+scopePolicyHash+'|'+Double.toHexString(selectedHitP));}
-        public boolean expired(){return !ClaimRecoveryR24.timely(System.currentTimeMillis(),
-                TimeSourceR811.monoNowMs(),deadlineAt,deadlineMono,0);}
+        String deadlineRefusalR24(){
+            return ClaimRecoveryR24.freezeRefusalR24(System.currentTimeMillis(),
+                    TimeSourceR811.monoNowMs(),deadlineAt,deadlineMono);
+        }
+        public boolean expired(){return deadlineRefusalR24()!=null;}
         boolean matches(V51Models.SelectedActionEnvelope selected){
             return matchesOriginal(selected)&&!expired();
         }

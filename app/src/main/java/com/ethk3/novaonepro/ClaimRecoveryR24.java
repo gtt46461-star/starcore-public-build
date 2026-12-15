@@ -12,6 +12,18 @@ public final class ClaimRecoveryR24 {
         return Math.abs(w-m)<=1000 && permitted(60000-w,w) && permitted(60000-m,m)
                 && Math.min(w,m)>=55000+reserve;
     }
+    /** Diagnostic only. A refusal has no recovery or authorization semantics.
+     * Apply the existing predicate once to the same two clock samples. */
+    static String freezeRefusalR24(long wall,long mono,long deadline,long endMono) {
+        if(timely(wall,mono,deadline,endMono,0))return null;
+        if(wall<=0||mono<=0||deadline<=0||endMono<=0)return "PIT_CLOCK_UNAVAILABLE";
+        if(deadline<wall||endMono<mono)return "PIT_DEADLINE";
+        long wallLeft=deadline-wall,monoLeft=endMono-mono;
+        if(Math.abs(wallLeft-monoLeft)>1000)return "PIT_CLOCK_DISAGREEMENT";
+        if(wallLeft>60000||monoLeft>60000)return "PIT_BEFORE_OPEN";
+        if(wallLeft<5000||monoLeft<5000)return "PIT_CUTOFF_RESERVE";
+        return "PIT_OPEN_WINDOW_EXHAUSTED";
+    }
     public enum Next { READ_EXISTING, STOP_DRAWN, STOP_STALE, WAIT_OWNER, HOLD_RECONCILE,
         REJECT_FAILURE, END_BUDGET, RETRY_ORIGINAL_ONCE }
     public static Next plan(DatabaseCoordinator.TransactionResult<?> attempt,

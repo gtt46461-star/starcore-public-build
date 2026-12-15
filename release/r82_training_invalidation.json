@@ -393,11 +393,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "989785f0f9db22f768df92e2a1ee80eb4cd0b38107e4677de652ee6ccec34cac",
+      "after_sha256": "facd1004f26228d6846e74969316d6c9af277a173b8af802f3406a1ad1239bd8",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
       "reviewer": "Codex REV24"
     },
     {
@@ -510,11 +510,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d105b461a0f4c57c4662ef127fb2030d659bbc5395fa28b9905f84014fdeaca",
+      "after_sha256": "893b733d4122448b4904a5cc6501e619d459b2979a41824845254a281824070d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ClaimRecoveryR24.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
       "reviewer": "Codex REV24"
     },
     {
@@ -645,11 +645,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "950d3e2ce9ceae4f7c08e1d2ddcf3769fc809a35f9d82a0eab02f820f6273e93",
+      "after_sha256": "634409dfb3ec720fa26fe7554e50015bfcb4fdb26c7ae661b1fe2af8a4dbcb21",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W10 Declare V20 columns once on empty installs and keep the exact nonempty upgrade path and 155 ordered checks",
+      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
       "reviewer": "Codex REV24"
     },
     {
@@ -3084,11 +3084,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4717c245764e97f08b06d1003c2c9365e1ad87a318b6cd34ee2c16230f25c0f",
+      "after_sha256": "b40b97e92023baef73f80d375d96e250045a22b81289310dbec46ae0dee5dea9",
       "before_role": "NUMERIC",
       "before_sha256": "568fb8c29f04b0ddd4735455667cd29708a187c205cdce918662ecdcbcf58c96",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java",
-      "rationale": "REV24 W10 Reconcile six original SQL rows and surface exact authorization recheck refusals",
+      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
       "reviewer": "Codex REV24"
     },
     {
@@ -3201,11 +3201,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0eb48f80ae9d489bb8d4332d4bce96485d23098a8b8b701fd49ddb61b58b9ef6",
+      "after_sha256": "23d6cfd3962b2ccbf4456d1cb5a630d4e49b88365353abb5b20282945f4d87b4",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W10 Return the exact first failed authority check without rereading clocks or changing the granted set",
       "reviewer": "Codex REV24"
     },
     {
@@ -15611,7 +15611,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bba52a10ccfea26dd3d9a3676d2ea99fdd8792abec28b2c31dede0454d0a8c7d",
+  "reviewed_input_provenance_sha256": "0ab2a950d7a4a7e9d668f12df0e2e2ed4a62f1982cd5d8c1e7542ec5eb4e9d0d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

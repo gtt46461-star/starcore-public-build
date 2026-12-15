@@ -5389,8 +5389,9 @@ public final class DbStore {
                 || result.authorized.action != V51Enums.DecisionAction.BET) return 0L;
         if (result.contract == null || result.contract.certifiedPrediction == null)
             throw new IllegalStateException("CP3_NO_VALID_CERTIFICATE");
-        if (!V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract, result.authorized))
-            throw new IllegalStateException("R915_REAL_GATE_OR_SIGNATURE_INVALID");
+        String refusalR24=V51CandidateRealGateR915.envelopeRefusalR24(result.contract,result.authorized);
+        if(refusalR24!=null)
+            throw new IllegalStateException("R915_REAL_GATE_OR_SIGNATURE_INVALID|"+refusalR24);
         V51Models.SelectedActionEnvelope selected = result.selected;
         V51Models.PositionAction action = selected.action;
         String target = selected.context.targetIssue;
