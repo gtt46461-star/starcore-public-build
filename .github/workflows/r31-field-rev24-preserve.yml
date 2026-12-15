@@ -1,4 +1,4 @@
-name: STARCORE rev24 W01 inspect field 294 via 295 background handoff turnService
+name: STARCORE rev24 W01 inspect field 294 via 295 background handoff turnTrace
 on:
   push:
     branches: [construction/r27-20261028]

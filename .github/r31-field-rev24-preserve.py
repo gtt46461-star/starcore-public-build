@@ -40,6 +40,8 @@ finally:
             return adb('shell',*args).decode().strip()
         if sh('getprop','ro.kernel.qemu')!='1' or sh('getprop','ro.build.version.sdk')!='34':
             raise ValueError('EMULATOR_REQUIRED')
+        stack=adb('logcat','-d','-v','threadtime','-t','24000','STARCORE_STACK:V','DatabaseCoordinator:W','*:S')
+        (book/'service-stacks.log').write_bytes(stack[-4000000:])
         sh('am','force-stop',app)
         observations=[]
         for name in sh('ls','-1',scopes).splitlines():
