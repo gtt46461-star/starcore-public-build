@@ -63,6 +63,9 @@ def main():
     parser=argparse.ArgumentParser()
     for flag in ('baseline','intermediate','candidate','tests','fixture','build','out'):
         parser.add_argument('--'+flag,type=Path,required=True)
+    parser.add_argument('--pressure-tail', type=int, choices=(13,14),
+                        help='offline A30 high cardinality and migration run on a fresh emulator')
+    parser.add_argument('--pressure-rows',type=int,default=131072)
     args=parser.parse_args()
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'r342'))
     import report_ui_driver as driver
@@ -71,13 +74,15 @@ def main():
     def shell(*params):
         return driver.adb('shell',*params).strip()
 
-    def case(method,real=False,tag=None,options=()):
+    def case(method,real=False,tag=None,options=(),phase=None):
         cmd=instrument_command(driver.DEVICE,method,"R344-field-"+uuid.uuid4().hex,real=real)
         if tag:
             token=base64.urlsafe_b64encode(json.dumps(dict(identity,case=tag)).encode()).decode()
             cmd[-1:-1]=['-e','field173Context',token,*options]
-        result=subprocess.run(cmd,capture_output=True,timeout=540)
-        log=args.out/(method.split('#')[-1]+'.log')
+        elif options:
+            cmd[-1:-1]=list(options)
+        result=subprocess.run(cmd,capture_output=True,timeout=1200 if phase else 540)
+        log=args.out/(method.split('#')[-1]+('-'+phase if phase else '')+'.log')
         log.write_bytes(result.stdout+result.stderr)
         verify_native_log(log.read_bytes())
         print('Passed',method,flush=True)
@@ -111,20 +116,35 @@ def main():
     path=parent+'/'+DB
     shell('am','force-stop',PACKAGE)
     shell('mkdir','-p',parent)
-    prefix=args.fixture.with_name('field-sized-prefix.db')
-    sized_prefix(args.fixture,prefix)
+    fixture=args.fixture
+    population=None
+    if args.pressure_tail:
+        from population_r24 import make
+        fixture=args.out/'pressure-source.db'
+        population=make(args.fixture,fixture,args.pressure_tail,args.pressure_rows)
+        (args.out/'population.json').write_text(json.dumps(population,sort_keys=True))
+    def verify_load(phase):
+        if population:
+            encoded=base64.urlsafe_b64encode(json.dumps(population).encode()).decode()
+            case('OverlayPopulationR24AndroidTest#reopenOriginalRows',True,
+                 options=('-e','r24Population',encoded),phase=phase)
+    prefix=fixture.with_name('field-sized-prefix.db')
+    sized_prefix(fixture,prefix)
     driver.adb('push',str(prefix),path)
     shell('truncate','-s',str(BYTES),path)
     shell('chown','-R',uid+':'+uid,parent)
     shell('restorecon','-RF',parent)
     case('VivoReportOverlayTest#previousVersionOpensThePreservedHistory',True)
+    verify_load('original')
     assert file_hash(args.intermediate)=='867b4c1d74f90500563194afdbc5924af8fb6ad275640efc9ed04dd55f3471b3'
     assert 'Success' in driver.adb('install','-r',str(args.intermediate))
     assert installed()==(before,file_hash(args.intermediate))
     case('VivoReportOverlayTest#overlayReadsThePreviousWrite',True)
+    verify_load('intermediate')
     assert 'Success' in driver.adb('install','-r',str(args.candidate))
     assert installed()==(before,identity['apkSha256'])
     case('VivoReportOverlayTest#overlayReadsThePreviousWrite',True)
+    verify_load('overlay')
     for method in ['ReportCheckSliceR344Test#damagedForeignAndExhaustedCursorsCannotComplete',
                    'ReportCheckSliceR344Test#sealedPrefixKeepsErrorsAndTextAfterClosingReader',
                    'ReportCheckSliceR344Test#completeCatalogSurvivesAnInterruptedLaterSection',
@@ -148,10 +168,18 @@ def main():
         missing=[key for key, value in checks.items() if not value['completes_contract']]
     assert elapsed<1_800_000 and record['checks']==96
     (args.out/'export.json').write_text(json.dumps(dict(record,readyMs=ready_ms,includingSafMs=elapsed,
-            databaseBytes=source['snapshotBytes'],incompleteChecks=missing,scope='ARCHIVED_LAYOUT_SYNTHETIC_FREE_PAGES',uid=uid),indent=2))
+            databaseBytes=source['snapshotBytes'],incompleteChecks=missing,scope=('OFFLINE_INDEXED_LOAD' if population else 'ARCHIVED_LAYOUT_SYNTHETIC_FREE_PAGES'),uid=uid),indent=2))
     if missing:
         raise RuntimeError('Incomplete check execution: '+','.join(missing))
     print('DocumentsUI readback',ready_ms,elapsed,flush=True)
+    if population:
+        # Never enable a live provider on a population containing synthetic openings.
+        shell('am','force-stop',PACKAGE)
+        verify_load('after-export')
+        (args.out/'pressure-result.json').write_text(json.dumps(dict(identity,baseline=BASELINE,
+            uid=uid,export=record['sha256'],scope='ISOLATED_PRESSURE_ONLY',independentFuture=False,
+            formalSettlement=None,continuity='SEPARATE_UNSEEDED_SERVICE_RUN_REQUIRED'),sort_keys=True))
+        return
     # This case uses the production connectivity gate even with a loopback provider.
     shell('cmd','connectivity','airplane-mode','disable')
     shell('svc','wifi','enable')
