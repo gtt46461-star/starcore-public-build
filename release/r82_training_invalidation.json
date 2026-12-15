@@ -564,11 +564,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f44768c4431c2646cab8011136693bf1b1214c360691813a6a274c8816bc8752",
+      "after_sha256": "8e5b65ce3524281e7757647fcae9001aa2ef3477d62111a3accdef3460dc264b",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W06 Give historical page boundaries a verified drain turn and process resumable molecule prefixes in bounded byte blocks",
+      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
       "reviewer": "Codex REV24"
     },
     {
@@ -2742,6 +2742,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "51e295904f42f9ddbdc18f740f6d82113522092390af518396fa19480c1de7d9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java",
+      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9d992bb8a0c7d4dc59993ec7e5adf54067116d909f24acabc87185244c47ce1e",
       "before_role": "NUMERIC",
       "before_sha256": "50d8e26bd1e4375be7e5dba60d49e89c860374478d1c7b551c01014b362f274c",
@@ -2769,12 +2778,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "79ed2215980bee921ee16c2adf864ab5e74ab0cf1117796c54dd40e4731278bc",
+      "after_sha256": "ff42b52c7c49695df7ed58ec8b8025358368f35a71a3c8a5f476dc4c329edc71",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "Prepare selected evidence outside the writer and verify the associated canonical bundle and real authorization on audit replay.",
-      "reviewer": "R34.1 B04 implementation review"
+      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6396,11 +6405,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e555f333a6135274787ac25b1b9f2c1e02bf0864224eeca93c752600ea385bb",
+      "after_sha256": "fad09a6cade16bab5b2f97f59d48fb2d6d418b673593c6da01224f40dfc4ea5d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterSU1.java",
-      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
       "reviewer": "Codex REV24"
     },
     {
@@ -8619,11 +8628,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b14bebba54a70a32c9430a78974ef99891485fb156735cf6ec1d8d9ed1dd9619",
+      "after_sha256": "3e5972948fc407524a0f1acfc1aaff1d35de9ac6ba15270965196ca1bd90801b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SqlStatementsSU1.java",
-      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
       "reviewer": "Codex REV24"
     },
     {
@@ -9375,11 +9384,11 @@
     },
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "3880f0adb0ba488fcc82430ff1960c4531a1740399ebcf35da5c28ca179bb5f8",
+      "after_sha256": "5bf383f9a4f98a6fc3ba27c89a21eb4b8f6e2c2de18b3a7dcac5489bd25bb3a6",
       "before_role": "",
       "before_sha256": "",
       "path": "schema/strategy_su1_runtime.sql",
-      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
       "reviewer": "Codex REV24"
     },
     {
@@ -9500,7 +9509,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7c1e98da2637da069086e21332537c84f2916d431727ba9c5b86a871c7f4f7e8",
+  "current_controlled_roles_sha256": "c49809ebefc027228a757f6b77c50b4ccedbe3cc947cded837a219f991d0a798",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14542,11 +14551,17 @@
       "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java",
+      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4144402c68aac6174f5e49a1251c2acc833fe526e3017bacd76297327d9fe953",
+  "reviewed_input_provenance_sha256": "adaf27721b24aa3c7fc78710d7e4a5280049e825fe96270c817bf0dfe7f28dda",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

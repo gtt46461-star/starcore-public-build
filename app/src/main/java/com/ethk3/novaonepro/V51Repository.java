@@ -478,6 +478,8 @@ public final class V51Repository {
                                                                 .insertWithinTransaction(
                                                                         db, tx, canonical)
                                                         : existing;
+                                        V51OwnerReceiptR24.finish(
+                                                db,result,realTradeId,written.recordHash);
                                         insertDeferredJobR36(
                                                 db,
                                                 snapshot,
@@ -598,7 +600,8 @@ public final class V51Repository {
             V51Models.PositionAction action = result.selected.action;
             return real.moveToFirst() && action.position == real.getInt(0) && action.n1 == real.getInt(1)
                     && action.n2 == real.getInt(2) && action.n3 == real.getInt(3)
-                    && result.authorized.authorizationHash.equals(real.getString(4)) && !real.moveToNext();
+                    && result.authorized.authorizationHash.equals(real.getString(4)) && !real.moveToNext()
+                    && V51OwnerReceiptR24.committed(db,result,canonicalHash);
         }
     }
 

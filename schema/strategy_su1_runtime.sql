@@ -421,3 +421,22 @@ BEGIN SELECT RAISE(ABORT,'SU1_PREFLIGHT_IMMUTABLE'); END;
 CREATE TRIGGER IF NOT EXISTS su1_preflight_delete_r24 BEFORE DELETE ON su1_preflight_r24
 BEGIN SELECT RAISE(ABORT,'SU1_PREFLIGHT_IMMUTABLE'); END;
 CREATE INDEX IF NOT EXISTS su1_preflight_queue_r24 ON su1_eval_cohort(strategy_id,first_issue,evidence_role,cohort_id);
+
+CREATE TABLE IF NOT EXISTS su1_owner_encoding_r24 (
+ target_issue INTEGER PRIMARY KEY NOT NULL REFERENCES su1_mainline_binding(target_issue),
+ trade_id INTEGER UNIQUE NOT NULL CHECK(trade_id>0),
+ encoding TEXT NOT NULL CHECK(encoding='V51AUTH_FULL_UTF8_SHA256_V1'),
+ proof_hash TEXT NOT NULL CHECK(length(proof_hash)=64),
+ receipt_digest TEXT NOT NULL CHECK(length(receipt_digest)=64),
+ FOREIGN KEY(target_issue) REFERENCES su1_preflight_r24(target_issue)
+);
+CREATE TRIGGER IF NOT EXISTS su1_encoding_insert_r24 BEFORE INSERT ON su1_owner_encoding_r24
+WHEN EXISTS(SELECT 1 FROM su1_owner_encoding_r24 WHERE target_issue=NEW.target_issue OR trade_id=NEW.trade_id)
+ OR NOT EXISTS(SELECT 1 FROM su1_mainline_binding b JOIN su1_preflight_r24 p ON p.target_issue=b.target_issue
+  AND p.prediction_id=b.prediction_id AND p.certificate_id=b.certificate_id
+  WHERE b.target_issue=NEW.target_issue AND b.original_owner_receipt_hash=NEW.receipt_digest)
+BEGIN SELECT RAISE(ABORT,'SU1_ENCODING_OWNER'); END;
+CREATE TRIGGER IF NOT EXISTS su1_encoding_update_r24 BEFORE UPDATE ON su1_owner_encoding_r24
+BEGIN SELECT RAISE(ABORT,'SU1_ENCODING_IMMUTABLE'); END;
+CREATE TRIGGER IF NOT EXISTS su1_encoding_delete_r24 BEFORE DELETE ON su1_owner_encoding_r24
+BEGIN SELECT RAISE(ABORT,'SU1_ENCODING_IMMUTABLE'); END;

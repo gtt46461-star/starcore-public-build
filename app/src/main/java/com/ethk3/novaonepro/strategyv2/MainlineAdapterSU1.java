@@ -76,8 +76,37 @@ public final class MainlineAdapterSU1 {
             return action==null||action.position==c.getInt(1)&&action.n1==c.getInt(2)&&action.n2==c.getInt(3)&&action.n3==c.getInt(4);
         }
     }
-    public static void bind(SQLiteDatabase db,CertifiedPredictionR974.Proof proof,String ownerReceipt){
-        if(!proof.candidate.startsWith(CertificateSU1.PREFIX))return;if(!db.inTransaction()||!verifyFrozen(db,proof,null))throw new IllegalStateException("SU1_CANONICAL_OWNER_BINDING");Map<String,Object> r=StrictCanonicalJson.readObject(proof.recipe);
-        StrategyRepositorySU1.row(db,"su1_mainline_binding","target_issue",Long.parseLong(proof.target),"strategy_id",r.get("strategy"),"certificate_id",proof.certificate,"prediction_id",r.get("prediction"),"adapter_contract_hash",CONTRACT,"original_owner_receipt_hash",HashingSU1.sha(ownerReceipt),"bound_at",System.currentTimeMillis());
+    public static boolean bound(SQLiteDatabase db,V51OwnerReceiptR24 owner){
+        var p=owner.proof;
+        Map<String,Object> recipe=StrictCanonicalJson.readObject(p.recipe);
+        try(Cursor c=db.rawQuery("SELECT b.strategy_id,b.certificate_id,b.prediction_id,b.adapter_contract_hash,"+
+                "b.original_owner_receipt_hash,x.trade_id,x.encoding,x.proof_hash,x.receipt_digest "+
+                "FROM su1_mainline_binding b JOIN su1_owner_encoding_r24 x ON x.target_issue=b.target_issue "+
+                "JOIN su1_preflight_r24 s ON s.target_issue=b.target_issue AND s.prediction_id=b.prediction_id "+
+                "AND s.certificate_id=b.certificate_id WHERE b.target_issue=? AND s.seal=?",
+                new String[]{p.target,(String)recipe.get("preflight")})){
+            return c.moveToFirst()&&p.candidate.equals(CertificateSU1.PREFIX+c.getString(0))
+                    &&p.certificate.equals(c.getString(1))&&c.getString(2).equals(recipe.get("prediction"))
+                    &&CONTRACT.equals(c.getString(3))&&owner.digest.hex.equals(c.getString(4))
+                    &&owner.trade==c.getLong(5)&&V51OwnerReceiptR24.CODEC.equals(c.getString(6))
+                    &&p.hash.equals(c.getString(7))&&owner.digest.hex.equals(c.getString(8))&&!c.moveToNext();
+        }
+    }
+
+    public static void bind(SQLiteDatabase db,V51OwnerReceiptR24 owner){
+        var p=owner.proof;
+        if(!db.inTransaction()||!p.candidate.startsWith(CertificateSU1.PREFIX)||p.expired()||
+                !verifyFrozen(db,p,owner.action))throw new IllegalStateException("SU1_CANONICAL_OWNER_BINDING");
+        if(bound(db,owner))return;
+        // Never reinterpret or overwrite a historical unversioned digest.
+        if(StrategyRepositorySU1.exists(db,"SELECT 1 FROM su1_mainline_binding WHERE target_issue=?",p.target))
+            throw new IllegalStateException("SU1_PREVIOUS_BINDING_UNVERIFIED");
+        Map<String,Object> r=StrictCanonicalJson.readObject(p.recipe);
+        long target=Long.parseLong(p.target);
+        StrategyRepositorySU1.row(db,"su1_mainline_binding","target_issue",target,"strategy_id",r.get("strategy"),
+                "certificate_id",p.certificate,"prediction_id",r.get("prediction"),"adapter_contract_hash",CONTRACT,
+                "original_owner_receipt_hash",owner.digest.hex,"bound_at",System.currentTimeMillis());
+        db.execSQL("INSERT INTO su1_owner_encoding_r24 VALUES(?,?,?,?,?)",
+                new Object[]{target,owner.trade,V51OwnerReceiptR24.CODEC,p.hash,owner.digest.hex});
     }
 }
