@@ -45,16 +45,20 @@ final class EvolutionPublicationSqlR31 {
             this(read,sql,Collections.emptyList());
         }
         Shape(SQLiteDatabase read,String sql,List<ResearchWriteQueueR27.Op> rows){
+            boolean canPause=CooperativeContinuationR26.installed()&&!read.inTransaction();
+            if(canPause)CooperativeContinuationR26.poll();
             this.sql=sql;Matcher insert=Pattern.compile("(?is)^(INSERT(?: OR (?:IGNORE|REPLACE))?) INTO ([a-zA-Z0-9_]+)(?:\\(([^)]*)\\))? VALUES\\((.*)\\)$").matcher(sql);
             List<String> schema=new ArrayList<>(),pk=new ArrayList<>();Map<Integer,String> ordered=new TreeMap<>();
             Matcher update=Pattern.compile("(?is)^UPDATE ([a-zA-Z0-9_]+) SET (.+?) WHERE (.+)$").matcher(sql);
             boolean isInsert=insert.matches();if(!isInsert&&!update.matches())throw unsupported(sql);
             table=isInsert?insert.group(2):update.group(1);identifier(table);
             paddedLookup=!isInsert&&publicationLookup(read);
+            if(canPause)CooperativeContinuationR26.poll();
             try(Cursor c=read.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext()){schema.add(c.getString(1));if(c.getInt(5)>0)ordered.put(c.getInt(5),c.getString(1));}}
             pk.addAll(ordered.values());if(schema.isEmpty()||pk.isEmpty())throw unsupported("TABLE_OR_PRIMARY_KEY:"+table);primaryKeys=Collections.unmodifiableList(pk);
             try(Cursor c=read.rawQuery("PRAGMA foreign_key_list("+table+")",null)){while(c.moveToNext())foreignTables.add(c.getString(2));}
             keyArguments=new ArrayList<>();keyLiterals=new ArrayList<>();
+            if(canPause)CooperativeContinuationR26.poll();
             if(isInsert){verb=insert.group(1);where=null;assignments=Collections.emptyList();columns=insert.group(3)==null?schema:split(insert.group(3));values=split(insert.group(4));whereArgument=0;
                 if(columns.size()!=values.size())throw unsupported("INSERT_SHAPE:"+table);
                 for(String column:columns)identifier(column);
@@ -84,6 +88,7 @@ final class EvolutionPublicationSqlR31 {
             }
             cursorRecoveryRows = verb.equals("INSERT OR IGNORE") && table.equals("r30r1_analysis_run")
                     && onlyCursorRecoveryStatuses(rows);
+            if(canPause)CooperativeContinuationR26.poll();
             try (Cursor triggers = read.rawQuery(
                     "SELECT sql FROM main.sqlite_master WHERE type='trigger' AND tbl_name=? COLLATE NOCASE",
                     new String[]{table})) {
@@ -189,19 +194,67 @@ final class EvolutionPublicationSqlR31 {
     static final class Plan {
         final List<Shape> shapes;final List<Integer> kinds;final List<Integer> ordered;
         Plan(SQLiteDatabase read,List<ResearchWriteQueueR27.Op> ops){
-            try(Cursor c=read.rawQuery("PRAGMA recursive_triggers",null)){if(!c.moveToFirst()||c.getInt(0)!=0)throw unsupported("RECURSIVE_TRIGGERS_REQUIRE_EXPLICIT_OWNER_PLAN");}
-            Map<String,List<ResearchWriteQueueR27.Op>> sourceRows = new LinkedHashMap<>();
-            for (ResearchWriteQueueR27.Op op : ops)
-                sourceRows.computeIfAbsent(op.sql,key -> new ArrayList<>()).add(op);
-            shapes=new ArrayList<>();kinds=new ArrayList<>();Map<String,Integer> bySql=new LinkedHashMap<>(),last=new HashMap<>();List<Set<Integer>> edges=new ArrayList<>();
-            int checked=0;
             final boolean canPause=CooperativeContinuationR26.installed()&&!read.inTransaction();
+            if(canPause)CooperativeContinuationR26.poll();
+            try(Cursor c=read.rawQuery("PRAGMA recursive_triggers",null)){if(!c.moveToFirst()||c.getInt(0)!=0)throw unsupported("RECURSIVE_TRIGGERS_REQUIRE_EXPLICIT_OWNER_PLAN");}
+            if(canPause)CooperativeContinuationR26.poll();
+            // Read-side rehearsal. Pause only with cursors closed, never inside the final writer.
+            Map<String,List<ResearchWriteQueueR27.Op>> sourceRows = new LinkedHashMap<>();
+            int checked=0;
             for(ResearchWriteQueueR27.Op op:ops){
-                if(canPause&&((checked++&7)==0||!bySql.containsKey(op.sql)))CooperativeContinuationR26.poll();
-                Integer kind=bySql.get(op.sql);if(kind==null){kind=shapes.size();bySql.put(op.sql,kind);shapes.add(new Shape(read,op.sql,sourceRows.get(op.sql)));edges.add(new LinkedHashSet<>());}Shape shape=shapes.get(kind);shape.validate(op);String key=shape.key(op);Integer prior=last.put(key,kind);if(prior!=null&&!prior.equals(kind))edges.get(prior).add(kind);kinds.add(kind);}
-            for(int child=0;child<shapes.size();child++)for(int parent=0;parent<shapes.size();parent++)if(child!=parent&&!shapes.get(child).verb.equals("UPDATE")&&!shapes.get(parent).verb.equals("UPDATE")&&shapes.get(child).foreignTables.contains(shapes.get(parent).table))edges.get(parent).add(child);
-            int[] degree=new int[shapes.size()];for(Set<Integer> group:edges)for(int target:group)degree[target]++;ordered=new ArrayList<>();Set<Integer> used=new HashSet<>();
-            while(ordered.size()<shapes.size()){Integer next=null;for(int i=0;i<shapes.size();i++)if(!used.contains(i)&&degree[i]==0){next=i;break;}if(next==null)throw unsupported("NONCOMMUTING_OWNER_STATEMENT_CYCLE");used.add(next);ordered.add(next);for(int target:edges.get(next))degree[target]--;}
+                List<ResearchWriteQueueR27.Op> group=sourceRows.get(op.sql);
+                if(group==null){
+                    group=new ArrayList<>();
+                    sourceRows.put(op.sql,group);
+                }
+                group.add(op);
+                if(canPause&&(++checked&7)==0)CooperativeContinuationR26.poll();
+            }
+            if(canPause)CooperativeContinuationR26.poll();
+            shapes=new ArrayList<>();kinds=new ArrayList<>();
+            Map<String,Integer> bySql=new LinkedHashMap<>(),last=new HashMap<>();
+            List<Set<Integer>> edges=new ArrayList<>();
+            for(ResearchWriteQueueR27.Op op:ops){
+                Integer kind=bySql.get(op.sql);
+                if(kind==null){
+                    kind=shapes.size();
+                    bySql.put(op.sql,kind);
+                    shapes.add(new Shape(read,op.sql,sourceRows.get(op.sql)));
+                    edges.add(new LinkedHashSet<>());
+                    if(canPause)CooperativeContinuationR26.poll();
+                }
+                Shape shape=shapes.get(kind);
+                shape.validate(op);
+                Integer prior=last.put(shape.key(op),kind);
+                if(prior!=null&&!prior.equals(kind))edges.get(prior).add(kind);
+                kinds.add(kind);
+                if(canPause&&(++checked&7)==0)CooperativeContinuationR26.poll();
+            }
+            for(int child=0;child<shapes.size();child++){
+                Shape dependent=shapes.get(child);
+                if(dependent.verb.equals("UPDATE")||dependent.foreignTables.isEmpty())continue;
+                for(int parent=0;parent<shapes.size();parent++){
+                    if(canPause&&(++checked&15)==0)CooperativeContinuationR26.poll();
+                    Shape owner=shapes.get(parent);
+                    if(child!=parent&&!owner.verb.equals("UPDATE")&&dependent.foreignTables.contains(owner.table))
+                        edges.get(parent).add(child);
+                }
+            }
+            int[] degree=new int[shapes.size()];
+            for(Set<Integer> group:edges)for(int target:group){
+                if(canPause&&(++checked&15)==0)CooperativeContinuationR26.poll();
+                degree[target]++;
+            }
+            ordered=new ArrayList<>();Set<Integer> used=new HashSet<>();
+            while(ordered.size()<shapes.size()){
+                if(canPause)CooperativeContinuationR26.poll();
+                Integer next=null;
+                for(int i=0;i<shapes.size();i++)if(!used.contains(i)&&degree[i]==0){next=i;break;}
+                if(next==null)throw unsupported("NONCOMMUTING_OWNER_STATEMENT_CYCLE");
+                used.add(next);
+                ordered.add(next);
+                for(int target:edges.get(next))degree[target]--;
+            }
         }
         /** A migration can install another trigger after staging. Recheck in the final
          * writer transaction before any canonical row or cursor can change. */

@@ -5154,20 +5154,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "93657d04b09b49e333d3d14449822402f8c72ce1d7dff016dd9e38241cab235e",
+      "after_sha256": "5abb94a8c7fa0f1a10d0c22ed90244d617a772408b7347583b57666f7ec95372",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationSqlR31.java",
-      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "rationale": "REV24 W09 Yield between publication SQL groups and cursor scans while preserving atomic owner replay and snapshot bytes",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d7405eca5f0996ec56c1c643e61a9e7fc40200c89d0371b6a5a82972282b500b",
+      "after_sha256": "733d5dafaace8856a516fdb344e82d609a029cd6f313356359e79ea917406dd4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionPublicationStoreR31.java",
-      "rationale": "REV24 W09 Serve SU2 settlement debts independently and seal each registered window with its own alpha before retirement, yield during long UTF8 scans outside the writer",
+      "rationale": "REV24 W09 Yield between publication SQL groups and cursor scans while preserving atomic owner replay and snapshot bytes",
       "reviewer": "Codex REV24"
     },
     {
@@ -14507,7 +14507,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "de5f8049f00cccdab508ec1e7fd35e0f237ffe01888c43caf86b9b54da88503b",
+  "reviewed_input_provenance_sha256": "b35014eca38ef870103af55765c3ef997b736f015784969ef0bcf40c9e0a71a2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

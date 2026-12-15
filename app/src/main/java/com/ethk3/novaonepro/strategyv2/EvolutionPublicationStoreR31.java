@@ -85,13 +85,18 @@ public final class EvolutionPublicationStoreR31 {
             logicalBytes=(int)immutable.bindBytes;id=StatsR27.sha256(ABI+'|'+loop+'|'+oldCursorHash+'|'+payloadHash+'|'+source+'|'+owner+'|'+fence);
             int cursor=-1;String snapshot=null;for(int i=0;i<original.ops.size();i++)if(original.ops.get(i).sql.startsWith("INSERT OR REPLACE INTO r27_evolution_cursor(")){if(cursor>=0)throw new IllegalArgumentException("R31_EVOLUTION_MULTIPLE_CURSORS");cursor=i;snapshot=(String)original.ops.get(i).args[5];if(!loop.equals(original.ops.get(i).args[0]))throw new IllegalArgumentException("R31_EVOLUTION_CURSOR_LOOP");}
             if(cursor<0||snapshot==null)throw new IllegalArgumentException("R31_EVOLUTION_CURSOR_REQUIRED");
-            snapshotBytes=snapshot.getBytes(StandardCharsets.UTF_8).length;snapshotHash=StatsR27.sha256(snapshot);preparedAt=System.currentTimeMillis();
+            CooperativeContinuationR26.poll();
+            byte[] snapshotUtf8=snapshot.getBytes(StandardCharsets.UTF_8);
+            CooperativeContinuationR26.poll();
+            snapshotBytes=snapshotUtf8.length;snapshotHash=StatsR27.sha256(snapshotUtf8);preparedAt=System.currentTimeMillis();
             ResearchWriteQueueR27.Op cursorOp=original.ops.get(cursor);targetDataset=(String)cursorOp.args[3];targetGeneration=((Number)cursorOp.args[1]).longValue();targetStep=((Number)cursorOp.args[2]).longValue();targetRng=((Number)cursorOp.args[4]).longValue();Object[] cursorArgs=cursorOp.args.clone();cursorArgs[5]=SNAPSHOT_PREFIX+id;original.ops.set(cursor,new ResearchWriteQueueR27.Op(cursorOp.sql,cursorArgs));
             CooperativeContinuationR26.poll();
             plan=new EvolutionPublicationSqlR31.Plan(read,original.ops);
             CooperativeContinuationR26.poll();
             if(plan.shapes.size()>MAX_SHAPES)throw new Capacity("OWNER_SQL_SHAPES:"+plan.shapes.size());
-            rows=new ArrayList<>();values=new ArrayList<>();chunks(values,-1,0,snapshot.getBytes(StandardCharsets.UTF_8));chunks(values,-2,0,old.snapshot.getBytes(StandardCharsets.UTF_8));
+            rows=new ArrayList<>();values=new ArrayList<>();chunks(values,-1,0,snapshotUtf8);
+            CooperativeContinuationR26.poll();
+            chunks(values,-2,0,old.snapshot.getBytes(StandardCharsets.UTF_8));
             int consume=0;for(int sequence=0;sequence<original.ops.size();sequence++){
                 if((sequence&15)==0)CooperativeContinuationR26.poll();
                 ResearchWriteQueueR27.Op op=original.ops.get(sequence);Object[] args=op.args.clone();long chunkMask=0,blobMask=0;
@@ -366,7 +371,10 @@ public final class EvolutionPublicationStoreR31 {
                 &&text.indexOf('\f')<0&&text.indexOf(11)<0)return text;
         return text.replaceAll("\\s+"," ");
     }
-    private static void chunks(List<Value> values,int op,int argument,byte[] bytes){for(int offset=0,sequence=0;offset<bytes.length;offset+=CHUNK_BYTES,sequence++)values.add(new Value(op,argument,sequence,Arrays.copyOfRange(bytes,offset,Math.min(bytes.length,offset+CHUNK_BYTES))));}
+    private static void chunks(List<Value> values,int op,int argument,byte[] bytes){for(int offset=0,sequence=0;offset<bytes.length;offset+=CHUNK_BYTES,sequence++){
+        if((sequence&7)==0)CooperativeContinuationR26.poll();
+        values.add(new Value(op,argument,sequence,Arrays.copyOfRange(bytes,offset,Math.min(bytes.length,offset+CHUNK_BYTES))));
+    }}
     private static Object[] append(Object[] args,Object value){Object[] copy=Arrays.copyOf(args,args.length+1);copy[args.length]=value;return copy;}
     private static long bindBytes(ResearchWriteQueueR27.Op op){
         return ResearchWriteQueueR27.bindBytesR31(op.args);

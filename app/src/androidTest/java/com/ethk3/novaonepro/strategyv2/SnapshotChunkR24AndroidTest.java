@@ -101,4 +101,44 @@ public class SnapshotChunkR24AndroidTest {
             plan.requireCurrentTriggers(db);
         }
     }
+
+    @Test public void yieldWhileGroupingAndNeverSuspendInTransaction() throws Exception {
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r27_policy(policy_hash TEXT PRIMARY KEY,state TEXT)");
+            java.util.concurrent.atomic.AtomicInteger reads=new java.util.concurrent.atomic.AtomicInteger();
+            List<ResearchWriteQueueR27.Op> ops=new AbstractList<ResearchWriteQueueR27.Op>(){
+                public int size(){return 219;}
+                public ResearchWriteQueueR27.Op get(int i){
+                    reads.incrementAndGet();
+                    return new ResearchWriteQueueR27.Op("INSERT INTO r27_policy VALUES(?,?)","key"+i,"initial");
+                }
+            };
+            java.util.concurrent.atomic.AtomicBoolean release=new java.util.concurrent.atomic.AtomicBoolean();
+            try(CooperativeContinuationR26<Integer> task=new CooperativeContinuationR26<>("R24_PLAN_GROUP",()->{
+                EvolutionPublicationSqlR31.Plan plan=new EvolutionPublicationSqlR31.Plan(db,ops);
+                assertEquals(Collections.singletonList(0),plan.ordered);
+                db.beginTransaction();
+                try{
+                    release.set(false);
+                    assertEquals(plan.kinds,new EvolutionPublicationSqlR31.Plan(db,ops).kinds);
+                    release.set(true);
+                }finally{db.endTransaction();}
+                return plan.kinds.size();
+            },()->!release.get()&&reads.get()>0,()->{},System::nanoTime)){
+                boolean seen=false;
+                for(int i=0;i<50;i++){
+                    var slice=task.slice(200);
+                    if(slice.error!=null)throw new AssertionError(slice.error);
+                    if(slice.done){assertTrue(seen);assertEquals(Integer.valueOf(219),slice.result);return;}
+                    if(reads.get()>0&&!release.get()){
+                        assertFalse(seen);
+                        assertTrue("grouped before yielding="+reads.get(),reads.get()<=8);
+                        release.set(true);
+                        seen=true;
+                    }
+                }
+                fail("publication plan did not resume");
+            }
+        }
+    }
 }
