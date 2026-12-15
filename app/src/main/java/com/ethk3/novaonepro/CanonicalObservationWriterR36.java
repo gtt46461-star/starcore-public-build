@@ -274,6 +274,16 @@ public final class CanonicalObservationWriterR36 {
         }
     }
 
+    /** R24 exact transactions retain the full V51AUTH wire in the authorization
+     * ledger. The canonical record commits to the same full-wire
+     * digest as the V51 owner. Prior non-BET records keep their original ABI. */
+    static String digestR24(String target,String base,String history,String space,String snapshot,
+                            String action,String authorization,boolean exact){
+        String bound=exact?V51ChecksumEngine.sha256(authorization):authorization;
+        return V51ChecksumEngine.sha256("R36_CANONICAL|"+target+'|'+base+'|'+history+'|'+space+'|'
+                +snapshot+'|'+action+'|'+bound);
+    }
+
     static CanonicalRecord fromRuntime(
             AnalysisSingleFlightR36.Request request,
             V51RuntimeResult result,
@@ -285,22 +295,9 @@ public final class CanonicalObservationWriterR36 {
         if ("BET".equals(decisionAction)
                 && !V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract, result.authorized))
             throw new IllegalStateException("R915_CANONICAL_CONTROLLED_BET_INVALID");
-        String recordHash =
-                V51ChecksumEngine.sha256(
-                        "R36_CANONICAL|"
-                                + request.targetIssue
-                                + '|'
-                                + request.baseIssue
-                                + '|'
-                                + snapshot.historyHash
-                                + '|'
-                                + snapshot.actionSpaceHash
-                                + '|'
-                                + snapshotHash
-                                + '|'
-                                + action.checksum
-                                + '|'
-                                + result.authorized.authorizationHash);
+        String recordHash=digestR24(request.targetIssue,request.baseIssue,snapshot.historyHash,
+                snapshot.actionSpaceHash,snapshotHash,action.checksum,result.authorized.authorizationHash,
+                result.authorized.action==V51Enums.DecisionAction.BET);
         return new CanonicalRecord(
                 request.baseIssue,
                 request.targetIssue,

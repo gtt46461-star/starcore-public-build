@@ -71,6 +71,7 @@ public final class PostQueueR24 {
                 +" WHERE "+KEY+(j==null?" AND state='RETRY'":" AND state='RUNNING' AND owner=? AND generation=?"),
                 j==null?new Object[]{now,source,target,"",terminal}:new Object[]{now,source,target,"",terminal,owner,j.generation+1});
         if(j!=null&&!changed(db))throw new IllegalStateException("R24_POST_ACK_LOST");
+        if("BRIDGE".equals(source))com.ethk3.novaonepro.TransferBranchR24.posted(db,target,terminal);
     }
     private static boolean changed(SQLiteDatabase db){
         try(Cursor c=db.rawQuery("SELECT changes()",null)){return c.moveToFirst()&&c.getLong(0)==1;}

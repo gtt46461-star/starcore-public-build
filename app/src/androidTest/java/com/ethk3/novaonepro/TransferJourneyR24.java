@@ -1,0 +1,111 @@
+package com.ethk3.novaonepro;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.strategyv2.TransferOwnerR24;
+import com.ethk3.novaonepro.r952.ResearchDirectorR952;
+import java.util.*;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.TransferStoreR24.*;
+
+/** Capture values at their original owners. HOST_CONTROL rows must never
+ * enter application or future verification manifests. */
+final class TransferJourneyR24 {
+    static long count(SQLiteDatabase db,String table,String target){
+        try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM "+table+" WHERE target_issue=?",new String[]{target})){
+            assertTrue(c.moveToFirst());return c.getLong(0);
+        }
+    }
+    private TransferJourneyR24(){}
+    static void reach(DbStore store,V51RuntimeOrchestrator.OutcomeR36 decision,long observed,
+                      Models.Draw draw,RealConsentR24.Route route)throws Exception{
+        var db=store.readable();
+        var terminal=SettlementTaskStoreR36.terminal(store,draw.issue);
+        assertNotNull(terminal);assertEquals("COMPLETED",terminal.status);
+        var verdict=TradeHistoryR24.read(db,draw.issue);
+        assertTrue(verdict.reason,verdict.exact());
+        var t=verdict.origin;
+        assertEquals(route,t.route);assertEquals(draw.issue,t.target);
+        var proof=decision.runtime.contract.certifiedPrediction;
+        assertEquals(t.proof,proof.hash);
+        Map<String,Object> r=new LinkedHashMap<>();
+        r.put("source",BuildConfig.SOURCE_COMMIT_R26);
+        r.put("route",t.route.name());
+        r.put("base",t.base);r.put("target",t.target);
+        r.put("action",decision.runtime.authorized.action.name());
+        r.put("gate","DecisionGateEngine.decideV51B12");
+        r.put("writer","DbStore.insertAuthorizedTradeWithinCanonicalR915");
+        r.put("tradeId",t.trade);r.put("commitObservedAt",observed);
+        r.put("position",t.position);r.put("numbers",List.of(t.n1,t.n2,t.n3));
+        r.put("canonical",t.record);r.put("ownerCommittedAt",t.committed);
+        r.put("actionHash",proof.actionHash);r.put("history",proof.history);
+        r.put("auth",V51ChecksumEngine.sha256(decision.runtime.authorized.authorizationHash));
+        r.put("predictionModel",proof.modelHash);r.put("certificate",proof.certificate);
+        r.put("model",t.model);r.put("commitCertificate",t.certificate);
+        r.put("draw",draw.numbers);r.put("terminal",terminal.settlementHash);
+        r.put("canonicalRows",count(db,DbHelper.TABLE_R35_SHADOW_OBSERVATION,t.target));
+        r.put("tradeRows",count(db,DbHelper.TABLE_TRADES,t.target));
+        r.put("terminalRows",count(db,DbHelper.TABLE_R36_SETTLEMENT_TASK,t.target));
+        try(Cursor c=db.rawQuery("SELECT a.request_at,b.open_time,d.open_time,d.first_seen_at,d.draw_hash_v2,"+
+                "s.snapshot_hash,s.action_space_hash,o.record_hash,o.actual_number,o.hit_label,x.completed_at,"+
+                "g.generation,r.generation,g.grant_id,r.grant_id,h.authorization_id,h.n1,h.n2,h.n3,s.commit_at "+
+                "FROM "+DbHelper.TABLE_R36_ANALYSIS_REQUEST+" a JOIN draws b ON b.issue=a.base_issue JOIN draws d "+
+                "ON d.issue=a.target_issue JOIN "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" s ON s.target_issue=d.issue "+
+                "JOIN "+DbHelper.TABLE_R35_OOS_LABEL+" o ON o.target_issue=d.issue JOIN "+
+                DbHelper.TABLE_R36_SETTLEMENT_TASK+" x ON x.target_issue=d.issue JOIN "+
+                RealConsentR24.TABLE+" g ON g.target_issue=d.issue JOIN "+ExactOriginR24.TABLE+" r ON r.target_issue=d.issue "+
+                "JOIN trades h ON h.target_issue=d.issue WHERE d.issue=?",new String[]{t.target})){
+            assertTrue("Original timeline",c.moveToFirst());
+            String[] keys={"requestAt","baseOpen","openAt","knownAt","drawHash","snapshot","space","oos","actual","hit",
+                    "settledAt","authority","atCommit"};
+            for(int i=0;i<keys.length;i++){
+                if(i>=4&&i<=7)r.put(keys[i],c.getString(i));else r.put(keys[i],c.getLong(i));
+            }
+            r.put("canonicalAt",c.getLong(19));
+            assertEquals(c.getString(13),c.getString(14));assertEquals(t.grant,c.getString(13));
+            r.put("enabled",RealConsentR24.read(db).enabled(route));
+            r.put("ledgerAuth",V51ChecksumEngine.sha256(c.getString(15)));
+            r.put("ledgerNumbers",List.of(c.getInt(16),c.getInt(17),c.getInt(18)));
+            r.put("real",V51ChecksumEngine.sha256("R36_REAL|"+t.trade+"|"+c.getString(4)+"|"+c.getInt(8)+"|"+c.getInt(9)));
+            assertFalse(c.moveToNext());
+        }
+        System.out.println("R24_TIMELINE_CONTROL "+route+" decisionMs="+(observed-(Long)r.get("baseOpen"))+" settlementMs="+((Long)r.get("settledAt")-(Long)r.get("openAt")));
+        long settledAt=(Long)r.get("settledAt");
+        ResearchDirectorR952.onSettlementCompleted(store,draw,terminal.settlementHash,settledAt);
+        try(Cursor c=db.rawQuery("SELECT state,reason FROM r24_post_retry WHERE source='BRIDGE' AND target=?",new String[]{t.target})){
+            assertTrue(c.moveToFirst());assertEquals("ACK "+c.getString(1),"DONE",c.getString(0));
+        }
+        TransferOwnerR24.advance(store);
+        try(Cursor c=db.rawQuery("SELECT q.terminal,q.posted_at,s.updated_at,s.learning_base,s.next_model,s.reason,"+
+                "f.used_at,f.used_for,f.deadline,f.model,f.preference FROM "+IN+" q JOIN "+STEP+" s ON s.seq=q.seq "+
+                "LEFT JOIN "+READ+" f ON f.seq=q.seq WHERE q.target=?",new String[]{t.target})){
+            assertTrue("feedback queue/step",c.moveToFirst());
+            assertEquals("",c.getString(5));assertNotNull("forecast",c.getString(7));
+            r.put("feedbackTerminal",c.getString(0));r.put("postedAt",c.getLong(1));r.put("updatedAt",c.getLong(2));
+            r.put("learningBase",c.getString(3));r.put("nextModel",c.getString(4));
+            r.put("usedAt",c.getLong(6));r.put("usedFor",c.getString(7));r.put("nextOpenAt",c.getLong(8));
+            r.put("consumedModel",c.getString(9));r.put("search",c.getString(10));
+            assertFalse(c.moveToNext());
+        }
+        try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM "+STEP+" WHERE target=? AND reason=''",new String[]{t.target})){
+            assertTrue(c.moveToFirst());assertEquals(1,c.getInt(0));r.put("learningUpdates",c.getInt(0));
+        }
+        assertEquals(r.get("nextModel"),r.get("consumedModel"));
+        assertNotEquals(r.get("nextModel"),r.get("learningBase"));
+        r.put("proposal",com.ethk3.novaonepro.r952.TransferProposalR24.afterClaim(store));
+        long network=ApiClient.connectionAttemptsR24();
+        assertEquals(0L,network);r.put("externalCalls",network);
+        var instrumentation=androidx.test.platform.app.InstrumentationRegistry.getInstrumentation();
+        var arguments=androidx.test.platform.app.InstrumentationRegistry.getArguments();
+        boolean isolated=instrumentation instanceof R30FaultAndroidRunner
+                &&arguments.getString("r30Sandbox","").length()>0&&!"true".equals(arguments.getString("r31qRealService"));
+        r.put("mode",isolated?"ISOLATED_APP":"HOST_CONTROL");
+        String trace=new org.json.JSONObject(r).toString();
+        if(isolated){
+            var report=new android.os.Bundle();
+            report.putString("r344Journey24",trace);
+            instrumentation.sendStatus(2,report);
+        }
+        System.out.println("R24_TRANSFER_CONTROL "+trace);
+    }
+}

@@ -528,8 +528,9 @@ public final class V51RuntimeOrchestrator {
             DeferredEvidenceSnapshotR36.Header header,String snapshotHash) {
         CanonicalObservationWriterR36.CanonicalView existing=CanonicalObservationWriterR36.readView(store,request.targetIssue);
         if(existing==null)return null;
-        String expected=V51ChecksumEngine.sha256("R36_CANONICAL|"+request.targetIssue+'|'+request.baseIssue+'|'
-                +header.historyHash+'|'+header.actionSpaceHash+'|'+snapshotHash+'|'+result.selected.action.checksum+'|'+result.authorized.authorizationHash);
+        String expected=CanonicalObservationWriterR36.digestR24(request.targetIssue,request.baseIssue,header.historyHash,
+                header.actionSpaceHash,snapshotHash,result.selected.action.checksum,result.authorized.authorizationHash,
+                result.authorized.action==V51Enums.DecisionAction.BET);
         if(!snapshotHash.equals(existing.snapshotHash)||!header.actionSpaceHash.equals(existing.actionSpaceHash)
                 ||!expected.equals(existing.recordHash)||!request.targetIssue.equals(existing.targetIssue)||!request.baseIssue.equals(existing.baseIssue))
             throw new IllegalStateException("R335_PREPARED_CANONICAL_CONFLICT");

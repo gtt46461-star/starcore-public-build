@@ -123,11 +123,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "02c3f57344c03f5f4edcaa20adf3ad802a69ffe1e7046684796337df1040f023",
+      "after_sha256": "368633982ca0c539acf20b239d08e968552e3b7712d8fea33d99a2740d1875ac",
       "before_role": "NUMERIC",
       "before_sha256": "20819ada10f8ea1892fc733f52bf957d508d99edaae44a123ac359843f8c386b",
       "path": "app/src/main/java/com/ethk3/novaonepro/ApiClient.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -321,11 +321,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7e85b1241d59ae71ffc49962d4c96f4c764aaa7909369325eed78379fa65ef4b",
+      "after_sha256": "10d42913896ee1a8c7fd58239021e5992e131243ad1ef41fb28e02a0a9c67fbf",
       "before_role": "NUMERIC",
       "before_sha256": "cfceaf1ae257d90de6668a3855c7f95ac9b373e7935438aeca8c36116e6d8a19",
       "path": "app/src/main/java/com/ethk3/novaonepro/CanonicalObservationWriterR36.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -780,11 +780,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "238fbddc7de25b28879cd1a4f61005cd8168703daf9463b50b7afdc82d94369f",
+      "after_sha256": "9bfc4d605b8b29f77f12abfd022ec697bf0747677525d4f6462297453167d952",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExactOriginR24.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -1509,6 +1509,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "d53b3660b017f088b22037b55216a1788697a9d4131f8245cd0bfa2cff43c949",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/PermutationTransferR24.java",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "de4b0487ca2d7da0bdf133a697129038b349ea25f42a9ccd48392bf94be6d3d6",
       "before_role": "",
       "before_sha256": "",
@@ -2112,11 +2121,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c28346991c66063979a0b0ee0b60974340d94ce189efe8e7f188fef005939384",
+      "after_sha256": "4fd3c612647bdb2656531a1878dfb077d459abeaac1f75695d72aee6bd94088b",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -2823,11 +2832,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f10b18cad76feea1016ff61213a824c35e3eb06d4476a7ecc8c2dee60c8aced6",
+      "after_sha256": "2892a94ad46eaa8a77ccb199a04b324b8ad256ca3f2284613ff9ca0a8e60c2a7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TradeHistoryR24.java",
-      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -2846,6 +2855,24 @@
       "before_sha256": "609b31256f757a9e463973e2d93f9a1492f316187206eb1f33fd56f3db2b53eb",
       "path": "app/src/main/java/com/ethk3/novaonepro/TransactionSchemaCacheR941.java",
       "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9eaed8a95800e6d0f8d1b05c7c3c2197780da3dac2465b4a0fcd2c087990bf31",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferBranchR24.java",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8dca92b2824bfd134c96c342a166f39f59cff0b80525483849b0dc360f27e3db",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferStoreR24.java",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -3039,12 +3066,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed1a5c0cee27244287aaf0b63bb42edad65f64db389e4c3660d3499b775ca292",
+      "after_sha256": "e5c61dfc75b1d4b89c1a4650da2e9ba454986e6d4c31228b95b7226612e019f2",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "R344-019 instruments the existing 1200-action ranking and both exclusive stability branches using the original request and immutable deadline.",
-      "reviewer": "STARCORE B04 REV4"
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -3705,11 +3732,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4db96d01ff6945feb1bba413198c056e94d63491eaede5db67d9d14ac42a074e",
+      "after_sha256": "4d16f79115138c9db06a63a7ec4987103e38ccabb8015f4b0caff414f376dce6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/PostQueueR24.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -3912,11 +3939,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2b8b8fc410af1d61ac1cc499810fc6e243b0d8f560ec706c9744d19a4545868f",
+      "after_sha256": "182ab890a5a133c8d1f5648c189785a5e3b4fb5d609ef7dd7eb0908e6f60846c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/RuleSearchR24.java",
-      "rationale": "REV24 W07 Pair matrix and nonlinear controls at one cutoff and redirect terminal or constant learners through the original trainer",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -8673,11 +8700,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "119537886581eec75d863aa51e68b73d954e7c2f44b39fe09714cbdb58df8846",
+      "after_sha256": "2022c3c0bc6effac3c52b21c75e69c0680cdafd1dc42c59e4511e584325655aa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -8727,11 +8754,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5dd47bc2ea3638818c78116b202df3a059a75b31087bf84e3121cfcae62b2ed2",
+      "after_sha256": "fbb374a101edafd409319cc2d21ca96cbd283d777eef86f351dbea031d3a5ba5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeSchemaR26.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
       "reviewer": "Codex REV24"
     },
     {
@@ -9860,7 +9887,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "21b7786e65e089c142692554b97738aee425b5524b9f04cf216e930950b5580a",
+  "current_controlled_roles_sha256": "3384192946ecdb3c322615fe3fa0045dc8482d260bbd734ad3fdddb557be6dcc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15118,11 +15145,29 @@
       "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/PermutationTransferR24.java",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferBranchR24.java",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferStoreR24.java",
+      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7f1842d396dc07d08e8aa958e884458581d6c9c86b0213b288e8b556a4729a48",
+  "reviewed_input_provenance_sha256": "a4695a7ce28501581bb04e95ea26fc48adb9a3d35f38980d92a1e53cab29c3bf",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

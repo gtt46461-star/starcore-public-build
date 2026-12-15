@@ -690,6 +690,14 @@ public final class R342QualificationTestCases {
         }
     }
 
+    private static void waitForOpeningR24(long scheduled)throws InterruptedException {
+        long wait;
+        while((wait=scheduled-System.currentTimeMillis())>0){
+            if(wait>65_000L)throw new AssertionError("Invalid upcoming opening");
+            Thread.sleep(wait);
+        }
+    }
+
     private static void exerciseAuthorizedModernTrade(DbStore store,Field173NativeEvidence.Checks checks,
                                                       Map<String,String> certificates,String base,String target,String bundle)
             throws Exception {
@@ -715,8 +723,30 @@ public final class R342QualificationTestCases {
         OriginalDecisionFixtureR24.confirm(store,RealConsentR24.Route.R958,certificates.values().iterator().next());
         checks.require(RealConsentR24.enabled(store.readable(),RealConsentR24.Route.R958),
                 "reviewed the modern source and the first eligible certificate before selection");
-        V51RuntimeOrchestrator.OutcomeR36 outcome=runOriginalAnalysis(store,checks,base,target,cutoff,
-                "B09_MODERN_ORIGINAL_OWNER");
+        checks.record("modernPublicationAndReviewMs",System.currentTimeMillis()-latest.openTime);
+        // Publishing both original windows, opening the directory and obtaining consent
+        // occupy the preceding opportunity.  Do not backdate the grant or reset that
+        // opportunity's clock.  Keep the miss in the deployment calendar.
+        checks.equal(0L,DatabaseUtils.longForQuery(store.readable(),"SELECT count(*) FROM "
+                +DbHelper.TABLE_TRADES+" WHERE target_issue=?",new String[]{target}),
+                "no action claimed for the review period");
+        checks.record("modernReviewPeriod",target);
+        waitForOpeningR24(cutoff);
+        Models.Draw reviewed=engineeringDraw(target,new Random(344043360L));
+        reviewed.openTime=cutoff;
+        reviewed.fetchTime=System.currentTimeMillis();
+        checks.equal(1,store.saveDraws(List.of(reviewed)),"the review period closes before prediction");
+        base=target;
+        target=TargetIssueResolver.next(base).targetIssue;
+        cutoff=TargetIssueResolver.predrawDeadlineWallR20261008(reviewed);
+        checks.record("modernBeforeOwnerMs",System.currentTimeMillis()-reviewed.openTime);
+        V51RuntimeOrchestrator.OutcomeR36 outcome;
+        try {
+            outcome=runOriginalAnalysis(store,checks,base,target,cutoff,"B09_MODERN_ORIGINAL_OWNER");
+        } finally {
+            checks.record("modernAfterOwnerMs",System.currentTimeMillis()-reviewed.openTime);
+        }
+        long observedR24=System.currentTimeMillis();
         checks.equal(V51Enums.DecisionAction.BET,outcome.runtime.authorized.action,
                 "the modern certificate survives the ordinary decision gate");
         checks.equal(V51Enums.Lane.CONTROLLED_PROBE,outcome.runtime.contract.policy.lane,
@@ -750,10 +780,10 @@ public final class R342QualificationTestCases {
         }
         checks.require(new DecisionGateEngine().decideV51B12(store,outcome.runtime.contract).action
                 !=V51Enums.DecisionAction.BET,"duplicate predraw request is refused");
-        long wait=Math.max(0,cutoff-System.currentTimeMillis()+5L);
-        checks.require(wait<=65_000L,"same scheduled opening is used for the original settlement");
-        SystemClock.sleep(wait);
+        waitForOpeningR24(cutoff);
         Models.Draw draw=engineeringDraw(target,new Random(344043361L));
+        draw.openTime=cutoff;
+        draw.fetchTime=System.currentTimeMillis();
         checks.equal(1,store.saveDraws(List.of(draw)),"the actual target draw is committed once");
         SettlementEngine settle=new SettlementEngine();
         settle.settleFastByLatestDraw(store,draw);
@@ -766,6 +796,7 @@ public final class R342QualificationTestCases {
         checks.equal(1L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+DbHelper.TABLE_TRADES
                 +" WHERE _id=? AND target_issue=? AND settled=1",new String[]{String.valueOf(tradeId),target}),
                 "one canonical trade settled once");
+        TransferJourneyR24.reach(store,outcome,observedR24,draw,RealConsentR24.Route.R958);
         android.os.Bundle stage=new android.os.Bundle();
         stage.putString("r344ModernPhase","EXACT_TRADE_SETTLED|"+new org.json.JSONObject(Map.of(
                 "target",target,"tradeId",tradeId,"certificate",certificate,"predrawProof",predictionProof,

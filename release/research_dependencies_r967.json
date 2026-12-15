@@ -8221,6 +8221,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleUseReportR24.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/PermutationTransferR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferBranchR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TransferStoreR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

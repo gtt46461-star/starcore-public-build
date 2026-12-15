@@ -17,6 +17,11 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 public final class ApiClient {
+    // Count attempts before opening either HTTP transport. Test collectors
+    // require a clean app process and cannot reset this monotonic value.
+    private static final java.util.concurrent.atomic.AtomicLong NETWORK_ATTEMPTS_R24=
+            new java.util.concurrent.atomic.AtomicLong();
+    static long connectionAttemptsR24(){return NETWORK_ATTEMPTS_R24.get();}
 
     private static final String DATA_PATH = "/data";
 
@@ -626,6 +631,7 @@ public final class ApiClient {
             checkRequestCancellationR31();
             if(!requestPermitsR31.tryAcquire())throw new java.io.IOException("R31_HTTP_CAPACITY_RETRY");requestPermitR31=true;
             URL url = new URL(urlText);
+            NETWORK_ATTEMPTS_R24.incrementAndGet();
             conn = (HttpURLConnection) url.openConnection();
             activeRequestsR31.add(conn);checkRequestCancellationR31();
             long remaining = RuntimeResourceAuditR927.remainingMs();
@@ -710,6 +716,7 @@ public final class ApiClient {
             checkRequestCancellationR31();
             if(!requestPermitsR31.tryAcquire())throw new java.io.IOException("R31_HTTP_CAPACITY_RETRY");requestPermitR31=true;
             URL url = new URL(urlText);
+            NETWORK_ATTEMPTS_R24.incrementAndGet();
             conn = (HttpURLConnection) url.openConnection();
             activeRequestsR31.add(conn);checkRequestCancellationR31();
             conn.setConnectTimeout((int)Math.max(1L, Math.min(AppConfig.HTTP_CONNECT_TIMEOUT_MS, RuntimeResourceAuditR927.remainingMs())));

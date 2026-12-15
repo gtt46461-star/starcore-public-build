@@ -40,7 +40,14 @@ public final class R30DecisionChainAndroidTest {
         final String certificate;
         final ModelGenomeSU2 genome;
         final long deadline;
-        Fixture()throws Exception {
+        Fixture()throws Exception {this(false);}
+        Fixture(boolean full)throws Exception {
+            if(full){
+                long limit=System.nanoTime()+2_400_000_000_000L;
+                while(!ResearchSchemaCoordinatorR926.ensureToReady(store.coordinatorForResearchR952(),8)){
+                    assertTrue(ResearchSchemaCoordinatorR926.summary(),System.nanoTime()<limit);
+                }
+            }
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R30_DECISION_SCHEMA",w->{RuntimeSchemaR26.ensure(w);R31FixtureSchemaOwners.installSu1WithinWriterR31(w);StrategySchemaSU2.ensure(w);SchemaR27.ensure(w);R30OriginalReceiptFixture.schema(w);return 0;});
             OriginalDecisionFixtureR24.localCredential(app);
             CertificateSU2.Authority authority=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(

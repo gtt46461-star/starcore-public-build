@@ -220,6 +220,30 @@ public final class RuntimeSchemaR26 {
             if(probability!=null&&(!Double.isFinite(probability)||probability<0||probability>1))throw new IllegalArgumentException("R335_FEEDBACK_PROBABILITY");
         }
     }
+    /** Reopen the exact terminal through the same strict OOS source used by
+     * the R335 bridge. The counterfactual learner never creates its own label. */
+    public static void verifyTransferR24(SQLiteDatabase db,FrozenTradeR24 original,String draw,
+            int actual,int hit,String terminal,long posted){
+        String sql=FROZEN_SELECT_R335+" AND o.target_issue=? AND t.settlement_hash=? AND s.decision_action='BET' "+
+                "AND EXISTS(SELECT 1 FROM research_exact_probability_f05 f WHERE f.target_issue=o.target_issue "+
+                "AND f.committed_at=s.commit_at AND f.trade_id=? AND f.proof_hash=?) LIMIT 2";
+        try(Cursor c=db.rawQuery(sql,new String[]{original.target,terminal,""+original.trade,original.proof})){
+            if(!c.moveToFirst())throw new IllegalArgumentException("R24_TRANSFER_NO_OOS");
+            var value=new FrozenR335(c);
+            String real=HashingSU1.text("R36_REAL|"+original.trade+'|'+draw+'|'+actual+'|'+hit);
+            String complete=HashingSU1.text("R36_SETTLEMENT|"+draw+'|'+value.label+'|'+real+"|COMPLETED");
+            if(!draw.equals(value.source)||!original.record.equals(value.canonical)||!original.history.equals(c.getString(7)))
+                throw new IllegalArgumentException("R24_TRANSFER_FREEZE");
+            if(c.getLong(8)>original.committed||c.getLong(8)<original.authorized)
+                throw new IllegalArgumentException("R24_TRANSFER_COMMIT");
+            if(c.getLong(9)!=original.deadline||c.getLong(10)!=original.deadline||c.getLong(33)>posted)
+                throw new IllegalArgumentException("R24_TRANSFER_OPEN_CLOCK");
+            if(c.getInt(12)!=original.position||c.getInt(13)!=original.n1||c.getInt(14)!=original.n2||c.getInt(15)!=original.n3)
+                throw new IllegalArgumentException("R24_TRANSFER_K3");
+            if(c.getInt(16)!=actual||value.hit!=hit||!complete.equals(terminal)||c.moveToNext())
+                throw new IllegalArgumentException("R24_TRANSFER_SETTLEMENT_CONFLICT");
+        }
+    }
     private static String cursorR335(SQLiteDatabase db,String key){
         try(Cursor c=db.rawQuery("SELECT state_value FROM "+DbHelper.TABLE_APP_STATE+" WHERE state_key=?",new String[]{key})){
             if(c.moveToFirst()){String x=c.getString(0);return x!=null&&x.matches("[0-9]{12}")?x:"";}return "";

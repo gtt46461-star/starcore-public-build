@@ -53,6 +53,24 @@ public final class OriginalGateR24AndroidTest {
         }
     }
 
+    @Test public void liveIntervalReachesFeedbackOwnerSU2()throws Exception{
+        try(Fixture f=new Fixture(true)){
+            var outcome=originalOwnerAttempt(f,"SYNTHETIC_JOURNEY_R24");
+            long observed=System.currentTimeMillis();
+            assertEquals(V51Enums.DecisionAction.BET,outcome.runtime.authorized.action);
+            assertTrue(outcome.commit.success);
+            assertEquals(V51Enums.RejectCode.DUPLICATE_TRADE,
+                    new DecisionGateEngine().decideV51B12(f.store,outcome.runtime.contract).rejectCode);
+            long wait;
+            while((wait=f.deadline-System.currentTimeMillis())>0){
+                assertTrue(wait<=60_000L);Thread.sleep(wait);
+            }
+            var draw=outcome(f.target,f.deadline);
+            settle(f.store,f.target,draw,RealConsentR24.Route.SU2);
+            TransferJourneyR24.reach(f.store,outcome,observed,draw,RealConsentR24.Route.SU2);
+        }
+    }
+
     static V51CompiledActionContract rollbackAtCommit(Fixture f)throws Exception{
         // The gate ran, but the very last owner binding must also succeed.
         f.store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_ATOMIC_NEGATIVE",db->{

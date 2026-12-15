@@ -1062,7 +1062,15 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
             case "live-forecast-preparation":return TaskContinuationR26.step(store,c,budget,seq+1);
             case "live-model-training":return TaskContinuationR26.step(store,c,budget,seq+1);
             case "foundry-su2":ensureTeacherBindingR342();return TaskContinuationR26.step(store,c,budget,seq+1);
-            case "feedback":{long bridged=RuntimeSchemaR26.reconcileFeedbackR31(store,c,budget);boolean consumed=ResearchFeedbackSU1.drainOne(store);c.reason("FEEDBACK_DISPATCH_NOT_MODEL_TRAINING:bridge="+bridged+",legacyConsumption="+(consumed?1:0));return bridged+(consumed?1:0);}
+            case "feedback":{
+                long bridged=RuntimeSchemaR26.reconcileFeedbackR31(store,c,budget);
+                boolean consumed=ResearchFeedbackSU1.drainOne(store);
+                budget.checkpointOrYield();
+                int advanced=TransferBranchR24.advance(store,c);
+                c.reason("FEEDBACK_DISPATCH:bridge="+bridged+",legacyConsumption="+(consumed?1:0)
+                        +",transferTransactions="+advanced);
+                return bridged+(consumed?1:0)+advanced;
+            }
             case "ablation":return ModelAblationStoreSU1.advanceOne(store,budget)?1:0;
             case "campaign-audit":return CampaignAuditStoreSU1.advanceOne(store,budget)?1:0;
             case "foundry-su1":ensureTeacherBindingR342();return TaskContinuationR26.step(store,c,budget,seq+1);

@@ -121,7 +121,8 @@ final class ExactOriginR24 {
         String version=version(db,p,V51AuthorizationCore.authorizationTime(raw));
         if(version.isEmpty())throw new IllegalStateException("R24_CERTIFICATE_VERSION_MISSING");
         Map<String,Object> m=new TreeMap<>();
-        m.put("format","R24_EXACT_V1");m.put("target",p.target);m.put("base",p.base);m.put("bundle",p.bundle);
+        m.put("format","R24_EXACT_V1");m.put("canonicalAuth",V51OwnerReceiptR24.CODEC);
+        m.put("target",p.target);m.put("base",p.base);m.put("bundle",p.bundle);
         m.put("history",p.history);m.put("proof",p.hash);m.put("candidate",p.candidate);m.put("certificate",p.certificate);
         m.put("model",p.modelHash);m.put("structure",p.structure);m.put("evidence",p.evidence);m.put("recipe",p.recipe);
         m.put("action",p.actionHash);m.put("captured",p.capturedAt);m.put("deadline",p.deadlineAt);m.put("mono",p.deadlineMono);

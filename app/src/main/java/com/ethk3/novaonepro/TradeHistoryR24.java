@@ -139,6 +139,14 @@ final class TradeHistoryR24 {
                 &&t.generation==x.getLong(4)&&t.proof.equals(x.getString(5))&&raw.equals(x.getString(7))
                 &&seal.equals(x.getString(13))&&!x.moveToNext(),"TRANSACTION_BINDING");
         String decision=text(t.fields,"decision"),contract=text(t.fields,"contract"),compiled=text(t.fields,"compiled");
+        if(t.fields.containsKey("canonicalAuth")){
+            check(V51OwnerReceiptR24.CODEC.equals(t.fields.get("canonicalAuth")),"CANONICAL_AUTH_ENCODING");
+            try(Cursor o=s.query("SELECT action_space_hash,snapshot_hash FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+
+                    " WHERE target_issue=? AND record_hash=?",target,t.record)){
+                check(o.moveToFirst()&&t.record.equals(CanonicalObservationWriterR36.digestR24(target,t.base,t.history,
+                        o.getString(0),o.getString(1),t.action,t.authorization,true))&&!o.moveToNext(),"CANONICAL_AUTH_HASH");
+            }
+        }
         long submitted=c.getLong(21);
         check(t.candidate.equals(c.getString(1))&&t.model.equals(c.getString(2))&&t.certificate.equals(c.getString(3))
                 &&t.proof.equals(c.getString(4))&&V51ChecksumEngine.sha256(t.recipe).equals(c.getString(5))
