@@ -11,7 +11,7 @@ import tempfile
 import time
 
 
-def declarations(source, classpath, output):
+def declarations(source, classpath, output, *, runtime_v20=False):
     methods = {m.group(1): m.group(0) for m in re.finditer(
         r'^    private void (\w+)\(SQLiteDatabase db[^)]*\)\s*\{.*?^    }', source, re.S | re.M)}
     use = {}
@@ -52,6 +52,17 @@ public class DeclarationCapture {
     }
     public static void main(String[] args){new DeclarationCapture().execute();}
 ''' + '\n'.join(use.values()) + '\n}\n'
+    if runtime_v20:
+        # The input snapshot is independent of this declaration pass. Capture
+        # actual runtime order too, including the distinct generic fallback.
+        code = code.replace("        plan.collecting=false;", """
+        V20TailR24.pristine(plan);
+        plan.collecting=false;
+        for(String table:V20TailR24.tables())
+            ops.add("G\\t"+table+"\\t"+V20TailR24.GENERIC_BODY);
+        for(String table:V20TailR24.tables())
+            V20TailR24.visit((name,type)->ops.add("V\\t"+table+"\\t"+name+" "+type));
+""")
     java = output / 'DeclarationCapture.java'
     java.write_text(code, encoding='utf-8')
     subprocess.run(['javac', '-proc:none', '-encoding', 'UTF-8', '-d', output, '-cp', classpath, java], check=True)

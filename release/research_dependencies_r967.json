@@ -8345,6 +8345,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportLayersR24.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/V20TailR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

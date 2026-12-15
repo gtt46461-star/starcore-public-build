@@ -486,11 +486,7 @@ public final class DbStore {
         units.put("TEACHER_COLUMNS",()->ensureTeacherMatrixColumns(db));
         units.put("LEDGER_COLUMNS",()->ensureLedgerColumns(db));
         units.put("LEDGER_INDEXES",()->ensureLedgerIndexes(db));
-        String[] v20={V20_TABLE_PRE_DRAW_FEATURE,V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,V20_TABLE_FULL_CANDIDATE_SCAN,
-                V20_TABLE_CANDIDATE_AUDIT,V20_TABLE_CAUSAL_FACTOR_MATRIX,V20_TABLE_POSITION_CAUSE_MATRIX,
-                V20_TABLE_TEACHER_NUMBER_MATRIX,V20_TABLE_COUNTERFACTUAL_RANK,V20_TABLE_THIRD_GUARD_MATRIX,
-                V20_TABLE_RULE_HEALTH_MATRIX,V20_TABLE_SHADOW_HEALTH_GATE,V20_TABLE_FALSE_STRONG_FREEZE,
-                V20_TABLE_SEED_CAUSE_MATRIX,V20_TABLE_DYNAMIC_CAUSE_CHAIN,V20_TABLE_DECISION_AUDIT,V20_TABLE_REAL_TRADE_LEDGER};
+        String[] v20 = V20TailR24.tables();
         for(final String table:v20)units.put("V20_BASE_"+table,()->createV20GenericTable(db,table));
         for(final String table:v20)units.put("V20_COLUMNS_"+table,()->ensureV20ColumnsForTable(db,table));
         units.put("V20_INDEXES",()->ensureV20Indexes(db));
@@ -15733,22 +15729,22 @@ public final class DbStore {
     // 作用：只做 V20 表保障、读写、审计、反推落库，不直接救援 BET，不绕过 DecisionGateEngine。
     // =========================
 
-    private static final String V20_TABLE_PRE_DRAW_FEATURE = "pre_draw_feature";
-    private static final String V20_TABLE_PRE_DRAW_NUMBER_SAMPLE = "pre_draw_number_sample";
-    private static final String V20_TABLE_FULL_CANDIDATE_SCAN = "full_candidate_scan";
-    private static final String V20_TABLE_CANDIDATE_AUDIT = "candidate_audit";
-    private static final String V20_TABLE_CAUSAL_FACTOR_MATRIX = "causal_factor_matrix";
-    private static final String V20_TABLE_POSITION_CAUSE_MATRIX = "position_cause_matrix";
-    private static final String V20_TABLE_TEACHER_NUMBER_MATRIX = "teacher_number_matrix";
-    private static final String V20_TABLE_COUNTERFACTUAL_RANK = "counterfactual_rank";
-    private static final String V20_TABLE_THIRD_GUARD_MATRIX = "third_guard_matrix";
-    private static final String V20_TABLE_RULE_HEALTH_MATRIX = "rule_health_matrix";
-    private static final String V20_TABLE_SHADOW_HEALTH_GATE = "shadow_health_gate";
-    private static final String V20_TABLE_FALSE_STRONG_FREEZE = "false_strong_freeze";
-    private static final String V20_TABLE_SEED_CAUSE_MATRIX = "seed_cause_matrix";
-    private static final String V20_TABLE_DYNAMIC_CAUSE_CHAIN = "dynamic_cause_chain";
-    private static final String V20_TABLE_DECISION_AUDIT = "decision_audit";
-    private static final String V20_TABLE_REAL_TRADE_LEDGER = "real_trade_ledger";
+    static final String V20_TABLE_PRE_DRAW_FEATURE = "pre_draw_feature";
+    static final String V20_TABLE_PRE_DRAW_NUMBER_SAMPLE = "pre_draw_number_sample";
+    static final String V20_TABLE_FULL_CANDIDATE_SCAN = "full_candidate_scan";
+    static final String V20_TABLE_CANDIDATE_AUDIT = "candidate_audit";
+    static final String V20_TABLE_CAUSAL_FACTOR_MATRIX = "causal_factor_matrix";
+    static final String V20_TABLE_POSITION_CAUSE_MATRIX = "position_cause_matrix";
+    static final String V20_TABLE_TEACHER_NUMBER_MATRIX = "teacher_number_matrix";
+    static final String V20_TABLE_COUNTERFACTUAL_RANK = "counterfactual_rank";
+    static final String V20_TABLE_THIRD_GUARD_MATRIX = "third_guard_matrix";
+    static final String V20_TABLE_RULE_HEALTH_MATRIX = "rule_health_matrix";
+    static final String V20_TABLE_SHADOW_HEALTH_GATE = "shadow_health_gate";
+    static final String V20_TABLE_FALSE_STRONG_FREEZE = "false_strong_freeze";
+    static final String V20_TABLE_SEED_CAUSE_MATRIX = "seed_cause_matrix";
+    static final String V20_TABLE_DYNAMIC_CAUSE_CHAIN = "dynamic_cause_chain";
+    static final String V20_TABLE_DECISION_AUDIT = "decision_audit";
+    static final String V20_TABLE_REAL_TRADE_LEDGER = "real_trade_ledger";
 
     private static final String V20_RECORD_KEY = "record_key";
 
@@ -15782,25 +15778,7 @@ public final class DbStore {
             return;
         }
 
-        String[] tables =
-                new String[] {
-                    V20_TABLE_PRE_DRAW_FEATURE,
-                    V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,
-                    V20_TABLE_FULL_CANDIDATE_SCAN,
-                    V20_TABLE_CANDIDATE_AUDIT,
-                    V20_TABLE_CAUSAL_FACTOR_MATRIX,
-                    V20_TABLE_POSITION_CAUSE_MATRIX,
-                    V20_TABLE_TEACHER_NUMBER_MATRIX,
-                    V20_TABLE_COUNTERFACTUAL_RANK,
-                    V20_TABLE_THIRD_GUARD_MATRIX,
-                    V20_TABLE_RULE_HEALTH_MATRIX,
-                    V20_TABLE_SHADOW_HEALTH_GATE,
-                    V20_TABLE_FALSE_STRONG_FREEZE,
-                    V20_TABLE_SEED_CAUSE_MATRIX,
-                    V20_TABLE_DYNAMIC_CAUSE_CHAIN,
-                    V20_TABLE_DECISION_AUDIT,
-                    V20_TABLE_REAL_TRADE_LEDGER
-                };
+        String[] tables = V20TailR24.tables();
 
         for (int i = 0; i < tables.length; i++) {
             createV20GenericTable(db, tables[i]);
@@ -15813,28 +15791,8 @@ public final class DbStore {
         }
 
         try {
-            execMigrationDdlOnlyR31(db,
-                    "CREATE TABLE IF NOT EXISTS "
-                            + table
-                            + " ("
-                            + "_id INTEGER PRIMARY KEY AUTOINCREMENT,"
-                            + "record_key TEXT UNIQUE,"
-                            + "base_issue TEXT,"
-                            + "target_issue TEXT,"
-                            + "created_at INTEGER DEFAULT 0,"
-                            + "updated_at INTEGER DEFAULT 0,"
-                            + "position INTEGER DEFAULT 0,"
-                            + "number INTEGER DEFAULT 0,"
-                            + "state_key TEXT,"
-                            + "source_key TEXT,"
-                            + "rule_key TEXT,"
-                            + "same_class_key TEXT,"
-                            + "false_strong_key TEXT,"
-                            + "status TEXT,"
-                            + "summary_text TEXT,"
-                            + "reason_text TEXT,"
-                            + "ext_json TEXT"
-                            + ")");
+            execMigrationDdlOnlyR31(db, "CREATE TABLE IF NOT EXISTS " + table
+                    + " (" + V20TailR24.GENERIC_BODY + ")");
         } catch (Throwable e) {
             LegacyDdlR31.failed(e);
         }
@@ -15845,25 +15803,7 @@ public final class DbStore {
             return;
         }
 
-        String[] tables =
-                new String[] {
-                    V20_TABLE_PRE_DRAW_FEATURE,
-                    V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,
-                    V20_TABLE_FULL_CANDIDATE_SCAN,
-                    V20_TABLE_CANDIDATE_AUDIT,
-                    V20_TABLE_CAUSAL_FACTOR_MATRIX,
-                    V20_TABLE_POSITION_CAUSE_MATRIX,
-                    V20_TABLE_TEACHER_NUMBER_MATRIX,
-                    V20_TABLE_COUNTERFACTUAL_RANK,
-                    V20_TABLE_THIRD_GUARD_MATRIX,
-                    V20_TABLE_RULE_HEALTH_MATRIX,
-                    V20_TABLE_SHADOW_HEALTH_GATE,
-                    V20_TABLE_FALSE_STRONG_FREEZE,
-                    V20_TABLE_SEED_CAUSE_MATRIX,
-                    V20_TABLE_DYNAMIC_CAUSE_CHAIN,
-                    V20_TABLE_DECISION_AUDIT,
-                    V20_TABLE_REAL_TRADE_LEDGER
-                };
+        String[] tables = V20TailR24.tables();
 
         for (int i = 0; i < tables.length; i++) {
             ensureV20ColumnsForTable(db, tables[i]);
@@ -15875,175 +15815,7 @@ public final class DbStore {
             return;
         }
 
-        // Existing historical tables need not have the generic CREATE shape.
-        // Repair the original index prerequisites before the index-only unit.
-        addColumnIfMissing(db, table, "target_issue", "TEXT");
-        addColumnIfMissing(db, table, "state_key", "TEXT");
-        addColumnIfMissing(db, table, "position", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "number", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "rule_key", "TEXT");
-        addColumnIfMissing(db, table, "source_key", "TEXT");
-        addColumnIfMissing(db, table, "false_strong_key", "TEXT");
-        addColumnIfMissing(db, table, "updated_at", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "source_issue", "TEXT");
-        addColumnIfMissing(db, table, "decision_id", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "trade_id", "INTEGER DEFAULT 0");
-
-        addColumnIfMissing(db, table, "n1", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "n2", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "n3", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "k3_mask", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "actual_number", "INTEGER DEFAULT 0");
-
-        addColumnIfMissing(db, table, "rank_no", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "rank_group", "TEXT");
-        addColumnIfMissing(db, table, "grade", "TEXT");
-        addColumnIfMissing(db, table, "action", "TEXT");
-        addColumnIfMissing(db, table, "result", "TEXT");
-        addColumnIfMissing(db, table, "settled", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "hit", "INTEGER DEFAULT 0");
-
-        addColumnIfMissing(db, table, "final_p", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "dynamic_gate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "confidence", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "cause_score", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "final_cause_score", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "risk_score", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "health_score", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "support_score", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "prob_adjust", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "gate_adjust", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "risk_penalty", "REAL DEFAULT 0");
-
-        addColumnIfMissing(db, table, "trend_state", "TEXT");
-        addColumnIfMissing(db, table, "shape_state", "TEXT");
-        addColumnIfMissing(db, table, "entropy_state", "TEXT");
-        addColumnIfMissing(db, table, "drift_state", "TEXT");
-        addColumnIfMissing(db, table, "cycle_state", "TEXT");
-        addColumnIfMissing(db, table, "flow_state", "TEXT");
-        addColumnIfMissing(db, table, "life_state", "TEXT");
-        addColumnIfMissing(db, table, "hot_cold_state", "TEXT");
-        addColumnIfMissing(db, table, "rank_truth_mode", "TEXT");
-        addColumnIfMissing(db, table, "role_type", "TEXT");
-
-        addColumnIfMissing(db, table, "history_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "window_12", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "window_24", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "window_48", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "window_96", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "window_180", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "window_360", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "window_720", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "state_key_12", "TEXT");
-        addColumnIfMissing(db, table, "state_key_24", "TEXT");
-        addColumnIfMissing(db, table, "state_key_48", "TEXT");
-        addColumnIfMissing(db, table, "state_key_96", "TEXT");
-        addColumnIfMissing(db, table, "state_key_360", "TEXT");
-        addColumnIfMissing(db, table, "window_state_key", "TEXT");
-        addColumnIfMissing(db, table, "hot_cold_slope", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "hot_cold_bucket", "TEXT");
-        addColumnIfMissing(db, table, "omission_bucket", "TEXT");
-        addColumnIfMissing(db, table, "density_bucket", "TEXT");
-        addColumnIfMissing(db, table, "repeat_bucket", "TEXT");
-        addColumnIfMissing(db, table, "odd_even_bias", "TEXT");
-        addColumnIfMissing(db, table, "high_low_bias", "TEXT");
-        addColumnIfMissing(db, table, "neighbor_tail_state", "TEXT");
-        addColumnIfMissing(db, table, "position_crowd_state", "TEXT");
-        addColumnIfMissing(db, table, "cross_position_sync", "TEXT");
-        addColumnIfMissing(db, table, "cross_position_squeeze", "TEXT");
-        addColumnIfMissing(db, table, "recent_lose_streak", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "timing_shift", "TEXT");
-        addColumnIfMissing(db, table, "feature_distance", "REAL DEFAULT 1");
-        addColumnIfMissing(db, table, "similar_window_sample", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "similar_window_hit", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "similar_window_hit_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "similar_window_recent_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "sample_trust", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "recent_effectiveness", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "evidence_contribution", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "counter_contribution", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "evidence_support_text", "TEXT");
-        addColumnIfMissing(db, table, "counter_evidence_text", "TEXT");
-        addColumnIfMissing(db, table, "action_advice", "TEXT");
-        addColumnIfMissing(db, table, "replay_key", "TEXT");
-        addColumnIfMissing(db, table, "calculation_version", "TEXT");
-        addColumnIfMissing(db, table, "no_future_leak_flag", "INTEGER DEFAULT 1");
-        addColumnIfMissing(db, table, "board_risk", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "missing_gap", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "recent_count", "INTEGER DEFAULT 0");
-
-        addColumnIfMissing(db, table, "sample_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "hit_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "miss_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "positive_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "negative_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "with_sample", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "with_hit", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "without_sample", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "without_hit", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "recent_sample", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "recent_hit", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "recent_miss", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "shadow_sample", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "shadow_hit", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "real_sample", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "actual_hit_count", "INTEGER DEFAULT 0");
-
-        addColumnIfMissing(db, table, "hit_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "recent_hit_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "shadow_hit_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "contrast_hit_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "causal_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "lcb", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "decay_risk", "REAL DEFAULT 0");
-
-        addColumnIfMissing(db, table, "position_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "number_teacher_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "teacher_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "rank_counter_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "third_guard_net", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "source_health_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "state_health_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "cycle_health_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "seed_similarity", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "false_seed_similarity", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "shadow_health", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "false_strong_risk", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "same_class_lose_risk", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "guard_drag_risk", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "position_wrong_risk", "REAL DEFAULT 0");
-
-        addColumnIfMissing(db, table, "save_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "drag_count", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "save_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "drag_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "net_edge", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "overtake_rate", "REAL DEFAULT 0");
-        addColumnIfMissing(db, table, "false_strong_rate", "REAL DEFAULT 0");
-
-        addColumnIfMissing(db, table, "max_lose", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "win_streak", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "lose_streak", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "shadow_lose_streak", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "active_flag", "INTEGER DEFAULT 1");
-        addColumnIfMissing(db, table, "frozen", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "freeze_level", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "freeze_until_issue", "TEXT");
-        addColumnIfMissing(db, table, "pass_flag", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "promote_pass", "INTEGER DEFAULT 0");
-
-        addColumnIfMissing(db, table, "factor_key", "TEXT");
-        addColumnIfMissing(db, table, "factor_name", "TEXT");
-        addColumnIfMissing(db, table, "seed_key", "TEXT");
-        addColumnIfMissing(db, table, "shadow_key", "TEXT");
-        addColumnIfMissing(db, table, "source_votes", "INTEGER DEFAULT 0");
-        addColumnIfMissing(db, table, "independent_evidence_count", "INTEGER DEFAULT 0");
-
-        addColumnIfMissing(db, table, "feature_json", "TEXT");
-        addColumnIfMissing(db, table, "tags_text", "TEXT");
-        addColumnIfMissing(db, table, "risk_text", "TEXT");
-        addColumnIfMissing(db, table, "fail_reason", "TEXT");
+        V20TailR24.visit((name,type) -> addColumnIfMissing(db,table,name,type));
     }
 
     private void ensureV20Indexes(SQLiteDatabase db) {
@@ -16051,25 +15823,7 @@ public final class DbStore {
             return;
         }
 
-        String[] tables =
-                new String[] {
-                    V20_TABLE_PRE_DRAW_FEATURE,
-                    V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,
-                    V20_TABLE_FULL_CANDIDATE_SCAN,
-                    V20_TABLE_CANDIDATE_AUDIT,
-                    V20_TABLE_CAUSAL_FACTOR_MATRIX,
-                    V20_TABLE_POSITION_CAUSE_MATRIX,
-                    V20_TABLE_TEACHER_NUMBER_MATRIX,
-                    V20_TABLE_COUNTERFACTUAL_RANK,
-                    V20_TABLE_THIRD_GUARD_MATRIX,
-                    V20_TABLE_RULE_HEALTH_MATRIX,
-                    V20_TABLE_SHADOW_HEALTH_GATE,
-                    V20_TABLE_FALSE_STRONG_FREEZE,
-                    V20_TABLE_SEED_CAUSE_MATRIX,
-                    V20_TABLE_DYNAMIC_CAUSE_CHAIN,
-                    V20_TABLE_DECISION_AUDIT,
-                    V20_TABLE_REAL_TRADE_LEDGER
-                };
+        String[] tables = V20TailR24.tables();
 
         for (int i = 0; i < tables.length; i++) {
             ensureV20IndexesForTable(db, tables[i]);

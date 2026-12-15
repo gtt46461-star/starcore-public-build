@@ -52,14 +52,25 @@ public class RetentionPoolR24AndroidTest {
     }
 
     @Test public void rollbackAndReceiptRemainAtomicAcrossConnectionsAndReacquisition() throws Exception {
-        FutureTask<Void> exercise=new FutureTask<>(()->{ realWriter(); return null; });
-        new Thread(exercise,"r24-retention-migration").start();
-        exercise.get(45,TimeUnit.SECONDS);
+        java.util.concurrent.ExecutorService worker=java.util.concurrent.Executors.newSingleThreadExecutor(
+                work->new Thread(work,"r24-retention-migration"));
+        try {
+            // Count a first-ever SQLiteOpenHelper install independently of the
+            // same 45s DDL rollback, reread, reentry and cross-pool assertions.
+            long began=SystemClock.elapsedRealtime();
+            SQLiteDatabase live=worker.submit(()->owner().writable()).get(900,TimeUnit.SECONDS);
+            long ready=SystemClock.elapsedRealtime();
+            System.out.println("R24_COLD_WRITER_OPEN_MS "+(ready-began));
+            worker.submit(()->realWriter(live)).get(45,TimeUnit.SECONDS);
+            System.out.println("R24_POOL_REENTRY_MS "+(SystemClock.elapsedRealtime()-ready));
+        } finally {
+            worker.shutdownNow();
+        }
     }
 
-    private static void realWriter() {
+    private static void realWriter(SQLiteDatabase live) {
         DatabaseCoordinator owner=owner();
-        SQLiteDatabase live=owner.writable();
+        assertSame(live,owner.writable());
         String name="r24_pool_probe_"+Long.toHexString(System.nanoTime());
         String check="SELECT count(*) FROM sqlite_master WHERE name='"+name+"'";
         String create="CREATE TABLE "+name+"(id INTEGER PRIMARY KEY, payload TEXT NOT NULL)";

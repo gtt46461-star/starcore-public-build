@@ -412,6 +412,7 @@ public final class DbHelper extends SQLiteOpenHelper {
                     createBaseTables(db);
                     migrateColumns(db);
                     ensureLinkModificationV2Schema(db);
+                    V20TailR24.pristine(plan);
                 } finally { plan.collecting=false; }
             }
             createBaseTables(db);
