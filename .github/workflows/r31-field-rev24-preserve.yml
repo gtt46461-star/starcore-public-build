@@ -1,4 +1,4 @@
-name: STARCORE rev24 W01 signed source bounds and 294 preservation
+name: STARCORE rev24 W01 inspect field 294 via 295 background handoff fastProbe
 on:
   push:
     branches: [construction/r27-20261028]
@@ -14,6 +14,9 @@ jobs:
     if: github.repository == 'gtt46461-star/starcore-public-build'
     runs-on: ubuntu-latest
     timeout-minutes: 245
+    env:
+      SOURCE: 2363d9e9f7d9ba5338534f398fa590d4712d7755
+      VERSION: 577311297
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,7 +25,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 07f04311ce3f7eb4dac9e2c5436be11348dee044
+          ref: 2363d9e9f7d9ba5338534f398fa590d4712d7755
           path: app-source
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -34,24 +37,28 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: r344-rev24-W01-ci-trial-not-published
-          run-id: 49595228998
+          run-id: 49602234573
           github-token: ${{ github.token }}
+          name: r344-rev24-W01-ci-trial-not-published
           path: ${{ runner.temp }}/reopened
-      - name: Verify the pinned inputs and restore the engineering schema
+      - name: Recheck on a fresh runner with no signer, then restore the original Android fixture
         run: |
           set -euo pipefail
-          test "$(git -C app-source rev-parse HEAD)" = 07f04311ce3f7eb4dac9e2c5436be11348dee044
-          mkdir "$RUNNER_TEMP/rev4"
-          (cd "$RUNNER_TEMP/reopened" && sha256sum -c engineering/TEST_SHA256SUMS)
-          (cd "$RUNNER_TEMP/reopened/public" && sha256sum -c ../engineering/SHA256SUMS)
-          bt="$ANDROID_HOME/build-tools/36.0.0"
-          for apk in "$RUNNER_TEMP/reopened/public/"*.apk "$RUNNER_TEMP/reopened/tests.apk"; do
-            "$bt/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/signer.txt"
-            grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/signer.txt"
-          done
-          grep -Fq a67bfc6c77a1dd6956b836af7ba4b3d78fa038616d1937124883e7554c4e1599 "$RUNNER_TEMP/reopened/engineering/SHA256SUMS"
-          mkdir "$RUNNER_TEMP/engineering"
+          test "$(git -C app-source rev-parse HEAD)" = "$SOURCE"
+          cd "$RUNNER_TEMP/reopened"
+          sha256sum -c engineering/TEST_SHA256SUMS
+          (cd public && sha256sum -c ../engineering/SHA256SUMS)
+          apk="$PWD/public/STARCORE-${VERSION}-${SOURCE:0:12}-release.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > reopened-signature.txt
+          grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' reopened-signature.txt
+          cmp <(unzip -p "$apk" assets/diagnostics/build-identity-r334.json) engineering/apk-identity.json
+          jq -e --arg sha "$(sha256sum "$apk" | cut -d' ' -f1)" --arg s "$SOURCE" '.sourceCommit==$s and .apkSha256==$sha' engineering/CI_BUILD_RECEIPT.json >/dev/null
+          echo "9ea952b0d21db26e81dec7229eedb7d9455de17178f3a39584c8d109e71c96b4  $apk" |sha256sum -c -
+          printf 'APK_PATH=%s\n' "$apk" >> "$GITHUB_ENV"
+          cp tests.apk "$RUNNER_TEMP/tests.apk"
+          mkdir -p "$RUNNER_TEMP/build" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/rev4"
+          cp engineering/CI_BUILD_RECEIPT.json "$RUNNER_TEMP/build/"
+          cd "$GITHUB_WORKSPACE"
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
           git -C app-source fetch -q --no-tags --depth=1 origin "$policy"
@@ -63,6 +70,12 @@ jobs:
           python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/field-fixture.json"
           curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/field-startup-577311294-8999f58fab1e/STARCORE-577311294-8999f58fab1e-release.apk" -o "$RUNNER_TEMP/previous294.apk"
           echo "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be  $RUNNER_TEMP/previous294.apk" | sha256sum -c -
+      - uses: actions/download-artifact@v4
+        with:
+          name: field-295-signed
+          run-id: 47617751446
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/intermediate
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -76,7 +89,12 @@ jobs:
           arch: x86_64
           target: default
           disable-animations: true
-          script: python3 -B dispatch/.github/r31-field-rev24-preserve.py
+          script: python3 -B dispatch/.github/r31-field-rev24-preserve.py --baseline "$RUNNER_TEMP/previous294.apk" --intermediate "$RUNNER_TEMP/intermediate/STARCORE-577311295-3c99bbe0d435-release.apk" --candidate "$APK_PATH" --tests "$RUNNER_TEMP/tests.apk" --fixture "$RUNNER_TEMP/field.db" --build "$RUNNER_TEMP/build/CI_BUILD_RECEIPT.json" --out "$RUNNER_TEMP/engineering"
+      - name: Check all original public device outcomes
+        run: |
+          set -euo pipefail
+          jq -e '.status=="VERIFIED_ANDROID_SAF_ZIP" and .includingSafMs<1800000 and .checks==96 and .incompleteChecks==[]' "$RUNNER_TEMP/engineering/export.json"
+          jq -e --arg s "$SOURCE" '.sourceCommit==$s' "$RUNNER_TEMP/engineering/device.json" >/dev/null
       - name: Seal isolated original reports for the independent receipt checker
         if: always()
         run: |
@@ -124,34 +142,6 @@ jobs:
         with:
           name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/sealed/*
+          retention-days: 5
+          compression-level: 0
           if-no-files-found: error
-  readback:
-    if: always() && !cancelled() && github.repository == 'gtt46461-star/starcore-public-build'
-    needs: android
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      actions: read
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: encrypted-w01-${{ github.run_id }}-${{ github.run_attempt }}
-          path: received
-      - name: Preserve only the encrypted emulator readbacks on the existing unpublished draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          cd received
-          tag=r344-rev24-w01-trial-49595228998
-          file="W01-android-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz.cms"
-          test -f "$file" && test ! -L "$file"
-          test "$(sha256sum "$file")" = "$(cat "$file.sha256")"
-          openssl cms -cmsout -inform DER -in "$file" -out /dev/null
-          gh release view "$tag" --json isDraft,targetCommitish | jq -e '.isDraft and .targetCommitish=="07f04311ce3f7eb4dac9e2c5436be11348dee044"' >/dev/null
-          gh release upload "$tag" "$file" "$file.sha256"
-          gh release download "$tag" -p "$file" -D readback
-          cmp "$file" "readback/$file"
-          gh release view "$tag" --json isDraft --jq .isDraft | grep -Fxq true
