@@ -123,9 +123,9 @@ public final class TradeWireR24AndroidTest {
                 }
             }
             assertEquals(AuditRetentionR24.INPUTS.size()+4,seen);
-            long first=TargetIssueResolver.sequenceOrdinalSU1("202001010001");
+            long ordinal=TargetIssueResolver.sequenceOrdinalSU1("202001010001");
             var schedule=ExposureReportR24.schedule(db,System.currentTimeMillis(),null);
-            assertTrue(new ExposureRowsR24(db,schedule,first,first+1,null).collect().isEmpty());
+            assertTrue(new ExposureRowsR24(db,schedule,ordinal,ordinal+1,null).collect().isEmpty());
             assertNotNull(ExposureSegmentsR24.fence(db,"202001010001","202001010002"));
         }finally{store.close();}
     }

@@ -41,6 +41,7 @@ public final class R30DecisionChainAndroidTest {
         final long deadline;
         Fixture()throws Exception {
             store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R30_DECISION_SCHEMA",w->{RuntimeSchemaR26.ensure(w);R31FixtureSchemaOwners.installSu1WithinWriterR31(w);StrategySchemaSU2.ensure(w);SchemaR27.ensure(w);R30OriginalReceiptFixture.schema(w);return 0;});
+            OriginalDecisionFixtureR24.localCredential(app);
             long latest=System.currentTimeMillis()-1000;
             for(int i=1;i<=240;i++){Models.Draw d=new Models.Draw();d.issue=String.format(Locale.ROOT,"20261031%04d",i);d.openTime=latest-(240-i)*60000L;d.fetchTime=d.openTime+500;for(int p=0;p<10;p++)d.numbers[p]=(p+i-1)%10+1;history.add(d);}
             assertEquals(240,store.saveDraws(history));deadline=TargetIssueResolver.predrawDeadlineWallR20261008(store.getLatestDraw());
@@ -61,11 +62,14 @@ public final class R30DecisionChainAndroidTest {
                 w.execSQL("INSERT INTO su2_mainline_choice VALUES(?,?,1,0,'R30_SYNTHETIC',?,?)",new Object[]{seq,"SU2:"+key,seq-1,now});
                 w.execSQL("INSERT INTO su2_certificate(certificate_id,genome_key,program_hash,window_start,window_end,acts,hits,lower_bound,coverage,worst_block,look,alpha,calibration_a,calibration_b,ece,issued_at,expires_at) VALUES(?,?,?,1,70000,1000,400,.35,.2,.3,1,.001,1,0,.03,?,?)",new Object[]{certificate,key,HashingSU1.text(genome.text()),now-1000,now+3600000});
                 w.execSQL("INSERT INTO r26_certificate_protocol VALUES(?,'R26_PREREGISTERED_AGGREGATE_LCB_V3',.02,?)",new Object[]{certificate,HashingSU1.text("SYNTHETIC_NOT_NATURAL_QUALITY")});
+                CertificateOriginR24.su2(w,certificate);
                 com.ethk3.novaonepro.strategyv2.Su2OriginalR24AndroidTest.bindControlled(w,key,seq,now,deadline,
                         EventFrameBuilderSU1.generation(w),bytes.toByteArray());
                 return 0;
             });
-            store.setState(RealAuthoritySU2.USER_SWITCH,"1");assertTrue(RealAuthoritySU2.allows(store,candidate(),certificate,target,deadline));
+            assertFalse(RealAuthoritySU2.allows(store,candidate(),certificate,target,deadline));
+            OriginalDecisionFixtureR24.confirm(store,RealConsentR24.Route.SU2,certificate);
+            assertTrue("SU2 preflight, remaining="+(deadline-System.currentTimeMillis()),RealAuthoritySU2.allows(store,candidate(),certificate,target,deadline));
         }
         String candidate(){return CertificateSU2.PREFIX+genome.key();}
         @Override public void close(){store.close();remove(app.root);}
@@ -115,7 +119,7 @@ public final class R30DecisionChainAndroidTest {
         List<String> cases=selected.equals("positive")?Collections.emptyList():Collections.singletonList(selected);
         for(String mode:cases)try(Fixture f=new Fixture()){
             assertEquals(0,count(f.db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" WHERE decision_action='BET'"));
-            if(mode.equals("user-off"))f.store.setState(RealAuthoritySU2.USER_SWITCH,"0");
+            if(mode.equals("user-off"))OriginalDecisionFixtureR24.off(f.store);
             else f.store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("SYNTHETIC_R30_"+mode,w->{
                 if(mode.equals("expired"))w.execSQL("UPDATE su2_certificate SET expires_at=issued_at+1 WHERE certificate_id=?",new Object[]{f.certificate});
                 // Loss injection affects only this disposable synthetic database.

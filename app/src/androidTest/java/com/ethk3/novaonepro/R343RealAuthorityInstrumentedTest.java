@@ -18,7 +18,7 @@ public final class R343RealAuthorityInstrumentedTest {
                 checks.require(RealAuthoritySU2.allows(fixture.store, fixture.candidate(), fixture.certificate,
                         fixture.target, fixture.deadline), "precondition is a valid engineering SU2 authority");
                 if ("USER_DISABLED".equals(boundary)) {
-                    fixture.store.setState(RealAuthoritySU2.USER_SWITCH, "0");
+                    OriginalDecisionFixtureR24.off(fixture.store);
                     checks.equal("0", fixture.store.getState(RealAuthoritySU2.USER_SWITCH, "1"), "persisted REAL setting is disabled");
                 } else {
                     long now = System.currentTimeMillis();
