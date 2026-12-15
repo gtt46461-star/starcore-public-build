@@ -1,0 +1,200 @@
+name: STARCORE W10 API 34 same-source inspection sweep
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/r31-field-rev24-sweep.py, .github/workflows/r31-field-rev24-sweep.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: r344-rev24-w10-inspection-checks
+  cancel-in-progress: false
+env:
+  SOURCE: 77fd6cf4faef3024711cd691d1d80bd927d27f2f
+  TREE: c23b4908c7fff223a37d43fccec9960199745839
+  PLAN: 932a83f347b49353f8639c205fcf583885ea9213
+  PYTHONDONTWRITEBYTECODE: 1
+jobs:
+  inspection:
+    if: github.repository == 'gtt46461-star/starcore-public-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: dispatch
+          persist-credentials: false
+      - name: Require clean cumulative W10 source and original plans
+        run: |
+          set -euo pipefail
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          git init -q app-source
+          git -C app-source remote add origin "$repo"
+          git -C app-source fetch -q --no-tags origin construction/r344-repair-20261128
+          git -C app-source merge-base --is-ancestor "$SOURCE" FETCH_HEAD
+          git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$SOURCE"
+          git -C app-source checkout -q --detach "$SOURCE"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
+          test -z "$(git -C app-source status --porcelain)"
+          test "$(cat app-source/release/repair_wave.txt)" = W10
+          test "$(jq -er .versionCode app-source/release/release_manifest.json)" = 577311306
+          policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
+          previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
+          git -C app-source fetch -q --no-tags origin "$previous" "$policy"
+          git -C app-source show "$previous:construction/execution/R344_REV4/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/accepted-ledger.json"
+          plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+          mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering"
+          git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
+          printf 'R344_PLAN=%s\nR344_LEDGER=%s\n' "$RUNNER_TEMP/rev4/$plan" "$RUNNER_TEMP/accepted-ledger.json" >> "$GITHUB_ENV"
+          git init -q plan-repo
+          git -C plan-repo remote add origin "$repo"
+          git -C plan-repo sparse-checkout init --cone
+          git -C plan-repo sparse-checkout set construction/plans/STARCORE_R34_4_FIELD294_REV{10..24}
+          git -C plan-repo fetch -q --filter=blob:none --depth=1 --no-tags origin "$PLAN"
+          git -C plan-repo checkout -q --detach "$PLAN"
+          test -z "$(git -C plan-repo status --porcelain)"
+          python3 -B dispatch/.github/r31-field-rev24-sweep.py --catalog
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore accepted build inputs in isolation
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.gradle/init.d"
+          cp dispatch/.github/field-maven-central.gradle "$HOME/.gradle/init.d/field-maven-central.gradle"
+          bash app-source/tools/r342/ci_plan_inputs.sh
+          python3 -m pip install numpy==2.3.5 'cryptography>=41,<51' PyYAML==6.0.2
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Build inspection only and rerun the JVM tests
+        run: |
+          set -euo pipefail
+          cd app-source
+          ./gradlew --max-workers=2 --no-daemon -Dorg.gradle.jvmargs=-Xmx4100m -Pr24Inspection=true -Pr30Instrumentation=true :app:testInspectionUnitTest --tests '*R24Test' :app:assembleInspection :app:assembleInspectionAndroidTest
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/bundle"
+          cp app/build/outputs/apk/inspection/*.apk "$RUNNER_TEMP/bundle/inspection.apk"
+          cp app/build/outputs/apk/androidTest/inspection/*.apk "$RUNNER_TEMP/bundle/instrument.apk"
+          python3 -B - "$RUNNER_TEMP/bundle" <<'PY'
+          import os, json, pathlib, sys, xml.etree.ElementTree as et, zipfile
+          dst=pathlib.Path(sys.argv[1])
+          records=[]
+          for doc in sorted(pathlib.Path('app/build/test-results/testInspectionUnitTest').glob('TEST-*.xml')):
+              root=et.parse(doc).getroot()
+              assert all(int(root.attrib[x])==0 for x in ('failures','skipped','errors'))
+              for t in root.findall('testcase'):
+                  records.append(t.attrib['classname']+'#'+t.attrib['name'])
+          assert len(records)==len(set(records)) and len(records)>=310
+          (dst/'tests.json').write_text(json.dumps(records))
+          print('JVM',len(records))
+          with zipfile.ZipFile(dst/'inspection.apk') as z:
+              d=json.loads(z.read('assets/diagnostics/build-identity-r334.json'))
+              assert d['source_commit']==os.environ['SOURCE'] and d['source_tree']==os.environ['TREE']
+              assert d['source_dirty'] is False and d['inspectionOnly']['publishable'] is False
+          PY
+          cd "$RUNNER_TEMP/bundle"
+          for apk in *.apk; do
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > "$apk.txt"
+            ! grep -Fq 'd8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$apk.txt" || exit 1
+            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | head -1 > "$apk.package" || test -s "$apk.package"
+            grep -q "^package: name='com.starcore.research.r13.inspection" "$apk.package"
+          done
+          sha256sum *.apk *.txt *.package tests.json |tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w10-offline-inspection-do-not-publish
+          path: ${{ runner.temp }}/bundle/
+          if-no-files-found: error
+          retention-days: 4
+          compression-level: 0
+  emulator:
+    needs: inspection
+    runs-on: ubuntu-latest
+    timeout-minutes: 235
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        index: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: dispatch
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: app-source
+          ref: 77fd6cf4faef3024711cd691d1d80bd927d27f2f
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: w10-offline-inspection-do-not-publish
+          path: ${{ runner.temp }}/bundle
+      - name: Reconfirm source and installation inputs
+        run: |
+          set -euo pipefail
+          test "$(git -C app-source rev-parse HEAD)" = "$SOURCE"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
+          (cd "$RUNNER_TEMP/bundle" && sha256sum -c SHA256SUMS)
+          python3 -B dispatch/.github/r31-field-rev24-sweep.py --catalog
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Closed isolated Android method readback
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          disk-size: 22G
+          api-level: 34
+          arch: x86_64
+          target: default
+          disable-animations: true
+          script: python3 -B dispatch/.github/r31-field-rev24-sweep.py ${{ matrix.index }}
+      - name: Retain only summary and encrypted original instrumentation
+        if: always()
+        run: |
+          set -euo pipefail
+          test -s summaries/android-${{ matrix.index }}.json
+          cat > recipient.crt <<'PEM'
+          -----BEGIN CERTIFICATE-----
+          MIIEZjCCAs6gAwIBAgIUE79gE5KyD3eaNjbAD8d1k78y07QwDQYJKoZIhvcNAQEL
+          BQAwPDE6MDgGA1UEAwwxU1RBUkNPUkUgcmV2MjQgaXNvbGF0ZWQgZW5naW5lZXJp
+          bmcgZXZpZGVuY2Ugb25seTAeFw0yNjEyMTUxMTU1MjNaFw0yNzA2MTMxMTU1MjNa
+          MDwxOjA4BgNVBAMMMVNUQVJDT1JFIHJldjI0IGlzb2xhdGVkIGVuZ2luZWVyaW5n
+          IGV2aWRlbmNlIG9ubHkwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCW
+          PzKRcvS7v2q5T0tVcZc7ky4bdqpyp092UjQwtuwqGujpH795NwHBzbzbv3DOjJ3E
+          6oOcySuy9INgRw6eZcqrPn2WAkcsfvvm8Pkyuy/TWN9vDlnJ1nbV7P1yECDOPjjT
+          7Dx3SDp5PGxFuwsW2PVaB7HMCgxGmononxYYjgP+sx7okZiwxn7iGI7T88FfM8Ho
+          pbaoMxCFBG28vbXUjFt6FP2CpXhe2EZ32irVDArwIGYV6Xd81FKh0dU0fLySjfBa
+          31q1mL8ezXVlPSDUK+uHuy0w8HM4kWcyuyd8LeAGSLkmbdjWVWWpXIGLWt5cp5X2
+          RbC1Kl8qYnTzLpUh1gRA2Buwmw0aTgONeSBpZt5rA1z7/mfD/tCAnts7dyVoVP2r
+          yoDGtfpkS7DJ3sgfF1EBYNNpEZrcwxft2eFSjRQJdZQRN9hj5/XA/iFrW5ba7r7O
+          OQAbBX3pxvFHksCeMDIU6+ZUaJD+ut3IaSel9z9mFrA9dML0gHbr/Nw72jOnRaUC
+          AwEAAaNgMF4wHQYDVR0OBBYEFO7MwU0ZIh6+EvdHLNMCdDnEh+/AMB8GA1UdIwQY
+          MBaAFO7MwU0ZIh6+EvdHLNMCdDnEh+/AMA8GA1UdEwEB/wQFMAMBAf8wCwYDVR0P
+          BAQDAgUgMA0GCSqGSIb3DQEBCwUAA4IBgQBBpVmPyFy87wHc4waqAC/KpYacFz7p
+          I/R8FUHZLCmpjl0W7cUhVRtvc1bzqJpa0oCUMkS+khryTAqr6sk2OJtG+hYbrF34
+          tV5OBZvTA1/SwRXeLpJSfb0mGKxXENN6yx67ntnjWkN6saVtRDCipkccc+iS7Dud
+          Xl5XxGfnXNurmbbxrR1oEzqoY/3Fo0jIAacznbNUs0wtwAcVDZRmIXGxxAM9yyqY
+          OVSs/R4+y1dOUMhdqTk0Iwr/1Rm0Zjc5jjIzVzH7fXyRKdk/qksyV0+j0W6OHtMV
+          2b7JzEfYFZaLe0kmoar9UcHf9Ycv6JadiSyekY3NIGFuZGGPN/hc4fm3iJfBp/CR
+          HcpKhQgJYSTkI0dB/OS3F/mxRGVPoIvIoqqsei8FDR9EJv5JkRDUeAAtkZX7qo+H
+          Z7/EnKxXn/vkYk8qllo7IgbKZt4VllPTA5vu+uAwTRDzt6v+V053KuRrOZ34EZQ2
+          uFboJGqYdxH5Hlj6iodXvegRgpPal76wQns=
+          -----END CERTIFICATE-----
+          PEM
+          file="logs-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.index }}.tar.gz.cms"
+          tar -czf - private | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "summaries/$file" recipient.crt
+          (cd summaries && sha256sum "$file" *.json |tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w10-api-34-inspection-${{ matrix.index }}-${{ github.run_attempt }}
+          path: summaries
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
