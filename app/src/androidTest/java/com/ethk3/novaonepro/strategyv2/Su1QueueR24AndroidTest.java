@@ -201,4 +201,65 @@ public class Su1QueueR24AndroidTest {
             assertEquals(0,count(f.db,"SELECT count(*) FROM su1_settlement"));
         }finally{tmp.delete();}
     }
+
+    static void refused(Runnable body,String why){
+        try{body.run();fail("accepted "+why);}
+        catch(Su1OriginalR24.Unavailable expected){assertEquals("SU1_ORIGINAL_"+why,expected.getMessage());}
+    }
+
+    @Test public void directThirtyThirdReplayRejectsChangedOutputCutoffFamilyAndSource(){
+        try(Fixture f=new Fixture(33)){
+            String root=HashingSU1.text("fixture-family");
+            var db=f.db;
+            db.execSQL("UPDATE su1_runtime_control SET mode='RESEARCH',reason='ISOLATED_TEST' WHERE singleton=1");
+            var key=Su1OriginalR24.locate(db,f.strategy,ISSUE,root);
+            assertEquals(f.selected,key.cohort.id);
+            refused(()->Su1OriginalR24.locate(db,f.strategy,ISSUE,HashingSU1.text("another")),"COHORT");
+            var frame=frame(f);
+            assertNull(key.originalFrame(db,frame));
+            var p=key.score(db,frame,new BudgetTokenSU1(60000,10000000,null));
+            var payload=SnapshotPayloadSU1.prepare(frame);
+            refused(()->key.replay(db,frame,p,payload,null,System.currentTimeMillis()),"MISSING");
+            db.beginTransaction();
+            try{
+                StrategyRepositorySU1.snapshot(db,frame,payload);
+                var one=java.util.Collections.singletonMap(f.strategy,p);
+                assertEquals(1,EvidenceLoopSU1.save(db,key.cohort,frame,one));
+                assertEquals(0,EvidenceLoopSU1.save(db,key.cohort,frame,one));
+                db.setTransactionSuccessful();
+            }finally{db.endTransaction();}
+            assertEquals(1,count(db,"SELECT count(*) FROM su1_prediction"));
+            assertEquals(1,count(db,"SELECT count(*) FROM su1_opportunity"));
+            var original=key.originalFrame(db,frame(f));
+            assertEquals(frame.contentHash,original.contentHash);
+            var fresh=key.score(db,original,new BudgetTokenSU1(60000,10000000,null));
+            var match=key.replay(db,original,fresh,SnapshotPayloadSU1.prepare(original),null,System.currentTimeMillis());
+            assertEquals(match.seal,key.readSeal(db,System.currentTimeMillis()));
+            assertFalse(match.exact(null));
+            var actions=MainlineAdapterSU1.probabilities(match.p.probabilities);
+            assertEquals(10,actions.length);
+            for(double[] row:actions)assertEquals(1,java.util.Arrays.stream(row).sum(),1e-12);
+            for(String bad:new String[]{"",p.probabilities+"0",p.probabilities.replaceFirst("0x[^,]*","NaN")}){
+                try{MainlineAdapterSU1.probabilities(bad);fail("accepted damaged probability");}
+                catch(IllegalArgumentException expected){assertTrue(expected.getMessage().startsWith("SU1_PROBABILITY_"));}
+            }
+            assertEquals(0,count(db,"SELECT count(*) FROM su1_preflight_r24"));
+            var changed=new EvidenceLoopSU1.Prediction(p.id,p.artifact,p.trained,p.position,p.numbers,
+                    Math.nextUp(p.raw),p.probabilities,p.state,p.calibration,p.calibrated);
+            refused(()->key.replay(db,original,changed,payload,null,System.currentTimeMillis()),"OUTPUT");
+            var changedP=new EvidenceLoopSU1.Prediction(p.id,p.artifact,p.trained,p.position,p.numbers,
+                    p.raw,p.probabilities+"0",p.state,p.calibration,p.calibrated);
+            refused(()->key.replay(db,original,changedP,payload,null,System.currentTimeMillis()),"RECORD");
+            refused(()->key.readSeal(db,f.open),"STALE");
+            long[] issues=new long[frame.size()],available=new long[frame.size()];
+            for(int i=0;i<issues.length;i++){issues[i]=frame.issue(i);available[i]=frame.availableAt(i);}
+            var shifted=new EventFrameSU1(frame.targetIssue,f.open,frame.cutoff+1,frame.sourceEpoch,
+                    issues,available,frame.history(),frame.sourceGeneration+1);
+            refused(()->key.originalFrame(db,shifted),"SNAPSHOT");
+            var other=new EventFrameSU1(frame.targetIssue,f.open,frame.cutoff+1,frame.sourceEpoch,
+                    issues,available,frame.history(),frame.sourceGeneration);
+            refused(()->key.replay(db,other,fresh,payload,null,System.currentTimeMillis()),"TIME_OR_KEY");
+            assertEquals(match.seal,key.readSeal(db,System.currentTimeMillis()));
+        }
+    }
 }

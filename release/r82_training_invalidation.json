@@ -1968,11 +1968,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "6232e8b9e1d23555b87968e1dcda70ab88cf6508bb9ab12bb213159a40983980",
+      "after_sha256": "d03cf53690036f905fc2c7689763dcc0f3ad494581f9b17fa729156a396edfe2",
       "before_role": "PRESENTATION",
       "before_sha256": "4f6d42381c7391adadd45b72b6bd67d3dbd63c0b7f7a677e4171319a3073df7e",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchStageProgressR973.java",
-      "rationale": "REV24 W06 Separate durable numerical slices from validation scores, selected optimizer steps, publication and witnessed predraw use",
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -2091,6 +2091,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeAttemptObservabilityR926.java",
       "rationale": "R344-003 scopes the bounded ranking to the immutable report and preserves the original live query.",
       "reviewer": "STARCORE B01 REV4"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "3c17405d7dfe72bc89dc360f68f5bbcb2b1b71162de8ee3d5d868e13a9fb4db3",
+      "before_role": "PRESENTATION",
+      "before_sha256": "09361897b11cf1a03084385fb76c26723ce71208e47949bd695cd9c21f5c06e3",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RuntimeChainDiagnosisR975.java",
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2634,11 +2643,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "708c6ba6dbe7bd3de1cc50b0235c9cc3b906cac710d864278c2bd865d522ae45",
+      "after_sha256": "28810364cdc9f9c0dd92dbd69f0a2bbfdb754547d548c3a96cd152867a6a85bf",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
-      "rationale": "REV24 W09 Anchor formal coverage to first deployment and all due issues with unique verified pending and settled actions",
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -6387,12 +6396,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a31b19474627a65c9513842a99955a6202b186482e5d4b4742c63938b7d43a73",
+      "after_sha256": "2e555f333a6135274787ac25b1b9f2c1e02bf0864224eeca93c752600ea385bb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8610,12 +8619,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "712374b414366dbe89b8f47c30bddfbbf59261b3dd3a9f61d31615b67752248a",
+      "after_sha256": "b14bebba54a70a32c9430a78974ef99891485fb156735cf6ec1d8d9ed1dd9619",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SqlStatementsSU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8858,6 +8867,24 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1EvidenceQueueR24.java",
       "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b1d622a6b9ad2cfeb87338615f38ed336769d5f84be1da6658bcc6ef08d6be2b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1OriginalR24.java",
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2d387066bfc31d4bcce3762a22b8c8c2f8faac90b07d68061401512fe893c85b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1PreflightR24.java",
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -9348,12 +9375,12 @@
     },
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "0b8f13ab5d06b3b9de384e35d903e13b81c8b5ecfef3dc185dbb92e76bf4debd",
+      "after_sha256": "3880f0adb0ba488fcc82430ff1960c4531a1740399ebcf35da5c28ca179bb5f8",
       "before_role": "",
       "before_sha256": "",
       "path": "schema/strategy_su1_runtime.sql",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "BUILD_CONTRACT",
@@ -9473,7 +9500,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "062626bc185bb63bb951c56583723e0dd7d3ad6d3ce00800d2aadf82f1ca46f5",
+  "current_controlled_roles_sha256": "7c1e98da2637da069086e21332537c84f2916d431727ba9c5b86a871c7f4f7e8",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14503,11 +14530,23 @@
       "rationale": "REV24 W09 Page SU1 predictions and settle outstanding opportunities and missing labels with transactional restart keys",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1OriginalR24.java",
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1PreflightR24.java",
+      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b35014eca38ef870103af55765c3ef997b736f015784969ef0bcf40c9e0a71a2",
+  "reviewed_input_provenance_sha256": "4144402c68aac6174f5e49a1251c2acc833fe526e3017bacd76297327d9fe953",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

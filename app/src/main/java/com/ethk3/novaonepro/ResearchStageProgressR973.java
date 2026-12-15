@@ -21,7 +21,7 @@ public final class ResearchStageProgressR973 {
         read(db,out,"真实公式双亲血缘","SELECT child_id,parent_id,parent_role,evidence_hash,created_issue FROM r974_model_lineage ORDER BY created_issue DESC,child_id,parent_role LIMIT 1");
         read(db,out,"合格冻结模型实际REAL写入","SELECT target_issue,trade_id,candidate_id,model_hash,certificate_hash,proof_hash,committed_at FROM r974_exact_real_receipt ORDER BY target_issue DESC LIMIT 1");
         out.write("R974：新训练流逐期训练；冻结模型独立逐期评估；旧V2奇偶计划不回写。时序关联矩阵不是干预因果证明。\n");
-        read(db,out,"待选模型执行失败与换选原因","SELECT target_issue,candidate_id,certificate_hash,reason FROM r974_prediction_rejection ORDER BY target_issue DESC,recorded_at DESC LIMIT 1");
+        read(db,out,"待选模型执行失败与换选原因","SELECT target_issue,candidate_id,certificate_hash,reason FROM r974_prediction_rejection WHERE reason<>'NOT_PREFLIGHTED_AFTER_HIGHER_PRIORITY_SELECTION' ORDER BY target_issue DESC,recorded_at DESC LIMIT 1");
         read(db,out,"有效开奖","SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1");
         read(db,out,"开发评分、优化步骤与实际调用",com.ethk3.novaonepro.r952.TrainingEvidenceR24.LATEST);
         read(db,out,"训练未完成原因","SELECT candidate_id,target_issue,state,last_error,delivery_hash FROM r952_research_outbox WHERE state NOT IN ('COMPLETED','DEPENDENCY_RETIRED') ORDER BY target_issue,candidate_id LIMIT 1");
@@ -77,7 +77,7 @@ public static void writeSnapshotCP4(com.ethk3.novaonepro.ReportReadContextCP4 re
         readSnapshotCP4(report, db,out,"真实公式双亲血缘","SELECT child_id,parent_id,parent_role,evidence_hash,created_issue FROM r974_model_lineage ORDER BY created_issue DESC,child_id,parent_role LIMIT 1");
         readSnapshotCP4(report, db,out,"合格冻结模型实际REAL写入","SELECT target_issue,trade_id,candidate_id,model_hash,certificate_hash,proof_hash,committed_at FROM r974_exact_real_receipt ORDER BY target_issue DESC LIMIT 1");
         out.write("R974：新训练流逐期训练；冻结模型独立逐期评估；旧V2奇偶计划不回写。时序关联矩阵不是干预因果证明。\n");
-        readSnapshotCP4(report, db,out,"待选模型执行失败与换选原因","SELECT target_issue,candidate_id,certificate_hash,reason FROM r974_prediction_rejection ORDER BY target_issue DESC,recorded_at DESC LIMIT 1");
+        readSnapshotCP4(report, db,out,"待选模型执行失败与换选原因","SELECT target_issue,candidate_id,certificate_hash,reason FROM r974_prediction_rejection WHERE reason<>'NOT_PREFLIGHTED_AFTER_HIGHER_PRIORITY_SELECTION' ORDER BY target_issue DESC,recorded_at DESC LIMIT 1");
         readSnapshotCP4(report, db,out,"有效开奖","SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1");
         readSnapshotCP4(report, db,out,"开发评分、优化步骤与实际调用",com.ethk3.novaonepro.r952.TrainingEvidenceR24.LATEST);
         readSnapshotCP4(report, db,out,"训练未完成原因","SELECT candidate_id,target_issue,state,last_error,delivery_hash FROM r952_research_outbox WHERE state NOT IN ('COMPLETED','DEPENDENCY_RETIRED') ORDER BY target_issue,candidate_id LIMIT 1");

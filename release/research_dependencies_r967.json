@@ -8069,6 +8069,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1EvidenceQueueR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1OriginalR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1PreflightR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

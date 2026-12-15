@@ -2,6 +2,7 @@ package com.ethk3.novaonepro;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import java.util.*;
+import com.ethk3.novaonepro.strategyv2.Su1PreflightR24;
 
 /** Freeze one earlier certificate across all three consumers before any overlay executes. */
 public final class UnifiedResearchChoiceR932 {
@@ -77,6 +78,12 @@ public final class UnifiedResearchChoiceR932 {
                             db.execSQL("INSERT INTO "+TABLE+" VALUES(?,?,?,?,?,?,?)",
                                     new Object[]{target,bundle,prepared.consumer,prepared.candidate,prepared.certificate,
                                             prepared.rosterHash,frozenAt});
+                            if(prepared.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU1.PREFIX)){
+                                commitFailure[0]="R932_CHOICE_PREPARED_SU1_ORIGINAL_CHANGED";
+                                if(prepared.original==null)throw new IllegalStateException(commitFailure[0]);
+                                prepared.original.freeze(db,target,bundle,prepared.candidate,prepared.certificate,prepared.rosterHash,frozenAt);
+                                commitFailure[0]="RESEARCH_OVERLAY_DISABLED_WRITE_FAILED";
+                            }
                             FormalCalendarR24.deploy(db,target,bundle,prepared.consumer,prepared.candidate,
                                     prepared.certificate,prepared.rosterHash,frozenAt);
                             return Boolean.TRUE;
@@ -102,14 +109,25 @@ public final class UnifiedResearchChoiceR932 {
     private static final class PreparedChoiceCP12 {
         final String consumer,candidate,structure,certificate,rosterHash;
         final List<String[]> rejections;
-        PreparedChoiceCP12(String consumer,String candidate,String structure,String certificate,String rosterHash,List<String[]> rejections){
+        final Su1PreflightR24.Receipt original;
+        PreparedChoiceCP12(String consumer,String candidate,String structure,String certificate,String rosterHash,List<String[]> rejections,Su1PreflightR24.Receipt original){
+            this.original=original;
             this.consumer=consumer;this.candidate=candidate;this.structure=structure;this.certificate=certificate;this.rosterHash=rosterHash;
             ArrayList<String[]> copy=new ArrayList<String[]>();for(String[] r:rejections)copy.add(r.clone());this.rejections=Collections.unmodifiableList(copy);
         }
     }
     /** Pure bounded preflight. Failure receipts are committed later with the choice. */
+    private static void notVisited(List<String[]> events,StringBuilder roster,String... lanes){
+        for(String lane:lanes){
+            String reason="NOT_PREFLIGHTED_AFTER_HIGHER_PRIORITY_SELECTION";
+            // Reserved route key. This event is never attributed to a model or its quality.
+            events.add(new String[]{"ROUTE_ONLY_"+lane,"",reason});
+            roster.append('|').append(lane).append(':').append(reason);
+        }
+    }
     private static PreparedChoiceCP12 prepareChoiceCP12(DbStore store,String target,String bundle){
         if(store.readable().inTransaction())throw new IllegalStateException("R932_CHOICE_PREFLIGHT_REQUIRES_NO_WRITER");
+        Su1PreflightR24.Receipt original=null;
         String consumer="",candidate="",structure="",certificate="";
         ArrayList<String[]> rejections=new ArrayList<String[]>();
         StringBuilder roster=new StringBuilder("CP12_LCB_BRIER_LATENCY_ID|").append(target).append('|').append(bundle);
@@ -150,15 +168,22 @@ public final class UnifiedResearchChoiceR932 {
             }
         }
         if(consumer.isEmpty()){
-            com.ethk3.novaonepro.strategyv2.CertificateSU1.Authority su1=com.ethk3.novaonepro.strategyv2.MainlineAdapterSU1.first(store,target);
-            if(su1!=null){consumer="INVENTED_ALGORITHM";candidate=su1.candidate();structure=su1.program;certificate=su1.certificate;roster.append("|SU1_EXACT:").append(su1.certificate);}
-        }
+            int before=rejections.size();
+            original=Su1PreflightR24.first(store,target,rejections);
+            for(int i=before;i<rejections.size();i++)roster.append("|SU1_CHECK:").append(rejections.get(i)[2]);
+            if(original!=null){
+                var su1=original.authority;
+                consumer="INVENTED_ALGORITHM";candidate=su1.candidate();structure=su1.program;certificate=su1.certificate;
+                roster.append("|SU1_EXACT:").append(su1.certificate).append('|').append(original.seal);
+                notVisited(rejections,roster,"R27","SU2");
+            }
+        }else notVisited(rejections,roster,"SU1","R27","SU2");
         if(consumer.isEmpty()){
             // R13-P30: league choice; ACT + valid selective certificate -> certified lane, otherwise shadow only
             com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.Intent su2=com.ethk3.novaonepro.strategyv2.MainlineBridgeSU2.intent(store.readable(),TargetIssueResolver.sequenceOrdinalSU1(target));
             if(su2!=null&&su2.real&&su2.memberId.startsWith("R27:")){
                 com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.Authority typed=su2.typedR31;
-                if(typed!=null){consumer="INVENTED_ALGORITHM";candidate=typed.candidate;structure=typed.policy;certificate=typed.certificate;roster.append("|R31_TYPED_R27:").append(typed.proofHash);}
+                if(typed!=null){consumer="INVENTED_ALGORITHM";candidate=typed.candidate;structure=typed.policy;certificate=typed.certificate;roster.append("|R31_TYPED_R27:").append(typed.proofHash);notVisited(rejections,roster,"SU2");}
             }
             else if(su2!=null&&su2.real){com.ethk3.novaonepro.strategyv2.CertificateSU2.Authority a2=com.ethk3.novaonepro.strategyv2.CertificateSU2.read(store.readable(),su2.genomeKey,System.currentTimeMillis());
                 if(a2!=null){consumer="INVENTED_ALGORITHM";candidate=a2.candidate();structure=a2.program;certificate=a2.certificate;roster.append("|SU2_EXACT:").append(a2.certificate);}}
@@ -179,7 +204,7 @@ public final class UnifiedResearchChoiceR932 {
                     +"|recovery=run_independent_fixed_Future_and_calibration_then_actual_certificate_publisher";
             rejections.add(new String[]{"NO_CANDIDATE","",reason});roster.append('|').append(reason);
         }
-        return new PreparedChoiceCP12(consumer,candidate,structure,certificate,V51ChecksumEngine.sha256(roster.toString()),rejections);
+        return new PreparedChoiceCP12(consumer,candidate,structure,certificate,V51ChecksumEngine.sha256(roster.toString()),rejections,original);
     }
     /** Reads the frozen choice and durable rejection facts; never grants authority or reruns a model. */
     public static String currentChoiceReasonCP12(DbStore store,String target){
