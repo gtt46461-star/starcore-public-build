@@ -18,6 +18,7 @@ final class CalibrationVersionR24 {
     static void ensure(SQLiteDatabase db){
         witness(db);
         PairedFenceR24.ensure(db);
+        CalibrationCarryR24.ensure(db);
         QualificationCalibrationR24.ensure(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS "+VERSION+"(experiment_id TEXT NOT NULL,input_hash TEXT NOT NULL,"+
                 "output_hash TEXT NOT NULL,projection_hash TEXT NOT NULL,quality_hash TEXT NOT NULL,originals TEXT NOT NULL,"+
@@ -114,23 +115,36 @@ final class CalibrationVersionR24 {
      * addressable by key. Replay, model loading, hashes of the individual
      * labels and statistical fitting stay outside the writer. */
     static final class Source {
-        final String policy,dataset,abi,registration,model,header;
+        final String policy,dataset,abi,registration,model,header,paidEpoch;
         final long revision,pin,witness;
         final ClosedSegmentR24 prefix;
         final Map<String,Object> binding;
         final Head head;
 
         Source(SQLiteDatabase db,LiveShadowsR27.Shadow owner,EvalContextR27 ctx){
-            policy=owner.id;abi=owner.semanticAbi;dataset=ctx.data.datasetHash;
+            policy=owner.id;abi=owner.semanticAbi;
             head=new Head(db,policy);
+            paidEpoch=PairedFenceR24.epoch(db);
+            if(ctx==null){
+                need(head.input!=null&&!head.blocked,"WAIT_CALIBRATION_BASE");
+                var original=(Map<?,?>)JsonR27.parse(head.originals);
+                need(original.get("dataset") instanceof String,"WAIT_CALIBRATION_PIN");
+                dataset=(String)original.get("dataset");
+            }else dataset=ctx.data.datasetHash;
             revision=SchemaR27.liveSourceRevision(db);witness=epoch(db);
             need(revision>=0&&SchemaR27.liveSourceTriggersValid(db),"CALIBRATION_SOURCE_UNAVAILABLE");
             prefix=ClosedSegmentR24.read(db,policy);
             need(prefix!=null&&prefix.n>0,"WAIT_CONSUMED_PREFIX");
             registration=registration(db,owner);
+            need(active(db,policy,abi,registration),"CALIBRATION_EXPERIMENT_CHANGED");
             pin=ResearchInputPinR30R1.admittedRevisionR341(db,dataset);
-            header=header(db,dataset,ctx.data);
-            binding=MainlineModelBindingR31.capture(db,policy,owner.spec,owner.tau,abi,null);
+            header=header(db,dataset,ctx==null?null:ctx.data);
+            try{binding=MainlineModelBindingR31.capture(db,policy,owner.spec,owner.tau,abi,null);}
+            catch(IllegalStateException changed){
+                if("R31_MAINLINE_SHADOW_STATE_CHANGED".equals(changed.getMessage()))
+                    throw new Gap("CALIBRATION_EXPERIMENT_CHANGED");
+                throw changed;
+            }
             need("BOUND".equals(binding.get("state")),"WAIT_CALIBRATION_MODEL");
             model=String.valueOf(binding.get("bindingSha256"));
             if(owner.spec.ast.modelPositions!=0){
@@ -144,6 +158,7 @@ final class CalibrationVersionR24 {
             need(head.token.equals(new Head(db,policy).token),"CALIBRATION_RETRY_HEAD");
             need(SchemaR27.liveSourceRevision(db)==revision&&witness==epoch(db),"CALIBRATION_SOURCE_CHANGED");
             need(prefix.current(db),"CALIBRATION_PREFIX_CHANGED");
+            need(paidEpoch.equals(PairedFenceR24.epoch(db)),"CALIBRATION_PAID_ORIGINAL_CHANGED");
             need(header.equals(header(db,dataset,null))&&pin==ResearchInputPinR30R1.admittedRevisionR341(db,dataset),
                     "CALIBRATION_PIN_CHANGED");
             need(MainlineModelBindingR31.stillCommitted(db,binding)&&active(db,policy,abi,registration),
@@ -190,8 +205,31 @@ final class CalibrationVersionR24 {
         final Source source;
         final String input,originals;
         final CalibrationRowsR27.Result result;
+        final CalibrationCarryR24 pages;
         Fit(SQLiteDatabase db,LiveShadowsR27.Shadow owner,EvalContextR27 ctx){
             source=new Source(db,owner,ctx);
+            if(ctx==null){
+                var prior=(Map<?,?>)JsonR27.parse(source.head.originals);
+                var refs=new LinkedHashMap<String,Object>();
+                for(var item:prior.entrySet())refs.put((String)item.getKey(),item.getValue());
+                var paid=source.prefix;
+                need(CalibrationCarryR24.FORMAT.equals(prior.get("pageFormat"))&&
+                        QualificationCalibrationR24.CONTRACT.equals(prior.get("validationContract"))&&
+                        ALGORITHM.equals(prior.get("algorithm"))&&source.policy.equals(prior.get("policy"))&&
+                        source.abi.equals(prior.get("semanticABI"))&&source.registration.equals(prior.get("registration"))&&
+                        Double.toHexString(owner.tau).equals(prior.get("tau"))&&source.model.equals(prior.get("modelBinding"))&&
+                        source.header.equals(prior.get("datasetHeader"))&&Long.valueOf(source.pin).equals(prior.get("pinRevision"))&&
+                        Long.valueOf(source.witness).equals(prior.get("evidenceEpoch"))&&source.paidEpoch.equals(prior.get("paidEpoch"))&&
+                        Long.valueOf(paid.first).equals(prior.get("first"))&&Long.valueOf(paid.globalIndex).equals(prior.get("publishedIndex"))&&
+                        prior.get("through") instanceof Long&&prior.get("fitRowsAvailable") instanceof Long&&
+                        paid.through==(Long)prior.get("through")+1,"CALIBRATION_CARRY_REBUILD_REQUIRED");
+                refs.put("sourceRevision",source.revision);refs.put("through",paid.through);
+                refs.put("prefix",paid.digest);refs.put("validationFrom",Math.max(paid.first,paid.through-4999));
+                pages=new CalibrationCarryR24(db,source,owner.spec.position,null,refs,prior);
+                originals=JsonR27.write(refs);input=sha256(originals);
+                result=CalibrationRowsR27.fitRolling(pages.rows);
+                return;
+            }
             ReplayDatasetR27 data=ctx.data;SplitR27 split=ctx.split;
             long version=ctx.cache.modelSourceVersion();
             ReplayEvaluatorR27.Trace trace=ctx.selectTrace(owner.spec,owner.tau);
@@ -233,11 +271,9 @@ final class CalibrationVersionR24 {
             refs.put("requiredValidation",(long)CalibrationRowsR27.VALIDATION);
             refs.put("prefix",source.prefix.digest);refs.put("through",source.prefix.through);
             refs.put("validationFrom",Math.max(source.prefix.first,source.prefix.through-4999));
-            String verified=LiveShadowsR27.readValidationR24(db,source.policy,owner.spec.position,source.prefix,rows,true);
-            need(verified!=null,"WAIT_CALIBRATION_FREEZE_OR_RECEIPT");
-            refs.put("validation",verified);
+            pages=new CalibrationCarryR24(db,source,owner.spec.position,rows,refs,null);
             originals=JsonR27.write(refs);input=sha256(originals);
-            result=CalibrationRowsR27.fitRolling(rows);
+            result=CalibrationRowsR27.fitRolling(pages.rows);
         }
     }
 
@@ -282,6 +318,7 @@ final class CalibrationVersionR24 {
         if(input.equals(before.input)){
             boolean conflict=before.blocked||!output.equals(before.output);
             String reason=conflict?"CALIBRATION_OUTPUT_CONFLICT":"IDENTICAL_CHECK";
+            if(!conflict&&fit.pages.refreshed>0)fit.pages.append(b,id);
             check(b,id,input,started,reason,conflict?output:null);
             b.guardAfter(db->{
                 Head h=new Head(db,id);
@@ -293,6 +330,7 @@ final class CalibrationVersionR24 {
         }
         if(before.input==null&&before.prior!=null)
             b.add("INSERT INTO "+LEGACY+" VALUES(?,?,?)",id,before.prior,before.published);
+        fit.pages.append(b,id);
         b.add("INSERT INTO "+VERSION+" VALUES(?,?,?,?,?,?,"+NOW+")",id,input,output,projection,quality,fit.originals);
         b.add("INSERT INTO "+QualificationCalibrationR24.TABLE+" VALUES(?,?,?,?,?,?)",
                 QualificationCalibrationR24.id(id,input),id,input,chartHash,metrics,quality);
@@ -352,6 +390,8 @@ final class CalibrationVersionR24 {
                     ||prefix==null||!prefix.digest.equals(refs.get("prefix"))||!SchemaR27.liveSourceTriggersValid(db)
                     ||!Long.valueOf(SchemaR27.liveSourceRevision(db)).equals(refs.get("sourceRevision"))
                     ||!Long.valueOf(epoch(db)).equals(refs.get("evidenceEpoch"))
+                    ||!CalibrationCarryR24.FORMAT.equals(refs.get("pageFormat"))
+                    ||!PairedFenceR24.epoch(db).equals(refs.get("paidEpoch"))
                     ||!Long.valueOf(ResearchInputPinR30R1.admittedRevisionR341(db,dataset)).equals(refs.get("pinRevision"))
                     ||!header(db,dataset,null).equals(refs.get("datasetHeader"))
                     ||!active(db,policy,abi,(String)refs.get("registration")))return false;

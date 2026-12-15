@@ -112,8 +112,11 @@ public class CalibrationVersionR24AndroidTest {
             extend(db,0,n);
         }
         void extend(SQLiteDatabase db,int begin,int to)throws Exception{
+            extend(db,begin,to,3,0);
+        }
+        void extend(SQLiteDatabase db,int begin,int to,int hitTenths,long shift)throws Exception{
             for(int i=begin;i<to;i++){
-                long ordinal=FIRST+i,deadline=OPEN+60000L*i,at=deadline-9000;
+                long ordinal=FIRST+i,deadline=OPEN+shift+60000L*i,at=deadline-9000;
                 String issue=TargetIssueResolver.fromSequenceOrdinalSU1(ordinal);
                 var start=new ResearchWriteQueueR27.Batch();
                 var stamp=new FreezeReturnR24.Attempt(start,List.of(new FreezeReturnR24.Key(policy,ordinal)),
@@ -126,8 +129,10 @@ public class CalibrationVersionR24AndroidTest {
                 apply(db,start,true);
                 for(var batch:stamp.returned(new FreezeReturnR24.Edge("proof",at+50,150)))apply(db,batch,true);
                 int[] target={1,2,3,4,5,6,7,8,9,10};
-                if(i*7%10>=3){target[0]=5;target[4]=1;}
-                RollingFixtureR24.save(db,sample(i,target));
+                if(i*7%10>=hitTenths){target[0]=5;target[4]=1;}
+                var drawn=sample(i,target);
+                drawn.openTime+=shift;drawn.fetchTime+=shift;
+                RollingFixtureR24.save(db,drawn);
             }
             long count=0;
             for(;;){

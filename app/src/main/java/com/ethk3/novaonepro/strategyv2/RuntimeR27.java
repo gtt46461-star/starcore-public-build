@@ -45,6 +45,8 @@ public final class RuntimeR27 implements AutoCloseable {
     synchronized boolean nextModelStudyTurnR335() { modelStudyTurn=!modelStudyTurn; return modelStudyTurn; }
 
     int calibrationIndexR30;
+    String calibrationStampR24="",calibrationRunStampR24="";
+    long calibrationHeadR24=-1,calibrationRunHeadR24=-1,lastCalibrationR24;
     static final class AtomPublicationR30 {final AtomNetSessionR30 state;final ModelSurfaceProviderR30.FrozenModelRef model;AtomPublicationR30(AtomNetSessionR30 state,ModelSurfaceProviderR30.FrozenModelRef model){this.state=state;this.model=model;}}
     volatile AtomPublicationR30 atomPublicationR30;
     void publishAtomStateR30(AtomNetSessionR30 state){ModelSurfaceProviderR30.FrozenModelRef ref=state.ready()?new ModelSurfaceProviderR30.FrozenModelRef(state.trainer.net.encode(),state.trainedThroughOrdinal(),System.currentTimeMillis()):null;atomPublicationR30=new AtomPublicationR30(state,ref);atomSessionR30=state;}
@@ -946,6 +948,9 @@ public final class RuntimeR27 implements AutoCloseable {
             long units=LiveShadowsR27.settle(RuntimeR27.this,w,latestOrd);
             units+=LiveShadowsR27.qualify(RuntimeR27.this,w,latestOrd);
             if(!LiveShadowsR27.sameDrawHead(w.ro,latest,deadline))return ResearchPoolR27.Outcome.idle("DRAW_HEAD_CHANGED",latestOrd,latestOrd);
+            units+=CalibrationCarryR24.advance(w.ro,latestOrd,deadline,(op,batch)->{
+                submit(w,op,batch);return true;
+            });
             units+=LiveShadowsR27.certify(RuntimeR27.this,w,latestOrd,deadline);
             units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline);
             units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LiveShadowsR27.OBSERVE_STATES,false);

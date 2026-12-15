@@ -554,14 +554,20 @@ public final class LiveShadowsR27 {
      * only from the ordered intersection with the contiguous receipt prefix. */
     static String readValidationR24(SQLiteDatabase db,String policy,int position,ClosedSegmentR24 paid,
             List<CalibrationRowsR27.Row> rows,boolean publication){
+        return readWindowR24(db,policy,position,paid,rows,publication,
+                paid==null?0:Math.max(paid.first,paid.through-4999),paid==null?0:paid.through);
+    }
+    static String readWindowR24(SQLiteDatabase db,String policy,int position,ClosedSegmentR24 paid,
+            List<CalibrationRowsR27.Row> rows,boolean publication,long from,long through){
         String sql=ClosedSegmentR24.ROWS+" WHERE f.policy_hash=?";
         String[] args={policy};
         long expected=0;
         if(publication){
-            if(paid==null||paid.n<=0)return null;
-            expected=Math.min(5000L,paid.n);
+            if(paid==null||paid.n<=0||!paid.contains(from)||!paid.contains(through)||
+                    through<from||through-from>=5000)return null;
+            expected=through-from+1;
             sql+=" AND f.target_ordinal BETWEEN ? AND ?";
-            args=new String[]{policy,String.valueOf(paid.through-expected+1),String.valueOf(paid.through)};
+            args=new String[]{policy,String.valueOf(from),String.valueOf(through)};
         }
         sql+=" ORDER BY f.target_ordinal DESC LIMIT 5000";
         StringBuilder refs=new StringBuilder("R24_PAID_VALIDATION_1");
@@ -575,7 +581,7 @@ public final class LiveShadowsR27 {
                 var f=fact.f;
                 boolean matched=LiveInputR24.exact(f.issue,f.ordinal)&&position==f.pos;
                 boolean verified=matched&&paid!=null&&paid.matches(fact,c);
-                if(publication&&(!verified||f.ordinal!=paid.through-count))return null;
+                if(publication&&(!verified||f.ordinal!=through-count))return null;
                 boolean legal=verified&&f.frozen;
                 double score=Double.NaN;
                 if(legal){
@@ -605,23 +611,42 @@ public final class LiveShadowsR27 {
         page.clear();
         return true;
     }
-    static long lastCalibration;
     static ResearchPoolR27.Outcome calibrate(RuntimeR27 rt, ResearchPoolR27.Worker w) throws Exception {
-        if (rt.calibrationIndexR30==0 && System.currentTimeMillis() - lastCalibration < 10 * 60_000L) return ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", 0, 0);
+        if(rt.calibrationIndexR30==0){
+            var issue=RuntimeR27.latestIssue(w.ro);
+            long head=issue==null?-1:calibrationOrdinalR30(issue);
+            rt.calibrationRunStampR24=CalibrationCarryR24.watermark(w.ro);
+            if(rt.calibrationHeadR24==head&&rt.calibrationRunStampR24.equals(rt.calibrationStampR24)
+                    &&System.currentTimeMillis()-rt.lastCalibrationR24<10*60_000L)
+                return ResearchPoolR27.Outcome.idle("NO_NEW_EVENT",0,0);
+            rt.calibrationRunHeadR24=head;
+        }
         EvolutionLoopR27 evo = rt.evo; if (evo == null) return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-evolution)", 0, -1);
         EvalContextR27 ctx = evo.context(); ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long n = 0;
         List<Shadow> calibrationPolicies=shadows(w.ro,"('ACTIVE','ACTIVE_REPAIR1')");
         int calibrationAt=Math.min(rt.calibrationIndexR30,Math.max(0,calibrationPolicies.size()-1));
         List<Shadow> calibrationSlice=calibrationPolicies.isEmpty()?java.util.Collections.emptyList():calibrationPolicies.subList(calibrationAt,calibrationAt+1);
         for (Shadow s : calibrationSlice) {
-            CalibrationVersionR24.append(w.ro,b,s,ctx);
-            n++;
+            // Refresh the small paid suffix first. Only this background
+            // calibration owner can reconstruct a displaced historical base.
+            var paid=ClosedSegmentR24.read(w.ro,s.id);
+            if(paid!=null&&paid.n>0&&paid.through==rt.calibrationRunHeadR24&&
+                    !CalibrationCarryR24.alreadyReviewed(w.ro,s.id)){
+                if(!"PUBLISHED".equals(CalibrationVersionR24.append(w.ro,b,s,null))){
+                    b=new ResearchWriteQueueR27.Batch();
+                    CalibrationVersionR24.append(w.ro,b,s,ctx);
+                }
+                n++;
+            }
         }
         if (n > 0) RuntimeR27.submit(w, "CALIBRATION", b);
         // One policy per slice. A failed write leaves the round cursor unchanged.
-        if(calibrationPolicies.isEmpty()||calibrationAt+1>=calibrationPolicies.size()){rt.calibrationIndexR30=0;lastCalibration=System.currentTimeMillis();}
+        if(calibrationPolicies.isEmpty()||calibrationAt+1>=calibrationPolicies.size()){rt.calibrationIndexR30=0;
+            rt.calibrationHeadR24=rt.calibrationRunHeadR24;
+            rt.calibrationStampR24=rt.calibrationRunStampR24;
+            rt.lastCalibrationR24=System.currentTimeMillis();}
         else rt.calibrationIndexR30=calibrationAt+1;
-        return n > 0 ? ResearchPoolR27.Outcome.progress(n, lastCalibration / 1000) : ResearchPoolR27.Outcome.idle("NO_NEW_EVENT:no live shadow", 0, 0);
+        return n > 0 ? ResearchPoolR27.Outcome.progress(n,rt.lastCalibrationR24/1000):ResearchPoolR27.Outcome.idle("NO_NEW_EVENT:no new paid prefix",0,0);
     }
     static long calibrationOrdinalR30(String issue){try{return TargetIssueResolver.sequenceOrdinalSU1(issue);}catch(RuntimeException invalid){return Long.MIN_VALUE;}}
     static Object f(double d) { return Double.isFinite(d) ? (Object) d : null; }

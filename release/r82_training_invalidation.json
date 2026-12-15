@@ -4236,6 +4236,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a13b57d50fbc9af0d1b78900242e1632089c6f3e5ae7d0e3ed997069b144646f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationCarryR24.java",
+      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6207012f8a27d72cc843055934aeee3acfd219c91aae32e1628c70d33b14b1eb",
       "before_role": "",
       "before_sha256": "",
@@ -4281,11 +4290,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d97447ecae075cc35a2611487fe4aa75ac601cb3a721c850012473264333d54d",
+      "after_sha256": "1b18d4c541d74104df23fd66b3382dd1e4fa607272cc44384b9801ea7d19a78c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
-      "rationale": "REV24 W09 Require the original crossing, full risk and sealed ACT validation at issue and consume, and retain nonzero sequential log wealth",
+      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
       "reviewer": "Codex REV24"
     },
     {
@@ -6360,11 +6369,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a6ac54ee4b7e1fd4e75b29c9825ca2a453f87b9a65095a65c3bae26ecdb0840",
+      "after_sha256": "73247efaf09481ae4e4f4b1cae2a51c6a5c75e6722bebd08d9aa038d36962096",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
+      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
       "reviewer": "Codex REV24"
     },
     {
@@ -8394,11 +8403,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b69d99b9d43047014f46669b240c35372da9c098e498754f7af414315f8f22d3",
+      "after_sha256": "07c1f3d84eea97d464799ee01032cfce738e4b32e090dbc67421030dde48f14a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
+      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
       "reviewer": "Codex REV24"
     },
     {
@@ -9527,7 +9536,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f822bc8bb22d5531d7753c318b6197bf31692bc6dc4b47595d22d248c641b5d6",
+  "current_controlled_roles_sha256": "ab41c5bab462e4f74953a5d5ece1f06757dd67a09b2dbbbbc8335b0af2217f40",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14587,11 +14596,17 @@
       "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationCarryR24.java",
+      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "32b49191cf7ef63a149cd34d6c71276a3fd997f9e8766c55249d208aeaf6bec0",
+  "reviewed_input_provenance_sha256": "17c0b0e6c70b96172a9383ae1631396069b3a288eeca0295d643ff889cc89fbc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
