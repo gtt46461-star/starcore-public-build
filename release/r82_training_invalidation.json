@@ -645,11 +645,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "00689f28efb27dad452296f9a70aef0f0fb43a8b1fa1082d25a74e0bb8362b64",
+      "after_sha256": "7c7c3fb6d9ed7830bd60a9f77e0e780417c53e7df7f9b414f7f299c9d3ca320b",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W10 Publish verified current draw state and coalesce poll telemetry after service projection",
+      "rationale": "REV24 W10 Reuse immutable V20 index contracts with a fresh complete catalog per migration turn",
       "reviewer": "Codex REV24"
     },
     {
@@ -1266,12 +1266,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "468c8f58cacb58a1a4f87bd124156988065b24a5597477c51c74163b87d96772",
+      "after_sha256": "652b2538b25db8f8d3eaeaebd89a1245aef25cf71b7b07fc3a3e21a402ee7cd6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LegacyDdlR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W01 Verify all V20 index definitions with a bounded catalog read while retaining one migration statement per turn",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -15635,7 +15635,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "72d8b885d5d00160707f77d150290ede7dc0f124785856db017957f2443c9350",
+  "reviewed_input_provenance_sha256": "f1944feb1eb0776b52aa14ee2d7046e664d2b0e03de16a4833f586e560439b39",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
