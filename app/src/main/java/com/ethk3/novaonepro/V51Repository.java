@@ -531,6 +531,9 @@ public final class V51Repository {
                                         DbStore.putStatesR36(db, states);
                                         RuntimeEventHooksR926.canonicalWithinTransaction(
                                                 db,store,request,snapshot,snapshotHash,trace,written.recordHash,result.contract);
+                                        // Revoke can be requested while the original writer holds the DB lock.
+                                        if(realTradeId>0&&!written.replay)
+                                            RealConsentR24.require(db,result.contract.certifiedPrediction);
                                         return new CanonicalCommitResult(
                                                 true,
                                                 written.replay,

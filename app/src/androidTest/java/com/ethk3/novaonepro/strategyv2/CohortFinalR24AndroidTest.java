@@ -317,4 +317,29 @@ public class CohortFinalR24AndroidTest {
             assertEquals(0,count(db,"su2_certificate"));
         }
     }
+
+    /** Create the signed-off, synthetic selective certificate through the
+     * production aggregate/alpha owner. Never write the user switch here. */
+    public static CertificateSU2.Authority directoryFixture(SQLiteDatabase db,int preceding,long now)throws Exception{
+        create(db);
+        var f=new Fixture(db,"AD04_40_30");
+        readyForCheck(db,f.policy);
+        var first=registered(f,1);
+        assertEquals("PASS",first.reason);
+        db.beginTransaction();
+        try{
+            String answer=CohortFinalR24.finish(db,first,END,now);
+            assertTrue(answer,answer.startsWith("SU2_CERT_ISSUED"));
+            db.setTransactionSuccessful();
+        }finally{db.endTransaction();}
+        assertTrue(f.policy.compareTo(String.format(Locale.ROOT,"%064x",preceding+1))>0);
+        for(int i=0;i<preceding;i++){
+            db.execSQL("INSERT INTO su2_model_genome SELECT ?,canonical_text,formula,tier,origin_op,parent_key,"+
+                    "repair_note,born_campaign,born_sequence,dev_fitness,val_fitness,state,created_at"+
+                    " FROM su2_model_genome WHERE genome_key=?",new Object[]{String.format(Locale.ROOT,"%064x",i+1),f.policy});
+        }
+        var issued=CertificateSU2.read(db,f.policy,now+1);
+        assertNotNull(issued);
+        return issued;
+    }
 }

@@ -29,6 +29,8 @@ public final class UnifiedResearchChoiceR932 {
             }
             // Modern graph preparation/inference forbids a writer transaction. Prepare
             // executable candidates before acquiring the existing canonical write owner.
+            final RealConsentR24.State consent=RealConsentR24.capture(store.readable());
+            final long captureTime=ModelBundleRuntimeR932.capturedAt();
             final PreparedChoiceCP12 prepared=prepareChoiceCP12(store,target,bundle);
             final String[] commitFailure={"RESEARCH_OVERLAY_DISABLED_WRITE_FAILED"};
             Boolean ok=store.coordinatorR36().runAtomicWrite(
@@ -84,6 +86,8 @@ public final class UnifiedResearchChoiceR932 {
                                 prepared.original.freeze(db,target,bundle,prepared.candidate,prepared.certificate,prepared.rosterHash,frozenAt);
                                 commitFailure[0]="RESEARCH_OVERLAY_DISABLED_WRITE_FAILED";
                             }
+                            RealConsentR24.freeze(db,consent,target,bundle,prepared.consumer,prepared.candidate,
+                                    prepared.certificate,prepared.rosterHash,captureTime,frozenAt);
                             FormalCalendarR24.deploy(db,target,bundle,prepared.consumer,prepared.candidate,
                                     prepared.certificate,prepared.rosterHash,frozenAt);
                             return Boolean.TRUE;

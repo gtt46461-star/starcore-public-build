@@ -340,7 +340,8 @@ public final class CertifiedPredictionR974 {
             else if(store.hasDrawIssue(proof.target))error="POST_DRAW";
             else if(store.getTradeByTargetIssue(proof.target)!=null||hasCanonicalBetR34(store.readable(),proof.target))error="DUPLICATE";
             else{
-                error=verifyCertificate(store,proof);
+                error=RealConsentR24.problem(store.readable(),proof);
+                if(error.isEmpty())error=verifyCertificate(store,proof);
                 if(error.isEmpty()&&proof.candidate.startsWith(com.ethk3.novaonepro.strategyv2.CertificateSU2.PREFIX)
                         &&!com.ethk3.novaonepro.strategyv2.RealAuthoritySU2.allows(store,proof.candidate,proof.certificate,proof.target,proof.deadlineAt))
                     error="SU2_ORIGINAL_REAL_AUTHORITY_REJECTED";
@@ -393,6 +394,7 @@ public final class CertifiedPredictionR974 {
         if(!db.inTransaction()||!proof.matches(compiled.selected))throw new IllegalStateException("R974_EXACT_COMMIT_PIT_OR_DEADLINE");
         // The original canonical decision remains authoritative when an older trade projection is missing.
         if(hasCanonicalBetR34(db,proof.target))throw new IllegalStateException("R34_ORIGINAL_REAL_TRADE_PROJECTION_MISSING");
+        RealConsentR24.require(db,proof);
         String error=verifyCertificate(store,proof);if(!error.isEmpty())throw new IllegalStateException("R974_EXACT_COMMIT_"+error);
         if(com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31.candidate(proof.candidate)){
             if(!com.ethk3.novaonepro.strategyv2.MainlineAdapterR31.verifyFrozen(store,proof,compiled.selected.action))throw new IllegalStateException("R31_R27_EXACT_COMMIT_ACTION_CHANGED");return;

@@ -117,6 +117,10 @@ public final class MainlineFreezeProofR31 {
             model=m;calibration=c;gates=g;abi=a;spec=p;issued=t;
         }
     }
+    /** Read-only scope discovery. It cannot appoint an incumbent or create a proof. */
+    public static boolean usableCertificateR24(SQLiteDatabase db,String policy,String digest,long target,long now){
+        return verifiedAsset(db,policy,digest,null,SchemaR27.liveSourceRevision(db),target,now)!=null;
+    }
     static Asset verifiedAsset(SQLiteDatabase db,String policy,String digest,String modelHash,long revision,long target,long now){
         if(policy==null||!policy.matches("[0-9a-f]{64}")||digest==null||!digest.matches("[0-9a-f]{64}")||
                 revision<0||target<=0||now<=0)return null;
@@ -211,7 +215,7 @@ public final class MainlineFreezeProofR31 {
         }catch(RuntimeException unavailable){if(unavailable instanceof ResearchWorkBudgetR927.Yield)throw unavailable;return null;}
     }
     public static boolean allows(DbStore store,Authority proof,String target,long deadline){
-        if(store==null||proof==null||!target.equals(proof.target)||proof.deadlineAt!=deadline||!"1".equals(store.getState(RealAuthoritySU2.USER_SWITCH,"0"))||store.hasDrawIssue(target)||store.getTradeByTargetIssue(target)!=null)return false;
+        if(store==null||proof==null||!target.equals(proof.target)||proof.deadlineAt!=deadline||!RealConsentR24.enabled(store.readable(),RealConsentR24.Route.R31_R27)||store.hasDrawIssue(target)||store.getTradeByTargetIssue(target)!=null)return false;
         try(Cursor q=store.readable().rawQuery("SELECT 1 FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION+" WHERE target_issue=? AND decision_action IN ('BET','REAL','REAL_TRADE') LIMIT 1",new String[]{target})){if(q.moveToFirst())return false;}
         Authority actual=read(store.readable(),proof.targetOrdinal,System.currentTimeMillis());return actual!=null&&proof.proofHash.equals(actual.proofHash)&&proof.choiceId.equals(actual.choiceId);
     }

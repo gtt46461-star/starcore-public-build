@@ -11,7 +11,9 @@ import java.util.concurrent.*;
 /** Read-only progress and evidence views; control changes are dispatched to the existing writer. */
 public final class StrategyResearchActivitySU1 extends Activity {
     private final ExecutorService reader=Executors.newSingleThreadExecutor(r->new Thread(r,"su1-research-view"));
-    private TextView text;
+    private TextView text,authority;
+    private android.app.AlertDialog activeReview;
+    private int reviewRequest,stateRequest;
     private volatile boolean destroyed;
     private volatile String lastAction="";
     @Override protected void onCreate(Bundle state){
@@ -23,8 +25,16 @@ public final class StrategyResearchActivitySU1 extends Activity {
         add(root,R.string.su1_import,()->{android.content.Intent intent=new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT);intent.setType("*/*");intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivityForResult(intent,5101);});
         add(root,R.string.su1_use_verified,()->refresh("MAINLINE_ADAPTER"));
         add(root,R.string.su1_rollback_model,()->refresh("ROLLBACK_MODEL"));
-        add(root,R.string.su2_real_enable,()->new android.app.AlertDialog.Builder(this).setTitle(R.string.su2_real_enable).setMessage("仅允许持有有效样本外证书、且本期已在开奖前冻结出手的策略进入主链。没有有效证书时仍不出手；历史成绩不保证后续结果。").setNegativeButton("取消",null).setPositiveButton("确认启用",(d,w)->refresh("SU2_REAL_ON")).show());
-        add(root,R.string.su2_real_disable,()->refresh("SU2_REAL_OFF"));
+        add(root,R.string.su2_real_enable,this::chooseRoute);
+        add(root,R.string.su2_real_disable,()->{
+            reviewRequest++;
+            RevocationR24.request(getApplicationContext());
+            lastAction="";
+            authority.setText("正在关闭全部来源，已拦截本进程的新动作");
+            refreshConsent();
+        });
+        authority=new TextView(this);authority.setTextSize(16);authority.setPadding(8,20,8,20);
+        root.addView(authority);
         text=new TextView(this);text.setTextSize(15);text.setTextIsSelectable(true);root.addView(text);ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(root);setContentView(scroll);refresh(null);
     }
     private void add(LinearLayout parent,int label,Runnable action){
@@ -32,7 +42,89 @@ public final class StrategyResearchActivitySU1 extends Activity {
         if(row==null||row.getChildCount()==2){row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);parent.addView(row);}
         Button button=new Button(this);button.setText(label);button.setOnClickListener(v->action.run());row.addView(button,new LinearLayout.LayoutParams(0,-2,1));
     }
+    // This view also works when one or more research schemas are absent.
+    private void refreshConsent(){
+        if(destroyed||authority==null)return;
+        final int token=++stateRequest;
+        reader.execute(()->{
+            boolean closing=RevocationR24.pending();
+            String label;
+            try{
+                var owner=DatabaseCoordinator.peek();
+                label=owner==null||!owner.isCriticalSchemaReady()?"授权状态待读回":RealConsentR24.description(owner.readable());
+            }catch(RuntimeException unavailable){label="授权记录不可读，禁止新动作";}
+            String current=label;
+            runOnUiThread(()->{
+                if(destroyed||token!=stateRequest)return;
+                if(RevocationR24.pending()){
+                    authority.setText("等待主库确认关闭，已拦截本进程的新动作");
+                    authority.postDelayed(()->{if(token==stateRequest)refreshConsent();},800);
+                }else if(closing)refreshConsent();
+                else authority.setText(current);
+            });
+        });
+    }
+    private void chooseRoute(){
+        if(RevocationR24.pending()){refreshConsent();return;}
+        RealConsentR24.Route[] routes=RealConsentR24.Route.values();
+        String[] labels={"R958   精确冻结模型","SU1   持证在役版本","R31_R27   登记策略与配对对照","SU2   在役策略池"};
+        activeReview=new android.app.AlertDialog.Builder(this).setTitle("检查来源与实盘授权")
+                .setItems(labels,(dialog,index)->review(routes[index],new ArrayList<>(List.of(""))))
+                .setNegativeButton("取消",null).show();
+    }
+    private void review(RealConsentR24.Route route,List<String> pages){
+        long token=++reviewRequest;
+        String cursor=pages.get(pages.size()-1);
+        authority.setText("正在核验 "+route.name()+" 的原始证书…");
+        reader.execute(()->{
+            var page=ConsentDirectoryR24.page(getApplicationContext(),route,cursor);
+            runOnUiThread(()->{
+                if(destroyed||isFinishing()||token!=reviewRequest)return;
+                refreshConsent();
+                var builder=new android.app.AlertDialog.Builder(this)
+                        .setTitle(route.name()+"  ·  第 "+pages.size()+" 页").setNegativeButton("返回",null);
+                if(page.entries.isEmpty())builder.setMessage(page.reason);
+                else builder.setAdapter(new BaseAdapter(){
+                    public int getCount(){return page.entries.size();}
+                    public Object getItem(int i){return page.entries.get(i);}
+                    public long getItemId(int i){return i;}
+                    public android.view.View getView(int i,android.view.View old,android.view.ViewGroup parent){
+                        TextView row=old instanceof TextView?(TextView)old:new TextView(StrategyResearchActivitySU1.this);
+                        int gap=(int)(14*getResources().getDisplayMetrics().density);
+                        row.setPadding(gap,gap,gap,gap);
+                        row.setTextSize(15);row.setText(page.entries.get(i).display());
+                        return row;
+                    }
+                },(d,i)->confirmSource(page,page.entries.get(i)));
+                if(!page.next.isEmpty())builder.setPositiveButton("下一页",(d,w)->{
+                    pages.add(page.next);review(route,pages);
+                });
+                if(pages.size()>1)builder.setNeutralButton("上一页",(d,w)->{
+                    pages.remove(pages.size()-1);review(route,pages);
+                });
+                activeReview=builder.show();
+            });
+        });
+    }
+    private void confirmSource(ConsentDirectoryR24.Page page,ConsentDirectoryR24.Entry selected){
+        if(!selected.valid()||RevocationR24.pending()){
+            Toast.makeText(this,selected.valid()?"正在关闭全部来源":selected.reason,Toast.LENGTH_LONG).show();return;
+        }
+        activeReview=new android.app.AlertDialog.Builder(this).setTitle("确认授权 "+selected.route.name()+" 来源")
+                .setMessage(selected.display()+"\n\n同意此来源的当前及后续合格策略参加实盘选择。其他来源的授权保持原状。"+
+                        "每期仍须验证证书、开奖前冻结、单位置三号码及风险限制。历史成绩无法保证后续结果，可随时关闭全部来源。")
+                .setNegativeButton("取消",null)
+                .setPositiveButton("确认授权",(dialog,which)->reader.execute(()->{
+                    String outcome=ConsentDirectoryR24.confirm(getApplicationContext(),page,selected);
+                    runOnUiThread(()->{
+                        if(destroyed)return;
+                        Toast.makeText(this,outcome,Toast.LENGTH_LONG).show();
+                        refreshConsent();
+                    });
+                })).show();
+    }
     private void refresh(String mode){
+        refreshConsent();
         text.setText(R.string.su1_initializing);
         reader.execute(()->{
             String result;
@@ -44,16 +136,6 @@ public final class StrategyResearchActivitySU1 extends Activity {
                 else if(!StrategySchemaSU1.ready(owner.readable()))result=waitingForDatabase(false);
                 else{
                     if(mode!=null)owner.runAtomicWriteOrThrowF01("SU1_USER_MODE",db->{
-                        if(mode.equals("SU2_REAL_ON")||mode.equals("SU2_REAL_OFF")){
-                            boolean enabled=mode.equals("SU2_REAL_ON");
-                            if(enabled){
-                                boolean valid=false;
-                                if(StrategySchemaSU2.ready(db))try(Cursor c=db.rawQuery("SELECT genome_key FROM su2_model_genome WHERE state='LEAGUE' LIMIT 32",null)){while(c.moveToNext())if(CertificateSU2.read(db,c.getString(0),System.currentTimeMillis())!=null){valid=true;break;}}
-                                if(!valid){lastAction="尚无有效样本外证书，实盘授权保持关闭。";return 0;}
-                            }
-                            db.execSQL("INSERT OR REPLACE INTO app_state(state_key,state_value,updated_at) VALUES(?,?,?)",new Object[]{RealAuthoritySU2.USER_SWITCH,enabled?"1":"0",System.currentTimeMillis()});
-                            lastAction=enabled?"已启用：仍须逐期通过证书、冻结出手与唯一主链校验。":"已关闭实盘授权；继续影子观察与训练。";return 0;
-                        }
                         if(mode.equals("ROLLBACK_MODEL")){lastAction=MainlineHeadSU1.rollback(db,System.currentTimeMillis())?"已回退到仍持有效证书的父代；自动晋级已暂停。":"没有仍持有效证书的父代，已保留当前策略和原始证据。";return 0;}
                         if(mode.equals("MAINLINE_ADAPTER")){
                             boolean valid=false;try(Cursor c=db.rawQuery("SELECT certificate_id FROM su1_certificate ORDER BY issued_at DESC LIMIT 32",null)){while(c.moveToNext())if(CertificateSU1.read(db,c.getString(0),System.currentTimeMillis(),false)!=null){valid=true;break;}}
@@ -83,5 +165,7 @@ public final class StrategyResearchActivitySU1 extends Activity {
             if(!destroyed)runOnUiThread(()->refresh(null));
         });
     }
-    @Override protected void onDestroy(){destroyed=true;reader.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){destroyed=true;
+        if(activeReview!=null&&activeReview.isShowing())activeReview.dismiss();
+        reader.shutdownNow();super.onDestroy();}
 }

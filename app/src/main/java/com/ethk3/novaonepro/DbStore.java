@@ -232,6 +232,21 @@ public final class DbStore {
         return researchInputRootCP11;
     }
 
+    // Existing, already-initialized connection for certificate readers.
+    // Opening the review UI must not start migration or runtime epochs.
+    static DbStore certificateReaderR24(Context app,DatabaseCoordinator owner){
+        if(owner==null||owner!=DatabaseCoordinator.peek()||!owner.isCriticalSchemaReady())
+            throw new IllegalStateException("R24_CONSENT_DATABASE_PENDING");
+        return new DbStore(app.getApplicationContext(),owner);
+    }
+    private DbStore(Context app,DatabaseCoordinator existing){
+        researchAppCP12=app;
+        researchInputRootCP11=new java.io.File(app.getFilesDir(),"research-input-v2");
+        coordinator=existing;
+        helper=existing.getHelper();
+        columnCache=new HashMap<String,HashSet<String>>();
+    }
+
     public DbStore(Context context) {
         Context app = context == null ? null : context.getApplicationContext();
         ModelBundleRuntimeR932.configure(app == null ? context : app);
@@ -249,6 +264,7 @@ public final class DbStore {
                         clearColumnCache();
                     }
                 });
+        RevocationR24.resume(retainedApp);
         // The first bundle capture can precede asynchronous research-schema initialization.
         ResearchSchemaCoordinatorR926.ensureRuntimeBundlePrerequisitesR31(coordinator);
         // Establish the R816 diagnostic boundary before any UI/service reader can mistake old

@@ -84,8 +84,8 @@
     <string name="maintenance_not_started">维护未开始：%1$s</string>
     <string name="su1_import">导入电脑研究工件</string>
     <string name="su1_use_verified">申请使用已验证策略</string>
-    <string name="su2_real_enable">启用已认证策略实盘</string>
-    <string name="su2_real_disable">关闭策略实盘授权</string>
+    <string name="su2_real_enable">按来源核验与授权</string>
+    <string name="su2_real_disable">关闭全部实盘授权</string>
     <string name="custody_pending_revocation">已撤销当前进程中尚未进入最终提交的退役授权；已经完成的unlink不会回滚。原独立恢复证明不受影响。</string>
     <string name="custody_no_backup">没有可迁出的原r926备份。</string>
     <string name="custody_no_case">没有已发布的保全case；半成品或异常case保留在维护摘要中。</string>

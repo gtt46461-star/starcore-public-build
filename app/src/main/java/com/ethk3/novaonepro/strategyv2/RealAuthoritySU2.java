@@ -19,7 +19,7 @@ public final class RealAuthoritySU2 {
 
     public static boolean allows(DbStore store, String candidate, String certificate, String target, long openTime) {
         if (store == null || candidate == null || !candidate.startsWith(CertificateSU2.PREFIX)) return false;
-        if (!"1".equals(store.getState(USER_SWITCH, "0"))) return false;
+        if (!RealConsentR24.enabled(store.readable(),RealConsentR24.Route.SU2)) return false;
         long now = System.currentTimeMillis(); if (now >= openTime) return false;
         String genome = candidate.substring(CertificateSU2.PREFIX.length());
         CertificateSU2.Authority a = CertificateSU2.read(store.readable(), genome, now);

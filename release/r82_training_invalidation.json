@@ -330,11 +330,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "783e2a30eea3eaaa03db909a2d402b5bafede9f54dae1415500aeae22ba1b7b4",
+      "after_sha256": "9d45fb320d77fda0b6f23f7b1956fa150ce9fa320f3ea3a3ca61f11ed8c1df53",
       "before_role": "NUMERIC",
       "before_sha256": "4d14161e66a85add7880b706b5a51321b92e0efe103fad07d1108316b64c0313",
       "path": "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -474,6 +474,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "cbf9db16ef861f36cae4657dc9accfc77a5c0ffd42ceed9f159bef55bbfa8c13",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ConsentDirectoryR24.java",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "152e0e6a5edfcf07e4c4b5fd1874e762443c73d0b356762178808b82988a5d91",
       "before_role": "NUMERIC",
       "before_sha256": "260e19fdcc657747ec58e74894af222440bcd7b4c0050018ad9afc22e7748f8a",
@@ -528,11 +537,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "26d6dfaa26935220ffc2d6ebfd09900bd84289d6bed8b89533808cb9a327b4bb",
+      "after_sha256": "20a01fe024a5f18f5b08df9902c400ecaffae3fda389f580a80c627acb49d3aa",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W09 Separate unlocked research diagnostics from the SQLite critical section while retaining claims and original receipts",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -564,11 +573,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e5b65ce3524281e7757647fcae9001aa2ef3477d62111a3accdef3460dc264b",
+      "after_sha256": "a0bbc47e8ce757205f643180e50526288d4fb37e2bc466ed5505af670c9b4d60",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -582,12 +591,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "160d2203723ad2bb12c0165b98524bf400b2566861a0e86a978810fb6e4837d0",
+      "after_sha256": "7afd51524c798039763e5816c22b21d36aebcbced975ff738b39fc180ba87e0f",
       "before_role": "NUMERIC",
       "before_sha256": "6b23e180c28a5bcc2a55ce9a8ed5623ad2ce42a669d43da7b20ac79c3b6ba0d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1455,6 +1464,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "668ddbfdb75d7d45d3d3d275b17014faefc8ac81bd8f70f0f375f8182799021d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RealConsentR24.java",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "0f8965b71c1162578e64f9e307f940ec88d5f79f852f33b6aeb1185a2e95a058",
       "before_role": "",
       "before_sha256": "",
@@ -1923,12 +1941,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4305f546335dbc4fc4f139a2f85d29f0d2a52e987fe65995d2decdfee74859db",
+      "after_sha256": "2ca6e9ed55ed43c96dd53deb73cbc0440bb588984d18b843428c415fb7a858d8",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification. R344-043 diagnose the persisted revocation and inclusive validity window before reading target domain evidence, while retaining the final stored authorization gate.",
-      "reviewer": "STARCORE B09 REV4"
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2081,6 +2099,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetiredProgramsR24.java",
       "rationale": "REV24 W05 Verify independent checkpoint copies and restart scans, trace executable R908 outputs and prevent retired reseeding",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5c8c528a3e3eea4a54d8662be94519e4131a3149f697e6ba088b37dc630202bf",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/RevocationR24.java",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -2643,11 +2670,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "28810364cdc9f9c0dd92dbd69f0a2bbfdb754547d548c3a96cd152867a6a85bf",
+      "after_sha256": "f28723f156e1656d5af6ea4d8192a9a305d50cff3ebe6dfa4620be115d2ce420",
       "before_role": "NUMERIC",
       "before_sha256": "8e5c2d3284e96a166218c26fbd50710ccf0d09a545dbde41e414024eb3977fc8",
       "path": "app/src/main/java/com/ethk3/novaonepro/UnifiedResearchChoiceR932.java",
-      "rationale": "REV24 W09 Verify SU1 keyed predraw originals and immutable replay before R932 choice then compare frozen evidence in the owner",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -2778,11 +2805,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ff42b52c7c49695df7ed58ec8b8025358368f35a71a3c8a5f476dc4c329edc71",
+      "after_sha256": "6843e08fea5e37c8d29b3cb4d642b4231bfbbe9a903cabce14d5e0bd5d7a6bc2",
       "before_role": "NUMERIC",
       "before_sha256": "a18823975447bf4615c8e2b73330c7d7a912eac278be4ccb23494e0127d35951",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51Repository.java",
-      "rationale": "REV24 W09 Bind the original SU1 V51 authorization bytes only after canonical observation trade exact proof and probability agree",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -6468,11 +6495,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8968ca8720f28644b8f70f33f6164af132054154d53508eb02b77417c40b6434",
+      "after_sha256": "e51719e8a594a6c1278122305da1ea34b41cbf90425a9a9b0ad3a24ef7cde87a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Consume paid live outcomes before the first fenced choice and bind four explicit decision periods without shadow upgrades",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -7584,11 +7611,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa9df8b94012cdeecdec137d2104db1a338ca2df33bfa9c0e6f49ea64d2dc4ab",
+      "after_sha256": "f8d2a4d48f11e2b7d79d20431e6308ea9556ba26eb8e46e8017a87f534c0777a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RealAuthoritySU2.java",
-      "rationale": "REV24 W09 Commit and read back SU2 decision and forecast together, bind exact raw values across calibration and reject incomplete evidence on qualification and feedback",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
       "reviewer": "Codex REV24"
     },
     {
@@ -8799,12 +8826,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "9d056781c1fa82246dfe70e1b0c3ad38cebc752f72b555e9b23494822d5b934f",
+      "after_sha256": "48015de4d37c78a0f0b7987ada0fd284b6fabfeca4a61ae096ea484e6c6239c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategyResearchActivitySU1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9384,12 +9411,12 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d1784480d64118d85770aa51eb2505165a482808b712e2c8bfd17637749a85b6",
+      "after_sha256": "584b334697b3eaa487a9b4e82910929d8ca54452d1b79e6a65ada7c0e852781c",
       "before_role": "PRESENTATION",
       "before_sha256": "3707fe4690b79e94177fc127720ffe7be8302ecef6058e80d37e92fedd85c22e",
       "path": "app/src/main/res/values/strings.xml",
-      "rationale": "RT10: provide the actual package resources consumed by database custody and restoration diagnostics; preserve displayed wording.",
-      "reviewer": "R33.5 construction regression 2026-11-21"
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "BUILD_CONTRACT",
@@ -9536,7 +9563,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ab41c5bab462e4f74953a5d5ece1f06757dd67a09b2dbbbbc8335b0af2217f40",
+  "current_controlled_roles_sha256": "275c6a5fb0d2f554a9725e6ef5ec3ed20415b9222e267db80c6a9263c33d049a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14602,11 +14629,29 @@
       "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ConsentDirectoryR24.java",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RealConsentR24.java",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/RevocationR24.java",
+      "rationale": "REV24 W09 Require explicit scoped consent for four evidence owners from first selection through the final V51 writer and persist independent revocation",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "17c0b0e6c70b96172a9383ae1631396069b3a288eeca0295d643ff889cc89fbc",
+  "reviewed_input_provenance_sha256": "f34a3e69f487036c82d4f7f74233ef41bbf08d72fe0f970559c4304827ff9880",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
