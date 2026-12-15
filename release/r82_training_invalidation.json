@@ -6693,12 +6693,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2448643faa0b28467fc46e0c25f584537447c7b5db026cfa0914874c5af39d93",
+      "after_sha256": "2daae49e3240630ef4623663b965eb8330cd99d9e50b65be21782249ae3b7be9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/KeepArchiveRetirementR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 Read protected source and keep tables through one bounded fresh exact-name catalog. Preserve every existing ordered guard, migration step, critical fingerprint and readback",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -15683,7 +15683,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "87a92e030c36da43550d7f2b37fa38dab94484d82f1e735418bf1327a5609b10",
+  "reviewed_input_provenance_sha256": "b4380c7b26609c0300cfc0fec7104914441ed2b750ac138612603c00adb2d493",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

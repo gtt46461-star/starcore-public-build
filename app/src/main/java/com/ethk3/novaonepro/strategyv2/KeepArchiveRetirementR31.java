@@ -38,7 +38,40 @@ public final class KeepArchiveRetirementR31 {
     public static String guardDdl(String source){String archive="r30_keep_"+source,name=guardName(source);
         return "CREATE TRIGGER IF NOT EXISTS "+q(name)+" BEFORE DELETE ON "+q(archive)+" WHEN NOT (EXISTS(SELECT 1 FROM r31_keep_cutover WHERE source_table="+lit(source)+" AND mode IN ('GUARDED_PREPARED','"+MODE+"','REFERENCE_ONLY_GAP')) AND EXISTS(SELECT 1 FROM r31_keep_retire_permit p JOIN r31_keep_original o ON o.archive_table=p.archive_table AND o.row_id=p.row_id AND o.row_hash=p.row_hash WHERE p.archive_table="+lit(archive)+" AND p.row_id=OLD.__r30_id AND o.state='MIGRATED_ORIGINAL_RETAINED')) BEGIN SELECT RAISE(ABORT,'R31_KEEP_ARCHIVE_RETIRE_REQUIRES_VERIFIED_ORIGINAL_PERMIT'); END";
     }
-    public static String[] guardDefinitionsR31(SQLiteDatabase db){List<String> definitions=new ArrayList<>();for(String source:ResearchRetentionR30.PROTECTED_TABLES)if(eligible(source)&&ResearchRetentionStoreR30.exists(db,source)&&ResearchRetentionStoreR30.exists(db,"r30_keep_"+source))definitions.add(guardDdl(source));return definitions.toArray(new String[0]);}
+    /** Project from a fresh table census. Keep the declared order and exact
+     * spelling of both owners. Views, aliases and absent copies confer no guard. */
+    static String[] guardsForTablesR24(Set<String> tables) {
+        List<String> definitions = new ArrayList<>();
+        for (String source : ResearchRetentionR30.PROTECTED_TABLES) {
+            if (eligible(source) && tables.contains(source) && tables.contains("r30_keep_" + source))
+                definitions.add(guardDdl(source));
+        }
+        return definitions.toArray(new String[0]);
+    }
+
+    public static String[] guardDefinitionsR31(SQLiteDatabase db) {
+        Set<String> tables = new HashSet<>();
+        List<String> names = new ArrayList<>();
+        for (String source : ResearchRetentionR30.PROTECTED_TABLES) {
+            if (!eligible(source)) continue;
+            names.add(source);
+            names.add("r30_keep_" + source);
+        }
+        // Both members of a pair are read by the same SELECT. Only names from
+        // the closed protected registry can participate. Nothing is cached.
+        for (int start = 0; start < names.size(); start += 256) {
+            int end = Math.min(start + 256, names.size());
+            String[] page = names.subList(start, end).toArray(new String[0]);
+            StringBuilder marks = new StringBuilder("?");
+            for (int i = 1; i < page.length; ++i) marks.append(",?");
+            String sql = "SELECT name FROM sqlite_master WHERE type='table' AND name COLLATE BINARY IN ("
+                    + marks + ")";
+            try (Cursor rows = db.rawQuery(sql, page)) {
+                while (rows.moveToNext()) tables.add(rows.getString(0));
+            }
+        }
+        return guardsForTablesR24(tables);
+    }
     static boolean knownGuard(SQLiteDatabase db,String archive,String type,String name,String sql){
         String source=source(archive);if(!eligible(source)||!"trigger".equals(type)||!guardName(source).equals(name))return false;
         String expected=guardDdl(source),header="CREATE TRIGGER IF NOT EXISTS ";expected="CREATE TRIGGER "+expected.substring(header.length());String actual=sql==null?"":sql.trim();if(actual.startsWith(header))actual="CREATE TRIGGER "+actual.substring(header.length());return expected.equals(actual);
