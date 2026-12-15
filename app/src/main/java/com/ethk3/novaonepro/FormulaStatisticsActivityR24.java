@@ -156,7 +156,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         String basis=domain==Domain.REAL?"按正式出手逐笔核实，待结、异常和缺证记录不计入已结。":
                 domain==Domain.OBSERVE?"仅计算逐期冻结后按自身规则出手的影子记录，无正式收益。":
                 "每个公式只取本身数据集的开发评分。未使用确认集或未来成绩。";
+        if(page.historicalOnly)basis="历史合同记录 · 缺少当时权限或证书原件，暂不计入本版正式账";
         line(body,basis,13,MUTED);
+        if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
         if(page.items.isEmpty()){
             line(body,page.status,16,INK);navigation(curve);return;
         }

@@ -300,4 +300,37 @@ public final class RuntimeSchemaR26 {
             return row.moveToFirst()&&"CONFIRMED_CANONICAL_DRAW".equals(row.getString(0))&&(DrawHashR36.sha256V2(draw).equals(row.getString(1))||DrawHashR36.sha256(draw).equals(row.getString(1)));
         }
     }
+
+    /** Same original producer rows and pre-draw proof as the residual consumer,
+     * without the producer's queue writes or a re-evaluation of current eligibility. */
+    public static String residualReceiptR24(SQLiteDatabase db,String target,String draw,String canonical,int hit){
+        FrozenR335 source;
+        try(Cursor c=db.rawQuery(FROZEN_SELECT_R335+" AND o.target_issue=? LIMIT 2",new String[]{target})){
+            if(!c.moveToFirst())return "MISSING_OOS_FEEDBACK_SOURCE";
+            source=new FrozenR335(c);
+            if(c.moveToNext()||!source.canonical.equals(canonical)||!source.source.equals(draw)||source.hit!=hit)
+                return "FEEDBACK_SOURCE_CONFLICT";
+        }
+        String id=PolicyIdentityR26.sha256("R31_FEEDBACK|FROZEN_RESULT|"+target+'|'+draw+'|'+canonical);
+        java.util.Map<String,Object> form=new java.util.LinkedHashMap<>();
+        form.put("labelHash",source.label);form.put("probability",source.probability);form.put("hit",source.hit);
+        form.put("role","MAINLINE_FROZEN_OBSERVATION");form.put("evidenceUse","RESIDUAL_DIAGNOSTICS_NOT_QUALIFICATION");
+        String raw=JsonR27.write(form);
+        try(Cursor c=db.rawQuery("SELECT e.event_id,e.source_hash,e.canonical_hash,e.issue_ordinal,e.payload,e.payload_hash,"+
+                "r.artifact_hash,r.committed_at,r.scope,e.created_at FROM r31_feedback_event e LEFT JOIN r31_feedback_receipt r"+
+                " ON r.event_id=e.event_id AND r.source_hash=e.source_hash AND r.consumer_version=?"+
+                " WHERE e.kind='FROZEN_RESULT' AND e.issue=? AND e.canonical_hash=? LIMIT 2",
+                new String[]{FrozenFeedbackProofR335.RESIDUAL_CONSUMER,target,canonical})){
+            if(!c.moveToFirst())return "MISSING_FEEDBACK_EVENT";
+            if(!id.equals(c.getString(0))||!draw.equals(c.getString(1))||!canonical.equals(c.getString(2))||
+                    c.getLong(3)!=TargetIssueResolver.sequenceOrdinalSU1(target)||!raw.equals(c.getString(4))||
+                    !PolicyIdentityR26.sha256(raw).equals(c.getString(5)))return "FEEDBACK_EVENT_CONFLICT";
+            if(c.isNull(6))return "AWAITING_RESIDUAL_CONSUMER";
+            String artifact=c.getString(6);
+            if(!artifact.matches("[a-f0-9]{64}")||c.getLong(7)<c.getLong(9)||c.getLong(9)<source.settled||
+                    !"NUMERIC_RESEARCH_RESIDUAL_NOT_MODEL_TRAINING_OR_QUALIFICATION".equals(c.getString(8))||c.moveToNext())
+                return "FEEDBACK_RECEIPT_CONFLICT";
+            return artifact;
+        }
+    }
 }

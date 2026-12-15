@@ -5475,6 +5475,15 @@ public final class MainActivity extends Activity {
         setText(txtStatsLine2, UiFormatter.statsLine2(stats));
 
         StringBuilder line3 = new StringBuilder();
+        if(stats.exposureR24!=null){
+            line3.append(ExposureLedgerR24.window(stats.exposureR24));
+            if(!stats.ledgerRead){setText(txtStatsLine3,line3.toString());return;}
+            line3.append("\n冻结 ").append(stats.frozenAll).append(" · 纯影子 ").append(stats.shadowObservationCount)
+                    .append(" · 影子已结 ").append(stats.shadowSettledCount)
+                    .append(" · 命中率 ").append(ExposureLedgerR24.ratio(stats.shadowHitCount,stats.shadowSettledCount));
+            if(stats.betCount>0)line3.append("\n").append(UiFormatter.statsLine3(stats));
+            setText(txtStatsLine3,line3.toString());return;
+        }
         line3.append(UiFormatter.statsLine3(stats));
         line3.append("｜正式账=已结+待结，命中率仅计合法已结账。冻结总数=").append(stats.frozenAll);
         line3.append("｜HOLD/SHADOW/后台学习/教师矩阵/V20画像不计真实胜率/盈亏");
@@ -5581,6 +5590,7 @@ public final class MainActivity extends Activity {
         }
 
         StringBuilder sb = new StringBuilder();
+        sb.append(ExposureLedgerR24.key(stats)).append("|");
         sb.append(stats.ledgerRead).append("|").append(stats.openTrades).append("|");
         sb.append(stats.betCount).append("|").append(stats.hitCount).append("|");
         sb.append(stats.recentDraws).append("|").append(stats.recentReal).append("|");

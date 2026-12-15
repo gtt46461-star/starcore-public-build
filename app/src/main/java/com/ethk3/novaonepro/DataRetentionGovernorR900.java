@@ -112,6 +112,8 @@ public final class DataRetentionGovernorR900 {
             // Critical + bundle prerequisites can open before the R974 migration.
             // Retry, without advancing the CP12 cursor or starting a cold page.
             if(!AuditRetentionR24.installed(store.readable()))return "RETENTION_EXACT_SCHEMA_PENDING";
+            if(ResearchWorkBudgetR927.remainingMs()>=30&&ExposureSegmentsR24.advance(store))
+                return "RETENTION_DEPLOYMENT_PAGE_SEALED";
             String archiveExpiry=expireOneArchiveCP12(store,files);if(!archiveExpiry.equals("RETENTION_EXPIRY_NONE"))return archiveExpiry;
             String unmeasured=RetentionRevisionSchemaCP12.nextGrowthMeter(store.readable());
             if(unmeasured!=null){

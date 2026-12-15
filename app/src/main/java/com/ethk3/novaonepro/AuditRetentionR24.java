@@ -14,7 +14,7 @@ final class AuditRetentionR24 {
     static final String EXACT=ExactOriginR24.TABLE, CERT=CertificateOriginR24.TABLE, RESULT=ExposureResultR24.TABLE;
     static final Set<String> INPUTS=Set.of(V51Repository.SELECTED,V51Repository.AUTH,V51Repository.CHAMPION,
             DbHelper.TABLE_R35_SHADOW_OBSERVATION,UnifiedResearchChoiceR932.TABLE,R974,DbHelper.TABLE_TRADES,F05);
-    static final Set<String> REQUIRED=Set.of(EXACT,CERT,RESULT,ResearchPlatformStoreR929.TABLE_REVOCATION,
+    static final Set<String> REQUIRED=Set.of(EXACT,CERT,RESULT,ExposureSegmentsR24.TABLE,ResearchPlatformStoreR929.TABLE_REVOCATION,
             "research_certificate_r929","research_fixed_window_r932","v57_settlement_task_r36","v57_deferred_evidence_job",
             "r952_research_outbox","v57_research_input_pin_r967","v57_research_task_r967",RealConsentR24.TABLE);
     private static final String CHECK="SELECT count(*) FROM main.sqlite_master WHERE type='table' AND name IN ('"+
@@ -24,7 +24,12 @@ final class AuditRetentionR24 {
     }
 
     static boolean revised(String table){
-        return INPUTS.contains(table)||EXACT.equals(table)||CERT.equals(table)||RESULT.equals(table);
+        return ExposureSegmentsR24.TABLE.equals(table)||INPUTS.contains(table)||EXACT.equals(table)||CERT.equals(table)||RESULT.equals(table);
+    }
+    static String calendarPin(String issue){
+        return " AND (NOT EXISTS(SELECT 1 FROM app_state WHERE state_key='"+ExposureSegmentsR24.FIRST+
+                "' AND state_value<="+issue+") OR EXISTS(SELECT 1 FROM "+ExposureSegmentsR24.TABLE+
+                " g WHERE g.last_issue>="+issue+" AND g.first_issue<="+issue+"))";
     }
     static void extend(List<Rule> rules){
         String released=null;
@@ -37,7 +42,7 @@ final class AuditRetentionR24 {
             if(!r.table.equals(F05)&&!r.table.equals(R974)&&!r.table.equals(DbHelper.TABLE_TRADES)){
                 pin+=" AND NOT EXISTS(SELECT 1 FROM "+F05+" f WHERE f.target_issue="+ref+")";
             }
-            rules.set(i,new Rule(r.table,r.policy,r.issueColumn,r.timeColumn,"("+r.eligibleSql+")"+pin));
+            rules.set(i,new Rule(r.table,r.policy,r.issueColumn,r.timeColumn,"("+r.eligibleSql+")"+pin+calendarPin(ref)));
         }
         if(released==null)throw new IllegalStateException("R24_F05_PARENT_REQUIRED");
         // Inherit the complete F05 predicate (pending/active studies, task input,
@@ -55,7 +60,7 @@ final class AuditRetentionR24 {
                 " AND k.generation="+EXACT+".generation AND k.authorization_digest="+EXACT+".owner_hash"+
                 " AND k.committed_at="+EXACT+".committed_at AND k.candidate_id=e.candidate_id AND k.model_hash=e.model_hash"+
                 " AND k.certificate_hash=e.certificate_hash AND length(k.seal)=64 AND ("+released+"))";
-        rules.add(new Rule(EXACT,"ARCHIVE_RAW_TAIL","target_issue","committed_at",eligible));
+        rules.add(new Rule(EXACT,"ARCHIVE_RAW_TAIL","target_issue","committed_at",eligible+calendarPin(EXACT+".target_issue")));
         // Certificates without a wall-clock expiry must have an actual revocation.
         String expired="CASE WHEN "+CERT+".protocol='R958' THEN COALESCE((SELECT min(revoked_at) FROM "+
                 ResearchPlatformStoreR929.TABLE_REVOCATION+" r WHERE r.certificate_hash="+CERT+".certificate_hash AND r.revoked_at>0),"+
@@ -66,6 +71,7 @@ final class AuditRetentionR24 {
                 " AND NOT EXISTS(SELECT 1 FROM "+R974+" e WHERE e.certificate_hash="+CERT+".certificate_hash)"+
                 " AND NOT EXISTS(SELECT 1 FROM "+F05+" f WHERE f.certificate_hash="+CERT+".certificate_hash)"+
                 " AND NOT EXISTS(SELECT 1 FROM research_certificate_r929 a WHERE a.certificate_hash="+CERT+".certificate_hash AND a.state='ACTIVE')"));
+        rules.add(new Rule(ExposureSegmentsR24.TABLE,"PERMANENT_COMPACT","first_issue","","0"));
         rules.add(new Rule(RESULT,"PERMANENT_COMPACT","target_issue","settled_at","0"));
     }
 

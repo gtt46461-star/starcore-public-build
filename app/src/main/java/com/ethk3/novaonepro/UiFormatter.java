@@ -1416,6 +1416,7 @@ public final class UiFormatter {
     }
 
     public static String statsLine1(Models.RuntimeStats stats) {
+        if(stats!=null&&stats.exposureR24!=null&&!stats.ledgerRead)return ExposureLedgerR24.unavailable(stats);
         if (stats == null || !stats.ledgerRead) return "真实出手 暂无账本";
         return "真实出手 " + stats.committedTrades() + "  待结 " + stats.openTrades
                 + "  已结 " + stats.betCount + "  命中 " + stats.hitCount + "  未中 " + stats.missCount
@@ -1433,6 +1434,13 @@ public final class UiFormatter {
 
     public static String statsLine2(Models.RuntimeStats stats) {
         if (stats == null || !stats.ledgerRead) return "已结胜率 --  出手率 --  盈亏 --";
+        if(stats.exposureR24!=null){
+            var view=stats.exposureR24;
+            return "已结胜率 "+ExposureLedgerR24.ratio(stats.hitCount,stats.betCount)+"  已结盈亏 "+
+                    (stats.betCount==0?"暂无样本":money(stats.pnl))+"\n近 "+AppConfig.FREQ_WINDOW_SHORT+
+                    " 期有效开奖出手率 "+(view.account.quarantined>0?"待核":
+                        DeploymentR24.NONE.equals(view.state)?"暂无样本":ExposureLedgerR24.ratio(stats.recentReal,stats.recentDraws));
+        }
         return "已结胜率 " + (stats.betCount > 0 ? probability(stats.hitRate) : "暂无样本")
                 + "  近" + stats.recentDraws + "期有效开奖出手率 "
                 + (stats.recentDraws > 0 ? probability(stats.freq100)

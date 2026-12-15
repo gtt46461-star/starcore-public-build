@@ -21,11 +21,17 @@ public class TradeHistoryR24AndroidTest {
     static final String BASE="202612100302";
     static final long submitted=T+22,committed=T+25,grantAt=T+3,captured=T+15;
     static String h(String k){return HashingSU1.text("controlled: "+k);}
-    static FrozenTradeR24 fixture(SQLiteDatabase db)throws Exception{
+    static FrozenTradeR24 fixture(SQLiteDatabase db)throws Exception{return fixture(db,()->{});}
+    static FrozenTradeR24 fixture(SQLiteDatabase db,Runnable beforeConsent)throws Exception{
         ledger(db);
         var a=CohortFinalR24AndroidTest.directoryFixture(db,0,T);
-        ExactOriginR24.ensure(db);
+        ExactOriginR24.ensure(db);beforeConsent.run();
         grant(db,ConsentDirectoryR24.page(db,null,RealConsentR24.Route.SU2,"",T+2),grantAt);
+        return action(db,a,BASE,TARGET,T,351);
+    }
+    static FrozenTradeR24 action(SQLiteDatabase db,CertificateSU2.Authority a,String BASE,String TARGET,long T,long id)throws Exception{
+        long captured=T+15,committed=T+25;
+        String salt=id==351?"":TARGET;
         select(db,RealConsentR24.read(db),a.candidate(),a.certificate,captured,TARGET);
         String version;Map<String,Object> cert;
         try(Cursor c=db.rawQuery("SELECT "+CertificateOriginR24.COLUMNS+" FROM "+CertificateOriginR24.TABLE,null)){
@@ -48,60 +54,71 @@ public class TradeHistoryR24AndroidTest {
         m.put("format","R24_EXACT_V1");m.put("target",TARGET);m.put("base",BASE);m.put("bundle",BUNDLE);
         m.put("history",h("history"));m.put("candidate",a.candidate());m.put("certificate",a.certificate);
         m.put("structure",a.program);m.put("model",a.program);m.put("artifact",h("artifact"));
-        m.put("action",h("action"));m.put("proof","");m.put("position",1);m.put("n1",1);m.put("n2",2);m.put("n3",3);
+        m.put("action",h("action"+salt));m.put("proof","");m.put("position",1);m.put("n1",1);m.put("n2",2);m.put("n3",3);
         m.put("captured",captured);m.put("deadline",T+50000);m.put("mono",50000L);
         m.put("raw",Double.toHexString(.4));m.put("probability",act.get("probability"));
         m.put("evidence",OriginBodyR24.map(cert.get("record")).get("evidence_digest"));
         m.put("selector",MainlineAdapterSU2.CONTRACT);m.put("calibration",act.get("calibration"));
         m.put("scope",CertifiedPredictionR974.exactScopePolicyHash(a.candidate(),a.program,a.program,MainlineAdapterSU2.CONTRACT));
-        m.put("recipe",JsonR27.write(recipe));m.put("decision",h("decision"));m.put("contract",h("contract"));
+        m.put("recipe",JsonR27.write(recipe));m.put("decision",h("decision"+salt));m.put("contract",h("contract"));
         m.put("compiled",h("compiled"));m.put("build",h("isolated previous build"));m.put("registry",h("isolated previous registry"));
         m.put("authorization","V51AUTH|"+m.get("decision")+"|"+m.get("contract")+"|"+m.get("compiled")+
                 "|BET|NONE|"+(T+20)+"|"+V51ChecksumEngine.sha256(m.get("build")+"|"+m.get("registry")+"|"+(T+20)));
-        m.put("proof",new FrozenTradeR24(m,cert,351,h("canonical"),committed).expectedProof());
-        FrozenTradeR24 t=new FrozenTradeR24(m,cert,351,h("canonical"),committed);
+        m.put("proof",new FrozenTradeR24(m,cert,id,h("canonical"+salt),committed).expectedProof());
+        FrozenTradeR24 t=new FrozenTradeR24(m,cert,id,h("canonical"+salt),committed);
         t.checkScope();LeagueOriginR24.verify(t);
         bind(db,t);
         return t;
     }
 
     static void bind(SQLiteDatabase db,FrozenTradeR24 t){
-        OwnerLedgerR24AndroidTest.fixture(db);
-        for(String col:new String[]{"k3_mask","base_issue","candidate_hash","authorized_at","calibrated_p","lane_candidate","v46_lane",
-                "pre_draw_reason_fingerprint","v46_final_contract_hash","contract_decision_id","contract_valid","authorization_valid",
-                "authorized_mode","contract_status","created_at","snapshot_max_issue","trained_until_issue","raw_p","settled",
-                "actual_number","hit","result","pnl","settled_at","settle_time"})
-            db.execSQL("ALTER TABLE "+TR+" ADD COLUMN "+col);
+        String BASE=t.base,TARGET=t.target;
+        long submitted=t.committed-3;
+        if(t.trade==351){
+            OwnerLedgerR24AndroidTest.fixture(db);
+            for(String col:new String[]{"k3_mask","base_issue","candidate_hash","authorized_at","calibrated_p","lane_candidate","v46_lane",
+                    "pre_draw_reason_fingerprint","v46_final_contract_hash","contract_decision_id","contract_valid","authorization_valid",
+                    "authorized_mode","contract_status","created_at","snapshot_max_issue","trained_until_issue","raw_p","settled",
+                    "actual_number","hit","result","pnl","settled_at","settle_time"})
+                db.execSQL("ALTER TABLE "+TR+" ADD COLUMN "+col);
+        }else{
+            for(String table:new String[]{TR,E,F,A,S,O,H}){
+                db.execSQL("INSERT INTO "+table+" SELECT * FROM "+table+" ORDER BY rowid LIMIT 1");
+                if(table.equals(TR)||table.equals(E)||table.equals(F))
+                    db.execSQL("UPDATE "+table+" SET "+(table.equals(TR)?"_id":"trade_id")+
+                            "=? WHERE rowid=(SELECT max(rowid) FROM "+table+")",new Object[]{t.trade});
+            }
+        }
         var m=t.fields;
         db.execSQL("UPDATE "+TR+" SET target_issue=?,position=?,n1=?,n2=?,n3=?,final_p=?,authorization_probability=?,"+
                 "authorization_id=?,k3_mask=?,base_issue=?,candidate_hash=?,authorized_at=?,calibrated_p=?,lane_candidate='CONTROLLED_PROBE',"+
                 "v46_lane='CONTROLLED_PROBE',pre_draw_reason_fingerprint=?,v46_final_contract_hash=?,contract_decision_id=?,contract_valid=1,"+
                 "authorization_valid=1,authorized_mode='BET',contract_status=?,created_at=?,snapshot_max_issue=?,trained_until_issue=?,"+
-                "raw_p=.4,settled=0,actual_number=0,hit=0,pnl=0,result='WAIT'",new Object[]{TARGET,t.position,t.n1,t.n2,t.n3,
+                "raw_p=.4,settled=0,actual_number=0,hit=0,pnl=0,result='WAIT' WHERE rowid=(SELECT max(rowid) FROM "+TR+")",new Object[]{TARGET,t.position,t.n1,t.n2,t.n3,
                 t.probability,t.probability,t.authorization,t.mask,t.base,m.get("compiled"),t.authorized,t.probability,m.get("contract"),
                 m.get("contract"),m.get("decision"),ControlledRealContractAuditR922.FORMAL_EXACT_STATUS,submitted,t.base,t.base});
         db.execSQL("UPDATE "+E+" SET target_issue=?,candidate_id=?,model_hash=?,certificate_hash=?,proof_hash=?,recipe_hash=?,"+
-                "action_hash=?,authorization_hash=?,committed_at=?",new Object[]{TARGET,t.candidate,t.model,t.certificate,t.proof,
+                "action_hash=?,authorization_hash=?,committed_at=? WHERE rowid=(SELECT max(rowid) FROM "+E+")",new Object[]{TARGET,t.candidate,t.model,t.certificate,t.proof,
                 V51ChecksumEngine.sha256(t.recipe),t.action,t.authorization,t.committed});
         db.execSQL("UPDATE "+F+" SET target_issue=?,candidate_id=?,model_hash=?,certificate_hash=?,calibration_hash=?,selection_hash=?,"+
-                "scope_policy_hash=?,selected_hit_p=?,proof_hash=?,action_hash=?,authorization_hash=?,captured_at=?,committed_at=?",
+                "scope_policy_hash=?,selected_hit_p=?,proof_hash=?,action_hash=?,authorization_hash=?,captured_at=?,committed_at=? WHERE rowid=(SELECT max(rowid) FROM "+F+")",
                 new Object[]{TARGET,t.candidate,t.model,t.certificate,t.calibration,t.selector,t.scope,t.probability,t.proof,t.action,
                         t.authorization,t.captured,submitted});
-        db.execSQL("UPDATE "+A+" SET target_issue=?,decision_id=?,contract_hash=?,authorization_hash=?,artifact_bundle_hash=?,created_at=?",
+        db.execSQL("UPDATE "+A+" SET target_issue=?,decision_id=?,contract_hash=?,authorization_hash=?,artifact_bundle_hash=?,created_at=? WHERE rowid=(SELECT max(rowid) FROM "+A+")",
                 new Object[]{TARGET,m.get("decision"),m.get("contract"),t.authorization,m.get("artifact"),submitted});
-        db.execSQL("UPDATE "+S+" SET target_issue=?,decision_id=?,position=?,n1=?,n2=?,n3=?,selected_hit_p=?,contract_hash=?,authorization_hash=?",
+        db.execSQL("UPDATE "+S+" SET target_issue=?,decision_id=?,position=?,n1=?,n2=?,n3=?,selected_hit_p=?,contract_hash=?,authorization_hash=? WHERE rowid=(SELECT max(rowid) FROM "+S+")",
                 new Object[]{TARGET,m.get("decision"),t.position,t.n1,t.n2,t.n3,t.probability,m.get("contract"),t.authorization});
         db.execSQL("UPDATE "+O+" SET target_issue=?,base_issue=?,authorization_hash=?,contract_hash=?,commit_at=?,position=?,n1=?,n2=?,n3=?,"+
-                "selected_hit_p=?,record_hash=?,history_hash=?",new Object[]{TARGET,BASE,t.authorization,m.get("contract"),submitted,
+                "selected_hit_p=?,record_hash=?,history_hash=? WHERE rowid=(SELECT max(rowid) FROM "+O+")",new Object[]{TARGET,BASE,t.authorization,m.get("contract"),submitted,
                 t.position,t.n1,t.n2,t.n3,t.probability,t.record,t.history});
-        db.execSQL("UPDATE "+H+" SET target_issue=?,action_hash=?",new Object[]{TARGET,t.action});
+        db.execSQL("UPDATE "+H+" SET target_issue=?,action_hash=? WHERE rowid=(SELECT max(rowid) FROM "+H+")",new Object[]{TARGET,t.action});
         var body=new OriginBodyR24(m);
         String raw=HashingSU1.text(t.authorization);
         String seal=ExactOriginR24.seal(TARGET,t.trade,t.version,t.grant,t.generation,t.proof,t.record,raw,t.committed,body.digest);
         db.execSQL(ExactOriginR24.INSERT,new Object[]{TARGET,t.trade,t.version,t.grant,t.generation,t.proof,t.record,raw,
                 t.committed,body.digest,OriginBodyR24.CODEC,body.length,body.bytes,seal,TARGET,t.grant,t.generation,RealConsentR24.ALLOW,
                 t.trade,t.proof,t.committed,t.version,t.candidate,t.certificate,t.model,t.committed,t.committed});
-        assertEquals(1,ExactOriginR24AndroidTest.count(db));
+        assertEquals(t.trade-350,ExactOriginR24AndroidTest.count(db));
     }
     @Test public void archivedOwnerAfterReopenIsIndependentOfLaterRevocationAndExpiry()throws Exception{
         File file=File.createTempFile("dc03-registered-",".db");

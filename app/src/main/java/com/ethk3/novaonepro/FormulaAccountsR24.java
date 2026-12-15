@@ -51,7 +51,11 @@ public final class FormulaAccountsR24 {
     }
     private final SQLiteDatabase db;
     private final CancellationSignal cancel;
-    FormulaAccountsR24(SQLiteDatabase db,CancellationSignal cancel){this.db=db;this.cancel=cancel;}
+    private final long capturedAt;
+    FormulaAccountsR24(SQLiteDatabase db,CancellationSignal cancel){this(db,cancel,System.currentTimeMillis());}
+    FormulaAccountsR24(SQLiteDatabase db,CancellationSignal cancel,long capturedAt){
+        this.db=db;this.cancel=cancel;this.capturedAt=capturedAt;
+    }
 
     static final class Item {
         final String id,policy,status;
@@ -83,6 +87,8 @@ public final class FormulaAccountsR24 {
     static final class Page {
         final List<Item> items=new ArrayList<>();
         long ceiling;
+        ExposureReportR24 exposure;
+        boolean historicalOnly;
         String next="",status="";
     }
     private Cursor read(String sql,String...params){
@@ -112,6 +118,10 @@ public final class FormulaAccountsR24 {
             page.status="等待来源表 "+name;return page;
         }
         long version=scalar("PRAGMA data_version");
+        if(domain==Domain.REAL){
+            page.historicalOnly=!table(ExactOriginR24.TABLE)&&!table(CertificateOriginR24.TABLE);
+            if(!page.historicalOnly)page.exposure=ExposureReportR24.view(db,capturedAt,cancel);
+        }
         page.ceiling=ceiling<0?scalar("SELECT coalesce(max(rowid),0) FROM "+owner):ceiling;
         String key=domain==Domain.REAL?"candidate_id":"policy_hash";
         String query="SELECT DISTINCT "+key+" FROM "+owner+" WHERE rowid<=? AND "+key
@@ -127,7 +137,7 @@ public final class FormulaAccountsR24 {
         }
         for(String id:ids){
             Item x=domain==Domain.SELECT?historical(id):domain==Domain.OBSERVE?observer(id,olderThan):
-                    formal(id,page.ceiling,olderThan);
+                    formal(id,page.ceiling,olderThan,page.exposure);
             page.items.add(x);
         }
         if(scalar("PRAGMA data_version")!=version)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
@@ -192,7 +202,7 @@ public final class FormulaAccountsR24 {
     private static String detail(int pos,int a,int b,int c,Models.Draw d,int hit){
         return "位 "+pos+" · "+a+" / "+b+" / "+c+" · 开 "+d.getNumberAtPosition(pos)+" · "+(hit==1?"中":"未中");
     }
-    private Item formal(String id,long ceiling,String earlier){
+    private Item formal(String id,long ceiling,String earlier,ExposureReportR24 exposure){
         String policy=id,json=null;
         if(MainlineFreezeProofR31.candidate(id)&&table("r27_live_shadow")){
             String runtime=id.substring(MainlineFreezeProofR31.PREFIX.length());
@@ -217,7 +227,8 @@ public final class FormulaAccountsR24 {
         Map<String,Map<String,Object>> sources=ResearchMainlineContributionAuditR922.exactAtTargetsR24(db,targets);
         for(Receipt row:rows){
             cancel.throwIfCanceled();
-            row.apply(item,sources.get(row.issue));
+            if(exposure!=null&&!exposure.bound(row.issue,row.proof))item.window.reject(row.issue);
+            else row.apply(item,sources.get(row.issue));
         }
         if(more)item.earlier=item.window.first;
         return item;
@@ -241,7 +252,10 @@ public final class FormulaAccountsR24 {
                     &&item.id.equals(s.get("policy"))&&Long.valueOf(trade).equals(s.get("tradeId"))
                     &&sha(proof)&&proof.equals(s.get("predictionProof"))&&sha(certificate)&&certificate.equals(s.get("certificateHash"))
                     &&sha(action)&&action.equals(s.get("actionHash"))&&sha(model)&&model.equals(s.get("modelHash"))
-                    &&sha(authorization)&&authorization.equals(s.get("authorizationHash"))
+                    // Some historical rows store a digest. Current F05 and R974 store the full envelope.
+                    // This structural comparison is not the independent owner verification.
+                    &&(V51AuthorizationCore.isBetEnvelope(authorization)||sha(authorization))
+                    &&authorization.equals(s.get("authorizationHash"))
                     &&AppConfig.isValidPosition(pos)&&Integer.valueOf(pos).equals(s.get("position"))
                     &&Arrays.asList(a,b,c).equals(s.get("numbers"))&&DecisionGateEngine.b12K3(a,b,c)
                     &&mask==AppConfig.buildK3Mask(a,b,c);

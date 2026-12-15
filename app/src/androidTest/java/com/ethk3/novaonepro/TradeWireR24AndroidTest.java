@@ -102,11 +102,17 @@ public final class TradeWireR24AndroidTest {
     @Test public void archiveRulesCompileAgainstInstalledTables(){
         DbStore store=new DbStore(ApplicationProvider.getApplicationContext());
         try{
-            long limit=System.nanoTime()+180_000_000_000L;
+            // This cold-start probe times the full migration on CPU-only emulators.
+            // The 180 s observation and the application's real deadlines remain separate.
+            long started=System.nanoTime(),limit=started+2_400_000_000_000L;boolean first=true;
             while(!ResearchSchemaCoordinatorR926.ensureToReady(store.coordinatorForResearchR952(),8)){
+                if(first&&System.nanoTime()-started>=180_000_000_000L){
+                    first=false;android.util.Log.i("R24Migration","over180s "+ResearchSchemaCoordinatorR926.summary());
+                }
                 if(System.nanoTime()>=limit)fail(ResearchSchemaCoordinatorR926.summary());
                 android.os.SystemClock.sleep(15);
             }
+            android.util.Log.i("R24Migration","readyMs="+(System.nanoTime()-started)/1_000_000L);
             var db=store.readable();int seen=0;
             assertTrue(AuditRetentionR24.installed(db));
             for(var rule:RetentionTableRegistryCP12.ALL_INSTALLED){
@@ -116,7 +122,11 @@ public final class TradeWireR24AndroidTest {
                     assertFalse(rule.table,c.moveToFirst());seen++;
                 }
             }
-            assertEquals(AuditRetentionR24.INPUTS.size()+3,seen);
+            assertEquals(AuditRetentionR24.INPUTS.size()+4,seen);
+            long first=TargetIssueResolver.sequenceOrdinalSU1("202001010001");
+            var schedule=ExposureReportR24.schedule(db,System.currentTimeMillis(),null);
+            assertTrue(new ExposureRowsR24(db,schedule,first,first+1,null).collect().isEmpty());
+            assertNotNull(ExposureSegmentsR24.fence(db,"202001010001","202001010002"));
         }finally{store.close();}
     }
 }

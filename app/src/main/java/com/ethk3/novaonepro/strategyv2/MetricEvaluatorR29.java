@@ -133,6 +133,28 @@ public final class MetricEvaluatorR29 {
     static void formalFrequencyR24(Map<String,Object> formal,Map<String,Object> r){
         r.put("role","FORMAL_DEPLOYMENT_ONLY");
         r.put("qualityDecision","INSUFFICIENT");
+        if(com.ethk3.novaonepro.ExposureReportR24.VERSION.equals(formal.get("version"))){
+            r.put("evidenceSha256",formal.get("evidenceSha256"));
+            r.put("originalsSha256",formal.get("originalsSha256"));
+            r.put("snapshotVersion",formal.get("version"));
+            if(!com.ethk3.novaonepro.ExposureReportR24.consistent(formal)){
+                String state=String.valueOf(formal.get("state"));
+                r.put("status","NOT_DEPLOYED".equals(state)?state:"DATA_CONFLICT".equals(state)||
+                        "MEASURED".equals(state)?"DATA_CONFLICT":"INSUFFICIENT");
+                r.put("missingReason","正式部署期历未通过核验 "+state+" "+formal.get("missingReason"));
+                return;
+            }
+            long n=((Number)formal.get("periods")).longValue();
+            boolean natural=Boolean.TRUE.equals(formal.get("naturalVerified"));
+            boolean floor=Boolean.TRUE.equals(formal.get("observationFloorMet"));
+            if(natural)r.put("role","NATURAL_FUTURE");
+            observed(r,formal.get("coverage"),formal.get("uniqueFrozen"),n,n,String.valueOf(formal.get("population")),
+                    !natural||n<250?"DESCRIPTIVE_ONLY":floor?"OBSERVED":"FAIL",
+                    "分母为正式部署段全部到期目标，停用区间另列。待结不计入命中率，最低观察线 15%，目标 30%。");
+            r.put("qualityDecision",natural?formal.get("qualityDecision"):"INSUFFICIENT");
+            r.put("targetMet",formal.get("targetMet"));
+            return;
+        }
         if(!com.ethk3.novaonepro.FormalCalendarR24.consistent(formal)){
             boolean none="NOT_DEPLOYED".equals(formal.get("state"));
             r.put("status",none?"NOT_DEPLOYED":"MEASURED".equals(formal.get("state"))?"DATA_CONFLICT":"INSUFFICIENT");

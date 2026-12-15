@@ -177,11 +177,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "51b12440349326eea8322d93854c38ed474fa96d80019f3c71e8d04a8081f22a",
+      "after_sha256": "6983aa992bc19acf7da9fa238c0e9922b8400715432212383189499f3a283acb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/AuditRetentionR24.java",
-      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -537,11 +537,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "070fb30b104dddc5309548fcb7a1bbe09892813cdc2e79d71a681f27c32683af",
+      "after_sha256": "d49c8c7e7068feacd9bfa3015ec5b67038afe7e4b403324aadb1635f0f92dc23",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -600,11 +600,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "70823969db26394760d788913cd74c31f518fb5387f10c65a87caee15d6be9b8",
+      "after_sha256": "77a0a1eea27cdee7d60475519256999f00bfdde89f71eacc5f26066909466bee",
       "before_role": "NUMERIC",
       "before_sha256": "cc3fa2bd36023110012d9cb425c692d0a7b6bd12ea8561afcc388e5c1f301ef3",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -678,6 +678,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredWaitR34.java",
       "rationale": "Field 201 reported 2,289.6 MiB hashed, a stale input-pin error, two missing request bodies and repeated rolled-back R36 writer admissions. Reuse the pinned-copy capacity grant with per-step free-space checks and final block reconciliation, bind archive members to planned hashes, retain exact FIFO failure ownership and recognize the current explicit writer queue wait. Preserve verification, cancellation and independent failure receipts.",
       "reviewer": "STARCORE R34.3-173 construction correction R343-044"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d8753061659b8504af23d05f96f0e5bd5f4a144b43a72c77d3345d606f5ad382",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DeploymentR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -789,11 +798,65 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "fddbd076096489abc1b42fbbe977ae952aef7693600181b6a670af8ed2250c1c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureFeedbackR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2f528d999aed819767a0cdb7e4c91ce7ef7e76b41debc0029889595db65b5da6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureLedgerR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "c9648f5e95024bc9c76f50061b03f0fd086cf2717e14e2fdb082a8a5fc7fa8fa",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureReportR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "94e0dc467cd4dbbe95c9f50c007b03a62fc881d09d781cc9afe9051748e486dc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExposureResultR24.java",
       "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a066cebfdbbe22c52fb2c434bfd5c11d95e6380aa57358acaa0be9755fb26c54",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureRowsR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "991e86a0287cd04d149711ad46dbb3189fb116fdf4c7d2c09e03a3bf8fd669c4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureSegmentsR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "940b3e005d136c16b45264b92a43817787986a0ed7fd905e9af045987b4a7bc8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureTotalsR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -870,11 +933,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e3b13e27dafc91fa6ec9a7493997c2eb56987ba7cc38c6556f8186494c4e18a",
+      "after_sha256": "72089ad739c65a842d2fc0ff24d5df66103391c3aab4bb8d12eee1500988f237",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W08 Seal ranked results after original live settlement and reopen distinct action accounts against the same snapshot",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -888,11 +951,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "99f3ee7acb095e102f630743cd530ac1d09a7e92c00d5f719766522001f9304c",
+      "after_sha256": "9ee9175889e0cc8b60391c6b911d8075078f7db4c172b08a5dd4f1084eebaaab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -1257,11 +1320,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "789f4c6dacd40c2ff508f9a6b7e982359a60d113bdbad126650a7eb9023bb00d",
+      "after_sha256": "1ab260c305111d97ee1909ef9a0225ce5a314d7b3305e4de53ef805bb432759a",
       "before_role": "PRESENTATION",
       "before_sha256": "f2adb8ba66500c3f014210bc8eaa1341f66104ebaf8af1e0d4635f97ba3f9941",
       "path": "app/src/main/java/com/ethk3/novaonepro/MainActivity.java",
-      "rationale": "REV24 W06 Reuse content-verified pre-normalization atoms, authenticated SCDEV rows and typed graphs with strict memory reclamation and ordered replay identities",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -1320,11 +1383,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d9e025422fff75a78849c959e1656d8a9bcd5189791d7fe83180d4cc72ded000",
+      "after_sha256": "f4da946e9dad7f80c51502b3c8ec17ae760acb279ee2be53fc6df4bc336030e1",
       "before_role": "NUMERIC",
       "before_sha256": "623e77e276f89b4faa552977e24171dac812c24caf2808c65913292d931eda22",
       "path": "app/src/main/java/com/ethk3/novaonepro/Models.java",
-      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -1362,6 +1425,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/MultipleComparisonRegistryR930.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d098239bee000bc74178fd115d9c9f9febe84504ad4055d30f7e8f533984d36b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/NaturalDeploymentR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1545,11 +1617,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e1ad593f3cb42373e996a85684de42b24703d9eced7221f244c1f4432404202",
+      "after_sha256": "25bdca1ed4fbb681fb9b1d62cfe1e1bdb0c61be3e242504a9eb23e93fb389dc4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/RealConsentR24.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -1761,11 +1833,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f4c6c52e897ad6933e7bcf54129284590774a1f733365024e13931ce7c539a93",
+      "after_sha256": "221c37962f6c28f955b3cb7998f29bb720b820a67675a0591dc8cf4f7ea8952b",
       "before_role": "NUMERIC",
       "before_sha256": "da949f97eff255e2df26c77aac47ec924063b870c63deacf32862561d06c8372",
       "path": "app/src/main/java/com/ethk3/novaonepro/ReportReadContextCP4.java",
-      "rationale": "REV24 W03 Fence a single original claim retry by durable generation and two clocks, align display and report settlement denominators",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -2022,11 +2094,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "168e78b13606af1b2a431308f20ad15135073b133a6d624d2c7496760ec8ae88",
+      "after_sha256": "c28346991c66063979a0b0ee0b60974340d94ce189efe8e7f188fef005939384",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -2778,11 +2850,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4ec1ac4dbb36367effcfa49d69f5c71dd46ffd7fc1d9f982b2adcdd7d5865674",
+      "after_sha256": "59ca2b0a54a2d27e4b3c06b81f8d117839a37e4e3fb698a76107c3bd696ba68b",
       "before_role": "NUMERIC",
       "before_sha256": "8fc863712efb7846b9fc5d3e4b8ef0dfecdcd898e15ebdfa7a66fe9d56f280b5",
       "path": "app/src/main/java/com/ethk3/novaonepro/UiFormatter.java",
-      "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -5919,11 +5991,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cab1c332246f664225c256b3892d124dc13fa3525521b4ea7e4d9b71d7ac5b94",
+      "after_sha256": "d34950c1983e0b184e93a476a63484cc078f4b6ba6200d6778c72656921ce0db",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GateV2R29.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -6549,11 +6621,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "048a42f38f2a9ddb0f12cd6becc3495d5cf776b8d9b46e1859b55ae9b7893722",
+      "after_sha256": "c1df798ba1ad4b8e89aaae9e605f8377592fd9f99ab97918a3e903abff920bbe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -6891,11 +6963,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c06c0c0b80256c57c1382c465aa593c94a5bc04ea93edc9bb2a9624d2a6688a",
+      "after_sha256": "d8be34d5c61daf94bf400a7be650836ac716e6e2d297df265882f28778142933",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MetricEvaluatorR29.java",
-      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -8133,11 +8205,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "58ba7f05785c7fd5b4788e9d3bd9d83b870ace625ed9c30430f394f5cf5c5163",
+      "after_sha256": "2d7dc37988168fa8d9cc141e2e4d7c988bbaba757592cb08089322ffe1e2f7b3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportSnapshotR30.java",
-      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -8619,11 +8691,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e8174548bda124e3c7179c377acb7f353b9fe98fc95d85b875c7b100f9ae48d",
+      "after_sha256": "5dd47bc2ea3638818c78116b202df3a059a75b31087bf84e3121cfcae62b2ed2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeSchemaR26.java",
-      "rationale": "REV24 W09 Keep immutably versioned certificate originals at all four actual issuers and test rotation under rollback and reopen",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
       "reviewer": "Codex REV24"
     },
     {
@@ -9752,7 +9824,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "68d4072c649bbca6c4cbab7fda8f0af1a713c5ab22cf263e34a61e53bbfe233b",
+  "current_controlled_roles_sha256": "48d9f2176e082be24c3dd759374b7bb503757efe1d3adc7dac93843c6ec61a34",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14950,11 +15022,59 @@
       "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DeploymentR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureFeedbackR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureLedgerR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureReportR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureRowsR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureSegmentsR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureTotalsR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/NaturalDeploymentR24.java",
+      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "213ab73bb665de54c542bfe961e92dbdf314d4fe3e2ff4c0fe1db8eec77e7eaf",
+  "reviewed_input_provenance_sha256": "db119fd1eb563ac1edf4ac1b371f3196c0214d02fa6ae7b33366a0d0d614339e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

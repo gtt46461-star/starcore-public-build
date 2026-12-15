@@ -17,7 +17,7 @@ import java.util.Map;
  * in the ECE; nothing requires predictions to span several bins; a new prediction outside the supported range is
  * OUT_OF_SUPPORT. Validation uses the probability frozen before the draw (nothing is fitted on these outcomes).
  * Frequency (§4): FUTURE_ACT_RATE = FUTURE ACT decisions / every calendar opportunity since registration (missed and
- * not-frozen periods stay in the denominator); Q02 is NOT_DEPLOYED until the policy is deployed, never a prerequisite.
+ * not-frozen periods stay in the denominator). Only the independent calendar reader measures Q02.
  * Hit rate uses settled ACT only; pending ACT is listed separately. */
 public final class GateV2R29 {
     private GateV2R29() {}
@@ -86,7 +86,7 @@ public final class GateV2R29 {
         Calibration calibrationResult(){return fold==null?calibration(p,y,p.length):fold.calibration();}
         public double[] p = new double[0]; public int[] y = new int[0]; public long[] actOrdinal = new long[0];
         public String inputHash,registrationOrigin;public long qualificationPrefix=-1,rawSettledActs,rawHits,missingFrozen,lateFrozen;
-        public double pairedLcbVsI00 = Double.NaN, pairedLcbVsNull = Double.NaN; public boolean deployed;
+        public double pairedLcbVsI00 = Double.NaN, pairedLcbVsNull = Double.NaN;
     }
     public static final class Verdict { public boolean wouldIssue; public final List<String> failing = new ArrayList<>(); public final Map<String, Object> sections = new LinkedHashMap<>(); }
 
@@ -141,7 +141,7 @@ public final class GateV2R29 {
         fr.put("futureActDecisions", e.actDecisions); fr.put("scheduledOpportunities", e.opportunities); fr.put("frozenOpportunities", e.frozen);
         fr.put("missingFrozenOpportunities",e.missingFrozen);fr.put("lateFrozenOpportunities",e.lateFrozen);
         fr.put("FUTURE_ACT_RATE", fin(futureRate)); fr.put("target", TARGET_ACT_RATE); fr.put("targetMet", Double.isFinite(futureRate) && futureRate >= TARGET_ACT_RATE);
-        fr.put("Q02", e.deployed ? "MEASURED_FROM_REAL" : "NOT_DEPLOYED"); fr.put("quota", "never forced");
+        fr.put("population","FUTURE_ACT_OPPORTUNITIES_ONLY"); fr.put("quota", "never forced");
         v.sections.put("frequency", fr);
         // risk: longest losing streak and its tail probability under the observed hit rate (registered report, no hard cap)
         int streak = 0, max = 0; for (int y : e.y) { if (y == 0) { streak++; max = Math.max(max, streak); } else streak = 0; }
@@ -219,7 +219,7 @@ public final class GateV2R29 {
         e.inputHash=StatsR27.sha256(input.toString());return e;
     }
 
-    public static String inputHash(Evidence e){StringBuilder b=new StringBuilder(POLICY).append('|').append(e.policyHash).append('|').append(e.sequentialState).append('|').append(e.registeredOrdinal).append('|').append(e.latestOrdinal).append('|').append(e.qualificationPrefix).append('|').append(e.opportunities).append('|').append(e.frozen).append('|').append(e.actDecisions).append('|').append(e.settledActs).append('|').append(e.pendingActs).append('|').append(e.hits).append('|').append(e.deployed).append('|').append(Double.toHexString(e.pairedLcbVsI00)).append('|').append(Double.toHexString(e.pairedLcbVsNull)).append('|').append(e.inputHash).append('|').append(e.rawSettledActs).append('|').append(e.rawHits).append("|P_LENGTH=").append(e.p.length);for(double p:e.p)b.append('|').append(Double.toHexString(p));b.append("|Y_LENGTH=").append(e.y.length);for(int y:e.y)b.append('|').append(y);b.append("|ORDINAL_LENGTH=").append(e.actOrdinal.length);for(long ordinal:e.actOrdinal)b.append('|').append(ordinal);if(e.fold!=null)b.append("|FOLD=").append(JsonR27.write(e.fold.snapshot()));
+    public static String inputHash(Evidence e){StringBuilder b=new StringBuilder(POLICY).append('|').append(e.policyHash).append('|').append(e.sequentialState).append('|').append(e.registeredOrdinal).append('|').append(e.latestOrdinal).append('|').append(e.qualificationPrefix).append('|').append(e.opportunities).append('|').append(e.frozen).append('|').append(e.actDecisions).append('|').append(e.settledActs).append('|').append(e.pendingActs).append('|').append(e.hits).append('|').append(false) /* reserved legacy input, never inferred from a chart */.append('|').append(Double.toHexString(e.pairedLcbVsI00)).append('|').append(Double.toHexString(e.pairedLcbVsNull)).append('|').append(e.inputHash).append('|').append(e.rawSettledActs).append('|').append(e.rawHits).append("|P_LENGTH=").append(e.p.length);for(double p:e.p)b.append('|').append(Double.toHexString(p));b.append("|Y_LENGTH=").append(e.y.length);for(int y:e.y)b.append('|').append(y);b.append("|ORDINAL_LENGTH=").append(e.actOrdinal.length);for(long ordinal:e.actOrdinal)b.append('|').append(ordinal);if(e.fold!=null)b.append("|FOLD=").append(JsonR27.write(e.fold.snapshot()));
         if(e.pendingProof!=null)b.append("|PENDING=").append(e.pendingProof);
         return StatsR27.sha256(b.toString());}
 

@@ -370,10 +370,6 @@ public final class LiveShadowsR27 {
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
         RuntimeCoordinatorR26.Claim certifierR31=RuntimeCoordinatorR26.currentClaimR30();final long selectionFenceR31=certifierR31==null?0:certifierR31.fence;
         Map<String,String> executableByExperiment=new LinkedHashMap<>();
-        String deployed = null;
-        try (Cursor c = w.ro.rawQuery("SELECT payload_json FROM r27_chart_cache WHERE panel_id='mainline' AND key='choice'", null)) {
-            if (c.moveToFirst()) { Object ch = ((Map<?, ?>) JsonR27.parse(c.getString(0))).get("choice"); deployed = ch instanceof String ? (String) ch : null; }
-        } catch (RuntimeException none) { deployed = null; }
         for (Shadow s : shadows(w.ro, "('ACTIVE','ACTIVE_REPAIR1')")) {
             SequentialQualificationR27.State st = StoreR27.readEprocess(w.ro, s.id); if (st == null) continue;
             final Map<String,Object> qualificationBinding=MainlineFreezeProofR31.qualificationBinding(w.ro,s.id);
@@ -393,7 +389,7 @@ public final class LiveShadowsR27 {
             CertificateGateR27.Verdict v = CertificateGateR27.evaluate(e);
             GateV2R29.Evidence v2=QualityFoldR24.report(w.ro,s.id,latestOrd,support,st);
             due|=v2.registeredOrdinal>0&&v2.registeredOrdinal<=target;
-            v2.pairedLcbVsI00=e.pairedLcbVsI00;v2.pairedLcbVsNull=e.pairedLcbVsNull;v2.deployed=s.id.equals(deployed);
+            v2.pairedLcbVsI00=e.pairedLcbVsI00;v2.pairedLcbVsNull=e.pairedLcbVsNull;
             // R29-035: an isolated result conflict blocks the certificate until it is resolved (never overwritten).
             List<String> failing = new ArrayList<>(v.failing); boolean issued = v.active;
             Map<String,Object> future=CertificateGateR27.futureSummary(v2.opportunities,st.acts,st.hits);

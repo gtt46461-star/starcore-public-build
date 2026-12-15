@@ -81,7 +81,7 @@ public class R29GateV2Test {
         GateV2R29.Verdict v = GateV2R29.evaluate(e);
         assertTrue(v.failing.toString(), v.wouldIssue);
         Map<?, ?> fr = (Map<?, ?>) v.sections.get("frequency");
-        assertEquals("NOT_DEPLOYED", fr.get("Q02")); assertEquals(Boolean.FALSE, fr.get("targetMet")); // 300/2170 < 15%, still issuable
+        assertFalse(fr.containsKey("Q02")); assertEquals("FUTURE_ACT_OPPORTUNITIES_ONLY",fr.get("population")); assertEquals(Boolean.FALSE, fr.get("targetMet")); // 300/2170 < 15%, still issuable
         assertEquals(Boolean.FALSE, ((Map<?, ?>) v.sections.get("policy")).get("enabled"));
         e.pendingActs = 5; e.pairedLcbVsNull = Double.NaN; // pending ACT never enters HR; missing control comparison blocks
         assertTrue(GateV2R29.evaluate(e).failing.contains("betterThanShuffledControl"));

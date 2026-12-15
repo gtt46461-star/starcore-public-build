@@ -21,7 +21,7 @@ public final class AuditRetentionR24AndroidTest {
         }
     }
     static void deps(SQLiteDatabase db){
-        ExposureResultR24.ensure(db);
+        ExposureResultR24.ensure(db);ExposureSegmentsR24.ensure(db);
         for(String table:new String[]{"v57_settlement_task_r36(target_issue,status)",
                 "v57_deferred_evidence_job(target_issue,status)","r952_research_outbox(target_issue,state)",
                 "v57_research_input_pin_r967(source_issue,task_id)","v57_research_task_r967(task_id,status)",
@@ -33,9 +33,9 @@ public final class AuditRetentionR24AndroidTest {
         Models.Draw d=new Models.Draw();d.issue=t.target;
         d.numbers=win?new int[]{2,1,3,4,5,6,7,8,9,10}:new int[]{4,2,3,1,5,6,7,8,9,10};
         long now=t.committed+50000;
-        db.execSQL("UPDATE trades SET settled=1,settled_at=?,settle_time=?,hit=?,actual_number=?,result=?,pnl=?",
+        db.execSQL("UPDATE trades SET settled=1,settled_at=?,settle_time=?,hit=?,actual_number=?,result=?,pnl=? WHERE target_issue=?",
                 new Object[]{now,now,win?1:0,d.getNumberAtPosition(t.position),win?"WIN":"MISS",
-                        win?AppConfig.WIN_PNL_K3:AppConfig.MISS_PNL_K3});
+                        win?AppConfig.WIN_PNL_K3:AppConfig.MISS_PNL_K3,t.target});
         ExposureResultR24.record(db,t,d,now);
     }
     @Test public void rollbackAndRebindingNeverProduceASecondResult()throws Exception{

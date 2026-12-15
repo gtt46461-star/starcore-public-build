@@ -10707,6 +10707,8 @@ public final class Models {
         public int unclassifiedTrades;
         public int frozenAll;
         public boolean ledgerRead;
+        transient ExposureReportR24 exposureR24;
+        public long ledgerLastValidAt;
         public int committedTrades() { return betCount + openTrades; }
         public int betCount;
         public int hitCount;
@@ -10771,6 +10773,8 @@ public final class Models {
             shadowCount = 0;
             recentDraws = recentReal = unclassifiedTrades = frozenAll = 0;
             ledgerRead = false;
+            exposureR24 = null;
+            ledgerLastValidAt = 0;
             shadowObservationCount = 0;
             shadowSettledCount = 0;
             shadowHitCount = 0;
@@ -10847,6 +10851,7 @@ public final class Models {
         public String realStatText() {
             recalc();
             return UiFormatter.statsLine1(this) + "，" + UiFormatter.statsLine2(this)
+                    + (exposureR24==null?"":"，"+ExposureLedgerR24.window(exposureR24))
                     + "，HOLD="
                     + holdCount
                     + "，SHADOW="

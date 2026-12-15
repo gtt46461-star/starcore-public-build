@@ -11224,6 +11224,7 @@ public final class DbStore {
         }
 
         stats.updatedAt = System.currentTimeMillis();
+        ExposureLedgerR24.current(readable(),stats,stats.updatedAt);
         stats.recalc();
 
         return stats;

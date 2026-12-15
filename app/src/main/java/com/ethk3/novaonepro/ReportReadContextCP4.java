@@ -283,6 +283,13 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
         return def == null ? "" : def;
     }
 
+    private ExposureReportR24 exposureR24;
+    public ExposureReportR24 exposureSnapshotR24(){
+        checkpoint();
+        if(exposureR24==null)exposureR24=ExposureReportR24.view(snapshotReadOnly(),nowMs(),cancellationSignal());
+        checkpoint();
+        return exposureR24;
+    }
     public Models.RuntimeStats getRuntimeStats() {
         Models.RuntimeStats stats = new Models.RuntimeStats();
 
@@ -337,6 +344,7 @@ public final class ReportReadContextCP4 implements java.io.Closeable,ReportTextC
         }
 
         stats.updatedAt = nowMs();
+        ExposureLedgerR24.apply(stats,exposureSnapshotR24(),0L);
         stats.recalc();
 
         return stats;

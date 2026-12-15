@@ -112,6 +112,7 @@ public final class RealConsentR24 {
         State after=read(db);
         if(!id.equals(after.id)||mask!=after.mask||generation!=after.generation)
             throw new IllegalStateException("R24_CONSENT_NOT_COMMITTED");
+        DeploymentR24.append(db,old,after,reviewed);
         return after;
     }
 
