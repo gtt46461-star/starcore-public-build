@@ -114,7 +114,18 @@ public final class ReportSemanticVerifierR31 {
             sections.add(row);
         }
         receipt.put("auditSectionsR344",sections);
-        receipt.put("checkAssessmentR342",assessChecksR342(checks));
+        Map<String,Object> observedAssessmentR24=assessChecksR342(checks);
+        ReportCoverageR24.verify(map(map(document.get("snapshotWatermark")).get("sourceManifest")),
+                observedAssessmentR24,job.jobId,job.snapshotSha);
+        receipt.put("checkAssessmentR342",observedAssessmentR24);
+        File sourceOutput=new File(directory,ReportCoverageR24.SEALED);
+        String sourceText=ReportJobJournalCP12.readAtomic(sourceOutput,ReportJobJournalCP12.MAX_JSON);
+        Map<?,?> sourceMap=map(JsonR27.parse(sourceText));
+        ReportCoverageR24.verify(sourceMap,observedAssessmentR24,job.jobId,job.snapshotSha);
+        String inputHash=ReportArchiveCP4.hash(new File(directory,ReportCoverageR24.SOURCE),control);
+        require(inputHash.equals(map(sourceMap.get("coverageR24")).get("inputSha256")),"SOURCE_INPUT_DIGEST");
+        receipt.put("sourceInputSha256R24",inputHash);
+        receipt.put("sourceOutputSha256R24",ReportArchiveCP4.hash(sourceOutput,control));
         if(document.get("sourceHealthR341") instanceof Map){
             Map<?,?> health=(Map<?,?>)document.get("sourceHealthR341");
             Map<String,Object> overview=new LinkedHashMap<>();
@@ -258,6 +269,10 @@ public final class ReportSemanticVerifierR31 {
         for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);File file=ReportArchiveVerifierCP12.inside(directory,row.getString("path"));require(file.length()==row.getLong("bytes")&&ReportArchiveCP4.hash(file,control).equals(row.getString("sha256")),"DELIVERY_FILE_HASH");files.add(file);}
         Set<String> required=new HashSet<>(Arrays.asList("R30_REPORT.json","R30_REPORT.md",RECEIPT,"REPORT_DETAILS.txt","R26_REPORT.json","R27_REPORT.md","R26_POLICY_IDENTITIES.jsonl","R26_FROZEN_SURFACE.json","STORAGE_CENSUS.txt",receipt.getBoolean("rawEvidence")?"snapshot.db":"DIAGNOSTIC_SCOPE.json"));
         Map<String,FrozenAttachment> attachments=expectedAttachmentsR341(directory,receipt,control);
+        // Legacy receipts are still readable. New receipts bind both members, including
+        // the exact pre-check input retained across interrupted export attempts.
+        boolean coverage=receipt.has("sourceInputSha256R24")||receipt.has("sourceOutputSha256R24");
+        if(coverage){required.add(ReportCoverageR24.SOURCE);required.add(ReportCoverageR24.ORIGINAL);}
         byte[] catalogDigest=new byte[32];int pages=0;String reportHash=null,receiptHash=null;Set<String> names=new HashSet<>();
         try(ZipInputStream zip=new ZipInputStream(new BufferedInputStream(new Parts(files),32768))) {
             ZipEntry entry;byte[] buffer=new byte[32768];while((entry=zip.getNextEntry())!=null) {
@@ -269,6 +284,10 @@ public final class ReportSemanticVerifierR31 {
                 if(expected!=null)require(expected.bytes==count&&expected.hash.equals(hash),"ZIP_FROZEN_ATTACHMENT_HASH:"+name);
                 if(name.equals("snapshot.db"))require(job.snapshotSha.equals(hash)&&job.snapshotBytes==count,"ZIP_SNAPSHOT_HASH");
                 if(name.equals("R30_REPORT.json"))reportHash=hash;if(name.equals(RECEIPT))receiptHash=hash;
+                if(coverage&&ReportCoverageR24.SOURCE.equals(name))
+                    require(hash.equals(receipt.getString("sourceOutputSha256R24")),"ZIP_SOURCE_OUTPUT_DIGEST");
+                if(coverage&&ReportCoverageR24.ORIGINAL.equals(name))
+                    require(hash.equals(receipt.getString("sourceInputSha256R24")),"ZIP_SOURCE_INPUT_DIGEST");
                 // The existing archive protocol names catalog pages at its root;
                 // their private source paths are catalog/catalog-NNNN.jsonl.
                 if(name.matches("catalog-[0-9]{4,}\\.jsonl")){combine(catalogDigest,name,hash);pages++;}

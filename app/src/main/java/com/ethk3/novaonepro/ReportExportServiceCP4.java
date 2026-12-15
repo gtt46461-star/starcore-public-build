@@ -513,7 +513,10 @@ public final class ReportExportServiceCP4 extends Service {
                         ctx.finishArtifacts();
                         catalogSourceFailures=ctx.sourceFailuresR341();
                         active.onIndexSection("写入检测目录");
-                        File readable=ReportCatalogCP4.writeReadableSummary(directory,catalog,active);ReportMemberPlanCP12.append(members,readable.getName(),readable.getName(),ReportArchiveCP4.hash(readable,active),readable.length());
+                        ReportCoverageR24 coverage=new ReportCoverageR24();
+                        File readable=ReportCatalogCP4.writeReadableSummary(directory,catalog,active,coverage);
+                        coverage.append(directory,job.jobId,job.snapshotSha,members,active);
+                        ReportMemberPlanCP12.append(members,readable.getName(),readable.getName(),ReportArchiveCP4.hash(readable,active),readable.length());
                     }
                     if(request.optBoolean("includeRawEvidence", false)) {
                         ReportMemberPlanCP12.append(members,"snapshot.db","snapshot.db",job.snapshotSha,job.snapshotBytes);
@@ -572,7 +575,7 @@ public final class ReportExportServiceCP4 extends Service {
                     }catch(Exception r27Failure){try(java.io.Writer w=new java.io.OutputStreamWriter(active.protectOutput(r27Report,new java.io.FileOutputStream(r27Report)),StandardCharsets.UTF_8)){w.write("# R27 报告生成失败\n\n"+r27Failure);}}
                     ReportMemberPlanCP12.append(members,r27Report.getName(),r27Report.getName(),ReportArchiveCP4.hash(r27Report,active),r27Report.length());
                     // R30 primary report: capture once, then serialize the identical twelve chapters twice.
-                    java.util.Map<String,Object> r30Source=(java.util.Map<String,Object>)com.ethk3.novaonepro.strategyv2.JsonR27.parse(ReportJobJournalCP12.readAtomic(new File(directory,"source-manifest.json"),65536));
+                    java.util.Map<String,Object> r30Source=(java.util.Map<String,Object>)com.ethk3.novaonepro.strategyv2.JsonR27.parse(ReportJobJournalCP12.readAtomic(new File(directory,ReportCoverageR24.SEALED),65536));
                     r30Source.put("reportJobId",job.jobId);r30Source.put("snapshotSha256",job.snapshotSha);
                     r30Source.put("catalogSourceFailuresR341",catalogSourceFailures);
                     java.util.Map<String,Object> performedChecks=new java.util.LinkedHashMap<>();
