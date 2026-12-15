@@ -24,6 +24,7 @@ def sibling(name):
     return module
 
 
+audit24 = sibling("check_factory_r24")
 report = sibling("b01_report_cases")
 scheduler = sibling("b03_scheduler_cases")
 instrument_command,verify_native_log=report.instrument_command,report.verify_native_log
@@ -276,9 +277,25 @@ def factory_interval_upper(x, n):
 
 def verify_factory(get, source):
     """Recompute the full denominator and read the exact canonical Java ledger bytes of each trial."""
+    # The installed B09 reader accepts the current protocol only. Older
+    # captures are reopenable separately and cannot satisfy a current run.
+    seen, seeds = set(), set()
+    measurement = audit24.audit_reader(get, source, 0, seen, seeds)
+    require(len(seen)==120 and len(seeds)==240, "B09_RANDOMIZATION_UNITS")
+    require(not measurement["failed"], "B09_FACTORY_CANNOT_CERTIFY_FAULTED_RUN")
+    result = reopen_legacy_or_current(get, source)
+    require(result["protocolHash"]==measurement["experiment"]
+            and result["originalTrials"]=={"trials/"+k:v for k,v in measurement["originals"].items()}
+            and result["registeredPowerPassed"] is measurement["meetsPrimary"],
+            "B09_FACTORY_ORIGINALS_MOVED")
+    return result
+
+
+def reopen_legacy_or_current(get, source):
+    """Original archive arithmetic. Not independently sufficient for submission."""
     registration_raw = get("registration.json")
-    registration = json.loads(registration_raw)
-    summary = json.loads(get("summary.json"))
+    registration = audit24.parse(registration_raw)
+    summary = audit24.parse(get("summary.json"))
     protocol = registration["protocol"]
     protocol_hash = registration["protocolHash"]
     protocol_marker = b'"protocol":'
@@ -302,7 +319,7 @@ def verify_factory(get, source):
     for trial in trials:
         name = f'trials/{trial["arm"]}-{trial["seed"]}.json'
         raw = get(name)
-        original = json.loads(raw)
+        original = audit24.parse(raw)
         ledger = original.pop("candidateLedger")
         pattern = b'"candidateLedger":'
         require(raw.count(pattern) == 1, "B09_FACTORY_LEDGER_LOCATOR:" + name)

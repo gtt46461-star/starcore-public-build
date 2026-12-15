@@ -14,16 +14,24 @@ final class FactorySpectrumR24 {
                 FactoryDesignR24.strength(tier),FactoryDesignR24.preflight(tier)));
         return all;
     }
+    private static String[] units(Map<String,Object> artifact){
+        String group=String.valueOf(artifact.get("sourceCommit"))+":"+FactoryDesignR24.VERSION+":";
+        return new String[]{group+"input/"+artifact.get("inputSha256"),group+"seed/"+artifact.get("dataSeed"),
+                group+"seed/"+artifact.get("searchSeed")};
+    }
+    static void verifyUnit(SQLiteDatabase db,String id,Map<String,Object> artifact,String encoded){
+        String expected=JsonR27.write(Arrays.asList(id,StatsR27.sha256(encoded)));
+        for(String key:units(artifact))
+            if(!expected.equals(EvidenceContractStoreR31.read(db,CELLS,key)))
+                throw new IllegalArgumentException("R24_FACTORY_UNIT_LINK");
+    }
     static void original(SQLiteDatabase db,ResearchWriteQueueR27.Batch b,String id,Map<String,Object> artifact,
                          String encoded,long at){
         if(encoded==null||!FactoryDesignR24.digest(artifact.get("inputSha256")))
             throw new IllegalStateException("R24_FACTORY_INPUT_IDENTITY");
-        String content=(String)artifact.get("inputSha256");
         String seal=StatsR27.sha256(encoded);
         // One key per actual input across all tiers of a source and protocol.
-        String group=String.valueOf(artifact.get("sourceCommit"))+":"+FactoryDesignR24.VERSION+":";
-        for(String unit:new String[]{"input/"+content,"seed/"+artifact.get("dataSeed"),"seed/"+artifact.get("searchSeed")}){
-            String key=group+unit;
+        for(String key:units(artifact)){
             if(EvidenceContractStoreR31.read(db,CELLS,key)!=null)throw new IllegalStateException("R24_FACTORY_REUSED_UNIT");
             EvidenceContractStoreR31.sameBefore(db,b,CELLS,key,null);
             b.add("INSERT INTO r27_chart_cache VALUES(?,?,?,?)",CELLS,key,JsonR27.write(Arrays.asList(id,seal)),at);

@@ -88,6 +88,16 @@ public final class FactoryDesignR24AndroidTest {
             }
             String key=new EvidenceContractStoreR31.Registration(SOURCE,AT).factoryKey();
             var trial=EvidenceContractStoreR31.map(FactoryFramesR24.open(db,null,key+":NULL_UNIFORM:710000",cell(db,"r31-factory-trial"),false));
+            var owner=new EvidenceContractStoreR31.Registration(SOURCE,AT);
+            assertEquals(JsonR27.write(trial),FactoryCapabilityStoreR31.verifyPrimary(db,owner,"NULL_UNIFORM",710000));
+            for(String panel:new String[]{EvidenceContractStoreR31.TRIAL,FactorySpectrumR24.CELLS,"r31-factory-trial"}){
+                db.beginTransaction();
+                try{
+                    db.execSQL("DELETE FROM r27_chart_cache WHERE panel_id=?",new Object[]{panel});
+                    try{FactoryCapabilityStoreR31.verifyPrimary(db,owner,"NULL_UNIFORM",710000);fail(panel);}
+                    catch(IllegalArgumentException expected){assertTrue(expected.getMessage().startsWith("R24_FACTORY_"));}
+                }finally{db.endTransaction();}
+            }
             assertEquals(3,size(db,FactorySpectrumR24.CELLS));
             assertEquals(1,size(db,EvidenceContractStoreR31.TRIAL));
             assertEquals("NULL_UNIFORM",trial.get("arm"));assertEquals(710000L,trial.get("seed"));

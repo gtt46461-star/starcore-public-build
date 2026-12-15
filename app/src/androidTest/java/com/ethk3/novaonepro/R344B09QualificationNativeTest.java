@@ -12,7 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import com.ethk3.novaonepro.strategyv2.EvidenceContractStoreR31;
 import com.ethk3.novaonepro.strategyv2.FactoryCapabilityExperimentR31;
 import com.ethk3.novaonepro.strategyv2.FactoryCapabilityStoreR31;
-import com.ethk3.novaonepro.strategyv2.FactoryStateCodecR31;
+import com.ethk3.novaonepro.strategyv2.FactoryArchiveProbeR24;
 import com.ethk3.novaonepro.strategyv2.JsonR27;
 import com.ethk3.novaonepro.strategyv2.ResearchWriteQueueR27;
 import com.ethk3.novaonepro.strategyv2.R341QualificationTestCases;
@@ -354,12 +354,12 @@ public final class R344B09QualificationNativeTest {
                     checks.equal(indexed,compact,"trial matches factory summary");
                     checks.equal(compact.get("candidateLedgerSha256"),StatsR27.sha256(JsonR27.write(ledger)),
                             "full original candidate search ledger is present");
-                    String encoded=FactoryStateCodecR31.encode(body);
                     long at=System.currentTimeMillis();
                     ResearchWriteQueueR27.Batch record=new ResearchWriteQueueR27.Batch();
                     EvidenceContractStoreR31.Registration registration=EvidenceContractStoreR31.beforeFactory(
                             db,record,BuildConfig.SOURCE_COMMIT_R26,at);
                     checks.require(registration!=null,"reopened registration");
+                    String encoded=FactoryArchiveProbeR24.stage(db,record,registration,artifact,at);
                     if("FAILED".equals(artifact.get("status")))failures++;
                     Map<String,Object> prefix=new LinkedHashMap<>(summary);
                     prefix.put("completedTrials",i+1);
@@ -367,6 +367,8 @@ public final class R344B09QualificationNativeTest {
                     if(i+1<all.size())prefix.put("status",failures==0?"RUNNING_INCOMPLETE":"FAULTED");
                     EvidenceContractStoreR31.afterFactory(db,record,registration,prefix,artifact,encoded,at);
                     checks.require(queue.submit("B09_FACTORY_ORIGINAL_TRIAL",record,()->false),"committed exact trial " + member);
+                    checks.equal(StatsR27.sha256(body),StatsR27.sha256(FactoryArchiveProbeR24.reopen(db,registration,artifact)),
+                            "same full published input, staged chunks, candidate ledger and registry after commit " + member);
                     if(i==0) {
                         rejectFactoryTrial(db,registration,prefix,artifact,encoded,at,"sourceCommit",
                                 StatsR27.sha256("wrong engineering source").substring(0,40),

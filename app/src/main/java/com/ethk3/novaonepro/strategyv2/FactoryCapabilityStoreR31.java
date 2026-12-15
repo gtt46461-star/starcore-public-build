@@ -36,6 +36,34 @@ public final class FactoryCapabilityStoreR31 {
             if(!c.moveToFirst())return null;if(c.getLong(1)>FactoryStateCodecR31.MAX_CELL_BYTES)throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY);return c.getString(0);
         }
     }
+    /** Both the scheduled experiment and isolated Android verification use
+     * the original immutable publication, including the duplicate-data fence. */
+    static String original(SQLiteDatabase db,ResearchWriteQueueR27.Batch batch,
+                           EvidenceContractStoreR31.Registration r,Map<String,Object> artifact,long at){
+        String identity=r.factoryKey()+":"+artifact.get("arm")+":"+artifact.get("seed");
+        String encoded=FactoryFramesR24.original(batch,identity,JsonR27.write(artifact),at);
+        FactorySpectrumR24.original(db,batch,identity,artifact,encoded,at);
+        return encoded;
+    }
+    /** Single-slot audit, outside a writer. Never expand the whole series. */
+    static String verifyPrimary(SQLiteDatabase db,EvidenceContractStoreR31.Registration r,String arm,long seed){
+        String id=r.factoryKey()+":"+arm+":"+seed;
+        String encoded;
+        try(Cursor c=db.rawQuery("SELECT CASE WHEN length(CAST(payload_json AS BLOB))<="+
+                FactoryStateCodecR31.MAX_CELL_BYTES+" THEN payload_json END FROM r27_chart_cache "+
+                "WHERE panel_id='r31-factory-trial' AND key=?",new String[]{id})){
+            if(!c.moveToFirst()||c.isNull(0))throw new IllegalArgumentException("R24_FACTORY_TRIAL_ORIGINAL");
+            encoded=c.getString(0);
+        }
+        String raw=FactoryFramesR24.open(db,null,id,encoded,false);
+        var row=EvidenceContractStoreR31.map(raw);
+        String record=EvidenceContractStoreR31.read(db,EvidenceContractStoreR31.TRIAL,
+                EvidenceContractStoreR31.trialKey(r,arm,seed));
+        if(!JsonR27.write(EvidenceContractStoreR31.trial(r,row,encoded)).equals(record))
+            throw new IllegalArgumentException("R24_FACTORY_ARCHIVE_LINK");
+        FactorySpectrumR24.verifyUnit(db,id,row,encoded);
+        return raw;
+    }
     public static void advance(SQLiteDatabase read,ResearchWriteQueueR27.Batch batch,String source,long at,boolean allowed){
         EvidenceContractStoreR31.Registration registration=EvidenceContractStoreR31.beforeFactory(read,batch,source,at);
         if(registration==null){
@@ -61,11 +89,7 @@ public final class FactoryCapabilityStoreR31 {
             Map<String,Object> artifact=state.pendingArtifact();String artifactCell=null;
             batch.guardBefore(db->{String current=read(db,key);return Objects.equals(oldHash,current==null?null:StatsR27.sha256(current))?0:-1;});
             batch.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r31-factory',?,?,?)",key,checkpoint,at);
-            if(artifact!=null){
-                String identity=key+":"+artifact.get("arm")+":"+artifact.get("seed");
-                artifactCell=FactoryFramesR24.original(batch,identity,JsonR27.write(artifact),at);
-                FactorySpectrumR24.original(read,batch,identity,artifact,artifactCell,at);
-            }
+            if(artifact!=null)artifactCell=original(read,batch,registration,artifact,at);
             summary.put("riskContractR31",EvidenceContractStoreR31.afterFactory(read,batch,registration,summary,artifact,artifactCell,at));
             batch.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('r30','q08-factory-r31',?,?)",JsonR27.write(summary),at);
         }

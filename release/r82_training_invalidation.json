@@ -5280,11 +5280,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e875c84fd696a70162d49dc423d765771061983bf2cef491da2e7ef3c56fbfd",
+      "after_sha256": "73520f376ec7b48fd619ccbdee7fc419ea7ab6f171adab5d31030da97c0f1933",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactoryCapabilityStoreR31.java",
-      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "rationale": "REV24 W09 Reopen bounded originals and disjoint units through the scheduled Android owner and independent factory audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -5307,11 +5307,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2b8d419716f792205c691665430b4529033e912a6a0f420dce83edec64194d34",
+      "after_sha256": "e42b1630bb76ac4cc73ab614d60225d4af3389553aba7ef9377bff934e7e020d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorySpectrumR24.java",
-      "rationale": "REV24 W09 Predeclare disjoint draw and search experiments, retain full trials in checked frames and run fixed sensitivity tiers through original gates",
+      "rationale": "REV24 W09 Reopen bounded originals and disjoint units through the scheduled Android owner and independent factory audit",
       "reviewer": "Codex REV24"
     },
     {
@@ -14462,7 +14462,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c7cacf54ca39bdf96d0c08e39b740300dc94d2f35712090ffa86368fd3a4ac31",
+  "reviewed_input_provenance_sha256": "8fbe185c2fe613d89750f00390cddc4b39ca0e5c6fa88882bbb0df803f06bb82",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
