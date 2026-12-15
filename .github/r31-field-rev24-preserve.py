@@ -42,9 +42,22 @@ def fixture(file):
     rng=random.Random(240294)
     since=datetime.datetime(2026,10,1,tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
     population=[]
+    # The original restoration tool restores only schema and two metadata tables.
+    # Do not inherit a completed initializer for the intentionally absent UUID.
+    # Change a new, never-installed staging copy only. APK 294 itself must assign it.
+    require(file.resolve()==(ROOT/'field.db').resolve(),'STAGING_ONLY')
     with sqlite3.connect(file) as db:
         require(db.execute('SELECT count(*) FROM draws').fetchone()==(0,),'EMPTY_TEMPLATE_ONLY')
         require(db.execute("SELECT count(*) FROM app_state WHERE state_key='field-upgrade-fixture-history'").fetchone()==(1,),'TEMPLATE')
+        require(db.execute("SELECT count(*) FROM r341_observation_database").fetchone()==(0,),'UNEXPECTED_IDENTITY')
+        marker=('R341_OBSERVATION_SCOPE',3,'R342_OBSERVATION_SCOPE_APPEND_EFFECT_V3','COMPLETED')
+        key=' FROM v57_schema_migration_journal_r926 WHERE domain=? AND revision=? AND step_id=? AND status=?'
+        absent=db.execute('SELECT *'+key,marker).fetchall()
+        require(len(absent)==1,'TEMPLATE_MIGRATION_CONTEXT')
+        save('unrestored-initializer',dict(marker=marker,archiveObservation='SINGLETON_NOT_RESTORED',
+             oldReceiptSha256=hashlib.sha256(json.dumps(absent).encode()).hexdigest()))
+        db.execute('DELETE'+key,marker)
+        require(db.execute('SELECT changes()').fetchone()==(1,),'TEMPLATE_MIGRATION_SUBSET')
         for i in range(5000):
             slot=since+datetime.timedelta(minutes=i)
             issue=slot.strftime('%Y%m%d')+'%04d'%(i%1440+1)
@@ -235,6 +248,9 @@ def check_rows(file,expected,tag):
         save(tag+'-rows',a)
         require(a==expected,'DRAW_POPULATION_CHANGED_'+tag)
         n=db.execute('select count(*) from trades').fetchone()[0];require(n==0,'TEST_CAN_NEVER_TRADE')
+        identities=list(db.execute('SELECT singleton,identity FROM r341_observation_database'))
+        save(tag+'-identity',dict(rows=identities,scope='STAGED_ANDROID_DATABASE'))
+        require(len(identities)==1 and identities[0][0]==1 and uuid.UUID(identities[0][1]).version==4,'UNASSIGNED_DB_IDENTITY_'+tag)
     return digest(BOOK/(tag+'-rows.json'))
 
 def campaign():
@@ -252,7 +268,10 @@ def campaign():
     shell('wm','size','480x850');shell('wm','density','195')
     shell('settings','put','system','screen_off_timeout','7200000')
     shell('svc','power','stayon','true')
-    db=ROOT/'field.db'
+    template=ROOT/'field.db'
+    # Both the source evidence and the untouched reconstruction are retained.
+    shutil.copyfile(template,ROOT/'unmodified-archive-template.db')
+    db=template
     expected=fixture(db)
     require('Success' in ui.adb('install',str(old),timeout=150),'PRISTINE_294')
     require('Success' in ui.adb('install','-t',str(ROOT/'reopened/tests.apk'),timeout=150),'TEST_APK')
