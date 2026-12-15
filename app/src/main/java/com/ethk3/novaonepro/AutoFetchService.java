@@ -3150,6 +3150,7 @@ public final class AutoFetchService extends Service {
                 clocks.put("httpDeadlineMono",round.deadline);
                 workStage = "HTTP_AND_DECODE";
                 latestResult = apiClient.fetchLatest(timedTarget, round);
+                clocks.put("transportReturnMono", TimeSourceR811.monoNowMs());
                 waitingForIssue = latestResult != null && !latestResult.ok
                         && round.onlyAwaitingNext(timedTarget, TimeSourceR811.monoNowMs());
             } finally {
@@ -3180,8 +3181,11 @@ public final class AutoFetchService extends Service {
             // with the durable head immediately before admitting it to the draw writer.
             workStage = "READ_HEAD_FOR_ADMISSION";
             long headStarted = TimeSourceR811.monoNowMs();
+            clocks.put("headStartedMono",headStarted);
             Models.Draw oldLatest = store == null ? null : store.getLatestDraw();
-            headReadMs = TimeSourceR811.monoNowMs() - headStarted;
+            long headReturned = TimeSourceR811.monoNowMs();
+            clocks.put("headReturnedMono",headReturned);
+            headReadMs = headReturned - headStarted;
             rememberLiveFetchHeadR344(generationR31, oldLatest);
             if (latestResult == null || !latestResult.ok || latestResult.latestDraw == null) {
                 roundOutcome = round != null && round.remaining(TimeSourceR811.monoNowMs()) == 0L
@@ -3785,6 +3789,7 @@ public final class AutoFetchService extends Service {
         try {
             // Latest settlement/clock progress must not wait behind historical backfill.
             if (result.latestDraw != null && result.latestDraw.isValid()) {
+                if (clocks != null) clocks.put("originalReadMono",TimeSourceR811.monoNowMs());
                 Models.Draw previous = store.getDrawByIssue(result.latestDraw.issue);
                 if (clocks != null) clocks.put("writeSubmittedMono", TimeSourceR811.monoNowMs());
                 long row;

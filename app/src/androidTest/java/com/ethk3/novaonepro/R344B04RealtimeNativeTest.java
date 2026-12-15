@@ -435,7 +435,9 @@ public final class R344B04RealtimeNativeTest {
                     if(secondCommit!=null && secondProjection!=null)break;
                     SystemClock.sleep(150);
                 }while(SystemClock.elapsedRealtime()<sampleLimit);
-                if(secondCommit==null || secondProjection==null){
+                // A late readback can have both stamps present. Preserve the real phase
+                // clocks as well as anonymous failed attempts, before the original checks.
+                {
                     android.os.Bundle gap=new android.os.Bundle();
                     org.json.JSONObject raw=new org.json.JSONObject();
                     raw.put("issue",issue2);
@@ -450,11 +452,14 @@ public final class R344B04RealtimeNativeTest {
                         org.json.JSONArray matching=new org.json.JSONArray();
                         if(source!=null)for(int i=0;i<source.length()&&matching.length()<5;i++){
                             org.json.JSONObject row=source.getJSONObject(i);
-                            if(issue2.equals(row.optString("issue")))matching.put(row);
+                            if(issue2.equals(row.optString("issue")) ||
+                                    (key.equals("recentRoundClocks") && row.optLong("finishedMono",0)>=delay[0]
+                                    && row.optLong("wakeMono",0)<=delay[1])) matching.put(row);
                         }
                         raw.put(key,matching);
                     }
-                    gap.putString("r24ProjectionGap",raw.toString());
+                    gap.putString(secondCommit==null || secondProjection==null
+                            ?"r24ProjectionGap":"r24ProjectionClocks",raw.toString());
                     instrument.sendStatus(2,gap);
                 }
                 checks.require(secondCommit!=null && secondProjection!=null,"The service retained both post-commit original clocks");
@@ -468,6 +473,14 @@ public final class R344B04RealtimeNativeTest {
                         && delay[1]<=secondProjection.getLong("startedMono")
                         && secondProjection.getLong("startedMono")<=secondProjection.getLong("finishedMono"),
                         "Durable ingest and dispatch were independent of the delayed projection worker");
+                long last=secondCommit.getLong("wakeMono");
+                for(String stage:new String[]{"transportReturnMono","headStartedMono","headReturnedMono",
+                        "validatedMono","originalReadMono","writeSubmittedMono","commitReturnMono",
+                        "readbackMono","dispatchMono","finishedMono"}){
+                    long sample=secondCommit.getLong(stage);
+                    checks.require(sample>=last,"The new-commit phase clock "+stage+" did not regress");
+                    last=sample;
+                }
                 checks.equal(secondCommit.getLong("generation"),secondProjection.getLong("generation"),
                         "The projection and draw shared the same service generation");
                 String missing=TargetIssueResolver.fromSequenceOrdinalSU1(base+3);
