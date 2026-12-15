@@ -1,4 +1,4 @@
-name: STARCORE rev24 W01 sustained Android exports measure native large source inputs
+name: STARCORE rev24 W01 signed source bounds and 294 preservation
 on:
   push:
     branches: [construction/r27-20261028]
@@ -38,12 +38,6 @@ jobs:
           run-id: 49579997619
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/reopened
-      - uses: actions/download-artifact@v4
-        with:
-          name: field-296-signed
-          run-id: 47619764818
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/baseline
       - name: Verify the pinned inputs and restore the engineering schema
         run: |
           set -euo pipefail
@@ -67,16 +61,14 @@ jobs:
           python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip"
           cd app-source
           python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/field-fixture.json"
-          cp "$RUNNER_TEMP/baseline/STARCORE-577311296-3d1743718be7-release.apk" "$RUNNER_TEMP/previous296.apk"
-          echo "e2afdd0be34339754710773533933dc08bde7db537c012748b45ab7e5e138a47  $RUNNER_TEMP/previous296.apk" | sha256sum -c -
-          "$bt/apksigner" verify --print-certs "$RUNNER_TEMP/previous296.apk" > "$RUNNER_TEMP/previous296-signature.txt"
-          grep -Fq 'certificate SHA-256 digest: d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7' "$RUNNER_TEMP/previous296-signature.txt"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/field-startup-577311294-8999f58fab1e/STARCORE-577311294-8999f58fab1e-release.apk" -o "$RUNNER_TEMP/previous294.apk"
+          echo "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be  $RUNNER_TEMP/previous294.apk" | sha256sum -c -
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Open the archive layout on 296, cover install, generate and save the report on Android 14
+      - name: Open the archive layout on 294, cover install, generate and save the report on Android 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disk-size: 48G
