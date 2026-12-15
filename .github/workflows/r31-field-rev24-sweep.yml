@@ -10,8 +10,8 @@ concurrency:
   group: r344-rev24-w10-inspection-checks
   cancel-in-progress: false
 env:
-  SOURCE: 8de1c76e224db6c58f98a38fad2837c292a42d0e
-  TREE: 9d02724f846a64dcc6d19643a285a62584b0734b
+  SOURCE: eb88aa5783fc64a66fc99f790aab52743bd73667
+  TREE: 587ac7a0e679083a9340cf529d3713c6e2ac6dc8
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
@@ -88,7 +88,7 @@ jobs:
               assert all(int(root.attrib[x])==0 for x in ('failures','skipped','errors'))
               for t in root.findall('testcase'):
                   records.append(t.attrib['classname']+'#'+t.attrib['name'])
-          assert len(records)==len(set(records)) and len(records)>=312
+          assert len(records)==len(set(records)) and len(records)>=317
           (dst/'tests.json').write_text(json.dumps(records))
           print('JVM',len(records))
           with zipfile.ZipFile(dst/'inspection.apk') as z:
@@ -110,7 +110,7 @@ jobs:
           path: ${{ runner.temp }}/bundle/
           if-no-files-found: error
           retention-days: 4
-          compression-level: 0
+          compression-level: 8
   emulator:
     needs: inspection
     runs-on: ubuntu-latest
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 8de1c76e224db6c58f98a38fad2837c292a42d0e
+          ref: eb88aa5783fc64a66fc99f790aab52743bd73667
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
