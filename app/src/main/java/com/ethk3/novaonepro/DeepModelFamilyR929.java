@@ -433,10 +433,21 @@ public final class DeepModelFamilyR929 {
         public final long medianCostNs;
         public final long p95CostNs;
         public final String metricsHash;
+        public final String comparison;
+        final FairModelsR24.Plan plan;
 
         Metrics(String candidateId, int issueN, double crossEntropy, double top1, double top3,
                 double brier, double rankOneHitRate, double meanReciprocalRank, double ndcgAt10,
                 long medianCostNs, long p95CostNs) {
+            this(candidateId,issueN,crossEntropy,top1,top3,brier,rankOneHitRate,
+                    meanReciprocalRank,ndcgAt10,medianCostNs,p95CostNs,null,"");
+        }
+
+        private Metrics(String candidateId, int issueN, double crossEntropy, double top1, double top3,
+                double brier, double rankOneHitRate, double meanReciprocalRank, double ndcgAt10,
+                long medianCostNs, long p95CostNs,FairModelsR24.Plan plan,String comparison) {
+            this.plan=plan;
+            this.comparison=comparison;
             this.candidateId = candidateId;
             this.issueN = issueN;
             this.crossEntropy = crossEntropy;
@@ -451,7 +462,7 @@ public final class DeepModelFamilyR929 {
             this.metricsHash = sha256(candidateId + '|' + issueN + '|' + crossEntropy + '|'
                     + top1 + '|' + top3 + '|' + brier + '|' + rankOneHitRate + '|'
                     + meanReciprocalRank + '|' + ndcgAt10 + '|' + medianCostNs + '|'
-                    + p95CostNs);
+                    + p95CostNs + (plan==null?"":"|"+comparison));
         }
     }
 
@@ -465,11 +476,20 @@ public final class DeepModelFamilyR929 {
         if (cases == null || cases.isEmpty() || candidates == null || candidates.isEmpty()
                 || commonCostBudgetNs <= 0L)
             throw new IllegalArgumentException("R929_COMPARISON_INPUT_INVALID");
-        LinkedHashSet<String> issueKeys = new LinkedHashSet<String>();
-        for (EvaluationCase item : cases) {
-            if (item == null || !issueKeys.add(item.foldId + '|' + item.issue))
-                throw new IllegalArgumentException("R929_DUPLICATE_EVALUATION_ISSUE");
+        List<String> calendar=new ArrayList<>();
+        for(EvaluationCase item:cases){
+            if(item==null)throw new IllegalArgumentException("R929_CASE_MISSING");
+            calendar.add(item.issue);
         }
+        return compare(cases,new FairModelsR24.Plan("",candidates,calendar,commonCostBudgetNs,
+                Collections.emptyList()));
+    }
+
+    public static List<Metrics> compare(List<EvaluationCase> cases,FairModelsR24.Plan plan){
+        if(plan==null)throw new IllegalArgumentException("R929_PLAN_MISSING");
+        String comparison=plan.paired(cases);
+        long commonCostBudgetNs=plan.budget;
+        List<ModelCandidate> candidates=new ArrayList<>(plan.roster.values());
         ArrayList<Metrics> metrics = new ArrayList<Metrics>();
         for (ModelCandidate candidate : candidates) {
             double ce = 0.0d, top1 = 0.0d, top3 = 0.0d, brier = 0.0d;
@@ -524,30 +544,14 @@ public final class DeepModelFamilyR929 {
                     top1 / numberDenominator, top3 / numberDenominator,
                     brier / (numberDenominator * NUMBERS), rankOneHit / issueN,
                     reciprocal / issueN, ndcg / issueN,
-                    percentile(costs, 0.50d), percentile(costs, 0.95d)));
+                    percentile(costs, 0.50d), percentile(costs, 0.95d),plan,comparison));
         }
         return Collections.unmodifiableList(metrics);
     }
 
     public static ModelCandidate chooseChampion(List<Metrics> metrics,
             Map<String, ModelCandidate> candidates, String baselineId) {
-        if (metrics == null || metrics.isEmpty() || candidates == null)
-            throw new IllegalArgumentException("R929_CHAMPION_INPUT");
-        Metrics baseline = null;
-        for (Metrics value : metrics) if (value.candidateId.equals(baselineId)) baseline = value;
-        if (baseline == null) throw new IllegalArgumentException("R929_BASELINE_MISSING");
-        Metrics best = baseline;
-        for (Metrics value : metrics) {
-            // Candidate must improve calibration-sensitive number loss and cannot degrade rank hit.
-            boolean improves = value.crossEntropy + 1.0e-9d < best.crossEntropy
-                    && value.brier <= best.brier + 1.0e-9d
-                    && value.rankOneHitRate + 1.0e-9d >= best.rankOneHitRate
-                    && value.p95CostNs <= best.p95CostNs;
-            if (improves) best = value;
-        }
-        ModelCandidate selected = candidates.get(best.candidateId);
-        if (selected == null) throw new IllegalArgumentException("R929_CHAMPION_ID_UNKNOWN");
-        return selected;
+        return FairModelsR24.review(metrics,candidates,baselineId).selected;
     }
 
     public static void requireTeacherStrictlyPast(String teacherTrainedUntilIssue,

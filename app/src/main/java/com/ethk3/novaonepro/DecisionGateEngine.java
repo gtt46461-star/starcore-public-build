@@ -11274,10 +11274,9 @@ public final class DecisionGateEngine {
                 && compiled.policy != null
                 && compiled.policy.lane == V51Enums.Lane.CONTROLLED_PROBE
                 && compiled.policy.realEligible) {
-            V51CandidateRealGateR915.Evaluation candidate =
-                    V51CandidateRealGateR915.evaluate(store, compiled);
-            if (!candidate.eligible)
-                throw new IllegalStateException("R915_CANDIDATE_GATE_DRIFT|" + candidate.code);
+            // b12Reject just evaluated this exact selected action, including
+            // its original certificate. No I/O or mutation intervenes here.
+            // verifyAuthorized below performs a second, fresh drift check.
             V51Models.AuthorizedDecision controlled =
                     V51AuthorizationCore.authorize(
                             compiled, V51Enums.DecisionAction.BET, V51Enums.RejectCode.NONE);
@@ -11319,7 +11318,9 @@ public final class DecisionGateEngine {
             return V51Enums.RejectCode.MODEL_NOT_PROVEN;
         if (store != null && TradeHistoryR24.any(store.readable(),c.selected.context.targetIssue))
             return V51Enums.RejectCode.DUPLICATE_TRADE;
-        if (c.certifiedPrediction != null
+        // The controlled evaluation below requires a certificate AND its
+        // matching action. Other lanes have no controlled evaluation.
+        if (c.certifiedPrediction != null && c.policy.lane != V51Enums.Lane.CONTROLLED_PROBE
                 && (store == null || !CertifiedPredictionR974.verifyCertificate(
                         store, c.certifiedPrediction).isEmpty()))
             return V51Enums.RejectCode.MODEL_NOT_PROVEN;

@@ -16,7 +16,14 @@ public final class DecisionExplanationR30 {
             DecisionChainR30.Facts facts=collect(store,c.baseIssue,c.targetIssue,c.historyMaxIssue,c.historyHash,c.historyRows,compiled.certifiedPrediction,sources,compiled.selected.action);
             if(compiled.certifiedPrediction!=null) {
                 CertifiedPredictionR974.Proof proof=compiled.certifiedPrediction;
-                String verification=CertifiedPredictionR974.verifyCertificate(store,proof);
+                String verification;
+                if(MainlineFreezeProofR31.candidate(proof.candidate)){
+                    // From the same read as the projection, including both
+                    // consent fences. Never fed back into any real gate.
+                    verification=!Boolean.TRUE.equals(sources.get("r27AuthorityMatches"))
+                            ||sources.containsKey("protocolReadFailure")?"R31_R27_TYPED_PROOF_OR_AUTHORITY_CHANGED":
+                            !Boolean.TRUE.equals(sources.get("chosenForThisBundle"))?"R31_R27_FROZEN_SELECTION_CHANGED":"";
+                }else verification=CertifiedPredictionR974.verifyCertificate(store,proof);
                 if(!verification.isEmpty())facts.certificateActive=false;
                 boolean contractComplete=compiled.completeR24();
                 if(!proof.matches(compiled.selected)||!contractComplete)facts.freezeComplete=false;

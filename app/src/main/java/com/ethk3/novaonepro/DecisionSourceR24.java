@@ -37,7 +37,9 @@ final class DecisionSourceR24 {
             if(route==null)throw new IllegalArgumentException("UNKNOWN_DECISION_OWNER");
             switch(route){
                 case R31_R27:{
-                    var a=MainlineFreezeProofR31.read(db,seq,now);
+                    var observed=MainlineAdapterR31.observeExplanation(store,seq,now,p);
+                    var a=observed.original;
+                    x.sources.put("r27AuthorityMatches",observed.verified);
                     if(a==null)break;
                     x.member="R27:"+a.policy;x.candidate=a.candidate;x.modelHash=a.modelHash;
                     x.certificate=a.certificate;x.certificateActive=true;

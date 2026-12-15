@@ -8249,6 +8249,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su1ParentClaimR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FairModelsR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowOrderingR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

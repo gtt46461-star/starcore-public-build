@@ -119,7 +119,7 @@ public final class PreparedCanonicalCodecR335 {
     }
     public static byte[] encode(V51RuntimeResult result)throws IOException {
         if(result==null)throw new IOException("R335_CODEC_NULL_ROOT");
-        BoundedOutput raw=new BoundedOutput();DataOutputStream out=new DataOutputStream(raw);
+        BoundedOutput raw=new BoundedOutput();DataOutputStream out=new DataOutputStream(new BufferedOutputStream(raw,16384));
         out.writeInt(MAGIC);out.writeUTF(SCHEMA_HASH);
         write(out,result,V51RuntimeResult.class,new IdentityHashMap<>(),new IdentityHashMap<>(),new Limits(),0);
         out.flush();return raw.bytes.toByteArray();
@@ -150,7 +150,17 @@ public final class PreparedCanonicalCodecR335 {
         } else if(type.isEnum())out.writeUTF(((Enum<?>)value).name());
         else if(type.isArray()) {
             int n=Array.getLength(value);if(n>MAX_ELEMENTS)throw new IOException("R335_CODEC_ARRAY_BOUND");out.writeInt(n);
-            for(int i=0;i<n;i++)write(out,Array.get(value,i),type.getComponentType(),handles,active,limits,depth+1);
+            // Primitive feature vectors account for most visits. Retain the
+            // per-element depth, allocation and interrupt checks, including
+            // raw NaN payloads and signed zero, without reflective boxing.
+            if(type==double[].class){
+                for(double d:(double[])value){limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(d));}
+            }else if(type==int[].class){
+                for(int v:(int[])value){limits.use(1,depth+1);out.writeInt(v);}
+            }else{
+                Class<?> component=type.getComponentType();
+                for(int i=0;i<n;i++)write(out,Array.get(value,i),component,handles,active,limits,depth+1);
+            }
         } else {
             int index=schemaIndex(type);out.writeInt(index);Schema schema=SCHEMAS[index];
             try{for(Field field:schema.fields)write(out,field.get(value),field.getType(),handles,active,limits,depth+1);}

@@ -31,6 +31,25 @@ public final class MainlineAdapterR31 {
         }
         K3ActionSpaceEngine.validateOrThrow(out);return new Prepared(proof,out,out[chosen]);
     }
+    /** One read for the passive explanation. A denied observation still
+     * describes the original candidate but cannot report a valid proof.
+     * No authorization/commit method consumes an Observation. */
+    public static final class Observation {
+        public final MainlineFreezeProofR31.Authority original;
+        public final boolean verified;
+        private Observation(MainlineFreezeProofR31.Authority original,boolean verified){
+            this.original=original;this.verified=verified;
+        }
+    }
+    public static Observation observeExplanation(DbStore store,long seq,long now,CertifiedPredictionR974.Proof proof){
+        if(store==null||proof==null||store.readable().inTransaction()||
+                !MainlineFreezeProofR31.candidate(proof.candidate)||!TargetIssueResolver.isValid(proof.target)||
+                seq!=TargetIssueResolver.sequenceOrdinalSU1(proof.target))return new Observation(null,false);
+        var original=MainlineFreezeProofR31.authorizedRead(store,proof.target);
+        if(original!=null)return new Observation(original,matches(original,proof,null));
+        return new Observation(MainlineFreezeProofR31.read(store.readable(),seq,now),false);
+    }
+
     public static boolean verifyFrozen(DbStore store,CertifiedPredictionR974.Proof proof,V51Models.PositionAction action){
         if(store==null||proof==null||!MainlineFreezeProofR31.candidate(proof.candidate)||!TargetIssueResolver.isValid(proof.target))return false;
         MainlineFreezeProofR31.Authority current=MainlineFreezeProofR31.authorizedRead(store,proof.target);

@@ -609,29 +609,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40ff1e350bab021b102802a5be5610546ce49b713a0c84396d873be8265e4ada",
+      "after_sha256": "c01ae01d657cafd7a63f69f07146c1b817b3f26430681e2923e064ed8c4d5b94",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionExplanationR30.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d8d3de8455b3da1acd118801032b9428dc4f0574d5f64fc736950ebbc9f43d4",
+      "after_sha256": "64baefb3fe0a347d4a8e79f34a069e4cc0a4ec8456cbeb0757ff4c8ab1a802a5",
       "before_role": "NUMERIC",
       "before_sha256": "6b23e180c28a5bcc2a55ce9a8ed5623ad2ce42a669d43da7b20ac79c3b6ba0d0",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "793e7454f7f1a2834365b63dfd66728da4e1143ea354f6154fe924c4bfff543e",
+      "after_sha256": "8ff15780a7e99bb24220af07f70b334d08e32cd2018897238e012083ae1aa61d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/DecisionSourceR24.java",
-      "rationale": "REV24 W09 Read the selected protocol at V51 explanation and keep both mismatch directions and unconfirmed diagnostic writes",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
@@ -641,6 +641,15 @@
       "before_sha256": "26654ee106d05dd4a772d03c076fc7d5554d5bbd3c3a487319793f44a99082af",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeepLearningActivity.java",
       "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "34ae73cc46c15e167422cd855bde95f68acc753b8e4c274241e890c79b81a6cf",
+      "before_role": "NUMERIC",
+      "before_sha256": "edfd7ee2e584cfe120d4fa52b5fba9bc95cd717e756f65eb4ed89ec14fc56be2",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DeepModelFamilyR929.java",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
@@ -857,6 +866,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ExposureTotalsR24.java",
       "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7d275f28e5aff8d62dbaca30799074556b813b748d1b98a0d34432333a6a56aa",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FairModelsR24.java",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
@@ -1563,12 +1581,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "246cc8dcb4ead898ba1f144354eac6219e74b81ab2199a28e92cb570b4e1316d",
+      "after_sha256": "cd3bca8eaa514d1f6c56d72191498072f8aa716ba43316d6777fde6df0f9397f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalCodecR335.java",
-      "rationale": "R335 B02 精确源码复核：PreparedCanonicalCodecR335.java。C04完整prepared结果恢复构造与冻结DTO精确字段序列化；保留正常canonical事务快路、精确读回、失败重试与原K3数值契约，拒绝不完整字段和未知状态。 保留旧证据与DEV原件；本次采用原R82失效机制，新规则不继承任何旧资格、证书或自然成绩。",
-      "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2630,6 +2648,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ShadowCalibrationR24.java",
       "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d16ec2c97e343dfe2b1f813ba54296817c341ca01d5b78fb96e25af5adda7335",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowOrderingR24.java",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
@@ -6720,11 +6747,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "32c46359d8cdc36ab6d6bcb7f2c0e700dc0a72a4d5a5ca07a21a08629b465036",
+      "after_sha256": "11492534d5a4e3c67193aa68283cbcf0aab1e30bb294fe391570298580e39247",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
@@ -6774,11 +6801,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dc2049c6cd0376dba56b563581624ecb559445362e9522cf6c1172492f3d8e97",
+      "after_sha256": "d40710c816e7bdd2f24f3fd68c60e1911099badba72bafa2c43921bf8181dc0d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
       "reviewer": "Codex REV24"
     },
     {
@@ -9923,7 +9950,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "32e934a4fb310fc55f98f520abf3e8e67e0ea7b547805e7e1e2f1fa8729e2a68",
+  "current_controlled_roles_sha256": "11cb9f370a13a389ff41b422d26a9676d6e22d99c5ae06635001da51afc420d7",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15223,11 +15250,23 @@
       "rationale": "REV24 W09 Bind SU1 parent comparisons to the original sealed calendar before issuance and each use",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FairModelsR24.java",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ShadowOrderingR24.java",
+      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4e716189765e496182c9c402338d384af559a466df1dd9a47140135666052110",
+  "reviewed_input_provenance_sha256": "4e331e7d428349125859401ea080827f6be29136246de1f9416c8471975e9c48",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

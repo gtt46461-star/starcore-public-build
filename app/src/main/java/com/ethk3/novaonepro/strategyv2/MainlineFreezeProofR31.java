@@ -24,10 +24,40 @@ public final class MainlineFreezeProofR31 {
         "CREATE INDEX IF NOT EXISTS idx_r31_mainline_model_publication ON r31_atomnet_publication(model_hash,weights_hash,published_at DESC,publication_id) WHERE status='PUBLISHED'"
     };
     public static boolean candidate(String value){return value!=null&&value.matches(PREFIX+"[0-9a-f]{64}");}
+    private static final class FreezeDefinitions {
+        final Map<String,String> definitions=new HashMap<>();
+        final String[] names;
+        final String sql;
+        FreezeDefinitions(){
+            for(String statement:DDL){
+                String kind=statement.substring(7,statement.indexOf(' ',7)).toLowerCase(Locale.ROOT);
+                String tail=statement.substring(statement.indexOf("IF NOT EXISTS ")+14);
+                String name=tail.split("[ (]",2)[0];
+                if(definitions.put(name,kind+"|"+statement.replace(" IF NOT EXISTS "," "))!=null)
+                    throw new IllegalStateException("R31_FREEZE_REPEATED_OWNER");
+            }
+            names=definitions.keySet().toArray(new String[0]);
+            sql="SELECT name,type,sql FROM sqlite_master WHERE name IN ("+
+                    String.join(",",Collections.nCopies(names.length,"?"))+")";
+        }
+        boolean present(SQLiteDatabase db){
+            // Authenticate the complete original set once per read. Even an
+            // exact name with a modified body must fail. No readiness cache.
+            int found=0;
+            try(Cursor c=db.rawQuery(sql,names)){
+                while(c.moveToNext()){
+                    String expected=definitions.get(c.getString(0));
+                    if(expected==null||!expected.equals(c.getString(1)+"|"+c.getString(2)))return false;
+                    found++;
+                }
+            }
+            return found==names.length;
+        }
+    }
+    private static final FreezeDefinitions DEFINITIONS=new FreezeDefinitions();
     public static boolean ready(SQLiteDatabase db){
-        for(String expected:DDL){String declaration=expected.substring("CREATE ".length());String type=declaration.substring(0,declaration.indexOf(' ')).toLowerCase(Locale.ROOT);String tail=declaration.substring(declaration.indexOf("IF NOT EXISTS ")+"IF NOT EXISTS ".length());String name=tail.split("[ (]",2)[0];
-            try(Cursor c=db.rawQuery("SELECT type,sql FROM sqlite_master WHERE name=?",new String[]{name})){if(!c.moveToFirst()||!type.equals(c.getString(0))||!expected.replaceFirst(" IF NOT EXISTS "," ").equals(c.getString(1)))return false;}
-        }return SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31MainlineChoiceContract())
+        return DEFINITIONS.present(db)
+                &&SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31MainlineChoiceContract())
                 &&SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31QualificationReceiptContract());
     }
     public static Map<String,Object> gateEvidence(CertificateGateR27.Evidence e){
