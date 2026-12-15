@@ -41,8 +41,7 @@ final class DiscoveryCohortR24 {
             int mask=1<<lanes[i].axis();
             if((axes&mask)!=0)continue;
             if(i!=0){
-                long units=SymbolicInductionR24.units(c,SymbolicInductionR24.MAX_TERMS)
-                        +3L*c.split.trainTo*SymbolicInductionR24.MAX_BASE;
+                long units=SymbolicInductionR24.laneUnits(c,SymbolicInductionR24.MAX_TERMS,OFFSET[i]);
                 // Never exhaust the ordinary birth/replay share to broaden a fit.
                 if(units>budget.sliceCostUnits||units>(budget.generationCostUnits-budget.spentThisGeneration())/2)break;
             }

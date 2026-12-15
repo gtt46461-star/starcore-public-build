@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_6", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_7", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final long SCRATCH=2L<<20;
@@ -35,6 +35,10 @@ final class SymbolicInductionR24 {
         return c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
                 +MAX_ROWS*(joins+MAX_BASE+256+3L*MAX_BASE*MAX_BASE
                         +20L*(1+2*ConditionalModelTreeR24.MAX_CONTROLS));
+    }
+    static long laneUnits(EvalContextR27 c,int terms,int offset){
+        return units(c,terms)+(offset==0?0:3L*c.split.trainTo*MAX_BASE)
+                +(offset==7?FitRegimesR24.charge(MAX_ROWS,WIDTH,terms):0L);
     }
     static int[] sample(EvalContextR27 c){
         int[] row=new int[MAX_ROWS];int n=0;
@@ -132,8 +136,9 @@ final class SymbolicInductionR24 {
         if(c.labels!=c.data.draws||c.split.trainTo>c.split.selectFrom)
             return r.stop("NOT_OBSERVED_TRAINING");
         if(c.split.trainSize()<MIN_ROWS||c.split.selectSize()<200)return r.stop("SHORT_SPLIT");
-        long units=units(c,terms)+(offset==0?0:3L*c.split.trainTo*MAX_BASE);
+        long units=laneUnits(c,terms,offset);
         r.paper.put("fitProfile",offset==0?"LEVELS":offset==3?"LEVEL_OR_INNOVATION":"ROBUST_INNOVATION");
+        if(offset==7)r.paper.put("fitControl",FitRegimesR24.VERSION);
         r.paper.put("requestedCost",units);
         if(units>budget.sliceCostUnits||units>budget.generationCostUnits-budget.spentThisGeneration())
             return r.stop("INSUFFICIENT_BUDGET");
@@ -435,9 +440,23 @@ final class SymbolicInductionR24 {
         if(tree!=null&&tree.function==c)cost=tree.cost;
         return fit*StrictMath.log(10)-fitGrid(x,y,fit).loss-cost;
     }
+    private double pooledBest=Double.NEGATIVE_INFINITY;
+    private String pooledExpression;
+    private final IdentityHashMap<Column,FitRegimesR24> regimes=new IdentityHashMap<>();
     private double priority(Column c){
         double penalty=discouraged.contains(idea(c.expression))?StrictMath.log(2*MAX_BASE):0;
-        return evidence(c)-penalty;
+        double pooled=evidence(c)-penalty;
+        if(offset!=7)return pooled;
+        if(pooled>pooledBest){
+            pooledBest=pooled;
+            pooledExpression=c.oriented().toString();
+        }
+        FitRegimesR24 study=regimes.get(c);
+        if(study==null){
+            study=new FitRegimesR24(oriented(c),y,fit);
+            regimes.put(c,study);
+        }
+        return pooled-study.penalty;
     }
 
     private static Node drop(Node n,Node deleted){
@@ -577,6 +596,17 @@ final class SymbolicInductionR24 {
         paper.put("model",leader==null?"NONE":tree!=null&&leader==tree.function?"CONDITIONAL_NEWTON":"INTERACTION");
         paper.put("search",path);paper.put("tested",tested);
         if(leader==null)return result.stop("EMPTY_BEAM");
+        if(offset==7){
+            Map<String,Object> stability=regimes.get(leader).trace(row,ctx.data.ordinals);
+            String chosen=leader.oriented().toString();
+            stability.put("examined",regimes.size());
+            stability.put("pooledExpression",pooledExpression);
+            stability.put("pooledBest",pooledBest);
+            stability.put("selected",chosen);
+            stability.put("selectedPriority",top);
+            stability.put("changed",!chosen.equals(pooledExpression));
+            paper.put("fitStability",stability);
+        }
         if(top<=0){
             paper.put("rejectedIdea",idea(leader.expression));paper.put("gradientScore",leader.score);paper.put("objective",evidence(leader));
             return result.stop("NO_COMPRESSION_GAIN");

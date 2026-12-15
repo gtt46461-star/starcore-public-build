@@ -5469,11 +5469,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a092419d4e238a8a5f0d760f3d2014de57d1b3facfaf637a301d566c2b7020a7",
+      "after_sha256": "4741dd95f2571702ba3da09916f369d4eed5faf1a8c588bc44d5279519c4d901",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryCohortR24.java",
-      "rationale": "REV24 W07 Research several positions with adaptive temporal innovations and reject drift and spurious alignment on development outcomes",
+      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
       "reviewer": "Codex REV24"
     },
     {
@@ -6018,6 +6018,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "17acbbb416e44b2867cb24d0a7c8d3ae802e48cb8d18ffa74eeefa410e518265",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FitRegimesR24.java",
+      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "fb078812989297eb0cf85b8bf8edacdcf795aff8fd72523e6965adf0595495c5",
       "before_role": "",
       "before_sha256": "",
@@ -6495,11 +6504,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9ecb3021ba056994dc06ada7c2b9f477211beffc5054a7d46855696a8f9e971",
+      "after_sha256": "8d623443ebe2966e55cef5a32397256af5c8fb0c87b844b857638103236e14e4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
       "reviewer": "Codex REV24"
     },
     {
@@ -9519,11 +9528,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "82844ef6d901477ffa00e109f0eccad4ff0c19e88538eb8a8bf3d6a9fbc9f90e",
+      "after_sha256": "f134d13dee476d11de25f09521e167d9950c23fa3eafd2891dbabfe7248d7687",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
       "reviewer": "Codex REV24"
     },
     {
@@ -10076,7 +10085,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b3a3141f8bd1d4f82902db96adc741abc45c6424edfd2eff7a66e6c14ac33af6",
+  "current_controlled_roles_sha256": "d9b44dd5e079d89e8f13bbfb57d0c80063ce19d3d66e4ca84e570b930c7f3d30",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15472,11 +15481,17 @@
       "rationale": "REV24 W09 Bind paired ablations to one calendar, scored programs and future research turns",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FitRegimesR24.java",
+      "rationale": "REV24 W09 Rank induced expressions on expanding fit prefixes and audit regime reversals across durable discovery cursors",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f0ee728893ef099f6e6bd9965e5b3d7dc6a4931588f25ff7a86ea595d58e9a81",
+  "reviewed_input_provenance_sha256": "db47f5029f8a05c16021af186f33ee9d05c24d4b644eb1ff17bc064105cb0a1f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

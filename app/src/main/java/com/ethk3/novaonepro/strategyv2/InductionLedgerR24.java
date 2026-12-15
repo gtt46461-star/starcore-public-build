@@ -273,14 +273,17 @@ final class InductionLedgerR24 {
                 &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
         Map<String,Object> fit=object(m.get("fit"));
         boolean prior="R24_SYMBOLIC_INDUCTION_1".equals(fit.get("version"));
-        require((VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_5".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
+        boolean semanticKeys=VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_6".equals(fit.get("version"));
+        require((semanticKeys||"R24_SYMBOLIC_INDUCTION_5".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));
             PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),s.next,"已推导的表达式");
             require(prior!=fit.containsKey("margin"));
             policy=calibrated(policy,fit);
-            if(VERSION.equals(fit.get("version"))){
+            if(VERSION.equals(fit.get("version")) && expected==7)
+                FitRegimesR24.verify(fit);
+            if(semanticKeys){
                 FormulaMechanismR24 kind=new FormulaMechanismR24(policy);
                 require(kind.substantive&&kind.idea.equals(m.get("ideaFamily"))&&kind.strategy.equals(m.get("strategyFamily"))
                         &&kind.idea.equals(fit.get("ideaKey"))&&kind.strategy.equals(fit.get("strategyKey")));

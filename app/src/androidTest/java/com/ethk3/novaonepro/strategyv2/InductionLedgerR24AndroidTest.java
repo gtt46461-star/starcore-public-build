@@ -119,4 +119,62 @@ public class InductionLedgerR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
+
+    @Test public void robustDiscoveryReadsBackEachTemperatureWindowAndRestoresOriginalPolicy()throws Exception{
+        ReplayDatasetR27 base=fixture();
+        int[][] x=new int[base.size()][10];
+        for(int t=0;t<x.length;t++)for(int j=0;j<10;j++)x[t][(j+7)%10]=base.draws[t][j];
+        ReplayDatasetR27 d=base.withDraws(x);
+        File local=file();
+        EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+        cfg.births=80;cfg.minPerFamily=0;cfg.expertShare=0;cfg.nullControl=false;
+        String control=null,chosen=null;
+        try(FeatureCacheR27 cache=new FeatureCacheR27(d)){
+            for(int stage=1;stage<=3;stage++){
+                try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(local,null)){
+                    if(stage==1)schema(db);
+                    StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(OWNER,d.issues[d.size()-1]);
+                    String previous=stage==1?null:value(db,"SELECT snapshot FROM r27_evolution_cursor");
+                    try(EvolutionLoopR27 loop=stage==1?new EvolutionLoopR27(cfg,cache,sink,()->777L)
+                            :EvolutionLoopR27.restore(previous,cfg,cache,sink,()->777L)){
+                        assertEquals(stage,loop.step);
+                        if(stage==2)loop.stageObserverLearningR24(db);
+                        if(stage==3){
+                            apply(db,FormulaCatalogR24.prepareImport(db).batch);
+                            loop.revalidateResearchAdmissions(db);
+                            loop.bindCatalogR24(db,sink.batch);
+                        }
+                        loop.step();
+                        if(stage==2)loop.stageResearchHypotheses(sink.batch,777L);
+                        sink.batch.add("INSERT OR REPLACE INTO r27_evolution_cursor VALUES(?,?,?,?,?,?,?)",
+                                OWNER,loop.generation,loop.step,d.datasetHash,loop.rng.state,loop.snapshot(),777);
+                        apply(db,sink.preparedRowsR24(db));
+                        if(stage==1)continue;
+                        String persisted=value(db,"SELECT snapshot FROM r27_evolution_cursor");
+                        Map<String,Object> snapshot=asMap(JsonR27.parse(persisted));
+                        Map<String,Object> extra=asMap(snapshot.get(DiscoveryCohortR24.KEY));
+                        Map<String,Object> trial=asMap(asMap(extra.get("offset7")).get("trial"));
+                        Map<String,Object> fit=asMap(trial.get("fit"));
+                        assertEquals("SEND_TO_BIRTH_GATE",fit.get("result"));
+                        FitRegimesR24.verify(fit);
+                        String panels=JsonR27.write(fit.get("fitStability"));
+                        assertEquals(8,((Number)trial.get("axis")).intValue());
+                        assertEquals(fit.get("policy"),trial.get("candidate"));
+                        if(stage==2){
+                            control=panels;chosen=(String)trial.get("candidate");
+                            assertNotNull(chosen);
+                            asMap(fit.get("fitStability")).put("penaltyNats",-1);
+                            assertThrows(IllegalStateException.class,()->DiscoveryCohortR24.restore(snapshot));
+                            assertEquals(persisted,value(db,"SELECT snapshot FROM r27_evolution_cursor"));
+                        }else{
+                            assertEquals(control,panels);
+                            assertEquals(chosen,trial.get("candidate"));
+                            assertTrue(StoreR27.recordedPolicies(db,Collections.singleton(chosen),d.datasetHash).contains(chosen));
+                        }
+                        assertEquals("0",value(db,"SELECT count(*) FROM r27_live_shadow"));
+                    }
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(local);}
+    }
 }
