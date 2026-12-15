@@ -213,12 +213,21 @@ def capture(tag,source,apk,*,resume=False):
     save(tag+'-cleanup',menu.verified_ready_cleanup(ui,job))
     return details
 
+def read_pointer(label,record):
+    observed=current()
+    job=jobstate(observed)
+    full=jobstate(record['jobId'])
+    select=lambda x:{k:x.get(k) for k in ('jobId','mode','stage','createdWallMs','revision','updatedWallMs')}
+    save('pointer-'+label,dict(expected=select(full),observed=select(job),same=observed==record['jobId']))
+    return observed
+
 def share(record,uid):
     milestone('cross-uid')
+    read_pointer('before-restart',record)
     activate(SOURCE)
     menu.open_report(ui,'取回已生成的 ZIP')
     tree=ui.wait_for_report('cross-uid')
-    require(current()==record['jobId'],'CURRENT_B_CHANGED')
+    require(read_pointer('before-share',record)==record['jobId'],'CURRENT_B_CHANGED')
     info=menu.receive(ui,tree)
     save('receiver',info)
     require(info['uid']!=uid and info['sha256']==record['sha256'] and info['archive']['jobId']==record['jobId'],'SHARE_ORIGIN')
