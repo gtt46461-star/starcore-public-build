@@ -144,6 +144,7 @@ public final class ResearchPlatformStoreR929 {
         {TABLE_REVOCATION,"certificate_hash,reason,revoked_at","certificate_hash"},
         {TABLE_CERT_GATE,"certificate_hash,gate_id,observed,required,pass,source,source_hash,detail,gate_hash","certificate_hash,gate_id"},
         {TABLE_CONTRIBUTION,"target_issue,consumer,candidate_id,certificate_hash,bundle_hash,requested_weight,authorized_weight,before_rank1_hash,after_rank1_hash,input_hash,status,reason,record_hash,created_at","record_hash"},
+        {ExposureResultR24.TABLE,ExposureResultR24.COLUMNS,"target_issue"},
         {ExactOriginR24.TABLE,ExactOriginR24.COLUMNS,"target_issue"},
         {CertificateOriginR24.TABLE,CertificateOriginR24.COLUMNS,"version_id"},
         {SelectionReceiptR24.TABLE,SelectionReceiptR24.COLUMNS,"target_issue"},
@@ -216,6 +217,7 @@ public final class ResearchPlatformStoreR929 {
         RealConsentR24.ensure(db);
         CertificateOriginR24.ensure(db);
         ExactOriginR24.ensure(db);
+        ExposureResultR24.ensure(db);
         SelectionReceiptR24.ensure(db);
         db.execSQL("CREATE TABLE IF NOT EXISTS " + UnifiedResearchChoiceR932.TABLE
                 + "(target_issue TEXT PRIMARY KEY,bundle_hash TEXT NOT NULL,consumer TEXT NOT NULL,"

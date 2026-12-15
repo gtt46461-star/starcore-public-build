@@ -45,9 +45,9 @@ final class TradeHistoryR24 {
             "t.lane_candidate,t.v46_lane,t.pre_draw_reason_fingerprint,t.v46_final_contract_hash,t.contract_decision_id,"+
             "t.final_p,t.source_type,t.is_realtime_real,t.contract_valid,t.authorization_valid,t.authorized_mode,t.contract_status,"+
             "t.action,t.stat_scope,t.authorization_id,t.position,t.n1,t.n2,t.n3,t.authorization_probability,t.created_at,"+
-            "t.snapshot_max_issue,t.trained_until_issue FROM "+DbHelper.TABLE_TRADES+" t WHERE t.target_issue=? LIMIT 2";
+            "t.snapshot_max_issue,t.trained_until_issue,t.raw_p FROM "+DbHelper.TABLE_TRADES+" t WHERE t.target_issue=? LIMIT 2";
     static boolean owner(Cursor c,long id,String base,String compiled,String definition,String decision,String raw,int pos,
-                         int a,int b,int d,double probability,long selectedAt){
+                         int a,int b,int d,double probability,double originalP,long selectedAt){
         if(!c.moveToFirst()||c.getLong(0)!=id||id<=0||c.getInt(1)!=AppConfig.buildK3Mask(a,b,d)||
                 !base.equals(c.getString(2))||!compiled.equals(c.getString(3))||
                 V51AuthorizationCore.authorizationTime(raw)!=c.getLong(4)||Double.compare(c.getDouble(5),probability)!=0||
@@ -59,7 +59,9 @@ final class TradeHistoryR24 {
                 !"BET".equals(c.getString(18))||!"REAL_TRADE".equals(c.getString(19))||!raw.equals(c.getString(20))||
                 pos!=c.getInt(21)||a!=c.getInt(22)||b!=c.getInt(23)||d!=c.getInt(24)||
                 Double.compare(c.getDouble(25),probability)!=0||selectedAt!=c.getLong(26)||
-                !base.equals(c.getString(27))||!base.equals(c.getString(28)))return false;
+                !base.equals(c.getString(27))||!base.equals(c.getString(28))||
+                (c.getType(29)!=Cursor.FIELD_TYPE_FLOAT&&c.getType(29)!=Cursor.FIELD_TYPE_INTEGER)||
+                !Double.isFinite(originalP)||originalP<0||originalP>1||c.getDouble(29)!=originalP)return false;
         return !c.moveToNext();
     }
     static boolean any(SQLiteDatabase db,String target){
@@ -113,7 +115,9 @@ final class TradeHistoryR24 {
                     FrozenTradeR24 t=new FrozenTradeR24(body,asset,id,x.getString(6),x.getLong(8));
                     t.checkScope();
                     verify(s,t,joined,x,target);
-                    return new Verdict(State.EXACT,"AT_TRADE_VALID",later(s,t),t);
+                    String later=later(s,t);
+                    if(later.startsWith("REVOCATION_UNKNOWN"))return unknown("MISSING_REVOCATION_BOOK");
+                    return new Verdict(State.EXACT,"AT_TRADE_VALID",later,t);
                 }
             }
         }catch(ReportReadContextCP4.ReportReadFailureCP4 deadline){throw deadline;}
@@ -146,7 +150,7 @@ final class TradeHistoryR24 {
                 &&t.record.equals(c.getString(22))&&t.history.equals(c.getString(23))&&t.base.equals(c.getString(24))
                 &&!c.moveToNext(),"EXACT_RECEIPT_FIELDS");
         try(Cursor trade=s.query(ORIGINAL_OWNER,target)){
-            check(owner(trade,t.trade,t.base,compiled,contract,decision,t.authorization,t.position,t.n1,t.n2,t.n3,t.probability,submitted),
+            check(owner(trade,t.trade,t.base,compiled,contract,decision,t.authorization,t.position,t.n1,t.n2,t.n3,t.probability,value(t.fields,"raw"),submitted),
                     "ORIGINAL_TRADE_FIELDS");
         }
         try(Cursor event=s.query(ExactOriginR24.CONSENT,RealConsentR24.EVENT,target)){
@@ -194,7 +198,8 @@ final class TradeHistoryR24 {
             default:return "UNKNOWN_PROTOCOL";
         }
         if(s.table(table)){
-            long at=s.time("SELECT min(revoked_at) FROM "+table+" WHERE "+key+"=?",id);
+            long at=s.time("SELECT min(CASE WHEN typeof(revoked_at)='integer' AND revoked_at>0 THEN revoked_at ELSE -1 END) FROM "+table+" WHERE "+key+"=?",id);
+            check(at>=0,"INVALID_REVOCATION_TIME");
             if(at>0){
                 check(at>t.committed,"REVOKED_BEFORE_COMMIT");
                 if(at<=s.now)changes.add("REVOKED_LATER");

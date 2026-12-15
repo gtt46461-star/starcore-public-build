@@ -91,7 +91,7 @@ public final class V51OwnerReceiptR24 {
             long trade=c.getLong(0),committed=c.getLong(8);
             try(Cursor row=db.rawQuery(TradeHistoryR24.ORIGINAL_OWNER,new String[]{proof.target})){
                 if(!TradeHistoryR24.owner(row,trade,proof.base,result.contract.checksum,selected.contractHash,
-                        auth.decisionId,raw.text,x.position,x.n1,x.n2,x.n3,proof.selectedHitP,c.getLong(21)))
+                        auth.decisionId,raw.text,x.position,x.n1,x.n2,x.n3,proof.selectedHitP,x.rawActionP,c.getLong(21)))
                     throw new IllegalStateException("R24_ORIGINAL_TRADE_MISMATCH");
             }
             if(trade<=0||c.moveToNext())throw new IllegalStateException("SU1_AMBIGUOUS_OWNER");

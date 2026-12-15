@@ -177,6 +177,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "51b12440349326eea8322d93854c38ed474fa96d80019f3c71e8d04a8081f22a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AuditRetentionR24.java",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6353d21487ff17329978da3a069735b4bccbf1e336359256b1e1711f91a84433",
       "before_role": "NUMERIC",
       "before_sha256": "ef3f71d7d1391b72cbf889dd59a068c5e2c08a3e35e6fa6478e87379dcbd249a",
@@ -528,11 +537,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8707c7bc8a5697d74c74870a39d3af2fad843b072a39e73562b0c30af0273f70",
+      "after_sha256": "070fb30b104dddc5309548fcb7a1bbe09892813cdc2e79d71a681f27c32683af",
       "before_role": "NUMERIC",
       "before_sha256": "b535ee57f6c9db464a0eaa0c115eb69f50a90ffd291e3fe6fb01c01a1995d4a6",
       "path": "app/src/main/java/com/ethk3/novaonepro/DataRetentionGovernorR900.java",
-      "rationale": "REV24 W02 Reopen CP12 dependencies after eviction, verify ZIP custody and reconcile typed writer failures with page receipts",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24"
     },
     {
@@ -777,6 +786,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/ExplorationLaneR83.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "94e0dc467cd4dbbe95c9f50c007b03a62fc881d09d781cc9afe9051748e486dc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureResultR24.java",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2004,11 +2022,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7282dec41fba6eaef0c03dffc05fca19696d78455723c9ec0013af7b9c02582f",
+      "after_sha256": "168e78b13606af1b2a431308f20ad15135073b133a6d624d2c7496760ec8ae88",
       "before_role": "NUMERIC",
       "before_sha256": "053f20a1e7850a386f25c22ceeb5f1e38662ad183e7cf5da40781db10da03084",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchPlatformStoreR929.java",
-      "rationale": "REV24 W09 Bind the precise grant generation and versioned issuer originals to every canonical exact real transaction with replay checks",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24"
     },
     {
@@ -2148,11 +2166,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed86d6474d9a80d53672089f0767280d2558959921377ab40a0a25d19dbbb9a5",
+      "after_sha256": "b9749c9a89578cefa24fd9032d565b5bb32d0eabff7a6b00e51ea77c100dd939",
       "before_role": "NUMERIC",
       "before_sha256": "c475c34bb944bc26af9e5b6ec2f433302fd5acadc7803a0884c93871519be215",
       "path": "app/src/main/java/com/ethk3/novaonepro/RetentionTableRegistryCP12.java",
-      "rationale": "REV24 W04 Record terminal obligations and recover four independent research sources with fenced backoff and verified matrix replay",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24"
     },
     {
@@ -2454,11 +2472,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a949f511b04e5aeccdc65971a837bb2c3055eb17df304e9ccc7cda1a71ef9c0",
+      "after_sha256": "405e36e4a745e4214a77696f8293594396e5cba42e9034aedfb997e89853c251",
       "before_role": "NUMERIC",
       "before_sha256": "f571e7503c40ecfe38dcdfefe4f97725c46f4394b188d640462a35bd6881015d",
       "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24"
     },
     {
@@ -2715,11 +2733,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ef2bb30d3c7072166f977dd07048410b13b2c8e8459a7bb75843825100bbeb1",
+      "after_sha256": "f10b18cad76feea1016ff61213a824c35e3eb06d4476a7ecc8c2dee60c8aced6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/TradeHistoryR24.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24"
     },
     {
@@ -2877,11 +2895,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "72dc1508932a91a8c9ac912696b6c826ee2464cdc9a79c859e2de7608d6be300",
+      "after_sha256": "9a05f6723186db3a6e21c3d3968142b67e9a306f21fd3dcd106cf84d92ba1415",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
       "reviewer": "Codex REV24"
     },
     {
@@ -9734,7 +9752,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "0912d9d24e4c0b7cde9776c3f61bb8b876d20a3819a8f9cb3ced5eb11bed2486",
+  "current_controlled_roles_sha256": "68d4072c649bbca6c4cbab7fda8f0af1a713c5ab22cf263e34a61e53bbfe233b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -14920,11 +14938,23 @@
       "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AuditRetentionR24.java",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExposureResultR24.java",
+      "rationale": "REV24 W09 Recheck raw probability and revocation provenance and preserve exact results through dependency gated CP12 archive",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "85eaef150bc1fecc4a3a722dd8d48eef72d81d998b81c41fcedfb6faeb053976",
+  "reviewed_input_provenance_sha256": "213ab73bb665de54c542bfe961e92dbdf314d4fe3e2ff4c0fe1db8eec77e7eaf",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

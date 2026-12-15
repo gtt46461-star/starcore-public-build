@@ -426,6 +426,7 @@ public final class SettlementEngine {
                             "_id=? AND settled=0",
                             new String[] {String.valueOf(id)});
             if (n != 1) throw new IllegalStateException("R36_REAL_UPDATE_CARDINALITY_" + n);
+            ExposureResultR24.record(db,original.origin,draw,now);
             ContentValues decision = new ContentValues();
             decision.put("settled", 1);
             decision.put("actual_number", actual);

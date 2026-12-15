@@ -109,6 +109,9 @@ public final class DataRetentionGovernorR900 {
             // old draw must not repeatedly jump ahead of every large evidence table.
             // Retry draws deferred by an unfinished training/settlement dependency.
             int retried=store.replayRetentionDeferredDrawsCP12(8);if(retried>0)return "RETENTION_DEFERRED_DRAWS_APPLIED:"+retried;
+            // Critical + bundle prerequisites can open before the R974 migration.
+            // Retry, without advancing the CP12 cursor or starting a cold page.
+            if(!AuditRetentionR24.installed(store.readable()))return "RETENTION_EXACT_SCHEMA_PENDING";
             String archiveExpiry=expireOneArchiveCP12(store,files);if(!archiveExpiry.equals("RETENTION_EXPIRY_NONE"))return archiveExpiry;
             String unmeasured=RetentionRevisionSchemaCP12.nextGrowthMeter(store.readable());
             if(unmeasured!=null){
@@ -185,6 +188,13 @@ public final class DataRetentionGovernorR900 {
         String[] predicate=rule.args(cutoff.issue,cutoff.openTime),args=new String[predicate.length+1];args[0]=table;System.arraycopy(predicate,0,args,1,predicate.length);
         DeferredEvidenceWriterR36.ColdActionsR344 replay=null;
         try(Cursor c=db.rawQuery(sql,args)){while(c.moveToNext()){
+            if(AuditRetentionR24.EXACT.equals(table)){
+                if(!rows.isEmpty())break; // one bounded compressed owner per page
+                if(!AuditRetentionR24.readable(db,c.getLong(0))){
+                    if(ResearchWorkBudgetR927.remainingMs()<20)break;
+                    continue;
+                }
+            }
             String replaySha256=null;
             if(V51Repository.ACTION_SPACE.equals(table)){
                 if(files==null||RealtimePressureGateR811.hasActiveCriticalWork())break;

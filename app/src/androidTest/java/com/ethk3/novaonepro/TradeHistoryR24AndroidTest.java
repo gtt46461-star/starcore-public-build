@@ -134,7 +134,7 @@ public class TradeHistoryR24AndroidTest {
             List<String> sqls=new ArrayList<>();
             for(String name:new String[]{TR,E,F,S,A,O,H,ExactOriginR24.TABLE,UnifiedResearchChoiceR932.TABLE})
                 sqls.add("DELETE FROM "+name);
-            for(String what:new String[]{TR+" SET action='HOLD'",TR+" SET action='TRADE',stat_scope='REAL'",
+            for(String what:new String[]{TR+" SET raw_p=.35",TR+" SET raw_p=NULL",TR+" SET action='HOLD'",TR+" SET action='TRADE',stat_scope='REAL'",
                     TR+" SET stat_scope='SHADOW'",TR+" SET source_type='REPLAY'",TR+" SET k3_mask=11",
                     TR+" SET candidate_hash='wrong'",TR+" SET pre_draw_reason_fingerprint='other'",
                     TR+" SET authorized_at=0",TR+" SET authorization_probability=.9",TR+" SET n2=10",
@@ -146,6 +146,8 @@ public class TradeHistoryR24AndroidTest {
                     H+" SET action_hash='wrong'",O+" SET history_hash='other'",
                     "app_state SET updated_at=updated_at+1 WHERE state_key LIKE 'R24.REAL.CONSENT.1.EVENT.%'"})
                 sqls.add("UPDATE "+what);
+            sqls.add("DROP TABLE r26_certificate_revocation");
+            sqls.add("INSERT INTO r26_certificate_revocation VALUES('"+t.certificate+"','BAD',0)");
             sqls.add("INSERT INTO "+TR+" SELECT * FROM "+TR);
             sqls.add("INSERT INTO r26_certificate_revocation VALUES('"+t.certificate+"','PRE_COMMIT',"+(T+19)+")");
             for(String sql:sqls){
