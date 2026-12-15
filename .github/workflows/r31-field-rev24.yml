@@ -28,8 +28,8 @@ jobs:
         run: |
           set -euo pipefail
           source=$(jq -er .source dispatch/.github/r31-field-rev24.json)
-          [[ "$source" == "4dbbaed6a508e97f6e73fbe8c80227c801e2a6e1" ]]
-          jq -e --argjson expected '{"wave":"W01","versionCode":577311297,"versionName":"R34.2-B12-2026-12-12-577311297","source":"4dbbaed6a508e97f6e73fbe8c80227c801e2a6e1","tree":"7d63315b36bd4bdc150a7095062dfbdab8355d96","plan":"932a83f347b49353f8639c205fcf583885ea9213","binding":"c1a36d8de87820682d9ee691a389243e18ff0485f8e6e57777d6431f66372e7e","parent":null}' '. == $expected' dispatch/.github/r31-field-rev24.json >/dev/null
+          [[ "$source" == "9cae001250881bfc44976d579ec29ba399ab8ef2" ]]
+          jq -e --argjson expected '{"wave":"W01","versionCode":577311297,"versionName":"R34.2-B12-2026-12-12-577311297","source":"9cae001250881bfc44976d579ec29ba399ab8ef2","tree":"b0f021e28f1debd720066b54426e4588e108cd0f","plan":"932a83f347b49353f8639c205fcf583885ea9213","binding":"c1a36d8de87820682d9ee691a389243e18ff0485f8e6e57777d6431f66372e7e","parent":null}' '. == $expected' dispatch/.github/r31-field-rev24.json >/dev/null
           repo="https://github.com/$GITHUB_REPOSITORY.git"
           git init -q app-source
           git -C app-source remote add origin "$repo"
@@ -38,7 +38,7 @@ jobs:
           git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
           git -C app-source checkout -q --detach "$source"
           git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$source"
-          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "7d63315b36bd4bdc150a7095062dfbdab8355d96"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "b0f021e28f1debd720066b54426e4588e108cd0f"
           test -z "$(git -C app-source status --porcelain)"
           test "$(cat app-source/release/repair_wave.txt)" = W01
           git init -q plan-repo
@@ -84,7 +84,7 @@ jobs:
           export EVIDENCE="$RUNNER_TEMP/evidence24" W=W01 ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
           source "$APP/tools/r344/wave_inputs.sh"
           echo "c1a36d8de87820682d9ee691a389243e18ff0485f8e6e57777d6431f66372e7e  $STARCORE_W_BINDING" | sha256sum -c -
-          test "$APP_COMMIT" = "$SOURCE" && test "$APP_TREE" = "7d63315b36bd4bdc150a7095062dfbdab8355d96"
+          test "$APP_COMMIT" = "$SOURCE" && test "$APP_TREE" = "b0f021e28f1debd720066b54426e4588e108cd0f"
           for name in APP PLAN_REPO EVIDENCE W ANDROID_BUILD_TOOLS PLAN_COMMIT APP_COMMIT APP_TREE PLAN_SUM CONTRACT_SUM STARCORE_W_BINDING; do
             printf '%s=%s\n' "$name" "${!name}" >> "$GITHUB_ENV"
           done
@@ -166,7 +166,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4dbbaed6a508e97f6e73fbe8c80227c801e2a6e1
+          ref: 9cae001250881bfc44976d579ec29ba399ab8ef2
           path: app-source
           persist-credentials: false
       - uses: actions/setup-java@v4
