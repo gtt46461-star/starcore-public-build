@@ -3075,11 +3075,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9cc34145ee3bdc6700cbd5b4f3532df067819835af01b35fefe8165bf302ca65",
+      "after_sha256": "f4717c245764e97f08b06d1003c2c9365e1ad87a318b6cd34ee2c16230f25c0f",
       "before_role": "NUMERIC",
       "before_sha256": "568fb8c29f04b0ddd4735455667cd29708a187c205cdce918662ecdcbcf58c96",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W10 Reconcile six original SQL rows and surface exact authorization recheck refusals",
       "reviewer": "Codex REV24"
     },
     {
@@ -3201,11 +3201,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e5c61dfc75b1d4b89c1a4650da2e9ba454986e6d4c31228b95b7226612e019f2",
+      "after_sha256": "3f787ba439bf9948ef264fab1970248a45622f04698dc0f0898886b8507437c1",
       "before_role": "NUMERIC",
       "before_sha256": "105bc06fdda0f5a7c203fe4a51604ae83fb342976f8f0ad92496965fd445ae79",
       "path": "app/src/main/java/com/ethk3/novaonepro/V51RuntimeOrchestrator.java",
-      "rationale": "REV24 W09 Learn permutation transport from acknowledged exact settlements and consume the next model in structural search with durable ablations",
+      "rationale": "REV24 W10 Reconcile six original SQL rows and surface exact authorization recheck refusals",
       "reviewer": "Codex REV24"
     },
     {
@@ -15596,7 +15596,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d1d4fed98879874db337103676661031fd0bd87d437b76830173590659baa80c",
+  "reviewed_input_provenance_sha256": "ecf470d3fc0bc160c33b62de62003dbaee23a01942cae6053e7e852e463d2f05",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

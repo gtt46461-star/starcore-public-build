@@ -45,8 +45,11 @@ def check(folder,source,work):
     for name,route in LANES.items():
         row=examine(folder/(name+".log"),source)
         require(row["route"]==route and row["updates"]==1 and row["rejected"]>0 and row["externalCalls"]==0,route)
+        require(row["invalidOriginalsRejected"]==74 and 0<=row["resultMs"]<=row["settlementMs"]<=1000
+                and row["resultMs"]+row["terminalLagMs"]==row["settlementMs"],"reopened source "+route)
         row["assetAudit"]=examine_audit(folder/(name+".log"),source)
         checked[route]=row
+    require(len({v['sourceRowsSha256'] for v in checked.values()})==len(LANES),'reused projection')
     require(len({v["target"] for v in checked.values()})==len(LANES),"shared target")
     require(set(card["ids"])==set(card["pinned"])|{"integratedOnce","reentry","revoke","rollback","settle"},
             "plan scope changed")

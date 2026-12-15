@@ -11,6 +11,43 @@ import static com.ethk3.novaonepro.TransferStoreR24.*;
 /** Capture values at their original owners. HOST_CONTROL rows must never
  * enter application or future verification manifests. */
 final class TransferJourneyR24 {
+    private static List<Object> original(SQLiteDatabase db,String sql,String target){
+        assertTrue(db.inTransaction());
+        var result=new ArrayList<Object>();
+        try(Cursor c=db.rawQuery(sql,new String[]{target})){
+            assertTrue("absent source",c.moveToFirst());
+            for(int i=0;i<c.getColumnCount();i++){
+                switch(c.getType(i)){
+                    case Cursor.FIELD_TYPE_INTEGER:result.add(c.getLong(i));break;
+                    case Cursor.FIELD_TYPE_FLOAT:result.add(c.getDouble(i));break;
+                    case Cursor.FIELD_TYPE_STRING:result.add(c.getString(i));break;
+                    default:throw new AssertionError("ambiguous source column "+i);
+                }
+            }
+            assertFalse("duplicate source",c.moveToNext());
+        }
+        return result;
+    }
+    // Independent direct reads. Expose the issuer and transfer columns to the
+    // offline verifier only for the isolated host exercise. No real user data.
+    private static void reopenSources(SQLiteDatabase db,String route,String target){
+        var rows=new LinkedHashMap<String,Object>();
+        rows.put("request",original(db,"SELECT target_issue,base_issue,generation,request_hash,request_at,deadline_at FROM "+
+                DbHelper.TABLE_R36_ANALYSIS_REQUEST+" WHERE target_issue=?",target));
+        rows.put("opening",original(db,"SELECT target_issue,bundle_hash,candidate_id,certificate_hash,roster_hash,frozen_at,"+
+                "game,base_issue,generation,request_hash,deadline_at,boot,handed_at,handed_elapsed,limit_elapsed,"+
+                "reserve_ms,live_fence,dispatch,reason,proof_hash,returned_at,returned_elapsed,request_at,first_check_at,receipt "+
+                "FROM research_opening_r24 WHERE target_issue=?",target));
+        rows.put("settlement",original(db,"SELECT target_issue,trade_id,version_id,origin_seal,grant_id,generation,"+
+                "proof_hash,authorization_digest,candidate_id,model_hash,certificate_hash,position,n1,n2,n3,actual_number,"+
+                "hit,pnl,draw_hash,committed_at,settled_at,seal FROM research_exact_result_r24 WHERE target_issue=?",target));
+        rows.put("posted",original(db,"SELECT seq,target,terminal,result_seal,posted_at FROM r24_transfer_queue WHERE target=?",target));
+        rows.put("step",original(db,"SELECT seq,target,revision,terminal,result_seal,route,position,inputs,label,learning_base,"+
+                "next_model,updated_at,reason,seal FROM r24_transfer_step WHERE target=?",target));
+        rows.put("use",original(db,"SELECT seq,base_issue,used_for,used_at,deadline,inputs,model,lower(hex(probabilities)),preference,seal "+
+                "FROM r24_transfer_forecast WHERE seq=(SELECT seq FROM r24_transfer_queue WHERE target=?)",target));
+        System.out.println("R24_SOURCE_ROWS "+route+" "+com.ethk3.novaonepro.strategyv2.JsonR27.write(rows));
+    }
     static long count(SQLiteDatabase db,String table,String target){
         try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM "+table+" WHERE target_issue=?",new String[]{target})){
             assertTrue(c.moveToFirst());return c.getLong(0);
@@ -129,6 +166,7 @@ final class TransferJourneyR24 {
             assertEquals(r.get("usedFor"),((Map<?,?>)paid.get("learning")).get("usedFor"));
             assertEquals(r.get("nextModel"),((Map<?,?>)paid.get("learning")).get("nextModel"));
             ReportLayersR24.journey(Map.of(ReportJourneyR24.KEY,chain),w);
+            if(!System.getProperty("r24.control","").isEmpty())reopenSources(db,route.name(),t.target);
             System.out.println("R24_REOPEN_CONTROL "+route+" "+com.ethk3.novaonepro.strategyv2.JsonR27.write(paid));
         } finally {db.endTransaction();}
         var inventory=AssetAuditR24.read(db,inspectAt,null);

@@ -55,8 +55,24 @@ public final class V51CandidateRealGateR915 {
             DbStore store,
             V51CompiledActionContract compiled,
             V51Models.AuthorizedDecision authorized) {
-        if(store==null||!verifyAuthorizedEnvelopeR24(compiled,authorized))return false;
-        return evaluate(store,compiled).eligible;
+        return authorizationRefusalR24(store,compiled,authorized)==null;
+    }
+
+    /** The same single recheck returns a reason to the orchestrator. A new
+     * evaluation after a failed read could observe different live state.
+     * Never propagate the candidate payload, proof bytes or a user token. */
+    static String authorizationRefusalR24(DbStore store,V51CompiledActionContract compiled,
+                                           V51Models.AuthorizedDecision authorized){
+        if(store==null)return "ORIGINAL_STORE_REQUIRED";
+        if(!verifyAuthorizedEnvelopeR24(compiled,authorized)){
+            if(compiled!=null&&compiled.certifiedPrediction!=null&&compiled.certifiedPrediction.expired())
+                return "PIT_DEADLINE";
+            return "ENVELOPE_REJECTED";
+        }
+        Evaluation result=evaluate(store,compiled);
+        if(result.eligible)return null;
+        return result.code!=null&&result.code.matches("[A-Z][A-Z_0-9]{0,95}")?
+                result.code:"LIVE_AUTHORITY_REJECTED";
     }
 
     /** For the immutable envelope inside a transaction. This cannot grant authority.

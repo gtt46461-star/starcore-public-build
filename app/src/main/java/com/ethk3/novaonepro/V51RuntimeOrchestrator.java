@@ -329,9 +329,12 @@ public final class V51RuntimeOrchestrator {
                     new DecisionGateEngine().decideV51B12(store, compiled);
             if (authorized == null)
                 throw new IllegalStateException("R915_AUTHORIZATION_NULL");
-            if (authorized.action == V51Enums.DecisionAction.BET
-                    && !V51CandidateRealGateR915.verifyAuthorized(store, compiled, authorized))
-                throw new IllegalStateException("R915_CONTROLLED_BET_CONTRACT_INVALID");
+            if (authorized.action == V51Enums.DecisionAction.BET) {
+                String refusal = V51CandidateRealGateR915.authorizationRefusalR24(store, compiled, authorized);
+                if (refusal != null)
+                    throw new IllegalStateException("R915_CONTROLLED_BET_CONTRACT_INVALID",
+                            new IllegalStateException("R24_RECHECK_" + refusal));
+            }
             trace.end(
                     mark,
                     true,
