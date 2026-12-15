@@ -13,7 +13,9 @@ public final class IdeaI11ComplementaryEnsembleR27 implements IdeaFamilyR27 {
         int tp = IdeaFamilyR27.Grow.pos(r);
         if (ctx != null && ctx.archive.size() >= 2) {
             PolicySpecR27 a = ctx.archive.get(r.nextInt(ctx.archive.size())), b = ctx.archive.get(r.nextInt(ctx.archive.size()));
-            if (!a.policyHash().equals(b.policyHash())) {
+            if (IdeaFamilyR27.Grow.scoreParent(a,2) && IdeaFamilyR27.Grow.scoreParent(b,2)
+                    && a.position==b.position && a.ast.size()+b.ast.size()+3<=64
+                    && !a.ast.equals(b.ast) && !a.policyHash().equals(b.policyHash())) {
                 PolicyAstR27.Node ast = PolicyAstR27.op("mix", IdeaFamilyR27.Grow.round(0.3 + 0.4 * r.nextDouble()), PolicyAstR27.op("zscore", a.ast), PolicyAstR27.op("zscore", b.ast));
                 return a.withAst(ast, IdeaFamilyR27.meta(id(), "F_STACK", gen(ctx), r.state, "互补组合：档案中两个成员的标准化加权", a.policyHash(), b.policyHash()));
             }

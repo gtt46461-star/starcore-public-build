@@ -10,7 +10,14 @@ public final class IdeaI13SelectorOnlyR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "不改预测，只改何时出手、出哪个位置"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        PolicySpecR27 base = ctx != null && !ctx.archive.isEmpty() ? ctx.archive.get(r.nextInt(ctx.archive.size())) : null;
+        PolicySpecR27 base = null;
+        if(ctx!=null && !ctx.archive.isEmpty()){
+            int n=ctx.archive.size(), start=r.nextInt(n);
+            for(int i=0;i<n;i++){
+                PolicySpecR27 candidate=ctx.archive.get((start+i)%n);
+                if(IdeaFamilyR27.Grow.scoreParent(candidate,0)){base=candidate;break;}
+            }
+        }
         if(base!=null&&ctx!=null&&ctx.research!=null){PolicySpecR27 guided=ctx.research.calibrationHypothesis(base,ctx,r);if(guided==null)guided=ctx.research.actionHypothesis(base,ctx,r);if(guided!=null)return guided;}
         if (base == null) {
             int tp = IdeaFamilyR27.Grow.pos(r);
@@ -20,7 +27,7 @@ public final class IdeaI13SelectorOnlyR27 implements IdeaFamilyR27 {
         return selector(base, r, ctx);
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        return selector(p, r, ctx);
+        return IdeaFamilyR27.Grow.scoreParent(p,0)?selector(p, r, ctx):null;
     }
     static PolicySpecR27 selector(PolicySpecR27 base, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
         int pos = r.chance(0.3) ? IdeaFamilyR27.Grow.pos(r) : base.position;

@@ -89,10 +89,24 @@ public interface IdeaFamilyR27 {
             return kinds[selected];
         }
 
+        // A final K3 intersection has an abstention state and the adaptive
+        // pair has its own update path. Neither is a numeric feature.
+        static boolean embeddable(PolicyAstR27.Node tree, int room) {
+            if(tree==null || room<1 || tree.op.startsWith("set_intersection") || tree.op.equals("adapt"))return false;
+            for(PolicyAstR27.Node child:tree.kids)if(!embeddable(child,room-1))return false;
+            return true;
+        }
+        static boolean scoreParent(PolicySpecR27 p,int levels) {
+            return p!=null && !PolicyContractR30.controlOnly(p) && embeddable(p.ast,8-levels)
+                    && FailureProfileR30.legal(p);
+        }
         /** Grows a SCORE-typed tree over the given leaf kinds; every leaf is wrapped by zscore so sums are type-safe. */
         public static PolicyAstR27.Node tree(String[] kinds, int tp, int depth, boolean full, Context ctx, StatsR27.SplitMix r) {
             if (depth <= 1 || (!full && r.chance(0.3))) {
-                if (ctx != null && !ctx.derivedLeaves.isEmpty() && r.chance(0.1)) return ctx.derivedLeaves.get(r.nextInt(ctx.derivedLeaves.size()));
+                if (ctx != null && !ctx.derivedLeaves.isEmpty() && r.chance(0.1)) {
+                    var node=ctx.derivedLeaves.get(r.nextInt(ctx.derivedLeaves.size()));
+                    if (embeddable(node,3) && node.size()<=5 && PolicyAstR27.type(node)==PolicyAstR27.Type.SCORE) return node;
+                }
                 return PolicyAstR27.op("zscore", leaf(pick(kinds, ctx, r), tp, r));
             }
             double u = r.nextDouble();
