@@ -10,8 +10,8 @@ concurrency:
   group: r344-rev24-w10-transport-checks
   cancel-in-progress: false
 env:
-  SOURCE: d43d5e7a9b9bca51866c9a256ed0a9117e34ca5c
-  TREE: 7a94dba0beabc38ca713f61c2ad6a0b4d7caa3e9
+  SOURCE: b2f214fe6c672cf8445b22d4f71f9c496f07b520
+  TREE: 570e758cf3895fd195a9bafd34e496435980bb07
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
@@ -33,11 +33,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: d43d5e7a9b9bca51866c9a256ed0a9117e34ca5c
+          ref: b2f214fe6c672cf8445b22d4f71f9c496f07b520
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          run-id: 49678428080
+          run-id: 49697441209
           github-token: ${{ github.token }}
           name: w10-offline-inspection-do-not-publish
           path: ${{ runner.temp }}/bundle
@@ -47,8 +47,8 @@ jobs:
           test "$(git -C app-source rev-parse HEAD)" = "$SOURCE"
           test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
           (cd "$RUNNER_TEMP/bundle" && sha256sum -c SHA256SUMS)
-          echo "65f92b98c47f30d6a7aaac75b8dda1720b89306cace00b7999b00e8d4c7ed1d4  $RUNNER_TEMP/bundle/inspection.apk" | sha256sum -c -
-          echo "e2ee34bc6fa7cfae69e929f58b0dc36cd23141fb1dea9c96fa606654aa78826b  $RUNNER_TEMP/bundle/instrument.apk" | sha256sum -c -
+          echo "44861867e46552d3c339e8ee13e4f12d97f6955c9400fb7704da46772e58fd00  $RUNNER_TEMP/bundle/inspection.apk" | sha256sum -c -
+          echo "e4355343b0644111f7a32f76b2cc0bb2a0947955824cf919e50deebbc14ea487  $RUNNER_TEMP/bundle/instrument.apk" | sha256sum -c -
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm

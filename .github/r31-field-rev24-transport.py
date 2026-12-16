@@ -186,7 +186,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311306 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311308 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     adb('shell','pm','grant',PKG,'android.permission.POST_NOTIFICATIONS')
     summary = dict(scope='W10_TRANSPORT_INSPECTION_ONLY',source=identity['source_commit'],tree=identity['source_tree'],
                    installed=appdigest,tests=testdigest,run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],
