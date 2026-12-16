@@ -202,6 +202,7 @@ final class InductionLedgerR24 {
                 &&c.data.datasetHash.equals(pending.get("source"))&&c.split.selectFrom==integer(pending.get("selectFrom"))
                 &&c.split.selectTo==integer(pending.get("selectTo"))&&p.trace.position==p.spec.position);
         InductionReadbackR24.same(obs.get("candidate"),new PolicyContrastR24(p.trace,c).summary());
+        DescriptorChallengeR24.reopenSelection(c,p,object(pending.get("fit")),obs);
         InductionReadbackR24.same(obs.get("chronology"),ChronologyControlR24.run(c,p.trace,Math.addExact(next,1)).audit);
     }
     String reason(){

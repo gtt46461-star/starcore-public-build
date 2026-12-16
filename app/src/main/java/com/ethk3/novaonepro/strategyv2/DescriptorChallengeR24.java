@@ -86,6 +86,29 @@ final class DescriptorChallengeR24 {
         if(!Boolean.TRUE.equals(locked.get("bothImproved")))return "FIT_DESCRIPTOR_VETO";
         return better?"CLEARED":"SELECT_DESCRIPTOR_VETO";
     }
+    // The reference is determined from FIT alone. Reopen just that control,
+    // even when an ablation with the same program already paid for it.
+    // The cold reader must not trust a rehashed observation or select
+    // another descriptor using the outcomes it is about to verify.
+    static void reopenSelection(EvalContextR27 c,EvolutionLoopR27.Pending p,
+                                Map<String,Object> fit,Map<String,Object> obs){
+        if(!VERSION.equals(fit.get("version")))return;
+        check(Double.isFinite(p.tau)&&p.tau==c.temperature(p.spec));
+        PolicySpecR27 frozen=control(p.spec,row(row(fit.get(KEY)).get("arm")));
+        ReplayEvaluatorR27.Trace t=PermutationSearchR24.control(frozen,c,null);
+        Map<String,Object> trace=new PolicyContrastR24(t,c).summary();
+        Map<String,Object> paired=new PolicyContrastR24.Pair(p.trace,t,c).summary();
+        String hash=frozen.policyHash();
+        boolean seen=false;
+        for(Object raw:(List<?>)obs.get("ablation")){
+            Map<String,Object> arm=row(raw);
+            if(!hash.equals(arm.get("control")))continue;
+            seen=true;
+            same(arm.get("trace"),trace);
+            same(arm.get("paired"),paired);
+        }
+        check(seen);
+    }
     private static Node parse(Object text){
         check(text instanceof String&&((String)text).length()<=2048);
         Node n=PolicyAstR27.parse((String)text);

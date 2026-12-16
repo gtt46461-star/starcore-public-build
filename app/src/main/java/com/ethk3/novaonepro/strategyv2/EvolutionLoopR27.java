@@ -894,9 +894,16 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     void stepHalving() {
         List<SuccessiveHalvingR27.Candidate> cands = new ArrayList<>();
         Map<String, Pending> byHash = new HashMap<>(); retiredReleasedBytesR31 = 0; retiredReleasedR31 = 0; researchPairedGainR31 = 0;
+        // Validate all measured lanes before any sink callback or change
+        // to a pending reason. One corrupt later lane aborts the whole step.
+        Map<Pending,String> screened=new java.util.IdentityHashMap<>(3);
+        for (Pending p:pending) if ("BORN".equals(p.state)&&induction.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,induction.inspectSelection(ctx,p));
+        }
         for (Pending p : pending) if (p.state.equals("BORN")) {
             CooperativeContinuationR26.poll();
-            String retirement=induction.retirement(p.spec);
+            String retirement=screened.get(p);
             if(retirement!=null){
                 p.reason=retirement;
                 sink.policy(p.spec,"RETIRED",p.reason,generation,ctx.data.datasetHash);
@@ -905,7 +912,6 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 continue;
             }
             if (p.trace == null) { if (Double.isNaN(p.tau)) p.tau = ctx.temperature(p.spec); p.trace = ctx.selectTrace(p.spec, p.tau); }
-            induction.verifyRetained(ctx,p);
             cands.add(new SuccessiveHalvingR27.Candidate(p.spec, p.trace, p.tau)); byHash.put(p.spec.policyHash(), p);
         }
         SuccessiveHalvingR27.Result r = SuccessiveHalvingR27.run(cands, ctx.split);

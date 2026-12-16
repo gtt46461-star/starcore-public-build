@@ -5523,11 +5523,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7b1ddcae266ebcbc87b9e38497f5321aa29793665d0a5414a3f2a19924145bcd",
+      "after_sha256": "7ff8a588162c3a4d448b9d832a30b79eaf4e07316116d5129d481ca58087e7ba",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DescriptorChallengeR24.java",
-      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
+      "rationale": "REV24 W10 Verify frozen SELECT candidates and their FIT reference on both veto and survival before writes, recheck observer admission and reopen paired SQLite controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -5667,20 +5667,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed811ab68e400f8b400026659492f8cfdd6e78068ff8d19f8ac29cd6663bfa00",
+      "after_sha256": "c6a26ce413fc4a439e196719a6820781bebcc0a2a78e46f0943c166639fb67fc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryCohortR24.java",
-      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
+      "rationale": "REV24 W10 Verify frozen SELECT candidates and their FIT reference on both veto and survival before writes, recheck observer admission and reopen paired SQLite controls",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad80c42a0cb270569dbf5709f96f2e424700b3ec6c050b5b8d25ab74dbf945cf",
+      "after_sha256": "2a28a6c95ea451a4e480c90d92e1ee5c617fc9bb826e77b1e334d0b36fd7389c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryDutyR24.java",
-      "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "rationale": "REV24 W10 Verify frozen SELECT candidates and their FIT reference on both veto and survival before writes, recheck observer admission and reopen paired SQLite controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -5820,11 +5820,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c85d340c4b0dc9d200636a2c9940d17ae8a2360a981936768c78640506f0e1c3",
+      "after_sha256": "da333ef409e4de842b5fb086f96f8638b57d600e0d1a6e412e72a9b4e6c027f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
+      "rationale": "REV24 W10 Verify frozen SELECT candidates and their FIT reference on both veto and survival before writes, recheck observer admission and reopen paired SQLite controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -6720,11 +6720,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4288e9a832119dd423d33037022a490474ef7ce9ebbf9498b7d2b2f88d72d16f",
+      "after_sha256": "d118d63a4841ed56a4cef70904130e12942fafde639dd4fd10da2c7f3e734690",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
+      "rationale": "REV24 W10 Verify frozen SELECT candidates and their FIT reference on both veto and survival before writes, recheck observer admission and reopen paired SQLite controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -15932,7 +15932,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "53d52997d34986a21709ec342d93d9e7e4f93478e83771d6c57694e927854710",
+  "reviewed_input_provenance_sha256": "917fb081168e93cd083c0e4665c5d648461a7dc8b7ba104270e349e222bc8b51",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

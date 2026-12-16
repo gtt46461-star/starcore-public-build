@@ -30,9 +30,17 @@ final class DiscoveryCohortR24 {
     void verifyCursor(int step,int generation,String source,List<EvolutionLoopR27.Pending> submitted){
         for(InductionLedgerR24 lane:lanes)lane.verifyCursor(step,generation,source,submitted);
     }
-    void verifyRetained(EvalContextR27 c,EvolutionLoopR27.Pending p){
-        InductionReadbackR24.check(retirement(p.spec)==null);
+    // A development gain can be vetoed by its separate frozen descriptor.
+    // Validate the same selection on both outcomes, before writing either
+    // a retirement or a population entry. Failed ablations stay final.
+    String inspectSelection(EvalContextR27 c,EvolutionLoopR27.Pending p){
+        for(InductionLedgerR24 lane:lanes)if(lane.retired(p.spec))return lane.reason();
+        if(p.trace==null){
+            if(Double.isNaN(p.tau))p.tau=c.temperature(p.spec);
+            p.trace=c.selectTrace(p.spec,p.tau);
+        }
         for(InductionLedgerR24 lane:lanes)lane.verifyRetained(c,p);
+        return retirement(p.spec);
     }
     String retirement(PolicySpecR27 s){
         for(InductionLedgerR24 lane:lanes){

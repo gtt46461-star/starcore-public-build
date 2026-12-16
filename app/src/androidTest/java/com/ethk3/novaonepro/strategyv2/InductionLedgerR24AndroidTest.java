@@ -47,21 +47,26 @@ public class InductionLedgerR24AndroidTest {
     static Map<String,Object> asMap(Object v){return (Map<String,Object>)v;}
     /** Two interacting sources in a disposable permutation stream. The generator
      * sees only prefixes. No program, fitted weights or labels enter production. */
-    static ReplayDatasetR27 dualFixture(){
+    static ReplayDatasetR27 dualFixture(){return planted(0);}
+    // Same stream in every case. Retain the original max branch as a
+    // veto control. Separate development controls exercise two products
+    // (branch 1) and a difference (branch 2), including actual halving.
+    static ReplayDatasetR27 planted(int branch){
         ReplayDatasetR27 original=ReplayDatasetR27.synthetic(3000,31242L,null);
         int[][] x=new int[original.size()][];
         int[][][] counts=new int[2][10][10];
         StatsR27.SplitMix random=new StatsR27.SplitMix(31243L);
         for(int t=0;t<x.length;t++){
             int[] a=x[t]=original.draws[t].clone();
-            if(t>=40&&random.chance(.91)){
+            if(t>=40&&random.chance(branch==1?.62:.91)){
                 int[] last=x[t-1];
                 double[] one=controlScale(counts[0][last[0]-1]),two=controlScale(counts[1][x[t-2][0]-1]);
                 double best=Double.NEGATIVE_INFINITY;int at=0;
                 for(int d=1;d<=10;d++){
                     double l=(d==last[1]?3:-1./3)*one[d-1];
-                    double r=Math.max(d==last[2]?3:-1./3,two[d-1]);
-                    double y=Math.min(l,r)+1.e-5*random.nextInt(100);
+                    double b=d==last[2]?3:-1./3;
+                    double r=branch==1?b*two[d-1]:branch==2?b-two[d-1]:Math.max(b,two[d-1]);
+                    double y=(branch==2?l-r:Math.min(l,r))+1.e-5*random.nextInt(100);
                     if(y>best){best=y;at=d;}
                 }
                 int j=0;while(a[j]!=at)j++;
@@ -80,12 +85,18 @@ public class InductionLedgerR24AndroidTest {
     }
 
     @Test public void committedCursorResumesMinedStructureAndActualStoreReportsPairedOutcomes()throws Exception{
-        verifyGeneration(fixture(),false);
+        verifyGeneration(planted(2),false,true);
     }
     @Test public void learnedBranchesRemainBoundAfterEverySqliteReopenAndPayAllSixComparisons()throws Exception{
-        verifyGeneration(dualFixture(),true);
+        verifyGeneration(planted(1),true,true);
     }
-    private void verifyGeneration(ReplayDatasetR27 d,boolean composed)throws Exception{
+    @Test public void tiedDescriptorRetiresOriginalSingleWithoutObserverCredit()throws Exception{
+        verifyGeneration(fixture(),false,false);
+    }
+    @Test public void originalDualReopensBeforeVetoAndPreservesAllSixComparisons()throws Exception{
+        verifyGeneration(dualFixture(),true,false);
+    }
+    private void verifyGeneration(ReplayDatasetR27 d,boolean composed,boolean admitted)throws Exception{
         File file=file();
         try(FeatureCacheR27 cache=new FeatureCacheR27(d)){
             EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
@@ -136,15 +147,34 @@ public class InductionLedgerR24AndroidTest {
                 Map<String,Object> paired=asMap(receipt.get("paired"));
                 assertEquals("BORN",paired.get("state"));
                 assertEquals("DEVELOPMENT_GAIN",paired.get("decision"));
-                assertEquals("RESEARCH_SURVIVOR",receipt.get("result"));
-                assertEquals("ACTIVE",value(db,"SELECT state FROM r27_policy WHERE policy_hash='"+policy+"'"));
+                String veto="R24_INDUCED:SELECT_DESCRIPTOR_VETO";
+                assertEquals(admitted?"RESEARCH_SURVIVOR":veto,receipt.get("result"));
+                assertEquals(true,paired.get("retained"));
+                assertEquals(admitted,receipt.get("retained"));
+                assertEquals(admitted?"CLEARED":"SELECT_DESCRIPTOR_VETO",paired.get(DescriptorChallengeR24.POPULATION));
+                assertEquals(admitted?"ACTIVE":"RETIRED",value(db,"SELECT state FROM r27_policy WHERE policy_hash='"+policy+"'"));
+                if(!admitted){
+                    assertEquals(veto,receipt.get("gateOrRetirement"));
+                    assertEquals(veto,value(db,"SELECT state_reason FROM r27_policy WHERE policy_hash='"+policy+"'"));
+                }
+                List<?> measures=(List<?>)paired.get("ablation");
+                Map<String,Object> ref=asMap(measures.get(measures.size()-1));
+                assertEquals(DescriptorChallengeR24.ROLE,ref.get("drop"));
+                assertNotEquals(policy,ref.get("control"));
+                assertEquals(admitted,ref.get("gain"));
+                if(!admitted&&!composed){
+                    Map<String,Object> difference=asMap(ref.get("paired"));
+                    assertEquals(198,((Number)difference.get("commonActions")).intValue());
+                    assertEquals(0.0,JsonR27.num(difference.get("hitDifference")),0.0);
+                }
                 double acted=JsonR27.num(asMap(paired.get("candidate")).get("coverage"));
                 assertTrue(acted>=SuccessiveHalvingR27.MIN_ACT&&acted<=SuccessiveHalvingR27.MAX_ACT);
                 assertTrue(((List<?>)paired.get("ablation")).size()>=2);
                 if(composed){
                     Map<String,Object> fit=asMap(receipt.get("fit"));
                     assertEquals("TWO_SUBTREES",fit.get("model"));
-                    List<?> measured=(List<?>)paired.get("ablation"),registered=(List<?>)fit.get("leaveOneOut");
+                    List<?> measured=measures.subList(0,measures.size()-1),registered=(List<?>)fit.get("leaveOneOut");
+                    assertEquals(7,measures.size());
                     assertEquals(6,measured.size());assertEquals(6,registered.size());
                     Set<Object> names=new HashSet<>();
                     for(int i=0;i<6;i++){
@@ -162,8 +192,11 @@ public class InductionLedgerR24AndroidTest {
                 assertEquals(policy,PolicySpecR27.parse(saved).policyHash());
                 assertEquals(policy,new FormulaCatalogR24(db).program(PolicySpecR27.parse(saved)));
                 DiscoveryDutyR24 duty=DiscoveryDutyR24.oldest(db,1,0);
-                assertEquals(policy,duty.base);assertEquals(receipt.get("feedback"),duty.origin);
-                assertEquals("AWAIT_OBSERVER_ROSTER",duty.state);
+                if(admitted){
+                    assertNotNull(duty);
+                    assertEquals(policy,duty.base);assertEquals(receipt.get("feedback"),duty.origin);
+                    assertEquals("AWAIT_OBSERVER_ROSTER",duty.state);
+                }else assertNull(duty);
                 assertEquals(new FormulaMechanismR24(PolicySpecR27.parse(saved)).strategy,
                         value(db,"SELECT strategy FROM r24_formula_catalog WHERE policy='"+policy+"'"));
                 assertEquals("64",value(db,"SELECT length(actions) FROM r24_formula_catalog WHERE policy='"+policy+"'"));
@@ -187,14 +220,19 @@ public class InductionLedgerR24AndroidTest {
         try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
             original=value(db,sql);
         }
-        for(boolean alterTrace:new boolean[]{false,true}){
+        for(int change=0;change<4;change++){
             Map<String,Object> cursor=asMap(JsonR27.parse(original));
             Map<String,Object> main=asMap(cursor.get(InductionLedgerR24.KEY));
             Map<String,Object> trial=asMap(main.get("trial"));
             Map<String,Object> obs=asMap(trial.get("paired"));
             assertEquals(true,obs.get("retained"));
-            if(alterTrace)asMap(obs.get("candidate")).put("actionHash",digest("other selection"));
-            else Collections.swap((List<?>)obs.get("ablation"),0,1);
+            List<?> arms=(List<?>)obs.get("ablation");
+            var reference=asMap(arms.get(arms.size()-1));
+            assertEquals(DescriptorChallengeR24.ROLE,reference.get("drop"));
+            if(change==0)Collections.swap(arms,0,1);
+            if(change==1)asMap(obs.get("candidate")).put("actionHash",digest("other selection"));
+            if(change==2)asMap(reference.get("trace")).put("actionHash",digest("other reference"));
+            if(change==3)asMap(reference.get("paired")).put("digest",digest("other interval"));
             trial.put("receipt",digest(Arrays.asList(trial.get("plan"),obs)));
             main.remove("digest");main.put("digest",digest(main));
             Map<String,Object> extra=asMap(cursor.get(DiscoveryCohortR24.KEY));
@@ -216,7 +254,7 @@ public class InductionLedgerR24AndroidTest {
                     }
                 });
                 assertEquals("R24_INDUCTION_SELECT_EVIDENCE",bad.getMessage());
-                assertEquals(alterTrace,opened[0]);
+                assertEquals(change!=0,opened[0]);
                 assertEquals(broken,value(db,sql));
                 assertEquals("0",value(db,"SELECT count(*) FROM r27_generation"));
                 db.execSQL("UPDATE r27_evolution_cursor SET snapshot=?",new Object[]{original});

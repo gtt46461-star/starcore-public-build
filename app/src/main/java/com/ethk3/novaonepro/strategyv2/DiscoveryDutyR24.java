@@ -48,12 +48,35 @@ public final class DiscoveryDutyR24 {
         require("RESEARCH_SURVIVOR".equals(record.get("result"))&&"EXPOSED_DEVELOPMENT".equals(record.get("role"))
                 &&paired!=null&&Boolean.TRUE.equals(paired.get("retained"))
                 &&"DEVELOPMENT_GAIN".equals(paired.get("decision")));
+        verifyAdmission(record,paired);
         String id=HashingSU1.sha((String)record.get("candidate"));
         long serial=((Number)record.get("cursor")).longValue();
         DiscoveryDutyR24 row=new DiscoveryDutyR24(id,number(record.get("axis")),number(record.getOrDefault("axisOffset",0)),
                 feedback,serial,serial,"",-1,"AWAIT_OBSERVER_ROSTER","");
         batch.add("INSERT INTO "+TABLE+"("+FIELDS+") VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                 row.base,row.axis,row.channel,row.origin,row.registered,row.turn,row.consumed,row.through,row.state,row.plan,row.seal);
+    }
+    // Register only the winning current trial. The feedback hash alone
+    // does not say whether this program passed its reference comparison.
+    @SuppressWarnings("unchecked")
+    private static void verifyAdmission(Map<String,Object> record,Map<String,Object> paired){
+        require(record.get("fit") instanceof Map);
+        Map<String,Object> fit=(Map<String,Object>)record.get("fit");
+        boolean latest=SymbolicInductionR24.VERSION.equals(fit.get("version"));
+        if(!latest){
+            require(!fit.containsKey(DescriptorChallengeR24.KEY)
+                    &&!paired.containsKey(DescriptorChallengeR24.POPULATION));
+            return;
+        }
+        require("CLEARED".equals(paired.get(DescriptorChallengeR24.POPULATION))
+                &&"BORN".equals(paired.get("state"))&&number(record.get("excludeNext"))==0);
+        // Verify the nested FIT plan, SELECT arms and their order.
+        Map<String,Object> trial=new LinkedHashMap<>(record);
+        trial.remove("retained");trial.remove("result");trial.remove("gateOrRetirement");
+        trial.remove("excludeNext");trial.remove("nextPrior");
+        InductionLedgerR24.verifyTrial(trial,number(trial.getOrDefault("axisOffset",0)),
+                ((Number)trial.get("cursor")).longValue(),number(trial.get("axis"))-1,
+                number(trial.get("previousLag")),(String)trial.get("previous"));
     }
     static DiscoveryDutyR24 oldest(SQLiteDatabase db,int axis,int channel){
         try(Cursor c=db.rawQuery("SELECT "+FIELDS+" FROM "+TABLE

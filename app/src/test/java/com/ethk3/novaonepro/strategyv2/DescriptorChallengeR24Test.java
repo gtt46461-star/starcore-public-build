@@ -183,4 +183,94 @@ public class DescriptorChallengeR24Test {
         }
     }
 
+
+    @Test public void observerCannotSpendARehashedVetoOrBorrowAClearedFlag(){
+        var data=SymbolicInductionR24Test.source(2,2352L);
+        try(FeatureCacheR27 f=new FeatureCacheR27(data);
+            EvalContextR27 ctx=new EvalContextR27(f,SplitR27.of(data,null),null)){
+            var costs=SymbolicInductionR24Test.budget();
+            var pool=new DiscoveryCohortR24();
+            var entry=new EvolutionLoopR27.Pending();
+            entry.spec=pool.reserve(ctx,0,10,6,costs,0).get(0);
+            entry.state="BORN";entry.tau=ctx.temperature(entry.spec);
+            entry.trace=ctx.selectTrace(entry.spec,entry.tau);
+            pool.measure(ctx,0,List.of(entry),costs,null);
+            assertEquals("R24_INDUCED:SELECT_DESCRIPTOR_VETO",pool.inspectSelection(ctx,entry));
+            var result=new LinkedHashMap<String,Object>();
+            pool.finish(List.of(entry),List.of(),result);
+            var real=obj(result.get(InductionLedgerR24.KEY));
+            var b=new ResearchWriteQueueR27.Batch();
+            DiscoveryDutyR24.register(b,real);
+            assertTrue(b.isEmpty());
+            for(int turn=0;turn<3;turn++){
+                var forged=obj(JsonR27.parse(JsonR27.write(real)));
+                forged.put("result","RESEARCH_SURVIVOR");
+                forged.put("retained",true);forged.put("excludeNext",0);
+                forged.remove("feedback");
+                var paired=obj(forged.get("paired"));
+                if(turn>0){
+                    paired.put(DescriptorChallengeR24.POPULATION,"CLEARED");
+                    forged.put("receipt",hash(List.of(forged.get("plan"),paired)));
+                }
+                if(turn==2)obj(forged.get("fit")).put("version","R24_SYMBOLIC_INDUCTION_9");
+                forged.put("feedback",hash(forged));
+                assertThrows(IllegalStateException.class,()->DiscoveryDutyR24.register(b,forged));
+                assertTrue(b.isEmpty());
+            }
+        }
+    }
+
+    @Test public void aCorruptVetoOrAcceptedTemperatureCannotReachThePopulationWriter(){
+        for(int index:new int[]{-1,33}){
+            var cfg=BranchScheduleR24Test.config();cfg.nullControl=false;
+            try(FeatureCacheR27 f=new FeatureCacheR27(fixture(index))){
+                String snapshot;
+                try(var root=new EvolutionLoopR27(cfg,f,new Sink(),()->0L)){
+                    root.sourceCommit=hash("challenge selection control").substring(0,40);
+                    root.gateMaxDepth=6;
+                    for(int step=0;step<4;step++)root.step();
+                    snapshot=root.snapshot();
+                }
+                var saved=obj(JsonR27.parse(snapshot));
+                var ledger=obj(saved.get(InductionLedgerR24.KEY));
+                var trial=obj(ledger.get("trial"));
+                String key=(String)trial.get("candidate");
+                assertNotNull(key);
+                var a=(List<?>)obj(trial.get("paired")).get("ablation");
+                var arm=obj(a.get(a.size()-1));
+                assertEquals(DescriptorChallengeR24.ROLE,arm.get("drop"));
+                obj(arm.get("paired")).put("digest",hash("different common targets"));
+                seal(ledger);
+                var other=obj(saved.get(DiscoveryCohortR24.KEY));
+                other.remove("binding");other.put("binding",hash(List.of(ledger,other)));
+                for(int mode=0;mode<2;mode++){
+                    var sink=new Sink();
+                    var forged=mode==0?obj(JsonR27.parse(snapshot)):saved;
+                    if(mode==0){
+                        int found=0;
+                        for(Object raw:(List<?>)forged.get("pending")){
+                            var item=obj(raw);
+                            var spec=EvolutionLoopR27.spec(item.get("spec"));
+                            if(spec==null||!key.equals(spec.policyHash()))continue;
+                            item.put("tau",JsonR27.num(item.get("tau"))==.25?.5:.25);
+                            found++;
+                        }
+                        assertEquals(1,found);
+                    }
+                    try(var loop=EvolutionLoopR27.restore(JsonR27.write(forged),cfg,f,sink,()->0L)){
+                        int count=sink.events.size();
+                        assertEquals("R24_INDUCTION_SELECT_EVIDENCE",assertThrows(IllegalStateException.class,loop::step).getMessage());
+                        assertEquals(5,loop.step);
+                        assertEquals(count,sink.events.size());assertTrue(sink.outcome.isEmpty());
+                    }
+                }
+                var valid=new Sink();
+                try(var restored=EvolutionLoopR27.restore(snapshot,cfg,f,valid,()->0L)){
+                    restored.step();
+                    assertEquals(6,restored.step);
+                    assertTrue(valid.outcome.get(key).startsWith(index<0?"RETIRED/":"ACTIVE/"));
+                }
+            }
+        }
+    }
 }
