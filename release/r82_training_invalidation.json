@@ -5676,11 +5676,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2a28a6c95ea451a4e480c90d92e1ee5c617fc9bb826e77b1e334d0b36fd7389c",
+      "after_sha256": "249d70a3ffd0ed89f15ce2639dc87b4252c5ae795a372b6a342ff1d9d8b103d0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryDutyR24.java",
-      "rationale": "REV24 W10 Verify frozen SELECT candidates and their FIT reference on both veto and survival before writes, recheck observer admission and reopen paired SQLite controls",
+      "rationale": "REV24 W10 Require one matching current survivor and intact nested proofs for observer duties, stage all lanes atomically and settle two mined programs through the feedback owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -5820,11 +5820,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "da333ef409e4de842b5fb086f96f8638b57d600e0d1a6e412e72a9b4e6c027f3",
+      "after_sha256": "29150446f6945b0821038ff135ef134e14c3d99720098244f6df21c87948222f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Verify frozen SELECT candidates and their FIT reference on both veto and survival before writes, recheck observer admission and reopen paired SQLite controls",
+      "rationale": "REV24 W10 Require one matching current survivor and intact nested proofs for observer duties, stage all lanes atomically and settle two mined programs through the feedback owner",
       "reviewer": "Codex REV24"
     },
     {
@@ -15932,7 +15932,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "917fb081168e93cd083c0e4665c5d648461a7dc8b7ba104270e349e222bc8b51",
+  "reviewed_input_provenance_sha256": "d2ff842818a4eb5a214312ca1b36e17afe0c2644a0c1abeb184395df45542629",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

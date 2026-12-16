@@ -42,15 +42,57 @@ public class DiscoveryDutyR24AndroidTest {
         }
         return ReplayDatasetR27.of(rows);
     }
-    static void enroll(SQLiteDatabase db,PolicySpecR27 p,int turn)throws Exception{
-        Map<String,Object> pair=new LinkedHashMap<>();pair.put("retained",true);pair.put("decision","DEVELOPMENT_GAIN");
-        Map<String,Object> record=new LinkedHashMap<>();record.put("axis",1);record.put("axisOffset",0);
-        record.put("candidate",p.policyHash());record.put("role","EXPOSED_DEVELOPMENT");
-        record.put("result","RESEARCH_SURVIVOR");record.put("cursor",turn);
-        record.put("paired",pair);record.put("retained",true);
-        record.put("feedback",StatsR27.sha256(JsonR27.write(record)));
-        ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
-        register(b,record);apply(db,b);
+    private static PolicySpecR27 enroll(SQLiteDatabase db,int branch)throws Exception{
+        // Independent planted controls. Obtain both receipts through the
+        // same generation, comparison and halving path as RuntimeR27.
+        ReplayDatasetR27 d=InductionLedgerR24AndroidTest.planted(branch);
+        EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+        cfg.births=8;cfg.minPerFamily=0;cfg.expertShare=0;cfg.nullControl=false;
+        StoreR27.EvolutionSink sink=new StoreR27.EvolutionSink(
+                InductionLedgerR24AndroidTest.OWNER,d.issues[d.size()-1]);
+        try(FeatureCacheR27 cache=new FeatureCacheR27(d);
+            EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,sink,()->777L)){
+            for(int stage=1;stage<=5;stage++){
+                assertEquals(stage,loop.step);
+                loop.step();
+            }
+            Map<String,Object> snapshot=InductionLedgerR24AndroidTest.asMap(JsonR27.parse(loop.snapshot()));
+            Map<String,Object> stats=InductionLedgerR24AndroidTest.asMap(snapshot.get("genStats"));
+            Map<String,Object> record=InductionLedgerR24AndroidTest.asMap(stats.get(InductionLedgerR24.KEY));
+            assertEquals("RESEARCH_SURVIVOR",record.get("result"));
+            assertEquals(1,((Number)record.get("axis")).intValue());
+            assertEquals(0,((Number)record.get("cursor")).longValue());
+            assertEquals("CLEARED",InductionLedgerR24AndroidTest.asMap(record.get("paired"))
+                    .get(DescriptorChallengeR24.POPULATION));
+            ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
+            loop.registerResearchSurvivorsR24(b);
+            assertEquals(1,b.ops.size());
+            apply(db,b);
+            for(EvolutionLoopR27.Member m:loop.population)if(m.hash().equals(record.get("candidate"))){
+                assertEquals(record.get("feedback"),value(db,"SELECT origin FROM "+TABLE+" WHERE policy='"+m.hash()+"'"));
+                return m.spec;
+            }
+            throw new AssertionError("missing admitted program");
+        }
+    }
+    @Test public void summaryOnlyCannotEnrollEvenWithFeedbackSeal()throws Exception{
+        PolicySpecR27 p=policy(3);
+        for(String version:new String[]{null,"","R24_SYMBOLIC_INDUCTION_9","R24_SYMBOLIC_INDUCTION_101",VERSION}){
+            Map<String,Object> pair=new LinkedHashMap<>();pair.put("retained",true);pair.put("decision","DEVELOPMENT_GAIN");
+            Map<String,Object> record=new LinkedHashMap<>();record.put("axis",1);record.put("axisOffset",0);
+            record.put("candidate",p.policyHash());record.put("role","EXPOSED_DEVELOPMENT");
+            record.put("result","RESEARCH_SURVIVOR");record.put("cursor",0);
+            record.put("paired",pair);record.put("retained",true);
+            if(version!=null){
+                Map<String,Object> fit=new LinkedHashMap<>();
+                if(!version.isEmpty())fit.put("version",version);
+                record.put("fit",fit);record.put("excludeNext",0);pair.put("state","BORN");
+            }
+            record.put("feedback",StatsR27.sha256(JsonR27.write(record)));
+            ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
+            assertThrows(IllegalStateException.class,()->register(b,record));
+            assertTrue(b.isEmpty());
+        }
     }
     private static void seed(SQLiteDatabase db,ReplayDatasetR27 d,String observer,int t){
         // Deliberate miss, to make the expected direction unambiguous.
@@ -87,18 +129,23 @@ public class DiscoveryDutyR24AndroidTest {
     }
     @Test public void settlementSurvivesInterveningDiscoveryAndAStalePublicationCannotConsumeIt()throws Exception{
         File f=ResearchDutyR24AndroidTest.file();
-        ReplayDatasetR27 d=data();PolicySpecR27 p=policy(3),alternate=policy(5);
-        String id=RuntimeR27.observerId(p.policyHash());
+        ReplayDatasetR27 d=data();PolicySpecR27 p,alternate;
         try(FeatureCacheR27 cache=new FeatureCacheR27(d);
             EvalContextR27 c=new EvalContextR27(cache,SplitR27.of(d,null),null)){
             int[] sample=sample(c);
             int last=sample[sample.length*2/3-1]-50;
             assertTrue(d.knownAtR31[last]<System.currentTimeMillis());
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){
-                setup(db);enroll(db,p,0);enroll(db,alternate,10);
+                setup(db);
+                PolicySpecR27 first=enroll(db,2),second=enroll(db,1);
+                int order=first.policyHash().compareTo(second.policyHash());
+                assertNotEquals(0,order);
+                p=order<0?first:second;alternate=order<0?second:first;
+                String id=RuntimeR27.observerId(p.policyHash());
+                assertEquals("2",value(db,"SELECT count(*) FROM "+TABLE));
                 db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,"
-                                +"promoted_at,updated_at,base_policy) VALUES(?,?,1,?,0,?,'LEFT_EXPLORATION_G5',1,1,?)",
-                        new Object[]{id,p.fullJson(),StoreR27.pack(new double[10]),RuntimeR27.OBSERVE_RETIRED,p.policyHash()});
+                                +"promoted_at,updated_at,base_policy) VALUES(?,?,?,?,0,?,'LEFT_EXPLORATION_G5',1,1,?)",
+                        new Object[]{id,p.fullJson(),p.temperature,StoreR27.pack(new double[10]),RuntimeR27.OBSERVE_RETIRED,p.policyHash()});
                 for(int t=last-41;t<=last;t++)seed(db,d,id,t);
                 assertTrue(LiveShadowsR27.settleOutcomeChunksR31(db,d.ordinals[last],new long[1],12).isEmpty());
                 for(int t=last-41;t<=last;t++)reveal(db,d,t);
@@ -114,6 +161,9 @@ public class DiscoveryDutyR24AndroidTest {
                 DiscoveryDutyR24 prior=oldest(db,1,0);
                 assertEquals(p.policyHash(),prior.base);
                 assertNull(prior.read(db,c,0));
+                db.execSQL("UPDATE r27_live_shadow SET temperature=?",new Object[]{p.temperature+.1});
+                assertEquals("NO_RESEARCH_ONLY_OWNER",prior.read(db,c,20).audit.get("state"));
+                db.execSQL("UPDATE r27_live_shadow SET temperature=?",new Object[]{p.temperature});
                 ObserverResidualR24 result=prior.read(db,c,20);
                 assertEquals(result.audit.toString(),"INVESTIGATE_MISSES",result.audit.get("state"));
                 InductionLedgerR24 nextSearch=priorSearches(c,20);

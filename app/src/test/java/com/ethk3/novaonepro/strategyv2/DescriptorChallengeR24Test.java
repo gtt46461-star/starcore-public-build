@@ -273,4 +273,57 @@ public class DescriptorChallengeR24Test {
             }
         }
     }
+
+    @Test public void observerRequiresOneMatchingSurvivorAndAtomicEnrollment(){
+        ReplayDatasetR27 d=fixture(33);
+        var cfg=BranchScheduleR24Test.config();cfg.nullControl=false;
+        var sink=new Sink();
+        try(FeatureCacheR27 cache=new FeatureCacheR27(d);
+            EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,sink,()->0L)){
+            loop.sourceCommit=hash("descriptor challenge fixture").substring(0,40);
+            loop.gateMaxDepth=6;
+            var b=new ResearchWriteQueueR27.Batch();
+            assertThrows(IllegalStateException.class,()->loop.registerResearchSurvivorsR24(b));
+            for(int i=0;i<5;i++)loop.step();
+            assertEquals(6,loop.step);
+            var state=obj(JsonR27.parse(loop.snapshot()));
+            var stats=obj(state.get("genStats"));
+            var row=obj(stats.get(InductionLedgerR24.KEY));
+            assertEquals(true,row.get("retained"));
+            var member=loop.population.stream().filter(m->m.hash().equals(row.get("candidate"))).findFirst().orElseThrow();
+            assertEquals(member.spec.temperature,member.tau,0);
+            var ctx=loop.context();
+            int gen=loop.generation;
+            var single=Collections.singletonList(member);
+            assertThrows(IllegalStateException.class,()->DiscoveryDutyR24.registerCurrent(b,row,ctx,gen+1,single));
+            assertThrows(IllegalStateException.class,()->DiscoveryDutyR24.registerCurrent(b,row,ctx,gen,List.of()));
+            assertThrows(IllegalStateException.class,()->DiscoveryDutyR24.registerCurrent(b,row,ctx,gen,List.of(member,member)));
+            double tau=member.tau;
+            try{
+                member.tau=Math.nextUp(tau);
+                assertThrows(IllegalStateException.class,()->DiscoveryDutyR24.registerCurrent(b,row,ctx,gen,single));
+            }finally{member.tau=tau;}
+            var old=new EvolutionLoopR27.Member();
+            var m=member.spec.meta;
+            old.spec=member.spec.withAst(member.spec.ast,new PolicySpecR27.Meta(m.idea,m.operator,m.parents,gen+1,m.seed,m.reason));
+            old.tau=tau;
+            assertEquals(member.hash(),old.hash());
+            assertThrows(IllegalStateException.class,()->DiscoveryDutyR24.registerCurrent(b,row,ctx,gen,List.of(old)));
+            for(String field:List.of("source","selectFrom","selectTo","generation","axis","axisOffset","cursor")){
+                var foreign=new LinkedHashMap<>(row);
+                foreign.put(field,"source".equals(field)?hash("different stream"):999);
+                foreign.remove("feedback");foreign.put("feedback",hash(foreign));
+                assertThrows(IllegalStateException.class,()->DiscoveryDutyR24.registerCurrent(b,foreign,ctx,gen,single));
+                assertTrue(b.isEmpty());
+            }
+            var corrupt=new LinkedHashMap<>(row);corrupt.put("feedback",hash("wrong"));
+            stats.put(DiscoveryCohortR24.KEY,List.of(corrupt));
+            try(EvolutionLoopR27 restored=EvolutionLoopR27.restore(JsonR27.write(state),cfg,cache,sink,()->0L)){
+                assertThrows(IllegalStateException.class,()->restored.registerResearchSurvivorsR24(b));
+                assertTrue(b.isEmpty());
+            }
+            loop.registerResearchSurvivorsR24(b);
+            assertEquals(1,b.ops.size());
+        }
+    }
 }

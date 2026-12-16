@@ -56,26 +56,57 @@ public final class DiscoveryDutyR24 {
         batch.add("INSERT INTO "+TABLE+"("+FIELDS+") VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                 row.base,row.axis,row.channel,row.origin,row.registered,row.turn,row.consumed,row.through,row.state,row.plan,row.seal);
     }
-    // Register only the winning current trial. The feedback hash alone
-    // does not say whether this program passed its reference comparison.
+    // The plan, population and observed dataset must belong to the same
+    // generation. A valid receipt copied from another run is insufficient.
+    static void registerCurrent(ResearchWriteQueueR27.Batch batch,Map<String,Object> observation,
+                                EvalContextR27 c,int generation,List<EvolutionLoopR27.Member> population){
+        if(observation==null||!Boolean.TRUE.equals(observation.get("retained")))return;
+        require(c.data.datasetHash.equals(observation.get("source"))
+                &&integer(observation.get("generation"),generation)
+                &&integer(observation.get("selectFrom"),c.split.selectFrom)
+                &&integer(observation.get("selectTo"),c.split.selectTo));
+        int matches=0;
+        for(EvolutionLoopR27.Member member:population){
+            if(!member.hash().equals(observation.get("candidate")))continue;
+            require(member.spec.meta!=null&&member.spec.meta.generation==generation
+                    &&integer(observation.get("axis"),member.spec.position)
+                    &&(member.spec.fitTemperature||member.tau==member.spec.temperature));
+            matches++;
+        }
+        require(matches==1);
+        register(batch,observation);
+    }
+    private static boolean integer(Object raw,long expected){
+        return (raw instanceof Long||raw instanceof Integer)&&((Number)raw).longValue()==expected;
+    }
+    // A legacy program can have a different control set. It still needs
+    // its original trial, paired measurements and nested seals.
     @SuppressWarnings("unchecked")
     private static void verifyAdmission(Map<String,Object> record,Map<String,Object> paired){
         require(record.get("fit") instanceof Map);
         Map<String,Object> fit=(Map<String,Object>)record.get("fit");
+        Object channel=record.getOrDefault("axisOffset",0);
         boolean latest=SymbolicInductionR24.VERSION.equals(fit.get("version"));
-        if(!latest){
+        if(latest){
+            require("CLEARED".equals(paired.get(DescriptorChallengeR24.POPULATION)));
+        }else{
             require(!fit.containsKey(DescriptorChallengeR24.KEY)
                     &&!paired.containsKey(DescriptorChallengeR24.POPULATION));
-            return;
         }
-        require("CLEARED".equals(paired.get(DescriptorChallengeR24.POPULATION))
-                &&"BORN".equals(paired.get("state"))&&number(record.get("excludeNext"))==0);
-        // Verify the nested FIT plan, SELECT arms and their order.
+        require("BORN".equals(paired.get("state"))&&integer(record.get("excludeNext"),0)
+                &&"SEND_TO_BIRTH_GATE".equals(fit.get("result"))
+                &&record.get("candidate") instanceof String&&record.get("receipt") instanceof String
+                &&record.get("plan") instanceof String&&record.get("cursor") instanceof Number
+                &&record.get("previousLag") instanceof Number&&channel instanceof Number);
+        long cursor=((Number)record.get("cursor")).longValue();
+        int offset=number(channel);
+        require(cursor>=0&&cursor<Long.MAX_VALUE&&integer(record.get("cursor"),cursor)
+                &&integer(channel,offset)&&(offset==0||offset==3||offset==7)
+                &&integer(record.get("axis"),(cursor%10+offset)%10+1));
         Map<String,Object> trial=new LinkedHashMap<>(record);
         trial.remove("retained");trial.remove("result");trial.remove("gateOrRetirement");
         trial.remove("excludeNext");trial.remove("nextPrior");
-        InductionLedgerR24.verifyTrial(trial,number(trial.getOrDefault("axisOffset",0)),
-                ((Number)trial.get("cursor")).longValue(),number(trial.get("axis"))-1,
+        InductionLedgerR24.verifyTrial(trial,offset,cursor,number(trial.get("axis"))-1,
                 number(trial.get("previousLag")),(String)trial.get("previous"));
     }
     static DiscoveryDutyR24 oldest(SQLiteDatabase db,int axis,int channel){

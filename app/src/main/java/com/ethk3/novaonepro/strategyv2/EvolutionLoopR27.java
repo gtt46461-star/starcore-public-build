@@ -149,10 +149,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     @SuppressWarnings("unchecked")
     void registerResearchSurvivorsR24(ResearchWriteQueueR27.Batch batch){
         if(step!=6)throw new IllegalStateException("R24_DISCOVERY_RECEIPT_PHASE");
-        DiscoveryDutyR24.register(batch,(Map<String,Object>)genStats.get(InductionLedgerR24.KEY));
+        // Expose no partial set of obligations if a later lane conflicts.
+        ResearchWriteQueueR27.Batch staged=new ResearchWriteQueueR27.Batch();
+        DiscoveryDutyR24.registerCurrent(staged,(Map<String,Object>)genStats.get(InductionLedgerR24.KEY),
+                ctx,generation,population);
         Object extra=genStats.get(DiscoveryCohortR24.KEY);
         if(extra!=null)for(Map<String,Object> row:(List<Map<String,Object>>)extra)
-            DiscoveryDutyR24.register(batch,row);
+            DiscoveryDutyR24.registerCurrent(staged,row,ctx,generation,population);
+        batch.ops.addAll(staged.ops);
     }
     void commitActualTrainingR24(ResearchWriteQueueR27.Batch batch,android.database.sqlite.SQLiteDatabase db){
         commitActualTrainingR24(batch);
