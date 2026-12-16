@@ -24,6 +24,14 @@ EXISTING = [
     "resumeMigrationAndReopen"
   ],
   [
+    "FoundationImportAndroidCP12Test",
+    "completePinnedCatalogsThroughBoundedProductionOwners"
+  ],
+  [
+    "FoundationImportAndroidCP12Test",
+    "completePinnedCatalogsThroughBoundedProductionOwners"
+  ],
+  [
     "r952.HistoryContinuationR24AndroidTest",
     "createLinearPrefixOnEmptyInspectionDatabase"
   ],
@@ -71,6 +79,12 @@ def capture(turn,idx,details,raw,prior):
     if turn==0:
         return dict(migrationMs=int(read(r'R24_BOOTSTRAP *: readyMs=(\d+)\s*$')))
     if turn==1:
+        pages,slices,f1,f2=read(r'CP12_ANDROID_FOUNDATION_IMPORT_PASS\|atoms=25350\|seeds=4200\|atom_pages=(\d+)\|seed_slices=(\d+)\|atom_writer_cause=PASS\|atom_writer_deferrals=(\d+)\|expired_writer_rollback=PASS\|writer_deferrals=(\d+)\|training=NOT_CLAIMED\|natural=NOT_PROVEN\|physical_device=false\s*$')
+        require(prior and prior.get('migrationMs',-1)>=0 and int(pages)>=265 and int(slices)>0,'FOUNDATION')
+        return dict(atoms=25350,seeds=4200,pages=int(pages),slices=int(slices),atomWaits=int(f1),seedWaits=int(f2))
+    turn-=1
+    if turn==1:
+        require(prior and prior.get('atoms')==25350 and prior.get('seeds')==4200,'CATALOG_REQUIRED')
         count,t,ms=read(r'R24_RESUME_HISTORY *: prefix=(\d+) of=(\d+) elapsed=(\d+) noTrades=true\s*$')
         require((int(count),int(t))==(start,total),'HISTORY_PREFIX')
         return dict(prefix=start,planned=total,writeMs=int(ms),noTrades=True)
@@ -110,7 +124,7 @@ def catalog():
         require(len(re.findall(r'\bclass\s+'+re.escape(file.stem)+r'\b',text))==1,'CLASS_DECLARATION')
         require(len(re.findall(r'@Test\s+public void '+method+r'\s*\(', content.decode('utf-8')))==1,'TEST_REGISTRATION')
         rows.append(dict(name=name+'#'+method,methods=[method],source=sha256(content).hexdigest()))
-    require(len(rows)==9 and len(set(r['name'] for r in rows))==8 and rows[0]==rows[1],'METHOD_COUNT')
+    require(len(rows)==11 and len(set(r['name'] for r in rows))==9 and rows[0]==rows[1] and rows[2]==rows[3],'METHOD_COUNT')
     for i in (0,1):require(len({r['name'] for r in rows[i::SHARDS]})==len(rows[i::SHARDS]),'DUPLICATED_STAGE')
     return rows,SPECIAL
 
