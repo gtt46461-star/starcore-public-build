@@ -52,7 +52,7 @@ def catalog():
     return independent, special
 
 NATIVE = {'AfterWriterR24AndroidTest', 'strategyv2.OnlineStructureR24AndroidTest',
-          'strategyv2.RegisteredLiveR24AndroidTest'}
+          'strategyv2.RegisteredLiveR24AndroidTest', 'strategyv2.ObserverAllocationR24AndroidTest'}
 
 def read_events(raw, name, expected, context):
     if not isinstance(raw, str):
@@ -162,7 +162,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311308 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311309 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EMULATOR_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
