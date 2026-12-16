@@ -23,6 +23,8 @@ EXISTING = [
     "ResearchBootstrapR24AndroidTest",
     "resumeMigrationAndReopen"
   ],
+  ["FoundationImportAndroidCP12Test","onlyTheExactPreWriteDeadlineIsAnExpectedImportRejection"],
+  ["FoundationImportAndroidCP12Test","onlyTheExactPreWriteDeadlineIsAnExpectedImportRejection"],
   [
     "FoundationImportAndroidCP12Test",
     "completePinnedCatalogsThroughBoundedProductionOwners"
@@ -76,12 +78,18 @@ def capture(turn,idx,details,raw,prior):
         rows=re.findall(expression,text,re.M)
         require(len(rows)==1,'MISSING_OR_DUPLICATED_REOPEN')
         return rows[0]
+    if turn==1:
+        require(prior and prior.get("migrationMs",-1)>=0,'MIGRATION_REQUIRED')
+        return dict(migrationMs=prior['migrationMs'],writerMatrix='REOPENED')
+    if turn>1:turn-=1
     if turn==0:
         return dict(migrationMs=int(read(r'R24_BOOTSTRAP *: readyMs=(\d+)\s*$')))
     if turn==1:
-        pages,slices,f1,f2=read(r'CP12_ANDROID_FOUNDATION_IMPORT_PASS\|atoms=25350\|seeds=4200\|atom_pages=(\d+)\|seed_slices=(\d+)\|atom_writer_cause=PASS\|atom_writer_deferrals=(\d+)\|expired_writer_rollback=PASS\|writer_deferrals=(\d+)\|training=NOT_CLAIMED\|natural=NOT_PROVEN\|physical_device=false\s*$')
+        require(prior and prior.get('writerMatrix')=='REOPENED','WRITER_CASE_REQUIRED')
+        sha,length,pages,slices,f1,f2=read(r'R24_CATALOG *: original=([a-f0-9]{64}) bytes=(\d+) atomPages=(\d+) seedSlices=(\d+) atomDeferrals=(\d+) seedDeferrals=(\d+) atomRows=25350 seedRows=4200 noTrades=true\s*$')
+        require(sha=='57673f6000cd5db5ae4be162430086753c879b8c63d5ef1d2bb521169cdcdefe' and length=='10416375','CATALOG_IDENTITY')
         require(prior and prior.get('migrationMs',-1)>=0 and int(pages)>=265 and int(slices)>0,'FOUNDATION')
-        return dict(atoms=25350,seeds=4200,pages=int(pages),slices=int(slices),atomWaits=int(f1),seedWaits=int(f2))
+        return dict(original=sha,bytes=int(length),atoms=25350,seeds=4200,pages=int(pages),slices=int(slices),atomWaits=int(f1),seedWaits=int(f2))
     turn-=1
     if turn==1:
         require(prior and prior.get('atoms')==25350 and prior.get('seeds')==4200,'CATALOG_REQUIRED')
@@ -124,7 +132,7 @@ def catalog():
         require(len(re.findall(r'\bclass\s+'+re.escape(file.stem)+r'\b',text))==1,'CLASS_DECLARATION')
         require(len(re.findall(r'@Test\s+public void '+method+r'\s*\(', content.decode('utf-8')))==1,'TEST_REGISTRATION')
         rows.append(dict(name=name+'#'+method,methods=[method],source=sha256(content).hexdigest()))
-    require(len(rows)==11 and len(set(r['name'] for r in rows))==9 and rows[0]==rows[1] and rows[2]==rows[3],'METHOD_COUNT')
+    require(len(rows)==13 and len(set(r['name'] for r in rows))==10 and rows[0]==rows[1] and rows[2]==rows[3] and rows[4]==rows[5],'METHOD_COUNT')
     for i in (0,1):require(len({r['name'] for r in rows[i::SHARDS]})==len(rows[i::SHARDS]),'DUPLICATED_STAGE')
     return rows,SPECIAL
 
@@ -289,7 +297,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311313 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311314 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EXISTING_TEST_METHODS_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
@@ -325,7 +333,7 @@ def run(idx):
         (out/(name+'.log')).write_bytes(raw)
         ok, reason, started, ended, codes = read_events(raw, name, item['methods'], obj)
         if code: ok, reason = False, 'ADB_TIMEOUT' if code == -999 else 'ADB_EXIT'
-        details=adb('logcat','-d','-v','threadtime','-s','R24_BOOTSTRAP:I','R24_RESUME_HISTORY:I','R24_OWNER_TEST:I','R24_REVIEW_TEST:I')
+        details=adb('logcat','-d','-v','threadtime','-s','R24_BOOTSTRAP:I','R24_RESUME_HISTORY:I','R24_OWNER_TEST:I','R24_REVIEW_TEST:I','R24_CATALOG:I')
         (out/(name+'.device')).write_bytes(details)
         proof=None
         if ok:
