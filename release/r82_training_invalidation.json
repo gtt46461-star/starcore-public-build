@@ -654,11 +654,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "88e78235fcb8ad125e19cd7a13274d8d06aac4ee6060160e7cb8c883db086d32",
+      "after_sha256": "e22a8c96f5aea19fb8df0ed92235638860862a052a1b471ac402b506bd17663c",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W10 Separate private WAL setup from migration locks, protect offline swaps and reject stale compiled release labels",
+      "rationale": "REV24 W10 Apply checked per-connection WAL retention on API 33 or newer and pinned writers on older releases without forcing live checkpoints or relaxing phase limits",
       "reviewer": "Codex REV24"
     },
     {
@@ -3360,6 +3360,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/V51TianshuEvidenceBridge.java",
       "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
       "reviewer": "STARCORE R34.4 exact 211 source review"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4c002818b31dc6992e9cc5b9ec53fa6defbd6dd2811d35fcba3af738a87c3d27",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/WalRetentionR24.java",
+      "rationale": "REV24 W10 Apply checked per-connection WAL retention on API 33 or newer and pinned writers on older releases without forcing live checkpoints or relaxing phase limits",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10364,7 +10373,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "28c1558814d0e948d3d24fd0f2f63e27b1e4b9124e161a872afafaedec97feb5",
+  "current_controlled_roles_sha256": "8799fabd9534b6b272f68cc848f0ae0e814c114cbf2358983ad266c392ec4662",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15928,11 +15937,17 @@
       "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/WalRetentionR24.java",
+      "rationale": "REV24 W10 Apply checked per-connection WAL retention on API 33 or newer and pinned writers on older releases without forcing live checkpoints or relaxing phase limits",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d2ff842818a4eb5a214312ca1b36e17afe0c2644a0c1abeb184395df45542629",
+  "reviewed_input_provenance_sha256": "3c776ac7882051bd79e52482a8bf72685a130360db3a330c3e65d63dc76e1510",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
