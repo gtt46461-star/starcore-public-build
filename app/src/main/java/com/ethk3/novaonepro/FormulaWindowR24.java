@@ -1,5 +1,6 @@
 package com.ethk3.novaonepro;
 
+import com.ethk3.novaonepro.strategyv2.FormulaCurveR24;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,6 +56,9 @@ final class FormulaWindowR24 {
                 ||domain!=Domain.REAL&&storedNet!=null){reject(issue);return;}
         visit(issue);
         long amount=domain==Domain.REAL?Math.round(storedNet*100):hit?WIN:MISS;
+        payment(issue,hit,amount,detail);
+    }
+    private void payment(String issue,boolean hit,long amount,String detail){
         acts++;
         if(hit){hits++;losing=0;}else{maxLosing=Math.max(++losing,maxLosing);}
         cents=Math.addExact(cents,amount);
@@ -69,6 +73,24 @@ final class FormulaWindowR24 {
         scheduled=n;acts=shots;hits=correct;invalid=gaps;pass=n-gaps-shots;maxLosing=(int)worst;
         cents=correct*WIN+(shots-correct)*MISS;
         if(shots>0)series.add(new Step(dataset,"H_SELECT",shots,correct,cents));
+    }
+    /** A historical slice never passes through live settlement. Show its
+     * measured issue IDs, preserving gaps and no-actions across page turns. */
+    String replay(FormulaCurveR24 source,String earlier){
+        if(domain!=Domain.SELECT||scheduled!=0||source==null||!source.complete())
+            throw new IllegalArgumentException("NO_SELECT_TAPE");
+        int end=source.before(earlier),start=Math.max(0,end-LIMIT);
+        if(end==0)return "";
+        first=source.issue(start);last=source.issue(end-1);
+        for(int i=start;i<end;i++){
+            int code=source.state(i);
+            scheduled++;
+            if(code==FormulaCurveR24.GAP){invalid++;continue;}
+            if(code==FormulaCurveR24.PASS){pass++;continue;}
+            boolean hit=code==FormulaCurveR24.HIT;
+            payment(source.issue(i),hit,hit?WIN:MISS,hit?"历史筛选 · 命中":"历史筛选 · 未中");
+        }
+        return start==0?"":first;
     }
     double rate(){return acts==0?Double.NaN:hits/(double)acts;}
     /** Per-formula descriptive interval, never a selection or qualification bound. */

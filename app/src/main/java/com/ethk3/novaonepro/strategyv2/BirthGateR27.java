@@ -88,7 +88,7 @@ public final class BirthGateR27 {
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
         long state = 160L;
-        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
+        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if(PermutationWordR24.supports(n.op))state+=512; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
         return null;
     }

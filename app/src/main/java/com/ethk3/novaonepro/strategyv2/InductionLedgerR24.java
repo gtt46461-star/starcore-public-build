@@ -85,6 +85,7 @@ final class InductionLedgerR24 {
                 m.put("lagChanged",preferred!=0&&integer(r.paper.get("unassistedLag"))!=integer(r.paper.get("primaryLag")));
             }
         }
+        WordInductionR24.verify(r.paper,r.proposal==null?null:r.proposal.ast);
         m.put("fit",r.paper);
         if(r.proposal!=null){
             PolicySpecR27 s=r.proposal;
@@ -165,7 +166,7 @@ final class InductionLedgerR24 {
     // The external Pending list is a different envelope from this ledger.
     // Neither side may move a measured decision before/after its replay.
     void verifyCursor(int step,int generation,String source,List<EvolutionLoopR27.Pending> submitted){
-        if(!active()||!VERSION.equals(object(pending.get("fit")).get("version")))return;
+        if(!active()||!hasOriginalReplay(object(pending.get("fit")).get("version")))return;
         InductionReadbackR24.check(step>=3&&step<=5&&generation==integer(pending.get("generation"))
                 &&Objects.equals(source,pending.get("source")));
         if(!pending.containsKey("candidate"))return;
@@ -178,7 +179,7 @@ final class InductionLedgerR24 {
     // The halving owner already needs this exact trace. Read it before
     // a retained study can consume population space. Never rescore a loser.
     void verifyRetained(EvalContextR27 c,EvolutionLoopR27.Pending p){
-        if(!tracks(p.spec)||!VERSION.equals(object(pending.get("fit")).get("version")))return;
+        if(!tracks(p.spec)||!hasOriginalReplay(object(pending.get("fit")).get("version")))return;
         Map<String,Object> obs=object(pending.get("paired"));
         InductionReadbackR24.check(obs!=null&&Boolean.TRUE.equals(obs.get("retained"))
                 &&c.data.datasetHash.equals(pending.get("source"))&&c.split.selectFrom==integer(pending.get("selectFrom"))
@@ -293,12 +294,19 @@ final class InductionLedgerR24 {
         require(s.next==((Number)m.get("cursor")).longValue()&&seat+1==integer(m.get("axis"))
                 &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
         Map<String,Object> fit=object(m.get("fit"));
+        if(VERSION.equals(fit.get("version"))&&fit.containsKey("primaryLag")){
+            InductionReadbackR24.check(integer(fit.get("excludedLag"))==s.exclude[seat]
+                    && integer(fit.get("target"))==seat+1
+                    && (expected==0?"LEVELS":expected==3?"LEVEL_OR_INNOVATION":"ROBUST_INNOVATION")
+                            .equals(fit.get("fitProfile")));
+        }
         boolean prior="R24_SYMBOLIC_INDUCTION_1".equals(fit.get("version"));
-        boolean stabilityKeys=VERSION.equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_7".equals(fit.get("version"));
+        boolean stabilityKeys=hasOriginalReplay(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_7".equals(fit.get("version"));
         boolean semanticKeys=stabilityKeys||"R24_SYMBOLIC_INDUCTION_6".equals(fit.get("version"));
         require((semanticKeys||"R24_SYMBOLIC_INDUCTION_5".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_4".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_3".equals(fit.get("version"))||"R24_SYMBOLIC_INDUCTION_2".equals(fit.get("version"))||prior)&&"TRAIN_ONLY".equals(fit.get("scope")));
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
-        if(VERSION.equals(fit.get("version"))){
+        if(!m.containsKey("candidate"))WordInductionR24.verify(fit,null);
+        if(hasOriginalReplay(fit.get("version"))){
             InductionReadbackR24.check((s.pending.containsKey("receipt")== (receipt!=null))
                     &&(s.pending.containsKey("paired")== (paired!=null))
                     &&(m.containsKey("candidate")||paired==null));
@@ -306,10 +314,11 @@ final class InductionLedgerR24 {
         }
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));
+            WordInductionR24.verify(fit,n);
             PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),s.next,"已推导的表达式");
             require(prior!=fit.containsKey("margin"));
             policy=calibrated(policy,fit);
-            if(VERSION.equals(fit.get("version")))SubtreeFrontierR24.verify(n,fit);
+            if(hasOriginalReplay(fit.get("version")))SubtreeFrontierR24.verify(n,fit);
             if(stabilityKeys && expected==7)
                 FitRegimesR24.verify(fit);
             if(semanticKeys){
@@ -320,7 +329,7 @@ final class InductionLedgerR24 {
             require(policy.policyHash().equals(m.get("candidate"))&&policy.policyHash().equals(fit.get("policy"))
                     &&idea(n).equals(m.get("relation"))
                     &&FormulaIdentityR341.structure(policy).equals(m.get("structuralKey")));
-            if(VERSION.equals(fit.get("version")))InductionReadbackR24.verify(policy,m,paired);
+            if(hasOriginalReplay(fit.get("version")))InductionReadbackR24.verify(policy,m,paired);
         }
         return s;
     }

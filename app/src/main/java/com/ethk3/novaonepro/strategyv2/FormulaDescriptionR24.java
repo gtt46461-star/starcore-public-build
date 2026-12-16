@@ -5,7 +5,7 @@ package com.ethk3.novaonepro.strategyv2;
 public final class FormulaDescriptionR24 {
     public final String policy,idea,strategy,expression,recipe,mechanism,operator,origin;
     public final int position;
-    public final boolean substantive;
+    public final boolean substantive,learnedPermutation;
     private FormulaDescriptionR24(PolicySpecR27 p) {
         policy=p.policyHash();
         position=p.position;
@@ -13,6 +13,9 @@ public final class FormulaDescriptionR24 {
         substantive=m.substantive;
         idea=m.idea;strategy=m.strategy;
         mechanism=m.relation;
+        boolean learned=false;
+        for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast)) learned|=PermutationWordR24.supports(n.op);
+        learnedPermutation=learned;
         expression=p.ast.toString();
         recipe=PolicyAstR27.describe(p.ast);
         origin=p.meta==null?"":p.meta.idea;

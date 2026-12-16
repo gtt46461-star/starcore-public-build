@@ -12,9 +12,13 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_8", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_9", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
+    static final int WORD_DICTIONARY = MAX_BASE + 2;
+    static boolean hasOriginalReplay(Object version){
+        return VERSION.equals(version)||"R24_SYMBOLIC_INDUCTION_8".equals(version);
+    }
     static final long SCRATCH=2L<<20;
     static final String[] JOIN={"add","sub","mul","min","max"};
     static final class Result {
@@ -31,14 +35,14 @@ final class SymbolicInductionR24 {
         // A conservative ceiling in AST-node rows. One page includes
         // the full causal prefix for the input columns, all pair probes,
         // forward extensions, and a final executable readback.
-        long joins=(MAX_BASE*(MAX_BASE-1)/2L+WIDTH*MAX_BASE*(terms-2))*JOIN.length;
+        long joins=(WORD_DICTIONARY*(WORD_DICTIONARY-1)/2L+WIDTH*WORD_DICTIONARY*(terms-2))*JOIN.length;
         long compositions=terms==MAX_TERMS?SubtreeFrontierR24.cost(MAX_ROWS):0;
-        return compositions+c.split.trainTo*(MAX_BASE*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
-                +MAX_ROWS*(joins+MAX_BASE+256+3L*MAX_BASE*MAX_BASE
+        return WordInductionR24.cost(MAX_ROWS)+compositions+c.split.trainTo*(WORD_DICTIONARY*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
+                +MAX_ROWS*(joins+WORD_DICTIONARY+256+3L*WORD_DICTIONARY*WORD_DICTIONARY
                         +20L*(1+2*ConditionalModelTreeR24.MAX_CONTROLS));
     }
     static long laneUnits(EvalContextR27 c,int terms,int offset){
-        return units(c,terms)+(offset==0?0:3L*c.split.trainTo*MAX_BASE)
+        return units(c,terms)+(offset==0?0:3L*c.split.trainTo*WORD_DICTIONARY)
                 +(offset==7?FitRegimesR24.charge(MAX_ROWS,WIDTH,terms):0L);
     }
     static int[] sample(EvalContextR27 c){
@@ -205,6 +209,11 @@ final class SymbolicInductionR24 {
         leaves.add(leaf("crosscond",source));leaves.add(leaf("trans1"));
         for(String law:PermutationSearchR24.LAWS)leaves.add(leaf(law,source));
         if(leaves.size()>MAX_BASE)throw new IllegalStateException("R24_INDUCTION_COLUMN_CAP");
+        // Keep all original inputs. The additional two places are earned
+        // from an independent inner split. The anchor is the target itself,
+        // never a slot selected with labels of the inner check interval.
+        leaves.addAll(WordInductionR24.discover(ctx.data,row,fit,target,target,paper,offset,excludedLag));
+        if(leaves.size()>WORD_DICTIONARY)throw new IllegalStateException("R24_WORD_COLUMN_CAP");
         Set<String> unique=new LinkedHashSet<>();
         List<String> names=new ArrayList<>();
         for(Node raw:leaves){
@@ -219,7 +228,7 @@ final class SymbolicInductionR24 {
             if(x==null)continue;
             long mask=1L<<bases.size();
             Column variable=screen(standardized,x,mask);
-            if(offset!=0&&limit>=3){
+            if(offset!=0&&limit>=3&&!PermutationWordR24.supports(raw.op)){
                 Node delta=op("zscore",op("lagdiff",raw));
                 PolicySpecR27 spec=executable(delta,target,generation,serial,"同一量的时间变化");
                 if(!PolicyContractR30.violations(spec).isEmpty())throw new IllegalStateException("R24_DELTA_CONTRACT");
@@ -313,7 +322,7 @@ final class SymbolicInductionR24 {
         int count=Long.bitCount(mask);
         double strength=g*g/(2*(v+8));
         double cost=count*StrictMath.log(MAX_BASE)+(count-1)*StrictMath.log(2*JOIN.length);
-        double score=strength-cost-(count==4?SubtreeFrontierR24.extra(n):0);
+        double score=strength-cost-WordInductionR24.charge(n)-(count==4?SubtreeFrontierR24.extra(n):0);
         boolean keep=branches!=null&&kind>=0&&count==2;
         boolean pruned=values==work&&layer.size()>=WIDTH&&layer.get(WIDTH-1).score>=score;
         if(!keep&&pruned)return null;
@@ -451,7 +460,7 @@ final class SymbolicInductionR24 {
         double cost=c.count*StrictMath.log(MAX_BASE)+(c.count-1)*StrictMath.log(2*JOIN.length);
         if(tree!=null&&tree.function==c)cost=tree.cost;
         else cost+=SubtreeFrontierR24.extra(c.expression);
-        return fit*StrictMath.log(10)-fitGrid(x,y,fit).loss-cost;
+        return fit*StrictMath.log(10)-fitGrid(x,y,fit).loss-cost-WordInductionR24.charge(c.expression);
     }
     private double pooledBest=Double.NEGATIVE_INFINITY;
     private String pooledExpression;

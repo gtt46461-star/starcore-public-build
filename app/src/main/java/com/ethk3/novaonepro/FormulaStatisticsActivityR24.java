@@ -155,7 +155,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         button(metric,domain.unit,money,()->{money=true;render();});
         String basis=domain==Domain.REAL?"按正式出手逐笔核实，待结、异常和缺证记录不计入已结。":
                 domain==Domain.OBSERVE?"仅计算逐期冻结后按自身规则出手的影子记录，无正式收益。":
-                "每个公式只取本身数据集的开发评分。未使用确认集或未来成绩。";
+                "按公式各自的历史筛选区间回算，含提前淘汰的公式。未使用确认集或未来成绩。";
         if(page.historicalOnly)basis="历史合同记录 · 缺少当时权限或证书原件，暂不计入本版正式账";
         line(body,basis,13,MUTED);
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
@@ -167,7 +167,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         String title=curve?"页内累计 · "+page.items.get(0).label():
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 个候选";
         line(body,title,17,INK).setTypeface(Typeface.DEFAULT_BOLD);
-        String window=domain==Domain.SELECT?"各自历史区间 · 不跨数据集汇总":
+        String window=domain==Domain.SELECT?(curve?"历史逐期 · 每页最多 60 期 · 按出手顺序累计":"各自历史区间 · 不跨数据集汇总 · 点选公式查看明细"):
                 curve?"按出手顺序累计，点选看期号与结果":"每项最近 60 条以内 · 点选看范围和分母";
         line(body,window,12,MUTED);
         if(!curve)selected=Math.max(0,Math.min(selected,page.items.size()-1));
@@ -190,12 +190,13 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             FormulaWindowR24 w=item.window;
             final int pos=i;
             TextView option=line(body,(i+1)+"   "+item.label()+"     "+rate(w)+"     "+net(w)+"\n"+
-                    w.hits+" / "+w.acts+" 已结出手  ·  "+item.status,14,INK);
+                    w.hits+" / "+w.acts+(domain==Domain.REAL?" 已结出手":domain==Domain.SELECT?" 历史出手":" 影子出手")
+                    +"  ·  "+item.status+(item.hasCurve()?"  ›":""),14,INK);
             option.setTag("formula_row_"+i);
             option.setFocusable(true);option.setMinHeight(dp(52));choices.add(option);
             option.setOnClickListener(v->{
                 selected=pos;
-                if(domain==Domain.SELECT){
+                if(domain==Domain.SELECT&&!item.hasCurve()){
                     FormulaPlotR24 plot=body.findViewWithTag("formula_plot_r24");
                     if(plot!=null)plot.choose(pos);
                     scroll.smoothScrollTo(0,0);
@@ -219,7 +220,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             });
         }else{
             if(!pages.isEmpty())button(nav,"上一页",false,this::previous);
-            if(domain!=Domain.SELECT&&!page.items.isEmpty())button(nav,"逐笔明细",false,()->{
+            if(!page.items.isEmpty()&&(domain!=Domain.SELECT||page.items.stream().anyMatch(FormulaAccountsR24.Item::hasCurve)))
+                button(nav,"逐笔明细",false,()->{
                 listSelection=selected;only=page.items.get(selected).id;earlier="";windows.clear();selected=-1;load();
             });
             if(!page.next.isEmpty())button(nav,"下一页",false,()->{
@@ -256,8 +258,18 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .append("  ·  待结 ").append(w.pending).append(domain==Domain.SELECT?"  ·  缺期 ":"  ·  未核实 ").append(w.invalid);
             if(w.acts>0){
                 b.append("\n最长连续未中 ").append(w.maxLosing);
-                if(domain!=Domain.SELECT)b.append("  ·  页内最大回撤 ").append(String.format(Locale.ROOT,"%.2f",w.maxDrawdown/100d));
+                if(domain!=Domain.SELECT||curve)b.append("  ·  页内最大回撤 ").append(String.format(Locale.ROOT,"%.2f",w.maxDrawdown/100d));
             }
+        }
+        if(entry.training!=null){
+            var r=entry.training;
+            b.append("\n训练区间 ").append(r.start).append(" 至 ").append(r.cut)
+                    .append("\n训练记录 ").append(r.train).append("  ·  温度拟合样本 ").append(r.fit)
+                    .append("  ·  更新步数 ").append(r.changed)
+                    .append("\n完整筛选区间 ").append(r.first).append(" 至 ").append(r.last)
+                    .append("\n有效预测 ").append(r.scored).append("  ·  历史出手 ").append(r.acts)
+                    .append("  ·  命中 ").append(r.hits)
+                    .append("\n执行回执 ").append(cut(r.execution));
         }
         if(entry.formula!=null){
             if(entry.formula.substantive)b.append("\n思路族 ").append(cut(entry.formula.idea))

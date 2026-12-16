@@ -121,6 +121,7 @@ public final class StoreR27 {
         public final ResearchWriteQueueR27.Batch batch = new ResearchWriteQueueR27.Batch(); private final String loop, birthIssue;
         private final Set<String> births = new HashSet<>();
         private String birthDataset;
+        private FormulaCurveR24.Interval interval;
         public final List<Object[]> promotions = new ArrayList<>(); public final List<String[]> demotions = new ArrayList<>();
         public EvolutionSink(String loop, String birthIssue) { this.loop = loop; this.birthIssue = birthIssue == null ? "" : birthIssue; }
         /** Freeze the complete owner batch, including its original admission guards and cursor. */
@@ -146,7 +147,13 @@ public final class StoreR27 {
         @Override public void catalog(FormulaCatalogR24.Entry row){row.append(batch);}
         @Override public void development(EvalContextR27 context,PolicySpecR27 spec,int generation,ReplayEvaluatorR27.Trace trace){
             FormulaExecutionR24.Record r=FormulaExecutionR24.measure(context,spec,generation,trace);
-            if(r!=null)r.append(batch);
+            if(r==null)return;
+            r.append(batch);
+            if(interval==null){
+                interval=new FormulaCurveR24.Interval(context);
+                interval.append(batch);
+            }
+            interval.record(batch,r,context,trace);
         }
         @Override public void admitted(PolicySpecR27 spec,String reason,int generation,String datasetHash,
                 String category,boolean behaviorNovel) {

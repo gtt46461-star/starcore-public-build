@@ -8369,6 +8369,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionReadbackR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCurveR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationWordR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WordInductionR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

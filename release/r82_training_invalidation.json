@@ -1023,11 +1023,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "72089ad739c65a842d2fc0ff24d5df66103391c3aab4bb8d12eee1500988f237",
+      "after_sha256": "c021a91a3cfe4d71163adbe142056a9a95b1282aee63f7f8bbbf31f23926cbce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W09 Anchor actual deployment at explicit consent and reconcile unique exposures through settlement feedback sealed intervals and all views",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -1041,20 +1041,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "382cb9e731d4916e391d26c5837c90139ce344afdcc946decf324bc3a872676e",
+      "after_sha256": "ae57aa032368ebd537fc87a87a6d91ff10e8e77791f9d456822d6ca651e9ab20",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Distinguish empty accounts and unavailable sources and verify historic result, step, use and timing",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9e59c557d077a42cd15f1df22bf0e73baced7f5425b75ad85fed1ce243998c10",
+      "after_sha256": "c40526bba7149d46b37c1f1baa2cbee165e811baa8e5fb825b287c2736035e29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaWindowR24.java",
-      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -4677,11 +4677,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73f5a866136c34e0e5667a69cc5e46f7494fc8260e30a396c1e479034757f5a0",
+      "after_sha256": "8b7ac28a954fa11666df2a2ea4f8ce69aeb8b6a097678ae37ac68ff7089fae72",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W09 Rebuild cold pending behavior only on halving survivors with original training probe and immediate static validation",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -6108,11 +6108,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e1d4b8a012c750f09f26298fc945e95194878ec7505fe38bf856bef036584ffb",
+      "after_sha256": "7392749637c12d1227f46320671d7347966c4cfd1aaf6ecc9e38fb0736617d6f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -6180,20 +6180,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fda068bbd050ebc8b03d1b60265b06b48bd1291aac0f43856341ce67a9ac5ef3",
+      "after_sha256": "ca2e89ffcf1d37f7e80e61d6203f852d9f7794e22b0797aebcef33d80d720fb8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCatalogR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "340cae94416d2fc2fedb0f2218366c0b8858fcfced66432eae028b9cc7aee084",
+      "after_sha256": "79e7114041b0330128ab4737ab94e4df759b2de6e72ce0731bfc13f94c49b64d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCurveR24.java",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5587c4b963343b48c24cd3f6068f56bcebc8b3dc1c89706010868c206520f7e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W08 Cooperate during shuffled controls and distinguish shadow accounts from exact formula settlements",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -6207,20 +6216,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2cd7d8ee211afa49c529975ff01730ab67f72e718c890dfb2ee8517d8f5a5b3",
+      "after_sha256": "a428468827be7052e34763c8954db184b47a590717ea42a110fd0dde69e87985",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W07 Distinguish mechanism discovery from descriptors and reject library aliases atomically across generations",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d002b45bee51664521c932d8d0c329cb23227a8d898465099454ae5b535bd2de",
+      "after_sha256": "24d05bf4ff1b8a8b6bd51c58e60718b306ac905b0daffa06816b5db53af3dc8c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -6639,11 +6648,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd6e8978e4af20037bff54329e635637f747db3f06f31cc6083a3b3cf6e8e4b6",
+      "after_sha256": "20eb36fd4fd4c0ae03d8770508bbc7b1bbf04d9fcb7ffe8cdd19f325e705ab1e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -7647,11 +7656,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "48c8f0fc00dd083860cff80ed452bffaca8b56f03c7cbbbe06bfd9d8c5a803cd",
+      "after_sha256": "3b1638317ce5d27328e5d9945c453a28aca88d7ba860e55db369270b75804e2d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -7791,6 +7800,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "34fe4642be5d53b096a44be5300fe8e9c7dcff9ce63d5eb26e3b57e4e7c95dd0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationWordR24.java",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "895fcd0c9c40bb1e6f85a66886eb9b8f676da25cfbe4e024fd10eb365b66a124",
       "before_role": "",
       "before_sha256": "",
@@ -7818,11 +7836,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "de420d4140dbf5af44be85a53fa95dc84ae2de34203f599f8535b882e06e63d3",
+      "after_sha256": "f6d3d06c158a438960a6e216789e077799e94981f33c47235f15fba71053aacb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -8358,11 +8376,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "84920c5be1048f5af57be06458d206b55dddc57e346ee144ab5e3ce6df1fbf41",
+      "after_sha256": "85a1b5a1469e7dc5e0182c2c757ebc988aa81ef611fd0c00e496f6b322e73405",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RepairCompatibilityR30R1.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -9393,11 +9411,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ca6fa0da716f10dae78cc7bfb28f789ed50ef557154f7ea82d5e59d059865ae5",
+      "after_sha256": "42913b1ea83b523b0d468c7f513c5316fc96bd7b4942e55ff49e5517923caa9f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StoreR27.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -9636,11 +9654,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2016b75bd59337be8b8ab2756458ae013d40a0163d57a891d93e6d1584f04935",
+      "after_sha256": "2845c999d0cb2244122a53126026383e05046667d65d7f6c748363d0af1e1e5b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubtreeFrontierR24.java",
-      "rationale": "REV24 W10 Rebuild disjoint trial counts from the recorded fit channels, bind them to the charged search, and reconcile both chronological gains and all six controls before resuming. Keep older pending versions readable.",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -9681,11 +9699,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2583029f6ce7b2bb09fb442e361a883003186cb9103e89410088dee4c253d54",
+      "after_sha256": "d77bb733d7fb17cc3574b968950b3aeef49019dd0a87f17ecb13f65bfe03c86c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W10 Learn disjoint subtrees on two historical fit blocks, charge all additional trials, challenge the frozen program against both branches and each omission, and revalidate the six real controls on recovery. Do not import labels or grant authority.",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24"
     },
     {
@@ -9996,6 +10014,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "ac4bb6d99a959b9ac124f259a831a9a8966f3dd96361dd514ef69c3a0b31d1c4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WordInductionR24.java",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "5d7cdf151432e4cb247b73da96c67f5493c5729a9a8d6947f160a5db5f4264d7",
       "before_role": "",
       "before_sha256": "",
@@ -10238,7 +10265,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c8f61a8d371dfdd1b4208bdc1204799255480e5b0d6065b4e28a061967a8951b",
+  "current_controlled_roles_sha256": "4c62d0cee38310d530c8d361e7284bbda7cc211dab5ca99cbc6dea51983f6e13",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15718,11 +15745,29 @@
       "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCurveR24.java",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationWordR24.java",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WordInductionR24.java",
+      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "667bde849dbca70e8d4c33da04665812c4fc87c3ff321f46cf95fe591a0149a2",
+  "reviewed_input_provenance_sha256": "1b1886bb1fa63ec6fcef8955816e7c5e008097a3f058a06a958629b401bf919a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

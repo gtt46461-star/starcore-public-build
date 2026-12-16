@@ -24,6 +24,7 @@ public final class PolicyAstR27 {
             {"perm_route",1,Type.PROB},{"renewal_odds",1,Type.PROB},
             {"expert_share",1,Type.PROB},{"route_mlp",1,Type.PROB},
             {"slot_match",1,Type.PROB},{"path_lift",1,Type.PROB},
+            {"slot_word",2,Type.FLAG},{"slot_cycle",2,Type.PROB},
             {"freq", 2, Type.PROB}, {"fdecay", 2, Type.PROB}, {"freqnb", 2, Type.PROB}, {"gap", 1, Type.RISK}, {"gaprank", 1, Type.RISK},
             {"meangap", 2, Type.RISK}, {"trans1", 0, Type.PROB}, {"trans2", 0, Type.PROB}, {"cross", 2, Type.FLAG}, {"crosscond", 1, Type.PROB},
             {"repeat", 0, Type.FLAG}, {"neighbor", 1, Type.FLAG}, {"oddeven", 2, Type.PROB}, {"bigsmall", 2, Type.PROB}, {"sumbucket", 0, Type.PROB},
@@ -181,6 +182,9 @@ public final class PolicyAstR27 {
             case "fdecay": if (!pos(n.ints[0]) || Arrays.binarySearch(FeatureCacheR27.HALF_LIVES, n.ints[1]) < 0) return "RANGE:fdecay"; break;
             case "perm_route": case "renewal_odds": case "expert_share": case "slot_match": case "path_lift": case "route_mlp":
             case "model_surface": case "gap": case "gaprank": case "crosscond": case "neighbor": if (!pos(n.ints[0])) return "RANGE:" + n.op; break;
+            case "slot_word": case "slot_cycle":
+                if (!PermutationWordR24.valid(n.op, n.ints[0], n.ints[1])) return "RANGE:" + n.op;
+                break;
             case "cross": if (!pos(n.ints[0])) return "RANGE:cross"; if (n.ints[1] < 1) return "CAUSAL:LAG_" + n.ints[1]; if (n.ints[1] > 3) return "RANGE:LAG"; break;
             case "regime": if (!window(n.ints[0])) return "RANGE:regime"; break;
             case "knn": if (n.ints[0] < 2 || n.ints[0] > 6 || n.ints[1] < 5 || n.ints[1] > 60) return "RANGE:knn"; break;
@@ -199,7 +203,7 @@ public final class PolicyAstR27 {
     // ------------------------------------------------------------------ evaluation
     /** Vectorized PIT evaluation for target position tp: returns double[T*10] (NaN = unavailable). */
     public static double[] eval(Node n, FeatureCacheR27 f, int tp) {
-        if(!LEAVES.containsKey(n.op)||PermutationLearnerR24.supports(n.op))try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){return scores.copyForPublicCaller();}
+        if(!LEAVES.containsKey(n.op)||PermutationLearnerR24.supports(n.op)||PermutationWordR24.supports(n.op))try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){return scores.copyForPublicCaller();}
         double[] values=evalNode(n,f,tp);
         if(n.modelPositions!=0){if(LEAVES.containsKey(n.op))values=values.clone();f.maskMissingModelRows(values,n.modelPositions);}
         return values;
@@ -265,6 +269,13 @@ public final class PolicyAstR27 {
         try{
             if(LEAVES.containsKey(n.op)){
                 int a=n.ints.length>0?n.ints[0]:0,b=n.ints.length>1?n.ints[1]:0;if(n.op.equals("regime")){b=a;a=0;}
+                if (PermutationWordR24.supports(n.op)) {
+                    // A training prefix must never construct later frames, even when
+                    // the full replay has already been evaluated by another caller.
+                    result=f.scratchPoolR31().borrow(critical);
+                    PermutationWordR24.fill(f.data,n.op,a,b,to,result.values);
+                    complete=true;return result;
+                }
                 if(PermutationLearnerR24.supports(n.op)){
                     // Never share learned tensors between a shuffled-label null,
                     // the training prefix, the development slice and a live read.
@@ -581,6 +592,7 @@ public final class PolicyAstR27 {
             case "cross": return "第" + n.ints[0] + "位滞后" + n.ints[1] + "期号码";
             case "crosscond": return "第" + n.ints[0] + "位→本位条件转移";
             case "repeat": return "上期本位重复";
+            case "slot_word": case "slot_cycle": return PermutationWordR24.explain(n.op,n.ints[0],n.ints[1]);
             case "perm_route": return "排列位置迁移（来源第"+n.ints[0]+"位）";
             case "renewal_odds": return "等待时间与再现概率（参照第"+n.ints[0]+"位）";
             case "expert_share": return "逐期损失加权（参照第"+n.ints[0]+"位）";

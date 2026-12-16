@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
 
 import com.ethk3.novaonepro.strategyv2.FormulaDescriptionR24;
+import com.ethk3.novaonepro.strategyv2.FormulaCurveR24;
 import com.ethk3.novaonepro.strategyv2.MainlineFreezeProofR31;
 import java.util.*;
 import static com.ethk3.novaonepro.FormulaWindowR24.Domain;
@@ -61,6 +62,8 @@ public final class FormulaAccountsR24 {
         final String id,policy,status;
         final FormulaWindowR24 window;
         final FormulaDescriptionR24 formula;
+        FormulaCurveR24 training;
+        boolean hasCurve(){return training!=null&&training.complete();}
         String note="",dataset="",earlier="";
         Item(Domain domain,String id,String policy,String source,String status){
             this.id=id;this.policy=policy;this.status=status;
@@ -135,8 +138,13 @@ public final class FormulaAccountsR24 {
                 ids.add(value);
             }
         }
+        boolean executions=domain==Domain.SELECT&&table(FormulaCurveR24.OWNER);
+        boolean curves=executions&&table(FormulaCurveR24.SERIES);
+        boolean intervals=executions&&table(FormulaCurveR24.INTERVAL);
+        if(curves!=intervals)throw new IllegalStateException("ACCOUNT_PARTIAL_CURVE_SCHEMA");
         for(String id:ids){
-            Item x=domain==Domain.SELECT?historical(id):domain==Domain.OBSERVE?observer(id,olderThan):
+            Item x=domain==Domain.SELECT?historical(id,executions,curves,!only.isEmpty(),olderThan):
+                    domain==Domain.OBSERVE?observer(id,olderThan):
                     formal(id,page.ceiling,olderThan,page.exposure);
             page.items.add(x);
         }
@@ -147,7 +155,12 @@ public final class FormulaAccountsR24 {
     private static String spec(String alias){
         return "CASE WHEN length(CAST("+alias+"spec_json AS BLOB))<=65536 THEN "+alias+"spec_json END";
     }
-    private Item historical(String id){
+    private static long exact(Cursor c,int column){
+        if(c.getType(column)!=Cursor.FIELD_TYPE_INTEGER||c.getLong(column)!=c.getInt(column)||c.getInt(column)<0)
+            throw new IllegalArgumentException("ACCOUNT_INVALID_COUNT");
+        return c.getLong(column);
+    }
+    private Item historical(String id,boolean executions,boolean curves,boolean detail,String earlier){
         try(Cursor c=read("SELECT "+spec("p.")+",p.state,p.dataset_hash,r.n_sched,r.n_act,r.hits,r.skipped_gap,"+
                 "r.max_losing_streak,p.birth_generation,p.state_reason FROM r27_policy p LEFT JOIN r27_replay_score r "+
                 "ON r.policy_hash=p.policy_hash AND r.dataset_hash=p.dataset_hash AND r.split='H_SELECT' WHERE p.policy_hash=?",id)){
@@ -155,10 +168,33 @@ public final class FormulaAccountsR24 {
             Item item=new Item(Domain.SELECT,id,id,c.getString(0),"第 "+c.getLong(8)+" 代 · "+c.getString(1));
             item.dataset=c.getString(2);
             if(item.formula==null||!sha(item.dataset))item.note="开发记录缺少同源公式或数据集标识";
-            else if(c.isNull(3))item.note="等待同一数据集的开发评分 · "+c.getString(9);
             else try{
-                item.window.history(item.dataset,c.getLong(3),c.getLong(4),c.getLong(5),c.getLong(6),c.getLong(7));
-            }catch(IllegalArgumentException invalid){item.note="开发分母或命中数不一致";}
+                long generation=exact(c,8);
+                FormulaCurveR24 r=executions?FormulaCurveR24.reopen(db,cancel,id,item.dataset,generation,curves):null;
+                boolean score=!c.isNull(3);
+                long n=0,acts=0,hits=0,gaps=0,streak=0;
+                if(score){
+                    n=exact(c,3);acts=exact(c,4);hits=exact(c,5);gaps=exact(c,6);streak=exact(c,7);
+                    if(r!=null&&!r.matches(n,gaps,acts,hits,streak))throw new IllegalArgumentException("ACCOUNT_SCORE_DRIFT");
+                }
+                if(r!=null&&r.complete()){
+                    if(detail)item.earlier=item.window.replay(r,earlier);
+                    else item.window.history(item.dataset,r.n,r.acts,r.hits,r.n-r.scored,r.worst);
+                    item.training=r;
+                    if(!score)item.note="已执行历史筛选 · 无最终轮评分";
+                }else if(item.formula.learnedPermutation){
+                    item.note="缺少同代逐期回执，暂不计入";
+                }else if(detail){
+                    item.note="此版本没有逐期明细";
+                }else if(score){
+                    item.window.history(item.dataset,n,acts,hits,gaps,streak);
+                    item.training=r;
+                    item.note=r==null?"旧版汇总 · 无训练执行证明":"已核对执行汇总 · 无逐期原件";
+                }else{
+                    item.training=r;
+                    item.note="等待同一数据集的开发评分 · "+c.getString(9);
+                }
+            }catch(IllegalArgumentException invalid){item.note="公式、筛选评分或执行回执无法核对，暂不计入";}
             return item;
         }
     }

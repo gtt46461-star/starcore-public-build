@@ -141,7 +141,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
 
     /** Leaf kinds; the int parameters are documented per kind. Every kind is PREDRAW_HISTORY (rows &lt; t). */
     public static final String[] KINDS = {"freq", "fdecay", "freqnb", "gap", "gaprank", "meangap", "trans1", "trans2", "cross", "crosscond",
-            "repeat", "neighbor", "oddeven", "bigsmall", "sumbucket", "regime", "knn", "family", "model_surface", "set_intersection", "set_intersection_when_repeat", "randu", "perm_route", "renewal_odds", "expert_share", "route_mlp", "slot_match", "path_lift"};
+            "repeat", "neighbor", "oddeven", "bigsmall", "sumbucket", "regime", "knn", "family", "model_surface", "set_intersection", "set_intersection_when_repeat", "randu", "perm_route", "renewal_odds", "expert_share", "route_mlp", "slot_match", "path_lift", "slot_word", "slot_cycle"};
 
     /** @param tp target position 1..10 the policy predicts. */
     public double[] leaf(String kind, int tp, int a, int b) {
@@ -255,6 +255,13 @@ public final class FeatureCacheR27 implements AutoCloseable {
                 double[] scores=leafOutputR31(t()*10,false);
                 permutationIntoR24(kind,tp,a,data.draws,t(),Boolean.TRUE.equals(CRITICAL_ALLOCATION_R31.get()),false,scores);
                 return scores;
+            }
+            case "slot_word": case "slot_cycle": {
+                if (ReplayEvaluatorR27.allowedRowsR24(t()) != t())
+                    throw new IllegalArgumentException("R24_SCOPED_WORD_REQUIRED");
+                double[] out = leafOutputR31(t()*10, false);
+                PermutationWordR24.fill(data,kind,a,b,t(),out);
+                return out;
             }
             case "trans1": return transition(tp, 1);
             case "trans2": return transition(tp, 2);

@@ -17,7 +17,7 @@ public final class FormulaIdentityR341 {
     private static final Set<String> COMMUTATIVE = new HashSet<>(Arrays.asList("add", "mul", "max", "min"));
     private static final Set<String> POSITION_INPUT = new HashSet<>(Arrays.asList(
             "freq", "freqnb", "fdecay", "gap", "gaprank", "meangap", "oddeven", "bigsmall",
-            "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp","slot_match","path_lift"));
+            "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp","slot_match","path_lift","slot_word","slot_cycle"));
     private FormulaIdentityR341() {}
 
     public static final class Abi {
@@ -84,6 +84,7 @@ public final class FormulaIdentityR341 {
             int source = node.ints[0];
             if (source != target) sources.add(source);
             operator += source == target ? ":TARGET" : ":OTHER_POSITION";
+            if (PermutationWordR24.supports(node.op)) operator += ":" + PermutationWordR24.shape(node.op, node.ints[1]);
         } else if (node.ints.length > 0 && operator.equals("family")) {
             operator += ':' + Integer.toString(node.ints[0]);
         }
