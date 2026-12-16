@@ -1,5 +1,5 @@
 """Fresh API 34 Android checks. Closed, non-release R24 application only.
-An isolated shadow-only fixture crosses exactly two instrumentation processes. No network, financial or release use.
+Two original training paths use one sandbox each. Only the supervised learner enters a synthetic shadow cycle. No network, financial or release use.
 """
 from collections import Counter
 from pathlib import Path
@@ -11,77 +11,108 @@ RUNNER = 'com.ethk3.novaonepro.R30FaultAndroidRunner'
 PREFIX = 'com.ethk3.novaonepro.'
 SOURCE = Path('app-source')
 ROOT = SOURCE / 'app/src/androidTest/java/com/ethk3/novaonepro'
-SHARDS = 3
+SHARDS = 2
 OWNER = {}
 SPECIAL = {}
 EXISTING = [
   [
-    "R344B09QualificationNativeTest",
-    "captureInspectionShadowAtOriginalSettlementForRestart"
+    "ResearchBootstrapR24AndroidTest",
+    "resumeMigrationAndReopen"
   ],
   [
-    "R343RealAuthorityInstrumentedTest",
-    "r343_034_user_disabled_rejects_real"
+    "ResearchBootstrapR24AndroidTest",
+    "resumeMigrationAndReopen"
+  ],
+  ["FoundationImportAndroidCP12Test","onlyTheExactPreWriteDeadlineIsAnExpectedImportRejection"],
+  ["FoundationImportAndroidCP12Test","onlyTheExactPreWriteDeadlineIsAnExpectedImportRejection"],
+  [
+    "FoundationImportAndroidCP12Test",
+    "completePinnedCatalogsThroughBoundedProductionOwners"
   ],
   [
-    "R343RealAuthorityInstrumentedTest",
-    "r343_034_expired_original_rejects_real"
+    "FoundationImportAndroidCP12Test",
+    "completePinnedCatalogsThroughBoundedProductionOwners"
   ],
   [
-    "R344B09QualificationNativeTest",
-    "reopenInspectionShadowAfterProcessRestartAndRetrySameIssue"
+    "r952.HistoryContinuationR24AndroidTest",
+    "createLinearPrefixOnEmptyInspectionDatabase"
   ],
   [
-    "R30DecisionChainAndroidTest",
-    "correctionRevokesAndNextAuthorityReadRejectsWithinFiveSeconds"
+    "r952.HistoryContinuationR24AndroidTest",
+    "createFixedPrefixOnEmptyInspectionDatabase"
   ],
   [
-    "R344B09QualificationNativeTest",
-    "originalCalibrationAndSettlementFencesRejectCrossedIdentity"
+    "r952.HistoryContinuationR24AndroidTest",
+    "interruptedLinearRegistrationFromItsOwnCommittedPrefix"
   ],
   [
-    "R344B09QualificationNativeTest",
-    "originalR27CalendarAndModernPublisherRejectMissingEvidence"
+    "r952.HistoryContinuationR24AndroidTest",
+    "originalHistoryReceiptAndOnlyTheMissingSuffix"
   ],
   [
-    "R344B09QualificationNativeTest",
-    "registryReadbackKeepsFailureReasonsAndNeverGrantsReal"
+    "r952.TrainingOwnerR24AndroidTest",
+    "resumeLinearRegistrationAndReadFrozenArtifact"
+  ],
+  [
+    "r952.TrainingOwnerR24AndroidTest",
+    "resumeFixedRegistrationAndReadFrozenArtifact"
+  ],
+  [
+    "r952.TrainingOwnerR24AndroidTest",
+    "reopenLearnedAndExerciseOriginalShadowCycle"
   ]
 ]
-FIRST = '#'.join(EXISTING[0])
-SECOND = '#'.join(EXISTING[3])
-FENCES = '#'.join(EXISTING[5])
-DISABLED = '#'.join(EXISTING[1])
-EXPIRED = '#'.join(EXISTING[2])
-PURE_LOGIC = {FENCES}
-NATIVE = {name+'#'+method for name,method in EXISTING if name!='R30DecisionChainAndroidTest'}
-def expected_role(name):
-    if name in (FIRST,SECOND):return "ENGINEERING_SHADOW_RESTART"
-    if name in (DISABLED,EXPIRED):return "SYNTHETIC_SU2_ORIGINAL_AUTHORITY"
-    return "ENGINEERING_SYNTHETIC"
-
+PURE_LOGIC=set()
+NATIVE={'#'.join(EXISTING[-1])}
+def expected_role(name):return 'ENGINEERING_SYNTHETIC'
 def valid_scope(name,data,values):
-    if not isinstance(values,dict) or not values:return False
-    if name==FENCES:
-        return (data==dict(role="ENGINEERING_SYNTHETIC",target=None,cutoff=None,databaseIdentity=None,
-                      notApplicableReason="temporary isolated in-memory clock and exact terminal original")
-                and values==dict(scheduledPredrawFence="EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED",
-                                terminalFence="WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED"))
-    if not isinstance(data.get('databaseIdentity'),str) or not data['databaseIdentity'].strip():return False
-    if name in (DISABLED,EXPIRED):
-        return (values.get('injectedBoundary')==('USER_DISABLED' if name==DISABLED else 'EXPIRED_CERTIFICATE')
-                and values.get('action') not in ('BET',None) and values.get('canonicalRealReceipts')==0)
-    if name in (FIRST,SECOND):
-        keys=('target','prediction','history','k3','settlement','terminalAt','processId','actual','position','settledAt')
-        if not all(k in values and values[k] not in ('',None) for k in keys):return False
-        if name==FIRST and values.get('gate')!='RELEASE_BOUNDARY':return False
-        nums=values['k3']
-        return (values.get('formalRows')==0 and values['target']==data.get('target')=='202610310241'
-                and values['actual']==values['position'] and 1<=values['position']<=10
-                and isinstance(nums,list) and len(set(nums))==len(nums)==3 and all(1<=n<=10 for n in nums)
-                and min(values['settledAt'],values['terminalAt'])>=data.get('cutoff')>0
-                and all(re.fullmatch('[0-9a-f]{64}',values[k]) for k in ('prediction','history','settlement')))
-    return True
+    return (name in NATIVE and isinstance(values,dict) and bool(values.get('learner'))
+            and all(re.fullmatch('[a-f0-9]{64}',values[k]) for k in ('modelHash','rollingFirstUse'))
+            and bool(data.get('databaseIdentity')) and bool(data.get('target')))
+
+def capture(turn,idx,details,raw,prior):
+    text=details.decode()
+    linear=idx==0
+    start,total=(352,1050) if linear else (176,520)
+    def read(expression):
+        rows=re.findall(expression,text,re.M)
+        require(len(rows)==1,'MISSING_OR_DUPLICATED_REOPEN')
+        return rows[0]
+    if turn==1:
+        require(prior and prior.get("migrationMs",-1)>=0,'MIGRATION_REQUIRED')
+        return dict(migrationMs=prior['migrationMs'],writerMatrix='REOPENED')
+    if turn>1:turn-=1
+    if turn==0:
+        return dict(migrationMs=int(read(r'R24_BOOTSTRAP *: readyMs=(\d+)\s*$')))
+    if turn==1:
+        require(prior and prior.get('writerMatrix')=='REOPENED','WRITER_CASE_REQUIRED')
+        sha,length,pages,slices,f1,f2=read(r'R24_CATALOG *: original=([a-f0-9]{64}) bytes=(\d+) atomPages=(\d+) seedSlices=(\d+) atomDeferrals=(\d+) seedDeferrals=(\d+) atomRows=25350 seedRows=4200 noTrades=true\s*$')
+        require(sha=='57673f6000cd5db5ae4be162430086753c879b8c63d5ef1d2bb521169cdcdefe' and length=='10416375','CATALOG_IDENTITY')
+        require(prior and prior.get('migrationMs',-1)>=0 and int(pages)>=265 and int(slices)>0,'FOUNDATION')
+        return dict(original=sha,bytes=int(length),atoms=25350,seeds=4200,pages=int(pages),slices=int(slices),atomWaits=int(f1),seedWaits=int(f2))
+    turn-=1
+    if turn==1:
+        require(prior and prior.get('atoms')==25350 and prior.get('seeds')==4200,'CATALOG_REQUIRED')
+        count,t,ms=read(r'R24_RESUME_HISTORY *: prefix=(\d+) of=(\d+) elapsed=(\d+) noTrades=true\s*$')
+        require((int(count),int(t))==(start,total),'HISTORY_PREFIX')
+        return dict(prefix=start,planned=total,writeMs=int(ms),noTrades=True)
+    if turn==2:
+        before,remaining=read(r'R24_RESUME_HISTORY *: before=(\d+) remaining=(\d+)\s*$')
+        count,ms=read(r'R24_RESUME_HISTORY *: after=(\d+) elapsed=(\d+)\s*$')
+        require((int(before),int(remaining),int(count))==(start,total-start,total),'BAD_HISTORY_APPEND')
+        return dict(before=start,remaining=int(remaining),rows=total,writeMs=int(ms))
+    if turn==3:
+        model,digest,steps,validation,changed,selected,future,formal=read(
+            r'R24_OWNER_TEST *: reopened=(\w+) hash=([a-f0-9]{64}) gradient=(\d+) validation=(\d+) changed=(\d+) selected=(\d+) future=(\d+) formal=(\d+)\s*$')
+        require(model==('SOFTMAX_LINEAR' if linear else 'FIXED_GRAPH') and validation=='120'
+                and changed==str(int(linear)) and future==formal=='0','UNEXPECTED_FROZEN_MODEL')
+        if linear:require(int(steps)>0 and int(selected)>0,'NO_TRAINING')
+        return dict(model=model,digest=digest,steps=int(steps),validation=int(validation),changed=int(changed),selected=int(selected),future=0,formal=0)
+    require(turn==4 and linear,'UNKNOWN_PHASE')
+    data=next(json.loads(x.split('=',1)[1])['readback'] for x in raw.decode().splitlines()
+              if x.startswith('INSTRUMENTATION_STATUS: field173Readback='))
+    require(prior and prior.get('digest')==data['modelHash'],'FROZEN_MODEL_CHANGED')
+    return dict(artifact=data['modelHash'],rolling=data['rollingFirstUse'],formal=0)
 
 def require(ok, message):
     if not ok:
@@ -101,7 +132,8 @@ def catalog():
         require(len(re.findall(r'\bclass\s+'+re.escape(file.stem)+r'\b',text))==1,'CLASS_DECLARATION')
         require(len(re.findall(r'@Test\s+public void '+method+r'\s*\(', content.decode('utf-8')))==1,'TEST_REGISTRATION')
         rows.append(dict(name=name+'#'+method,methods=[method],source=sha256(content).hexdigest()))
-    require(len(rows)==len(set(r['name'] for r in rows))==8,'METHOD_COUNT')
+    require(len(rows)==13 and len(set(r['name'] for r in rows))==10 and rows[0]==rows[1] and rows[2]==rows[3] and rows[4]==rows[5],'METHOD_COUNT')
+    for i in (0,1):require(len({r['name'] for r in rows[i::SHARDS]})==len(rows[i::SHARDS]),'DUPLICATED_STAGE')
     return rows,SPECIAL
 
 OWNER_FIVE="r952.R344B06TrainingNativeTest#runtimeOwnerTrainsAndFreezesIndependentFamilies"
@@ -265,7 +297,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311315 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311316 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EXISTING_TEST_METHODS_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
@@ -273,20 +305,15 @@ def run(idx):
     dest = summaries/f'android-{idx}.json'
     dest.write_text(json.dumps(evidence, sort_keys=True))
     errors = []
-    restart_scope = None
-    first = None
-    for item in rows:
-        name = item['name']
+    nonce='R24-'+secrets.token_hex(16)
+    evidence['separateProcesses']=True
+    prior=None
+    for turn,item in enumerate(rows):
+        name=item['name']
         require(check_shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE_MODE_CHANGED')
-        if name == SECOND:
-            require(restart_scope is not None, 'MISSING_INITIAL_SCOPE')
-            require(check_shell('settings','get','global','airplane_mode_on')=='1','OFFLINE_RESTART')
-            adb('shell','am','force-stop',PKG)
-            require(not subprocess.run(['adb','shell','pidof',PKG],capture_output=True,timeout=45).stdout.strip(), 'OLD_PROCESS_STILL_RUNNING')
-            nonce=restart_scope
-        else:
-            nonce = 'R24-'+secrets.token_hex(16)
-            if name==FIRST:restart_scope=nonce
+        adb('shell','am','force-stop',PKG)
+        require(not subprocess.run(['adb','shell','pidof',PKG],capture_output=True,timeout=45).stdout.strip(), 'OLD_PROCESS_STILL_RUNNING')
+        adb('logcat','-c')
         obj = dict(sourceCommit=identity['source_commit'], sourceTree=identity['source_tree'], apkSha256=appdigest,
                    case=name, scope='R24_OFFLINE_AVD_INSPECTION_NOT_PUBLISHED')
         cmd = ['adb','shell','am','instrument','-w','-r','-e','class',PREFIX+name,
@@ -306,21 +333,26 @@ def run(idx):
         (out/(name+'.log')).write_bytes(raw)
         ok, reason, started, ended, codes = read_events(raw, name, item['methods'], obj)
         if code: ok, reason = False, 'ADB_TIMEOUT' if code == -999 else 'ADB_EXIT'
-        if ok and name in (FIRST,SECOND):
-            value=next(json.loads(x.split('=',1)[1])['readback'] for x in raw.decode().splitlines() if x.startswith('INSTRUMENTATION_STATUS: field173Readback='))
-            if name==FIRST:first=value
-            elif not first or first['processId']==value['processId'] or any(first[k]!=value[k] for k in ('target','prediction','history','k3','terminalAt','position','actual','settledAt','settlement','formalRows')):
-                ok,reason=False,'RESTART_ORIGINAL'
+        details=adb('logcat','-d','-v','threadtime','-s','R24_BOOTSTRAP:I','R24_RESUME_HISTORY:I','R24_OWNER_TEST:I','R24_REVIEW_TEST:I','R24_CATALOG:I')
+        (out/(name+'.device')).write_bytes(details)
+        proof=None
+        if ok:
+            try:
+                proof=capture(turn,idx,details,raw,prior)
+                prior=proof
+            except (ValueError,TypeError,KeyError,StopIteration):
+                ok,reason=False,'RAW_CAPTURE'
         if not ok:
             errors.append(name)
             frames = re.findall(rb'\bat com\.ethk3\.novaonepro\.[a-zA-Z0-9_$\.]+\([a-zA-Z0-9_$]+\.java:\d+\)', raw)
             for line in frames[:3]: print(line.decode(), flush=True)
             (out/(name+'.system')).write_bytes(adb('logcat','-t','1000','-v','threadtime'))
         result = dict(name=name, rawSha256=sha256(raw).hexdigest(), reason=reason, elapsedMs=elapsed,
-                      adbExit=code, started=started, ended=ended, statusCodes=codes, ok=ok)
+                      adbExit=code, started=started, ended=ended, statusCodes=codes, ok=ok, capture=proof, recordSha256=sha256(details).hexdigest())
         evidence['results'].append(result)
         dest.write_text(json.dumps(evidence,sort_keys=True))
         print('finish',name,reason,len(started),len(ended),elapsed,flush=True)
+        if not ok:break
     evidence['reopened'] = installed(PKG,apk)
     require(installed(PKG+'.test',test)==testdigest,'TEST_APK_CHANGED')
     evidence['failed'] = errors
