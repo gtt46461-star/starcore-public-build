@@ -102,6 +102,8 @@ public final class DatabaseCoordinator {
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"R335_FAULT_ARCHIVE_CLAIM","R335_FAULT_ARCHIVE_COMMIT",
                 "R335_FAULT_ARCHIVE_SKIP",RuntimeFaultOriginalStoreR335.OVERFLOW_OPERATION);
         registerR31(registry,WriteClass.TELEMETRY,"R31_BUILD_MODULE_REGISTRY","R31_RUNTIME_OBSERVATION","R31_FETCH_TIMING","R31_FETCH_BEGIN_ASYNC","R27_THREAD_CPU","R27_WRITE_WAIT","R30_WRITER_HOLD_FLUSH","R30_TIMELINE_COMMIT_OBSERVATIONS","R927_RESOURCE*");
+        registerR31(registry,WriteClass.MIGRATION,"R34_RUNTIME_POOL_OPEN","R34_SU2_POOL_OPEN",
+                "R34_RETENTION_POOL_OPEN","R34_GROWTH_POOL_OPEN");
         registerR31(registry,WriteClass.MIGRATION,"R26_RUNTIME_SCHEMA","R26_SU2_SCHEMA","R26_STRATEGY_STORAGE_UNIT","R31_LEGACY_SCHEMA_PREPARE","R929_PLATFORM_SCHEMA","R930_EVOLUTION_SCHEMA","R932_ABLATION_SCHEMA","R932_D2_REPLAY_SCHEMA","R932_FIXED_WINDOW_SCHEMA","R948_RESEARCH_INTEGRITY_SCHEMA","R958_RESEARCH_SCHEMA_STEP");
         registerR31(registry,WriteClass.RETENTION,"RETENTION_CP12*","R26_RETENTION_PHASE_*","R26_ARTIFACT_RETENTION","R914_DRAW_HISTORY_TRIM*");
         registerR31(registry,WriteClass.REPORT,"R27_CHART_CACHE","R27_HEALTH","R27_OBSERVERS");
@@ -278,6 +280,7 @@ public final class DatabaseCoordinator {
         if (reentrant) return false;
         if (kind == WriteClass.MIGRATION)
             return "R34_RUNTIME_BASE".equals(operation) || "R26_SU2_SCHEMA".equals(operation)
+                    || "R34_RUNTIME_POOL_OPEN".equals(operation) || "R34_SU2_POOL_OPEN".equals(operation)
                     || "R31_LEGACY_SCHEMA_PREPARE".equals(operation);
         return kind == WriteClass.RESEARCH_CONTROL && "R967_LANE_CLAIM".equals(operation);
     }
@@ -592,6 +595,11 @@ public final class DatabaseCoordinator {
             maintenanceOwnerR82.set(Boolean.TRUE);
             try{
             DatabaseCoordinator owner=get(context);
+            // A detached startup pool can be preparing without the writer. Never
+            // wait on its owner under WRITE_LOCK_CP3, or swap a file beneath it.
+            if (owner.startupDdlTurnR343.isHeldByCurrentThread() || !owner.startupDdlTurnR343.tryLock())
+                throw new java.io.IOException("MAINTENANCE_DDL_BUSY_RETRY_OUTSIDE_ACTOR_LOCKS");
+            try {
             SQLiteDatabase db=owner.helper.getWritableDatabase();
             if(db.inTransaction())throw new IllegalStateException("MAINTENANCE_OUTSIDE_TRANSACTION_REQUIRED");
             owner.developmentReceiptsR24.close();
@@ -601,6 +609,7 @@ public final class DatabaseCoordinator {
             owner.helper.close();
             closedOfflineFilesR31.set(Boolean.TRUE);
             try{return files.run(context.getDatabasePath(AppConfig.DB_NAME));}finally{closedOfflineFilesR31.remove();}
+            } finally { owner.startupDdlTurnR343.unlock(); }
             }finally { maintenanceOwnerR82.remove();WRITE_LOCK_CP3.unlock(); }
         }
     }
@@ -1681,22 +1690,9 @@ public final class DatabaseCoordinator {
         public void prepareRetentionPoolR24() {
             requireRetentionOwnerR24();
             if (retentionPoolR24 != null) return;
-            runWriteOrThrowF01(WriteContext.of(WriteClass.MIGRATION, "R34_RETENTION_POOL_OPEN"), main -> {
-                if (main.inTransaction())
-                    throw new IllegalStateException("R24_RETENTION_NESTED_OPEN");
-                SQLiteDatabase ddl = openDdlHandleR31Q(main);
-                if (ddl == null)
-                    throw new SchemaPendingR31("R34_RETENTION", "DEDICATED_HANDLE_UNAVAILABLE");
-                try {
-                    helper.onConfigure(ddl);
-                    if (ddl == main || !main.getPath().equals(ddl.getPath()) || ddl.inTransaction())
-                        throw new IllegalStateException("R24_RETENTION_POOL_IDENTITY");
-                    retentionPoolR24 = ddl;
-                } finally {
-                    if (ddl != retentionPoolR24) ddl.close();
-                }
-                return null;
-            });
+            retentionPoolR24 = prepareStartupPoolR24("R34_RETENTION_POOL_OPEN", "R34_RETENTION_POOL_OPEN");
+            if (retentionPoolR24 == null)
+                throw new SchemaPendingR31("R34_RETENTION", "DEDICATED_HANDLE_UNAVAILABLE");
         }
 
         public <T> T runRetentionUnitR24(WriteContext context, WriteCallable<T> task) {
@@ -1758,27 +1754,116 @@ public final class DatabaseCoordinator {
             throw new IllegalStateException("R24_SCHEMA_NESTED_OWNER");
         if (startupDdlTurnR343.hasQueuedThreads() || !startupDdlTurnR343.tryLock()) return false;
         try {
-            WriteContext context = WriteContext.of(WriteClass.MIGRATION,operation);
-            WriteCallable<Boolean> atomic = atomicCallableF01(context.operation, db -> {
+            String prepare = "R26_SU2_SCHEMA".equals(operation) ? "R34_SU2_POOL_OPEN" : "R34_GROWTH_POOL_OPEN";
+            SQLiteDatabase ddl = prepareStartupPoolR24(prepare, operation);
+            if (ddl == null) return false;
+            return runPreparedSchemaR24(operation, ddl, db -> {
                 task.run(db);
                 return true;
             });
-            return runWriteOrThrowF01(context, main -> {
-                if (main.inTransaction()) throw new IllegalStateException("R24_SCHEMA_NESTED_WRITE");
-                SQLiteDatabase ddl = openDdlHandleR31Q(main);
-                if (ddl == null) return false;
-                if (ddl == main) throw new IllegalStateException("R24_SCHEMA_PRIMARY_POOL");
-                try {
-                    helper.onConfigure(ddl);
-                    if (!main.getPath().equals(ddl.getPath()) || ddl.inTransaction())
-                        throw new IllegalStateException("R24_SCHEMA_POOL_IDENTITY");
-                    return atomic.call(ddl);
-                } finally {
-                    ddl.close();
-                }
-            });
         } finally {
             startupDdlTurnR343.unlock();
+        }
+    }
+
+    /** The startup reservation spans preparation, admission, commit and disposal.
+     * No application table, user_version, or schema callback is touched by preparation.
+     * Only pool-local configuration of an already-WAL file runs off the shared writer.
+     * Android before 33 needs an actual transaction to pin busy_timeout, so that
+     * part remains on the sole writer. The enclosing CP3 deadline is never replaced.
+     */
+    private SQLiteDatabase prepareStartupPoolR24(String preparation, String operation) {
+        if (!startupDdlTurnR343.isHeldByCurrentThread() || writeLock.isHeldByCurrentThread())
+            throw new IllegalStateException("R24_SCHEMA_NESTED_OWNER");
+        WriteContext prepare = WriteContext.of(WriteClass.MIGRATION, preparation);
+        long start = TimeSourceR811.monoNowMs();
+        SQLiteDatabase ddl = null;
+        boolean transferred = false;
+        try {
+            SQLiteDatabase main = runWriteOrThrowF01(prepare, db -> {
+                if (db.inTransaction()) throw new IllegalStateException("R24_SCHEMA_NESTED_WRITE");
+                return db;
+            });
+            checkPreparationR24(operation);
+            if (!main.isWriteAheadLoggingEnabled()) return null;
+            ddl = openDdlHandleR31Q(main);
+            if (ddl == null) return null;
+            if (ddl == main) {
+                ddl = null;
+                throw new IllegalStateException("R24_SCHEMA_PRIMARY_POOL");
+            }
+            checkPoolIdentityR24(main, ddl);
+            checkPreparationR24(operation);
+            DbHelper.configurePoolOptionsR24(ddl);
+            checkPreparationR24(operation);
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                DbHelper.configureBusyTimeoutR77(ddl);
+            } else {
+                final SQLiteDatabase pin = ddl;
+                runWriteOrThrowF01(prepare, db -> {
+                    checkPoolIdentityR24(db, pin);
+                    DbHelper.configureBusyTimeoutR77(pin);
+                    return null;
+                });
+            }
+            checkPoolIdentityR24(main, ddl);
+            checkPreparationR24(operation);
+            transferred = true;
+            return ddl;
+        } catch (WriteRejectedR31 denied) {
+            if (operation.equals(denied.operation)) throw denied;
+            throw new WriteRejectedR31(denied.category, operation, denied.phase, CommitOutcome.ROLLED_BACK, denied);
+        } catch (RuntimeException failed) {
+            rethrowProcessFatalR31(failed);
+            throw new WriteRejectedR31(failureCategoryR31(failed), operation, "POOL_PREPARE",
+                    CommitOutcome.ROLLED_BACK, failed);
+        } finally {
+            if (!transferred && ddl != null) closeStartupPoolR24(ddl);
+            long elapsed = TimeSourceR811.monoNowMs() - start;
+            if (elapsed >= WriteBudgetR341.TARGET_HOLD_MS)
+                android.util.Log.i("DatabaseCoordinator", preparation + " elapsedMs=" + elapsed + " ready=" + transferred);
+        }
+    }
+
+    private void checkPreparationR24(String operation) {
+        rejectMaintenanceR82();
+        Long deadline = WRITE_DEADLINE_CP3.get();
+        if (Thread.currentThread().isInterrupted() || deadline != null && TimeSourceR811.monoNowMs() >= deadline
+                || FREEZE_WAITERS_R31.get() > 0
+                || deferColdStartR24(WriteClass.MIGRATION, operation, false) && liveOwnerR24())
+            throw new WriteRejectedR31("TEMP_TIMEOUT", operation, "WAIT", CommitOutcome.ROLLED_BACK,
+                    new IllegalStateException("R24_POOL_PREPARATION_YIELD"));
+    }
+
+    private static void checkPoolIdentityR24(SQLiteDatabase main, SQLiteDatabase ddl) {
+        if (ddl == main || !main.isOpen() || !ddl.isOpen() || main.inTransaction() || ddl.inTransaction()
+                || !main.getPath().equals(ddl.getPath()) || !ddl.isWriteAheadLoggingEnabled())
+            throw new IllegalStateException("R24_SCHEMA_POOL_IDENTITY");
+    }
+
+    private static void closeStartupPoolR24(SQLiteDatabase ddl) {
+        try {
+            ddl.close();
+        } catch (RuntimeException closing) {
+            rethrowProcessFatalR31(closing);
+            android.util.Log.w("DatabaseCoordinator", "R344_RUNTIME_BASE_DDL_HANDLE_CLOSE", closing);
+        }
+    }
+
+    private <T> T runPreparedSchemaR24(String operation, SQLiteDatabase ddl, WriteCallable<T> task) {
+        try {
+            WriteContext context = WriteContext.of(WriteClass.MIGRATION, operation);
+            WriteCallable<T> atomic = atomicCallableF01(operation, task);
+            return runWriteOrThrowF01(context, main -> {
+                if (ddl == null) {
+                    android.util.Log.w("DatabaseCoordinator", "R344_RUNTIME_BASE_DEDICATED_POOL_UNAVAILABLE");
+                    return atomic.call(main);
+                }
+                checkPoolIdentityR24(main, ddl);
+                return atomic.call(ddl);
+            });
+        } finally {
+            if (ddl != null) closeStartupPoolR24(ddl);
         }
     }
 
@@ -1786,26 +1871,10 @@ public final class DatabaseCoordinator {
     public <T> T runRuntimeBaseMigrationR344(WriteCallable<T> task) {
         if (!startupDdlTurnR343.isHeldByCurrentThread() || writeLock.isHeldByCurrentThread())
             throw new IllegalStateException("R344_RUNTIME_BASE_STARTUP_TURN_REQUIRED");
-        WriteContext context = WriteContext.of(WriteClass.MIGRATION, "R34_RUNTIME_BASE");
-        WriteCallable<T> atomic = atomicCallableF01(context.operation, task);
-        return runWriteOrThrowF01(context, main -> {
-            SQLiteDatabase ddl = openDdlHandleR31Q(main);
-            if (ddl == null) {
-                android.util.Log.w("DatabaseCoordinator", "R344_RUNTIME_BASE_DEDICATED_POOL_UNAVAILABLE");
-                return atomic.call(main);
-            }
-            try {
-                helper.onConfigure(ddl);
-                return atomic.call(ddl);
-            } finally {
-                try {
-                    ddl.close();
-                } catch (RuntimeException closing) {
-                    rethrowProcessFatalR31(closing);
-                    android.util.Log.w("DatabaseCoordinator", "R344_RUNTIME_BASE_DDL_HANDLE_CLOSE", closing);
-                }
-            }
-        });
+        if (task == null) throw new IllegalArgumentException("R24_RUNTIME_BASE_BODY");
+        String operation = "R34_RUNTIME_BASE";
+        SQLiteDatabase ddl = prepareStartupPoolR24("R34_RUNTIME_POOL_OPEN", operation);
+        return runPreparedSchemaR24(operation, ddl, task);
     }
 
     public Future<?> submitBackgroundWrite(final String operation, final WriteRunnable requested) {

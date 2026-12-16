@@ -269,6 +269,27 @@ if (inspectionR24) {
 android.sourceSets.test.java.srcDir(layout.buildDirectory.dir("generated/source/testCodecR24"))
 tasks.withType(JavaCompile).configureEach {
     if (name.endsWith("UnitTestJavaWithJavac")) dependsOn(codecR24)
+    // javac inlines ReleaseManifestR926 via multiple layers of public static
+    // constants. A changed leaf must rebuild its indirect consumers as well.
+    options.incremental = false
+    inputs.files(releaseManifestFile, releaseIdentityFile, rootProject.file("release/repair_wave.txt"))
+    inputs.property("r24VersionClosure", "full-javac-v1")
+}
+
+// Fail the packaging task itself if D8 reuses even one stale class. This also
+// covers a direct packageRelease, independent of the final delivery verifier.
+def versionAuditR24 = rootProject.file('tools/r344/verify_dex_version24.py')
+tasks.matching { it.name in ['packageInspection','packageDebug','packageRelease'] }.configureEach { packaging ->
+    def variant = packaging.name.substring('package'.length()).toLowerCase(Locale.ROOT)
+    def directory = layout.buildDirectory.dir("outputs/apk/" + variant)
+    inputs.files(versionAuditR24, releaseManifestFile)
+    doLast {
+        def outputsR24 = fileTree(directory.get().asFile).matching { include '*.apk' }.files
+        if (outputsR24.size() != 1) throw new GradleException("R24_PACKAGED_APK_COUNT " + outputsR24.size())
+        project.exec {
+            commandLine 'python3', '-B', versionAuditR24.absolutePath, outputsR24.first().absolutePath, releaseManifestFile.absolutePath
+        }
+    }
 }
 android.sourceSets.androidTest.java.srcDir(layout.buildDirectory.dir('generated/source/androidTestParity'))
 // Both lint models and lint analysis read this generated source directory directly.

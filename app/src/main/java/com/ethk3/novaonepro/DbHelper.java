@@ -313,6 +313,13 @@ public final class DbHelper extends SQLiteOpenHelper {
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
         if (db == null) return;
+        configurePoolOptionsR24(db);
+        configureBusyTimeoutR77(db);
+    }
+
+    // These settings belong to this pool only. The pre-33 writer transaction
+    // needed by configureBusyTimeoutR77 is owned separately by the caller.
+    static void configurePoolOptionsR24(SQLiteDatabase db) {
         // R13-P32: auto_vacuum set here never converts an existing NONE database (needs a VACUUM);
         // DatabaseCompactionSU2 performs that one-time conversion. Keep WAL and journal bounded.
         try { db.execSQL("PRAGMA journal_size_limit=8388608"); try(android.database.Cursor c=db.rawQuery("PRAGMA wal_autocheckpoint=1000",null)){c.moveToFirst();} }
@@ -329,7 +336,6 @@ public final class DbHelper extends SQLiteOpenHelper {
             db.execSQL("PRAGMA temp_store=MEMORY");
         } catch (Throwable ignore) {
         }
-        configureBusyTimeoutR77(db);
     }
 
     /** Configure the pool, not whichever read connection happened to answer a PRAGMA.

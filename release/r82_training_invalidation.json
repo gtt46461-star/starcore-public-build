@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "67d3fea4b592026b94daf2e8ac0fb001773cd3becdbd6d05d4214cfe74f57bb8",
+      "after_sha256": "a585aed28cf8e88bee8e4077311f67838e1f1c32edd5d511bb78791a6c2ec462",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W06 Measure Android runtime compilation in isolated non-debuggable inspection builds with unchanged decision deadlines",
+      "rationale": "REV24 W10 Separate private WAL setup from migration locks, protect offline swaps and reject stale compiled release labels",
       "reviewer": "Codex REV24"
     },
     {
@@ -618,11 +618,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "015de115a70024bc9e01415a0d7f210b925448bba170907a8041f038bdfc211d",
+      "after_sha256": "7af22421315bfb6aa3a03c65ba56adfb24925af7837bf91f927ab1dbf3bb4bbd",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Keep only the residual monotonic quiet window after a new read-back draw rotates the live clock. Defer independent startup migration units at both original admission checks. No change to prediction, writer deadlines, exposure, request retry, user authorization or settlement authority.",
+      "rationale": "REV24 W10 Separate private WAL setup from migration locks, protect offline swaps and reject stale compiled release labels",
       "reviewer": "Codex REV24"
     },
     {
@@ -645,11 +645,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "174ec80c0c2e55601b2f8996563c1c139fd7f4e3ce6ed0a0fb646524805533e9",
+      "after_sha256": "88e78235fcb8ad125e19cd7a13274d8d06aac4ee6060160e7cb8c883db086d32",
       "before_role": "NUMERIC",
       "before_sha256": "754c01343d9fe165c24869495a07190878fb0d4e68012a4ebe92b550423c8382",
       "path": "app/src/main/java/com/ethk3/novaonepro/DbHelper.java",
-      "rationale": "REV24 W10 Declare V20 columns once on empty installs and keep the exact nonempty upgrade path and 155 ordered checks",
+      "rationale": "REV24 W10 Separate private WAL setup from migration locks, protect offline swaps and reject stale compiled release labels",
       "reviewer": "Codex REV24"
     },
     {
@@ -15722,7 +15722,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7caa8beeb1be6621cbcbf46f33771d160f831912d62eae81e1fb5d5ea2684471",
+  "reviewed_input_provenance_sha256": "667bde849dbca70e8d4c33da04665812c4fc87c3ff321f46cf95fe591a0149a2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
