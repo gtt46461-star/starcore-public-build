@@ -1,4 +1,4 @@
-name: STARCORE W10 API 34 inspection of earlier training and matrix tests
+name: STARCORE W10 API 34 independent gallery and table checks
 on:
   push:
     branches: [construction/r27-20261028]
@@ -7,18 +7,18 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: r344-rev24-w10-transport-checks
+  group: r344-rev24-w10-gallery-checks
   cancel-in-progress: false
 env:
-  SOURCE: 733742124386e2034ff54b973cea11a675502687
-  TREE: 84e64f27acb89303c2635fc789a813e2da7f9715
+  SOURCE: 124ebd22b35ac892b2d721e4ec29395ce270dc78
+  TREE: a4a0aaff8e05eab4cefbba8a5f4d1cbaaa4bf82e
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
   emulator:
     if: github.repository == 'gtt46461-star/starcore-public-build'
     runs-on: ubuntu-latest
-    timeout-minutes: 140
+    timeout-minutes: 54
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -33,11 +33,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 733742124386e2034ff54b973cea11a675502687
+          ref: 124ebd22b35ac892b2d721e4ec29395ce270dc78
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          run-id: 49746591353
+          run-id: 49757435005
           github-token: ${{ github.token }}
           name: w10-offline-inspection-do-not-publish
           path: ${{ runner.temp }}/bundle
@@ -47,12 +47,12 @@ jobs:
           test "$(git -C app-source rev-parse HEAD)" = "$SOURCE"
           test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
           (cd "$RUNNER_TEMP/bundle" && sha256sum -c SHA256SUMS)
-          echo "c8de3abd32ba97f0d470de71a9e8c8ba5b9c6628c8da9468b944bf0a3c6d7ed4  $RUNNER_TEMP/bundle/inspection.apk" | sha256sum -c -
-          echo "d81bf940268d18ff3144ea83861c702df0b6f34dc4aabb649dbb313707384530  $RUNNER_TEMP/bundle/instrument.apk" | sha256sum -c -
+          echo "128099e1f33497129944dd75d8b91dc37222d5471b7c53d8239cefe0987f3177  $RUNNER_TEMP/bundle/inspection.apk" | sha256sum -c -
+          echo "5a9fd3e0497bb626c0b9bc14e79d86f6a932283da06329bf6947ace97b53625f  $RUNNER_TEMP/bundle/instrument.apk" | sha256sum -c -
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Execute each test in its own offline application sandbox
+      - name: Reopen chart screenshots and paginated table reads
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disk-size: 22G
@@ -97,43 +97,11 @@ jobs:
           file="logs-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.index }}.tar.gz.cms"
           tar -czf - private | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "summaries/$file" recipient.crt
           (cd summaries && sha256sum "$file" *.json |tee SHA256SUMS)
-          (cd summaries
-           test -f "$file" && test ! -L "$file"
-           test "$(stat -c %s "$file")" -lt 73500000
-           sha256sum "$file" > CIPHERTEXT.sha256
-           split -b 24500000 -d -a 2 -- "$file" "$file.part-"
-           cat "$file".part-* | cmp "$file" -
-           sha256sum "$file".part-* > PARTS.sha256
-           mkdir -p segments
-           for block in "$file".part-*; do
-             part="${block##*-}"
-             mkdir "segments/$part"
-             mv -- "$block" "segments/$part/"
-           done
-           cp CIPHERTEXT.sha256 PARTS.sha256 segments/00/
-           cp SHA256SUMS *.json segments/00/
-          )
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: w10-api-34-transport-${{ matrix.index }}-${{ github.run_attempt }}-part-00
-          path: summaries/segments/00/*
+          name: w10-api-34-gallery-${{ matrix.index }}-${{ github.run_attempt }}
+          path: summaries
           if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: w10-api-34-transport-${{ matrix.index }}-${{ github.run_attempt }}-part-01
-          path: summaries/segments/01/*
-          if-no-files-found: ignore
-          retention-days: 7
-          compression-level: 0
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: w10-api-34-transport-${{ matrix.index }}-${{ github.run_attempt }}-part-02
-          path: summaries/segments/02/*
-          if-no-files-found: ignore
           retention-days: 7
           compression-level: 0
