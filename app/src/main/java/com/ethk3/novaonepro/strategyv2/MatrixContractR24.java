@@ -317,6 +317,7 @@ final class MatrixContractR24 {
                 check(totalN<=calendar,"REVERSE_CALENDAR");break;
             case "INVARIANCE":
                 equal(Arrays.asList("PROBABILITY_MATCH_RATE","DECISION_MATCH_RATE","MAX_PROBABILITY_ABSOLUTE_ERROR"),cols,"INVARIANCE_AXIS");
+                equal(InvarianceStudyR24.PLAN,details.get("interventionPlan"),"TRANSFORM_RULE");
                 List<?> transforms=list(details.get("transforms"));check(transforms.size()==h,"TRANSFORMS");
                 for(int i=0;i<h;i++){
                     Map<?,?> t=map(transforms.get(i));
@@ -324,6 +325,8 @@ final class MatrixContractR24 {
                     hash(t.get("transformed"));
                     equal("PREDECLARED_COMMUTATIVE_BINARY_CHILD_SWAP_ONLY",t.get("transform"),"TRANSFORM");
                     check(counts[i][0]<=calendar,"TRANSFORM_N");uniform(i,counts[i][0]);
+                    InvarianceStudyR24.reopen(t,calendar,counts[i][0],values[i],
+                            dataset,revision,number(details.get("fromOrdinal")),through,i);
                     for(double x:values[i])probability(x);
                 }
                 break;

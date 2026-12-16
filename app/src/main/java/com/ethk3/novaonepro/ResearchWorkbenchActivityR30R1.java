@@ -136,7 +136,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
             if(active&&page!=null&&Objects.equals(signature,page.displays.get(id))&&observations!=null)
                 observations.observe(id,signature,frame);
         };
-        if(panel.lag!=null)card.addView(new LagGraphR24(this,panel.lag,observer));
+        if(panel.lag!=null)card.addView(new LagGraphR24(this,panel,observer));
         else if(panel.canDraw())card.addView(ChartMountR24.create(this,panel,observer));
         if(!panel.canDraw())card.addView(text("暂无可绘数据 · "+panel.source+"\n"+
                 panel.note.split("\\n",2)[0]+"\n点击分组重读，或展开下方来源。",13));

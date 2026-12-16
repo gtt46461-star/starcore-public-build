@@ -132,11 +132,20 @@ public final class ReplayEvaluatorR27 {
     }
     static double fitTemperatureScopedR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,
             int[][] labels,int trainFrom,int trainTo,ReplayDatasetR27 source,int[] selectedCount){
+        return fitTemperatureScopedR31(spec,scores,labels,trainFrom,trainTo,source,selectedCount,null);
+    }
+    /** Optional TRAIN-only audit. Expose the exact losses used by the existing
+     * fit, with no second scoring pass and no new search degree of freedom. */
+    static double fitTemperatureScopedR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,
+            int[][] labels,int trainFrom,int trainTo,ReplayDatasetR27 source,int[] selectedCount,
+            double[] losses) {
+        if(losses!=null && losses.length!=TEMPERATURES.length)throw new IllegalArgumentException("TEMPERATURE_GRID");
         if(selectedCount!=null)selectedCount[0]=0;
         checkEvolutionRangeR30(trainTo);
         if(SetIntersectionPolicyR30.exact(spec))return 1;
         if (!spec.fitTemperature) return spec.temperature;
         double best = spec.temperature, bestLoss = Double.POSITIVE_INFINITY; double[] z = new double[10], p = new double[10];
+        int grid=0;
         for (double mult : TEMPERATURES) {
             double tau = spec.temperature * mult, loss = 0; int n = 0;
             for (int t = trainFrom; t < trainTo; t++) {
@@ -146,6 +155,7 @@ public final class ReplayEvaluatorR27 {
                 softmax(z, tau, null, p);
                 loss -= Math.log(Math.max(1e-12, p[labels[t][spec.position - 1] - 1])); n++;
             }
+            if(losses!=null)losses[grid++]=n>0?loss/n:Double.NaN;
             if (n > 0 && loss / n < bestLoss - 1e-12) { bestLoss = loss / n; best = tau; if(selectedCount!=null)selectedCount[0]=n; }
         }
         return best;

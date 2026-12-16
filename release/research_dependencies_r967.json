@@ -8401,6 +8401,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionReadbackR24.java",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenFormulaR24.java",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InvarianceStudyR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

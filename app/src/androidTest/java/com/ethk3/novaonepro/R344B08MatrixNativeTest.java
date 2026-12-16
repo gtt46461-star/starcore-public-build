@@ -144,21 +144,35 @@ public final class R344B08MatrixNativeTest {
         ui.sendStatus(2,status);
     }
 
+    /** Resolve the real tagged card, including the optional paging wrapper.
+     * Reject detached or ambiguous renderers instead of matching by position. */
     private static void observeVisible(View view,Map<String,Map<String,Object>> observed) {
-        if(view instanceof ResearchChartViewR82 && view.getParent() instanceof View) {
+        ResearchVisualDataR82.Panel panel=null;
+        View visible=view;
+        int marks=0;
+        if(view instanceof ResearchChartViewR82) {
             ResearchChartViewR82 chart=(ResearchChartViewR82)view;
-            Object tag=((View)view.getParent()).getTag();
-            if(tag instanceof String && chart.drawnDataElements()>0 && chart.getGlobalVisibleRect(new Rect())) {
-                ResearchVisualDataR82.Panel panel=(ResearchVisualDataR82.Panel)R30RepairChartsAndroidTest.field(chart,"panel");
-                Map<String,Object> row=new LinkedHashMap<>();
-                row.put("source",panel.source);row.put("kind",panel.kind);row.put("window",panel.window);
-                row.put("finitePointCount",panel.finitePointCount);row.put("drawableNodes",panel.drawableNodes);
-                row.put("drawableEdges",panel.drawableEdges);row.put("drawnDataElements",chart.drawnDataElements());
-                observed.put((String)tag,row);
-            }
+            marks=chart.drawnDataElements();
+            panel=(ResearchVisualDataR82.Panel)R30RepairChartsAndroidTest.field(chart,"panel");
+        } else if(view instanceof LagGraphR24) {
+            LagGraphR24 graph=(LagGraphR24)view;
+            visible=graph.plot;marks=graph.plot.currentEdges();panel=graph.original;
         } else if(view instanceof ViewGroup) {
             ViewGroup group=(ViewGroup)view;
             for(int i=0;i<group.getChildCount();i++)observeVisible(group.getChildAt(i),observed);
+        }
+        if(panel==null||marks<=0||!visible.getGlobalVisibleRect(new Rect()))return;
+        for(android.view.ViewParent p=view.getParent();p instanceof View;p=p.getParent()){
+            View owner=(View)p;
+            if(!(owner.getTag() instanceof String))continue;
+            String id=(String)owner.getTag();
+            if(view instanceof ResearchChartViewR82&&R30GalleryCaptureR30.findChart(owner)!=view)return;
+            if(view instanceof LagGraphR24&&(!"R03".equals(id)||R30GalleryCaptureR30.lag(owner)!=view))return;
+            Map<String,Object> row=new LinkedHashMap<>();
+            row.put("source",panel.source);row.put("kind",panel.kind);row.put("window",panel.window);
+            row.put("finitePointCount",panel.finitePointCount);row.put("drawableNodes",panel.drawableNodes);
+            row.put("drawableEdges",panel.drawableEdges);row.put("drawnDataElements",marks);
+            observed.put(id,row);return;
         }
     }
 

@@ -63,6 +63,7 @@ public final class FormulaAccountsR24 {
         final FormulaWindowR24 window;
         final FormulaDescriptionR24 formula;
         FormulaCurveR24 training;
+        final Map<String,FrozenFormulaR24.Origin> origins=new HashMap<>();
         boolean hasCurve(){return training!=null&&training.complete();}
         String note="",dataset="",earlier="";
         Item(Domain domain,String id,String policy,String source,String status){

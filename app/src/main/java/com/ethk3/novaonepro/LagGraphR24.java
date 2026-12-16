@@ -13,6 +13,7 @@ import java.util.Locale;
 final class LagGraphR24 extends LinearLayout {
     static final int[] LAGS={1,2,5,10};
     final Window window;
+    final ResearchVisualDataR82.Panel original;
     int target=1, source=2, lag=1, start;
     final TextView heading,details,samples;
     final LinearLayout sampleTools;
@@ -23,7 +24,14 @@ final class LagGraphR24 extends LinearLayout {
     private final com.ethk3.novaonepro.r952.ResearchChartViewR82.Observer observer;
     LagGraphR24(Context c,Window window){this(c,window,null);}
     LagGraphR24(Context c,Window window,com.ethk3.novaonepro.r952.ResearchChartViewR82.Observer observer){
-        super(c);this.window=window;this.observer=observer;
+        this(c,window,null,observer);
+    }
+    LagGraphR24(Context c,ResearchVisualDataR82.Panel panel,com.ethk3.novaonepro.r952.ResearchChartViewR82.Observer observer){
+        this(c,java.util.Objects.requireNonNull(panel.lag),panel,observer);
+    }
+    private LagGraphR24(Context c,Window window,ResearchVisualDataR82.Panel panel,
+                        com.ethk3.novaonepro.r952.ResearchChartViewR82.Observer observer){
+        super(c);this.window=window;this.original=panel;this.observer=observer;
         setOrientation(VERTICAL);
         setBackgroundColor(0xff122335);
         int inset=dp(10);setPadding(inset,inset,inset,inset);
@@ -92,7 +100,7 @@ final class LagGraphR24 extends LinearLayout {
         StringBuilder b=new StringBuilder("按序号核对来源期和目标期");
         for(int j=start;j<Math.min(start+8,window.size());j++)b.append('\n').append(window.sample(source,target,lag,j));
         samples.setText(b.toString());
-        plot.setContentDescription("跨位关系图，已选 "+e.label());
+        plot.setContentDescription("跨位关系图，已选 "+e.label()+"，目标 P"+target+"，"+heading.getText());
     }
     final class Plot extends View {
         final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -100,6 +108,8 @@ final class LagGraphR24 extends LinearLayout {
         private final Rect clip=new Rect();
         private int mask,drawnPage;
         private long serial;
+        long drawSerial(){return serial;}
+        int currentEdges(){return drawnPage==lag*10+target&&getVisibility()==VISIBLE?rendered:0;}
         private boolean posted;
         private final Runnable report=()->{
             posted=false;

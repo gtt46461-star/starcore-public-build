@@ -99,6 +99,16 @@ final class MatrixAuthorityR24 {
             Map<?,?> m=map(map(frame.get("details")).get(ActLedgerR24.KEY));
             ActLedgerR24.require(m,ctx.data.datasetHash,hash(frame.get("policyHash")),revision,CURRENT,ctx);
         }
+        if("INVARIANCE".equals(kind)){
+            int a=ctx.split.trainFrom,b=ctx.split.trainTo;
+            check(a>=0&&b>a&&b<=ctx.split.selectFrom,"ACTIVE_TRAIN_RANGE");
+            for(Object record:list(map(frame.get("details")).get("transforms"))){
+                Map<?,?> pair=map(record);
+                check(number(pair.get("trainingFrom"))==ctx.data.ordinals[a]
+                        &&number(pair.get("trainingThrough"))==ctx.data.ordinals[b-1]
+                        &&number(pair.get("trainingRows"))==b-a,"ACTIVE_TRAIN_WINDOW");
+            }
+        }
         if(detailsCalendar(frame)){
             Map<?,?> d=map(frame.get("details"));
             int start=MatrixResearchR30R1.STUDENT_KINDS_R31.contains(kind)

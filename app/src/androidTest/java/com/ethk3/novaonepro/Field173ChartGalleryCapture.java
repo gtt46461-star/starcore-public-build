@@ -239,7 +239,7 @@ public final class Field173ChartGalleryCapture {
             for (int i = 0; i < ids.size(); i++) {
                 String id = ids.get(i);
                 ResearchVisualDataR82.Panel panel = owner.read(id, new CancellationSignal());
-                receipts.add(capture(android, cards, i, id, null, panel, db, gallery, checks));
+                receipts.add(capture(android, cards, i, id, id, panel, db, gallery, checks));
             }
         } finally {
             android.runOnMainSync(activity::finish);
@@ -299,6 +299,8 @@ public final class Field173ChartGalleryCapture {
     private static Map<String, Object> capture(Instrumentation android, LinearLayout cards, int index,
                                                 String id, String tag, ResearchVisualDataR82.Panel expected,
                                                 SQLiteDatabase db, File folder, Field173NativeEvidence.Checks checks) throws Exception {
+        checks.equal(id, tag, "Card is bound to the registered identifier");
+        ChartRegistryR31.find(id);
         R30GalleryCaptureR30.Frame frame = R30GalleryCaptureR30.capture(android, cards, index, tag, expected.title);
         File screenshot = new File(folder, id + ".png");
         try (FileOutputStream stream = new FileOutputStream(screenshot)) {
@@ -309,11 +311,24 @@ public final class Field173ChartGalleryCapture {
         AtomicReference<ResearchVisualDataR82.Panel> rendered = new AtomicReference<>();
         R30GalleryCaptureR30.onMain(android, () -> {
             ResearchChartViewR82 chart = R30GalleryCaptureR30.findChart(cards.getChildAt(index));
-            if (chart != null) rendered.set((ResearchVisualDataR82.Panel) R30RepairChartsAndroidTest.field(chart, "panel"));
+            LagGraphR24 lag = R30GalleryCaptureR30.lag(cards.getChildAt(index));
+            if (expected.lag != null) {
+                if (chart != null || lag == null || lag.original == null || lag.window != lag.original.lag
+                        || !expected.lag.dataset.equals(lag.window.dataset)
+                        || !expected.lag.tensor.equals(lag.window.tensor) || lag.plot.currentEdges() <= 0) {
+                    throw new AssertionError("Unverified R03 source or drawing");
+                }
+                rendered.set(lag.original);
+            } else {
+                if (lag != null) throw new AssertionError("Unexpected R03 renderer");
+                if (chart != null) rendered.set((ResearchVisualDataR82.Panel) R30RepairChartsAndroidTest.field(chart, "panel"));
+            }
         });
         boolean expectedChart = !"STATUS".equals(expected.kind) && "HAS_DATA".equals(expected.displayState);
         checks.equal(expectedChart, rendered.get() != null, "Repository result reaches native renderer: " + id);
         if (expectedChart) {
+            checks.equal(expected.source, rendered.get().source, "Rendered source for " + id);
+            checks.equal(expected.title, rendered.get().title, "Rendered source title for " + id);
             checks.equal(expected.kind, rendered.get().kind, "Rendered native chart kind for " + id);
             checks.equal(expected.series, rendered.get().series, "Rendered series for " + id);
             checks.equal(finite(expected), finite(rendered.get()), "Actual renderer finite points for " + id);

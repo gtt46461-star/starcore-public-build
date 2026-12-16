@@ -1023,11 +1023,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a3126fe464046e28a843f48ef014d18921c73829c6452f2202f6bbbe61de5a9",
+      "after_sha256": "be25e9e066ceda261d8681695ac999489b4bb693ed8342d9b2dd88c5a09481a5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -1041,11 +1041,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e71c3a1c6955f4d694c89fa62108b6d151cc354b967500d70f46765acaab83c0",
+      "after_sha256": "5b11e8005255b86dab14d4b70fb2f01a051a8645e0d72c6bc48888e5b3b68b9e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -1068,11 +1068,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d1ea65b54ee8ca285b4f1df9517a12057aac9db0f5705cabd33dd44ee3d53285",
+      "after_sha256": "a4a6eec8b135f3180b45b31f46c0e94f2e9b163784b859c6ade2716b68286448",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenAccountR24.java",
-      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -1110,6 +1110,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenFeedbackProofR335.java",
       "rationale": "B02/RT05: use the actual opening and first durable source observation for numeric feedback, with an independent residual consumer identity.",
       "reviewer": "R33.5 second source review 2026-11-20"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "3a92cd9d6178f0f1f7c3e6a30800a49b5c206b201876f50a7d6a2b470f87f001",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenFormulaR24.java",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1248,11 +1257,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "af078bf76193155c34f0a3df18790d923836236c1151c073adf50bb060780a69",
+      "after_sha256": "883a58e3a995c29c8b7be9414a04046bafacf21526f12b2f835e1d9b46fac24d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LagGraphR24.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -2391,11 +2400,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c761fc1aa4b781afd2ca9883a4958af2177d104e9d263864f619f0540e7f3d91",
+      "after_sha256": "297810ff09a50ee81f2474d3971867da924dbf237d39e7f2de112bd06679d181",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -6720,6 +6729,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "7dc9425f67f7b49b0cfd809544845020332b27fb6976840771eed1ab055c09df",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InvarianceStudyR24.java",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "78cddca9788654b869f60cd059f235be12713b27c98239c25f143c1f0fd7bea3",
       "before_role": "",
       "before_sha256": "",
@@ -7161,11 +7179,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc5cab1eaba809b141236e30771678fafbddb12ce714da9bd442cfe764919362",
+      "after_sha256": "b2b31da970b1861b1e24dd4eae8721973bd10885c3b6d622b525ed9db17f2e81",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAuthorityR24.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -7179,11 +7197,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3ddff98a2c63ad857397fbac42f946cdd2f1e78ef25cbf0f45f075a576ce11d8",
+      "after_sha256": "223769e798e2cd0bc62aa9420a6449b902d2478656314d6d74d48d4657a41fca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContractR24.java",
-      "rationale": "REV24 W08 Trace ACT only calibration and indivisible matrix adoptions to original owners and stream one staged hash per evolution page",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -7206,11 +7224,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4418a9e7d8d4a6e8455caa465f9b17eda8c866fb46e8d1423c6a21cb6b303714",
+      "after_sha256": "94ca1e2590d735b1cafda3a999cc0ae6935e4f15c159c1acce83c7db3561dd06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixEvidenceR30R1.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -8484,11 +8502,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "af3d31c5302f16205dc2e3898f9a022c5af7091c328f996c84a48e6d3eec08da",
+      "after_sha256": "59873c3c503a1b5be2deb1419f6fe75b3af911ece7affc663be47c9cae5f614e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -8709,11 +8727,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "08a852c4291665b15ba39039f7f184b4f22796ef8732e9a890efa8bded1888e0",
+      "after_sha256": "5474e313141c550c13101170f660533a6b8bee37f4bcaa0d77c71fa381d905e7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W09 Preserve fixed set and branch readouts when repairing, mixing and selecting history generated policies and derived inputs",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24"
     },
     {
@@ -10310,7 +10328,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "41cbbb426ce209748c2f514edc30629fbc930c8f985d520d2ed2445e1ce37a42",
+  "current_controlled_roles_sha256": "964314902a9adf8ece75367a731fc20a9388ddda2d61164bb1758f2d717bbb67",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15838,11 +15856,23 @@
       "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24",
       "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenFormulaR24.java",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InvarianceStudyR24.java",
+      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "73dcfb7060a7842db6dd7c611bd046447a7616d97d7ca82c4132f51ae8271905",
+  "reviewed_input_provenance_sha256": "6f730ea8ace9b5725642ab0d8bf2028c66d775fba4cc81ba81b8f8a004aa9ccc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

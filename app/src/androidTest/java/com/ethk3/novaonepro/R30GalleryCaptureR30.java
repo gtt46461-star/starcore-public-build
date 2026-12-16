@@ -43,6 +43,8 @@ final class R30GalleryCaptureR30 {
         final ScrollView scroll;
         final TextView title;
         final ResearchChartViewR82 chart;
+        final LagGraphR24 lag;
+        final View plot;
         final String expectedTitle;
         Target(LinearLayout list,int index,String tag,String expectedTitle) {
             this.list=list;
@@ -53,13 +55,46 @@ final class R30GalleryCaptureR30 {
             LinearLayout children=(LinearLayout)card;
             assertTrue("card starts with its real title",children.getChildAt(0) instanceof TextView);
             title=(TextView)children.getChildAt(0);chart=findChart(card);
-            this.expectedTitle=expectedTitle==null?title.getText().toString():expectedTitle;
+            lag=lag(card);
+            assertTrue("one renderer per card",lag==null||chart==null);
+            plot=lag==null?chart:lag.plot;
+            // The repository title is the undecorated string. Expect the
+            // registered ID, two spaces and that exact title on the card.
+            // Never infer a populated card's identity from the displayed text.
+            if(expectedTitle!=null&&tag!=null){
+                this.expectedTitle=checkHeading(title,tag,expectedTitle);
+            }else this.expectedTitle=expectedTitle==null?title.getText().toString():expectedTitle;
             assertEquals("target title",this.expectedTitle,title.getText().toString());
         }
         int desiredScrollY() {
             int viewport=scroll.getHeight()-scroll.getPaddingTop()-scroll.getPaddingBottom();
             return Math.max(0,Math.min(card.getTop(),Math.max(0,list.getHeight()-viewport)));
         }
+    }
+
+    static String checkHeading(TextView view,String id,String sourceTitle){
+        String raw=sourceTitle.isEmpty()||id.equals(sourceTitle)?ChartHeadingR17.lookup(id).title:sourceTitle;
+        assertTrue("nonempty caption",!raw.isEmpty());
+        String caption=raw.equals(id)||raw.startsWith(id+" ")?raw:id+"  "+raw;
+        assertEquals("registered caption for "+id,caption,view.getText().toString());
+        android.graphics.drawable.Drawable icon=view.getCompoundDrawablesRelative()[0];
+        assertNotNull("missing title icon for "+id,icon);
+        int side=Math.round(view.getResources().getDisplayMetrics().density*24);
+        assertEquals(side,icon.getBounds().width());assertEquals(side,icon.getBounds().height());
+        CharSequence accessible=view.getContentDescription();
+        assertTrue("title and reader description",accessible!=null&&accessible.toString().startsWith(caption+"，"));
+        return caption;
+    }
+
+    static LagGraphR24 lag(View v){
+        if(v instanceof LagGraphR24)return (LagGraphR24)v;
+        if(v instanceof ViewGroup){
+            ViewGroup g=(ViewGroup)v;
+            for(int i=0;i<g.getChildCount();i++){
+                LagGraphR24 child=lag(g.getChildAt(i));if(child!=null)return child;
+            }
+        }
+        return null;
     }
 
     static ResearchChartViewR82 findChart(View card) {
@@ -113,7 +148,7 @@ final class R30GalleryCaptureR30 {
             Map<String,Object> after=geometry(instrumentation,target);
             assertEquals("target geometry must remain stable across screen capture",before,after);
             AtomicReference<Map<String,Object>> drawing=new AtomicReference<>();
-            onMain(instrumentation,()->drawing.set(target.chart==null?null:drawingState(target)));
+            onMain(instrumentation,()->drawing.set(target.plot==null?null:drawingState(target)));
             String hash=pixelHash(bitmap);
             after.put("frameSync",frameSync);after.put("settleMs",300);
             after.put("nativeDrawing",drawing.get());
@@ -149,9 +184,9 @@ final class R30GalleryCaptureR30 {
             assertTrue("requested card must be visibly clipped into the viewport",target.card.getGlobalVisibleRect(card)&&Rect.intersects(viewport,card));
             assertTrue("requested Chinese/Rxx title must be visible",target.title.getGlobalVisibleRect(title)&&viewport.contains(title));
             assertEquals("title cannot be cropped out of its screenshot",target.title.getHeight(),title.height());
-            if(target.chart!=null) {
-                assertTrue("requested chart must be visible",target.chart.getGlobalVisibleRect(chart)&&Rect.intersects(viewport,chart));
-                int minimum=Math.min(target.chart.getHeight(),Math.max(1,viewport.height()/5));
+            if(target.plot!=null) {
+                assertTrue("requested chart must be visible",target.plot.getGlobalVisibleRect(chart)&&Rect.intersects(viewport,chart));
+                int minimum=Math.min(target.plot.getHeight(),Math.max(1,viewport.height()/5));
                 assertTrue("visible chart area must be meaningful",chart.height()>=minimum);
                 drawingState(target);
             }
@@ -159,12 +194,28 @@ final class R30GalleryCaptureR30 {
             values.put("title",target.expectedTitle);values.put("scrollY",target.scroll.getScrollY());
             values.put("cardTop",target.card.getTop());values.put("cardHeight",target.card.getHeight());
             values.put("viewport",rect(viewport));values.put("visibleCard",rect(card));values.put("visibleTitle",rect(title));
-            values.put("visibleChart",target.chart==null?null:rect(chart));snapshot.set(values);
+            values.put("visibleChart",target.plot==null?null:rect(chart));snapshot.set(values);
         });
         return snapshot.get();
     }
 
     private static Map<String,Object> drawingState(Target target) {
+        if(target.lag!=null){
+            LagGraphR24 graph=target.lag;
+            assertNotNull("pinned R03 chart",graph.original);
+            assertTrue("visible R03 signed edges",graph.plot.drawSerial()>0&&graph.plot.currentEdges()>0);
+            int edges=0;
+            for(int source=1;source<=10;source++){
+                var edge=graph.window.edge(source,graph.target,graph.lag);
+                if(edge.supported&&edge.effect!=0)edges++;
+            }
+            assertEquals("actual R03 edge count",edges,graph.plot.currentEdges());
+            Map<String,Object> state=new LinkedHashMap<>();
+            state.put("drawCount",graph.plot.drawSerial());state.put("drawnEdges",edges);
+            state.put("lag",graph.lag);state.put("target",graph.target);
+            state.put("tensor",graph.window.tensor);
+            return state;
+        }
         try {
             Field count=ResearchChartViewR82.class.getDeclaredField("drawCount");count.setAccessible(true);
             Field last=ResearchChartViewR82.class.getDeclaredField("lastDrawingFailure");last.setAccessible(true);

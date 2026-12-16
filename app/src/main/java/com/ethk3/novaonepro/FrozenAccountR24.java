@@ -55,7 +55,7 @@ final class FrozenAccountR24 {
                 ids.add(key.substring(PREFIX.length()));
             }
         }
-        for(String id:ids)page.items.add(readModel(id,earlier));
+        for(String id:ids)page.items.add(readModel(id,earlier,!only.isEmpty()));
         if(scalar("PRAGMA data_version")!=version)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
         if(page.items.isEmpty())page.status=FormulaWindowR24.Domain.FROZEN.empty;
         return page;
@@ -76,21 +76,31 @@ final class FrozenAccountR24 {
         "LEFT JOIN "+CandidateExecutionAuditR932.TABLE+" e ON e.candidate_key=o.candidate_key AND e.target_issue=o.target_issue "+
         "WHERE o.candidate_key=? AND o.rowid<=? AND o.target_issue<? ORDER BY o.target_issue DESC LIMIT "+(FormulaWindowR24.LIMIT+1);
 
-    private Item readModel(String id,String earlier){
+    private Item readModel(String id,String earlier,boolean detail){
         FrozenCandidateAdapterR958.Frozen model=null;
         try(Cursor c=query("SELECT candidate_id,learner_id,ast,model_payload,structural_hash,model_hash,"+
                 "trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch,update_endpoint,created_at,source_artifact "+
                 "FROM "+ResearchEvaluationRunR967.ALL+" WHERE candidate_id=? LIMIT 2",id)){
             if(c.moveToFirst()){
-                try{model=new FrozenCandidateAdapterR958.Frozen(c);}
+                try{
+                    for(int col=0;col<14;col++)if(c.isNull(col))throw new IllegalArgumentException("MISSING_MODEL");
+                    model=new FrozenCandidateAdapterR958.Frozen(c);
+                    if((model.ast.formatVersion==3)==model.model.isLegacy())model=null;
+                    else if(!model.model.isLegacy()){
+                        var fitted=model.model.modern();
+                        fitted.requireManifest(model.ast.graphSpec.manifest);
+                        if(model.ast.family!=fitted.family||model.ast.graphSpec.modelKind!=fitted.kind
+                                ||!model.trainedUntil.equals(fitted.trainedUntil))model=null;
+                    }
+                }
                 catch(IllegalArgumentException|IllegalStateException bad){model=null;}
                 if(c.moveToNext())model=null;
             }
         }
-        Item item=new Item(FormulaWindowR24.Domain.FROZEN,id,id,null,model==null?"模型待核查":model.ast.family.name());
+        Item item=new Item(FormulaWindowR24.Domain.FROZEN,id,id,null,model==null?"模型待核查":FrozenFormulaR24.title(model));
         String program=model==null?"":sha256(model.ast.canonical);
         item.note=model==null?"冻结模型原件缺失或身份不符，暂停计分":
-                "训练截至 "+model.trainedUntil+" · 冻结起点 "+model.createdIssue+"\n模型 "+model.modelHash+
+                FrozenFormulaR24.outline(model)+"\n训练截至 "+model.trainedUntil+" · 冻结起点 "+model.createdIssue+"\n模型 "+model.modelHash+
                 "\n计算图 "+program+"\n学习器 "+model.learner;
         ArrayDeque<Result> rows=new ArrayDeque<>();
         boolean more=false;
@@ -101,7 +111,7 @@ final class FrozenAccountR24 {
                 String issue=c.getString(0);
                 try{
                     require(model!=null&&TargetIssueResolver.isValid(issue));
-                    rows.addFirst(check(c,issue,model,program));
+                    rows.addFirst(check(c,issue,model,program,detail?item:null));
                 }catch(Invalid|JSONException invalid){rows.addFirst(new Result(issue,State.REJECTED));}
             }
         }
@@ -141,7 +151,7 @@ final class FrozenAccountR24 {
         require(n instanceof Number&&Double.compare(((Number)n).doubleValue(),expected)==0);
     }
 
-    private Result check(Cursor c,String issue,FrozenCandidateAdapterR958.Frozen model,String program)throws JSONException {
+    private Result check(Cursor c,String issue,FrozenCandidateAdapterR958.Frozen model,String program,Item detail)throws JSONException {
         String key=PREFIX+model.id;
         require(model.createdIssue.compareTo(issue)<=0&&model.trainedUntil.compareTo(issue)<0);
         if(integer(c,1)==0){
@@ -194,6 +204,8 @@ final class FrozenAccountR24 {
         int actual=outcome(issue,position,recorded,settlement);
         require(FormulaWindowR24.event(actual,a,b,d,hit)
                 &&label.equals(sha256("R958_EVAL_LABEL|"+record+'|'+settlement+'|'+actual)));
+        if(detail!=null&&model.ast.formatVersion==3)
+            detail.origins.put(issue,new FrozenFormulaR24.Origin(model,issue,base,input,record,captured));
         return new Result(issue,hit==1?State.HIT:State.MISS,
                 "位 "+position+" · "+a+" / "+b+" / "+d+" · 开 "+actual+" · "+(hit==1?"中":"未中")
                 +"\n冻结凭据 "+proof+"\n结算凭据 "+settlement);

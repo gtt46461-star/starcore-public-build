@@ -31,6 +31,27 @@ public final class RenderControlsR24AndroidTest {
         if(error.get()!=null)throw new AssertionError(error.get());
     }
 
+    @Test public void pinnedHeadingIncludesTheExactOriginalTitleIconAndReaderDescription(){
+        ui(context->{
+            TextView title=new TextView(context);
+            String id="status",raw="研究状态（同报告快照）";
+            Panel status=new Panel("test",raw,"STATUS","source","","","WAITING_SOURCE",null,null);
+            ChartHeadingR17.attach(title,id,status);
+            String expected="status  "+raw;
+            assertEquals(expected,R30GalleryCaptureR30.checkHeading(title,id,raw));
+            assertThrows(AssertionError.class,()->R30GalleryCaptureR30.checkHeading(title,"R03",raw));
+            for(String wrong:Arrays.asList(raw,"status "+raw,"status  "+expected,expected+"X")){
+                title.setText(wrong);
+                assertThrows(AssertionError.class,()->R30GalleryCaptureR30.checkHeading(title,id,raw));
+            }
+            title.setText(expected);title.setContentDescription("other");
+            assertThrows(AssertionError.class,()->R30GalleryCaptureR30.checkHeading(title,id,raw));
+            ChartHeadingR17.attach(title,id,status);
+            title.setCompoundDrawablesRelative(null,null,null,null);
+            assertThrows(AssertionError.class,()->R30GalleryCaptureR30.checkHeading(title,id,raw));
+        });
+    }
+
     @Test public void allHeadersHaveIconsAndPreserveMissingStatus(){
         ui(context->{
             TextView fallback=new TextView(context);
@@ -45,6 +66,7 @@ public final class RenderControlsR24AndroidTest {
                 TextView title=new TextView(context);
                 Panel missing=new Panel("test",id,"STATUS","source","","","WAITING_SOURCE",null,null);
                 ChartHeadingR17.attach(title,id,missing);
+                assertEquals(title.getText().toString(),R30GalleryCaptureR30.checkHeading(title,id,missing.title));
                 assertTrue(title.getText().toString().contains(id));
                 assertTrue(title.getContentDescription().toString().contains("WAITING_SOURCE"));
                 android.graphics.drawable.Drawable glyph=title.getCompoundDrawablesRelative()[0];

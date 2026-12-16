@@ -21,22 +21,37 @@ public class LagGraphR24AndroidTest {
         Runnable render=()->{
             Bitmap canvas=Bitmap.createBitmap(1080,1280,Bitmap.Config.ARGB_8888);
             try{
-                LagGraphR24 graph=new LagGraphR24(runner.getTargetContext(),p.lag);
+                LagGraphR24 graph=new LagGraphR24(runner.getTargetContext(),p,null);
+                assertSame(p,graph.original);
+                assertSame(p.lag,graph.window);
+                assertEquals(0,graph.plot.currentEdges());
+                assertEquals(0,graph.plot.drawSerial());
                 graph.plot.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),
                         View.MeasureSpec.makeMeasureSpec(1280,View.MeasureSpec.EXACTLY));
                 graph.plot.layout(0,0,1080,1280);
+                android.view.ViewGroup page=(android.view.ViewGroup)graph.targetLabel.getParent();
+                android.widget.Button forward=(android.widget.Button)page.getChildAt(2);
+                assertEquals("下一位",forward.getText().toString());
                 int edges=0,taps=0;
                 for(int at=0;at<4;at++){
                     if(at>0)graph.tabs[at].performClick();
                     assertEquals(LagGraphR24.LAGS[at],graph.lag);
                     for(int target=1;target<=10;target++){
-                        graph.target=target;
+                        assertEquals(target,graph.target);
+                        assertEquals("目标 P"+target,graph.targetLabel.getText().toString());
+                        assertEquals(0,graph.plot.currentEdges());
+                        long serial=graph.plot.drawSerial();
                         graph.plot.draw(new Canvas(canvas));edges+=graph.plot.rendered;
                         assertTrue(graph.plot.rendered>0&&graph.plot.rendered<=9);
+                        assertEquals(graph.plot.rendered,graph.plot.currentEdges());
+                        assertTrue(graph.plot.drawSerial()>serial);
+                        assertTrue(graph.plot.getContentDescription().toString().contains("目标 P"+target));
                         for(int s=1;s<=10;s++){
                             MotionEvent event=MotionEvent.obtain(3,5,MotionEvent.ACTION_UP,17,(s-.5f)*128,0);
                             try{assertTrue(graph.plot.onTouchEvent(event));}finally{event.recycle();}
                             assertEquals(s,graph.source);
+                            assertEquals("跨位关系图，已选 "+p.lag.edge(s,target,graph.lag).label()+
+                                    "，目标 P"+target+"，"+graph.heading.getText(),graph.plot.getContentDescription().toString());
                             assertTrue(graph.details.getText().toString().contains(p.lag.edge(s,target,graph.lag).label()));
                             assertTrue(graph.details.getText().toString().contains(p.lag.tensor));
                             assertTrue(graph.samples.getText().toString().contains(p.lag.sample(s,target,graph.lag,0)));
@@ -45,6 +60,9 @@ public class LagGraphR24AndroidTest {
                         graph.next.performClick();
                         assertTrue(graph.samples.getText().toString().contains(p.lag.sample(10,target,graph.lag,8)));
                         graph.previous.performClick();assertEquals(0,graph.start);
+                        assertTrue(forward.performClick());
+                        assertEquals(target%10+1,graph.target);
+                        assertEquals(0,graph.plot.currentEdges());
                     }
                 }
                 System.out.println("R24_CH5_UI taps="+taps+" signedEdges="+edges+" tensor="+p.lag.tensor);

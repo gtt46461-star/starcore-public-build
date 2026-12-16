@@ -32,15 +32,13 @@ public final class FrozenAccountR24AndroidTest {
         for(int j=0;j<10;j++)d.numbers[j]=1+(i+7*j)%10;
         assertTrue(d.isValid());return d;
     }
-    private void setup(SQLiteDatabase db){
-        db.beginTransaction();
-        try{
+    static void schema(SQLiteDatabase db){
             RollingFixtureR24.source(db);
             db.execSQL("CREATE TABLE "+T+"(target_issue TEXT PRIMARY KEY,draw_issue,draw_hash,status,settlement_hash,completed_at)");
             db.execSQL("CREATE TABLE "+C+"(target_issue TEXT PRIMARY KEY,status,canonical_draw_hash)");
             db.execSQL("CREATE TABLE "+F+"(candidate_id TEXT PRIMARY KEY,learner_id,ast,model_payload,structural_hash,model_hash,"+
                     "trained_until_issue,created_issue,run_hash,rule_hash,integrity_epoch,update_endpoint,created_at,source_artifact)");
-            db.execSQL("CREATE TABLE "+P+"(target_issue,candidate_id,record_hash,input_hash,position,n1,n2,n3,score REAL,captured_at,"+
+            db.execSQL("CREATE TABLE "+P+"(target_issue,candidate_id,record_hash,input_hash,position,n1,n2,n3,score REAL,captured_at INTEGER,frozen_context TEXT DEFAULT '',context_hash TEXT DEFAULT '',"+
                     "settled DEFAULT 0,hit DEFAULT -1,label_hash DEFAULT '',settlement_hash DEFAULT '',proof_error DEFAULT '',"+
                     "PRIMARY KEY(target_issue,candidate_id))");
             AtomAdmissionAuditR932.schema(db);
@@ -48,6 +46,11 @@ public final class FrozenAccountR24AndroidTest {
             // Exact CP4 resource DDL from ResearchMigrationRegistryR952.
             db.execSQL("CREATE TABLE IF NOT EXISTS research_cp4_candidate_resource(candidate_key TEXT NOT NULL,target_issue TEXT NOT NULL,prediction_hash TEXT NOT NULL,execution_proof_hash TEXT NOT NULL,position INTEGER NOT NULL CHECK(position BETWEEN 1 AND 10),regime_id INTEGER NOT NULL CHECK(regime_id BETWEEN 0 AND 3),regime_policy_hash TEXT NOT NULL,drift_js REAL NOT NULL CHECK(drift_js>=0),elapsed_ns INTEGER NOT NULL CHECK(elapsed_ns>0),heap_increment_bytes INTEGER NOT NULL CHECK(heap_increment_bytes>=0),heap_samples INTEGER NOT NULL CHECK(heap_samples>0),measured INTEGER NOT NULL CHECK(measured IN(0,1)),history_n INTEGER NOT NULL CHECK(history_n=100),created_at INTEGER NOT NULL,record_hash TEXT NOT NULL,PRIMARY KEY(candidate_key,target_issue),FOREIGN KEY(candidate_key,target_issue) REFERENCES research_candidate_execution_r932(candidate_key,target_issue));\n");
             ResearchCaptureLedgerR932.schema(db);
+    }
+    private void setup(SQLiteDatabase db){
+        db.beginTransaction();
+        try{
+            schema(db);
             CandidateCompilerR952.Program compiled=CandidateCompilerR952.compile(graph);
             for(int i=1;i<=160;i++){
                 Models.Draw next=draw(i,10000L+i*1000);
@@ -163,6 +166,8 @@ public final class FrozenAccountR24AndroidTest {
             try(SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
                 FormulaAccountsR24.Page list=new FormulaAccountsR24(db,new CancellationSignal()).load(FROZEN,-1,"","","");
                 assertEquals(list.status,1,list.items.size());
+                assertTrue(list.items.get(0).note,list.items.get(0).note.contains("同位相邻期条件转移 · 窗口上限 20 期"));
+                assertTrue(list.items.get(0).origins.isEmpty());
                 assertEquals(owner,list.items.get(0).id);ceiling=list.ceiling;
                 intact(list.items.get(0).window);intact(read(db,ceiling,"").items.get(0).window);
             }

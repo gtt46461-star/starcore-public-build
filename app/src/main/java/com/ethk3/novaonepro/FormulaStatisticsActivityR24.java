@@ -31,7 +31,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private LinearLayout body,domains;
     private ScrollView scroll;
     private FormulaAccountsR24.Page page;
-    private TextView detail;
+    private TextView detail,headline,recipe;
+    private LinearLayout recipeRow;
+    private Button recipeButton;
+    private CancellationSignal recipeRead;
     private final List<TextView> choices=new ArrayList<>();
     private int dp(float d){return Math.round(d*getResources().getDisplayMetrics().density);}
     private LinearLayout stack(int orientation){
@@ -48,7 +51,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private Button button(LinearLayout container,String label,boolean active,Runnable listener){
         Button b=new Button(this);b.setText(label);b.setTextColor(active?0xff052e39:INK);
         b.setTextSize(14);b.setAllCaps(false);b.setPadding(dp(3),dp(4),dp(3),dp(4));b.setMinWidth(0);
-        b.setMinimumWidth(0);b.setMinimumHeight(dp(46));b.setGravity(Gravity.CENTER);
+        b.setMinimumWidth(0);b.setMinimumHeight(dp(48));b.setGravity(Gravity.CENTER);
         b.setBackground(background(active?AQUA:0xff20374d));b.setSelected(active);
         b.setOnClickListener(v->listener.run());
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);
@@ -56,6 +59,23 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     }
     private LinearLayout row(LinearLayout in){
         LinearLayout view=stack(LinearLayout.HORIZONTAL);in.addView(view,new LinearLayout.LayoutParams(-1,-2));return view;
+    }
+    // Keep role names intact at the actual system font scale. A second row
+    // preserves text size and touch targets in narrow or split-screen windows.
+    private void domains(int width){
+        int widest=0;
+        Button measure=new Button(this);
+        measure.setTextSize(14);measure.setAllCaps(false);
+        for(Domain d:Domain.values())
+            widest=Math.max(widest,(int)Math.ceil(measure.getPaint().measureText(d.label)));
+        int columns=(widest+dp(16))*4<=width?4:2;
+        if(domains.getChildCount()>0&&Integer.valueOf(columns).equals(domains.getTag()))return;
+        domains.removeAllViews();domains.setTag(columns);
+        LinearLayout bar=null;int index=0;
+        for(Domain d:Domain.values()){
+            if(index++%columns==0)bar=row(domains);
+            button(bar,d.label,domain==d,()->reset(d)).setTag("formula_domain_"+d.name());
+        }
     }
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
@@ -75,7 +95,14 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         heading.setLayoutParams(new LinearLayout.LayoutParams(0,-1,2));
         button(header,"刷新",false,()->reset(domain));
         button(header,"返回",false,this::onBackPressed);
-        domains=row(root);
+        domains=stack(LinearLayout.VERTICAL);
+        domains.addOnLayoutChangeListener((v,l,t,r,b,oldL,oldT,oldR,oldB)->{
+            int width=r-l;
+            if(width>0&&width!=oldR-oldL)v.post(()->{
+                if(!isDestroyed()&&v.getWidth()==width)domains(width);
+            });
+        });
+        root.addView(domains,new LinearLayout.LayoutParams(-1,-2));
         scroll=new ScrollView(this);body=stack(LinearLayout.VERTICAL);scroll.addView(body);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
     }
@@ -98,7 +125,38 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         domain=target;only=after=earlier="";pages.clear();windows.clear();
         ceiling=-1;selected=0;load();
     }
+    private void dismissRecipe(){
+        if(recipeRead!=null){recipeRead.cancel();recipeRead=null;}
+        if(recipe!=null){recipe.setText("");recipe.setVisibility(View.GONE);}
+        if(recipeButton!=null)recipeButton.setText("查看冻结计算图");
+    }
+    private void showRecipe(FrozenFormulaR24.Origin origin){
+        if(recipe.getVisibility()==View.VISIBLE){dismissRecipe();return;}
+        recipeButton.setText("收起计算图");
+        recipe.setText("正在核对该期原始输入…");recipe.setVisibility(View.VISIBLE);
+        final CancellationSignal request=new CancellationSignal();
+        recipeRead=request;
+        final int ticket=epoch;
+        final File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
+        reads.submit(()->{
+            if(request.isCanceled())return;
+            String text;
+            try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,request);
+                SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                text=ChartPageReadR34.read(request,ui,10000,signal->origin.read(db,signal));
+            }catch(OperationCanceledException stopped){
+                text="计算图读取超时。可收起后重试。";
+            }catch(java.io.IOException|RuntimeException unavailable){
+                text="无法核对该期冻结计算图。请检查预测原件和调度快照。";
+            }
+            String result=text;
+            ui.post(()->{
+                if(ticket==epoch&&request==recipeRead&&!isFinishing())recipe.setText(result);
+            });
+        });
+    }
     private void retire(){
+        dismissRecipe();
         epoch++;
         if(cancel!=null)cancel.cancel();
         if(work!=null)work.cancel(true);
@@ -116,7 +174,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final String position=after,chosen=only,cut=earlier;
         final long max=ceiling;
         page=null;body.removeAllViews();choices.clear();domains.removeAllViews();
-        for(Domain d:Domain.values())button(domains,d.label,scope==d,()->reset(d));
+        domains(domains.getWidth()>0?domains.getWidth():dp(getResources().getConfiguration().screenWidthDp-20));
         line(body,"正在核对原始记录…",15,MUTED);
         work=reads.submit(()->{
             try{
@@ -147,16 +205,17 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         ui.post(()->{if(ticket==epoch&&!isFinishing()){body.removeAllViews();line(body,why,16,ROSE);}});
     }
     private void render(){
+        dismissRecipe();recipe=null;recipeRow=null;recipeButton=null;
         if(page==null)return;
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);
         boolean curve=!only.isEmpty();
         LinearLayout metric=row(body);
         button(metric,"命中率",!money,()->{money=false;render();});
         button(metric,domain.unit,money,()->{money=true;render();});
-        String basis=domain==Domain.REAL?"按正式出手逐笔核实，待结、异常和缺证记录不计入已结。":
-                domain==Domain.FROZEN?"R958 冻结模型 · 逐期核对预测与开奖，按固定单注回算。只统计有凭证的已结预测，不计入正式收益。":
+        String basis=domain==Domain.REAL?"仅计已核实的正式结算。待结和缺证记录单列。":
+                domain==Domain.FROZEN?"冻结模型逐期核对开奖。已结预测按单注回算，不计入正式收益。":
                 domain==Domain.OBSERVE?"仅计算逐期冻结后按自身规则出手的影子记录，无正式收益。":
-                "按公式各自的历史筛选区间回算，含提前淘汰的公式。未使用确认集或未来成绩。";
+                "按各自的历史筛选区间回算，含已淘汰公式。无未来成绩。";
         if(page.historicalOnly)basis="历史合同记录 · 缺少当时权限或证书原件，暂不计入本版正式账";
         line(body,basis,13,MUTED);
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
@@ -169,19 +228,29 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 个候选";
         line(body,title,17,INK).setTypeface(Typeface.DEFAULT_BOLD);
         String window=domain==Domain.SELECT?(curve?"历史逐期 · 每页最多 60 期 · 按出手顺序累计":"各自历史区间 · 不跨数据集汇总 · 点选公式查看明细"):
-                domain==Domain.FROZEN?(curve?"按已结预测顺序累计 · 每页最多 60 次机会":"每个版本最近 60 次登记机会 · 点选看预测与结算"):
+                domain==Domain.FROZEN?(curve?"按已结预测顺序累计 · 每页最多 60 次机会":"每个版本最多 60 次机会 · 点选看明细"):
                 curve?"按出手顺序累计，点选看期号与结果":"每项最近 60 条以内 · 点选看范围和分母";
         line(body,window,12,MUTED);
         if(!curve)selected=Math.max(0,Math.min(selected,page.items.size()-1));
         int count=curve?page.items.get(0).window.series.size():page.items.size();
         if(curve&&(selected<0||selected>=count))selected=count-1;
+        headline=null;
         if(count>0){
+            headline=line(body,"",15,INK);headline.setTag("formula_headline_r24");
+            headline.setTypeface(Typeface.DEFAULT_BOLD);
             FormulaPlotR24 plot=new FormulaPlotR24(this,page,money,curve,selected,this::highlight);
             plot.setTag("formula_plot_r24");body.addView(plot,new LinearLayout.LayoutParams(-1,dp(206)));
             if(!money)line(body,(curve?"":"白线为单项 95% Wilson 区间。")+"金色虚线为单注保本命中率 "+
                     format(false,AppConfig.BREAK_EVEN_PROBABILITY)+"。仅作描述，不决定资格。",12,MUTED);
             else if(domain!=Domain.REAL)line(body,"固定口径为每次命中 +"+AppConfig.WIN_PNL_K3+
                     "，未中 "+AppConfig.MISS_PNL_K3+"。历史与观察均为回算。",12,MUTED);
+        }
+        if(curve&&domain==Domain.FROZEN&&!page.items.get(0).origins.isEmpty()){
+            recipeRow=row(body);
+            recipeButton=button(recipeRow,"查看冻结计算图",false,()->{});
+            recipeButton.setTag("formula_recipe_toggle_r24");
+            recipe=line(body,"",14,INK);recipe.setTag("formula_recipe_r24");
+            recipe.setTextIsSelectable(true);recipe.setBackground(background(CARD));
         }
         detail=line(body,"",14,INK);detail.setTag("formula_selected_r24");
         detail.setPadding(dp(12),dp(10),dp(12),dp(10));detail.setBackground(background(CARD));
@@ -234,6 +303,19 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private static String rate(FormulaWindowR24 w){return w.acts==0?"暂无样本":format(false,w.rate());}
     private static String net(FormulaWindowR24 w){return w.acts==0?"未计净额":format(true,w.cents);}
     private static String cut(String key){return key.substring(0,Math.min(key.length(),12));}
+    private void summary(FormulaWindowR24 w,FormulaWindowR24.Step point){
+        if(headline==null)return;
+        long acts=point!=null?point.n:w.acts;
+        if(acts==0){
+            headline.setText("暂无样本 · "+domain.unit+"未计入");
+            return;
+        }
+        long hits=point!=null?point.hits:w.hits;
+        long value=point!=null?point.cents:w.cents;
+        String label=domain==Domain.REAL?"正式净额":domain==Domain.OBSERVE?"影子净值":"单注回算";
+        String prefix=point==null?"命中 ":"截至该笔 ";
+        headline.setText(prefix+hits+"/"+acts+" · "+format(false,hits/(double)acts)+" · "+label+" "+format(true,value));
+    }
     private void highlight(int index){
         selected=index;
         for(int i=0;i<choices.size();i++)choices.get(i).setBackgroundColor(index==i?0xff26445b:0x00000000);
@@ -241,16 +323,23 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaAccountsR24.Item entry=page.items.get(curve?0:index);
         FormulaWindowR24 w=entry.window;
         StringBuilder b=new StringBuilder();
-        if(curve&&index>=0){
-            FormulaWindowR24.Step point=w.series.get(index);
+        FormulaWindowR24.Step point=curve&&index>=0?w.series.get(index):null;
+        summary(w,point);
+        if(recipeRow!=null){
+            dismissRecipe();
+            FrozenFormulaR24.Origin origin=point==null?null:entry.origins.get(point.key);
+            recipeRow.setVisibility(origin==null?View.GONE:View.VISIBLE);
+            recipeButton.setOnClickListener(origin==null?null:v->showRecipe(origin));
+        }
+        if(point!=null){
             b.append("第 ").append(index+1).append(" 笔  ·  ").append(point.key).append("\n")
-                    .append(point.detail).append("\n截至该笔  ").append(point.hits).append("/").append(point.n)
+                    .append("截至该笔  ").append(point.hits).append("/").append(point.n)
                     .append("  ·  ").append(format(false,point.hits/(double)point.n))
                     .append("  ·  ").append(format(true,point.cents)).append("\n\n");
         }
         b.append(curve?"本页合计":entry.label()).append("  ·  ").append(entry.status);
         if(!w.first.isEmpty())b.append("\n").append(w.first).append(" 至 ").append(w.last);
-        if(!entry.note.isEmpty())b.append("\n").append(entry.note);
+        if(!entry.note.isEmpty()&&(w.acts==0||domain!=Domain.FROZEN))b.append("\n").append(entry.note);
         if(w.acts==0)b.append("\n暂无样本 · ").append(domain.unit).append("未计入");
         if(w.scheduled==0&&entry.note.isEmpty())b.append("\n").append(domain.empty);
         if(w.scheduled>0){
@@ -284,6 +373,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             b.append("\n位置 ").append(entry.formula.position).append("  ·  ").append(entry.formula.operator)
                     .append("\n").append(entry.formula.recipe).append("\n").append(entry.formula.expression);
         }
+        if(point!=null&&point.detail!=null&&!point.detail.isEmpty())b.append("\n\n本笔记录\n").append(point.detail);
+        if(w.acts>0&&domain==Domain.FROZEN&&!entry.note.isEmpty())b.append("\n\n").append(entry.note);
         b.append("\n候选 ").append(entry.id);
         if(!entry.policy.equals(entry.id))b.append("\n公式 ").append(entry.policy);
         if(entry.dataset!=null&&!entry.dataset.isEmpty())b.append("\n数据集 ").append(entry.dataset);

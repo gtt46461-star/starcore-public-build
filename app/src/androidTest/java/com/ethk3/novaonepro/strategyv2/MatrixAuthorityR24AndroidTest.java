@@ -328,4 +328,76 @@ public class MatrixAuthorityR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
+
+    private static PolicySpecR27 hypothesis(ResearchContextR30R1 learner,PolicySpecR27 teacher){
+        IdeaFamilyR27.Context ideas=new IdeaFamilyR27.Context();
+        ideas.champion=teacher;ideas.generation=2;
+        for(int seed=11;seed<27;seed++){
+            learner.begin();
+            PolicySpecR27 child=learner.premiseHypothesis(ideas,new StatsR27.SplitMix(seed));
+            if(child!=null)return child;
+        }
+        return null;
+    }
+    private static MatrixTensorR30R1.Tensor register(SQLiteDatabase db,EvalContextR27 ctx,
+                                                     long revision,String kind,PolicySpecR27 teacher)throws Exception{
+        OutcomeR31 outcome=produceOrdinary(kind,ctx,Collections.singletonList(teacher),revision,db,null);
+        assertEquals(kind+"/"+outcome.reason,StatusR31.PRODUCED,outcome.status);
+        MatrixTensorR30R1.Tensor t=outcome.tensor.scheduledR24(INPUT);
+        ResearchWriteQueueR27.Batch writes=new ResearchWriteQueueR27.Batch();
+        MatrixTensorR30R1.append(writes,t,System.currentTimeMillis());
+        apply(db,writes);
+        assertNotNull(MatrixAuthorityR24.reopen(db,kind,t.hash,SOURCE,null));
+        return t;
+    }
+    @Test public void commutativePremiseNeedsItsOwnReopenedPairedEvidence()throws Exception{
+        File file=ResearchDutyR24AndroidTest.file();
+        try{
+            ReplayDatasetR27 dataset;
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                dataset=PinColdR24AndroidTest.create(db,2400,false,true);
+                ResearchEvolutionStoreR930.createSchema(db);
+            }
+            PolicyAstR27.Node product=PolicyAstR27.op("mul",PolicyAstR27.leaf("freq",1,32),
+                    PolicyAstR27.leaf("cross",2,1));
+            PolicySpecR27 teacher=new PolicySpecR27(PolicyAstR27.op("sub",product,PolicyAstR27.leaf("gap",1)),
+                    1,PolicySpecR27.Rule.ALWAYS,0,1,.75,true,0,0,parent().meta);
+            assertEquals(1,InvarianceStudyR24.exchange(teacher).index);
+            MatrixTensorR30R1.Tensor evidence,reverse,pair;
+            long revision;
+            try(FeatureCacheR27 cache=new FeatureCacheR27(dataset)){
+                EvalContextR27 ctx=new EvalContextR27(cache,SplitR27.of(dataset,null),null);
+                try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                    revision=ResearchInputPinR30R1.revision(db,dataset.datasetHash);
+                    evidence=register(db,ctx,revision,"EVIDENCE_TEACHER",teacher);
+                    reverse=register(db,ctx,revision,"REVERSE_REASONING",teacher);
+                    ResearchContextR30R1 partial=ResearchContextR30R1.read(db,ctx);
+                    assertTrue(partial.sourceRunsR31().contains(MatrixTensorR30R1.researchRun(evidence)));
+                    assertTrue(partial.sourceRunsR31().contains(MatrixTensorR30R1.researchRun(reverse)));
+                    assertNull(hypothesis(partial,teacher));
+                    pair=register(db,ctx,revision,"INVARIANCE",teacher);
+                    assertTrue(MatrixContractR24.verify(pair).counts[0][0]>0);
+                }
+            }
+            try(FeatureCacheR27 cache=new FeatureCacheR27(dataset);
+                SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                EvalContextR27 ctx=new EvalContextR27(cache,SplitR27.of(dataset,null),null);
+                assertEquals(revision,ResearchInputPinR30R1.revision(db,dataset.datasetHash));
+                ResearchContextR30R1 full=ResearchContextR30R1.read(db,ctx);
+                assertTrue(full.sourceRunsR31().contains(MatrixTensorR30R1.researchRun(pair)));
+                PolicySpecR27 child=hypothesis(full,teacher);
+                assertNotNull(child);
+                assertNotEquals(teacher.policyHash(),child.policyHash());
+                assertNotEquals(InvarianceStudyR24.exchange(teacher).alternative.policyHash(),child.policyHash());
+                for(var tensor:Arrays.asList(evidence,reverse,pair))
+                    assertTrue(child.meta.reason.contains(MatrixTensorR30R1.researchRun(tensor)));
+                eraseMeasure(db,pair);
+                assertNull(hypothesis(ResearchContextR30R1.read(db,ctx),teacher));
+                assertNotNull(MatrixAuthorityR24.reopen(db,reverse.kind,reverse.hash,SOURCE,null));
+                assertThrows(IllegalArgumentException.class,
+                        ()->MatrixAuthorityR24.reopen(db,pair.kind,pair.hash,SOURCE,null));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+
 }
