@@ -76,10 +76,13 @@ public final class WriterHoldFaultsR31 {
         final Long fence;
         final long wall, elapsed, bytes;
         final MemoryBudgetR31.Lease memory;
+        // Only an independently decoded .evt carries bytes. Never serialized,
+        // retained on the pending queue, or reused across attempts.
+        final byte[] decodedSpool;
         Event(String operation, boolean critical, long wait, long hold, boolean failed,
               DatabaseCoordinator.CommitOutcome outcome, long sequence, MemoryBudgetR31.Lease memory) {
             RuntimeCoordinatorR26.Claim claim = RuntimeCoordinatorR26.currentClaimR30();
-            this.memory = memory;
+            this.memory = memory;decodedSpool=null;
             this.operation = RuntimeFaultEvidenceR31.clean(operation, 128);
             task = claim == null ? "database-writer" : RuntimeFaultEvidenceR31.clean(claim.task, 128);
             owner = claim == null ? WriterHoldLedgerR30.PROCESS_SESSION : RuntimeFaultEvidenceR31.clean(claim.owner, 128);
@@ -112,7 +115,10 @@ public final class WriterHoldFaultsR31 {
         }
 
         Event(Map<?, ?> row, String session) throws IOException {
-            memory = null;
+            this(row,session,null);
+        }
+        Event(Map<?, ?> row, String session,byte[] spool) throws IOException {
+            memory = null;decodedSpool=spool;
             processSession = session;
             id = (String) row.get("id");
             task = (String) row.get("task");
@@ -130,6 +136,10 @@ public final class WriterHoldFaultsR31 {
                     || !payload.equals(row.get("payload"))) throw new IOException("R342_FAULT_OUTBOX_EVENT_IDENTITY");
         }
 
+        boolean sameOriginal(Event other){
+            // payload alone does not bind the task, owner, fence or operation.
+            return processSession.equals(other.processSession)&&outboxRow().equals(other.outboxRow());
+        }
         Map<String, Object> outboxRow() {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", id); row.put("task", task); row.put("owner", owner);
@@ -329,12 +339,15 @@ public final class WriterHoldFaultsR31 {
         }
         static Event reopen(File file) throws IOException {
             try {
-                Map<?,?> envelope = (Map<?,?>) JsonR27.parse(ReportJobJournalCP12.readAtomic(file, MAX_EVENT_BYTES));
+                String text=ReportJobJournalCP12.readAtomic(file,MAX_EVENT_BYTES);
+                Map<?,?> envelope=(Map<?,?>)JsonR27.parse(text);
                 String session = (String) envelope.get("session");
                 if (session == null || !SESSION_R24.matcher(session).matches()) throw new IOException("WRITER_SPOOL_SESSION");
                 String body = (String) envelope.get("body");
                 if (!HashingSU1.fields(session, body).equals(envelope.get("sha256"))) throw new IOException("WRITER_SPOOL_HASH");
-                Event event = new Event((Map<?,?>) JsonR27.parse(body), session);
+                byte[] wire=text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                if(wire.length==0||wire.length>MAX_EVENT_BYTES)throw new IOException("WRITER_SPOOL_EVENT_BOUND");
+                Event event = new Event((Map<?,?>) JsonR27.parse(body), session,wire);
                 if (!file.getName().equals(name(event))) throw new IOException("WRITER_SPOOL_NAME");
                 return event;
             } catch (RuntimeException malformed) { throw new IOException("WRITER_SPOOL_FORMAT", malformed); }
@@ -363,7 +376,7 @@ public final class WriterHoldFaultsR31 {
                         verifyWrittenR24(readback, encoded);
                     }
                     count++;
-                } else if (!reopen(file).payload.equals(event.payload)) throw new IOException("WRITER_SPOOL_READBACK");
+                } else if (!reopen(file).sameOriginal(event)) throw new IOException("WRITER_SPOOL_READBACK");
                 pending = count;
             }
         }
@@ -376,29 +389,50 @@ public final class WriterHoldFaultsR31 {
             spoolReadFailure=selectNamesR24(dir,files,batch,maximum,DurableSpool::reopen,e->e.processSession);
         }
 
-        static synchronized Set<String> verified(android.content.Context app, List<Event> batch) throws IOException {
-            Set<String> ids = new HashSet<>();
-            for (Event event : batch) {
-                File file = new File(root(app), name(event));
-                if (!file.exists()) continue;
-                if (!event.payload.equals(reopen(file).payload)) throw new IOException("WRITER_SPOOL_RECEIPT_PAYLOAD");
-                ids.add(event.id);
+        private static void compareFile(File file,byte[] witness)throws IOException{
+            try(java.io.InputStream in=new AtomicFile(file).openRead()){
+                verifyWrittenR24(in,witness);
             }
-            return ids;
+        }
+        static synchronized Map<String,byte[]> verified(android.content.Context app,List<Event> batch)throws IOException{
+            // At most DRAIN_ROWS * MAX_EVENT_BYTES for this attempt. A new
+            // attempt always starts with the independent V1 decoder again.
+            Map<String,byte[]> checked=new LinkedHashMap<>();
+            File dir=root(app);
+            for(Event event:batch){
+                File file=new File(dir,name(event));
+                byte[] witness=event.decodedSpool;
+                if(witness!=null)compareFile(file,witness);
+                else{
+                    if(!file.exists())continue;
+                    Event disk=reopen(file);
+                    if(!disk.sameOriginal(event))throw new IOException("WRITER_SPOOL_RECEIPT_PAYLOAD");
+                    witness=disk.decodedSpool;
+                }
+                if(checked.put(event.id,witness)!=null)throw new IOException("WRITER_SPOOL_DUPLICATE");
+            }
+            return checked;
         }
 
-        static synchronized void retire(android.content.Context app, List<Event> batch, Set<String> verified) throws IOException {
-            if (verified.isEmpty()) return;
-            File dir = root(app);
-            try (java.io.RandomAccessFile gate = new java.io.RandomAccessFile(new File(dir, "writer.lock"), "rw");
-                 java.nio.channels.FileLock ignored = gate.getChannel().lock()) {
-                for (Event event : batch) {
-                    if (!verified.contains(event.id)) continue;
-                    File file = new File(dir, name(event));
-                    if (!reopen(file).payload.equals(event.payload) || !file.delete())
-                        throw new IOException("WRITER_SPOOL_RETIRE");
+        static synchronized void retire(android.content.Context app,List<Event> batch,
+                                        Map<String,byte[]> verified)throws IOException{
+            if(verified.isEmpty())return;
+            File dir=root(app);
+            try(java.io.RandomAccessFile gate=new java.io.RandomAccessFile(new File(dir,"writer.lock"),"rw");
+                java.nio.channels.FileLock ignored=gate.getChannel().lock()){
+                // Re-read every byte under the writer lock before removing
+                // the first event. A changed final event protects the page.
+                List<File> ready=new ArrayList<>(DRAIN_ROWS);
+                for(Event event:batch){
+                    byte[] wire=verified.get(event.id);
+                    if(wire==null)continue;
+                    File file=new File(dir,name(event));
+                    compareFile(file,wire);
+                    ready.add(file);
                 }
-                pending = eventNamesR24(dir).length;
+                if(ready.size()!=verified.size())throw new IOException("WRITER_SPOOL_PAGE_CHANGED");
+                for(File file:ready)if(!file.delete())throw new IOException("WRITER_SPOOL_RETIRE");
+                pending=eventNamesR24(dir).length;
             }
         }
 
@@ -634,13 +668,13 @@ public final class WriterHoldFaultsR31 {
                 }
                 synchronized (WriterHoldFaultsR31.class) { readBackRowsR343++; }
             }
-            Set<String> spooled = DurableSpool.verified(store.contextForR26(), batch);
+            Map<String,byte[]> spooled = DurableSpool.verified(store.contextForR26(), batch);
             phaseR343("VALIDATE_QUEUE");
             if (WriterHoldLedgerR30.PROCESS_SESSION.equals(batch.get(0).processSession)) {
                 synchronized (WriterHoldFaultsR31.class) {
                     java.util.Iterator<Event> head = PENDING.iterator();
                     for (Event event : batch) {
-                        if (spooled.contains(event.id)) continue;
+                        if (spooled.containsKey(event.id)) continue;
                         if (!head.hasNext() || !head.next().id.equals(event.id)) {
                             throw new IllegalStateException("R31_WRITER_HOLD_FAULT_QUEUE_IDENTITY");
                         }
@@ -656,7 +690,7 @@ public final class WriterHoldFaultsR31 {
             List<Event> released = new ArrayList<>();
             synchronized(WriterHoldFaultsR31.class){
                 for (int i = 0; i < batch.size(); i++)
-                    if (!spooled.contains(batch.get(i).id) && WriterHoldLedgerR30.PROCESS_SESSION.equals(batch.get(i).processSession))
+                    if (!spooled.containsKey(batch.get(i).id) && WriterHoldLedgerR30.PROCESS_SESSION.equals(batch.get(i).processSession))
                         released.add(PENDING.removeFirst());
                 persisted += batch.size();
                 lastOutcome=outcome.name();lastFailure="";

@@ -311,7 +311,7 @@ final class WordInductionR24 {
     // Reopen the search width, extension grammar and chronological selection
     // from sufficient statistics. A rehashed 'accepted' bit is not authority.
     static void verify(Map<String,Object> fit,PolicyAstR27.Node program) {
-        boolean current=SymbolicInductionR24.VERSION.equals(fit.get("version"));
+        boolean current=SymbolicInductionR24.hasWordSearch(fit.get("version"));
         Set<String> authorized=new HashSet<>();
         if (current) {
             boolean started=fit.containsKey("reservedCost");

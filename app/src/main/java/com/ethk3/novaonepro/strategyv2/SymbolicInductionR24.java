@@ -12,14 +12,18 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_9", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_10", OP="R24_INDUCED";
     static final String ISLAND="I09";
     static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
     static final int WORD_DICTIONARY = MAX_BASE + 2;
-    static boolean hasOriginalReplay(Object version){
-        return VERSION.equals(version)||"R24_SYMBOLIC_INDUCTION_8".equals(version);
+    static final int CONTROL_WIDTH=2;
+    static boolean hasWordSearch(Object version){
+        return VERSION.equals(version)||"R24_SYMBOLIC_INDUCTION_9".equals(version);
     }
-    static final long SCRATCH=2L<<20;
+    static boolean hasOriginalReplay(Object version){
+        return hasWordSearch(version)||"R24_SYMBOLIC_INDUCTION_8".equals(version);
+    }
+    static final long SCRATCH=(2L<<20)+(384L<<10);
     static final String[] JOIN={"add","sub","mul","min","max"};
     static final class Result {
         final Map<String,Object> paper=new LinkedHashMap<>();
@@ -35,11 +39,11 @@ final class SymbolicInductionR24 {
         // A conservative ceiling in AST-node rows. One page includes
         // the full causal prefix for the input columns, all pair probes,
         // forward extensions, and a final executable readback.
-        long joins=(WORD_DICTIONARY*(WORD_DICTIONARY-1)/2L+WIDTH*WORD_DICTIONARY*(terms-2))*JOIN.length;
+        long joins=(WORD_DICTIONARY*(WORD_DICTIONARY-1)/2L+(WIDTH+CONTROL_WIDTH)*WORD_DICTIONARY*(terms-2))*JOIN.length;
         long compositions=terms==MAX_TERMS?SubtreeFrontierR24.cost(MAX_ROWS):0;
-        return WordInductionR24.cost(MAX_ROWS)+compositions+c.split.trainTo*(WORD_DICTIONARY*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+1L))
+        return WordInductionR24.cost(MAX_ROWS)+compositions+c.split.trainTo*(WORD_DICTIONARY*2L+BirthGateR27.MAX_NODES*(ConditionalModelTreeR24.MAX_CONTROLS+2L))
                 +MAX_ROWS*(joins+WORD_DICTIONARY+256+3L*WORD_DICTIONARY*WORD_DICTIONARY
-                        +20L*(1+2*ConditionalModelTreeR24.MAX_CONTROLS));
+                        +20L*(3+2*ConditionalModelTreeR24.MAX_CONTROLS)+8L*(WORD_DICTIONARY+CONTROL_WIDTH*(terms-1)+1));
     }
     static long laneUnits(EvalContextR27 c,int terms,int offset){
         return units(c,terms)+(offset==0?0:3L*c.split.trainTo*WORD_DICTIONARY)
@@ -102,7 +106,17 @@ final class SymbolicInductionR24 {
     private final Map<String,Object> paper;
     private final List<Column> bases=new ArrayList<>();
     private final double[] work;
-    private final List<Column> layer=new ArrayList<>();
+    private final List<Column> layer=new ArrayList<>(),descriptors=new ArrayList<>();
+    private final DescriptorChallengeR24 comparison=new DescriptorChallengeR24();
+    private int relationMask;
+    private boolean related(long used){return (used&relationMask)!=0;}
+    private void compare(Column c){
+        // The grid reads the first FIT rows only. Neither the chosen program
+        // nor the descriptor may be replaced after the embargo is lifted.
+        double[] values=oriented(c);
+        ScaleFit calibrated=fitGrid(values,y,fit);
+        comparison.consider(c.oriented(),calibrated.loss,calibrated.temperature);
+    }
     private final SubtreeFrontierR24 branches;
     private ConditionalModelTreeR24.Fit tree;
     private int tested;
@@ -240,7 +254,11 @@ final class SymbolicInductionR24 {
                         change==null?null:changeEvidence,use?"DIFFERENCE":"LEVEL"));
                 if(use){variable=change;differentiated=true;}
             }
-            if(variable!=null){names.add(variable.expression.kids[0].toString());bases.add(variable);}
+            if(variable!=null){
+                if(FormulaMechanismR24.hasRelation(variable.expression))relationMask|=1<<bases.size();
+                else compare(variable);
+                names.add(variable.expression.kids[0].toString());bases.add(variable);
+            }
         }
         if(!channelAudit.isEmpty())paper.put("fitInnovations",channelAudit);
         paper.put("atoms",names);
@@ -324,7 +342,9 @@ final class SymbolicInductionR24 {
         double cost=count*StrictMath.log(MAX_BASE)+(count-1)*StrictMath.log(2*JOIN.length);
         double score=strength-cost-WordInductionR24.charge(n)-(count==4?SubtreeFrontierR24.extra(n):0);
         boolean keep=branches!=null&&kind>=0&&count==2;
-        boolean pruned=values==work&&layer.size()>=WIDTH&&layer.get(WIDTH-1).score>=score;
+        List<Column> kept=related(mask)?layer:descriptors;
+        int cap=related(mask)?WIDTH:CONTROL_WIDTH;
+        boolean pruned=values==work&&kept.size()>=cap&&kept.get(cap-1).score>=score;
         if(!keep&&pruned)return null;
         if(n.depth()+(g<0?1:0)>limit||n.size()+(g<0?1:0)>BirthGateR27.MAX_NODES)return null;
         Column result=new Column(n,values,mask,g<0,score);
@@ -347,15 +367,17 @@ final class SymbolicInductionR24 {
         }
         Column c=screen(op(JOIN[kind],left.expression,right.expression),work,left.used|right.used,kind);
         if(c==null)return;
-        for(Column other:layer)if(c.used==other.used&&Math.abs(c.score-other.score)<1e-10)return;
+        List<Column> kept=related(c.used)?layer:descriptors;
+        int cap=related(c.used)?WIDTH:CONTROL_WIDTH;
+        for(Column other:kept)if(c.used==other.used&&Math.abs(c.score-other.score)<1e-10)return;
         int rank=0;
-        while(rank<layer.size()&&layer.get(rank).score>=c.score)rank++;
-        double[] retained=layer.size()==WIDTH?layer.remove(WIDTH-1).values:new double[work.length];
+        while(rank<kept.size()&&kept.get(rank).score>=c.score)rank++;
+        double[] retained=kept.size()==cap?kept.remove(cap-1).values:new double[work.length];
         System.arraycopy(work,0,retained,0,end);
-        layer.add(rank,new Column(c.expression,retained,c.used,c.inverted,c.score));
+        kept.add(rank,new Column(c.expression,retained,c.used,c.inverted,c.score));
     }
     private void extend(List<Column> prior,int size){
-        layer.clear();
+        layer.clear();descriptors.clear();
         for(int i=0;i<prior.size();i++){
             Column left=prior.get(i);
             for(int j=size==2?i+1:0;j<bases.size();j++){
@@ -522,6 +544,14 @@ final class SymbolicInductionR24 {
         paper.put("gradientScore",leader.score);paper.put("objective",evidence(leader));paper.put("priority",priority(leader));
         // Re-read the executable representation before exposing the veto
         // period. No alternate winner may be selected after this point.
+        PolicySpecR27 baseline=make(comparison.chosen);
+        if(!PolicyContractR30.violations(baseline).isEmpty())throw new IllegalStateException("R24_DESCRIPTOR_CONTRACT");
+        double[] reference=read(baseline);
+        if(reference==null)return result.stop("UNAVAILABLE_DESCRIPTOR_REFERENCE");
+        ScaleFit refFit=fitGrid(reference,y,fit);
+        comparison.confirm(refFit.loss,refFit.temperature);
+        double refTau=admittedTemperature(reference,refFit.temperature);
+        double refMargin=margin(reference,refTau);
         double[] x=read(p);
         if(x==null)return result.stop("UNAVAILABLE_FROZEN_INPUTS");
         double[] expected=oriented(leader);
@@ -542,6 +572,8 @@ final class SymbolicInductionR24 {
         double dev=loss(x,tau,fit,row.length);
         paper.put("fitTemperature",tau);paper.put("vetoLogLoss",dev/n);
         paper.put("vetoGainNats",Arrays.asList(a,b));paper.put("vetoFullRows",n);
+        boolean cleared=comparison.measure(refTau,refMargin,loss(reference,refTau,fit,mid),
+                loss(reference,refTau,mid,row.length),n,a,b);
         List<Map<String,Object>> removals=new ArrayList<>();
         double weakest=Double.POSITIVE_INFINITY;
         List<ConditionalModelTreeR24.Control> probes=new ArrayList<>();
@@ -584,6 +616,10 @@ final class SymbolicInductionR24 {
         if(a<=0||b<=0)return result.stop("CHRONOLOGICAL_REVERSAL");
         if(a+b<StrictMath.log(1.0+tested))return result.stop("WEAK_INTERNAL_GAIN");
         if(weakest<=0)return result.stop("REDUNDANT_TERM");
+        // Preserve the original scientific birth experiment. Promotion to
+        // the live population also requires the cohort comparison, even
+        // when this individual program passes every internal ablation.
+        paper.put("referenceVeto",!cleared);
         FormulaMechanismR24 relation=new FormulaMechanismR24(p);
         relation.describe(paper);
         if(!relation.substantive)return result.stop("DESCRIPTORS_ARE_CONTROLS");
@@ -598,15 +634,24 @@ final class SymbolicInductionR24 {
         for(int size=2;size<=terms;size++){
             extend(frontier,size);
             if(size==4&&branches!=null)branches.expand(this::join);
-            if(layer.isEmpty())break;
+            if(layer.isEmpty()&&descriptors.isEmpty())break;
             frontier=new ArrayList<>(layer);
-            for(Column c:frontier){
+            // Descriptor branches remain available for a later relational
+            // join but never consume a relational beam position.
+            frontier.addAll(descriptors);
+            for(Column reference:descriptors)compare(reference);
+            for(Column c:layer){
                 double score=priority(c);
                 if(score>top){top=score;leader=c;}
             }
             Map<String,Object> step=new LinkedHashMap<>();
-            step.put("inputs",size);step.put("tested",tested);step.put("best",layer.get(0).oriented().toString());
-            step.put("gradientScore",layer.get(0).score);step.put("priority",top);step.put("chosen",leader.oriented().toString());
+            step.put("inputs",size);step.put("tested",tested);
+            step.put("relationWidth",layer.size());step.put("controlWidth",descriptors.size());
+            if(!layer.isEmpty()){
+                step.put("best",layer.get(0).oriented().toString());
+                step.put("gradientScore",layer.get(0).score);
+            }
+            if(leader!=null){step.put("priority",top);step.put("chosen",leader.oriented().toString());}
             path.add(step);
         }
         if(terms==MAX_TERMS){
@@ -616,9 +661,13 @@ final class SymbolicInductionR24 {
             tested+=model.evaluations();
             branch.put("evaluated",model.evaluations());
             if(tree!=null){
-                double score=priority(tree.function);
-                branch.put("priority",score);
-                if(score>top){top=score;leader=tree.function;}
+                boolean qualifies=FormulaMechanismR24.hasRelation(tree.function.expression);
+                branch.put("relation",qualifies);
+                if(qualifies){
+                    double score=priority(tree.function);
+                    branch.put("priority",score);
+                    if(score>top){top=score;leader=tree.function;}
+                }else compare(tree.function);
             }
             paper.put("conditional",branch);
         }
@@ -626,6 +675,7 @@ final class SymbolicInductionR24 {
         paper.put("model",leader==null?"NONE":tree!=null&&leader==tree.function?"CONDITIONAL_NEWTON":
                 SubtreeFrontierR24.shape(leader.expression)?SubtreeFrontierR24.MODEL:"INTERACTION");
         paper.put("search",path);paper.put("tested",tested);
+        comparison.freeze(paper,leader==null?null:leader.oriented(),fit);
         if(leader==null)return result.stop("EMPTY_BEAM");
         if(offset==7){
             Map<String,Object> stability=regimes.get(leader).trace(row,ctx.data.ordinals);
@@ -642,6 +692,7 @@ final class SymbolicInductionR24 {
             paper.put("rejectedIdea",idea(leader.expression));paper.put("gradientScore",leader.score);paper.put("objective",evidence(leader));
             return result.stop("NO_COMPRESSION_GAIN");
         }
+        if(comparison.chosen==null)return result.stop("NO_DESCRIPTOR_REFERENCE");
         return challenge(leader);
     }
 }

@@ -31,10 +31,15 @@ final class DiscoveryCohortR24 {
         for(InductionLedgerR24 lane:lanes)lane.verifyCursor(step,generation,source,submitted);
     }
     void verifyRetained(EvalContextR27 c,EvolutionLoopR27.Pending p){
+        InductionReadbackR24.check(retirement(p.spec)==null);
         for(InductionLedgerR24 lane:lanes)lane.verifyRetained(c,p);
     }
     String retirement(PolicySpecR27 s){
-        for(InductionLedgerR24 lane:lanes)if(lane.retired(s))return lane.reason();
+        for(InductionLedgerR24 lane:lanes){
+            if(lane.retired(s))return lane.reason();
+            String reason=lane.populationVeto(s);
+            if(reason!=null)return reason;
+        }
         return null;
     }
     List<PolicySpecR27> reserve(EvalContextR27 c,int generation,int available,int depth,
@@ -63,9 +68,21 @@ final class DiscoveryCohortR24 {
         for(InductionLedgerR24 lane:lanes)lane.measure(c,generation,pending,b,pages);
     }
     void finish(List<EvolutionLoopR27.Pending> pending,List<EvolutionLoopR27.Member> survivors,Map<String,Object> records){
+        // Population includes incumbents. Policy hash omits generation and
+        // seed, so a rejected replay can have an older, valid namesake.
+        // stepHalving carries the pending spec itself into each new member
+        // after restore. Only that admission can earn this trial's credit.
+        Set<PolicySpecR27> admitted=Collections.newSetFromMap(new IdentityHashMap<>());
+        for(EvolutionLoopR27.Pending p:pending)
+            if("BORN".equals(p.state)&&tracks(p.spec))admitted.add(p.spec);
+        List<EvolutionLoopR27.Member> current=new ArrayList<>(lanes.length);
+        for(EvolutionLoopR27.Member m:survivors)if(admitted.contains(m.spec)){
+            InductionReadbackR24.check(retirement(m.spec)==null);
+            current.add(m);
+        }
         List<Object> extra=new ArrayList<>();
         for(int i=0;i<lanes.length;i++){
-            Map<String,Object> trial=lanes[i].finish(pending,survivors);
+            Map<String,Object> trial=lanes[i].finish(pending,current);
             if(trial==null)continue;
             if(i==0)records.put(InductionLedgerR24.KEY,trial);
             else extra.add(trial);

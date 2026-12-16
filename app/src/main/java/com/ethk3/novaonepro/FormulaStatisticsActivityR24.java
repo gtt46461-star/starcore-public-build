@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.app.Activity;
+import com.ethk3.novaonepro.strategyv2.DiscoverySummaryR24;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -49,11 +50,14 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         GradientDrawable shape=new GradientDrawable();shape.setColor(color);shape.setCornerRadius(dp(9));return shape;
     }
     private Button button(LinearLayout container,String label,boolean active,Runnable listener){
+        return button(container,label,active,v->listener.run());
+    }
+    private Button button(LinearLayout container,String label,boolean active,View.OnClickListener listener){
         Button b=new Button(this);b.setText(label);b.setTextColor(active?0xff052e39:INK);
         b.setTextSize(14);b.setAllCaps(false);b.setPadding(dp(3),dp(4),dp(3),dp(4));b.setMinWidth(0);
         b.setMinimumWidth(0);b.setMinimumHeight(dp(48));b.setGravity(Gravity.CENTER);
         b.setBackground(background(active?AQUA:0xff20374d));b.setSelected(active);
-        b.setOnClickListener(v->listener.run());
+        b.setOnClickListener(listener);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);
         p.setMargins(dp(3),dp(3),dp(3),dp(3));container.addView(b,p);return b;
     }
@@ -155,7 +159,51 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             });
         });
     }
+    private CancellationSignal discoveryRead;
+    private void cancelDiscovery(){
+        if(discoveryRead!=null){discoveryRead.cancel();discoveryRead=null;}
+    }
+    private void discoverySection(){
+        LinearLayout controls=row(body);
+        TextView report=line(body,"",14,INK);
+        report.setTag("formula_discovery_detail");
+        report.setVisibility(View.GONE);
+        report.setBackground(background(0xff14283e));
+        button(controls,"查看最近三代的筛选记录",false,v->{
+            Button toggle=(Button)v;
+            cancelDiscovery();
+            if(report.getVisibility()==View.VISIBLE){
+                toggle.setText("查看最近三代的筛选记录");
+                report.setText("");report.setVisibility(View.GONE);
+                return;
+            }
+            report.setText("正在核对策略搜索记录…");report.setVisibility(View.VISIBLE);
+            toggle.setText("收起筛选记录");
+            final CancellationSignal request=new CancellationSignal();
+            final int ticket=epoch;
+            final File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
+            discoveryRead=request;
+            reads.submit(()->{
+                if(request.isCanceled())return;
+                String text;
+                try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,request);
+                    SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    text=ChartPageReadR34.read(request,ui,10000,signal->DiscoverySummaryR24.recent(db,signal));
+                }catch(OperationCanceledException stopped){
+                    text="读取超时，可收起后重试。";
+                }catch(java.io.IOException|RuntimeException unavailable){
+                    text="暂时无法读取筛选记录。";
+                }
+                String value="以下为最近三代历史研究，独立于本页盈亏和正式结算。\n\n"+text;
+                ui.post(()->{
+                    if(ticket==epoch&&request==discoveryRead&&!isFinishing()&&!isDestroyed())
+                        report.setText(value);
+                });
+            });
+        }).setTag("formula_discovery");
+    }
     private void retire(){
+        cancelDiscovery();
         dismissRecipe();
         epoch++;
         if(cancel!=null)cancel.cancel();
@@ -205,6 +253,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         ui.post(()->{if(ticket==epoch&&!isFinishing()){body.removeAllViews();line(body,why,16,ROSE);}});
     }
     private void render(){
+        cancelDiscovery();
         dismissRecipe();recipe=null;recipeRow=null;recipeButton=null;
         if(page==null)return;
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);
@@ -299,6 +348,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 pages.add(after);after=page.next;selected=0;load();
             });
         }
+        if(domain==Domain.SELECT&&!curve)discoverySection();
     }
     private static String rate(FormulaWindowR24 w){return w.acts==0?"暂无样本":format(false,w.rate());}
     private static String net(FormulaWindowR24 w){return w.acts==0?"未计净额":format(true,w.cents);}

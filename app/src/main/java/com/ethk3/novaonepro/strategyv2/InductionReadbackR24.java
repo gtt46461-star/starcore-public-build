@@ -162,8 +162,11 @@ final class InductionReadbackR24 {
         }
         Object arms=row(trial.get("fit")).get("leaveOneOut");
         check(arms instanceof List);
-        List<?> fit=(List<?>)arms;
+        @SuppressWarnings("unchecked")
+        List<Map<String,Object>> fit=(List<Map<String,Object>>)arms;
         check(fit.size()>=2&&fit.size()<=ConditionalModelTreeR24.MAX_CONTROLS);
+        int removedCount=fit.size();
+        fit=DescriptorChallengeR24.withReference(row(trial.get("fit")),fit,p);
         boolean deferred="DEFERRED_ABLATIONS".equals(obs.get("decision"));
         List<?> actual=deferred?Collections.emptyList():list(obs.get("ablation"),fit.size());
         long units=ChronologyControlR24.units(n);
@@ -179,7 +182,7 @@ final class InductionReadbackR24 {
                     &&ref.get("removed")!=null&&ref.get("removed").equals(a.get("drop")));
             Contrast pair=new Contrast(full,a.get("trace"),a.get("paired"));
             check(Boolean.valueOf(pair.won).equals(a.get("gain")));
-            better&=pair.won;
+            if(j<removedCount)better&=pair.won;
         }
         expected.put("ablationCost",units);
         if(deferred)expected.put("decision","DEFERRED_ABLATIONS");
@@ -187,6 +190,8 @@ final class InductionReadbackR24 {
             long attempt=Math.addExact(((Number)trial.get("cursor")).longValue(),1);
             ChronologyControlR24.Verdict clock=ChronologyControlR24.reopen(obs.get("chronology"),full,attempt);
             expected.put("ablation",actual);expected.put("chronology",clock.audit);
+            String reference=DescriptorChallengeR24.disposition(row(trial.get("fit")),p,actual);
+            if(reference!=null)expected.put(DescriptorChallengeR24.POPULATION,reference);
             String reason=decision(better,explore,clock);
             expected.put("decision",reason);expected.put("retained","DEVELOPMENT_GAIN".equals(reason));
         }

@@ -105,7 +105,7 @@ final class SubtreeFrontierR24 {
         require(history.get("pairingCostNats") instanceof Number
                 &&Math.abs(JsonR27.num(history.get("pairingCostNats"))-SHAPE_COST)<1e-12);
         List<?> atoms=(List<?>)fit.get("atoms");
-        require(atoms.size()>=2&&atoms.size()<=(VERSION.equals(fit.get("version"))?WORD_DICTIONARY:MAX_BASE));
+        require(atoms.size()>=2&&atoms.size()<=(hasWordSearch(fit.get("version"))?WORD_DICTIONARY:MAX_BASE));
         Set<String> channels=new HashSet<>();
         for(Object atom:atoms){
             require(atom instanceof String&&((String)atom).length()<=128);

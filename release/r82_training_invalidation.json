@@ -1050,11 +1050,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b11e8005255b86dab14d4b70fb2f01a051a8645e0d72c6bc48888e5b3b68b9e",
+      "after_sha256": "8d902dec60e4094e833d98f32ca35d40ca701f3710409882135a1606786921db",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
@@ -5523,6 +5523,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "7b1ddcae266ebcbc87b9e38497f5321aa29793665d0a5414a3f2a19924145bcd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DescriptorChallengeR24.java",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "da3bf9f5404183520dd81ba781abbec1bcd4e3e9729ef7f4887a3d2c540e7ed9",
       "before_role": "",
       "before_sha256": "",
@@ -5658,11 +5667,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3a0af34c7460d82b02a2af3ca9dd26c9028db39943cd1878e239a1b77d1ff894",
+      "after_sha256": "ed811ab68e400f8b400026659492f8cfdd6e78068ff8d19f8ac29cd6663bfa00",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryCohortR24.java",
-      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
@@ -5672,6 +5681,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryDutyR24.java",
       "rationale": "REV24 W07 Preserve older exploration duties through new discoveries and verify the later learning effect after settlement",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "7f7ca312255d03d77dca7bbc076f79edfcfdbe23a1468fdeb2db7e62dbd5d140",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySummaryR24.java",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
@@ -6702,20 +6720,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "20eb36fd4fd4c0ae03d8770508bbc7b1bbf04d9fcb7ffe8cdd19f325e705ab1e",
+      "after_sha256": "4288e9a832119dd423d33037022a490474ef7ce9ebbf9498b7d2b2f88d72d16f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "78c0abdd78e1f492bb055314caff6273724990e387cd8a4cd6dadb46c745dd95",
+      "after_sha256": "a4ce592d879e087b3ca94ecbb7ef02b4d6ad751f35234c84e7dbf268a213515d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionReadbackR24.java",
-      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9735,11 +9753,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2845c999d0cb2244122a53126026383e05046667d65d7f6c748363d0af1e1e5b",
+      "after_sha256": "4e2fa13a3da15b9487d6dec77a4be553038a0b977c1952d0debc3b2b2ac7d2c5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubtreeFrontierR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9780,11 +9798,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d77bb733d7fb17cc3574b968950b3aeef49019dd0a87f17ecb13f65bfe03c86c",
+      "after_sha256": "9eca67da9a6dfebbc9dafafdb9c7882460225f9b1f060a4977fc92704d2535d9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SymbolicInductionR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
@@ -10095,20 +10113,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ac4bb6d99a959b9ac124f259a831a9a8966f3dd96361dd514ef69c3a0b31d1c4",
+      "after_sha256": "71c912205f4435219e5fc7ac85153ee66e59359be5db66ade40d40aae47d09f1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WordInductionR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c9e022dd5fc8b0d4eccad3c4754a38b6ac2540def8e115d73f4d79653030c282",
+      "after_sha256": "1fab3d3ee7a11c7a3d416696c0a843c6f300dc869d49cdacc0b113d1ef2a9be8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
       "reviewer": "Codex REV24"
     },
     {
@@ -10346,7 +10364,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d5892e41622162faab6e9c64b15012fcc55d83f8d795e59b0b7b2452f59fdbd4",
+  "current_controlled_roles_sha256": "28c1558814d0e948d3d24fd0f2f63e27b1e4b9124e161a872afafaedec97feb5",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15898,11 +15916,23 @@
       "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DescriptorChallengeR24.java",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySummaryR24.java",
+      "rationale": "REV24 W10 Screen induced relations against frozen descriptor controls, attribute only current survivors, show verified history, compare exact spool bytes under lock and exercise typed catalog rollbacks",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d04323566071e401169f2b0461629dff30a6ec54da2ac56638304f7ec3d79676",
+  "reviewed_input_provenance_sha256": "53d52997d34986a21709ec342d93d9e7e4f93478e83771d6c57694e927854710",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

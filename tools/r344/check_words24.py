@@ -34,7 +34,7 @@ def number(issue):
     return (date - dt.date(2020, 1, 1)).days * 1440 + part
 
 
-def independent_rows(stream):
+def independent_rows(stream, *, with_continuity=False):
     issues, draws, opened, known, ordinal, segments, continuous = [], [], [], [], [], [], []
     for i in range(5000):
         token, instant, received, *row = next(stream).split()
@@ -64,7 +64,8 @@ def independent_rows(stream):
     train = math.floor(left * 60 / 85 + .5)
     rows = [i for i in range(train) if known[i] <= opened[train] - 5000 and continuous[i] >= 32][-384:]
     require(len(rows) >= 192, 'INSUFFICIENT')
-    return dataset, ordinal, draws, rows, train, left
+    result = dataset, ordinal, draws, rows, train, left
+    return (*result, continuous) if with_continuity else result
 
 
 def frame(draws, t):
@@ -208,6 +209,186 @@ def check_entry(row, expected):
             same(value, row[field], field)
 
 
+# This independent interpreter only accepts the descriptive sublanguage.
+# Inputs, reset points, fitted scales and losses come from the pinned rows.
+RELATION = re.compile(r'\((?:perm_route|renewal_odds|expert_share|route_mlp|slot_word|slot_cycle|'
+                      r'slot_match|path_lift|trans1|trans2|crosscond|knn)(?= |\))')
+GRID = (.25, .5, 1., 2., 4., 8., 16.)
+
+
+def descriptor_tree(text):
+    require(type(text) is str and 0 < len(text) <= 2048, 'DESC_LENGTH')
+    tokens = iter(re.findall(r'\(|\)|[^()\s]+', text))
+    arities = dict(c=1, cross=2, gap=1, lagdiff=1, zscore=1, neg=1, add=2, sub=2, mul=2,
+                   min=2, max=2, **{'if': 4})
+
+    def node(depth):
+        require(depth < 32 and next(tokens, None) == '(', 'DESC_NESTING')
+        kind = next(tokens, None)
+        require(kind in arities, 'DESC_OPERATOR')
+        if kind in ('c', 'cross', 'gap'):
+            args = tuple(next(tokens, '') for _ in range(arities[kind]))
+            if kind == 'c':
+                require(math.isfinite(float(args[0])), 'DESC_CONSTANT')
+            else:
+                require(1 <= int(args[0]) <= 10 and (kind != 'cross' or 1 <= int(args[1]) <= 3), 'DESC_POSITION')
+        else:
+            args = tuple(node(depth+1) for _ in range(arities[kind]))
+        require(next(tokens, None) == ')', 'DESC_END')
+        return (kind, *args)
+
+    tree = node(0)
+    require(next(tokens, None) is None, 'DESC_TRAILING')
+    return tree
+
+
+def normalize(x):
+    mean = sum(x)/10
+    deviations = [v - mean for v in x]
+    scale = math.sqrt(sum(v*v for v in deviations)/10)
+    return [v/scale for v in deviations] if scale >= 1e-12 else [0.]*10
+
+
+def probabilities(x, scale):
+    logits = [a*scale for a in x]
+    maximum = max(logits)
+    weights = [math.exp(v-maximum) for v in logits]
+    total = sum(weights)
+    return [v/total for v in weights]
+
+
+def loss(rows, labels, scale):
+    return -sum(math.log(max(1e-12, probabilities(row, scale)[y])) for row, y in zip(rows, labels))
+
+
+class ReferenceReplay:
+    def __init__(self, draws, continuous, inputs):
+        self.draws, self.continuous, self.inputs = draws, continuous, inputs
+        self.fit = len(inputs)*2//3
+        self.column, self.calibrated = {}, {}
+
+    def one(self, tree, t):
+        op, *args = tree
+        if op == 'c':
+            return [float(args[0])]*10
+        if op == 'cross':
+            value = self.draws[t-int(args[1])][int(args[0])-1]
+            return [float(k == value) for k in range(10)]
+        if op == 'gap':
+            ages, pos = [1.]*10, int(args[0])-1
+            for lag in range(min(99, self.continuous[t]), 0, -1):
+                ages[self.draws[t-lag][pos]] = lag/100
+            return ages
+        row = self.one(args[0], t)
+        if op == 'zscore':
+            return normalize(row)
+        if op == 'neg':
+            return [-v for v in row]
+        if op == 'lagdiff':
+            require(args[0][0] in ('cross', 'gap'), 'DESC_DIFFERENCE')
+            return [a-b for a, b in zip(row, self.one(args[0], t-1))]
+        right = self.one(args[1], t)
+        if op == 'if':
+            return [a if x > cut else b for x, cut, a, b in zip(
+                row, right, self.one(args[2], t), self.one(args[3], t))]
+        fn = dict(add=float.__add__, sub=float.__sub__, mul=float.__mul__, min=min, max=max)[op]
+        return [fn(a, b) for a, b in zip(row, right)]
+
+    def score(self, tree, axis):
+        key = (tree, axis)
+        if key not in self.calibrated:
+            # Never read the two held segments while choosing a control.
+            times = self.inputs[:self.fit]
+            if tree not in self.column:
+                self.column[tree] = [normalize(self.one(tree, t)) for t in times]
+            rows = self.column[tree]
+            labels = [self.draws[t][axis] for t in times]
+            self.calibrated[key] = min((loss(rows, labels, scale), scale) for scale in GRID)
+        return self.calibrated[key]
+
+
+    @staticmethod
+    def close(x, y):
+        return type(x) in (float, int) and math.isfinite(x) and abs(x-y) < 2e-8
+
+    def check(self, phase, axis):
+        r = phase['descriptorChallenge']
+        pool, fit = r['compared'], self.fit
+        require(r['fitRows'] == fit and phase['target'] == axis+1, 'DESC_FIT')
+        tokens = ['descriptorChallenge', fit, pool, r['winner'], r['candidate']]
+        require(sha(json.dumps(tokens, separators=(',', ':'), allow_nan=False)) == r['frozen'], 'DESC_FREEZE')
+        require(RELATION.search(r['candidate']) and phase.get('expression', r['candidate']) == r['candidate'],
+                'DESC_CANDIDATE')
+        single = [descriptor_tree(atom) for atom in phase['atoms'] if not RELATION.search(atom)]
+        expect = len(single)
+        require(2 <= phase['maxInputs'] <= 4 and len(phase['search']) < phase['maxInputs'], 'DESC_LEVELS')
+        for i, step in enumerate(phase['search'], 2):
+            n, m = step['controlWidth'], step['relationWidth']
+            require(step['inputs'] == i and type(n) is int and type(m) is int and
+                    0 <= n <= 2 and 0 <= m <= 4 and n+m > 0, 'DESC_WIDTH')
+            if m:
+                require(RELATION.search(step['best']) and RELATION.search(step['chosen']), 'DESC_BEAM')
+            expect += n
+        expect += int(phase.get('conditional', {}).get('relation') is False)
+        require(0 < expect == len(pool) <= 33, 'DESC_COUNT')
+        losses, trees = [], []
+        for i, (text, value, scale) in enumerate(pool):
+            tree = descriptor_tree(text)
+            if i < len(single):
+                expect_one = ('zscore', single[i])
+                require(tree in (expect_one, ('neg', expect_one)), 'DESC_ATOM')
+            exact, calibrated = self.score(tree, axis)
+            require(self.close(value, exact) and scale == calibrated, 'DESC_GRID')
+            losses.append(value)
+            trees.append(tree)
+        winner = losses.index(min(losses))
+        require(type(r['winner']) is int and winner == r['winner'], 'DESC_SELECTION')
+        require(('arm' in r) == ('vetoGainNats' in phase), 'DESC_VETO')
+        if 'arm' in r:
+            self.held(r, phase, trees[winner], axis)
+        else:
+            require(len(r) == 5 and phase['result'] != 'SEND_TO_BIRTH_GATE', 'DESC_STOP')
+        return len(pool)
+
+    def held(self, r, phase, tree, axis):
+        reference, _, scale = r['compared'][r['winner']]
+        arm = r['arm']
+        require(len(r) == 9 and arm['removed'] == 'DESCRIPTOR_REFERENCE' and
+                arm['remaining'] == reference, 'DESC_REFERENCE')
+
+        def margin(tau):
+            gaps = []
+            for row in self.column[tree]:
+                p = sorted(probabilities(row, tau), reverse=True)
+                gaps.append(sum(p[:3])-.3)
+            cutoff = sorted(gaps)[self.fit-1-int(.30*self.fit)]
+            return min(.70, max(.04, math.nextafter(cutoff, math.inf)))
+
+        if margin(scale) > .5:
+            lo, hi = .05, scale
+            require(margin(lo) <= .5, 'DESC_FLOOR')
+            for _ in range(18):
+                mid = (lo+hi)/2
+                if margin(mid) <= .5:
+                    lo = mid
+                else:
+                    hi = mid
+            scale = lo
+        require(self.close(arm['fitTemperature'], scale) and self.close(arm['margin'], margin(scale)), 'DESC_CUT')
+        tail = self.inputs[self.fit:]
+        require(len(tail) == phase['vetoFullRows'] and len(r['controlLossNats']) == len(r['incrementNats']) ==
+                len(phase['vetoGainNats']) == 2, 'DESC_HOLDOUT')
+        gains = []
+        for i, times in enumerate((tail[:len(tail)//2], tail[len(tail)//2:])):
+            expected = loss([normalize(self.one(tree, t)) for t in times],
+                            [self.draws[t][axis] for t in times], scale)
+            gain = expected-(len(times)*math.log(10)-phase['vetoGainNats'][i])
+            require(self.close(r['controlLossNats'][i], expected) and self.close(r['incrementNats'][i], gain),
+                    'DESC_HELD_LOSS')
+            gains.append(gain)
+        require(r['bothImproved'] is (min(gains) > 0), 'DESC_BOTH')
+
+
 def verify(stream, log):
     results = {}
     ledger = collections.Counter()
@@ -215,7 +396,8 @@ def verify(stream, log):
         code, text = line.split(' ', 1)
         require(re.fullmatch('[0-9a-f]{1,8}', code) and code == next(stream).strip() and code not in results, 'ORIGIN')
         record = json.loads(text)
-        dataset, ordinal, draws, inputs, train, select = independent_rows(stream)
+        dataset, ordinal, draws, inputs, train, select, continuous = independent_rows(stream, with_continuity=True)
+        replay = ReferenceReplay(draws, continuous, inputs)
         require(record['source'] == dataset and record['status'] == 'EXPOSED_TRAINING_DIAGNOSTICS_WITHOUT_POPULATION',
                 'IDENTITY')
         require(record['split'].startswith(f'train=[0,{train}) select=[{train},{select}) '), 'SPLIT')
@@ -234,7 +416,7 @@ def verify(stream, log):
             previous[key] = trial['receipt']
             events.add((generation, lane))
             require(phase['scope'] == 'TRAIN_ONLY' and phase['formal'] is False and
-                    phase['version'] == 'R24_SYMBOLIC_INDUCTION_9', 'STUDY')
+                    phase['version'] == 'R24_SYMBOLIC_INDUCTION_10', 'STUDY')
             require(phase['rowsDigest'] == guard and phase['trainRows'] == len(inputs)
                     and phase['fitRows'] == len(inputs)*2//3 and phase['fitStart'] == ordinal[inputs[0]]
                     and phase['vetoStart'] == ordinal[inputs[len(inputs)*2//3]]
@@ -246,6 +428,8 @@ def verify(stream, log):
             facts = reference(draws, ordinal, inputs, frames, axis, lane, omit)
             require(phase['fitEnd'] == facts['through'] < phase['vetoStart'], 'BOUNDARY')
             check_entry(phase['permutationGrammar'], facts)
+            summary['descriptors'] += replay.check(phase, axis)
+            summary['heldReferences'] += int('arm' in phase['descriptorChallenge'])
             summary['searches'] += 1
             summary[trial['result']] += 1
             for op in (PATH, CYCLE):

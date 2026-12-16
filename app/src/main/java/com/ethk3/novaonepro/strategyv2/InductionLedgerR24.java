@@ -62,6 +62,19 @@ final class InductionLedgerR24 {
         return tracks(p)&&pending.get("paired")!=null&&!Boolean.TRUE.equals(object(pending.get("paired")).get("retained"));
     }
 
+    // A family may pass its internal ablations while losing to the
+    // strongest descriptive alternative. Such a trial is still recorded,
+    // but is ineligible to enter population halving or issue a descendant.
+    String populationVeto(PolicySpecR27 policy){
+        if(!tracks(policy)||!VERSION.equals(object(pending.get("fit")).get("version")))return null;
+        if(pending.get("paired")==null)return "R24_INDUCED:REFERENCE_PENDING";
+        Map<String,Object> obs=object(pending.get("paired"));
+        if(!Boolean.TRUE.equals(obs.get("retained")))return reason();
+        Object verdict=obs.get(DescriptorChallengeR24.POPULATION);
+        if(!"CLEARED".equals(verdict))return "R24_INDUCED:"+(verdict==null?"REFERENCE_MISSING":verdict);
+        return null;
+    }
+
     PolicySpecR27 reserve(EvalContextR27 c,int generation,int remaining,int depth,CreationBudgetR31 budget){
         if(remaining<4||c.labels!=c.data.draws)return null;
         require(pending==null);
@@ -113,6 +126,8 @@ final class InductionLedgerR24 {
                         EvolutionEvaluationR24 pages,Map<String,Object> obs){
         List<Map<String,Object>> fit=(List<Map<String,Object>>)object(pending.get("fit")).get("leaveOneOut");
         require(fit!=null&&fit.size()>=2&&fit.size()<=ConditionalModelTreeR24.MAX_CONTROLS);
+        int removedCount=fit.size();
+        fit=DescriptorChallengeR24.withReference(object(pending.get("fit")),fit,proposed.spec);
         List<PolicySpecR27> controls=new ArrayList<>();
         long units=0;
         for(Map<String,Object> arm:fit){
@@ -141,10 +156,12 @@ final class InductionLedgerR24 {
             // volume. Demand both matched wins and lower class log loss.
             boolean improved=PermutationSearchR24.advantage(full,ablation,comparison);
             arm.put("gain",improved);
-            better&=improved;
+            if(i<removedCount)better&=improved;
             actual.add(arm);
         }
         obs.put("ablation",actual);
+        String reference=DescriptorChallengeR24.disposition(object(pending.get("fit")),proposed.spec,actual);
+        if(reference!=null)obs.put(DescriptorChallengeR24.POPULATION,reference);
         ChronologyControlR24.Verdict chronology=ChronologyControlR24.run(c,proposed.trace,
                 Math.addExact(((Number)pending.get("cursor")).longValue(),1));
         obs.put("chronology",chronology.audit);
@@ -205,6 +222,10 @@ final class InductionLedgerR24 {
                 for(EvolutionLoopR27.Member m:survivors)if(m.hash().equals(trial.spec.policyHash())){alive=true;break;}
             why=alive?"RESEARCH_SURVIVOR":!"BORN".equals(trial.state)?trial.state:
                     retired(trial.spec)?(String)obs.get("decision"):"NOT_RETAINED_IN_POPULATION";
+            if(!alive&&"BORN".equals(trial.state)&&Boolean.TRUE.equals(obs.get("retained"))){
+                String veto=populationVeto(trial.spec);
+                if(veto!=null)why=veto;
+            }
             verdict.put("gateOrRetirement",trial.reason);
         }
         boolean ran=fit.containsKey("primaryLag");
@@ -286,16 +307,22 @@ final class InductionLedgerR24 {
         }
         if(x.get("trial")==null)return s;
         s.pending=new LinkedHashMap<>(object(x.get("trial")));
-        Map<String,Object> m=new LinkedHashMap<>(s.pending);
+        int seat=s.axis()-1;
+        verifyTrial(s.pending,expected,s.next,seat,s.exclude[seat],s.previous[seat]);
+        return s;
+    }
+    // A finalized record on the history page is read-only. Apply the same
+    // per-trial checks as a resumed ledger without restoring or advancing it.
+    static void verifyTrial(Map<String,Object> trial,int expected,long cursor,int seat,int excluded,String previous){
+        Map<String,Object> m=new LinkedHashMap<>(trial);
         Object receipt=m.remove("receipt"),paired=m.remove("paired"),seal=m.remove("plan");
         require(ABI.equals(m.get("version"))&&sha(m).equals(seal)&&integer(m.getOrDefault("axisOffset",0))==expected);
         require(paired==null?receipt==null:sha(Arrays.asList(seal,paired)).equals(receipt));
-        int seat=s.axis()-1;
-        require(s.next==((Number)m.get("cursor")).longValue()&&seat+1==integer(m.get("axis"))
-                &&integer(m.get("previousLag"))==s.exclude[seat]&&Objects.equals(s.previous[seat],m.get("previous")));
+        require(cursor==((Number)m.get("cursor")).longValue()&&seat+1==integer(m.get("axis"))
+                &&integer(m.get("previousLag"))==excluded&&Objects.equals(previous,m.get("previous")));
         Map<String,Object> fit=object(m.get("fit"));
-        if(VERSION.equals(fit.get("version"))&&fit.containsKey("primaryLag")){
-            InductionReadbackR24.check(integer(fit.get("excludedLag"))==s.exclude[seat]
+        if(hasWordSearch(fit.get("version"))&&fit.containsKey("primaryLag")){
+            InductionReadbackR24.check(integer(fit.get("excludedLag"))==excluded
                     && integer(fit.get("target"))==seat+1
                     && (expected==0?"LEVELS":expected==3?"LEVEL_OR_INNOVATION":"ROBUST_INNOVATION")
                             .equals(fit.get("fitProfile")));
@@ -307,15 +334,15 @@ final class InductionLedgerR24 {
         require(m.containsKey("candidate")=="SEND_TO_BIRTH_GATE".equals(fit.get("result")));
         if(!m.containsKey("candidate"))WordInductionR24.verify(fit,null);
         if(hasOriginalReplay(fit.get("version"))){
-            InductionReadbackR24.check((s.pending.containsKey("receipt")== (receipt!=null))
-                    &&(s.pending.containsKey("paired")== (paired!=null))
+            InductionReadbackR24.check((trial.containsKey("receipt")== (receipt!=null))
+                    &&(trial.containsKey("paired")== (paired!=null))
                     &&(m.containsKey("candidate")||paired==null));
             if(!m.containsKey("candidate"))SubtreeFrontierR24.verifySearch(fit);
         }
         if(m.containsKey("candidate")){
             PolicyAstR27.Node n=PolicyAstR27.parse((String)fit.get("expression"));
             WordInductionR24.verify(fit,n);
-            PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),s.next,"已推导的表达式");
+            PolicySpecR27 policy=executable(n,seat+1,integer(m.get("generation")),cursor,"已推导的表达式");
             require(prior!=fit.containsKey("margin"));
             policy=calibrated(policy,fit);
             if(hasOriginalReplay(fit.get("version")))SubtreeFrontierR24.verify(n,fit);
@@ -331,6 +358,6 @@ final class InductionLedgerR24 {
                     &&FormulaIdentityR341.structure(policy).equals(m.get("structuralKey")));
             if(hasOriginalReplay(fit.get("version")))InductionReadbackR24.verify(policy,m,paired);
         }
-        return s;
+        DescriptorChallengeR24.verify(fit);
     }
 }

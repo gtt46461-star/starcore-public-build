@@ -43,6 +43,19 @@ public final class FoundationImportAndroidCP12Test {
 
     private static boolean preWriteDeadline(IllegalStateException failure) {
         Throwable cause = failure.getCause();
+        if(failure instanceof DatabaseCoordinator.WriteRejectedR31){
+            DatabaseCoordinator.WriteRejectedR31 r=(DatabaseCoordinator.WriteRejectedR31)failure;
+            if(!(cause instanceof IllegalStateException)||!"TEMP_TIMEOUT".equals(r.category)
+                    ||r.commitOutcome!=DatabaseCoordinator.CommitOutcome.ROLLED_BACK)return false;
+            if(!"CP12_ATOM_CATALOG_IMPORT".equals(r.operation)
+                    &&!"CP12_MOLECULE_CHECKPOINT_INIT".equals(r.operation)
+                    &&!"CP12_MOLECULE_RAW_SCAN".equals(r.operation)
+                    &&!"CP12_MOLECULE_TYPED_COMMIT".equals(r.operation))return false;
+            String why=cause.getMessage();
+            return "ADMISSION".equals(r.phase)&&"DEADLINE".equals(why)
+                    ||"BEFORE_SQL".equals(r.phase)&&("CP3_DB_BUSY_DEADLINE".equals(why)
+                        ||"CP3_DB_BUSY_DEADLINE_AFTER_ACQUIRE".equals(why));
+        }
         // These coordinator failures occur before task.call(); never absorb SQL/body failures.
         return failure.getMessage() != null
                 && (failure.getMessage().startsWith("F01_WRITE_FAILED|operation=CP12_MOLECULE_")
@@ -60,6 +73,27 @@ public final class FoundationImportAndroidCP12Test {
         assertEquals(before.prefixHash, after.prefixHash);
         assertEquals(before.state, after.state);
         assertArrayEquals(before.shaState(), after.shaState());
+    }
+
+    @Test public void onlyTheExactPreWriteDeadlineIsAnExpectedImportRejection(){
+        String name="CP12_ATOM_CATALOG_IMPORT";
+        for(DatabaseCoordinator.CommitOutcome result:DatabaseCoordinator.CommitOutcome.values()){
+            for(String phase:new String[]{"ADMISSION","BEFORE_SQL","AFTER_SQL","COMMIT"})
+            for(String category:new String[]{"TEMP_TIMEOUT","RESOURCE_QUEUE","UNKNOWN"})
+            for(String cause:new String[]{"DEADLINE","CP3_DB_BUSY_DEADLINE","DDL_ERROR"})
+            for(String op:new String[]{name,"OTHER"}){
+                boolean matches=result==DatabaseCoordinator.CommitOutcome.ROLLED_BACK&&op.equals(name)
+                        &&category.equals("TEMP_TIMEOUT")&&
+                        (phase.equals("ADMISSION")&&cause.equals("DEADLINE")
+                         ||phase.equals("BEFORE_SQL")&&cause.equals("CP3_DB_BUSY_DEADLINE"));
+                assertEquals(matches,preWriteDeadline(new DatabaseCoordinator.WriteRejectedR31(
+                        category,op,phase,result,new IllegalStateException(cause))));
+            }
+        }
+        assertTrue(preWriteDeadline(new IllegalStateException("F01_WRITE_FAILED|operation="+name,
+                new IllegalStateException("CP3_DB_BUSY_DEADLINE_AFTER_ACQUIRE"))));
+        assertFalse(preWriteDeadline(new IllegalStateException("F01_WRITE_FAILED|operation="+name,
+                new IllegalArgumentException("CP3_DB_BUSY_DEADLINE_AFTER_ACQUIRE"))));
     }
 
     @Test public void completePinnedCatalogsThroughBoundedProductionOwners() {
@@ -91,7 +125,12 @@ public final class FoundationImportAndroidCP12Test {
                                 System.nanoTime() + 250000000L));
                     } catch (IllegalStateException failure) {
                         if (!preWriteDeadline(failure)) throw failure;
-                        assertEquals("F01_WRITE_FAILED|operation=CP12_ATOM_CATALOG_IMPORT", failure.getMessage());
+                        if(failure instanceof DatabaseCoordinator.WriteRejectedR31){
+                            DatabaseCoordinator.WriteRejectedR31 r=(DatabaseCoordinator.WriteRejectedR31)failure;
+                            assertEquals("CP12_ATOM_CATALOG_IMPORT",r.operation);
+                            assertEquals("ADMISSION",r.phase);
+                            assertEquals("DEADLINE",failure.getCause().getMessage());
+                        }else assertEquals("F01_WRITE_FAILED|operation=CP12_ATOM_CATALOG_IMPORT", failure.getMessage());
                         sawOriginalDeadline = true;
                     }
                 }
@@ -137,8 +176,10 @@ public final class FoundationImportAndroidCP12Test {
             try (DatabaseCoordinator.WriterDeadlineScopeCP3 expired =
                     DatabaseCoordinator.withWriterDeadlineCP3(TimeSourceR811.monoNowMs() - 1L)) {
                 try {
-                    ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 250000000L);
-                    fail("Expired writer deadline must not initialize the seed checkpoint");
+                    // The current owner surfaces the typed pre-SQL rollback
+                    // as a yield. Require exactly that operation and phase.
+                    assertEquals("SEEDS_YIELD_TEMP_TIMEOUT|CP12_MOLECULE_CHECKPOINT_INIT|ADMISSION",
+                            ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 250000000L));
                 } catch (IllegalStateException failure) {
                     if (!preWriteDeadline(failure)) throw failure;
                 }
@@ -151,7 +192,13 @@ public final class FoundationImportAndroidCP12Test {
                 boolean deferred = false;
                 ResearchWorkBudgetR927.Scope scope = ResearchWorkBudgetR927.enter(250L);
                 try {
-                    ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 250000000L);
+                    String turn=ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 250000000L);
+                    if(turn.startsWith("SEEDS_YIELD_TEMP_TIMEOUT|")||turn.startsWith("SEEDS_YIELD_RESOURCE_QUEUE|")){
+                        assertTrue(turn,turn.matches("SEEDS_YIELD_(TEMP_TIMEOUT|RESOURCE_QUEUE)[|]"
+                                +"CP12_MOLECULE_(CHECKPOINT_INIT|RAW_SCAN|TYPED_COMMIT)[|](ADMISSION|BEFORE_SQL)"));
+                        assertEquals("no page without a commit",beforeSeed,seedCheckpoint(db));
+                        writerDeferrals++;deferred=true;
+                    }
                 } catch (ResearchWorkBudgetR927.Yield cooperativeYield) {
                     // The next slice must resume from the durable production cursor.
                 } catch (DevelopmentProductionCP12.Wait wait) {
@@ -178,6 +225,9 @@ public final class FoundationImportAndroidCP12Test {
                 assertTrue(c.moveToFirst());
                 assertEquals("ok", c.getString(0));
             }
+            android.util.Log.i("R24_CATALOG","original="+done.prefixHash+" bytes="+done.offset+
+                    " atomPages="+atomPages+" seedSlices="+seedSlices+" atomDeferrals="+atomWriterDeferrals+
+                    " seedDeferrals="+writerDeferrals+" atomRows="+done.row+" seedRows=4200 noTrades=true");
             System.out.println("CP12_ANDROID_FOUNDATION_IMPORT_PASS|atoms=25350|seeds=4200"
                     + "|atom_pages=" + atomPages + "|seed_slices=" + seedSlices
                     + "|atom_writer_cause=PASS|atom_writer_deferrals=" + atomWriterDeferrals
