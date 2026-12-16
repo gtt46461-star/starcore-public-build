@@ -52,7 +52,8 @@ def catalog():
     return independent, special
 
 NATIVE = {'AfterWriterR24AndroidTest', 'strategyv2.OnlineStructureR24AndroidTest',
-          'strategyv2.RegisteredLiveR24AndroidTest', 'strategyv2.ObserverAllocationR24AndroidTest'}
+          'strategyv2.RegisteredLiveR24AndroidTest', 'strategyv2.ObserverAllocationR24AndroidTest',
+          'strategyv2.LateRejectionR24AndroidTest'}
 
 def read_events(raw, name, expected, context):
     if not isinstance(raw, str):
@@ -162,7 +163,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311309 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311310 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EMULATOR_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
@@ -200,6 +201,25 @@ def run(idx):
             (out/(name+'.system')).write_bytes(adb('logcat','-t','1000','-v','threadtime'))
         result = dict(name=name, rawSha256=sha256(raw).hexdigest(), reason=reason, elapsedMs=elapsed,
                       adbExit=code, started=started, ended=ended, statusCodes=codes, ok=ok)
+        if ok and name in {'FormulaPlotR24AndroidTest','FormulaEmptyR24AndroidTest','FrozenPlotR24AndroidTest'}:
+            pictures={
+                'FrozenPlotR24AndroidTest': ('model-observation','model-settlement'),
+                'FormulaEmptyR24AndroidTest': ('empty-formal',),
+                'FormulaPlotR24AndroidTest': ('detail','history','missing-real')
+            }
+            # These bitmaps are the controlled view draws written by the test.
+            # Never capture the display or inspect data outside this nonce.
+            result['controlledViews']={}
+            for label in pictures[name]:
+                file='isolated-account-'+label+'.png'
+                path='no_backup/r30-instrumentation/'+nonce+'/'+PKG+'/cache/'+file
+                try:
+                    data=adb('exec-out','run-as',PKG,'cat',path)
+                    if data[:8]!=b'\x89PNG\r\n\x1a\n' or len(data)>5000000: raise ValueError(file)
+                    (out/file).write_bytes(data)
+                    result['controlledViews'][file]=sha256(data).hexdigest()
+                except (subprocess.SubprocessError,ValueError):
+                    result['controlledViews'][file]='UNAVAILABLE'
         evidence['results'].append(result)
         dest.write_text(json.dumps(evidence,sort_keys=True))
         print('finish',name,reason,len(started),len(ended),elapsed,flush=True)
