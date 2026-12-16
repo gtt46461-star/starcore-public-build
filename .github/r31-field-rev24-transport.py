@@ -1,6 +1,4 @@
-"""Fresh API 34 Android checks. Closed, non-release R24 application only.
-No controls with a nonempty prerequisite can be accepted through this runner.
-"""
+"""Reopen isolated R24 instrumentation and bounded originals. No release credentials."""
 from collections import Counter
 from pathlib import Path
 from hashlib import sha256
@@ -11,158 +9,9 @@ RUNNER = 'com.ethk3.novaonepro.R30FaultAndroidRunner'
 PREFIX = 'com.ethk3.novaonepro.'
 SOURCE = Path('app-source')
 ROOT = SOURCE / 'app/src/androidTest/java/com/ethk3/novaonepro'
-SHARDS = 3
-OWNER = {}
-SPECIAL = {}
-EXISTING = [["r952.R343TrainingNativeTest","createdFamilyMakesProgressThroughTheExistingTrainingOwner"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","exactPinReopensAndGenerationContinuesOnTheOriginalInput"],
-            ["R344B08MatrixNativeTest","exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite"],
-            ["r952.R343TrainingNativeTest","learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","pairedObserversReachLiveFreezeAndSettlementR24"],
-            ["R344B08MatrixNativeTest","appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep"],
-            ["r952.R343TrainingNativeTest","originalTerminalMissingCandidateStaysOnHold"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","fixedInputRefusalsRetainCursorAndDoNotPublish"],
-            ["R344B08MatrixNativeTest","rendererDeclinesIncompletePrimitivesAndDrawsSupportedValues"],
-            ["r952.R343TrainingNativeTest","dependencyWaitKeepsOriginalTaskAndCursor"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","qualificationReceiptsDriveActualStudyTaskR24"],
-            ["R344B08MatrixNativeTest","objectCostsKeepWorkerAndAttemptIdentityAcrossRetry"],
-            ["r952.R343TrainingNativeTest","typedIntegrityBugAndUnboundedCauseAreNotDependencyWaits"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","coldChildrenRequireTheExactOldStateAndTrainFromZero"],
-            ["R344B08MatrixNativeTest","trainedTenPositionSessionReopensItsOwnModelAndSurfaces"],
-            ["r952.R343TrainingNativeTest","historyTailUsesActualConsecutiveEpochs"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","selectsOnlyEligiblePersistedDevelopmentDonors"],
-            ["R344B08MatrixNativeTest","electedF15ConsumesOnlyItsOwnSettledCheckpoint"],
-            ["r952.R343TrainingNativeTest","freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow"],
-            ["strategyv2.R26PublicationDeviceTest","actualFoundryTrainsAndReplaysOnlyCommittedMemberControls"],
-            ["r952.R343TrainingNativeTest","bothOriginalCalibrationModelsReopenBeforeAnyCertificateR24"],
-            ["r952.R343TrainingNativeTest","frozenFamilyQualifiesExactCalibrationOnPredeclaredEngineeringOutcomes"],
-            ["strategyv2.R26PublicationDeviceTest","originalTeacherHasASealedSuccessorInTheFoundryR24"],
-            ["R344B08MatrixNativeTest","tableNavigationFollowsActualBoundariesAndReopensFilter"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","unregisteredFirstWindowCannotCreateAnI14StudyR24"],
-            ["R344B03SchedulerNativeTest","rejectsChangedStartupProof"],
-            ["R344B05CheckpointNativeTest","recoversOnlyTheExactCurrentCheckpointClosure"],
-            ["r952.R344B06TrainingNativeTest","originalKernelsRecoverIdenticalNumericalStatesAndValidation"],
-            ["strategyv2.R344B07EvolutionNativeTest","transfersObservedRuleAndReopensTheBornChildAndScore"],
-            ["strategyv2.R344PreparedDatasetTest","agedPreparedPageGetsOneRealWriterTurn"],
-            ["R344B03SchedulerNativeTest","retriesSamePreparedCursor"],
-            ["R344B05CheckpointNativeTest","lateCanonicalStartsANewEpochAndRefusesStalePreparation"],
-            ["r952.R344B06TrainingNativeTest","runtimeOwnerTrainsAndFreezesIndependentFamilies"],
-            ["strategyv2.R344B07EvolutionNativeTest","foundryReopensModelBoundToTheOriginalTeacherCheckpoint"],
-            ["R344B03SchedulerNativeTest","excludesEmptyResearchAndForeignFault"],
-            ["R344B05CheckpointNativeTest","refusesChangedProposalWithoutConsumingTheFamilyCursor"],
-            ["r952.R344B06TrainingNativeTest","changingInputProtocolOrFenceCannotPublishTraining"],
-            ["R344B03SchedulerNativeTest","joinsGroupedConsumption"],
-            ["R344B05CheckpointNativeTest","independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing"],
-            ["r952.R344B06TrainingNativeTest","expertTrainsFromExactFrozenTeacherContexts"],
-            ["R344B03SchedulerNativeTest","joinsOwnedOriginalAndReceipt"]]
-PURE_LOGIC = {
-    'r952.R343TrainingNativeTest#typedIntegrityBugAndUnboundedCauseAreNotDependencyWaits':
-        ('Typed dispatch policy has no database writes',
-         dict(integrity='',bug='',corrupt='',constraint='',cycle='',depth='',
-              unknownCommit='INFRA_COMMIT_RESOLUTION_REQUIRED')),
-    'r952.R343TrainingNativeTest#historyTailUsesActualConsecutiveEpochs':
-        ('Calendar and draw fixtures exercise the production history selector',
-         dict(originalGap='202611240004',repairedGap='202611250531',eligibleSize=2066,cutoff='202611250630'))
-}
-def valid_scope(name,data,values):
-    if name not in PURE_LOGIC:
-        return isinstance(data.get('databaseIdentity'),str) and bool(data['databaseIdentity'].strip())
-    reason,expected=PURE_LOGIC[name]
-    return (data==dict(role='ENGINEERING_SYNTHETIC',target=None,cutoff=None,databaseIdentity=None,notApplicableReason=reason)
-            and json.dumps(values,sort_keys=True)==json.dumps(expected,sort_keys=True))
-
-NATIVE = {name+"#"+method for name,method in EXISTING if name!='strategyv2.R26PublicationDeviceTest' and method!='selectsOnlyEligiblePersistedDevelopmentDonors'}
-
 def require(ok, message):
     if not ok:
         raise ValueError(message)
-
-def catalog():
-    rows = []
-    for name, method in EXISTING:
-        # Two historical files live one directory above their declared Java package.
-        exact = {'r952.R344B06TrainingNativeTest': 'R344B06TrainingNativeTest.java',
-                 'strategyv2.R344B07EvolutionNativeTest': 'R344B07EvolutionNativeTest.java'}
-        file = ROOT / exact.get(name, name.replace('.', '/')+'.java')
-        content = file.read_bytes()
-        text = content.decode('utf-8')
-        packages = re.findall(r'(?m)^\s*package\s+([A-Za-z0-9_.]+)\s*;', text)
-        require(len(packages)==1 and packages[0]+'.'+file.stem==PREFIX+name,'PACKAGE_DECLARATION')
-        require(len(re.findall(r'\bclass\s+'+re.escape(file.stem)+r'\b',text))==1,'CLASS_DECLARATION')
-        require(len(re.findall(r'@Test\s+public void '+method+r'\s*\(', content.decode('utf-8')))==1,'TEST_REGISTRATION')
-        rows.append(dict(name=name+'#'+method,methods=[method],source=sha256(content).hexdigest()))
-    require(len(rows)==len(set(r['name'] for r in rows))==41,'METHOD_COUNT')
-    return rows,SPECIAL
-
-def read_events(raw, name, expected, context):
-    if not isinstance(raw, str):
-        raw = raw.decode('utf-8', 'replace')
-    started, ended, codes = [], [], []
-    active = method = cls = entry = None
-    position = 0
-    def bad():
-        return False, 'UNEXPECTED_EVENT', started, ended, codes
-    for line in raw.splitlines():
-        if line.startswith('INSTRUMENTATION_STATUS: test='):
-            if method is not None: return bad()
-            method = line.split('=',1)[1]
-        elif line.startswith('INSTRUMENTATION_STATUS: class='):
-            if cls is not None: return bad()
-            cls = line.split('=',1)[1]
-        elif line.startswith('INSTRUMENTATION_STATUS: field173'):
-            if entry is not None or name not in NATIVE: return bad()
-            try:
-                kind, item = line[len('INSTRUMENTATION_STATUS: '):].split('=', 1)
-                entry = (kind, json.loads(item))
-            except ValueError:
-                return bad()
-        elif line.startswith('INSTRUMENTATION_STATUS_CODE: '):
-            try:
-                code = int(line.split(': ')[1])
-            except ValueError:
-                return bad()
-            codes.append(code)
-            if code == 2:
-                if (entry is None or method or cls or active is None or
-                        name not in NATIVE or position >= 3): return bad()
-                kind, row = entry
-                if not isinstance(row, dict) or any(row.get(k) != v for k,v in context.items()): return bad()
-                if position == 1:
-                    data, values = row.get('dataScope'), row.get('readback')
-                    if (kind != 'field173Readback' or not isinstance(data,dict)
-                            or data.get('role') != 'ENGINEERING_SYNTHETIC'
-                            or not valid_scope(name,data,values)
-                            or not isinstance(values,dict) or not values): return bad()
-                else:
-                    if kind != 'field173Event' or row.get('event') != ('CASE_ENTER' if position == 0 else 'CASE_ASSERTIONS_COMPLETE'): return bad()
-                    if position == 2 and (row.get('status') != 'PASS' or
-                            type(row.get('assertionCount')) is not int or row['assertionCount'] <= 0 or
-                            (name in PURE_LOGIC and row['assertionCount']!=7)): return bad()
-                entry = None
-                position += 1
-                continue
-            if cls != PREFIX+name.split("#")[0] or method not in expected or entry is not None: return bad()
-            if code == 1:
-                if active is not None: return bad()
-                active = method
-                position = 0
-                started.append(method)
-            else:
-                if method != active: return bad()
-                if code == 0 and name in NATIVE and position != 3: return bad()
-                ended.append(method)
-                active = None
-            method = cls = None
-    exact = sorted(started) == sorted(ended) == sorted(expected)
-    if any(x is not None for x in (entry, method, cls, active)): return bad()
-    clean = codes == ([1,2,2,2,0] if name in NATIVE else [1,0])*len(expected) and started == ended
-    done = re.findall(r'^OK \((\d+) tests?\)\s*$', raw, re.M) == [str(len(expected))]
-    terminated = re.findall(r'^INSTRUMENTATION_CODE: (-?\d+)\s*$', raw, re.M) == ['-1']
-    if not exact: reason = 'PARTIAL'
-    elif not clean: reason = 'FAILED_OR_SKIPPED'
-    elif not done or not terminated or any(s in raw for s in ('FAILURES!!!','INSTRUMENTATION_FAILED','Process crashed')): reason = 'INCOMPLETE'
-    else: reason = 'OK'
-    return reason == 'OK', reason, started, ended, codes
 
 def adb(*args, timeout=180):
     return subprocess.run(['adb',*args], capture_output=True, timeout=timeout, check=True).stdout
@@ -177,10 +26,143 @@ def installed(app, target):
     require(data == target.read_bytes(), 'APK_READBACK')
     return sha256(data).hexdigest()
 
+
+def copy_database(path, out):
+    adb('shell', 'am', 'force-stop', PKG)
+    require(PKG not in check_shell('ps','-A'), 'OWNER_BUSY')
+    db = 'binance_k3_nova_one_pro_v57.db'
+    names = check_shell('run-as',PKG,'ls','-1',path+'databases/').splitlines()
+    require(db in names, 'NO_DATABASE')
+    for suffix in ('','-wal','-shm'):
+        name = db+suffix
+        if name in names:
+            file=path+'databases/'+name
+            size=int(check_shell('run-as',PKG,'stat','-c','%s',file))
+            require(0<=size<268435456,'DB_BUDGET')
+            data=adb('exec-out','run-as',PKG,'cat',file)
+            require(len(data)==size and check_shell('run-as',PKG,'sha256sum',file).split()[0]==sha256(data).hexdigest(),'DB_READBACK')
+            (out/name).write_bytes(data)
+
+def test_case(idx, out, summary, appdigest):
+    import contextlib
+    serial=adb('get-serialno').decode().strip()
+    require(re.fullmatch(r'emulator-\d+',serial), 'VIRTUAL_DEVICE')
+    sys.path.insert(0,str(SOURCE/'tools/r344'))
+    from b04_realtime_cases import continuity_provider, NATIVE
+    scope = ('R344-field-' if idx==0 else 'A30-exp-')+secrets.token_hex(10)
+    kind='activity-stopped' if idx==0 else 'provider'
+    obj=dict(sourceCommit=os.environ['SOURCE'],sourceTree=os.environ['TREE'],apkSha256=appdigest,
+             case=kind,scope='ISOLATED_AVD_CONTROL_NO_RELEASE')
+    method=NATIVE['activity-stopped'] if idx==0 else 'ProviderJourneyR24AndroidTest#receiveOwnRawZip'
+    test=method.split('#')[-1]
+    summary.update(test=method)
+    started=time.monotonic_ns()
+    sandbox='no_backup/r30-instrumentation/'+scope+'/'+PKG+'/' if idx==0 else ''
+    cmd=['adb','-s',serial,'shell','am','instrument','-r','-w','-e','class',PREFIX+method,
+         '-e','r30Sandbox',scope,'-e','field173Context',base64.urlsafe_b64encode(json.dumps(obj).encode()).decode()]
+    extra=['-e','r31qRealService','true','-e','r24Source',os.environ['SOURCE'],'-e','r24Apk',appdigest]
+    if idx == 1:
+        extra += ['-e','r24MatrixExercise','true']
+    try:
+        with (continuity_provider(serial,out/'continuity.json') if idx==0 else contextlib.nullcontext(extra)) as options:
+            cmd.extend(options)
+            cmd.append(PKG+'.test/'+RUNNER)
+            try:
+                p=subprocess.run(cmd,capture_output=True,timeout=540 if idx==0 else 6780)
+                raw=p.stdout+p.stderr
+                rc=p.returncode
+            except subprocess.TimeoutExpired as e:
+                raw=(e.stdout or b'')+(e.stderr or b'')
+                rc=-999
+            (out/'android.log').write_bytes(raw)
+            summary.update(elapsedMs=(time.monotonic_ns()-started)//1_000_000,adbExit=rc,raw=sha256(raw).hexdigest())
+            codes=re.findall(rb'^INSTRUMENTATION_STATUS_CODE: (-?\d+)',raw,re.M)
+            require(rc==0 and [c for c in codes if c!=b'2']==[b'1',b'0'] and
+                    len(re.findall(rb'^INSTRUMENTATION_STATUS: test='+test.encode()+rb'\s*$',raw,re.M))==2 and
+                    re.findall(rb'^INSTRUMENTATION_CODE: (-?\d+)',raw,re.M)==[b'-1'] and b'OK (1 test)' in raw and
+                    not re.search(rb'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed',raw),'ORIGINAL_ASSERTION_FAILURE')
+        if idx==0:
+            d=json.loads((out/'continuity.json').read_bytes())
+            require(d['configured'] and d['tlsRequests']>0 and len(d['responseIssues'])>=2,'NO_CONTINUITY')
+            summary.update(received=len(d['responseIssues']))
+        else:
+            log=adb('logcat','-v','raw','-d','-s','R24AndroidArchive:I')
+            (out/'service.log').write_bytes(log)
+            matches=re.findall(rb'^verified job=([0-9a-f]{64}) bytes=([0-9]+) sha256=([0-9a-f]{64})\s*$',log,re.M)
+            require(len(matches)==1,'ONE_JOB_ONLY')
+            job,length,digest=[s.decode() for s in matches[0]]
+            sys.path.insert(0,str(SOURCE/'tools/r344/testing/coverage'))
+            from provider_restore_r24 import reopen,device_reader
+            opened=reopen(device_reader(serial,job),out,job,int(length),digest)
+            summary.update(job=job,bytes=opened['bytes'],zip=digest,volumes=len(opened['volumes']),
+                           deliveryIndexSha256=opened['deliveryIndexSha256'])
+    finally:
+        (out/'system.txt').write_bytes(adb('logcat','-d','-v','threadtime','-t','5000'))
+        copy_database(sandbox,out)
+        summary.update(dbCopies={p.name:sha256(p.read_bytes()).hexdigest() for p in out.glob('*.db*')})
+
+
+def offline_writer(out, summary, appdigest):
+    serial=adb('get-serialno').decode().strip()
+    require(re.fullmatch(r'emulator-\d+',serial), 'VIRTUAL_DEVICE')
+    sys.path.insert(0,str(SOURCE/'tools/r344'))
+    sys.path.insert(0,str(SOURCE/'tools/r33'))
+    from b01_report_cases import verify_native_log
+    from b03_scheduler_cases import case_readback
+    from b04_realtime_cases import NATIVE,read_native
+    require(check_shell('settings','get','global','airplane_mode_on')=='1', 'OFFLINE_ONLY')
+    cases=["fetch-fences","fetch-writer","writer-window","source-invalid","business-scope","rank-after-reveal","rank-deadline","rank-source-hash","current","backlog","ready","rank-certified","rank-base"]
+    identity=dict(sourceCommit=os.environ['SOURCE'],sourceTree=os.environ['TREE'],apkSha256=appdigest,
+             run=os.environ['GITHUB_RUN_ID'],scope='W10_ISOLATED_OFFLINE_AVD_RECHECK')
+    summary.update(offline={},failed=[])
+    for case in cases:
+        scope='R344-reopen-'+secrets.token_hex(10)
+        method=NATIVE[case]
+        test=method.split('#')[-1]
+        value=base64.urlsafe_b64encode(json.dumps(dict(identity,case=case)).encode()).decode()
+        cmd=['adb','-s',serial,'shell','am','instrument','-r','-w','-e','class',PREFIX+method,
+             '-e','r30Sandbox',scope,'-e','field173Context',value,PKG+'.test/'+RUNNER]
+        entry=dict(method=method,ok=False)
+        summary['offline'][case]=entry
+        started=time.monotonic_ns()
+        try:
+            adb('shell','am','force-stop',PKG)
+            require(check_shell('settings','get','global','airplane_mode_on')=='1','OFFLINE_LOST')
+            try:
+                p=subprocess.run(cmd,capture_output=True,timeout=430)
+                raw=p.stdout+p.stderr
+                rc=p.returncode
+            except subprocess.TimeoutExpired as e:
+                raw=(e.stdout or b'')+(e.stderr or b'')
+                rc=-999
+            (out/(case+'.log')).write_bytes(raw)
+            entry.update(elapsedMs=(time.monotonic_ns()-started)//1_000_000,adbExit=rc,raw=sha256(raw).hexdigest())
+            codes=re.findall(rb'^INSTRUMENTATION_STATUS_CODE: (-?\d+)',raw,re.M)
+            require(rc==0 and [c for c in codes if c!=b'2']==[b'1',b'0'] and
+                    len(re.findall(rb'^INSTRUMENTATION_STATUS: test='+test.encode()+rb'\s*$',raw,re.M))==2 and
+                    re.findall(rb'^INSTRUMENTATION_CODE: (-?\d+)',raw,re.M)==[b'-1'],'INSTRUMENTATION_STATUS')
+            result=read_native(raw,case,identity,verify_native_log,case_readback)
+            if case=='fetch-fences':
+                r=result['readback']
+                require(r['staleStatusProjectionRejected'] and r['confirmedHeadHintSurvivedOldGeneration'],'STALE')
+            entry['ok']=True
+        except Exception as exc:
+            entry['failureType']=type(exc).__name__
+        finally:
+            if case=='fetch-fences':
+                try:
+                    copy_database('no_backup/r30-instrumentation/'+scope+'/'+PKG+'/',out)
+                    summary.update(dbCopies={p.name:sha256(p.read_bytes()).hexdigest() for p in out.glob('*.db*')})
+                except Exception as exc:
+                    entry.update(ok=False,dbFailureType=type(exc).__name__)
+            if not entry['ok']:
+                summary['failed'].append(case)
+                (out/(case+'.system.txt')).write_bytes(adb('logcat','-d','-v','threadtime','-t','1200'))
+            print(case,'PASS' if entry['ok'] else 'FAILED',flush=True)
+    require(not summary['failed'] and len(summary['offline'])==len(cases),'OFFLINE_CASES')
+
 def run(idx):
-    require(0<=idx<SHARDS, 'SHARD_INDEX')
-    independent, special = catalog()
-    rows = independent[idx::SHARDS]
+    require(idx in (0,1,2), 'TRANSPORT_INDEX')
     base = Path(os.environ['RUNNER_TEMP'])/'bundle'
     out = Path('private')
     out.mkdir()
@@ -195,63 +177,28 @@ def run(idx):
             and identity['source_dirty'] is False and identity['inspectionOnly']['publishable'] is False, 'APK_SOURCE')
     require(check_shell('getprop','ro.boot.qemu')=='1' and check_shell('getprop','ro.build.version.sdk')=='34', 'REQUIRES_34_AVD')
     require(PKG not in check_shell('pm','list','packages'), 'FRESH_AVD_REQUIRED')
-    for target in ('wifi','data'):
-        adb('shell','svc',target,'disable')
-    adb('shell','cmd','connectivity','airplane-mode','enable')
-    require(check_shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE_MODE')
+    if idx in (1,2):
+        for target in ('wifi','data'):
+            adb('shell','svc',target,'disable')
+        adb('shell','cmd','connectivity','airplane-mode','enable')
+        require(check_shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE_MODE')
     for path in (apk, test):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311309 ' in check_shell('dumpsys','package',PKG), 'VERSION')
-    evidence = dict(scope='W10_EXISTING_TEST_METHODS_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
-                    installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
-                    attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
-                    independentFuture=False, releaseAccepted=False, realDevice=False)
-    dest = summaries/f'android-{idx}.json'
-    dest.write_text(json.dumps(evidence, sort_keys=True))
-    errors = []
-    for item in rows:
-        name = item['name']
-        require(check_shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE_MODE_CHANGED')
-        nonce = 'R24-'+secrets.token_hex(16)
-        obj = dict(sourceCommit=identity['source_commit'], sourceTree=identity['source_tree'], apkSha256=appdigest,
-                   case=name, scope='R24_OFFLINE_AVD_INSPECTION_NOT_PUBLISHED')
-        cmd = ['adb','shell','am','instrument','-w','-r','-e','class',PREFIX+name,
-               '-e','r30Sandbox',nonce,'-e','field173Context',base64.urlsafe_b64encode(json.dumps(obj).encode()).decode(),
-               PKG+'.test/'+RUNNER]
-        start = time.monotonic_ns()
-        print('begin',name,flush=True)
-        try:
-            p = subprocess.run(cmd, capture_output=True, timeout=2450)
-            raw = p.stdout + p.stderr
-            code = p.returncode
-        except subprocess.TimeoutExpired as e:
-            raw = (e.stdout or b'') + (e.stderr or b'')
-            code = -999
-            adb('shell','am','force-stop',PKG)
-        elapsed = (time.monotonic_ns()-start)//1_000_000
-        (out/(name+'.log')).write_bytes(raw)
-        ok, reason, started, ended, codes = read_events(raw, name, item['methods'], obj)
-        if code: ok, reason = False, 'ADB_TIMEOUT' if code == -999 else 'ADB_EXIT'
-        if not ok:
-            errors.append(name)
-            frames = re.findall(rb'\bat com\.ethk3\.novaonepro\.[a-zA-Z0-9_$\.]+\([a-zA-Z0-9_$]+\.java:\d+\)', raw)
-            for line in frames[:3]: print(line.decode(), flush=True)
-            (out/(name+'.system')).write_bytes(adb('logcat','-t','1000','-v','threadtime'))
-        result = dict(name=name, rawSha256=sha256(raw).hexdigest(), reason=reason, elapsedMs=elapsed,
-                      adbExit=code, started=started, ended=ended, statusCodes=codes, ok=ok)
-        evidence['results'].append(result)
-        dest.write_text(json.dumps(evidence,sort_keys=True))
-        print('finish',name,reason,len(started),len(ended),elapsed,flush=True)
-    evidence['reopened'] = installed(PKG,apk)
-    require(installed(PKG+'.test',test)==testdigest,'TEST_APK_CHANGED')
-    evidence['failed'] = errors
-    dest.write_text(json.dumps(evidence,sort_keys=True))
-    require(not errors,'ANDROID_FAILURES_'+str(len(errors)))
+    require('versionCode=577311310 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    adb('shell','pm','grant',PKG,'android.permission.POST_NOTIFICATIONS')
+    summary = dict(scope='W10_TRANSPORT_INSPECTION_ONLY',source=identity['source_commit'],tree=identity['source_tree'],
+                   installed=appdigest,tests=testdigest,run=os.environ['GITHUB_RUN_ID'],attempt=os.environ['GITHUB_RUN_ATTEMPT'],
+                   case=idx,independentFuture=False,releaseAccepted=False,realDevice=False)
+    summary['ok']=False
+    try:
+        if idx==2: offline_writer(out,summary,appdigest)
+        else: test_case(idx,out,summary,appdigest)
+        require(installed(PKG,apk)==appdigest and installed(PKG+'.test',test)==testdigest, 'APK_CHANGED')
+        summary['ok']=True
+    finally:
+        (summaries/f'android-{idx}.json').write_text(json.dumps(summary,sort_keys=True))
 
-if __name__ == '__main__':
-    if sys.argv[1]=='--catalog':
-        independent,special=catalog()
-        print(len(independent),sum(len(r['methods']) for r in independent),len(special),sum(len(r['methods']) for r in special.values()))
-    else: run(int(sys.argv[1]))
+if __name__=='__main__':
+    run(int(sys.argv[1]))
