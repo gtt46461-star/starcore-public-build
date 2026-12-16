@@ -163,7 +163,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311310 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311311 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EMULATOR_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
@@ -201,9 +201,10 @@ def run(idx):
             (out/(name+'.system')).write_bytes(adb('logcat','-t','1000','-v','threadtime'))
         result = dict(name=name, rawSha256=sha256(raw).hexdigest(), reason=reason, elapsedMs=elapsed,
                       adbExit=code, started=started, ended=ended, statusCodes=codes, ok=ok)
-        if ok and name in {'FormulaPlotR24AndroidTest','FormulaEmptyR24AndroidTest','FrozenPlotR24AndroidTest'}:
+        if ok and name in {'FormulaPlotR24AndroidTest','FormulaEmptyR24AndroidTest','FrozenPlotR24AndroidTest','FrozenRecipePlotR24AndroidTest'}:
             pictures={
                 'FrozenPlotR24AndroidTest': ('model-observation','model-settlement'),
+                'FrozenRecipePlotR24AndroidTest': ('model-graph',),
                 'FormulaEmptyR24AndroidTest': ('empty-formal',),
                 'FormulaPlotR24AndroidTest': ('detail','history','missing-real')
             }
