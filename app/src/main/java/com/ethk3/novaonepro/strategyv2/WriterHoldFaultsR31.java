@@ -251,8 +251,35 @@ public final class WriterHoldFaultsR31 {
                                           ReopenR24<T> reader,java.util.function.Function<T,String> session){
         if(!batch.isEmpty()||maximum<1||maximum>DRAIN_ROWS)throw new IllegalArgumentException("WRITER_SPOOL_WINDOW");
         java.util.Arrays.sort(files,java.util.Comparator.comparing(File::getName));
+        return collectPageR24(java.util.Arrays.asList(files).iterator(),batch,maximum,reader,session);
+    }
+
+    // An inventory is deliberately scoped to this one admission. Keep only the file names
+    // until a record is actually examined. A new process may append at any time, so the
+    // length after retirement still comes from a fresh scan under the original file lock.
+    static String[] eventNamesR24(File directory) throws IOException {
+        String[] names=directory.list((dir,name)->name.endsWith(".evt"));
+        if(names==null)throw new IOException("WRITER_SPOOL_DIRECTORY_READ");
+        if(names.length>DurableSpool.MAX_FILES)throw new IOException("WRITER_SPOOL_UNEXPECTED_COUNT");
+        return names;
+    }
+    static <T> String selectNamesR24(File directory,String[] names,List<T> batch,int maximum,
+                                     ReopenR24<T> reader,java.util.function.Function<T,String> session){
+        if(!batch.isEmpty()||maximum<1||maximum>DRAIN_ROWS)throw new IllegalArgumentException("WRITER_SPOOL_WINDOW");
+        // Heapify once, then construct File objects only for the shortest ordered prefix
+        // required by this session. In particular, never call File.getName() in a comparator
+        // for every pair in a directory of 2,048 records.
+        java.util.PriorityQueue<String> pending=new java.util.PriorityQueue<>(java.util.Arrays.asList(names));
+        return collectPageR24(new java.util.Iterator<File>(){
+            public boolean hasNext(){return !pending.isEmpty();}
+            public File next(){return new File(directory,pending.remove());}
+        },batch,maximum,reader,session);
+    }
+    private static <T> String collectPageR24(java.util.Iterator<File> files,List<T> batch,int maximum,
+                                              ReopenR24<T> reader,java.util.function.Function<T,String> session){
         String damaged="";
-        for(File file:files){
+        while(files.hasNext()){
+            File file=files.next();
             T event;
             try{event=reader.read(file);}
             catch(IOException bad){
@@ -297,12 +324,6 @@ public final class WriterHoldFaultsR31 {
         static File root(android.content.Context app) {
             return new File(app.getNoBackupFilesDir(), "r344-writer-fault-spool");
         }
-        static File[] entries(File directory) throws IOException {
-            File[] files = directory.listFiles((dir, name) -> name.endsWith(".evt"));
-            if (files == null) throw new IOException("WRITER_SPOOL_DIRECTORY_READ");
-            if (files.length > MAX_FILES) throw new IOException("WRITER_SPOOL_UNEXPECTED_COUNT");
-            return files;
-        }
         static String name(Event event) {
             return eventFileNameR24(event.wall,event.id);
         }
@@ -324,7 +345,7 @@ public final class WriterHoldFaultsR31 {
             try (java.io.RandomAccessFile gate = new java.io.RandomAccessFile(new File(dir, "writer.lock"), "rw");
                  java.nio.channels.FileLock ignored = gate.getChannel().lock()) {
                 File file = new File(dir, name(event));
-                int count = entries(dir).length;
+                int count = eventNamesR24(dir).length;
                 if (!file.exists()) {
                     if (count >= MAX_FILES || new android.os.StatFs(dir.getPath()).getAvailableBytes() < 4L * 1024 * 1024)
                         throw new IOException("WRITER_SPOOL_BUDGET");
@@ -350,9 +371,9 @@ public final class WriterHoldFaultsR31 {
         static synchronized void page(android.content.Context app, List<Event> batch, int maximum) throws IOException {
             File dir = root(app);
             if (!dir.exists()) { pending = 0; return; }
-            File[] files = entries(dir);
-            pending = files.length;
-            spoolReadFailure = selectSessionPageR24(files,batch,maximum,DurableSpool::reopen,e->e.processSession);
+            String[] files=eventNamesR24(dir);
+            pending=files.length;
+            spoolReadFailure=selectNamesR24(dir,files,batch,maximum,DurableSpool::reopen,e->e.processSession);
         }
 
         static synchronized Set<String> verified(android.content.Context app, List<Event> batch) throws IOException {
@@ -377,7 +398,7 @@ public final class WriterHoldFaultsR31 {
                     if (!reopen(file).payload.equals(event.payload) || !file.delete())
                         throw new IOException("WRITER_SPOOL_RETIRE");
                 }
-                pending = entries(dir).length;
+                pending = eventNamesR24(dir).length;
             }
         }
 
@@ -446,7 +467,7 @@ public final class WriterHoldFaultsR31 {
         DurableSpool.recordLoss(app, 0);
         try {
             File directory = DurableSpool.root(app);
-            DurableSpool.pending = directory.exists() ? DurableSpool.entries(directory).length : 0;
+            DurableSpool.pending = directory.exists() ? eventNamesR24(directory).length : 0;
         }
         catch (IOException failure) { DurableSpool.lossState = "INCOMPLETE_SPOOL_DIRECTORY"; }
     }

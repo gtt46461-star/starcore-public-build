@@ -2337,11 +2337,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "5eabe589750db082321e152f643543887feec23cc7f84bc43a964ddff6b8d91a",
+      "after_sha256": "cccb69d0f703d7fa90518da12bd24e560d4eb4c9afb524827209ec2f06b3c85b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTablesActivityR31.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -3000,6 +3000,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageRestoreProofR31.java",
       "rationale": "原fresh-session collector继续核nonce/request/result/PID与实际Binder死亡，新增session中的预算和恢复点lease所有权、custody证明收集与私有workspace保留/清理记录。失败清理使用finally与suppressed保全主错误，外部恢复已验证原件可保留供后续受控使用；成功恢复本身仍不成为删除授权，已有NUMERIC角色不降级。 原R81受控基线/原r967 validator/资格policy不改；本次按原R82规则使旧数值资格失效，不继承旧证书或自然胜率。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "15263f0e876a7dc6536c17d6ba5cb2fd595d323094672e0d6b1de100fba3872c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TablePresentationR24.java",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5748,11 +5757,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30d9439c6abb9b8c0c975303040104a5ad906746492ef3f0116f18ae6f7dbbca",
+      "after_sha256": "c85d340c4b0dc9d200636a2c9940d17ae8a2360a981936768c78640506f0e1c3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -7593,11 +7602,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c4de7b9907531d9f5705c32ed7889ad9da16ad19f7783aab54871023526a3ee9",
+      "after_sha256": "729842843ef8fe9a32544481db3c0e784bba98a70bf3592dc70edf6cb9b7ed6a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverPublicationStoreR31.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -7607,6 +7616,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverResidualR24.java",
       "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b3a812cf7ba0f5ed0d257558b76fbcc8fbbaa99ce77de603919326e745fc91b7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverTrajectoryR24.java",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -9060,11 +9078,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "68cac14d6efea6be9bfdc5cca2032698c0942def2a7b89c9b85bfdaa1345e670",
+      "after_sha256": "9245ac921ba539841c698233fb64e8e7838677bde51453ff78d2387ea553e705",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W09 Coalesce durable live requests before the original single flight and seal the first proof cutoff under the chooser",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -10023,11 +10041,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5d7cdf151432e4cb247b73da96c67f5493c5729a9a8d6947f160a5db5f4264d7",
+      "after_sha256": "c9e022dd5fc8b0d4eccad3c4754a38b6ac2540def8e115d73f4d79653030c282",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WriterHoldFaultsR31.java",
-      "rationale": "REV24 W10 Retain all writer pressure records and release a refused history page only on unambiguous pre-callback rollback and verified drain",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -10265,7 +10283,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "4c62d0cee38310d530c8d361e7284bbda7cc211dab5ca99cbc6dea51983f6e13",
+  "current_controlled_roles_sha256": "3e5b5ebec87da6509001e99e08aaf3e96827416e9d2d636f796c1a609bc5d8e6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15763,11 +15781,23 @@
       "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TablePresentationR24.java",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverTrajectoryR24.java",
+      "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1b1886bb1fa63ec6fcef8955816e7c5e008097a3f058a06a958629b401bf919a",
+  "reviewed_input_provenance_sha256": "7ba1e352eaf2eafd519ae42c38c798ea6d20e6861a4ab31e07fbd1bb70ec90a5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

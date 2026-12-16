@@ -8381,6 +8381,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WordInductionR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TablePresentationR24.java",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverTrajectoryR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

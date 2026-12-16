@@ -36,8 +36,8 @@ public final class ObserverPublicationStoreR31 {
         @Override public String failureCategory(){return "STALE_OWNER";}
     }
     private static final class Ranked {
-        final String id,base,json;final double tau,u;
-        Ranked(EvolutionLoopR27.Member member){base=member.hash();id=RuntimeR27.observerId(base);json=member.spec.fullJson();tau=member.tau;u=member.u;}
+        final String id,base,json,track;final double tau,u;
+        Ranked(EvolutionLoopR27.Member member){base=member.hash();id=RuntimeR27.observerId(base);json=member.spec.fullJson();tau=member.tau;u=member.u;track=member.selectActionsR24;}
     }
     /** Owns immutable strings/doubles only. No mutable model/cache is shared with a subsequent generation. */
     public static final class FrozenInput implements AutoCloseable {
@@ -52,15 +52,45 @@ public final class ObserverPublicationStoreR31 {
                 generation=loop.generation-1;completedGeneration=loop.generation;completedStep=loop.step;
                 dataset=loop.context().data.datasetHash;rng=loop.rng.state;
                 List<Ranked> copy=new ArrayList<>();long retained=16384;
-                for(EvolutionLoopR27.Member member:loop.population){check(cancel);Ranked row=new Ranked(member);retained+=4*(utf8(row.json)+utf8(row.id)+utf8(row.base)+128);if(retained>MAX_FROZEN_BYTES)throw new Dependency("R31_OBSERVER_FROZEN_INPUT_BYTES_DEBT");grow(memory,retained);copy.add(row);}
+                for(EvolutionLoopR27.Member member:loop.population){check(cancel);Ranked row=new Ranked(member);retained+=4*(utf8(row.json)+utf8(row.id)+utf8(row.base)+(row.track==null?0:64)+128);if(retained>MAX_FROZEN_BYTES)throw new Dependency("R31_OBSERVER_FROZEN_INPUT_BYTES_DEBT");grow(memory,retained);copy.add(row);}
                 // The original comparator, including its tie behavior, remains unchanged.
                 copy.sort((a,b)->a.u!=b.u?Double.compare(b.u,a.u):a.base.compareTo(b.base));
-                List<Object> identity=new ArrayList<>();for(Ranked row:copy)identity.add(java.util.Arrays.asList(row.base,Long.toHexString(Double.doubleToRawLongBits(row.tau)),Long.toHexString(Double.doubleToRawLongBits(row.u)),row.json));
+                List<Object> identity=new ArrayList<>();for(Ranked row:copy)identity.add(java.util.Arrays.asList(row.base,Long.toHexString(Double.doubleToRawLongBits(row.tau)),Long.toHexString(Double.doubleToRawLongBits(row.u)),row.json,row.track));
                 rankHash=StatsR27.sha256(JsonR27.write(identity));ranked=Collections.unmodifiableList(copy);
             }catch(RuntimeException|Error failure){memory.close();throw failure;}
         }
+        Allocation allocate(Map<String,String> confirmation,int reservedPairs,int lineage,BooleanSupplier cancel){
+            if(closed)throw new CancellationException("R31_OBSERVER_FROZEN_INPUT_CLOSED");
+            check(cancel);
+            return new Allocation(ranked,confirmation,reservedPairs,lineage,cancel);
+        }
         @Override public void close(){if(!closed){closed=true;memory.close();}}
     }
+
+    // Allocate over the immutable, sorted input. The same ordered ids are used by
+    // SQL, the precommit source check and the publication identity.
+    static final class Allocation {
+        private final List<Ranked> keep;
+        final List<String> ids;
+        final Map<String,Object> grouping;
+        private Allocation(List<Ranked> ranked,Map<String,String> confirmation,
+                int reservedPairs,int lineage,BooleanSupplier cancel){
+            var seats=new ObserverTrajectoryR24.Seats(confirmation,reservedPairs,lineage);
+            List<Ranked> chosen=new ArrayList<>();
+            List<String> keys=new ArrayList<>();
+            for(Ranked row:ranked){
+                if(seats.full())break;
+                check(cancel);
+                if(seats.take(row.id,row.base,row.tau,row.track)){
+                    chosen.add(row);keys.add(row.id);
+                }
+            }
+            keep=Collections.unmodifiableList(chosen);
+            ids=Collections.unmodifiableList(keys);
+            grouping=Collections.unmodifiableMap(seats.report());
+        }
+    }
+
     public static FrozenInput freeze(EvolutionLoopR27 loop,RuntimeCoordinatorR26.Claim claim,BooleanSupplier cancel){
         Objects.requireNonNull(loop);Objects.requireNonNull(claim);Objects.requireNonNull(cancel);check(cancel);
         return new FrozenInput(loop,claim,cancel);
@@ -92,11 +122,10 @@ public final class ObserverPublicationStoreR31 {
                 Map<String,String> confirmation=new LinkedHashMap<>();for(String[] row:queue)confirmation.put(row[0],row[1]);
                 final int reservedPairSlots=ImprovementStoreR31.reservedObserverSlots(read);
                 final int lineageSlots=LineageObserverR24.reserve(read);
-                int remaining=Math.max(0,RuntimeR27.OBSERVE_CAP-confirmation.size()-reservedPairSlots-lineageSlots);
-                java.util.Set<String> protectedBases=new java.util.HashSet<>(confirmation.values());
-                Map<String,Ranked> uniqueKeep=new LinkedHashMap<>();for(Ranked ranked:input.ranked){if(uniqueKeep.size()>=remaining)break;if(Double.isFinite(ranked.tau)&&!confirmation.containsKey(ranked.id)&&!protectedBases.contains(ranked.base))uniqueKeep.put(ranked.id,ranked);}
-                List<Ranked> keep=new ArrayList<>(uniqueKeep.values());
-                List<String> keepIds=new ArrayList<>();for(Ranked ranked:keep)keepIds.add(ranked.id);
+                Allocation allocation=input.allocate(confirmation,reservedPairSlots,lineageSlots,cancel);
+                List<Ranked> keep=allocation.keep;
+                Map<String,Object> grouping=allocation.grouping;
+                List<String> keepIds=allocation.ids;
                 String in=keepIds.isEmpty()?"'__R31_NO_OBSERVER_IDS__'":slots(keepIds.size());
                 final String shadowSql="SELECT policy_hash,status,512+coalesce(length(CAST(spec_json AS BLOB)),0)+coalesce(length(bias),0)+coalesce(length(reason),0)+coalesce(length(base_policy),0)+coalesce(length(semantic_abi),0) FROM r27_live_shadow s WHERE status IN ('OBSERVE','OBSERVE_REPAIR1') OR (status IN ('OBSERVE_RETIRED','OBSERVE_REPAIR1_RETIRED') AND EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash=s.policy_hash AND "+ELIGIBLE+")) OR policy_hash IN ("+in+") OR status='OBSERVE_PAIR_R31' ORDER BY policy_hash LIMIT "+(MAX_ROSTER_ROWS+1);
                 final String[] shadowArgs=keepIds.isEmpty()?null:keepIds.toArray(new String[0]);
@@ -114,8 +143,16 @@ public final class ObserverPublicationStoreR31 {
                     if(prior==null){prepared.add("INSERT OR IGNORE INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at,through_ordinal,base_policy,semantic_abi) VALUES(?,?,?,?,0,?,?,?,?,-1,?,'')",candidate.id,candidate.json,candidate.tau,bias,RuntimeR27.OBSERVE,reason,preparedAt,preparedAt,candidate.base);insert++;canonicalBytes=Math.addExact(canonicalBytes,1024+utf8(candidate.json));}
                     else if(RuntimeR27.OBSERVE_RETIRED.equals(prior)){prepared.add("UPDATE r27_live_shadow SET status=?,temperature=?,reason=?,updated_at=? WHERE policy_hash=? AND status=?",RuntimeR27.OBSERVE,candidate.tau,reason,preparedAt,candidate.id,RuntimeR27.OBSERVE_RETIRED);resume++;}
                 }
-                if(canonicalBytes>MAX_CANONICAL_ROW_BYTES)throw new Dependency("R31_OBSERVER_CANONICAL_ROW_BYTES_DEBT:"+canonicalBytes);
+                // All three secondary keys on insert. Role changes remove and add
+                // a status key. Bound the encoded keys, not the physical WAL size.
+                long indexBytes=insert*1024L;
+                for(String[] row:shadows)
+                    indexBytes=Math.addExact(indexBytes,2L*(128L+utf8(row[0])));
+                if(Math.addExact(canonicalBytes,indexBytes)>MAX_CANONICAL_ROW_BYTES)throw new Dependency("R31_OBSERVER_CANONICAL_ROW_BYTES_DEBT:"+canonicalBytes);
                 List<Object> sourceIdentity=new ArrayList<>();sourceIdentity.add(ABI);sourceIdentity.add(input.rankHash);sourceIdentity.add(sourceRevision);appendRows(sourceIdentity,cursor);appendRows(sourceIdentity,queue);appendRows(sourceIdentity,shadows);
+                sourceIdentity.add(protection.get("indexDefinitionsR24"));
+                sourceIdentity.add(grouping);
+                sourceIdentity.add(keepIds);
                 inputSnapshot=ABI+"|"+StatsR27.sha256(JsonR27.write(sourceIdentity));
                 // A satisfied target still validates under the sole writer before acknowledging it.
                 // Its only possible write is the existing protocol receipt, never an experiment row.
@@ -136,7 +173,8 @@ public final class ObserverPublicationStoreR31 {
                 long bind=guardBytes+8192;for(ResearchWriteQueueR27.Op op:prepared.ops)for(Object a:op.args)bind+=a instanceof String?utf8((String)a):a instanceof byte[]?((byte[])a).length:8;
                 grow(memory,32768L+4*bind+256L*(queue.size()+shadows.size()));
                 Map<String,Object> report=new LinkedHashMap<>();report.put("abi",ABI);report.put("rankedMembers",input.ranked.size());report.put("confirmationRows",queue.size());report.put("frozenRelevantShadowRows",shadows.size());report.put("selectedExploration",keep.size());report.put("insertRows",insert);report.put("resumeRows",resume);report.put("retireRows",retire);report.put("restoreProtectedRows",protect);report.put("canonicalRowsUpperBound",insert+resume+retire+protect);report.put("canonicalEncodedRowBytesUpperBound",canonicalBytes);report.put("rowBytesMeaning","ENCODED_ROWS_PLUS_CONSERVATIVE_FIXED_HEADER_ESTIMATE_NOT_PHYSICAL_WAL_GUARANTEE");report.put("sqlOperations",prepared.ops.size());report.put("guardSqlUpperBound",5);report.put("pairedObserverReservedWithinOriginal24",reservedPairSlots);report.put("protocolSqlReserve",32);report.put("bindBytesIncludingGuardAndProtocolReserve",bind);report.put("canonicalTriggerAmplification",0);report.put("implicitReplaceDeletes",0);report.put("ddl","NO_NEW_SCHEMA");report.put("androidHoldP99","NOT_MEASURED");report.put("protectedAlphaExposureWrites",0);report.put("sourceContract","COMPLETED_EVOLUTION_CURSOR_EXACT_QUEUE_STATUS_AND_LIVE_SOURCE_REVISION_CAS");
-                report.put("retentionSourceProtection",protection);envelope=Collections.unmodifiableMap(report);batch=prepared;
+                report.put("secondaryKeyBytesReservedR24",indexBytes);
+                report.put("explorationTracksR24",grouping);report.put("retentionSourceProtection",protection);envelope=Collections.unmodifiableMap(report);batch=prepared;
             }catch(RuntimeException|Error failure){memory.close();throw failure;}
         }
         @Override public void close(){if(!closed){closed=true;memory.close();}}
@@ -165,8 +203,60 @@ public final class ObserverPublicationStoreR31 {
             for(String column:quotedColumns(sql.substring(start+event.length(),end))){payloadColumns.add(column);if(java.util.Arrays.asList("status","temperature","reason","updated_at").contains(column))throw new Dependency("R31_OBSERVER_RETENTION_UPDATE_COLUMN_INTERSECTION:"+column);}
         }
         try(Cursor c=read.rawQuery("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='r27_live_shadow' LIMIT 3",null)){while(c.moveToNext())if(!known.contains(c.getString(0)))throw new Dependency("R31_OBSERVER_UNREVIEWED_TRIGGER_ENVELOPE:"+c.getString(0));}
-        try(Cursor c=read.rawQuery("SELECT name,sql FROM sqlite_master WHERE type='index' AND tbl_name='r27_live_shadow' LIMIT 2",null)){while(c.moveToNext())if(!"sqlite_autoindex_r27_live_shadow_1".equals(c.getString(0))||!c.isNull(1))throw new Dependency("R31_OBSERVER_UNREVIEWED_INDEX_ENVELOPE:"+c.getString(0));}
-        Map<String,Object> contract=new LinkedHashMap<>();contract.put("expectedSourceGuards",definitions.length);contract.put("allOwnerGuardsInstalled",installed);contract.put("payloadUpdateColumns",payloadColumns);contract.put("observerChangedColumns",java.util.Arrays.asList("status","temperature","reason","updated_at"));contract.put("updateColumnIntersection",0);contract.put("deleteOrReplaceOperations",0);contract.put("exactOwnerDefinitionsVerified",true);return contract;
+        List<String> indexes=verifiedShadowIndexesR24(read);
+        Map<String,Object> contract=new LinkedHashMap<>();contract.put("indexDefinitionsR24",indexes);contract.put("expectedSourceGuards",definitions.length);contract.put("allOwnerGuardsInstalled",installed);contract.put("payloadUpdateColumns",payloadColumns);contract.put("observerChangedColumns",java.util.Arrays.asList("status","temperature","reason","updated_at"));contract.put("updateColumnIntersection",0);contract.put("deleteOrReplaceOperations",0);contract.put("exactOwnerDefinitionsVerified",true);return contract;
+    }
+    // Reviewed against SchemaR27 -> ConfirmationQueueR24 -> LateSegmentR24
+    // and ControlRegistryR24. Only the role index contains a column updated by
+    // this owner. None is unique, conditional, descending or expression-based.
+    // Check independently of the installers. Future migrations must be reviewed.
+    static List<String> verifiedShadowIndexesR24(SQLiteDatabase read){
+        final String primary="sqlite_autoindex_r27_live_shadow_1";
+        Map<String,String> allowed=new LinkedHashMap<>();
+        allowed.put(primary,"policy_hash");
+        allowed.put("r29_base_history_r24","base_policy,global_index");
+        allowed.put("r29_shadow_index_r24","global_index");
+        allowed.put("r29_role_r24","status,policy_hash");
+        Map<String,String> verified=new java.util.TreeMap<>();
+        try(Cursor c=read.rawQuery("SELECT name,sql FROM main.sqlite_master WHERE type='index' "+
+                "AND tbl_name='r27_live_shadow' LIMIT 5",null)){
+            while(c.moveToNext()){
+                String name=c.getString(0),columns=allowed.get(name);
+                if(columns==null||verified.containsKey(name))throw indexMismatch(name);
+                String sql="CREATE INDEX "+name+" ON r27_live_shadow("+columns+")";
+                if(primary.equals(name)?!c.isNull(1):!sql.equals(c.getString(1)))throw indexMismatch(name);
+                verified.put(name,primary.equals(name)?"PRIMARY KEY(policy_hash)":sql);
+            }
+        }
+        for(String name:allowed.keySet())if(!verified.containsKey(name))throw indexMismatch(name);
+        // PRAGMA index_info is also available on API 21. Verify actual key order
+        // in addition to exact DDL and check the implicit PK's unique bit.
+        java.util.Set<String> remaining=new java.util.HashSet<>(allowed.keySet());
+        try(Cursor c=read.rawQuery("PRAGMA main.index_list('r27_live_shadow')",null)){
+            while(c.moveToNext()){
+                String name=c.getString(1);
+                boolean pk=primary.equals(name);
+                if(!remaining.remove(name)||c.getInt(2)!=(pk?1:0)
+                        ||(c.getColumnCount()>3&&!(pk?"pk":"c").equals(c.getString(3)))
+                        ||(c.getColumnCount()>4&&c.getInt(4)!=0))throw indexMismatch(name);
+            }
+        }
+        if(!remaining.isEmpty())throw indexMismatch(remaining.iterator().next());
+        for(Map.Entry<String,String> entry:allowed.entrySet()){
+            String name=entry.getKey();
+            String[] keys=entry.getValue().split(",");
+            try(Cursor c=read.rawQuery("PRAGMA main.index_info('"+name+"')",null)){
+                for(int i=0;i<keys.length;i++){
+                    if(!c.moveToNext()||c.getInt(0)!=i||c.getInt(1)<0||!keys[i].equals(c.getString(2)))
+                        throw indexMismatch(name);
+                }
+                if(c.moveToNext())throw indexMismatch(name);
+            }
+        }
+        return Collections.unmodifiableList(new ArrayList<>(verified.values()));
+    }
+    private static Dependency indexMismatch(String name){
+        return new Dependency("R31_OBSERVER_UNREVIEWED_INDEX_ENVELOPE:"+name);
     }
     private static List<String> quotedColumns(String text){List<String> columns=new ArrayList<>();int i=0;while(i<text.length()){if(text.charAt(i++)!='\"')throw new Dependency("R31_OBSERVER_RETENTION_COLUMN_CONTRACT");StringBuilder name=new StringBuilder();boolean closed=false;while(i<text.length()){char c=text.charAt(i++);if(c=='\"'){if(i<text.length()&&text.charAt(i)=='\"'){name.append(c);i++;}else{closed=true;break;}}else name.append(c);}if(!closed)throw new Dependency("R31_OBSERVER_RETENTION_COLUMN_CONTRACT");columns.add(name.toString());if(i<text.length()&&text.charAt(i++)!=',')throw new Dependency("R31_OBSERVER_RETENTION_COLUMN_CONTRACT");}return columns;}
     private static long schemaVersion(SQLiteDatabase db){try(Cursor c=db.rawQuery("PRAGMA schema_version",null)){if(!c.moveToFirst())throw new Dependency("R31_OBSERVER_SCHEMA_VERSION_UNKNOWN");return c.getLong(0);}}

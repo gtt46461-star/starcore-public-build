@@ -29,6 +29,22 @@ public final class TableScreenR24AndroidTest {
             Button b=button(root(a),label);assertNotNull(b);assertTrue(b.isEnabled());assertTrue(b.performClick());
         });
     }
+    private static String rawPage(ActivityScenario<ResearchTablesActivityR31> screen){
+        StringBuilder page=new StringBuilder();
+        screen.onActivity(a->{
+            View r=root(a);
+            ListView list=r.findViewWithTag("r24_table_list");
+            if(list.getVisibility()==View.VISIBLE){
+                for(int n=0;n<list.getCount();n++)page.append(list.getItemAtPosition(n));
+            }else page.append(((TextView)r.findViewWithTag("r24_table_rows")).getText());
+        });
+        String text=page.toString();
+        java.util.Map<?,?> value=(java.util.Map<?,?>)JsonR27.parse(text);
+        java.util.Map<Object,Object> original=new java.util.TreeMap<>(value);
+        Object receipt=original.remove("receiptSha256");
+        assertEquals(receipt,StatsR27.sha256(JsonR27.write(original)));
+        return text;
+    }
     private static void expect(ActivityScenario<ResearchTablesActivityR31> screen,String scope,String content,boolean prev,boolean next){
         long deadline=SystemClock.elapsedRealtime()+30000;
         StringBuilder detail=new StringBuilder();AtomicBoolean ok=new AtomicBoolean();
@@ -60,6 +76,12 @@ public final class TableScreenR24AndroidTest {
             finally{db.endTransaction();}
             try(ActivityScenario<ResearchTablesActivityR31> screen=ActivityScenario.launch(ResearchTablesActivityR31.class)){
                 expect(screen,"已应用角色 全部","匹配 40",false,true);
+                tap(screen,"校验原文");
+                String first=rawPage(screen);
+                tap(screen,"分行查看");
+                expect(screen,"已应用角色 全部","匹配 40",false,true);
+                tap(screen,"校验原文");assertEquals(first,rawPage(screen));
+                tap(screen,"分行查看");
                 screen.onActivity(a->((EditText)root(a).findViewWithTag("r24_role_edit")).setText("SELECT"));
                 tap(screen,"下一页");expect(screen,"已应用角色 全部","匹配 40",true,false);
                 screen.recreate();expect(screen,"已应用角色 全部","匹配 40",true,false);
@@ -68,6 +90,9 @@ public final class TableScreenR24AndroidTest {
                 tap(screen,"读取");expect(screen,"已应用角色 全部","匹配 40",false,true);
                 db.execSQL("UPDATE r30r1_analysis_run SET recorded_at=100 WHERE run_id='run-100'");
                 tap(screen,"下一页");expect(screen,"未核实","来源或顺序已变化",false,false);
+                tap(screen,"校验原文");
+                expect(screen,"未核实","来源或顺序已变化",false,false);
+                tap(screen,"分行查看");
                 screen.onActivity(a->{
                     for(int i=0;i<3;i++)assertTrue(button(root(a),"读取").performClick());
                     ((Spinner)root(a).findViewWithTag("r24_view")).setSelection(8);

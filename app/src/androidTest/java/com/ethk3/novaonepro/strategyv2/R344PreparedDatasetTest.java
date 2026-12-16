@@ -403,7 +403,13 @@ public final class R344PreparedDatasetTest {
     }
 
     public static void groupedConsumption() throws Exception {
-        Field173NativeEvidence.run((app,checks)->{
+        Field173NativeEvidence.run(groupedCaseR24());
+    }
+    public static Field173NativeEvidence.CheckedCase groupedCaseR24(){
+        return groupedCaseR24(false);
+    }
+    public static Field173NativeEvidence.CheckedCase groupedCaseR24(boolean priorFirst){
+        return (app,checks)->{
             DbStore store=new DbStore(app);
             try {
                 schema(store);
@@ -413,11 +419,20 @@ public final class R344PreparedDatasetTest {
                 });
                 ResearchPoolR27 pool=new ResearchPoolR27(store,OWNER,1);
                 try {
-                    Map<String,Object> facts=groupedConsumerFixture(store,pool.new Worker(store.readable(),"engineering-consumer"));
+                    Map<String,Object> facts=groupedConsumerFixture(store,pool.new Worker(store.readable(),"engineering-consumer"),priorFirst);
+                    if(priorFirst){
+                        checks.equal(0L,facts.get("consumedAfterStale"),"No stale first-birth observation");
+                        checks.equal("DUPLICATE_BEHAVIOR",facts.get("stateAfterRefresh"),"Earlier rejection is not an absent policy");
+                        checks.equal(0L,facts.get("refreshReceipts"),"No first-birth receipt after live refresh");
+                        checks.record("earlyRejection",facts);
+                        checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                                "A rejected policy arrives after freeze and before publication");
+                        return;
+                    }
                     recordGroupedConsumer(checks,facts,com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()));
                 } finally {RuntimeCoordinatorR26.unbindBackgroundClaimR31();pool.close();}
             } finally {store.close();}
-        });
+        };
     }
 
     static void recordGroupedConsumer(Field173NativeEvidence.Checks checks,Map<String,Object> facts,String databaseIdentity) throws Exception {
@@ -427,23 +442,25 @@ public final class R344PreparedDatasetTest {
         checks.equal(1L,report.get("consumed"),"Exactly one produced run was consumed");
         checks.equal(0L,facts.get("consumedAfterStale"),"A changed input refused the prepared birth");
         checks.equal(0L,facts.get("rowsAfterAbort"),"The final callback rolled back the entire publication");
+        checks.require(!facts.get("firstBirthChild").equals(facts.get("retryChild")),"An archived rejection cannot prove absence");
         checks.equal(1L,facts.get("receiptsAfterReplay"),"The duplicate commit reused its sole receipt");
         for(Map.Entry<String,Object> entry:facts.entrySet()) checks.record(entry.getKey(),entry.getValue());
         checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",databaseIdentity,
                 "R03 production measurement, family proposal and BORN transaction on disposable generated draws");
     }
 
-    private static void stagePublication(ResearchPoolR27.Worker w,EvolutionPublicationStoreR31.Prepared publication) throws Exception {
-        int slice=0;
-        for(ResearchWriteQueueR27.Batch page:publication.stagingBatches()) {
+    private static RuntimeR27.StagedEvolutionR24 stagePublication(
+            ResearchPoolR27.Worker worker,EvolutionPublicationStoreR31.Prepared publication)throws Exception{
+        for(ResearchWriteQueueR27.Batch page:publication.stagingBatches()){
             if(page.ops.isEmpty()||page.ops.size()>8)throw new AssertionError("R24_STAGE_OPS:"+page.ops.size());
-            RuntimeR27.submit(w,"EVOLUTION_STAGING_3_"+slice,page,false,publication.id+"|slice="+slice);
-            slice++;
         }
-        publication.verifyPrepared(w.ro);
+        return RuntimeR27.stageEvolutionR24(worker,publication,3);
     }
 
     static Map<String,Object> groupedConsumerFixture(DbStore store,ResearchPoolR27.Worker worker) throws Exception {
+        return groupedConsumerFixture(store,worker,false);
+    }
+    private static Map<String,Object> groupedConsumerFixture(DbStore store,ResearchPoolR27.Worker worker,boolean priorFirst) throws Exception {
         SQLiteDatabase db=worker.ro;
         Map<String,Object> facts=new LinkedHashMap<>();
         String source=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
@@ -482,12 +499,30 @@ public final class R344PreparedDatasetTest {
             }
             assertNotNull("The family must reference a produced R03 input",selected);
             String child=selected.policyHash(),run=ResearchContextR30R1.references(selected).get(0);
+            // One publication, two independent duties. A child with an old
+            // REJECTED row can never attest ABSENT -> BORN for a research run.
+            // Exercise the ordinary new-input retry on a distinct graph.
+            IdeaFamilyR27.Context other=new IdeaFamilyR27.Context();
+            other.evaluation=ctx;other.maxDepth=BirthGateR27.MAX_DEPTH;
+            BirthGateR27 gate=new BirthGateR27(cache,ctx.split.trainTo);
+            assertTrue(gate.checkCandidate(selected).ok);
+            PolicySpecR27 retry=null;
+            for(long seed=1;seed<=100&&retry==null;seed++){
+                var candidate=new IdeaI03TransitionChainR27().generate(new StatsR27.SplitMix(seed),other);
+                if(candidate!=null&&ResearchContextR30R1.references(candidate).isEmpty()
+                        &&gate.checkCandidate(candidate).ok)retry=candidate;
+            }
+            assertNotNull(retry);
+            String retryKey=retry.policyHash();
+            assertFalse(retryKey.equals(child));
+            facts.put("firstBirthChild",child);facts.put("retryChild",retryKey);
             String birthIssue=data.issues[data.size()-1];
             StoreR27.EvolutionSink stage=new StoreR27.EvolutionSink(RuntimeR27.LOOP,birthIssue);
             EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
             cfg.nullControl=false;
             try(EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,stage,()->1)) {
                 loop.addPendingForTest(selected);
+                loop.addPendingForTest(retry);
                 loop.researchContext=research;
                 loop.stageResearchHypotheses(stage.batch,3);
                 RuntimeCoordinatorR26.Claim claim=startClaim(store,"r27-evolution");
@@ -496,35 +531,65 @@ public final class R344PreparedDatasetTest {
                 StoreR27.EvolutionSink birth=new StoreR27.EvolutionSink(RuntimeR27.LOOP,birthIssue);
                 loop.setSink(birth);
                 loop.step=3;
+                String beforeGate=loop.snapshot();
                 loop.revalidateResearchAdmissions(db);
                 loop.step();
                 assertEquals("BORN",loop.pendingState(child));
+                assertEquals("BORN",loop.pendingState(retryKey));
                 loop.commitResearchAdmissions(birth.batch,4);
                 birth.batch.add("INSERT OR REPLACE INTO r27_evolution_cursor(loop,generation,step,dataset_hash,rng_state,snapshot,updated_at) VALUES(?,?,?,?,?,?,?)",
                         RuntimeR27.LOOP,loop.generation,loop.step,data.datasetHash,loop.rng.state,loop.snapshot(),System.currentTimeMillis());
                 EvolutionPublicationStoreR31.CursorState expected=EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
                 String reason="BIRTH_REJECTED(OUTPUT):AVAILABLE_ROWS=17",previous=StatsR27.sha256("R344_DISPOSABLE_OLDER_INPUT");
                 try(EvolutionPublicationStoreR31.Prepared absent=RuntimeR27.prepareEvolutionPublicationR344(db,birth,claim,source,expected)) {
-                    stagePublication(worker,absent);
+                    var staleTurn=stagePublication(worker,absent);
                     // This earlier-format policy lacks its rejection archive. It arrives after the new-input snapshot.
                     StoreR27.EvolutionSink legacy=new StoreR27.EvolutionSink(RuntimeR27.LOOP,birthIssue);
-                    legacy.policy(selected,"REJECTED",reason,0,previous);
+                    legacy.policy(priorFirst?selected:retry,"REJECTED",reason,0,previous);
                     ResearchWriteQueueR27.Batch legacyRow=new ResearchWriteQueueR27.Batch();
                     for(ResearchWriteQueueR27.Op op:legacy.batch.ops)
                         if(op.sql.startsWith("INSERT OR IGNORE INTO r27_policy(")) legacyRow.ops.add(op);
                     assertEquals(1,legacyRow.ops.size());
                     RuntimeR27.submit(worker,"ENGINEERING_LEGACY_REJECTION_ROW",legacyRow,false,previous);
-                    try {RuntimeR27.submit(worker,"EVOLUTION_STEP_ARCHIVE_CHANGED",absent.publicationBatch(),false,absent.id);fail("Stale birth accepted");}
-                    catch(RuntimeException stale) {assertTrue(stale.toString(),ResearchStoreR30R1.stale(stale));}
+                    try {staleTurn.publish();fail("Stale birth accepted");}
+                    catch(RuntimeException stale) {if(!ResearchStoreR30R1.stale(stale))throw stale;}
                     long afterStale=count(db,"SELECT count(*) FROM r30r1_consume WHERE child_policy_hash=?",child);
                     assertEquals(0,afterStale);facts.put("consumedAfterStale",afterStale);
                 }
-                String archive="R27:REJECTED:"+child+":"+previous;
+                if(priorFirst){
+                    // Replay the same checkpoint. The source admission changed, the
+                    // candidate identity did not. Preserve the old rejection.
+                    StoreR27.EvolutionSink cold=new StoreR27.EvolutionSink(RuntimeR27.LOOP,birthIssue);
+                    try(var refreshed=EvolutionLoopR27.restore(beforeGate,cfg,cache,cold,()->1)){
+                        refreshed.revalidateResearchAdmissions(db);
+                        refreshed.step();
+                        assertEquals("DUPLICATE_BEHAVIOR",refreshed.pendingState(child));
+                        assertEquals("BORN",refreshed.pendingState(retryKey));
+                        refreshed.commitResearchAdmissions(cold.batch,4);
+                        cold.batch.add("INSERT OR REPLACE INTO r27_evolution_cursor(loop,generation,step,dataset_hash,rng_state,snapshot,updated_at) VALUES(?,?,?,?,?,?,?)",
+                                RuntimeR27.LOOP,refreshed.generation,refreshed.step,data.datasetHash,refreshed.rng.state,refreshed.snapshot(),System.currentTimeMillis());
+                        try(var fresh=RuntimeR27.prepareEvolutionPublicationR344(db,cold,claim,source,expected)){
+                            stagePublication(worker,fresh).publish();
+                        }
+                        assertEquals(1,count(db,"SELECT count(*) FROM r27_policy WHERE policy_hash=? AND dataset_hash=? AND state='REJECTED' AND state_reason=?",child,previous,reason));
+                        assertEquals(1,count(db,"SELECT count(*) FROM r27_policy WHERE policy_hash=? AND dataset_hash=? AND state='BORN'",retryKey,data.datasetHash));
+                        assertEquals(0,count(db,"SELECT count(*) FROM r344_research_object WHERE kind='CONSUME'"));
+                        facts.put("stateAfterRefresh",refreshed.pendingState(child));
+                        facts.put("refreshReceipts",count(db,"SELECT count(*) FROM r30r1_consume WHERE child_policy_hash=?",child));
+                        return facts;
+                    }
+                }
+                String archive="R27:REJECTED:"+retryKey+":"+previous;
+                // Put the injected rollback on the original logical envelope,
+                // before its operations and guards are frozen by the real owner.
+                java.util.concurrent.atomic.AtomicBoolean abortOnce=new java.util.concurrent.atomic.AtomicBoolean(true);
+                birth.batch.guardAfter(tx->{
+                    if(abortOnce.getAndSet(false))throw new IllegalStateException("R344_ENGINEERING_AFTER_REAL_CONSUMER");
+                    return 0;
+                });
                 try(EvolutionPublicationStoreR31.Prepared publication=RuntimeR27.prepareEvolutionPublicationR344(db,birth,claim,source,expected)) {
-                    stagePublication(worker,publication);
-                    ResearchWriteQueueR27.Batch abort=publication.publicationBatch();
-                    abort.guardAfter(tx->{throw new IllegalStateException("R344_ENGINEERING_AFTER_REAL_CONSUMER");});
-                    try {RuntimeR27.submit(worker,"EVOLUTION_STEP_ABORT_AFTER_CONSUME",abort,false,publication.id);fail("Injected abort committed");}
+                    var admitted=stagePublication(worker,publication);
+                    try {admitted.publish();fail("Injected abort committed");}
                     catch(RuntimeException failure) {
                         Throwable cause=failure;
                         while(cause.getCause()!=null && !("R344_ENGINEERING_AFTER_REAL_CONSUMER".equals(cause.getMessage()))) cause=cause.getCause();
@@ -532,13 +597,17 @@ public final class R344PreparedDatasetTest {
                     }
                     long rolledBack=count(db,"SELECT (SELECT count(*) FROM r344_research_object WHERE kind='CONSUME')"
                             +"+(SELECT count(*) FROM r30r1_consume WHERE child_policy_hash=?)+(SELECT count(*) FROM r26_evolution WHERE attempt_id=?)"
-                            +"+(SELECT count(*) FROM r27_policy WHERE policy_hash=? AND state='BORN')",child,archive,child);
+                            +"+(SELECT count(*) FROM r27_policy WHERE policy_hash IN (?,?) AND state='BORN')",child,archive,child,retryKey);
                     assertEquals(0,rolledBack);facts.put("rowsAfterAbort",rolledBack);
-                    ResearchWriteQueueR27.Batch finalBatch=publication.publicationBatch();
+                    assertEquals(1,count(db,"SELECT count(*) FROM r27_policy WHERE policy_hash=? AND state='REJECTED' AND dataset_hash=?",retryKey,previous));
+                    assertEquals(0,count(db,"SELECT count(*) FROM r27_policy WHERE policy_hash=?",child));
+                    ResearchWriteQueueR27.Batch finalBatch=admitted.publish();
                     String operation="EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[3];
-                    RuntimeR27.submit(worker,operation,finalBatch,false,publication.id);
-                    long archiveRows=count(db,"SELECT count(*) FROM r26_evolution WHERE attempt_id=? AND policy_hash=? AND operation=? AND category='ORIGINAL_INPUT_REJECTION'",archive,child,reason);
+
+                    long archiveRows=count(db,"SELECT count(*) FROM r26_evolution WHERE attempt_id=? AND policy_hash=? AND operation=? AND category='ORIGINAL_INPUT_REJECTION'",archive,retryKey,reason);
                     assertEquals(1,archiveRows);facts.put("archivedPriorRejection",archiveRows);
+                    assertEquals(2,count(db,"SELECT count(*) FROM r27_policy WHERE policy_hash IN (?,?) AND state='BORN' AND dataset_hash=?",child,retryKey,data.datasetHash));
+                    assertEquals(0,count(db,"SELECT count(*) FROM r30r1_consume WHERE child_policy_hash=?",retryKey));
                     try(Cursor c=db.rawQuery("SELECT t.commit_key,t.task_id,t.owner_epoch,t.fence,t.input_snapshot,t.chunk_seq,t.operator_version,"
                             +"t.payload_hash,a.object_id,a.content_hash FROM r344_research_object a JOIN r31_commit_receipt t ON t.commit_key=a.commit_key"
                             +" AND t.payload_hash=a.payload_hash AND t.task_id=a.task AND t.owner_epoch=a.owner AND t.fence=a.fence AND t.input_snapshot=a.input_hash"

@@ -462,7 +462,14 @@ public final class R343TypedRuleDonorAndroidTest {
     @Test public void qualificationReceiptsDriveActualStudyTaskR24()throws Exception{
         com.ethk3.novaonepro.Field173NativeEvidence.run(qualificationStudyR24());
     }
+    /** The same first window without an allocated family must remain uncharged. */
+    @Test public void unregisteredFirstWindowCannotCreateAnI14StudyR24()throws Exception{
+        com.ethk3.novaonepro.Field173NativeEvidence.run(qualificationStudyR24(false));
+    }
     public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase qualificationStudyR24(){
+        return qualificationStudyR24(true);
+    }
+    public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase qualificationStudyR24(boolean allocate){
         return (app,checks)->{
             DbStore store=new DbStore(app);
             try{
@@ -472,11 +479,30 @@ public final class R343TypedRuleDonorAndroidTest {
                     com.ethk3.novaonepro.R31FixtureSchemaOwners.installSu1WithinWriterR31(db);
                     StrategySchemaSU2.ensure(db);
                     QualificationCaseR24AndroidTest.Fixture source=
-                            new QualificationCaseR24AndroidTest.Fixture(db,QualificationCaseR24.LOW);
+                            new QualificationCaseR24AndroidTest.Fixture(db,QualificationCaseR24.LOW,
+                                    FamilyRegistryR26.genome("F01"),allocate);
                     return source.policy;
                 });
                 long end=QualificationCaseR24AndroidTest.BIRTH+QualificationWindowR26.LENGTH;
                 assertEquals(1L,CertificateSU2.maintainOne(store,end));
+                String root=HashingSU1.fields("SU2_LIFETIME_FAMILY",policy);
+                checks.equal(allocate?1L:0L,count(store,"SELECT count(*) FROM su1_family_budget b"
+                        +" JOIN r26_cohort c ON c.family_alpha=b.family_alpha WHERE b.family_root_hash=? AND c.genome_key=?",
+                        root,policy),"The cohort uses exactly its own pre-registered family budget");
+                if(!allocate){
+                    checks.equal(1L,count(store,"SELECT count(*) FROM r26_cohort WHERE genome_key=? AND checked_sequence=?"
+                            +" AND state='R24_FIRST_WINDOW_OR_FAMILY_MISMATCH'",policy,Long.toString(end)),
+                            "An arbitrary number is not a family allocation");
+                    checks.equal(0L,count(store,"SELECT count(*) FROM r24_qualification_work"),"No study from an unpaid window");
+                    checks.equal(0L,count(store,"SELECT count(*) FROM r24_cohort_final WHERE policy=?",policy),"No completed look");
+                    checks.equal(0L,count(store,"SELECT count(*) FROM su2_certificate"),"No permission");
+                    checks.record("unregistered",Map.of("checked",end,"status","R24_FIRST_WINDOW_OR_FAMILY_MISMATCH"));
+                    checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
+                            com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
+                            "A controlled family without an allocation cannot fund a research task");
+                    return;
+                }
+
                 assertEquals(1L,count(store,"SELECT count(*) FROM r24_qualification_work WHERE status='WAIT_I14'"));
                 mutate(store,"UPDATE r26_live_model SET status='RETIRED_PREREGISTERED_CHALLENGER' WHERE policy_hash=?",policy);
                 mutate(store,"UPDATE su2_model_genome SET state='RETIRED' WHERE genome_key=?",policy);
@@ -782,7 +808,20 @@ public final class R343TypedRuleDonorAndroidTest {
                             " AND cpu_nanos>0"),"Two measured CPU costs");
                     step(store,runtime,runtime.new LiveTask());
                     assertEquals(2L,count(store,originals));
+                    // Real elapsed time, even in the accelerated fixture. A returned freeze needs
+                    // the full original margin before the *actual* draw as well as the scheduled draw.
+                    String bound=" FROM r29_freeze_return_r24 WHERE policy_hash IN "+roster+" AND target_ordinal="+from;
+                    checks.equal(2L,count(store,"SELECT count(*)"+bound+" AND on_time=1"),
+                            "Both original writer returns were observed before the scheduled margin");
+                    long returned=count(store,"SELECT max(returned_at)"+bound);
+                    long earliest=returned+LiveShadowsR27.FREEZE_MARGIN_MS+2;
+                    long remaining=earliest-System.currentTimeMillis();
+                    if(remaining>0){
+                        assertTrue(remaining<=LiveShadowsR27.FREEZE_MARGIN_MS+2);
+                        Thread.sleep(remaining);
+                    }
                     history.get(n+3).openTime=System.currentTimeMillis()-1;
+                    assertTrue(history.get(n+3).openTime>returned+LiveShadowsR27.FREEZE_MARGIN_MS);
                     history.get(n+3).fetchTime=System.currentTimeMillis();
                     assertEquals(1,R344B05CheckpointNativeTest.saveHistory(store,history.subList(n+3,n+4)));
                     step(store,runtime,runtime.new LiveTask());
@@ -807,7 +846,7 @@ public final class R343TypedRuleDonorAndroidTest {
         };
     }
 
-    private static String publishPinnedCursor(DbStore store)throws Exception {
+    static String publishPinnedCursor(DbStore store)throws Exception {
         return publishPinnedCursor(store,false);
     }
     private static String publishPinnedCursor(DbStore store,boolean staged)throws Exception {

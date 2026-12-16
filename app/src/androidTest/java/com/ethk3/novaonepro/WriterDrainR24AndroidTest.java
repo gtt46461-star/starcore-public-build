@@ -30,7 +30,16 @@ public final class WriterDrainR24AndroidTest {
             assertTrue(inputs.add(name.substring(20,84)));
         }
         long started=SystemClock.elapsedRealtime(),deadline=started+7200000L;
+        // The schema coordinator may acknowledge originals between migration steps.
+        // Take the original inventory before allowing the first control slice.
+        DatabaseCoordinator coordinator=DatabaseCoordinator.get(app);
+        Map<String,Object> initial=WriterHoldFaultsR31.snapshot();
+        long initialPending=count(initial,"totalPendingOriginals");
+        long initialAcks=count(initial,"persistedFaultReceipts");
+        Log.i("R24_DRAIN","before="+initialPending+" originalInput="+inputs.size());
+        assertTrue(initialPending>=inputs.size());
         DbStore store=new DbStore(app);
+        assertSame(coordinator,store.coordinatorForResearchR952());
         try{
             while(!ResearchSchemaCoordinatorR926.ensureToReady(store.coordinatorForResearchR952(),8)){
                 assertTrue(ResearchSchemaCoordinatorR926.summary(),SystemClock.elapsedRealtime()<deadline);
@@ -38,8 +47,21 @@ public final class WriterDrainR24AndroidTest {
             }
             Map<String,Object> status=WriterHoldFaultsR31.snapshot();
             long previous=count(status,"totalPendingOriginals"),lastProgress=SystemClock.elapsedRealtime();
-            Log.i("R24_DRAIN","before="+previous+" originalInput="+inputs.size());
-            assertTrue(previous>=inputs.size());
+            // New observations cannot replace a lost input. An original already
+            // retired from the directory must have a readable row and a receipt.
+            Set<String> outstanding=new HashSet<>(inputs);
+            for(String name:Objects.requireNonNull(original.list((d,n)->n.endsWith(".evt")))){
+                assertTrue(name.matches("[0-9]{19}-[a-f0-9]{64}\\.evt"));
+                outstanding.remove(name.substring(20,84));
+            }
+            int retired=outstanding.size();
+            assertTrue(previous>=inputs.size()-retired);
+            assertTrue(count(status,"persistedFaultReceipts")-initialAcks>=retired);
+            try(Cursor c=store.readable().rawQuery("SELECT event_id FROM r31_runtime_fault",null)){
+                while(c.moveToNext())outstanding.remove(c.getString(0));
+            }
+            assertTrue("Unaccounted originals after migration: "+outstanding.size(),outstanding.isEmpty());
+            Log.i("R24_DRAIN","afterSchema="+previous+" originalRetired="+retired);
             while(previous>0){
                 WriterHoldFaultsR31.drainControlSliceR32(store);
                 status=WriterHoldFaultsR31.snapshot();
@@ -54,6 +76,7 @@ public final class WriterDrainR24AndroidTest {
             }
             assertFalse(WriterHoldFaultsR31.deferResearch());
             assertEquals(0,count(status,"durableInFlightRows"));
+            assertTrue(count(status,"persistedFaultReceipts")-initialAcks>=inputs.size());
         }finally{store.close();}
         DbStore next=new DbStore(app);
         try{

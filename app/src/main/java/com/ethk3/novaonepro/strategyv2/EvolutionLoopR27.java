@@ -60,6 +60,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public static final class Member implements IslandModelR27.Member {
         public PolicySpecR27 spec; public double tau, u, lcb, hr, actRate, brier; public String island; public int[] sig; public int cell;
         transient ReplayEvaluatorR27.Trace trace;
+        // H_SELECT only. Recomputed at every cold restore and dataset rebind.
+        transient String selectActionsR24;
         public String island() { return island; } public double selectU() { return u; } public String hash() { return spec.policyHash(); }
     }
     static final class Pending { PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24,expertTicketR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
@@ -115,6 +117,16 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     void revalidateResearchAdmissions(android.database.sqlite.SQLiteDatabase db){
         recordedBirthCandidates = StoreR27.recordedPolicies(db, admissionInputsR24(), ctx.data.datasetHash);
+        // An earlier input shortage may permit an ordinary numerical retry.
+        // An R03-style first-birth proposal separately promises an absent row.
+        // A recorded rejection is still a row. Stop it before staging BORN.
+        Set<String> firstOnly=new java.util.LinkedHashSet<>();
+        for(Pending p:pending)if(p.researchProposal!=null&&p.spec!=null
+                &&p.spec.meta!=null&&p.spec.meta.parents.isEmpty()){
+            CooperativeContinuationR26.poll();
+            firstOnly.add(p.spec.policyHash());
+        }
+        if(!firstOnly.isEmpty())recordedBirthCandidates.addAll(StoreR27.recordedPolicies(db,firstOnly,null));
         MechanismReplayR24.revalidate(db,genStats,pending,ctx.data.datasetHash);
         typedDeliveryR24=typedTicketR24.isEmpty()?null:
                 new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
@@ -1042,6 +1054,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Object> cs = new LinkedHashMap<>(); for (String k : COUNTERS) cs.put(k, counters.get(k)[0]); rec.put("counters", cs);
         rec.put("population", (long) population.size()); rec.put("archiveCells", (long) archive.filled()); rec.put("live", (long) live.size());
         rec.put("diagnosis", diagnose());
+        rec.put("observerPopulationR24",ObserverTrajectoryR24.census(population));
         if(operatorRequestR24!=null)rec.put("nextMutationRequestR24",operatorRequestR24);
         lastRecord = rec;
         sink.generation(rec);
@@ -1100,6 +1113,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     void refresh(Member m) {
         if (m.trace == null) m.trace = ctx.selectTrace(m.spec, m.tau);
+        m.selectActionsR24=ObserverTrajectoryR24.signature(m,ctx);
         ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, m.trace, ctx.split.selectFrom, ctx.split.selectTo);
         m.u = s.pairedUMean; m.lcb = s.pairedULcb; m.hr = s.hitRate(); m.actRate = s.actRate(); m.brier = s.brier;
         m.cell = cellOf(m);
@@ -1295,7 +1309,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Map<String, Object> x = (Map<String, Object>) o; Member m = new Member(); m.spec = spec(x.get("spec")); m.tau = JsonR27.num(x.get("tau")); m.island = (String) x.get("island");
             // Behavior signatures are not persisted (size); they are recomputed deterministically on restore.
             if(validated==null){BirthGateR27.Verdict v = l.gate.check(m.spec); m.sig = v.ok ? v.signature : new int[0];}
-            else {Member original=null;for(Member candidate:validated.population)if(candidate.hash().equals(m.hash())){original=candidate;break;}if(original==null)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");m.sig=original.sig==null?null:original.sig.clone();m.u=original.u;m.lcb=original.lcb;m.hr=original.hr;m.actRate=original.actRate;m.brier=original.brier;m.cell=original.cell;m.trace=original.trace;}
+            else {Member original=null;for(Member candidate:validated.population)if(candidate.hash().equals(m.hash())){original=candidate;break;}if(original==null)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");m.sig=original.sig==null?null:original.sig.clone();m.u=original.u;m.lcb=original.lcb;m.hr=original.hr;m.actRate=original.actRate;m.brier=original.brier;m.cell=original.cell;m.trace=original.trace;m.selectActionsR24=original.selectActionsR24;}
             l.population.add(m); if(m.sig!=null)l.gate.register(m.spec,m.sig);
         }
         if(validated==null)for (Member m : l.population) l.refresh(m);

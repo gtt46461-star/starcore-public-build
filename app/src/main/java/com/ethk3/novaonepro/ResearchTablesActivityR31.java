@@ -15,7 +15,9 @@ import java.util.concurrent.*;
 @android.annotation.SuppressLint("SetTextI18n")
 public final class ResearchTablesActivityR31 extends Activity {
     private String readTimingR24="";
-    private static final int TEXT_CHUNK_CHARS = 2048;
+    private boolean originalMode;
+    private Button presentation;
+    private TablePresentationR24 shown;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final Handler ui=new Handler(Looper.getMainLooper());
     private CancellationSignal cancellation;private Future<?> pending;
@@ -31,7 +33,7 @@ public final class ResearchTablesActivityR31 extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         worker.execute(TableWindowR24::prepareReader);
-        if(state!=null){offset=state.getLong("offset",0);filterIdentity=state.getString("filterIdentity","");
+        if(state!=null){originalMode=state.getBoolean("originalMode",false);offset=state.getLong("offset",0);filterIdentity=state.getString("filterIdentity","");
             appliedRole=state.getString("appliedRole","");
             browseVersion=state.getString("browseVersion");
             long[] restored=state.getLongArray("pageStarts");
@@ -73,6 +75,15 @@ public final class ResearchTablesActivityR31 extends Activity {
             });
             controls.addView(button,new LinearLayout.LayoutParams(0,-2,1));
         }
+        presentation=new Button(this);
+        presentation.setTag("r24_table_mode");
+        presentation.setText(originalMode?"分行查看":"校验原文");
+        presentation.setOnClickListener(v->{
+            originalMode=!originalMode;
+            presentation.setText(originalMode?"分行查看":"校验原文");
+            if(shown!=null)displayPage();
+        });
+        controls.addView(presentation,new LinearLayout.LayoutParams(0,-2,1));
         root.addView(controls);
         compactPage = new ScrollView(this);
         contents = new TextView(this);contents.setTag("r24_table_rows");
@@ -94,23 +105,25 @@ public final class ResearchTablesActivityR31 extends Activity {
         });
     }
 
+    private void displayPage(){
+        showSections(originalMode?shown.original:shown.detail);
+    }
+
     private void showContents(String text) {
-        if (text.length() <= TEXT_CHUNK_CHARS) {
+        shown=null;
+        showSections(TablePresentationR24.sections(text));
+    }
+
+    private void showSections(List<String> chunks) {
+        if (chunks.size()==1) {
             longPage.setAdapter(null);
             longPage.setVisibility(View.GONE);
-            contents.setText(text);
+            contents.setText(chunks.get(0));
             compactPage.setVisibility(View.VISIBLE);
             compactPage.scrollTo(0,0);
             return;
         }
-        // Keep the exact page text. ListView lays out only the small sections on screen.
-        List<String> chunks = new ArrayList<>();
-        for (int start = 0; start < text.length();) {
-            int end = Math.min(text.length(), start + TEXT_CHUNK_CHARS);
-            if (end < text.length() && Character.isSurrogatePair(text.charAt(end - 1), text.charAt(end))) end--;
-            chunks.add(text.substring(start, end));
-            start = end;
-        }
+        // Segmentation was completed off the UI thread. Render only visible sections.
         contents.setText("");
         compactPage.setVisibility(View.GONE);
         longPage.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, chunks) {
@@ -151,7 +164,7 @@ public final class ResearchTablesActivityR31 extends Activity {
         pending=worker.submit(()->{
             long acquiring=SystemClock.elapsedRealtime();
             if(!ui.postDelayed(deadline,5000))signal.cancel();
-            String result;Map<String,Object> page=null;
+            String result;Map<String,Object> page=null;TablePresentationR24 sheet=null;
             StringBuilder timing=new StringBuilder(id);
             java.util.function.Consumer<String> clock=phase->timing.append(" ").append(phase)
                     .append("=").append(android.os.SystemClock.elapsedRealtime()-start);
@@ -166,16 +179,19 @@ public final class ResearchTablesActivityR31 extends Activity {
                     signal.throwIfCanceled();
                     page=ChartPageReadR34.read(signal,ui,5000,
                             part->TableWindowR24.read(db,id,filters,pageOffset,20,expected,part,clock));
-                    clock.accept("FORMAT");
-                    result=describe(page);
                 }
+                // Release the file and schema lease before formatting a large page.
                 signal.throwIfCanceled();
+                clock.accept("FORMAT");
+                sheet=new TablePresentationR24(page,describe(page));
+                signal.throwIfCanceled();
+                result=null;
             }catch(TableWindowR24.Changed changed){page=null;result="来源或顺序已变化。点“读取”从首行重新核对。";}
              catch(OperationCanceledException cancelled){page=null;result="读取已取消，或打开、查询任一步骤超过 5 秒。点“读取”重试。";}
              catch(Exception error){page=null;result="READ_ERROR · "+error.getClass().getSimpleName()+" · "+error.getMessage();}
             ui.removeCallbacks(deadline);
             clock.accept("END");
-            final String rendered=result;final Map<String,Object> completed=page;
+            final String rendered=result;final TablePresentationR24 current=sheet;final Map<String,Object> completed=page;
             ui.post(()->{
                 if(request!=epoch||!started||isFinishing())return;
                 readTimingR24=timing.toString();
@@ -189,7 +205,8 @@ public final class ResearchTablesActivityR31 extends Activity {
                 browseVersion=(String)completed.get("browseVersion");
                 nextBrowseVersion=(String)completed.get("nextBrowseVersion");
                 applied.setText(selected+(browseVersion.startsWith("page-")?" · 实时页，已核对相邻页，不跨页汇总":" · 来源 "+browseVersion.substring(0,10)));
-                showContents(rendered);
+                shown=current;
+                displayPage();
                 hasMore=Boolean.TRUE.equals(completed.get("hasMore"));
                 nextOffset=((Number)completed.get("nextOffset")).longValue();
                 previous.setEnabled(!pageStarts.isEmpty());next.setEnabled(hasMore);
@@ -221,14 +238,14 @@ public final class ResearchTablesActivityR31 extends Activity {
                 }
             }
         }
-        return b.append("\n原始行与校验记录\n").append(JsonR27.write(page)).toString();
+        return b.toString();
     }
 
     private void cancel(){epoch++;if(timeout!=null)ui.removeCallbacks(timeout);timeout=null;if(cancellation!=null)cancellation.cancel();cancellation=null;if(pending!=null)pending.cancel(true);pending=null;}
     @Override protected void onStart(){super.onStart();started=true;load();}
     @Override protected void onSaveInstanceState(Bundle state){state.putInt("view",view.getSelectedItemPosition());state.putString("role",role.getText().toString());state.putLong("offset",offset);
         state.putStringArrayList("versions",new ArrayList<>(savedVersions));
-        state.putString("appliedRole",appliedRole);state.putString("browseVersion",browseVersion);
+        state.putBoolean("originalMode",originalMode);state.putString("appliedRole",appliedRole);state.putString("browseVersion",browseVersion);
         long[] starts=new long[pageStarts.size()];
         int i=0;
         for(long start:pageStarts) starts[i++]=start;

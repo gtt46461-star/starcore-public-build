@@ -662,16 +662,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 b.guardBefore(db -> { for (Object[] p : promos) { PolicySpecR27 s = (PolicySpecR27) p[0]; StoreR27.insertShadow(db, s, (Double) p[1], (String) p[3], semanticAbi(s), s.policyHash(), s.policyHash()); } return 0; });
             }
             try(EvolutionPublicationStoreR31.Prepared publication=prepareEvolutionPublicationR344(w.ro,sink,RuntimeCoordinatorR26.currentClaimR30(),BuildConfig.SOURCE_COMMIT_R26,expectedEvolutionCursor)){
-                SubmissionSourceR24 group=SubmissionSourceR24.forGroup(w.ro,RuntimeCoordinatorR26.currentClaimR30(),publication,stepBefore);
-                int publicationSlice=0;
-                for(ResearchWriteQueueR27.Batch stage:publication.stagingBatches()){
-                    submit(w,"EVOLUTION_STAGING_"+stepBefore+"_"+publicationSlice,stage,false,publication.id+"|slice="+publicationSlice,null,group,publicationSlice);
-                    publicationSlice++;
-                    CooperativeContinuationR26.poll();
-                }
-                publication.verifyPrepared(w.ro); // Hash/codec verification stays outside the writer.
-                submit(w,"EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[stepBefore],publication.publicationBatch(),false,publication.id,
-                        null,group.publication(w.ro,RuntimeCoordinatorR26.currentClaimR30()),-1);
+                stageEvolutionR24(w,publication,stepBefore).publish();
             }catch(RuntimeException stale){boolean benign=false;for(Throwable cause=stale;cause!=null&&cause.getCause()!=cause;cause=cause.getCause())if(cause instanceof ResearchStoreR30R1.StaleResearch)benign=true;if(benign)return ResearchPoolR27.Outcome.idle("NO_NEW_EVENT:RESEARCH_SOURCE_RETRY",(long)committed.generation*10+committed.step,-1);throw stale;}
             EvolutionPublicationStoreR31.CursorState consumed=EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP);
             if(!consumed.exists||!consumed.dataset.equals(selectedData.datasetHash)
@@ -712,6 +703,42 @@ public final class RuntimeR27 implements AutoCloseable {
             }
         }
         return result;
+    }
+
+    /** The page writes and the publish turn share an admitted payload. A caller
+     * cannot substitute an operation, id or batch after verification. The live
+     * source is opened again by publication() immediately before the final write. */
+    static final class StagedEvolutionR24 {
+        private final ResearchPoolR27.Worker worker;
+        private final EvolutionPublicationStoreR31.Prepared prepared;
+        private final SubmissionSourceR24 source;
+        private final int step;
+        private StagedEvolutionR24(ResearchPoolR27.Worker w,EvolutionPublicationStoreR31.Prepared publication,
+                                   int stepBefore,SubmissionSourceR24 staging){
+            worker=w;prepared=publication;step=stepBefore;source=staging;
+        }
+        ResearchWriteQueueR27.Batch publish()throws InterruptedException{
+            ResearchWriteQueueR27.Batch batch=prepared.publicationBatch();
+            submit(worker,"EVOLUTION_STEP_"+EvolutionLoopR27.STEPS[step],batch,false,prepared.id,
+                    null,source.publication(worker.ro,RuntimeCoordinatorR26.currentClaimR30()),-1);
+            return batch;
+        }
+    }
+
+    static StagedEvolutionR24 stageEvolutionR24(ResearchPoolR27.Worker w,
+            EvolutionPublicationStoreR31.Prepared publication,int stepBefore)throws InterruptedException{
+        if(stepBefore<1||stepBefore>=EvolutionLoopR27.STEPS.length)
+            throw new IllegalArgumentException("R24_EVOLUTION_STEP_RANGE");
+        SubmissionSourceR24 group=SubmissionSourceR24.forGroup(w.ro,RuntimeCoordinatorR26.currentClaimR30(),publication,stepBefore);
+        int publicationSlice=0;
+        for(ResearchWriteQueueR27.Batch stage:publication.stagingBatches()){
+            submit(w,"EVOLUTION_STAGING_"+stepBefore+"_"+publicationSlice,stage,false,
+                    publication.id+"|slice="+publicationSlice,null,group,publicationSlice);
+            publicationSlice++;
+            CooperativeContinuationR26.poll();
+        }
+        publication.verifyPrepared(w.ro);
+        return new StagedEvolutionR24(w,publication,stepBefore,group);
     }
 
     static EvolutionPublicationStoreR31.Prepared prepareEvolutionPublicationR344(SQLiteDatabase read,StoreR27.EvolutionSink sink,
@@ -761,10 +788,16 @@ public final class RuntimeR27 implements AutoCloseable {
                 prepared.add(new ResearchWriteQueueR27.Op(BIRTH_UPDATE_R344,java.util.Arrays.copyOf(update.args,8)));
             }
             copy.ops.addAll(prepared);
-            copy.guardBefore(db->{
-                if(!rejected.equals(rejectedBirthInputsR344(db,policies,where,input))) throw new ResearchStoreR30R1.StaleResearch();
-                return 0;
-            });
+            // Check the prepared rejection set before any first-birth probes.
+            // A late row triggers the existing fresh-input retry, with no claim
+            // of absence and no observations from the now obsolete attempt.
+            final DatabaseCoordinator.WriteCallable<Integer> originalGuard=copy.before;
+            copy.before=db->{
+                if(!rejected.equals(rejectedBirthInputsR344(db,policies,where,input)))throw new ResearchStoreR30R1.StaleResearch();
+                if(originalGuard==null)return 0;
+                Integer result=originalGuard.call(db);
+                return result==null||result<0?-1:0;
+            };
         }else copy.ops.addAll(ops);
         return copy;
     }
@@ -879,12 +912,11 @@ public final class RuntimeR27 implements AutoCloseable {
      * qualification result, including while a draw is missing or a conflict is being resolved. */
     static Map<String,EvolutionLoopR27.Member> explorationR30(List<EvolutionLoopR27.Member> ranked, Map<String,String> confirmation) {
         Map<String,EvolutionLoopR27.Member> keep = new LinkedHashMap<>();
-        int remaining = Math.max(0, OBSERVE_CAP - confirmation.size());
-        java.util.Set<String> protectedBases = new java.util.HashSet<>(confirmation.values());
+        var seats=new ObserverTrajectoryR24.Seats(confirmation,0,0);
         for (EvolutionLoopR27.Member m : ranked) {
-            if (keep.size() >= remaining) break;
-            String id = observerId(m.hash());
-            if (Double.isFinite(m.tau) && !confirmation.containsKey(id) && !protectedBases.contains(m.hash())) keep.put(id,m);
+            if (seats.full()) break;
+            String id=observerId(m.hash());
+            if (seats.take(id,m.hash(),m.tau,m.selectActionsR24)) keep.put(id,m);
         }
         return keep;
     }

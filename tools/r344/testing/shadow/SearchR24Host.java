@@ -58,6 +58,10 @@ public final class SearchR24Host {
                     // Run the original case body only. No instrumentation
                     // context or Android acceptance event is produced here.
                     Field173NativeEvidence.CheckedCase task=switch(pin){
+                        case "conflict" -> com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest.groupedCaseR24(true);
+                        case "grouped" -> com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest.groupedCaseR24();
+                        case "allocation" -> com.ethk3.novaonepro.strategyv2.ObserverAllocationR24AndroidTest.allocationR24();
+                        case "unregistered" -> R343TypedRuleDonorAndroidTest.qualificationStudyR24(false);
                         case "qualification" -> R343TypedRuleDonorAndroidTest.qualificationStudyR24();
                         case "observers" -> R343TypedRuleDonorAndroidTest.observersR24();
                         case "resume" -> R343TypedRuleDonorAndroidTest.pinFlowR24(true);

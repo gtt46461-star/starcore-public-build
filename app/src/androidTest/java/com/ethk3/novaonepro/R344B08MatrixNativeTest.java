@@ -273,6 +273,8 @@ public final class R344B08MatrixNativeTest {
                 try {
                     View root=page.getWindow().getDecorView();
                     ui.runOnMainSync(() -> {
+                        // Inspect the full canonical JSON. Do not parse a shortened summary.
+                        assertTrue(first(root,Button.class,"校验原文").performClick());
                         first(root,EditText.class,null).setText("SYNTHETIC");
                         first(root,Button.class,"读取").performClick();
                     });
@@ -826,6 +828,10 @@ public final class R344B08MatrixNativeTest {
                         Map<?,?> fields = (Map<?,?>) row;
                         assertEquals(fields.get("contract_hash"), StatsR27.sha256((String)fields.get("summary_json")));
                     }
+                    Map<Object,Object> envelope=new LinkedHashMap<>(actual);
+                    Object digest=envelope.remove("receiptSha256");
+                    assertEquals(digest,StatsR27.sha256(JsonR27.write(envelope)));
+                    assertEquals(text,JsonR27.write(actual));
                     int maximumSection=0;
                     for (String section : sections) {
                         maximumSection=Math.max(maximumSection,section.length());
