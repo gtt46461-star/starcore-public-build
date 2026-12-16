@@ -474,29 +474,29 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "cfb2c0107f558f645ea77c6e796e2e74fd8ddb9d9859fe5de5f21adf5ab67467",
+      "after_sha256": "4d7c2d0091e8aa6356b74e3b497d494d1c52cdfc72f61d6dfe93aa72db987b80",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
+      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "9fd49135aa0e4bce45558652fa05161cfdd6cc0b74b45f97a908c4f8de92bf34",
+      "after_sha256": "e22527cb33d56fd44d1fd25aee2a9f736a11057e333f4a29c4f8e86dadf160ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR27.java",
-      "rationale": "REV24 W08 Rebuild calibration and legacy binary errors from matched originals and segment chart gaps at verified draw boundaries",
+      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "96854a66589bb479948dc2e2821750ba48c75930d774a5fca17d92f800c1c741",
+      "after_sha256": "d3c702e48f7e2b21f6ed4c39741c707008ccfcc921093e6201cd0a41d81d92f5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsRepositoryR83.java",
-      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
+      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -2373,11 +2373,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5a8a197758943910191bf8a54b55ce9ab6aa7c9ba8c755f42373054078c541cf",
+      "after_sha256": "5933f157cc397a3a9879d74494d1bef3fb9835a51fe1142f5b98bebc506a0879",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
+      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -2895,12 +2895,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "47f24bb597617acacc7ff5f5b919d9613c4a69e426d584c64c79b1529a6c3a37",
+      "after_sha256": "340321eda98eea5cb918de02a3ff9cb7de26effe30127a77c2b2ba0625b9c691",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
-      "rationale": "B01-CTRL-02: Executes the existing stream API capability check before ScopeEntry traversal.",
-      "reviewer": "STARCORE B01 REV4"
+      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -4074,11 +4074,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "31f8eaa8366e97d960ff235db3f72bcac916d4f3c2de25b36f45265d173990f2",
+      "after_sha256": "79a0648801c733830f840b29aa09144004b3e8dbd3893d53051ef33c7e343f21",
       "before_role": "NUMERIC",
       "before_sha256": "06728a0fe86772ce81d561cfa326186be9a89e6dfd67ddc353c277af57ff7c2c",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchDirectorR952.java",
-      "rationale": "REV24 W08 Bind SU2 grades and R952 training to independent frozen originals and isolate damaged checkpoints with bounded replay",
+      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
       "reviewer": "Codex REV24"
     },
     {
@@ -15902,7 +15902,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "04fcfc1f2ba77af5355dacdbf272eae022b4e4a9da8c8a2bfe24088a6ce5f122",
+  "reviewed_input_provenance_sha256": "d04323566071e401169f2b0461629dff30a6ec54da2ac56638304f7ec3d79676",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

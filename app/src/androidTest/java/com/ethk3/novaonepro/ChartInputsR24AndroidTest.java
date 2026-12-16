@@ -63,4 +63,45 @@ public final class ChartInputsR24AndroidTest {
             } catch(OperationCanceledException expected) {}
         }
     }
+
+    @Test public void browsingTenPositionsNeverSuppliesAShadowOrChangesTheAutomaticChoice() {
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE draws(issue TEXT,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,dirty)");
+            db.execSQL("INSERT INTO draws VALUES('202610240001',7,6,1,9,4,10,3,2,5,8,0)");
+            db.execSQL("INSERT INTO draws VALUES('202610240002',1,2,3,4,5,6,7,8,9,10,1)");
+            String source=DbHelper.TABLE_R35_SHADOW_OBSERVATION;
+            db.execSQL("CREATE TABLE "+source+"(position INTEGER,target_issue TEXT)");
+            String id="r83_number_line";
+            assertEquals("WAITING_POSITION",new ChartsRepositoryR27.Page(db).read(id,new CancellationSignal()).status);
+            int[] row={7,6,1,9,4,10,3,2,5,8};
+            for(int k=1;k<=10;k++){
+                ChartsRepositoryR27.Page page=new ChartsRepositoryR27.Page(db,k);
+                Panel panel=page.read(id,new CancellationSignal());
+                assertEquals("USER_BROWSE",page.observation.get("positionSource"));
+                assertEquals(k,page.observation.get("browsePosition"));
+                assertTrue(panel.canDraw());
+                assertEquals(1,panel.points.size());
+                assertEquals("202610240001",panel.points.get(0).label);
+                assertEquals(row[k-1],panel.points.get(0).value,0);
+                assertEquals(100,page.read("r83_omission_heat",new CancellationSignal()).points.size());
+                assertFalse(page.observation.containsKey("browsePosition"));
+            }
+            assertEquals("WAITING_POSITION",new ChartsRepositoryR27.Page(db).read(id,new CancellationSignal()).status);
+            db.execSQL("INSERT INTO "+source+" VALUES(7,'202610240003')");
+            ChartsRepositoryR27.Page auto=new ChartsRepositoryR27.Page(db);
+            Panel a=auto.read(id,new CancellationSignal());
+            assertEquals(row[6],a.points.get(0).value,0);
+            assertEquals("LATEST_SHADOW",auto.observation.get("positionSource"));
+            assertEquals(row[4],new ChartsRepositoryR27.Page(db,5).read(id,new CancellationSignal()).points.get(0).value,0);
+            assertEquals(row[6],new ChartsRepositoryR27.Page(db).read(id,new CancellationSignal()).points.get(0).value,0);
+            for(int invalid:new int[]{-1,11}){
+                try{new ChartsRepositoryR27.Page(db,invalid);fail("invalid position accepted");}
+                catch(IllegalArgumentException expected){assertEquals("CHART_POSITION_OUT_OF_RANGE",expected.getMessage());}
+            }
+            try(android.database.Cursor r=db.rawQuery("SELECT count(*),min(position),max(position) FROM "+source,null)){
+                assertTrue(r.moveToFirst());assertEquals(1,r.getInt(0));
+                assertEquals(7,r.getInt(1));assertEquals(7,r.getInt(2));
+            }
+        }
+    }
 }

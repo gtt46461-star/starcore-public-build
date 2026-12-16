@@ -153,7 +153,15 @@ public final class TrainingOwnerR24AndroidTest {
                 assertEquals(linear?"SOFTMAX_LINEAR":"FIXED_GRAPH",c.getString(3));assertEquals(120,c.getInt(5));
                 assertEquals(linear,c.getLong(4)>0);assertEquals(linear,c.getLong(7)>0);
                 assertEquals(linear,c.getInt(6)==1);assertEquals(0,c.getInt(8));assertEquals(0,c.getInt(9));
-                assertTrue(c.isNull(10));assertFalse(c.moveToNext());
+                assertTrue(c.isNull(10));
+                if("com.starcore.research.r13.inspection".equals(app.getPackageName())){
+                    ResearchBootstrapR24AndroidTest.requireOfflineInspection();
+                    Log.i("R24_OWNER_TEST","reopened="+c.getString(3)+" hash="+c.getString(1)
+                            +" gradient="+c.getInt(4)+" validation="+c.getInt(5)
+                            +" changed="+c.getInt(6)+" selected="+c.getInt(7)
+                            +" future="+c.getInt(8)+" formal="+c.getInt(9));
+                }
+                assertFalse(c.moveToNext());
             }
             assertEquals("0",read(db,"SELECT count(*) FROM "+DbHelper.TABLE_REAL_TRADE_LEDGER));
         }finally{reopened.close();}

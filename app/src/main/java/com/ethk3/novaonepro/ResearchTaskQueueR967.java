@@ -232,13 +232,15 @@ public final class ResearchTaskQueueR967 {
      * changes the older failure status. Unknown task kinds retain strict predecessor rules.
      * SQL alias must be t. Bind kind, wall now, process owner in that order.
      */
-    static String readyPredicate() {
+    static String readyPredicate() {return readyPredicateForR24(false);}
+    private static String kindsR24(boolean group){return group?"t.kind IN (?,?,?,?)":"t.kind=?";}
+    private static String readyPredicateForR24(boolean group) {
         // R76: spell out the active domain so SQLite can use the existing partial
         // index instead of reading all completed task history on every worker wake.
         // The predecessor probes must use their matching partial indexes as well:
         // the wider covering index otherwise wins the planner's cost estimate and
         // scans thousands of completed predecessors before finding no blocker.
-        return "t.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') AND t.kind=? AND t.status IN ('PENDING','YIELDED','WAIT_INPUT')"
+        return "t.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') AND "+kindsR24(group)+" AND t.status IN ('PENDING','YIELDED','WAIT_INPUT')"
             +" AND t.available_at<=? AND t.lease_owner<>?"
             +" AND NOT EXISTS(SELECT 1 FROM "+TABLE+" e INDEXED BY idx_r975_task_unresolved WHERE e.kind=t.kind AND e.candidate_id=t.candidate_id"
             +" AND e.target_issue<t.target_issue AND e.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL'))"
@@ -276,8 +278,40 @@ public final class ResearchTaskQueueR967 {
             return new long[]{c.getLong(0),c.isNull(1)?0:Math.max(0,now-c.getLong(1))};
         }
     }
-    public static boolean hasReady(SQLiteDatabase db,String kind,long now) {
-        try(Cursor c=db.rawQuery("SELECT 1 FROM "+TABLE+" t WHERE "+readyPredicate()+" LIMIT 1",readyArgsCP4(kind,now))) {return c.moveToFirst()||hasExpiredOwnedCP4(db,kind)||LeaseClockR24.needsRecovery(db,PROCESS,kind,LEASE_MS); }
+    /** A wake-up hint only. No owner is created and no candidate, result or
+     * data from an earlier snapshot is kept. For a running row the existing
+     * per-kind checks (including the foreign observation limit) still decide. */
+    private static final class Wake {
+        static final String ONE=query(false),FOUR=query(true);
+        static final String[] TRAINING={"TRAIN_CANDIDATE","FREEZE_CANDIDATE",
+                com.ethk3.novaonepro.r952.RollingLearnerR343.KIND,
+                com.ethk3.novaonepro.r952.RollingFrozenPublisherR343.KIND};
+        private static String query(boolean group){
+            return "SELECT CASE WHEN EXISTS(SELECT 1 FROM "+TABLE+" t WHERE "+readyPredicateForR24(group)
+                    +") THEN 1 WHEN EXISTS(SELECT 1 FROM "+TABLE+" t WHERE "+kindsR24(group)
+                    +" AND t.status='RUNNING') THEN 2 ELSE 0 END";
+        }
+        static boolean check(SQLiteDatabase db,long now,String[] kinds){
+            int n=kinds.length;
+            String[] args=new String[2*n+2];
+            System.arraycopy(kinds,0,args,0,n);
+            args[n]=Long.toString(now);args[n+1]=PROCESS;
+            System.arraycopy(kinds,0,args,n+2,n);
+            try(Cursor c=db.rawQuery(n==1?ONE:FOUR,args)){
+                if(!c.moveToFirst())throw new IllegalStateException("R24_MISSING_WAKE_QUERY");
+                if(c.getInt(0)!=2)return c.getInt(0)==1;
+            }
+            for(String kind:kinds){
+                if(hasExpiredOwnedCP4(db,kind)||LeaseClockR24.needsRecovery(db,PROCESS,kind,LEASE_MS))return true;
+            }
+            return false;
+        }
+    }
+    public static boolean hasReady(SQLiteDatabase db,String kind,long now){
+        return Wake.check(db,now,new String[]{kind});
+    }
+    public static boolean hasTrainingReadyR24(SQLiteDatabase db,long now){
+        return Wake.check(db,now,Wake.TRAINING);
     }
     static String[] readyArgsCP4(String kind,long now){return new String[]{kind,Long.toString(now),PROCESS};}
     private static boolean hasExpiredOwnedCP4(SQLiteDatabase db,String kind){

@@ -48,6 +48,41 @@ public class HistoryContinuationR24AndroidTest {
         }
         assertEquals(expected,n);return first;
     }
+    // Separate process-control inputs for fresh API-34 emulator runs. They
+    // never stand for field data or for a crash of the original installation.
+    @Test public void createFixedPrefixOnEmptyInspectionDatabase(){
+        prefix(176,520);
+    }
+    @Test public void createLinearPrefixOnEmptyInspectionDatabase(){
+        prefix(352,1050);
+    }
+    private static void prefix(int size,int total){
+        Context app=ApplicationProvider.getApplicationContext();
+        org.junit.Assume.assumeTrue(app.getDatabasePath(AppConfig.DB_NAME).getPath().contains("/r30-instrumentation/")
+                &&app.getPackageName().equals("com.starcore.research.r13.inspection")
+                &&!V51CandidateRealGateR915.releaseBoundary());
+        long first=System.currentTimeMillis()-total*60_000L;
+        ResearchBootstrapR24AndroidTest.requireOfflineInspection();
+        long start=SystemClock.elapsedRealtime();
+        DbStore store=R343TrainingNativeTest.open(app);
+        try{
+            SQLiteDatabase db=store.readable();
+            assertTrue(AtomCatalogImportCP12.completeCP12(db));
+            assertEquals(0,count(db,"draws"));
+            assertEquals(0,count(db,"trades"));
+            ArrayList<Models.Draw> input=new ArrayList<>();
+            for(int i=1;i<=size;i++)input.add(fixture(i,first,total));
+            assertEquals(size,total==1050?R344B05CheckpointNativeTest.saveHistory(store,input):store.saveDraws(input));
+            assertEquals(first,verify(db,size,total));
+            assertEquals(0,count(db,ResearchEvaluationRunR967.EVAL));
+            assertEquals(0,count(db,"r952_artifact"));
+            assertEquals(0,count(db,"trades"));
+            ResearchBootstrapR24AndroidTest.requireOfflineInspection();
+            Log.i("R24_RESUME_HISTORY","prefix="+size+" of="+total+" elapsed="+
+                    (SystemClock.elapsedRealtime()-start)+" noTrades=true");
+        }finally{store.close();}
+    }
+
     @Test public void originalHistoryReceiptAndOnlyTheMissingSuffix(){
         recover(520);
     }

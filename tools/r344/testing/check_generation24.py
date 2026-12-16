@@ -2,6 +2,13 @@
 from pathlib import Path
 import argparse, hashlib, json, math, re, statistics, struct
 
+if __package__ and '.' in __package__:
+    from ..capture24 import measurements
+else:
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+    from capture24 import measurements
+
 WINDOWS = [8, 32, 128, 512, 2048, 5000]
 ROLES = ['producer','consumer']
 def require(cond, reason):
@@ -309,6 +316,7 @@ def run(work,plan,path,boundary,out):
     boundaries(boundary,add)
     groups=paired_studies(path,add)
     totals={}
+    projections={role:{} for role in ROLES}
     for card,roles in values.items():
         ids=work['revision23'][card]['ids']
         a,b=roles.values()
@@ -316,6 +324,14 @@ def run(work,plan,path,boundary,out):
         first=sorted(v['evidence'] for v in a.values())
         second=sorted(v['evidence'] for v in b.values())
         require(first==second and len(set(first))==len(ids),'unmatched evidence')
+        for role,bykey in roles.items():
+            projected=measurements(work,card,role,(
+                (key,bykey[key]['input'],bykey[key]['observed'],bykey[key]['expected'])
+                for key in ids))
+            volume,misses,receipts=projected['capture']
+            require(volume['actual']==len(ids) and misses['actual']==0
+                    and receipts['actual']==receipts['expected']==first,'capture disagrees '+card)
+            projections[role][card]=projected
         totals[card]=dict(perRole=len(ids),measurementSet=digest(encode(first)))
     require(sum(t['perRole'] for t in totals.values())==1149,'wrong W07 scope')
     summary=dict(source=sha,registration=digest(plan.read_bytes()),groups=groups,totals=totals,
@@ -327,6 +343,12 @@ def run(work,plan,path,boundary,out):
     for role in ROLES:
         (out/(role+'.jsonl')).write_bytes(b''.join(encode(dict(card=card,scenario=key,**r))+b'\n'
               for card,roles in values.items() for key,r in sorted(roles[role].items())))
+        # A separate host-only file implements the same field contract as
+        # capture24.extend, without fabricating a binding or a device trace.
+        raw=encode(dict(scope=summary['scope'],role=role,source=sha,registration=summary['registration'],
+                        cards=projections[role],officialCapture=False))
+        summary.setdefault('engineeringProjections',{})[role]=digest(raw)
+        (out/('engineering-'+role+'.json')).write_bytes(raw)
     (out/'summary.json').write_text(json.dumps(summary,indent=1,sort_keys=True)+'\n')
     print('W07_INDEPENDENT_RECOUNT',totals,'host_fixture=true formal=false')
 

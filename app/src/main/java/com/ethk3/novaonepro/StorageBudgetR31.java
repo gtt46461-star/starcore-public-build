@@ -28,6 +28,7 @@ public final class StorageBudgetR31 {
     public static final class Config {
         public final long normalHard,transientHard,freeFloor,metadataHeadroom;public final String version;public final boolean requireAllocated;
         public final boolean capacityDriven;
+        private final String configurationHash;
         public Config(long normal,long transientBytes,long floor,long metadata,String version){
             this(normal,transientBytes,floor,metadata,version,false);
         }
@@ -35,12 +36,16 @@ public final class StorageBudgetR31 {
             if(normal<1||transientBytes<normal||floor<0||metadata<0||version==null||version.length()>128)throw new IllegalArgumentException("STORAGE_CONFIG");
             normalHard=normal;transientHard=transientBytes;freeFloor=floor;metadataHeadroom=metadata;this.version=version;requireAllocated=VERSION.equals(version);
             this.capacityDriven=capacityDriven;
+            // Compute the existing on-disk identity outside the cross-process
+            // admission lock. Config is final and contains no live space data.
+            configurationHash=sha((version+"|"+normalHard+"|"+transientHard+"|"+freeFloor+"|"
+                    +metadataHeadroom+(capacityDriven?"|FREE_DISK":"")).getBytes(StandardCharsets.UTF_8));
         }
         public static final long REPORT_HISTORY_BYTES=2048L*8192, REPORT_PROGRESS_BYTES=2L<<20;
-        public static Config production(){
-            return new Config(NORMAL_DISK_BYTES, TRANSIENT_DISK_BYTES, FREE_FLOOR_BYTES, REPORT_HISTORY_BYTES+REPORT_PROGRESS_BYTES, VERSION,true);
-        }
-        String hash(){return sha((version+"|"+normalHard+"|"+transientHard+"|"+freeFloor+"|"+metadataHeadroom+(capacityDriven?"|FREE_DISK":"")).getBytes(StandardCharsets.UTF_8));}
+        private static final Config PRODUCTION=new Config(NORMAL_DISK_BYTES,TRANSIENT_DISK_BYTES,
+                FREE_FLOOR_BYTES,REPORT_HISTORY_BYTES+REPORT_PROGRESS_BYTES,VERSION,true);
+        public static Config production(){return PRODUCTION;}
+        String hash(){return configurationHash;}
     }
     public static final class Rejected extends IOException implements com.ethk3.novaonepro.strategyv2.FailureDispositionR31.ClassifiedFailure {
         public final String reason,owner,admissionOperation;public final long fence;
@@ -451,7 +456,17 @@ public final class StorageBudgetR31 {
     static File inside(File root,String name)throws IOException{if(name==null||name.isEmpty()||name.indexOf('\\')>=0||new File(name).isAbsolute())throw new IOException("STORAGE_PRIVATE_PATH");File file=new File(root,name).getAbsoluteFile();if(!file.equals(file.getCanonicalFile())||!file.getPath().startsWith(root.getCanonicalPath()+File.separator))throw new IOException("STORAGE_PRIVATE_PATH");return file;}
     static long add(long a,long b)throws IOException{try{return Math.addExact(a,b);}catch(ArithmeticException overflow){throw new IOException("STORAGE_BYTES_OVERFLOW",overflow);}}
     static byte[] digest(byte[] bytes){try{return MessageDigest.getInstance("SHA-256").digest(bytes);}catch(NoSuchAlgorithmException impossible){throw new AssertionError(impossible);}}
-    static String sha(byte[] bytes){StringBuilder out=new StringBuilder();for(byte b:digest(bytes))out.append(String.format(Locale.ROOT,"%02x",b&255));return out.toString();}
+    static String sha(byte[] bytes){
+        byte[] hash=digest(bytes);
+        char[] out=new char[hash.length*2];
+        String digits="0123456789abcdef";
+        for(int i=0;i<hash.length;i++){
+            int b=hash[i]&255;
+            out[2*i]=digits.charAt(b>>>4);
+            out[2*i+1]=digits.charAt(b&15);
+        }
+        return new String(out);
+    }
     static String boot(){try{return new String(readBounded(new File("/proc/sys/kernel/random/boot_id"),128),StandardCharsets.US_ASCII).trim();}catch(IOException unavailable){return "UNKNOWN";}}
     static long pid(){try{return Long.parseLong(new File("/proc/self").getCanonicalFile().getName());}catch(IOException|RuntimeException unavailable){return -1;}}
 }

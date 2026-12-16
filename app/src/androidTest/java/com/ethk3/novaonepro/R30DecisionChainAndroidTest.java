@@ -101,6 +101,14 @@ public final class R30DecisionChainAndroidTest {
     }
     static void remove(File file){File[] children=file.listFiles();if(children!=null)for(File child:children)remove(child);if(file.exists()&&!file.delete())throw new IllegalStateException("synthetic cleanup");}
     static long count(SQLiteDatabase db,String sql){try(Cursor c=db.rawQuery(sql,null)){return c.moveToFirst()?c.getLong(0):0;}}
+    static String authorityTraceR24(V51RuntimeResult r) {
+        if(r==null||r.authorized==null||r.contract==null||r.contract.policy==null)return "INCOMPLETE";
+        var q=r.opportunityAuditR922;
+        return "reject="+r.authorized.rejectCode+" lane="+r.contract.policy.lane
+                +" proof="+(r.contract.certifiedPrediction!=null)
+                +(q==null?" gate=ABSENT":" gate="+q.gateCode+" eligible="+q.gateEligible
+                    +" governed="+q.governanceApplied+" influence="+q.controlledInfluenceEligible);
+    }
     static V51RuntimeOrchestrator.OutcomeR36 originalOwnerAttempt(Fixture f,String label)throws Exception{
         String identity=BuildIdentity.verifyAndPersist(f.app,f.store);assertTrue(identity,BuildIdentity.isBetCompatible(identity));
         AnalysisRequestStoreR36 requests=new AnalysisRequestStoreR36(f.store);
@@ -173,7 +181,7 @@ public final class R30DecisionChainAndroidTest {
                 committed=outcome.commit!=null&&outcome.commit.success;
                 assertTrue(outcome.runtime.success);assertTrue(outcome.commit.success);
                 assertNotNull("The selected valid SU2 certificate must reach the existing typed proof",outcome.runtime.contract.certifiedPrediction);
-                assertEquals("Original gate reject="+outcome.runtime.authorized.rejectCode+"; policy="+outcome.runtime.contract.policy.lane,V51Enums.DecisionAction.BET,outcome.runtime.authorized.action);
+                assertEquals("Original gate "+authorityTraceR24(outcome.runtime),V51Enums.DecisionAction.BET,outcome.runtime.authorized.action);
                 assertEquals(1,count(f.db,"SELECT count(*) FROM r30_decision_explain WHERE original_allow=1 AND explain_allow=1"));assertEquals(0,count(f.db,"SELECT count(*) FROM r30_decision_mismatch WHERE direction='ORIGINAL_MORE_PERMISSIVE'"));
                 try(Cursor receipts=f.db.rawQuery("SELECT e.trade_id,e.proof_hash,q.proof_hash,e.authorization_hash,q.authorization_hash,q.selected_hit_p,t.final_p FROM r974_exact_real_receipt e JOIN research_exact_probability_f05 q ON q.target_issue=e.target_issue AND q.trade_id=e.trade_id JOIN trades t ON t._id=e.trade_id AND t.target_issue=e.target_issue WHERE e.target_issue=?",new String[]{f.target})){
                     assertTrue("Original REAL and exact probability receipts must commit with the actual trade",receipts.moveToFirst());

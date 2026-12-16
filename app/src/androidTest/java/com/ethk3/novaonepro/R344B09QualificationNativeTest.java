@@ -116,7 +116,7 @@ public final class R344B09QualificationNativeTest {
                 checks.require(decision.runtime.success&&decision.commit.success,
                         "normal analysis owner commits the signed decision");
                 checks.equal(V51Enums.DecisionAction.BET,decision.runtime.authorized.action,
-                        "an incumbent SU2 exact proof reaches the original authorization");
+                        "an incumbent SU2 exact proof reaches the original authorization "+R30DecisionChainAndroidTest.authorityTraceR24(decision.runtime));
                 checks.equal(V51Enums.Lane.CONTROLLED_PROBE,decision.runtime.contract.policy.lane,
                         "authorized lane");
                 String[] target={fixture.target};
@@ -547,4 +547,119 @@ public final class R344B09QualificationNativeTest {
                 "original exception fingerprint retained");
         return diagnostic;
     }
+
+    // The original incumbent tests above require a release-authorized identity.
+    // These two check a different property under the isolated application ID.
+    private static void requireShadowScopeR24(Context app,Field173NativeEvidence.Checks checks)throws Exception{
+        checks.equal("com.starcore.research.r13.inspection",BuildConfig.APPLICATION_ID,"inspection package");
+        checks.equal(BuildConfig.APPLICATION_ID,app.getPackageName(),"running app");
+        checks.require(!V51CandidateRealGateR915.releaseBoundary(),"release authority remains closed");
+        String sandbox=InstrumentationRegistry.getArguments().getString("r30Sandbox","");
+        checks.require(sandbox.matches("R24-[a-f0-9]{32}")
+                &&app.getDatabasePath(AppConfig.DB_NAME).getCanonicalPath().contains(
+                    "/r30-instrumentation/"+sandbox+"/"+BuildConfig.APPLICATION_ID+"/databases/"),
+                "isolated engineering database");
+    }
+
+    @Test public void captureInspectionShadowAtOriginalSettlementForRestart()throws Exception{
+        Field173NativeEvidence.run((app,checks)->{
+            requireShadowScopeR24(app,checks);
+            long network=ApiClient.connectionAttemptsR24();
+            File saved=app.getDatabasePath(AppConfig.DB_NAME).getCanonicalFile();
+            checks.require(!saved.exists(),"fresh scope has no previous result");
+            try(var fixture=new R30DecisionChainAndroidTest.Fixture()){
+                var result=R30DecisionChainAndroidTest.originalOwnerAttempt(fixture,"INSPECTION_SHADOW_RESTART_R24");
+                checks.require(result.runtime.success&&result.commit!=null&&result.commit.success,
+                        "the normal decision committed");
+                checks.equal(V51Enums.DecisionAction.SHADOW,result.runtime.authorized.action,
+                        R30DecisionChainAndroidTest.authorityTraceR24(result.runtime));
+                var audit=result.runtime.opportunityAuditR922;
+                checks.require(audit!=null&&!audit.gateEligible,"traceable denial");
+                checks.equal("RELEASE_BOUNDARY",audit.gateCode,"blocked by isolated package identity");
+                checks.require(result.runtime.contract.certifiedPrediction!=null,"a synthetic proof was presented");
+                checks.record("gate",audit.gateCode);
+                long delay=fixture.deadline-System.currentTimeMillis();
+                checks.require(delay>0&&delay<=60_000L,"original one-period predraw budget");
+                SystemClock.sleep(delay);
+                Models.Draw opened=OriginalGateR24AndroidTest.outcome(fixture.target,fixture.deadline);
+                checks.equal(1,fixture.store.saveDraws(java.util.Collections.singletonList(opened)),
+                        "the original owner persisted the next synthetic draw");
+                new SettlementEngine().settleFastByLatestDraw(fixture.store,opened);
+                verifyInspectionShadowR24(fixture.store,checks,fixture.target);
+                File parent=saved.getParentFile();
+                checks.require(parent.isDirectory()||parent.mkdirs(),"isolated directory");
+                fixture.db.execSQL("VACUUM INTO ?",new Object[]{saved.getPath()});
+                checks.require(saved.isFile()&&saved.length()>0,"the frozen database was persisted");
+            }
+            checks.equal(network,ApiClient.connectionAttemptsR24(),"offline");
+        });
+    }
+
+    @Test public void reopenInspectionShadowAfterProcessRestartAndRetrySameIssue()throws Exception{
+        Field173NativeEvidence.run((app,checks)->{
+            requireShadowScopeR24(app,checks);
+            long network=ApiClient.connectionAttemptsR24();
+            File original=app.getDatabasePath(AppConfig.DB_NAME);
+            checks.require(original.isFile()&&original.length()>0,"requires first process database");
+            DbStore store=new DbStore(app);
+            try{
+                String target;
+                try(Cursor c=store.readable().rawQuery("SELECT target_issue FROM "
+                        +DbHelper.TABLE_R35_SHADOW_OBSERVATION+" WHERE pre_draw_frozen=1",null)){
+                    checks.require(c.moveToFirst(),"recover prior prediction");target=c.getString(0);
+                    checks.require(!c.moveToNext(),"one prior prediction");
+                }
+                verifyInspectionShadowR24(store,checks,target);
+            }finally{store.close();}
+            checks.equal(network,ApiClient.connectionAttemptsR24(),"offline replay");
+        });
+    }
+
+    private static void verifyInspectionShadowR24(DbStore store,Field173NativeEvidence.Checks checks,
+                                                   String target)throws Exception{
+        SQLiteDatabase db=store.readable();
+        var terminal=SettlementTaskStoreR36.terminal(store,target);
+        Models.Draw draw=store.getDrawByIssue(target);
+        checks.require(terminal!=null&&draw!=null&&draw.isValid(),"terminal and original draw");
+        checks.equal("COMPLETED",terminal.status,"completed shadow settlement");
+        checks.require(terminal.settlementHash!=null&&terminal.settlementHash.matches("[0-9a-f]{64}")
+                &&terminal.completedAt>=draw.openTime,"settlement identity and clock");
+        var engine=new SettlementEngine();
+        engine.settleFastByLatestDraw(store,draw);
+        var retry=SettlementTaskStoreR36.terminal(store,target);
+        checks.require(retry!=null,"terminal after repeat");
+        checks.equal(terminal.status,retry.status,"unchanged terminal outcome");
+        checks.equal(terminal.settlementHash,retry.settlementHash,"unchanged settlement");
+        checks.equal(terminal.completedAt,retry.completedAt,"unchanged terminal time");
+        for(String table:java.util.List.of("trades",ExactOriginR24.TABLE,ExposureResultR24.TABLE,
+                "r974_exact_real_receipt"))
+            checks.equal(0L,DatabaseUtils.longForQuery(db,"SELECT count(*) FROM "+table,null),
+                    "no formal output "+table);
+        long deadline;
+        try(Cursor c=db.rawQuery("SELECT s.record_hash,s.history_hash,s.decision_action,s.commit_at,"
+                +"s.deadline_at,s.settled_at,s.actual_number,s.position,s.n1,s.n2,s.n3 FROM "
+                +DbHelper.TABLE_R35_SHADOW_OBSERVATION+" s JOIN v57_analysis_request_r36 r"
+                +" ON s.target_issue=r.target_issue AND s.base_issue=r.base_issue AND s.history_hash=r.history_hash"
+                +" AND s.record_hash=r.canonical_hash AND s.deadline_at=r.deadline_at AND s.commit_at=r.finished_at"
+                +" WHERE s.target_issue=? AND s.pre_draw_frozen=1 AND r.status='CANONICAL_COMMITTED'",new String[]{target})){
+            checks.require(c.moveToFirst(),"matching committed prediction");
+            checks.equal("SHADOW",c.getString(2),"shadow role only");deadline=c.getLong(4);
+            checks.require(c.getLong(3)>0&&c.getLong(3)<deadline&&deadline==draw.openTime
+                    &&c.getLong(5)>=draw.openTime,"prediction and settlement clocks");
+            int position=c.getInt(7);
+            checks.require(position>=1&&position<=10&&DecisionGateEngine.b12K3(c.getInt(8),c.getInt(9),c.getInt(10)),
+                    "a single legal K3 at a single position");
+            checks.equal(draw.numbers[position-1],c.getInt(6),"exact observed number");
+            checks.record("prediction",c.getString(0));checks.record("history",c.getString(1));
+            checks.record("position",position);checks.record("actual",c.getInt(6));
+            checks.record("k3",java.util.Arrays.asList(c.getInt(8),c.getInt(9),c.getInt(10)));
+            checks.record("settledAt",c.getLong(5));
+            checks.require(!c.moveToNext(),"one linked prediction");
+        }
+        checks.record("target",target);checks.record("settlement",terminal.settlementHash);
+        checks.record("terminalAt",terminal.completedAt);checks.record("formalRows",0);
+        checks.record("processId",android.os.Process.myPid());
+        checks.database("ENGINEERING_SHADOW_RESTART",target,deadline,RuntimeObservationScopeR341.databaseIdentity(db));
+    }
+
 }

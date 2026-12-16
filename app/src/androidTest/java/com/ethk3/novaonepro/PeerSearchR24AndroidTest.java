@@ -63,8 +63,15 @@ public final class PeerSearchR24AndroidTest {
         }
     }
     static void actionTables(SQLiteDatabase db,Source s,Source other){
-        // Replace only the three small stubs from this disposable in-memory fixture.
-        for(String table:List.of("research_action_v2","research_finding_v2",ResearchTaskQueueR967.TABLE))
+        // The rolling fixture declares a minimal three-column input pin.
+        // Require that exact empty stub before switching to the real queue.
+        try(android.database.Cursor pin=db.rawQuery("SELECT sql FROM sqlite_master WHERE type='table' AND name=?",
+                new String[]{ResearchTaskQueueR967.PIN})){
+            assertTrue(pin.moveToFirst());
+            assertEquals("CREATE TABLE v57_research_input_pin_r967(task_id,source_table,source_issue)",pin.getString(0));
+        }
+        assertEquals(0L,android.database.DatabaseUtils.queryNumEntries(db,ResearchTaskQueueR967.PIN));
+        for(String table:List.of("research_action_v2","research_finding_v2",ResearchTaskQueueR967.PIN,ResearchTaskQueueR967.TABLE))
             db.execSQL("DROP TABLE "+table);
         db.execSQL("ALTER TABLE research_cp4_frozen_lifetime ADD COLUMN candidate_key TEXT");
         for(Source member:new Source[]{s,other})db.execSQL("INSERT INTO research_cp4_frozen_lifetime"

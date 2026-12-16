@@ -121,4 +121,18 @@ public final class TaskSchemaR24AndroidTest {
             }finally{db.endTransaction();}
         }
     }
+
+    @Test public void incompletePinTableNeverBecomesAnAuthenticatedQueue(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE v57_research_input_pin_r967(task_id,source_table,source_issue)");
+            db.execSQL("INSERT INTO v57_research_input_pin_r967 VALUES('held','draws','202610240012')");
+            db.beginTransaction();
+            try{
+                IllegalStateException ex=assertThrows(IllegalStateException.class,()->ResearchTaskQueueR967.schema(db));
+                assertEquals("R24_TASK_DDL_CONFLICT:"+ResearchTaskQueueR967.PIN,ex.getMessage());
+                assertEquals(1,scalar(db,"SELECT count(*) FROM "+ResearchTaskQueueR967.PIN+" WHERE task_id='held'"));
+                assertEquals(0,scalar(db,"SELECT count(*) FROM sqlite_master WHERE name='"+ResearchTaskQueueR967.TABLE+"'"));
+            }finally{db.endTransaction();}
+        }
+    }
 }

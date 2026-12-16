@@ -36,7 +36,13 @@ final class ChartsRepositoryR27 {
         private ChartsRepositoryR83.ReadContext history;
         final Map<String,Object> observation=new java.util.LinkedHashMap<>();
 
-        Page(SQLiteDatabase db) { this.db = db; }
+        private final int browse;
+        Page(SQLiteDatabase db) { this(db,0); }
+        Page(SQLiteDatabase db,int browse) {
+            if(browse<0||browse>10)throw new IllegalArgumentException("CHART_POSITION_OUT_OF_RANGE");
+            this.db=db;
+            this.browse=browse;
+        }
 
         private Map<String,Object> snapshot(CancellationSignal cancel) {
             if (!snapshotLoaded) {
@@ -65,7 +71,11 @@ final class ChartsRepositoryR27 {
                     int index = java.util.Arrays.asList(com.ethk3.novaonepro.strategyv2.ReportChartsR30.IDS).indexOf(id);
                     return snapshotPanelR30(snapshot(cancel), index);
                 case LEGACY_R83:
-                    if (history == null) history = new ChartsRepositoryR83.ReadContext();
+                    if (history == null) history = new ChartsRepositoryR83.ReadContext(browse);
+                    if (ChartRegistryR31.R83_DRAW_INPUT.contains(id)&&!"r83_omission_heat".equals(id)) {
+                        observation.put("positionSource",browse==0?"LATEST_SHADOW":"USER_BROWSE");
+                        if (browse!=0) observation.put("browsePosition",browse);
+                    }
                     Panel chart = ChartsRepositoryR83.loadPanel(id, db, cancel, history);
                     return chart;
                 default:

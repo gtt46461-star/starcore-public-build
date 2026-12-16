@@ -13,6 +13,13 @@ import static org.junit.Assert.*;
  * This is not the latency test. It must never replace timing results from a cold open. */
 @RunWith(AndroidJUnit4.class)
 public final class ResearchBootstrapR24AndroidTest {
+    public static void requireOfflineInspection(){
+        Context app=ApplicationProvider.getApplicationContext();
+        assertTrue(app.getDatabasePath(AppConfig.DB_NAME).getPath().contains("/r30-instrumentation/"));
+        assertEquals("com.starcore.research.r13.inspection",app.getPackageName());
+        assertFalse(V51CandidateRealGateR915.releaseBoundary());
+        assertEquals(0L,ApiClient.connectionAttemptsR24());
+    }
     @Test public void resumeMigrationAndReopen(){
         Context app=ApplicationProvider.getApplicationContext();
         org.junit.Assume.assumeTrue(app.getDatabasePath(AppConfig.DB_NAME).getPath().contains("/r30-instrumentation/"));

@@ -135,7 +135,8 @@ public final class Field173ChartGalleryCapture {
                         Map<String, Object> screen = find(chartRows, ready);
                         checks.require(screen.get("rendererFinitePoints") instanceof Number
                                 && ((Number) screen.get("rendererFinitePoints")).longValue() > 0L,
-                                "Available known fixture inputs yield actual rendered values: " + ready);
+                                "Available known fixture inputs yield actual rendered values: " + ready
+                                        + " status=" + screen.get("status") + " reason=" + screen.get("reason"));
                     }
                     checks.equal(47, chartRows.size(), "All 47 actually rendered card screenshots");
                     checks.equal(16, logicalTables.size(), "All 16 logical SQL readers actually called");
@@ -218,6 +219,49 @@ public final class Field173ChartGalleryCapture {
         }
     }
 
+    /** Explicit display choice in a sandbox with draws but no predictions. */
+    private static void selectBrowsePosition(Instrumentation android,ChartsActivityR83 activity,
+            LinearLayout cards, int browse, int size) {
+        AtomicReference<View> retired=new AtomicReference<>();
+        R30GalleryCaptureR30.onMain(android,()->{
+            retired.set(cards.getChildAt(0));
+            View button=activity.getWindow().getDecorView().findViewWithTag("r24_browse_position");
+            if(button==null||!button.performClick())throw new AssertionError("Browse picker unavailable");
+        });
+        android.waitForIdleSync();
+        R30GalleryCaptureR30.onMain(android,()->{
+            android.app.AlertDialog picker=(android.app.AlertDialog)R30RepairChartsAndroidTest.field(activity,"chooser");
+            if(picker==null||!picker.isShowing())throw new AssertionError("Position picker not shown");
+            android.widget.ListView list=picker.getListView();
+            if(list.getCount()!=11)throw new AssertionError("Missing position option");
+            list.setSelectionFromTop(browse,0);
+        });
+        android.waitForIdleSync();
+        R30GalleryCaptureR30.onMain(android,()->{
+            android.app.AlertDialog picker=(android.app.AlertDialog)R30RepairChartsAndroidTest.field(activity,"chooser");
+            android.widget.ListView list=picker.getListView();
+            View option=list.getChildAt(browse-list.getFirstVisiblePosition());
+            if(option==null||!option.isShown()||!list.performItemClick(option,browse,list.getItemIdAtPosition(browse)))
+                throw new AssertionError("No visible position action");
+        });
+        awaitCards(android,cards,size,retired.get());
+    }
+
+    private static void verifyBrowsedPoints(SQLiteDatabase db,ResearchVisualDataR82.Panel panel,
+            Field173NativeEvidence.Checks checks){
+        checks.equal("draws",panel.source,"Only committed draws define the browsed position");
+        checks.equal(24,panel.points.size(),"Unfiltered known input point count");
+        try(Cursor c=db.rawQuery("SELECT issue,n3 FROM draws WHERE dirty=0 ORDER BY issue",null)){
+            int n=0;
+            while(c.moveToNext()){
+                ResearchVisualDataR82.Point p=panel.points.get(n++);
+                checks.equal(c.getString(0),p.label,"Issue label bound to draw");
+                checks.require(Double.isFinite(p.value)&&p.value==c.getInt(1),"Each actual third position matches SQLite");
+            }
+            checks.equal(24,n,"Reread the 24 SQLite inputs independently");
+        }
+    }
+
     private static void legacy(Instrumentation android, Context app, SQLiteDatabase db, File gallery,
                                Field173NativeEvidence.Checks checks, List<Map<String, Object>> receipts, boolean refresh) throws Exception {
         List<String> ids = ChartRegistryR31.visibleLegacyIds();
@@ -226,6 +270,16 @@ public final class Field173ChartGalleryCapture {
         try {
             LinearLayout cards = R30ChartsAndroidTest.cards(activity);
             awaitCards(android, cards, ids.size(), null);
+            String line="r83_number_line";
+            checks.equal(0L,scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION),
+                    "The historical browsing case does not depend on a prediction");
+            checks.equal("WAITING_POSITION",new ChartsRepositoryR27.Page(db).read(line,new CancellationSignal()).status,
+                    "Automatic position waits for a real shadow row");
+            R30GalleryCaptureR30.onMain(android,()->{
+                if(R30GalleryCaptureR30.findChart(cards.getChildAt(ids.indexOf(line)))!=null)
+                    throw new AssertionError("Unrequested position inferred from draws");
+            });
+            selectBrowsePosition(android,activity,cards,3,ids.size());
             if (refresh) {
                 AtomicReference<View> previous = new AtomicReference<>();
                 R30GalleryCaptureR30.onMain(android, () -> {
@@ -235,10 +289,16 @@ public final class Field173ChartGalleryCapture {
                 });
                 awaitCards(android, cards, ids.size(), previous.get());
             }
-            ChartsRepositoryR27.Page owner = new ChartsRepositoryR27.Page(db);
+            ChartsRepositoryR27.Page owner = new ChartsRepositoryR27.Page(db,3);
+            checks.equal(0L,scalar(db,"SELECT count(*) FROM "+DbHelper.TABLE_R35_SHADOW_OBSERVATION),
+                    "The UI selection and refresh must not create an observation");
             for (int i = 0; i < ids.size(); i++) {
                 String id = ids.get(i);
                 ResearchVisualDataR82.Panel panel = owner.read(id, new CancellationSignal());
+                if(line.equals(id)){
+                    verifyBrowsedPoints(db,panel,checks);
+                    checks.record("manualDrawPosition",3);
+                }
                 receipts.add(capture(android, cards, i, id, id, panel, db, gallery, checks));
             }
         } finally {

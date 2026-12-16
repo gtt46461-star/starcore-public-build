@@ -36,6 +36,12 @@ final class ChartsRepositoryR83 {
 
         // Page reads are serial. Retire this context on every refresh or source switch.
         ReadContext() {}
+        // A selection is scoped to this one visible read. It neither writes a
+        // shadow prediction nor fills in an absent automatic position.
+        ReadContext(int browse){
+            if(browse<0||browse>10)throw new IllegalArgumentException("CHART_POSITION_OUT_OF_RANGE");
+            if(browse!=0){positionRead=true;position=browse;}
+        }
         // Existing source-audit callers explicitly request the shared draw sample.
         ReadContext(SQLiteDatabase db, CancellationSignal cancel) { readDraws(db, cancel); }
 
@@ -74,7 +80,7 @@ final class ChartsRepositoryR83 {
             }
             if (positionFailure != null) return blocked(id, SHADOW, positionFailure);
             if (position < 1 || position > 10)
-                return new Panel(PAGE, id, "STATUS", SHADOW, "", "暂无有效预测位置，待位置记录到达后刷新。遗漏热图仍可独立读取。",
+                return new Panel(PAGE, id, "STATUS", SHADOW, "", "暂无有效预测位置。可手选浏览位置查看开奖，或等位置记录到达后刷新。遗漏热图仍可独立读取。",
                         "WAITING_POSITION", null, null);
             return null;
         }

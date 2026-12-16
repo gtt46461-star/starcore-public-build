@@ -47,6 +47,42 @@ public final class ChartsActivityR83 extends Activity {
     private ChartVisitsR24.Page observations;
     private final int ink = Color.rgb(229, 239, 250), muted = Color.rgb(165, 184, 205);
 
+    private static final String BROWSE_STATE="r24_charts_browse";
+    private int browsePosition;
+    private Button browseButton;
+    private android.app.AlertDialog chooser;
+
+    private String browseLabel(){
+        return browsePosition==0?"位置 · 自动":"浏览 · 第"+browsePosition+"位";
+    }
+    private void choosePosition(){
+        if(isFinishing()||isDestroyed()||chooser!=null)return;
+        String[] names=new String[11];
+        names[0]="自动 · 最近有效预测位置";
+        for(int p=1;p<=10;p++)names[p]="浏览第 "+p+" 位";
+        chooser=new android.app.AlertDialog.Builder(this)
+                .setTitle("浏览位置 · 仅影响开奖走势")
+                .setSingleChoiceItems(names,browsePosition,(dialog,which)->{
+                    dialog.dismiss();
+                    if(which==browsePosition||isFinishing()||isDestroyed())return;
+                    browsePosition=which;
+                    browseButton.setText(browseLabel());
+                    // Remove the previous position before advertising the next
+                    // one, even when the following source read fails.
+                    charts.removeAllViews();
+                    drawablePanels=0;
+                    load();
+                })
+                .setNegativeButton("取消",null).create();
+        chooser.setOnDismissListener(dialog->{if(dialog==chooser)chooser=null;});
+        chooser.show();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out){
+        super.onSaveInstanceState(out);
+        out.putInt(BROWSE_STATE,browsePosition);
+    }
+
     private void openCoverageR24(){
         if(coverage!=null)coverage.dismiss();
         CancellationSignal signal=new CancellationSignal();
@@ -104,6 +140,12 @@ public final class ChartsActivityR83 extends Activity {
         tools.command(top,"R27 工具",1,v->toolsR27())
                 .setContentDescription("R27 工具：导入历史CSV / 旧研究链开关 / 重试隔离任务");
         LinearLayout links=tools.row();
+        if(state!=null){
+            int saved=state.getInt(BROWSE_STATE,0);
+            if(saved>0&&saved<=10)browsePosition=saved;
+        }
+        browseButton=tools.command(links,browseLabel(),.92f,v->choosePosition());
+        browseButton.setTag("r24_browse_position");
         tools.command(links,"公式统计 · 胜率与盈亏",1.15f,
                 v->startActivity(new android.content.Intent(this,FormulaStatisticsActivityR24.class)));
         tools.command(links,"研究工作台 · 18图",1,
@@ -128,6 +170,7 @@ public final class ChartsActivityR83 extends Activity {
     @Override
     protected void onStop() {
         generation++;
+        if(chooser!=null){chooser.dismiss();chooser=null;}
         if(history!=null){history.close();history=null;}
         if(coverage!=null){coverage.dismiss();coverage=null;}
         if(observations!=null)observations.retire();
@@ -153,6 +196,7 @@ public final class ChartsActivityR83 extends Activity {
         final CancellationSignal cancel = new CancellationSignal();
         pending = cancel;
         final long epoch = ++generation;
+        final int browse=browsePosition;
         if(observations!=null)observations.retire();
         final ChartVisitsR24.Page session=observations=new ChartVisitsR24.Page(this,"statistics");
         status.setText("正在后台读取图表数据……");
@@ -166,7 +210,7 @@ public final class ChartsActivityR83 extends Activity {
                 if (!file.isFile()) throw new IllegalStateException("数据库尚未建立");
                 try (SourceReadLeaseR82 lease = SourceReadLeaseR82.acquire(getApplicationContext(), file, cancel);
                      SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY)) {
-                    ChartsRepositoryR27.Page page = new ChartsRepositoryR27.Page(db);
+                    ChartsRepositoryR27.Page page = new ChartsRepositoryR27.Page(db,browse);
                     int count = 0;
                     int timeouts = 0;
                     for (String id : ids) {
@@ -230,7 +274,8 @@ public final class ChartsActivityR83 extends Activity {
             head.setTypeface(null, Typeface.BOLD);
             ChartHeadingR17.attach(head, id, panel);
             card.addView(head);
-            card.addView(text(panel.window + (panel.reasonCode.isEmpty()?"":"｜"+statusText(panel.status)+" · "+panel.reasonCode), 12, muted));
+            String scope=pageInfo.containsKey("browsePosition")?"手选浏览第"+pageInfo.get("browsePosition")+"位 · ":"";
+            card.addView(text(scope + panel.window + (panel.reasonCode.isEmpty()?"":"｜"+statusText(panel.status)+" · "+panel.reasonCode), 12, muted));
             if (panel.canDraw()) card.addView(ChartMountR24.create(this, panel,frame->session.observe(id,signature,frame)));
             else if (!"status".equals(id)) card.addView(text("暂无可绘数据 · " + statusText(panel.status)
                     + "\n来源 " + panel.source + " · 来源更新后点刷新图表重读。", 12, muted));
@@ -288,6 +333,7 @@ public final class ChartsActivityR83 extends Activity {
             int target,String anchor,boolean wasDrawable){
         if(session!=observations||pending==null||pending.isCanceled()||card.getParent()!=charts||!card.isEnabled())return;
         final long request=generation;
+        final int browse=browsePosition;
         CancellationSignal cancel=pending;
         card.setEnabled(false);
         status.setText("正在单独重读 "+id+"，保留其余图表。");
@@ -298,7 +344,7 @@ public final class ChartsActivityR83 extends Activity {
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
                 Panel p=ChartPageReadR34.read(cancel,ui,READ_TIMEOUT_MS,local->{
                     if(anchor!=null)return ChartsRepositoryR27.cached(db,local,id,info,target,anchor);
-                    ChartsRepositoryR27.Page reload=new ChartsRepositoryR27.Page(db);
+                    ChartsRepositoryR27.Page reload=new ChartsRepositoryR27.Page(db,browse);
                     Panel fresh=reload.read(id,local);
                     info.putAll(reload.observation);return fresh;
                 });
