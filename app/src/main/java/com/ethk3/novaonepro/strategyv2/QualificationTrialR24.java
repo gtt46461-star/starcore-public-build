@@ -91,9 +91,11 @@ final class QualificationTrialR24 {
         advance(db,t.o,before,after,reason,t.hypothesis,t.id,at);
     }
     static void appendReport(SQLiteDatabase db,Map<String,Object> out){
-        out.put("trials",rows(db,"SELECT p.id,p.case_id,p.hypothesis,p.engine,p.stage,p.source,p.revision,p.first,p.last,"
+        List<Map<String,Object>> trials=rows(db,"SELECT p.id,p.case_id,p.hypothesis,p.engine,p.stage,p.source,p.revision,p.first,p.last,"
                 +"p.opening,p.expected,p.version,p.proof,p.created,r.state,r.proof AS result_digest,r.finished,"
                 +"CASE WHEN length(r.summary)<=2000 THEN r.summary ELSE NULL END AS result"
-                +" FROM "+PLAN+" p LEFT JOIN "+RESULT+" r ON p.id=r.id ORDER BY p.created DESC,p.id LIMIT 10"));
+                +" FROM "+PLAN+" p LEFT JOIN "+RESULT+" r ON p.id=r.id ORDER BY p.created DESC,p.id LIMIT 10");
+        out.put("trials",trials);
+        IntersectionReadbackR24.append(db,trials,out);
     }
 }

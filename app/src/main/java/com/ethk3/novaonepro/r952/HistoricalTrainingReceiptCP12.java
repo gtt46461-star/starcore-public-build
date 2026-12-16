@@ -70,16 +70,20 @@ public final class HistoricalTrainingReceiptCP12 {
     }
     /** Empty data-only closure is a first-class deterministic receipt. */
     public static Row readFor(DbStore store,Program program,Map<String,Object> protocol,String target,long drawAt)throws IOException {
+        return readFor(store,program,protocol,target,drawAt,null);
+    }
+    static Row readFor(DbStore store,Program program,Map<String,Object> protocol,String target,long drawAt,
+                       BoundReceiptR24 reader)throws IOException {
         if(program.manifest.bindingHashes.isEmpty()&&program.ast.graphSpec.experts.isEmpty()&&!MatrixHistoricalDrawCP12.requiresStoredReceiptsCP12(program)&&program.manifest.summarySpecRefs.isEmpty())return new Row(Collections.emptyMap(),Collections.emptyList(),EMPTY);
         Object source=protocol.get("boundFiles");need(source instanceof List,"TRAIN_BOUND_FILE_MANIFEST");
-        for(Object value:(List<?>)source){Map<String,Object> ref=obj(value);if(target.compareTo(str(ref,"firstIssue"))<0||target.compareTo(str(ref,"lastIssue"))>0)continue;String hash=str(ref,"hash");long bytes=number(ref,"byteCount");
-            try(TrainingCasCP12.LockedFile file=TrainingCasCP12.open(store.researchInputRootCP11(),hash,TrainingCasCP12.BOUND_SUFFIX);InputStream input=file.open()){
-                need(file.bytes==bytes,"TRAIN_BOUND_FILE_SIZE");String magic=readLine(input);need("SCBIND1".equals(magic),"TRAIN_BOUND_FILE_MAGIC");String line;
-                while((line=readLine(input))!=null){Map<String,Object> row=StrictCanonicalJson.readContextObject(line);
-                    if(!target.equals(str(row,"target")))continue;need(number(row,"drawAt")==drawAt&&str(row,"manifestHash").equals(program.manifest.hash),"TRAIN_BOUND_TARGET_CAS");
-                    need(StrictCanonicalJson.writeContext(row).equals(line),"TRAIN_BOUND_NONCANONICAL");return decode(program,row,line,drawAt);}
-            }
-        }throw new DevelopmentProductionCP12.Wait("WAIT_BOUND_FEATURE_HISTORY");
+        if(reader==null)reader=new BoundReceiptR24();
+        for(Object value:(List<?>)source){
+            Map<String,Object> ref=obj(value);
+            if(target.compareTo(str(ref,"firstIssue"))<0||target.compareTo(str(ref,"lastIssue"))>0)continue;
+            BoundReceiptR24.Match row=reader.find(store.researchInputRootCP11(),ref,target,drawAt,program.manifest.hash);
+            if(row!=null)return decode(program,row.fields,row.canonical,drawAt);
+        }
+        throw new DevelopmentProductionCP12.Wait("WAIT_BOUND_FEATURE_HISTORY");
     }
     /** Independent rolling owner: the SAME original receipt extractor and decoder.
      * The serialized original is returned so that its version row can preserve it;
@@ -271,9 +275,6 @@ public final class HistoricalTrainingReceiptCP12 {
     private static ExpertPrediction decodeExpert(Map<String,Object> row,String target,long drawAt) {
         need(target.equals(str(row,"target"))&&number(row,"availableAt")<drawAt,"TRAIN_BOUND_TEACHER_PIT");double[] p=new double[10];List<?> values=list(row.get("probabilities"));need(values.size()==10,"TRAIN_BOUND_TEACHER_SHAPE");for(int i=0;i<10;i++)p[i]=hex(values.get(i));
         return new ExpertPrediction(new ExpertRef(str(row,"freezeHash"),str(row,"modelHash"),str(row,"manifestHash"),(int)number(row,"position")),target,str(row,"maxSourceIssue"),number(row,"availableAt"),str(row,"sourceHash"),p);
-    }
-    static String readLine(InputStream in)throws IOException {
-        ByteArrayOutputStream b=new ByteArrayOutputStream(4096);int x;while((x=in.read())!=-1&&x!='\n'){if(b.size()>=MAX_LINE)throw new IllegalArgumentException("TRAIN_BOUND_LINE_SIZE");b.write(x);}if(x==-1&&b.size()==0)return null;need(x=='\n',"TRAIN_BOUND_TRUNCATED_LINE");String s=new String(b.toByteArray(),StandardCharsets.UTF_8);need(Arrays.equals(b.toByteArray(),s.getBytes(StandardCharsets.UTF_8)),"TRAIN_BOUND_UTF8");return s;
     }
     @SuppressWarnings("unchecked") static Map<String,Object> obj(Object v){need(v instanceof Map,"TRAIN_BOUND_OBJECT");return (Map<String,Object>)v;}
     static List<?> list(Object v){need(v instanceof List,"TRAIN_BOUND_LIST");return (List<?>)v;}

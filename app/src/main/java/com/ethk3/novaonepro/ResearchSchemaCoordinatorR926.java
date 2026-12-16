@@ -136,14 +136,7 @@ public final class ResearchSchemaCoordinatorR926 {
             String seal=SchemaDomainCoordinatorR926.matchReason(db,contract);
             boolean priorDomainReady=seal.startsWith("MATCH")||("FINGERPRINT_MISMATCH".equals(seal)
                     && SchemaDomainCoordinatorR926.recoverResearchSealR24(db,contract));
-            if (priorDomainReady && extensionReady(db)
-                    && LegacySettlementProofR79.ready(db)
-                    && SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.criticalContract())
-                    && com.ethk3.novaonepro.r952.BoundAtomLifecycleR80.readyR80(db)
-                    && MultiHorizonProbeR80.readyR80(db)
-                    && com.ethk3.novaonepro.r952.LongScaleSummaryR80.ready(db)
-                    && com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.ready(db)
-                    && com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready(db)) {
+            if (priorDomainReady && extensionReady(db) && "VERIFY".equals(nextAdditiveStep(db))) {
                 state = "READY"; cursor = "COMPLETE"; error = ""; failureCause=null; return true;
             }
             long now = System.currentTimeMillis();
@@ -176,8 +169,9 @@ public final class ResearchSchemaCoordinatorR926 {
                     if (com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP.equals(cursor)
                             && !advanceDomainStrategy(db)) return false;
                     installAdditiveStep(db, contract, cursor, true);
-                    if (!"VERIFY".equals(nextAdditiveStep(db))) {
-                        state="INITIALIZING"; cursor=nextAdditiveStep(db); error=""; return false;
+                    String remaining=nextAdditiveStep(db);
+                    if (!"VERIFY".equals(remaining)) {
+                        state="INITIALIZING"; cursor=remaining; error=""; return false;
                     }
                     state="READY";cursor="COMPLETE";error="";return true;
                 }
@@ -396,18 +390,42 @@ public final class ResearchSchemaCoordinatorR926 {
         } finally { db.endTransaction(); }
     }
 
+    // A domain repair can re-arm a receipt without removing its DDL. The
+    // object predicate alone must not publish READY in that case. Resolve
+    // current receipts in dependency order, one original installer at a time.
+    private static final String[] ADDITIVE = {
+        "R79_LEGACY_ORIGINAL_PROOF_V1", "R80_BOUND_ATOM_ORIGINAL_INPUT_V1",
+        "R80_MULTI_HORIZON_PROBE_V1", com.ethk3.novaonepro.r952.LongScaleSummaryR80.SCHEMA_STEP,
+        com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.SCHEMA_STEP,
+        com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP
+    };
+
+    private static java.util.Set<String> unfinishedAdditions(SQLiteDatabase db) {
+        SchemaDomainCoordinatorR926.Contract c=SchemaDomainCoordinatorR926.researchContract();
+        String[] args=new String[ADDITIVE.length+2];
+        args[0]=c.domain;args[1]=String.valueOf(c.revision);
+        System.arraycopy(ADDITIVE,0,args,2,ADDITIVE.length);
+        java.util.Set<String> pending=new java.util.HashSet<>();
+        try(android.database.Cursor rows=db.rawQuery("SELECT step_id FROM "+SchemaDomainCoordinatorR926.TABLE_JOURNAL
+                +" WHERE domain=? AND revision=? AND step_id IN (?,?,?,?,?,?) AND status<>'COMPLETED'",args)){
+            while(rows.moveToNext())pending.add(rows.getString(0));
+        }
+        return pending;
+    }
+
     private static String nextAdditiveStep(SQLiteDatabase db) {
         if (!com.ethk3.novaonepro.r952.ResearchMigrationRegistryR952.readyOrderR79(db)) return "R79_MATRIX_READY_ORDER_V1";
+        java.util.Set<String> pending=unfinishedAdditions(db);
         // An older installation can have every R79 object but the pre-fence
         // Critical seal. Route it through the exact preimage migration before
         // SU1 attempts its own authenticated draw-clock delta.
-        if (!LegacySettlementProofR79.ready(db)
-                || !SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.criticalContract())) return "R79_LEGACY_ORIGINAL_PROOF_V1";
-        if (!com.ethk3.novaonepro.r952.BoundAtomLifecycleR80.readyR80(db)) return "R80_BOUND_ATOM_ORIGINAL_INPUT_V1";
-        if (!MultiHorizonProbeR80.readyR80(db)) return "R80_MULTI_HORIZON_PROBE_V1";
-        if (!com.ethk3.novaonepro.r952.LongScaleSummaryR80.ready(db)) return com.ethk3.novaonepro.r952.LongScaleSummaryR80.SCHEMA_STEP;
-        if (!com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.ready(db)) return com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.SCHEMA_STEP;
-        if (!com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready(db)) return com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.STEP;
+        if (pending.contains(ADDITIVE[0]) || !LegacySettlementProofR79.ready(db)
+                || !SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.criticalContract())) return ADDITIVE[0];
+        if (pending.contains(ADDITIVE[1]) || !com.ethk3.novaonepro.r952.BoundAtomLifecycleR80.readyR80(db)) return ADDITIVE[1];
+        if (pending.contains(ADDITIVE[2]) || !MultiHorizonProbeR80.readyR80(db)) return ADDITIVE[2];
+        if (pending.contains(ADDITIVE[3]) || !com.ethk3.novaonepro.r952.LongScaleSummaryR80.ready(db)) return ADDITIVE[3];
+        if (pending.contains(ADDITIVE[4]) || !com.ethk3.novaonepro.r952.LongCandidateLifecycleR81.ready(db)) return ADDITIVE[4];
+        if (pending.contains(ADDITIVE[5]) || !com.ethk3.novaonepro.strategyv2.StrategySchemaSU1.ready(db)) return ADDITIVE[5];
         return "VERIFY";
     }
 

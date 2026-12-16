@@ -1023,11 +1023,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c021a91a3cfe4d71163adbe142056a9a95b1282aee63f7f8bbbf31f23926cbce",
+      "after_sha256": "8a3126fe464046e28a843f48ef014d18921c73829c6452f2202f6bbbe61de5a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -1041,20 +1041,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae57aa032368ebd537fc87a87a6d91ff10e8e77791f9d456822d6ca651e9ab20",
+      "after_sha256": "e71c3a1c6955f4d694c89fa62108b6d151cc354b967500d70f46765acaab83c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c40526bba7149d46b37c1f1baa2cbee165e811baa8e5fb825b287c2736035e29",
+      "after_sha256": "3340f494dbdd99521e54c5aa51c6106d353968731f870925b303ceedb4253189",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaWindowR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -1065,6 +1065,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/FrameMetricsR906.java",
       "rationale": "Accumulate bounded frame interval percentiles and record nearby slow binds without adding database work to the main thread.",
       "reviewer": "STARCORE R34.2 B05 source review"
+    },
+    {
+      "after_role": "PRESENTATION",
+      "after_sha256": "d1ea65b54ee8ca285b4f1df9517a12057aac9db0f5705cabd33dd44ee3d53285",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenAccountR24.java",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1104,12 +1113,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "becc51b1fcc3f88133d1e079a6c1a504003928e68629591525945a7ebb673dca",
+      "after_sha256": "63e3c576b1970c508969c0fe7984020f079421bca7625810401d8b707f18cd95",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenInputStabilityR82.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2310,11 +2319,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9b646c910734e4a7e96359ab805b32149d73319d1c648a6a959e715c01ce0fe7",
+      "after_sha256": "b17e7b17a2169e03981e30108bc948efba2722f62200ee026eb5800883cec051",
       "before_role": "NUMERIC",
       "before_sha256": "500dc743e129386c416e1759c60799224fad69091080b960dd6b50aa015f5572",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchSchemaCoordinatorR926.java",
-      "rationale": "REV24 W10 Serve bounded pending fault receipts from idle cold schema turns, project the critical seal and additive guard from each fresh catalog once, and share contiguous length only inside an immutable PIT snapshot. Recheck original target and fail closed on invalidation.",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -2607,11 +2616,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75de0af4da498d290de6050844f8932f54c7b5825d03a0d70515b1586f3821d0",
+      "after_sha256": "1c50811fe275c4a36475cf887a4089e841795bdaf455cb98bd8575bd731fece2",
       "before_role": "NUMERIC",
       "before_sha256": "1fe1ae6ad5ec799cea0900ebb828b1dc36cfbcf1c4b12761d753ec91dfcc237c",
       "path": "app/src/main/java/com/ethk3/novaonepro/SchemaDomainCoordinatorR926.java",
-      "rationale": "REV24 W10 Read the two mainline contract catalogues and stamps in one SQLite statement. Preserve both exact fingerprint multisets, all attachment checks, rollback isolation, revocation checks and the original gate. Include concurrent poll and recovery tests in the inspection suite.",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -3408,6 +3417,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "8df9670222c6f00f16518b15505fe3c8bdddf34adb79bd7585fb31ffc26f6f75",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/BoundReceiptR24.java",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "200c062dae290825d78cf32db3a7a7c76c93b2b71bb86d5857212130de3d7d2f",
       "before_role": "NUMERIC",
       "before_sha256": "992f6df99f0992940bc1e712f24c6aa07fad0743932894cf1dc8153e3d160206",
@@ -3471,11 +3489,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "797eda5be3d31fedd9f27e43b413124d158c6f65feb873196213da9f6391b550",
+      "after_sha256": "87637932e7b84e880e7b032440f47e9ead6a6f9ff07a25027861a1f4135aaa5e",
       "before_role": "NUMERIC",
       "before_sha256": "47c9431ba3f57a5690891e855079a56b45ec9029ff711733a647f31af4f41f05",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/DevelopmentProductionCP12.java",
-      "rationale": "REV24 W07 Open mature long windows to verified trained rule graphs with one shared seat and lossless short controls",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -3597,12 +3615,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa3a7d7299373783cae8d0539888a9f67ed98877fbe9bf2b7f1e3707ee812738",
+      "after_sha256": "9320c25dd905e4771238b35108953a2f3ced87d81748c16ca02db6d0d7b4ee8f",
       "before_role": "NUMERIC",
       "before_sha256": "79cc54b0202bc6f1c488e6df35ca85e62d1c502e501f9eb6ef5533c6b5bfac5a",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/HistoricalTrainingReceiptCP12.java",
-      "rationale": "Original historical receipt binds the reviewed checkpoint and training rule so later publication retains exact causal and terminal evidence.",
-      "reviewer": "STARCORE R34.3-173 exact PATCHSET review"
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6683,6 +6701,15 @@
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "54da6504d966488256aafab1b66ce96e4c1f4d681bbc0eaa2cf781fdd3ca1350",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionReadbackR24.java",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "3f6a6e1383ad8197b891d579501392ded91557a779a8fa36327a1130ce2060ab",
       "before_role": "",
@@ -8115,11 +8142,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "362a647025b98b0570de4358105f5d4bb1748a7061c491f12031dafbafe1de90",
+      "after_sha256": "af15d3c265a9a5d10ac975c5b3550f84441b765caa27ce69d1e1824ff7c0cbe5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualificationTrialR24.java",
-      "rationale": "REV24 W07 Use causal permutation, renewal, fixed share and neural residual score kernels with label fences and true cooperative recovery",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -9537,11 +9564,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "98154fd0a135ee12f7ea8417787137715ca888cfc7a8a7fd159c8b89026b144b",
+      "after_sha256": "2b032137475e27cdec77ec76d27e3fb300da62fb67ebc5677bf079b66f545c05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrictIntersectionR24.java",
-      "rationale": "REV24 W07 Track fresh qualified failure controls in the original trainers, bind calculation and evaluation page identities",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
       "reviewer": "Codex REV24"
     },
     {
@@ -10283,7 +10310,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3e5b5ebec87da6509001e99e08aaf3e96827416e9d2d636f796c1a609bc5d8e6",
+  "current_controlled_roles_sha256": "41cbbb426ce209748c2f514edc30629fbc930c8f985d520d2ed2445e1ce37a42",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15793,11 +15820,29 @@
       "rationale": "REV24 W10 Admit exact observer indexes and distinct select trajectories, keep first births separate from retried inputs, bound spool allocation and verify original table pages",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FrozenAccountR24.java",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/r952/BoundReceiptR24.java",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionReadbackR24.java",
+      "rationale": "REV24 W10 Verify frozen model statistics and compositional sensitivity, enforce additive repair and I14 readback, and accelerate bound training with byte-verified pages",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7ba1e352eaf2eafd519ae42c38c798ea6d20e6861a4ab31e07fbd1bb70ec90a5",
+  "reviewed_input_provenance_sha256": "73dcfb7060a7842db6dd7c611bd046447a7616d97d7ca82c4132f51ae8271905",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

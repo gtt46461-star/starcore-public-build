@@ -471,7 +471,7 @@ public final class R343TypedRuleDonorAndroidTest {
     }
     public static com.ethk3.novaonepro.Field173NativeEvidence.CheckedCase qualificationStudyR24(boolean allocate){
         return (app,checks)->{
-            DbStore store=new DbStore(app);
+            DbStore store=new DbStore(app);boolean closed=false;
             try{
                 String dataset=publishPinnedCursor(store);
                 String policy=store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
@@ -538,10 +538,30 @@ public final class R343TypedRuleDonorAndroidTest {
                 int pages=(int)count(store,"SELECT count(*) FROM r24_i14_selection");
                 assertTrue(pages>=5);
                 System.out.println("R24_QUALIFICATION_OWNER liveLateRefused=1 separateEarlyFixture=1 fullWindow=69120 pages="+pages+" retired=true noGrant=true");
-                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",
-                        com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable()),
-                        "Controlled qualification to pinned SELECT only");
-            }finally{store.close();}
+                String trial=scalar(store,"SELECT id FROM r24_qualification_trial WHERE engine='R27_STRICT_I14'");
+                String scope=com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(store.readable());
+                Map<String,Object> first=IntersectionReadbackR24.reopen(store.readable(),trial);
+                checks.equal(IntersectionReadbackR24.VERIFIED,first.get("verification"),"The complete page chain replays");
+                checks.equal("INSUFFICIENT_INTERSECTION_SUPPORT",first.get("status"),"No positive uplift is assumed");
+                checks.equal(dataset,first.get("source"),"The result uses the original SELECT source");
+                checks.equal((long)pages,first.get("pages"),"All original pages are accounted for");
+                checks.require(!policy.equals(first.get("policy")),"The later policy did not consume earlier history");
+                store.close();closed=true;
+                DbStore reopened=new DbStore(app);
+                try{
+                    SQLiteDatabase db=reopened.readable();
+                    checks.equal(scope,com.ethk3.novaonepro.RuntimeObservationScopeR341.databaseIdentity(db),"Same store");
+                    checks.equal(first,QualificationCaseR24.report(db).get(IntersectionReadbackR24.KEY),
+                            "Report reproduces the result after close and reopen");
+                    checks.equal(1L,count(reopened,"SELECT count(*) FROM r24_qualification_work w"
+                            +" JOIN r24_qualification_case c ON w.id=c.id WHERE c.policy=? AND w.status='WAIT_I14'",
+                            policy),"The late parent remains ineligible");
+                    checks.equal(0L,count(reopened,"SELECT count(*) FROM su2_certificate"),"No qualification minted");
+                    checks.record("intersection",first);
+                    checks.record("latePolicy",policy);
+                    checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",scope,"Controlled qualification to pinned SELECT only");
+                }finally{reopened.close();}
+            }finally{if(!closed)store.close();}
         };
     }
 

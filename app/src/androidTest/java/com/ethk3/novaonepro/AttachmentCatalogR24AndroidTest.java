@@ -72,29 +72,38 @@ public class AttachmentCatalogR24AndroidTest {
     @Test public void changedCatalogueOrJournalInvalidatesThePendingStepBeforePublication() {
         try (SQLiteDatabase db = catalog()) {
             Contract c = criticalContract();
-            for (int i=0;i<3;i++) {
+            // Exercise a single UTF-8 catalogue row larger than the digest buffer.
+            char[] pad=new char[27000];Arrays.fill(pad,'雪');
+            db.execSQL("CREATE TABLE large_entry(x TEXT DEFAULT '"+new String(pad)+"a')");
+            for (int i=0;i<4;i++) {
                 db.beginTransaction();
                 try {
                     assertFalse(prepareExtensionInspection(db,ADD,NONE));
                     db.setTransactionSuccessful();
                 } finally { db.endTransaction(); }
                 if (i==0) db.execSQL("CREATE TABLE unrelated(v TEXT)");
+                if (i==2) {
+                    db.execSQL("DROP TABLE large_entry");
+                    db.execSQL("CREATE TABLE large_entry(x TEXT DEFAULT '"+new String(pad)+"b')");
+                }
                 if (i==1) db.execSQL("INSERT INTO "+TABLE_JOURNAL
                         +"(domain,revision,step_id,status,attempt,cursor,before_hash,after_hash,started_at,completed_at,error_code)"
                         +" VALUES(?,?,'R24_TAMPER','STARTED',1,'','','',0,0,'')",new Object[]{c.domain,c.revision});
                 db.beginTransaction();
                 try {
                     assertTrue(prepareExtensionInspection(db,ADD,NONE));
-                    if (i<2) {
+                    if (i<3) {
+                        boolean[] entered={false};
                         assertThrows(ChangedExtensionPreimage.class, () -> installInspectedAttachments(
-                                db, ADD, target -> target.execSQL(ADD[0])));
+                                db, ADD, target -> {entered[0]=true;target.execSQL(ADD[0]);}));
+                        assertFalse("Stale inputs must be rejected before the child is invoked",entered[0]);
                     } else {
                         installInspectedAttachments(db, ADD, target -> target.execSQL(ADD[0]));
                         db.setTransactionSuccessful();
                     }
                 } finally { db.endTransaction(); }
-                assertEquals(i<2?0:1,count(db,"sqlite_master WHERE name='cp8_attach_r24'"));
-                assertEquals(i<2?0:1,count(db,TABLE_JOURNAL+" WHERE step_id LIKE 'R3251_RESEARCH_ATTACHMENT_CUTOVER_V1:%'"));
+                assertEquals(i<3?0:1,count(db,"sqlite_master WHERE name='cp8_attach_r24'"));
+                assertEquals(i<3?0:1,count(db,TABLE_JOURNAL+" WHERE step_id LIKE 'R3251_RESEARCH_ATTACHMENT_CUTOVER_V1:%'"));
                 assertEquals("MATCH",matchReason(db,c));
             }
         }

@@ -39,6 +39,14 @@ public final class Field173NativeEvidence {
         private final JSONObject readback = new JSONObject();
         private JSONObject scope;
 
+        /** Share the original completeness assertion with isolated JVM cases.
+         * Only run() on the device emits instrumentation events. */
+        public void verifyComplete(){
+            if (count == 0 || scope == null || readback.length() == 0) {
+                throw new AssertionError("Missing actual assertions, scope or readback");
+            }
+        }
+
         public void require(boolean condition, String message) {
             if (!condition) throw new AssertionError(message);
             count++;
@@ -92,9 +100,7 @@ public final class Field173NativeEvidence {
         emit(android, "field173Event", new JSONObject(identity.toString()).put("event", "CASE_ENTER"));
         Checks checks = new Checks();
         checkedCase.run(app, checks);
-        if (checks.count == 0 || checks.scope == null || checks.readback.length() == 0) {
-            throw new AssertionError("Missing actual assertions, scope or readback");
-        }
+        checks.verifyComplete();
         JSONObject output = new JSONObject(identity.toString())
                 .put("dataScope", checks.scope).put("readback", checks.readback);
         emit(android, "field173Readback", output);

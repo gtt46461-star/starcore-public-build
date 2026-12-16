@@ -803,7 +803,7 @@ public final class SchemaDomainCoordinatorR926 {
         ExtensionInspection prior=extensionInspection;
         if(prior==null || !db.getPath().equals(prior.path)
                 || !Arrays.equals(definitions,prior.definitions) || !Arrays.equals(replacements,prior.replacements)) {
-            byte[] identity=extensionInspectionIdentity(db,critical,false);
+            byte[] identity=extensionInspectionIdentity(db,critical);
             AttachmentPreimage inspected=readAttachmentPreimage(db,critical,definitions,replacements);
             extensionInspection=new ExtensionInspection(db,identity,definitions,replacements,inspected);
             return false;
@@ -817,42 +817,25 @@ public final class SchemaDomainCoordinatorR926 {
         ExtensionInspection prior=extensionInspection;
         if(prior==null || !db.getPath().equals(prior.path) || !Arrays.equals(definitions,prior.definitions))
             throw new ChangedExtensionPreimage();
-        // Pin the actual pre-DDL inputs in SQLite under this writer lock. Computing the
-        // canonical digest before the registry's admission checkpoint can starve every unit.
-        // Nothing in the child transaction is visible until the old image and new guards pass.
-        db.execSQL("CREATE TEMP TABLE IF NOT EXISTS r335_extension_catalog("
-                +"original_id INTEGER PRIMARY KEY,type,name,tbl_name,sql)");
-        db.execSQL("CREATE TEMP TABLE IF NOT EXISTS r335_extension_seal(domain TEXT,revision INTEGER,contract_hash TEXT,fingerprint TEXT,state TEXT)");
-        db.execSQL("CREATE TEMP TABLE IF NOT EXISTS r335_extension_journal(step_id TEXT,status TEXT,domain TEXT,revision INTEGER)");
-        // These three connection-local workspaces contain only catalogue metadata. Each use
-        // owns one write transaction. Success empties them, and failure restores the empty preimage.
-        db.execSQL("INSERT INTO temp.r335_extension_catalog SELECT rowid,type,name,tbl_name,sql FROM main.sqlite_master");
-        db.execSQL("INSERT INTO temp.r335_extension_seal SELECT domain,revision,contract_hash,fingerprint,state FROM main."+TABLE_DOMAIN
-                +" WHERE domain=?",new Object[]{critical.domain});
-        db.execSQL("INSERT INTO temp.r335_extension_journal SELECT step_id,status,domain,revision FROM main."+TABLE_JOURNAL
-                +" WHERE domain=? AND revision=?",new Object[]{critical.domain,critical.revision});
-        installWithAttachmentPreimage(db,critical,definitions,prior.preimage,target->{
-            install.run(target);
-            if(!Arrays.equals(prior.identity,extensionInspectionIdentity(target,critical,true))){
-                extensionInspection=null;
-                throw new ChangedExtensionPreimage();
-            }
-        });
-        db.execSQL("DELETE FROM temp.r335_extension_catalog");
-        db.execSQL("DELETE FROM temp.r335_extension_seal");
-        db.execSQL("DELETE FROM temp.r335_extension_journal");
+        // The registry owns admission. Keep verification inside its installer.
+        // Compare the live preimage under this writer, after admission and before
+        // invoking any child DDL. Both operations use the same SQLite transaction.
+        // A stale image cannot enter the child or publish its journal entry.
+        if(!Arrays.equals(prior.identity,extensionInspectionIdentity(db,critical))){
+            extensionInspection=null;
+            throw new ChangedExtensionPreimage();
+        }
+        installWithAttachmentPreimage(db,critical,definitions,prior.preimage,install);
         extensionInspection=null;
     }
 
-    private static byte[] extensionInspectionIdentity(SQLiteDatabase db,Contract critical,boolean snapshot) {
-        String catalog=snapshot?"temp.r335_extension_catalog":"main.sqlite_master";
-        String id=snapshot?"original_id":"rowid";
-        String domain=snapshot?"temp.r335_extension_seal":"main."+TABLE_DOMAIN;
-        String journalTable=snapshot?"temp.r335_extension_journal":"main."+TABLE_JOURNAL;
+    private static byte[] extensionInspectionIdentity(SQLiteDatabase db,Contract critical) {
+        String domain="main."+TABLE_DOMAIN,journalTable="main."+TABLE_JOURNAL;
         final java.security.MessageDigest digest;
         try { digest=java.security.MessageDigest.getInstance("SHA-256"); }
         catch(java.security.NoSuchAlgorithmException impossible){throw new AssertionError(impossible);}
-        // SQLite builds short blocks. Length-prefix each actual value in BYTES and retain
+        // Stream the same byte sequence in rowid order without sorting a second copy.
+        // Length-prefix each actual value in BYTES and retain
         // its storage class, so NULL, empty strings, unusual identifiers and BLOBs are distinct.
         String[] columns={"type","name","tbl_name","sql"};
         StringBuilder record=new StringBuilder();
@@ -861,10 +844,22 @@ public final class SchemaDomainCoordinatorR926 {
             record.append("typeof(").append(column).append(")||ifnull(length(CAST(").append(column)
                     .append(" AS BLOB)),0)||':'||ifnull(").append(column).append(",'')");
         }
-        String query="SELECT CAST(group_concat(entry,'') AS BLOB) FROM (SELECT "+id+" AS catalog_id,"
-                +record+" AS entry FROM "+catalog+" ORDER BY "+id+") GROUP BY (catalog_id-1)/16 ORDER BY (catalog_id-1)/16";
+        String query="SELECT CAST("+record+" AS BLOB) FROM main.sqlite_master ORDER BY rowid";
         try(Cursor rows=db.rawQuery(query,null)){
-            while(rows.moveToNext())digest.update(rows.getBlob(0));
+            byte[] buffer=new byte[65536];
+            int used=0;
+            while(rows.moveToNext()){
+                byte[] bytes=rows.getBlob(0);
+                if(bytes.length>buffer.length-used) {
+                    digest.update(buffer,0,used);used=0;
+                }
+                if(bytes.length>buffer.length)digest.update(bytes);
+                else{
+                    System.arraycopy(bytes,0,buffer,used,bytes.length);
+                    used+=bytes.length;
+                }
+            }
+            digest.update(buffer,0,used);
         }
         digest.update((byte)0xff);
         // Only these Critical domain and journal fields participate in the legacy preimage test.

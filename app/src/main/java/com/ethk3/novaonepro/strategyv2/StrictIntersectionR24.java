@@ -26,30 +26,43 @@ final class StrictIntersectionR24 {
         return new PolicySpecR27(PolicyAstR27.leaf(kind,pos,window),pos,PolicySpecR27.Rule.ALWAYS,0,1,1,
                 false,0,0,new PolicySpecR27.Meta("I14","ONE_SOURCE_CONTROL",null,0,0,kind));
     }
-    static final class Study {
-        final Contract t;
+    static class Arms {
         final PolicySpecR27 a,b,both;
         final ResearchHypothesisR31.Hypothesis h;
-        Study(Original o,EvalContextR27 ctx,long revision){
+        final int pos;
+        Arms(Original o){
             h=o.hypothesis("");
-            require(LOW.equals(o.reason)&&h.supported()&&ctx.labels==ctx.data.draws,"I14_DOMAIN");
+            require(LOW.equals(o.reason)&&h.supported(),"I14_DOMAIN");
             // The preregistered look fixes one target, independently of
             // build hashes. Never search positions or windows after scoring.
-            int pos=1+(o.look-1)%10;
+            pos=1+(o.look-1)%10;
             a=simple(pos,"freq",SHORT);b=simple(pos,"freqnb",LONG);
             both=SetIntersectionPolicyR30.spec(pos,SHORT,LONG,new PolicySpecR27.Meta("I14",
                     "STRICT_LAGGED_INTERSECTION",null,0,0,"Same target, abstain unless |A and B| = 3"));
-            int start=ctx.split.selectFrom,n=Math.min(ctx.split.selectSize(),Math.toIntExact(h.budgetUnits/3));
-            require(n>=h.minimumSupport&&start>=LONG&&SplitR27.SELECT.equals(ctx.split.role(start+n-1)),"I14_SUPPORT");
+        }
+        String programs(){
+            return JsonR27.write(Arrays.asList(a.fullJson(),b.fullJson(),both.fullJson()));
+        }
+        String protocol(int n,String provenance){
             Map<String,Object> protocol=new LinkedHashMap<>();
             protocol.put("hypothesis",h.json());protocol.put("target",pos);protocol.put("role",SplitR27.SELECT);
             protocol.put("parentRole","REVEALED_FAILED_LOOK");protocol.put("inherited",false);
             protocol.put("controlA","SAME_POSITION_FREQ_8");protocol.put("controlB","ADJACENT_POSITIONS_FREQ_32");
             protocol.put("budgetPerArm",n);protocol.put("reject","GAP_OR_SUPPORT_LT_300_OR_RATE_LE_NULL_OR_GAIN_LE_ZERO_VS_EITHER");
-            protocol.put("sourceProvenance",ctx.data.provenanceHashR31);
+            protocol.put("sourceProvenance",provenance);
+            return JsonR27.write(protocol);
+        }
+    }
+    static final class Study extends Arms {
+        final Contract t;
+        Study(Original o,EvalContextR27 ctx,long revision){
+            super(o);
+            require(ctx.labels==ctx.data.draws,"I14_DOMAIN");
+            int start=ctx.split.selectFrom,n=Math.min(ctx.split.selectSize(),Math.toIntExact(h.budgetUnits/3));
+            require(n>=h.minimumSupport&&start>=LONG&&SplitR27.SELECT.equals(ctx.split.role(start+n-1)),"I14_SUPPORT");
             t=new Contract(o,R27,"FIXED_GRAPH_SELECT",h.id,ctx.data.datasetHash,revision,ctx.data.ordinals[start],
                     ctx.data.ordinals[start+n-1],ctx.data.openTimeR31[start],start,n,
-                    JsonR27.write(Arrays.asList(a.fullJson(),b.fullJson(),both.fullJson())),JsonR27.write(protocol));
+                    programs(),protocol(n,ctx.data.provenanceHashR31));
         }
     }
     /** Fixed policy evaluation on one row. Uses the same AST, normalization,
@@ -108,8 +121,19 @@ final class StrictIntersectionR24 {
             digest=hash(t.proof,start,stop,prior,payload);
         }
     }
-    static int number(List<?> row,int i){return ((Number)row.get(i)).intValue();}
-    static long ordinal(List<?> row,int i){return ((Number)row.get(i)).longValue();}
+    static long ordinal(List<?> row,int i){
+        Object x=row.get(i);
+        require(x instanceof Long||x instanceof Integer,"I14_EXACT_INTEGER");
+        return ((Number)x).longValue();
+    }
+    static int number(List<?> row,int i){
+        long value=ordinal(row,i);
+        require(value==(int)value,"I14_INTEGER_RANGE");
+        return (int)value;
+    }
+    private static boolean validMask(int m){
+        return m>0&&m<1024&&Integer.bitCount(m)==3;
+    }
     static final class Progress {
         final Contract t;
         int cursor,gaps,holds,common,commonDelta;
@@ -117,14 +141,19 @@ final class StrictIntersectionR24 {
         String head;
         Progress(Contract t){this.t=t;cursor=t.offset;head=t.proof;}
         void consume(List<?> row){
+            require(row.size()==9&&row.get(8) instanceof Boolean,"I14_SHAPE");
             long target=t.first+(cursor-t.offset);
             require(cursor<t.offset+t.n&&ordinal(row,0)==target,"I14_TARGET");
-            cursor++;
-            if(!Boolean.TRUE.equals(row.get(8))){gaps++;return;}
+            long prior=ordinal(row,1),known=ordinal(row,2),opened=ordinal(row,3);
             int y=number(row,4),a=number(row,5),b=number(row,6),both=number(row,7);
-            require(y>=1&&y<=10&&ordinal(row,1)==target-1&&ordinal(row,2)>0&&ordinal(row,2)<ordinal(row,3)
-                    &&a>0&&b>0&&a<1024&&b<1024&&Integer.bitCount(a)==3&&Integer.bitCount(b)==3
-                    &&both==(Integer.bitCount(a&b)==3?a&b:0),"I14_ORIGINAL");
+            if(Boolean.FALSE.equals(row.get(8))){
+                require(y==0&&(a<=0||b<=0||both<0),"I14_GAP_LABEL");
+                for(int m:new int[]{a,b,both})require(m==-1||m==0||validMask(m),"I14_GAP_MASK");
+                cursor++;gaps++;return;
+            }
+            require(y>=1&&y<=10&&prior==target-1&&known>0&&known<opened
+                    &&validMask(a)&&validMask(b)&&both==(Integer.bitCount(a&b)==3?a&b:0),"I14_ORIGINAL");
+            cursor++;
             if(both==0)holds++;else{
                 common++;
                 int truth=1<<(y-1);
@@ -137,9 +166,15 @@ final class StrictIntersectionR24 {
             }
         }
         void verify(int start,int stop,String prior,String payload,String proof){
-            require(cursor==start&&prior.equals(head)&&proof.equals(hash(t.proof,start,stop,prior,payload))
+            require(cursor==start&&cursor<t.offset+t.n&&head.equals(prior)&&payload!=null
+                    &&payload.length()<=16384&&hash(t.proof,start,stop,prior,payload).equals(proof)
                     &&stop==Math.min(start+PAGE,t.offset+t.n),"I14_PAGE_HASH");
-            for(Object item:(List<?>)JsonR27.parse(payload))consume((List<?>)item);
+            Object decoded=JsonR27.parse(payload);
+            require(decoded instanceof List&&((List<?>)decoded).size()==stop-start
+                    &&payload.equals(JsonR27.write(decoded)),"I14_PAGE_SIZE");
+            for(Object item:(List<?>)decoded){
+                require(item instanceof List,"I14_ROW");consume((List<?>)item);
+            }
             require(cursor==stop,"I14_PAGE_SIZE");
             head=proof;
         }
@@ -167,9 +202,18 @@ final class StrictIntersectionR24 {
 
     static Progress restored(SQLiteDatabase db,Contract t){
         Progress progress=new Progress(t);
-        try(Cursor c=db.rawQuery("SELECT start,stop,prior,payload,proof FROM "+DATA+
-                " WHERE trial=? ORDER BY start LIMIT 8",new String[]{t.id})){
-            while(c.moveToNext())progress.verify(c.getInt(0),c.getInt(1),c.getString(2),c.getString(3),c.getString(4));
+        // A terminal or partial page must not hide a second suffix behind LIMIT.
+        int pages=(t.n-1)/PAGE+1,seen=0;
+        try(Cursor c=db.rawQuery("SELECT start,stop,prior,CASE WHEN length(CAST(payload AS BLOB))<=16384"
+                +" THEN payload END,proof FROM "+DATA+" WHERE trial=? ORDER BY start LIMIT "+(pages+1),
+                new String[]{t.id})){
+            while(c.moveToNext()){
+                require(++seen<=pages&&c.getType(0)==Cursor.FIELD_TYPE_INTEGER&&c.getLong(0)==c.getInt(0)
+                        &&c.getType(1)==Cursor.FIELD_TYPE_INTEGER&&c.getLong(1)==c.getInt(1)
+                        &&c.getType(2)==Cursor.FIELD_TYPE_STRING&&c.getType(3)==Cursor.FIELD_TYPE_STRING
+                        &&c.getType(4)==Cursor.FIELD_TYPE_STRING,"I14_STORED_PAGE");
+                progress.verify(c.getInt(0),c.getInt(1),c.getString(2),c.getString(3),c.getString(4));
+            }
         }
         return progress;
     }

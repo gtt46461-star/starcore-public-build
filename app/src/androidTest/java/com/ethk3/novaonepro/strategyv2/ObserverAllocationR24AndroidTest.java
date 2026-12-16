@@ -108,10 +108,6 @@ public final class ObserverAllocationR24AndroidTest {
         return rejected;
     }
 
-    @Test public void lateRejectionCannotBecomeAnAbsentFirstBirth() throws Exception {
-        Field173NativeEvidence.run(R344PreparedDatasetTest.groupedCaseR24(true));
-    }
-
     @Test public void reopenedCheckpointPublishesDistinctTracksOnce() throws Exception {
         Field173NativeEvidence.run(allocationR24());
     }

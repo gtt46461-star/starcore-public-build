@@ -76,13 +76,31 @@ public final class R344B06TrainingNativeTest {
     }
 
     @Test public void runtimeOwnerTrainsAndFreezesIndependentFamilies() throws Exception {
-        Field173NativeEvidence.run((app, checks) -> {
+        Field173NativeEvidence.run(runtimeOwnerR24());
+    }
+
+    static Field173NativeEvidence.CheckedCase runtimeOwnerR24() {
+        return (app, checks) -> {
             DbStore store = R343TrainingNativeTest.open(app);
             ServiceHeartbeatStore enabled = new ServiceHeartbeatStore(app);
             RuntimeCoordinatorR26 runtime = null;
             try {
                 SQLiteDatabase db = store.readable();
                 awaitOwnerSchema(store, checks);
+                // The shared IMPORT slot can also dispatch rule and factor jobs.
+                // Choose no history yet: a family-wheel selection alone cannot
+                // keep those independent owners from opening training inputs.
+                checks.equal(0L, count(db, "SELECT count(*) FROM draws"), "Use a fresh isolated history");
+                long catalogEnd = System.nanoTime() + 240_000_000_000L;
+                importCatalog(store, checks);
+                while (ModernSeedFactoryCP12.verifiedMaterializedCountR343(db) == 0 || count(db,
+                        "SELECT count(*) FROM research_molecule_seed_v2 WHERE state='VALIDATED' AND position=1") == 0) {
+                    checks.require(System.nanoTime() < catalogEnd, "Original catalog and one learned seed must be ready");
+                    chooseFamily(store, Family.EXPERT);
+                    ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 850_000_000L);
+                }
+                checks.equal(0L, count(db, "SELECT count(*) FROM " + ResearchTaskQueueR967.TABLE
+                        + " WHERE kind='TRAIN_CANDIDATE'"), "The verified seed prefix predates all TRAIN inputs");
                 List<Models.Draw> history = history(1500, System.currentTimeMillis() - 2_000L);
                 checks.equal(history.size(), R344B05CheckpointNativeTest.saveHistory(store, history),
                         "The real history owner commits the chronological engineering observations");
@@ -95,23 +113,17 @@ public final class R344B06TrainingNativeTest {
                 checks.equal(0L, count(db, "SELECT count(*) FROM " + DbHelper.TABLE_R36_SETTLEMENT_TASK
                         + " WHERE status<>'NO_PREDRAW_CANONICAL_TERMINAL'"), "No predicted settlement is manufactured");
                 requireNoAuthority(db, checks);
-                long catalogEnd = System.nanoTime() + 240_000_000_000L;
-                importCatalog(store, checks);
-                while (ModernSeedFactoryCP12.verifiedMaterializedCountR343(db) == 0 || count(db,
-                        "SELECT count(*) FROM research_molecule_seed_v2 WHERE state='VALIDATED' AND position=1") == 0) {
-                    checks.require(System.nanoTime() < catalogEnd, "Original catalog and one learned seed must be ready");
-                    // Import alternates with the family owner. During fixture setup
-                    // select its natural unavailable-teacher turn so this loop
-                    // cannot fill the queue with unrelated foundation requests.
-                    chooseFamily(store, Family.EXPERT);
-                    ModernSeedFactoryCP12.maintain(store, System.nanoTime() + 850_000_000L);
-                }
                 checks.equal(0L, count(db, "SELECT count(*) FROM " + ResearchTaskQueueR967.TABLE
                         + " WHERE kind='TRAIN_CANDIDATE'"), "Catalog setup leaves the original queue empty");
                 Map<Family, String> tasks = new EnumMap<>(Family.class);
                 for (Family family : List.of(Family.FREQUENCY, Family.LINEAR, Family.LOGISTIC, Family.TREE, Family.NEURAL)) {
-                    tasks.put(family, register(store, family));
+                    tasks.put(family, registerOwnedFamily(store, family));
                 }
+                checks.equal(5, new java.util.HashSet<>(tasks.values()).size(), "Five distinct input tasks");
+                Map<String, String> requested = new LinkedHashMap<>();
+                for (Map.Entry<Family, String> entry : tasks.entrySet()) requested.put(entry.getKey().name(), entry.getValue());
+                checks.record("ownerTaskByFamily", requested);
+                emitOwnerSignal("r344B06OwnerTasks", new org.json.JSONObject().put("count", tasks.size()));
                 String fixed = tasks.get(Family.FREQUENCY);
                 for (String id : tasks.values()) {
                     checks.equal("PENDING|0", text(db, "SELECT status||'|'||attempt_count FROM "
@@ -202,7 +214,12 @@ public final class R344B06TrainingNativeTest {
                     models.put(entry.getKey().name(), modelReceipt(db, id, checks));
                     String first = store.getState(FIRST_CLAIM_KEY + id, "");
                     checks.require(!first.isEmpty(), "Read the first committed production claim for " + id);
-                    observedClaims.put(id, new org.json.JSONObject(first));
+                    org.json.JSONObject claim = new org.json.JSONObject(first);
+                    checks.equal(id, claim.getString("task"), "Reopen the exact task in the original claim");
+                    checks.equal("CLAIMED", claim.getString("result"), "A budget refusal is never a claim");
+                    checks.equal(1L, claim.getLong("fence"), "Keep the first committed generation");
+                    checks.equal(com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26, claim.getString("sourceCommit"), "Claim by this build");
+                    observedClaims.put(id, claim);
                 }
                 checks.require(count(db, "SELECT steps FROM r26_task WHERE task_id='modern-research-continuity'") > 0,
                         "The normal RuntimeCoordinator advanced the owned continuity lane");
@@ -227,7 +244,7 @@ public final class R344B06TrainingNativeTest {
                 if (runtime != null) runtime.closeAndReleaseStore();
                 else store.close();
             }
-        });
+        };
     }
 
     @Test public void changingInputProtocolOrFenceCannotPublishTraining() throws Exception {
@@ -325,7 +342,12 @@ public final class R344B06TrainingNativeTest {
     }
 
     @Test public void expertTrainsFromExactFrozenTeacherContexts() throws Exception {
-        Field173NativeEvidence.run((app, checks) -> {
+        Field173NativeEvidence.run(expertR24());
+    }
+
+    static Field173NativeEvidence.CheckedCase expertR24() {
+        return (app, checks) -> {
+            Map<String, Object> captured;
             DbStore store = R343TrainingNativeTest.open(app);
             try {
                 SQLiteDatabase db = store.readable();
@@ -416,8 +438,11 @@ public final class R344B06TrainingNativeTest {
                     }
                 }
                 checks.require(task.matches("[a-f0-9]{64}"), "The original bound registration must emit one Expert TRAIN");
+                long started = SystemClock.elapsedRealtime();
                 finishOwnedTraining(store, task);
+                long elapsed = SystemClock.elapsedRealtime() - started;
                 Map<String, Object> model = modelReceipt(db, task, checks);
+                captured = model;
                 String trained = text(db, "SELECT model_payload FROM r952_artifact WHERE artifact_hash=?", (String) model.get("artifact"));
                 List<ExpertRef> refs = Model.parse(trained).modern().experts;
                 checks.equal(2, refs.size(), "Both original frozen teachers enter the trained model");
@@ -430,12 +455,23 @@ public final class R344B06TrainingNativeTest {
                 checks.require(count(db, "SELECT count(*) FROM research_training_protocol_attachment_cp12 WHERE protocol_hash=?",
                         (String) model.get("protocol")) > 0, "The real protocol persisted its original bound receipt attachments");
                 requireNoRealAuthority(db, checks);
-                checks.record("expertTraining", Map.of("model", model, "teacherModels", installed, "contexts", 900,
+                checks.record("expertTraining", Map.of("model", model, "elapsedMs", elapsed, "teacherModels", installed, "contexts", 900,
                         "rollingEvents", count(db, "SELECT count(*) FROM " + RollingLearnerR343.EVENT),
                         "qualityScope", "ISOLATED_BOUND_DEVELOPMENT"));
                 scope(checks, store, "Original expert training and freeze on isolated virtual chronological receipts");
             } finally { store.close(); }
-        });
+            DbStore reopened = R343TrainingNativeTest.open(app);
+            try {
+                SQLiteDatabase db = reopened.readable();
+                String id = (String) captured.get("task");
+                checks.equal(captured, modelReceipt(db, id, checks),
+                        "The closed task, payload, protocol, validation and evaluation freeze all reopen unchanged");
+                checks.equal(900L, count(db, "SELECT count(*) FROM " + FrozenCandidateAdapterR958.PREDRAW),
+                        "Reopen both contexts for every target");
+                requireNoRealAuthority(db, checks);
+                checks.record("expertReopened", id);
+            } finally { reopened.close(); }
+        };
     }
 
     private static final class ContextRow {
@@ -496,12 +532,22 @@ public final class R344B06TrainingNativeTest {
         // TEMP trigger is invisible to the main schema fingerprint and to other handles.
         store.coordinatorForResearchR952().runAtomicWriteOrThrowF01("B06_OBSERVE_TRAIN_CLAIM", tx -> {
             long revision = count(tx, "PRAGMA main.schema_version");
-            String key = "'" + FIRST_CLAIM_KEY + "' || json_extract(NEW.state_value,'$.task')";
+            // Cold Android builds may have no SQLite JSON1 extension. An
+            // unresolved function in this TEMP trigger would abort even
+            // unrelated app_state inserts during SQL preparation. Use the
+            // canonical task field only as an indexed lookup. The running
+            // queue row supplies the key, the original bytes are retained.
+            String marker = "'\"task\":\"'";
+            String start = "(instr(NEW.state_value," + marker + ")+length(" + marker + "))";
+            String key = "'" + FIRST_CLAIM_KEY + "' || q.task_id";
             tx.execSQL("CREATE TEMP TRIGGER b06_test_claim_observer AFTER INSERT ON main.app_state"
                     + " WHEN NEW.state_key='r344_development_claim' BEGIN"
                     + " INSERT INTO app_state(state_key,state_value,updated_at)"
-                    + " SELECT " + key + ",NEW.state_value,NEW.updated_at"
-                    + " WHERE NOT EXISTS(SELECT 1 FROM app_state WHERE state_key=(" + key + ")); END");
+                    + " SELECT " + key + ",NEW.state_value,NEW.updated_at FROM " + ResearchTaskQueueR967.TABLE + " q"
+                    + " WHERE q.task_id=substr(NEW.state_value," + start + ",64)"
+                    + " AND instr(NEW.state_value," + marker + ")>0 AND substr(NEW.state_value," + start + "+64,1)='\"'"
+                    + " AND q.kind='TRAIN_CANDIDATE' AND q.status='RUNNING'"
+                    + " AND NOT EXISTS(SELECT 1 FROM app_state WHERE state_key=(" + key + ")); END");
             assertEquals(revision, count(tx, "PRAGMA main.schema_version"));
             return true;
         });
@@ -1104,6 +1150,32 @@ public final class R344B06TrainingNativeTest {
                     new Object[]{family.ordinal()});
             return 0;
         });
+    }
+
+    // A rule turn can return a real 64-digit task as well. Accept only
+    // the selected family's registered child. Never delete competing work,
+    // change its eligibility or count an unrelated claim in this cohort.
+    private static String registerOwnedFamily(DbStore store, Family family) {
+        SQLiteDatabase db = store.readable();
+        long end = System.nanoTime() + 90_000_000_000L;
+        String result = "";
+        for (int turn = 0; turn < 12 && System.nanoTime() < end; turn++) {
+            chooseFamily(store, family);
+            result = ModernFamilyFactoryCP12.maintain(store, Math.min(end, System.nanoTime() + 15_000_000_000L));
+            if (result.matches("[a-f0-9]{64}")) {
+                if (count(db, "SELECT count(*) FROM " + RuleStreamR24.WORK
+                        + " WHERE state='REGISTERED' AND task_id=?", result) == 1L) continue;
+                assertEquals(family.name(), text(db, "SELECT b.family FROM " + ModernFamilyFactoryCP12.CREATION
+                        + " b JOIN " + ResearchTaskQueueR967.TABLE + " q ON q.candidate_id=b.candidate_id"
+                        + " WHERE b.state='REGISTERED' AND q.kind='TRAIN_CANDIDATE' AND q.task_id=?", result));
+                return result;
+            }
+            if (result.startsWith("RULE_") || result.startsWith("FACTOR_")
+                    || result.equals("FAMILY_PROPOSAL_READY")) continue;
+            if (!result.contains("PREPARING_TRAINING_INPUT") && !result.startsWith("HELD:" + family + ":WAIT_")) break;
+            SystemClock.sleep(5100L);
+        }
+        throw new AssertionError("Factory did not register " + family + ": " + result);
     }
 
     private static String register(DbStore store, Family family) {

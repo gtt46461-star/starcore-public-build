@@ -11,6 +11,7 @@ final class FormulaWindowR24 {
     enum Domain {
         SELECT("历史筛选","固定单注回算","尚无历史开发评分"),
         OBSERVE("逐期观察","影子模拟净值","等待逐期冻结并结算"),
+        FROZEN("模型观察","模型单注回算","等待模型冻结后登记逐期机会"),
         REAL("正式出手","正式已结净额","等待授权、合格出手及结算");
         final String label,unit,empty;
         Domain(String name,String amount,String reason){label=name;unit=amount;empty=reason;}

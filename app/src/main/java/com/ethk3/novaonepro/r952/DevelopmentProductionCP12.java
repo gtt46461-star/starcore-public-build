@@ -385,13 +385,15 @@ public final class DevelopmentProductionCP12 {
                     // Wall time changes only the size of a page, never the ordering of training rows.
                     try(MemoryBudgetCP4.Lease scratch=RuntimeMemoryGuardR811.algorithmAtomMatrixBudget().acquire(1L<<20);
                         FeatureAtomHistoryR79 atomHistory=new FeatureAtomHistoryR79(input,program.ast.position,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())) {
+                    BoundReceiptR24 bound=p.json.get("boundFiles") instanceof List
+                            &&!((List<?>)p.json.get("boundFiles")).isEmpty()?new BoundReceiptR24():null;
                     int desired=pace.desired(end-System.nanoTime(),split.trainN+120-prefix.next);
                     for(int offset=0;offset<desired&&System.nanoTime()+pace.reserve()<end;offset++) {
                         long rowStart=System.nanoTime();
                         ResearchWorkBudgetR927.checkpoint();int index=prefix.next+offset;
                         int targetIndex=index<split.trainN?split.trainFirst+index:split.validationFirst+index-split.trainN;
                         if(!page.add(computeFeatureR24(store,program,p.json,input,lease,atomHistory,
-                                index,targetIndex,split.trainN,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget())))break;
+                                index,targetIndex,split.trainN,RuntimeMemoryGuardR811.algorithmAtomMatrixBudget(),bound)))break;
                         pace.row(System.nanoTime()-rowStart);
                     }
                     }
@@ -430,13 +432,18 @@ public final class DevelopmentProductionCP12 {
     static FeatureRow computeFeatureR24(DbStore store,Program program,Map<String,Object> protocol,
             DevelopmentInputCP9.Input input,ResearchTaskQueueR967.Lease lease,FeatureAtomHistoryR79 history,
             int index,int targetIndex,int trainN,MemoryBudgetCP4 budget)throws IOException{
+        return computeFeatureR24(store,program,protocol,input,lease,history,index,targetIndex,trainN,budget,null);
+    }
+    private static FeatureRow computeFeatureR24(DbStore store,Program program,Map<String,Object> protocol,
+            DevelopmentInputCP9.Input input,ResearchTaskQueueR967.Lease lease,FeatureAtomHistoryR79 history,
+            int index,int targetIndex,int trainN,MemoryBudgetCP4 budget,BoundReceiptR24 reader)throws IOException{
         need(lease.inputHash.equals(input.inputHash)&&index>=0&&index<trainN+120,"TRAIN_FEATURE_PROTOCOL");
         if(store==null)need(program.manifest.bindingHashes.isEmpty()&&program.ast.graphSpec.experts.isEmpty()
                 &&!MatrixHistoricalDrawCP12.requiresStoredReceiptsCP12(program)&&program.manifest.summarySpecRefs.isEmpty(),
                 "TRAIN_EXTERNAL_RECEIPT_REQUIRED");
         history.beforeExternalInputs(program);
         HistoricalTrainingReceiptCP12.Row bound=HistoricalTrainingReceiptCP12.readFor(store,program,protocol,
-                input.issue(targetIndex),input.openTime(targetIndex));
+                input.issue(targetIndex),input.openTime(targetIndex),reader);
         Map<String,Value> atoms=dataAtoms(program,input,targetIndex,bound,history);
         DevelopmentTrainerCP9.Row row=WorldFeatureComputationR974.rawTrainingRowCP11(program,input,targetIndex,
                 lease.sequence,atoms,bound.experts,bound.hash,budget);

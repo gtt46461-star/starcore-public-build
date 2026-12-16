@@ -154,6 +154,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         button(metric,"命中率",!money,()->{money=false;render();});
         button(metric,domain.unit,money,()->{money=true;render();});
         String basis=domain==Domain.REAL?"按正式出手逐笔核实，待结、异常和缺证记录不计入已结。":
+                domain==Domain.FROZEN?"R958 冻结模型 · 逐期核对预测与开奖，按固定单注回算。只统计有凭证的已结预测，不计入正式收益。":
                 domain==Domain.OBSERVE?"仅计算逐期冻结后按自身规则出手的影子记录，无正式收益。":
                 "按公式各自的历史筛选区间回算，含提前淘汰的公式。未使用确认集或未来成绩。";
         if(page.historicalOnly)basis="历史合同记录 · 缺少当时权限或证书原件，暂不计入本版正式账";
@@ -168,6 +169,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 个候选";
         line(body,title,17,INK).setTypeface(Typeface.DEFAULT_BOLD);
         String window=domain==Domain.SELECT?(curve?"历史逐期 · 每页最多 60 期 · 按出手顺序累计":"各自历史区间 · 不跨数据集汇总 · 点选公式查看明细"):
+                domain==Domain.FROZEN?(curve?"按已结预测顺序累计 · 每页最多 60 次机会":"每个版本最近 60 次登记机会 · 点选看预测与结算"):
                 curve?"按出手顺序累计，点选看期号与结果":"每项最近 60 条以内 · 点选看范围和分母";
         line(body,window,12,MUTED);
         if(!curve)selected=Math.max(0,Math.min(selected,page.items.size()-1));
@@ -190,7 +192,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             FormulaWindowR24 w=item.window;
             final int pos=i;
             TextView option=line(body,(i+1)+"   "+item.label()+"     "+rate(w)+"     "+net(w)+"\n"+
-                    w.hits+" / "+w.acts+(domain==Domain.REAL?" 已结出手":domain==Domain.SELECT?" 历史出手":" 影子出手")
+                    w.hits+" / "+w.acts+(domain==Domain.REAL?" 已结出手":domain==Domain.SELECT?" 历史出手":domain==Domain.FROZEN?" 已结预测":" 影子出手")
                     +"  ·  "+item.status+(item.hasCurve()?"  ›":""),14,INK);
             option.setTag("formula_row_"+i);
             option.setFocusable(true);option.setMinHeight(dp(52));choices.add(option);
@@ -254,7 +256,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(w.scheduled>0){
             if(w.acts>0)b.append("\n命中 ").append(w.hits).append(" / ").append(w.acts).append("  ·  ").append(rate(w))
                     .append("  ·  ").append(domain.unit).append(" ").append(net(w));
-            b.append("\n记录 ").append(w.scheduled).append("  ·  未出手 ").append(w.pass)
+            b.append("\n记录 ").append(w.scheduled).append(domain==Domain.FROZEN?"  ·  未冻结 ":"  ·  未出手 ").append(w.pass)
                     .append("  ·  待结 ").append(w.pending).append(domain==Domain.SELECT?"  ·  缺期 ":"  ·  未核实 ").append(w.invalid);
             if(w.acts>0){
                 b.append("\n最长连续未中 ").append(w.maxLosing);
@@ -270,6 +272,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .append("\n有效预测 ").append(r.scored).append("  ·  历史出手 ").append(r.acts)
                     .append("  ·  命中 ").append(r.hits)
                     .append("\n执行回执 ").append(cut(r.execution));
+        }
+        if(domain==Domain.FROZEN&&w.scheduled>0){
+            b.append("\n已结预测覆盖 ").append(w.acts).append("/").append(w.scheduled)
+                    .append("  ·  ").append(format(false,w.acts/(double)w.scheduled));
         }
         if(entry.formula!=null){
             if(entry.formula.substantive)b.append("\n思路族 ").append(cut(entry.formula.idea))

@@ -58,6 +58,8 @@ public final class SearchR24Host {
                     // Run the original case body only. No instrumentation
                     // context or Android acceptance event is produced here.
                     Field173NativeEvidence.CheckedCase task=switch(pin){
+                        case "expert" -> R344B06TrainingNativeTest.expertR24();
+                        case "five" -> R344B06TrainingNativeTest.runtimeOwnerR24();
                         case "conflict" -> com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest.groupedCaseR24(true);
                         case "grouped" -> com.ethk3.novaonepro.strategyv2.R344PreparedDatasetTest.groupedCaseR24();
                         case "allocation" -> com.ethk3.novaonepro.strategyv2.ObserverAllocationR24AndroidTest.allocationR24();
@@ -70,11 +72,32 @@ public final class SearchR24Host {
                         case "cold" -> R343TypedRuleDonorAndroidTest.coldStartR24();
                         default -> throw new IllegalArgumentException("Unknown local control");
                     };
-                    task.run(app,new Field173NativeEvidence.Checks());
+                    var checks=new Field173NativeEvidence.Checks();
+                    long start=System.nanoTime();
+                    task.run(app,checks);
+                    checks.verifyComplete();
                     DbStore store=new DbStore(app);
                     try{
                         SQLiteDatabase db=store.readable();
                         assertEquals(0,count(db,DbHelper.TABLE_REAL_TRADE_LEDGER));
+                        if("expert".equals(pin)||"five".equals(pin)){
+                            String trained=ResearchTaskQueueR967.TABLE+" t JOIN r952_artifact a ON a.artifact_hash=t.result_hash"
+                                    +" JOIN research_development_receipt_v2 d ON d.artifact_hash=a.artifact_hash"
+                                    +" AND d.protocol_hash=t.stream_seq JOIN "+ResearchEvaluationRunR967.EVAL
+                                    +" e ON e.learner_id=t.candidate_id AND e.source_artifact=a.artifact_hash"
+                                    +" AND e.model_hash=a.payload_hash JOIN r952_candidate c ON c.candidate_id=t.candidate_id"
+                                    +" WHERE t.status='COMPLETED' AND t.kind='TRAIN_CANDIDATE' AND c.future_n=0"
+                                    +" AND c.may_create_real=0 AND a.training_kind='DEVELOPMENT_AST3'";
+                            long n=count(db,trained);
+                            assertEquals(0,count(db,ResearchPlatformStoreR929.TABLE_CERTIFICATE));
+                            if("expert".equals(pin)){
+                                assertEquals(3L,n);
+                                assertEquals(900L,count(db,FrozenCandidateAdapterR958.PREDRAW));
+                            }else assertTrue(n>=5);
+                            System.out.println("HOST_PIN_ONLY "+pin+" frozen="+n+" caseMs="
+                                    +(System.nanoTime()-start)/1000000+" no_real=true");
+                            return true;
+                        }
                         System.out.println("HOST_PIN_ONLY "+pin+" generations="+count(db,"r27_generation")
                                 +" policies="+count(db,"r27_policy")+" replays="+count(db,"r27_replay_score")
                                 +" lineage="+count(db,"r27_lineage")+" no_real=true");
@@ -91,7 +114,7 @@ public final class SearchR24Host {
                 com.ethk3.novaonepro.strategyv2.R26PublicationDeviceTest.exerciseControlsR24(224,families);
             }else exercise(app);
             return true;
-        }).get(1800,java.util.concurrent.TimeUnit.SECONDS);}
+        }).get("five".equals(System.getProperty("r24.pin"))?4800:1800,java.util.concurrent.TimeUnit.SECONDS);}
         finally{exec.shutdownNow();}
     }
     // This isolated fixture drives individual production lanes. Restore the

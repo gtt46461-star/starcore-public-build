@@ -82,6 +82,7 @@ public final class FormulaAccountsR24 {
         }
         private static String domainName(String id){
             if(id.startsWith(MainlineFreezeProofR31.PREFIX))return "R31";
+            if(id.startsWith(FrozenCandidateAdapterR958.PREFIX))return "R958";
             if(id.startsWith("SU1-"))return "SU1";
             if(id.startsWith("SU2-"))return "SU2";
             return "候选";
@@ -110,6 +111,7 @@ public final class FormulaAccountsR24 {
     Page load(Domain domain,long ceiling,String after,String only,String olderThan){
         cancel.throwIfCanceled();
         Page page=new Page();
+        if(domain==Domain.FROZEN)return FrozenAccountR24.load(db,cancel,ceiling,after,only,olderThan);
         String owner=domain==Domain.REAL?"r974_exact_real_receipt":
                 domain==Domain.OBSERVE?"r27_live_shadow":"r27_policy";
         String[] required=domain==Domain.SELECT?new String[]{owner,"r27_replay_score"}:

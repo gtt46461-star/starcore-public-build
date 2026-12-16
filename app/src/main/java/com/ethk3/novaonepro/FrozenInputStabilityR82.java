@@ -8,6 +8,9 @@ import org.json.*;
 public final class FrozenInputStabilityR82 {
     public static final String REVISION="R82_FROZEN_FEATURE_1PCT_EXPERT_DELETE_V1";
     public static final String POLICY_HASH=V51ChecksumEngine.sha256(REVISION+"|FEATURES<=8|BOTH_SIGNS|MAX_EXPERTS8|DIAGNOSTIC_ONLY");
+    static final String PROBABILITY_REVISION="R82_COMPOSITIONAL_INPUT_1PCT_V2";
+    static final String PROBABILITY_POLICY=V51ChecksumEngine.sha256(PROBABILITY_REVISION+
+            "|FEATURES<=8|BOTH_SIGNS|MULTIPLY_SINGLE_1PCT_THEN_CLOSE_TO_UNIT_SUM|DIAGNOSTIC_ONLY");
     private FrozenInputStabilityR82(){}
     public static JSONObject evaluate(CandidateCompilerR952.Model model,double[] frozen)throws JSONException {
         if(model==null||frozen==null||frozen.length!=model.inputDimension())throw new IllegalArgumentException("R82_STABILITY_INPUT");
@@ -31,16 +34,27 @@ public final class FrozenInputStabilityR82 {
                 included++;
                 for(int sign:new int[]{-1,1}){
                     if(ResearchWorkBudgetR927.remainingMs()<80){missing="DIAGNOSTIC_BUDGET_EXHAUSTED";break;}
-                    double[] perturbed=original.clone();double delta=.01*Math.max(Math.abs(original[i]),1e-6);perturbed[i]+=sign*delta;
+                    double[] perturbed=original.clone();
+                    if(model.isLegacy()){
+                        // The input is a composition. Vary one part's odds against the rest,
+                        // preserving relative weights among the other nine probabilities.
+                        perturbed[i]*=1+sign*.01;
+                        double sum=0;
+                        for(double v:perturbed)sum+=v;
+                        for(int j=0;j<perturbed.length;j++)perturbed[j]/=sum;
+                    }else{
+                        double delta=.01*Math.max(Math.abs(original[i]),1e-6);
+                        perturbed[i]+=sign*delta;
+                    }
                     if(!model.isLegacy()&&model.modern().kind==CandidateCompilerR952.ModelKind.FIXED_GRAPH)perturbed[i]=Math.max(0,perturbed[i]);
-                    JSONObject row=metric(base,model.probabilities(perturbed),top);row.put("kind","FEATURE_PLUS_MINUS_ONE_PERCENT");row.put("feature_index",i);row.put("sign",sign);rows.put(row);attempted++;maxL1=Math.max(maxL1,row.getDouble("l1"));maxSelectedDelta=Math.max(maxSelectedDelta,row.getDouble("selected_k3_mass_abs_delta"));
+                    JSONObject row=metric(base,model.probabilities(perturbed),top);row.put("kind",model.isLegacy()?"COMPOSITIONAL_ODDS_PLUS_MINUS_ONE_PERCENT":"FEATURE_PLUS_MINUS_ONE_PERCENT");row.put("feature_index",i);row.put("sign",sign);rows.put(row);attempted++;maxL1=Math.max(maxL1,row.getDouble("l1"));maxSelectedDelta=Math.max(maxSelectedDelta,row.getDouble("selected_k3_mass_abs_delta"));
                 }
                 if(!missing.isEmpty())break;
             }
             if(included==0)missing="NO_OBSERVED_PERTURBABLE_FEATURE";
         }
         if(!Arrays.equals(frozen,original)||!before.equals(model.payload()))throw new IllegalStateException("R82_STABILITY_FROZEN_MUTATION");
-        JSONObject out=new JSONObject();out.put("revision",REVISION);out.put("policy_hash",POLICY_HASH);out.put("model_hash",model.hash());out.put("input_hash",inputHash(original));out.put("attempted_n",attempted);out.put("missing_reason",missing);out.put("status",attempted==0?"MISSING":missing.isEmpty()?"COMPLETE":"PARTIAL");out.put("max_l1",attempted==0?JSONObject.NULL:maxL1);out.put("max_selected_k3_mass_abs_delta",attempted==0?JSONObject.NULL:maxSelectedDelta);out.put("observations",rows);out.put("may_authorize_real",false);return out;
+        JSONObject out=new JSONObject();out.put("revision",model.isLegacy()?PROBABILITY_REVISION:REVISION);out.put("policy_hash",model.isLegacy()?PROBABILITY_POLICY:POLICY_HASH);out.put("model_hash",model.hash());out.put("input_hash",inputHash(original));out.put("attempted_n",attempted);out.put("missing_reason",missing);out.put("status",attempted==0?"MISSING":missing.isEmpty()?"COMPLETE":"PARTIAL");out.put("max_l1",attempted==0?JSONObject.NULL:maxL1);out.put("max_selected_k3_mass_abs_delta",attempted==0?JSONObject.NULL:maxSelectedDelta);out.put("observations",rows);out.put("may_authorize_real",false);return out;
     }
     static String inputHash(double[] x){StringBuilder s=new StringBuilder("R82_STABILITY_INPUT|");for(double v:x)s.append(Double.toHexString(v)).append(';');return V51ChecksumEngine.sha256(s.toString());}
     private static JSONObject metric(double[] base,double[] p,int[] selected)throws JSONException {

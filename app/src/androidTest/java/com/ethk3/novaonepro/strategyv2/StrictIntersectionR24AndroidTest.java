@@ -55,6 +55,85 @@ public final class StrictIntersectionR24AndroidTest {
         if(r.skipped[i]||!r.act[i])return 0;
         return 1<<r.k3[i*3]|1<<r.k3[i*3+1]|1<<r.k3[i*3+2];
     }
+    private static Map<?,?> receipt(SQLiteDatabase db){
+        return (Map<?,?>)QualificationCaseR24.report(db).get(IntersectionReadbackR24.KEY);
+    }
+
+    private static void interrupted(SQLiteDatabase db,Study study,Runnable fault) {
+        Map<?,?> clean=receipt(db);
+        db.beginTransaction();
+        try{
+            fault.run();
+            try {
+                IntersectionReadbackR24.reopen(db,study.t.id);
+                fail("Changed trace accepted");
+            }catch(IllegalStateException expected){assertTrue(expected.getMessage().startsWith("R24_STUDY_"));}
+            Map<?,?> denied=receipt(db);
+            assertEquals("DEVELOPMENT_PAGE_CHAIN_UNVERIFIED",denied.get("verification"));
+            assertFalse(denied.containsKey("summary"));assertFalse(denied.containsKey("resultProof"));
+        }finally{db.endTransaction();}
+        assertEquals(clean,receipt(db));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void verifyReadback(SQLiteDatabase db,Study s,Progress r){
+        Map<?,?> sealed=receipt(db);
+        assertEquals(IntersectionReadbackR24.VERIFIED,sealed.get("verification"));
+        assertEquals(QualificationTrialR24.ROLE,sealed.get("role"));
+        assertEquals(s.t.o.policy,sealed.get("policy"));assertEquals(s.t.id,sealed.get("trial"));
+        assertEquals(s.t.proof,sealed.get("planProof"));
+        assertEquals(s.t.source,sealed.get("source"));assertEquals(7L,sealed.get("pages"));
+        assertEquals("INSUFFICIENT_INTERSECTION_SUPPORT",sealed.get("status"));
+        assertEquals(JsonR27.write(r.summary()),JsonR27.write(sealed.get("summary")));
+        String original=value(db,"SELECT payload FROM "+DATA+" ORDER BY start LIMIT 1");
+        int n=0;
+        for(Object[] change:new Object[][]{
+                {0,(double)s.t.first+.125,"I14_EXACT_INTEGER"},
+                {4,4294967297L,"I14_INTEGER_RANGE"},
+                {5,7.5,"I14_EXACT_INTEGER"},
+                {8,0L,"I14_SHAPE"},
+                {8,false,"I14_GAP_LABEL"}}){
+            List<List<Object>> rows=(List<List<Object>>)JsonR27.parse(original);
+            rows.get(0).set((Integer)change[0],change[1]);
+            String forged=JsonR27.write(rows);
+            int first=s.t.offset,last=first+PAGE;
+            String fakeProof=ResearchDutyR24.hash(s.t.proof,first,last,s.t.proof,forged);
+            try{
+                new Progress(s.t).verify(first,last,s.t.proof,forged,fakeProof);
+                fail("Malformed number or label accepted after rehashing");
+            }catch(IllegalStateException denied){
+                assertEquals("R24_STUDY_"+change[2],denied.getMessage());
+                n++;
+            }
+        }
+        assertEquals(5,n);
+        interrupted(db,s,()->{
+            db.execSQL("DROP TRIGGER "+DATA+"_DELETE");
+            db.execSQL("DELETE FROM "+DATA+" WHERE start=(SELECT max(start) FROM "+DATA+")");
+        });
+        interrupted(db,s,()->db.execSQL("INSERT INTO "+DATA+" VALUES(?,?,?,?,?,?,?)",new Object[]{
+                s.t.id,r.cursor,r.cursor+1,r.head,"[]",ResearchDutyR24.hash(s.t.proof,r.cursor,r.cursor+1,r.head,"[]"),NOW}));
+        interrupted(db,s,()->{
+            String table=QualificationTrialR24.RESULT;
+            db.execSQL("DROP TRIGGER "+table+"_UPDATE");
+            db.execSQL("UPDATE "+table+" SET summary=?,proof=?",new Object[]{"{}",
+                    ResearchDutyR24.hash(s.t.proof,r.state(),"{}")});
+        });
+        interrupted(db,s,()->{
+            String table=QualificationTrialR24.PLAN;
+            db.execSQL("DROP TRIGGER "+table+"_UPDATE");
+            db.execSQL("UPDATE "+table+" SET revision=revision+1");
+        });
+        interrupted(db,s,()->db.execSQL("UPDATE "+WORK+" SET trial='OTHER_TRIAL'"));
+        interrupted(db,s,()->{
+            String table=QualificationTrialR24.RESULT;
+            db.execSQL("DROP TRIGGER "+table+"_UPDATE");
+            db.execSQL("UPDATE "+table+" SET finished=0");
+        });
+        assertEquals(sealed,receipt(db));
+        System.out.println("R24_I14_REPORT pages=7 typedRefused="+n+" tamperedOriginals=6 noGrant=true");
+    }
+
     @Test public void exactI14BothSourceControlsReopenAndWholeCalendar()throws Exception{
         File f=ResearchDutyR24AndroidTest.file();
         ReplayDatasetR27 d=data(43289,-1);
@@ -86,6 +165,7 @@ public final class StrictIntersectionR24AndroidTest {
                 assertEquals(400,r.cursor-s.t.offset);assertEquals(0,r.gaps);
                 assertEquals(400,r.holds+r.common);assertTrue(r.common>0);assertTrue(r.holds>0);
                 assertEquals(0,r.commonDelta);
+                verifyReadback(db,s,r);
                 ReplayEvaluatorR27.Trace[] traces=new ReplayEvaluatorR27.Trace[3];
                 PolicySpecR27[] programs={s.a,s.b,s.both};
                 for(int k=0;k<3;k++)traces[k]=ReplayEvaluatorR27.evaluateTrace(programs[k],ctx,SplitR27.SELECT,1,null);
