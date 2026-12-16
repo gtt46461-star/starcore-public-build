@@ -1,0 +1,35 @@
+name: STARCORE W10 verify historical artifact digests
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/r31-field-rev24-interval.py, .github/workflows/r31-field-rev24-interval.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  digest:
+    if: github.repository == 'gtt46461-star/starcore-public-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/r31-field-rev24-interval.py
+      - name: Compare bytes inside eight pinned ZIP files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I -B .github/r31-field-rev24-interval.py
+          sha256sum interval.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w10-archive-digests
+          path: |
+            interval.json
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
