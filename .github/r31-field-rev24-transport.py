@@ -41,19 +41,19 @@ EXISTING = [["r952.R343TrainingNativeTest","createdFamilyMakesProgressThroughThe
             ["strategyv2.R343TypedRuleDonorAndroidTest","unregisteredFirstWindowCannotCreateAnI14StudyR24"],
             ["R344B03SchedulerNativeTest","rejectsChangedStartupProof"],
             ["R344B05CheckpointNativeTest","recoversOnlyTheExactCurrentCheckpointClosure"],
-            ["R344B06TrainingNativeTest","originalKernelsRecoverIdenticalNumericalStatesAndValidation"],
-            ["R344B07EvolutionNativeTest","transfersObservedRuleAndReopensTheBornChildAndScore"],
+            ["r952.R344B06TrainingNativeTest","originalKernelsRecoverIdenticalNumericalStatesAndValidation"],
+            ["strategyv2.R344B07EvolutionNativeTest","transfersObservedRuleAndReopensTheBornChildAndScore"],
             ["strategyv2.R344PreparedDatasetTest","agedPreparedPageGetsOneRealWriterTurn"],
             ["R344B03SchedulerNativeTest","retriesSamePreparedCursor"],
             ["R344B05CheckpointNativeTest","lateCanonicalStartsANewEpochAndRefusesStalePreparation"],
-            ["R344B06TrainingNativeTest","runtimeOwnerTrainsAndFreezesIndependentFamilies"],
-            ["R344B07EvolutionNativeTest","foundryReopensModelBoundToTheOriginalTeacherCheckpoint"],
+            ["r952.R344B06TrainingNativeTest","runtimeOwnerTrainsAndFreezesIndependentFamilies"],
+            ["strategyv2.R344B07EvolutionNativeTest","foundryReopensModelBoundToTheOriginalTeacherCheckpoint"],
             ["R344B03SchedulerNativeTest","excludesEmptyResearchAndForeignFault"],
             ["R344B05CheckpointNativeTest","refusesChangedProposalWithoutConsumingTheFamilyCursor"],
-            ["R344B06TrainingNativeTest","changingInputProtocolOrFenceCannotPublishTraining"],
+            ["r952.R344B06TrainingNativeTest","changingInputProtocolOrFenceCannotPublishTraining"],
             ["R344B03SchedulerNativeTest","joinsGroupedConsumption"],
             ["R344B05CheckpointNativeTest","independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing"],
-            ["R344B06TrainingNativeTest","expertTrainsFromExactFrozenTeacherContexts"],
+            ["r952.R344B06TrainingNativeTest","expertTrainsFromExactFrozenTeacherContexts"],
             ["R344B03SchedulerNativeTest","joinsOwnedOriginalAndReceipt"]]
 PURE_LOGIC = {
     'r952.R343TrainingNativeTest#typedIntegrityBugAndUnboundedCauseAreNotDependencyWaits':
@@ -80,8 +80,15 @@ def require(ok, message):
 def catalog():
     rows = []
     for name, method in EXISTING:
-        file = ROOT / (name.replace('.', '/')+'.java')
+        # Two historical files live one directory above their declared Java package.
+        exact = {'r952.R344B06TrainingNativeTest': 'R344B06TrainingNativeTest.java',
+                 'strategyv2.R344B07EvolutionNativeTest': 'R344B07EvolutionNativeTest.java'}
+        file = ROOT / exact.get(name, name.replace('.', '/')+'.java')
         content = file.read_bytes()
+        text = content.decode('utf-8')
+        packages = re.findall(r'(?m)^\s*package\s+([A-Za-z0-9_.]+)\s*;', text)
+        require(len(packages)==1 and packages[0]+'.'+file.stem==PREFIX+name,'PACKAGE_DECLARATION')
+        require(len(re.findall(r'\bclass\s+'+re.escape(file.stem)+r'\b',text))==1,'CLASS_DECLARATION')
         require(len(re.findall(r'@Test\s+public void '+method+r'\s*\(', content.decode('utf-8')))==1,'TEST_REGISTRATION')
         rows.append(dict(name=name+'#'+method,methods=[method],source=sha256(content).hexdigest()))
     require(len(rows)==len(set(r['name'] for r in rows))==41,'METHOD_COUNT')
