@@ -13,10 +13,11 @@ public final class LeaseClockR24 {
     static final String TABLE="r24_lease_clock";
     public static final String TASK="R967",OUTBOX="R952";
     static final int LIMIT=32;
-    public static void install(SQLiteDatabase db){
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(lane TEXT NOT NULL,work TEXT NOT NULL,generation INTEGER NOT NULL,"
+    static final String DEFINITION="CREATE TABLE IF NOT EXISTS "+TABLE+"(lane TEXT NOT NULL,work TEXT NOT NULL,generation INTEGER NOT NULL,"
                 +"owner TEXT NOT NULL,wall_until INTEGER NOT NULL,scope TEXT NOT NULL,mono_until INTEGER NOT NULL,"
-                +"observer TEXT,observed_at INTEGER,reason TEXT,PRIMARY KEY(lane,work))");
+                +"observer TEXT,observed_at INTEGER,reason TEXT,PRIMARY KEY(lane,work))";
+    public static void install(SQLiteDatabase db){
+        db.execSQL(DEFINITION);
     }
     public static String local(SQLiteDatabase db,String id){
         String path=db.getPath();

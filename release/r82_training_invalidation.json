@@ -455,6 +455,15 @@
       "reviewer": "R34.1 B11 observed chart role and source state defect"
     },
     {
+      "after_role": "PRESENTATION",
+      "after_sha256": "3d50cde26d473efc73b2369d7a2f941cbdecb0ff4c315e955f6f50f4590269ad",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartViewportR24.java",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
+      "reviewer": "Codex REV24"
+    },
+    {
       "after_role": "NUMERIC",
       "after_sha256": "1d34b728629c355e21137563b0369f98b783b5683cc0bec8c9dc4931df91e25a",
       "before_role": "",
@@ -465,11 +474,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "e2de76fe6a060d90eeb571a83019838140bb0fe6e21995ba63a341dc4b11fa9b",
+      "after_sha256": "cfb2c0107f558f645ea77c6e796e2e74fd8ddb9d9859fe5de5f21adf5ab67467",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W08 Separate legacy proof epochs and sample ranked shadow roles while independently exercising the original Health owner",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -1113,11 +1122,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "3a92cd9d6178f0f1f7c3e6a30800a49b5c206b201876f50a7d6a2b470f87f001",
+      "after_sha256": "531bc9f336bc23980569c1c2ac0d8a47705afedc83ed85655acad09adafcdcb2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FrozenFormulaR24.java",
-      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -1257,20 +1266,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "883a58e3a995c29c8b7be9414a04046bafacf21526f12b2f835e1d9b46fac24d",
+      "after_sha256": "6ced60c6e23691e0897acb2351b6c6bd311a92d849becc5fb2594fc71bfd587c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LagGraphR24.java",
-      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d7b32039af3c9fa747237c35215b12244fddfa4f37f1f104040054c0c5d030c",
+      "after_sha256": "9dee518949028da83b466644dab284f6e6c8f883421629713b10b217995c5d88",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/LeaseClockR24.java",
-      "rationale": "REV24 W06 Route append-only verified molecule pairs through the import wheel and Director under bounded leases and fresh training obligations",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -2364,11 +2373,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ac3c730766e9233118f3522588c19afb64c968cff5beaa187f8dd9b10eb5917",
+      "after_sha256": "5a8a197758943910191bf8a54b55ce9ab6aa7c9ba8c755f42373054078c541cf",
       "before_role": "NUMERIC",
       "before_sha256": "4cc9ee4d2d9c09096528ebf54691e0f1af01a0fd01c81593272ff120347ed31a",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchTaskQueueR967.java",
-      "rationale": "REV24 W06 Preserve one fresh turn for the eligible budget-interrupted first freeze without extending its lease or changing training evidence",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -2400,11 +2409,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "297810ff09a50ee81f2474d3971867da924dbf237d39e7f2de112bd06679d181",
+      "after_sha256": "c0de5703472f60457889fb427a52663c81df5d82808fbb9eb2d16a2a29295590",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -3035,6 +3044,15 @@
       "before_sha256": "4f652dffe99bd19a0aa23ee67bbdc57029cc6af23b8da5839fb827a2ce926590",
       "path": "app/src/main/java/com/ethk3/novaonepro/TargetIssueResolver.java",
       "rationale": "REV24 W08 Prepare exact draw matrices in evictable prefix pages and release the model budget monitor during graph traversal",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b7c8d4a4e7d363f4adb4ebc26cf76928db2b1301a451f8eed2a38fbd67f1296d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/TaskSchemaR24.java",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -4065,11 +4083,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "68d46e8c454921e951b31fd971b3cfb4f1374aecc091f4740c1d0d0cf9e705c6",
+      "after_sha256": "8ee4c8f4361e17820b03b3c2d1af8a85caf353e8e920c1b3c4217e011dd59245",
       "before_role": "NUMERIC",
       "before_sha256": "9582b8cb20a7c715bb7adb8da21c7231e7dfb6a2a50d12c8547c43fdb35a2b34",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchMigrationRegistryR952.java",
-      "rationale": "REV24 W08 Reopen original matrix receipts and isolate broken sources with resumable pair queues and role specific revision checks",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -4326,11 +4344,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b0d27a2ec1f3388769ea65112b031d1917c78a294108a2f3d6b46689bb046350",
+      "after_sha256": "d161c154f7b4bfb572e5f1c1513757b920628d1c2286d193b2c7573f29a27f19",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/TrainingRecoveryR343.java",
-      "rationale": "REV24 W06 Use a transactional retry watermark for the five historical owners and join successors to verified development artifacts and actual use",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -9555,11 +9573,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5fcd350ebef4e99297e72c48e788eb03633f6c9fa2fe38656f6bf9292b1bf6c0",
+      "after_sha256": "46cc40ba65c0a0dda92fba2ba682b58c7a7ed2bd7cf501a97dc1c81abe0f1fae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StrategySchemaSU1.java",
-      "rationale": "REV24 W01 Decode normalized rows once per analysis and batch the SU1 catalog read without caching rolled back DDL",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
       "reviewer": "Codex REV24"
     },
     {
@@ -10328,7 +10346,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "964314902a9adf8ece75367a731fc20a9388ddda2d61164bb1758f2d717bbb67",
+  "current_controlled_roles_sha256": "d5892e41622162faab6e9c64b15012fcc55d83f8d795e59b0b7b2452f59fdbd4",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15868,11 +15886,23 @@
       "rationale": "REV24 W10 Require TRAIN-bound paired SELECT invariance before hypothesis reuse, reopen frozen formula provenance and audit native graph rendering and accessible titles",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ChartViewportR24.java",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
+      "reviewer": "Codex REV24",
+      "role": "PRESENTATION"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/TaskSchemaR24.java",
+      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "6f730ea8ace9b5725642ab0d8bf2028c66d775fba4cc81ba81b8f8a004aa9ccc",
+  "reviewed_input_provenance_sha256": "04fcfc1f2ba77af5355dacdbf272eae022b4e4a9da8c8a2bfe24088a6ce5f122",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

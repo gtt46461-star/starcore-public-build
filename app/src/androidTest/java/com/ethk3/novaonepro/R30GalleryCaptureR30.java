@@ -187,7 +187,9 @@ final class R30GalleryCaptureR30 {
             if(target.plot!=null) {
                 assertTrue("requested chart must be visible",target.plot.getGlobalVisibleRect(chart)&&Rect.intersects(viewport,chart));
                 int minimum=Math.min(target.plot.getHeight(),Math.max(1,viewport.height()/5));
-                assertTrue("visible chart area must be meaningful",chart.height()>=minimum);
+                assertTrue("visible chart area must be meaningful for "+target.card.getTag()+
+                        " chart="+chart.height()+" required="+minimum+" viewport="+viewport.height()+
+                        " offset="+(chart.top-viewport.top)+" title="+title.height(),chart.height()>=minimum);
                 drawingState(target);
             }
             Map<String,Object> values=new LinkedHashMap<>();

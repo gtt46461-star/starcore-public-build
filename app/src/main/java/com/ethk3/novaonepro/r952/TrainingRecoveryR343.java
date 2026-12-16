@@ -30,12 +30,20 @@ public final class TrainingRecoveryR343 {
         for(String[] identity:KNOWN)keys.add("r343_recovery_hold_"+identity[0]);
         return java.util.Collections.unmodifiableList(keys);
     }
+    /** Immutable recovery tables and guards shared with the maintenance queue. */
+    public static List<String> taskDefinitions(){
+        return Definitions.SQL;
+    }
+    private static final class Definitions {
+        static final List<String> SQL=java.util.Collections.unmodifiableList(Arrays.asList(
+            "CREATE TABLE IF NOT EXISTS "+TABLE+"(recovery_id TEXT PRIMARY KEY CHECK(length(recovery_id)=64),failed_task_id TEXT NOT NULL UNIQUE REFERENCES v57_research_task_r967(task_id),successor_task_id TEXT NOT NULL UNIQUE REFERENCES v57_research_task_r967(task_id),candidate_id TEXT NOT NULL REFERENCES r952_candidate(candidate_id),protocol_hash TEXT NOT NULL REFERENCES research_training_protocol_v2(protocol_hash),input_hash TEXT NOT NULL REFERENCES research_training_input_v2(input_hash),ast_hash TEXT NOT NULL,action_id TEXT NOT NULL REFERENCES research_action_v2(action_id),reason_hash TEXT NOT NULL,receipt_json TEXT NOT NULL,receipt_hash TEXT NOT NULL UNIQUE,created_at INTEGER NOT NULL)",
+            "CREATE TRIGGER IF NOT EXISTS r343_training_recovery_no_update BEFORE UPDATE ON "+TABLE+" BEGIN SELECT RAISE(ABORT,'R343_RECOVERY_IMMUTABLE'); END",
+            "CREATE TRIGGER IF NOT EXISTS r343_training_recovery_no_delete BEFORE DELETE ON "+TABLE+" BEGIN SELECT RAISE(ABORT,'R343_RECOVERY_PERMANENT'); END",
+            "CREATE TRIGGER IF NOT EXISTS r343_training_recovery_no_replace BEFORE INSERT ON "+TABLE+" WHEN EXISTS(SELECT 1 FROM "+TABLE+" r WHERE r.recovery_id=NEW.recovery_id OR r.failed_task_id=NEW.failed_task_id OR r.successor_task_id=NEW.successor_task_id) BEGIN SELECT RAISE(ABORT,'R343_RECOVERY_REPLACE_FORBIDDEN'); END"));
+    }
     public static void schema(SQLiteDatabase db){
         need(db.inTransaction(),"RECOVERY_SCHEMA_TX");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(recovery_id TEXT PRIMARY KEY CHECK(length(recovery_id)=64),failed_task_id TEXT NOT NULL UNIQUE REFERENCES v57_research_task_r967(task_id),successor_task_id TEXT NOT NULL UNIQUE REFERENCES v57_research_task_r967(task_id),candidate_id TEXT NOT NULL REFERENCES r952_candidate(candidate_id),protocol_hash TEXT NOT NULL REFERENCES research_training_protocol_v2(protocol_hash),input_hash TEXT NOT NULL REFERENCES research_training_input_v2(input_hash),ast_hash TEXT NOT NULL,action_id TEXT NOT NULL REFERENCES research_action_v2(action_id),reason_hash TEXT NOT NULL,receipt_json TEXT NOT NULL,receipt_hash TEXT NOT NULL UNIQUE,created_at INTEGER NOT NULL)");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r343_training_recovery_no_update BEFORE UPDATE ON "+TABLE+" BEGIN SELECT RAISE(ABORT,'R343_RECOVERY_IMMUTABLE'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r343_training_recovery_no_delete BEFORE DELETE ON "+TABLE+" BEGIN SELECT RAISE(ABORT,'R343_RECOVERY_PERMANENT'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r343_training_recovery_no_replace BEFORE INSERT ON "+TABLE+" WHEN EXISTS(SELECT 1 FROM "+TABLE+" r WHERE r.recovery_id=NEW.recovery_id OR r.failed_task_id=NEW.failed_task_id OR r.successor_task_id=NEW.successor_task_id) BEGIN SELECT RAISE(ABORT,'R343_RECOVERY_REPLACE_FORBIDDEN'); END");
+        for(String sql:taskDefinitions())db.execSQL(sql);
     }
     public static boolean installed(SQLiteDatabase db){
         try(Cursor c=db.rawQuery("SELECT COUNT(*) FROM sqlite_master WHERE (type='table' AND name=?) OR (type='trigger' AND name IN('r343_training_recovery_no_update','r343_training_recovery_no_delete','r343_training_recovery_no_replace'))",new String[]{TABLE})){

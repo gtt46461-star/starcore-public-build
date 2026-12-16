@@ -40,13 +40,13 @@ final class LagGraphR24 extends LinearLayout {
             final int k=LAGS[i];
             tabs[i]=button(pages,k+" 期",v->{lag=k;start=0;refresh();});
         }
+        plot=new Plot(c);
+        addView(plot,new LayoutParams(-1,dp(440)));
         LinearLayout destinations=line();
         button(destinations,"上一位",v->move(-1));
         targetLabel=button(destinations,"",v->choose(target));
         button(destinations,"下一位",v->move(1));
         heading=text(13);
-        plot=new Plot(c);
-        addView(plot,new LayoutParams(-1,dp(440)));
         LinearLayout peers=line();
         button(peers,"上一来源",v->choose((source+8)%10+1));
         button(peers,"自身对照",v->choose(target));

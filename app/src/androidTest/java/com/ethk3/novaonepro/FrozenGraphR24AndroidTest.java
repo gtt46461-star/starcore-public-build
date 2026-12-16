@@ -99,6 +99,8 @@ public final class FrozenGraphR24AndroidTest {
                 origin=item.origins.get(item.window.first);assertNotNull(origin);
                 valid=origin.read(db,new CancellationSignal());
                 for(String term:new String[]{"矩阵输入 · TransitionMatrix","窗口 50 期","position:3|sourcePosition:4|lag:1",
+                        "计算步骤","CP4:n3  = CP4:n0 − CP4:n1","逐项核对原始输入",
+                        "第 4 位 → 第 3 位  ·  滞后 1 期","目标号码 1","同行总次数 + 5","冻结值  ",
                         "线性多分类","CP4:","SUBTRACT","sourceSmoothedRowV2~0","训练样本 300","信息熵",origin.issue,origin.input})
                     assertTrue(term,valid.contains(term));
                 CancellationSignal cancel=new CancellationSignal();cancel.cancel();
@@ -134,5 +136,20 @@ public final class FrozenGraphR24AndroidTest {
                 assertEquals(1,detail(db,id).window.acts);
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+
+    @Test public void projectedSourceRowsKeepTheSelectedLagAndDoNotRenameEarlierMetrics(){
+        String type="TransitionMatrix",part="position:10|sourcePosition:2|lag:12";
+        String prior=FrozenFormulaR24.transition(type,part,"sourceSmoothedRowV2~9",120,10);
+        assertTrue(prior,prior.contains("第 2 位 → 第 10 位")&&prior.contains("目标号码 10")
+                &&prior.contains("滞后 12 期")&&prior.contains("120 期")&&prior.contains("10% 先验"));
+        String row=FrozenFormulaR24.transition(type,"position:5|lag:3","sourceRowV2~4",50,5);
+        assertTrue(row,row.contains("第 5 位 → 第 5 位")&&row.contains("目标号码 5")&&row.contains("保留缺值"));
+        assertFalse(row.contains("10% 先验"));
+        for(String metric:new String[]{"latestRow~9","latestSmoothedRow~0","sourceRowV2~10","sourceRowV2~-1","sourceRowV2~",""})
+            assertEquals("",FrozenFormulaR24.transition(type,part,metric,120,10));
+        assertEquals("",FrozenFormulaR24.transition(type,part,"sourceRowV2~2",120,9));
+        assertEquals("",FrozenFormulaR24.transition(type,part+"|regime:2","sourceRowV2~2",120,10));
+        assertEquals("",FrozenFormulaR24.transition("FrequencyMatrix",part,"sourceRowV2~2",120,10));
     }
 }

@@ -28,11 +28,30 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
     private LinearLayout content;private TextView status;private long epoch;private int group;private android.app.AlertDialog details;
     TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.rgb(225,237,246));t.setPadding(16,12,16,12);return t;}
     @Override protected void onCreate(Bundle state){super.onCreate(state);if(state!=null)group=state.getInt("group",0);group=Math.max(0,Math.min(2,group));
-        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.rgb(11,23,39));root.addView(text("研究工作台 · 18个研究图",21));
-        root.addView(text("分析产物→算法动作→独立确认→主链证据。未产出、未消费和未证明有效分别显示。",13));
-        LinearLayout tabs=new LinearLayout(this);String[] names={"结构与归因","创造与融合","质量与应用"};for(int i=0;i<3;i++){final int id=i;Button b=new Button(this);b.setText(names[i]);b.setOnClickListener(v->{if (group != id) content.removeAllViews(); group=id;load();});tabs.addView(b,new LinearLayout.LayoutParams(0,-2,1));}root.addView(tabs);
-        Button tables=new Button(this);tables.setText("查看16张研究逻辑表");tables.setOnClickListener(v->startActivity(new android.content.Intent(this,ResearchTablesActivityR31.class)));root.addView(tables);
-        status=text("等待读取已提交分析……",13);root.addView(status);ScrollView scroll=new ScrollView(this);content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
+        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(Color.rgb(11,23,39));
+        ChartViewportR24 tools=new ChartViewportR24(this);
+        LinearLayout top=tools.row();
+        tools.title(top,"研究工作台","18 个研究图分为结构与归因、创造与融合、质量与应用三组。"
+                +"\n分析产物→算法动作→独立确认→主链证据。未产出、未消费和未证明有效分别显示。"
+                +"\n\n点选当前分组可重读。打开图表不会产生训练样本或授予出手资格。",1);
+        tools.command(top,"查看16张研究逻辑表",1.2f,
+                v->startActivity(new android.content.Intent(this,ResearchTablesActivityR31.class)));
+        LinearLayout tabs=tools.row();
+        String[] names={"结构与归因","创造与融合","质量与应用"};
+        for(int i=0;i<names.length;i++){
+            final int id=i;
+            tools.command(tabs,names[i],1,v->{
+                if(group!=id)content.removeAllViews();
+                group=id;
+                load();
+            });
+        }
+        status=text("等待读取已提交分析……",13);
+        tools.status(status);
+        content=new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        tools.attach(root,content);
+        setContentView(root);
     }
     private ChartVisitsR24.Page observations;
     @Override protected void onStart(){super.onStart();active=true;load();}

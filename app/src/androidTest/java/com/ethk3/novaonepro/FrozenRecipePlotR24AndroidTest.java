@@ -46,6 +46,10 @@ public final class FrozenRecipePlotR24AndroidTest {
                 assertNotNull(v);assertEquals(View.VISIBLE,v.getVisibility());
                 String text=v.getText().toString();
                 if(text.startsWith("正在核对"))return;
+                assertTrue(text.contains("第 4 位 → 第 3 位  ·  滞后 1 期"));
+                assertTrue(text.contains("目标号码 1"));
+                assertTrue(text.contains("同行总次数 + 5"));
+                assertTrue(text.contains("CP4:n3  = CP4:n0 − CP4:n1"));
                 assertTrue(text.contains("矩阵输入 · TransitionMatrix"));
                 assertTrue(text.contains("position:3|sourcePosition:4|lag:1"));
                 assertTrue(text.contains("sourceSmoothedRowV2~0"));
@@ -74,7 +78,7 @@ public final class FrozenRecipePlotR24AndroidTest {
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             screen.onActivity(a->{
                 TextView v=root(a).findViewWithTag("formula_recipe_r24");
-                int offset=v.getText().toString().indexOf("矩阵输入");
+                int offset=v.getText().toString().indexOf("第 4 位 → 第 3 位");
                 int start=v.getLayout().getLineTop(v.getLayout().getLineForOffset(offset));
                 int height=Math.max(1,root(a).getHeight()/2);
                 v.requestRectangleOnScreen(new Rect(0,start,v.getWidth(),start+height),true);

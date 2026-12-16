@@ -14,10 +14,67 @@ public final class StrategySchemaSU1 {
         "CREATE TRIGGER IF NOT EXISTS su1_migration_v2_no_replace BEFORE INSERT ON su1_migration_unit_v2 WHEN EXISTS(SELECT 1 FROM su1_migration_unit_v2 WHERE unit=NEW.unit) BEGIN SELECT RAISE(ABORT,'SU1_MIGRATION_JOURNAL_IMMUTABLE'); END"
     };
     private StrategySchemaSU1() {}
+    private static final String JOURNAL_SQL="CREATE TABLE IF NOT EXISTS su1_migration_unit_v2(unit INTEGER PRIMARY KEY,sql_hash TEXT NOT NULL,installed_at INTEGER NOT NULL)";
+    private static final String[] CONTROL_NAMES={
+            JOURNAL,"su1_migration_v2_no_update","su1_migration_v2_no_delete","su1_migration_v2_no_replace"};
+    private static final String PROGRAM="su1_runtime_program", COHORT="su1_cohort_runtime",
+            IMMUTABLE="su1_cohort_runtime_immutable";
+    private static final String[] INSPECT={CONTROL_NAMES[0],CONTROL_NAMES[1],CONTROL_NAMES[2],CONTROL_NAMES[3],
+            PROGRAM,COHORT,IMMUTABLE};
+    // SQLite removes the existence clause and final statement delimiter from
+    // sqlite_master. Do not erase whitespace inside the trigger's string literals.
+    private static String stored(String sql){
+        String text=sql.replaceFirst(" IF NOT EXISTS "," ");
+        return text.endsWith(";")?text.substring(0,text.length()-1):text;
+    }
+    private static String expectedTable(String name){
+        String prefix="CREATE TABLE IF NOT EXISTS "+name+" ";
+        for(String sql:SqlStatementsSU1.SQL)if(sql.startsWith(prefix))return stored(sql);
+        throw new IllegalStateException("SU1_UNKNOWN_PREVIEW_TABLE");
+    }
+    private static final String PROGRAM_SQL=expectedTable(PROGRAM),COHORT_SQL=expectedTable(COHORT);
+    private static final String[] CONTROLS={JOURNAL_SQL,JOURNAL_GUARDS[0],JOURNAL_GUARDS[1],JOURNAL_GUARDS[2]};
+    private static final String[] EXPECTED={stored(CONTROLS[0]),stored(CONTROLS[1]),stored(CONTROLS[2]),stored(CONTROLS[3])};
+
+    // This snapshot belongs only to the writer's current step. Nothing about
+    // a rolled-back installation is cached for the following invocation.
+    static final class Inventory {
+        private final java.util.Map<String,String> sql=new java.util.HashMap<>();
+        private Inventory(SQLiteDatabase db){
+            try(Cursor c=db.rawQuery("SELECT name,type,sql FROM main.sqlite_master WHERE name IN (?,?,?,?,?,?,?)",INSPECT)){
+                while(c.moveToNext()){
+                    String name=c.getString(0);
+                    String type=JOURNAL.equals(name)||PROGRAM.equals(name)||COHORT.equals(name)?"table":"trigger";
+                    if(!type.equals(c.getString(1))||c.isNull(2)||sql.put(name,c.getString(2))!=null)
+                        throw new IllegalStateException("SU1_JOURNAL_OBJECT_MISMATCH");
+                }
+            }
+            for(int i=0;i<CONTROL_NAMES.length;i++){
+                String actual=sql.get(CONTROL_NAMES[i]);
+                if(actual!=null&&!EXPECTED[i].equals(actual))
+                    throw new IllegalStateException("SU1_JOURNAL_DEFINITION_MISMATCH");
+            }
+        }
+        static Inventory read(SQLiteDatabase db){return new Inventory(db);}
+        int ensure(SQLiteDatabase db){
+            int installed=0;
+            for(int i=0;i<CONTROL_NAMES.length;i++)if(!sql.containsKey(CONTROL_NAMES[i])){
+                db.execSQL(CONTROLS[i]);
+                installed++;
+            }
+            if(installed>0){
+                Inventory reopened=read(db);
+                for(String name:CONTROL_NAMES)if(!reopened.sql.containsKey(name))
+                    throw new IllegalStateException("SU1_JOURNAL_INSTALL_INCOMPLETE");
+            }
+            return installed;
+        }
+    }
+
     public static boolean advance(SQLiteDatabase db){
-        db.execSQL("CREATE TABLE IF NOT EXISTS su1_migration_unit_v2(unit INTEGER PRIMARY KEY,sql_hash TEXT NOT NULL,installed_at INTEGER NOT NULL)");
-        for(String guard:JOURNAL_GUARDS)db.execSQL(guard);
-        if(upgradePreview(db))return false;
+        Inventory inventory=Inventory.read(db);
+        inventory.ensure(db);
+        if(upgradePreview(db,inventory))return false;
         int installed;
         try(Cursor c=db.rawQuery("SELECT count(*) FROM su1_migration_unit_v2",null)){c.moveToFirst();installed=c.getInt(0);}
         if(installed>SqlStatementsSU1.SQL.length)throw new IllegalStateException("SU1_MIGRATION_AHEAD");
@@ -34,10 +91,12 @@ public final class StrategySchemaSU1 {
                 db.setTransactionSuccessful();
             }finally{db.endTransaction();}
         }
-        return ready(db);
+        // Only the last receipt can make this prefix complete. Full journal,
+        // guards, hashes and object definitions are mandatory before READY.
+        return installed+1>=SqlStatementsSU1.SQL.length && ready(db);
     }
     public static boolean ready(SQLiteDatabase db){
-        try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name='su1_migration_unit_v2'",null)){if(!c.moveToFirst())return false;}
+        try(Cursor c=db.rawQuery("SELECT sql FROM main.sqlite_master WHERE type='table' AND name='su1_migration_unit_v2'",null)){if(!c.moveToFirst()||!EXPECTED[0].equals(c.getString(0)))return false;}
         // An incomplete journal can never be READY. Do not rehash its growing prefix on
         // every service quantum; verify every immutable unit and object once it is complete.
         try(Cursor c=db.rawQuery("SELECT count(*) FROM su1_migration_unit_v2",null)){if(!c.moveToFirst()||c.getInt(0)!=SqlStatementsSU1.SQL.length)return false;}
@@ -80,23 +139,28 @@ public final class StrategySchemaSU1 {
         try(Cursor c=db.rawQuery(query.toString(),names)){
             while(c.moveToNext()){
                 String sql=required.remove(c.getString(0));
-                if(sql==null||c.isNull(1)||!normal(sql).equals(normal(c.getString(1))))return false;
+                if(sql==null||c.isNull(1))return false;
+                if(c.getString(0).startsWith("su1_migration_v2_")){
+                    if(!stored(sql).equals(c.getString(1)))return false;
+                }else if(!normal(sql).equals(normal(c.getString(1))))return false;
             }
         }
         return required.isEmpty();
     }
     private static boolean column(SQLiteDatabase db,String table,String name){try(Cursor c=db.rawQuery("PRAGMA table_info("+table+")",null)){while(c.moveToNext())if(name.equals(c.getString(1)))return true;return false;}}
-    private static boolean upgradePreview(SQLiteDatabase db){
+    private static boolean upgradePreview(SQLiteDatabase db, Inventory inventory){
         // Preserve the immutable V1 journal and all its evidence. Each ALTER is one atomic
         // statement. The separate V2 journal validates the complete final schema afterwards.
-        if(StrategyRepositorySU1.exists(db,"SELECT 1 FROM sqlite_master WHERE type='table' AND name='su1_runtime_program'")&&!column(db,"su1_runtime_program","kernel_hash")){
+        String program=inventory.sql.get(PROGRAM),cohort=inventory.sql.get(COHORT);
+        if(program!=null&&!PROGRAM_SQL.equals(program)&&!column(db,PROGRAM,"kernel_hash")){
             db.execSQL("ALTER TABLE su1_runtime_program ADD COLUMN kernel_hash TEXT NOT NULL DEFAULT '0000000000000000000000000000000000000000000000000000000000000000' CHECK(length(kernel_hash)=64)");return true;
         }
-        if(StrategyRepositorySU1.exists(db,"SELECT 1 FROM sqlite_master WHERE type='table' AND name='su1_cohort_runtime'")){
-            if(!column(db,"su1_cohort_runtime","state")){db.execSQL("ALTER TABLE su1_cohort_runtime ADD COLUMN state TEXT NOT NULL DEFAULT 'OPEN' CHECK(state IN ('OPEN','STOPPED','CLOSED'))");return true;}
-            if(!column(db,"su1_cohort_runtime","stop_reason")){db.execSQL("ALTER TABLE su1_cohort_runtime ADD COLUMN stop_reason TEXT NOT NULL DEFAULT ''");return true;}
-            try(Cursor c=db.rawQuery("SELECT sql FROM sqlite_master WHERE name='su1_cohort_runtime_immutable' AND type='trigger'",null)){
-                if(c.moveToFirst()&&"73a1240a54fc0d794b2aaeb2893b79509ee8c07c965bb0672a4746b2de509799".equals(HashingSU1.text(normal(c.getString(0))))){db.execSQL("DROP TRIGGER su1_cohort_runtime_immutable");return true;}
+        if(cohort!=null){
+            if(!COHORT_SQL.equals(cohort)&&!column(db,COHORT,"state")){db.execSQL("ALTER TABLE su1_cohort_runtime ADD COLUMN state TEXT NOT NULL DEFAULT 'OPEN' CHECK(state IN ('OPEN','STOPPED','CLOSED'))");return true;}
+            if(!COHORT_SQL.equals(cohort)&&!column(db,COHORT,"stop_reason")){db.execSQL("ALTER TABLE su1_cohort_runtime ADD COLUMN stop_reason TEXT NOT NULL DEFAULT ''");return true;}
+            String old=inventory.sql.get(IMMUTABLE);
+            if(old!=null&&"73a1240a54fc0d794b2aaeb2893b79509ee8c07c965bb0672a4746b2de509799".equals(HashingSU1.text(normal(old)))){
+                db.execSQL("DROP TRIGGER su1_cohort_runtime_immutable");return true;
             }
         }return false;
     }

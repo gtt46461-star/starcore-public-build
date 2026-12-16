@@ -449,8 +449,14 @@ public final class ResearchMigrationRegistryR952 {
     }
 
     // Reuse the exact production SQL stored by SQLite after CP4 migration.
-    static String permittedTaskDeleteR24(){
-        for(String ddl:CP4_DDL)if(ddl.startsWith("CREATE TRIGGER r967_task_active_delete ")){
+    public static String permittedTaskDeleteR24(){
+        return taskGuardR24("CREATE TRIGGER r967_task_active_delete ");
+    }
+    public static String permittedPinDeleteR24(){
+        return taskGuardR24("CREATE TRIGGER r967_input_pin_active_delete\n");
+    }
+    private static String taskGuardR24(String prefix){
+        for(String ddl:CP4_DDL)if(ddl.startsWith(prefix)){
             String text=ddl.trim();
             return text.endsWith(";")?text.substring(0,text.length()-1):text;
         }

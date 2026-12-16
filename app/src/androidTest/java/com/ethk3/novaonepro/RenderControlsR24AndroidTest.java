@@ -144,4 +144,47 @@ public final class RenderControlsR24AndroidTest {
             assertFalse(missing.canDraw());assertNotEquals("HAS_DATA",missing.displayState);
         });
     }
+
+    @Test public void largeToolbarCannotTakeTheChartViewportAndEveryActionRemainsReachable(){
+        ui(context->{
+            float scale=context.getResources().getDisplayMetrics().density;
+            android.widget.LinearLayout root=new android.widget.LinearLayout(context);
+            root.setOrientation(android.widget.LinearLayout.VERTICAL);
+            ChartViewportR24 viewport=new ChartViewportR24(context);
+            android.widget.LinearLayout first=viewport.row();
+            final int[] refresh={0};
+            android.widget.Button button=viewport.command(first,"刷新图表",1,v->refresh[0]++);
+            viewport.command(first,"R27 工具",1,v->{});
+            TextView status=new TextView(context);
+            status.setText(java.util.Collections.nCopies(25,"读取进度与当前状态\n").toString());
+            viewport.status(status);
+            android.widget.LinearLayout last=viewport.row();
+            android.widget.Button route=viewport.command(last,"公式统计 · 胜率与盈亏",1,v->refresh[0]+=10);
+            android.widget.LinearLayout cards=new android.widget.LinearLayout(context);
+            cards.setOrientation(android.widget.LinearLayout.VERTICAL);
+            TextView title=new TextView(context);
+            title.setText("标题与图面");
+            cards.addView(title);
+            View plot=new View(context);
+            cards.addView(plot,new android.widget.LinearLayout.LayoutParams(-1,Math.round(scale*480)));
+            viewport.attach(root,cards);
+            for(int[] size:new int[][]{{320,540},{680,300},{280,360},{400,715}}){
+                int width=Math.round(scale*size[0]),height=Math.round(scale*size[1]);
+                root.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+                root.layout(0,0,width,height);
+                android.widget.ScrollView body=(android.widget.ScrollView)cards.getParent();
+                assertTrue(viewport.getHeight()>0&&viewport.getHeight()<=height/3);
+                assertEquals(height-viewport.getHeight(),body.getHeight());
+                assertTrue(body.getHeight()-title.getHeight()>=body.getHeight()/5);
+                assertTrue(viewport.controls.getHeight()>viewport.getHeight());
+                viewport.scrollTo(0,0);assertTrue(button.performClick());
+                viewport.scrollTo(0,viewport.controls.getHeight());
+                assertTrue(viewport.getScrollY()>0);
+                assertTrue(route.getBottom()+last.getTop()-viewport.getScrollY()<=viewport.getHeight());
+                assertTrue(route.performClick());assertEquals(0,body.getScrollY());
+            }
+            assertEquals(44,refresh[0]);
+        });
+    }
 }

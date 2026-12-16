@@ -22,30 +22,39 @@ public final class ResearchTaskQueueR967 {
             new java.util.concurrent.ConcurrentHashMap<String,Lease>();
     private ResearchTaskQueueR967(){}
 
+    // The unresolved index deliberately excludes completed history and uses
+    // exactly the predecessor predicate from readyPredicate. A schema repair
+    // must never remove a scheduling row to save a claim turn.
+    private static final class Definitions {
+        static final String CACHE="R24_TASK_CLOCK_AND_RECOVERY_CATALOG_1";
+        static final TaskSchemaR24 DDL=TaskSchemaR24.of(LeaseClockR24.DEFINITION,
+                com.ethk3.novaonepro.r952.TrainingRecoveryR343.taskDefinitions(),
+                "CREATE TABLE IF NOT EXISTS "+TABLE+"(task_id TEXT PRIMARY KEY,kind TEXT NOT NULL,candidate_id TEXT NOT NULL,target_issue TEXT NOT NULL,stream_seq TEXT NOT NULL,input_hash TEXT NOT NULL,authority_ref TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('PENDING','RUNNING','YIELDED','WAIT_INPUT','COMPLETED','EXPIRED','FAILED_TERMINAL')),cursor TEXT NOT NULL DEFAULT '',generation INTEGER NOT NULL DEFAULT 0,lease_owner TEXT NOT NULL DEFAULT '',lease_until INTEGER NOT NULL DEFAULT 0,available_at INTEGER NOT NULL DEFAULT 0,attempt_count INTEGER NOT NULL DEFAULT 0,last_error TEXT NOT NULL DEFAULT '',result_hash TEXT NOT NULL DEFAULT '',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,UNIQUE(kind,candidate_id,target_issue,stream_seq))",
+                "CREATE INDEX IF NOT EXISTS idx_r967_task_ready ON "+TABLE+"(kind,status,available_at,updated_at)",
+                "CREATE INDEX IF NOT EXISTS idx_r967_task_order ON "+TABLE+"(kind,candidate_id,target_issue,status)",
+                "CREATE INDEX IF NOT EXISTS idx_r975_task_unresolved ON "+TABLE+"(kind,candidate_id,target_issue) WHERE status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL')",
+                "CREATE INDEX IF NOT EXISTS idx_r975_task_terminal_block ON "+TABLE+"(kind,candidate_id,target_issue) WHERE status IN ('EXPIRED','FAILED_TERMINAL')",
+                "CREATE INDEX IF NOT EXISTS idx_r975_post_authority ON "+TABLE+"(kind,authority_ref)",
+                "CREATE TABLE IF NOT EXISTS "+PIN+"(task_id TEXT NOT NULL,source_table TEXT NOT NULL,source_issue TEXT NOT NULL,PRIMARY KEY(task_id,source_table,source_issue))",
+                "CREATE INDEX IF NOT EXISTS idx_r967_input_pin ON "+PIN+"(source_table,source_issue,task_id)",
+                "CREATE TRIGGER IF NOT EXISTS r967_task_identity BEFORE UPDATE OF task_id,kind,candidate_id,target_issue,stream_seq,input_hash,authority_ref,created_at ON "+TABLE+" BEGIN SELECT RAISE(ABORT,'R967_TASK_IDENTITY_IMMUTABLE'); END",
+                "CREATE TRIGGER IF NOT EXISTS r967_task_terminal BEFORE UPDATE ON "+TABLE+" WHEN OLD.status IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') BEGIN SELECT RAISE(ABORT,'R967_TASK_TERMINAL_IMMUTABLE'); END",
+                "CREATE TRIGGER IF NOT EXISTS r967_task_active_delete BEFORE DELETE ON "+TABLE+" WHEN OLD.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') BEGIN SELECT RAISE(ABORT,'R967_PENDING_TASK_PROTECTED'); END",
+                "CREATE TRIGGER IF NOT EXISTS r967_input_pin_identity BEFORE UPDATE ON "+PIN+" BEGIN SELECT RAISE(ABORT,'R967_PIN_IMMUTABLE'); END",
+                "CREATE TRIGGER IF NOT EXISTS r967_input_pin_active_delete BEFORE DELETE ON "+PIN+" WHEN EXISTS(SELECT 1 FROM "+TABLE+" t WHERE t.task_id=OLD.task_id AND t.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL')) BEGIN SELECT RAISE(ABORT,'R967_PENDING_INPUT_PROTECTED'); END",
+                "CREATE TABLE IF NOT EXISTS "+LANE+"(lane INTEGER PRIMARY KEY CHECK(lane>=0 AND lane<22),desired_issue TEXT NOT NULL,served_issue TEXT NOT NULL DEFAULT '',next_sequence INTEGER NOT NULL DEFAULT 0,active_task_id TEXT NOT NULL DEFAULT '',last_outcome TEXT NOT NULL DEFAULT '',updated_at INTEGER NOT NULL)",
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_r967_one_active_lane ON "+TABLE+"(kind,candidate_id) WHERE kind='MAINTENANCE' AND status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL')");
+    }
+
     public static void schema(SQLiteDatabase db) {
+        ensureTaskObjectsR24(db);
+    }
+    static int ensureTaskObjectsR24(SQLiteDatabase db){
         transaction(db);
-        LeaseClockR24.install(db);
-        if(TransactionSchemaCacheR941.readyCommitted(db,"R343_DURABLE_TASK_INFRA_RECOVERY"))return;
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+TABLE+"(task_id TEXT PRIMARY KEY,kind TEXT NOT NULL,candidate_id TEXT NOT NULL,target_issue TEXT NOT NULL,stream_seq TEXT NOT NULL,input_hash TEXT NOT NULL,authority_ref TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('PENDING','RUNNING','YIELDED','WAIT_INPUT','COMPLETED','EXPIRED','FAILED_TERMINAL')),cursor TEXT NOT NULL DEFAULT '',generation INTEGER NOT NULL DEFAULT 0,lease_owner TEXT NOT NULL DEFAULT '',lease_until INTEGER NOT NULL DEFAULT 0,available_at INTEGER NOT NULL DEFAULT 0,attempt_count INTEGER NOT NULL DEFAULT 0,last_error TEXT NOT NULL DEFAULT '',result_hash TEXT NOT NULL DEFAULT '',created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,UNIQUE(kind,candidate_id,target_issue,stream_seq))");
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_r967_task_ready ON "+TABLE+"(kind,status,available_at,updated_at)");
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_r967_task_order ON "+TABLE+"(kind,candidate_id,target_issue,status)");
-        // Match the readyPredicate's unresolved-predecessor clause verbatim. Completed
-        // history is deliberately absent from this index; no scheduling/evidence rows
-        // are deleted to improve performance.
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_r975_task_unresolved ON "+TABLE+"(kind,candidate_id,target_issue) WHERE status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL')");
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_r975_task_terminal_block ON "+TABLE+"(kind,candidate_id,target_issue) WHERE status IN ('EXPIRED','FAILED_TERMINAL')");
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_r975_post_authority ON "+TABLE+"(kind,authority_ref)");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+PIN+"(task_id TEXT NOT NULL,source_table TEXT NOT NULL,source_issue TEXT NOT NULL,PRIMARY KEY(task_id,source_table,source_issue))");
-        db.execSQL("CREATE INDEX IF NOT EXISTS idx_r967_input_pin ON "+PIN+"(source_table,source_issue,task_id)");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r967_task_identity BEFORE UPDATE OF task_id,kind,candidate_id,target_issue,stream_seq,input_hash,authority_ref,created_at ON "+TABLE+" BEGIN SELECT RAISE(ABORT,'R967_TASK_IDENTITY_IMMUTABLE'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r967_task_terminal BEFORE UPDATE ON "+TABLE+" WHEN OLD.status IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') BEGIN SELECT RAISE(ABORT,'R967_TASK_TERMINAL_IMMUTABLE'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r967_task_active_delete BEFORE DELETE ON "+TABLE+" WHEN OLD.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL') BEGIN SELECT RAISE(ABORT,'R967_PENDING_TASK_PROTECTED'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r967_input_pin_identity BEFORE UPDATE ON "+PIN+" BEGIN SELECT RAISE(ABORT,'R967_PIN_IMMUTABLE'); END");
-        db.execSQL("CREATE TRIGGER IF NOT EXISTS r967_input_pin_active_delete BEFORE DELETE ON "+PIN+" WHEN EXISTS(SELECT 1 FROM "+TABLE+" t WHERE t.task_id=OLD.task_id AND t.status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL')) BEGIN SELECT RAISE(ABORT,'R967_PENDING_INPUT_PROTECTED'); END");
-        db.execSQL("CREATE TABLE IF NOT EXISTS "+LANE+"(lane INTEGER PRIMARY KEY CHECK(lane>=0 AND lane<22),desired_issue TEXT NOT NULL,served_issue TEXT NOT NULL DEFAULT '',next_sequence INTEGER NOT NULL DEFAULT 0,active_task_id TEXT NOT NULL DEFAULT '',last_outcome TEXT NOT NULL DEFAULT '',updated_at INTEGER NOT NULL)");
-        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_r967_one_active_lane ON "+TABLE+"(kind,candidate_id) WHERE kind='MAINTENANCE' AND status NOT IN ('COMPLETED','EXPIRED','FAILED_TERMINAL')");
-        com.ethk3.novaonepro.r952.TrainingRecoveryR343.schema(db);
-        TransactionSchemaCacheR941.markCommitted(db,"R343_DURABLE_TASK_INFRA_RECOVERY");
+        if(TransactionSchemaCacheR941.readyCommitted(db,Definitions.CACHE))return 0;
+        int created=Definitions.DDL.ensure(db);
+        TransactionSchemaCacheR941.markCommitted(db,Definitions.CACHE);
+        return created;
     }
     public static String naturalKey(String kind,String candidate,String issue,String sequence) {
         required(kind);required(candidate);required(sequence);

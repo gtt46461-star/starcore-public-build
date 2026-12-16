@@ -95,37 +95,27 @@ public final class ChartsActivityR83 extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(11, 23, 39));
         root.setPadding(dp(10), dp(8), dp(10), dp(4));
-        TextView title = text("走势图表", 22, ink);
-        title.setTypeface(null, Typeface.BOLD);
-        root.addView(title);
-        root.addView(text("全部来自已提交的真实开奖、赛前冻结预测与结算记录；无数据的图显示原因，不补零。点图可看具体数值。", 13, muted));
-        Button refresh = new Button(this);
-        refresh.setText("刷新图表");
-        refresh.setAllCaps(false);
-        refresh.setOnClickListener(v -> load());
-        root.addView(refresh);
-        Button tools = new Button(this);
-        tools.setText("R27 工具：导入历史CSV / 旧研究链开关 / 重试隔离任务");
-        tools.setAllCaps(false);
-        tools.setOnClickListener(v -> toolsR27());
-        root.addView(tools);
-        actionStatus = text("", 13, muted);
+        ChartViewportR24 tools=new ChartViewportR24(this);
+        LinearLayout top=tools.row();
+        tools.title(top,"走势图表",
+                "全部来自已提交的真实开奖、赛前冻结预测与结算记录；无数据的图显示原因，不补零。点图可看具体数值。"
+                +"\n\n公式统计可分别查看历史筛选、逐期观察、模型观察和正式出手。各自的分母单独计算。",1.36f);
+        tools.command(top,"刷新图表",1,v->load());
+        tools.command(top,"R27 工具",1,v->toolsR27())
+                .setContentDescription("R27 工具：导入历史CSV / 旧研究链开关 / 重试隔离任务");
+        LinearLayout links=tools.row();
+        tools.command(links,"公式统计 · 胜率与盈亏",1.15f,
+                v->startActivity(new android.content.Intent(this,FormulaStatisticsActivityR24.class)));
+        tools.command(links,"研究工作台 · 18图",1,
+                v->startActivity(new android.content.Intent(this,ResearchWorkbenchActivityR30R1.class)));
+        actionStatus=text("",13,muted);
         actionStatus.setVisibility(android.view.View.GONE);
-        root.addView(actionStatus);
-        LinearLayout links=new LinearLayout(this);
-        Button accounts=new Button(this);
-        accounts.setText("公式统计 · 胜率与盈亏");
-        accounts.setOnClickListener(v->startActivity(new android.content.Intent(this,FormulaStatisticsActivityR24.class)));
-        links.addView(accounts,new LinearLayout.LayoutParams(0,-2,1));
-        Button research=new Button(this);research.setText("研究工作台 · 18图");research.setOnClickListener(v->startActivity(new android.content.Intent(this,ResearchWorkbenchActivityR30R1.class)));links.addView(research,new LinearLayout.LayoutParams(0,-2,1));
-        root.addView(links);
-        status = text("正在读取……", 13, muted);
-        root.addView(status);
-        ScrollView scroll = new ScrollView(this);
-        charts = new LinearLayout(this);
+        tools.status(actionStatus);
+        status=text("正在读取……",13,muted);
+        tools.status(status);
+        charts=new LinearLayout(this);
         charts.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(charts);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        tools.attach(root,charts);
         setContentView(root);
     }
 
@@ -341,6 +331,10 @@ public final class ChartsActivityR83 extends Activity {
     private void showActionStatus(String message) {
         actionStatus.setVisibility(android.view.View.VISIBLE);
         actionStatus.setText(message);
+        actionStatus.post(()->{
+            if(actionStatus.isAttachedToWindow())actionStatus.requestRectangleOnScreen(
+                    new android.graphics.Rect(0,0,actionStatus.getWidth(),dp(36)),true);
+        });
     }
 
     private void toolsR27() {

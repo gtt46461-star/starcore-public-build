@@ -56,6 +56,71 @@ final class FrozenFormulaR24 {
         return term+" · 窗口上限 "+a.lookback+" 期";
     }
 
+    /** Explain only a partition that actually selects the incoming source
+     * digit at the given lag. Historical latestRow metrics use a different
+     * selector and must never inherit this caption. */
+    static String transition(String type,String partition,String metric,int window,int target){
+        if(!"TransitionMatrix".equals(type)||partition==null||metric==null||window<=0
+                ||target<1||target>10)return "";
+        var match=java.util.regex.Pattern.compile(
+                "position:([1-9]|10)(?:\\|sourcePosition:([1-9]|10))?\\|lag:([1-9][0-9]{0,3})").matcher(partition);
+        var row=java.util.regex.Pattern.compile("(sourceRowV2|sourceSmoothedRowV2)~([0-9])").matcher(metric);
+        if(!match.matches()||!row.matches()||Integer.parseInt(match.group(1))!=target)return "";
+        String source=match.group(2)==null?match.group(1):match.group(2);
+        int label=Integer.parseInt(row.group(2))+1;
+        return "第 "+source+" 位 → 第 "+target+" 位  ·  滞后 "+match.group(3)+" 期"+
+                "\n取 "+window+" 期窗口中来源号码相同的转移行，读取目标号码 "+label+" 的条件概率。"+
+                "\n（该号码次数 + 0.5）÷（同行总次数 + 5）"+
+                (row.group(1).equals("sourceSmoothedRowV2")
+                ?"\n完整连续窗口内，空行可用 10% 先验。先验没有新增观测。":"\n该行没有观测时保留缺值。");
+    }
+    static String explain(TypedAtomMoleculeGraphR930.NodeSpec n){
+        List<String> ids=n.parents;
+        String x=ids.size()>0?ids.get(0):"",y=ids.size()>1?ids.get(1):"";
+        double[] p=n.parametersCopy();
+        switch(n.operator){
+            case IDENTITY:return "保留 "+x;
+            case ADD:return x+" + "+y;
+            case RESIDUAL:case SUBTRACT:return x+" − "+y;
+            case MULTIPLY:return x+" × "+y;
+            case SAFE_DIVIDE:return x+" ÷ "+y+"，除数绝对值小于 10⁻⁹ 时保留缺值";
+            case MINIMUM:return "取较小值（"+x+"，"+y+"）";
+            case MAXIMUM:return "取较大值（"+x+"，"+y+"）";
+            case ABS_DIFFERENCE:return "|"+x+" − "+y+"|";
+            case SIGNED_PRODUCT:return "取 "+x+" 的符号，大小为 |"+x+" × "+y+"|";
+            case MEAN:return "平均值（"+String.join("，",ids)+"）";
+            case SUM:return String.join(" + ",ids);
+            case LOG1P_ABS:return "ln(1 + |"+x+"|)";
+            case SIGMOID:return "对 "+x+" 做 S 形逻辑变换";
+            case CLIP:return "把 "+x+" 限制在 "+Arrays.toString(p);
+            case ORTHOGONAL_RESIDUAL:return x+" − "+p[0]+" × "+y;
+            case INTERACTION3:return String.join(" × ",ids);
+            case CONSTANT:return "常量 "+Arrays.toString(p);
+            case WEIGHTED_SUM:case WEIGHTED_MEAN:{
+                StringBuilder sum=new StringBuilder();
+                for(int k=0;k<p.length;k++){
+                    if(k>0)sum.append(" + ");
+                    sum.append('(').append(p[k]).append(" × ").append(ids.get(k)).append(')');
+                }
+                if(n.operator==TypedAtomMoleculeGraphR930.Operator.WEIGHTED_SUM)return sum.toString();
+                return "（"+sum+"）÷ 权重绝对值之和";
+            }
+            case NUMERIC_TO_DOUBLE:return "把 "+x+" 转为实数";
+            case PACK10:return "十维向量（"+String.join("，",ids)+"）";
+            case SCALAR_MULTIPLY_VECTOR10:return x+" × "+y;
+            case THRESHOLD_GE:return x+" ≥ "+y;
+            case THRESHOLD_GT:return x+" > "+y;
+            case THRESHOLD_LE:return x+" ≤ "+y;
+            case CONDITIONAL:return "按 "+x+" 选择 "+y+" 或 "+ids.get(2);
+            case REGIME_GATE:return "按状态 "+x+" 筛选 "+y+"，状态参数 "+Arrays.toString(p);
+            case TEMPORAL_PATTERN:return "时序模式（"+String.join("，",ids)+"）";
+            case RANK:return "按 "+x+" 排序";
+            case TOP_K3:return "从 "+x+" 取排名前三的号码";
+            case NORMALIZE_POSITIVE:return "对 "+x+" 做正值归一化";
+            default:return n.operator.name()+"（"+String.join("，",ids)+"）";
+        }
+    }
+
     /** Only created for a verified, settled GRAPH_V3 point on a drill-down
      * page. Opening the detail never prepares a replacement snapshot. */
     static final class Origin {
@@ -144,10 +209,13 @@ final class FrozenFormulaR24 {
             StringBuilder b=new StringBuilder("第 ").append(issue).append(" 期 · 冻结输入\n")
                     .append(title(model)).append(" · ").append(ast.family.name())
                     .append("\n").append(outline(model));
+            StringBuilder path=new StringBuilder("\n\n计算步骤");
+            int insertAt=b.length();
             int seen=0;
             for(var n:ast.graphSpec.nodes){
                 signal.throwIfCanceled();
                 b.append("\n\n").append(n.qualifiedId()).append("  ");
+                path.append("\n\n").append(n.qualifiedId()).append("  ");
                 if(n.kind==TypedAtomMoleculeGraphR930.NodeKind.ATOM){
                     AtomSpecCP4 spec=program.specById(n.source);
                     var v=value(map(atoms.get(n.qualifiedId())),n.shape.elements(),when);
@@ -156,6 +224,11 @@ final class FrozenFormulaR24 {
                     var matrix=matrices.get(n.qualifiedId());
                     var summary=summaries.get(n.qualifiedId());
                     if(matrix!=null){
+                        String relation=transition(matrix.type,matrix.partition,matrix.metric,matrix.window,ast.position);
+                        if(relation.isEmpty())path.append("矩阵 ").append(matrix.type).append(" · 取值 ").append(matrix.metric)
+                                .append("\n窗口 ").append(matrix.window).append(" 期");
+                        else path.append(relation);
+                        path.append("\n冻结值  ").append(matrix.present?Double.toString(matrix.value):"缺值");
                         b.append("矩阵输入 · ").append(matrix.type)
                             .append("\n窗口 ").append(matrix.window).append(" 期 · 截至 ").append(matrix.throughIssue)
                             .append("\n分区 ").append(matrix.partition)
@@ -164,10 +237,14 @@ final class FrozenFormulaR24 {
                             .append("\n矩阵回执 ").append(matrix.lastReceipt)
                             .append("\n绑定节点 ");
                     }else if(summary!=null){
+                        path.append("长期摘要 ").append(summary.ref.metric).append(" · ").append(summary.ref.window).append(" 期");
                         b.append("长期摘要 · ").append(summary.ref.metric).append(" · 第 ").append(spec.position).append(" 位")
                             .append("\n窗口 ").append(summary.ref.window).append(" 期 · 批次 ").append(summary.ref.epochHash)
                             .append("\n绑定节点 ");
-                    }else b.append(atomLabel(spec)).append(" · 第 ").append(spec.position).append(" 位\n");
+                    }else {
+                        path.append(atomLabel(spec)).append(" · 第 ").append(spec.position).append(" 位");
+                        b.append(atomLabel(spec)).append(" · 第 ").append(spec.position).append(" 位\n");
+                    }
                     b.append(spec.atomId).append("\n")
                         .append(spec.family).append(" · ").append(spec.transform)
                         .append("\n规格 ").append(StrictCanonicalJson.writeAtom(StrictCanonicalJson.readAtomObject(spec.canonicalSpec).get("params")))
@@ -177,6 +254,7 @@ final class FrozenFormulaR24 {
                         b.append(v.present(i)?Double.toString(v.get(i)):"缺值");
                     }
                 }else{
+                    path.append("= ").append(explain(n));
                     b.append(n.semantic).append(" ← ").append(String.join("、",n.parents));
                     double[] parameters=n.parametersCopy();
                     if(parameters.length>0)b.append("  参数 ").append(Arrays.toString(parameters));
@@ -185,6 +263,9 @@ final class FrozenFormulaR24 {
             require(seen==atoms.size());
             MatrixBindingsCP12.validateFrozen(program,issue,base,when,matrices,inputs);
             LongSummaryBindingsR80.validateFrozen(program,issue,when,summaries,inputs);
+            path.append("\n\n以上是当期冻结的计算步骤。条件概率是模型输入，不能作为该策略的已结命中率。")
+                    .append("\n\n逐项核对原始输入");
+            b.insert(insertAt,path);
             for(var e:ast.graphSpec.experts){
                 b.append("\n\n专家 · 第 ").append(e.position).append(" 位\n父图 ").append(e.freezeHash)
                         .append("\n模型 ").append(e.modelHash);
