@@ -262,6 +262,7 @@ public final class R27QualityTest {
 
     @SuppressWarnings("unchecked")
     private static String restoreR342ReviewedHistory(String source) throws Exception {
+        source=ReviewedMainlineR24Test.previous("DbStore",source);
         File fixture = new File(R27TestSupport.root(),"verification/r342/dbstore-h15-reviewed-hunks.json");
         byte[] bytes = Files.readAllBytes(fixture.toPath());
         assertEquals("Exact R34.2 review of the history owner",
@@ -337,6 +338,7 @@ public final class R27QualityTest {
     /** Recover the previous settlement text from individually checked R33.5 hunks for H15. */
     @SuppressWarnings("unchecked")
     private static String restoreR335ReviewedSettlement(String source) throws Exception {
+        source=ReviewedMainlineR24Test.previous("SettlementEngine",source);
         File card = new File(R27TestSupport.root(), "verification/r335-construction/settlement-h15-reviewed-hunks.json");
         byte[] bytes = Files.readAllBytes(card.toPath());
         assertEquals("R33.5 settlement hunk receipt", "0a5af056062b2a4f9f636c9d08608a41400954ca1b065564dfe6d24a43e21620", StatsR27.sha256(bytes));
@@ -373,6 +375,12 @@ public final class R27QualityTest {
         // 1. Original bytes match after the registered R30 wrappers and exact R31 research extraction.
         for (String[] f : MAINLINE_OWNERS) {
             byte[] bytes=Files.readAllBytes(new File(root,f[0]).toPath());
+            if(f[0].endsWith("/DecisionGateEngine.java"))
+                bytes=ReviewedMainlineR24Test.restore("DecisionGateEngine",bytes);
+            if(f[0].endsWith("/V51DecisionGateCore.java"))
+                bytes=ReviewedMainlineR24Test.restore("V51DecisionGateCore",bytes);
+            if(f[0].endsWith("/strategyv2/MainlineAdapterSU2.java"))
+                bytes=ReviewedMainlineR24Test.restore("strategyv2/MainlineAdapterSU2",bytes);
             if(f[0].endsWith("/DecisionGateEngine.java")) {
                 String source=new String(bytes,java.nio.charset.StandardCharsets.UTF_8);
                 assertEquals("Only two registered production entry wrappers",2,source.split("R30_READONLY_BEGIN:",-1).length-1);

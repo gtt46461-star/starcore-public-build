@@ -113,7 +113,11 @@ public final class ReportObjectIndexR30 {
                 Boolean committed=current==null?null:current.longValue()>0;
                 Boolean hasValues=null;
                 if("LEGACY_CHART".equals(kind)||"RESEARCH_CHART".equals(kind)){
-                    committed=null;
+                    // The current-source join can establish absence even
+                    // when the payload is unavailable. A positive census
+                    // alone can never establish a valid frame or execution.
+                    committed="RESEARCH_CHART".equals(kind)&&current!=null
+                            &&current.doubleValue()==0.0?Boolean.FALSE:null;
                     if(row.get("produced") instanceof Boolean){
                         committed=Boolean.TRUE;
                         hasValues=(Boolean)row.get("produced");

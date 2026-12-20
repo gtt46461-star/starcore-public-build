@@ -1,0 +1,530 @@
+{
+ "schema": "H15_R344_REVIEW_1",
+ "base": "3d1743718be7905fd700856f6a336e26afe9f7c9",
+ "owners": {
+  "DecisionGateEngine": {
+   "path": "app/src/main/java/com/ethk3/novaonepro/DecisionGateEngine.java",
+   "scope": "Controlled eligibility and complete receipt are required for REAL. Resolve duplicate by all target rows. Verify action-bound prediction at selection and on authorization.",
+   "beforeSha256": "160d2203723ad2bb12c0165b98524bf400b2566861a0e86a978810fb6e4837d0",
+   "afterSha256": "64baefb3fe0a347d4a8e79f34a069e4cc0a4ec8456cbeb0757ff4c8ab1a802a5",
+   "hunks": [
+    {
+     "start": 459985,
+     "length": 462,
+     "oldLine": 11275,
+     "currentLine": 11275,
+     "before": "                && compiled.policy.lane == V51Enums.Lane.CONTROLLED_PROBE\n                && compiled.policy.realEligible) {\n            V51CandidateRealGateR915.Evaluation candidate =\n                    V51CandidateRealGateR915.evaluate(store, compiled);\n            if (!candidate.eligible)\n                throw new IllegalStateException(\"R915_CANDIDATE_GATE_DRIFT|\" + candidate.code);\n            V51Models.AuthorizedDecision controlled =\n                    V51AuthorizationCore.authorize(\n",
+     "beforeSha256": "405a0630ace458fc0f647cf2474f963d5777ef852b8d8768fc9860fe94be54a0",
+     "afterSha256": "5567a99545b5f9c4c52c1d0733510d1b043c0ed0535d1768f389ef5c0070ab84"
+    },
+    {
+     "start": 462185,
+     "length": 923,
+     "oldLine": 11315,
+     "currentLine": 11314,
+     "before": "                || c.policy == null) return V51Enums.RejectCode.DATA_INCOMPLETE;\n        if (c.policy.realEligible && (c.certifiedPrediction == null\n                ||!CertifiedPredictionR974.validSelectedProbability(c.selected.selectedHitP)))\n            return V51Enums.RejectCode.MODEL_NOT_PROVEN;\n        if (c.certifiedPrediction != null\n                && (store == null || !CertifiedPredictionR974.verifyCertificate(\n                        store, c.certifiedPrediction).isEmpty()))\n",
+     "beforeSha256": "35713539d14950202ef35fad068c139a1232b9aafbdda1b80830b991d4c07b68",
+     "afterSha256": "e141ea0e84b3d2c598aba5b6c3c16444655ae2c4ba373270d17f66e03010c7e5"
+    },
+    {
+     "start": 464169,
+     "length": 506,
+     "oldLine": 11338,
+     "currentLine": 11342,
+     "before": "                                    : V51Enums.RejectCode.MODEL_NOT_PROVEN;\n        }\n        // R13-P04: a certified selective SU2 lane is governed at run time by its certificate, its frozen\n        // ACT decision and the user's explicit switch - not by compile-time constants that are always false.\n",
+     "beforeSha256": "8e3c3fdd3d2f36d09b9a42781ce867a11d40f9722c230cbf9bcfd9e7b8a09e08",
+     "afterSha256": "df9cb5d91f8ad018cb41891ff1e9f7bb9ec11fe66a0dd509e10d0d2454a3725f"
+    },
+    {
+     "start": 466093,
+     "length": 371,
+     "oldLine": 11361,
+     "currentLine": 11368,
+     "before": "                return V51Enums.RejectCode.RANK_UNSTABLE;\n            if (store != null) {\n                Models.Trade existing = store.getTradeByTargetIssue(c.selected.context.targetIssue);\n                if (existing != null) return V51Enums.RejectCode.DUPLICATE_TRADE;\n                if (c.certifiedPrediction==null&&store.hasOpenRealTrade()) return V51Enums.RejectCode.UNSETTLED_TRADE_EXISTS;\n            }\n",
+     "beforeSha256": "f29f82ba1cb7d12f827fb987a40739ce89ed03947490c1531b2a06a833b530a0",
+     "afterSha256": "88a8000909bf042f62c4085b557e8d4d76f64cac55ad92b9b4a44ee5135f8569"
+    }
+   ]
+  },
+  "V51DecisionGateCore": {
+   "path": "app/src/main/java/com/ethk3/novaonepro/V51DecisionGateCore.java",
+   "scope": "Preserve MODEL_NOT_PROVEN after converting a blocked controlled candidate to shadow. No new positive decision.",
+   "beforeSha256": "63341a9d65087cff33d441a7ced63232c5f6b7d5680113d6fed3afe522f7cce4",
+   "afterSha256": "c4cfaa134a12da261f5c322f9719785e9ca978d505f5ba0a20f98aad86065c1e",
+   "hunks": [
+    {
+     "start": 5352,
+     "length": 588,
+     "oldLine": 138,
+     "currentLine": 138,
+     "before": "                    V51Enums.RejectCode.ARTIFACT_BUNDLE_MISMATCH, \"IDENTITY_OR_BUNDLE_MISMATCH\");\n        }\n        if (!nonEmpty(c.featureHash)\n                || !nonEmpty(c.stateHash)\n",
+     "beforeSha256": "5abe2474d39b5a15bd2ece4c544c1757d543618b3ce6cd47f102f30a1db80f1f",
+     "afterSha256": "e8be6031b212fe7e37886fb3fc593712acd47df1adfab93b0c7390eee09a7c35"
+    }
+   ]
+  },
+  "SettlementEngine": {
+   "path": "app/src/main/java/com/ethk3/novaonepro/SettlementEngine.java",
+   "scope": "Read exact original before settlement. Quarantine conflicting or inexact originals, fail terminal on isolation, compare payout and hit on repeat. No change to K3 or payout values.",
+   "beforeSha256": "6b438d6640611a1d413b8b7a1b6faaac2321c1887ef9bee313350ae817ecd7c9",
+   "afterSha256": "405e36e4a745e4214a77696f8293594396e5cba42e9034aedfb997e89853c251",
+   "hunks": [
+    {
+     "start": 8194,
+     "length": 579,
+     "oldLine": 170,
+     "currentLine": 170,
+     "before": "                                            if (oos.success && now < oos.labelSettledAt)\n                                                throw new IllegalStateException(\"R335_TERMINAL_CLOCK_RETRY\");\n                                            String terminalStatus =\n                                                    oos.success\n                                                            ? SettlementTaskStoreR36.COMPLETED\n",
+     "beforeSha256": "d9b73038e61077b792185d86c9938518bfdc0b0c28c94340585e73178a22e5be",
+     "afterSha256": "b7fb835a86e6ee4f0d5eb61ed8210084845d2463b3bc47088e3d95c0e371a1d7"
+    },
+    {
+     "start": 11039,
+     "length": 926,
+     "oldLine": 202,
+     "currentLine": 203,
+     "before": "                                                    terminalStatus,\n                                                    settlementHash,\n                                                    oos.status,\n                                                    oos.success ? \"\" : oos.summary(),\n                                                    now);\n                                            RuntimeEventHooksR926.settledWithinTransaction(\n                                                    db, draw.issue, settlementHash, terminalStatus, claim.drawHash);\n                                            SettlementReport report = new SettlementReport();\n                                            report.ok = oos.success ? 1 : 0;\n                                            report.issue = draw.issue;\n                                            report.createdAt = now;\n",
+     "beforeSha256": "6c2dfb37d3911b3dc915337f7e9f675b679d6ea7917a92ac215e006a976b8864",
+     "afterSha256": "48de4d97d6d860f9001e73ce56e775aae59ba29aa6cb0ebc0b0ee9ae66a94d0d"
+    },
+    {
+     "start": 20516,
+     "length": 500,
+     "oldLine": 346,
+     "currentLine": 347,
+     "before": "        if (!isOwnerTokenR36(token, draw.issue))\n            throw new SecurityException(\"R36_REAL_SETTLEMENT_OWNER_REQUIRED\");\n        Cursor c = null;\n        try {\n",
+     "beforeSha256": "e98e283f2e9fb86e65015f86812a805a2929f139dd50fb7e250d4541214e3e28",
+     "afterSha256": "7dc1822a65453b4fb723f17f90402d3e24134544ff5b98e576bfceb3a5561955"
+    },
+    {
+     "start": 21964,
+     "length": 462,
+     "oldLine": 367,
+     "currentLine": 372,
+     "before": "            String oldResult = safe(c.getString(11));\n            double oldPnl = c.getDouble(12);\n            if (c.moveToNext()) throw new IllegalStateException(\"R36_MULTIPLE_REAL_ROWS_FOR_ISSUE\");\n            if (!AppConfig.DECISION_BET.equals(action)\n                    || !AppConfig.STAT_SCOPE_REAL_TRADE.equals(scope))\n",
+     "beforeSha256": "4ca4b592a059b2b4d5d46f0edf47b9e304ccad90667dcd216a5be03eec55f4b0",
+     "afterSha256": "73bf70e08a4e01c5201afe45d2d1d9ab5cb87833b5b5840b44aa5cb868050739"
+    },
+    {
+     "start": 22883,
+     "length": 504,
+     "oldLine": 379,
+     "currentLine": 385,
+     "before": "            double pnl = hit ? AppConfig.WIN_PNL_K3 : AppConfig.MISS_PNL_K3;\n            if (settled == 1) {\n                if (oldActual != actual || oldHit != (hit ? 1 : 0))\n                    throw new IllegalStateException(\"R36_REAL_SETTLEMENT_CONFLICT\");\n                return new RealSettlementR36(\n                        true,\n",
+     "beforeSha256": "7c2a254b07c09277d6c5fd7a654edf2dc451c9aa4d8bd0c391383e482acbcc3c",
+     "afterSha256": "060f5e48bcfdf39b6437c6e79fe98c42809bddf5e80fe15233fd3bc93e9c9ce7"
+    },
+    {
+     "start": 24877,
+     "length": 322,
+     "oldLine": 419,
+     "currentLine": 427,
+     "before": "                            new String[] {String.valueOf(id)});\n            if (n != 1) throw new IllegalStateException(\"R36_REAL_UPDATE_CARDINALITY_\" + n);\n            ContentValues decision = new ContentValues();\n            decision.put(\"settled\", 1);\n",
+     "beforeSha256": "4313cb6f04c15a7e96a24daf1fbd185beabbefe277a8020b3f3e0583ee146b58",
+     "afterSha256": "e43fef0177fd3a246e3dc7e4ea5d8ef1dfcaf6d019eb59014750a2b6d525b240"
+    },
+    {
+     "start": 28131,
+     "length": 363,
+     "oldLine": 496,
+     "currentLine": 505,
+     "before": "        }\n\n        static RealSettlementR36 ignored() {\n            return new RealSettlementR36(\n",
+     "beforeSha256": "1f69f14555b0065e4d5d44c9fce11eb9593e7bb81a8562d1c4b39932e1d1931c",
+     "afterSha256": "54bf5b0fba0de45c6f4404dddd108a3c50aed9004a99c2bd0192362b04efd2b4"
+    }
+   ]
+  },
+  "strategyv2/MainlineAdapterSU2": {
+   "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterSU2.java",
+   "scope": "Read a current original table and frozen action with issuer identity, block stale or missing inputs. Preserve the exact calibration and candidate receipt.",
+   "beforeSha256": "e3625ddf0815343d54ac19daba96a78f9ded2a7d837f05ece321fb60f447a0a9",
+   "afterSha256": "29ac10d35925ec3f03a8a48511aa067f3e4305b07bfe93d5493f7300816e6164",
+   "hunks": [
+    {
+     "start": 0,
+     "length": 93,
+     "oldLine": 1,
+     "currentLine": 1,
+     "before": "package com.ethk3.novaonepro.strategyv2;\n\nimport android.database.Cursor;\nimport com.ethk3.novaonepro.*;\nimport java.util.*;\n",
+     "beforeSha256": "d7a2aba6f1f309182667b7c0ecc5c04d51d4a8c3c2c0b6110846f8fddfdda654",
+     "afterSha256": "5888b3f973502d0a91176c942f67b487ec0a1aff50b20cbd4c75390ec8024c59"
+    },
+    {
+     "start": 517,
+     "length": 782,
+     "oldLine": 14,
+     "currentLine": 13,
+     "before": "public final class MainlineAdapterSU2 {\n    private MainlineAdapterSU2() {}\n    public static final String CONTRACT = HashingSU1.text(\"SU2_MAINLINE_V1|LEAGUE_CHOICE|FROZEN_ACT_ONLY|SELECTIVE_CERT|PLATT_CAL|ONE_REAL_PER_PERIOD\");\n\n    public static final class Prepared {\n        public final CertificateSU2.Authority authority; public final V51Models.PositionAction[] actions; public final V51Models.PositionAction rankOne; public final String recipe; public final double selectedHitP;\n        Prepared(CertificateSU2.Authority a, V51Models.PositionAction[] x, V51Models.PositionAction r, String recipe, double p) { authority = a; actions = x; rankOne = r; this.recipe = recipe; selectedHitP = p; }\n    }\n\n",
+     "beforeSha256": "11d1042979134b1ba45e418654f61bc62c325bb36c00359ba69d6aebb6ae46a8",
+     "afterSha256": "1431b45af44236da282bf539800ced8a3318c2456340a994847542cc89303901"
+    },
+    {
+     "start": 1765,
+     "length": 987,
+     "oldLine": 29,
+     "currentLine": 28,
+     "before": "        String genome = member.substring(member.indexOf(':') + 1);\n        CertificateSU2.Authority a = CertificateSU2.read(store.readable(), genome, System.currentTimeMillis());\n        if (a == null) return null;\n        int position, mask; double phat; boolean act;\n        try (Cursor c = store.readable().rawQuery(\"SELECT position,number_mask,act,phat FROM su2_live_decision WHERE genome_key=? AND sequence_ordinal=? AND hit IS NULL\", new String[]{genome, String.valueOf(seq)})) {\n            if (!c.moveToFirst()) return null;\n            position = c.getInt(0); mask = c.getInt(1); act = c.getInt(2) == 1; phat = c.isNull(3) ? Double.NaN : c.getDouble(3);\n        }\n        if (!act) return null;                                             // the strategy waits for its window\n        float[][] P = incumbent ? IncumbentLoopSU2.pendingTable(store.readable(),seq) : LivePoolR26.frozenTable(store.readable(),genome,seq);\n        if(P==null&&!incumbent)P=ModelLiveLoopSU2.pendingTable(genome,seq);\n        if (P == null) return null;                                         // never re-derive after the freeze\n        int[] k = new int[3]; int j = 0; for (int n = 0; n < 10; n++) if ((mask & (1 << n)) != 0) k[j++] = n + 1;\n        int headOrdinal = K3ActionSpaceEngine.globalOrdinal(position, k[0], k[1], k[2]);\n",
+     "beforeSha256": "671aba6194cf81e9f0b09b8720f7366f99953bd76809daa61084b756d0a83248",
+     "afterSha256": "91621b5c4ce2547543fa70e210fac489fbc9bfbb0925995dc18c3a98bb1704b5"
+    },
+    {
+     "start": 3377,
+     "length": 956,
+     "oldLine": 52,
+     "currentLine": 50,
+     "before": "        Arrays.sort(order, (x, y) -> { if (x == hi) return y == hi ? 0 : -1; if (y == hi) return 1; int d = Double.compare(mass[y], mass[x]);\n            return d != 0 ? d : Integer.compare(K3ActionSpaceEngine.globalOrdinal(actions[x].position, actions[x].n1, actions[x].n2, actions[x].n3), K3ActionSpaceEngine.globalOrdinal(actions[y].position, actions[y].n1, actions[y].n2, actions[y].n3)); });\n        double p = Double.isNaN(phat) ? 0.30 : new SelectiveCalibrationSU2.Platt(a.a, a.b).apply(EvidenceBlockR26.quantized(phat));\n        String recipe = \"{\\\"contract\\\":\\\"\" + CONTRACT + \"\\\",\\\"certificate\\\":\\\"\" + a.certificate + \"\\\",\\\"genome\\\":\\\"\" + genome + \"\\\",\\\"program\\\":\\\"\" + a.program + \"\\\",\\\"target\\\":\\\"\" + context.targetIssue + \"\\\",\\\"position\\\":\" + position + \",\\\"mask\\\":\" + mask + \"}\";\n        String digest = HashingSU1.text(recipe);\n        V51Models.PositionAction[] out = new V51Models.PositionAction[1200];\n",
+     "beforeSha256": "ef68583c078555db6336b207895a75857ec4254d2739bae43c647be03d2ab01c",
+     "afterSha256": "888821a03c548c512f2b781c7aa59ad3fcd372101c31136903d9e63a8b093deb"
+    },
+    {
+     "start": 4844,
+     "length": 151,
+     "oldLine": 62,
+     "currentLine": 64,
+     "before": "        }\n        K3ActionSpaceEngine.validateOrThrow(out);\n        return new Prepared(a, out, out[headIndex], recipe, p);\n    }\n}\n",
+     "beforeSha256": "99eeefcdcd76feb6c2c254aacbdcdf08778e50641778abfa584ae26660417e80",
+     "afterSha256": "34b9c92596ceda95354714f1db8416760e871c97645a9af877a4add570e576b0"
+    }
+   ]
+  },
+  "DbStore": {
+   "path": "app/src/main/java/com/ethk3/novaonepro/DbStore.java",
+   "scope": "Bounded history and startup, certified decision envelope and original-only retries, one exposure ledger, original trade projections and V20 migration with index readback.",
+   "beforeSha256": "bb2f1db7760d53189d5cfd058fe6bf0041dc7d0b68769a0c2fa391ee6949408d",
+   "afterSha256": "c4472afdc51c29c1519e67e9859dc5bd83a86a886163973ef35595af20148ffc",
+   "hunks": [
+    {
+     "start": 16640,
+     "length": 900,
+     "oldLine": 233,
+     "currentLine": 233,
+     "before": "    }\n\n    public DbStore(Context context) {\n        Context app = context == null ? null : context.getApplicationContext();\n",
+     "beforeSha256": "4fadc267a0b7e0aba50b3202bd74e24c43e76665e73410fda9eab1226356362b",
+     "afterSha256": "105d5ded9ce9e6101881e5ab298ccecefbf5ddf273b0f926fe56a2c36c27e137"
+    },
+    {
+     "start": 18308,
+     "length": 266,
+     "oldLine": 250,
+     "currentLine": 265,
+     "before": "                    }\n                });\n        // The first bundle capture can precede asynchronous research-schema initialization.\n        ResearchSchemaCoordinatorR926.ensureRuntimeBundlePrerequisitesR31(coordinator);\n",
+     "beforeSha256": "0bf9437956879105ab76de99f54c03f6cbe5ecee4ef25a9bc34777926e29576d",
+     "afterSha256": "adaba9a4993e00ee412404b6d007b1591bc48de8a190cfb91da866de5f28a7a2"
+    },
+    {
+     "start": 29708,
+     "length": 382,
+     "oldLine": 471,
+     "currentLine": 487,
+     "before": "        units.put(\"LEDGER_COLUMNS\",()->ensureLedgerColumns(db));\n        units.put(\"LEDGER_INDEXES\",()->ensureLedgerIndexes(db));\n        String[] v20={V20_TABLE_PRE_DRAW_FEATURE,V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,V20_TABLE_FULL_CANDIDATE_SCAN,\n                V20_TABLE_CANDIDATE_AUDIT,V20_TABLE_CAUSAL_FACTOR_MATRIX,V20_TABLE_POSITION_CAUSE_MATRIX,\n                V20_TABLE_TEACHER_NUMBER_MATRIX,V20_TABLE_COUNTERFACTUAL_RANK,V20_TABLE_THIRD_GUARD_MATRIX,\n                V20_TABLE_RULE_HEALTH_MATRIX,V20_TABLE_SHADOW_HEALTH_GATE,V20_TABLE_FALSE_STRONG_FREEZE,\n                V20_TABLE_SEED_CAUSE_MATRIX,V20_TABLE_DYNAMIC_CAUSE_CHAIN,V20_TABLE_DECISION_AUDIT,V20_TABLE_REAL_TRADE_LEDGER};\n        for(final String table:v20)units.put(\"V20_BASE_\"+table,()->createV20GenericTable(db,table));\n        for(final String table:v20)units.put(\"V20_COLUMNS_\"+table,()->ensureV20ColumnsForTable(db,table));\n",
+     "beforeSha256": "bcbceb398f48a97f17de160447923f784dc43f86e1b4f3a18280b079f72ab42f",
+     "afterSha256": "6adbdcb1d06cf7639fbc9e752b5e53ad463e6a34ac6e21fad476028309b92e1c"
+    },
+    {
+     "start": 133941,
+     "length": 3008,
+     "oldLine": 2577,
+     "currentLine": 2589,
+     "before": "    }\n\n    private int saveHistoryPageR32(List<Models.Draw> draws, final String bootstrapBase) {\n        final boolean bootstrap = bootstrapBase != null;\n",
+     "beforeSha256": "16fd51044044d6493dd8324ba5e30b95a5d20c2b38530f83867085b5fdb0e052",
+     "afterSha256": "4ef04b9cc1adfa4a40459f5c17bb635b2681c5468f95c1feb1eb00760c87a26d"
+    },
+    {
+     "start": 137791,
+     "length": 513,
+     "oldLine": 2595,
+     "currentLine": 2652,
+     "before": "        final int chunk = 8;\n        for (int from = 0; from < valid.size(); from += chunk) {\n            final ArrayList<Models.Draw> batch = new ArrayList<Models.Draw>(\n                    valid.subList(from, Math.min(valid.size(), from + chunk)));\n            final Integer saved;\n            try {\n                saved = coordinator.runWriteOrThrowF01(\n                    operation,\n                    new DatabaseCoordinator.WriteCallable<Integer>() {\n",
+     "beforeSha256": "b2d233337bbecdf3f91464432655141f443741f291243c44e6c628f4d4528468",
+     "afterSha256": "4d9104eade6bd99a920ddf364a3b0ee5134b0756b2d9dc86f9749cd2c588311c"
+    },
+    {
+     "start": 140443,
+     "length": 291,
+     "oldLine": 2634,
+     "currentLine": 2692,
+     "before": "                            }\n                        }\n                    });\n            } catch(RuntimeException writeFailure) {\n                throw new IllegalStateException(operation + \"_WRITE_FAILED|committedRows=\"\n",
+     "beforeSha256": "b9895ef3c1d725b3369833548fa75908eb3956a4951dbc29ab423752fb2cf0d6",
+     "afterSha256": "846882219ecb8843001097de1812716755ddc154e32423cefe338e59b3ef0818"
+    },
+    {
+     "start": 141104,
+     "length": 214,
+     "oldLine": 2645,
+     "currentLine": 2703,
+     "before": "        }\n        if (bootstrap) return inserted; // regular history owner retains rolling maintenance\n        coordinator.runWrite(\n                \"R914_DRAW_HISTORY_TRIM\",\n",
+     "beforeSha256": "639d420b61b0078fdd53d3e1632cc4d396ede15aa940fde10e03a3261981654f",
+     "afterSha256": "f55a325aae1c6d71a0c43d00f66eaaa69ead53a3e3eee48795277200b7e54ee7"
+    },
+    {
+     "start": 142919,
+     "length": 323,
+     "oldLine": 2692,
+     "currentLine": 2751,
+     "before": "\n    public Models.Draw getLatestDraw() {\n        Cursor c = null;\n\n        try {\n            c =\n                    readable()\n                            .query(\n                                    DbHelper.TABLE_DRAWS,\n",
+     "beforeSha256": "9bcbc6b10594e74083ab67a27a4ffeae66aa6f2cc5ae08bec3fb2462af032f27",
+     "afterSha256": "3df242a51751c8633ca553a78b41c603f09d8c9407012ba4d6d58a416e258a0d"
+    },
+    {
+     "start": 147597,
+     "length": 704,
+     "oldLine": 2848,
+     "currentLine": 2911,
+     "before": "\n    public List<Models.Draw> getDrawsBeforeIssue(String issue, int limit) {\n        ArrayList<Models.Draw> list = new ArrayList<Models.Draw>();\n\n",
+     "beforeSha256": "4eb9c3e7b64f852b6d71b7730dd23ebe980eecd0dd080b076afd16ce3132679b",
+     "afterSha256": "e966e9595ebfbc4075e84664ca662bd8c715aa301cec85d5f31957ab9e302ed2"
+    },
+    {
+     "start": 148459,
+     "length": 241,
+     "oldLine": 2860,
+     "currentLine": 2934,
+     "before": "                    readable()\n                            .query(\n                                    DbHelper.TABLE_DRAWS,\n                                    DrawHistoryProjectionR817.COLUMNS,\n                                    \"dirty=0 AND issue<?\",\n",
+     "beforeSha256": "f68e356e69fea5715a9ff7c04438768b5215a22117c8d3bb2e135249d92083f5",
+     "afterSha256": "1c5749681d5ab3050891a312c222fb60720c686fc3c72475405595f37747c5d4"
+    },
+    {
+     "start": 251695,
+     "length": 1073,
+     "oldLine": 5330,
+     "currentLine": 5404,
+     "before": "    public long saveTradeFromDecision(Models.Decision d) {\n        if (d==null || d.targetIssue==null) return -1L;\n        Models.Trade existing=getTradeByTargetIssue(d.targetIssue);\n        if(existing==null || existing.position!=d.position || existing.n1!=d.n1\n                || existing.n2!=d.n2 || existing.n3!=d.n3) return -1L;\n        return existing.id; // Read-only compatibility. Missing REAL is never backfilled.\n    }\n\n",
+     "beforeSha256": "09b6cf7a870201f8361f41ebd2ab29051c7edc05a988f25ad2d68d27392af8ae",
+     "afterSha256": "3c6c2a17832ff50abfa2e202926d5bdc4a39bd07f85540dd7913372c7d01bb58"
+    },
+    {
+     "start": 253425,
+     "length": 516,
+     "oldLine": 5349,
+     "currentLine": 5430,
+     "before": "        if (result.contract == null || result.contract.certifiedPrediction == null)\n            throw new IllegalStateException(\"CP3_NO_VALID_CERTIFICATE\");\n        if (!V51CandidateRealGateR915.verifyAuthorized(null, result.contract, result.authorized))\n            throw new IllegalStateException(\"R915_REAL_GATE_OR_SIGNATURE_INVALID\");\n        V51Models.SelectedActionEnvelope selected = result.selected;\n        V51Models.PositionAction action = selected.action;\n",
+     "beforeSha256": "49a55ea1840d31fd7d22588530042e1e6c56a6ba5a8a76481effb47807d4f10e",
+     "afterSha256": "ae4b02b944ef688f3fee5a4e8218cc5182910f2e35c3f0deb0f9fc3435de8ee3"
+    },
+    {
+     "start": 254269,
+     "length": 524,
+     "oldLine": 5361,
+     "currentLine": 5443,
+     "before": "            throw new IllegalStateException(\"R915_REAL_TARGET_ALREADY_DRAWN\");\n\n        Cursor existing = null;\n        try {\n            existing = db.rawQuery(\n                    \"SELECT _id,position,n1,n2,n3,authorization_id FROM \"\n                            + DbHelper.TABLE_TRADES\n                            + \" WHERE target_issue=? AND (action='BET' OR stat_scope='REAL_TRADE')\"\n                            + \" ORDER BY _id ASC LIMIT 1\",\n                    new String[] {target});\n            if (existing.moveToFirst()) {\n                boolean exact = existing.getInt(1) == action.position\n                        && existing.getInt(2) == action.n1\n                        && existing.getInt(3) == action.n2\n                        && existing.getInt(4) == action.n3\n                        && result.authorized.authorizationHash.equals(existing.getString(5));\n                if (!exact) throw new IllegalStateException(\"R915_REAL_FIRST_WRITE_CONFLICT\");\n                return existing.getLong(0);\n            }\n        } finally {\n            if (existing != null) existing.close();\n        }\n        CertifiedPredictionR974.beforeInsert(this,db,result.contract);\n",
+     "beforeSha256": "3a2b68948f5a3fcf8dd1b6914d3d50e4bd5d13d690c81df0a69a7b811a3a6194",
+     "afterSha256": "a214e5cfdfc8c5757f7903d5a22452f985bee7880e4ea04669ea3dc185773598"
+    },
+    {
+     "start": 259452,
+     "length": 918,
+     "oldLine": 5465,
+     "currentLine": 5533,
+     "before": "            CertifiedPredictionR974.Proof p=result.contract.certifiedPrediction;\n            db.execSQL(\"INSERT INTO r974_exact_real_receipt VALUES(?,?,?,?,?,?,?,?,?,?)\",new Object[]{target,id,p.candidate,p.modelHash,p.certificate,p.hash,V51ChecksumEngine.sha256(p.recipe),p.actionHash,result.authorized.authorizationHash,System.currentTimeMillis()});\n            com.ethk3.novaonepro.strategyv2.MainlineAdapterSU1.bind(db,p,result.authorized.authorizationHash);\n            db.execSQL(\"INSERT INTO research_exact_probability_f05(game_code,target_issue,trade_id,candidate_id,model_hash,certificate_hash,calibration_hash,selection_hash,scope_policy_hash,selected_hit_p,proof_hash,action_hash,authorization_hash,captured_at,committed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)\",\n                    new Object[]{V51Repository.GAME_CODE,target,id,p.candidate,p.modelHash,p.certificate,p.calibrationHash,p.selectionHash,p.scopePolicyHash,p.selectedHitP,p.hash,p.actionHash,result.authorized.authorizationHash,p.capturedAt,commitAt});\n",
+     "beforeSha256": "4de9b07a9c2b583e0b8778074df3c549eec2388f0b69a583033a895e171c742c",
+     "afterSha256": "b8034eea6f9bfa0bd5d2d67da647dc32f986b252f9750cb2f9a872200d2f86aa"
+    },
+    {
+     "start": 281569,
+     "length": 503,
+     "oldLine": 5978,
+     "currentLine": 6045,
+     "before": "        putV24ContractValues(cv, t);\n\n        // R924 typed provenance survives the legacy reflection field bridge.\n        cv.put(\"source_type\", t.sourceType);\n",
+     "beforeSha256": "12611a725cfef7a2fce6f1936d51d2d413eb149027cb35ca42aeccfbe51085e1",
+     "afterSha256": "88561f629f6f9969c66b1cf9b03b73fbac4a46abe9fd15e8454d17fc17151952"
+    },
+    {
+     "start": 478178,
+     "length": 3092,
+     "oldLine": 11091,
+     "currentLine": 11163,
+     "before": "    }\n\n    public Models.RuntimeStats getRuntimeStats() {\n        Models.RuntimeStats stats = new Models.RuntimeStats();\n\n        Cursor c = null;\n\n        try {\n            c =\n                    readable()\n                            .rawQuery(\n                                    \"SELECT COUNT(*) AS bet_count, SUM(hit) AS hit_count, SUM(pnl)\"\n                                        + \" AS pnl FROM \"\n                                            + DbHelper.TABLE_TRADES\n                                            + \" WHERE settled=1 AND action=? AND stat_scope=? AND\"\n                                            + \" result IN (?,?)\",\n                                    new String[] {\n                                        AppConfig.DECISION_BET,\n                                        AppConfig.STAT_SCOPE_REAL_TRADE,\n                                        AppConfig.RESULT_WIN,\n                                        AppConfig.RESULT_MISS\n                                    });\n\n            if (c.moveToFirst()) {\n                stats.betCount = getInt(c, \"bet_count\");\n                stats.hitCount = getInt(c, \"hit_count\");\n                stats.pnl = getDouble(c, \"pnl\");\n            }\n        } finally {\n            closeCursor(c);\n        }\n\n        try {\n            c =\n                    readable()\n                            .rawQuery(\n                                    \"SELECT COUNT(1),\"\n                                            + \"COALESCE(SUM(CASE WHEN settled=1 THEN 1 ELSE 0 END),0),\"\n                                            + \"COALESCE(SUM(CASE WHEN settled=1 AND hit_label=1 THEN 1 ELSE 0 END),0)\"\n                                            + \" FROM \"\n                                            + DbHelper.TABLE_R35_SHADOW_OBSERVATION,\n                                    null);\n            if (c.moveToFirst()) {\n                stats.shadowObservationCount = c.getInt(0);\n                stats.shadowSettledCount = c.getInt(1);\n                stats.shadowHitCount = c.getInt(2);\n            }\n        } finally {\n            closeCursor(c);\n            c = null;\n        }\n\n",
+     "beforeSha256": "0e6239ef708d72908436137a062bf129a02dc5ac23694021178fd6d62d7e97c9",
+     "afterSha256": "9031db1522e018877a21a762086ae032f1185a23e1358dcc9d5b880995f346de"
+    },
+    {
+     "start": 481342,
+     "length": 340,
+     "oldLine": 11144,
+     "currentLine": 11222,
+     "before": "        stats.shadowCount = countDecisionByType(AppConfig.DECISION_SHADOW);\n\n        stats.freq100 = calcFrequency(AppConfig.FREQ_WINDOW_SHORT);\n        stats.freq500 = calcFrequency(AppConfig.FREQ_WINDOW_MID);\n        stats.freq1000 = calcFrequency(AppConfig.FREQ_WINDOW_LONG);\n        stats.frequency = stats.freq100;\n        stats.maxDrawdown = calcMaxDrawdown();\n        stats.loseStreak = calcLoseStreak();\n\n        stats.openTrades =\n                countTable(\n                        DbHelper.TABLE_TRADES,\n                        \"settled=0 AND action=? AND stat_scope=?\",\n                        new String[] {AppConfig.DECISION_BET, AppConfig.STAT_SCOPE_REAL_TRADE});\n\n        stats.lastBacktestSummary =\n",
+     "beforeSha256": "bb7792b10760d86fed6f64207a02c7e7dd4aeb66585639ab40a79260c3d30804",
+     "afterSha256": "49a4536b6f3e30861d97d062e1c2880c2cf136209b6c00d1653f0e70d2334933"
+    },
+    {
+     "start": 483615,
+     "length": 149,
+     "oldLine": 11192,
+     "currentLine": 11262,
+     "before": "\n        stats.updatedAt = System.currentTimeMillis();\n        stats.recalc();\n\n",
+     "beforeSha256": "104554e1d7753df9672b53eaaa9e732aeba2d6e129a637f774b97129d4d84d81",
+     "afterSha256": "dc3d622386e2a713a78177099a77c92f80924420278771a8e59f576471954db8"
+    },
+    {
+     "start": 583182,
+     "length": 396,
+     "oldLine": 13807,
+     "currentLine": 13878,
+     "before": "        t.v46FormalCandidateCount = getInt(c, \"v46_formal_candidate_count\");\n        t.v46ContractHash = getString(c, \"v46_final_contract_hash\");\n        t.laneCandidate = getString(c, \"v46_lane\");\n\n        return t;\n",
+     "beforeSha256": "c3346eb44f8b28a7ea51829e5852128542699c2259c131b03b06fce6ec1c4c57",
+     "afterSha256": "eba022c48624ca704c7c9d26a211fc793d7153b562a0f5a444716894b9fba55e"
+    },
+    {
+     "start": 647593,
+     "length": 1340,
+     "oldLine": 15698,
+     "currentLine": 15771,
+     "before": "    // =========================\n\n    private static final String V20_TABLE_PRE_DRAW_FEATURE = \"pre_draw_feature\";\n    private static final String V20_TABLE_PRE_DRAW_NUMBER_SAMPLE = \"pre_draw_number_sample\";\n    private static final String V20_TABLE_FULL_CANDIDATE_SCAN = \"full_candidate_scan\";\n    private static final String V20_TABLE_CANDIDATE_AUDIT = \"candidate_audit\";\n    private static final String V20_TABLE_CAUSAL_FACTOR_MATRIX = \"causal_factor_matrix\";\n    private static final String V20_TABLE_POSITION_CAUSE_MATRIX = \"position_cause_matrix\";\n    private static final String V20_TABLE_TEACHER_NUMBER_MATRIX = \"teacher_number_matrix\";\n    private static final String V20_TABLE_COUNTERFACTUAL_RANK = \"counterfactual_rank\";\n    private static final String V20_TABLE_THIRD_GUARD_MATRIX = \"third_guard_matrix\";\n    private static final String V20_TABLE_RULE_HEALTH_MATRIX = \"rule_health_matrix\";\n    private static final String V20_TABLE_SHADOW_HEALTH_GATE = \"shadow_health_gate\";\n    private static final String V20_TABLE_FALSE_STRONG_FREEZE = \"false_strong_freeze\";\n    private static final String V20_TABLE_SEED_CAUSE_MATRIX = \"seed_cause_matrix\";\n    private static final String V20_TABLE_DYNAMIC_CAUSE_CHAIN = \"dynamic_cause_chain\";\n    private static final String V20_TABLE_DECISION_AUDIT = \"decision_audit\";\n    private static final String V20_TABLE_REAL_TRADE_LEDGER = \"real_trade_ledger\";\n\n    private static final String V20_RECORD_KEY = \"record_key\";\n",
+     "beforeSha256": "c9341bf6abdee3dd70bfeea4844b7cedf0075e4f3f8f6b95d6e3c7d2e2122e41",
+     "afterSha256": "5f5003639c049584cba7b9004adf69636335c174c648d7460009cd97f983c2d6"
+    },
+    {
+     "start": 649719,
+     "length": 109,
+     "oldLine": 15747,
+     "currentLine": 15820,
+     "before": "        }\n\n        String[] tables =\n                new String[] {\n                    V20_TABLE_PRE_DRAW_FEATURE,\n                    V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,\n                    V20_TABLE_FULL_CANDIDATE_SCAN,\n                    V20_TABLE_CANDIDATE_AUDIT,\n                    V20_TABLE_CAUSAL_FACTOR_MATRIX,\n                    V20_TABLE_POSITION_CAUSE_MATRIX,\n                    V20_TABLE_TEACHER_NUMBER_MATRIX,\n                    V20_TABLE_COUNTERFACTUAL_RANK,\n                    V20_TABLE_THIRD_GUARD_MATRIX,\n                    V20_TABLE_RULE_HEALTH_MATRIX,\n                    V20_TABLE_SHADOW_HEALTH_GATE,\n                    V20_TABLE_FALSE_STRONG_FREEZE,\n                    V20_TABLE_SEED_CAUSE_MATRIX,\n                    V20_TABLE_DYNAMIC_CAUSE_CHAIN,\n                    V20_TABLE_DECISION_AUDIT,\n                    V20_TABLE_REAL_TRADE_LEDGER\n                };\n\n        for (int i = 0; i < tables.length; i++) {\n",
+     "beforeSha256": "9084d8d4b93b9c52d32e6765bfe7bfe5f83905a91e3d9a1ae4a42b897e48bf93",
+     "afterSha256": "4271fa4c3c9e757d825c6cb394d2af91b296fe5eaa12acf0c3c09de3f013ae52"
+    },
+    {
+     "start": 650065,
+     "length": 222,
+     "oldLine": 15778,
+     "currentLine": 15833,
+     "before": "\n        try {\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE TABLE IF NOT EXISTS \"\n                            + table\n                            + \" (\"\n                            + \"_id INTEGER PRIMARY KEY AUTOINCREMENT,\"\n                            + \"record_key TEXT UNIQUE,\"\n                            + \"base_issue TEXT,\"\n                            + \"target_issue TEXT,\"\n                            + \"created_at INTEGER DEFAULT 0,\"\n                            + \"updated_at INTEGER DEFAULT 0,\"\n                            + \"position INTEGER DEFAULT 0,\"\n                            + \"number INTEGER DEFAULT 0,\"\n                            + \"state_key TEXT,\"\n                            + \"source_key TEXT,\"\n                            + \"rule_key TEXT,\"\n                            + \"same_class_key TEXT,\"\n                            + \"false_strong_key TEXT,\"\n                            + \"status TEXT,\"\n                            + \"summary_text TEXT,\"\n                            + \"reason_text TEXT,\"\n                            + \"ext_json TEXT\"\n                            + \")\");\n        } catch (Throwable e) {\n            LegacyDdlR31.failed(e);\n",
+     "beforeSha256": "9102e4f60e924ebe5a179d28d07bf0afdb794742ce7e797f5c4cd9b1d8c6d563",
+     "afterSha256": "e26daab0d6f046d988eac5d70a20573bbd1e8af7ab8ee040b7177c4642884a3b"
+    },
+    {
+     "start": 650411,
+     "length": 109,
+     "oldLine": 15810,
+     "currentLine": 15845,
+     "before": "        }\n\n        String[] tables =\n                new String[] {\n                    V20_TABLE_PRE_DRAW_FEATURE,\n                    V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,\n                    V20_TABLE_FULL_CANDIDATE_SCAN,\n                    V20_TABLE_CANDIDATE_AUDIT,\n                    V20_TABLE_CAUSAL_FACTOR_MATRIX,\n                    V20_TABLE_POSITION_CAUSE_MATRIX,\n                    V20_TABLE_TEACHER_NUMBER_MATRIX,\n                    V20_TABLE_COUNTERFACTUAL_RANK,\n                    V20_TABLE_THIRD_GUARD_MATRIX,\n                    V20_TABLE_RULE_HEALTH_MATRIX,\n                    V20_TABLE_SHADOW_HEALTH_GATE,\n                    V20_TABLE_FALSE_STRONG_FREEZE,\n                    V20_TABLE_SEED_CAUSE_MATRIX,\n                    V20_TABLE_DYNAMIC_CAUSE_CHAIN,\n                    V20_TABLE_DECISION_AUDIT,\n                    V20_TABLE_REAL_TRADE_LEDGER\n                };\n\n        for (int i = 0; i < tables.length; i++) {\n",
+     "beforeSha256": "9084d8d4b93b9c52d32e6765bfe7bfe5f83905a91e3d9a1ae4a42b897e48bf93",
+     "afterSha256": "4271fa4c3c9e757d825c6cb394d2af91b296fe5eaa12acf0c3c09de3f013ae52"
+    },
+    {
+     "start": 650753,
+     "length": 99,
+     "oldLine": 15840,
+     "currentLine": 15857,
+     "before": "        }\n\n        // Existing historical tables need not have the generic CREATE shape.\n        // Repair the original index prerequisites before the index-only unit.\n        addColumnIfMissing(db, table, \"target_issue\", \"TEXT\");\n        addColumnIfMissing(db, table, \"state_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"position\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"number\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"rule_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"source_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"false_strong_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"updated_at\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"source_issue\", \"TEXT\");\n        addColumnIfMissing(db, table, \"decision_id\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"trade_id\", \"INTEGER DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"n1\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"n2\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"n3\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"k3_mask\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"actual_number\", \"INTEGER DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"rank_no\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"rank_group\", \"TEXT\");\n        addColumnIfMissing(db, table, \"grade\", \"TEXT\");\n        addColumnIfMissing(db, table, \"action\", \"TEXT\");\n        addColumnIfMissing(db, table, \"result\", \"TEXT\");\n        addColumnIfMissing(db, table, \"settled\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"hit\", \"INTEGER DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"final_p\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"dynamic_gate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"confidence\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"cause_score\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"final_cause_score\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"risk_score\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"health_score\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"support_score\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"prob_adjust\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"gate_adjust\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"risk_penalty\", \"REAL DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"trend_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"shape_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"entropy_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"drift_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"cycle_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"flow_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"life_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"hot_cold_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"rank_truth_mode\", \"TEXT\");\n        addColumnIfMissing(db, table, \"role_type\", \"TEXT\");\n\n        addColumnIfMissing(db, table, \"history_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"window_12\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"window_24\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"window_48\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"window_96\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"window_180\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"window_360\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"window_720\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"state_key_12\", \"TEXT\");\n        addColumnIfMissing(db, table, \"state_key_24\", \"TEXT\");\n        addColumnIfMissing(db, table, \"state_key_48\", \"TEXT\");\n        addColumnIfMissing(db, table, \"state_key_96\", \"TEXT\");\n        addColumnIfMissing(db, table, \"state_key_360\", \"TEXT\");\n        addColumnIfMissing(db, table, \"window_state_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"hot_cold_slope\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"hot_cold_bucket\", \"TEXT\");\n        addColumnIfMissing(db, table, \"omission_bucket\", \"TEXT\");\n        addColumnIfMissing(db, table, \"density_bucket\", \"TEXT\");\n        addColumnIfMissing(db, table, \"repeat_bucket\", \"TEXT\");\n        addColumnIfMissing(db, table, \"odd_even_bias\", \"TEXT\");\n        addColumnIfMissing(db, table, \"high_low_bias\", \"TEXT\");\n        addColumnIfMissing(db, table, \"neighbor_tail_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"position_crowd_state\", \"TEXT\");\n        addColumnIfMissing(db, table, \"cross_position_sync\", \"TEXT\");\n        addColumnIfMissing(db, table, \"cross_position_squeeze\", \"TEXT\");\n        addColumnIfMissing(db, table, \"recent_lose_streak\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"timing_shift\", \"TEXT\");\n        addColumnIfMissing(db, table, \"feature_distance\", \"REAL DEFAULT 1\");\n        addColumnIfMissing(db, table, \"similar_window_sample\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"similar_window_hit\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"similar_window_hit_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"similar_window_recent_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"sample_trust\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"recent_effectiveness\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"evidence_contribution\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"counter_contribution\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"evidence_support_text\", \"TEXT\");\n        addColumnIfMissing(db, table, \"counter_evidence_text\", \"TEXT\");\n        addColumnIfMissing(db, table, \"action_advice\", \"TEXT\");\n        addColumnIfMissing(db, table, \"replay_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"calculation_version\", \"TEXT\");\n        addColumnIfMissing(db, table, \"no_future_leak_flag\", \"INTEGER DEFAULT 1\");\n        addColumnIfMissing(db, table, \"board_risk\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"missing_gap\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"recent_count\", \"INTEGER DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"sample_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"hit_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"miss_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"positive_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"negative_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"with_sample\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"with_hit\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"without_sample\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"without_hit\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"recent_sample\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"recent_hit\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"recent_miss\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"shadow_sample\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"shadow_hit\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"real_sample\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"actual_hit_count\", \"INTEGER DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"hit_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"recent_hit_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"shadow_hit_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"contrast_hit_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"causal_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"lcb\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"decay_risk\", \"REAL DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"position_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"number_teacher_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"teacher_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"rank_counter_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"third_guard_net\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"source_health_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"state_health_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"cycle_health_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"seed_similarity\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"false_seed_similarity\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"shadow_health\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"false_strong_risk\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"same_class_lose_risk\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"guard_drag_risk\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"position_wrong_risk\", \"REAL DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"save_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"drag_count\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"save_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"drag_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"net_edge\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"overtake_rate\", \"REAL DEFAULT 0\");\n        addColumnIfMissing(db, table, \"false_strong_rate\", \"REAL DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"max_lose\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"win_streak\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"lose_streak\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"shadow_lose_streak\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"active_flag\", \"INTEGER DEFAULT 1\");\n        addColumnIfMissing(db, table, \"frozen\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"freeze_level\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"freeze_until_issue\", \"TEXT\");\n        addColumnIfMissing(db, table, \"pass_flag\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"promote_pass\", \"INTEGER DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"factor_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"factor_name\", \"TEXT\");\n        addColumnIfMissing(db, table, \"seed_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"shadow_key\", \"TEXT\");\n        addColumnIfMissing(db, table, \"source_votes\", \"INTEGER DEFAULT 0\");\n        addColumnIfMissing(db, table, \"independent_evidence_count\", \"INTEGER DEFAULT 0\");\n\n        addColumnIfMissing(db, table, \"feature_json\", \"TEXT\");\n        addColumnIfMissing(db, table, \"tags_text\", \"TEXT\");\n        addColumnIfMissing(db, table, \"risk_text\", \"TEXT\");\n        addColumnIfMissing(db, table, \"fail_reason\", \"TEXT\");\n    }\n\n",
+     "beforeSha256": "49311d40b01de9b1fe3832867bef023bc2ce987a5c24c35979628421f71bc2bd",
+     "afterSha256": "9237b6f7be508c0abfb179d9fc4ca2f19f9e4b46db8f0e6739ba2ff9b31d4dac"
+    },
+    {
+     "start": 650953,
+     "length": 703,
+     "oldLine": 16016,
+     "currentLine": 15865,
+     "before": "        }\n\n        String[] tables =\n                new String[] {\n                    V20_TABLE_PRE_DRAW_FEATURE,\n                    V20_TABLE_PRE_DRAW_NUMBER_SAMPLE,\n                    V20_TABLE_FULL_CANDIDATE_SCAN,\n                    V20_TABLE_CANDIDATE_AUDIT,\n                    V20_TABLE_CAUSAL_FACTOR_MATRIX,\n                    V20_TABLE_POSITION_CAUSE_MATRIX,\n                    V20_TABLE_TEACHER_NUMBER_MATRIX,\n                    V20_TABLE_COUNTERFACTUAL_RANK,\n                    V20_TABLE_THIRD_GUARD_MATRIX,\n                    V20_TABLE_RULE_HEALTH_MATRIX,\n                    V20_TABLE_SHADOW_HEALTH_GATE,\n                    V20_TABLE_FALSE_STRONG_FREEZE,\n                    V20_TABLE_SEED_CAUSE_MATRIX,\n                    V20_TABLE_DYNAMIC_CAUSE_CHAIN,\n                    V20_TABLE_DECISION_AUDIT,\n                    V20_TABLE_REAL_TRADE_LEDGER\n                };\n\n        for (int i = 0; i < tables.length; i++) {\n            ensureV20IndexesForTable(db, tables[i]);\n        }\n    }\n\n    private void ensureV20IndexesForTable(SQLiteDatabase db, String table) {\n        if (db == null || table == null || table.length() == 0) {\n            return;\n        }\n\n        try {\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "6dbe602f072e22113434b0923d647a33e10516ae8d6702b00b26f8d405aeb0ee",
+     "afterSha256": "c50cf6a3374cf7d37f093b1d73c885e438853dca3bef5b16018a889025ea7c08"
+    },
+    {
+     "start": 651700,
+     "length": 204,
+     "oldLine": 16053,
+     "currentLine": 15886,
+     "before": "                            + table\n                            + \"(target_issue)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "2aff7f686bf00ff4375109c62a542e6780b6da0c2bd0a3be3b2c6ac927a152cf",
+     "afterSha256": "0a8a641a5db098d7430062d354a027b7163b1405f177a64f3d94c25d3ceb8817"
+    },
+    {
+     "start": 651947,
+     "length": 210,
+     "oldLine": 16059,
+     "currentLine": 15892,
+     "before": "                            + table\n                            + \"(state_key,position)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "72ce9d779252b49d6e541cd20088fd7bb663807bcb33b55fbab9527c4ba6214c",
+     "afterSha256": "4113a4015bb97fd776abe2e8da2a288450f5f6f7093a6110b8ac318a894832d6"
+    },
+    {
+     "start": 652202,
+     "length": 207,
+     "oldLine": 16065,
+     "currentLine": 15898,
+     "before": "                            + table\n                            + \"(position,number)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "53fd2c0ef3088620e1b5b6f02b38f3bdafd8df707fc3d557950749d57a43793a",
+     "afterSha256": "90674a6c1bd78ba7e295206e238ebad56a6e95785bbb65a2ec4a7d82c408c9c7"
+    },
+    {
+     "start": 652451,
+     "length": 212,
+     "oldLine": 16071,
+     "currentLine": 15904,
+     "before": "                            + table\n                            + \"(target_issue,rank_no)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "81d96786c9d91708038367d7b624a9afcb61b48ca9bc3f0cf66013919b0bf692",
+     "afterSha256": "069d03278aec5b6030b40f090cb6f1ee366d2dadcbe639314006fc28be6f3782"
+    },
+    {
+     "start": 652705,
+     "length": 221,
+     "oldLine": 16077,
+     "currentLine": 15910,
+     "before": "                            + table\n                            + \"(rule_key,source_key,state_key)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "8eed258dc02e356a8635d8d8bb071a699d3e45ef0af0e3665f172d78f3cbe6bb",
+     "afterSha256": "d0aa5bf8f7a32304e621feb2d5b057ab7a26a0cd61b45fc6f1722f452b8c315f"
+    },
+    {
+     "start": 652969,
+     "length": 228,
+     "oldLine": 16083,
+     "currentLine": 15916,
+     "before": "                            + table\n                            + \"(false_strong_key,frozen,freeze_level)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "e6811296f83bb95b04a6a98cbd1304a1ef3e49931f196350cc6f9e2f8857e3ea",
+     "afterSha256": "6ce0bd5b1a8399db1e02e3cb454612574a0737255f76ef17e2c6ef5b7c8cadb9"
+    },
+    {
+     "start": 653247,
+     "length": 234,
+     "oldLine": 16089,
+     "currentLine": 15922,
+     "before": "                            + table\n                            + \"(window_state_key,position,feature_distance)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "449974923045137e7d340b4f48373a23dfd6db9b7259673e02e1a94555663704",
+     "afterSha256": "880c0c1b40a3774b7f112325e9cc46633a2870a019db0c37094a34afb5077a3b"
+    },
+    {
+     "start": 653525,
+     "length": 202,
+     "oldLine": 16095,
+     "currentLine": 15928,
+     "before": "                            + table\n                            + \"(replay_key)\");\n            execMigrationDdlOnlyR31(db,\n                    \"CREATE INDEX IF NOT EXISTS idx_\"\n                            + table\n",
+     "beforeSha256": "8378961f5ed963f3c39459f778afdb51860851cd3448459ab63b6aafefd593a4",
+     "afterSha256": "8e4d84ff1100fff9e2c46236547475b516b449695e11e8d849f3a2964c3d51be"
+    },
+    {
+     "start": 653772,
+     "length": 205,
+     "oldLine": 16101,
+     "currentLine": 15934,
+     "before": "                            + table\n                            + \"(updated_at)\");\n        } catch (Throwable e) {\n            LegacyDdlR31.failed(e);\n        }\n    }\n\n",
+     "beforeSha256": "8bd3caec77641746e715feaddd853827dfba27530713c57239092ff773429348",
+     "afterSha256": "a50a6d1a025cfeff9b0c911b07e61dbc653859ac0593ba6b3dd91f996974eae8"
+    },
+    {
+     "start": 836488,
+     "length": 3031,
+     "oldLine": 20595,
+     "currentLine": 20429,
+     "before": "                new DatabaseCoordinator.WriteCallable<Boolean>() {\n                    @Override public Boolean call(SQLiteDatabase db) {\n                        long now = System.currentTimeMillis();\n                        for (Map.Entry<String, String> e : values.entrySet()) {\n                            if (e == null || e.getKey() == null || e.getKey().length() == 0)\n                                continue;\n                            ContentValues cv = new ContentValues();\n                            cv.put(\"state_key\", e.getKey());\n                            cv.put(\"state_value\", e.getValue() == null ? \"\" : e.getValue());\n                            cv.put(\"updated_at\", now);\n                            long inserted = db.insertWithOnConflict(\n                                    DbHelper.TABLE_APP_STATE, null, cv,\n                                    SQLiteDatabase.CONFLICT_REPLACE);\n                            if (inserted < 0L)\n                                throw new IllegalStateException(\"R77_STATE_BATCH_INSERT_FAILED\");\n                        }\n                        return Boolean.TRUE;\n                    }\n                });\n    }\n\n",
+     "beforeSha256": "d70596794559868a4c1b3ed17fd97f22b71ab26ebe022b23e0c60f78ca76c428",
+     "afterSha256": "8e80ddb177240997c842198f11cade2d0af8f7cecc827c6ce41f19641a9af77a"
+    }
+   ]
+  }
+ },
+ "dependencies": {
+  "app/src/main/java/com/ethk3/novaonepro/V51CandidateRealGateR915.java": "b40b97e92023baef73f80d375d96e250045a22b81289310dbec46ae0dee5dea9",
+  "app/src/main/java/com/ethk3/novaonepro/V51CompiledActionContract.java": "12b266af3adafd9973d6f147e65c4e5617a4f279a1959b037bb96f778c823cce",
+  "app/src/main/java/com/ethk3/novaonepro/V51AuthorizationCore.java": "4f4c8619f3b38f6f83eb5d37ca873d49589f0cbbed6f7a82bb922c3a58e1fe65",
+  "app/src/main/java/com/ethk3/novaonepro/CertifiedPredictionR974.java": "facd1004f26228d6846e74969316d6c9af277a173b8af802f3406a1ad1239bd8",
+  "app/src/main/java/com/ethk3/novaonepro/RealConsentR24.java": "25bdca1ed4fbb681fb9b1d62cfe1e1bdb0c61be3e242504a9eb23e93fb389dc4",
+  "app/src/main/java/com/ethk3/novaonepro/V51OwnerReceiptR24.java": "e24c2f4de179b7a2e37930662b086a4bfacfd8f6bacb60d3a2bf4d4c3bbbe08a",
+  "app/src/main/java/com/ethk3/novaonepro/TradeHistoryR24.java": "2892a94ad46eaa8a77ccb199a04b324b8ad256ca3f2284613ff9ca0a8e60c2a7",
+  "app/src/main/java/com/ethk3/novaonepro/ExposureLedgerR24.java": "2f528d999aed819767a0cdb7e4c91ce7ef7e76b41debc0029889595db65b5da6",
+  "app/src/main/java/com/ethk3/novaonepro/LegacyDdlR31.java": "652b2538b25db8f8d3eaeaebd89a1245aef25cf71b7b07fc3a3e21a402ee7cd6",
+  "app/src/main/java/com/ethk3/novaonepro/V20TailR24.java": "82aee2ab3e79abf9cb24793b4af9e734fbab469230082ba868acaee93bcbf1fa",
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/Su2OriginalR24.java": "47666449bbbf53bf926b918a21c3fd1a281028042f10bdddb9c861d3d419112c",
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/RealAuthoritySU2.java": "4026cf846bea68a8f00edd71b4fb2c1c4818f98a470a0cf22f4e190d04af7ea8",
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java": "229f615359f1d006fa07935373c5644a9eb742dadb8a5f2c02b292f070ee2ad9",
+  "app/src/main/java/com/ethk3/novaonepro/strategyv2/CertificateGateR27.java": "eaf60bead7815cce3fcc5b65f5a82c9ad11db66518cdef984d8a4cbf9e6cf3c1"
+ }
+}

@@ -627,11 +627,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7af22421315bfb6aa3a03c65ba56adfb24925af7837bf91f927ab1dbf3bb4bbd",
+      "after_sha256": "2e28b4645282cd1fc0058bb68639b77a6c7b2f6f4e1ccec8bcd69d6880459e86",
       "before_role": "NUMERIC",
       "before_sha256": "25f82b067254b385d620c052ae628df9c11d55c900f7a2cc60377ae11d162f6a",
       "path": "app/src/main/java/com/ethk3/novaonepro/DatabaseCoordinator.java",
-      "rationale": "REV24 W10 Separate private WAL setup from migration locks, protect offline swaps and reject stale compiled release labels",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -5829,11 +5829,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e78094f5a8eb6f9cc9347c9c5c8e64e90342dfefcd9bfa53cc3b76eb5c247c74",
+      "after_sha256": "666d40bd866e575ded9d99a217dee6da3af03d7500c8a30aa502027763c32281",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Fit causal residual formulas and rotate failed structures, route archive nominations through paired adaptive trials, verify the original rejection before retry and isolate rejected accounts",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6576,11 +6576,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "12ad601f751452d2e22c54404f22343509dcb322c1e1adafbb72c1708ffb07ab",
+      "after_sha256": "42d9f5df9be3801a64f4ee06fe07b82c34a647dfa2bfd2a74012ff38103be896",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 Fit causal residual formulas and rotate failed structures, route archive nominations through paired adaptive trials, verify the original rejection before retry and isolate rejected accounts",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6779,6 +6779,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionRowsR24.java",
       "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "82a481d63de607cc15f5bc02d770313220513b06e6cc7fe9ce3429eeb56d344f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionSupportR24.java",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -8664,11 +8673,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a72258319abc664f1324848a82be897aa3175fb62c22d5cc17ac8025825b635c",
+      "after_sha256": "65e2b10a2c2bf25a97884800401cedabdf2fcb121d00b85ee6b1026ff6d1b5de",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReportObjectIndexR30.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9168,11 +9177,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b166ce062bfbc329475c1d624b40050adca7f361d3b0a98a34173f274792af16",
+      "after_sha256": "82bbcdacc548483f9aba56f862fb06123949ca25bbda04654c50d22c35bdd1c8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeCoordinatorR26.java",
-      "rationale": "REV24 W10 Defer independent cold tasks during live activity and batch the request and exact settlement display after business operations. Preserve original timeouts, request-first ordering, retry caps, claim and terminal ownership",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9204,11 +9213,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bc869da78bf196551f8c26bda77b61cfb4b038e80e89d833057f76092a339543",
+      "after_sha256": "b43764d97ac16000359832d45fe194864596c0032f0d053bef12c8caedff56d0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 Fit causal residual formulas and rotate failed structures, route archive nominations through paired adaptive trials, verify the original rejection before retry and isolate rejected accounts",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9681,11 +9690,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4926bb9a19d64558ba3b31c9b307232d5b645d1279a62673c63af6ef9ad483b8",
+      "after_sha256": "e03adf1f1747f753d9622ed00a26a6901f5c85d81340bfd9236f677769a5da4a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java",
-      "rationale": "REV24 W08 Slice replay scoring and reuse halving utilities while verifying seeded research counterfactuals",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
       "reviewer": "Codex REV24"
     },
     {
@@ -10409,7 +10418,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "49d9a1aad5629198054f9524393d077d49e95fa01a86db844f67bdc19de81d8a",
+  "current_controlled_roles_sha256": "db09a024888d19132042284083a6bd89187f522262cbc06c42f2d3368da55216",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -16003,11 +16012,17 @@
       "rationale": "REV24 W10 Fit causal residual formulas and rotate failed structures, route archive nominations through paired adaptive trials, verify the original rejection before retry and isolate rejected accounts",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IntersectionSupportR24.java",
+      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e416c21cf25d32252389c5e2b2e0c11a8c9eebae0a5f7f4fed917659e4e2c831",
+  "reviewed_input_provenance_sha256": "b5d7bad1b12bc686d47448b1c09d9bdf3493ba7e9604d36b35f08dd3418d93f0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

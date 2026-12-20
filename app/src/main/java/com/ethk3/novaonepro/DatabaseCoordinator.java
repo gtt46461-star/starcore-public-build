@@ -121,6 +121,19 @@ public final class DatabaseCoordinator {
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"R24_TRAIN_*","R952_POST_R24_*","R952_TRAIN_RELEASE","R958_CAPTURE_PRIORITY","R959_DEV_DEPENDENCY_RESTART","R967_LANE_CLAIM","R967_LANE_RECEIPT","R967_OWNER_PROGRESS","R976_POST_RETRY_BACKOFF","SU1_OUTBOX_LEASE");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_ACTION_PROPOSAL","CP12_ACTION_REJECT","CP12_ACTION_REPLAY","CP12_ATOM_CATALOG_IMPORT","CP12_EVOLUTION_CHILD_TRAIN_COMMIT","CP12_FAMILY_EXISTING_SOURCE","CP12_FAMILY_PROPOSAL","CP12_FAMILY_REGISTER");
         registerR31(registry,WriteClass.RESEARCH_CONTROL,"R24_FEEDBACK_TAKE","R24_FEEDBACK_WAIT");
+        // Yield/hold/backoff advances a short cursor only. Committing evidence
+        // (including rejection or rechecks) stays in the research data lane.
+        registerR31(registry,WriteClass.RESEARCH_CONTROL,"R343_ROLLING_YIELD","SU1_CALIBRATION_WAIT",
+                "R24_FEEDBACK_PEER_PAGE","R24_MATRIX_PAIR_HOLD","R24_RULE_HISTORY","R24_WINDOW_WAIT");
+        registerR31(registry,WriteClass.RESEARCH_DATA,"R343_ROLLING_COMMIT","CP12_RESULT_ISOLATE",
+                "CP12_RESULT_BINDING_ISOLATE","R24_BEGIN_PEER_SEARCH","R24_COMMIT_PEER_SEARCH","R24_PEER_RECHECK",
+                "R24_FACTOR_PROPOSE","R24_FACTOR_REGISTER","R24_FACTOR_RETRY","R24_FAMILY_REVIEW","R24_F23_ORIGINAL",
+                "R24_F23_BOUND","R24_MATRIX_REGIME5","R24_PAIRED_CROSS_CONTROL","R24_RESUME_FINDING");
+        // These older writers enter via adapters rather than literal calls.
+        // Preserve their existing non-critical workload and admission class.
+        registerR31(registry,WriteClass.RESEARCH_DATA,"R30_FOLDBACK_DROP_TRIGGERS","R30_FOLDBACK_ROUTE_MISSING",
+                "R30_FOLDBACK_RETIRE_ROUTE","R30_FOLDBACK_STATE","R30_COPY_CREATE","R30_COPY_PAGE","R30_COPY_LOG",
+                "R30_RETENTION_FILE_APPROVAL","R30_RETENTION_FILE_RESULT","R30_RETENTION_BUDGET_RESULT");
         registerR31(registry,WriteClass.RESEARCH_DATA,"R24_RULE_TURN","R24_RULE_PROPOSE","R24_RULE_COMMIT","R24_RULE_RETRY");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_FAMILY_WHEEL","CP12_FORMAL_RESEARCH_ACK","CP12_FREEZE_COMMIT","CP12_MATRIX_CAPTURE_SOURCE","CP12_MATRIX_EXPIRE","CP12_MATRIX_PROJECT","CP12_MATRIX_QUARANTINE","CP12_MOLECULE_CHECKPOINT_INIT");
         registerR31(registry,WriteClass.RESEARCH_DATA,"CP12_MOLECULE_RAW_SCAN","CP12_MOLECULE_TYPED_COMMIT","CP12_RESEARCH_REJECTION","CP12_RESEARCH_RESULT_COMMIT","CP12_RESERVE_PROSPECTIVE_CAPTURE","CP12_RESULT_BINDING","CP12_SHADOW_MODEL","CP12_TRAIN_COMMIT");
@@ -296,9 +309,14 @@ public final class DatabaseCoordinator {
         return cold&&liveOwnerR24()||timed&&CountdownClock.nearLiveOpeningR24();
     }
 
+    /** Only startup and the initial schema turn need to defer to these
+     * owners. This does not suspend a research session already in progress. */
+    public static boolean startupOwnerBusyR24() {
+        return RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive();
+    }
+
     private static boolean liveOwnerR24() {
-        return RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive()
-                || CountdownClock.nearLiveOpeningR24();
+        return startupOwnerBusyR24() || CountdownClock.nearLiveOpeningR24();
     }
 
     private static final AtomicLong LAST_MIGRATION_SERVICE_R34=new AtomicLong();
@@ -1327,8 +1345,11 @@ public final class DatabaseCoordinator {
                         boolean migrationTurn=serviceSlot&&context.writeClass==WriteClass.MIGRATION;
                         long wait=migrationTurn?left:Math.min(background?10L:50L,left);
                         if(writeLock.tryLock(wait,TimeUnit.MILLISECONDS)) {
-                            if ((background && !reentrant && FREEZE_WAITERS_R31.get() > 0)
-                                    || deferForOpeningR24(coldStartR24,timedSchema)) {
+                            if (background && !reentrant && FREEZE_WAITERS_R31.get() > 0) {
+                                writeLock.unlock();
+                                continue;
+                            }
+                            if (deferForOpeningR24(coldStartR24,timedSchema)) {
                                 writeLock.unlock();
                                 continue;
                             }

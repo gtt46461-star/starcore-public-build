@@ -841,12 +841,20 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (Pending p : deferredThisReplayR31) sink.policy(p.spec, "RETIRED", "R31_CREATION_BUDGET_DEFERRED:" + p.reason.substring("R31_CREATION_BUDGET:".length()), generation, ctx.data.datasetHash);
         deferredThisReplayR31.clear();
         List<Object> prunedReplay = new ArrayList<>();
-        for (Pending candidate : born) if ("M_PRUNE".equals(candidate.spec.meta.operator))
+        // A legacy replay may lack provenance. It can be evaluated, but cannot
+        // claim a paired prune experiment without an explicit operator.
+        for (Pending candidate : born) if (candidate.spec.meta != null
+                && "M_PRUNE".equals(candidate.spec.meta.operator))
             prunedReplay.add(PruneStudyR24.replay(candidate.spec,candidate.trace,ctx));
         if (!prunedReplay.isEmpty()) genStats.put("pairedPruneReplayR24",prunedReplay);
         // Record all completed comparisons before halving can remove even
         // one child. Production publishes this with the same durable cursor.
-        for(Pending candidate:born)sink.development(ctx,candidate.spec,generation,candidate.trace);
+        // Detached numerical replay has no sink. Never discard an attributed
+        // development result on a detached production cursor.
+        for(Pending candidate:born) {
+            if(sink!=null) sink.development(ctx,candidate.spec,generation,candidate.trace);
+            else if(candidate.spec.meta!=null) throw new IllegalStateException("R24_DEVELOPMENT_SINK_REQUIRED");
+        }
         MechanismStudyR24.account(genStats,pending,ctx,true);
         genStats.put("developmentReplayCompleted",(long)born.size());
         genStats.put("creationDeferred", deferred); genStats.put("creationSpentUnits", creation.spentThisGeneration());

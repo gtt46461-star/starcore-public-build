@@ -665,10 +665,10 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
      * regular research. Only these additive journal domains are needed to
      * record faults. Never stamp the rest of the startup migration here. */
     static boolean recoverDrainSchemaR24(DbStore store){
-        if(RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return false;
+        if(DatabaseCoordinator.startupOwnerBusyR24())return false;
         DatabaseCoordinator owner=store.coordinatorForResearchR952();
         try(DatabaseCoordinator.StartupRetentionTurnR343 turn=owner.startupRetentionTurnR343()){
-            if(!turn.acquire()||RealtimePressureGateR811.hasActiveCriticalWork()||SettlementExecutionGateR819.isActive())return false;
+            if(!turn.acquire()||DatabaseCoordinator.startupOwnerBusyR24())return false;
             return Boolean.TRUE.equals(owner.runAtomicWriteOrThrowF01(
                     DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,"R26_RUNTIME_SCHEMA"),db->{
                 SchemaDomainCoordinatorR926.migrateR31Observations(db);
@@ -853,7 +853,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                 // This owner has no DDL turn, writer, journal token or transaction yet.
                 // A new boot can coincide with the initial draw. Let the active owner
                 // publish first, then recheck user enablement and cancellation as usual.
-                if (RealtimePressureGateR811.hasActiveCriticalWork() || SettlementExecutionGateR819.isActive()) {
+                if (DatabaseCoordinator.startupOwnerBusyR24()) {
                     await(20L);
                     continue;
                 }

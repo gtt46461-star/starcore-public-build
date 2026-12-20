@@ -121,11 +121,12 @@ public final class StructureGeneratorRegistryR30 {
         }
     }
     public static final class ConditionalIntersection extends Generator {
-        public ConditionalIntersection() { super("I20", "条件交集族", "H_SELECT短窗与邻位置长窗集合交集及过去体制条件", "freq", "freqnb", "regime"); }
+        public ConditionalIntersection() { super("I20", "条件交集族", "H_TRAIN短窗与邻位置长窗集合交集及过去体制条件", "freq", "freqnb", "regime"); }
         @Override protected int position(StatsR27.SplitMix r, Context ctx) {
             int seed = Grow.pos(r);
-            if (ctx == null || ctx.evaluation == null || ctx.evaluation.split.selectTo < 128) return seed;
-            EvalContextR27 eval = ctx.evaluation; int target = eval.split.selectTo;
+            if (ctx == null || ctx.evaluation == null || ctx.evaluation.split.trainTo < 128) return seed;
+            EvalContextR27 eval = ctx.evaluation; int target = eval.split.trainTo;
+            if(!eval.data.consecutive(target-1,127))return seed;
             int[][] shortCounts = StructureWindowR30.counts(eval.data.draws, target, 32);
             int[][] longCounts = StructureWindowR30.counts(eval.data.draws, target, 128), neighbors = new int[10][11];
             for (int p = 0; p < 10; p++) for (int n = 1; n <= 10; n++) neighbors[p][n] = longCounts[(p+9)%10][n] + longCounts[(p+1)%10][n];
@@ -138,7 +139,21 @@ public final class StructureGeneratorRegistryR30 {
             }
             return best;
         }
-        @Override public PolicySpecR27 generate(StatsR27.SplitMix r,Context ctx){int tp=position(r,ctx),shortIndex=r.nextInt(W.length-1),longIndex=shortIndex+1+r.nextInt(W.length-shortIndex-1);int[] hint=ctx==null||ctx.research==null?null:ctx.research.intersectionHintR335(r,tp,W[shortIndex],W[longIndex]);return SetIntersectionPolicyR30.conditional(tp,hint==null?W[shortIndex]:hint[0],hint==null?W[longIndex]:hint[1],IdeaFamilyR27.meta(id(),"GENERATE",ctx==null?0:ctx.generation,r.state,"Predeclared long-source-window repeat condition and exact short/neighbor K3 intersection; explicit abstention without fill"));}
+        @Override public PolicySpecR27 generate(StatsR27.SplitMix r,Context ctx){
+            int tp=position(r,ctx),shortIndex=r.nextInt(W.length-1);
+            int longIndex=shortIndex+1+r.nextInt(W.length-shortIndex-1);
+            int sw=W[shortIndex],lw=W[longIndex];
+            int[] hint=ctx==null||ctx.research==null?null:ctx.research.intersectionHintR335(r,tp,sw,lw);
+            // A source-bound R04 choice belongs to its original position.
+            if(hint!=null){sw=hint[0];lw=hint[1];}
+            else if(ctx!=null&&ctx.evaluation!=null){
+                int[] choice=IntersectionSupportR24.supported(ctx,tp,shortIndex,longIndex);
+                tp=choice[0];sw=choice[1];lw=choice[2];
+            }
+            return SetIntersectionPolicyR30.conditional(tp,sw,lw,IdeaFamilyR27.meta(id(),"GENERATE",
+                    ctx==null?0:ctx.generation,r.state,
+                    "Predeclared long-source-window repeat condition and exact short/neighbor K3 intersection; explicit abstention without fill"));
+        }
         @Override public PolicySpecR27 mutate(PolicySpecR27 parent,StatsR27.SplitMix r,Context ctx){PolicySpecR27 fresh=generate(r,ctx);return fresh.withMeta(new PolicySpecR27.Meta(id(),"SET_CONDITION_SOURCE",java.util.Collections.singletonList(parent.policyHash()),ctx==null?0:ctx.generation,r.state,"New conditional set identity, independent confirmation required"));}
         protected PolicyAstR27.Node program(int tp, StatsR27.SplitMix r) {
             PolicyAstR27.Node intersect = PolicyAstR27.op("min", z(PolicyAstR27.leaf("freq", tp, 32)), z(PolicyAstR27.leaf("freqnb", tp, 128)));

@@ -1011,7 +1011,7 @@ public final class RuntimeR27 implements AutoCloseable {
             units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline);
             // The callback only posts a wakeup. It never transfers a selection or a grant.
             openingR24.returned(latestOrd+1);
-            units+=LiveShadowsR27.freeze(RuntimeR27.this,w,latest,latestOrd,deadline,LiveShadowsR27.OBSERVE_STATES,false);
+            units+=LiveShadowsR27.freeze(RuntimeR27.this, w, latest, latestOrd, deadline, LiveShadowsR27.OBSERVE_STATES, false);
             try{units+=QualificationGapRepairR30R1.step(w.ro,(operation,batch)->{submit(w,operation,batch);return true;});}catch(RuntimeException sourceFailure){QualificationGapRepairR30R1.observeFailure(sourceFailure);}
             ensureControls(w);
             // Last, observer only. No impact on a decision already frozen by the original path.

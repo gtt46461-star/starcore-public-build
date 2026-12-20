@@ -43,6 +43,7 @@ public interface IdeaFamilyR27 {
         public List<PolicySpecR27> legacySeeds = Collections.emptyList();
         /** Atom-state weight per leaf kind (USEFUL ×2, HARMFUL ×0.25; docs/07 7.1). */
         AtomSamplingR24 sampling;
+        IntersectionSupportR24 intersectionSupport;
         public java.util.Map<String, Double> leafWeight = new java.util.HashMap<>();
         /** Derived atoms / molecules usable as leaves (docs/07 7.1-3, 7.2). */
         public List<PolicyAstR27.Node> derivedLeaves = Collections.emptyList();
