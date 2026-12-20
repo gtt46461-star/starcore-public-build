@@ -1,4 +1,4 @@
-name: STARCORE W10 API 34 independent gallery and table checks
+name: STARCORE W10 API 34 restart training from staged prefixes and consume original shadow proof
 on:
   push:
     branches: [construction/r27-20261028]
@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: r344-rev24-w10-gallery-checks
+  group: r344-rev24-w10-transport-checks
   cancel-in-progress: false
 env:
   SOURCE: bd3957654db99f7b3144b0a632f9e39e4eb74b7d
@@ -18,12 +18,12 @@ jobs:
   emulator:
     if: github.repository == 'gtt46461-star/starcore-public-build'
     runs-on: ubuntu-latest
-    timeout-minutes: 54
+    timeout-minutes: 140
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        index: [0, 1, 2]
+        index: [0, 1]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +52,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Reopen chart screenshots and paginated table reads
+      - name: Advance each family through one closed training sandbox with a separate process per stage
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disk-size: 22G
@@ -97,11 +97,43 @@ jobs:
           file="logs-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.index }}.tar.gz.cms"
           tar -czf - private | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out "summaries/$file" recipient.crt
           (cd summaries && sha256sum "$file" *.json |tee SHA256SUMS)
+          (cd summaries
+           test -f "$file" && test ! -L "$file"
+           test "$(stat -c %s "$file")" -lt 73500000
+           sha256sum "$file" > CIPHERTEXT.sha256
+           split -b 24500000 -d -a 2 -- "$file" "$file.part-"
+           cat "$file".part-* | cmp "$file" -
+           sha256sum "$file".part-* > PARTS.sha256
+           mkdir -p segments
+           for block in "$file".part-*; do
+             part="${block##*-}"
+             mkdir "segments/$part"
+             mv -- "$block" "segments/$part/"
+           done
+           cp CIPHERTEXT.sha256 PARTS.sha256 segments/00/
+           cp SHA256SUMS *.json segments/00/
+          )
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: w10-api-34-gallery-${{ matrix.index }}-${{ github.run_attempt }}
-          path: summaries
+          name: w10-api-34-transport-${{ matrix.index }}-${{ github.run_attempt }}-part-00
+          path: summaries/segments/00/*
           if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w10-api-34-transport-${{ matrix.index }}-${{ github.run_attempt }}-part-01
+          path: summaries/segments/01/*
+          if-no-files-found: ignore
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w10-api-34-transport-${{ matrix.index }}-${{ github.run_attempt }}-part-02
+          path: summaries/segments/02/*
+          if-no-files-found: ignore
           retention-days: 7
           compression-level: 0
