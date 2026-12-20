@@ -24,6 +24,7 @@ SPECIAL = {
     'WriterDrainR24AndroidTest': 'committed original fault spool required',
     'r952.HistoryContinuationR24AndroidTest': 'original partial history database required',
     'r952.TrainingOwnerR24AndroidTest': 'original open and learned databases required',
+    'strategyv2.RecordedGraphR24AndroidTest': 'separate offline 5000-row projection required',
     'strategyv2.RecordedKernelR24AndroidTest': 'recorded original JSON required'
 }
 def require(ok, message):
@@ -163,7 +164,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311321 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311323 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EMULATOR_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
