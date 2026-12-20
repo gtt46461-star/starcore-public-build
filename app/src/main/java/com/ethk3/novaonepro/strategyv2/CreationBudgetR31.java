@@ -128,7 +128,7 @@ public final class CreationBudgetR31 {
                 if(TrajectoryTreeR24.kind(node.op))size+=TrajectoryTreeR24.WORK;
                 if(OrbitSpectrumR24.kind(node.op))size+=OrbitSpectrumR24.enriched(node.op)?OrbitMemoryR24.WORK:OrbitMemoryR24.BASE_WORK;
                 if(DrawAlgebraR24.kind(node.op))size+=BondForecastR24.WORK;
-                if(RankSurfaceR24.kind(node.op))size+=RankSurfaceR24.WORK+(RankSurfaceR24.TENSOR.equals(node.op)?RankSurfaceR24.TENSOR_WORK:0);
+                if(RankSurfaceR24.kind(node.op))size+=FactorLawR24.work(node.op);
                 if(ArrivalPathR24.kind(node.op))size+=ArrivalPathR24.WORK;
                 if(RankResponseR24.kind(node.op))size+=RankResponseR24.WORK;
                 if(EpisodeRankR24.kind(node.op))size+=EpisodeRankR24.WORK;

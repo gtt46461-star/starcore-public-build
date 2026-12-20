@@ -635,6 +635,23 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 if(s!=null)births.add(s);
             }
             genStats.put("surfaceSlotsR24",Arrays.asList(free,free-(total-births.size())));
+            // Use only the remaining opportunities. Program structure
+            // grows from settled conditional errors inside each learner.
+            // A compared donor may neither confer a pass nor an action.
+            int slots=total-births.size();
+            for(int k=0;k<FactorLawR24.PROGRAMS.size()&&births.size()<total;k++){
+                String role=FactorLawR24.PROGRAMS.get((generation+k)%FactorLawR24.PROGRAMS.size());
+                var s=SurfaceStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
+                if(s!=null)births.add(s);
+            }
+            genStats.put("factorSlotsR24",Arrays.asList(slots,slots-(total-births.size())));
+            int positions=total-births.size();
+            for(int k=0;k<AllocationPolicyR24.LAWS.size()&&births.size()<total;k++){
+                String role=AllocationPolicyR24.LAWS.get((generation+k)%AllocationPolicyR24.LAWS.size());
+                var s=SurfaceStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
+                if(s!=null)births.add(s);
+            }
+            genStats.put("allocationSlotsR24",Arrays.asList(positions,positions-(total-births.size())));
         }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births

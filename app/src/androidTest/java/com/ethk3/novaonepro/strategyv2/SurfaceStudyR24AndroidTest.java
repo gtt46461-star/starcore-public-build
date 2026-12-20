@@ -32,7 +32,7 @@ public final class SurfaceStudyR24AndroidTest {
         return new PolicySpecR27(atom,1,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
                 IdeaFamilyR27.meta("I03","GENERATE",0,seed,"ledger fixture"));
     }
-    private static Map<String,Object> generation(EvalContextR27 c){
+    private static Map<String,Object> generation(EvalContextR27 c,Collection<String> laws){
         var group=new SuccessiveHalvingR27.Result();
         var parents=Arrays.asList(evaluate(c,donor(leaf("crosscond",2),35)),
                 evaluate(c,donor(leaf("fdecay",6,128),37)),evaluate(c,donor(leaf("meangap",8,32),41)));
@@ -53,7 +53,7 @@ public final class SurfaceStudyR24AndroidTest {
         stats.put("generation",1);stats.put("datasetHash",c.data.datasetHash);
         stats.put(PREVIOUS,carry(map(JsonR27.parse(JsonR27.write(birth))),c,1,BUILD));
         var pending=new ArrayList<EvolutionLoopR27.Pending>();
-        checkAdmitted(c,stats,paid,pending);
+        checkAdmitted(c,stats,paid,pending,laws);
         SurfaceStudyR24.measure(stats,pending,c);
         for(var p:pending){
             var verdict=map(stats.get(PAIR+p.spec.ast.op));
@@ -67,9 +67,9 @@ public final class SurfaceStudyR24AndroidTest {
         ResearchSheetR24.seal(stats);return stats;
     }
     private static void checkAdmitted(EvalContextR27 c,Map<String,Object> stats,CreationBudgetR31 paid,
-                                      List<EvolutionLoopR27.Pending> pending){
+                                      List<EvolutionLoopR27.Pending> pending,Collection<String> laws){
         assertNotNull(stats.get(PREVIOUS));
-        for(String k:LAWS){
+        for(String k:laws){
             var proposal=propose(c,1,6,k,paid,stats);
             assertNotNull(proposal);
             assertNotNull(admitted(map(JsonR27.parse(JsonR27.write(stats))),proposal,c,1,6,paid));
@@ -85,7 +85,7 @@ public final class SurfaceStudyR24AndroidTest {
         var d=ReplayDatasetR27.synthetic(3200,9191,null);
         Map<String,Object> record;
         try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
-            record=generation(c);
+            record=generation(c,LAWS);
         }
         String expected=ResearchSheetR24.read(map(JsonR27.parse(JsonR27.write(record))),1,d.datasetHash);
         assertTrue(expected.contains("三元作用")&&expected.contains("有向面积")&&expected.contains("交互曲面"));
@@ -117,6 +117,55 @@ public final class SurfaceStudyR24AndroidTest {
                 map(record.get(PAIR+TENSOR)).put("formal",true);
                 ResearchSheetR24.seal(record);persist(db,record);
                 assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                try(var cursor=db.rawQuery("SELECT count(*),max(verified) FROM r27_generation",null)){
+                    assertTrue(cursor.moveToFirst());assertEquals(1,cursor.getInt(0));assertEquals(0,cursor.getInt(1));
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+
+    @Test public void wholeAssignmentAndTreeControlsSurviveSqliteAndRejectForgedDeductions()throws Exception{
+        var d=ReplayDatasetR27.synthetic(3500,45,null);
+        Map<String,Object> record;
+        try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+            record=generation(c,FactorLawR24.CATALOG);
+        }
+        var expected=ResearchSheetR24.read(map(JsonR27.parse(JsonR27.write(record))),1,d.datasetHash);
+        for(var token:Arrays.asList("双位互换条件模型","三位有向轮换条件模型","条件树","整期反馈",
+                "去条件树","去排列约束","全排列约束","未计入正式结算"))assertTrue(token,expected.contains(token));
+        Context app=ApplicationProvider.getApplicationContext();
+        File file=File.createTempFile("r24-assignment-",".db",app.getCacheDir());
+        try{
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                for(String sql:SchemaR27.DDL)db.execSQL(sql);
+                persist(db,record);
+                assertEquals("第 1 代\n"+expected,DiscoverySummaryR24.recent(db,new CancellationSignal()));
+                char[] unused=new char[DiscoverySummaryR24.BYTE_CAP/3+1];
+                Arrays.fill(unused,'行');record.put("padding",new String(unused));
+                persist(db,record);
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                int n=JsonR27.write(record).getBytes(StandardCharsets.UTF_8).length;
+                assertTrue(n>DiscoverySummaryR24.BYTE_CAP&&n<DiscoveryPagesR24.LIMIT);
+                String page=DiscoveryPagesR24.read(db,new CancellationSignal(),1,d.datasetHash,n);
+                assertFalse(page.contains("padding"));
+                assertEquals(expected,ResearchSheetR24.read(map(JsonR27.parse(page)),1,d.datasetHash));
+                assertEquals("第 1 代\n"+expected,DiscoverySummaryR24.recent(db,new CancellationSignal()));
+                for(String law:FactorLawR24.CATALOG){
+                    if(!FactorLawR24.program(law)&&!AllocationPolicyR24.kind(law))continue;
+                    var copy=map(JsonR27.parse(page));
+                    var learning=map(map(copy.get(PAIR+law)).get("learning"));
+                    if(FactorLawR24.program(law))map(learning.get("factors")).put("program","(0/0+..)");
+                    else map(learning.get("assignment")).put("exposures",Arrays.asList(1,1,1,1));
+                    ResearchSheetR24.seal(copy);persist(db,copy);
+                    assertTrue(law,DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                }
+                var forged=map(JsonR27.parse(page));
+                map(forged.get(PAIR+AllocationPolicyR24.PAIR)).put("formal",true);
+                ResearchSheetR24.seal(forged);persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                persist(db,record);
+                assertEquals("第 1 代\n"+expected,DiscoverySummaryR24.recent(db,new CancellationSignal()));
                 try(var cursor=db.rawQuery("SELECT count(*),max(verified) FROM r27_generation",null)){
                     assertTrue(cursor.moveToFirst());assertEquals(1,cursor.getInt(0));assertEquals(0,cursor.getInt(1));
                 }

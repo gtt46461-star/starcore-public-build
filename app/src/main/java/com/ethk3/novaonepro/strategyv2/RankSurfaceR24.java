@@ -15,12 +15,13 @@ final class RankSurfaceR24 {
     static final String JOINT="rank_surface",AREA="rank_area",TENSOR="intensity_tensor",ABI="R24_RANK_FIELD_4";
     static final int WAIT=128,WORK=28672+RankOddsR24.WORK+RankChoiceR24.WORK,BYTES=896*1024+RankChoiceR24.BYTES;
     static final int TENSOR_WORK=8192,TENSOR_BYTES=900*1024;
-    enum Cut {FULL,ON_TIME,NO_LEFT,NO_RIGHT,NO_THIRD,PAIR_ONLY,MAIN_ONLY,JOINT_ONLY,OTHER,NO_LINK,DENSE_ONLY,DENSE_UNSPLIT,RAW_RESPONSE,NO_SWAP,NO_TIME,LAG_ONLY,UNSPLIT,UNCALIBRATED,FROZEN}
+    enum Cut {FULL,ON_TIME,NO_LEFT,NO_RIGHT,NO_THIRD,PAIR_ONLY,MAIN_ONLY,JOINT_ONLY,OTHER,NO_LINK,DENSE_ONLY,DENSE_UNSPLIT,RAW_RESPONSE,NO_SWAP,NO_TIME,LAG_ONLY,UNSPLIT,UNCALIBRATED,FROZEN,NO_RULES,ONE_SPLIT,NO_AXES,NO_RESTART,NO_WORD,NO_PRUNE,REORDER,NO_ASSIGNMENT,OLD_SURFACE,LOCAL_ONLY,NO_EDIT,BASE_EDIT,LINEAR_EDIT}
     static boolean sparse(Cut cut){
-        return cut==Cut.FULL||cut==Cut.NO_SWAP||cut==Cut.NO_TIME||cut==Cut.RAW_RESPONSE
+        return cut==Cut.NO_RULES||cut==Cut.ONE_SPLIT||cut==Cut.NO_AXES||cut==Cut.NO_RESTART
+                ||cut==Cut.FULL||cut==Cut.NO_SWAP||cut==Cut.NO_TIME||cut==Cut.RAW_RESPONSE
                 ||cut==Cut.UNSPLIT||cut==Cut.OTHER||cut==Cut.ON_TIME||cut==Cut.UNCALIBRATED;
     }
-    static boolean kind(String s){return JOINT.equals(s)||AREA.equals(s)||TENSOR.equals(s);}
+    static boolean kind(String s){return JOINT.equals(s)||AREA.equals(s)||TENSOR.equals(s)||FactorLawR24.program(s)||AllocationPolicyR24.kind(s);}
     static boolean sparse(Cut cut,boolean tensor){
         return sparse(cut)||tensor&&(cut==Cut.NO_LEFT||cut==Cut.NO_RIGHT||cut==Cut.NO_THIRD||cut==Cut.PAIR_ONLY);
     }
@@ -38,7 +39,7 @@ final class RankSurfaceR24 {
     }
     static boolean age(Node x){return x.leaf()&&("gap".equals(x.op)||"meangap".equals(x.op));}
     static String invalid(Node n){
-        if(TENSOR.equals(n.op))return n.ints.length!=0||n.param!=0||n.kids.length!=3||!source(n.kids[0])
+        if(FactorLawR24.tensor(n.op))return n.ints.length!=0||n.param!=0||n.kids.length!=3||!source(n.kids[0])
                 ||!context(n.kids[1])||age(n.kids[1])||!age(n.kids[2])?"TYPE:THIRD_ORDER":null;
         return !kind(n.op)||n.ints.length!=0||n.param!=0||n.kids.length!=2
                 ||!source(n.kids[0])||!context(n.kids[1])?"TYPE:RANK_FIELD":null;
@@ -50,12 +51,16 @@ final class RankSurfaceR24 {
         RankOddsR24 paths;
         RankChoiceR24 routing;
         RankTapeR24 tape;
+        FactorRulesR24 tree;
+        FactorSheetR24 factors;
+        AllocationPolicyR24.Audit assignment;
         double mainScale,jointScale,brierGain,logGain;
         final ArrivalPathR24.Audit path=new ArrivalPathR24.Audit(),window=new ArrivalPathR24.Audit(),third=new ArrivalPathR24.Audit();
     }
     static final class Ticket {
         int t=-1;
-        boolean edge;
+        boolean edge,partition;
+        FactorRulesR24.Ticket node;
         RankOddsR24.Frame path;
         RankChoiceR24.Decision route,mirror;
         final double[] original=new double[K];
@@ -80,9 +85,12 @@ final class RankSurfaceR24 {
     private final RankChoiceR24 router;
     private final RankTapeR24 tape;
     private final boolean tensor;
-    RankSurfaceR24(Cut cut,Audit a){this(cut,a,false);}
-    private RankSurfaceR24(Cut cut,Audit a,boolean tensor){
-        this.tensor=tensor;
+    private final FactorRulesR24 tree;
+    RankSurfaceR24(Cut cut,Audit a){this(cut,a,JOINT);}
+    private RankSurfaceR24(Cut cut,Audit a,String law){
+        tensor=FactorLawR24.tensor(law);
+        var mode=FactorLawR24.mode(law,cut);tree=mode==null?null:new FactorRulesR24(mode);
+        if(a!=null)a.tree=tree;
         if(cut==null)throw new IllegalArgumentException("R24_RANK_CUT");
         this.cut=cut;audit=a;
         odds=sparse(cut,tensor)?new RankOddsR24(cut!=Cut.UNSPLIT):null;
@@ -91,6 +99,7 @@ final class RankSurfaceR24 {
         if(audit!=null){audit.paths=odds;audit.routing=router;}
         for(int j=0;j<WAIT;j++){
             tickets[j]=new Ticket();
+            if(tree!=null)tickets[j].node=new FactorRulesR24.Ticket();
             if(odds!=null)tickets[j].path=new RankOddsR24.Frame();
             if(router!=null)tickets[j].route=new RankChoiceR24.Decision();
         }
@@ -100,6 +109,7 @@ final class RankSurfaceR24 {
         if(odds!=null)odds.clear();
         if(router!=null)router.reset();
         if(tape!=null)tape.reset();
+        if(tree!=null)tree.reset();
         if(audit!=null)audit.cleared+=pending;
         pending=0;
     }
@@ -133,6 +143,7 @@ final class RankSurfaceR24 {
         if(odds!=null)odds.settle(f.path,current,y);
         if(router!=null)router.release(f.route,current,y);
         if(tape!=null)tape.settle(f,current,y);
+        if(f.partition)tree.settle(f.node,current,y);
         if(current==f.t+1){
             if(odds!=null)f.path.observe(y,surprise);
             observed=f.t;
@@ -196,6 +207,7 @@ final class RankSurfaceR24 {
                 ||!tensor&&(cut==Cut.NO_LEFT||cut==Cut.NO_RIGHT);
         int n=only?y.n:base?x.n:Math.min(x.n,y.n);
         boolean active=n>=MAIN&&density(f.forecast,f.marginal,only?0.:left,f.combined,base?0.:right,n);
+        boolean withheld=false;f.partition=false;
         if(odds!=null){
             if(!active)Arrays.fill(f.forecast,1./K);
             boolean old=active;int paid=odds.dominant;
@@ -203,8 +215,18 @@ final class RankSurfaceR24 {
             active=odds.issue(f.path,f.t,f.x,f.forecast,active,f.edge?surprise:null)&&n>=MAIN;
             boolean shift=x.start!=y.start,dominant=paid!=odds.dominant;
             if(tape!=null)tape.capture(f,old,active,shift,dominant);
-            if(router!=null)active=router.choose(f.route,f.t,f.original,old,f.forecast,active,shift,dominant);
+            if(router!=null){
+                boolean opportunity=old||active;
+                active=router.choose(f.route,f.t,f.original,old,f.forecast,active,shift,dominant);
+                withheld=opportunity&&!active;
+            }
             if(tape!=null)tape.beforeTiming(f);
+        }
+        // Branches can learn through an indifferent calibration, but
+        // never bypass support requirements or a timing hold.
+        if(tree!=null&&!withheld&&n>=MAIN){
+            f.partition=true;
+            active=tree.quote(f.node,f.t,f.x,f.forecast,active);
         }
         if(!active)return false;
         if(audit!=null){
@@ -254,6 +276,16 @@ final class RankSurfaceR24 {
                     Cut cut,Audit audit){
         if(invalid(n)!=null||end<0||end>d.size()||end>10000||out.length<end*K||a==b||a==out||b==out)
             throw new IllegalArgumentException("R24_RANK_SURFACE_INPUT");
+        if(AllocationPolicyR24.kind(n.op)){
+            if(cut==Cut.OLD_SURFACE){
+                if(audit!=null)throw new IllegalArgumentException("R24_ASSIGNMENT_COMPARATOR");
+                run(op(JOINT,n.kids),d,tp,labels,end,out,a,b,Cut.FULL,null);return;
+            }
+            var account=audit==null?null:new AllocationPolicyR24.Audit();
+            if(audit!=null)audit.assignment=account;
+            AllocationPolicyR24.run(n,d,tp,labels,end,out,AllocationPolicyR24.Variant.valueOf(cut.name()),account);
+            return;
+        }
         type(n);
         if(rangeAndCausality(n)!=null)throw new IllegalArgumentException("R24_RANK_SURFACE_CLOCK");
         Arrays.fill(out,Double.NaN);
@@ -261,26 +293,28 @@ final class RankSurfaceR24 {
         var atoms=cut==Cut.ON_TIME?ArrivalPathR24.Cut.ON_TIME_ONLY:ArrivalPathR24.Cut.FULL;
         ArrivalPathR24.fill(op(ArrivalPathR24.PATH,n.kids[0]),d,tp,labels,end,a,atoms,audit==null?null:audit.path);
         ArrivalPathR24.fill(op(ArrivalPathR24.WINDOW,n.kids[1]),d,tp,labels,end,b,atoms,audit==null?null:audit.window);
-        boolean tensor=TENSOR.equals(n.op);
+        boolean tensor=FactorLawR24.tensor(n.op);
         if(!tensor&&(cut==Cut.NO_THIRD||cut==Cut.PAIR_ONLY))throw new IllegalArgumentException("R24_RANK_CONTROL");
         double[] third=null;
         if(tensor){
             third=new double[end*K];
             ArrivalPathR24.fill(op(ArrivalPathR24.WINDOW,n.kids[2]),d,tp,labels,end,third,atoms,audit==null?null:audit.third);
         }
-        var learner=new RankSurfaceR24(cut,audit,tensor);
+        if(!FactorLawR24.program(n.op)&&(cut==Cut.NO_RULES||cut==Cut.ONE_SPLIT||cut==Cut.NO_AXES||cut==Cut.NO_RESTART))
+            throw new IllegalArgumentException("R24_FACTOR_CONTROL");
+        var learner=new RankSurfaceR24(cut,audit,n.op);
         var clock=new OrbitSpectrumR24.Clock(d);
         for(int t=0;t<end;t++){
             if((t&7)==0)CooperativeContinuationR26.poll();
             boolean reset=clock.advance(t);
             learner.settle(clock,labels,tp-1,reset);
-            learner.issue(t,AREA.equals(n.op),a,b,third,K*t,out,K*t);
+            learner.issue(t,AREA.equals(FactorLawR24.source(n.op)),a,b,third,K*t,out,K*t);
         }
     }
     static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze,double[] a,double[] b){
         var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
-        var req=f.memoryBudgetR31().tryAcquire(n.op,kind,BYTES+(TENSOR.equals(n.op)?TENSOR_BYTES:0),()->Thread.currentThread().isInterrupted());
+        var req=f.memoryBudgetR31().tryAcquire(n.op,kind,FactorLawR24.bytes(n.op),()->Thread.currentThread().isInterrupted());
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         try(MemoryBudgetR31.Lease lease=req.lease){
             run(n,f.data,tp,labels,end,out,a,b,freeze?Cut.FROZEN:Cut.FULL,null);

@@ -25,6 +25,18 @@ final class DiscoveryPagesR24 {
             "WHERE g.loop=? AND g.generation=? AND g.dataset_hash=? AND length(CAST(g.detail_json AS BLOB))="+
             "CAST(? AS INTEGER) ORDER BY p";
     static String read(SQLiteDatabase db,CancellationSignal cancel,int generation,String source,long bytes){
+        return read(db,cancel,generation,source,bytes,null);
+    }
+    static String describe(SQLiteDatabase db,CancellationSignal cancel,int id,String source,long bytes){
+        String view;
+        try{view=read(db,cancel,id,source,bytes);}
+        catch(DiscoverySectionsR24.Overflow full){
+            return DiscoverySectionsR24.describe(id,source,part->read(db,cancel,id,source,bytes,part));
+        }
+        return DiscoverySummaryR24.describe(id,source,view);
+    }
+    private static String read(SQLiteDatabase db,CancellationSignal cancel,int generation,String source,long bytes,
+                               DiscoverySectionsR24 part){
         check(bytes>BYTE_CAP&&bytes<=LIMIT&&source!=null&&source.matches("[0-9a-f]{64}"));
         String n=Long.toString(bytes);
         String[] args={n,RuntimeR27.LOOP,Integer.toString(generation),source,n};
@@ -33,7 +45,7 @@ final class DiscoveryPagesR24 {
                 cancel.throwIfCanceled();
                 check(c.moveToNext()&&c.getLong(0)==offset&&!c.isNull(1));
                 return c.getBlob(1);
-            });
+            },part);
             check(!c.moveToNext());
             cancel.throwIfCanceled();return text;
         }
@@ -51,8 +63,11 @@ final class DiscoveryPagesR24 {
     }
     interface Fetch {byte[] page(int offset);}
     static String project(int bytes,Fetch fetch){
+        return project(bytes,fetch,null);
+    }
+    static String project(int bytes,Fetch fetch,DiscoverySectionsR24 part){
         check(bytes>BYTE_CAP&&bytes<=LIMIT);
-        var view=new DiscoveryPagesR24(bytes,fetch);
+        var view=new DiscoveryPagesR24(bytes,fetch,part);
         view.object(0);
         check(view.offset==bytes);
         byte[] result=view.result.toByteArray();
@@ -66,7 +81,10 @@ final class DiscoveryPagesR24 {
     private boolean copying;
     private byte[] page;
     private final ByteArrayOutputStream result=new ByteArrayOutputStream(32768);
-    private DiscoveryPagesR24(int length,Fetch fetch){this.length=length;this.fetch=fetch;}
+    private final DiscoverySectionsR24 section;
+    private DiscoveryPagesR24(int length,Fetch fetch,DiscoverySectionsR24 part){
+        this.length=length;this.fetch=fetch;section=part;
+    }
     private int peek(){
         if(offset==length)return -1;
         if(page==null){
@@ -74,10 +92,14 @@ final class DiscoveryPagesR24 {
         }
         return page[offset%PAGE]&255;
     }
-    private void put(int c){check(result.size()<BYTE_CAP);result.write(c);}
+    private void put(int c){
+        if(result.size()>=BYTE_CAP)throw new DiscoverySectionsR24.Overflow();
+        result.write(c);
+    }
     private int take(){
         int c=peek();check(c>=0);
         if(++offset%PAGE==0)page=null;
+        if(section!=null)section.next(c);
         if(copying)put(c);return c;
     }
     private void string(){
@@ -147,13 +169,14 @@ final class DiscoveryPagesR24 {
             }
             String key=name.toString();check(key.compareTo(prev)>0);prev=key;
             check(take()==':');
-            if(keep(key)){
+            if(keep(key)&&(section==null||section.key(key))){
                 if(any)put(',');
                 any=true;put('"');
                 for(int i=0;i<key.length();i++)put(key.charAt(i));
                 put('"');put(':');copying=true;
             }
             value(1);copying=false;
+            if(section!=null)section.finishValue();
             if(peek()!=',')break;
             take();
         }

@@ -60,7 +60,12 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
         }
         r.put("surfaceGateR24",new ArrayList<>(gate));
         for(String key:new String[]{"birthPolicyHashes","birthBuildR24","survivors",BirthCohortR24.KEY,
-                "surfaceSlotsR24",SurfaceDesignR24.NEXT,SurfaceDesignR24.PREVIOUS,
+                "surfaceSlotsR24","factorSlotsR24","allocationSlotsR24",SurfaceDesignR24.NEXT,SurfaceDesignR24.PREVIOUS,
+                SurfaceStudyR24.KEY+AllocationPolicyR24.PAIR,SurfaceStudyR24.PAIR+AllocationPolicyR24.PAIR,
+                SurfaceStudyR24.KEY+AllocationPolicyR24.CYCLE,SurfaceStudyR24.PAIR+AllocationPolicyR24.CYCLE,
+                SurfaceStudyR24.KEY+FactorLawR24.TRIPLE,SurfaceStudyR24.PAIR+FactorLawR24.TRIPLE,
+                SurfaceStudyR24.KEY+FactorLawR24.RANK,SurfaceStudyR24.PAIR+FactorLawR24.RANK,
+                SurfaceStudyR24.KEY+FactorLawR24.PATH,SurfaceStudyR24.PAIR+FactorLawR24.PATH,
                 SurfaceStudyR24.KEY+RankSurfaceR24.TENSOR,SurfaceStudyR24.PAIR+RankSurfaceR24.TENSOR,
                 SurfaceStudyR24.KEY+RankSurfaceR24.JOINT,SurfaceStudyR24.PAIR+RankSurfaceR24.JOINT,
                 SurfaceStudyR24.KEY+RankSurfaceR24.AREA,SurfaceStudyR24.PAIR+RankSurfaceR24.AREA,

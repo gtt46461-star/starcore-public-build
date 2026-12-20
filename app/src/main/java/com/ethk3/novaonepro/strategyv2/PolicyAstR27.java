@@ -39,6 +39,8 @@ public final class PolicyAstR27 {
         ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4); ARITY.put("adapt", 4);ARITY.put(BranchUpdateR24.STATE,4);
         ARITY.put(TrajectoryTreeR24.OFFSET,1);ARITY.put(TrajectoryTreeR24.ENCOUNTER,1);
         ARITY.put(DrawAlgebraR24.EVEN,1);ARITY.put(DrawAlgebraR24.ODD,1);
+        ARITY.put(AllocationPolicyR24.PAIR,2);ARITY.put(AllocationPolicyR24.CYCLE,2);
+        ARITY.put(FactorLawR24.RANK,2);ARITY.put(FactorLawR24.PATH,2);ARITY.put(FactorLawR24.TRIPLE,3);
         ARITY.put(RankSurfaceR24.JOINT,2);ARITY.put(RankSurfaceR24.AREA,2);ARITY.put(RankSurfaceR24.TENSOR,3);
         ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
         ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);
@@ -240,6 +242,8 @@ public final class PolicyAstR27 {
                 if(problem!=null)return problem;
                 break;
             }
+            case AllocationPolicyR24.PAIR:case AllocationPolicyR24.CYCLE:
+            case FactorLawR24.RANK:case FactorLawR24.PATH:case FactorLawR24.TRIPLE:
             case RankSurfaceR24.JOINT:case RankSurfaceR24.AREA:case RankSurfaceR24.TENSOR:{
                 String problem=RankSurfaceR24.invalid(n);
                 if(problem!=null)return problem;
@@ -758,6 +762,11 @@ public final class PolicyAstR27 {
             case TrajectoryTreeR24.ENCOUNTER:return "换位及回返轨迹的条件选择树（"+describe(n.kids[0])+"）";
             case DrawAlgebraR24.EVEN:return "去端点效应后的对称配对场（"+describe(n.kids[0])+"）";
             case DrawAlgebraR24.ODD:return "去势差后的有向交换场（"+describe(n.kids[0])+"）";
+            case FactorLawR24.RANK:case FactorLawR24.PATH:case FactorLawR24.TRIPLE:
+                return "逐期分支学习（"+describe(op(FactorLawR24.source(n.op),n.kids))+"，按反馈增删分支）";
+            case AllocationPolicyR24.PAIR:case AllocationPolicyR24.CYCLE:
+                return (AllocationPolicyR24.PAIR.equals(n.op)?"双位互换与逐项乘积":"三位轮换与矩阵路径")
+                        +"（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，全排列约束）";
             case RankSurfaceR24.TENSOR:
                 return "条件转移与观测强度、间隔的三元分解（"+describe(n.kids[0])+" × "+describe(n.kids[1])
                         +" × "+describe(n.kids[2])+"，剥离单项及两两作用）";

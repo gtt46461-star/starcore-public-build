@@ -4479,6 +4479,105 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "51be331082e9913cbbade728b9a713e423cfe95560195dc54c623d015c4f3a70",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationBreakR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d0e147c2d5f746c4c28a43bfeba49a2f0474318677e4cc77f49eadac812e50e3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationExchangeR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a268cd8fdf93d4b9a1c02f6b8d43bd2850c092606329d63b8ccdc5e7337472f5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationHistoryR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6ff2bfe071a2a7bd8133b4a8a147ff1d808f9e47efa89c85a296226caef15a84",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationInputR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5aedb186f5d25bf5b1f4a89bf49f32ea1934dd530dbc2e8f647c45fc161a3c9d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationLossR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5a05018ff318ae7f1c23911566b95379690ba4980c8f17d07783863f2efabf4e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationMassR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "84f3ac551037dc934f51ae91df05dd21c7ad33b5151a0dda465af3bb6e7d60c5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationPilotR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5ee5ce5a17c37e76c65117b37e8c0cb26153fbe09a6730507d22afc667a44f25",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationPolicyR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d6aa8a31e431f3fc275df83f88e3cfabef0ca9ecfd9b25103469b30b91af84c7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationReviewR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6d1ed240daa14551730be77db5ed740200614ea44ec73d9467aad4fdec202216",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationShapeR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ac1832d5b5c9719c325f26637b08664487b25930fd04d12a04c68c1c26b4c773",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationWordR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "00fce7cc665d809b190312bab63fe9b1e33ddf639fb815d9b2df4b02f7afff06",
       "before_role": "",
       "before_sha256": "",
@@ -4515,11 +4614,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "04c057b3e7888b0b39064909cc6e3141c91d29fbea37dc5c606683aad9968ab8",
+      "after_sha256": "d3c2ba6b065c336172dc09b3b88be168d12971161fd0a56ccffd18706b110d05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ArrivalPathR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -4821,11 +4920,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "06ffae53955fc9aae48cb71d1c5fca0481311bda5851be460c0067deb4a962ff",
+      "after_sha256": "326666d3dc148cce76849134e4a536542003183a60f8b55ef32cd18029774806",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -5613,11 +5712,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "044a02a9a2a9910fcf0642589d5a665ef84f3ad173a679e9c752967bb728df01",
+      "after_sha256": "ed66226f54ad8fe5621fd432395201fbd740a23b2e45c2c70ef28345408b435b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -5874,20 +5973,29 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "996d57a53a9fee8d0ebb242319d85237c147e57a2e86374641c97a78a6cedc63",
+      "after_sha256": "39db4de7e2ed65aa85d341682c46d4271cf1be2cf463e9c7f9adfc41c4f65cb7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5f7b09edc170628024342334316fdbf2227d9ba3c13633b9773e418fa579f1ef",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySectionsR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "18b8c55791faed0027fd82f136f6c79edb9a116baa7dcbba2bad0547819f4b07",
+      "after_sha256": "056d71a7a3bdc4f25eb1cc0c1654af85d97414c417a35af96d42a124ce2e169e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySummaryR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -6045,11 +6153,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "09c1186deedf753b4fec21f6539c5efb385d5f92475395ffb89987c4a9fc2a14",
+      "after_sha256": "bd2f745c97d381897e0c427639d598ef30f265d4a9a568f36655b3f0d0d62756",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -6185,6 +6293,42 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExplorationShareR24.java",
       "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8aaaeea0aeb0f1380d5f8dcb06873b1ecf9d17e18b08765b642395bbd4687233",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorAxesR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1c26ab485cfc69d5a5185f4b58f58dbeea6a9333a4d9142a11bd8db7d759c24c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorLawR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5d36808e3e299127e6c4ec48a22240ef3c64750f9e734431e375027f13a14fa3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorRulesR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "093afa61574a4c1a44d7ec98f70dd2215f4bcda308fc28c1c79469f92998e8a0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorSheetR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -6540,11 +6684,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5c0e1722e20ce7b9ded8eed6bfd6b4c7ce9045d2db91e56e444c1a3c42f3a9e",
+      "after_sha256": "ddf0f85b1e6b887748a1778e1b3542a12e299958bbfaed73b2738abf4b67c7cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -8061,11 +8205,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ec51f24b1280099484ea374cc50625ee0aad8635cc215311500baf86d0fd5d8",
+      "after_sha256": "ac39e978f928ecdacb364eddb7498907189eb9f2f33edc8489c0a969000be1c4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -8295,11 +8439,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3961470ad5b089767c508967367268b908d497eb8aa0678270fd46e9f8c39bd1",
+      "after_sha256": "ecd0f9228fdc13720dea0faed67c3450bb2de4c04e4a8682432ef5a0eda04427",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -8736,11 +8880,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ba661637562545bac5190511b62478fbbc6d8f6e23c1430f2f27e519b99050ca",
+      "after_sha256": "05aa8a236b2d48fe6dd7f88f3852a5efb28769155471e7b60e362c46ff62f2cd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankSurfaceR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -9519,11 +9663,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b87ead821d5a304079126b836af080913bddf6f6e751f2ef24dbd13c3a14d9e9",
+      "after_sha256": "25c4b5e5d4bcaf24170c2a97beb587ea621fa40c1641dd97e879d6a6e0825196",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -10455,29 +10599,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8aa904cdd5a8603e40f76a4a715f72b4a7adfda5bd0dfe58f0ee51042b6abd5",
+      "after_sha256": "5ee17ce1d2ac3c65010fe16d2cef96e0c0334db4e153a6ecd52d738dfdbc59e5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceDesignR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "72aa4141e5e16ad85cceecb0e03fe0e9a9e6f5f123b56c64231fc2b62f9ed993",
+      "after_sha256": "2064c87ded3b2f17a6fd5fe61bb4d5de7ec17b154b656c10eaf5f20e1b3812a1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceReceiptR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d02e03fd058e5299e27d382c879a21ad85986334348f86d7a8bece4a72364c1b",
+      "after_sha256": "00267454c6390d43eac8c62f767430b472beed0fca4a3a291f04d7ee64bb8cba",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceStudyR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24"
     },
     {
@@ -11138,7 +11282,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b865e431a252ce87af2596caf6f47f1883dc50ecad7e1f2e19cb8c0341ac2c83",
+  "current_controlled_roles_sha256": "b3cfbe0b7d63e9e5015d0a81da4200dcca94efec47fe91787ba419495ebed48f",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -17218,11 +17362,107 @@
       "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationBreakR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationExchangeR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationHistoryR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationInputR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationLossR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationMassR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationPilotR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationPolicyR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationReviewR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationShapeR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationWordR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySectionsR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorAxesR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorLawR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorRulesR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorSheetR24.java",
+      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2eb9ba0ee6f8426ab3bc820c2197d9338703d00995b965c37f4626e6affb8ee4",
+  "reviewed_input_provenance_sha256": "3fb762e3f14dd8fdab7881b7a45814e14f5ad78726267f679109c64bea2c9f0f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

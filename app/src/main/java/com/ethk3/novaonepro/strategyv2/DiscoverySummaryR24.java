@@ -28,8 +28,8 @@ public final class DiscoverySummaryR24 {
                 String text;
                 try{
                     int id=Math.toIntExact(generation);String source=c.getString(1);
-                    String original=c.isNull(2)?DiscoveryPagesR24.read(db,stop,id,source,c.getLong(3)):c.getString(2);
-                    text=describe(id,source,original);
+                    text=c.isNull(2)?DiscoveryPagesR24.describe(db,stop,id,source,c.getLong(3)):
+                            describe(id,source,c.getString(2));
                 }catch(RuntimeException bad){
                     stop.throwIfCanceled();
                     text="本代记录不完整、过大或未通过核对。";
@@ -46,10 +46,16 @@ public final class DiscoverySummaryR24 {
         Map<String,Object> record=row(JsonR27.parse(json));
         check(generation==count(record,"generation",Integer.MAX_VALUE)&&source.equals(record.get("datasetHash")));
         String extraText=ResearchSheetR24.read(record,generation,source);
+        StringBuilder b=introduction(record,generation,source);
+        if(b.length()==0)return extraText.isEmpty()?"本代未记录公式搜索。":extraText;
+        if(!extraText.isEmpty())b.append("\n").append(extraText);
+        return b.toString();
+    }
+    static StringBuilder introduction(Map<String,Object> record,int generation,String source){
         Object primary=record.get(InductionLedgerR24.KEY),other=record.get(DiscoveryCohortR24.KEY);
         if(primary==null){
             check(other==null);
-            return extraText.isEmpty()?"本代未记录公式搜索。":extraText;
+            return new StringBuilder();
         }
         StringBuilder b=new StringBuilder();
         Set<Integer> positions=new HashSet<>();
@@ -70,8 +76,7 @@ public final class DiscoverySummaryR24 {
                 prior=offset;
             }
         }
-        if(!extraText.isEmpty())b.append("\n").append(extraText);
-        return b.toString();
+        return b;
     }
     private static void append(StringBuilder b,Map<String,Object> original,int generation,
                                String source,int offset,Set<Integer> positions){

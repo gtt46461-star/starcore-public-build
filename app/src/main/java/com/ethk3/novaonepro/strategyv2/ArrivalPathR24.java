@@ -161,7 +161,7 @@ final class ArrivalPathR24 {
         }else if(decay)window(r,StrictMath.pow(discount,t-1-r));
         else if(t-r<=w)window(r,1);
     }
-    private boolean forward(int t,double[] output){
+    private boolean forward(int t,double[] output,int offset){
         int r=t-lag,hidden=0;
         while(!visible(r)){
             if(cut==Cut.NO_PATH||r<first||hidden>=MAX_HIDDEN)return false;
@@ -179,12 +179,11 @@ final class ArrivalPathR24 {
             if(hi-lo<1.e-10)return false;
             if(audit!=null)audit.propagated++;
         }
-        System.arraycopy(next,0,output,K*t,K);
+        System.arraycopy(next,0,output,offset,K);
         return true;
     }
-    private boolean score(int t,double[] output){
-        if(path)return forward(t,output);
-        int o=t*K;
+    private boolean score(int t,double[] output,int o){
+        if(path)return forward(t,output,o);
         if(regime){
             if(pairs==0)return false;
             Arrays.fill(output,o,o+K,repeat/(10.*pairs));return true;
@@ -210,26 +209,43 @@ final class ArrivalPathR24 {
         }
         return true;
     }
+    private long last=-1;
+    private int cursor;
+    // The cursor exposes the current ten coordinates, without retaining
+    // ten full copies of a history per operand. Both callers deliberately
+    // share the same release queue and discontinuity handling.
+    static ArrivalPathR24 cursor(Node n,ReplayDatasetR27 data,int tp,int[][] labels,int end,Cut mode,Audit a){
+        if(mode==null)throw new IllegalArgumentException("R24_ARRIVAL_CURSOR");
+        return new ArrivalPathR24(n,data,tp,labels,end,mode,a);
+    }
+    boolean read(int t,double[] out,int offset){
+        if(t!=cursor||t>=seen.length||offset<0||offset>out.length-K)
+            throw new IllegalArgumentException("R24_ARRIVAL_CLOCK");
+        cursor++;
+        Arrays.fill(out,offset,offset+K,Double.NaN);
+        long before=d.causal.before(t);
+        if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(last<=0||before<=last)))reset(t);
+        last=before;
+        if(!d.legacyIdentityR31&&before<=0)return false;
+        advance(t);
+        if(t>first){
+            int r=t-1;
+            if(d.legacyIdentityR31||d.recordedDrawKnownByR341(r,before))release(r,t);
+            else if(cut!=Cut.ON_TIME_ONLY&&d.recordedDrawKnownByR341(r,Long.MAX_VALUE))enqueue(r);
+        }
+        while(size>0&&d.knownAtR31[pending[0]]<=before){
+            if((size&31)==0)CooperativeContinuationR26.poll();
+            release(pop(),t);
+        }
+        boolean offered=score(t,out,offset);
+        if(!offered&&audit!=null)audit.withheld++;
+        return offered;
+    }
     private void run(int end,double[] out){
         Arrays.fill(out,Double.NaN);
-        long last=-1;
         for(int t=0;t<end;t++){
             if((t&15)==0)CooperativeContinuationR26.poll();
-            long before=d.causal.before(t);
-            if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(last<=0||before<=last)))reset(t);
-            last=before;
-            if(!d.legacyIdentityR31&&before<=0)continue;
-            advance(t);
-            if(t>first){
-                int r=t-1;
-                if(d.legacyIdentityR31||d.recordedDrawKnownByR341(r,before))release(r,t);
-                else if(cut!=Cut.ON_TIME_ONLY&&d.recordedDrawKnownByR341(r,Long.MAX_VALUE))enqueue(r);
-            }
-            while(size>0&&d.knownAtR31[pending[0]]<=before){
-                if((size&31)==0)CooperativeContinuationR26.poll();
-                release(pop(),t);
-            }
-            if(!score(t,out)&&audit!=null)audit.withheld++;
+            read(t,out,K*t);
         }
     }
     static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,Cut cut,Audit audit){

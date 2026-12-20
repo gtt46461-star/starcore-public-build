@@ -98,6 +98,95 @@ public final class SurfaceReplayR24 {
         int third=n-Math.min(512,n/4),first=third/2,second=(first+third)/2;
         return new int[]{f.s.trainFrom,visible.get(first-1),visible.get(second-1),visible.get(third-1),f.s.trainTo};
     }
+    // Fit inputs using the batch clock. Reconstruct the two raw fields
+    // without the streaming transport, then form each of the nine
+    // expressions explicitly and verify the two chronologically split
+    // sums. No call to AllocationPilot, AllocationWord or input cursors.
+    static boolean orthogonal(double[] x,double[][] base,int depth){
+        for(int row=0;row<10;row++){
+            double s=0;
+            for(int j=row*10;j<row*10+10;j++)s+=x[j];
+            for(int j=row*10;j<row*10+10;j++)x[j]-=s/10;
+        }
+        for(int k=0;k<10;k++){
+            double s=0;
+            for(int j=k;j<100;j+=10)s+=x[j];
+            for(int j=k;j<100;j+=10)x[j]-=s/10;
+        }
+        for(int repeat=0;repeat<2;repeat++)for(int i=0;i<depth;i++){
+            double dot=0;
+            for(int j=0;j<100;j++)dot+=x[j]*base[i][j];
+            for(int j=0;j<100;j++)x[j]-=dot/100*base[i][j];
+        }
+        double sum=0;
+        for(var cell:x)sum+=cell*cell;
+        double scale=StrictMath.sqrt(sum/100);
+        if(scale<1e-10){Arrays.fill(x,0.);return false;}
+        for(int j=0;j<100;j++)x[j]/=scale;
+        return true;
+    }
+    void transfer(PolicySpecR27 p,Map<String,Object> m,int begin,int end){
+        boolean cyclic=p.ast.op.equals("cycle_field");
+        int width=cyclic?6:3,mid=begin+(end-begin)/2;
+        double[][][] data=new double[2][10][10*end];
+        for(int i=0;i<2;i++)for(int r=0;r<10;r++){
+            var raw=p.ast.kids[i];
+            var offset=raw.ints.clone();
+            if(offset.length>0)offset[0]=1+Math.floorMod(offset[0]+r-p.position,10);
+            var source=PolicyAstR27.leaf(raw.op,offset);
+            var node=PolicyAstR27.op(i==0?ArrivalPathR24.PATH:ArrivalPathR24.WINDOW,source);
+            ArrivalPathR24.fill(node,f.d,r+1,c.labels,end,data[i][r],ArrivalPathR24.Cut.FULL,null);
+        }
+        double[][] base=new double[2][100];
+        int[] count=new int[2*width];double[] sum=new double[2*width];
+        int[][] path=cyclic?new int[][]{{0,1,1},{1,0,0},{0,1,0},{1,0,1},{1,1,0},{0,0,1}}:
+                new int[][]{{0,0},{0,1},{1,1}};
+        double[] y=new double[100];
+        for(int k=begin;k<end;k++){
+            if(!f.d.causal.label(k))continue;
+            int block=k<mid?0:1;
+            if(!f.d.legacyIdentityR31&&!f.d.recordedDrawKnownByR341(k,f.d.causal.before(block==0?mid:end)))continue;
+            boolean ready=true;
+            for(int i=0;i<2;i++){
+                for(int r=0;r<10;r++){
+                    System.arraycopy(data[i][r],10*k,base[i],10*r,10);
+                    for(int a=0;a<10;a++)ready&=Double.isFinite(base[i][10*r+a]);
+                }
+                orthogonal(base[i],base,i);
+            }
+            if(!ready)continue;
+            for(int j=0;j<width;j++){
+                double[] a=base[path[j][0]],b=base[path[j][1]];
+                if(cyclic){
+                    var h=base[path[j][2]];
+                    for(int i=0;i<100;i++){
+                        double total=0;
+                        for(int row=0;row<100;row+=10){
+                            double inner=0;
+                            for(int digit=0;digit<10;digit++)inner+=a[i-i%10+digit]*b[row+digit];
+                            total+=h[row+i%10]*inner/100;
+                        }
+                        y[i]=total;
+                    }
+                }else for(int i=0;i<100;i++)y[i]=a[i]*b[i];
+                if(!orthogonal(y,base,2))continue;
+                double score=0;
+                for(int row=0;row<10;row++)score+=y[10*row+f.d.draws[k][row]-1];
+                count[block*width+j]++;sum[block*width+j]+=score*3/10;
+            }
+        }
+        var observed=list(m.get("sums"),width*2);same(count,m.get("rows"));
+        double best=0;int term=-1;
+        for(int i=0;i<width*2;i++){
+            check(Math.abs(sum[i]-JsonR27.num(observed.get(i)))<1.e-8);
+            if(i>=width||Math.min(count[i],count[i+width])<10)continue;
+            double beta=sum[i]/(1+count[i]);
+            double gain=beta*(2*sum[i+width]-count[i+width]*beta);
+            if(gain>best){best=gain;term=i;}
+        }
+        check(term>=0&&Math.abs(best-JsonR27.num(m.get("transfer")))<1.e-8);
+        same(term,m.get("term"));
+    }
     void donors(Map<String,Object> step,int g){
         var note=row(step.get(NEXT));var ledger=row(step.get(BirthCohortR24.KEY));
         var ids=(List<?>)step.get("birthPolicyHashes");var out=list(ledger.get("outcomes"),ids.size());
@@ -109,7 +198,12 @@ public final class SurfaceReplayR24 {
         check(Collections.frequency(out,"SURVIVED")==count(step,"survivors",ids.size()));
         int[] cuts=training();
         check(cuts!=null&&count(note,"from",10000)==cuts[0]&&count(note,"end",10000)==cuts[1]);
-        for(var e:row(note.get("designs")).entrySet()){
+        var matrix=new LinkedHashMap<String,Object>(row(note.get("designs")));
+        for(var v:row(note.get("conditionalAssignments")).entrySet()){
+            check(v.getKey().equals("swap_field")||v.getKey().equals("cycle_field"));
+            check(matrix.put(v.getKey(),v.getValue())==null);
+        }
+        for(var e:matrix.entrySet()){
             var d=row(e.getValue());String role=e.getKey();
             var pair=decode(d);var p=pair.child(role,g+1);pilots++;
             for(String tag:Arrays.asList("path","context","interval")){
@@ -125,6 +219,7 @@ public final class SurfaceReplayR24 {
                 }
             }
             confirmMatrix(p,row(d.get("matrix")),cuts[0],cuts[1]);
+            if(AllocationPolicyR24.kind(role))transfer(p,row(d.get("allocationScreen")),cuts[0],cuts[1]);
         }
     }
     Trace cold(PolicySpecR27 s,int until,int end,Cut mode,Audit receipt,byte[] ranks){
@@ -143,14 +238,18 @@ public final class SurfaceReplayR24 {
     }
     void verifyTraining(Map<String,Object> plan,PolicySpecR27 s,PolicySpecR27[] parents){
         int[] bounds=training();same(plan.get("bounds"),bounds);
-        var rows=list(plan.get("train"),parents.length+1);
+        boolean assignment=AllocationPolicyR24.kind(s.ast.op);
+        int first=assignment||FactorLawR24.program(s.ast.op)?2:1;
+        var rows=list(plan.get("train"),parents.length+first);
         var original=new Audit();var full=cold(s,bounds[1],bounds[4],Cut.FULL,original,null);
         same(SurfaceStudyR24.detail(original),plan.get("learning"));
         boolean ok=true;
         for(int j=0;j<rows.size();j++){
-            var r=row(rows.get(j));var spec=j==0?s:parents[j-1];
-            String arm=j==0?"LAG_ONLY":spec.policyHash();same(arm,r.get("reference"));
-            var alt=cold(spec,bounds[1],bounds[4],j==0?Cut.LAG_ONLY:null,null,null);
+            var r=row(rows.get(j));var spec=j<first?s:parents[j-first];
+            Cut cut=j>=first?null:assignment?(j==0?Cut.NO_WORD:Cut.OLD_SURFACE):
+                    j==0?Cut.LAG_ONLY:Cut.NO_RULES;
+            String arm=cut==null?spec.policyHash():cut.name();same(arm,r.get("reference"));
+            var alt=cold(spec,bounds[1],bounds[4],cut,null,null);
             same(alt.temperature,r.get("scale"));var folds=list(r.get("folds"),3);boolean success=true;
             for(int k=1;k<=3;k++){
                 var a=reopenFold(alt,full,bounds[k],bounds[k+1],row(folds.get(k-1)));
@@ -205,8 +304,17 @@ public final class SurfaceReplayR24 {
         for(var source:donors)labels.add(source.policyHash());
         labels.add("NO_LEFT");labels.add("NO_RIGHT");
         if(s.ast.kids.length==3){labels.add("NO_THIRD");labels.add("PAIR_ONLY");}
-        labels.addAll(Arrays.asList("MAIN_ONLY","JOINT_ONLY","LAG_ONLY","NO_LINK","DENSE_ONLY",
-                "RAW_RESPONSE","NO_SWAP","NO_TIME","OTHER","UNSPLIT","ON_TIME","UNCALIBRATED","FROZEN"));
+        boolean learned=FactorLawR24.program(s.ast.op);
+        boolean assignment=AllocationPolicyR24.kind(s.ast.op);
+        if(assignment)labels.addAll(Arrays.asList("NO_WORD","OLD_SURFACE","NO_PRUNE","UNSPLIT",
+                "NO_ASSIGNMENT","OTHER","REORDER","ON_TIME","LOCAL_ONLY","NO_EDIT","BASE_EDIT","LINEAR_EDIT","FROZEN"));
+        else {
+            labels.addAll(Arrays.asList("MAIN_ONLY","JOINT_ONLY","LAG_ONLY","NO_LINK"));
+        if(learned)labels.addAll(Arrays.asList("NO_SWAP","NO_TIME","NO_RULES","ONE_SPLIT",
+                "NO_AXES","NO_RESTART","DENSE_ONLY","RAW_RESPONSE"));
+        else labels.addAll(Arrays.asList("DENSE_ONLY","RAW_RESPONSE","NO_SWAP","NO_TIME"));
+        labels.addAll(Arrays.asList("OTHER","UNSPLIT","ON_TIME","UNCALIBRATED","FROZEN"));
+        }
         var controls=list(result.get("controls"),labels.size());
         var physical=new LinkedHashMap<String,Object>();
         for(int k=0;k<labels.size();k++){
@@ -215,6 +323,12 @@ public final class SurfaceReplayR24 {
             var ref=cold(k<donors.length?donors[k]:s,f.s.trainTo,t.to,
                     k<donors.length?null:Cut.valueOf(name),null,ranks);
             same(ref.temperature,arm.get("tau"));
+            if(assignment&&Arrays.asList("NO_EDIT","BASE_EDIT","LINEAR_EDIT").contains(name)){
+                for(int i=f.s.trainFrom;i<t.to;i++){
+                    check(t.skipped[i]==ref.skipped[i]&&t.act[i]==ref.act[i]);
+                    if(!t.skipped[i])check(t.pHit[i]==ref.pHit[i]);
+                }
+            }
             var metrics=new PolicyContrastR24(ref,c);
             same(metrics.summary(),arm.get("control"));same(new PolicyContrastR24.Pair(t,ref,c).summary(),arm.get("paired"));
             int[] actual=compareRows(t,ref,ranks,row(arm.get("exchanges")));
@@ -222,7 +336,18 @@ public final class SurfaceReplayR24 {
             physical.put(name,Arrays.asList(metrics.actions,metrics.hits,metrics.longestLoss,metrics.actionsHash,actual));
             controlCount++;
         }
-        long attempts=(gen+1L)*(1+labels.size()+3L*count(note,"pilots",10000000));
+        long choices=(learned||assignment?8L:3L)*count(note,"pilots",10000000);
+        if(assignment){
+            check(audit.assignment!=null);
+            choices+=9L*count(note,"assignmentPilots",10000000)+2L*audit.assignment.attempts+audit.assignment.searches+28L+2L*audit.assignment.pairedChoices;
+            output.put("assignment",audit.assignment.record());
+        }
+        if(learned){
+            check(audit.tree!=null);
+            choices+=2L*audit.tree.trials;
+            output.put("factors",audit.tree.record());
+        }
+        long attempts=(gen+1L)*(1+labels.size()+choices);
         same(ChronologyControlR24.run(c,t,attempts).audit,result.get("calendar"));
         output.put("arms",physical);output.put("summary",full.summary());measured++;
     }
@@ -238,17 +363,39 @@ public final class SurfaceReplayR24 {
             var policy=PolicySpecR27.parse((String)tuple.get(0));
             check(gate.put(policy.ast.op,tuple)==null);
         }
-        int offers=gate.size();
-        for(String role:LAWS){
+        int offers=gate.size(),programs=0,allocations=0;
+        for(String role:Arrays.asList(JOINT,AREA,TENSOR,FactorLawR24.RANK,FactorLawR24.PATH,FactorLawR24.TRIPLE,"swap_field","cycle_field")){
             if(!step.containsKey(SurfaceStudyR24.KEY+role))continue;
             var note=row(step.get(SurfaceStudyR24.KEY+role));
             if(!"PROPOSED".equals(note.get("state")))continue;
-            var design=decode(row(row(row(earlier.get(NEXT)).get("designs")).get(role)));
+            String source=FactorLawR24.source(role);
+            boolean allocation=AllocationPolicyR24.kind(role);
+            if(allocation)allocations++;
+            var ticket=row(earlier.get(NEXT));
+            var choice=row(row(ticket.get(allocation?"conditionalAssignments":"designs")).get(source));
+            if(allocation){
+                same(note.get("assignmentPilots"),ticket.get("assignmentPilots"));
+                same(note.get("allocationScreen"),choice.get("allocationScreen"));
+            }
+            var design=decode(choice);
             var s=design.child(role,gen);var gateRow=gate.remove(role);same(s.fullJson(),gateRow.get(0));
             var result=row(step.get(SurfaceStudyR24.PAIR+role));
             var out=new LinkedHashMap<String,Object>();
             out.put("formula",s.policyHash());out.put("status",gateRow.get(1));out.put("controlHash",hash(result));
             verifyTraining(note,s,design.parents());
+            if(!source.equals(role)||allocation){
+                if(!allocation)programs++;
+                // Full old policy against disabled partitions, all raw
+                // coordinates including withheld rows and every donor.
+                int end=f.s.selectTo;
+                double[] x=new double[10*end],y=x.clone(),scratch=x.clone(),other=x.clone();
+                var parent=design.child(allocation?JOINT:source,gen);
+                RankSurfaceR24.run(parent.ast,f.d,parent.position,c.labels,end,x,scratch,other,Cut.FULL,null);
+                RankSurfaceR24.run(s.ast,f.d,s.position,c.labels,end,y,scratch,other,allocation?Cut.OLD_SURFACE:Cut.NO_RULES,null);
+                check(Arrays.equals(x,y));
+                out.put("restoredCells",x.length);
+                out.put("previous",parent.policyHash());
+            }
             if("BORN".equals(gateRow.get(1))){
                 same(1.,gateRow.get(3));
                 verification(note,result,s,design.parents(),gen,out);
@@ -259,7 +406,18 @@ public final class SurfaceReplayR24 {
             record.put(role,out);
         }
         check(gate.isEmpty());
-        if(step.containsKey("surfaceSlotsR24"))same(offers,list(step.get("surfaceSlotsR24"),2).get(1));
+        if(step.containsKey("surfaceSlotsR24")){
+            var existing=list(step.get("surfaceSlotsR24"),2);
+            same(offers-programs-allocations,existing.get(1));
+            if(step.containsKey("factorSlotsR24")){
+                var slots=list(step.get("factorSlotsR24"),2);
+                same(programs,slots.get(1));same(ResearchSignalR24.number(existing.get(0))-offers+programs+allocations,slots.get(0));
+            }else check(programs==0);
+            if(step.containsKey("allocationSlotsR24")){
+                var slots=list(step.get("allocationSlotsR24"),2);
+                same(allocations,slots.get(1));same(ResearchSignalR24.number(existing.get(0))-offers+allocations,slots.get(0));
+            }else check(allocations==0);
+        }else check(offers==0);
         var result=new LinkedHashMap<String,Object>();
         result.put("frame",f.index);result.put("generation",gen);result.put("source",hash(step));
         result.put("profile",record);result.put("nominated",pilots-before);

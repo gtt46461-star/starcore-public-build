@@ -51,7 +51,11 @@ final class SurfaceDesignR24 {
         return FormulaMechanismR24.describe(a,false)+"/"+FormulaMechanismR24.describe(b,false);
     }
     static String operator(String role){
-        check(kind(role));return TENSOR.equals(role)?"R24_TRANSFER_TENSOR":JOINT.equals(role)?"R24_CROSS_SURFACE":"R24_ORIENTED_PATH";
+        check(kind(role));
+        if(AllocationPolicyR24.PAIR.equals(role))return "R24_SWAP_FIELD";
+        if(AllocationPolicyR24.CYCLE.equals(role))return "R24_CYCLE_FIELD";
+        if(FactorLawR24.program(role))return FactorLawR24.operator(role);
+        return TENSOR.equals(role)?"R24_TRANSFER_TENSOR":JOINT.equals(role)?"R24_CROSS_SURFACE":"R24_ORIENTED_PATH";
     }
     static final class Design {
         final Atom source,observation,interval;
@@ -69,6 +73,10 @@ final class SurfaceDesignR24 {
                 family=shape(a.node,b.node)+"/"+FormulaMechanismR24.describe(c.node,false);
             }
         }
+        AllocationInputR24 allPositions(EvalContextR27 c,int end){
+            check(interval==null);
+            return new AllocationInputR24(source.node,observation.node,c.data,source.donor.position,c.labels,end,false);
+        }
         PolicySpecR27[] parents(){
             var ids=new LinkedHashMap<String,PolicySpecR27>();
             ids.put(source.id,source.donor);ids.put(observation.id,observation.donor);
@@ -76,7 +84,7 @@ final class SurfaceDesignR24 {
             return ids.values().toArray(new PolicySpecR27[0]);
         }
         PolicySpecR27 child(String role,int gen){
-            check((interval!=null)==TENSOR.equals(role));
+            check((interval!=null)==FactorLawR24.tensor(role));
             var parents=parents();String[] ids=new String[parents.length];
             for(int i=0;i<parents.length;i++)ids[i]=parents[i].policyHash();
             var tree=interval==null?PolicyAstR27.op(role,source.node,observation.node):
@@ -84,6 +92,9 @@ final class SurfaceDesignR24 {
             return new PolicySpecR27(tree,source.donor.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,
                     OpportunityClockR24.RATE,1,false,0,0,IdeaFamilyR27.meta("I13",operator(role),gen,
                     Long.parseLong(key.substring(0,15),16),
+                    AllocationPolicyR24.PAIR.equals(role)?"用两位互换的条件得分学习矩阵乘积的结构与作用":
+                    AllocationPolicyR24.CYCLE.equals(role)?"用三位有向轮换学习跨行跨列组合路径和区间":
+                    FactorLawR24.program(role)?"分离输入效应，按已到结果学习、分裂和撤销条件分支":
                     TENSOR.equals(role)?"从三路观测中分离条件转移、强度、间隔及高阶剩余作用":
                     JOINT.equals(role)?"从条件转移与观测名次的正交交互、跨期响应分别学习分段预测":
                     "分离三期轨迹方向和单因子效应，随已揭晓的跨期反馈学习",ids));
@@ -176,8 +187,8 @@ final class SurfaceDesignR24 {
             if((t&63)==0)CooperativeContinuationR26.poll();
             if(c.data.causal.reset(t))field.reset();
             int k=t<from+(end-from)/2?0:1;info.span[k]++;
-            boolean ready=TENSOR.equals(role)?field.tensor(a,b,third,t*K,Cut.FULL,x):
-                    field.read(t,a,b,t*K,AREA.equals(role),x);
+            boolean ready=FactorLawR24.tensor(role)?field.tensor(a,b,third,t*K,Cut.FULL,x):
+                    field.read(t,a,b,t*K,AREA.equals(FactorLawR24.source(role)),x);
             if(ready)info.add(k,x);
         }
         info.close();return info;
@@ -198,7 +209,7 @@ final class SurfaceDesignR24 {
         var memory=(List<?>)ticket.get("recent");check(memory!=null&&memory.size()<=HISTORY);
         for(Object item:memory){
             var line=(List<?>)item;
-            check(line.size()==4&&LAWS.contains(line.get(0))&&line.get(1) instanceof String
+            check(line.size()==4&&FactorLawR24.CATALOG.contains(line.get(0))&&line.get(1) instanceof String
                     &&line.get(2) instanceof String&&((String)line.get(2)).matches("[a-f0-9]{64}")
                     &&line.get(3) instanceof Boolean);
         }
@@ -208,11 +219,11 @@ final class SurfaceDesignR24 {
         var past=new ArrayList<Object>();
         if(stats.get(PREVIOUS)==null)return past;
         var ticket=object(stats.get(PREVIOUS));past.addAll(recent(ticket));
-        for(String k:LAWS){
+        for(String k:FactorLawR24.CATALOG){
             if(stats.get(SurfaceStudyR24.KEY+k)==null)continue;
             var plan=object(stats.get(SurfaceStudyR24.KEY+k));
             if(!plan.containsKey("child"))continue;
-            var donor=object(object(ticket.get("designs")).get(k));
+            var donor=object(AllocationPilotR24.catalog(ticket,k).get(FactorLawR24.source(k)));
             var report=object(stats.get(SurfaceStudyR24.PAIR+k));
             check(donor.get("key").equals(plan.get("key"))&&hash(plan).equals(report.get("plan")));
             if("NOT_EXECUTED".equals(report.get("state"))){
@@ -234,7 +245,10 @@ final class SurfaceDesignR24 {
         int cost=1;
         for(Object it:memory){
             var entry=(List<?>)it;
-            if(role!=null&&!entry.get(0).equals(role))continue;
+            // The two learners share the next donor nomination. A
+            // measured failure of either should direct both to try
+            // a different input, without pooling any outcome counts.
+            if(role!=null&&!FactorLawR24.source((String)entry.get(0)).equals(FactorLawR24.source(role)))continue;
             if(family.equals(entry.get(1))&&!Boolean.TRUE.equals(entry.get(3)))cost++;
             if(key.equals(entry.get(2)))cost+=1+HISTORY;
         }
@@ -346,7 +360,12 @@ final class SurfaceDesignR24 {
             triples.add(expanded);
         }
         if(n>0&&!paid.reserveComparisonR24("I13",charge))return;
-        if(n>0)try(var lease=SurfaceStudyR24.lease(c,cuts[1])){
+        long cost=(long)AllocationPilotR24.WORK*cuts[1];
+        int probes=(int)Math.min(n,Math.min(paid.sliceCostUnits/cost,
+                (paid.generationCostUnits-paid.spentThisGeneration())/cost));
+        if(probes>0&&!paid.reserveComparisonR24("I13",cost*probes))probes=0;
+        var alternatives=new LinkedHashMap<String,Map<String,Object>>();
+        if(n>0)try(var lease=SurfaceStudyR24.lease(c,cuts[1],probes>0)){
             double[] a=new double[K*cuts[1]],b=new double[K*cuts[1]];
             for(int i=0;i<n;i++){
                 CooperativeContinuationR26.poll();
@@ -356,6 +375,12 @@ final class SurfaceDesignR24 {
                     if(!BirthGateR27.fitsR24(design.child(role,gen+1).ast,depth))continue;
                     var info=probe(c,design,cuts[0],cuts[1],role,a,b,null);
                     consider(role,design,memory,info,outcomes,values,winners);
+                    if(JOINT.equals(role)&&i<probes&&info.value()>0){
+                        var scores=AllocationPilotR24.screen(c,design,cuts[0],cuts[1]);
+                        for(String law:AllocationPolicyR24.LAWS)
+                            AllocationPilotR24.consider(scores[AllocationPilotR24.index(law)],law,design,info,
+                                    memory,outcomes,values,alternatives);
+                    }
                 }
                 Design expanded=triples.get(i);
                 if(expanded!=null&&BirthGateR27.fitsR24(expanded.child(TENSOR,gen+1).ast,depth)){
@@ -371,6 +396,9 @@ final class SurfaceDesignR24 {
         note.put("cohort",cohort.get("digest"));note.put("pairs",all.size());
         note.put("from",cuts[0]);note.put("end",cuts[1]);note.put("pilots",n);note.put("work",charge);
         note.put("triples",capable);note.put("measuredTriples",tested);
+        note.put(AllocationPilotR24.ROUTES,alternatives);
+        note.put(AllocationPilotR24.PROBES,probes);
+        note.put(AllocationPilotR24.BUDGET,cost*probes);
         note.put("designs",winners);note.put("recent",memory);
         note.put("seal",hash(note));stats.put(NEXT,note);
     }
@@ -383,6 +411,7 @@ final class SurfaceDesignR24 {
         check(from>=0&&from<end&&end<=10000&&pairs>=n&&n>=0&&n<=Integer.MAX_VALUE
                 &&number(ticket.get("work"))==(n*DESIGN_WORK+extra*TRIPLE_WORK)*end);
         recent(ticket);
+        AllocationPilotR24.validate(ticket,from,end,n);
         var routes=object(ticket.get("designs"));
         check(LAWS.containsAll(routes.keySet())&&(n>0||routes.isEmpty()));
         for(Object role:routes.keySet()){
@@ -394,16 +423,17 @@ final class SurfaceDesignR24 {
     static Map<?,?> select(Map<?,?> ticket,EvalContextR27 c,int gen,String role){
         validate(ticket);
         int[] cuts=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
-        check(LAWS.contains(role)&&gen-1==number(ticket.get("generation"))
+        role=FactorLawR24.source(role);
+        check((LAWS.contains(role)||AllocationPolicyR24.kind(role))&&gen-1==number(ticket.get("generation"))
                 &&c.data.datasetHash.equals(ticket.get("dataset"))&&c.split.describe().equals(ticket.get("split"))
                 &&cuts!=null&&cuts[0]==number(ticket.get("from"))&&cuts[1]==number(ticket.get("end")));
-        var choices=object(ticket.get("designs"));
+        var choices=AllocationPilotR24.catalog(ticket,role);
         return choices.containsKey(role)?object(choices.get(role)):null;
     }
     static void bind(Map<?,?> ticket,Map<?,?> cohort,List<?> ids){
         check(ticket.get("build").equals(cohort.get("build"))&&ticket.get("cohort").equals(cohort.get("digest"))
                 &&ticket.get("cohort").equals(BirthCohortR24.digest(ids,cohort)));
-        for(Object choice:object(ticket.get("designs")).values())for(String key:Arrays.asList("path","context","interval")){
+        for(Object choice:AllocationPilotR24.all(ticket))for(String key:Arrays.asList("path","context","interval")){
             if(!object(choice).containsKey(key)){check("interval".equals(key));continue;}
             var m=object(object(choice).get(key));int i=Math.toIntExact(number(m.get("index")));
             check(i>=0&&i<ids.size()&&ids.get(i).equals(m.get("id"))&&ids.lastIndexOf(m.get("id"))==i

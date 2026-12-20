@@ -26,13 +26,18 @@ final class SurfaceStudyR24 {
         var extra=new ArrayList<Cut>(CONTROLS);extra.add(2,Cut.NO_THIRD);extra.add(3,Cut.PAIR_ONLY);
         WITH_INTERVAL=Collections.unmodifiableList(extra);
     }
-    static List<Cut> controls(String k){return TENSOR.equals(k)?WITH_INTERVAL:CONTROLS;}
+    static List<Cut> controls(String k){
+        if(AllocationPolicyR24.kind(k))return AllocationReviewR24.CONTROLS;
+        return FactorLawR24.program(k)?FactorLawR24.tests(k):TENSOR.equals(k)?WITH_INTERVAL:CONTROLS;}
     static boolean tracks(PolicySpecR27 p){
-        return p!=null&&p.meta!=null&&(operator(JOINT).equals(p.meta.operator)||operator(AREA).equals(p.meta.operator)||operator(TENSOR).equals(p.meta.operator));
+        if(p!=null&&p.meta!=null)for(String name:FactorLawR24.CATALOG)
+            if(operator(name).equals(p.meta.operator))return true;
+        return false;
     }
-    static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end){
+    static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end){return lease(c,end,false);}
+    static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end,boolean program){
         var req=c.cache.memoryBudgetR31().tryAcquire("rank-comparison",MemoryBudgetR31.Kind.RESEARCH,
-                BYTES+TENSOR_BYTES+3L*ArrivalPathR24.BYTES+(512L<<10)+RankChoiceR24.BYTES+1960L*end,()->Thread.currentThread().isInterrupted());
+                BYTES+TENSOR_BYTES+(program?FactorRulesR24.BYTES:0)+3L*ArrivalPathR24.BYTES+(512L<<10)+RankChoiceR24.BYTES+1960L*end,()->Thread.currentThread().isInterrupted());
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         return req.lease;
     }
@@ -101,6 +106,25 @@ final class SurfaceStudyR24 {
         for(var p:d.parents())parent+=CreationBudgetR31.costUnits(p,1)+4096;
         long replay=CreationBudgetR31.costUnits(s,1)+3072;
         long plain=replay-RankOddsR24.WORK-RankChoiceR24.WORK;
+        if(AllocationPolicyR24.kind(s.ast.op))return AllocationReviewR24.costs(fit,end,parent,replay);
+        if(FactorLawR24.program(s.ast.op)){
+            // Train the complete policy, the unpartitioned predecessor
+            // and the old marginal reference. Each counterfactual has
+            // independent state unless captured before the partition.
+            long predecessor=replay-FactorRulesR24.WORK;
+            long study=(parent+replay+predecessor+plain-FactorRulesR24.WORK+16384)*fit;
+            long main=(parent+replay+4096+RankChoiceR24.WORK)*end;
+            long[] group={0,0,0,ChronologyControlR24.units(end-fit)};
+            for(Cut cut:controls(s.ast.op)){
+                long charge=FactorLawR24.shared(cut,true)||cut==Cut.FROZEN?3072:
+                        (sparse(cut,FactorLawR24.tensor(s.ast.op))?replay:plain)
+                        -(FactorLawR24.mode(s.ast.op,cut)==null?FactorRulesR24.WORK:0);
+                check(charge>0);
+                group[FactorLawR24.group(cut)]+=charge*end;
+            }
+            return new long[]{study,study,main,group[0],group[1],group[2],group[3],
+                    study,main,group[0],group[1],group[2],group[3],replay*end};
+        }
         long study=(parent+replay+plain+16384)*fit;
         long main=(parent+replay+4096)*end;
         long ablations=0,timing=ChronologyControlR24.units(end-fit);
@@ -159,6 +183,7 @@ final class SurfaceStudyR24 {
     }
     static Map<String,Object> detail(Audit a){
         var d=new LinkedHashMap<String,Object>();
+        if(a.assignment!=null){d.put("assignment",a.assignment.record());return d;}
         check(a.receipts+a.expired+a.pending+a.cleared==a.contrasts&&a.predictions+a.flat==a.contrasts
                 &&a.common<=a.released&&a.released<=a.predictions&&a.usedEdges<=a.edges);
         d.put("inputs",Arrays.asList(a.contrasts,a.withheld,a.predictions,a.flat,a.interactions));
@@ -167,6 +192,11 @@ final class SurfaceStudyR24 {
         d.put("calibration",Arrays.asList(a.mainScale,a.jointScale));
         d.put("edges",Arrays.asList(a.edges,a.usedEdges));
         if(a.paths!=null)d.put("conditional",a.paths.record());
+        if(a.tree!=null){
+            var raw=a.tree.record();
+            a.factors=FactorSheetR24.read(raw,a.contrasts,a.receipts,a.predictions,a.routing.withheld);
+            d.put("factors",raw);
+        }
         if(a.routing!=null)d.put("routing",a.routing.record());
         d.put("atoms",Arrays.asList(a.path.pairs,a.path.late,a.path.propagated,a.window.late,a.window.reopened));
         d.put("intervalLate",a.third.late);
@@ -205,6 +235,11 @@ final class SurfaceStudyR24 {
         plan.put("source",ticket.get("seal"));plan.put("key",pair.key);plan.put("shape",pair.family);
         plan.put("parents",s.meta.parents);plan.put("formula",s.fullJson());
         plan.put("matrix",choice.get("matrix"));plan.put("pilots",ticket.get("pilots"));
+        boolean allocation=AllocationPolicyR24.kind(role);
+        if(allocation){
+            plan.put(AllocationPilotR24.PROBES,ticket.get(AllocationPilotR24.PROBES));
+            plan.put(AllocationPilotR24.FIELD,choice.get(AllocationPilotR24.FIELD));
+        }
         if(!BirthGateR27.fitsR24(s.ast,depth)||!BirthGateR27.candidateContract(s).ok){
             plan.put("state","CONTRACT");return null;
         }
@@ -213,14 +248,22 @@ final class SurfaceStudyR24 {
         int[] cuts=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
         check(cuts!=null);
         plan.put("bounds",Arrays.asList(cuts[0],cuts[1],cuts[2],cuts[3],cuts[4]));
-        try(var lease=lease(c,cuts[4])){
+        try(var lease=lease(c,cuts[4],allocation||FactorLawR24.program(role))){
             double[] a=new double[cuts[1]*10],b=new double[cuts[1]*10];
             fields(c,pair,cuts[1],a,b);
             var design=probe(c,pair,cuts[0],cuts[1],role,a,b,third(c,pair,cuts[1]));
             check(hash(design.record()).equals(hash(choice.get("matrix"))));
+            if(allocation){
+                var earned=AllocationPilotR24.screen(c,pair,cuts[0],cuts[1])[AllocationPilotR24.index(role)].proof();
+                check(hash(earned).equals(hash(choice.get(AllocationPilotR24.FIELD))));
+            }
             var report=new Audit();var child=arm(c,s,cuts[4],Cut.FULL,report,null);
             var comparators=new ArrayList<Object>();plan.put("train",comparators);
-            boolean good=assess(c,child,arm(c,s,cuts[4],Cut.LAG_ONLY,null,null),cuts,Cut.LAG_ONLY.name(),comparators);
+            Cut first=allocation?Cut.NO_WORD:Cut.LAG_ONLY;
+            boolean good=assess(c,child,arm(c,s,cuts[4],first,null,null),cuts,first.name(),comparators);
+            if(allocation)good&=assess(c,child,arm(c,s,cuts[4],Cut.OLD_SURFACE,null,null),cuts,Cut.OLD_SURFACE.name(),comparators);
+            if(FactorLawR24.program(role))
+                good&=assess(c,child,arm(c,s,cuts[4],Cut.NO_RULES,null,null),cuts,Cut.NO_RULES.name(),comparators);
             for(var p:pair.parents())good&=assess(c,child,parent(c,p,cuts[1],cuts[4],null),cuts,p.policyHash(),comparators);
             plan.put("learning",detail(report));plan.put("trainGain",good);
             // A failed training arm is visible for attribution. It has
@@ -255,12 +298,14 @@ final class SurfaceStudyR24 {
         // clock or edge cannot be attributed a gain. A required donor,
         // a change of mechanism, or a marginal removal never has this
         // exception, even if it reproduces all three predictions.
+        if(a.assignment!=null)return AllocationReviewR24.inactive(cut,a.assignment);
         return cut==Cut.ON_TIME&&a.path.late+a.window.late+a.third.late==0
                 ||cut==Cut.UNSPLIT&&a.mainChanges+a.jointChanges==0&&a.paths.resets==0
                 ||cut==Cut.NO_LINK&&a.usedEdges==0&&a.paths.changed==0
                 ||cut==Cut.DENSE_ONLY&&a.paths.changed==0
                 ||cut==Cut.NO_SWAP&&a.routing.disagreements==0
-                ||cut==Cut.NO_TIME&&a.routing.softened==0;
+                ||cut==Cut.NO_TIME&&a.routing.softened==0
+                ||a.factors!=null&&a.factors.inactive(cut);
     }
     static boolean contrast(EvalContextR27 c,Trace child,PolicyContrastR24 full,Trace ref,byte[] rank,
                             String name,Cut cut,Audit a,List<Object> arms){
@@ -283,6 +328,16 @@ final class SurfaceStudyR24 {
         m.put("control",quality.summary());m.put("paired",pair.summary());m.put("quality",foldRecord(q));
         m.put("exchanges",difference);arms.add(m);return gain||negative||unused;
     }
+    // Count new comparisons, including retired alternative tests.
+    // Legacy receipts were issued under the three-law catalog.
+    static long attempts(int gen,int arms,long pilots,FactorSheetR24 factors){
+        long costs=factors==null?LAWS.size()*pilots:
+                Math.addExact(FactorLawR24.CATALOG.size()*pilots,2L*factors.trials);
+        return Math.multiplyExact(gen+1L,Math.addExact(arms+1L,costs));
+    }
+    static int group(Cut cut,boolean program){
+        return program?FactorLawR24.group(cut):field(cut)?0:1;
+    }
     static Map<String,Object> compare(Map<String,Object> stats,EvalContextR27 c,String role,PolicySpecR27 s,Trace t){
         var plan=object(stats.get(KEY+role));var report=new LinkedHashMap<String,Object>();
         report.put("plan",hash(plan));report.put("formal",false);report.put("scope",SCOPE);
@@ -297,23 +352,31 @@ final class SurfaceStudyR24 {
                 &&100L*full.hits>=35L*full.actions&&100L*full.actions>=15L*full.opportunities
                 &&full.longestLoss<=CertificateGateR27.MAX_LOSS_STREAK;
         int end=c.split.selectTo;var arms=new ArrayList<Object>();
-        try(var lease=lease(c,end)){
-            Audit a=new Audit();a.tape=new RankTapeR24(end);
+        boolean program=FactorLawR24.program(role);
+        boolean allocation=AllocationPolicyR24.kind(role);
+        FactorSheetR24 factors;
+        AllocationPolicyR24.Audit assignment;
+        try(var lease=lease(c,end,program||allocation)){
+            Audit a=new Audit();if(!allocation)a.tape=new RankTapeR24(end);
             var duplicate=arm(c,s,end,Cut.FULL,a,null);
             check(same(c,t,duplicate));report.put("learning",detail(a));
-            pass&=a.interactions>0&&a.corrected>a.damaged&&a.logGain>0&&a.brierGain>=0;
+            assignment=a.assignment;check(allocation==(assignment!=null));
+            if(allocation)pass&=AllocationReviewR24.improved(assignment);
+            else pass&=a.interactions>0&&a.corrected>a.damaged&&a.logGain>0&&a.brierGain>=0;
+            factors=a.factors;check(program==(factors!=null));
+            if(program)pass&=factors.improved();
             var ranks=new byte[end];
             for(var p:pair.parents()){
                 Trace base=parent(c,p,c.split.trainTo,end,ranks);
                 pass&=contrast(c,t,full,base,ranks,p.policyHash(),null,a,arms);
             }
-            for(boolean fields:new boolean[]{true,false}){
+            for(int phase=0;phase<(allocation?8:program?4:2);phase++){
                 CooperativeContinuationR26.poll();
                 for(Cut cut:controls(role)){
-                    if(field(cut)!=fields)continue;
+                    if((allocation?AllocationReviewR24.group(cut):group(cut,program))!=phase)continue;
                     CooperativeContinuationR26.poll();
                     Trace ref;
-                    if(RankTapeR24.MODES.contains(cut)){
+                    if(!allocation&&FactorLawR24.shared(cut,program)){
                         try(var in=PolicyAstR27.ScopedScoresR31.legacy(a.tape.stream(cut))){
                             ref=ReplayEvaluatorR27.rankedControlR24(s,in,c.data,c.labels,1,c.split.trainFrom,end,ranks);
                         }
@@ -322,14 +385,15 @@ final class SurfaceStudyR24 {
                 }
             }
         }
-        long attempts=(gen+1L)*(1+arms.size()+LAWS.size()*number(plan.get("pilots")));
+        long attempts=allocation?AllocationReviewR24.attempts(gen,arms.size(),plan,assignment):
+                attempts(gen,arms.size(),number(plan.get("pilots")),factors);
         var chronology=ChronologyControlR24.run(c,t,attempts);pass&=chronology.passed();
         report.put("controls",arms);report.put("calendar",chronology.audit);
         report.put("passed",pass);report.put("state",pass?"DEVELOPMENT_GAIN":"NO_RELIABLE_GAIN");
         return report;
     }
     static void measure(Map<String,Object> stats,List<Pending> pending,EvalContextR27 c){
-        for(String role:LAWS){
+        for(String role:FactorLawR24.CATALOG){
             if(stats.get(KEY+role)==null||!"PROPOSED".equals(object(stats.get(KEY+role)).get("state")))continue;
             var plan=object(stats.get(KEY+role));
             Pending found=null;

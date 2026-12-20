@@ -15,7 +15,7 @@ final class SurfaceReceiptR24 {
     private static final int MAX=10000;
     static boolean keep(String key){
         if(NEXT.equals(key)||PREVIOUS.equals(key))return true;
-        for(String law:LAWS)if((KEY+law).equals(key)||(PAIR+law).equals(key))return true;
+        for(String law:FactorLawR24.CATALOG)if((KEY+law).equals(key)||(PAIR+law).equals(key))return true;
         return false;
     }
     static boolean any(Map<String,Object> record){
@@ -61,7 +61,9 @@ final class SurfaceReceiptR24 {
         choices.learned=v[0];choices.softened=v[1];choices.withheld=v[2];choices.cleared=v[3];
         choices.brier=finite(recorded.get("brierGain"));check(Math.abs(choices.brier)<=v[0]);
         a.corrected=diff[2];a.damaged=diff[3];a.logGain=finite(paper.get("allForecastLogGain"));
-        a.brierGain=finite(paper.get("allForecastBrierGain"));return a;
+        a.brierGain=finite(paper.get("allForecastBrierGain"));
+        if(paper.containsKey("factors"))a.factors=FactorSheetR24.read(row(paper.get("factors")),x[0],r[0],x[2],v[2]);
+        return a;
     }
     private static int[] actions(Map<String,Object> paper,String key,int due){
         var values=list(paper.get(key),6);int[] q=new int[values.size()];
@@ -89,8 +91,14 @@ final class SurfaceReceiptR24 {
     }
     static boolean train(Map<String,Object> plan,List<String> ids,int[] cuts){
         boolean good=true;int at=0;
-        for(Object raw:list(plan.get("train"),1+ids.size())){
-            var item=row(raw);check((at==0?Cut.LAG_ONLY.name():ids.get(at-1)).equals(item.get("reference")));
+        var references=new ArrayList<String>();
+        if(AllocationPolicyR24.kind((String)plan.get("law"))){
+            references.add(Cut.NO_WORD.name());references.add(Cut.OLD_SURFACE.name());
+        }else references.add(Cut.LAG_ONLY.name());
+        if(FactorLawR24.program((String)plan.get("law")))references.add(Cut.NO_RULES.name());
+        references.addAll(ids);
+        for(Object raw:list(plan.get("train"),references.size())){
+            var item=row(raw);check(references.get(at).equals(item.get("reference")));
             check(finite(item.get("scale"))>0);int i=1;boolean pass=true;
             for(Object window:list(item.get("folds"),3)){
                 var f=fold(row(window),cuts[i+1]-cuts[i]);
@@ -135,8 +143,20 @@ final class SurfaceReceiptR24 {
             same(observed,reference);return true;
         }
         check((gain?"PAIRED_GAIN":"NO_PAIRED_GAIN").equals(state));
-        if(cut==Cut.LAG_ONLY||cut==Cut.NO_LINK||cut==Cut.DENSE_ONLY||cut==Cut.UNSPLIT){
-            String label=cut==Cut.DENSE_ONLY?"仅完整矩阵":cut==Cut.LAG_ONLY?"去交互":cut==Cut.NO_LINK?"去跨期响应":"固定窗口";
+        if(a.assignment!=null&&(cut==Cut.NO_WORD||cut==Cut.OLD_SURFACE||cut==Cut.NO_ASSIGNMENT
+                ||cut==Cut.OTHER||cut==Cut.REORDER||cut==Cut.LOCAL_ONLY||cut==Cut.NO_EDIT||cut==Cut.BASE_EDIT||cut==Cut.LINEAR_EDIT)){
+            String title=cut==Cut.NO_WORD?"仅原始场":cut==Cut.OLD_SURFACE?"原双因子曲面":
+                    cut==Cut.NO_EDIT?"全采纳新增项":cut==Cut.BASE_EDIT?"保留前项排序":cut==Cut.LINEAR_EDIT?"去换号交互项":
+                    cut==Cut.LOCAL_ONLY?"仅局部互换证据":cut==Cut.NO_ASSIGNMENT?"去排列约束":cut==Cut.OTHER?"换条件似然":"换组合方式";
+            out.append("\n对照 · ").append(title);
+            if(ref.acts>0)out.append(" ").append(ref.hits).append("/").append(ref.acts);
+            else out.append(" · 无出号");
+            out.append(" · 换号净命中 ").append(won-lost).append(String.format(Locale.ROOT," · 时机差 %+.2f",time));
+        }
+        if(cut==Cut.LAG_ONLY||cut==Cut.NO_LINK||cut==Cut.DENSE_ONLY||cut==Cut.UNSPLIT
+                ||cut==Cut.NO_RULES||cut==Cut.ONE_SPLIT||cut==Cut.NO_AXES||cut==Cut.NO_RESTART){
+            String label=cut==Cut.NO_RULES?"去条件树":cut==Cut.ONE_SPLIT?"单层分支":cut==Cut.NO_AXES?"仅原始轴":
+                    cut==Cut.NO_RESTART?"停用反转重学":cut==Cut.DENSE_ONLY?"仅完整矩阵":cut==Cut.LAG_ONLY?"去交互":cut==Cut.NO_LINK?"去跨期响应":"固定窗口";
             out.append("\n对照 · ").append(label);
             if(ref.acts>0)out.append(" ").append(ref.hits).append("/").append(ref.acts);
             else out.append(" · 无出号");
@@ -145,18 +165,36 @@ final class SurfaceReceiptR24 {
         }
         return gain;
     }
+    static Audit readDetail(Map<String,Object> paper,int end,String role){
+        if(!AllocationPolicyR24.kind(role)){
+            check(!paper.containsKey("assignment"));
+            return detail(paper,end);
+        }
+        check(paper.size()==1);
+        var a=new Audit();
+        a.assignment=AllocationReviewR24.read(row(paper.get("assignment")),end,role);
+        return a;
+    }
     private static void show(StringBuilder out,Map<String,Object> plan,Object raw,Map<String,Object> previous,
                              int gen,String source,String role){
         check(role.equals(plan.get("law"))&&SCOPE.equals(plan.get("scope"))&&ABI.equals(plan.get("abi"))
                 &&count(plan,"generation",Integer.MAX_VALUE)==gen&&Boolean.FALSE.equals(plan.get("formal"))
                 &&(source==null||source.equals(plan.get("dataset"))));
-        var origin=row(row(previous.get("designs")).get(role));
+        boolean program=FactorLawR24.program(role);
+        String original=FactorLawR24.source(role);
+        boolean allocation=AllocationPolicyR24.kind(role);
+        var origin=row(AllocationPilotR24.catalog(previous,role).get(original));
         var d=decode(origin);var p=d.child(role,gen);
         check(p.fullJson().equals(plan.get("formula"))&&d.key.equals(plan.get("key"))&&d.family.equals(plan.get("shape"))
                 &&previous.get("seal").equals(plan.get("source"))&&previous.get("dataset").equals(plan.get("dataset")));
         same(origin.get("matrix"),plan.get("matrix"));same(previous.get("pilots"),plan.get("pilots"));
         same(p.meta.parents,plan.get("parents"));
-        out.append(TENSOR.equals(role)?"\n转移、强度与间隔的三元作用":JOINT.equals(role)?"\n双因子交互曲面":"\n三期轨迹的有向面积");
+        if(allocation){
+            same(previous.get(AllocationPilotR24.PROBES),plan.get(AllocationPilotR24.PROBES));
+            same(origin.get(AllocationPilotR24.FIELD),plan.get(AllocationPilotR24.FIELD));
+            out.append(AllocationPolicyR24.PAIR.equals(role)?"\n双位互换条件模型":"\n三位有向轮换条件模型");
+        }else out.append(TENSOR.equals(original)?"\n转移、强度与间隔的三元作用":JOINT.equals(original)?"\n双因子交互曲面":"\n三期轨迹的有向面积");
+        if(program)out.append(" · 条件树");
         out.append(" · 第 ").append(p.position).append(" 位 · ").append(p.policyHash(),0,10);
         out.append("\n").append(PolicyAstR27.describe(p.ast));
         int tests=controls(role).size()+p.meta.parents.size();
@@ -169,7 +207,8 @@ final class SurfaceReceiptR24 {
         int until=count(plan,"until",MAX);
         verifyCost(plan,p,d,cuts[4],until);
         boolean ok=train(plan,p.meta.parents,cuts);
-        detail(row(plan.get("learning")),cuts[4]);
+        var learning=readDetail(row(plan.get("learning")),cuts[4],role);
+        check(program==(learning.factors!=null));
         var report=row(raw);
         if("NOT_EXECUTED".equals(report.get("state"))){
             out.append(" · ").append(verifyStop(plan,report).text);return;
@@ -177,32 +216,41 @@ final class SurfaceReceiptR24 {
         var observed=row(report.get("full"));var full=new Score(observed,count(observed,"opportunities",MAX));
         int end=cuts[4]+full.n;
         check(end==until);
-        var audit=detail(row(report.get("learning")),end);
+        var audit=readDetail(row(report.get("learning")),end,role);
+        check(program==(audit.factors!=null));
+        if(program)ok&=audit.factors.improved();
         ok&=full.acts>0&&100L*full.hits>=35L*full.acts&&100L*full.acts>=15L*full.n
-                &&count(observed,"longestObservedActionLosses",full.acts)<=CertificateGateR27.MAX_LOSS_STREAK
-                &&audit.interactions>0&&audit.corrected>audit.damaged&&audit.logGain>0&&audit.brierGain>=0;
-        out.append("\n训练及筛选已读回 ").append(audit.receipts).append(" 期 · 迟到 ").append(audit.late)
-                .append(" · 过期 ").append(audit.expired);
-        out.append("\n独立分段 · 单因子切换 ").append(audit.mainChanges).append(" 次 · 交互切换 ")
-                .append(audit.jointChanges).append(" 次 · 跨期响应采用 ").append(audit.usedEdges).append("/").append(audit.edges);
-        var paths=audit.paths;
-        out.append("\n跨期误差改动 ").append(paths.changed).append(" 次 · 路径证据足额 ")
-                .append(paths.dominant).append(" 次 · 反转重学 ").append(paths.resets).append(" 条");
-        var rules=audit.routing;
-        out.append("\n换号采纳 ").append(rules.switched).append("/").append(rules.disagreements)
-                .append(" · 已揭晓独占命中 ").append(rules.exclusive).append(" · 采纳后改对 ")
-                .append(rules.gained).append(" · 改错 ").append(rules.lost);
-        out.append("\n时机反馈 ").append(rules.learned).append(" 期 · 下调 ").append(rules.softened)
-                .append(" · 停用 ").append(rules.withheld);
-        out.append("\n共同预测 ").append(audit.common).append(" 期 · 交互换号 ").append(audit.selectedOther)
-                .append(" · 改对 ").append(audit.corrected).append(" · 改错 ").append(audit.damaged);
+                &&count(observed,"longestObservedActionLosses",full.acts)<=CertificateGateR27.MAX_LOSS_STREAK;
+        if(allocation){
+            ok&=AllocationReviewR24.improved(audit.assignment);
+            AllocationReviewR24.append(out,role,audit.assignment);
+        }else{
+            ok&=audit.interactions>0&&audit.corrected>audit.damaged&&audit.logGain>0&&audit.brierGain>=0;
+            out.append("\n训练及筛选已读回 ").append(audit.receipts).append(" 期 · 迟到 ").append(audit.late)
+                    .append(" · 过期 ").append(audit.expired);
+            out.append("\n独立分段 · 单因子切换 ").append(audit.mainChanges).append(" 次 · 交互切换 ")
+                    .append(audit.jointChanges).append(" 次 · 跨期响应采用 ").append(audit.usedEdges).append("/").append(audit.edges);
+            var paths=audit.paths;
+            out.append("\n跨期误差改动 ").append(paths.changed).append(" 次 · 路径证据足额 ")
+                    .append(paths.dominant).append(" 次 · 反转重学 ").append(paths.resets).append(" 条");
+            var rules=audit.routing;
+            out.append("\n换号采纳 ").append(rules.switched).append("/").append(rules.disagreements)
+                    .append(" · 已揭晓独占命中 ").append(rules.exclusive).append(" · 采纳后改对 ")
+                    .append(rules.gained).append(" · 改错 ").append(rules.lost);
+            out.append("\n时机反馈 ").append(rules.learned).append(" 期 · 下调 ").append(rules.softened)
+                    .append(" · 停用 ").append(rules.withheld);
+            out.append("\n共同预测 ").append(audit.common).append(" 期 · 交互换号 ").append(audit.selectedOther)
+                    .append(" · 改对 ").append(audit.corrected).append(" · 改错 ").append(audit.damaged);
+            if(program)audit.factors.append(out,role);
+        }
         int k=0;
         for(Object item:list(report.get("controls"),tests)){
             int ix=k-p.meta.parents.size();Cut cut=ix<0?null:controls(role).get(ix);
             ok&=control(row(item),observed,full,audit,cut==null?p.meta.parents.get(k):cut.name(),cut,out);
             k++;
         }
-        long attempts=(gen+1L)*(1+tests+LAWS.size()*number(plan.get("pilots")));
+        long attempts=allocation?AllocationReviewR24.attempts(gen,tests,plan,audit.assignment):
+                attempts(gen,tests,number(plan.get("pilots")),audit.factors);
         ok&=ChronologyControlR24.reopen(report.get("calendar"),full,attempts).passed();
         same(report.get("passed"),ok);
     }
@@ -218,8 +266,11 @@ final class SurfaceReceiptR24 {
             text.append("\n下一代因子研究 · 可配 ").append(ticket.get("pairs")).append(" 组 · 实测矩阵 ")
                     .append(ticket.get("pilots")).append(" 组 · 三元实测 ").append(ticket.get("measuredTriples"))
                     .append("/").append(ticket.get("triples")).append(" · 提名 ").append(row(ticket.get("designs")).size()).append(" 个");
+            if(ticket.get(AllocationPilotR24.PROBES)!=null)
+                text.append("\n全排列候选 · 跨段考察 ").append(ticket.get(AllocationPilotR24.PROBES))
+                    .append(" 组 · 提名 ").append(AllocationPilotR24.assignments(ticket).size()).append(" 个");
         }
-        for(String role:LAWS){
+        for(String role:FactorLawR24.CATALOG){
             Object p=record.get(KEY+role),q=record.get(PAIR+role);
             if(p==null){check(q==null);continue;}
             check(past!=null);show(text,row(p),q,past,gen,source,role);

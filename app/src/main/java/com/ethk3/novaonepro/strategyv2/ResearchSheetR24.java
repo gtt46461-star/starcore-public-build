@@ -9,7 +9,7 @@ import static com.ethk3.novaonepro.strategyv2.ResearchSignalR24.hash;
  * An exposed comparison, including a successful one, grants no standing
  * on a live account. Never recompute or display a favourable subset. */
 final class ResearchSheetR24 {
-    static final String KEY="mechanismReceiptR24";
+    static final String KEY="mechanismReceiptR24",DOMAIN="R24_DISCOVERY_ORIGINAL_1";
     private ResearchSheetR24(){}
     private static boolean any(Map<String,Object> m){
         if(SurfaceReceiptR24.any(m))return true;
@@ -24,7 +24,7 @@ final class ResearchSheetR24 {
     private static String pin(Map<String,Object> record){
         var selected=new LinkedHashMap<String,Object>();
         for(String k:record.keySet())if(!KEY.equals(k)&&DiscoveryPagesR24.keep(k))selected.put(k,record.get(k));
-        return hash(Arrays.asList("R24_DISCOVERY_ORIGINAL_1",false,selected));
+        return hash(Arrays.asList(DOMAIN,false,selected));
     }
     static void seal(Map<String,Object> m){
         if(any(m))m.put(KEY,pin(m));
@@ -524,17 +524,24 @@ final class ResearchSheetR24 {
     static String read(Map<String,Object> r,int gen,String source){
         if(!any(r)){check(!r.containsKey(KEY));return "";}
         check(pin(r).equals(r.get(KEY)));
-        StringBuilder text=new StringBuilder("历史机制检验 · 仅用于研究，未计入正式结算");
+        StringBuilder text=new StringBuilder();
+        begin(text,r,gen,source);
+        SurfaceReceiptR24.append(text,r,gen,source);
+        end(text,r,gen,source);
+        return text.toString();
+    }
+    static void begin(StringBuilder text,Map<String,Object> r,int gen,String source){
+        text.append("历史机制检验 · 仅用于研究，未计入正式结算");
         matrix(text,r,gen,source);
         trajectory(text,r,gen,source);
         condition(text,r,gen,source);
         action(text,r,gen,source);
-        SurfaceReceiptR24.append(text,r,gen,source);
+    }
+    static void end(StringBuilder text,Map<String,Object> r,int gen,String source){
         if(r.containsKey(ProposalDiversityR24.KEY)){
             var event=row(r.get(ProposalDiversityR24.KEY));
             frame(event,gen,source,ProposalDiversityR24.SCOPE);
             text.append(ProposalDiversityR24.describe(event));
         }
-        return text.toString();
     }
 }

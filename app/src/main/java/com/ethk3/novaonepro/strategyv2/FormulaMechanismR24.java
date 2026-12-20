@@ -78,6 +78,11 @@ final class FormulaMechanismR24 {
             case TrajectoryTreeR24.ENCOUNTER:return pathFamily("ENCOUNTER_RETURN_TREE",n,broad);
             case DrawAlgebraR24.EVEN:return pathFamily("SYMMETRIC_PAIR_FIELD",n,broad);
             case DrawAlgebraR24.ODD:return pathFamily("ORIENTED_CIRCULATION_FIELD",n,broad);
+            case AllocationPolicyR24.PAIR:case AllocationPolicyR24.CYCLE:
+                return (AllocationPolicyR24.PAIR.equals(n.op)?"CONDITIONAL_SWAP_PRODUCT":"CYCLIC_CONTRACTION")
+                        +"("+describe(n.kids[0],broad)+","+describe(n.kids[1],broad)+")";
+            case FactorLawR24.RANK:case FactorLawR24.PATH:case FactorLawR24.TRIPLE:
+                return "LEARNED_CONDITIONAL_PARTITION("+describe(PolicyAstR27.op(FactorLawR24.source(n.op),n.kids),broad)+")";
             case RankSurfaceR24.TENSOR:
                 return "CONDITIONAL_THIRD_ORDER("+describe(n.kids[0],broad)+","+describe(n.kids[1],broad)
                         +","+describe(n.kids[2],broad)+")";
