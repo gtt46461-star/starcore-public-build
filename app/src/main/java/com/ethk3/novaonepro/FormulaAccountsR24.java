@@ -170,6 +170,17 @@ public final class FormulaAccountsR24 {
             if(!c.moveToFirst())throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
             Item item=new Item(Domain.SELECT,id,id,c.getString(0),"第 "+c.getLong(8)+" 代 · "+c.getString(1));
             item.dataset=c.getString(2);
+            if("REJECTED".equals(c.getString(1))){
+                boolean conflict=!c.isNull(3);
+                if(!conflict&&executions){
+                    try(Cursor found=read("SELECT 1 FROM "+FormulaCurveR24.OWNER
+                            +" WHERE policy=? AND dataset=? LIMIT 1",id,item.dataset)){
+                        conflict=found.moveToFirst();
+                    }
+                }
+                item.note=com.ethk3.novaonepro.strategyv2.RejectedInputR24.note(item.dataset,c.getString(9),conflict);
+                return item;
+            }
             if(item.formula==null||!sha(item.dataset))item.note="开发记录缺少同源公式或数据集标识";
             else try{
                 long generation=exact(c,8);

@@ -92,7 +92,7 @@ public final class FusionOpsR27 {
         PolicyAstR27.Node ast=combineR341(members,weights,how,first);
         PolicySpecR27.Meta meta=new PolicySpecR27.Meta("I11","F_STACK",parents,gen,r.state,how+" | "+profile.reason());
         PolicySpecR27 child=versionR341(first,ast,meta);
-        if(!FailureProfileR30.legal(child))return null;
+        if(!BirthGateR27.fitsR24(child.ast,BirthGateR27.MAX_DEPTH)||!FailureProfileR30.legal(child))return null;
         java.util.Map<String,Object> evidence=FusionStudyR30R1.comparison(members,child,ctx);
         if(evidence==null)return null;
         List<Object> ablation=new ArrayList<>();

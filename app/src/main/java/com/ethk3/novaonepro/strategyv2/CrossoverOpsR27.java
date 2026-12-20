@@ -68,7 +68,7 @@ public final class CrossoverOpsR27 {
         return null;
     }
     static boolean validCrossR23(PolicySpecR27 a,PolicySpecR27 b,PolicySpecR27 child,boolean input){
-        if(!FailureProfileR30.legal(child))return false;
+        if((!input&&!BirthGateR27.fitsR24(child.ast,BirthGateR27.MAX_DEPTH))||!FailureProfileR30.legal(child))return false;
         if(child.ast.equals(a.ast)||child.ast.equals(b.ast))return false;
         if(!StructureGeneratorRegistryR30.usableR23(child.ast))return false;
         return input ? StructureGeneratorRegistryR30.preservedR23(a.ast,child.ast)

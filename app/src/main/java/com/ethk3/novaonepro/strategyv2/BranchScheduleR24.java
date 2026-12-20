@@ -72,9 +72,22 @@ final class BranchScheduleR24 {
         return CrossoverOpsR27.branchR24(a,b,"max",0,Collections.emptySet()) != null;
     }
 
+    static boolean canStudy(PolicySpecR27 a,PolicySpecR27 b,int generation,int depth){
+        return eligible(a,true,generation)&&eligible(b,true,generation)
+                &&Math.max(a.ast.depth(),b.ast.depth())+2<=depth&&compatible(a,b,true);
+    }
+
     static BranchScheduleR24 attempt(boolean learn, List<PolicySpecR27> pool, Set<String> occupied,
                                       EvalContextR27 ctx, int generation, long seed,
                                       BranchScheduleR24 last, CreationBudgetR31 budget) {
+        return attempt(learn,pool,occupied,ctx,generation,seed,last,budget,
+                Collections.emptyList(),BirthGateR27.MAX_DEPTH);
+    }
+
+    static BranchScheduleR24 attempt(boolean learn, List<PolicySpecR27> pool, Set<String> occupied,
+                                      EvalContextR27 ctx, int generation, long seed,
+                                      BranchScheduleR24 last, CreationBudgetR31 budget,
+                                      List<List<String>> nominations,int depth) {
         if (ctx.labels != ctx.data.draws || ctx.split.selectTo - ctx.split.selectFrom < 256 ||
                 generation < 1) return null;
         String mode = learn ? ONLINE : STATIC;
@@ -88,12 +101,24 @@ final class BranchScheduleR24 {
         ArrayList<PolicySpecR27> parents = new ArrayList<>(byHash.values());
         int begin = new StatsR27.SplitMix(seed).nextInt(parents.size());
         PolicySpecR27 a = null, b = null;
-        outer: for (int i = 0; i < parents.size(); i++) {
+        int nominated=-1;
+        // Look identities up again in the current eligible archive. A
+        // nomination cannot introduce a parent or authorize its graph.
+        if(learn)for(int i=0;i<nominations.size();i++){
+            List<String> pair=nominations.get(i);
+            if(pair.size()!=2)continue;
+            PolicySpecR27 first=byHash.get(pair.get(0)),second=byHash.get(pair.get(1));
+            if(canStudy(first,second,generation,depth)){
+                a=first;b=second;nominated=i;break;
+            }
+        }
+        outer: for (int i = 0; a==null&&i < parents.size(); i++) {
             CooperativeContinuationR26.poll();
             PolicySpecR27 first = parents.get((begin+i)%parents.size());
             for (int j = i+1; j < parents.size(); j++) {
                 PolicySpecR27 second = parents.get((begin+j)%parents.size());
-                if (compatible(first, second, learn)) {
+                if (Math.max(first.ast.depth(),second.ast.depth())+(learn?2:1)<=depth
+                        &&compatible(first, second, learn)) {
                     a = first; b = second;
                     break outer;
                 }
@@ -116,6 +141,7 @@ final class BranchScheduleR24 {
         m.put("previousReason", last == null ? null : last.record.get("selectionReason"));
         m.put("seed", seed);
         m.put("qualification",false);
+        if(learn&&!nominations.isEmpty())m.put("selectedI11Nomination",nominated);
         int direction = 0;
         String reason = "COMBINE_DISTINCT_FAILURES";
         if (last != null) {

@@ -25,6 +25,17 @@ public final class MutationOpsR27 {
         for (int attempt = 0; attempt < 8; attempt++) {
             PolicySpecR27 child = attempt(parent,op,r,ctx,contribution,profile);
             if(child==null)return null;
+            // Only resample growth. A window or constant correction to an old
+            // large input is still a valid experiment. The unchanged birth
+            // gate checks all candidates, including such historical variants.
+            if(("M_WRAP".equals(op)||"M_SUBTREE".equals(op)||"M_GATE".equals(op))
+                    &&!BirthGateR27.fitsR24(child.ast,ctx==null?BirthGateR27.MAX_DEPTH:ctx.maxDepth)){
+                // A new root above a saturated graph can never fit, no
+                // matter how many times the side branch is regenerated.
+                if("M_GATE".equals(op)&&!"if".equals(parent.ast.op)&&
+                        parent.ast.depth()>=(ctx==null?BirthGateR27.MAX_DEPTH:ctx.maxDepth))return null;
+                continue;
+            }
             if(!parent.policyHash().equals(child.policyHash()) && FailureProfileR30.legal(child)
                     && StructureGeneratorRegistryR30.usableR23(child.ast)
                     && StructureGeneratorRegistryR30.orderedEditsR24(parent.ast,child.ast))return child;

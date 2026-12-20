@@ -91,9 +91,7 @@ public final class StoreR27 {
         ByteBuffer x = ByteBuffer.wrap(b).order(java.nio.ByteOrder.BIG_ENDIAN); double[] v = new double[b.length / 8]; for (int i = 0; i < v.length; i++) v[i] = x.getDouble(); return v; }
 
     /** Only the proposed identities are queried, regardless of the number of previous generations. */
-    private static final String RETRYABLE_INPUT_REJECTION = "state='REJECTED' "
-            + "AND length(dataset_hash)=64 AND dataset_hash<>? "
-            + "AND state_reason GLOB 'BIRTH_REJECTED(OUTPUT):AVAILABLE_ROWS=[0-9]*'";
+    private static final String RETRYABLE_INPUT_REJECTION = RejectedInputR24.RETRY;
 
     static Set<String> recordedPolicies(SQLiteDatabase db, Collection<String> candidates, String datasetHash) {
         List<String> hashes = new ArrayList<>(candidates);

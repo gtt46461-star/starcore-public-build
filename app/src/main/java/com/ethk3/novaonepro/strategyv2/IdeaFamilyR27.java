@@ -36,6 +36,9 @@ public interface IdeaFamilyR27 {
         /** Champion's H_SELECT failure cluster (I10), e.g. "REGIME_LOW". */
         public String failureCluster = "";
         public List<PolicySpecR27> archive = Collections.emptyList();
+        // Only proposals. A fitted pair must go through the actual comparison
+        // schedule, never inherit an archive member's qualification.
+        final List<List<String>> nominatedR24 = new java.util.ArrayList<>();
         /** Legacy seeds exported by LegacyPolicyExportR27 (I12). */
         public List<PolicySpecR27> legacySeeds = Collections.emptyList();
         /** Atom-state weight per leaf kind (USEFUL ×2, HARMFUL ×0.25; docs/07 7.1). */

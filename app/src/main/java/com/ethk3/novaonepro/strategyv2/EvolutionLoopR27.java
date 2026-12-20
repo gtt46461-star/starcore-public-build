@@ -312,7 +312,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     void stepDataset() {
         permutation.discardUnfinished();
+        Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
+        if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);
         genStats.put("datasetHash", ctx.data.datasetHash); genStats.put("split", ctx.split.describe());
         if(ctx.cache.readbackR24()!=null)genStats.put("consumedInputR24",ctx.cache.readbackR24());
     }
@@ -441,11 +443,16 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             List<PolicySpecR27> elites = archive.members();
             for (PolicySpecR27 elite : elites) if (occupied.add(elite.policyHash())) available.add(elite);
             if (cx > 0) crossAttempt = BranchScheduleR24.attempt(false, available, occupied,
-                    ctx, generation, rng.state, staticBranch, creation);
+                    ctx, generation, rng.state, staticBranch, creation,Collections.emptyList(),gateMaxDepth);
             if (fu > 0) fusionAttempt = BranchScheduleR24.attempt(true, elites, occupied,
-                    ctx, generation, rng.state, onlineBranch, creation);
+                    ctx, generation, rng.state, onlineBranch, creation,ic.nominatedR24,gateMaxDepth);
             if (BranchScheduleR24.proposed(crossAttempt) != null) births.add(BranchScheduleR24.proposed(crossAttempt));
             if (BranchScheduleR24.proposed(fusionAttempt) != null) births.add(BranchScheduleR24.proposed(fusionAttempt));
+        }
+        if(!ic.nominatedR24.isEmpty()){
+            genStats.put("i11NominationsR24",new ArrayList<>(ic.nominatedR24));
+            genStats.put("i11NominationStateR24",fu==0?"NO_FUSION_SLOT":fusionAttempt==null?
+                    "NO_ELIGIBLE_STUDY":fusionAttempt.record.get("state"));
         }
         for (int i = crossAttempt == null ? 0 : 1; i < cx; i++) {
             Member a = population.get(rng.nextInt(population.size())), b = population.get(rng.nextInt(population.size()));
@@ -469,6 +476,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         genStats.put("selectedExpertsR344",selectedExperts);
         if(researchContext!=null&&!researchContext.expertWeightsR335().isEmpty())genStats.put("expertWeightsR335",new LinkedHashMap<>(researchContext.expertWeightsR335()));
         for(ResearchStoreR30R1.Ready r:directedResearch)births.add(r.child);
+        // Use a free generator slot only. Keep all minimum, expert, study
+        // and operator allocations, including the actual source proposal.
+        if(births.size()<total&&!additional.isEmpty()&&crossAttempt==null&&fusionAttempt==null){
+            PolicySpecR27 correction=ResidualGrowthR24.propose(ctx,additional.get(0),generation,
+                    gateMaxDepth,creation,genStats);
+            if(correction!=null)births.add(correction);
+        }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
@@ -577,6 +591,19 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
             String familyR31 = familyR31(p.spec); creation.record(familyR31, "contractValid", 1);valid++;
             String h = p.spec.policyHash();
+            if(ResidualGrowthR24.OP.equals(p.spec.meta.operator)){
+                PolicySpecR27 parent=ResidualGrowthR24.admitted(genStats.get(ResidualGrowthR24.KEY),
+                        genStats.get(ResidualFeedbackR24.PREVIOUS),p.spec,bornThisGeneration,ctx,
+                        generation,gateMaxDepth,creation);
+                if(parent==null){
+                    p.state="REJECTED";
+                    p.reason="UNREPRODUCIBLE_RESIDUAL_PARENT";
+                    rejected++;
+                    reasons.merge(p.reason,1,Integer::sum);
+                    continue;
+                }
+                parentPrograms.put(parent.policyHash(),parent);
+            }
             if ("M_PRUNE".equals(p.spec.meta.operator) && (p.spec.meta.parents.size() != 1 ||
                     !PruneStudyR24.verified(genStats.get("pairedPruningR24"),ctx,
                             parentPrograms.get(p.spec.meta.parents.get(0)),p.spec))) {
@@ -585,6 +612,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 rejected++;
                 reasons.merge(p.reason,1,Integer::sum);
                 sink.policy(p.spec,"REJECTED",p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
+            if("F_STACK".equals(p.spec.meta.operator)&&"mix".equals(p.spec.ast.op)){
+                p.state="REJECTED";
+                p.reason="UNMEASURED_ARCHIVE_BLEND";
+                rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
                 continue;
             }
             boolean activeBranches = BranchUpdateR24.present(p.spec.ast);
@@ -734,6 +768,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             children.add(child.spec.policyHash());
             if(child.spec.meta!=null)parents.addAll(child.spec.meta.parents);
         }
+        if(genStats.get(ResidualGrowthR24.KEY) instanceof Map){
+            Object child=((Map<?,?>)genStats.get(ResidualGrowthR24.KEY)).get("child");
+            if(child instanceof String)genStats.put("residualGateR24",pendingState((String)child));
+        }
         genStats.put("contractValidProposals",(long)valid);
         MechanismStudyR24.account(genStats,pending,ctx,false);
         genStats.put("publishedBirths",(long)children.size());
@@ -796,6 +834,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             replayAdmittedR31(born, t0);
             induction.measure(ctx,generation,pending,creation,evaluations);
             permutation.measure(ctx,generation,pending,creation,evaluations);
+            ResidualFeedbackR24.measure(genStats,pending,ctx);
         }
         catch (RuntimeException | Error unfinished) { for (Pending p : deferredThisReplayR31) { p.state = "BORN"; p.reason = ""; } deferredThisReplayR31.clear(); throw unfinished; }
         // Deferral records are written only once the step has completed (same sink transaction as the cursor).
@@ -927,7 +966,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Pending retired = byHash.get(c.spec.policyHash());
             if (retired != null) {
                 retired.trace = null;
-                if (induction.tracks(c.spec) || permutation.tracks(c.spec) || (onlineBranch != null && onlineBranch.matches(c.spec)) ||
+                if (ResidualGrowthR24.OP.equals(c.spec.meta.operator) || induction.tracks(c.spec) || permutation.tracks(c.spec) || (onlineBranch != null && onlineBranch.matches(c.spec)) ||
                         (staticBranch != null && staticBranch.matches(c.spec)))
                     retired.reason = c.retiredRound + ":" + c.retiredReason;
             }
@@ -993,6 +1032,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         staticBranch = resultR24(staticBranch,true);
         onlineBranch = resultR24(onlineBranch,true);
         induction.finish(pending,population,genStats);
+        ResidualFeedbackR24.finish(genStats,population,ctx,generation);
         Map<String,Object> trials = permutation.finish(pending,population);
         if (trials != null) genStats.put(PermutationSearchR24.KEY,trials);
         genStats.put("survivors", (long) r.survivors.size()); genStats.put("retired", (long) (r.retired.size() + removed));

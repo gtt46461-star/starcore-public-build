@@ -697,9 +697,17 @@ public final class RuntimeR27 implements AutoCloseable {
             String marks=String.join(",",java.util.Collections.nCopies(page.size(),"?"));
             List<String> binds=new ArrayList<>(page);
             binds.add(dataset);
-            try(Cursor rows=db.rawQuery("SELECT policy_hash,dataset_hash,state_reason FROM r27_policy WHERE policy_hash IN ("
-                    +marks+") AND "+predicate,binds.toArray(new String[0]))) {
-                while(rows.moveToNext()) result.put(rows.getString(0),java.util.Arrays.asList(rows.getString(1),rows.getString(2)));
+            // Pin the exact document and any existing rejection receipt.
+            // A valid short-input reason alone must not authorize replacing a
+            // different formula under the same key. The writer compares these
+            // bytes with the read snapshot without parsing or scoring formulas.
+            try(Cursor rows=db.rawQuery("SELECT policy_hash,dataset_hash,state_reason,spec_json,"
+                    +"(SELECT e.structure_hash FROM r26_evolution e WHERE e.attempt_id="
+                    +"'R27:REJECTED:'||r27_policy.policy_hash||':'||r27_policy.dataset_hash)"
+                    +" FROM r27_policy WHERE policy_hash IN ("+marks+") AND "+predicate,
+                    binds.toArray(new String[0]))) {
+                while(rows.moveToNext())result.put(rows.getString(0),java.util.Arrays.asList(
+                        rows.getString(1),rows.getString(2),rows.getString(3),rows.getString(4)));
             }
         }
         return result;
@@ -782,6 +790,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 String policy=(String)op.args[2];
                 List<String> original=rejected.get(policy);
                 if(original==null || !seen.add(policy)) continue;
+                RejectedInputR24.verifyOriginal(policy,(String)op.args[1],original.get(2),original.get(3));
                 prepared.add(new ResearchWriteQueueR27.Op(BIRTH_ARCHIVE_R344+" VALUES(?,?,?,?,?,?)",
                         "R27:REJECTED:"+policy+":"+original.get(0),"R27_"+op.args[0],policy,original.get(1),
                         "ORIGINAL_INPUT_REJECTION",op.args[1]));

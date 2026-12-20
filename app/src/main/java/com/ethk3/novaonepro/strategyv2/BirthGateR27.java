@@ -11,6 +11,10 @@ import java.util.Map;
 public final class BirthGateR27 {
     public enum Reason { TYPE, RANGE, CAUSAL, COST, OUTPUT, DUPLICATE, TOO_COMPLEX }
     public static final int MAX_DEPTH = 6, MAX_NODES = 40, MAX_CONSTANTS = 12, PROBE = 500;
+    static boolean fitsR24(PolicyAstR27.Node tree,int depth){
+        return tree!=null&&tree.depth()<=Math.min(MAX_DEPTH,depth)
+                &&tree.size()<=MAX_NODES&&tree.constants()<=MAX_CONSTANTS;
+    }
     static final double MAX_THRESHOLD_R24=0.5;
     public static final double DUPLICATE_JACCARD = 0.95, MAX_PREDICT_MS = 5.0;
     public static final long MAX_STATE_BYTES = 4L << 20;
@@ -79,7 +83,7 @@ public final class BirthGateR27 {
         if(spec==null||spec.ast==null)return reject(Reason.TYPE,"MISSING_PROGRAM");
         PolicyAstR27.Node ast = spec.ast;
         if(SetIntersectionPolicyR30.exact(spec) || BranchUpdateR24.present(ast)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
-        if (ast.depth() > maxDepth || ast.size() > MAX_NODES || ast.constants() > MAX_CONSTANTS)
+        if (!fitsR24(ast,maxDepth))
             return reject(Reason.TOO_COMPLEX, "depth=" + ast.depth() + ",nodes=" + ast.size() + ",constants=" + ast.constants());
         try { PolicyAstR27.type(ast); } catch (IllegalArgumentException e) { return reject(Reason.TYPE, e.getMessage()); }
         String rc = PolicyAstR27.rangeAndCausality(ast);
