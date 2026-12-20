@@ -1,5 +1,5 @@
 """Fresh API 34 Android checks. Closed, non-release R24 application only.
-No controls with a nonempty prerequisite can be accepted through this runner.
+An isolated shadow-only fixture crosses exactly two instrumentation processes. No network, financial or release use.
 """
 from collections import Counter
 from pathlib import Path
@@ -14,64 +14,74 @@ ROOT = SOURCE / 'app/src/androidTest/java/com/ethk3/novaonepro'
 SHARDS = 3
 OWNER = {}
 SPECIAL = {}
-EXISTING = [["r952.R343TrainingNativeTest","createdFamilyMakesProgressThroughTheExistingTrainingOwner"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","exactPinReopensAndGenerationContinuesOnTheOriginalInput"],
-            ["R344B08MatrixNativeTest","exactResearchRunsAndRegisteredMatrixProducersReopenInSQLite"],
-            ["r952.R343TrainingNativeTest","learnedFamilyRollsAfterAnOwnedPredictAndSettleCycle"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","pairedObserversReachLiveFreezeAndSettlementR24"],
-            ["R344B08MatrixNativeTest","appliedFamilyGuidanceIsUsedByTheNextOriginalBirthStep"],
-            ["r952.R343TrainingNativeTest","originalTerminalMissingCandidateStaysOnHold"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","fixedInputRefusalsRetainCursorAndDoNotPublish"],
-            ["R344B08MatrixNativeTest","rendererDeclinesIncompletePrimitivesAndDrawsSupportedValues"],
-            ["r952.R343TrainingNativeTest","dependencyWaitKeepsOriginalTaskAndCursor"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","qualificationReceiptsDriveActualStudyTaskR24"],
-            ["R344B08MatrixNativeTest","objectCostsKeepWorkerAndAttemptIdentityAcrossRetry"],
-            ["r952.R343TrainingNativeTest","typedIntegrityBugAndUnboundedCauseAreNotDependencyWaits"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","coldChildrenRequireTheExactOldStateAndTrainFromZero"],
-            ["R344B08MatrixNativeTest","trainedTenPositionSessionReopensItsOwnModelAndSurfaces"],
-            ["r952.R343TrainingNativeTest","historyTailUsesActualConsecutiveEpochs"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","selectsOnlyEligiblePersistedDevelopmentDonors"],
-            ["R344B08MatrixNativeTest","electedF15ConsumesOnlyItsOwnSettledCheckpoint"],
-            ["r952.R343TrainingNativeTest","freshlyFrozenFamilyStartsRawCalibrationWithoutAFormalWindow"],
-            ["strategyv2.R26PublicationDeviceTest","actualFoundryTrainsAndReplaysOnlyCommittedMemberControls"],
-            ["r952.R343TrainingNativeTest","bothOriginalCalibrationModelsReopenBeforeAnyCertificateR24"],
-            ["r952.R343TrainingNativeTest","frozenFamilyQualifiesExactCalibrationOnPredeclaredEngineeringOutcomes"],
-            ["strategyv2.R26PublicationDeviceTest","originalTeacherHasASealedSuccessorInTheFoundryR24"],
-            ["R344B08MatrixNativeTest","tableNavigationFollowsActualBoundariesAndReopensFilter"],
-            ["strategyv2.R343TypedRuleDonorAndroidTest","unregisteredFirstWindowCannotCreateAnI14StudyR24"],
-            ["R344B03SchedulerNativeTest","rejectsChangedStartupProof"],
-            ["R344B05CheckpointNativeTest","recoversOnlyTheExactCurrentCheckpointClosure"],
-            ["r952.R344B06TrainingNativeTest","originalKernelsRecoverIdenticalNumericalStatesAndValidation"],
-            ["strategyv2.R344B07EvolutionNativeTest","transfersObservedRuleAndReopensTheBornChildAndScore"],
-            ["strategyv2.R344PreparedDatasetTest","agedPreparedPageGetsOneRealWriterTurn"],
-            ["R344B03SchedulerNativeTest","retriesSamePreparedCursor"],
-            ["R344B05CheckpointNativeTest","lateCanonicalStartsANewEpochAndRefusesStalePreparation"],
-            ["r952.R344B06TrainingNativeTest","runtimeOwnerTrainsAndFreezesIndependentFamilies"],
-            ["strategyv2.R344B07EvolutionNativeTest","foundryReopensModelBoundToTheOriginalTeacherCheckpoint"],
-            ["R344B03SchedulerNativeTest","excludesEmptyResearchAndForeignFault"],
-            ["R344B05CheckpointNativeTest","refusesChangedProposalWithoutConsumingTheFamilyCursor"],
-            ["r952.R344B06TrainingNativeTest","changingInputProtocolOrFenceCannotPublishTraining"],
-            ["R344B03SchedulerNativeTest","joinsGroupedConsumption"],
-            ["R344B05CheckpointNativeTest","independentTrainingUsesNewHistoryWhileTheOldCheckpointIsMissing"],
-            ["r952.R344B06TrainingNativeTest","expertTrainsFromExactFrozenTeacherContexts"],
-            ["R344B03SchedulerNativeTest","joinsOwnedOriginalAndReceipt"]]
-PURE_LOGIC = {
-    'r952.R343TrainingNativeTest#typedIntegrityBugAndUnboundedCauseAreNotDependencyWaits':
-        ('Typed dispatch policy has no database writes',
-         dict(integrity='',bug='',corrupt='',constraint='',cycle='',depth='',
-              unknownCommit='INFRA_COMMIT_RESOLUTION_REQUIRED')),
-    'r952.R343TrainingNativeTest#historyTailUsesActualConsecutiveEpochs':
-        ('Calendar and draw fixtures exercise the production history selector',
-         dict(originalGap='202611240004',repairedGap='202611250531',eligibleSize=2066,cutoff='202611250630'))
-}
-def valid_scope(name,data,values):
-    if name not in PURE_LOGIC:
-        return isinstance(data.get('databaseIdentity'),str) and bool(data['databaseIdentity'].strip())
-    reason,expected=PURE_LOGIC[name]
-    return (data==dict(role='ENGINEERING_SYNTHETIC',target=None,cutoff=None,databaseIdentity=None,notApplicableReason=reason)
-            and json.dumps(values,sort_keys=True)==json.dumps(expected,sort_keys=True))
+EXISTING = [
+  [
+    "R344B09QualificationNativeTest",
+    "captureInspectionShadowAtOriginalSettlementForRestart"
+  ],
+  [
+    "R343RealAuthorityInstrumentedTest",
+    "r343_034_user_disabled_rejects_real"
+  ],
+  [
+    "R343RealAuthorityInstrumentedTest",
+    "r343_034_expired_original_rejects_real"
+  ],
+  [
+    "R344B09QualificationNativeTest",
+    "reopenInspectionShadowAfterProcessRestartAndRetrySameIssue"
+  ],
+  [
+    "R30DecisionChainAndroidTest",
+    "correctionRevokesAndNextAuthorityReadRejectsWithinFiveSeconds"
+  ],
+  [
+    "R344B09QualificationNativeTest",
+    "originalCalibrationAndSettlementFencesRejectCrossedIdentity"
+  ],
+  [
+    "R344B09QualificationNativeTest",
+    "originalR27CalendarAndModernPublisherRejectMissingEvidence"
+  ],
+  [
+    "R344B09QualificationNativeTest",
+    "registryReadbackKeepsFailureReasonsAndNeverGrantsReal"
+  ]
+]
+FIRST = '#'.join(EXISTING[0])
+SECOND = '#'.join(EXISTING[3])
+FENCES = '#'.join(EXISTING[5])
+DISABLED = '#'.join(EXISTING[1])
+EXPIRED = '#'.join(EXISTING[2])
+PURE_LOGIC = {FENCES}
+NATIVE = {name+'#'+method for name,method in EXISTING if name!='R30DecisionChainAndroidTest'}
+def expected_role(name):
+    if name in (FIRST,SECOND):return "ENGINEERING_SHADOW_RESTART"
+    if name in (DISABLED,EXPIRED):return "SYNTHETIC_SU2_ORIGINAL_AUTHORITY"
+    return "ENGINEERING_SYNTHETIC"
 
-NATIVE = {name+"#"+method for name,method in EXISTING if name!='strategyv2.R26PublicationDeviceTest' and method!='selectsOnlyEligiblePersistedDevelopmentDonors'}
+def valid_scope(name,data,values):
+    if not isinstance(values,dict) or not values:return False
+    if name==FENCES:
+        return (data==dict(role="ENGINEERING_SYNTHETIC",target=None,cutoff=None,databaseIdentity=None,
+                      notApplicableReason="temporary isolated in-memory clock and exact terminal original")
+                and values==dict(scheduledPredrawFence="EARLY_VISIBLE_BASE_ACCEPTED_AND_LATE_OR_DIRTY_BASE_REJECTED",
+                                terminalFence="WRONG_TRADE_WRONG_LABEL_AND_DUPLICATE_K3_REJECTED"))
+    if not isinstance(data.get('databaseIdentity'),str) or not data['databaseIdentity'].strip():return False
+    if name in (DISABLED,EXPIRED):
+        return (values.get('injectedBoundary')==('USER_DISABLED' if name==DISABLED else 'EXPIRED_CERTIFICATE')
+                and values.get('action') not in ('BET',None) and values.get('canonicalRealReceipts')==0)
+    if name in (FIRST,SECOND):
+        keys=('target','prediction','history','k3','settlement','terminalAt','processId','actual','position','settledAt')
+        if not all(k in values and values[k] not in ('',None) for k in keys):return False
+        if name==FIRST and values.get('gate')!='RELEASE_BOUNDARY':return False
+        nums=values['k3']
+        return (values.get('formalRows')==0 and values['target']==data.get('target')=='202610310241'
+                and values['actual']==values['position'] and 1<=values['position']<=10
+                and isinstance(nums,list) and len(set(nums))==len(nums)==3 and all(1<=n<=10 for n in nums)
+                and min(values['settledAt'],values['terminalAt'])>=data.get('cutoff')>0
+                and all(re.fullmatch('[0-9a-f]{64}',values[k]) for k in ('prediction','history','settlement')))
+    return True
 
 def require(ok, message):
     if not ok:
@@ -91,7 +101,7 @@ def catalog():
         require(len(re.findall(r'\bclass\s+'+re.escape(file.stem)+r'\b',text))==1,'CLASS_DECLARATION')
         require(len(re.findall(r'@Test\s+public void '+method+r'\s*\(', content.decode('utf-8')))==1,'TEST_REGISTRATION')
         rows.append(dict(name=name+'#'+method,methods=[method],source=sha256(content).hexdigest()))
-    require(len(rows)==len(set(r['name'] for r in rows))==41,'METHOD_COUNT')
+    require(len(rows)==len(set(r['name'] for r in rows))==8,'METHOD_COUNT')
     return rows,SPECIAL
 
 OWNER_FIVE="r952.R344B06TrainingNativeTest#runtimeOwnerTrainsAndFreezesIndependentFamilies"
@@ -181,7 +191,7 @@ def read_events(raw, name, expected, context):
                 if position == 1:
                     data, values = row.get('dataScope'), row.get('readback')
                     if (kind != 'field173Readback' or not isinstance(data,dict)
-                            or data.get('role') != 'ENGINEERING_SYNTHETIC'
+                            or data.get('role') != expected_role(name)
                             or not valid_scope(name,data,values)
                             or not isinstance(values,dict) or not values): return bad()
                     if name==OWNER_FIVE and not owner_readback(progress,values):return bad()
@@ -189,7 +199,7 @@ def read_events(raw, name, expected, context):
                     if kind != 'field173Event' or row.get('event') != ('CASE_ENTER' if position == 0 else 'CASE_ASSERTIONS_COMPLETE'): return bad()
                     if position == 2 and (row.get('status') != 'PASS' or
                             type(row.get('assertionCount')) is not int or row['assertionCount'] <= 0 or
-                            (name in PURE_LOGIC and row['assertionCount']!=7)): return bad()
+                            (name in PURE_LOGIC and row['assertionCount']!=2)): return bad()
                 entry = None
                 position += 1
                 continue
@@ -263,10 +273,20 @@ def run(idx):
     dest = summaries/f'android-{idx}.json'
     dest.write_text(json.dumps(evidence, sort_keys=True))
     errors = []
+    restart_scope = None
+    first = None
     for item in rows:
         name = item['name']
         require(check_shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE_MODE_CHANGED')
-        nonce = 'R24-'+secrets.token_hex(16)
+        if name == SECOND:
+            require(restart_scope is not None, 'MISSING_INITIAL_SCOPE')
+            require(check_shell('settings','get','global','airplane_mode_on')=='1','OFFLINE_RESTART')
+            adb('shell','am','force-stop',PKG)
+            require(not subprocess.run(['adb','shell','pidof',PKG],capture_output=True,timeout=45).stdout.strip(), 'OLD_PROCESS_STILL_RUNNING')
+            nonce=restart_scope
+        else:
+            nonce = 'R24-'+secrets.token_hex(16)
+            if name==FIRST:restart_scope=nonce
         obj = dict(sourceCommit=identity['source_commit'], sourceTree=identity['source_tree'], apkSha256=appdigest,
                    case=name, scope='R24_OFFLINE_AVD_INSPECTION_NOT_PUBLISHED')
         cmd = ['adb','shell','am','instrument','-w','-r','-e','class',PREFIX+name,
@@ -286,6 +306,11 @@ def run(idx):
         (out/(name+'.log')).write_bytes(raw)
         ok, reason, started, ended, codes = read_events(raw, name, item['methods'], obj)
         if code: ok, reason = False, 'ADB_TIMEOUT' if code == -999 else 'ADB_EXIT'
+        if ok and name in (FIRST,SECOND):
+            value=next(json.loads(x.split('=',1)[1])['readback'] for x in raw.decode().splitlines() if x.startswith('INSTRUMENTATION_STATUS: field173Readback='))
+            if name==FIRST:first=value
+            elif not first or first['processId']==value['processId'] or any(first[k]!=value[k] for k in ('target','prediction','history','k3','terminalAt','position','actual','settledAt','settlement','formalRows')):
+                ok,reason=False,'RESTART_ORIGINAL'
         if not ok:
             errors.append(name)
             frames = re.findall(rb'\bat com\.ethk3\.novaonepro\.[a-zA-Z0-9_$\.]+\([a-zA-Z0-9_$]+\.java:\d+\)', raw)
