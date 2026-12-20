@@ -35,7 +35,7 @@ public final class PolicyContractR30 {
         if (s.rule == null) v.add("SELECTOR_RULE_NULL");
         else switch (s.rule) {
             case MARGIN: if (!finite(s.threshold) || s.threshold < -0.30 || s.threshold > 0.70) v.add("SELECTOR_MARGIN_THRESHOLD:" + s.threshold); break;
-            case RANDOM: case QUANTILE: if (!finite(s.rate) || s.rate <= 0 || s.rate > 1) v.add("SELECTOR_RATE:" + s.rate); break;
+            case RANDOM: case QUANTILE: case SCORE_QUANTILE: if (!finite(s.rate) || s.rate <= 0 || s.rate > 1) v.add("SELECTOR_RATE:" + s.rate); break;
             case ALWAYS: break;
             default: v.add("SELECTOR_RULE_UNKNOWN");
         }

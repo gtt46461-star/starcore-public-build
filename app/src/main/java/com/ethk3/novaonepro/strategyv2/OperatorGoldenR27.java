@@ -25,6 +25,7 @@ public final class OperatorGoldenR27 {
         out.put("ema", hash(PolicyAstR27.op("ema", 0.3, f), golden, tp));
         out.put("mix", hash(PolicyAstR27.op("mix", 0.25, f, g), golden, tp));
         out.put("if", hash(PolicyAstR27.op("if", f, g, f, g), golden, tp));
+        out.put(RankTableR24.OP,hash(PolicyAstR27.op(RankTableR24.OP,f,g),golden,tp));
         out.put("adapt",hash(PolicyAstR27.op("adapt",f,PolicyAstR27.constant(1),
                 PolicyAstR27.constant(.02),PolicyAstR27.constant(.01)),golden,tp));
         // Readout, selectors and updater through the evaluator on a fixed program.

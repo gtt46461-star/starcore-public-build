@@ -33,7 +33,7 @@ public final class PolicyAstR27 {
         for (Object[] l : leaves) LEAVES.put((String) l[0], new Object[] {l[1], l[2]});
         for (String u : new String[] {"neg", "abs", "log1p", "sqrt", "sigmoid", "tanh", "rank", "zscore", "lagdiff"}) ARITY.put(u, 1);
         for (String b : new String[] {"add", "sub", "mul", "div", "max", "min"}) ARITY.put(b, 2);
-        ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4); ARITY.put("adapt", 4);
+        ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4); ARITY.put("adapt", 4); ARITY.put(RankTableR24.OP, 2);
     }
     /** Operators that carry one real parameter (trainable constant). */
     static boolean hasParam(String op) { return op.equals("softmax") || op.equals("ema") || op.equals("mix") || op.equals("c"); }
@@ -148,6 +148,10 @@ public final class PolicyAstR27 {
         Type[] k = new Type[n.kids.length];
         for (int i = 0; i < k.length; i++) k[i] = type(n.kids[i]);
         switch (n.op) {
+            case RankTableR24.OP:
+                if(k[0]==Type.CONST||k[1]==Type.CONST)
+                    throw new IllegalArgumentException("TYPE:RANK_TABLE_CONSTANT");
+                return Type.PROB;
             case "add": case "sub": {
                 if (k[0] == Type.CONST) return k[1]; if (k[1] == Type.CONST) return k[0];
                 if (k[0] == Type.SCORE || k[1] == Type.SCORE) return Type.SCORE;
@@ -305,6 +309,9 @@ public final class PolicyAstR27 {
                 result = f.scratchPoolR31().borrow(critical);
                 double[] scores = result.values;
                 switch (n.op) {
+                    case RankTableR24.OP:
+                        RankTableR24.evaluate(f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
+                        break;
                     case "adapt":
                         BranchUpdateR24.evaluate(n, k[0], scores, f.data, tp, labels, to);
                         break;
@@ -599,6 +606,7 @@ public final class PolicyAstR27 {
             case "gap": return "第" + n.ints[0] + "位遗漏";
             case "gaprank": return "第" + n.ints[0] + "位遗漏排名";
             case "meangap": return "第" + n.ints[0] + "位近" + n.ints[1] + "期平均间隔";
+            case RankTableR24.OP: return "联合排序后验（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按已结误差加权）";
             case "trans1": return "本位一阶转移";
             case "trans2": return "本位二阶转移";
             case "cross": return "第" + n.ints[0] + "位滞后" + n.ints[1] + "期号码";

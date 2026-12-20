@@ -202,7 +202,80 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             });
         }).setTag("formula_discovery");
     }
+    private CancellationSignal stabilityRead;
+    private void cancelStability(){
+        if(stabilityRead!=null)stabilityRead.cancel();
+        stabilityRead=null;
+    }
+    private void stabilityPanel(FormulaAccountsR24.Item anchor){
+        LinearLayout panel=stack(LinearLayout.VERTICAL);
+        Button toggle=button(row(body),"跨页稳定性",false,()->{});
+        toggle.setTag("formula_stability_toggle_r24");
+        body.addView(panel,new LinearLayout.LayoutParams(-1,-2));
+        panel.setVisibility(View.GONE);
+        panel.setBackground(background(CARD));
+        panel.setPadding(dp(8),dp(4),dp(8),dp(8));
+        toggle.setOnClickListener(v->{
+            if(panel.getVisibility()==View.VISIBLE){
+                cancelStability();panel.setVisibility(View.GONE);panel.removeAllViews();
+                toggle.setText("跨页稳定性");return;
+            }
+            panel.setVisibility(View.VISIBLE);toggle.setText("收起稳定性");
+            line(panel,"正在核对本页截止点及更早的记录…",14,MUTED);
+            final int ticket=epoch;
+            final var signal=new CancellationSignal();stabilityRead=signal;
+            final File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
+            final String cut=earlier;final long maximum=ceiling;
+            reads.submit(()->{
+                if(signal.isCanceled())return;
+                FormulaStabilityR24 ready=null;
+                try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,signal);
+                    SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                    ready=ChartPageReadR34.read(signal,ui,15000,request->
+                            new FormulaAccountsR24(db,request).stability(anchor,maximum,cut));
+                }catch(java.io.IOException|RuntimeException changed){
+                    // Never mix a stale prefix with a corrected or incomplete page.
+                }
+                final var verified=ready;
+                ui.post(()->{
+                    if(signal!=stabilityRead||ticket!=epoch||isFinishing()||isDestroyed())return;
+                    panel.removeAllViews();
+                    if(verified==null){
+                        line(panel,"未能核对完整记录。请刷新后重试。",14,ROSE);return;
+                    }
+                    showStability(panel,verified);
+                });
+            });
+        });
+    }
+    private void showStability(LinearLayout panel,FormulaStabilityR24 data){
+        FormulaStabilityR24.Block total=data.all();
+        line(panel,data.domain.label+"    截至 "+total.last,15,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+        line(panel,"已核对 "+total.span+" 条，最多取本页末期及之前的 1,440 条。按同一标识的记录顺序分段，"
+                +"待结、未出号和缺期不计入命中率分母。",12,MUTED);
+        line(panel,"范围内    "+total.ratio()+"    "+data.domain.unit+" "+
+                FormulaStabilityR24.Block.amount(total.net),14,INK);
+        LinearLayout bar=row(panel);
+        TextView info=line(panel,"",14,INK);
+        info.setTextIsSelectable(true);info.setTag("formula_stability_detail_r24");
+        int initial=data.preferred();
+        for(int span:FormulaStabilityR24.options()){
+            Button group=button(bar,Integer.toString(span),span==initial,v->{
+                for(int i=0;i<bar.getChildCount();i++){
+                    Button b=(Button)bar.getChildAt(i);boolean active=b==v;
+                    b.setSelected(active);b.setTextColor(active?0xff052e39:INK);
+                    b.setBackground(background(active?AQUA:0xff20374d));
+                }
+                info.setText(data.contrast(span));
+            });
+            group.setContentDescription("比较相邻两段各 "+span+" 条");
+            group.setTag("formula_stability_"+span+"_r24");
+        }
+        info.setText(data.contrast(initial));
+        line(panel,"35%、40%、50% 是描述分档。历史、观察与正式账分开，分档不授予出手资格。",12,MUTED);
+    }
     private void retire(){
+        cancelStability();
         cancelDiscovery();
         dismissRecipe();
         epoch++;
@@ -253,6 +326,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         ui.post(()->{if(ticket==epoch&&!isFinishing()){body.removeAllViews();line(body,why,16,ROSE);}});
     }
     private void render(){
+        cancelStability();
         cancelDiscovery();
         dismissRecipe();recipe=null;recipeRow=null;recipeButton=null;
         if(page==null)return;
@@ -294,6 +368,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             else if(domain!=Domain.REAL)line(body,"固定口径为每次命中 +"+AppConfig.WIN_PNL_K3+
                     "，未中 "+AppConfig.MISS_PNL_K3+"。历史与观察均为回算。",12,MUTED);
         }
+        if(curve&&page.items.size()==1&&page.items.get(0).window.scheduled>0)
+            stabilityPanel(page.items.get(0));
         if(curve&&domain==Domain.FROZEN&&!page.items.get(0).origins.isEmpty()){
             recipeRow=row(body);
             recipeButton=button(recipeRow,"查看冻结计算图",false,()->{});

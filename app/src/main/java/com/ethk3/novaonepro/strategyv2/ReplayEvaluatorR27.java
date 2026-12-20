@@ -189,24 +189,51 @@ public final class ReplayEvaluatorR27 {
     /** Same causal selector in ordinary replay and resumable component studies. */
     static final class SelectorStateR31 {
         final PolicySpecR27 spec;final double[] ring=new double[QUANTILE_WINDOW];int filled,head;
-        SelectorStateR31(PolicySpecR27 spec){this.spec=spec;}
+        final ScoreCalendarR24 calendar;
+        SelectorStateR31(PolicySpecR27 spec){
+            this.spec=spec;
+            calendar=ScoreCalendarR24.uses(spec)?new ScoreCalendarR24():null;
+        }
+        void beginRow(ReplayDatasetR27 d,int row){
+            if(!d.causal.reset(row))return;
+            // Only the independent mass history can cross a label delay.
+            // Every real gap clears it. Bias, features and labels are separate.
+            if(calendar!=null&&d.consecutive(row,1))return;
+            filled=head=0;
+            if(calendar!=null){calendar.clear();Arrays.fill(ring,0);}
+        }
+        void beforeResume(ReplayDatasetR27 d,int cursor){
+            if(calendar!=null)calendar.beforeResume(head,filled,d,cursor);
+        }
         boolean step(long ordinal,double mass){
             boolean act;
             switch(spec.rule){
                 case ALWAYS:act=true;break;
                 case RANDOM:long gate=spec.ast.toString().hashCode()*0x9E3779B97F4A7C15L;act=unit(gate^(ordinal*0xBF58476D1CE4E5B9L))<spec.rate;break;
+                case SCORE_QUANTILE:
+                    if(!Double.isFinite(mass)||mass<0||mass>1+1e-12)throw new IllegalArgumentException("R24_SCORE_DOMAIN");
+                    mass=Math.min(1,mass);
+                    act=calendar.decide(ordinal,mass,ring,head,filled,spec.rate);
+                    break;
                 case QUANTILE:int below=0;for(int i=0;i<filled;i++)if(ring[i]<mass)below++;act=filled>=50&&below>=(1-spec.rate)*filled;break;
                 default:act=mass-StatsR27.BASE>=spec.threshold;break;
             }
-            if(spec.rule==PolicySpecR27.Rule.QUANTILE){ring[head]=mass;head=(head+1)%QUANTILE_WINDOW;filled=Math.min(QUANTILE_WINDOW,filled+1);}
+            if(ScoreCalendarR24.quantile(spec)){ring[head]=mass;head=(head+1)%QUANTILE_WINDOW;filled=Math.min(QUANTILE_WINDOW,filled+1);}
             return act;
         }
-        Map<String,Object> snapshot(){Map<String,Object> m=new LinkedHashMap<>();m.put("policy",spec.policyHash());m.put("filled",filled);m.put("head",head);m.put("ring",ring.clone());return m;}
+        Map<String,Object> snapshot(){Map<String,Object> m=new LinkedHashMap<>();m.put("policy",spec.policyHash());m.put("filled",filled);m.put("head",head);m.put("ring",ring.clone());if(calendar!=null)calendar.write(m);return m;}
         void restore(Map<?,?> m){
             if(m==null||!spec.policyHash().equals(m.get("policy"))||!(m.get("filled") instanceof Number)||!(m.get("head") instanceof Number)||!(m.get("ring") instanceof List))throw new IllegalArgumentException("PAIRED_SELECTOR_STATE_IDENTITY");
             int f=((Number)m.get("filled")).intValue(),h=((Number)m.get("head")).intValue();List<?> values=(List<?>)m.get("ring");
             if(f<0||f>QUANTILE_WINDOW||h<0||h>=QUANTILE_WINDOW||values.size()!=QUANTILE_WINDOW||(f<QUANTILE_WINDOW&&h!=f))throw new IllegalArgumentException("PAIRED_SELECTOR_STATE_CURSOR");
             for(int i=0;i<ring.length;i++){Object value=values.get(i);if(!(value instanceof Number))throw new IllegalArgumentException("PAIRED_SELECTOR_STATE_VALUE");double v=((Number)value).doubleValue();if(!Double.isFinite(v)||v<0||v>1)throw new IllegalArgumentException("PAIRED_SELECTOR_STATE_VALUE");ring[i]=v;}
+            if(calendar!=null){
+                if(!(((Number)m.get("filled")).doubleValue()==f&&((Number)m.get("head")).doubleValue()==h))
+                    throw new IllegalArgumentException("R24_SCORE_CURSOR");
+                for(int j=f;j<ring.length;j++)if(ring[j]!=0)throw new IllegalArgumentException("R24_SCORE_TAIL");
+                calendar.read(m,h,f);
+            }
+            else if(m.containsKey(ScoreCalendarR24.KEY))throw new IllegalArgumentException("PAIRED_SELECTOR_TYPE");
             filled=f;head=h;
         }
     }
@@ -215,6 +242,21 @@ public final class ReplayEvaluatorR27 {
     }
     private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
             int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd){
+        return runInputR31(spec,scores,data,labels,temperature,from,to,capture,trainingEnd,false);
+    }
+    // Parent traces used only for the probability-average control of a
+    // score-clock fusion. A skipped row can carry its pre-draw probability
+    // vector here but cannot contribute a hit, loss, online update or fee.
+    static Trace controlScoresR24(PolicySpecR27 spec,EvalContextR27 ctx){
+        SplitR27 sp=ctx.split;
+        double tau=ctx.temperature(spec);
+        try(var scores=ctx.borrowScoresR24(spec,sp.selectTo)){
+            return runInputR31(spec,scores,ctx.data,ctx.labels,tau,
+                    sp.trainFrom,sp.selectTo,true,sp.trainTo,true);
+        }
+    }
+    private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
+            int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd,boolean average){
         checkEvolutionRangeR30(to);
         int tp = spec.position - 1; Trace tr = new Trace(data.size(), from, to, spec.position, temperature,capture);
         if(trainingEnd>=0)tr.changedTrainingStepsR24=0;
@@ -222,18 +264,36 @@ public final class ReplayEvaluatorR27 {
         SelectorStateR31 selector=new SelectorStateR31(spec);
         for (int t = 0; t < to; t++) {
             if((t&31)==0)CooperativeContinuationR26.poll();
-            if(data.causal.reset(t)) {
-                selector.filled=0;
-                selector.head=0;
-                Arrays.fill(tr.bias,0);
-            }
-            // No scoring or model/selector updates from unavailable outcomes.
-            if(!data.causal.label(t))continue;
+            selector.beginRow(data,t);
+            if(data.causal.reset(t))Arrays.fill(tr.bias,0);
+            // In the score-only clock, a pre-draw mass is computable even if the
+            // target is unavailable. Never use that target for training or credit.
+            boolean label=data.causal.label(t);
+            if(!label&&selector.calendar==null&&!average)continue;
             if (!standardizeScopedR31(scores, t, z)) continue;
             if(SetIntersectionPolicyR30.exact(spec))scores.copyRow(t,p);else softmax(z, temperature, tr.bias, p);
-            int y = labels[t][tp] - 1;
+            if(!label&&average&&selector.calendar==null){
+                top3(p,order);
+                for(int k=0;k<3;k++)guardK3[k]=order[k]+1;
+                Arrays.sort(guardK3);
+                if(t>=from&&pitReplaySampleR30(spec,data,t,guardK3,p))tr.probabilityRows[t]=p.clone();
+                continue;
+            }
             boolean selected=false;
-            if(t>=from||spec.rule==PolicySpecR27.Rule.QUANTILE){top3(p,order);selected=selector.step(data.ordinals[t],p[order[0]]+p[order[1]]+p[order[2]]);}
+            if(t>=from||ScoreCalendarR24.quantile(spec)){
+                top3(p,order);
+                if(selector.calendar!=null){
+                    for(int k=0;k<3;k++)guardK3[k]=order[k]+1;
+                    Arrays.sort(guardK3);
+                    if(!pitReplaySampleR30(spec,data,t,guardK3,p))continue;
+                }
+                selected=selector.step(data.ordinals[t],p[order[0]]+p[order[1]]+p[order[2]]);
+            }
+            if(!label){
+                if(average&&t>=from)tr.probabilityRows[t]=p.clone();
+                continue;
+            }
+            int y = labels[t][tp] - 1;
             if (t >= from) {
                 top3(p, order);
                 int a = order[0], b = order[1], c = order[2];
@@ -242,7 +302,7 @@ public final class ReplayEvaluatorR27 {
                 int[] s = sortedK3;s[0]=a;s[1]=b;s[2]=c;Arrays.sort(s);
                 // R30-B03-01: a sample failing the PIT guard stays skipped (not counted); the online state still advances.
                 guardK3[0]=s[0]+1;guardK3[1]=s[1]+1;guardK3[2]=s[2]+1;
-                if (pitReplaySampleR30(spec, data, t, guardK3, p)) {
+                if (selector.calendar!=null||pitReplaySampleR30(spec, data, t, guardK3, p)) {
                 if(tr.probabilityRows!=null)tr.probabilityRows[t]=p.clone();
                 tr.skipped[t] = false; tr.act[t] = act; tr.k3[t * 3] = s[0]; tr.k3[t * 3 + 1] = s[1]; tr.k3[t * 3 + 2] = s[2];
                 boolean h = y == a || y == b || y == c; tr.hit[t] = (byte) (h ? 1 : 0);

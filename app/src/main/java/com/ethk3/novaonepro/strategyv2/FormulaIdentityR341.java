@@ -14,7 +14,7 @@ import java.util.Set;
 /** Additional research identities. The existing policy hash and executable bytes remain authoritative. */
 public final class FormulaIdentityR341 {
     private static final String VERSION = "R341_EXECUTABLE_FORMULA_1";
-    private static final Set<String> COMMUTATIVE = new HashSet<>(Arrays.asList("add", "mul", "max", "min"));
+    private static final Set<String> COMMUTATIVE = new HashSet<>(Arrays.asList("add", "mul", "max", "min",RankTableR24.OP));
     private static final Set<String> POSITION_INPUT = new HashSet<>(Arrays.asList(
             "freq", "freqnb", "fdecay", "gap", "gaprank", "meangap", "oddeven", "bigsmall",
             "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp","regime_transport","slot_match","path_lift","slot_word","slot_cycle"));

@@ -32,17 +32,22 @@ final class FormulaWindowR24 {
     long scheduled,pass,pending,invalid,acts,hits,cents,peak,maxDrawdown;
     int losing,maxLosing;
     String first="",last="";
+    private final String[] dates=new String[LIMIT];
+    private final byte[] states=new byte[LIMIT];
+    String issueAt(int i){return dates[i];}
+    int codeAt(int i){return states[i];}
     FormulaWindowR24(Domain d,String id){
         if(d==null||id==null||id.isEmpty())throw new IllegalArgumentException("FORMULA_ACCOUNT");
         domain=d;identity=id;
     }
-    void reject(String issue){visit(issue);invalid++;}
-    void waitFor(String issue){visit(issue);pending++;}
-    void abstain(String issue){visit(issue);pass++;}
-    private void visit(String issue){
+    void reject(String issue){visit(issue,FormulaCurveR24.GAP);invalid++;}
+    void waitFor(String issue){visit(issue,FormulaStabilityR24.PENDING);pending++;}
+    void abstain(String issue){visit(issue,FormulaCurveR24.PASS);pass++;}
+    private void visit(String issue,int code){
         if(domain==Domain.SELECT||scheduled>=LIMIT||issue==null||issue.isEmpty()
                 ||(!last.isEmpty()&&last.compareTo(issue)>=0))throw new IllegalArgumentException("ACCOUNT_ORDER");
         if(first.isEmpty())first=issue;
+        dates[(int)scheduled]=issue;states[(int)scheduled]=(byte)code;
         last=issue;scheduled++;
     }
     static boolean amountMatches(double amount,boolean hit){
@@ -55,7 +60,7 @@ final class FormulaWindowR24 {
     void settle(String issue,boolean hit,Double storedNet,String detail){
         if(domain==Domain.REAL&&(storedNet==null||!amountMatches(storedNet,hit))
                 ||domain!=Domain.REAL&&storedNet!=null){reject(issue);return;}
-        visit(issue);
+        visit(issue,hit?FormulaCurveR24.HIT:FormulaCurveR24.MISS);
         long amount=domain==Domain.REAL?Math.round(storedNet*100):hit?WIN:MISS;
         payment(issue,hit,amount,detail);
     }
@@ -85,6 +90,7 @@ final class FormulaWindowR24 {
         first=source.issue(start);last=source.issue(end-1);
         for(int i=start;i<end;i++){
             int code=source.state(i);
+            dates[(int)scheduled]=source.issue(i);states[(int)scheduled]=(byte)code;
             scheduled++;
             if(code==FormulaCurveR24.GAP){invalid++;continue;}
             if(code==FormulaCurveR24.PASS){pass++;continue;}

@@ -12,11 +12,12 @@ import java.util.TreeSet;
  * never changes the identity, so two births with identical behavior-defining text are the same policy. */
 public final class PolicySpecR27 {
     public static final String SCHEMA = "R27_POLICY_SPEC_1";
-    public enum Rule { MARGIN, ALWAYS, RANDOM, QUANTILE }
+    public enum Rule { MARGIN, ALWAYS, RANDOM, QUANTILE, SCORE_QUANTILE }
 
     public final PolicyAstR27.Node ast;
     /** Selector: target position, act rule and its threshold (MARGIN: top-3 mass − 0.30 ≥ threshold; RANDOM: act w.p. rate;
-     * QUANTILE: act when the top-3 mass is within the top `rate` share of its own previous 200 masses — a PIT rule). */
+     * QUANTILE: act when the top-3 mass is within the top `rate` share of its own previous 200 masses.
+     * SCORE_QUANTILE keeps valid pre-draw scores on a 200-issue clock, independently of late labels. */
     public final int position; public final Rule rule; public final double threshold, rate;
     /** Readout: initial temperature, and whether the temperature is fitted on H_TRAIN. */
     public final double temperature; public final boolean fitTemperature;
@@ -102,7 +103,7 @@ public final class PolicySpecR27 {
     }
 
     public String describeZh() {
-        String act = rule == Rule.ALWAYS ? "每期出手" : rule == Rule.RANDOM ? "随机出手(率" + rate + ")" : rule == Rule.QUANTILE ? "置信度处于近200期前" + rate + "时出手" : "前三概率和超出0.30达" + threshold + "才出手";
+        String act = rule == Rule.ALWAYS ? "每期出手" : rule == Rule.RANDOM ? "随机出手(率" + rate + ")" : rule == Rule.SCORE_QUANTILE ? "最近200期至少50个先前评分，前三概率和位于前" + rate + "才出手" : rule == Rule.QUANTILE ? "置信度处于近200期前" + rate + "时出手" : "前三概率和超出0.30达" + threshold + "才出手";
         return "第" + position + "位 K3；打分=" + PolicyAstR27.describe(ast) + "；" + act + "；在线学习率" + lr + "，遗忘" + forget;
     }
 }

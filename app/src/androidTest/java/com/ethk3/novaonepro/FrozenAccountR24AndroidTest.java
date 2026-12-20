@@ -170,6 +170,10 @@ public final class FrozenAccountR24AndroidTest {
                 assertTrue(list.items.get(0).origins.isEmpty());
                 assertEquals(owner,list.items.get(0).id);ceiling=list.ceiling;
                 intact(list.items.get(0).window);intact(read(db,ceiling,"").items.get(0).window);
+                var item=read(db,ceiling,"").items.get(0);
+                var agg=new FormulaAccountsR24(db,new CancellationSignal()).stability(item,ceiling,"").all();
+                assertEquals(4,agg.span);assertEquals(2,agg.acts);assertEquals(1,agg.hits);
+                assertEquals(1,agg.waiting);assertEquals(1,agg.pass);
             }
             try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 for(String sql:new String[]{

@@ -54,6 +54,15 @@ public final class FormulaCurveR24AndroidTest {
                     var item=reader(db).load(SELECT,-1,"",s.policy.policyHash(),after).items.get(0);
                     var w=item.window;
                     int from=Math.max(s.split.selectFrom,to-60);
+                    var page=reader(db).load(SELECT,-1,"",s.policy.policyHash(),after);
+                    var all=reader(db).stability(item,page.ceiling,after).all();
+                    int begin=Math.max(s.split.selectFrom,to-1440),shots=0,wins=0;
+                    for(int v=begin;v<to;v++)if(!s.trace.skipped[v]&&s.trace.act[v]){
+                        shots++;wins+=s.trace.hit[v];
+                    }
+                    assertEquals(s.data.issues[to-1],all.last);assertEquals(s.data.issues[begin],all.first);
+                    assertEquals(shots,all.acts);assertEquals(wins,all.hits);
+                    assertEquals(690L*wins-300L*(shots-wins),all.net);
                     assertEquals(to-from,w.scheduled);
                     assertEquals(s.data.issues[from],w.first);
                     assertEquals(s.data.issues[to-1],w.last);

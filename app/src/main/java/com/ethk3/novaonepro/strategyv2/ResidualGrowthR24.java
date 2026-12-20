@@ -13,7 +13,7 @@ final class ResidualGrowthR24 {
     static final String KEY="residualGrowthR24", OP="R24_RESIDUAL_PROJECTION";
     private static final int MAX_ROWS=480, MIN_ROWS=128;
     static final int PAIRS=300, SHAPES=4;
-    static final String ABI="R24_CATEGORICAL_RESIDUAL_2";
+    static final String ABI="R24_CATEGORICAL_RESIDUAL_3";
     private static final String[] JOIN={"sub","max","mul","abs"};
     private ResidualGrowthR24(){}
 
@@ -61,7 +61,7 @@ final class ResidualGrowthR24 {
     static long cost(EvalContextR27 c){
         // Parent fit, both real tail executables, and the independent
         // generation-gate reconstruction. Charge once before any fitting.
-        return RecursiveResidualR24.charge(MAX_ROWS)+2L*(3L*c.split.trainTo*BirthGateR27.MAX_NODES+
+        return RankRepairR24.cost(c.split.trainTo)+RecursiveResidualR24.charge(MAX_ROWS)+2L*(3L*c.split.trainTo*BirthGateR27.MAX_NODES+
                 (long)MAX_ROWS*(16+PAIRS*(SHAPES+1)));
     }
     private static Node graph(PolicySpecR27 parent,int index,int sign){
@@ -97,7 +97,7 @@ final class ResidualGrowthR24 {
         try(ScopedScoresR31 scores=c.borrowScoresR24(parent,end)){
             for(int t=start;t<cut;t++){
                 if((t&7)==0)CooperativeContinuationR26.poll();
-                if(!c.data.causal.consecutive(t,3)||!c.data.causal.label(t)
+                if(!c.data.causal.consecutive(t,3)||!RankRepairR24.known(c.data,t,cut)
                         ||!ReplayEvaluatorR27.standardizeScopedR31(scores,t,z))continue;
                 ReplayEvaluatorR27.softmax(z,1,null,p);
                 int target=c.labels[t][parent.position-1]-1;
@@ -128,9 +128,19 @@ final class ResidualGrowthR24 {
             model=chosen.model;sign=chosen.sign;winner=chosen.index;
             s=chosen.cell;best=s.strength();
         }
+        RankRepairR24.Candidate exchange=null;
+        if(chosen==null){
+            exchange=RankRepairR24.choose(c,parent,cut,depth,avoid,m);
+            if(exchange!=null){
+                m.put("singleStepIndex",winner);
+                model=exchange.node;sign=exchange.sign;winner=exchange.index;
+                s=exchange.statistic;best=s.strength();
+            }
+        }
         if(!BirthGateR27.fitsR24(model,depth)){m.put("state","PROGRAM_BUDGET");return null;}
         PolicySpecR27 derived=parent.withAst(model,IdeaFamilyR27.meta(parent.meta.idea,OP,gen,
-                parent.meta.seed,(chosen==null?"从训练前段的预测残差学习跨期对照项 "+expression(winner):
+                parent.meta.seed,(exchange!=null?"训练期两段比较前三名实际换号及连失后选择 "+model:
+                        chosen==null?"从训练前段的预测残差学习跨期对照项 "+expression(winner):
                         "逐层重算条件误差并逐项剔除对照后得到 "+model)
                 +"，仅供探索，须单独通过筛选和验证",parent.policyHash()));
         if(!BirthGateR27.candidateContract(derived).ok){m.put("state","INVALID_DERIVED_PROGRAM");return null;}
@@ -156,6 +166,7 @@ final class ResidualGrowthR24 {
                 gain+=StrictMath.log(q[y]/p[y]);common++;
             }
         }
+        if(exchange!=null)RankRepairR24.tail(c,parent,derived,cut,end,m);
         m.put("pairedRows",common);m.put("unitTemperatureLogGain",common>0?gain:null);
         if(common<24){m.put("state","NO_PAIRED_TAIL");return null;}
         m.put("state","PROPOSED");

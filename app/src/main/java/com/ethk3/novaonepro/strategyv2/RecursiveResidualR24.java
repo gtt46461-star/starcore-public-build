@@ -54,6 +54,8 @@ final class RecursiveResidualR24 {
         if(count>=rows.length||t<(int)trace.get("fitFrom")||t>=(int)trace.get("checkTo")
                 ||(count>0&&t<=rows[count-1])||target<0||target>=10)
             throw new IllegalArgumentException("R24_RESIDUAL_ROW_SCOPE");
+        // A later report cannot change the fit that preceded this check.
+        if(t<split&&!RankRepairR24.known(data,t,split))return;
         rows[count]=t;labels[count]=target;
         System.arraycopy(z,0,seed,count*10,10);
         if(t<split)fit++;

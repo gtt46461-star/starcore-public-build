@@ -59,6 +59,10 @@ final class FormulaMechanismR24 {
                 // Sign and branch ordering do not change the hypothesis.
                 return "SPLIT("+gate+","+(x.compareTo(y)<0?x+","+y:y+","+x)+")";
             }
+            case RankTableR24.OP:{
+                String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);
+                return "CONDITIONAL_RANK("+ (a.compareTo(b)<0?a+","+b:b+","+a) +")";
+            }
             case "adapt":return "ONLINE("+describe(n.kids[0],broad)+")";
         }
         String op=operator(n);

@@ -36,6 +36,10 @@ final class PermutationSearchR24 {
         return new PolicySpecR27(leaf("freq",position,32),position,PolicySpecR27.Rule.QUANTILE,0,.30,3,
                 true,0,0,IdeaFamilyR27.meta("I01","CONTROL",0,1,"固定频率对照"));
     }
+    static PolicySpecR27 frequencyFor(PolicySpecR27 p){
+        PolicySpecR27 legacy=frequency(p.position);
+        return ScoreCalendarR24.uses(p)?ScoreCalendarR24.register(legacy):legacy;
+    }
     static PolicySpecR27 strict(int position){
         return SetIntersectionPolicyR30.spec(position,8,32,IdeaFamilyR27.meta("I14","CONTROL",0,1,"原严格交集"));
     }
@@ -62,6 +66,7 @@ final class PermutationSearchR24 {
     private PolicySpecR27 propose(EvalContextR27 c,int generation,int arm,boolean bonus,Set<String> known){
         long before=examined[arm];
         int form=shape[arm];
+        boolean scoreClock=ScoreCalendarR24.delayedTrain(c);
         // Each cycle visits every ordered pair. If a collision is known at
         // birth, advance rather than rename it or change its threshold.
         int duplicates=0;
@@ -70,6 +75,7 @@ final class PermutationSearchR24 {
             int target=1+(int)(serial%10);
             int source=reference(target,serial);
             PolicySpecR27 s=policy(arm,target,source,form,serial,generation);
+            if(scoreClock)s=ScoreCalendarR24.register(s);
             if(!known.add(s.policyHash())){
                 duplicates++;
                 form=(form+1)%TRANSFORMS.length;
@@ -85,7 +91,8 @@ final class PermutationSearchR24 {
             m.put("hypothesisHash",sha(Arrays.asList(ABI,LAWS[arm],ISLANDS[arm])));
             m.put("predecessor",prior[arm]);m.put("bonus",bonus);m.put("cursor",serial);
             m.put("firstCursor",before);m.put("skippedKnown",duplicates);
-            m.put("frequency",frequency(target).policyHash());m.put("strict",strict(target).policyHash());
+            if(scoreClock)m.put("scoreClock",ScoreCalendarR24.KEY);
+            m.put("frequency",frequencyFor(s).policyHash());m.put("strict",strict(target).policyHash());
             m.put("rule","DEV_ONLY_POSITIVE_UTILITY_MATCHED_ACTS_AND_LOGLOSS_STABILITY");
             m.put("plan",sha(m));
             pending.add(m);
@@ -160,7 +167,7 @@ final class PermutationSearchR24 {
         boolean improved=false;
         if("BORN".equals(p.state)){
             check(p.trace!=null&&p.trace.position==p.spec.position);
-            PolicySpecR27 f=frequency(p.spec.position),i=strict(p.spec.position);
+            PolicySpecR27 f=frequencyFor(p.spec),i=strict(p.spec.position);
             int limit=c.split.selectTo;
             PolicyContrastR24 current=new PolicyContrastR24(p.trace,c);
             obs.put("candidate",current.summary());
@@ -276,6 +283,11 @@ final class PermutationSearchR24 {
                     &&target==1+serial%10&&number(m.get("round"))+1==s.round
                     &&Objects.equals(s.prior[arm],m.get("predecessor")));
             PolicySpecR27 spec=policy(arm,target,reference(target,serial),form,serial,(int)number(m.get("generation")));
+            if(m.containsKey("scoreClock")){
+                check(ScoreCalendarR24.KEY.equals(m.get("scoreClock")));
+                spec=ScoreCalendarR24.register(spec);
+            }
+            check(frequencyFor(spec).policyHash().equals(m.get("frequency")));
             check(spec.policyHash().equals(m.get("policy"))&&LAWS[arm].equals(m.get("law"))
                     &&TRANSFORMS[form].equals(m.get("method"))&&spec.ast.toString().equals(m.get("input")));
             s.pending.add(new LinkedHashMap<>(m));

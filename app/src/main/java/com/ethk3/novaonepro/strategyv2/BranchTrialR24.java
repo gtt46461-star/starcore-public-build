@@ -90,7 +90,8 @@ final class BranchTrialR24 {
         for (Map.Entry<String,PolicySpecR27> item : arms.entrySet()) {
             String role = item.getKey();
             PolicySpecR27 control = item.getValue();
-            Trace other = FusionStudyR30R1.trace(control, ctx);
+            Trace other = ScoreCalendarR24.uses(child)&&role.startsWith("parent")
+                    ? ReplayEvaluatorR27.controlScoresR24(control,ctx) : FusionStudyR30R1.trace(control, ctx);
             Effect effect = measure(full, other, control, ctx);
             out.comparisons.put(role, effect.json);
             complete &= effect.supported;
@@ -216,13 +217,20 @@ final class BranchTrialR24 {
         int[] order = new int[10];
         for (int t = 0; t < ctx.split.selectTo; t++) {
             if ((t & 31) == 0) CooperativeContinuationR26.poll();
-            if (ctx.data.causal.reset(t)) selector = new ReplayEvaluatorR27.SelectorStateR31(full);
-            if (x.skipped[t] || y.skipped[t]) { x.skipped[t] = true; continue; }
+            selector.beginRow(ctx.data,t);
+            boolean skipped=x.skipped[t]||y.skipped[t];
+            if(skipped){
+                x.skipped[t]=true;
+                if(selector.calendar==null||ctx.data.causal.label(t)
+                    ||x.probabilityRows[t]==null||y.probabilityRows[t]==null)continue;
+            }
             double[] p = x.probabilityRows[t];
             for (int k = 0; k < 10; k++) p[k] = (p[k] + y.probabilityRows[t][k]) * .5;
             ReplayEvaluatorR27.top3(p,order);
             double mass = p[order[0]] + p[order[1]] + p[order[2]];
-            x.act[t] = selector.step(ctx.data.ordinals[t], mass);
+            boolean play=selector.step(ctx.data.ordinals[t],mass);
+            if(skipped)continue;
+            x.act[t]=play;
             int actual = ctx.labels[t][full.position - 1] - 1;
             x.hit[t] = (byte)(actual == order[0] || actual == order[1] || actual == order[2] ? 1 : 0);
             System.arraycopy(order,0,x.k3,t*3,3);

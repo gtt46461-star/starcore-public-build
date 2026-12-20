@@ -60,6 +60,10 @@ public class FormulaAccountsR24AndroidTest {
             FormulaWindowR24 book=real(db);
             assertEquals(0,book.invalid);
             assertEquals(1,reader(db).load(REAL,-1,"",MainlineFreezeProofR31.PREFIX+"fixture-experiment","").items.get(0).window.invalid);
+            var verified=reader(db).load(REAL,-1,"",POLICY,"");
+            var aggregate=reader(db).stability(verified.items.get(0),verified.ceiling,"").all();
+            assertEquals(3,aggregate.acts);assertEquals(1,aggregate.hits);assertEquals(90,aggregate.net);
+            assertEquals(600,aggregate.drawdown);
             assertEquals(3,book.acts);assertEquals(1,book.hits);assertEquals(90,book.cents);
             assertEquals(3,book.series.size());assertEquals(600,book.maxDrawdown);
             assertEquals(before,writes(db));
@@ -134,6 +138,10 @@ public class FormulaAccountsR24AndroidTest {
             replay(db);
             String id=observed(db,61);
             FormulaAccountsR24.Item first=reader(db).load(OBSERVE,-1,"",id,"").items.get(0);
+            var ceiling=reader(db).load(OBSERVE,-1,"",id,"").ceiling;
+            var aggregate=reader(db).stability(first,ceiling,"");
+            assertEquals(61,aggregate.count());assertEquals(61,aggregate.all().hits);
+            assertEquals(24,aggregate.recent(24).hits);assertEquals(24,aggregate.earlier(24).hits);
             assertEquals(60,first.window.acts);assertEquals(60,first.window.hits);
             assertEquals(41400,first.window.cents);assertEquals("202611270002",first.earlier);
             FormulaAccountsR24.Item earlier=reader(db).load(OBSERVE,-1,"",id,first.earlier).items.get(0);
@@ -146,6 +154,12 @@ public class FormulaAccountsR24AndroidTest {
             db.execSQL("UPDATE draws SET dirty=1 WHERE issue='202611270056'");
             db.execSQL("INSERT INTO r30_pit_violation SELECT policy_hash,target_ordinal FROM r27_live_frozen WHERE target_issue='202611270055'");
             db.execSQL("PRAGMA query_only=ON");
+            assertThrows(IllegalStateException.class,()->reader(db).stability(first,ceiling,""));
+            var repaired=reader(db).load(OBSERVE,-1,"",id,"").items.get(0);
+            var checked=reader(db).stability(repaired,ceiling,"").all();
+            assertEquals(55,checked.acts);assertEquals(1,checked.waiting);
+            assertEquals(1,checked.pass);assertEquals(4,checked.invalid);
+            assertEquals(1,reader(db).stability(earlier,ceiling,first.earlier).count());
             FormulaWindowR24 w=reader(db).load(OBSERVE,-1,"",id,"").items.get(0).window;
             assertEquals(54,w.acts);assertEquals(1,w.pending);assertEquals(1,w.pass);assertEquals(4,w.invalid);
             CancellationSignal signal=new CancellationSignal();signal.cancel();

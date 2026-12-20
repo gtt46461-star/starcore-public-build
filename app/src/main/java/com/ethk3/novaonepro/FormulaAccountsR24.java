@@ -155,6 +155,58 @@ public final class FormulaAccountsR24 {
         if(page.items.isEmpty())page.status=domain.empty;
         return page;
     }
+    // A comparison never reuses a summary: verify the visible page against
+    // the current raw source first. A source change retires the whole read.
+    FormulaStabilityR24 stability(Item anchor,long ceiling,String earlier){
+        if(anchor==null||ceiling<0||anchor.window.scheduled==0)
+            throw new IllegalArgumentException("ACCOUNT_STABILITY_SCOPE");
+        long version=scalar("PRAGMA data_version");
+        Domain d=anchor.window.domain;
+        Page start=load(d,ceiling,"",anchor.id,earlier);
+        if(start.ceiling!=ceiling||start.items.size()!=1)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+        Item head=start.items.get(0);
+        samePage(anchor,head);
+        FormulaStabilityR24 result;
+        if(d==Domain.SELECT){
+            result=FormulaStabilityR24.history(head.window,head.training,earlier);
+        }else{
+            result=new FormulaStabilityR24(d,head.id);
+            Item page=head;
+            while(true){
+                cancel.throwIfCanceled();
+                if(!head.policy.equals(page.policy)||!head.id.equals(page.id)||page.window.domain!=d)
+                    throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+                result.accept(page.window);
+                if(page.earlier.isEmpty()||result.full())break;
+                if(!page.earlier.equals(page.window.first)||page.window.scheduled!=FormulaWindowR24.LIMIT)
+                    throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+                String key=page.earlier;
+                if(d==Domain.OBSERVE)page=observer(head.id,key);
+                else if(d==Domain.REAL)page=formal(head.id,ceiling,key,start.exposure);
+                else{
+                    Page old=FrozenAccountR24.load(db,cancel,ceiling,"",head.id,key);
+                    if(old.items.size()!=1||old.ceiling!=ceiling)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+                    page=old.items.get(0);
+                }
+            }
+        }
+        cancel.throwIfCanceled();
+        if(version!=scalar("PRAGMA data_version"))throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+        return result;
+    }
+    private static void samePage(Item a,Item b){
+        FormulaWindowR24 x=a.window,y=b.window;
+        if(!a.id.equals(b.id)||!a.policy.equals(b.policy)||!a.dataset.equals(b.dataset)
+                ||x.domain!=y.domain||x.scheduled!=y.scheduled||x.acts!=y.acts||x.hits!=y.hits
+                ||x.cents!=y.cents||x.scheduled>FormulaWindowR24.LIMIT||!a.earlier.equals(b.earlier)
+                ||x.domain==Domain.SELECT&&(!a.hasCurve()||!b.hasCurve()
+                    ||!a.training.execution.equals(b.training.execution)))
+            throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+        for(int i=0;i<x.scheduled;i++)if(!Objects.equals(x.issueAt(i),y.issueAt(i))||x.codeAt(i)!=y.codeAt(i))
+            throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+        for(int i=0;i<x.series.size();i++)if(!Objects.equals(x.series.get(i).detail,y.series.get(i).detail))
+            throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+    }
     private static String spec(String alias){
         return "CASE WHEN length(CAST("+alias+"spec_json AS BLOB))<=65536 THEN "+alias+"spec_json END";
     }

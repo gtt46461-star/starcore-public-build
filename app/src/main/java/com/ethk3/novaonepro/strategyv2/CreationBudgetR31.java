@@ -114,7 +114,13 @@ public final class CreationBudgetR31 {
     public int allocationGeneration() { return allocationGeneration; }
 
     /** Deterministic replay cost of one candidate. */
-    public static long costUnits(PolicySpecR27 spec, int rows) { return (long) Math.max(1, spec.ast.size()) * Math.max(1, rows); }
+    public static long costUnits(PolicySpecR27 spec, int rows) {
+        long size=Math.max(1,spec.ast.size());
+        if(RankTableR24.present(spec.ast))
+            for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast))
+                if(RankTableR24.OP.equals(node.op))size+=RankTableR24.WORK;
+        return size*Math.max(1,rows);
+    }
     public void beginGeneration() { spentThisGeneration = 0; }
     /** Charges a candidate if it fits the slice and the remaining generation budget; otherwise records a deferral. */
     public boolean admit(String family, long units) {

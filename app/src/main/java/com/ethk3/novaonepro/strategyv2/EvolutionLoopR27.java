@@ -333,9 +333,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     void stepDataset() {
         permutation.discardUnfinished();
+        Object jointPrior=JointStudyR24.carry(genStats,ctx,generation);
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
         if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);
+        if(jointPrior!=null)genStats.put(JointStudyR24.PREVIOUS,jointPrior);
         genStats.put("datasetHash", ctx.data.datasetHash); genStats.put("split", ctx.split.describe());
         if(ctx.cache.readbackR24()!=null)genStats.put("consumedInputR24",ctx.cache.readbackR24());
     }
@@ -429,6 +431,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         List<PolicySpecR27> additional = permutation.reserve(ctx,generation,rest,lawPeers);
         births.addAll(additional);
         rest-=additional.size();
+        // One discretionary research place after minimum families, transfers,
+        // expert reservations and source proposals. Never grow the overall pool.
+        if(!additional.isEmpty()&&rest>=8){
+            PolicySpecR27 interaction=JointStudyR24.propose(ctx,additional.get(0),generation,
+                    gateMaxDepth,creation,genStats);
+            if(interaction!=null){births.add(interaction);rest--;}
+        }
         if (!additional.isEmpty()) genStats.put(PermutationSearchR24.KEY,permutation.snapshot());
         boolean haveParents = !population.isEmpty();
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
@@ -611,8 +620,27 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 if (pendingSpecJson(p) != null) sink.policy(p.spec, "REJECTED", "BIRTH_REJECTED(" + contract.reason + "):" + contract.detail, generation, ctx.data.datasetHash);
                 continue;
             }
+            // These are newly commissioned births. Never rewrite a stored executable.
+            String unreachable=RouteGuardR24.reject(p.spec.ast);
+            if(unreachable!=null){
+                p.state="REJECTED";p.reason=unreachable;rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,"REJECTED",p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
             String familyR31 = familyR31(p.spec); creation.record(familyR31, "contractValid", 1);valid++;
             String h = p.spec.policyHash();
+            if(JointStudyR24.tracks(p.spec)){
+                PolicySpecR27 original=JointStudyR24.admitted(genStats,p.spec,bornThisGeneration,
+                        ctx,generation,gateMaxDepth,creation);
+                if(original==null){
+                    p.state="REJECTED";p.reason="UNREPRODUCIBLE_JOINT_RANK";rejected++;
+                    reasons.merge(p.reason,1,Integer::sum);
+                    sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                    continue;
+                }
+                parentPrograms.put(original.policyHash(),original);
+            }
             if(ResidualGrowthR24.OP.equals(p.spec.meta.operator)){
                 PolicySpecR27 parent=ResidualGrowthR24.admitted(genStats.get(ResidualGrowthR24.KEY),
                         genStats.get(ResidualFeedbackR24.PREVIOUS),p.spec,bornThisGeneration,ctx,
@@ -859,6 +887,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             induction.measure(ctx,generation,pending,creation,evaluations);
             permutation.measure(ctx,generation,pending,creation,evaluations);
             ResidualFeedbackR24.measure(genStats,pending,ctx);
+            JointStudyR24.measure(genStats,pending,ctx);
         }
         catch (RuntimeException | Error unfinished) { for (Pending p : deferredThisReplayR31) { p.state = "BORN"; p.reason = ""; } deferredThisReplayR31.clear(); throw unfinished; }
         // Deferral records are written only once the step has completed (same sink transaction as the cursor).
@@ -971,7 +1000,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Pending> byHash = new HashMap<>(); retiredReleasedBytesR31 = 0; retiredReleasedR31 = 0; researchPairedGainR31 = 0;
         // Validate all measured lanes before any sink callback or change
         // to a pending reason. One corrupt later lane aborts the whole step.
-        Map<Pending,String> screened=new java.util.IdentityHashMap<>(3);
+        Map<Pending,String> screened=new java.util.IdentityHashMap<>(4);
+        for(Pending p:pending)if("BORN".equals(p.state)&&JointStudyR24.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,JointStudyR24.inspect(genStats,pending,p,ctx,generation,gateMaxDepth,creation));
+        }
         for (Pending p:pending) if ("BORN".equals(p.state)&&induction.tracks(p.spec)){
             CooperativeContinuationR26.poll();
             screened.put(p,induction.inspectSelection(ctx,p));
@@ -1070,6 +1103,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         onlineBranch = resultR24(onlineBranch,true);
         induction.finish(pending,population,genStats);
         ResidualFeedbackR24.finish(genStats,population,ctx,generation);
+        JointStudyR24.finish(genStats,population,ctx,generation);
         Map<String,Object> trials = permutation.finish(pending,population);
         if (trials != null) genStats.put(PermutationSearchR24.KEY,trials);
         genStats.put("survivors", (long) r.survivors.size()); genStats.put("retired", (long) (r.retired.size() + removed));
@@ -1232,7 +1266,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         return Double.POSITIVE_INFINITY;
     }
 
-    /** I10 failure cluster: the regime tercile where the champion's H_SELECT hit rate is lowest. */
+    /** I10 failure cluster: the regime half where the champion's H_SELECT hit rate is lowest. */
     String failureCluster() {
         Member ch = find(champion);
         if (ch == null || ch.trace == null) return "";

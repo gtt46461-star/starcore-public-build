@@ -32,7 +32,7 @@ public final class IdeaI10FailureRepairR27 implements IdeaFamilyR27 {
         boolean low = cluster.endsWith("LOW");
         PolicyAstR27.Node champ = ctx.champion.ast;
         PolicyAstR27.Node gate = PolicyAstR27.leaf("regime", 128), thr = PolicyAstR27.constant(0.1);
-        PolicyAstR27.Node ast = low ? PolicyAstR27.op("if", gate, thr, champ, alt) : PolicyAstR27.op("if", gate, thr, alt, champ);
+        PolicyAstR27.Node ast = RouteGuardR24.route(gate, thr, low ? champ : alt, low ? alt : champ);
         return ctx.champion.withAst(ast, IdeaFamilyR27.meta(id(), "REPAIR", gen(ctx), r.state, "失败簇" + cluster + "：在该状态下改用替代子打分", ctx.champion.policyHash()));
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {

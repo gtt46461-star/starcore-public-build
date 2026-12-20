@@ -37,6 +37,7 @@ public final class MutationOpsR27 {
                 continue;
             }
             if(!parent.policyHash().equals(child.policyHash()) && FailureProfileR30.legal(child)
+                    && RouteGuardR24.reject(child.ast)==null
                     && StructureGeneratorRegistryR30.usableR23(child.ast)
                     && StructureGeneratorRegistryR30.orderedEditsR24(parent.ast,child.ast))return child;
         }
@@ -89,7 +90,7 @@ public final class MutationOpsR27 {
                 List<Integer> idx = profile.prioritize(all,indices(all,n -> !n.op.equals("c")));
                 int i = idx.get(r.nextInt(idx.size())); PolicyAstR27.Node n = all.get(i); double u = r.nextDouble();
                 PolicyAstR27.Node w = u < 0.25 ? PolicyAstR27.op("sigmoid", n) : u < 0.5 ? PolicyAstR27.op("rank", n) : u < 0.75 ? PolicyAstR27.op("ema", IdeaFamilyR27.Grow.round(0.1 + 0.8 * r.nextDouble()), n)
-                        : PolicyAstR27.op("if", PolicyAstR27.leaf("regime", IdeaFamilyR27.Grow.window(r)), PolicyAstR27.constant(0.1), n, PolicyAstR27.op("zscore", IdeaFamilyR27.Grow.leaf("freq", parent.position, r)));
+                        : RouteGuardR24.route(PolicyAstR27.leaf("regime", IdeaFamilyR27.Grow.window(r)), PolicyAstR27.constant(0.1), n, PolicyAstR27.op("zscore", IdeaFamilyR27.Grow.leaf("freq", parent.position, r)));
                 return parent.withAst(PolicyAstR27.replace(ast, i, w), m);
             }
             case "M_PRUNE": {
@@ -136,8 +137,8 @@ public final class MutationOpsR27 {
             case "M_SELECTOR": {
                 int pos = r.chance(0.2) ? IdeaFamilyR27.Grow.pos(r) : parent.position;
                 if (profile.ready() && parent.position == profile.position) pos = 1 + (parent.position - 1 + 1 + r.nextInt(9)) % 10;
-                if (parent.rule == PolicySpecR27.Rule.QUANTILE || parent.rule == PolicySpecR27.Rule.RANDOM)
-                    return parent.withSelector(pos, PolicySpecR27.Rule.QUANTILE, 0, IdeaFamilyR27.Grow.round(StatsR27.clamp(parent.rate * Math.exp(0.4 * r.gaussian()), 0.02, 0.5)), m);
+                if (ScoreCalendarR24.quantile(parent) || parent.rule == PolicySpecR27.Rule.RANDOM)
+                    return parent.withSelector(pos, ScoreCalendarR24.uses(parent) ? parent.rule : PolicySpecR27.Rule.QUANTILE, 0, IdeaFamilyR27.Grow.round(StatsR27.clamp(parent.rate * Math.exp(0.4 * r.gaussian()), 0.02, 0.5)), m);
                 double th = IdeaFamilyR27.Grow.round(StatsR27.clamp(parent.threshold + 0.03 * r.gaussian(), 0, 0.3));
                 return parent.withSelector(pos, parent.rule, th, parent.rate, m);
             }

@@ -37,7 +37,7 @@ public final class SelectorPolicyR30 {
 
     /** Existing unestimated MARGIN policies keep the 0.15 fallback; fitted selector rates are already in identity. */
     public static double registeredRate(PolicySpecR27 spec) {
-        if (spec.rule == PolicySpecR27.Rule.QUANTILE || spec.rule == PolicySpecR27.Rule.RANDOM) return spec.rate;
+        if (ScoreCalendarR24.quantile(spec) || spec.rule == PolicySpecR27.Rule.RANDOM) return spec.rate;
         return Double.isFinite(spec.rate) && spec.rate > 0 && spec.rate <= 1 ? spec.rate : 0.15;
     }
 }

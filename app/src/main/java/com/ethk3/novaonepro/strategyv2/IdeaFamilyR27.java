@@ -17,6 +17,11 @@ public interface IdeaFamilyR27 {
     default PolicySpecR27 propose(StatsR27.SplitMix rng, Context ctx) {
         if(ctx!=null&&ctx.research!=null)ctx.research.begin();
         PolicySpecR27 spec = generate(rng, ctx);
+        // Register the correct clock at birth only. An existing parent,
+        // a directed repair and an imported receipt keep their own rule.
+        if(spec!=null&&spec.meta!=null&&spec.rule==PolicySpecR27.Rule.QUANTILE
+                &&spec.meta.parents.isEmpty()&&"GENERATE".equals(spec.meta.operator)
+                &&ctx!=null&&ctx.scoreClock())spec=ScoreCalendarR24.register(spec);
         if(ctx!=null&&ctx.research!=null)spec=ctx.research.annotate(spec);
         List<String> violations;
         try { violations = PolicyContractR30.violations(spec); }
@@ -35,6 +40,16 @@ public interface IdeaFamilyR27 {
         public PolicySpecR27 champion;
         /** Champion's H_SELECT failure cluster (I10), e.g. "REGIME_LOW". */
         public String failureCluster = "";
+        private EvalContextR27 measured;
+        private boolean delayed;
+        boolean scoreClock(){
+            if(evaluation==null)return false;
+            if(measured!=evaluation){
+                delayed=ScoreCalendarR24.delayedTrain(evaluation);
+                measured=evaluation;
+            }
+            return delayed;
+        }
         public List<PolicySpecR27> archive = Collections.emptyList();
         // Only proposals. A fitted pair must go through the actual comparison
         // schedule, never inherit an archive member's qualification.

@@ -49,7 +49,7 @@ public final class ExpertProposalsR27 {
                 if (ctx.legacySeeds.isEmpty()) return audit(expert, cluster, "旧资产种子为空：缺少原状态时记UNKNOWN，不捏造复现");
                 PolicySpecR27 seed = ctx.legacySeeds.get(r.nextInt(ctx.legacySeeds.size()));
                 return ExpertOriginR24.source(one(expert, cluster, "旧高分若可复现，应在回放上保持", "导入旧资产程序", "原执行器逐期一致", refute, seed.withMeta(meta(expert, g, r, "旧资产复现", null))),seed,ExpertOriginR24.IMPORT);
-            case "E03": ast = PolicyAstR27.op("if", PolicyAstR27.leaf("regime",ctx.research==null?512:ctx.research.applyWindowR24(r,512,tp)), PolicyAstR27.constant(0.1), base.ast, PolicyAstR27.op("zscore", PolicyAstR27.leaf("trans1"))); hyp = "全局弱但特定重复体制下有结构"; change = "加入状态窗口门控"; mech = "体制内条件分布不同"; break;
+            case "E03": ast = RouteGuardR24.route(PolicyAstR27.leaf("regime",ctx.research==null?512:ctx.research.applyWindowR24(r,512,tp)), PolicyAstR27.constant(0.1), base.ast, PolicyAstR27.op("zscore", PolicyAstR27.leaf("trans1"))); hyp = "全局弱但特定重复体制下有结构"; change = "加入状态窗口门控"; mech = "体制内条件分布不同"; break;
             case "E04": ast = PolicyAstR27.op("sub", PolicyAstR27.op("zscore", PolicyAstR27.leaf("freq", tp, 32)), PolicyAstR27.op("zscore", PolicyAstR27.leaf("freq", tp, 2048))); hyp = "短长尺度意见相反时短期偏离回归"; change = "短长窗口差分"; mech = "多尺度回归"; break;
             case "E05": ast = PolicyAstR27.op("add", PolicyAstR27.op("zscore", base.ast), PolicyAstR27.op("zscore", PolicyAstR27.leaf("crosscond", 1 + (tp % 10)))); hyp = "相邻位置上期号码影响本位"; change = "加入跨位置条件转移项"; mech = "跨位置依赖"; break;
             case "E06": ast = PolicyAstR27.op("rank", base.ast); hyp = "三元组丢失源于分数尺度不稳"; change = "排名化整体分数"; mech = "集合评分稳健化"; break;
@@ -64,7 +64,7 @@ public final class ExpertProposalsR27 {
                             structural?"Retain measured value subtree":"Parameter window change only",guided.meta.reason,refute,guided);
                     }
                     guided=champ==null?null:ctx.research.residualHypothesis(champ,ctx,r);if(guided!=null)return one(expert,cluster,"Actual class residual", "Causal frequency smoothing hypothesis", "Residual-driven research",refute,guided);}
-                ast = PolicyAstR27.op("if", PolicyAstR27.leaf("regime", 128), PolicyAstR27.constant(0.1), base.ast, PolicyAstR27.op("neg", PolicyAstR27.op("zscore", base.ast))); hyp = "特定状态反复失误"; change = "失败状态下反向残差分支"; mech = "定向残差修复"; break;
+                ast = RouteGuardR24.route(PolicyAstR27.leaf("regime", 128), PolicyAstR27.constant(0.1), base.ast, PolicyAstR27.op("neg", PolicyAstR27.op("zscore", base.ast))); hyp = "特定状态反复失误"; change = "失败状态下反向残差分支"; mech = "定向残差修复"; break;
             case "E10":
                 if (ctx.archive.size() < 2) return audit(expert, cluster, "档案成员不足2个，无法互补融合");
                 if(ctx.evaluation==null)return audit(expert,cluster,"缺少同目标配对评价输入");PolicySpecR27 fused=FusionOpsR27.fuse(ctx.archive,ctx.evaluation,r,g,ctx.research);if(fused==null)return audit(expert,cluster,"同目标残差或配对增益证据不足，融合未产出");return one(expert,cluster,"同目标父代互补研究", "TRAIN拟合的新融合身份", "原SELECT同期proper增益",refute,fused.withMeta(new PolicySpecR27.Meta("EXPERT:E10","EXPERT_PROPOSAL",fused.meta.parents,g,r.state,fused.meta.reason)));

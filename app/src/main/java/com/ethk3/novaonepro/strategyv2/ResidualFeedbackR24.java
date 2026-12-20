@@ -104,6 +104,7 @@ final class ResidualFeedbackR24 {
         if(!Boolean.TRUE.equals(r.get("pairedImprovement")))return veto+"NO_SELECT_GAIN";
         if(!(s.get("unitTemperatureLogGain") instanceof Number)
                 ||!(((Number)s.get("unitTemperatureLogGain")).doubleValue()>0))return veto+"NO_TRAIN_TAIL_GAIN";
+        if(!RankRepairR24.clears(s))return veto+"NO_INDEPENDENT_TRAIN_SWAP";
         require(parent.spec.position==child.spec.position&&parent.spec.meta.generation==generation);
         // Old checkpoints can complete their original experiment but cannot
         // invent a new recursive receipt at a newer grammar version.
@@ -144,7 +145,7 @@ final class ResidualFeedbackR24 {
         int index=((Number)m.get("winner")).intValue(),bit=1<<(index%4);
         int last=avoid(stats.get(PREVIOUS),c,gen);
         require(index>=0&&index<1200&&(bit&last)==0);
-        boolean better=active&&Boolean.TRUE.equals(r.get("pairedImprovement"))&&Boolean.TRUE.equals(r.get("calendarClear"))
+        boolean better=active&&RankRepairR24.clears(m)&&Boolean.TRUE.equals(r.get("pairedImprovement"))&&Boolean.TRUE.equals(r.get("calendarClear"))
                 &&m.get("unitTemperatureLogGain") instanceof Number
                 &&((Number)m.get("unitTemperatureLogGain")).doubleValue()>0;
         // A failed formula changes the grammar explored next time. Rotate

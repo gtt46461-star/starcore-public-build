@@ -26,15 +26,28 @@ public final class PairedReplayRunnerR30R1 {
  }
  private boolean arm(PolicySpecR27 p,double[] scores,ReplayDatasetR27 d,int t,double[] bias,double[] output,double temperature){
   double[] z=new double[10];if(!ReplayEvaluatorR27.standardize(scores,t,z))return false;
-  ReplayEvaluatorR27.softmax(z,temperature,bias,output);int actual=d.draws[t][p.position-1]-1;
+  ReplayEvaluatorR27.softmax(z,temperature,bias,output);
+  if(ScoreCalendarR24.uses(p)&&!validScore(p,d,output))return false;
+  if(!d.causal.label(t)||d.causal.placeholder(t))return ScoreCalendarR24.uses(p);
+  int actual=d.draws[t][p.position-1]-1;
   for(int k=0;k<10;k++)bias[k]=bias[k]*(1-p.forget)+p.lr*((k==actual?1:0)-output[k]);return true;
  }
  public int advance(EvalContextR27 ctx,int maxSamples){
   if(!contract.datasetHash.equals(ctx.data.datasetHash)||ctx.split.selectFrom!=from||ctx.split.selectTo!=to||ctx.labels!=ctx.data.draws||maxSamples<1||maxSamples>256)throw new IllegalArgumentException("PAIRED_SLICE_SOURCE_OR_BUDGET");
   double[] a=ctx.scores(parent),b=ctx.scores(without),pa=new double[10],pb=new double[10];int end=Math.min(to,cursor+maxSamples),start=cursor;
-  for(;cursor<end;cursor++){CooperativeContinuationR26.poll();double[] frozen=protocol==Protocol.MASK_FROZEN?withBias.clone():null;boolean va=arm(parent,a,ctx.data,cursor,withBias,pa,tau),vb=protocol==Protocol.MASK_FROZEN?maskedR31(b,cursor,frozen,pb):arm(without,b,ctx.data,cursor,withoutBias,pb,withoutTauR31);
+  for(;cursor<end;cursor++){
+   CooperativeContinuationR26.poll();
+   withSelectorR31.beginRow(ctx.data,cursor);
+   withoutSelectorR31.beginRow(ctx.data,cursor);
+   if(ctx.data.causal.reset(cursor)){
+    Arrays.fill(withBias,0);Arrays.fill(withoutBias,0);
+   }
+   double[] frozen=protocol==Protocol.MASK_FROZEN?withBias.clone():null;boolean va=arm(parent,a,ctx.data,cursor,withBias,pa,tau),vb=protocol==Protocol.MASK_FROZEN?maskedR31(b,cursor,frozen,pb):arm(without,b,ctx.data,cursor,withoutBias,pb,withoutTauR31);
+   boolean credit=ctx.data.causal.label(cursor)&&!ctx.data.causal.placeholder(cursor);
+   if(!credit&&!ScoreCalendarR24.uses(without))vb=false;
+   if(vb&&protocol==Protocol.MASK_FROZEN&&withoutSelectorR31.calendar!=null)vb=validScore(without,ctx.data,pb);
    boolean actA=va&&selectorStepR31(withSelectorR31,ctx.data.ordinals[cursor],pa),actB=vb&&selectorStepR31(withoutSelectorR31,ctx.data.ordinals[cursor],pb);
-   if(cursor<from||!va||!vb)continue;
+   if(!credit||cursor<from||!va||!vb)continue;
    int[] order=new int[10];ReplayEvaluatorR27.top3(pa,order);int[] ka={order[0]+1,order[1]+1,order[2]+1};ReplayEvaluatorR27.top3(pb,order);int[] kb={order[0]+1,order[1]+1,order[2]+1};
    if(!ReplayEvaluatorR27.pitReplaySampleR30(parent,ctx.data,cursor,ka,pa)||!ReplayEvaluatorR27.pitReplaySampleR30(without,ctx.data,cursor,kb,pb))continue;
    double la=0,lb=0;int actual=ctx.data.draws[cursor][parent.position-1]-1;for(int k=0;k<10;k++){double y=k==actual?1:0;la+=.5*(pa[k]-y)*(pa[k]-y);lb+=.5*(pb[k]-y)*(pb[k]-y);}
@@ -44,6 +57,12 @@ public final class PairedReplayRunnerR30R1 {
  }
  /** MASK_FROZEN arm: the parent's state before this step, no update of any state. */
  private boolean maskedR31(double[] scores,int t,double[] frozenParentBias,double[] output){double[] z=new double[10];if(!ReplayEvaluatorR27.standardize(scores,t,z))return false;ReplayEvaluatorR27.softmax(z,withoutTauR31,frozenParentBias,output);return true;}
+ private boolean validScore(PolicySpecR27 p,ReplayDatasetR27 d,double[] probabilities){
+  int[] order=new int[10];
+  ReplayEvaluatorR27.top3(probabilities,order);
+  return ReplayEvaluatorR27.pitReplaySampleR30(p,d,cursor,
+          new int[]{order[0]+1,order[1]+1,order[2]+1},probabilities);
+ }
  private boolean selectorStepR31(ReplayEvaluatorR27.SelectorStateR31 selector,long ordinal,double[] probabilities){
   if(!"selector".equals(path))return false;int[] order=new int[10];ReplayEvaluatorR27.top3(probabilities,order);return selector.step(ordinal,probabilities[order[0]]+probabilities[order[1]]+probabilities[order[2]]);
  }
@@ -63,7 +82,10 @@ public final class PairedReplayRunnerR30R1 {
   PairedReplayRunnerR30R1 r=new PairedReplayRunnerR30R1(contractParse((Map<?,?>)m.get("contract")),PolicySpecR27.parse((String)m.get("parent")),(String)m.get("path"),ctx,((Number)m.get("tau")).doubleValue(),((Number)m.get("generation")).intValue(),((Number)m.get("blockPeriods")).intValue(),m.get("protocol")==null?Protocol.RETRAIN_REMOVED:Protocol.valueOf((String)m.get("protocol")));
   if(!r.without.fullJson().equals(m.get("without")))throw new IllegalArgumentException("PAIRED_CHECKPOINT_COUNTERFACTUAL");r.cursor=((Number)m.get("cursor")).intValue();if(r.cursor<0||r.cursor>r.to)throw new IllegalArgumentException("PAIRED_CHECKPOINT_CURSOR");
   for(String key:new String[]{"withBias","withoutBias"}){List<?> values=(List<?>)m.get(key);if(values.size()!=10)throw new IllegalArgumentException("PAIRED_CHECKPOINT_BIAS");double[] a=key.equals("withBias")?r.withBias:r.withoutBias;for(int k=0;k<10;k++){a[k]=((Number)values.get(k)).doubleValue();if(!Double.isFinite(a[k]))throw new IllegalArgumentException("PAIRED_CHECKPOINT_NONFINITE");}}
-  if("selector".equals(r.path)){if(!(m.get("selectorWith") instanceof Map)||!(m.get("selectorWithout") instanceof Map))throw new IllegalArgumentException("PAIRED_SELECTOR_CHECKPOINT_MISSING");r.withSelectorR31.restore((Map<?,?>)m.get("selectorWith"));r.withoutSelectorR31.restore((Map<?,?>)m.get("selectorWithout"));}
+  if("selector".equals(r.path)){if(!(m.get("selectorWith") instanceof Map)||!(m.get("selectorWithout") instanceof Map))throw new IllegalArgumentException("PAIRED_SELECTOR_CHECKPOINT_MISSING");r.withSelectorR31.restore((Map<?,?>)m.get("selectorWith"));r.withoutSelectorR31.restore((Map<?,?>)m.get("selectorWithout"));
+   r.withSelectorR31.beforeResume(ctx.data,r.cursor);
+   r.withoutSelectorR31.beforeResume(ctx.data,r.cursor);
+  }
   List<?> rows=(List<?>)m.get("observations");if(rows.size()>r.to-r.from)throw new IllegalArgumentException("PAIRED_CHECKPOINT_OBSERVATIONS");long previous=-1;for(Object value:rows){List<?> row=(List<?>)value;long at=((Number)row.get(0)).longValue();if(row.size()!=3||at<=previous||at<r.contract.fromOrdinal||at>r.contract.throughOrdinal||r.cursor==0||at>=ctx.data.ordinals[r.cursor-1]+1)throw new IllegalArgumentException("PAIRED_CHECKPOINT_ORDER");previous=at;}r.observations.addAll((List<Object>)rows);r.gain();return r;
  }
 }
