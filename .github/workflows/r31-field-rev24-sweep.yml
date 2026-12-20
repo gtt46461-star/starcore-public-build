@@ -10,8 +10,8 @@ concurrency:
   group: r344-rev24-w10-inspection-checks
   cancel-in-progress: false
 env:
-  SOURCE: 22639d9f6846ed64bdd55b55e763630fbc8255be
-  TREE: eaf5325b421a492fee2b63762cc9deb3b06138a1
+  SOURCE: eeca18ffb23f17d71a0a66e8e4df4987c7b1a9cc
+  TREE: 67efb7030eb2d3052646e39a8b21939383c427c1
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
@@ -38,7 +38,7 @@ jobs:
           test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
           test -z "$(git -C app-source status --porcelain)"
           test "$(cat app-source/release/repair_wave.txt)" = W10
-          test "$(jq -er .versionCode app-source/release/release_manifest.json)" = 577311324
+          test "$(jq -er .versionCode app-source/release/release_manifest.json)" = 577311325
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
           git -C app-source fetch -q --no-tags origin "$previous" "$policy"
@@ -88,7 +88,7 @@ jobs:
               assert all(int(root.attrib[x])==0 for x in ('failures','skipped','errors'))
               for t in root.findall('testcase'):
                   records.append(t.attrib['classname']+'#'+t.attrib['name'])
-          assert len(records)==len(set(records)) and len(records)>=566
+          assert len(records)==len(set(records)) and len(records)>=568
           (dst/'tests.json').write_text(json.dumps(records))
           print('JVM',len(records))
           with zipfile.ZipFile(dst/'inspection.apk') as z:
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 22639d9f6846ed64bdd55b55e763630fbc8255be
+          ref: eeca18ffb23f17d71a0a66e8e4df4987c7b1a9cc
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
