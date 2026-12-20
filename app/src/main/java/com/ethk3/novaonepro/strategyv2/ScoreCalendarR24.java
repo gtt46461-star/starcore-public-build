@@ -56,6 +56,11 @@ final class ScoreCalendarR24 {
         }
         return eligible>=MIN&&below>=(1-rate)*eligible;
     }
+    boolean evaluate(RuleProgramR24.Frame frame,long issue,double mass,double[] p,double[] ring,int head,int count){
+        boolean ready=frame.read(p,issue,mass,ring,at,head,count);
+        at[head]=issue;
+        return ready;
+    }
     void write(Map<String,Object> m){
         List<Long> values=new ArrayList<>(at.length);
         for(long t:at)values.add(t);

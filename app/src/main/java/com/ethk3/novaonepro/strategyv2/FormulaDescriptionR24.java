@@ -14,10 +14,10 @@ public final class FormulaDescriptionR24 {
         idea=m.idea;strategy=m.strategy;
         mechanism=m.relation;
         boolean learned=false;
-        for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast)) learned|=PermutationWordR24.supports(n.op);
+        for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast)) learned|=PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op);
         learnedPermutation=learned;
         expression=p.ast.toString();
-        recipe=PolicyAstR27.describe(p.ast);
+        recipe=PolicyAstR27.describe(p.ast)+(p.program==null?"":" · 选择条件 "+p.program.describe());
         origin=p.meta==null?"":p.meta.idea;
         operator=p.meta==null?"":p.meta.operator;
     }

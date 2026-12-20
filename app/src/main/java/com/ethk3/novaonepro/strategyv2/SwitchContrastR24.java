@@ -15,7 +15,7 @@ final class SwitchContrastR24 {
         // Stand-alone inputs retain their own TRAIN fits. The cuts of the
         // proposed operator use its exact frozen readout and selector.
         if(OpportunityClockR24.OP.equals(s.ast.op))for(int i=0;i<out.length;i++)
-            out[i]=new PolicySpecR27(out[i].ast,s.position,s.rule,s.threshold,s.rate,1,true,s.lr,s.forget,s.meta);
+            out[i]=new PolicySpecR27(out[i].ast,s.position,s.rule,s.program,s.threshold,s.rate,1,true,s.lr,s.forget,s.meta);
         return out;
     }
     static Trace cut(EvalContextR27 c,PolicySpecR27 s,int from,int to,double tau,Cut mode,SwitchTreeR24.Audit audit){

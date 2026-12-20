@@ -12,7 +12,7 @@ public final class DiscoverySummaryR24 {
     static final String NONE="暂无已结束的策略搜索记录。";
     static final int BYTE_CAP=393216;
     static final String QUERY="SELECT generation,dataset_hash,CASE WHEN length(CAST(detail_json AS BLOB)) "
-            +"BETWEEN 1 AND "+BYTE_CAP+" THEN detail_json END FROM r27_generation WHERE loop=? "
+            +"BETWEEN 1 AND "+BYTE_CAP+" THEN detail_json END,length(CAST(detail_json AS BLOB)) FROM r27_generation WHERE loop=? "
             +"ORDER BY generation DESC LIMIT 3";
 
     public static String recent(SQLiteDatabase db,CancellationSignal stop){
@@ -27,8 +27,9 @@ public final class DiscoverySummaryR24 {
                 long generation=c.getLong(0);
                 String text;
                 try{
-                    check(!c.isNull(2));
-                    text=describe(Math.toIntExact(generation),c.getString(1),c.getString(2));
+                    int id=Math.toIntExact(generation);String source=c.getString(1);
+                    String original=c.isNull(2)?DiscoveryPagesR24.read(db,stop,id,source,c.getLong(3)):c.getString(2);
+                    text=describe(id,source,original);
                 }catch(RuntimeException bad){
                     stop.throwIfCanceled();
                     text="本代记录不完整、过大或未通过核对。";
@@ -44,10 +45,11 @@ public final class DiscoverySummaryR24 {
         check(source!=null&&source.matches("[0-9a-f]{64}")&&json.length()<=BYTE_CAP);
         Map<String,Object> record=row(JsonR27.parse(json));
         check(generation==count(record,"generation",Integer.MAX_VALUE)&&source.equals(record.get("datasetHash")));
+        String extraText=ResearchSheetR24.read(record,generation,source);
         Object primary=record.get(InductionLedgerR24.KEY),other=record.get(DiscoveryCohortR24.KEY);
         if(primary==null){
             check(other==null);
-            return "本代未记录公式搜索。";
+            return extraText.isEmpty()?"本代未记录公式搜索。":extraText;
         }
         StringBuilder b=new StringBuilder();
         Set<Integer> positions=new HashSet<>();
@@ -68,6 +70,7 @@ public final class DiscoverySummaryR24 {
                 prior=offset;
             }
         }
+        if(!extraText.isEmpty())b.append("\n").append(extraText);
         return b.toString();
     }
     private static void append(StringBuilder b,Map<String,Object> original,int generation,

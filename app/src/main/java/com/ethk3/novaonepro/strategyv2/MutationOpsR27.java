@@ -12,7 +12,7 @@ public final class MutationOpsR27 {
     /** Default operator weights; the stagnation response lowers M_CONST/M_WINDOW when NO_OP is frequent (docs/05 5.8). */
     public static double[] defaultWeights() { return new double[] {1.5, 1.0, 1.5, 1.2, 0.5, 0.8, 0.6, 0.5, 0.6, 0.8, 0.5}; }
     public static boolean structural(String op) {
-        switch (op) { case "M_CONST": case "M_WINDOW": case "M_SELECTOR": case "M_UPDATER": case ConfidenceRepairR24.OP: case "RESEARCH_TEMPERATURE": return false; default: return true; }
+        switch (op) { case "M_CONST": case "M_WINDOW": case "M_SELECTOR": case "M_UPDATER": case ArrivalStudyR24.CLOCK: case RuleStudyR24.OP: case ConfidenceRepairR24.OP: case "RESEARCH_TEMPERATURE": return false; default: return true; }
     }
     static final String[] ALL_KINDS = {"freq", "fdecay", "freqnb", "gap", "gaprank", "meangap", "trans1", "trans2", "cross", "crosscond", "repeat", "neighbor", "oddeven", "bigsmall", "sumbucket", "knn"};
 

@@ -56,6 +56,38 @@ public final class StabilityPanelR24 {
         StringBuilder b=new StringBuilder(note).append("。").append(why)
                 .append("。\n公式 ").append(String.valueOf(summary.get("executable")),0,12)
                 .append("，独立验证期记录，与正式账本分开。");
+        Object ordering=r.get("downsideRank");
+        if(ordering!=null){
+            if(!(ordering instanceof Map))return "";
+            var rank=(Map<?,?>)ordering;
+            if(!SettledRankR24.VERSION.equals(rank.get("method"))||
+                    !(rank.get("commonPeriods") instanceof Number)||!(rank.get("alternatives") instanceof Number)||
+                    !(rank.get("supported") instanceof Number)||
+                    !Boolean.TRUE.equals(rank.get("rollingWindowsAreDescriptive")))return "";
+            int n=((Number)rank.get("commonPeriods")).intValue();
+            int rivals=((Number)rank.get("alternatives")).intValue();
+            int support=((Number)rank.get("supported")).intValue();
+            if(n<240||n>720||n%24!=0||rivals<1||support<0||support>rivals)return "";
+            b.append("\n同段比较 ").append(n).append(" 期，候选 ").append(rivals)
+                    .append(" 条，其中 ").append(support).append(" 条保持相对优势。");
+            if(support>0){
+                if(!(rank.get("winner") instanceof Map))return "";
+                Map<?,?> top=(Map<?,?>)rank.get("winner");
+                if(!"STABLE_GAIN".equals(r.get("result"))||!r.get("selected").equals(top.get("experiment"))||
+                        !r.get("through").equals(top.get("through"))||!rank.get("commonPeriods").equals(top.get("matched")))
+                    return "";
+                b.append("\n以下滑窗取净值最低的四分之一，重叠期不增加验证样本。");
+                for(String key:Arrays.asList("72","240")){
+                    if(!(top.get(key) instanceof Map))return "";
+                    Map<?,?> segment=(Map<?,?>)top.get(key);
+                    if(!(segment.get("lowerQuarterNetPerPeriod") instanceof Number)||
+                            !(segment.get("minActs") instanceof Number))return "";
+                    b.append("\n").append(key).append(" 期窗　最少出号 ").append(segment.get("minActs"))
+                            .append(String.format(Locale.ROOT," 次　弱段平均每期 %+.3f",
+                                    ((Number)segment.get("lowerQuarterNetPerPeriod")).doubleValue()));
+                }
+            }else if(rank.get("winner")!=null||"STABLE_GAIN".equals(r.get("result")))return "";
+        }
         var windows=(Map<?,?>)summary.get("windows");
         long last=0;
         for(String k:Arrays.asList("24","72","240","720")){

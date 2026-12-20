@@ -82,7 +82,7 @@ public final class BirthGateR27 {
     Verdict structuralProblemR24(PolicySpecR27 spec) {
         if(spec==null||spec.ast==null)return reject(Reason.TYPE,"MISSING_PROGRAM");
         PolicyAstR27.Node ast = spec.ast;
-        if(SetIntersectionPolicyR30.exact(spec) || BranchUpdateR24.present(ast)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
+        if(SetIntersectionPolicyR30.exact(spec) || BranchUpdateR24.present(ast) || RankResponseR24.diagnostic(ast)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
         if (!fitsR24(ast,maxDepth))
             return reject(Reason.TOO_COMPLEX, "depth=" + ast.depth() + ",nodes=" + ast.size() + ",constants=" + ast.constants());
         try { PolicyAstR27.type(ast); } catch (IllegalArgumentException e) { return reject(Reason.TYPE, e.getMessage()); }
@@ -91,17 +91,22 @@ public final class BirthGateR27 {
         if (spec.position < 1 || spec.position > 10 || !(spec.threshold >= 0 && spec.threshold <= MAX_THRESHOLD_R24) || !(spec.rate >= 0 && spec.rate <= 1)
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
-        long state = 160L;
+        long state = 160L+(RuleProgramR24.uses(spec)?8192:0);
         for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (RankTableR24.OP.equals(n.op)) state+=RankTableR24.BYTES;
             else if(SwitchTreeR24.OP.equals(n.op))state+=SwitchTreeR24.BYTES;
             else if(ReceiptMatrixR24.supports(n.op))state+=ReceiptMatrixR24.bytes(cache.data.size());
+            else if(TrajectoryTreeR24.kind(n.op))state+=TrajectoryTreeR24.BYTES;
+            else if(OrbitSpectrumR24.kind(n.op))state+=OrbitMemoryR24.BYTES;
+            else if(DrawAlgebraR24.kind(n.op))state+=BondForecastR24.BYTES;
+            else if(ArrivalPathR24.kind(n.op))state+=ArrivalPathR24.BYTES;
+            else if(RankResponseR24.kind(n.op))state+=RankResponseR24.BYTES;
             else if(EpisodeRankR24.kind(n.op))state+=EpisodeRankR24.BYTES+
                     (EpisodeRankR24.GUARDED.equals(n.op)?OpportunityClockR24.BYTES:0);
             else if(BoundaryRankR24.kind(n.op)){
                 state+=BoundaryRankR24.BYTES;
                 if(!BoundaryRankR24.OP.equals(n.op))state+=PairedClockR24.BYTES;
                 if(OpportunityClockR24.OP.equals(n.op))state+=OpportunityClockR24.BYTES;
-            }else if (n.op.equals("family")) state += 64L << 10; else if(PermutationWordR24.supports(n.op))state+=512; else if(RegimeSwitchR24.OP.equals(n.op))state+=RegimeSwitchR24.STATE_BYTES; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
+            }else if (n.op.equals("family")) state += 64L << 10; else if(PermutationWordR24.supports(n.op))state+=512; else if(RegimeSwitchR24.OP.equals(n.op))state+=RegimeSwitchR24.STATE_BYTES; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || BranchUpdateR24.kind(n.op)) state += 80;
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
         return null;
     }
@@ -134,7 +139,7 @@ public final class BirthGateR27 {
             if (tr.skipped[t]) continue;
             available++;
             if (!ReplayEvaluatorR27.logitsR24(spec.ast,s,t,z)) return reject(Reason.OUTPUT, "NONFINITE_SCORE@" + t);
-            if(SetIntersectionPolicyR30.exact(spec))s.copyRow(t,p);else ReplayEvaluatorR27.softmax(z, spec.temperature, null, p);
+            if(SetIntersectionPolicyR30.exact(spec)||RankResponseR24.unit(spec.ast,spec.temperature,null))s.copyRow(t,p);else ReplayEvaluatorR27.softmax(z, spec.temperature, null, p);
             double sum = 0; for (double x : p) { if (!Double.isFinite(x) || x < 0) return reject(Reason.OUTPUT, "PROBABILITY@" + t); sum += x; }
             if (Math.abs(sum - 1) > 1e-9) return reject(Reason.OUTPUT, "SUM@" + t + "=" + sum);
             int a = tr.k3[t * 3], b = tr.k3[t * 3 + 1], c = tr.k3[t * 3 + 2];

@@ -59,7 +59,7 @@ public final class CrossoverOpsR27 {
             for (PolicyAstR27.Node m : leavesB) {
                 if (!m.op.equals(n.op) || Arrays.equals(m.ints,n.ints))continue;
                 PolicyAstR27.Node edit=PolicyAstR27.replace(ast,i,m);
-                PolicySpecR27 child=new PolicySpecR27(edit,b.position,a.rule,a.threshold,a.rate,a.temperature,
+                PolicySpecR27 child=new PolicySpecR27(edit,b.position,a.rule,a.program,a.threshold,a.rate,a.temperature,
                         a.fitTemperature,a.lr,a.forget,meta(a,b,"X_INPUT",r,gen,
                         "X_INPUT index="+i+" "+profile.reason()+" donor_"+donorProfile.reason()));
                 if(validCrossR23(a,b,child,true))return child;

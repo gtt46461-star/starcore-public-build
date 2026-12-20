@@ -24,7 +24,7 @@ final class RouteGuardR24 {
     }
     static boolean uniform(Node n){
         if("c".equals(n.op)||"regime".equals(n.op))return true;
-        if(n.kids.length==0||"adapt".equals(n.op)||"rank".equals(n.op))return false;
+        if(n.kids.length==0||BranchUpdateR24.kind(n.op)||"rank".equals(n.op))return false;
         for(Node child:n.kids)if(!uniform(child))return false;
         return true;
     }

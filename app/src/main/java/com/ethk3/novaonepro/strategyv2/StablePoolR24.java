@@ -108,6 +108,24 @@ final class StablePoolR24 {
             m.put("windows",windows);return m;
         }
     }
+    static double commonFloor(Entry x,Entry base,int span,int contenders){
+        check(x.through==base.through&&contenders>0&&span>=0&&span%24==0
+                &&span<=Math.min(x.tape.length(),base.tape.length()));
+        int count=span/24;
+        StatsR27.Moments moments=new StatsR27.Moments();
+        for(int b=0;b<count;b++){
+            double delta=0;
+            for(int i=0;i<24;i++){
+                int j=1+24*b+i;
+                delta+=value(x.tape.charAt(x.tape.length()-j))-value(base.tape.charAt(base.tape.length()-j));
+            }
+            moments.add(delta/24);
+        }
+        // A conservative ordering heuristic only. Never an independent
+        // hypothesis test or a replacement for the paid paired ledger.
+        double z=Math.max(StatsR27.Z95_ONE_SIDED,StrictMath.sqrt(2*StrictMath.log(20.*contenders)));
+        return moments.lcb(z);
+    }
     static final class Comparison {
         final String reason;
         final int matched,blocks;
@@ -118,20 +136,8 @@ final class StablePoolR24 {
             // zero exposure. A disposal, old hold or sparse run cannot
             // extend the window backwards to an earlier winning streak.
             int count=Math.min(x.tape.length(),base.tape.length())/24;
-            StatsR27.Moments moments=new StatsR27.Moments();
-            for(int b=0;b<count;b++){
-                double delta=0;
-                for(int i=0;i<24;i++){
-                    int j=1+24*b+i;
-                    delta+=value(x.tape.charAt(x.tape.length()-j))-value(base.tape.charAt(base.tape.length()-j));
-                }
-                moments.add(delta/24);
-            }
             blocks=count;matched=count*24;
-            // A conservative ordering heuristic only. Never an independent
-            // hypothesis test or a replacement for the paid paired ledger.
-            double z=Math.max(StatsR27.Z95_ONE_SIDED,StrictMath.sqrt(2*StrictMath.log(20.*contenders)));
-            floor=moments.lcb(z);
+            floor=commonFloor(x,base,matched,contenders);
             reason=reason(x,base);
         }
         private String reason(Entry x,Entry b){
@@ -239,17 +245,25 @@ final class StablePoolR24 {
             chain=StatsR27.sha256(chain+JsonR27.write(row));
             comparisons.put(x.e.policyHash,row);
         }
-        String choice=base==null?null:stronger.isEmpty()?base.e.policyHash:CertificateGateR27.choose(stronger);
+        // Every replacement still has to beat the verified reference in
+        // the original pair test, then on a calendar shared by *all* rivals.
+        SettledRankR24 ranking=stronger.isEmpty()?null:new SettledRankR24(base,stronger,pool);
+        boolean replace=ranking!=null&&ranking.best!=null;
+        String choice=base==null?null:replace?ranking.best.subject.e.policyHash:base.e.policyHash;
         Map<String,Object> out=new LinkedHashMap<>();
         out.put("version",VERSION);out.put("scope","INDEPENDENT_QUALIFICATION_NOT_BOOKINGS");
         out.put("through",through);out.put("size",pool.size());out.put("incumbent",previous);
         out.put("v1",original);out.put("anchor",base==null?null:base.e.policyHash);
-        out.put("selected",choice);out.put("improvements",stronger.size());
-        out.put("result",base==null?"NO_ACTIVE":!stronger.isEmpty()?"STABLE_GAIN":
+        out.put("selected",choice);out.put("improvements",ranking==null?0:ranking.supported);
+        if(ranking!=null){
+            out.put("downsideRank",ranking.describe());
+            chain=StatsR27.sha256(chain+ranking.chain);
+        }
+        out.put("result",base==null?"NO_ACTIVE":replace?"STABLE_GAIN":
                 retaining?"RETAINED":"V1_REFERENCE");
         if(choice!=null){
             out.put("selectedSummary",pool.get(choice).summary());
-            if(!stronger.isEmpty())out.put("gain",comparisons.get(choice));
+            if(replace)out.put("gain",comparisons.get(choice));
             if(!choice.equals(original))out.put("v1Review",comparisons.get(original));
         }
         out.put("allReasons",reasons);out.put("replayHash",chain);

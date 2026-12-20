@@ -94,7 +94,9 @@ public final class FormulaIdentityR341 {
 
     private static String shape(PolicyAstR27.Node node, int target, Set<Integer> sources) {
         String operator = node.op;
-        if (node.ints.length > 0 && POSITION_INPUT.contains(operator)) {
+        if(OrbitSpectrumR24.kind(node.op)){
+            operator+=":"+OrbitSpectrumR24.shape(node.op,node.ints[1]);
+        }else if (node.ints.length > 0 && POSITION_INPUT.contains(operator)) {
             int source = node.ints[0];
             if (source != target) sources.add(source);
             operator += source == target ? ":TARGET" : ":OTHER_POSITION";

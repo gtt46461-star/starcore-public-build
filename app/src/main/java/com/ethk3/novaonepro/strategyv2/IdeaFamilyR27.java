@@ -111,7 +111,7 @@ public interface IdeaFamilyR27 {
         // A final K3 intersection has an abstention state and the adaptive
         // pair has its own update path. Neither is a numeric feature.
         static boolean embeddable(PolicyAstR27.Node tree, int room) {
-            if(tree==null || room<1 || tree.op.startsWith("set_intersection") || tree.op.equals("adapt"))return false;
+            if(tree==null || room<1 || tree.op.startsWith("set_intersection") || BranchUpdateR24.kind(tree.op))return false;
             for(PolicyAstR27.Node child:tree.kids)if(!embeddable(child,room-1))return false;
             return true;
         }

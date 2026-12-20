@@ -165,6 +165,42 @@ public final class RecordedGraphR24AndroidTest {
         summary.put("formal",false);summary.put("independent",false);
         return JsonR27.write(summary);
     }
+    /** Exercise the real bounded statistics reader against byte-for-byte
+     * generation receipts from the isolated loop. The view DB contains no
+     * grades, qualification or future events. The original remains intact. */
+    private static void screen(SQLiteDatabase original)throws Exception{
+        File path=ResearchDutyR24AndroidTest.file();
+        try(var db=SQLiteDatabase.openOrCreateDatabase(path,null)){
+            db.execSQL("CREATE TABLE r27_generation(loop TEXT,generation INTEGER,dataset_hash TEXT,detail_json TEXT,"+
+                    "PRIMARY KEY(loop,generation))");
+            String last=null;
+            for(int generation=0;generation<3;generation++){
+                last=value(original,"SELECT detail_json FROM r27_generation WHERE generation="+generation);
+                db.execSQL("INSERT INTO r27_generation VALUES(?,?,?,?)",
+                        new Object[]{RuntimeR27.LOOP,generation,FRAME,last});
+            }
+            CancellationSignal stop=new CancellationSignal();
+            assertNotNull(last);
+            String before=DiscoverySummaryR24.recent(db,stop);
+            assertFalse(before,before.contains("未通过核对"));
+            assertTrue(before,before.contains("历史机制检验")&&before.contains("整列复现")&&
+                    before.contains("共同坐标转移")&&before.contains("对称配对")&&before.contains("有向交换"));
+            assertTrue(before,before.contains("回算")&&before.contains("轨迹学习")&&before.contains("出号条件"));
+            // Trigger the paging path regardless of the sizes of unrelated
+            // pipeline diagnostics. The authenticated subtrees are unchanged.
+            var m=map(JsonR27.parse(last));m.put("unusedTest",new String(new char[400000]).replace('\0','x'));
+            String expanded=JsonR27.write(m);
+            db.execSQL("UPDATE r27_generation SET detail_json=? WHERE generation=2",new Object[]{expanded});
+            assertEquals(before,DiscoverySummaryR24.recent(db,stop));
+            var q=map(m.get(BondStudyR24.KEY+OrbitSpectrumR24.KERNEL));
+            q.put("formal",true);
+            db.execSQL("UPDATE r27_generation SET detail_json=? WHERE generation=2",new Object[]{JsonR27.write(m)});
+            String after=DiscoverySummaryR24.recent(db,stop);
+            assertEquals(after,1,after.split("未通过核对",-1).length-1);
+            assertTrue(after,after.contains("历史机制检验"));
+            assertEquals(last,value(original,"SELECT detail_json FROM r27_generation WHERE generation=2"));
+        }finally{SQLiteDatabase.deleteDatabase(path);}
+    }
     @Test public void archivedGenerationSurvivesEveryBoundary()throws Exception{
         Context app=ApplicationProvider.getApplicationContext();
         assumeTrue(app.getPackageName().endsWith(".inspection"));
@@ -179,6 +215,7 @@ public final class RecordedGraphR24AndroidTest {
                 var out=new FileOutputStream(output)){
                 assertEquals("ok",value(db,"PRAGMA integrity_check"));
                 String checked=check(db,d);
+                screen(db);
                 out.write(checked.getBytes("UTF-8"));out.getFD().sync();
             }
         }finally{SQLiteDatabase.deleteDatabase(store);}

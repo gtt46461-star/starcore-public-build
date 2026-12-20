@@ -228,7 +228,7 @@ final class BranchTrialR24 {
             for (int k = 0; k < 10; k++) p[k] = (p[k] + y.probabilityRows[t][k]) * .5;
             ReplayEvaluatorR27.top3(p,order);
             double mass = p[order[0]] + p[order[1]] + p[order[2]];
-            boolean play=selector.step(ctx.data.ordinals[t],mass);
+            boolean play=selector.step(ctx.data.ordinals[t],mass,p);
             if(skipped)continue;
             x.act[t]=play;
             int actual = ctx.labels[t][full.position - 1] - 1;

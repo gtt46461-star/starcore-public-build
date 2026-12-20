@@ -26,17 +26,29 @@ public final class OperatorGoldenR27 {
         out.put("mix", hash(PolicyAstR27.op("mix", 0.25, f, g), golden, tp));
         out.put("if", hash(PolicyAstR27.op("if", f, g, f, g), golden, tp));
         out.put(RankTableR24.OP,hash(PolicyAstR27.op(RankTableR24.OP,f,g),golden,tp));
+        for(String role:new String[]{TrajectoryTreeR24.OFFSET,TrajectoryTreeR24.ENCOUNTER})
+            out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("slot_word",3,PermutationWordR24.append(1,3))),golden,tp));
+        for(String role:new String[]{DrawAlgebraR24.EVEN,DrawAlgebraR24.ODD})
+            out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("slot_word",3,PermutationWordR24.append(1,3))),golden,tp));
+        out.put(ArrivalPathR24.PATH,hash(PolicyAstR27.op(ArrivalPathR24.PATH,PolicyAstR27.leaf("crosscond",3)),golden,tp));
+        out.put(ArrivalPathR24.WINDOW,hash(PolicyAstR27.op(ArrivalPathR24.WINDOW,PolicyAstR27.leaf("regime",64)),golden,tp));
+        for(String arm:new String[]{RankResponseR24.OP,RankResponseR24.TIME,RankResponseR24.ORDER})
+            out.put(arm,hash(PolicyAstR27.op(arm,f,PolicyAstR27.constant(.3),
+                    PolicyAstR27.constant(.02),PolicyAstR27.constant(.01)),golden,tp));
         out.put(EpisodeRankR24.GUARDED,hash(PolicyAstR27.op(EpisodeRankR24.GUARDED,f),golden,tp));
         out.put(EpisodeRankR24.OP,hash(PolicyAstR27.op(EpisodeRankR24.OP,f),golden,tp));
         out.put(OpportunityClockR24.OP,hash(PolicyAstR27.op(OpportunityClockR24.OP,f,g),golden,tp));
         out.put(PairedClockR24.OP,hash(PolicyAstR27.op(PairedClockR24.OP,f,g),golden,tp));
         out.put(BoundaryRankR24.OP,hash(PolicyAstR27.op(BoundaryRankR24.OP,f,g),golden,tp));
         out.put(SwitchTreeR24.OP,hash(PolicyAstR27.op(SwitchTreeR24.OP,f,g),golden,tp));
+        out.put(BranchUpdateR24.STATE,hash(PolicyAstR27.op(BranchUpdateR24.STATE,
+                PolicyAstR27.leaf("receipt_transition",3),PolicyAstR27.constant(1),PolicyAstR27.constant(0),
+                PolicyAstR27.constant(0)),golden,tp));
         out.put("adapt",hash(PolicyAstR27.op("adapt",f,PolicyAstR27.constant(1),
                 PolicyAstR27.constant(.02),PolicyAstR27.constant(.01)),golden,tp));
         // Readout, selectors and updater through the evaluator on a fixed program.
         for (PolicySpecR27.Rule r : PolicySpecR27.Rule.values()) {
-            PolicySpecR27 s = new PolicySpecR27(PolicyAstR27.op("zscore", f), tp, r, 0.02, 0.2, 1.0, false, 0.01, 0.01, null);
+            PolicySpecR27 s = new PolicySpecR27(PolicyAstR27.op("zscore", f), tp, r, r==PolicySpecR27.Rule.CONDITIONAL?RuleProgramR24.golden():null, r==PolicySpecR27.Rule.CONDITIONAL?0:0.02, 0.2, 1.0, false, 0.01, 0.01, null);
             ReplayEvaluatorR27.Trace t = ReplayEvaluatorR27.run(s, golden, golden.data.draws, 1.0, 0, golden.data.size());
             StringBuilder b = new StringBuilder();
             for (int i = 0; i < golden.data.size(); i++) b.append(t.signature(i)).append(',').append(Long.toHexString(Double.doubleToLongBits(t.pHit[i]))).append(';');
@@ -49,6 +61,7 @@ public final class OperatorGoldenR27 {
     static PolicyAstR27.Node sample(String kind) {
         // Use a legal source distinct from the fingerprint target (3).
         // A missing position used to reach the learner as position zero.
+        if(OrbitSpectrumR24.kind(kind))return PolicyAstR27.leaf(kind,OrbitSpectrumR24.pair(1,2),25);
         if(PermutationWordR24.supports(kind))return PolicyAstR27.leaf(kind,2,PermutationWordR24.append(3,1));
         if(PermutationLearnerR24.scoped(kind))return PolicyAstR27.leaf(kind,2);
         switch (kind) {

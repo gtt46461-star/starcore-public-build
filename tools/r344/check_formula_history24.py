@@ -73,7 +73,7 @@ for x in events:
   assert k not in lookup and x['origin']==x['frame'] and all(x[j]==a[j] for j in ('hits','actions'))
   lookup[k]=x
   structural=a['category'].startswith(('ROOT_PROPOSAL_','STRUCTURAL_PROPOSAL_'))
-  parameter=a['operator'] in ('M_CONST','M_SELECTOR','M_UPDATER','M_WINDOW','RESEARCH_TEMPERATURE','M_READOUT_R24')
+  parameter=a['operator'] in ('M_CONST','M_SELECTOR','M_UPDATER','M_WINDOW','RESEARCH_TEMPERATURE','M_READOUT_R24','M_WINDOW_REOPEN_R24','M_CONDITIONAL_RULE_R24')
   if 'relationPresent' in a:
    assert a['structural']==(a['relationPresent'] and structural and not parameter)
    assert not(parameter and a['category'].startswith('STRUCTURAL_PROPOSAL_'))

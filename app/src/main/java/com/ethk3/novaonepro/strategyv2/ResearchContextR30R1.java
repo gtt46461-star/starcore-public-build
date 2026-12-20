@@ -561,14 +561,14 @@ public final class ResearchContextR30R1 {
           support(invariance,transform,0),cell(invariance,transform,0),cell(invariance,transform,1),
           cell(invariance,transform,2)))return null;
   if(reverse==null||!Integer.valueOf(base.position).equals(details(reverse).get("targetPosition") instanceof Number?((Number)details(reverse).get("targetPosition")).intValue():null))return null;int src=((Number)details(reverse).get("sourcePosition")).intValue();double nonuniform=0;for(int y=0;y<10;y++)for(int x=0;x<10;x++)if(support(reverse,y,x)>=20){double value=cell(reverse,y,x);if(Double.isFinite(value))nonuniform+=Math.abs(value-.1);}if(nonuniform<=.1)return null;
-  PolicyAstR27.Node ast=PolicyAstR27.op("mix",.5,PolicyAstR27.op("zscore",base.ast),PolicyAstR27.op("zscore",PolicyAstR27.leaf("crosscond",src)));PolicySpecR27 child=new PolicySpecR27(ast,base.position,base.rule,base.threshold,base.rate,1,true,base.lr,base.forget,IdeaFamilyR27.meta("I10","RESEARCH_PREMISE_HYPOTHESIS",ctx.generation,r.state,"Executable premise/reverse-association hypothesis; research screening only, independent confirmation required",base.policyHash()));if(!FailureProfileR30.legal(child)||ast.depth()>ctx.maxDepth)return null;use(source);use("MATRIX:REVERSE_REASONING");if(at>=0)use("MATRIX:CONTRADICTION");if(transform>=0)use("MATRIX:INVARIANCE");return annotate(child);}
+  PolicyAstR27.Node ast=PolicyAstR27.op("mix",.5,PolicyAstR27.op("zscore",base.ast),PolicyAstR27.op("zscore",PolicyAstR27.leaf("crosscond",src)));PolicySpecR27 child=new PolicySpecR27(ast,base.position,base.rule,base.program,base.threshold,base.rate,1,true,base.lr,base.forget,IdeaFamilyR27.meta("I10","RESEARCH_PREMISE_HYPOTHESIS",ctx.generation,r.state,"Executable premise/reverse-association hypothesis; research screening only, independent confirmation required",base.policyHash()));if(!FailureProfileR30.legal(child)||ast.depth()>ctx.maxDepth)return null;use(source);use("MATRIX:REVERSE_REASONING");if(at>=0)use("MATRIX:CONTRADICTION");if(transform>=0)use("MATRIX:INVARIANCE");return annotate(child);}
  public PolicySpecR27 calibrationHypothesis(PolicySpecR27 base,IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){
   if(ctx==null||ctx.evaluation==null||!datasetHash.equals(ctx.evaluation.data.datasetHash))return null;
   ActLedgerR24.Decision choice=ActLedgerR24.choose(base,frames.get("R13"),frames.get("MATRIX:FEEDBACK"),
                                                   frames.get("MATRIX:STUDENT_ERROR"));
   if(choice==null||r.chance(.25))return null;
   if(Double.compare(choice.fitted,ctx.evaluation.temperature(base))!=0)return null;
-  PolicySpecR27 child=new PolicySpecR27(base.ast,base.position,base.rule,base.threshold,base.rate,
+  PolicySpecR27 child=new PolicySpecR27(base.ast,base.position,base.rule,base.program,base.threshold,base.rate,
        choice.next,false,base.lr,base.forget,IdeaFamilyR27.meta("I13","RESEARCH_TEMPERATURE",
        ctx.generation,r.state,choice.description(),base.policyHash()));
   if(child.policyHash().equals(base.policyHash()))return null;

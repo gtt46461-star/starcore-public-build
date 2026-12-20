@@ -27,6 +27,7 @@ final class FormulaMechanismR24 {
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
             case ReceiptMatrixR24.TRANSITION:case ReceiptMatrixR24.ORBIT:
+            case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
             case "slot_word":case "slot_cycle":
             case "regime_transport":case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
             case "knn":return true;
@@ -36,6 +37,9 @@ final class FormulaMechanismR24 {
             default:for(Node child:node.kids)if(hasRelation(child))return true;
         }
         return false;
+    }
+    private static String pathFamily(String group,Node n,boolean broad){
+        return broad?group:group+"("+PermutationWordR24.shape(PermutationWordR24.PATH,n.kids[0].ints[1])+")";
     }
     static String describe(Node n,boolean broad){
         if(n.leaf()){
@@ -48,6 +52,10 @@ final class FormulaMechanismR24 {
                 case "freq":case "freqnb":case "fdecay":case "bigsmall":case "oddeven":
                 case "sumbucket":case "regime":case "neighbor":return "DESCRIPTOR";
                 case "gap":case "gaprank":case "meangap":return "AGE";
+                case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:{
+                    String law=OrbitSpectrumR24.KERNEL.equals(n.op)?"ASSIGNMENT_RECURRENCE":"CONJUGATE_TRANSPORT";
+                    return broad?law:law+"("+OrbitSpectrumR24.shape(n.op,n.ints[1])+")";
+                }
                 case "cross":case "repeat":return "LAG_INDICATOR";
                 case "family":case "model_surface":return "FIXED_INPUT";
                 case "c":return "";
@@ -63,6 +71,14 @@ final class FormulaMechanismR24 {
                 // Sign and branch ordering do not change the hypothesis.
                 return "SPLIT("+gate+","+(x.compareTo(y)<0?x+","+y:y+","+x)+")";
             }
+            case TrajectoryTreeR24.OFFSET:return pathFamily("RELATIVE_MOVEMENT_TREE",n,broad);
+            case TrajectoryTreeR24.ENCOUNTER:return pathFamily("ENCOUNTER_RETURN_TREE",n,broad);
+            case DrawAlgebraR24.EVEN:return pathFamily("SYMMETRIC_PAIR_FIELD",n,broad);
+            case DrawAlgebraR24.ODD:return pathFamily("ORIENTED_CIRCULATION_FIELD",n,broad);
+            case ArrivalPathR24.PATH:return "MARGINAL_TRANSITION("+describe(n.kids[0],broad)+")";
+            case ArrivalPathR24.WINDOW:return describe(n.kids[0],broad);
+            case RankResponseR24.TIME:case RankResponseR24.ORDER:
+            case RankResponseR24.OP:return "CONDITIONAL_RANK_CALIBRATION("+describe(n.kids[0],broad)+")";
             case EpisodeRankR24.GUARDED:
             case EpisodeRankR24.OP:return "RANK_RENEWAL("+describe(n.kids[0],broad)+")";
             case OpportunityClockR24.OP:
@@ -79,7 +95,7 @@ final class FormulaMechanismR24 {
                 String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);
                 return "CONDITIONAL_RANK("+ (a.compareTo(b)<0?a+","+b:b+","+a) +")";
             }
-            case "adapt":return "ONLINE("+describe(n.kids[0],broad)+")";
+            case BranchUpdateR24.STATE:case "adapt":return "ONLINE("+describe(n.kids[0],broad)+")";
         }
         String op=operator(n);
         SortedSet<String> parts=new TreeSet<>();

@@ -1,0 +1,297 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.ResearchSignalR24.*;
+import static com.ethk3.novaonepro.strategyv2.EvolutionLoopR27.Pending;
+import static com.ethk3.novaonepro.strategyv2.ReplayEvaluatorR27.Trace;
+
+/** A separate, paid opportunity to change an action rule. Prediction,
+ * K3 and lineage stay bound to the source. A rule is never counted as
+ * a new forecast family, nor does it inherit a parent's qualification. */
+final class RuleStudyR24 {
+    static final String OP="M_CONDITIONAL_RULE_R24",KEY="conditionalInductionR24",PAIR="conditionalControlR24",
+            PREVIOUS="priorRuleSearchR24",NEXT="ruleSearchR24",ABI="R24_LOGIC_2";
+    private static final int RECENT=32;
+    private RuleStudyR24(){}
+    static boolean tracks(PolicySpecR27 p){return p!=null&&p.meta!=null&&OP.equals(p.meta.operator);}
+    private static boolean allowed(PolicySpecR27 p){
+        return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&!SetIntersectionPolicyR30.exact(p)
+                &&BirthGateR27.candidateContract(p).ok&&new FormulaMechanismR24(p).substantive
+                &&RouteGuardR24.reject(p.ast)==null;
+    }
+    private static String axis(PolicySpecR27 p){
+        var f=new FormulaMechanismR24(p);
+        return hash(Arrays.asList(f.idea,p.rule.name()));
+    }
+    static long cost(EvalContextR27 c,PolicySpecR27 p){
+        long trace=CreationBudgetR31.costUnits(p,c.split.selectTo)+2048L*c.split.selectTo;
+        // Include the extra reduced induction and up to two reduced
+        // replays. Only the new selector or its root can invoke the
+        // additional geometry on the same scoring program.
+        long extension=ChoiceGeometryR24.MAX_WORK*(3L*c.split.trainTo+5L*c.split.selectTo);
+        // Propose and independently recover the TRAIN program twice.
+        // The held control, two replays, gate and chronology are extra.
+        return 20L*trace+extension+3L*(RuleInductionR24.WORK+4096)*c.split.trainTo+
+                2L*ChronologyControlR24.units(c.split.selectSize());
+    }
+    private static List<?> recent(Map<?,?> data){
+        var entries=(List<?>)data.get("recent");check(entries!=null&&entries.size()<=RECENT);
+        for(Object item:entries){
+            var e=(List<?>)item;
+            check(e.size()==3&&e.get(0) instanceof String&&e.get(1) instanceof String&&number(e.get(2))>=0);
+        }
+        return entries;
+    }
+    private static int excluded(List<?> history,String group){
+        for(int i=history.size()-1;i>=0;i--){
+            var row=(List<?>)history.get(i);
+            if(row.get(0).equals(group))return Math.toIntExact(number(row.get(2)));
+        }
+        return 0;
+    }
+    // Recency only allocates a research question. No model is preferred
+    // because its later hit rate happened to be high. Outcomes are bound
+    // to the previous cohort, including a rejected or retired parent.
+    static void nominate(Map<String,Object> stats,SuccessiveHalvingR27.Result r,EvalContextR27 c,int gen){
+        if(c.labels!=c.data.draws||c.split.trainSize()<800||stats.get(BirthCohortR24.KEY)==null)return;
+        var cohort=object(stats.get(BirthCohortR24.KEY));
+        var ids=(List<?>)stats.get("birthPolicyHashes");
+        var outcomes=(List<?>)cohort.get("outcomes");
+        var history=new ArrayList<Object>();
+        if(stats.get(PREVIOUS)!=null)history.addAll(recent(object(stats.get(PREVIOUS))));
+        if(stats.get(KEY)!=null&&stats.get(PREVIOUS)!=null){
+            var plan=object(stats.get(KEY));var prior=object(stats.get(PREVIOUS));
+            if(plan.containsKey("available")){
+                int skip=0;
+                if(plan.containsKey("code")&&(stats.get(PAIR)==null||
+                        !Boolean.TRUE.equals(object(stats.get(PAIR)).get("passed"))))
+                    skip=Math.toIntExact(number(((List<?>)plan.get("code")).get(0)));
+                history.add(Arrays.asList(prior.get("axis"),prior.get("strategy"),skip));
+                if(history.size()>RECENT)history.remove(0);
+            }
+        }
+        PolicySpecR27 selection=null;
+        int best=Integer.MAX_VALUE,slot=-1;
+        String tie=null;
+        for(var group:Arrays.asList(r.survivors,r.retired))for(var item:group){
+            CooperativeContinuationR26.poll();
+            var p=item.spec;
+            if(item.trace==null||!allowed(p))continue;
+            String id=p.policyHash();
+            int i=ids.indexOf(id);
+            if(i<0||ids.lastIndexOf(id)!=i||outcomes.get(i)==null)continue;
+            String family=axis(p),mechanism=new FormulaMechanismR24(p).strategy;
+            int score=0;
+            for(int j=0;j<history.size();j++){
+                var row=(List<?>)history.get(j);
+                if(row.get(0).equals(family))score+=2*(j+1);
+                if(row.get(1).equals(mechanism))score+=j+1;
+            }
+            String order=hash(Arrays.asList(gen,id));
+            if(selection==null||score<best||score==best&&order.compareTo(tie)<0){
+                selection=p;slot=i;best=score;tie=order;
+            }
+        }
+        if(selection==null)return;
+        var m=new LinkedHashMap<String,Object>();
+        m.put("abi",ABI);m.put("dataset",c.data.datasetHash);m.put("split",c.split.describe());
+        m.put("generation",gen);m.put("formal",false);m.put("build",cohort.get("build"));
+        m.put("index",slot);m.put("outcome",outcomes.get(slot));m.put("cohort",cohort.get("digest"));
+        m.put("hash",selection.policyHash());m.put("original",selection.fullJson());
+        m.put("axis",axis(selection));m.put("strategy",new FormulaMechanismR24(selection).strategy);
+        m.put("recent",history);m.put("exclude",excluded(history,axis(selection)));
+        m.put("seal",hash(m));stats.put(NEXT,m);
+    }
+    private static PolicySpecR27 decode(Map<?,?> ticket,EvalContextR27 c,int gen){
+        var body=new LinkedHashMap<Object,Object>(ticket);
+        var seal=body.remove("seal");
+        check(hash(body).equals(seal)&&ABI.equals(ticket.get("abi"))&&Boolean.FALSE.equals(ticket.get("formal"))
+                &&gen-1==number(ticket.get("generation"))&&c.data.datasetHash.equals(ticket.get("dataset"))
+                &&c.split.describe().equals(ticket.get("split")));
+        PolicySpecR27 p=PolicySpecR27.parse((String)ticket.get("original"));
+        check(allowed(p)&&p.policyHash().equals(ticket.get("hash"))&&p.fullJson().equals(ticket.get("original"))
+                &&axis(p).equals(ticket.get("axis"))&&new FormulaMechanismR24(p).strategy.equals(ticket.get("strategy"))
+                &&excluded(recent(ticket),axis(p))==number(ticket.get("exclude")));
+        return p;
+    }
+    static Object carry(Map<String,Object> stats,EvalContextR27 c,int gen,String build){
+        if(stats.get(NEXT)==null)return null;
+        var note=object(stats.get(NEXT));
+        if(!c.data.datasetHash.equals(note.get("dataset"))||!c.split.describe().equals(note.get("split"))||
+                !build.equals(note.get("build")))return null;
+        var s=decode(note,c,gen);var cohort=object(stats.get(BirthCohortR24.KEY));
+        var ids=(List<?>)stats.get("birthPolicyHashes");
+        int i=Math.toIntExact(number(note.get("index")));
+        check(i>=0&&i<ids.size()&&ids.get(i).equals(s.policyHash())&&build.equals(cohort.get("build"))
+                &&note.get("cohort").equals(cohort.get("digest"))&&note.get("cohort").equals(BirthCohortR24.digest(ids,cohort))
+                &&note.get("outcome").equals(((List<?>)cohort.get("outcomes")).get(i)));
+        return note;
+    }
+    private static PolicySpecR27 child(PolicySpecR27 p,int gen,RuleProgramR24 logic,double rate){
+        var m=new PolicySpecR27.Meta("I13",OP,Collections.singletonList(p.policyHash()),gen,gen,
+                "保留原始十分类预测，用训练段的误差关系推导出手条件");
+        return p.withProgram(logic,rate,m);
+    }
+    static PolicySpecR27 propose(EvalContextR27 c,int gen,CreationBudgetR31 paid,Map<String,Object> stats){
+        return build(c,gen,paid,stats,false);
+    }
+    private static PolicySpecR27 build(EvalContextR27 c,int gen,CreationBudgetR31 paid,Map<String,Object> stats,boolean replay){
+        if(stats.get(PREVIOUS)==null||c.labels!=c.data.draws||c.split.trainSize()<800||c.split.selectSize()<200)
+            return null;
+        var ticket=object(stats.get(PREVIOUS));
+        var parent=decode(ticket,c,gen);
+        var plan=new LinkedHashMap<String,Object>();stats.put(KEY,plan);
+        plan.put("abi",ABI);plan.put("dataset",c.data.datasetHash);plan.put("split",c.split.describe());
+        plan.put("generation",gen);plan.put("ticket",ticket.get("seal"));plan.put("formal",false);
+        plan.put("scope","EXPOSED_RULE_COMPARISON");plan.put("parent",parent.policyHash());
+        plan.put("family",ticket.get("strategy"));plan.put("previousRule",parent.rule.name());
+        long units=cost(c,parent);plan.put("units",units);
+        if(replay?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
+            plan.put("state","BUDGET_WAIT");return null;
+        }
+        var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
+                (512L<<10)+1536L*c.data.size(),()->Thread.currentThread().isInterrupted());
+        if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
+        try(MemoryBudgetR31.Lease lease=request.lease){
+            int[] v=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
+            if(v==null){plan.put("state","NO_VISIBLE_PREFIX");return null;}
+            plan.put("cuts",Arrays.asList(v[0],v[1],v[2],v[3],v[4]));
+            // Use the registered scale, not a fit that already read the
+            // remaining TRAIN responses. Ordinary fitted deployment is
+            // compared separately at exactly the parent's temperature.
+            double tau=parent.temperature;
+            var first=ReplayEvaluatorR27.ruleTrainR24(parent,c,tau,v[1]);
+            var examples=RuleInductionR24.examples(c.data,first,v[0],v[1]);
+            int avoid=Math.toIntExact(number(ticket.get("exclude")));
+            var logic=RuleInductionR24.learn(examples,avoid,plan);
+            if(logic==null){plan.put("state","NO_SUPPORTED_CONDITION");return null;}
+            if(parent.program!=null&&parent.program.toString().equals(logic.toString())){
+                plan.put("state","UNCHANGED_RULE");return null;
+            }
+            if(logic.usesTriples()){
+                var reduced=new LinkedHashMap<String,Object>();
+                var alternate=RuleInductionR24.learn(examples,avoid,reduced,false);
+                plan.put("withoutGeometry",reduced);
+                plan.put("comparisons",Math.toIntExact(number(plan.get("comparisons"))+number(reduced.get("comparisons"))));
+                check(alternate==null||!alternate.usesTriples());
+            }
+            int selected=0;for(var x:examples)if(logic.choose(x.inputs))selected++;
+            check(selected>0&&selected<examples.size());
+            // Fixed before touching the three held intervals. Used only
+            // for count planning by the unchanged qualification path.
+            var trial=child(parent,gen,logic,selected/(double)examples.size());
+            if(!BirthGateR27.candidateContract(trial).ok){plan.put("state","CONTRACT");return null;}
+            check(!FormulaIdentityR341.graphChangeR24(parent,trial)&&trial.ast.equals(parent.ast));
+            plan.put("child",trial.policyHash());plan.put("trainingRate",trial.rate);
+            var a=ReplayEvaluatorR27.ruleTrainR24(parent,c,tau,v[4]);
+            var b=ReplayEvaluatorR27.ruleTrainR24(trial,c,tau,v[4]);
+            List<Object> folds=new ArrayList<>();boolean ready=true;
+            for(int j=1;j<4;j++){
+                var proof=new RuleInductionR24.Fold(c.data,a,b,v[j],v[j+1]);
+                folds.add(proof.report());ready&=proof.stronger();
+            }
+            plan.put("held",folds);plan.put("trainGain",ready);plan.put("state","PROPOSED");
+            return trial;
+        }
+    }
+    static PolicySpecR27 admitted(Map<String,Object> stats,PolicySpecR27 s,EvalContextR27 c,int gen,
+                                  CreationBudgetR31 paid){
+        if(!tracks(s)||!RuleProgramR24.uses(s)||stats.get(PREVIOUS)==null||stats.get(KEY)==null)return null;
+        var plan=object(stats.get(KEY));
+        if(!"PROPOSED".equals(plan.get("state"))||!s.policyHash().equals(plan.get("child")))return null;
+        var fresh=new LinkedHashMap<String,Object>();fresh.put(PREVIOUS,stats.get(PREVIOUS));
+        var reread=build(c,gen,paid,fresh,true);
+        if(reread==null||!reread.fullJson().equals(s.fullJson())||!hash(plan).equals(hash(fresh.get(KEY))))return null;
+        return decode(object(stats.get(PREVIOUS)),c,gen);
+    }
+    // Same forecast on the same opportunities. Common actions have
+    // exactly zero difference by construction. Evaluate the signed
+    // change in utility on the symmetric difference of the two masks.
+    private static boolean compareMask(PolicySpecR27 base,Trace trial,PolicyContrastR24 full,
+                                       EvalContextR27 c,String name,List<Object> arms){
+        var p=c.selectTrace(base,trial.temperature);
+        var control=new PolicyContrastR24(p,c);
+        var pair=new PolicyContrastR24.Pair(trial,p,c);
+        var fold=new RuleInductionR24.Fold(c.data,p,trial,c.split.selectFrom,c.split.selectTo);
+        check(full.available==control.available&&full.logLoss==control.logLoss&&full.brier==control.brier);
+        int added=0,extra=0,avoided=0,dropped=0;
+        for(int t=c.split.selectFrom;t<c.split.selectTo;t++){
+            if(p.skipped[t]||trial.skipped[t])continue;
+            if(trial.act[t]&&!p.act[t]){added++;extra+=trial.hit[t];}
+            if(!trial.act[t]&&p.act[t]){avoided++;dropped+=p.hit[t];}
+        }
+        check(added+avoided==pair.distinct&&pair.delta==0);
+        boolean good=fold.stronger()&&pair.valid>=200&&pair.distinct>=30&&pair.gain>0&&full.net>control.net
+                &&100L*full.actions>=15L*full.opportunities&&full.hits*(long)control.actions>=control.hits*(long)full.actions
+                &&(full.opportunities<PolicyContrastR24.WINDOW||full.blocks>0&&full.blocks==control.blocks
+                    &&full.worst>=StatsR27.BASE&&full.worst>=control.worst);
+        var a=new LinkedHashMap<String,Object>();
+        a.put("control",name);a.put("id",base.policyHash());a.put("added",added);a.put("addedWins",extra);
+        a.put("avoided",avoided);a.put("avoidedWins",dropped);a.put("samePredictions",true);
+        a.put("paired",pair.summary());a.put("old",control.summary());a.put("changed",fold.report());
+        a.put("gain",good);arms.add(a);return good;
+    }
+    private static Map<String,Object> compare(Map<String,Object> stats,EvalContextR27 c,PolicySpecR27 child,Trace trace){
+        var result=new LinkedHashMap<String,Object>();var plan=object(stats.get(KEY));
+        result.put("plan",hash(plan));result.put("formal",false);result.put("scope","EXPOSED_RULE_COMPARISON");
+        if(trace==null){result.put("passed",false);result.put("state","NOT_EXECUTED");return result;}
+        int gen=Math.toIntExact(number(plan.get("generation")));
+        var parent=decode(object(stats.get(PREVIOUS)),c,gen);
+        check(tracks(child)&&child.policyHash().equals(plan.get("child"))&&trace.temperature==c.temperature(parent));
+        var quality=new PolicyContrastR24(trace,c);result.put("full",quality.summary());
+        boolean good=Boolean.TRUE.equals(plan.get("trainGain"))&&quality.actions>0&&
+                100L*quality.hits>=35L*quality.actions&&quality.longestLoss<=CertificateGateR27.MAX_LOSS_STREAK;
+        List<Object> arms=new ArrayList<>();
+        good&=compareMask(parent,trace,quality,c,"PARENT",arms);
+        var mass=parent.withSelector(parent.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,
+                OpportunityClockR24.RATE,parent.meta);
+        if(!parent.policyHash().equals(mass.policyHash()))good&=compareMask(mass,trace,quality,c,"ROLLING_MASS",arms);
+        if(child.program.usesTriples()){
+            var reduced=object(plan.get("withoutGeometry"));
+            if(reduced.get("code")!=null){
+                var alternate=RuleProgramR24.parse(reduced.get("code"));
+                check(!alternate.usesTriples());
+                var simple=parent.withProgram(alternate,child.rate,parent.meta);
+                if(!simple.policyHash().equals(parent.policyHash()))
+                    good&=compareMask(simple,trace,quality,c,"WITHOUT_GEOMETRY",arms);
+            }
+        }
+        if(child.program.depth()>1){
+            // Both orientations. Never choose the easier counterfactual.
+            int root=child.program.code().get(0);
+            for(int sign=0;sign<2;sign++){
+                var one=new RuleProgramR24(root,-1-sign,-2+sign);
+                var stump=parent.withProgram(one,child.rate,parent.meta);
+                good&=compareMask(stump,trace,quality,c,"ROOT_ONLY_"+sign,arms);
+            }
+        }
+        result.put("arms",arms);
+        var chrono=ChronologyControlR24.run(c,trace,
+                (1L+number(plan.get("comparisons"))+arms.size())*(gen+1L));
+        good&=chrono.passed();result.put("calendar",chrono.audit);
+        result.put("state",good?"DEVELOPMENT_GAIN":"NO_RELIABLE_GAIN");result.put("passed",good);
+        return result;
+    }
+    static void measure(Map<String,Object> stats,List<Pending> trials,EvalContextR27 c){
+        if(stats.get(KEY)==null||!"PROPOSED".equals(object(stats.get(KEY)).get("state")))return;
+        Pending winner=null;
+        for(var p:trials)if("BORN".equals(p.state)&&tracks(p.spec)){check(winner==null&&p.trace!=null);winner=p;}
+        stats.put(PAIR,compare(stats,c,winner==null?null:winner.spec,winner==null?null:winner.trace));
+    }
+    static String inspect(Map<String,Object> stats,Pending p,EvalContextR27 c,int gen,CreationBudgetR31 paid){
+        var plan=object(stats.get(KEY));var result=object(stats.get(PAIR));
+        check(hash(plan).equals(result.get("plan"))&&tracks(p.spec)&&gen==number(plan.get("generation"))
+                &&p.spec.policyHash().equals(plan.get("child"))&&Boolean.FALSE.equals(result.get("formal")));
+        if(!Boolean.TRUE.equals(result.get("passed")))return OP+":NO_RELIABLE_GAIN";
+        check(admitted(stats,p.spec,c,gen,paid)!=null);
+        var fresh=FormulaExecutionR24.evaluate(c,p.spec);
+        var actual=FormulaExecutionR24.measure(c,p.spec,gen,fresh.trace);
+        check(p.tau==fresh.tau&&actual!=null);
+        if(p.trace!=null){
+            var before=FormulaExecutionR24.measure(c,p.spec,gen,p.trace);
+            check(before!=null&&before.proof.equals(actual.proof));
+        }
+        check(hash(result).equals(hash(compare(stats,c,p.spec,fresh.trace))));
+        return null;
+    }
+}

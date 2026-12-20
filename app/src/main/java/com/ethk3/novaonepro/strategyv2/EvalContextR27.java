@@ -96,7 +96,7 @@ public final class EvalContextR27 implements AutoCloseable {
         double[] z = new double[10], p = new double[10]; double loss = 0; int n = 0;
         for (int t = split.trainFrom; t < split.trainTo; t++) {
             if (!data.causal.label(t)||!ReplayEvaluatorR27.logitsR24(s.ast,sc,t,z)) continue;
-            ReplayEvaluatorR27.softmax(z, tau, null, p);
+            if(RankResponseR24.unit(s.ast,tau,null))sc.copyRow(t,p);else ReplayEvaluatorR27.softmax(z, tau, null, p);
             loss -= Math.log(Math.max(1e-12, p[labels[t][s.position - 1] - 1])); n++;
         }
         return n == 0 ? Double.POSITIVE_INFINITY : loss / n;

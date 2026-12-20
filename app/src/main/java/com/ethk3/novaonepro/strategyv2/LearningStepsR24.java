@@ -19,7 +19,7 @@ final class LearningStepsR24 implements AutoCloseable {
     }
     static LearningStepsR24 begin(EvalContextR27 c,PolicySpecR27 spec){
         var n=spec.ast;
-        return EpisodeRankR24.present(n)||BoundaryRankR24.present(n)||RankTableR24.present(n)
+        return OrbitSpectrumR24.present(n)||BondForecastR24.present(n)||TrajectoryTreeR24.present(n)||ArrivalPathR24.present(n)||RankResponseR24.present(n)||EpisodeRankR24.present(n)||BoundaryRankR24.present(n)||RankTableR24.present(n)
                 ||SwitchTreeR24.present(n)||ReceiptMatrixR24.present(n)?new LearningStepsR24(c):null;
     }
     static boolean measuring(){return CURRENT.get()!=null;}

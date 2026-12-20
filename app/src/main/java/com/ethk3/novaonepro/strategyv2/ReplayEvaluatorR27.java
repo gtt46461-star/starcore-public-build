@@ -152,7 +152,7 @@ public final class ReplayEvaluatorR27 {
                 if((t&127)==0)CooperativeContinuationR26.poll();
                 if (source!=null&&!source.causal.label(t))continue;
                 if (!logitsR24(spec.ast,scores,t,z)) continue;
-                softmax(z, tau, null, p);
+                if(RankResponseR24.unit(spec.ast,tau,null))scores.copyRow(t,p);else softmax(z, tau, null, p);
                 loss -= Math.log(Math.max(1e-12, p[labels[t][spec.position - 1] - 1])); n++;
             }
             if(losses!=null)losses[grid++]=n>0?loss/n:Double.NaN;
@@ -190,11 +190,14 @@ public final class ReplayEvaluatorR27 {
     static final class SelectorStateR31 {
         final PolicySpecR27 spec;final double[] ring=new double[QUANTILE_WINDOW];int filled,head;
         final ScoreCalendarR24 calendar;
+        final RuleProgramR24.Frame frame;
         SelectorStateR31(PolicySpecR27 spec){
             this.spec=spec;
-            calendar=ScoreCalendarR24.uses(spec)?new ScoreCalendarR24():null;
+            calendar=RuleProgramR24.timed(spec)?new ScoreCalendarR24():null;
+            frame=RuleProgramR24.uses(spec)?new RuleProgramR24.Frame(spec.program.inputs()):null;
         }
         void beginRow(ReplayDatasetR27 d,int row){
+            if(frame!=null&&spec.program.needsDraws())frame.bind(d,row);
             if(!d.causal.reset(row))return;
             // Only the independent mass history can cross a label delay.
             // Every real gap clears it. Bias, features and labels are separate.
@@ -205,11 +208,17 @@ public final class ReplayEvaluatorR27 {
         void beforeResume(ReplayDatasetR27 d,int cursor){
             if(calendar!=null)calendar.beforeResume(head,filled,d,cursor);
         }
-        boolean step(long ordinal,double mass){
+        boolean step(long ordinal,double mass){return step(ordinal,mass,null);}
+        boolean step(long ordinal,double mass,double[] probabilities){
             boolean act;
             switch(spec.rule){
                 case ALWAYS:act=true;break;
                 case RANDOM:long gate=spec.ast.toString().hashCode()*0x9E3779B97F4A7C15L;act=unit(gate^(ordinal*0xBF58476D1CE4E5B9L))<spec.rate;break;
+                case CONDITIONAL:
+                    mass=Math.min(1,mass);
+                    act=calendar.evaluate(frame,ordinal,mass,probabilities,ring,head,filled)
+                            &&(!spec.program.needsDraws()||frame.available(ordinal))&&spec.program.choose(frame.x);
+                    break;
                 case SCORE_QUANTILE:
                     if(!Double.isFinite(mass)||mass<0||mass>1+1e-12)throw new IllegalArgumentException("R24_SCORE_DOMAIN");
                     mass=Math.min(1,mass);
@@ -218,7 +227,7 @@ public final class ReplayEvaluatorR27 {
                 case QUANTILE:int below=0;for(int i=0;i<filled;i++)if(ring[i]<mass)below++;act=filled>=50&&below>=(1-spec.rate)*filled;break;
                 default:act=mass-StatsR27.BASE>=spec.threshold;break;
             }
-            if(ScoreCalendarR24.quantile(spec)){ring[head]=mass;head=(head+1)%QUANTILE_WINDOW;filled=Math.min(QUANTILE_WINDOW,filled+1);}
+            if(RuleProgramR24.ring(spec)){ring[head]=mass;head=(head+1)%QUANTILE_WINDOW;filled=Math.min(QUANTILE_WINDOW,filled+1);}
             return act;
         }
         Map<String,Object> snapshot(){Map<String,Object> m=new LinkedHashMap<>();m.put("policy",spec.policyHash());m.put("filled",filled);m.put("head",head);m.put("ring",ring.clone());if(calendar!=null)calendar.write(m);return m;}
@@ -247,6 +256,13 @@ public final class ReplayEvaluatorR27 {
     // Parent traces used only for the probability-average control of a
     // score-clock fusion. A skipped row can carry its pre-draw probability
     // vector here but cannot contribute a hit, loss, online update or fee.
+    static Trace ruleTrainR24(PolicySpecR27 spec,EvalContextR27 ctx,double tau,int end){
+        if(ctx.labels!=ctx.data.draws||end<=ctx.split.trainFrom||end>ctx.split.trainTo)
+            throw new IllegalArgumentException("R24_RULE_SCOPE");
+        try(var scores=ctx.borrowScoresR24(spec,end)){
+            return runInputR31(spec,scores,ctx.data,ctx.labels,tau,ctx.split.trainFrom,end,true,end,true);
+        }
+    }
     static Trace controlScoresR24(PolicySpecR27 spec,EvalContextR27 ctx){
         SplitR27 sp=ctx.split;
         double tau=ctx.temperature(spec);
@@ -271,7 +287,8 @@ public final class ReplayEvaluatorR27 {
             boolean label=data.causal.label(t);
             if(!label&&selector.calendar==null&&!average)continue;
             if (!logitsR24(spec.ast,scores,t,z)) continue;
-            if(SetIntersectionPolicyR30.exact(spec))scores.copyRow(t,p);else softmax(z, temperature, tr.bias, p);
+            if(SetIntersectionPolicyR30.exact(spec)||RankResponseR24.unit(spec.ast,temperature,tr.bias))scores.copyRow(t,p);
+            else softmax(z, temperature, tr.bias, p);
             if(!label&&average&&selector.calendar==null){
                 top3(p,order);
                 for(int k=0;k<3;k++)guardK3[k]=order[k]+1;
@@ -280,14 +297,14 @@ public final class ReplayEvaluatorR27 {
                 continue;
             }
             boolean selected=false;
-            if(t>=from||ScoreCalendarR24.quantile(spec)){
+            if(t>=from||RuleProgramR24.ring(spec)){
                 top3(p,order);
                 if(selector.calendar!=null){
                     for(int k=0;k<3;k++)guardK3[k]=order[k]+1;
                     Arrays.sort(guardK3);
                     if(!pitReplaySampleR30(spec,data,t,guardK3,p))continue;
                 }
-                selected=selector.step(data.ordinals[t],p[order[0]]+p[order[1]]+p[order[2]]);
+                selected=selector.step(data.ordinals[t],p[order[0]]+p[order[1]]+p[order[2]],p);
             }
             if(!label){
                 if(average&&t>=from)tr.probabilityRows[t]=p.clone();
@@ -341,7 +358,7 @@ public final class ReplayEvaluatorR27 {
     // 0.10001 versus 0.09999 would turn estimation noise into conviction.
     // A descendant arithmetic operator restores ordinary score semantics.
     static boolean nativeProbabilityR24(PolicyAstR27.Node root){
-        return SwitchTreeR24.OP.equals(root.op)||ReceiptMatrixR24.supports(root.op)||BoundaryRankR24.kind(root.op)||EpisodeRankR24.kind(root.op);
+        return OrbitSpectrumR24.kind(root.op)||DrawAlgebraR24.kind(root.op)||TrajectoryTreeR24.kind(root.op)||SwitchTreeR24.OP.equals(root.op)||ReceiptMatrixR24.supports(root.op)||BoundaryRankR24.kind(root.op)||EpisodeRankR24.kind(root.op)||RankResponseR24.kind(root.op);
     }
     static boolean logitsR24(PolicyAstR27.Node root,PolicyAstR27.ScoreInputR31 s,int t,double[] z){
         if(!nativeProbabilityR24(root))return standardizeScopedR31(s,t,z);

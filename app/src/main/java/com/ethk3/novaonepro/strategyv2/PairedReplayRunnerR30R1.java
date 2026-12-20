@@ -26,9 +26,10 @@ public final class PairedReplayRunnerR30R1 {
  }
  private boolean arm(PolicySpecR27 p,double[] scores,ReplayDatasetR27 d,int t,double[] bias,double[] output,double temperature){
   double[] z=new double[10];if(!ReplayEvaluatorR27.logitsR24(p.ast,scores,t,z))return false;
-  ReplayEvaluatorR27.softmax(z,temperature,bias,output);
-  if(ScoreCalendarR24.uses(p)&&!validScore(p,d,output))return false;
-  if(!d.causal.label(t)||d.causal.placeholder(t))return ScoreCalendarR24.uses(p);
+  if(RankResponseR24.unit(p.ast,temperature,bias))System.arraycopy(scores,t*10,output,0,10);
+  else ReplayEvaluatorR27.softmax(z,temperature,bias,output);
+  if(RuleProgramR24.timed(p)&&!validScore(p,d,output))return false;
+  if(!d.causal.label(t)||d.causal.placeholder(t))return RuleProgramR24.timed(p);
   int actual=d.draws[t][p.position-1]-1;
   for(int k=0;k<10;k++)bias[k]=bias[k]*(1-p.forget)+p.lr*((k==actual?1:0)-output[k]);return true;
  }
@@ -44,7 +45,7 @@ public final class PairedReplayRunnerR30R1 {
    }
    double[] frozen=protocol==Protocol.MASK_FROZEN?withBias.clone():null;boolean va=arm(parent,a,ctx.data,cursor,withBias,pa,tau),vb=protocol==Protocol.MASK_FROZEN?maskedR31(b,cursor,frozen,pb):arm(without,b,ctx.data,cursor,withoutBias,pb,withoutTauR31);
    boolean credit=ctx.data.causal.label(cursor)&&!ctx.data.causal.placeholder(cursor);
-   if(!credit&&!ScoreCalendarR24.uses(without))vb=false;
+   if(!credit&&!RuleProgramR24.timed(without))vb=false;
    if(vb&&protocol==Protocol.MASK_FROZEN&&withoutSelectorR31.calendar!=null)vb=validScore(without,ctx.data,pb);
    boolean actA=va&&selectorStepR31(withSelectorR31,ctx.data.ordinals[cursor],pa),actB=vb&&selectorStepR31(withoutSelectorR31,ctx.data.ordinals[cursor],pb);
    if(!credit||cursor<from||!va||!vb)continue;
@@ -56,7 +57,7 @@ public final class PairedReplayRunnerR30R1 {
   }return cursor-start;
  }
  /** MASK_FROZEN arm: the parent's state before this step, no update of any state. */
- private boolean maskedR31(double[] scores,int t,double[] frozenParentBias,double[] output){double[] z=new double[10];if(!ReplayEvaluatorR27.logitsR24(without.ast,scores,t,z))return false;ReplayEvaluatorR27.softmax(z,withoutTauR31,frozenParentBias,output);return true;}
+ private boolean maskedR31(double[] scores,int t,double[] frozenParentBias,double[] output){double[] z=new double[10];if(!ReplayEvaluatorR27.logitsR24(without.ast,scores,t,z))return false;if(RankResponseR24.unit(without.ast,withoutTauR31,frozenParentBias))System.arraycopy(scores,t*10,output,0,10);else ReplayEvaluatorR27.softmax(z,withoutTauR31,frozenParentBias,output);return true;}
  private boolean validScore(PolicySpecR27 p,ReplayDatasetR27 d,double[] probabilities){
   int[] order=new int[10];
   ReplayEvaluatorR27.top3(probabilities,order);
@@ -64,7 +65,7 @@ public final class PairedReplayRunnerR30R1 {
           new int[]{order[0]+1,order[1]+1,order[2]+1},probabilities);
  }
  private boolean selectorStepR31(ReplayEvaluatorR27.SelectorStateR31 selector,long ordinal,double[] probabilities){
-  if(!"selector".equals(path))return false;int[] order=new int[10];ReplayEvaluatorR27.top3(probabilities,order);return selector.step(ordinal,probabilities[order[0]]+probabilities[order[1]]+probabilities[order[2]]);
+  if(!"selector".equals(path))return false;int[] order=new int[10];ReplayEvaluatorR27.top3(probabilities,order);return selector.step(ordinal,probabilities[order[0]]+probabilities[order[1]]+probabilities[order[2]],probabilities);
  }
  private static double utilityLossR31(boolean act,int[] k3,int actual){boolean hit=k3[0]==actual||k3[1]==actual||k3[2]==actual;double utility=act?(hit?1:0)-StatsR27.BASE:0;return Math.max(0,Math.min(1,(1-StatsR27.BASE)-utility));}
  public ResearchGainR30R1.Loss lossR31(){return "selector".equals(path)?ResearchGainR30R1.Loss.OPPORTUNITY_K3_UTILITY_LOSS:ResearchGainR30R1.Loss.MULTICLASS_BRIER_HALF;}

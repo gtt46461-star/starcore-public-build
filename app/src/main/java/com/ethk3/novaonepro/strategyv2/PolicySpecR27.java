@@ -12,7 +12,7 @@ import java.util.TreeSet;
  * never changes the identity, so two births with identical behavior-defining text are the same policy. */
 public final class PolicySpecR27 {
     public static final String SCHEMA = "R27_POLICY_SPEC_1";
-    public enum Rule { MARGIN, ALWAYS, RANDOM, QUANTILE, SCORE_QUANTILE }
+    public enum Rule { MARGIN, ALWAYS, RANDOM, QUANTILE, SCORE_QUANTILE, CONDITIONAL }
 
     public final PolicyAstR27.Node ast;
     /** Selector: target position, act rule and its threshold (MARGIN: top-3 mass − 0.30 ≥ threshold; RANDOM: act w.p. rate;
@@ -24,6 +24,12 @@ public final class PolicySpecR27 {
     /** Updater: online per-number bias learning rate and forgetting (both fixed at birth; applied identically in replay and live). */
     public final double lr, forget;
     public final Meta meta;
+    final RuleProgramR24 program;
+
+    PolicySpecR27 withProgram(RuleProgramR24 logic,double declaredRate,Meta m){
+        return new PolicySpecR27(ast,position,Rule.CONDITIONAL,logic,0,declaredRate,temperature,
+                fitTemperature,lr,forget,m);
+    }
 
     public static final class Meta {
         public final String idea, operator, reason; public final List<String> parents; public final int generation; public final long seed;
@@ -34,14 +40,20 @@ public final class PolicySpecR27 {
     }
 
     public PolicySpecR27(PolicyAstR27.Node ast, int position, Rule rule, double threshold, double rate, double temperature, boolean fitTemperature, double lr, double forget, Meta meta) {
+        this(ast,position,rule,null,threshold,rate,temperature,fitTemperature,lr,forget,meta);
+    }
+    PolicySpecR27(PolicyAstR27.Node ast,int position,Rule rule,RuleProgramR24 program,double threshold,
+                  double rate,double temperature,boolean fitTemperature,double lr,double forget,Meta meta){
+        if((rule==Rule.CONDITIONAL)!=(program!=null))throw new IllegalArgumentException("R24_RULE_MISSING_OR_FOREIGN");
+        this.program=program;
         this.ast = ast; this.position = position; this.rule = rule; this.threshold = threshold; this.rate = rate;
         this.temperature = temperature; this.fitTemperature = fitTemperature; this.lr = lr; this.forget = forget; this.meta = meta;
     }
 
-    public PolicySpecR27 withAst(PolicyAstR27.Node a, Meta m) { return new PolicySpecR27(a, position, rule, threshold, rate, temperature, fitTemperature, lr, forget, m); }
-    public PolicySpecR27 withSelector(int p, Rule r, double th, double rt, Meta m) { return new PolicySpecR27(ast, p, r, th, rt, temperature, fitTemperature, lr, forget, m); }
-    public PolicySpecR27 withUpdater(double l, double f, Meta m) { return new PolicySpecR27(ast, position, rule, threshold, rate, temperature, fitTemperature, l, f, m); }
-    public PolicySpecR27 withMeta(Meta m) { return new PolicySpecR27(ast, position, rule, threshold, rate, temperature, fitTemperature, lr, forget, m); }
+    public PolicySpecR27 withAst(PolicyAstR27.Node a, Meta m) { return new PolicySpecR27(a, position, rule, program, threshold, rate, temperature, fitTemperature, lr, forget, m); }
+    public PolicySpecR27 withSelector(int p, Rule r, double th, double rt, Meta m) { return new PolicySpecR27(ast, p, r, r==Rule.CONDITIONAL?program:null, th, rt, temperature, fitTemperature, lr, forget, m); }
+    public PolicySpecR27 withUpdater(double l, double f, Meta m) { return new PolicySpecR27(ast, position, rule, program, threshold, rate, temperature, fitTemperature, l, f, m); }
+    public PolicySpecR27 withMeta(Meta m) { return new PolicySpecR27(ast, position, rule, program, threshold, rate, temperature, fitTemperature, lr, forget, m); }
 
     /** Windows and leaf kinds the program reads (docs/04 4.1 "inputs"). */
     public Map<String, Object> inputs() {
@@ -61,7 +73,7 @@ public final class PolicySpecR27 {
         root.put("inputs", inputs());
         Map<String, Object> model = new LinkedHashMap<>(); model.put("ast", ast.toString()); root.put("model", model);
         Map<String, Object> readout = new LinkedHashMap<>(); readout.put("temperature", temperature); readout.put("fitTemperature", fitTemperature); readout.put("surface",SetIntersectionPolicyR30.exact(this)?"TARGET_POSITION_HARD_INTERSECTION_K3_V1":ReplayEvaluatorR27.nativeProbabilityR24(ast)?"TARGET_POSITION_LOG_POSTERIOR_R24":"TARGET_POSITION_SOFTMAX_OTHERS_UNIFORM"); root.put("readout", readout);
-        Map<String, Object> sel = new LinkedHashMap<>(); sel.put("position", (long) position); sel.put("rule", rule.name()); sel.put("threshold", threshold); sel.put("rate", rate); sel.put("k", 3L); root.put("selector", sel);
+        Map<String, Object> sel = new LinkedHashMap<>(); sel.put("position", (long) position); sel.put("rule", rule.name()); sel.put("threshold", threshold); sel.put("rate", rate); sel.put("k", 3L); if(program!=null)sel.put(RuleProgramR24.KEY,program.code()); root.put("selector", sel);
         Map<String, Object> up = new LinkedHashMap<>(); up.put("lr", lr); up.put("forget", forget); up.put("rule",SetIntersectionPolicyR30.exact(this)?"NO_UPDATE_FIXED_CONDITIONAL_SET_V1":"PER_NUMBER_BIAS_SGD_V1"); root.put("updater", up);
         return root;
     }
@@ -98,12 +110,13 @@ public final class PolicySpecR27 {
             meta = new Meta((String) mm.get("idea"), (String) mm.get("operator"), parents, (int) JsonR27.num(mm.get("generation")), ((Number) mm.get("seed")).longValue(), (String) mm.get("reason"));
         }
         return new PolicySpecR27(PolicyAstR27.parse((String) model.get("ast")), (int) JsonR27.num(sel.get("position")), Rule.valueOf((String) sel.get("rule")),
+                sel.containsKey(RuleProgramR24.KEY)?RuleProgramR24.parse(sel.get(RuleProgramR24.KEY)):null,
                 JsonR27.num(sel.get("threshold")), JsonR27.num(sel.get("rate")), JsonR27.num(readout.get("temperature")), (Boolean) readout.get("fitTemperature"),
                 JsonR27.num(up.get("lr")), JsonR27.num(up.get("forget")), meta);
     }
 
     public String describeZh() {
-        String act = rule == Rule.ALWAYS ? "每期出手" : rule == Rule.RANDOM ? "随机出手(率" + rate + ")" : rule == Rule.SCORE_QUANTILE ? "最近200期至少50个先前评分，前三概率和位于前" + rate + "才出手" : rule == Rule.QUANTILE ? "置信度处于近200期前" + rate + "时出手" : "前三概率和超出0.30达" + threshold + "才出手";
+        String act = program!=null?program.describe():rule == Rule.ALWAYS ? "每期出手" : rule == Rule.RANDOM ? "随机出手(率" + rate + ")" : rule == Rule.SCORE_QUANTILE ? "最近200期至少50个先前评分，前三概率和位于前" + rate + "才出手" : rule == Rule.QUANTILE ? "置信度处于近200期前" + rate + "时出手" : "前三概率和超出0.30达" + threshold + "才出手";
         return "第" + position + "位 K3；打分=" + PolicyAstR27.describe(ast) + "；" + act + "；在线学习率" + lr + "，遗忘" + forget;
     }
 }

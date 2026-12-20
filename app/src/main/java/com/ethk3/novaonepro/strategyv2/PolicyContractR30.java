@@ -36,6 +36,9 @@ public final class PolicyContractR30 {
         else switch (s.rule) {
             case MARGIN: if (!finite(s.threshold) || s.threshold < -0.30 || s.threshold > 0.70) v.add("SELECTOR_MARGIN_THRESHOLD:" + s.threshold); break;
             case RANDOM: case QUANTILE: case SCORE_QUANTILE: if (!finite(s.rate) || s.rate <= 0 || s.rate > 1) v.add("SELECTOR_RATE:" + s.rate); break;
+            case CONDITIONAL:
+                if(s.program==null||s.threshold!=0||!finite(s.rate)||s.rate<=0||s.rate>1)v.add("R24_RULE_CONTRACT");
+                break;
             case ALWAYS: break;
             default: v.add("SELECTOR_RULE_UNKNOWN");
         }
@@ -53,8 +56,8 @@ public final class PolicyContractR30 {
         return v;
     }
 
-    /** RANDOM 规则只能作为对照组（I00/空信号），不得以候选身份进入资格队列。 */
-    public static boolean controlOnly(PolicySpecR27 s) { return s != null && s.rule == PolicySpecR27.Rule.RANDOM; }
+    /** 随机对照及单独修改排序或时机的消融对照不得作为候选进入资格队列。 */
+    public static boolean controlOnly(PolicySpecR27 s) { return s != null && (s.rule == PolicySpecR27.Rule.RANDOM || RankResponseR24.diagnostic(s.ast)); }
 
     static boolean finite(double d) { return !Double.isNaN(d) && !Double.isInfinite(d); }
     static boolean blank(String s) { return s == null || s.trim().isEmpty(); }

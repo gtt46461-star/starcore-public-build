@@ -92,7 +92,7 @@ final class LineageProgramsR24 {
             Node[] off=new Node[2];
             for(int i=0;i<2;i++){
                 var live=spec.ast.kids[i];
-                if(!"adapt".equals(live.op)||Double.compare(unique.get(roles.get("PARENT_"+i)).tau,live.kids[1].param)!=0
+                if(!BranchUpdateR24.kind(live.op)||Double.compare(unique.get(roles.get("PARENT_"+i)).tau,live.kids[1].param)!=0
                         ||!live.equals(BranchUpdateR24.branch(original.get(i),live.kids[1].param,true)))
                     throw new IllegalArgumentException("LEARNER_CHANGED_PARENT");
                 off[i]=BranchUpdateR24.branch(original.get(i),live.kids[1].param,false);
@@ -141,7 +141,7 @@ final class LineageProgramsR24 {
             Node n=nodes.get(i);
             if(n.kids.length<2)continue;
             int l=n.op.equals("if")?2:0,r=l+1;
-            if(n.op.equals("adapt"))throw new IllegalArgumentException("UNDECLARED_LEARNER");
+            if(BranchUpdateR24.kind(n.op))throw new IllegalArgumentException("UNDECLARED_LEARNER");
             if(type(n.kids[l])==Type.CONST||type(n.kids[r])==Type.CONST)continue;
             drop("NODE_"+i+"_DROP_LEFT",replace(spec.ast,i,n.kids[r]));
             drop("NODE_"+i+"_DROP_RIGHT",replace(spec.ast,i,n.kids[l]));

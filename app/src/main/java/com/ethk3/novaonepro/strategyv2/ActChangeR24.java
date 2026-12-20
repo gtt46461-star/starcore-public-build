@@ -73,7 +73,7 @@ final class ActChangeR24 {
                 ResearchObservatoryR30R1.calibrationR19((Map<String,Object>)ledger);
         check(score!=null&&score.actionable(),"TEMPERATURE_SUPPORT");
         ActLedgerR24.Decision d=new ActLedgerR24.Decision(ledger,score.weighted.signum(),false);
-        PolicySpecR27 wanted=new PolicySpecR27(base.ast,base.position,base.rule,base.threshold,base.rate,d.next,false,
+        PolicySpecR27 wanted=new PolicySpecR27(base.ast,base.position,base.rule,base.program,base.threshold,base.rate,d.next,false,
                 base.lr,base.forget,child.meta);
         check(d.next!=d.fitted&&!base.policyHash().equals(child.policyHash())&&wanted.canonical().equals(child.canonical()),
                 "TEMPERATURE_NOT_EXACT_CHILD");

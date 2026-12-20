@@ -9,14 +9,27 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * label permutations, replays, or a resumed history. */
 final class BranchUpdateR24 {
     private BranchUpdateR24() {}
+    static final String STATE="learned_branch";
+    static boolean kind(String op){return "adapt".equals(op)||STATE.equals(op);}
+    // Learned sources own their online state. Wrapping one with a fake
+    // positive bias rate changes the parent. A zero-rate legacy "adapt"
+    // node is the original no-learning intervention and must stay so.
+    static boolean intrinsic(Node n){
+        return n!=null&&(OrbitSpectrumR24.kind(n.op)||DrawAlgebraR24.kind(n.op)||TrajectoryTreeR24.kind(n.op)||RankResponseR24.OP.equals(n.op)
+                ||PermutationLearnerR24.scoped(n.op)||SwitchTreeR24.OP.equals(n.op)
+                ||RankTableR24.OP.equals(n.op)||EpisodeRankR24.kind(n.op)
+                ||BoundaryRankR24.kind(n.op));
+    }
 
     static Node branch(PolicySpecR27 s, double temperature, boolean learn) {
+        if(learn&&s.lr==0&&s.forget==0&&intrinsic(s.ast))
+            return op(STATE,s.ast,constant(temperature),constant(0),constant(0));
         return op("adapt", s.ast, constant(temperature), constant(learn ? s.lr : 0),
                 constant(learn ? s.forget : 0));
     }
 
     static boolean present(Node n) {
-        if ("adapt".equals(n.op)) return true;
+        if (kind(n.op)) return true;
         for (Node child : n.kids) if (present(child)) return true;
         return false;
     }
@@ -32,8 +45,8 @@ final class BranchUpdateR24 {
                 s.meta.parents.get(0) == null || s.meta.parents.get(1) == null ||
                 s.meta.parents.get(0).equals(s.meta.parents.get(1))) return false;
         for (Node branch : graph.kids) {
-            if (!"adapt".equals(branch.op) || validate(branch) != null ||
-                    !(branch.kids[2].param > 0)) return false;
+            if (!kind(branch.op) || validate(branch) != null ||
+                    !STATE.equals(branch.op)&&!(branch.kids[2].param > 0)) return false;
         }
         return !graph.kids[0].kids[0].equals(graph.kids[1].kids[0]);
     }
@@ -48,9 +61,11 @@ final class BranchUpdateR24 {
         double tau = n.kids[1].param, lr = n.kids[2].param, forget = n.kids[3].param;
         if (tau < .05 || tau > 20 || lr < 0 || lr > .5 || forget < 0 || forget > .5
                 || (lr == 0 && forget != 0)) return "RANGE:ADAPT_READOUT";
+        if(STATE.equals(n.op)&&(lr!=0||forget!=0||!intrinsic(n.kids[0])||RankResponseR24.diagnostic(n.kids[0])))
+            return "TYPE:ADAPT_INTERNAL_LEARNER";
         boolean input = false;
         for (Node x : nodes(n.kids[0])) {
-            if ("adapt".equals(x.op) || "randu".equals(x.op) ||
+            if (kind(x.op) || "randu".equals(x.op) ||
                     x.op.startsWith("set_intersection")) return "TYPE:ADAPT_SOURCE";
             if (x.leaf() && !"c".equals(x.op)) input = true;
         }
@@ -69,7 +84,7 @@ final class BranchUpdateR24 {
             if ((t & 31) == 0) CooperativeContinuationR26.poll();
             if (data.causal.reset(t)) Arrays.fill(bias, 0);
             if (!data.causal.label(t) || !ReplayEvaluatorR27.logitsR24(n.kids[0],input,t,z)) continue;
-            ReplayEvaluatorR27.softmax(z, tau, bias, p);
+            if(RankResponseR24.unit(n.kids[0],tau,bias))input.copyRow(t,p);else ReplayEvaluatorR27.softmax(z, tau, bias, p);
             System.arraycopy(p, 0, out, t * 10, 10);
             // No target, including the last prediction, is needed to emit its own row.
             if (lr == 0 || t + 1 == to || data.causal.placeholder(t)) continue;

@@ -12,7 +12,8 @@ public final class FusionOpsR27 {
     public static final double MAX_CORRELATION = 0.6;
     static boolean trainableR24(PolicySpecR27 p) {
         return p != null && p.meta != null && p.meta.generation < Integer.MAX_VALUE &&
-                p.rule != PolicySpecR27.Rule.RANDOM && p.lr > 0 && p.lr <= .5 && p.forget <= .5 &&
+                !PolicyContractR30.controlOnly(p) && p.lr <= .5 && p.forget >= 0 && p.forget <= .5 &&
+                (p.lr>0||p.lr==0&&p.forget==0&&BranchUpdateR24.intrinsic(p.ast)) &&
                 !BranchUpdateR24.present(p.ast) && !SetIntersectionPolicyR30.exact(p) &&
                 FailureProfileR30.legal(p);
     }
@@ -35,7 +36,7 @@ public final class FusionOpsR27 {
         PolicySpecR27.Meta meta = new PolicySpecR27.Meta("I11","F_STACK",
                 java.util.Arrays.asList(a.policyHash(),b.policyHash()), generation, seed,
                 "R24_DUAL_ONLINE " + operation + " SELECTOR_FIRST_PARENT");
-        PolicySpecR27 paired = new PolicySpecR27(graph, a.position, a.rule, a.threshold, a.rate,
+        PolicySpecR27 paired = new PolicySpecR27(graph, a.position, a.rule, a.program, a.threshold, a.rate,
                 1, false, 0, 0, meta);
         return FailureProfileR30.legal(paired) ? paired : null;
     }
@@ -128,7 +129,7 @@ public final class FusionOpsR27 {
     }
 
     static PolicySpecR27 versionR341(PolicySpecR27 basis,PolicyAstR27.Node program,PolicySpecR27.Meta meta){
-        return new PolicySpecR27(program,basis.position,basis.rule,basis.threshold,basis.rate,1.0,true,basis.lr,basis.forget,meta);
+        return new PolicySpecR27(program,basis.position,basis.rule,basis.program,basis.threshold,basis.rate,1.0,true,basis.lr,basis.forget,meta);
     }
 
     static PolicyAstR27.Node combineR341(List<PolicySpecR27> members,double[] weights,String how,PolicySpecR27 first){
@@ -152,6 +153,6 @@ public final class FusionOpsR27 {
             sum = sum == null ? term : PolicyAstR27.op("add", sum, term);
         }
         if (sum == null) sum = PolicyAstR27.op("zscore", members.get(0).ast);
-        return new PolicySpecR27(sum, first.position, first.rule, first.threshold, first.rate, 1.0, true, first.lr, first.forget, null);
+        return new PolicySpecR27(sum, first.position, first.rule, first.program, first.threshold, first.rate, 1.0, true, first.lr, first.forget, null);
     }
 }

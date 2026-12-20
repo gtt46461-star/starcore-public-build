@@ -26,6 +26,7 @@ public final class PolicyAstR27 {
             {"regime_transport",1,Type.PROB},
             {ReceiptMatrixR24.TRANSITION,1,Type.PROB},{ReceiptMatrixR24.ORBIT,1,Type.PROB},
             {"slot_match",1,Type.PROB},{"path_lift",1,Type.PROB},
+            {OrbitSpectrumR24.KERNEL,2,Type.PROB},{OrbitSpectrumR24.TRANSPORT,2,Type.PROB},
             {"slot_word",2,Type.FLAG},{"slot_cycle",2,Type.PROB},
             {"freq", 2, Type.PROB}, {"fdecay", 2, Type.PROB}, {"freqnb", 2, Type.PROB}, {"gap", 1, Type.RISK}, {"gaprank", 1, Type.RISK},
             {"meangap", 2, Type.RISK}, {"trans1", 0, Type.PROB}, {"trans2", 0, Type.PROB}, {"cross", 2, Type.FLAG}, {"crosscond", 1, Type.PROB},
@@ -34,7 +35,11 @@ public final class PolicyAstR27 {
         for (Object[] l : leaves) LEAVES.put((String) l[0], new Object[] {l[1], l[2]});
         for (String u : new String[] {"neg", "abs", "log1p", "sqrt", "sigmoid", "tanh", "rank", "zscore", "lagdiff"}) ARITY.put(u, 1);
         for (String b : new String[] {"add", "sub", "mul", "div", "max", "min"}) ARITY.put(b, 2);
-        ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4); ARITY.put("adapt", 4); ARITY.put(SwitchTreeR24.OP, 2); ARITY.put(BoundaryRankR24.OP, 2); ARITY.put(PairedClockR24.OP, 2); ARITY.put(OpportunityClockR24.OP, 2); ARITY.put(EpisodeRankR24.OP, 1); ARITY.put(EpisodeRankR24.GUARDED, 1); ARITY.put(RankTableR24.OP, 2);
+        ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4); ARITY.put("adapt", 4);ARITY.put(BranchUpdateR24.STATE,4);
+        ARITY.put(TrajectoryTreeR24.OFFSET,1);ARITY.put(TrajectoryTreeR24.ENCOUNTER,1);
+        ARITY.put(DrawAlgebraR24.EVEN,1);ARITY.put(DrawAlgebraR24.ODD,1);
+        ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
+        ARITY.put(RankResponseR24.OP,4);ARITY.put(RankResponseR24.TIME,4);ARITY.put(RankResponseR24.ORDER,4); ARITY.put(SwitchTreeR24.OP, 2); ARITY.put(BoundaryRankR24.OP, 2); ARITY.put(PairedClockR24.OP, 2); ARITY.put(OpportunityClockR24.OP, 2); ARITY.put(EpisodeRankR24.OP, 1); ARITY.put(EpisodeRankR24.GUARDED, 1); ARITY.put(RankTableR24.OP, 2);
     }
     /** Operators that carry one real parameter (trainable constant). */
     static boolean hasParam(String op) { return op.equals("softmax") || op.equals("ema") || op.equals("mix") || op.equals("c"); }
@@ -148,11 +153,31 @@ public final class PolicyAstR27 {
         if (arity == null || n.kids.length != arity || n.ints.length != 0) throw new IllegalArgumentException("TYPE:ARITY:" + n.op);
         Type[] k = new Type[n.kids.length];
         for (int i = 0; i < k.length; i++) k[i] = type(n.kids[i]);
+        if(TrajectoryTreeR24.kind(n.op)){
+            String problem=TrajectoryTreeR24.invalid(n);
+            if(problem!=null)throw new IllegalArgumentException(problem);
+            return Type.PROB;
+        }
+        if(DrawAlgebraR24.kind(n.op)){
+            String problem=BondForecastR24.invalid(n);
+            if(problem!=null)throw new IllegalArgumentException(problem);
+            return Type.PROB;
+        }
+        if(ArrivalPathR24.kind(n.op)){
+            String problem=ArrivalPathR24.invalid(n);
+            if(problem!=null)throw new IllegalArgumentException(problem);
+            return k[0];
+        }
         switch (n.op) {
             case RankTableR24.OP:
                 if(k[0]==Type.CONST||k[1]==Type.CONST)
                     throw new IllegalArgumentException("TYPE:RANK_TABLE_CONSTANT");
                 return Type.PROB;
+            case RankResponseR24.OP:case RankResponseR24.TIME:case RankResponseR24.ORDER:{
+                String problem=RankResponseR24.validate(n);
+                if(problem!=null)throw new IllegalArgumentException(problem);
+                return Type.PROB;
+            }
             case EpisodeRankR24.GUARDED:
             case EpisodeRankR24.OP:
                 if(k[0]==Type.CONST)throw new IllegalArgumentException("TYPE:EPISODE_CONSTANT");
@@ -175,7 +200,7 @@ public final class PolicyAstR27 {
             }
             case "mix": if (k[0] != k[1] && k[0] != Type.SCORE && k[1] != Type.SCORE) throw new IllegalArgumentException("TYPE:MIX_" + k[0] + "_" + k[1]); return k[0] == k[1] ? k[0] : Type.SCORE;
             case "if": if (k[2] != k[3] && k[2] != Type.SCORE && k[3] != Type.SCORE) throw new IllegalArgumentException("TYPE:IF_BRANCH_" + k[2] + "_" + k[3]); return k[2] == k[3] ? k[2] : Type.SCORE;
-            case "adapt": {
+            case BranchUpdateR24.STATE:case "adapt": {
                 String invalid = BranchUpdateR24.validate(n);
                 if (invalid != null) throw new IllegalArgumentException(invalid);
                 return Type.PROB;
@@ -191,7 +216,27 @@ public final class PolicyAstR27 {
         if (hasParam(n.op) && (!Double.isFinite(n.param) || Math.abs(n.param) > 1000)) return "RANGE:PARAM:" + n.op;
         switch (n.op) {
             case "set_intersection_when_repeat": case "set_intersection": if(!window(n.ints[0])||!window(n.ints[1])||n.ints[0]>=n.ints[1])return "RANGE:SET_SOURCE_WINDOWS";break;
-            case "adapt": {
+            case TrajectoryTreeR24.OFFSET:case TrajectoryTreeR24.ENCOUNTER:{
+                String problem=TrajectoryTreeR24.invalid(n);
+                if(problem!=null)return problem;
+                break;
+            }
+            case DrawAlgebraR24.EVEN:case DrawAlgebraR24.ODD:{
+                String problem=BondForecastR24.invalid(n);
+                if(problem!=null)return problem;
+                break;
+            }
+            case ArrivalPathR24.PATH:case ArrivalPathR24.WINDOW:{
+                String problem=ArrivalPathR24.invalid(n);
+                if(problem!=null)return problem;
+                break;
+            }
+            case RankResponseR24.OP:case RankResponseR24.TIME:case RankResponseR24.ORDER:{
+                String problem=RankResponseR24.validate(n);
+                if(problem!=null)return problem;
+                break;
+            }
+            case BranchUpdateR24.STATE:case "adapt": {
                 String invalid = BranchUpdateR24.validate(n);
                 if (invalid != null) return invalid;
                 break;
@@ -203,6 +248,9 @@ public final class PolicyAstR27 {
             case "perm_route": case "renewal_odds": case "expert_share": case "regime_transport": case "slot_match": case "path_lift": case "route_mlp":
             case ReceiptMatrixR24.TRANSITION: case ReceiptMatrixR24.ORBIT:
             case "model_surface": case "gap": case "gaprank": case "crosscond": case "neighbor": if (!pos(n.ints[0])) return "RANGE:" + n.op; break;
+            case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
+                if(!OrbitSpectrumR24.valid(n))return "RANGE:"+n.op;
+                break;
             case "slot_word": case "slot_cycle":
                 if (!PermutationWordR24.valid(n.op, n.ints[0], n.ints[1])) return "RANGE:" + n.op;
                 break;
@@ -301,6 +349,11 @@ public final class PolicyAstR27 {
         try{
             if(LEAVES.containsKey(n.op)){
                 int a=n.ints.length>0?n.ints[0]:0,b=n.ints.length>1?n.ints[1]:0;if(n.op.equals("regime")){b=a;a=0;}
+                if(OrbitSpectrumR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    OrbitMemoryR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
                 if (PermutationWordR24.supports(n.op)) {
                     // A training prefix must never construct later frames, even when
                     // the full replay has already been evaluated by another caller.
@@ -319,7 +372,22 @@ public final class PolicyAstR27 {
                 SharedFeatureStoreR31.Reader reader=f.acquireLeafR31(n.op,tp,a,b,critical);result=reader==null?ScopedScoresR31.legacy(f.leafWithPriorityR31(n.op,tp,a,b,critical)):new ScopedScoresR31(reader);
                 if(n.modelPositions!=0){ScopedScoresR31 copy=f.scratchPoolR31().borrow(critical);System.arraycopy(result.values,0,copy.values,0,copy.values.length);result.close();result=copy;}
             }else{
-                int inputs = n.op.equals("adapt") ? 1 : k.length;
+                if(TrajectoryTreeR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    TrajectoryTreeR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
+                if(DrawAlgebraR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    BondForecastR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
+                if(ArrivalPathR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    ArrivalPathR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
+                int inputs = (BranchUpdateR24.kind(n.op)||RankResponseR24.kind(n.op)) ? 1 : k.length;
                 boolean freezeChild=freezeUpdates||n.op.equals("adapt")&&n.kids[2].param==0;
                 for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to,freezeChild);
                 result = f.scratchPoolR31().borrow(critical);
@@ -327,6 +395,9 @@ public final class PolicyAstR27 {
                 switch (n.op) {
                     case RankTableR24.OP:
                         RankTableR24.evaluate(f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
+                        break;
+                    case RankResponseR24.OP:case RankResponseR24.TIME:case RankResponseR24.ORDER:
+                        RankResponseR24.evaluate(n,f,tp,k[0],labels,to,scores,critical,freezeUpdates);
                         break;
                     case EpisodeRankR24.GUARDED:
                     case EpisodeRankR24.OP:
@@ -342,7 +413,7 @@ public final class PolicyAstR27 {
                     case SwitchTreeR24.OP:
                         SwitchTreeR24.evaluate(f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
                         break;
-                    case "adapt":
+                    case BranchUpdateR24.STATE:case "adapt":
                         BranchUpdateR24.evaluate(n, k[0], scores, f.data, tp, labels, to);
                         break;
                     case "c":
@@ -638,6 +709,16 @@ public final class PolicyAstR27 {
             case "gaprank": return "第" + n.ints[0] + "位遗漏排名";
             case "meangap": return "第" + n.ints[0] + "位近" + n.ints[1] + "期平均间隔";
             case RankTableR24.OP: return "联合排序后验（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按已结误差加权）";
+            case BranchUpdateR24.STATE:return "保留亲本内部逐期学习（"+describe(n.kids[0])+"）";
+            case TrajectoryTreeR24.OFFSET:return "相对位移轨迹的条件选择树（"+describe(n.kids[0])+"）";
+            case TrajectoryTreeR24.ENCOUNTER:return "换位及回返轨迹的条件选择树（"+describe(n.kids[0])+"）";
+            case DrawAlgebraR24.EVEN:return "去端点效应后的对称配对场（"+describe(n.kids[0])+"）";
+            case DrawAlgebraR24.ODD:return "去势差后的有向交换场（"+describe(n.kids[0])+"）";
+            case ArrivalPathR24.PATH:return "来源转移与目标矩阵的条件路径求和（"+describe(n.kids[0])+"）";
+            case ArrivalPathR24.WINDOW:return "截至本期已到达的历史窗口（"+describe(n.kids[0])+"）";
+            case RankResponseR24.OP:return "条件排名校准（"+describe(n.kids[0])+"，依据原分数形态和已到结果同时更新排名与置信度）";
+            case RankResponseR24.TIME:return "条件排名校准的时机对照（保留原排名）";
+            case RankResponseR24.ORDER:return "条件排名校准的排序对照（保留原概率档位）";
             case EpisodeRankR24.GUARDED: return "原排序与转移排序对照（"+describe(n.kids[0])+"，按已结算时段选择是否替换排名和时机）";
             case EpisodeRankR24.OP: return "排名转移学习（"+describe(n.kids[0])+"，按连续漏选时长与前次开奖号码的名次变化学习后续分布）";
             case OpportunityClockR24.OP: return "逐期比较换号和时机（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，分别比较原排名、换号、改变时机及合并后的表现）";
@@ -651,6 +732,7 @@ public final class PolicyAstR27 {
             case "cross": return "第" + n.ints[0] + "位滞后" + n.ints[1] + "期号码";
             case "crosscond": return "第" + n.ints[0] + "位→本位条件转移";
             case "repeat": return "上期本位重复";
+            case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:return OrbitSpectrumR24.explain(n);
             case "slot_word": case "slot_cycle": return PermutationWordR24.explain(n.op,n.ints[0],n.ints[1]);
             case "perm_route": return "排列位置迁移（来源第"+n.ints[0]+"位）";
             case "renewal_odds": return "等待时间与再现概率（参照第"+n.ints[0]+"位）";

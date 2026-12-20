@@ -108,7 +108,7 @@ final class ConfidenceRepairR24 {
         return upper*(9L*c.split.trainTo+13L*c.split.selectTo);
     }
     private static long result(PolicyContrastR24 x){return 99L*x.hits-30L*x.actions;}
-    private static Trace rejected(EvalContextR27 c,Map<?,?> ticket,PolicySpecR27 p){
+    static Trace rejected(EvalContextR27 c,Map<?,?> ticket,PolicySpecR27 p){
         var evaluated=FormulaExecutionR24.evaluate(c,p);
         var record=new PolicyContrastR24(evaluated.trace,c);
         check(evidence(record)&&hash(record.summary()).equals(hash(ticket.get("comparison")))
@@ -137,7 +137,7 @@ final class ConfidenceRepairR24 {
             if(!(next<tau)){m.put("state","NO_CONFIDENCE_SHRINKAGE");return null;}
             // Shrink both sources of logits. Shrinking only the input
             // would allow the old per-digit bias to take over the ranking.
-            var child=new PolicySpecR27(p.ast,p.position,p.rule,p.threshold,p.rate,next,false,p.lr*(next/tau),
+            var child=new PolicySpecR27(p.ast,p.position,p.rule,p.program,p.threshold,p.rate,next,false,p.lr*(next/tau),
                     p.forget,IdeaFamilyR27.meta("I13",OP,gen,p.meta.seed,
                     "原公式校准未通过。用训练段估计置信度收缩，同步缩放在线偏差，原策略族内重试",p.policyHash()));
             m.put("readout",next);m.put("learningRate",child.lr);

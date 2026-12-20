@@ -44,6 +44,14 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
             Object value=m.get(k);if(value instanceof String||value instanceof Number)r.put(k,value);
         }
         for(String key:new String[]{EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,
+                BondStudyR24.KEY+DrawAlgebraR24.EVEN,BondStudyR24.PAIR+DrawAlgebraR24.EVEN,
+                BondStudyR24.KEY+DrawAlgebraR24.ODD,BondStudyR24.PAIR+DrawAlgebraR24.ODD,BondStudyR24.NEXT,
+                BondStudyR24.KEY+OrbitSpectrumR24.KERNEL,BondStudyR24.PAIR+OrbitSpectrumR24.KERNEL,
+                BondStudyR24.KEY+OrbitSpectrumR24.TRANSPORT,BondStudyR24.PAIR+OrbitSpectrumR24.TRANSPORT,
+                RuleStudyR24.KEY,RuleStudyR24.PAIR,RuleStudyR24.NEXT,
+                ResearchSignalR24.INPUT,ResearchSignalR24.MEMORY,
+                TrajectoryStudyR24.KEY,TrajectoryStudyR24.PAIR,TrajectoryStudyR24.NEXT,
+                ArrivalStudyR24.KEY,ArrivalStudyR24.PAIR,ResponseStudyR24.KEY,ResponseStudyR24.PAIR,
                 ConfidenceRepairR24.KEY,ConfidenceRepairR24.PAIR,ConfidenceRepairR24.NEXT,
                 BoundaryStudyR24.KEY,BoundaryStudyR24.PAIR,BoundaryStudyR24.NEXT,
                 SwitchStudyR24.KEY,SwitchStudyR24.PAIR,SwitchStudyR24.NEXT,JointStudyR24.KEY,JointStudyR24.PAIR,JointStudyR24.PREVIOUS,

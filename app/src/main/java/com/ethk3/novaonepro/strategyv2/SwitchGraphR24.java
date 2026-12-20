@@ -14,7 +14,7 @@ final class SwitchGraphR24 {
     static boolean open(Node n){
         for(Node part:nodes(n)){
             switch(part.op){
-                case "adapt":case "family":case "model_surface":
+                case BranchUpdateR24.STATE:case "adapt":case "family":case "model_surface":
                 case "set_intersection":case "set_intersection_when_repeat":return false;
             }
         }
@@ -131,7 +131,7 @@ final class SwitchGraphR24 {
         for(Node n:nodes(parent.ast)){
             if(inputs.size()>=MAX_INPUTS-10)break;
             if(n==parent.ast||n.kids.length==1||SwitchTreeR24.present(n)||RankTableR24.present(n)
-                    ||ReceiptMatrixR24.present(n)||BoundaryRankR24.present(n)||EpisodeRankR24.present(n))continue;
+                    ||ReceiptMatrixR24.present(n)||BoundaryRankR24.present(n)||RankResponseR24.present(n)||EpisodeRankR24.present(n))continue;
             if(eligible(parent,n,depth)&&tried.add(n.toString()))inputs.add(n);
         }
         for(int pos=1;pos<=10;pos++){

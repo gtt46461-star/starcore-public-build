@@ -18,7 +18,7 @@ public final class DirectedResearchPolicyR30R1 {
         }else if("readout".equals(path)){
             if(!p.fitTemperature&&p.temperature==1)throw new IllegalArgumentException("CALIBRATOR_ALREADY_IDENTITY");
             if(SetIntersectionPolicyR30.exact(p))throw new IllegalArgumentException("HARD_INTERSECTION_READOUT_CONTRACT");
-            result=new PolicySpecR27(p.ast,p.position,p.rule,p.threshold,p.rate,1,false,p.lr,p.forget,meta);
+            result=new PolicySpecR27(p.ast,p.position,p.rule,p.program,p.threshold,p.rate,1,false,p.lr,p.forget,meta);
         }else if(path!=null&&path.matches("family:[0-9]{1,2}")){
             int family=Integer.parseInt(path.substring(7));boolean found=false;
             for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast))if(n.op.equals("family")&&n.ints[0]==family)found=true;
