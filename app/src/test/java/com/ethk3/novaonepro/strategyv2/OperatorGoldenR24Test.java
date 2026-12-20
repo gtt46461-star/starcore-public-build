@@ -7,6 +7,26 @@ import static org.junit.Assert.*;
 
 /** The actual packaged semantic fixture must exercise every generated instruction. */
 public class OperatorGoldenR24Test {
+    @Test public void arrivalFingerprintReusesRegisteredWindow(){
+        var atom=OperatorGoldenR27.sample("regime");
+        assertEquals(1,atom.ints.length);
+        assertTrue(PolicyAstR27.window(atom.ints[0]));
+        var wrapped=PolicyAstR27.op(ArrivalPathR24.WINDOW,atom);
+        assertEquals(PolicyAstR27.Type.RISK,PolicyAstR27.type(wrapped));
+        OperatorGoldenR27.verifySampleRanges(wrapped);
+        for(int n:FeatureCacheR27.WINDOWS)
+            OperatorGoldenR27.verifySampleRanges(PolicyAstR27.op(ArrivalPathR24.WINDOW,PolicyAstR27.leaf("regime",n)));
+    }
+
+    @Test public void invalidInnerWindowRejectsBeforeReadingAnyLabels(){
+        var bad=PolicyAstR27.op(ArrivalPathR24.WINDOW,PolicyAstR27.leaf("regime",64));
+        assertEquals("RANGE:regime", PolicyAstR27.rangeAndCausality(bad));
+        var error=assertThrows(IllegalArgumentException.class,()->OperatorGoldenR27.verifySampleRanges(bad));
+        assertEquals("R27_GOLDEN_SAMPLE:arrival_window:RANGE:regime",error.getMessage());
+        assertThrows(IllegalArgumentException.class,()->OperatorGoldenR27.verifySampleRanges(
+                PolicyAstR27.op(ArrivalPathR24.WINDOW,PolicyAstR27.leaf("crosscond",2))));
+    }
+
     @Test public void startupCoversInducedLawsAndCausalBranchReadout()throws Exception{
         File assets=new File("app/src/main/assets");
         if(!assets.isDirectory())assets=new File("src/main/assets");

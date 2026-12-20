@@ -31,7 +31,7 @@ public final class OperatorGoldenR27 {
         for(String role:new String[]{DrawAlgebraR24.EVEN,DrawAlgebraR24.ODD})
             out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("slot_word",3,PermutationWordR24.append(1,3))),golden,tp));
         out.put(ArrivalPathR24.PATH,hash(PolicyAstR27.op(ArrivalPathR24.PATH,PolicyAstR27.leaf("crosscond",3)),golden,tp));
-        out.put(ArrivalPathR24.WINDOW,hash(PolicyAstR27.op(ArrivalPathR24.WINDOW,PolicyAstR27.leaf("regime",64)),golden,tp));
+        out.put(ArrivalPathR24.WINDOW,hash(PolicyAstR27.op(ArrivalPathR24.WINDOW,sample("regime")),golden,tp));
         for(String arm:new String[]{RankResponseR24.OP,RankResponseR24.TIME,RankResponseR24.ORDER})
             out.put(arm,hash(PolicyAstR27.op(arm,f,PolicyAstR27.constant(.3),
                     PolicyAstR27.constant(.02),PolicyAstR27.constant(.01)),golden,tp));
@@ -83,8 +83,20 @@ public final class OperatorGoldenR27 {
         return StatsR27.sha256(bb.array());
     }
 
+    // Validate the exact expression going into the evaluator. A range
+    // error in a nested atom must be attributed before starting a scan,
+    // even if this golden input would leave that branch inactive.
+    static void verifySampleRanges(PolicyAstR27.Node node) {
+        // Raw operator probes include legacy vector pairs. Keep their
+        // numeric ABI unchanged. Every nested atom still needs a legal range.
+        String invalid = PolicyAstR27.rangeAndCausality(node);
+        if (invalid != null)
+            throw new IllegalArgumentException("R27_GOLDEN_SAMPLE:" + node.op + ":" + invalid);
+    }
+
     /** Internal read-only consumer: keep the score backing inside its actual reader lifetime. */
     private static String hash(PolicyAstR27.Node node, FeatureCacheR27 golden, int position) {
+        verifySampleRanges(node);
         try (PolicyAstR27.ScopedScoresR31 scores = PolicyAstR27.evalScopedR31(node, golden, position)) {
             java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
             java.nio.ByteBuffer word = java.nio.ByteBuffer.allocate(8);
