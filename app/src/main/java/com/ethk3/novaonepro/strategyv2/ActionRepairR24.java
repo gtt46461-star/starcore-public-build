@@ -89,8 +89,23 @@ final class ActionRepairR24 {
     }
     static long panelCost(EvalContextR27 c,PolicySpecR27 p,PolicySpecR27[] parents){
         long raw=CreationBudgetR31.costUnits(parents[0],1)+CreationBudgetR31.costUnits(parents[1],1)+2048;
-        long per=CreationBudgetR31.costUnits(p,1)+1536;
-        return 2*((raw+2*per)*c.split.trainTo+(raw+CONTROLS.length*per+8192)*c.split.selectTo
+        // Both source graphs run once per stage. The intervention trials
+        // below consume the borrowed scores directly. Charge full selector
+        // work (including all geometry, anchored masks and history) for
+        // each trial, even for cuts that make no recommendation.
+        check(ActionSetR24.kind(p.ast.op)&&RuleProgramR24.uses(p)
+                &&p.ast.kids[0].equals(parents[0].ast)&&p.ast.kids[1].equals(parents[1].ast));
+        long per=1L+ActionSetR24.units(p.ast.op)+1536+1024;
+        if(p.program.usesTriples())per+=ChoiceGeometryR24.MAX_WORK;
+        if(p.program.anchored())per+=2L*ReplayEvaluatorR27.QUANTILE_WINDOW;
+        long held=2*per,controls=CONTROLS.length*per;
+        if(ActionSetR24.INNOVATION.equals(p.ast.op)){
+            check(!InnovationTransportR24.usesTree(ActionSetR24.Cut.CLASS_ONLY));
+            held-=InnovationTransportR24.TREE_WORK;
+            for(var cut:CONTROLS)if(!InnovationTransportR24.usesTree(cut))
+                controls-=InnovationTransportR24.TREE_WORK;
+        }
+        return 2*((raw+held)*c.split.trainTo+(raw+controls+8192)*c.split.selectTo
                 +ChronologyControlR24.units(c.split.selectSize()));
     }
     // A successful rule is still provisional. It must independently pass

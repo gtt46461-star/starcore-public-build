@@ -4,14 +4,17 @@ import java.util.Arrays;
 import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
 
 /**
- * Two conditional decision losses on S_10. A row is one receipt, regardless
+ * Conditional decision losses and causal innovation transfer on S_10. A row is one receipt, regardless
  * of the number of triples or exchanges. All contrasts and comparison
  * weights are functions of the pre-draw state, never of the revealed label.
  */
 final class ActionSetR24 {
-    static final String COVER="set_cover",EXCHANGE="set_exchange",ABI="R24_ACTION_SET_2";
+    static final String COVER="set_cover",EXCHANGE="set_exchange",INNOVATION=InnovationTransportR24.OP,
+            PARTITION=ContrastPartitionR24.OP,ABI="R24_ACTION_SET_2";
     static final int K=10,D=8,P=8+36+120,WAIT=128,WORK=24576,BYTES=384*1024;
-    static boolean kind(String op){return COVER.equals(op)||EXCHANGE.equals(op);}
+    static boolean kind(String op){return COVER.equals(op)||EXCHANGE.equals(op)||INNOVATION.equals(op)||PARTITION.equals(op);}
+    static int units(String op){return INNOVATION.equals(op)?InnovationTransportR24.WORK_UNITS:PARTITION.equals(op)?ContrastPartitionR24.WORK_UNITS:WORK;}
+    static int bytes(String op){return INNOVATION.equals(op)?InnovationTransportR24.BYTES:PARTITION.equals(op)?ContrastPartitionR24.BYTES:BYTES;}
     static boolean present(Node n){
         if(kind(n.op))return true;
         for(Node k:n.kids)if(present(k))return true;
@@ -58,6 +61,14 @@ final class ActionSetR24 {
     static final class Audit {
         int issued,learned,late,expired,resets,missing,changed,stable,wins,losses,added,lost,shortLead;
         double logLoss,actionLoss,excess;
+        int renewals,stale,oriented,reversals,linked,positions;
+        int comparedLink,changedLink,savedLink,lostLink;
+        int treeLearned,treeBulk,treeGrown,treePruned,treeDepth,treePredicted;
+        int treeCompared,treeChanged,treeSaved,treeLost;
+        int treeOffers,treeRanked,treeAdded,treeDropped,treeReversed;
+        int partGrown,partPruned,partJoint,partNested,partRebuild,partStale,partPaired,partTied,partResolved;
+        final int[] partWinners=new int[4],partOverlap=new int[4],partCommonHits=new int[4];
+        int treeAddsSettled,treeAddsHit,treeDropsSettled,treeDropsHit;
     }
     private static final int[] TRIPLES=new int[120];
     static {
@@ -318,6 +329,14 @@ final class ActionSetR24 {
         if(error!=null)throw new IllegalArgumentException(error);
         if(end<0||end>d.size()||!pos(tp)||out.length<K*end)throw new IllegalArgumentException("R24_ACTION_SCOPE");
         Arrays.fill(out,Double.NaN);
+        if(PARTITION.equals(n.op)){
+            ContrastPartitionR24.run(n,d,tp,a,b,labels,end,out,cut,audit);
+            return;
+        }
+        if(INNOVATION.equals(n.op)){
+            InnovationTransportR24.run(n,d,tp,a,b,labels,end,out,cut,audit);
+            return;
+        }
         ActionSetR24 m=new ActionSetR24(n.op,cut,audit);
         OrbitSpectrumR24.Clock clock=new OrbitSpectrumR24.Clock(d);
         for(int t=0;t<end;t++){
@@ -330,7 +349,7 @@ final class ActionSetR24 {
     static void evaluate(Node n,FeatureCacheR27 f,int tp,ScoreInputR31 a,ScoreInputR31 b,int[][] labels,int end,
                          double[] out,boolean critical,boolean freeze){
         var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
-        var state=f.memoryBudgetR31().tryAcquire(n.op,kind,BYTES,()->Thread.currentThread().isInterrupted());
+        var state=f.memoryBudgetR31().tryAcquire(n.op,kind,bytes(n.op)+(INNOVATION.equals(n.op)?12L*end:0L),()->Thread.currentThread().isInterrupted());
         if(!state.acquired())throw new MemoryBudgetR31.CapacityWait(state.reason);
         try(MemoryBudgetR31.Lease lease=state.lease){
             fill(n,f.data,tp,a,b,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);

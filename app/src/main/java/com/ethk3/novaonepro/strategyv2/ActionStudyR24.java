@@ -16,13 +16,13 @@ import static com.ethk3.novaonepro.strategyv2.EvolutionLoopR27.Pending;
  */
 final class ActionStudyR24 {
     static final String KEY="setFitR24_",PAIR="setResultR24_",NEXT="setSearchR24",PREVIOUS="priorSetSearchR24";
-    static final List<String> ROLES=Collections.unmodifiableList(Arrays.asList(COVER,EXCHANGE));
+    static final List<String> ROLES=Collections.unmodifiableList(Arrays.asList(COVER,EXCHANGE,INNOVATION,PARTITION));
     static final Cut[] CONTROLS={Cut.NO_LEFT,Cut.NO_RIGHT,Cut.NO_ORBIT,Cut.LINEAR,Cut.QUADRATIC,
             Cut.CLASS_ONLY,Cut.OTHER_LOSS,Cut.LONG_ONLY,Cut.SHORT_ONLY};
     private static final int MEMORY=32;
     static String operator(String kind){check(kind(kind));return "R24_"+kind.toUpperCase(Locale.ROOT);}
     static boolean tracks(PolicySpecR27 p){
-        return p!=null&&p.meta!=null&&(operator(COVER).equals(p.meta.operator)||operator(EXCHANGE).equals(p.meta.operator));
+        return p!=null&&p.meta!=null&&(operator(COVER).equals(p.meta.operator)||operator(EXCHANGE).equals(p.meta.operator)||operator(INNOVATION).equals(p.meta.operator)||operator(PARTITION).equals(p.meta.operator));
     }
     static boolean validSource(PolicySpecR27 p){
         return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&!present(p.ast)&&!BranchUpdateR24.present(p.ast)
@@ -61,14 +61,57 @@ final class ActionStudyR24 {
             if(!plan.containsKey("path"))continue;
             int path=Math.toIntExact(number(plan.get("path")));
             boolean gain=stats.get(PAIR+role)!=null&&Boolean.TRUE.equals(object(stats.get(PAIR+role)).get("passed"));
-            history.add(Arrays.asList(last.get("family"),last.get("programs"),role,gain?path:-path));
+            var source=select(last,role);check(source!=null);
+            history.add(Arrays.asList(source.get("family"),source.get("programs"),role,gain?path:-path));
             if(history.size()>MEMORY)history.remove(0);
         }
         return history;
     }
-    // The previous SELECT has been exposed. Only the disagreement of
-    // forecasts is used here, so a lucky short streak cannot monopolize
-    // the next search. Bound the work by comparing compact masks.
+    // Each question has its own selector and its own replayable design.
+    // A packed generation can still reopen an earlier two-parent ticket.
+    static final String DESIGNS="roleDesignsR24";
+    private static final class Option {
+        final Source a,b;
+        final String family,pair,tie;
+        final PairDesignR24 design;
+        final double score;
+        Option(Source a,Source b,PairDesignR24 d,String family,String pair,String tie,double score){
+            this.a=a;this.b=b;design=d;this.family=family;this.pair=pair;this.tie=tie;this.score=score;
+        }
+        Map<String,Object> attach(String role,List<?> outcomes){
+            var choice=new LinkedHashMap<String,Object>();
+            choice.put("left",bind(a,outcomes));choice.put("right",bind(b,outcomes));
+            choice.put("overlap",design.available());choice.put("disagreements",design.changed());
+            choice.put("family",family);choice.put("programs",pair);
+            choice.put(PairDesignR24.KEY,design.describe(role));
+            return choice;
+        }
+    }
+    static Map<?,?> select(Map<?,?> ticket,String role){
+        if(COVER.equals(role)||!ticket.containsKey(DESIGNS))return ticket;
+        var choices=object(ticket.get(DESIGNS));
+        return choices.get(role)==null?null:object(choices.get(role));
+    }
+    private static void offer(Map<String,Option> options,Source a,Source b,List<?> history,
+                              String family,String pair,String key,PairDesignR24 d){
+        for(String role:ROLES){
+            double score=d.score(role);
+            if(!(score>0))continue;
+            int used=0;
+            for(int j=0;j<history.size();j++){
+                var past=(List<?>)history.get(j);
+                if(!role.equals(past.get(2)))continue;
+                if(family.equals(past.get(0)))used++;
+                if(pair.equals(past.get(1)))used+=2;
+            }
+            score/=1+used;
+            Option prior=options.get(role);
+            if(prior==null||score>prior.score||score==prior.score&&key.compareTo(prior.tie)<0)
+                options.put(role,new Option(a,b,d,family,pair,key,score));
+        }
+    }
+    // Only earlier issued ranking masks and their clocks enter the
+    // contrasts. A lucky streak cannot determine which question to ask.
     static void nominate(Map<String,Object> stats,SuccessiveHalvingR27.Result r,EvalContextR27 c,int gen,int depth,
                          CreationBudgetR31 paid){
         if(c.labels!=c.data.draws||c.split.trainSize()<800||c.split.selectSize()<200||stats.get(BirthCohortR24.KEY)==null)return;
@@ -83,41 +126,29 @@ final class ActionStudyR24 {
         }
         long pairs=0;
         for(var a:pool.values())for(var b:pool.values())if(a.tree.compareTo(b.tree)<0&&a.policy.position==b.policy.position)pairs++;
-        if(pairs==0||!paid.reserveComparisonR24("I13",pairs*(128L+8L*c.split.selectSize())))return;
-        Source left=null,right=null;int bestAge=Integer.MAX_VALUE,best=0,overlap=0;
-        String tie=null,axis=null,programs=null;
+        if(pairs==0||!paid.reserveComparisonR24("I13",pairs*(1024L+48L*c.split.selectSize())))return;
+        var options=new LinkedHashMap<String,Option>();
         for(var a:pool.values())for(var b:pool.values()){
             if(a.tree.compareTo(b.tree)>=0||a.policy.position!=b.policy.position||!diverse(a.policy.ast,b.policy.ast))continue;
             var probe=compose(COVER,a.policy.ast,b.policy.ast,
                     OrbitFitR24.key(OrbitSpectrumR24.pair(1,2),PermutationWordR24.append(1,3)));
             if(!BirthGateR27.fitsR24(probe,depth))continue;
             CooperativeContinuationR26.poll();
-            int changed=0,common=0;
-            for(int t=c.split.selectFrom;t<c.split.selectTo;t++){
-                if(a.trace.skipped[t]||b.trace.skipped[t])continue;
-                common++;
-                if(mask(a.trace,t)!=mask(b.trace,t))changed++;
-            }
-            if(changed==0)continue;
-            int age=0;
+            PairDesignR24 design=PairDesignR24.read(c,a.trace,b.trace);
+            if(design.changed()==0)continue;
             String family=family(a.policy,b.policy),pair=hash(Arrays.asList(a.id,b.id));
-            for(int j=0;j<history.size();j++){
-                var row=(List<?>)history.get(j);
-                if(family.equals(row.get(0)))age+=j+1;
-                if(pair.equals(row.get(1)))age+=history.size()+1;
-            }
-            String key=hash(Arrays.asList(gen,pair));
-            if(left==null||age<bestAge||age==bestAge&&(changed>best||changed==best&&key.compareTo(tie)<0)){
-                left=a;right=b;tie=key;bestAge=age;best=changed;overlap=common;axis=family;programs=pair;
-            }
+            offer(options,a,b,history,family,pair,hash(Arrays.asList(gen,pair)),design);
         }
-        if(left==null)return;
+        if(!options.containsKey(COVER))return;
         var note=new LinkedHashMap<String,Object>();
         note.put("abi",ABI);note.put("dataset",c.data.datasetHash);note.put("split",c.split.describe());
         note.put("generation",gen);note.put("formal",false);note.put("build",cohort.get("build"));
-        note.put("cohort",cohort.get("digest"));note.put("pairs",pairs);note.put("overlap",overlap);
-        note.put("disagreements",best);note.put("family",axis);note.put("programs",programs);
-        note.put("left",bind(left,outcomes));note.put("right",bind(right,outcomes));
+        note.put("cohort",cohort.get("digest"));note.put("pairs",pairs);
+        note.putAll(options.get(COVER).attach(COVER,outcomes));
+        var choices=new LinkedHashMap<String,Object>();
+        for(var entry:options.entrySet())if(!COVER.equals(entry.getKey()))
+            choices.put(entry.getKey(),entry.getValue().attach(entry.getKey(),outcomes));
+        note.put(DESIGNS,choices);
         note.put("recent",history);note.put("seal",hash(note));stats.put(NEXT,note);
     }
     static int mask(Trace t,int i){
@@ -129,15 +160,30 @@ final class ActionStudyR24 {
         return p;
     }
     static PolicySpecR27[] decode(Map<?,?> note,EvalContextR27 c,int gen){
+        return decode(note,c,gen,COVER);
+    }
+    static PolicySpecR27[] decode(Map<?,?> note,EvalContextR27 c,int gen,String role){
         var body=new LinkedHashMap<Object,Object>(note);var seal=body.remove("seal");
         check(hash(body).equals(seal)&&ABI.equals(note.get("abi"))&&Boolean.FALSE.equals(note.get("formal"))
                 &&gen-1==number(note.get("generation"))&&c.data.datasetHash.equals(note.get("dataset"))
-                &&c.split.describe().equals(note.get("split"))&&number(note.get("disagreements"))>0
-                &&number(note.get("disagreements"))<=number(note.get("overlap"))&&number(note.get("overlap"))<=c.split.selectSize());
-        var a=read(object(note.get("left")));var b=read(object(note.get("right")));
+                &&c.split.describe().equals(note.get("split"))&&ROLES.contains(role));
+        memory(note);
+        if(note.containsKey(DESIGNS)){
+            var keys=object(note.get(DESIGNS)).keySet();
+            check(!keys.contains(COVER)&&ROLES.containsAll(keys));
+        }else check(!note.containsKey(PairDesignR24.KEY));
+        var choice=select(note,role);
+        if(choice==null)return null;
+        return parents(choice,role,c.split.selectSize(),note.containsKey(DESIGNS));
+    }
+    static PolicySpecR27[] parents(Map<?,?> choice,String role,int limit,boolean verify){
+        check(number(choice.get("disagreements"))>0&&number(choice.get("disagreements"))<=number(choice.get("overlap"))
+                &&number(choice.get("overlap"))<=limit);
+        if(verify)PairDesignR24.validate(choice,role,limit);
+        var a=read(object(choice.get("left")));var b=read(object(choice.get("right")));
         check(a.position==b.position&&a.ast.toString().compareTo(b.ast.toString())<0&&diverse(a.ast,b.ast)
-                &&family(a,b).equals(note.get("family"))&&hash(Arrays.asList(a.policyHash(),b.policyHash())).equals(note.get("programs")));
-        memory(note);return new PolicySpecR27[]{a,b};
+                &&family(a,b).equals(choice.get("family"))&&hash(Arrays.asList(a.policyHash(),b.policyHash())).equals(choice.get("programs")));
+        return new PolicySpecR27[]{a,b};
     }
     static Object carry(Map<String,Object> stats,EvalContextR27 c,int gen,String build){
         if(stats.get(NEXT)==null)return null;
@@ -148,28 +194,45 @@ final class ActionStudyR24 {
         var cohort=object(stats.get(BirthCohortR24.KEY));var ids=(List<?>)stats.get("birthPolicyHashes");
         check(build.equals(cohort.get("build"))&&note.get("cohort").equals(cohort.get("digest"))
                 &&note.get("cohort").equals(BirthCohortR24.digest(ids,cohort)));
-        for(String key:Arrays.asList("left","right")){
-            var item=object(note.get(key));int i=Math.toIntExact(number(item.get("index")));
-            check(i>=0&&i<ids.size()&&ids.get(i).equals(item.get("id"))&&ids.lastIndexOf(item.get("id"))==i
-                    &&item.get("outcome").equals(((List<?>)cohort.get("outcomes")).get(i)));
+        for(String role:ROLES){
+            if(!COVER.equals(role)&&(!note.containsKey(DESIGNS)||decode(note,c,gen,role)==null))continue;
+            var route=select(note,role);
+            for(String key:Arrays.asList("left","right")){
+                var item=object(route.get(key));int i=Math.toIntExact(number(item.get("index")));
+                check(i>=0&&i<ids.size()&&ids.get(i).equals(item.get("id"))&&ids.lastIndexOf(item.get("id"))==i
+                        &&item.get("outcome").equals(((List<?>)cohort.get("outcomes")).get(i)));
+            }
         }
         return note;
     }
-    static long cost(EvalContextR27 c,PolicySpecR27[] p){
+    static long cost(EvalContextR27 c,PolicySpecR27[] p){return cost(c,p,COVER);}
+    static long cost(EvalContextR27 c,PolicySpecR27[] p,String role){
         // Two parent score streams are shared across counterfactuals only
         // within one pass. Reserve initial search, cold admission, cold
         // positive verdict, two full panels, and a fresh production trace.
-        long replay=WORK+1536;
+        long replay=units(role)+1536;
         long parents=CreationBudgetR31.costUnits(p[0],1)+CreationBudgetR31.costUnits(p[1],1)+2048;
         int[] cuts=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
-        long search=cuts==null?0:ActionBasisR24.WORK*ActionBasisR24.quote(c.data,cuts[0],cuts[1])+parents*cuts[1];
-        return 3*search+(7*replay+4*parents)*c.split.trainTo
-                +((2*CONTROLS.length+1)*replay+3*parents+8192)*c.split.selectTo
+        long quote=ActionBasisR24.WORK;
+        if(INNOVATION.equals(role)||PARTITION.equals(role))quote+=ActionBasisR24.LAG_WORK;
+        long search=cuts==null?0:quote*ActionBasisR24.quote(c.data,cuts[0],cuts[1])+parents*cuts[1];
+        long fitting=7*replay,panels=(2*CONTROLS.length+1)*replay;
+        if(INNOVATION.equals(role)){
+            // Two class-only TRAIN passes and both replays of controls
+            // which structurally exclude the tree allocate no block job,
+            // schedule, tree traversal or intervention. All other passes
+            // reserve worst-case work even for cold or disabled windows.
+            fitting-=2L*InnovationTransportR24.TREE_WORK;
+            for(Cut cut:CONTROLS)if(!InnovationTransportR24.usesTree(cut))
+                panels-=2L*InnovationTransportR24.TREE_WORK;
+        }
+        return 3*search+(fitting+4*parents)*c.split.trainTo
+                +(panels+3*parents+8192)*c.split.selectTo
                 +2L*ChronologyControlR24.units(c.split.selectSize());
     }
     static MemoryBudgetR31.Lease lease(EvalContextR27 c,int n){
         var r=c.cache.memoryBudgetR31().tryAcquire("action-set",MemoryBudgetR31.Kind.RESEARCH,
-                BYTES+(512L<<10)+1280L*n,()->Thread.currentThread().isInterrupted());
+                InnovationTransportR24.BYTES+(512L<<10)+1344L*n,()->Thread.currentThread().isInterrupted());
         if(!r.acquired())throw new MemoryBudgetR31.CapacityWait(r.reason);
         return r.lease;
     }
@@ -186,7 +249,10 @@ final class ActionStudyR24 {
         var model=compose(role,p[0].ast,p[1].ast,path);
         return new PolicySpecR27(model,p[0].position,PolicySpecR27.Rule.SCORE_QUANTILE,0,OpportunityClockR24.RATE,
                 1,false,0,0,IdeaFamilyR27.meta("I13",operator(role),gen,((long)gen<<32)|path,
-                COVER.equals(role)?"以整列环向交互估计全部三号组合的覆盖误差":"根据跨期有向环与两条排序的分歧学习入选边界换位",
+                COVER.equals(role)?"以整列环向交互估计全部三号组合的覆盖误差":
+                PARTITION.equals(role)?"根据十位置路径和已揭晓的误差，在共同与分歧号码内递归学习条件赔率":
+                INNOVATION.equals(role)?"从十位置误差和可见历史学习条件树，独立检验换号和增减出号":
+                "根据跨期有向环与两条排序的分歧学习入选边界换位",
                 p[0].policyHash(),p[1].policyHash()));
     }
     static PolicySpecR27 propose(EvalContextR27 c,int gen,int depth,String role,CreationBudgetR31 paid,
@@ -198,12 +264,14 @@ final class ActionStudyR24 {
         if(gen<1||depth<2||stats.get(PREVIOUS)==null||c.labels!=c.data.draws||c.split.trainSize()<800||
                 c.split.selectSize()<200)return null;
         check(ROLES.contains(role));
-        var note=object(stats.get(PREVIOUS));var p=decode(note,c,gen);
+        var note=object(stats.get(PREVIOUS));var p=decode(note,c,gen,role);
+        if(p==null)return null;
+        var choice=select(note,role);
         var plan=new LinkedHashMap<String,Object>();stats.put(KEY+role,plan);
         plan.put("abi",ABI);plan.put("role",role);plan.put("generation",gen);plan.put("source",note.get("seal"));
         plan.put("dataset",c.data.datasetHash);plan.put("scope","EXPOSED_ACTION_COMPARISON");plan.put("formal",false);plan.put("target",p[0].position);
         plan.put("left",p[0].policyHash());plan.put("right",p[1].policyHash());
-        long units=cost(c,p);plan.put("units",units);
+        long units=cost(c,p,role);plan.put("units",units);
         if(cold?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
             plan.put("state","BUDGET_WAIT");return null;
         }
@@ -213,7 +281,7 @@ final class ActionStudyR24 {
             var excluded=new TreeSet<Integer>();int removed=0,kept=0;
             for(Object entry:memory(note)){
                 var row=(List<?>)entry;
-                if(!row.get(0).equals(note.get("family"))||!role.equals(row.get(2)))continue;
+                if(!row.get(0).equals(choice.get("family"))||!role.equals(row.get(2)))continue;
                 int key=Math.toIntExact(number(row.get(3)));
                 if(key<0){excluded.add(-key);removed=-key;}else kept=key;
             }
@@ -232,7 +300,42 @@ final class ActionStudyR24 {
                 Audit audit=new Audit();
                 Trace full=trial(c,s,v[4],a,b,Cut.FULL,audit,raw,null);
                 Trace basic=trial(c,s,v[4],a,b,Cut.CLASS_ONLY,null,raw,null);
-                plan.put("forward",evidence(audit));boolean good=true;
+                var readout=evidence(audit);plan.put("forward",readout);
+                if(PARTITION.equals(role)){
+                    readout.put("partition",ContrastPartitionR24.ABI);
+                    readout.put("partitionGrowth",audit.partGrown);
+                    readout.put("partitionPruned",audit.partPruned);
+                    readout.put("partitionJoint",audit.partJoint);
+                    readout.put("partitionNested",audit.partNested);
+                    readout.put("partitionRestarts",audit.partRebuild);
+                    readout.put("partitionStale",audit.partStale);
+                    readout.put("partitionPaired",audit.partPaired);
+                    readout.put("partitionTied",audit.partTied);
+                    readout.put("partitionResolved",audit.partResolved);
+                    readout.put("partitionGroups",audit.partWinners);
+                    readout.put("partitionOverlap",audit.partOverlap);
+                    readout.put("partitionCommonHits",audit.partCommonHits);
+                }
+                if(INNOVATION.equals(role)){
+                    readout.put("transition",InnovationTransportR24.ABI);
+                    readout.put("restarts",audit.renewals);readout.put("priorEpoch",audit.stale);
+                    readout.put("oriented",audit.oriented);
+                    readout.put("reversals",audit.reversals);readout.put("linked",audit.linked);
+                    readout.put("positions",audit.positions);
+                    readout.put("comparedLink",audit.comparedLink);readout.put("changedLink",audit.changedLink);
+                    readout.put("savedLink",audit.savedLink);readout.put("lostLink",audit.lostLink);
+                    readout.put("treeLearned",audit.treeLearned);readout.put("treeBulk",audit.treeBulk);
+                    readout.put("treeGrown",audit.treeGrown);readout.put("treePruned",audit.treePruned);
+                    readout.put("treeDepth",audit.treeDepth);readout.put("treePredicted",audit.treePredicted);
+                    readout.put("treeCompared",audit.treeCompared);readout.put("treeChanged",audit.treeChanged);
+                    readout.put("treeSaved",audit.treeSaved);readout.put("treeLost",audit.treeLost);
+                    readout.put("treeOffers",audit.treeOffers);readout.put("treeRanked",audit.treeRanked);
+                    readout.put("treeAdded",audit.treeAdded);readout.put("treeDropped",audit.treeDropped);
+                    readout.put("treeReversed",audit.treeReversed);readout.put("treeAddsSettled",audit.treeAddsSettled);
+                    readout.put("treeAddsHit",audit.treeAddsHit);readout.put("treeDropsSettled",audit.treeDropsSettled);
+                    readout.put("treeDropsHit",audit.treeDropsHit);
+                }
+                boolean good=true;
                 var probes=new ArrayList<Object>();
                 for(int k=1;k<4;k++){
                     var fold=ArrivalFitnessR24.range(c,basic,full,v[k],v[k+1],v[k+1]);
@@ -260,7 +363,7 @@ final class ActionStudyR24 {
         var fresh=new LinkedHashMap<String,Object>();fresh.put(PREVIOUS,stats.get(PREVIOUS));
         var p=build(c,gen,depth,s.ast.op,paid,fresh,true);
         if(p==null||!p.fullJson().equals(s.fullJson())||!hash(plan).equals(hash(fresh.get(KEY+s.ast.op))))return null;
-        return decode(object(stats.get(PREVIOUS)),c,gen);
+        return decode(object(stats.get(PREVIOUS)),c,gen,s.ast.op);
     }
     // Compare the triples on the child's exact action calendar as well
     // as each policy's own actions. Count only genuine one-seat changes
@@ -319,7 +422,7 @@ final class ActionStudyR24 {
         if(t==null){out.put("passed",false);out.put("state","NOT_EXECUTED");return out;}
         check(tracks(s)&&role.equals(s.ast.op)&&s.policyHash().equals(plan.get("child"))&&t.temperature==1);
         int gen=Math.toIntExact(number(plan.get("generation")));
-        var p=decode(object(stats.get(PREVIOUS)),c,gen);
+        var p=decode(object(stats.get(PREVIOUS)),c,gen,role);
         var result=FormulaExecutionR24.measure(c,s,gen,t);
         check(result!=null&&result.policy.equals(s.policyHash()));
         out.put("execution",result.proof);

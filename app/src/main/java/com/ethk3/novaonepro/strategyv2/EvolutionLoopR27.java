@@ -524,10 +524,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             PolicySpecR27 molecule=BondStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
             if(molecule!=null){births.add(molecule);rest--;}
         }
-        if(genStats.get(ActionStudyR24.PREVIOUS)!=null)for(String role:ActionStudyR24.ROLES){
-            if(rest<8)break;
-            PolicySpecR27 action=ActionStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-            if(action!=null){births.add(action);rest--;}
+        boolean flexibleActions=false;
+        if(genStats.get(ActionStudyR24.PREVIOUS)!=null){
+            for(String role:Arrays.asList(ActionSetR24.COVER,ActionSetR24.EXCHANGE)){
+                if(rest<8)break;
+                PolicySpecR27 action=ActionStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
+                if(action!=null){births.add(action);rest--;}
+            }
+            flexibleActions=rest>=8;
         }
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
         int fu = archive.filled() >= 2 ? (int) Math.round(rest * cfg.fusionShare) : 0;
@@ -605,6 +609,19 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             PolicySpecR27 correction=ResidualGrowthR24.propose(ctx,additional.get(0),generation,
                     gateMaxDepth,creation,genStats);
             if(correction!=null)births.add(correction);
+        }
+        // The new research streams use only the generator residue after
+        // ordinary draws, directed research and the residual study. Their
+        // presence cannot reduce the mutation, crossover or fusion quotas.
+        // If there is only one place, alternate first access across rounds.
+        if(flexibleActions&&births.size()<total){
+            int free=total-births.size();
+            for(int k=0;k<2&&births.size()<total;k++){
+                String role=((generation+k)&1)==0?ActionSetR24.INNOVATION:ActionSetR24.PARTITION;
+                PolicySpecR27 study=ActionStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
+                if(study!=null)births.add(study);
+            }
+            genStats.put("actionSlotsR24",Arrays.asList(free,free-(total-births.size())));
         }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births

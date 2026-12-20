@@ -260,6 +260,42 @@ public final class ReplayEvaluatorR27 {
     // Parent traces used only for the probability-average control of a
     // score-clock fusion. A skipped row can carry its pre-draw probability
     // vector here but cannot contribute a hit, loss, online update or fee.
+    /**
+     * Several selectors, a single score graph. No shared selector state,
+     * bias, mask, hits or receipts. Either one TRAIN replay after the
+     * formation cut, or one SELECT panel. A cold read opens a new loan.
+     */
+    static final class RulePassR24 implements AutoCloseable {
+        private final EvalContextR27 context;
+        private final PolicySpecR27 parent;
+        private final double tau;
+        private final boolean train;
+        private final PolicyAstR27.ScopedScoresR31 input;
+        private boolean closed;
+        private int uses;
+        RulePassR24(EvalContextR27 context,PolicySpecR27 parent,double tau,boolean train){
+            if(context.labels!=context.data.draws||!Double.isFinite(tau)||tau<=0||
+                    parent.ast.modelPositions!=0||SetIntersectionPolicyR30.exact(parent))
+                throw new IllegalArgumentException("R24_RULE_INPUT");
+            this.context=context;this.parent=parent;this.tau=tau;this.train=train;
+            input=context.borrowScoresR24(parent,train?context.split.trainTo:context.split.selectTo);
+        }
+        Trace apply(PolicySpecR27 rule){
+            if(closed)throw new IllegalStateException("R24_RULE_CLOSED");
+            if(rule.position!=parent.position||!parent.ast.equals(rule.ast)
+                    ||rule.lr!=parent.lr||rule.forget!=parent.forget
+                    ||rule.temperature!=parent.temperature||rule.fitTemperature!=parent.fitTemperature
+                    ||SetIntersectionPolicyR30.exact(rule)||context.labels!=context.data.draws)
+                throw new IllegalArgumentException("R24_RULE_MISMATCH");
+            var s=context.split;
+            uses++;
+            return runInputR31(rule,input,context.data,context.labels,tau,s.trainFrom,
+                    train?s.trainTo:s.selectTo,train,s.trainTo,train);
+        }
+        int uses(){return uses;}
+        public void close(){if(!closed){closed=true;input.close();}}
+    }
+
     static Trace ruleTrainR24(PolicySpecR27 spec,EvalContextR27 ctx,double tau,int end){
         if(ctx.labels!=ctx.data.draws||end<=ctx.split.trainFrom||end>ctx.split.trainTo)
             throw new IllegalArgumentException("R24_RULE_SCOPE");

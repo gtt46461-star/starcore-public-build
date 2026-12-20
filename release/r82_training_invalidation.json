@@ -4434,20 +4434,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd855185e491335eed15b612b4f5a9d3ac414d140a8d22f69dddae8c2279a1c0",
+      "after_sha256": "1051b741d62a0d6ea91a92718a06d5735c6772d51ed9cafc41d7ad6aa52046bd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionBasisR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4070dd635cd53cef6664a795f2aa53755479a126a135721541578df1ae88fb4a",
+      "after_sha256": "f7898615572da132cfa9cbcf24d1b00e4516c4e3dead8611ff58bf8314b71ca3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionRepairR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -4461,20 +4461,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "28b643c046ad68bb890625fe4bac620cd2d6d1ef3775c1ccda853bf90d614edf",
+      "after_sha256": "1c276be24efda8cc666023c350faf987545058aa69055dc5ed52d7a8c4662c4f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionSetR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4dca84bb50a3d732d62d272bc85a14271112d1a6f40c33530822bda79eb2dab2",
+      "after_sha256": "25ad3e79956fd3fec8551d98978abcbf5a4228007228b0334471e0953ad2a1de",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -4821,11 +4821,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bbb8ffd967308b266f7f92afd3bef956041c82111c7d5c9640069c92a1150938",
+      "after_sha256": "e70c82423f7954f0b0137ab0f0155cc65c487ef0e83a32d61acc755dd26b123c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -5550,6 +5550,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "23dd725356048a55c03be74c1ea270dc3b9ab40aac5d5940eba322ab41f7dc62",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ContrastPartitionR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "a4ce98cf664c608beb0213a2deac8584772d9b1d595381b33c623a79dde182eb",
       "before_role": "",
       "before_sha256": "",
@@ -5604,11 +5613,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "100762738f965a442185c7aef3273af9edf32ac0357d49bff83510622e436bfe",
+      "after_sha256": "9594186b7df4925217fc749e48d2c2db0ff96cb91b635ba8dc2eddbcdcf80b73",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -5820,6 +5829,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "71cab0a8344d668ffffb027fc68aa64bf38961917b205a8d17be062f5cfe0fd1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DirectedChangeR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e0b39b271b6561b1737c271264d04ca8bde8fa979089f93ab4bb109426fab2ce",
       "before_role": "",
       "before_sha256": "",
@@ -6027,11 +6045,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "77ebdf39d21593e407a75fccd25b24b3ce53eeddac9b5f2d3d839f038369904a",
+      "after_sha256": "88a48aeead3fa84ba449b61c0d340e0764528580563114ed70ef681c0559c1f7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -6522,11 +6540,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7274da12c835f64fdd4206773d43d93c6ced91b6a096f29a518e4f3170dff739",
+      "after_sha256": "b6caaf95e1747c2dc59c8bbb3f93d5d44035888a51f15e59a27de750f56f1a79",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -6969,6 +6987,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InformationProbeSU2.java",
       "rationale": "R335 C10 actual reviewed source: 读取实际ContMat成功refit更新计数及原件；旧ABI缺总量保留UNKNOWN，不再以绝对seq或期数推算完成量。该信息进入真实诊断与动作依据，保留原角色并按原失效规则审阅。 新规则按原R82失效机制；旧DEV/标签原件保留，无任何旧规则资格、证书或自然成绩继承。",
       "reviewer": "R335 collaborative source audit (AI-assisted; not a device or qualification sign-off)"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6abf8d843f4a5da12a1cff1c719ad40800e3bc5993b0ecc55135304697d0c161",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InnovationTransportR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "PRESENTATION",
@@ -7953,6 +7980,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e46756b4aec4dd707a0b01faab53feef6c35e7c22e1d9e41543a8d1619d27764",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObservedBlocksR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "729842843ef8fe9a32544481db3c0e784bba98a70bf3592dc70edf6cb9b7ed6a",
       "before_role": "",
       "before_sha256": "",
@@ -8025,11 +8061,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ded3cb921185a361b97d406dba7238df89e95ddd93098a434d0c21400d9c14d7",
+      "after_sha256": "6c7db00ed8964836eedb47157862104b47e4a564f5eed1a6076fe0e978f60745",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8093,6 +8129,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OriginalResearchR24.java",
       "rationale": "REV24 W08 Refresh verified research pages by source and isolate archived frames from the active window",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2e8487e49428d92d0965e0132f010a3cbbef9ae74f92968df4ba0aece7d2084e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairDesignR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8250,11 +8295,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b2d0f0797fdee02cb5e99c04e263d8e4602b8699c15b5b8bb07364b2828a561a",
+      "after_sha256": "3a9aac9718d3ea2f5e180d1beaee69f0a5ace6ff8b6a1dcb1478a59d89d94462",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8934,11 +8979,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ee2299fedc3155c58ca96b02ec61ea3e3f3dd772e8ad425936b745dc40d525e",
+      "after_sha256": "3e7944ea7523012f8fa3ed3a062fbd194a5498cd995e3bc75b2e8b438c73978d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -9411,11 +9456,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "54a516f279049c36101da5c78c6964bc974eb85dd42e616da6075e02be22d908",
+      "after_sha256": "cb234c04b81453a20de814b119150f4a43a69d9696020f024ef3d243e188ad14",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -9618,11 +9663,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d3d644862fed7add1204483ad1b49a8efc0c27b3c3624e2dfcd85e0b57207c9",
+      "after_sha256": "8c5f88b37c58f65a7d58f73e6495e8e083bc76591a66bdaec92f4ab0bfc0cae7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -10608,6 +10653,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "75803200fcb921793cbf76da9950b266cfb8c8192acd105eba3119e49fe599f4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TransportDecisionR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a6d5ee333c66af41d80644f8841cab0f6a341164ca4836e5211b83da8f6cee54",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TransportTreeR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "7dca15ba6fb8e9dae7262ce3a397ef6e134c05bb8949f07b11b30c4ffc38b104",
       "before_role": "",
       "before_sha256": "",
@@ -10985,7 +11048,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1493e122e9be2d2927a3e40a602e697d8ad57e753420412b0eba6fe7babb16d7",
+  "current_controlled_roles_sha256": "6278d6259f969d625d1c4188a3983899e6e9ce6836fc3b7a128e2eb0741b670a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -16963,11 +17026,53 @@
       "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ContrastPartitionR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DirectedChangeR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InnovationTransportR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObservedBlocksR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairDesignR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TransportDecisionR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TransportTreeR24.java",
+      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a7e1afa5663cf5c61223765f409df6db09b65119f85b95814a1e3ca979882454",
+  "reviewed_input_provenance_sha256": "085655f252e09f8082d247e0e60d8f21df6f1b5a5efa8dc4bd9dd0a19db3a2d3",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

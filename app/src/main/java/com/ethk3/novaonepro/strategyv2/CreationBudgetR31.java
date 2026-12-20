@@ -118,7 +118,7 @@ public final class CreationBudgetR31 {
         long size=Math.max(1,spec.ast.size());
         if(ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
             for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast)){
-                if(ActionSetR24.kind(node.op))size+=ActionSetR24.WORK;
+                if(ActionSetR24.kind(node.op))size+=ActionSetR24.units(node.op);
                 if(RankTableR24.OP.equals(node.op))size+=RankTableR24.WORK;
                 if(SwitchTreeR24.OP.equals(node.op))size+=SwitchTreeR24.WORK;
                 if(ReceiptMatrixR24.supports(node.op))size+=ReceiptMatrixR24.WORK;

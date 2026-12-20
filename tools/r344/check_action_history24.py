@@ -13,7 +13,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROLES = ('set_cover', 'set_exchange')
+ROLES = ('set_cover', 'set_exchange', 'set_innovation', 'set_partition')
 ARMS = 'LEFT RIGHT NO_LEFT NO_RIGHT NO_ORBIT LINEAR QUADRATIC CLASS_ONLY OTHER_LOSS LONG_ONLY SHORT_ONLY'.split()
 
 
@@ -183,6 +183,75 @@ def check_differences(mask, fold, passed):
     require(ok == expect and (not passed or ok), 'MASK_CROSS_SUBSIDY')
 
 
+def check_field(plan):
+    basis, f = plan['basis'], plan['forward']
+    role = plan['role']
+    transfer = role in ('set_innovation', 'set_partition')
+    dimension = 48 if transfer else 12
+    if role == 'set_partition':
+        require(f['partition'] == 'R24_CONDITIONAL_PARTITION_1' and
+                basis['laggedDimension'] == dimension and len(basis['laggedSamples']) == 2, 'PARTITION_ABI')
+        require(all(24 <= n <= prior <= total for n, prior, total in zip(
+                basis['common'], basis['laggedSamples'], basis['samples'])), 'PARTITION_SUPPORT')
+        require(all(type(f[k]) is int and f[k] >= 0 for k in (
+            'trained', 'emitted', 'changed', 'same', 'wins', 'losses', 'localLead',
+            'partitionGrowth', 'partitionPruned', 'partitionJoint', 'partitionNested',
+            'partitionRestarts', 'partitionStale', 'partitionPaired', 'partitionTied', 'partitionResolved')), 'PARTITION_COUNT')
+        require(f['partitionTied'] + f['partitionPaired'] == f['trained'] and
+                f['partitionResolved'] <= f['partitionTied'], 'PARTITION_TIE')
+        require(f['localLead'] <= f['emitted'] == f['changed'] + f['same'] <= plan['cuts'][4]
+                and f['wins'] + f['losses'] <= min(f['trained'], f['emitted'])
+                and f['partitionStale']+f['partitionRestarts'] <= f['trained'] <= plan['cuts'][4]
+                and f['partitionJoint']+f['partitionNested'] <= f['partitionGrowth'] <= 6*f['trained']
+                and 0 <= f['partitionGrowth']-f['partitionPruned'] <= 6, 'PARTITION_TREE')
+        shared, overlap, labels = (f['partition'+s] for s in ('CommonHits', 'Overlap', 'Groups'))
+        require(all(len(xs) == 4 and all(type(v) is int and v >= 0 for v in xs)
+                    for xs in (shared, overlap, labels)), 'PARTITION_BINS')
+        require(sum(labels) == sum(overlap) == f['partitionPaired'] <= f['trained'] and not shared[0]
+                and sum(shared) == labels[3] and all(a <= b for a, b in zip(shared, overlap))
+                and labels[1] + labels[2] <= sum(overlap[:3]), 'PARTITION_WINNER')
+    if role == 'set_innovation':
+        require(f['transition'] == 'R24_INNOVATION_TRANSPORT_3' and
+                basis['laggedDimension'] == dimension and len(basis['laggedSamples']) == 2, 'LAG_ABI')
+        require(all(24 <= n <= prior <= total for n, prior, total in zip(
+                basis['common'], basis['laggedSamples'], basis['samples'])), 'LAG_SUPPORT')
+        require(all(type(f[k]) is int and f[k] >= 0 for k in (
+            'trained', 'emitted', 'linked', 'positions', 'priorEpoch', 'restarts', 'reversals',
+            'localLead', 'oriented', 'comparedLink', 'changedLink', 'savedLink', 'lostLink',
+            'treeLearned', 'treeBulk', 'treeGrown', 'treePruned', 'treePredicted', 'treeDepth',
+            'treeCompared', 'treeChanged', 'treeSaved', 'treeLost',
+            'treeOffers', 'treeRanked', 'treeAdded', 'treeDropped', 'treeReversed', 'treeAddsSettled', 'treeAddsHit', 'treeDropsSettled', 'treeDropsHit')), 'COUNT')
+        require(0 <= f['positions'] < 1024 and (f['positions'] != 0) == (f['linked'] > 0)
+                and f['positions'].bit_count() <= f['linked'] <= plan['cuts'][4]
+                and f['reversals'] <= min(f['linked'], f['restarts'])
+                and f['restarts'] + f['priorEpoch'] <= f['trained']
+                and max(f['localLead'], f['oriented']) <= f['emitted'], 'RENEWAL')
+        require(f['savedLink'] <= f['wins'] and f['lostLink'] <= f['losses']
+                and f['lostLink'] + f['savedLink'] <= f['changedLink'] <= f['comparedLink']
+                <= min(f['localLead'], f['linked'], f['trained']), 'TILT')
+        require(f['treeBulk'] <= f['treeLearned'] <= plan['cuts'][4]
+                and f['treePruned'] <= f['treeGrown'] <= 10*f['treeLearned']
+                and f['treeGrown']-f['treePruned'] <= (1+f['resets'])*(1536-10)
+                and f['treeDepth'] <= min(12, f['treeGrown'])
+                and f['treePredicted'] <= plan['cuts'][4], 'BLOCK')
+        require(f['treeSaved'] <= f['wins'] and f['treeLost'] <= f['losses']
+                and f['treeLost'] + f['treeSaved'] <= f['treeChanged'] <= f['treeCompared']
+                <= min(f['emitted'], f['treePredicted'], f['trained']), 'ROUTE')
+        require(f['treeChanged'] <= f['treeRanked'] <= f['treeOffers'] <= f['treePredicted']
+                and f['treeAddsHit'] <= f['treeAddsSettled'] <= f['treeAdded']
+                and f['treeDropsHit'] <= f['treeDropsSettled'] <= f['treeDropped']
+                and f['treeAddsSettled']+f['treeDropsSettled'] <= f['treeCompared']
+                and f['treeAdded'] + f['treeDropped'] <= f['treePredicted']
+                and f['treeReversed'] <= 2*f['trained'], 'DECISION')
+    require(len(basis['response']) == len(basis['common']) == len(basis['samples']) == 2
+            and all(len(w) == dimension and all(math.isfinite(z) for z in w)
+                    for w in basis['response']), 'WIDTH')
+    left, right = basis['response']
+    dot = math.fsum(a*b for a,b in zip(left, right))
+    denominator = math.sqrt((1+math.fsum(a*a for a in left))*(1+math.fsum(a*a for a in right)))
+    require(basis['choice'][1:3] == basis['common'] and near(basis['choice'][3], dot/denominator), 'ALIGNMENT')
+
+
 def evaluate(records, events):
     births = {(m['frame'], m['hash']): m for m in records if m['kind'] == 'birth'}
     issued = {(m['frame'], m['hash']): m for m in events if m['part'] == 'DEVELOP'}
@@ -196,7 +265,9 @@ def evaluate(records, events):
     require(len(frames) == 3 and all(m.get('holdoutAccesses') == 0 for m in steps), 'FUTURE')
     output, proofs, repairs, tensor, decisions = [], {}, {}, Counter(), Counter()
     changes = Counter()
-    repairs_run = []
+    innovation, partition = Counter(), Counter()
+    repairs_run, deferred = [], []
+    tickets = {(r['frame'], r['generation']): r['ruleSearchR24'] for r in steps if 'ruleSearchR24' in r}
     for step in steps:
         frame, g = step['frame'], step['generation']
         for role in ROLES:
@@ -216,6 +287,20 @@ def evaluate(records, events):
                     and basis['path'] == p['path'] and (p['path'] & 32767) == basis['choice'][0]
                     and basis['choice'][3] > 0, 'BASIS')
             require(len(p['held']) == 3 and all(m['passed'] for m in p['held']) == p['trainGain'], 'FOLDS')
+            check_field(p)
+            if role == 'set_partition':
+                partition.update({k:p['forward'][k] for k in (
+                    'trained','emitted','wins','losses','partitionGrowth','partitionPruned',
+                    'partitionJoint','partitionNested','partitionRestarts','partitionStale','partitionPaired',
+                    'partitionTied','partitionResolved')})
+                partition['proposed'] += 1
+                partition['executed'] += int(q['state'] != 'NOT_EXECUTED')
+            if role == 'set_innovation':
+                innovation.update({k:p['forward'][k] for k in (
+                    'trained', 'emitted', 'linked', 'priorEpoch', 'restarts', 'reversals', 'oriented',
+                    'comparedLink', 'changedLink', 'savedLink', 'lostLink')})
+                innovation['proposed'] += 1
+                innovation['executed'] += int(q['state'] != 'NOT_EXECUTED')
             decisions[q['state']] += 1
             if q['state'] == 'NOT_EXECUTED':
                 require(not q['passed'], 'UNEXECUTED')
@@ -273,6 +358,18 @@ def evaluate(records, events):
         fit = step.get('conditionalInductionR24', {})
         if 'timingRepair' in fit:
             f = repairs[frame, g - 1]
+            ticket = tickets[frame, g-1]
+            require(fit['generation'] == g and fit['ticket'] == ticket['seal'] and fit['dataset'] == ticket['dataset']
+                    and fit['split'] == ticket['split'] and fit['scope'] == 'EXPOSED_RULE_COMPARISON'
+                    and ticket['formal'] is False and fit['parent'] == ticket['hash']
+                    and fit['timingRepair'] == f['seal'] and fit['parent'] == f['hash']
+                    and fit['formal'] is False and fit['effects'] == f['effects'], 'REPAIR_TICKET')
+            if fit['state'] == 'BUDGET_WAIT' and 'verifiedExecution' not in fit:
+                allowed = set('abi dataset effects family formal generation parent previousRule scope split state ticket timingRepair units'.split())
+                require(set(fit) == allowed and type(fit['units']) is int and fit['units'] > 4294967296
+                        and 'conditionalControlR24' not in step, 'UNEXECUTED')
+                deferred.append(dict(parent=fit['parent'], generation=g, units=fit['units'], segment=frames.index(frame)))
+                continue
             require(fit['timingRepair'] == f['seal'] and fit['parent'] == f['hash'] and
                     fit['verifiedExecution'] == f['execution'] and fit['effects'] == f['effects']
                     and fit['formal'] is False, 'REPAIR_REPLAY')
@@ -287,6 +384,8 @@ def evaluate(records, events):
                         json.loads(z['formula'])['selector']['conditionalRuleR24'] == fit['code'],
                         'REPAIR_EXECUTED')
                 result = step['conditionalControlR24']
+                require(fit['trainSelectors'] == 2 and result['selectionSelectors'] == len(result['arms']),
+                        'SHARED_SCORES')
                 require(result['formal'] is False and
                         [result['full'][k] for k in ['hits', 'actions', 'longestObservedActionLosses', 'unscored']]
                         == segment(z), 'REPAIR_SUMMARY')
@@ -326,7 +425,7 @@ def evaluate(records, events):
                 tensor[m['state']] += 1
     require(output and len(output) == len(proofs), 'EMPTY')
     return output, dict(exposed=True, formal=False, independent=False, generationCount=len(steps),
-                        executed=len(output), timingChildren=repairs_run, decisions=decisions, timingFailures=len(repairs),
+                        executed=len(output), trainingInnovation=innovation, trainingPartition=partition, timingDeferred=deferred, timingChildren=repairs_run, decisions=decisions, timingFailures=len(repairs),
                         localDecisions=changes, thirdOrder=tensor, conditionalRepairs=sum('timingRepair' in x.get(
                             'conditionalInductionR24', {}) for x in steps),
                         comparisons=2 * len(output), holdoutAccesses=0)

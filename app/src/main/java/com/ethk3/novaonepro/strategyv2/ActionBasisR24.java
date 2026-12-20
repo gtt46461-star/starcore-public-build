@@ -19,6 +19,11 @@ final class ActionBasisR24 {
     static final int MAX_CHILDREN=8+1+8*(LIMIT-2);
     static final int QUESTIONS=OrbitFitR24.MAX_SCALES+MAX_CHILDREN;
     static final long WORK=4608L+QUESTIONS*1152L;
+    // Recombination with four sealed past winner contrasts. Also
+    // charge lookup of the previous visible ticket on the same side.
+    static final long LAG_WORK=QUESTIONS*256L+2048L;
+    private boolean transfer;
+    private final double[] cross=new double[M*4];
     private final ReplayDatasetR27 data;
     private final int start,mid,end;
     private final List<Row> rows=new ArrayList<>();
@@ -96,6 +101,7 @@ final class ActionBasisR24 {
         final int first,t,source,group;
         final long before;
         final double[] x=new double[4*N],error=new double[N];
+        double[] lag;
         int[][] edges;
         Row(Clock clock,int section,double[] z,double[] g){
             first=clock.first;t=clock.t;source=clock.source;before=clock.before;group=section;
@@ -127,6 +133,9 @@ final class ActionBasisR24 {
     }
     private boolean read(PolicySpecR27[] parents,String role,ScoreInputR31 a,ScoreInputR31 b){
         var clock=new Clock(data);
+        transfer=INNOVATION.equals(role)||PARTITION.equals(role);
+        Row[] prior=transfer?new Row[WAIT]:null;
+        int[] linked=new int[2];
         var nuisance=new Projection();
         double[] flat=new double[N],x=new double[D*N],g=new double[N],z=new double[N];
         Arrays.fill(flat,1./N);int[] counts=new int[2];
@@ -139,13 +148,33 @@ final class ActionBasisR24 {
             if(!ReplayEvaluatorR27.logitsR24(parents[1].ast,b,t,z))continue;
             int right=ranks(z,x,2);
             int y=data.draws[t][parents[0].position-1]-1;
-            objective(EXCHANGE.equals(role),false,flat,flat,left,right,0,y,g);
+            objective(EXCHANGE.equals(role),transfer,flat,flat,left,right,0,y,g);
             var row=new Row(clock,t<mid?0:1,x,g);
+            if(transfer){
+                // Match the actual, previously sealed parent coordinates.
+                // Nothing learned from the last label is eligible until
+                // its opening AND first arrival precede this issue.
+                for(int j=1;j<=WAIT&&t>=j;j++){
+                    Row u=prior[(t-j)%WAIT];
+                    if(u==null||u.t!=t-j||row.group!=u.group||!clock.visible(u.t))continue;
+                    int winner=data.draws[u.t][parents[0].position-1];
+                    int[] order=data.draws[u.source];int index=0;
+                    while(index<N&&order[index]!=winner)index++;
+                    check(index<N);
+                    row.lag=Arrays.copyOfRange(u.x,index*4,index*4+4);linked[row.group]++;
+                    break;
+                }
+                prior[t%WAIT]=row;
+            }
             if(row.group==0)for(int i=0;i<N;i++)nuisance.add(row.x,i*4,row.error[i]);
             counts[row.group]++;rows.add(row);
         }
         record.put("samples",counts);record.put("middle",mid);record.put("stop",end);
         if(Math.min(counts[0],counts[1])<MIN)return false;
+        if(transfer){
+            record.put("laggedSamples",linked);record.put("laggedDimension",cross.length);
+            if(Math.min(linked[0],linked[1])<MIN)return false;
+        }
         nuisance.solve();
         record.put("partialCoefficients",nuisance.rhs);
         double[] energy=new double[2];
@@ -167,19 +196,22 @@ final class ActionBasisR24 {
     // Rotations and inverse rotations are evaluated on exactly the same
     // rows. Swapping a generator with its inverse only permutes coordinates.
     static final class Moment {
-        final double[][] sum=new double[2][M],ss=new double[2][M],z=new double[2][M];
+        final double[][] sum,ss,z;final int dim;
         final int[] n=new int[2];
         final int code;
         double score,first,second;
-        Moment(int code){this.code=code;}
+        Moment(int code){this(code,M);}
+        Moment(int code,int size){
+            this.code=code;dim=size;sum=new double[2][dim];ss=new double[2][dim];z=new double[2][dim];
+        }
         void add(int part,double[] v){
             n[part]++;
-            for(int i=0;i<M;i++){sum[part][i]+=v[i];ss[part][i]+=v[i]*v[i];}
+            for(int i=0;i<dim;i++){sum[part][i]+=v[i];ss[part][i]+=v[i]*v[i];}
         }
         boolean ready(){return n[0]>=MIN&&n[1]>=MIN;}
         void finish(){
             double dot=0;
-            for(int j=0;j<M;j++){
+            for(int j=0;j<dim;j++){
                 for(int h=0;h<2;h++){
                     // Signed self-normalized sum, including the second
                     // moment of each exposure. No pooling of time blocks.
@@ -193,7 +225,7 @@ final class ActionBasisR24 {
         boolean better(Moment prior){return ready()&&(prior==null||score>prior.score||score==prior.score&&code<prior.code);}
         double overlap(Moment other){
             double dot=0;
-            for(int h=0;h<2;h++)for(int i=0;i<M;i++)dot+=z[h][i]*other.z[h][i];
+            for(int h=0;h<2;h++)for(int i=0;i<dim;i++)dot+=z[h][i]*other.z[h][i];
             return Math.abs(dot)/Math.sqrt((1+first+second)*(1+other.first+other.second));
         }
         List<?> describe(){return Arrays.asList(code,n[0],n[1],score);}
@@ -215,15 +247,19 @@ final class ActionBasisR24 {
         }
     }
     private Moment assess(int code,boolean word){
-        Moment m=new Moment(code);int probe=0;
+        Moment m=new Moment(code,transfer?cross.length:M);int probe=0;
         for(Row row:rows){
             if((++probe&127)==0)CooperativeContinuationR26.poll();
             if(word){
                 if(row.edges==null)continue;
                 row.apply(code,permutation);
             }else if(!row.relativeAt(data,span(code),permutation,inverse))continue;
+            if(transfer&&row.lag==null)continue;
             contrast(row.x,row.error,permutation,vector);
-            m.add(row.group,vector);
+            if(transfer){
+                for(int k=0;k<4;k++)for(int a=0;a<M;a++)cross[k*M+a]=row.lag[k]*vector[a];
+                m.add(row.group,cross);
+            }else m.add(row.group,vector);
         }
         m.finish();return m;
     }
@@ -251,7 +287,7 @@ final class ActionBasisR24 {
         int[] pairCount=new int[2];
         for(var row:rows){
             row.attach(data,clocks,temp);
-            if(row.edges!=null)pairCount[row.group]++;
+            if(row.edges!=null&&(!transfer||row.lag!=null))pairCount[row.group]++;
         }
         record.put("common",pairCount);
         return Math.min(pairCount[0],pairCount[1])>=MIN;

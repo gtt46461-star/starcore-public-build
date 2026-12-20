@@ -59,16 +59,17 @@ public class ActionStudyR24Test {
             assertThrows(IllegalStateException.class,()->carry(s,c,1,BUILD));
         }
     }
-    @Test public void bothQuestionsSpendBeforeTrainingAndHaveTheirOwnElevenOpponents(){
+    @Test public void allQuestionsSpendBeforeTrainingAndHaveTheirOwnElevenOpponents(){
         var data=OrbitMemoryR24Test.planted(5000);
         try(var f=new FeatureCacheR27(data);var c=new EvalContextR27(f,SplitR27.of(data,null),null)){
             var initial=initial(c,leaf("knn",2,5),1);
             var s=new LinkedHashMap<String,Object>();s.put(PREVIOUS,carry(reopened(initial),c,1,BUILD));
             var sources=decode(read(s,PREVIOUS),c,1);
             var pending=new ArrayList<EvolutionLoopR27.Pending>();
-            var paid=budget();long price=cost(c,sources);
+            var paid=budget();
             var ideas=new HashSet<String>();
             for(String role:ROLES){
+                long price=cost(c,sources,role);
                 var tiny=new CreationBudgetR31(2,price-1,price-1);
                 assertNull(propose(c,1,6,role,tiny,s));
                 assertEquals("BUDGET_WAIT",read(s,KEY+role).get("state"));
@@ -82,12 +83,58 @@ public class ActionStudyR24Test {
                 assertNotNull(admitted(reopened(s),proposal,c,1,6,paid));assertNull(admitted(s,proposal,c,1,6,tiny));
                 var tampered=reopened(s);read(tampered,KEY+role).put("path",12);
                 assertNull(admitted(tampered,proposal,c,1,6,paid));
+                if(ActionSetR24.INNOVATION.equals(role)){
+                    var shortRule=RulePassR24Test.alternate(proposal,14);
+                    var longRule=RulePassR24Test.alternate(proposal,ChoiceGeometryR24.END-1);
+                    long raw=CreationBudgetR31.costUnits(sources[0],1)+CreationBudgetR31.costUnits(sources[1],1)+2048;
+                    long train=raw,select=raw+8192;
+                    for(var cut:ActionSetR24.Cut.values()){
+                        if(cut==ActionSetR24.Cut.FROZEN)continue;
+                        long steps=1L+InnovationTransportR24.BASE_WORK+1536+1024;
+                        if(InnovationTransportR24.usesTree(cut))steps+=InnovationTransportR24.TREE_WORK;
+                        if(cut==ActionSetR24.Cut.FULL||cut==ActionSetR24.Cut.CLASS_ONLY)train+=steps;
+                        if(cut!=ActionSetR24.Cut.FULL)select+=steps;
+                    }
+                    long total=2*(train*c.split.trainTo+select*c.split.selectTo
+                            +ChronologyControlR24.units(c.split.selectSize()));
+                    assertEquals(total,ActionRepairR24.panelCost(c,shortRule,sources));
+                    total+=2L*ChoiceGeometryR24.MAX_WORK*(2*c.split.trainTo+9*c.split.selectTo);
+                    assertEquals(total,ActionRepairR24.panelCost(c,longRule,sources));
+                    assertTrue(total+"",total<=4294967296L);
+                    assertThrows(IllegalStateException.class,()->ActionRepairR24.panelCost(c,longRule,
+                            new PolicySpecR27[]{sources[1],sources[0]}));
+                }
                 pending.add(record(c,proposal));
             }
             measure(s,pending,c);
             ResearchSheetR24.seal(s);
             String report=ResearchSheetR24.read(reopened(s),1,data.datasetHash);
             assertTrue(report.contains("与父式甲同日比")&&report.contains("仅换第三名")&&report.contains("11 项对照"));
+            assertTrue(report.contains("十位置误差传递")&&report.contains("仅更新长期"));
+            assertTrue(report.contains("共同与分歧号码的条件分解")&&report.contains("已揭晓期数"));
+            for(String field:new String[]{"partitionStale","partitionPaired","partitionPruned","partitionNested","partitionTied","partitionResolved"}){
+                var changed=reopened(s);
+                read(read(changed,KEY+ActionSetR24.PARTITION),"forward").put(field,Integer.MAX_VALUE);
+                ResearchSheetR24.seal(changed);
+                assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(changed,1,data.datasetHash));
+            }
+            for(String field:new String[]{"partitionOverlap","partitionCommonHits","partitionGroups"}){
+                var changed=reopened(s);
+                read(read(changed,KEY+ActionSetR24.PARTITION),"forward").put(field,Arrays.asList(10000L,1L,0L,0L));
+                ResearchSheetR24.seal(changed);
+                assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(changed,1,data.datasetHash));
+            }
+            var wrong=reopened(s);
+            read(read(wrong,KEY+ActionSetR24.INNOVATION),"forward").put("priorEpoch",-1);
+            ResearchSheetR24.seal(wrong);
+            assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(wrong,1,data.datasetHash));
+            for(String field:new String[]{"treeBulk","treeRanked","treeDepth","treeDropsHit"}){
+                var fault=reopened(s);
+                var ledger=read(read(fault,KEY+ActionSetR24.INNOVATION),"forward");
+                assertTrue(ledger.containsKey(field));ledger.put(field,Integer.MAX_VALUE);
+                ResearchSheetR24.seal(fault);
+                assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(fault,1,data.datasetHash));
+            }
             var broken=reopened(s);
             read(broken,PAIR+ActionSetR24.COVER).put("formal",true);
             ResearchSheetR24.seal(broken);

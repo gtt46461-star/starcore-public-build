@@ -331,13 +331,31 @@ final class ResearchSheetR24 {
             check(diff>0);
             out.append("\n下一轮配对 · 第 ").append(left.position).append(" 位 · 共同可评 ").append(common)
                     .append(" 期 · 前三分歧 ").append(diff).append(" 期");
+            if(ticket.containsKey(ActionStudyR24.DESIGNS)){
+                var designs=row(ticket.get(ActionStudyR24.DESIGNS));
+                check(!designs.containsKey(ActionSetR24.COVER)&&ActionStudyR24.ROLES.containsAll(designs.keySet()));
+                PairDesignR24.validate(ticket,ActionSetR24.COVER,BOUND);
+                for(String role:ActionStudyR24.ROLES){
+                    if(!designs.containsKey(role))continue;
+                    var other=row(designs.get(role));
+                    var method=PairDesignR24.validate(other,role,BOUND);
+                    var sources=ActionStudyR24.parents(other,role,BOUND,true);
+                    String label=ActionSetR24.PARTITION.equals(role)?"共同与分歧":
+                            ActionSetR24.INNOVATION.equals(role)?"跨期误差":"单号换位";
+                    out.append("\n").append(label).append(" · 第 ").append(sources[0].position)
+                            .append(" 位 · 前后段共同可评 ").append(PairDesignR24.size(method.early))
+                            .append(" / ").append(PairDesignR24.size(method.late))
+                            .append(" · 父式 ").append(sources[0].policyHash(),0,8)
+                            .append(" 与 ").append(sources[1].policyHash(),0,8);
+                }
+            }
         }
         for(String role:ActionStudyR24.ROLES){
             Object raw=r.get(ActionStudyR24.KEY+role),v=r.get(ActionStudyR24.PAIR+role);
             if(raw==null){check(v==null);continue;}
             var plan=row(raw);frame(plan,gen,source,"EXPOSED_ACTION_COMPARISON");
             check(ActionSetR24.ABI.equals(plan.get("abi"))&&role.equals(plan.get("role")));
-            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":"\n入选边界换位");
+            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
             out.append(" · 第 ").append(count(plan,"target",10)).append(" 位");
             int n=ActionStudyR24.CONTROLS.length+2;
             if("PROPOSED".equals(plan.get("state"))){
@@ -358,6 +376,102 @@ final class ResearchSheetR24 {
                 int changed=count(f,"changed",issued),wins=count(f,"wins",issued),losses=count(f,"losses",issued-wins);
                 check(wins+losses<=trained&&count(f,"same",issued)+changed==issued);
                 count(f,"rescued",wins);count(f,"discarded",losses);
+                if(ActionSetR24.PARTITION.equals(role)){
+                    check(ContrastPartitionR24.ABI.equals(f.get("partition")));
+                    int grown=count(f,"partitionGrowth",trained*6),pruned=count(f,"partitionPruned",grown);
+                    int joint=count(f,"partitionJoint",grown),nested=count(f,"partitionNested",grown-joint);
+                    int resets=count(f,"partitionRestarts",trained);
+                    int retired=count(f,"partitionStale",trained-resets);
+                    check(grown-pruned<=6);
+                    int paired=count(f,"partitionPaired",trained);
+                    int tied=count(f,"partitionTied",trained);
+                    int resolved=count(f,"partitionResolved",tied);
+                    check(tied+paired==trained);
+                    var overlap=list(f.get("partitionOverlap"),4);
+                    var groups=list(f.get("partitionGroups"),4);
+                    var hit=list(f.get("partitionCommonHits"),4);
+                    int labels=0,trials=0,shared=0;
+                    for(int k=0;k<4;k++){
+                        long stratum=ResearchSignalR24.number(overlap.get(k)),w=ResearchSignalR24.number(hit.get(k));
+                        long nLabel=ResearchSignalR24.number(groups.get(k));
+                        check(stratum>=0&&stratum<=paired&&w>=0&&w<=stratum&&nLabel>=0&&nLabel<=paired);
+                        check(k!=0||w==0);
+                        trials+=(int)stratum;shared+=(int)w;labels+=(int)nLabel;
+                    }
+                    check(trials==paired&&labels==paired&&shared==ResearchSignalR24.number(groups.get(3)));
+                    long same=ResearchSignalR24.number(overlap.get(3));
+                    check(ResearchSignalR24.number(groups.get(1))+ResearchSignalR24.number(groups.get(2))
+                            <=paired-same);
+                    out.append("\n训练段双式都有明确三号的已揭晓期数 ").append(paired)
+                            .append("，共同选中 ").append(shared)
+                            .append("，仅甲 ").append(groups.get(1)).append("，仅乙 ").append(groups.get(2))
+                            .append("，均未选中 ").append(groups.get(0));
+                    out.append("\n另有 ").append(tied).append(" 期存在并列，其中 ").append(resolved)
+                            .append(" 期按席位比例保留了组间差异");
+                    out.append("\n三号完全一致 ");
+                    if(same>0)out.append(hit.get(3)).append(" / ").append(same);
+                    else out.append("无样本");
+                    out.append(" · 建立条件分支 ").append(grown).append("，含组合 ").append(joint)
+                            .append("，深入细分 ").append(nested).append("，已移除 ").append(pruned)
+                            .append("，局部重学 ").append(resets).append("，迟到仅更新长期 ").append(retired);
+                }
+                if(ActionSetR24.INNOVATION.equals(role)){
+                    check(InnovationTransportR24.ABI.equals(f.get("transition")));
+                    var matched=list(basis.get("laggedSamples"),2);
+                    var samples=list(basis.get("samples"),2);
+                    int dim=count(basis,"laggedDimension",4*ActionBasisR24.M);
+                    check(dim==4*ActionBasisR24.M);
+                    int h=0;
+                    for(Object rawRow:list(basis.get("response"),2)){
+                        long rows=ResearchSignalR24.number(matched.get(h));
+                        check(rows<=ResearchSignalR24.number(samples.get(h))
+                                &&rows>=ResearchSignalR24.number(aligned.get(h)));
+                        for(Object value:list(rawRow,dim))finite(value);
+                        h++;
+                    }
+                    int prior=count(f,"priorEpoch",trained),restarts=count(f,"restarts",trained-prior);
+                    int active=count(f,"localLead",issued),directed=count(f,"oriented",issued);
+                    int linked=count(f,"linked",BOUND),slots=count(f,"positions",1023);
+                    int reversed=count(f,"reversals",restarts);
+                    check((linked>0)==(slots!=0)&&reversed<=linked&&Integer.bitCount(slots)<=linked);
+                    int with=count(f,"comparedLink",Math.min(Math.min(linked,active),trained));
+                    int adjusted=count(f,"changedLink",with),saved=count(f,"savedLink",Math.min(adjusted,wins));
+                    int lost=count(f,"lostLink",Math.min(adjusted-saved,losses));
+                    int blocks=count(f,"treeLearned",BOUND),bulk=count(f,"treeBulk",blocks);
+                    int grown=count(f,"treeGrown",10*blocks),pruned=count(f,"treePruned",grown);
+                    int treeDepth=count(f,"treeDepth",TransportTreeR24.LEVELS);
+                    int forecasts=count(f,"treePredicted",BOUND);
+                    int paired=count(f,"treeCompared",Math.min(forecasts,Math.min(issued,trained)));
+                    int switched=count(f,"treeChanged",paired),improved=count(f,"treeSaved",Math.min(switched,wins));
+                    int harmed=count(f,"treeLost",Math.min(switched-improved,losses));
+                    check(grown-pruned<=(1L+count(f,"resets",BOUND))*(TransportTreeR24.CAPACITY-10)&&treeDepth<=grown);
+                    int offers=count(f,"treeOffers",forecasts);
+                    int ranked=count(f,"treeRanked",offers);
+                    int added=count(f,"treeAdded",forecasts),dropped=count(f,"treeDropped",forecasts-added);
+                    int treeChanges=count(f,"treeReversed",trained*2);
+                    int casesAdd=count(f,"treeAddsSettled",added),casesDrop=count(f,"treeDropsSettled",dropped);
+                    int hitAdd=count(f,"treeAddsHit",casesAdd),hitDrop=count(f,"treeDropsHit",casesDrop);
+                    check(switched<=ranked&&casesAdd+casesDrop<=paired);
+                    out.append(" · 条件树学到 ").append(blocks).append(" 个连续窗口（间隔超过 8 期才可见 ")
+                            .append(bulk).append(" 个，仅训练） · 新分支 ").append(grown).append("，回收 ")
+                            .append(pruned).append("，最深 ").append(treeDepth).append(" 层");
+                    out.append(" · 条件树参与计算 ").append(forecasts).append(" 期 · 同期去树可比 ")
+                            .append(paired).append(" 次，换号 ").append(switched).append(" 次，转中 ")
+                            .append(improved).append(" 次，转失 ").append(harmed).append(" 次");
+                    out.append(" · 建议换号 ").append(offers).append("，采用 ").append(ranked)
+                            .append(" · 单独评估时机，新增 ").append(added).append("，减少 ").append(dropped)
+                            .append(" · 新增已知 ").append(casesAdd).append(" 期，其中命中 ").append(hitAdd)
+                            .append(" · 省略已知 ").append(casesDrop).append(" 期，其中原可命中 ").append(hitDrop)
+                            .append(" · 分歧关系重学 ").append(treeChanges).append(" 次");
+                    out.append(" · 训练段同一期去掉校正可比 ").append(with).append(" 次 · 校正换号 ")
+                            .append(adjusted).append(" 次 · 转中 ").append(saved).append(" 次 · 转失 ")
+                            .append(lost).append(" 次");
+                    out.append(" · 位置关联 ").append(linked).append(" 期 · 涉及 ").append(Integer.bitCount(slots))
+                            .append(" 个主导位置 · 反向触发 ").append(reversed).append(" 次");
+                    out.append(" · 顺序关系参与 ").append(directed).append(" 期 · 近期模型出号 ")
+                            .append(active).append(" 期 · 近期重建 ").append(restarts)
+                            .append(" 次 · 仅更新长期的旧段反馈 ").append(prior).append(" 次");
+                }
                 int held=0;
                 for(Object fold:list(plan.get("held"),3)){
                     Object ok=row(fold).get("passed");check(ok instanceof Boolean);if(Boolean.TRUE.equals(ok))held++;

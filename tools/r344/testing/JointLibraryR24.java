@@ -39,12 +39,14 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
     public void generation(Map<String,Object> m){
         Map<String,Object> r=new LinkedHashMap<>();
         r.put("frame",frame.index);r.put("kind","generation");r.put("counter",new TreeMap<>(census));
-        for(String k:new String[]{"mutationInvocations","crossoverInvocations","generation","births","rejected","duplicates","noOp","population","submittedProposals",
+        for(String k:new String[]{"mutationInvocations","crossoverInvocations","fusionInvocations","expertInvocations","generation","births","rejected","duplicates","noOp","population","submittedProposals",
                 "archiveCells","champion","championHash","championHR","diagnosis","mutation","crossover","fusion"}){
             Object value=m.get(k);if(value instanceof String||value instanceof Number)r.put(k,value);
         }
-        for(String key:new String[]{ProposalDiversityR24.KEY,ActionStudyR24.KEY+ActionSetR24.COVER,ActionStudyR24.PAIR+ActionSetR24.COVER,
+        for(String key:new String[]{"actionSlotsR24",ProposalDiversityR24.KEY,ActionStudyR24.KEY+ActionSetR24.COVER,ActionStudyR24.PAIR+ActionSetR24.COVER,
                 ActionStudyR24.KEY+ActionSetR24.EXCHANGE,ActionStudyR24.PAIR+ActionSetR24.EXCHANGE,ActionStudyR24.NEXT,
+                ActionStudyR24.KEY+ActionSetR24.INNOVATION,ActionStudyR24.PAIR+ActionSetR24.INNOVATION,
+                ActionStudyR24.KEY+ActionSetR24.PARTITION,ActionStudyR24.PAIR+ActionSetR24.PARTITION,
                 EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,
                 BondStudyR24.KEY+DrawAlgebraR24.EVEN,BondStudyR24.PAIR+DrawAlgebraR24.EVEN,
                 BondStudyR24.KEY+DrawAlgebraR24.ODD,BondStudyR24.PAIR+DrawAlgebraR24.ODD,BondStudyR24.NEXT,

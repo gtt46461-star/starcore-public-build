@@ -24,14 +24,18 @@ final class RuleStudyR24 {
         return hash(Arrays.asList(f.idea,p.rule.name()));
     }
     static long cost(EvalContextR27 c,PolicySpecR27 p){
-        long trace=CreationBudgetR31.costUnits(p,c.split.selectTo)+2048L*c.split.selectTo;
-        // Include the extra reduced induction and up to two reduced
-        // replays. Only the new selector or its root can invoke the
-        // additional geometry on the same scoring program.
-        long extension=ChoiceGeometryR24.MAX_WORK*(3L*c.split.trainTo+5L*c.split.selectTo);
-        // Propose and independently recover the TRAIN program twice.
-        // The held control, two replays, gate and chronology are extra.
-        return 20L*trace+extension+3L*(RuleInductionR24.WORK+4096)*c.split.trainTo+
+        int t=c.split.trainTo,s=c.split.selectTo;
+        // Three independent formation prefixes and three complete TRAIN
+        // streams, including cold admission and a positive reread. Each
+        // held pair uses a single scoped stream. The two SELECT control
+        // panels each use one more. Charge two temperatures separately
+        // and two complete child evaluations including their own fits.
+        long scoring=CreationBudgetR31.costUnits(p,10*t+4*s);
+        // Even when all selectors share the same logits their histories,
+        // chronology, predicates, counterfactual masks and outcomes do not.
+        long decisions=2048L*(9L*t+14L*s);
+        long geometry=ChoiceGeometryR24.MAX_WORK*(3L*t+5L*s);
+        return scoring+decisions+geometry+3L*(RuleInductionR24.WORK+4096)*t+
                 2L*ChronologyControlR24.units(c.split.selectSize());
     }
     private static List<?> recent(Map<?,?> data){
@@ -239,8 +243,13 @@ final class RuleStudyR24 {
             if(!BirthGateR27.candidateContract(trial).ok){plan.put("state","CONTRACT");return null;}
             check(!FormulaIdentityR341.graphChangeR24(parent,trial)&&trial.ast.equals(parent.ast));
             plan.put("child",trial.policyHash());plan.put("trainingRate",trial.rate);
-            var a=ReplayEvaluatorR27.ruleTrainR24(parent,c,tau,v[4]);
-            var b=ReplayEvaluatorR27.ruleTrainR24(trial,c,tau,v[4]);
+            Trace a,b;
+            check(v[4]==c.split.trainTo);
+            try(var stream=new ReplayEvaluatorR27.RulePassR24(c,parent,tau,true)){
+                a=stream.apply(parent);b=stream.apply(trial);
+                check(stream.uses()==2);
+                plan.put("trainSelectors",stream.uses());
+            }
             List<Object> folds=new ArrayList<>();boolean ready=true;
             var changes=new ArrayList<Object>();
             if(repair)plan.put("maskChanges",changes);
@@ -269,13 +278,15 @@ final class RuleStudyR24 {
     // Same forecast on the same opportunities. Common actions have
     // exactly zero difference by construction. Evaluate the signed
     // change in utility on the symmetric difference of the two masks.
-    private static boolean compareMask(PolicySpecR27 base,Trace trial,PolicyContrastR24 full,
+    private static boolean compareMask(ReplayEvaluatorR27.RulePassR24 stream,
+                                       PolicySpecR27 base,Trace trial,PolicyContrastR24 full,
                                        EvalContextR27 c,String name,List<Object> arms){
-        return compareMask(base,trial,full,c,name,arms,null);
+        return compareMask(stream,base,trial,full,c,name,arms,null);
     }
-    private static boolean compareMask(PolicySpecR27 base,Trace trial,PolicyContrastR24 full,
+    private static boolean compareMask(ReplayEvaluatorR27.RulePassR24 stream,
+                                       PolicySpecR27 base,Trace trial,PolicyContrastR24 full,
                                        EvalContextR27 c,String name,List<Object> arms,Map<String,Object> repair){
-        var p=c.selectTrace(base,trial.temperature);
+        var p=stream.apply(base);
         var control=new PolicyContrastR24(p,c);
         var pair=new PolicyContrastR24.Pair(trial,p,c);
         var fold=new RuleInductionR24.Fold(c.data,p,trial,c.split.selectFrom,c.split.selectTo);
@@ -315,36 +326,40 @@ final class RuleStudyR24 {
                 100L*quality.hits>=35L*quality.actions&&quality.longestLoss<=CertificateGateR27.MAX_LOSS_STREAK;
         List<Object> arms=new ArrayList<>();
         boolean repair=plan.containsKey(MaskRepairR24.KEY);
-        good&=compareMask(parent,trace,quality,c,"PARENT",arms,repair?result:null);
-        if(repair){
-            var unrestricted=object(plan.get("unrestricted"));
-            if(child.program.anchored()&&unrestricted.containsKey("code")){
-                var alternative=RuleProgramR24.parse(unrestricted.get("code"));
-                var free=parent.withProgram(alternative,child.rate,parent.meta);
-                good&=compareMask(free,trace,quality,c,"FREE_RULE",arms);
+        try(var stream=new ReplayEvaluatorR27.RulePassR24(c,parent,trace.temperature,false)){
+            good&=compareMask(stream,parent,trace,quality,c,"PARENT",arms,repair?result:null);
+            if(repair){
+                var unrestricted=object(plan.get("unrestricted"));
+                if(child.program.anchored()&&unrestricted.containsKey("code")){
+                    var alternative=RuleProgramR24.parse(unrestricted.get("code"));
+                    var free=parent.withProgram(alternative,child.rate,parent.meta);
+                    good&=compareMask(stream,free,trace,quality,c,"FREE_RULE",arms);
+                }
             }
-        }
-        var mass=parent.withSelector(parent.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,
-                OpportunityClockR24.RATE,parent.meta);
-        if(!parent.policyHash().equals(mass.policyHash()))good&=compareMask(mass,trace,quality,c,"ROLLING_MASS",arms);
-        if(child.program.usesTriples()){
-            var reduced=object(plan.get("withoutGeometry"));
-            if(reduced.get("code")!=null){
-                var alternate=RuleProgramR24.parse(reduced.get("code"));
-                check(!alternate.usesTriples());
-                var simple=parent.withProgram(alternate,child.rate,parent.meta);
-                if(!simple.policyHash().equals(parent.policyHash()))
-                    good&=compareMask(simple,trace,quality,c,"WITHOUT_GEOMETRY",arms);
+            var mass=parent.withSelector(parent.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,
+                    OpportunityClockR24.RATE,parent.meta);
+            if(!parent.policyHash().equals(mass.policyHash()))good&=compareMask(stream,mass,trace,quality,c,"ROLLING_MASS",arms);
+            if(child.program.usesTriples()){
+                var reduced=object(plan.get("withoutGeometry"));
+                if(reduced.get("code")!=null){
+                    var alternate=RuleProgramR24.parse(reduced.get("code"));
+                    check(!alternate.usesTriples());
+                    var simple=parent.withProgram(alternate,child.rate,parent.meta);
+                    if(!simple.policyHash().equals(parent.policyHash()))
+                        good&=compareMask(stream,simple,trace,quality,c,"WITHOUT_GEOMETRY",arms);
+                }
             }
-        }
-        if(child.program.depth()>1){
-            // Both orientations. Never choose the easier counterfactual.
-            int root=child.program.code().get(0);
-            for(int sign=0;sign<2;sign++){
-                var one=new RuleProgramR24(root,-1-sign,-2+sign);
-                var stump=parent.withProgram(one,child.rate,parent.meta);
-                good&=compareMask(stump,trace,quality,c,"ROOT_ONLY_"+sign,arms);
+            if(child.program.depth()>1){
+                // Both orientations. Never choose the easier counterfactual.
+                int root=child.program.code().get(0);
+                for(int sign=0;sign<2;sign++){
+                    var one=new RuleProgramR24(root,-1-sign,-2+sign);
+                    var stump=parent.withProgram(one,child.rate,parent.meta);
+                    good&=compareMask(stream,stump,trace,quality,c,"ROOT_ONLY_"+sign,arms);
+                }
             }
+            check(stream.uses()==arms.size());
+            result.put("selectionSelectors",stream.uses());
         }
         result.put("arms",arms);
         var chrono=ChronologyControlR24.run(c,trace,
