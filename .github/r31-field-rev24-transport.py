@@ -51,11 +51,11 @@ EXISTING = [
   ],
   [
     "r952.TrainingOwnerR24AndroidTest",
-    "slowMachineLinearFunctionalControl"
+    "resumeLinearRegistrationAndReadFrozenArtifact"
   ],
   [
     "r952.TrainingOwnerR24AndroidTest",
-    "slowMachineFixedFunctionalControl"
+    "resumeFixedRegistrationAndReadFrozenArtifact"
   ],
   [
     "r952.TrainingOwnerR24AndroidTest",
@@ -102,14 +102,12 @@ def capture(turn,idx,details,raw,prior):
         require((int(before),int(remaining),int(count))==(start,total-start,total),'BAD_HISTORY_APPEND')
         return dict(before=start,remaining=int(remaining),rows=total,writeMs=int(ms))
     if turn==3:
-        side,budget=read(r'R24_OWNER_TEST *: control=true linear=(true|false) sliceMs=([0-9]+)\s*$')
-        require((side,budget)==(str(linear).lower(),'8000'),'SLOW_CONTROL_BUDGET')
         model,digest,steps,validation,changed,selected,future,formal=read(
             r'R24_OWNER_TEST *: reopened=(\w+) hash=([a-f0-9]{64}) gradient=(\d+) validation=(\d+) changed=(\d+) selected=(\d+) future=(\d+) formal=(\d+)\s*$')
         require(model==('SOFTMAX_LINEAR' if linear else 'FIXED_GRAPH') and validation=='120'
                 and changed==str(int(linear)) and future==formal=='0','UNEXPECTED_FROZEN_MODEL')
         if linear:require(int(steps)>0 and int(selected)>0,'NO_TRAINING')
-        return dict(slowControl=True,sliceMs=int(budget),model=model,digest=digest,steps=int(steps),validation=int(validation),changed=int(changed),selected=int(selected),future=0,formal=0)
+        return dict(model=model,digest=digest,steps=int(steps),validation=int(validation),changed=int(changed),selected=int(selected),future=0,formal=0)
     require(turn==4 and linear,'UNKNOWN_PHASE')
     data=next(json.loads(x.split('=',1)[1])['readback'] for x in raw.decode().splitlines()
               if x.startswith('INSTRUMENTATION_STATUS: field173Readback='))
@@ -299,7 +297,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311326 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311327 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EXISTING_TEST_METHODS_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
