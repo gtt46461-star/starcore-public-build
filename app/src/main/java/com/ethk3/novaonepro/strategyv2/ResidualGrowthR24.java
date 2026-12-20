@@ -11,8 +11,9 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  */
 final class ResidualGrowthR24 {
     static final String KEY="residualGrowthR24", OP="R24_RESIDUAL_PROJECTION";
-    private static final int MAX_ROWS=480, MIN_ROWS=128, PAIRS=300, SHAPES=4;
-    private static final String ABI="R24_CATEGORICAL_RESIDUAL_1";
+    private static final int MAX_ROWS=480, MIN_ROWS=128;
+    static final int PAIRS=300, SHAPES=4;
+    static final String ABI="R24_CATEGORICAL_RESIDUAL_2";
     private static final String[] JOIN={"sub","max","mul","abs"};
     private ResidualGrowthR24(){}
 
@@ -43,6 +44,15 @@ final class ResidualGrowthR24 {
             cells[k+3].add(x+y,pa+pb,pa+pb); // symmetric difference
         }
     }
+    static void scan(Statistic[] cells,int[][] draws,int t,int target,double[] p){
+        int k=0;
+        for(int u=1;u<3;u++)for(int v=u+1;v<=3;v++){
+            int[] x=draws[t-u],y=draws[t-v];
+            for(int i=0;i<10;i++)for(int j=0;j<10;j++){
+                observe(cells,k,x[i]-1,y[j]-1,target,p);k+=SHAPES;
+            }
+        }
+    }
     static Node expression(int index){
         int n=index/SHAPES,pair=n/100,left=pair==2?2:1,right=pair==0?2:3;
         Node a=leaf("cross",1+n/10%10,left),b=leaf("cross",1+n%10,right);
@@ -51,7 +61,7 @@ final class ResidualGrowthR24 {
     static long cost(EvalContextR27 c){
         // Parent fit, both real tail executables, and the independent
         // generation-gate reconstruction. Charge once before any fitting.
-        return 2L*(3L*c.split.trainTo*BirthGateR27.MAX_NODES+
+        return RecursiveResidualR24.charge(MAX_ROWS)+2L*(3L*c.split.trainTo*BirthGateR27.MAX_NODES+
                 (long)MAX_ROWS*(16+PAIRS*(SHAPES+1)));
     }
     private static Node graph(PolicySpecR27 parent,int index,int sign){
@@ -81,6 +91,7 @@ final class ResidualGrowthR24 {
         if(reconstruct?budget.spentThisGeneration()<cost(c):!budget.reserveComparisonR24(parent.meta.idea,cost(c))){m.put("state","BUDGET_WAIT");return null;}
         Statistic[] cells=new Statistic[PAIRS*SHAPES];
         for(int i=0;i<cells.length;i++)cells[i]=new Statistic();
+        RecursiveResidualR24 recursive=new RecursiveResidualR24(c.data,parent,start,cut,depth,avoid);
         int seen=0;
         double[] z=new double[10],p=new double[10];
         try(ScopedScoresR31 scores=c.borrowScoresR24(parent,end)){
@@ -90,13 +101,8 @@ final class ResidualGrowthR24 {
                         ||!ReplayEvaluatorR27.standardizeScopedR31(scores,t,z))continue;
                 ReplayEvaluatorR27.softmax(z,1,null,p);
                 int target=c.labels[t][parent.position-1]-1;
-                int k=0;
-                for(int u=1;u<3;u++)for(int v=u+1;v<=3;v++){
-                    int[] x=c.data.draws[t-u],y=c.data.draws[t-v];
-                    for(int i=0;i<10;i++)for(int j=0;j<10;j++){
-                        observe(cells,k,x[i]-1,y[j]-1,target,p);k+=SHAPES;
-                    }
-                }
+                scan(cells,c.data.draws,t,target,p);
+                recursive.add(t,target,z);
                 seen++;
             }
         }
@@ -116,9 +122,16 @@ final class ResidualGrowthR24 {
         Statistic s=cells[winner];
         int sign=s.gradient>0?1:-1;
         Node model=graph(parent,winner,sign);
+        RecursiveResidualR24.Step chosen=recursive.grow(m);
+        if(chosen!=null){
+            m.put("singleStepIndex",winner);
+            model=chosen.model;sign=chosen.sign;winner=chosen.index;
+            s=chosen.cell;best=s.strength();
+        }
         if(!BirthGateR27.fitsR24(model,depth)){m.put("state","PROGRAM_BUDGET");return null;}
         PolicySpecR27 derived=parent.withAst(model,IdeaFamilyR27.meta(parent.meta.idea,OP,gen,
-                parent.meta.seed,"从训练前段的预测残差学习跨期对照项 "+expression(winner)
+                parent.meta.seed,(chosen==null?"从训练前段的预测残差学习跨期对照项 "+expression(winner):
+                        "逐层重算条件误差并逐项剔除对照后得到 "+model)
                 +"，仅供探索，须单独通过筛选和验证",parent.policyHash()));
         if(!BirthGateR27.candidateContract(derived).ok){m.put("state","INVALID_DERIVED_PROGRAM");return null;}
         m.put("winner",winner);m.put("sign",sign);m.put("support",s.active);
@@ -131,6 +144,7 @@ final class ResidualGrowthR24 {
         double gain=0;
         try(ScopedScoresR31 a=c.borrowScoresR24(parent,end);
             ScopedScoresR31 b=c.borrowScoresR24(derived,end)){
+            if(chosen!=null)recursive.verify(b);
             double[] w=new double[10],q=new double[10];
             for(int t=cut;t<end;t++){
                 if((t&15)==0)CooperativeContinuationR26.poll();

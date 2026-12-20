@@ -101,9 +101,10 @@ final class ConditionalModelTreeR24 {
         }
     }
 
-    private Leaf choice(double[] g,double[] h,long used){
+    private Leaf choice(double[] g,double[] h,long used,int available){
         Leaf best=null;
-        for(int j=0;j<g.length;j++)if((inputs.get(j).used&used)==0&&h[j]>1e-7){
+        for(int j=0;j<g.length;j++)if((inputs.get(j).used&used)==0&&h[j]>1e-7
+                &&inputs.get(j).expression.depth()<=available){
             Leaf signal=new Leaf(j,g[j],h[j]);
             if(best==null||signal.gain>best.gain)best=signal;
         }
@@ -112,6 +113,10 @@ final class ConditionalModelTreeR24 {
     /** Histogram reuse makes the work linear in the number of examples
      * for each (possible gate, possible expert) pair. */
     private Partition partition(Model parent,int[] rows,long used){
+        // Charge only the selected path. Each nested condition consumes
+        // one level and a weighted leaf consumes one multiplication. A lag
+        // difference is already included in the measured input depth.
+        int below=depth-(parent.signal==null?1:2);
         int n=inputs.size();Partition best=null;
         double[] allG=new double[n],allH=new double[n];
         for(int j=0;j<n;j++){
@@ -122,14 +127,14 @@ final class ConditionalModelTreeR24 {
                 allH[j]+=.09*v*v;
             }
         }
-        Leaf old=parent.signal!=null?parent.signal:choice(allG,allH,used);
+        Leaf old=parent.signal!=null?parent.signal:choice(allG,allH,used,depth-1);
         if(old==null)return null;
         double[] lowG=new double[n],lowH=new double[n],highG=new double[n],highH=new double[n];
         double penalty=2*StrictMath.log(n)+StrictMath.log(BINS)+.5*StrictMath.log(fit);
         for(int a=0;a<n;a++){
             CooperativeContinuationR26.poll();
             long unavailable=used|inputs.get(a).used;
-            if((inputs.get(a).used&used)!=0||cuts[a].length==0)continue;
+            if((inputs.get(a).used&used)!=0||cuts[a].length==0||inputs.get(a).expression.depth()>below)continue;
             int bins=cuts[a].length+1;
             int[] count=new int[bins],events=new int[bins];
             double[][] g=new double[bins][n],h=new double[bins][n];
@@ -156,7 +161,7 @@ final class ConditionalModelTreeR24 {
                     highG[j]=allG[j]-lowG[j];highH[j]=allH[j]-lowH[j];
                 }
                 if(usedRows<40||rows.length-usedRows<40||observed<12||total-observed<12)continue;
-                Leaf lo=choice(lowG,lowH,unavailable),hi=choice(highG,highH,unavailable);
+                Leaf lo=choice(lowG,lowH,unavailable,below-1),hi=choice(highG,highH,unavailable,below-1);
                 calls++;
                 if(lo==null||hi==null||lo.index==hi.index||lo.gain<=0||hi.gain<=0)continue;
                 double gain=lo.gain+hi.gain-old.gain-penalty;

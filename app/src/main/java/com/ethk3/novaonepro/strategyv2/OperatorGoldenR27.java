@@ -43,7 +43,7 @@ public final class OperatorGoldenR27 {
         // Use a legal source distinct from the fingerprint target (3).
         // A missing position used to reach the learner as position zero.
         if(PermutationWordR24.supports(kind))return PolicyAstR27.leaf(kind,2,PermutationWordR24.append(3,1));
-        if(PermutationLearnerR24.supports(kind))return PolicyAstR27.leaf(kind,2);
+        if(PermutationLearnerR24.scoped(kind))return PolicyAstR27.leaf(kind,2);
         switch (kind) {
             case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": return PolicyAstR27.leaf(kind, 2, 32);
             case "fdecay": return PolicyAstR27.leaf(kind, 2, 32);

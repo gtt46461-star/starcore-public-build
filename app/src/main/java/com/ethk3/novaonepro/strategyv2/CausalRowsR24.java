@@ -46,7 +46,7 @@ public final class CausalRowsR24 {
     boolean placeholder(int i){
         return i==data.size()-1&&!data.provenanceRecordedR31[i]&&"PLACEHOLDER".equals(data.issues[i]);
     }
-    private long before(int i) {
+    long before(int i) {
         if(i<data.size()&&!placeholder(i))return data.openTimeR31[i]>5000?data.openTimeR31[i]-5000:-1;
         if(i==data.size()&&i>0&&placeholder(i-1))i--;
         if(i==0)return -1;

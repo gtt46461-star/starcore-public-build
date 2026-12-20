@@ -140,6 +140,6 @@ final class FitRegimesR24 {
                 Boolean.valueOf(!r.get("selected").equals(r.get("pooledExpression"))).equals(r.get("changed"))&&
                 value(r.get("pooledBest"))>=value(r.get("selectedPriority"))&&value(r.get("selectedPriority"))>0);
         double adjustment=value(paper.get("objective"))-value(r.get("selectedPriority"))-(pooled-safe);
-        check(Math.abs(adjustment)<1e-8||Math.abs(adjustment-StrictMath.log(2*SymbolicInductionR24.MAX_BASE))<1e-8);
+        check(Math.abs(adjustment)<1e-8||Math.abs(adjustment-StrictMath.log(2*SymbolicInductionR24.baseLimit(paper.get("version"))))<1e-8);
     }
 }

@@ -66,7 +66,7 @@ final class InductionLedgerR24 {
     // strongest descriptive alternative. Such a trial is still recorded,
     // but is ineligible to enter population halving or issue a descendant.
     String populationVeto(PolicySpecR27 policy){
-        if(!tracks(policy)||!VERSION.equals(object(pending.get("fit")).get("version")))return null;
+        if(!tracks(policy)||!hasDescriptor(object(pending.get("fit")).get("version")))return null;
         if(pending.get("paired")==null)return "R24_INDUCED:REFERENCE_PENDING";
         Map<String,Object> obs=object(pending.get("paired"));
         if(!Boolean.TRUE.equals(obs.get("retained")))return reason();
@@ -202,6 +202,7 @@ final class InductionLedgerR24 {
                 &&c.data.datasetHash.equals(pending.get("source"))&&c.split.selectFrom==integer(pending.get("selectFrom"))
                 &&c.split.selectTo==integer(pending.get("selectTo"))&&p.trace.position==p.spec.position);
         InductionReadbackR24.same(obs.get("candidate"),new PolicyContrastR24(p.trace,c).summary());
+        RegimeReadbackR24.reproduce(c,object(pending.get("fit")));
         DescriptorChallengeR24.reopenSelection(c,p,object(pending.get("fit")),obs);
         InductionReadbackR24.same(obs.get("chronology"),ChronologyControlR24.run(c,p.trace,Math.addExact(next,1)).audit);
     }

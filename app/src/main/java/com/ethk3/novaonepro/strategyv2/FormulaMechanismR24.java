@@ -27,7 +27,7 @@ final class FormulaMechanismR24 {
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
             case "slot_word":case "slot_cycle":
-            case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
+            case "regime_transport":case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
             case "knn":return true;
             // Fixed/opaque families remain operable. Their contents
             // cannot be attributed to a newly discovered expression.

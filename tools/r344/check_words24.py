@@ -212,7 +212,7 @@ def check_entry(row, expected):
 # This independent interpreter only accepts the descriptive sublanguage.
 # Inputs, reset points, fitted scales and losses come from the pinned rows.
 RELATION = re.compile(r'\((?:perm_route|renewal_odds|expert_share|route_mlp|slot_word|slot_cycle|'
-                      r'slot_match|path_lift|trans1|trans2|crosscond|knn)(?= |\))')
+                      r'regime_transport|slot_match|path_lift|trans1|trans2|crosscond|knn)(?= |\))')
 GRID = (.25, .5, 1., 2., 4., 8., 16.)
 
 
@@ -416,7 +416,23 @@ def verify(stream, log):
             previous[key] = trial['receipt']
             events.add((generation, lane))
             require(phase['scope'] == 'TRAIN_ONLY' and phase['formal'] is False and
-                    phase['version'] == 'R24_SYMBOLIC_INDUCTION_10', 'STUDY')
+                    phase['version'] == 'R24_SYMBOLIC_INDUCTION_' + ('10' if lane == 0 else '11'), 'STUDY')
+            new_channel = '(regime_transport %s)' % phase['anchorSlot']
+            if lane:
+                require(phase['transportKernel'] == 'R24_SETTLED_SLOT_TRANSPORT_1', 'KERNEL')
+                innovations = phase['fitInnovations']
+                require(len(innovations) == 25 and len({row[0] for row in innovations}) == 25,
+                        'INNOVATION_WIDTH')
+                candidate, = (row for row in innovations if row[0] == new_channel)
+                before, after = candidate[1:3]
+                better = after is not None and after > max(0, before or 0) + math.log(2)
+                require(candidate[3] == ('DIFFERENCE' if better else 'LEVEL'), 'REGIME_CHANNEL')
+                atom = '(lagdiff '+new_channel+')' if better else new_channel
+                require([item for item in phase['atoms'] if 'regime_transport' in item] ==
+                        ([atom] if better or before is not None else []), 'REGIME_ATOM')
+            else:
+                require('transportKernel' not in phase and 'regime_transport' not in str(phase['atoms']),
+                        'UNCHANGED_LEVELS')
             require(phase['rowsDigest'] == guard and phase['trainRows'] == len(inputs)
                     and phase['fitRows'] == len(inputs)*2//3 and phase['fitStart'] == ordinal[inputs[0]]
                     and phase['vetoStart'] == ordinal[inputs[len(inputs)*2//3]]

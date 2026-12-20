@@ -12,7 +12,7 @@ import com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
  */
 final class DescriptorChallengeR24 {
     static final String KEY="descriptorChallenge", ROLE="DESCRIPTOR_REFERENCE";
-    static final int CAP=WORD_DICTIONARY+CONTROL_WIDTH*(MAX_TERMS-1)+1;
+    static final int CAP=26+CONTROL_WIDTH*(MAX_TERMS-1)+1;
     final Map<String,Object> record=new LinkedHashMap<>();
     private final List<List<Object>> trials=new ArrayList<>();
     Node chosen;
@@ -61,7 +61,7 @@ final class DescriptorChallengeR24 {
     // SELECT must beat the same comparator. If an ablation already
     // evaluates that exact policy, keep the original row and charge once.
     static List<Map<String,Object>> withReference(Map<String,Object> fit,List<Map<String,Object>> removals,PolicySpecR27 spec){
-        if(!VERSION.equals(fit.get("version")))return removals;
+        if(!hasDescriptor(fit.get("version")))return removals;
         verify(fit);
         Map<String,Object> arm=row(row(fit.get(KEY)).get("arm"));
         String key=control(spec,arm).policyHash();
@@ -72,7 +72,7 @@ final class DescriptorChallengeR24 {
     }
     static final String POPULATION="populationReference";
     static String disposition(Map<String,Object> fit,PolicySpecR27 policy,List<?> rows){
-        if(!VERSION.equals(fit.get("version")))return null;
+        if(!hasDescriptor(fit.get("version")))return null;
         Map<String,Object> locked=row(fit.get(KEY));
         String original=control(policy,row(locked.get("arm"))).policyHash();
         boolean found=false,better=true;
@@ -92,7 +92,7 @@ final class DescriptorChallengeR24 {
     // another descriptor using the outcomes it is about to verify.
     static void reopenSelection(EvalContextR27 c,EvolutionLoopR27.Pending p,
                                 Map<String,Object> fit,Map<String,Object> obs){
-        if(!VERSION.equals(fit.get("version")))return;
+        if(!hasDescriptor(fit.get("version")))return;
         check(Double.isFinite(p.tau)&&p.tau==c.temperature(p.spec));
         PolicySpecR27 frozen=control(p.spec,row(row(fit.get(KEY)).get("arm")));
         ReplayEvaluatorR27.Trace t=PermutationSearchR24.control(frozen,c,null);
@@ -119,6 +119,20 @@ final class DescriptorChallengeR24 {
         if(n.leaf()){
             check("c".equals(n.op)||allowed.contains(n.toString()));
         }else for(Node c:n.kids)sources(c,allowed);
+    }
+    private static int inputs(Node n,Set<String> used,Set<String> channels){
+        if("zscore".equals(n.op)){
+            String raw=n.kids[0].toString();
+            check(channels.contains(raw)&&used.add(raw));
+            return 1;
+        }
+        check(Arrays.asList(JOIN).contains(n.op)&&n.kids.length==2);
+        return inputs(n.kids[0],used,channels)+inputs(n.kids[1],used,channels);
+    }
+    private static void checkShape(Object raw,int width,Set<String> channels){
+        Node n=parse(raw);
+        if("neg".equals(n.op))n=n.kids[0];
+        check(inputs(n,new HashSet<>(),channels)==width);
     }
     private static void restoreBeam(Map<String,Object> f,Map<String,Object> r){
         int terms=count(f,"maxInputs",MAX_TERMS);
@@ -150,6 +164,30 @@ final class DescriptorChallengeR24 {
             if("lagdiff".equals(n.op))n=n.kids[0];
             check(n.leaf()&&allowed.add(n.toString()));
         }
+        // Even when a conditional tree ultimately wins, every intermediate
+        // level must reference its own recorded fit channels. A leader may
+        // recur only unchanged, otherwise it must be a new full-width join.
+        Set<String> channels=new HashSet<>();
+        for(Object input:(List<?>)f.get("atoms"))channels.add((String)input);
+        int width=1;
+        String leader=null;
+        double score=Double.NEGATIVE_INFINITY;
+        for(Object raw:levels){
+            Map<String,Object> level=row(raw);
+            same(level.get("inputs"),++width);
+            boolean has=count(level,"relationWidth",WIDTH)!=0;
+            check(has==level.containsKey("best"));
+            if(has)checkShape(level.get("best"),width,channels);
+            if(!level.containsKey("chosen"))continue;
+            String chosen=(String)level.get("chosen");
+            double priority=finite(level.get("priority"));
+            if(chosen.equals(leader))check(priority==score);
+            else{
+                check(has&&priority>score);
+                checkShape(chosen,width,channels);
+            }
+            leader=chosen;score=priority;
+        }
         int primitive=singles.size();
         check(primitive+emitted<=CAP);
         if(related){
@@ -179,7 +217,21 @@ final class DescriptorChallengeR24 {
         check(seal(r).equals(r.get("frozen")));
     }
     static void verify(Map<String,Object> f){
-        if(!VERSION.equals(f.get("version"))){
+        RegimeReadbackR24.verify(f);
+        boolean current=VERSION.equals(f.get("version"));
+        if(current&&f.containsKey("primaryLag"))check(RegimeSwitchR24.ABI.equals(f.get("transportKernel")));
+        else check(!f.containsKey("transportKernel"));
+        if(f.get("atoms") instanceof List){
+            List<?> inputs=(List<?>)f.get("atoms");
+            check(inputs.size()<=wordLimit(f.get("version")));
+            for(Object atom:inputs){
+                Node n=parse(atom);
+                if("lagdiff".equals(n.op))n=n.kids[0];
+                if(RegimeSwitchR24.OP.equals(n.op))check(current&&n.ints.length==1&&
+                        f.get("anchorSlot") instanceof Number&&n.ints[0]==((Number)f.get("anchorSlot")).doubleValue());
+            }
+        }
+        if(!hasDescriptor(f.get("version"))){
             check(!f.containsKey(KEY));return;
         }
         if(!f.containsKey("model")){

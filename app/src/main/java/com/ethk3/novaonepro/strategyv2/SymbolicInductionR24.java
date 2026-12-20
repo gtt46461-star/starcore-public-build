@@ -12,14 +12,19 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  * confirmation, future results and chart caches are never inputs here.
  */
 final class SymbolicInductionR24 {
-    static final String VERSION="R24_SYMBOLIC_INDUCTION_10", OP="R24_INDUCED";
+    static final String VERSION="R24_SYMBOLIC_INDUCTION_11", OP="R24_INDUCED";
     static final String ISLAND="I09";
-    static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=24, MAX_TERMS=4;
+    static final int MIN_ROWS=192, MAX_ROWS=384, WIDTH=4, MAX_BASE=25, MAX_TERMS=4;
     static final int WORD_DICTIONARY = MAX_BASE + 2;
     static final int CONTROL_WIDTH=2;
-    static boolean hasWordSearch(Object version){
-        return VERSION.equals(version)||"R24_SYMBOLIC_INDUCTION_9".equals(version);
+    static boolean hasDescriptor(Object version){
+        return VERSION.equals(version)||"R24_SYMBOLIC_INDUCTION_10".equals(version);
     }
+    static boolean hasWordSearch(Object version){
+        return hasDescriptor(version)||"R24_SYMBOLIC_INDUCTION_9".equals(version);
+    }
+    static int baseLimit(Object version){return VERSION.equals(version)?MAX_BASE:24;}
+    static int wordLimit(Object version){return baseLimit(version)+(hasWordSearch(version)?2:0);}
     static boolean hasOriginalReplay(Object version){
         return hasWordSearch(version)||"R24_SYMBOLIC_INDUCTION_8".equals(version);
     }
@@ -46,7 +51,7 @@ final class SymbolicInductionR24 {
                         +20L*(3+2*ConditionalModelTreeR24.MAX_CONTROLS)+8L*(WORD_DICTIONARY+CONTROL_WIDTH*(terms-1)+1));
     }
     static long laneUnits(EvalContextR27 c,int terms,int offset){
-        return units(c,terms)+(offset==0?0:3L*c.split.trainTo*WORD_DICTIONARY)
+        return units(c,terms)+(offset==0?0:3L*c.split.trainTo*WORD_DICTIONARY+2L*c.split.trainTo*RegimeSwitchR24.WORK_PER_ROW)
                 +(offset==7?FitRegimesR24.charge(MAX_ROWS,WIDTH,terms):0L);
     }
     static int[] sample(EvalContextR27 c){
@@ -154,6 +159,9 @@ final class SymbolicInductionR24 {
         if(!pos(target)||terms<2||terms>MAX_TERMS||serial<0||depth<1)
             throw new IllegalArgumentException("R24_INDUCTION_INPUT");
         Result r=new Result();
+        // Keep the original levels-only search intact. A new input must
+        // compete in the innovation lanes, not displace this control beam.
+        if(offset==0)r.paper.put("version","R24_SYMBOLIC_INDUCTION_10");
         if(c.labels!=c.data.draws||c.split.trainTo>c.split.selectFrom)
             return r.stop("NOT_OBSERVED_TRAINING");
         if(c.split.trainSize()<MIN_ROWS||c.split.selectSize()<200)return r.stop("SHORT_SPLIT");
@@ -177,7 +185,6 @@ final class SymbolicInductionR24 {
         }
     }
     private int excludedLag,preferredLag,offset;
-    private boolean differentiated;
     private final List<Object> channelAudit=new ArrayList<>();
     // Compare on the fitting observations only. An impulse concentrated in one
     // half cannot win the robust criterion. Every change operator is emitted
@@ -222,6 +229,12 @@ final class SymbolicInductionR24 {
         paper.put("anchorSlot",source);
         leaves.add(leaf("crosscond",source));leaves.add(leaf("trans1"));
         for(String law:PermutationSearchR24.LAWS)leaves.add(leaf(law,source));
+        // One relational input. Its time scales are never individual births.
+        // Both source and lag come from the current training prefix.
+        if(offset!=0){
+            leaves.add(leaf(RegimeSwitchR24.OP,source));
+            paper.put("transportKernel",RegimeSwitchR24.ABI);
+        }
         if(leaves.size()>MAX_BASE)throw new IllegalStateException("R24_INDUCTION_COLUMN_CAP");
         // Keep all original inputs. The additional two places are earned
         // from an independent inner split. The anchor is the target itself,
@@ -236,8 +249,10 @@ final class SymbolicInductionR24 {
             if(!unique.add(raw.toString()))continue;
             PolicySpecR27 s=executable(standardized,target,generation,serial,"原子按行对照");
             if(!PolicyContractR30.violations(s).isEmpty())throw new IllegalStateException("R24_ATOM_CONTRACT");
-            boolean pair=offset!=0&&limit>=3&&PermutationLearnerR24.supports(raw.op);
-            double[][] pairFit=pair?fitChannels(ctx,raw,target,row,fit,work.length):null;
+            boolean pair=offset!=0&&limit>=3&&PermutationLearnerR24.scoped(raw.op);
+            RegimeSwitchR24.Audit audit=pair&&RegimeSwitchR24.OP.equals(raw.op)?new RegimeSwitchR24.Audit():null;
+            double[][] pairFit=pair?fitChannels(ctx,raw,target,row,fit,work.length,audit):null;
+            if(audit!=null)paper.put(RegimeReadbackR24.KEY,RegimeReadbackR24.snapshot(audit,target,source,row[fit-1]+1));
             double[] x=pair?pairFit[0]:read(s,true);
             if(x==null)continue;
             long mask=1L<<bases.size();
@@ -252,7 +267,7 @@ final class SymbolicInductionR24 {
                 boolean use=change!=null&&changeEvidence>Math.max(0,levelEvidence)+StrictMath.log(2.);
                 channelAudit.add(Arrays.asList(raw.toString(),variable==null?null:levelEvidence,
                         change==null?null:changeEvidence,use?"DIFFERENCE":"LEVEL"));
-                if(use){variable=change;differentiated=true;}
+                if(use)variable=change;
             }
             if(variable!=null){
                 if(FormulaMechanismR24.hasRelation(variable.expression))relationMask|=1<<bases.size();
@@ -267,13 +282,18 @@ final class SymbolicInductionR24 {
     // Borrow one scoped prediction prefix. Never keep it for a later label
     // permutation, holdout interval, or optimizer, even if the AST is equal.
     static double[][] fitChannels(EvalContextR27 ctx,Node raw,int target,int[] row,int fit,int length){
-        if(!PermutationLearnerR24.supports(raw.op)||fit<=0||fit>row.length||fit*10>length
+        return fitChannels(ctx,raw,target,row,fit,length,null);
+    }
+    private static double[][] fitChannels(EvalContextR27 ctx,Node raw,int target,int[] row,int fit,int length,
+                                          RegimeSwitchR24.Audit audit){
+        if(!PermutationLearnerR24.scoped(raw.op)||fit<=0||fit>row.length||fit*10>length
                 ||row[fit-1]>=ctx.split.trainTo)throw new IllegalArgumentException("R24_FIT_CHANNEL_SHAPE");
         if(row[0]<0)throw new IllegalArgumentException("R24_FIT_CHANNEL_ORDER");
         for(int i=1;i<fit;i++)if(row[i]<=row[i-1])throw new IllegalArgumentException("R24_FIT_CHANNEL_ORDER");
         double[][] out={new double[length],new double[length]};
         double[] x=new double[10],before=new double[10],change=new double[10];
-        try(ScopedScoresR31 scores=PolicyAstR27.evalLabeledR24(raw,ctx.cache,target,ctx.labels,row[fit-1]+1)){
+        try(ScopedScoresR31 scores=audit==null?PolicyAstR27.evalLabeledR24(raw,ctx.cache,target,ctx.labels,row[fit-1]+1)
+                :PolicyAstR27.transportColumn(ctx,target,raw.ints[0],row[fit-1]+1,audit)){
             for(int i=0;i<fit;i++){
                 if((i&31)==0)CooperativeContinuationR26.poll();
                 int t=row[i];
@@ -339,7 +359,7 @@ final class SymbolicInductionR24 {
         if(v<fit/4.0)return null;
         int count=Long.bitCount(mask);
         double strength=g*g/(2*(v+8));
-        double cost=count*StrictMath.log(MAX_BASE)+(count-1)*StrictMath.log(2*JOIN.length);
+        double cost=count*StrictMath.log(baseLimit(paper.get("version")))+(count-1)*StrictMath.log(2*JOIN.length);
         double score=strength-cost-WordInductionR24.charge(n)-(count==4?SubtreeFrontierR24.extra(n):0);
         boolean keep=branches!=null&&kind>=0&&count==2;
         List<Column> kept=related(mask)?layer:descriptors;
@@ -479,7 +499,7 @@ final class SymbolicInductionR24 {
     // interactions. Rerank the shortlist with the production softmax.
     private double evidence(Column c){
         double[] x=oriented(c);
-        double cost=c.count*StrictMath.log(MAX_BASE)+(c.count-1)*StrictMath.log(2*JOIN.length);
+        double cost=c.count*StrictMath.log(baseLimit(paper.get("version")))+(c.count-1)*StrictMath.log(2*JOIN.length);
         if(tree!=null&&tree.function==c)cost=tree.cost;
         else cost+=SubtreeFrontierR24.extra(c.expression);
         return fit*StrictMath.log(10)-fitGrid(x,y,fit).loss-cost-WordInductionR24.charge(c.expression);
@@ -488,7 +508,7 @@ final class SymbolicInductionR24 {
     private String pooledExpression;
     private final IdentityHashMap<Column,FitRegimesR24> regimes=new IdentityHashMap<>();
     private double priority(Column c){
-        double penalty=discouraged.contains(idea(c.expression))?StrictMath.log(2*MAX_BASE):0;
+        double penalty=discouraged.contains(idea(c.expression))?StrictMath.log(2*baseLimit(paper.get("version"))):0;
         double pooled=evidence(c)-penalty;
         if(offset!=7)return pooled;
         if(pooled>pooledBest){
@@ -656,7 +676,7 @@ final class SymbolicInductionR24 {
         }
         if(terms==MAX_TERMS){
             Map<String,Object> branch=new LinkedHashMap<>();
-            ConditionalModelTreeR24 model=new ConditionalModelTreeR24(bases,y,fit,limit-(differentiated?1:0),0);
+            ConditionalModelTreeR24 model=new ConditionalModelTreeR24(bases,y,fit,limit,0);
             tree=model.grow(branch);
             tested+=model.evaluations();
             branch.put("evaluated",model.evaluations());

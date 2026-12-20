@@ -76,7 +76,7 @@ public final class DiscoverySummaryR24 {
         var fit=row(t.get("fit"));
         check(generation==count(t,"generation",Integer.MAX_VALUE)&&source.equals(t.get("source"))
                 &&"EXPOSED_DEVELOPMENT".equals(t.get("role"))&&Boolean.FALSE.equals(fit.get("formal")));
-        if(!SymbolicInductionR24.VERSION.equals(fit.get("version"))){
+        if(!SymbolicInductionR24.hasDescriptor(fit.get("version"))){
             check(SymbolicInductionR24.hasOriginalReplay(fit.get("version"))&&!fit.containsKey(DescriptorChallengeR24.KEY));
             b.append("旧版记录，未单独比较描述特征。");return;
         }
@@ -111,6 +111,7 @@ public final class DiscoverySummaryR24 {
             if(comparison.containsKey("arm"))
                 b.append(Boolean.TRUE.equals(comparison.get("bothImproved"))?" · 两段均胜对照":" · 未连续两段胜对照");
         }
+        RegimeReadbackR24.append(b,fit);
         if(fit.containsKey(DescriptorChallengeR24.KEY)){
             var match=row(fit.get(DescriptorChallengeR24.KEY));
             if(!"".equals(match.get("candidate"))){

@@ -71,10 +71,67 @@ final class ResidualFeedbackR24 {
             PolicyContrastR24.Pair pair=new PolicyContrastR24.Pair(child.trace,parent.trace,c);
             r.put("derived",a.summary());r.put("reference",b.summary());r.put("matched",pair.summary());
             positive=PermutationSearchR24.advantage(a,b,pair);
+            var chronology=ChronologyControlR24.run(c,child.trace,1L+child.spec.meta.generation);
+            r.put("chronology",chronology.audit);
+            r.put("calendarClear",chronology.passed());
         }
         r.put("pairedImprovement",positive);
         stats.put(PAIR,r);
     }
+    /** A training correction must beat the graph that generated its
+     * residuals. A failed comparison can rotate exploration, never make
+     * a parent for the next generation. Reopen the actual predictions
+     * before the first population write, including after cold restore. */
+    static String inspect(Map<String,Object> stats,List<EvolutionLoopR27.Pending> pending,
+                          EvolutionLoopR27.Pending child,EvalContextR27 c,int generation,int depth,CreationBudgetR31 paid){
+        String veto="R24_RESIDUAL:";
+        Map<?,?> s=evidence(stats.get(KEY)),r=evidence(stats.get(PAIR));
+        String id=child.spec.policyHash();
+        require("PROPOSED".equals(s.get("state"))&&id.equals(s.get("child"))
+                &&child.spec.meta.parents.size()==1&&child.spec.meta.parents.get(0).equals(s.get("parent"))
+                &&c.data.datasetHash.equals(s.get("dataset"))&&hash(s).equals(r.get("plan"))
+                &&s.get("generation") instanceof Number&&generation==((Number)s.get("generation")).doubleValue()
+                &&child.spec.meta.generation==generation&&Boolean.FALSE.equals(s.get("formal"))
+                &&Boolean.FALSE.equals(r.get("formal"))&&"BORN".equals(r.get("childState"))
+                &&"PAIRED_DEVELOPMENT_ONLY".equals(r.get("scope")));
+        EvolutionLoopR27.Pending parent=null;
+        for(EvolutionLoopR27.Pending p:pending){
+            if(p.spec==null||p.spec.meta==null||!"R24_STREAM".equals(p.spec.meta.operator)
+                    ||!s.get("parent").equals(p.spec.policyHash())||!"BORN".equals(p.state))continue;
+            require(parent==null);parent=p;
+        }
+        if(parent==null)return veto+"NO_SIMULTANEOUS_PARENT";
+        if(!Boolean.TRUE.equals(r.get("pairedImprovement")))return veto+"NO_SELECT_GAIN";
+        if(!(s.get("unitTemperatureLogGain") instanceof Number)
+                ||!(((Number)s.get("unitTemperatureLogGain")).doubleValue()>0))return veto+"NO_TRAIN_TAIL_GAIN";
+        require(parent.spec.position==child.spec.position&&parent.spec.meta.generation==generation);
+        // Old checkpoints can complete their original experiment but cannot
+        // invent a new recursive receipt at a newer grammar version.
+        if(!ResidualGrowthR24.ABI.equals(s.get("version")))return veto+"PREVIOUS_GRAMMAR";
+        require(ResidualGrowthR24.admitted(s,stats.get(PREVIOUS),child.spec,Collections.singletonList(parent),
+                c,generation,depth,paid)!=null);
+        List<EvolutionLoopR27.Pending> reopened=new ArrayList<>(2);
+        for(EvolutionLoopR27.Pending original:Arrays.asList(parent,child)){
+            CooperativeContinuationR26.poll();
+            EvolutionLoopR27.ReplayResultR31 replay=FormulaExecutionR24.evaluate(c,original.spec);
+            require(Double.isFinite(original.tau)&&original.tau==replay.tau);
+            var copy=new EvolutionLoopR27.Pending();
+            copy.spec=original.spec;copy.tau=replay.tau;copy.trace=replay.trace;
+            copy.state=original.state;copy.reason=original.reason;
+            reopened.add(copy);
+            if(original.trace!=null){
+                var old=FormulaExecutionR24.measure(c,original.spec,generation,original.trace);
+                var now=FormulaExecutionR24.measure(c,original.spec,generation,replay.trace);
+                require(old!=null&&now!=null&&now.proof.equals(old.proof));
+            }
+        }
+        Map<String,Object> checked=new LinkedHashMap<>();
+        checked.put(KEY,s);measure(checked,reopened,c);
+        require(hash(checked.get(PAIR)).equals(hash(r)));
+        if(!Boolean.TRUE.equals(r.get("calendarClear")))return veto+"NO_CHRONOLOGICAL_GAIN";
+        return null;
+    }
+
     static void finish(Map<String,Object> stats,List<EvolutionLoopR27.Member> survivors,EvalContextR27 c,int gen){
         if(!stats.containsKey(PAIR))return;
         Map<?,?> m=evidence(stats.get(KEY)),r=evidence(stats.get(PAIR));
@@ -87,7 +144,7 @@ final class ResidualFeedbackR24 {
         int index=((Number)m.get("winner")).intValue(),bit=1<<(index%4);
         int last=avoid(stats.get(PREVIOUS),c,gen);
         require(index>=0&&index<1200&&(bit&last)==0);
-        boolean better=active&&Boolean.TRUE.equals(r.get("pairedImprovement"))
+        boolean better=active&&Boolean.TRUE.equals(r.get("pairedImprovement"))&&Boolean.TRUE.equals(r.get("calendarClear"))
                 &&m.get("unitTemperatureLogGain") instanceof Number
                 &&((Number)m.get("unitTemperatureLogGain")).doubleValue()>0;
         // A failed formula changes the grammar explored next time. Rotate

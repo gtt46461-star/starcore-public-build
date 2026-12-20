@@ -83,7 +83,8 @@ public class DiscoveryCohortR24Test {
             for(Map<String,Object> r:records){
                 assertFalse((Boolean)r.get("retained"));
                 assertEquals(1+((Number)r.get("axisOffset")).intValue(),((Number)r.get("axis")).intValue());
-                assertEquals(24,((List<?>)obj(r.get("fit")).get("fitInnovations")).size());
+                assertEquals(25,((List<?>)obj(r.get("fit")).get("fitInnovations")).size());
+                assertEquals(RegimeSwitchR24.ABI,obj(r.get("fit")).get("transportKernel"));
                 assertTrue(((Number)obj(r.get("fit")).get("margin")).doubleValue()<=.5);
                 for(Object arm:(List<?>)obj(r.get("fit")).get("leaveOneOut"))
                     assertTrue(((Number)obj(arm).get("margin")).doubleValue()<=.5);

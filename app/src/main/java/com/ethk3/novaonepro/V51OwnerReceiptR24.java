@@ -99,18 +99,31 @@ public final class V51OwnerReceiptR24 {
         }
     }
 
+    /** The selected record must be the very same object that the compiled
+     * contract binds. The envelope check then reopens that prediction,
+     * checks both clocks and verifies the signature. No fresh authority is
+     * acquired here. A reason is a bounded refusal, never a retry token. */
+    static String canonicalRefusal(boolean transaction,long trade,V51CompiledActionContract contract,
+            V51Models.AuthorizedDecision auth,V51Models.SelectedActionEnvelope selected){
+        if(!transaction)return "TRANSACTION_REQUIRED";
+        if(trade<=0)return "TRADE_NOT_INSERTED";
+        if(contract==null||auth==null)return "MISSING_AUTHORIZED_CONTRACT";
+        if(selected==null||selected!=contract.selected)return "SELECTION_REBOUND";
+        return V51CandidateRealGateR915.envelopeRefusalR24(contract,auth);
+    }
+
     static void finish(SQLiteDatabase db,V51RuntimeResult result,long trade,String canonical,ExactOriginR24.Prepared inputs){
         if(!applies(result))return;
-        if(!db.inTransaction()||trade<=0||!result.contract.certifiedPrediction.matches(result.selected)||
-                !V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract,result.authorized))
-            throw new IllegalStateException("SU1_CANONICAL_PROOF_REQUIRED");
+        String refusal=canonicalRefusal(db.inTransaction(),trade,result.contract,result.authorized,result.selected);
+        if(refusal!=null)throw new IllegalStateException("SU1_CANONICAL_PROOF_REQUIRED|"+refusal);
         V51OwnerReceiptR24 original=read(db,result,trade,canonical);
         if(original.proof.candidate.startsWith(CertificateSU1.PREFIX)){
             MainlineAdapterSU1.bind(db,original);
             if(!MainlineAdapterSU1.bound(db,original))throw new IllegalStateException("SU1_BINDING_READBACK");
         }
         ExactOriginR24.bind(db,inputs,original,canonical,original.committed);
-        if(original.proof.expired())throw new IllegalStateException("R24_ORIGIN_LATE");
+        String late=original.proof.deadlineRefusalR24();
+        if(late!=null)throw new IllegalStateException("R24_ORIGIN_LATE|"+late);
     }
 
     /** Idempotent receipt audit only. No new choice, permission or writes on

@@ -23,6 +23,7 @@ public final class PolicyAstR27 {
         Object[][] leaves = {
             {"perm_route",1,Type.PROB},{"renewal_odds",1,Type.PROB},
             {"expert_share",1,Type.PROB},{"route_mlp",1,Type.PROB},
+            {"regime_transport",1,Type.PROB},
             {"slot_match",1,Type.PROB},{"path_lift",1,Type.PROB},
             {"slot_word",2,Type.FLAG},{"slot_cycle",2,Type.PROB},
             {"freq", 2, Type.PROB}, {"fdecay", 2, Type.PROB}, {"freqnb", 2, Type.PROB}, {"gap", 1, Type.RISK}, {"gaprank", 1, Type.RISK},
@@ -180,7 +181,7 @@ public final class PolicyAstR27 {
             case "ema": case "mix": if (n.param < 0 || n.param > 1) return "RANGE:ALPHA"; break;
             case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": if (!pos(n.ints[0]) || !window(n.ints[1])) return "RANGE:" + n.op; break;
             case "fdecay": if (!pos(n.ints[0]) || Arrays.binarySearch(FeatureCacheR27.HALF_LIVES, n.ints[1]) < 0) return "RANGE:fdecay"; break;
-            case "perm_route": case "renewal_odds": case "expert_share": case "slot_match": case "path_lift": case "route_mlp":
+            case "perm_route": case "renewal_odds": case "expert_share": case "regime_transport": case "slot_match": case "path_lift": case "route_mlp":
             case "model_surface": case "gap": case "gaprank": case "crosscond": case "neighbor": if (!pos(n.ints[0])) return "RANGE:" + n.op; break;
             case "slot_word": case "slot_cycle":
                 if (!PermutationWordR24.valid(n.op, n.ints[0], n.ints[1])) return "RANGE:" + n.op;
@@ -203,7 +204,7 @@ public final class PolicyAstR27 {
     // ------------------------------------------------------------------ evaluation
     /** Vectorized PIT evaluation for target position tp: returns double[T*10] (NaN = unavailable). */
     public static double[] eval(Node n, FeatureCacheR27 f, int tp) {
-        if(!LEAVES.containsKey(n.op)||PermutationLearnerR24.supports(n.op)||PermutationWordR24.supports(n.op))try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){return scores.copyForPublicCaller();}
+        if(!LEAVES.containsKey(n.op)||PermutationLearnerR24.scoped(n.op)||PermutationWordR24.supports(n.op))try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){return scores.copyForPublicCaller();}
         double[] values=evalNode(n,f,tp);
         if(n.modelPositions!=0){if(LEAVES.containsKey(n.op))values=values.clone();f.maskMissingModelRows(values,n.modelPositions);}
         return values;
@@ -255,6 +256,17 @@ public final class PolicyAstR27 {
     }
     static ScopedScoresR31 evalRealtimeScopedR31(Node n,FeatureCacheR27 f,int tp){return evalScopedR31(n,f,tp,true,f.data.draws,ReplayEvaluatorR27.allowedRowsR24(f.data.size()));}
 
+    static ScopedScoresR31 transportColumn(EvalContextR27 c,int target,int source,int end,RegimeSwitchR24.Audit audit){
+        if(c.labels!=c.data.draws||end<=0||end>c.split.trainTo||ReplayEvaluatorR27.allowedRowsR24(end)!=end)
+            throw new IllegalArgumentException("R24_TRANSPORT_TRAIN_PREFIX");
+        ScopedScoresR31 scores=c.cache.scratchPoolR31().borrow(false);
+        boolean complete=false;
+        try{
+            c.cache.permutationIntoR24(RegimeSwitchR24.OP,target,source,c.labels,end,false,false,scores.values,audit);
+            complete=true;
+            return scores;
+        }finally{if(!complete)scores.close();}
+    }
     static ScopedScoresR31 evalLabeledR24(Node n, FeatureCacheR27 f, int tp, int[][] labels, int to) {
         return evalScopedR31(n, f, tp, false, labels, ReplayEvaluatorR27.allowedRowsR24(to));
     }
@@ -276,7 +288,7 @@ public final class PolicyAstR27 {
                     PermutationWordR24.fill(f.data,n.op,a,b,to,result.values);
                     complete=true;return result;
                 }
-                if(PermutationLearnerR24.supports(n.op)){
+                if(PermutationLearnerR24.scoped(n.op)){
                     // Never share learned tensors between a shuffled-label null,
                     // the training prefix, the development slice and a live read.
                     result=f.scratchPoolR31().borrow(critical);
@@ -596,6 +608,7 @@ public final class PolicyAstR27 {
             case "perm_route": return "排列位置迁移（来源第"+n.ints[0]+"位）";
             case "renewal_odds": return "等待时间与再现概率（参照第"+n.ints[0]+"位）";
             case "expert_share": return "逐期损失加权（参照第"+n.ints[0]+"位）";
+            case "regime_transport": return "跨尺度迁移与逆向排列（参照第"+n.ints[0]+"位，按开奖前冻结概率的已结误差切换）";
             case "slot_match": return "多尺度排列互斥匹配（参照第"+n.ints[0]+"位）";
             case "path_lift": return "复合路径相对一阶迁移的增益（参照第"+n.ints[0]+"位）";
             case "route_mlp": return "位置迁移残差网络（来源第"+n.ints[0]+"位）";

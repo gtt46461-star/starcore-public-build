@@ -9,6 +9,9 @@ import java.time.format.DateTimeFormatter;
 public final class InductionHistoryR24 {
     private static void require(boolean valid){if(!valid)throw new IllegalStateException("REPLAY_DRIFT");}
     public static void main(String[] args)throws Exception{
+        receive(InductionHistoryR24::verify);
+    }
+    static void receive(java.util.function.Function<ReplayDatasetR27,Map<String,Object>> study)throws Exception{
         BufferedReader in=new BufferedReader(new InputStreamReader(System.in,"UTF-8"));
         for(String scope;(scope=in.readLine())!=null;){
             require(scope.matches("[0-9a-f]{1,8}"));
@@ -24,7 +27,7 @@ public final class InductionHistoryR24 {
             ReplayDatasetR27 d=ReplayDatasetR27.of(rows);
             require(d.size()==5000&&d.rejectedRows==0);
             require(ReplayDatasetR27.originalBytesR31(d.originalBytesR31()).datasetHash.equals(d.datasetHash));
-            System.out.println(scope+" "+JsonR27.write(verify(d)));
+            System.out.println(scope+" "+JsonR27.write(study.apply(d)));
         }
     }
     /** Exposed diagnostics. Two turns per position and search channel include cold restoration

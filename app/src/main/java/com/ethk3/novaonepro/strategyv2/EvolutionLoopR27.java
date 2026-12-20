@@ -95,6 +95,27 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     List<ResearchStoreR30R1.Ready> directedResearch=Collections.emptyList();
     private Set<String> recordedBirthCandidates = Collections.emptySet();
     transient FormulaCatalogR24 catalogR24;
+    // A detached replay has no SQLite catalog. Its own cursor must still
+    // remember programs admitted before halving, including retired ones.
+    // Never copy the Android library into memory or trust this map in its place.
+    private static final String LOCAL_PROGRAMS = "detachedBirthProgramsR24";
+    private final Map<String,String> detachedPrograms = new LinkedHashMap<>();
+    private String priorProgram(PolicySpecR27 spec){
+        if(catalogR24!=null)return catalogR24.program(spec);
+        return detachedPrograms.isEmpty()?null:detachedPrograms.get(FormulaIdentityR341.programR24(spec));
+    }
+    private void reopenPrograms(Map<String,Object> snapshot) {
+        if(!snapshot.containsKey(LOCAL_PROGRAMS))return;
+        Object raw=snapshot.get(LOCAL_PROGRAMS);
+        if(!(raw instanceof Map))throw new IllegalArgumentException("R24_DETACHED_CATALOG");
+        Set<String> policies=new HashSet<>();
+        for(Map.Entry<?,?> e:((Map<?,?>)raw).entrySet()){
+            CooperativeContinuationR26.poll();
+            if(!(e.getKey() instanceof String)||!(e.getValue() instanceof String)
+                    ||!policies.add((String)e.getValue()))throw new IllegalArgumentException("R24_DETACHED_PROGRAM");
+            detachedPrograms.put(ResearchContractR30R1.sha((String)e.getKey()),ResearchContractR30R1.sha((String)e.getValue()));
+        }
+    }
     void bindCatalogR24(android.database.sqlite.SQLiteDatabase read,ResearchWriteQueueR27.Batch batch){
         if(step!=3)throw new IllegalStateException("R24_CATALOG_PHASE");
         catalogR24=new FormulaCatalogR24(read);
@@ -555,7 +576,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             String policy=p.spec.policyHash();
             if(recordedBirthCandidates.contains(policy)||existing.contains(policy)||!visited.add(policy)
                     ||evaluations.scheduled(p.spec,config))continue;
-            if(catalogR24!=null&&catalogR24.program(p.spec)!=null)continue;
+            if(priorProgram(p.spec)!=null)continue;
             gate.checkCandidate(p.spec,evaluations);
         }
         evaluations.reservePublicationTime();
@@ -565,6 +586,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Set<String> existing = new HashSet<>();
         Map<String,PolicySpecR27> parentPrograms = new HashMap<>();
         Set<String> existingShapes = new HashSet<>(), localStrategies=new HashSet<>();
+        Map<String,String> admittedPrograms=new LinkedHashMap<>();
         List<Map<String,Object>> priorEquivalents=new ArrayList<>();
         for(Member m:population){CooperativeContinuationR26.poll();existing.add(m.hash());}
         prepareFixedProbesR24(existing);
@@ -650,8 +672,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 p.state="DUPLICATE_BEHAVIOR";p.reason="EXECUTABLE_EQUIVALENT_IN_GENERATION";
                 dup++;creation.record(familyR31,"duplicate",1);continue;
             }
-            if(catalogR24!=null){
-                String prior=catalogR24.program(p.spec);
+            {
+                String prior=priorProgram(p.spec);
                 if(prior!=null){
                     p.state="DUPLICATE_BEHAVIOR";p.reason="LIBRARY_EXECUTABLE_EQUIVALENT:"+prior;
                     dup++;creation.record(familyR31,"duplicate",1);
@@ -734,7 +756,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 firstIdea=catalogR24.firstIdea(entry);
                 firstStrategy=catalogR24.firstStrategy(entry);
                 sink.catalog(entry);
-            }
+            }else admittedPrograms.put(entry.program,entry.policy);
             if(!kind.substantive&&category.startsWith("ROOT_PROPOSAL"))category="DESCRIPTOR_OR_CONTROL";
             p.structural=(category.startsWith("ROOT_PROPOSAL")||category.startsWith("STRUCTURAL_PROPOSAL"))
                     && kind.substantive && supportedBehavior && existingShapes.add(shape)
@@ -792,6 +814,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         staticBranch = resultR24(staticBranch,false);
         onlineBranch = resultR24(onlineBranch,false);
         genStats.put("rejected", (long) rejected); genStats.put("noOp", (long) noop); genStats.put("duplicates", (long) dup); genStats.put("rejectReasons", new LinkedHashMap<String, Object>(reasons));genStats.put("sameGenerationBehaviorDuplicates",localBehaviorDuplicates);genStats.put("sameGenerationBehaviorDuplicatesTotal",localBehaviorDuplicatesTotal);genStats.put("sameGenerationBehaviorDuplicatesOmitted",Math.max(0,localBehaviorDuplicatesTotal-localBehaviorDuplicates.size()));
+        // A paused or rejected gate must not poison a retry.
+        detachedPrograms.putAll(admittedPrograms);
     }
 
     /** Malformed rejected proposals have no valid policy identity; retain their reason in the cursor/generation,
@@ -951,6 +975,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for (Pending p:pending) if ("BORN".equals(p.state)&&induction.tracks(p.spec)){
             CooperativeContinuationR26.poll();
             screened.put(p,induction.inspectSelection(ctx,p));
+        }
+        for(Pending p:pending)if("BORN".equals(p.state)&&p.spec!=null&&p.spec.meta!=null
+                &&ResidualGrowthR24.OP.equals(p.spec.meta.operator)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,ResidualFeedbackR24.inspect(genStats,pending,p,ctx,generation,gateMaxDepth,creation));
         }
         for (Pending p : pending) if (p.state.equals("BORN")) {
             CooperativeContinuationR26.poll();
@@ -1283,6 +1312,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         s.put("frozenConfirmation",pendingConfirmation == null ? null : pendingConfirmation.json());
         s.put("confirmationDispatched",confirmationDispatched);
         s.put("sourceCommit",sourceCommit);
+        if(!detachedPrograms.isEmpty())s.put(LOCAL_PROGRAMS,detachedPrograms);
         Map<String, Object> lg = new LinkedHashMap<>(); for (Map.Entry<Long, Set<String>> e : ledger.snapshot().entrySet()) lg.put(Long.toString(e.getKey()), new ArrayList<Object>(e.getValue())); s.put("ledger", lg);
         Map<String, Object> cl = new LinkedHashMap<>(); for (Map.Entry<Long, Set<String>> e : ledger.controlSnapshot().entrySet()) cl.put(Long.toString(e.getKey()), new ArrayList<Object>(e.getValue())); s.put("controlLedger", cl);
         if (onlineBranch != null) s.put(BranchScheduleR24.ONLINE, onlineBranch.snapshot());
@@ -1344,6 +1374,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Object> s = (Map<String, Object>) JsonR27.parseCursorR24(json);
         EvolutionLoopR27 l = new EvolutionLoopR27(cfg, cache, sink, clock);
         boolean restoredR31=false;try {
+        l.reopenPrograms(s);
         if (s.get("sourceCommit") instanceof String) l.sourceCommit=(String)s.get("sourceCommit");
         if (s.get("typedRuleScanR17") instanceof String) l.typedRuleScanR17=(String)s.get("typedRuleScanR17");
         if(s.containsKey("typedTicketR24")){

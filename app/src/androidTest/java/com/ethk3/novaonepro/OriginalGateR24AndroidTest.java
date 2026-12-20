@@ -135,9 +135,14 @@ public final class OriginalGateR24AndroidTest {
         assertEquals("same gate status "+test,verified,refusal==null);
         if("controlled".equals(test)){
             assertNull(V51CandidateRealGateR915.envelopeRefusalR24(c,auth));
+            assertNull(V51OwnerReceiptR24.canonicalRefusal(true,1,c,auth,c.selected));
+            assertEquals("SELECTION_REBOUND",V51OwnerReceiptR24.canonicalRefusal(true,1,c,auth,null));
+            assertEquals("TRANSACTION_REQUIRED",V51OwnerReceiptR24.canonicalRefusal(false,1,c,auth,c.selected));
+            assertEquals("TRADE_NOT_INSERTED",V51OwnerReceiptR24.canonicalRefusal(true,0,c,auth,c.selected));
             var changed=new V51Models.AuthorizedDecision(auth.action,auth.rejectCode,auth.selected,
                     auth.decisionId,auth.authorizationHash+"0",auth.artifactBundleHash);
             assertEquals("AUTHORIZATION_SIGNATURE",V51CandidateRealGateR915.envelopeRefusalR24(c,changed));
+            assertEquals("AUTHORIZATION_SIGNATURE",V51OwnerReceiptR24.canonicalRefusal(true,1,c,changed,c.selected));
             assertFalse(V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(c,changed));
             var withheld=new V51Models.AuthorizedDecision(V51Enums.DecisionAction.HOLD,auth.rejectCode,auth.selected,
                     auth.decisionId,auth.authorizationHash,auth.artifactBundleHash);

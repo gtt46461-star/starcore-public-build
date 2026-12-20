@@ -86,7 +86,7 @@ public final class DiscoveryDutyR24 {
         require(record.get("fit") instanceof Map);
         Map<String,Object> fit=(Map<String,Object>)record.get("fit");
         Object channel=record.getOrDefault("axisOffset",0);
-        boolean latest=SymbolicInductionR24.VERSION.equals(fit.get("version"));
+        boolean latest=SymbolicInductionR24.hasDescriptor(fit.get("version"));
         if(latest){
             require("CLEARED".equals(paired.get(DescriptorChallengeR24.POPULATION)));
         }else{

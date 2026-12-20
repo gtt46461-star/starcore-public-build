@@ -320,7 +320,7 @@ final class WordInductionR24 {
                     && started==fit.containsKey(KEY) && (started||program==null));
             if(!started) check(Arrays.asList("SHORT_SPLIT","NOT_OBSERVED_TRAINING","INSUFFICIENT_BUDGET",
                     "INSUFFICIENT_CAUSAL_HISTORY").contains(fit.get("result")));
-            else check(fit.get("atoms") instanceof List && ((List<?>)fit.get("atoms")).size()<=SymbolicInductionR24.WORD_DICTIONARY
+            else check(fit.get("atoms") instanceof List && ((List<?>)fit.get("atoms")).size()<=SymbolicInductionR24.wordLimit(fit.get("version"))
                     && exact(fit.get("primaryLag"),3)>0 && exact(fit.get("primaryLag"),3)!=exact(fit.get("excludedLag"),3));
         }
         if (current && fit.containsKey("primaryLag")) {

@@ -34,8 +34,11 @@ final class PermutationLearnerR24 {
     static boolean supports(String kind){
         return ROUTE.equals(kind)||RISK.equals(kind)||SHARE.equals(kind)||NET.equals(kind)||TemporalMatrixR24.supports(kind);
     }
+    // Clock-aware kernels share scoped evaluation and replay, but cannot
+    // be simulated by reveal(row, label) without an arrival clock.
+    static boolean scoped(String op){return supports(op)||RegimeSwitchR24.OP.equals(op);}
     static boolean present(PolicyAstR27.Node node){
-        if(supports(node.op))return true;
+        if(scoped(node.op))return true;
         for(PolicyAstR27.Node child:node.kids)if(present(child))return true;
         return false;
     }

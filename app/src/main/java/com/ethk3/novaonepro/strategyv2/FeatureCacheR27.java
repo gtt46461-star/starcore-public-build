@@ -141,7 +141,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
 
     /** Leaf kinds; the int parameters are documented per kind. Every kind is PREDRAW_HISTORY (rows &lt; t). */
     public static final String[] KINDS = {"freq", "fdecay", "freqnb", "gap", "gaprank", "meangap", "trans1", "trans2", "cross", "crosscond",
-            "repeat", "neighbor", "oddeven", "bigsmall", "sumbucket", "regime", "knn", "family", "model_surface", "set_intersection", "set_intersection_when_repeat", "randu", "perm_route", "renewal_odds", "expert_share", "route_mlp", "slot_match", "path_lift", "slot_word", "slot_cycle"};
+            "repeat", "neighbor", "oddeven", "bigsmall", "sumbucket", "regime", "knn", "family", "model_surface", "set_intersection", "set_intersection_when_repeat", "randu", "perm_route", "renewal_odds", "expert_share", "route_mlp", "slot_match", "path_lift", "slot_word", "slot_cycle", "regime_transport"};
 
     /** @param tp target position 1..10 the policy predicts. */
     public double[] leaf(String kind, int tp, int a, int b) {
@@ -198,7 +198,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
     }
 
     static boolean targetDependent(String kind) {
-        if(PermutationLearnerR24.supports(kind))return true;
+        if(PermutationLearnerR24.scoped(kind))return true;
         switch (kind) { case "trans1": case "trans2": case "crosscond": case "repeat": case "sumbucket": case "knn": case "family": case "set_intersection": case "set_intersection_when_repeat": return true; default: return false; }
     }
 
@@ -250,7 +250,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
             case "gap": return gap(a, false);
             case "gaprank": return gap(a, true);
             case "meangap": return meanGap(a, b);
-            case "perm_route": case "renewal_odds": case "expert_share": case "slot_match": case "path_lift": case "route_mlp": {
+            case "perm_route": case "renewal_odds": case "expert_share": case "regime_transport": case "slot_match": case "path_lift": case "route_mlp": {
                 if(ReplayEvaluatorR27.allowedRowsR24(t())!=t())throw new IllegalArgumentException("R24_SCOPED_LEARNER_REQUIRED");
                 double[] scores=leafOutputR31(t()*10,false);
                 permutationIntoR24(kind,tp,a,data.draws,t(),Boolean.TRUE.equals(CRITICAL_ALLOCATION_R31.get()),false,scores);
@@ -284,11 +284,21 @@ public final class FeatureCacheR27 implements AutoCloseable {
     private int t() { return data.size(); }
     void permutationIntoR24(String kind,int target,int source,int[][] labels,int to,boolean critical,
                             boolean disabled,double[] scores){
+        permutationIntoR24(kind,target,source,labels,to,critical,disabled,scores,null);
+    }
+    void permutationIntoR24(String kind,int target,int source,int[][] labels,int to,boolean critical,
+                            boolean disabled,double[] scores,RegimeSwitchR24.Audit audit){
         MemoryBudgetR31.Admission state=memory.tryAcquire("permutation:"+kind+":"+target,
-                critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL,32768,
+                critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL,
+                RegimeSwitchR24.OP.equals(kind)?RegimeSwitchR24.STATE_BYTES:32768,
                 ()->Thread.currentThread().isInterrupted());
         if(!state.acquired())throw leafCapacityWaitR31(state.reason,kind,target,source,0);
         try{
+            if(RegimeSwitchR24.OP.equals(kind)){
+                RegimeSwitchR24.fill(data,target,source,disabled?RegimeSwitchR24.Cut.FROZEN:
+                        RegimeSwitchR24.Cut.FULL,scores,labels,to,audit);
+                return;
+            }
             PermutationLearnerR24.fill(data,kind,target,source,disabled?PermutationLearnerR24.Cut.NO_UPDATE:
                     PermutationLearnerR24.Cut.FULL,scores,labels,to);
         }finally{state.lease.close();}
