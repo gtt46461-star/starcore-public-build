@@ -36,9 +36,9 @@ final class PermutationLearnerR24 {
     }
     // Clock-aware kernels share scoped evaluation and replay, but cannot
     // be simulated by reveal(row, label) without an arrival clock.
-    static boolean scoped(String op){return supports(op)||RegimeSwitchR24.OP.equals(op);}
+    static boolean scoped(String op){return supports(op)||RegimeSwitchR24.OP.equals(op)||ReceiptMatrixR24.supports(op);}
     static boolean present(PolicyAstR27.Node node){
-        if(scoped(node.op)||RankTableR24.OP.equals(node.op))return true;
+        if(scoped(node.op)||RankTableR24.OP.equals(node.op)||SwitchTreeR24.OP.equals(node.op)||BoundaryRankR24.kind(node.op)||EpisodeRankR24.kind(node.op))return true;
         for(PolicyAstR27.Node child:node.kids)if(present(child))return true;
         return false;
     }

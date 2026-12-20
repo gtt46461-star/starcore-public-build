@@ -88,8 +88,8 @@ public final class RecordedGraphR24AndroidTest {
     private static String check(SQLiteDatabase db,ReplayDatasetR27 d)throws Exception{
         var summary=new LinkedHashMap<String,Object>();
         var results=new ArrayList<Object>();int acts=0,hits=0,updates=0,learned=0;
-        Object prior=null;
-        for(int i=0;i<2;i++){
+        Object prior=null,readout=null,episode=null;
+        for(int i=0;i<3;i++){
             var record=map(JsonR27.parse(value(db,
                     "SELECT detail_json FROM r27_generation WHERE generation="+i)));
             assertEquals(false,map(record.get("holdout")).get("verified"));
@@ -102,6 +102,31 @@ public final class RecordedGraphR24AndroidTest {
                 prior=next.get("digest");assertNotNull(prior);
             }else prior=null;
             if(i==0)assertNotNull(prior);
+            if(i>0){
+                var selected=map(record.get(BoundaryStudyR24.KEY));
+                assertNotNull(selected);assertEquals(false,selected.get("formal"));
+                assertNotNull(record.get(BoundaryStudyR24.NEXT));
+            }
+            if(readout!=null){
+                var correction=map(record.get(ConfidenceRepairR24.KEY));
+                assertNotNull(correction);assertEquals(readout,correction.get("prior"));
+                assertEquals(false,correction.get("formal"));
+                if("PROPOSED".equals(correction.get("state")))
+                    assertEquals(false,map(record.get(ConfidenceRepairR24.PAIR)).get("formal"));
+            }
+            if(episode!=null){
+                var study=map(record.get(EpisodeStudyR24.KEY));
+                assertNotNull(study);assertEquals(episode,study.get("source"));
+                assertEquals(false,study.get("formal"));
+                if("PROPOSED".equals(study.get("state")))
+                    assertEquals(false,map(record.get(EpisodeStudyR24.PAIR)).get("formal"));
+            }
+            var failed=map(record.get(ConfidenceRepairR24.NEXT));
+            var errors=map(record.get(EpisodeStudyR24.NEXT));
+            readout=failed==null?null:failed.get("digest");
+            episode=errors==null?null:errors.get("digest");
+            if(i==0)assertNotNull(readout);
+            if(i==1)assertNotNull(episode);
         }
         var cancel=new CancellationSignal();
         var sample=new ArrayList<FormulaExecutionR24.Record>();
@@ -136,7 +161,7 @@ public final class RecordedGraphR24AndroidTest {
         summary.put("records",results.size());summary.put("hits",hits);summary.put("acts",acts);
         summary.put("updates",updates);summary.put("trained",learned);
         summary.put("checksum",StatsR27.sha256(JsonR27.write(results)));
-        summary.put("dataset",FRAME);summary.put("steps",18);
+        summary.put("dataset",FRAME);summary.put("steps",27);
         summary.put("formal",false);summary.put("independent",false);
         return JsonR27.write(summary);
     }
@@ -149,7 +174,7 @@ public final class RecordedGraphR24AndroidTest {
         var output=new File(app.getCacheDir(),"r24-growth-checked");
         assertFalse(output.exists());
         try{
-            for(int j=0;j<18;j++)step(store,d,j);
+            for(int j=0;j<27;j++)step(store,d,j);
             try(var db=SQLiteDatabase.openOrCreateDatabase(store,null);
                 var out=new FileOutputStream(output)){
                 assertEquals("ok",value(db,"PRAGMA integrity_check"));

@@ -25,7 +25,7 @@ public final class PairedReplayRunnerR30R1 {
   if(from>=to||to>10000||c.fromOrdinal!=ctx.data.ordinals[from]||c.throughOrdinal!=ctx.data.ordinals[to-1]||blockPeriods<1)throw new IllegalArgumentException("PAIRED_REGISTERED_WINDOW");
  }
  private boolean arm(PolicySpecR27 p,double[] scores,ReplayDatasetR27 d,int t,double[] bias,double[] output,double temperature){
-  double[] z=new double[10];if(!ReplayEvaluatorR27.standardize(scores,t,z))return false;
+  double[] z=new double[10];if(!ReplayEvaluatorR27.logitsR24(p.ast,scores,t,z))return false;
   ReplayEvaluatorR27.softmax(z,temperature,bias,output);
   if(ScoreCalendarR24.uses(p)&&!validScore(p,d,output))return false;
   if(!d.causal.label(t)||d.causal.placeholder(t))return ScoreCalendarR24.uses(p);
@@ -56,7 +56,7 @@ public final class PairedReplayRunnerR30R1 {
   }return cursor-start;
  }
  /** MASK_FROZEN arm: the parent's state before this step, no update of any state. */
- private boolean maskedR31(double[] scores,int t,double[] frozenParentBias,double[] output){double[] z=new double[10];if(!ReplayEvaluatorR27.standardize(scores,t,z))return false;ReplayEvaluatorR27.softmax(z,withoutTauR31,frozenParentBias,output);return true;}
+ private boolean maskedR31(double[] scores,int t,double[] frozenParentBias,double[] output){double[] z=new double[10];if(!ReplayEvaluatorR27.logitsR24(without.ast,scores,t,z))return false;ReplayEvaluatorR27.softmax(z,withoutTauR31,frozenParentBias,output);return true;}
  private boolean validScore(PolicySpecR27 p,ReplayDatasetR27 d,double[] probabilities){
   int[] order=new int[10];
   ReplayEvaluatorR27.top3(probabilities,order);

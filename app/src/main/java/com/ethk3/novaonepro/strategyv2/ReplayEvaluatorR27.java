@@ -151,7 +151,7 @@ public final class ReplayEvaluatorR27 {
             for (int t = trainFrom; t < trainTo; t++) {
                 if((t&127)==0)CooperativeContinuationR26.poll();
                 if (source!=null&&!source.causal.label(t))continue;
-                if (!standardizeScopedR31(scores, t, z)) continue;
+                if (!logitsR24(spec.ast,scores,t,z)) continue;
                 softmax(z, tau, null, p);
                 loss -= Math.log(Math.max(1e-12, p[labels[t][spec.position - 1] - 1])); n++;
             }
@@ -270,7 +270,7 @@ public final class ReplayEvaluatorR27 {
             // target is unavailable. Never use that target for training or credit.
             boolean label=data.causal.label(t);
             if(!label&&selector.calendar==null&&!average)continue;
-            if (!standardizeScopedR31(scores, t, z)) continue;
+            if (!logitsR24(spec.ast,scores,t,z)) continue;
             if(SetIntersectionPolicyR30.exact(spec))scores.copyRow(t,p);else softmax(z, temperature, tr.bias, p);
             if(!label&&average&&selector.calendar==null){
                 top3(p,order);
@@ -313,8 +313,10 @@ public final class ReplayEvaluatorR27 {
             }
             if(data.causal.placeholder(t))continue;
             // Online update: identical in every segment and in live operation (registered rule).
-            if(updateAndCompare(tr.bias,spec.lr,spec.forget,y,p)&&t>=from&&t<trainingEnd)
+            if(updateAndCompare(tr.bias,spec.lr,spec.forget,y,p)&&t>=from&&t<trainingEnd){
                 tr.changedTrainingStepsR24++;
+                LearningStepsR24.observed(t);
+            }
         }
         return tr;
     }
@@ -334,6 +336,29 @@ public final class ReplayEvaluatorR27 {
         return out;
     }
 
+    // Only new, normalized probability roots opt in. With tau=1
+    // and zero bias this reproduces the posterior. Row-standardizing
+    // 0.10001 versus 0.09999 would turn estimation noise into conviction.
+    // A descendant arithmetic operator restores ordinary score semantics.
+    static boolean nativeProbabilityR24(PolicyAstR27.Node root){
+        return SwitchTreeR24.OP.equals(root.op)||ReceiptMatrixR24.supports(root.op)||BoundaryRankR24.kind(root.op)||EpisodeRankR24.kind(root.op);
+    }
+    static boolean logitsR24(PolicyAstR27.Node root,PolicyAstR27.ScoreInputR31 s,int t,double[] z){
+        if(!nativeProbabilityR24(root))return standardizeScopedR31(s,t,z);
+        s.copyRow(t,z);return logDistributionR24(z);
+    }
+    static boolean logitsR24(PolicyAstR27.Node root,double[] scores,int t,double[] z){
+        if(!nativeProbabilityR24(root))return standardize(scores,t,z);
+        System.arraycopy(scores,t*10,z,0,10);return logDistributionR24(z);
+    }
+    private static boolean logDistributionR24(double[] z){
+        double total=0;
+        for(int i=0;i<10;i++){
+            if(!(z[i]>0&&z[i]<=1))return false;
+            total+=z[i];z[i]=StrictMath.log(z[i]);
+        }
+        return Math.abs(total-1)<=1.e-9;
+    }
     static boolean standardize(double[] s, int t, double[] z) {
         int o = t * 10; double m = 0;
         for (int j = 0; j < 10; j++) { double x = s[o + j]; if (Double.isNaN(x) || Double.isInfinite(x)) return false; m += x; }

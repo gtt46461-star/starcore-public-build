@@ -39,6 +39,11 @@ final class ScoreCalendarR24 {
     }
     void clear(){Arrays.fill(at,0);}
     boolean decide(long issue,double mass,double[] ring,int head,int count,double rate){
+        boolean accept=preview(issue,mass,ring,head,count,rate);
+        at[head]=issue;
+        return accept;
+    }
+    boolean preview(long issue,double mass,double[] ring,int head,int count,double rate){
         if(issue<0||!Double.isFinite(mass)||mass<0||mass>1.0+1e-12||
                 (count>0&&issue<=at[(head+at.length-1)%at.length]))
             throw new IllegalArgumentException("R24_SCORE_CLOCK");
@@ -49,9 +54,7 @@ final class ScoreCalendarR24 {
             if(ring[i]<mass)below++;
             eligible++;
         }
-        boolean accept=eligible>=MIN&&below>=(1-rate)*eligible;
-        at[head]=issue;
-        return accept;
+        return eligible>=MIN&&below>=(1-rate)*eligible;
     }
     void write(Map<String,Object> m){
         List<Long> values=new ArrayList<>(at.length);

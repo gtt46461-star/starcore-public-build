@@ -68,7 +68,21 @@ public class BranchScheduleR24Test {
                 assertEquals(induction,((Map<?,?>)trial.get("fit")).get("reservedCost"));
                 long original=((Number)receipt.get("reservedNodeRows")).longValue();
                 assertTrue(original>0);
-                assertEquals(spent,original+induction);
+                // All proposals consume the same budget before admission.
+                // Check each term, including the new rank interaction. This
+                // must still be identical across the original cold restart.
+                var stats=(Map<?,?>)checkpoint.get("genStats");
+                var rank=(Map<?,?>)stats.get(JointStudyR24.KEY);
+                assertNotNull(rank);
+                assertNotEquals("BUDGET_WAIT",rank.get("state"));
+                long interaction=JointStudyR24.cost(loop.context());
+                assertEquals(interaction,((Number)rank.get("units")).longValue());
+                var boundary=(Map<?,?>)stats.get(BoundaryStudyR24.KEY);
+                assertNotNull(boundary);
+                assertNotEquals("BUDGET_WAIT",boundary.get("state"));
+                long pairwise=BoundaryStudyR24.cost(loop.context());
+                assertEquals(pairwise,((Number)boundary.get("units")).longValue());
+                assertEquals(original+induction+interaction+pairwise,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
                         EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));

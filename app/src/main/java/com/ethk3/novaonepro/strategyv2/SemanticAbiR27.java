@@ -65,7 +65,7 @@ public final class SemanticAbiR27 {
         StringBuilder all = new StringBuilder("R27_SEMANTIC_FP_V1|").append(spec.policyHash()).append('|').append(Double.toHexString(temperature));
         for (int t = 0; t < n; t++) {
             StringBuilder row = new StringBuilder();
-            if (ReplayEvaluatorR27.standardize(scores, t, z)) {
+            if (ReplayEvaluatorR27.logitsR24(spec.ast,scores,t,z)) {
                 ReplayEvaluatorR27.softmax(z, temperature, bias, p);
                 for (double x : p) row.append(Long.toHexString(Double.doubleToLongBits(x))).append(',');
                 int y = g.draws[t][spec.position - 1] - 1;

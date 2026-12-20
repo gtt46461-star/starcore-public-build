@@ -14,10 +14,10 @@ import java.util.Set;
 /** Additional research identities. The existing policy hash and executable bytes remain authoritative. */
 public final class FormulaIdentityR341 {
     private static final String VERSION = "R341_EXECUTABLE_FORMULA_1";
-    private static final Set<String> COMMUTATIVE = new HashSet<>(Arrays.asList("add", "mul", "max", "min",RankTableR24.OP));
+    private static final Set<String> COMMUTATIVE = new HashSet<>(Arrays.asList("add", "mul", "max", "min",RankTableR24.OP,SwitchTreeR24.OP,BoundaryRankR24.OP,PairedClockR24.OP,OpportunityClockR24.OP));
     private static final Set<String> POSITION_INPUT = new HashSet<>(Arrays.asList(
             "freq", "freqnb", "fdecay", "gap", "gaprank", "meangap", "oddeven", "bigsmall",
-            "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp","regime_transport","slot_match","path_lift","slot_word","slot_cycle"));
+            "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp","regime_transport","slot_match","path_lift","slot_word","slot_cycle",ReceiptMatrixR24.TRANSITION,ReceiptMatrixR24.ORBIT));
     private FormulaIdentityR341() {}
 
     public static final class Abi {
@@ -69,6 +69,20 @@ public final class FormulaIdentityR341 {
             children[1] = swap;
         }
         return new PolicyAstR27.Node(node.op, node.ints, node.param, children);
+    }
+
+    /**
+     * The durable executable shape includes its selector for compatibility.
+     * The creation census asks a different question. An edit to the payout
+     * clock, location, fitted scale, optimizer or scalar is never a new
+     * mathematical mechanism, even if the action sequence changed.
+     */
+    static boolean graphChangeR24(PolicySpecR27 parent,PolicySpecR27 child){
+        if(child.meta!=null&&child.meta.operator!=null&&!MutationOpsR27.structural(child.meta.operator))return false;
+        if(normalize(parent.ast).toString().equals(normalize(child.ast).toString()))return false;
+        String a=shape(normalize(parent.ast),0,new HashSet<>());
+        String b=shape(normalize(child.ast),0,new HashSet<>());
+        return !a.equals(b);
     }
 
     static String structure(PolicySpecR27 spec) {

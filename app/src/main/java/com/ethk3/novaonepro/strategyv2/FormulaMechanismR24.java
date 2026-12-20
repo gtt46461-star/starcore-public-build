@@ -26,6 +26,7 @@ final class FormulaMechanismR24 {
     static boolean hasRelation(Node node){
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
+            case ReceiptMatrixR24.TRANSITION:case ReceiptMatrixR24.ORBIT:
             case "slot_word":case "slot_cycle":
             case "regime_transport":case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
             case "knn":return true;
@@ -40,6 +41,9 @@ final class FormulaMechanismR24 {
         if(n.leaf()){
             switch(n.op){
                 case "trans1":case "trans2":return "CONDITIONAL_TRANSITION";
+                case ReceiptMatrixR24.ORBIT:return "CYCLE_CONDITIONED_TRANSPORT";
+                // Better receipt handling alone cannot mint a new family.
+                case ReceiptMatrixR24.TRANSITION:
                 case "crosscond":return broad?"CONDITIONAL_TRANSITION":"CROSS_CONDITION";
                 case "freq":case "freqnb":case "fdecay":case "bigsmall":case "oddeven":
                 case "sumbucket":case "regime":case "neighbor":return "DESCRIPTOR";
@@ -58,6 +62,18 @@ final class FormulaMechanismR24 {
                 String x=describe(n.kids[2],broad),y=describe(n.kids[3],broad);
                 // Sign and branch ordering do not change the hypothesis.
                 return "SPLIT("+gate+","+(x.compareTo(y)<0?x+","+y:y+","+x)+")";
+            }
+            case EpisodeRankR24.GUARDED:
+            case EpisodeRankR24.OP:return "RANK_RENEWAL("+describe(n.kids[0],broad)+")";
+            case OpportunityClockR24.OP:
+            case PairedClockR24.OP:
+            case BoundaryRankR24.OP:{
+                String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);
+                return "PAIRWISE_BOUNDARY("+ (a.compareTo(b)<0?a+","+b:b+","+a) +")";
+            }
+            case SwitchTreeR24.OP:{
+                String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);
+                return "SWITCH_CONTEXT("+ (a.compareTo(b)<0?a+","+b:b+","+a) +")";
             }
             case RankTableR24.OP:{
                 String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);

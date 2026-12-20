@@ -43,7 +43,10 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
                 "archiveCells","champion","championHash","championHR","diagnosis","mutation","crossover","fusion"}){
             Object value=m.get(k);if(value instanceof String||value instanceof Number)r.put(k,value);
         }
-        for(String key:new String[]{JointStudyR24.KEY,JointStudyR24.PAIR,JointStudyR24.PREVIOUS,
+        for(String key:new String[]{EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,
+                ConfidenceRepairR24.KEY,ConfidenceRepairR24.PAIR,ConfidenceRepairR24.NEXT,
+                BoundaryStudyR24.KEY,BoundaryStudyR24.PAIR,BoundaryStudyR24.NEXT,
+                SwitchStudyR24.KEY,SwitchStudyR24.PAIR,SwitchStudyR24.NEXT,JointStudyR24.KEY,JointStudyR24.PAIR,JointStudyR24.PREVIOUS,
                 JointStudyR24.NEXT,ResidualGrowthR24.KEY,ResidualFeedbackR24.PAIR,ResidualFeedbackR24.NEXT}){
             if(m.containsKey(key))r.put(key,m.get(key));
         }
@@ -65,7 +68,12 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
         meta.put("operator",s.meta==null?null:s.meta.operator);
         meta.put("parents",s.meta==null?Collections.emptyList():s.meta.parents);
         meta.put("policyFamily",s.meta==null?null:s.meta.idea);
-        meta.put("structural",identity.substantive);meta.put("idea",identity.idea);
+        String category=categories.get(p.key);
+        boolean structural=identity.substantive&&(category.startsWith("ROOT_PROPOSAL_")
+                ||category.startsWith("STRUCTURAL_PROPOSAL_"))
+                &&(s.meta==null||MutationOpsR27.structural(s.meta.operator));
+        meta.put("structural",structural);meta.put("relationPresent",identity.substantive);
+        meta.put("idea",identity.idea);
         meta.put("strategy",identity.strategy);meta.put("relation",identity.relation);
         meta.put("fit",rec.fit);meta.put("updates",rec.changed);meta.put("scheduled",frame.s.selectSize());
         meta.put("scored",rec.scored);meta.put("hits",rec.hits);meta.put("actions",rec.acts);

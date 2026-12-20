@@ -92,7 +92,16 @@ public final class BirthGateR27 {
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
         long state = 160L;
-        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (n.op.equals("family")) state += 64L << 10; else if(PermutationWordR24.supports(n.op))state+=512; else if(RegimeSwitchR24.OP.equals(n.op))state+=RegimeSwitchR24.STATE_BYTES; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
+        for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (RankTableR24.OP.equals(n.op)) state+=RankTableR24.BYTES;
+            else if(SwitchTreeR24.OP.equals(n.op))state+=SwitchTreeR24.BYTES;
+            else if(ReceiptMatrixR24.supports(n.op))state+=ReceiptMatrixR24.bytes(cache.data.size());
+            else if(EpisodeRankR24.kind(n.op))state+=EpisodeRankR24.BYTES+
+                    (EpisodeRankR24.GUARDED.equals(n.op)?OpportunityClockR24.BYTES:0);
+            else if(BoundaryRankR24.kind(n.op)){
+                state+=BoundaryRankR24.BYTES;
+                if(!BoundaryRankR24.OP.equals(n.op))state+=PairedClockR24.BYTES;
+                if(OpportunityClockR24.OP.equals(n.op))state+=OpportunityClockR24.BYTES;
+            }else if (n.op.equals("family")) state += 64L << 10; else if(PermutationWordR24.supports(n.op))state+=512; else if(RegimeSwitchR24.OP.equals(n.op))state+=RegimeSwitchR24.STATE_BYTES; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || n.op.equals("adapt")) state += 80;
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
         return null;
     }
@@ -124,7 +133,7 @@ public final class BirthGateR27 {
             if((t&31)==0)CooperativeContinuationR26.poll();
             if (tr.skipped[t]) continue;
             available++;
-            if (!ReplayEvaluatorR27.standardizeScopedR31(s, t, z)) return reject(Reason.OUTPUT, "NONFINITE_SCORE@" + t);
+            if (!ReplayEvaluatorR27.logitsR24(spec.ast,s,t,z)) return reject(Reason.OUTPUT, "NONFINITE_SCORE@" + t);
             if(SetIntersectionPolicyR30.exact(spec))s.copyRow(t,p);else ReplayEvaluatorR27.softmax(z, spec.temperature, null, p);
             double sum = 0; for (double x : p) { if (!Double.isFinite(x) || x < 0) return reject(Reason.OUTPUT, "PROBABILITY@" + t); sum += x; }
             if (Math.abs(sum - 1) > 1e-9) return reject(Reason.OUTPUT, "SUM@" + t + "=" + sum);

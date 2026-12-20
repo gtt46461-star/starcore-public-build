@@ -72,7 +72,12 @@ for x in events:
   assert all(isinstance(t,int) and t>=0 for t in (a['fit'],a['updates'],a['generation']))
   assert k not in lookup and x['origin']==x['frame'] and all(x[j]==a[j] for j in ('hits','actions'))
   lookup[k]=x
-  if a['structural'] and a['category'].startswith(('ROOT_PROPOSAL_','STRUCTURAL_PROPOSAL_')):first.setdefault(h,x)
+  structural=a['category'].startswith(('ROOT_PROPOSAL_','STRUCTURAL_PROPOSAL_'))
+  parameter=a['operator'] in ('M_CONST','M_SELECTOR','M_UPDATER','M_WINDOW','RESEARCH_TEMPERATURE','M_READOUT_R24')
+  if 'relationPresent' in a:
+   assert a['structural']==(a['relationPresent'] and structural and not parameter)
+   assert not(parameter and a['category'].startswith('STRUCTURAL_PROPOSAL_'))
+  if a['structural'] and structural and not parameter:first.setdefault(h,x)
  else:
   assert x['part']=='LATER_EXPOSED' and label(x['frame'])>label(x['origin'])
   assert all(x[s]==lookup[k][s] for s in ('formula','ast','position','temperature'))

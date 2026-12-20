@@ -370,6 +370,7 @@ public final class LiveShadowsR27 {
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
         RuntimeCoordinatorR26.Claim certifierR31=RuntimeCoordinatorR26.currentClaimR30();final long selectionFenceR31=certifierR31==null?0:certifierR31.fence;
         Map<String,String> executableByExperiment=new LinkedHashMap<>();
+        final var pool=new StablePoolR24(latestOrd,null);
         for (Shadow s : shadows(w.ro, "('ACTIVE','ACTIVE_REPAIR1')")) {
             SequentialQualificationR27.State st = StoreR27.readEprocess(w.ro, s.id); if (st == null) continue;
             final Map<String,Object> qualificationBinding=MainlineFreezeProofR31.qualificationBinding(w.ro,s.id);
@@ -451,23 +452,30 @@ public final class LiveShadowsR27 {
                     MainlineFreezeProofR31.originalModel(modelBinding,(String)modelBinding.get("bindingSha256")));
             // R29-036: R29_GATE_V2 evaluated beside the unchanged R27 gate and recorded separately (report only).
             GateV2R29.record(b, v2, GateV2R29.evaluate(v2));
-            if (issued) active.add(e); else nearest.add(new Object[] {s.id, failing.size(), failing, st.progress()});
+            if (issued){
+                pool.remember(StablePoolR24.Entry.certified(e,support,latestOrd,digest,s.spec.policyHash()));
+                active.add(e);
+            } else nearest.add(new Object[] {s.id, failing.size(), failing, st.progress()});
         }
         final boolean decide=due;
-        String choice = CertificateGateR27.choose(active);
+        String choice = pool.decide(active).choice;
         nearest.sort((x, y) -> (Integer) x[1] != (Integer) y[1] ? (Integer) x[1] - (Integer) y[1] : Double.compare((Double) y[3], (Double) x[3]));
         StringBuilder near = new StringBuilder();
         for (int i = 0; i < Math.min(3, nearest.size()); i++) near.append(i == 0 ? "" : "；").append(((String) nearest.get(i)[0]).substring(0, 10)).append(" 差：").append(nearest.get(i)[2]);
         Map<String, Object> m = new LinkedHashMap<>(); m.put("qualified", (long) active.size()); m.put("choice", choice == null ? "PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE" : choice); m.put("nearest", near.toString()); m.put("at", now);
         // Source correction can commit after the read-side evaluation. Decide the cached count/choice from
-        // certificates that actually survived this same write transaction, using the unchanged choice rule.
+        // certificates that actually survived this same write transaction with their exact reviewed proofs.
         b.after=db->{
             long committedAt=System.currentTimeMillis();List<CertificateGateR27.Evidence> committed=new ArrayList<>();
             if(MainlineChoiceStoreR31.ready(db))MainlineChoiceStoreR31.reconcileRevocationR31(db,sourceRevision,committedAt);
-            for(CertificateGateR27.Evidence e:active)try(Cursor c=db.rawQuery("SELECT 1 FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>?",new String[]{e.policyHash,CertificateGateR27.GATE_VERSION,String.valueOf(committedAt),String.valueOf(committedAt)})){
-                if(c.moveToFirst()&&!CertificateRevocationR30.blockedPolicy(db,"R27",e.policyHash))committed.add(e);
+            for(CertificateGateR27.Evidence e:active)try(Cursor c=db.rawQuery("SELECT evidence_digest FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>?",new String[]{e.policyHash,CertificateGateR27.GATE_VERSION,String.valueOf(committedAt),String.valueOf(committedAt)})){
+                if(c.moveToFirst()&&pool.matches(e,c.getString(0))&&!CertificateRevocationR30.blockedPolicy(db,"R27",e.policyHash))committed.add(e);
             }
-            String actual=CertificateGateR27.choose(committed);Map<String,Object> saved=new LinkedHashMap<>(m);saved.put("qualified",(long)committed.size());saved.put("choice",actual==null?"PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE":actual);saved.put("at",committedAt);
+            String prior=committed.isEmpty()?null:StablePoolR24.previousSelection(db,latestOrd,sourceRevision,committedAt);
+            var decision=pool.decide(committed,prior);
+            String actual=decision.choice;Map<String,Object> saved=new LinkedHashMap<>(m);
+            saved.put(StablePoolR24.KEY,decision.record);
+            saved.put("qualified",(long)committed.size());saved.put("choice",actual==null?"PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE":actual);saved.put("at",committedAt);
             java.util.Set<String> distinct=new java.util.HashSet<>();
             for(CertificateGateR27.Evidence e:committed)distinct.add(executableByExperiment.get(e.policyHash));
             saved.put("distinctExecutablePolicyTexts",distinct.contains(null)?null:Long.valueOf(distinct.size()));

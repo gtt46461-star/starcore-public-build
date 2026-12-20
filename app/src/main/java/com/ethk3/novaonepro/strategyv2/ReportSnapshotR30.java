@@ -93,6 +93,7 @@ public final class ReportSnapshotR30 {
             if(!(values.get("schemaVersion") instanceof Number)||((Number)values.get("schemaVersion")).longValue()!=schema)throw new IllegalStateException("REPORT_SCHEMA_CHANGED_DURING_CAPTURE");
             for(Cell cell:q.cells)if((!cell.key.contains(":")&&!cell.key.equals("modelConsumptionCensus"))||cell.key.startsWith("researchProduced:")||cell.key.startsWith("researchConsumed:"))facts.put(cell.key,values.get(cell.key));
             GenerationEvidenceR24.scope(facts,values.get("data:evolution"));
+            StabilityPanelR24.capture(data,values.get(StabilityPanelR24.CELL));
             Object encodedCensus=values.get("modelConsumptionCensus");facts.put("modelConsumptionCensusSha256",encodedCensus instanceof String&&!"OVERSIZE".equals(encodedCensus)?HashingSU1.text((String)encodedCensus):null);long inlineBytes=0;for(Cell cell:q.cells)if(cell.fields!=null&&values.get(cell.key) instanceof String)inlineBytes+=((String)values.get(cell.key)).getBytes(StandardCharsets.UTF_8).length;watermark.put("inlineRowsetEncodedBytes",inlineBytes);watermark.put("modelCensusEncodedBytes",encodedCensus instanceof String?((String)encodedCensus).getBytes(StandardCharsets.UTF_8).length:null);
 
             matrixObjectsR24(data,values);
@@ -288,6 +289,8 @@ public final class ReportSnapshotR30 {
     static void qualificationMetricsR31(Query q) {
         boolean active=q.has("r27_live_shadow","policy_hash","status")&&q.has("r27_eprocess","policy_hash","global_index","state","n","acts","hits");
         String join=" FROM r27_eprocess e JOIN r27_live_shadow s ON s.policy_hash=e.policy_hash WHERE s.status IN ('ACTIVE','ACTIVE_REPAIR1') AND e.global_index>0";
+        q.add(StabilityPanelR24.CELL,q.has("r27_chart_cache","panel_id","key","payload_json")?
+                "(SELECT CASE WHEN length(CAST(payload_json AS BLOB))<=24576 THEN payload_json END FROM r27_chart_cache WHERE panel_id='mainline' AND key='choice' LIMIT 1)":"NULL",false);
         q.add("qualifiedExperiments",active?"(SELECT count(*)"+join+" AND e.state='"+SequentialQualificationR27.QUALIFIED+"')":"NULL",true);
         q.add("maxFuturePeriods",active?"(SELECT coalesce(max(e.n),0)"+join+")":"NULL",true);
         q.add("bestFutureHr",active?"(SELECT max(CASE WHEN e.acts>0 THEN 1.0*e.hits/e.acts END)"+join+")":"NULL",true);
@@ -319,7 +322,8 @@ public final class ReportSnapshotR30 {
             GenerationEvidenceR24.project(query);
             try(Cursor cursor=db.rawQuery(query.sql(),null)) {
                 if(!cursor.moveToFirst())throw new IllegalStateException("CHART_FACT_ROW_MISSING");
-                for(int i=0;i<query.cells.size();i++){Cell cell=query.cells.get(i);Object value=cursor.isNull(i)?null:cell.numeric?number(cursor,i):cursor.getString(i);if("data:evolution".equals(cell.key))GenerationEvidenceR24.scope(facts,value);
+                for(int i=0;i<query.cells.size();i++){Cell cell=query.cells.get(i);Object value=cursor.isNull(i)?null:cell.numeric?number(cursor,i):cursor.getString(i);if(StabilityPanelR24.CELL.equals(cell.key)){StabilityPanelR24.capture(data,value);continue;}
+                    if("data:evolution".equals(cell.key))GenerationEvidenceR24.scope(facts,value);
                     if(cell.fields!=null)data.put(cell.key.substring(5),decode((String)value,cell.table,cell.fields));else facts.put(cell.key,value);}
             }
             List<Object> capabilities=new ArrayList<>();for(CapabilityRegistryR30.Definition definition:CapabilityRegistryR30.all())capabilities.add(definition.json());data.put("capabilities",capabilities);facts.put("registeredCapabilities",(long)capabilities.size());

@@ -206,6 +206,7 @@ final class ChartsRepositoryR27 {
         String text=historical?"截至 "+frame.get("sourceIssue")+" 期登记的合格策略数："+(q instanceof Number?q:"未知")+"。当前资格待刷新。"
                 :"当前合格策略："+(q instanceof Number?q:"UNKNOWN")+"；来源为本图报告快照；有记录不代表自然质量达标。";
         if(!historical && mark instanceof Map)text+=" 期号 "+((Map<?,?>)mark).get("latestIssue");
+        text+=com.ethk3.novaonepro.strategyv2.StabilityPanelR24.explain(frame);
         String status=historical?"HISTORICAL_FRAME":q instanceof Number?"RECORDED_UNVALIDATED":"UNKNOWN";
         return new Panel(PAGE,"研究状态（同报告快照）","STATUS","r30-charts/snapshot","",text,status,null,null);
     }

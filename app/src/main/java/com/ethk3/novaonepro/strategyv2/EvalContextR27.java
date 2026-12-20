@@ -44,7 +44,7 @@ public final class EvalContextR27 implements AutoCloseable {
     }
     PolicyAstR27.ScopedScoresR31 borrowScoresR24(PolicySpecR27 spec, int to) {
         String key=data.datasetHash+"|"+spec.ast.toString()+"@"+spec.position+(spec.ast.modelPositions!=0?"|MODEL_SOURCE_"+cache.modelSourceVersion():"");
-        synchronized(scoreMemo){if(closedR31)throw new IllegalStateException("R31_EVAL_CONTEXT_CLOSED");double[] cached=scoreMemo.get(key);if(cached!=null){scoreHitsR31++;return PolicyAstR27.ScopedScoresR31.legacy(cached);}}
+        synchronized(scoreMemo){if(closedR31)throw new IllegalStateException("R31_EVAL_CONTEXT_CLOSED");double[] cached=scoreMemo.get(key);if(cached!=null&&!LearningStepsR24.measuring()){scoreHitsR31++;return PolicyAstR27.ScopedScoresR31.legacy(cached);}}
         return PolicyAstR27.evalLabeledR24(spec.ast, cache, spec.position, labels, to);
     }
     private void trimScoresR31(long target){
@@ -95,7 +95,7 @@ public final class EvalContextR27 implements AutoCloseable {
         try(PolicyAstR27.ScopedScoresR31 sc=borrowScoresR24(s, split.trainTo)){
         double[] z = new double[10], p = new double[10]; double loss = 0; int n = 0;
         for (int t = split.trainFrom; t < split.trainTo; t++) {
-            if (!data.causal.label(t)||!ReplayEvaluatorR27.standardizeScopedR31(sc, t, z)) continue;
+            if (!data.causal.label(t)||!ReplayEvaluatorR27.logitsR24(s.ast,sc,t,z)) continue;
             ReplayEvaluatorR27.softmax(z, tau, null, p);
             loss -= Math.log(Math.max(1e-12, p[labels[t][s.position - 1] - 1])); n++;
         }

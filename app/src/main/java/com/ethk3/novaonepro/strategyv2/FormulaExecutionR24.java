@@ -67,14 +67,20 @@ final class FormulaExecutionR24 {
 
     static EvolutionLoopR27.ReplayResultR31 evaluate(EvalContextR27 ctx,PolicySpecR27 spec){
         long start=System.nanoTime();
-        int[] fitted=new int[1];double tau;
-        try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR24(spec,ctx.split.trainTo)){
-            tau=ReplayEvaluatorR27.fitTemperatureScopedR31(spec,scores,ctx.labels,
-                    ctx.split.trainFrom,ctx.split.trainTo,ctx.data,fitted);
+        try(var observed=LearningStepsR24.begin(ctx,spec)){
+            int[] fitted=new int[1];double tau;
+            try(PolicyAstR27.ScopedScoresR31 scores=ctx.borrowScoresR24(spec,ctx.split.trainTo)){
+                tau=ReplayEvaluatorR27.fitTemperatureScopedR31(spec,scores,ctx.labels,
+                        ctx.split.trainFrom,ctx.split.trainTo,ctx.data,fitted);
+            }
+            ReplayEvaluatorR27.Trace trace = ctx.selectTrace(spec,tau);
+            trace.fittedSamplesR24=fitted[0];
+            if(observed!=null){
+                demand(observed.count()>=trace.changedTrainingStepsR24);
+                trace.changedTrainingStepsR24=observed.count();
+            }
+            return new EvolutionLoopR27.ReplayResultR31(tau, trace, (System.nanoTime() - start) / 1_000_000L);
         }
-        ReplayEvaluatorR27.Trace trace = ctx.selectTrace(spec,tau);
-        trace.fittedSamplesR24=fitted[0];
-        return new EvolutionLoopR27.ReplayResultR31(tau, trace, (System.nanoTime() - start) / 1_000_000L);
     }
 
     static Record measure(EvalContextR27 ctx,PolicySpecR27 spec,int generation,ReplayEvaluatorR27.Trace trace){

@@ -68,7 +68,7 @@ final class BranchUpdateR24 {
         for (int t = 0; t < to; t++) {
             if ((t & 31) == 0) CooperativeContinuationR26.poll();
             if (data.causal.reset(t)) Arrays.fill(bias, 0);
-            if (!data.causal.label(t) || !ReplayEvaluatorR27.standardizeScopedR31(input, t, z)) continue;
+            if (!data.causal.label(t) || !ReplayEvaluatorR27.logitsR24(n.kids[0],input,t,z)) continue;
             ReplayEvaluatorR27.softmax(z, tau, bias, p);
             System.arraycopy(p, 0, out, t * 10, 10);
             // No target, including the last prediction, is needed to emit its own row.

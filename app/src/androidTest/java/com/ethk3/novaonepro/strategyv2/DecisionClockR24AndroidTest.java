@@ -70,4 +70,35 @@ public final class DecisionClockR24AndroidTest {
             assertEquals(c.choiceId,MainlineChoiceStoreR31.current(db).choiceId);
         }
     }
+    @Test public void eachNewDrawRetainsOnlyTheSealedIdentityForFreshComparison(){
+        for(String mode:new String[]{"normal","withdrawn","expired","unsealed","otherContract"}){
+            try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+                install(db);
+                assertNull(StablePoolR24.previousSelection(db,ORD,10,AT));
+                tx(db,()->{
+                    String gate=CertificateGateR27.GATE_VERSION+"|"+CertificateGateR27.contract().get("contractHash");
+                    var c=MainlineChoiceStoreR31.appendChoice(db,ID,ID,"otherContract".equals(mode)?"legacy":gate,
+                            StatsR27.sha256("cert"),StatsR27.sha256("model"),9,ORD,34,AT);
+                    if(!"unsealed".equals(mode))DecisionClockR24.seal(db,ORD,c,AT,"SELECTED");
+                });
+                assertNull(StablePoolR24.previousSelection(db,ORD-1,10,AT+1));
+                assertNull(StablePoolR24.previousSelection(db,ORD,9,AT+1));
+                assertNull(StablePoolR24.previousSelection(db,ORD,10,AT-1));
+                assertNull(StablePoolR24.previousSelection(db,ORD+1,10,AT+1));
+                if("normal".equals(mode))assertEquals(ID,StablePoolR24.previousSelection(db,ORD,10,AT+1));
+                tx(db,()->{
+                    if("withdrawn".equals(mode))
+                        MainlineChoiceStoreR31.revoke(db,MainlineChoiceStoreR31.current(db).choiceId,"MANUAL",10,AT+2);
+                    else MainlineChoiceStoreR31.reconcileRevocationR31(db,"expired".equals(mode)?9:10,AT+2);
+                });
+                assertEquals("normal".equals(mode)?ID:null,StablePoolR24.previousSelection(db,ORD,10,AT+2));
+                assertNull(StablePoolR24.previousSelection(db,ORD,11,AT+2));
+                assertNull(MainlineChoiceStoreR31.effectiveChoice(db,AT+3));
+                assertNull(MainlineChoiceStoreR31.current(db));
+                assertEquals(0,value(db,"SELECT count(*) FROM r27_certificate"));
+                assertNull(new StablePoolR24(ORD,StablePoolR24.previousSelection(db,ORD,10,AT+3))
+                        .decide(java.util.Collections.emptyList()).choice);
+            }
+        }
+    }
 }

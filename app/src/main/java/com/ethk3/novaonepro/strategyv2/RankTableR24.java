@@ -97,6 +97,7 @@ final class RankTableR24 {
                 int truth=labels[prior][tp]-1;
                 if(truth<0||truth>=10)throw new IllegalArgumentException("R24_RANK_LABEL");
                 settle(prior%WAIT,truth,age);
+                LearningStepsR24.observed(t);
             }else if(age<WAIT)active[remaining++]=prior;
             else if(audit!=null)audit.discarded++;
         }

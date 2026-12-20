@@ -133,6 +133,12 @@ final class JointGraphR24 {
         // The domain consists of atomic coordinates, never complete strategies.
         // Draw-conditioned and permutation features have separate causal caches.
         int anchor=PermutationSearchR24.reference(pos,parent.meta.seed);
+        if(ReceiptMatrixR24.supports(parent.ast.op)){
+            int src=parent.ast.ints[0];
+            String other=ReceiptMatrixR24.ORBIT.equals(parent.ast.op)
+                    ?ReceiptMatrixR24.TRANSITION:ReceiptMatrixR24.ORBIT;
+            input(leaf(other,src));input(leaf(other,anchor));input(leaf(parent.ast.op,anchor));
+        }
         input(leaf("trans1"));input(leaf("trans2"));
         input(leaf("perm_route",anchor));input(leaf("renewal_odds",anchor));
         input(leaf("route_mlp",anchor));input(leaf("regime_transport",anchor));

@@ -60,7 +60,7 @@ public final class PolicySpecR27 {
         root.put("schema", SCHEMA);
         root.put("inputs", inputs());
         Map<String, Object> model = new LinkedHashMap<>(); model.put("ast", ast.toString()); root.put("model", model);
-        Map<String, Object> readout = new LinkedHashMap<>(); readout.put("temperature", temperature); readout.put("fitTemperature", fitTemperature); readout.put("surface",SetIntersectionPolicyR30.exact(this)?"TARGET_POSITION_HARD_INTERSECTION_K3_V1":"TARGET_POSITION_SOFTMAX_OTHERS_UNIFORM"); root.put("readout", readout);
+        Map<String, Object> readout = new LinkedHashMap<>(); readout.put("temperature", temperature); readout.put("fitTemperature", fitTemperature); readout.put("surface",SetIntersectionPolicyR30.exact(this)?"TARGET_POSITION_HARD_INTERSECTION_K3_V1":ReplayEvaluatorR27.nativeProbabilityR24(ast)?"TARGET_POSITION_LOG_POSTERIOR_R24":"TARGET_POSITION_SOFTMAX_OTHERS_UNIFORM"); root.put("readout", readout);
         Map<String, Object> sel = new LinkedHashMap<>(); sel.put("position", (long) position); sel.put("rule", rule.name()); sel.put("threshold", threshold); sel.put("rate", rate); sel.put("k", 3L); root.put("selector", sel);
         Map<String, Object> up = new LinkedHashMap<>(); up.put("lr", lr); up.put("forget", forget); up.put("rule",SetIntersectionPolicyR30.exact(this)?"NO_UPDATE_FIXED_CONDITIONAL_SET_V1":"PER_NUMBER_BIAS_SGD_V1"); root.put("updater", up);
         return root;

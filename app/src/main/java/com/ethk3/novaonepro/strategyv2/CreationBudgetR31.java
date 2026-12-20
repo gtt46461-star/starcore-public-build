@@ -116,9 +116,18 @@ public final class CreationBudgetR31 {
     /** Deterministic replay cost of one candidate. */
     public static long costUnits(PolicySpecR27 spec, int rows) {
         long size=Math.max(1,spec.ast.size());
-        if(RankTableR24.present(spec.ast))
-            for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast))
+        if(RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
+            for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast)){
                 if(RankTableR24.OP.equals(node.op))size+=RankTableR24.WORK;
+                if(SwitchTreeR24.OP.equals(node.op))size+=SwitchTreeR24.WORK;
+                if(ReceiptMatrixR24.supports(node.op))size+=ReceiptMatrixR24.WORK;
+                if(BoundaryRankR24.kind(node.op))size+=BoundaryRankR24.WORK;
+                if(PairedClockR24.OP.equals(node.op)||OpportunityClockR24.OP.equals(node.op))size+=PairedClockR24.WORK;
+                if(OpportunityClockR24.OP.equals(node.op))size+=OpportunityClockR24.WORK;
+                if(EpisodeRankR24.kind(node.op))size+=EpisodeRankR24.WORK;
+                if(EpisodeRankR24.GUARDED.equals(node.op))size+=OpportunityClockR24.WORK;
+            }
+        }
         return size*Math.max(1,rows);
     }
     public void beginGeneration() { spentThisGeneration = 0; }

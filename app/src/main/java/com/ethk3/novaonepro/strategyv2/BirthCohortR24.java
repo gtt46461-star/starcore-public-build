@@ -31,7 +31,7 @@ final class BirthCohortR24 {
         receipt.put("digest",digest(ids,receipt));
         stats.put(KEY,receipt);
     }
-    private static String digest(List<?> ids,Map<?,?> receipt){
+    static String digest(List<?> ids,Map<?,?> receipt){
         return StatsR27.sha256(JsonR27.write(Arrays.asList("COHORT_1",ids,receipt.get("build"),
                 receipt.get("generation"),receipt.get("dataset"),receipt.get("role"),receipt.get("rows"),receipt.get("outcomes"))));
     }

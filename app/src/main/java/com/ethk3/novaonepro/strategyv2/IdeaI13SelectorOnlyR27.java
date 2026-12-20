@@ -33,7 +33,11 @@ public final class IdeaI13SelectorOnlyR27 implements IdeaFamilyR27 {
         int pos = r.chance(0.3) ? IdeaFamilyR27.Grow.pos(r) : base.position;
         if (r.chance(0.5)) {
             double rate = IdeaFamilyR27.Grow.round(StatsR27.clamp((base.rate > 0 ? base.rate : 0.15) * Math.exp(0.5 * r.gaussian()), 0.02, 0.5));
-            return SelectorPolicyR30.combine(base, pos, PolicySpecR27.Rule.QUANTILE, 0, rate, ctx == null ? null : ctx.evaluation, IdeaFamilyR27.meta("I13", "M_SELECTOR", ctx == null ? 0 : ctx.generation, r.state, "只改出手规则：置信度分位出手率→" + rate + "，位置" + base.position + "→" + pos, base.policyHash()));
+            // A rate or target edit must not silently restore the old
+            // label-gated clock. Choose a clock before studying the child.
+            var rule=ScoreCalendarR24.uses(base)||ctx!=null&&ctx.scoreClock()
+                    ? PolicySpecR27.Rule.SCORE_QUANTILE : PolicySpecR27.Rule.QUANTILE;
+            return SelectorPolicyR30.combine(base, pos, rule, 0, rate, ctx == null ? null : ctx.evaluation, IdeaFamilyR27.meta("I13", "M_SELECTOR", ctx == null ? 0 : ctx.generation, r.state, "只改出手规则：置信度分位出手率→" + rate + "，位置" + base.position + "→" + pos, base.policyHash()));
         }
         double th = IdeaFamilyR27.Grow.round(StatsR27.clamp(base.threshold + 0.03 * r.gaussian(), 0, 0.3));
         return SelectorPolicyR30.combine(base, pos, PolicySpecR27.Rule.MARGIN, th, 0, ctx == null ? null : ctx.evaluation, IdeaFamilyR27.meta("I13", "M_SELECTOR", ctx == null ? 0 : ctx.generation, r.state, "只改出手阈值/位置：阈值" + base.threshold + "→" + th + "，位置" + base.position + "→" + pos, base.policyHash()));
