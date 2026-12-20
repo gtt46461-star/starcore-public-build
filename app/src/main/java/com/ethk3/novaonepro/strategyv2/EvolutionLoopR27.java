@@ -531,52 +531,56 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
         int fu = archive.filled() >= 2 ? (int) Math.round(rest * cfg.fusionShare) : 0;
-        Map<String,Object> pruneStudies = new LinkedHashMap<>();
-        for (int i = 0; i < mut; i++) {
-            Member p = population.get(rng.nextInt(population.size()));
-            IdeaFamilyR27 fam = family(p.island);
-            PolicySpecR27 c = rng.chance(0.3) && fam != null ? fam.mutate(p.spec, rng, ic) : null;
-            if (c == null) {
-                String operation = picks.pick(rng);
-                PruneStudyR24 study = "M_PRUNE".equals(operation) ? new PruneStudyR24(p.spec,ctx) : null;
-                c = MutationOpsR27.mutate(p.spec,operation,rng,ic,study);
-                picks.proposal(operation,pending.size()+births.size(),c);
-                if (study != null && (c == null || "M_PRUNE".equals(c.meta.operator))) {
-                    Map<String,Object> result = study.report();
-                    pruneStudies.putIfAbsent(StatsR27.sha256(JsonR27.write(result)),result);
-                }
-            }
-            if (c != null) births.add(c);
-        }
-        picks.publish(genStats);
-        if (!pruneStudies.isEmpty()) genStats.put("pairedPruningR24",pruneStudies);
-        // One bounded slot from each existing allocation. No new draws on the old RNG
-        // when no compatible parents exist. In particular, no synthetic parent is minted.
         BranchScheduleR24 crossAttempt = null, fusionAttempt = null;
-        if ((cx > 0 || fu > 0) && generation > 0) {
-            Set<String> occupied = new HashSet<>(recordedBirthCandidates);
-            List<PolicySpecR27> available = new ArrayList<>();
-            for (Member member : population) {
-                if (occupied.add(member.hash())) available.add(member.spec);
+        try(var diversity=ProposalDiversityR24.open(ctx,population,creation,genStats,generation,mut+2*cx)){
+            Map<String,Object> pruneStudies = new LinkedHashMap<>();
+            for (int i = 0; i < mut; i++) {
+                Member p = population.get(ProposalDiversityR24.draw(diversity,rng,population.size(),0,-1));
+                IdeaFamilyR27 fam = family(p.island);
+                PolicySpecR27 c = rng.chance(0.3) && fam != null ? fam.mutate(p.spec, rng, ic) : null;
+                if (c == null) {
+                    String operation = picks.pick(rng);
+                    PruneStudyR24 study = "M_PRUNE".equals(operation) ? new PruneStudyR24(p.spec,ctx) : null;
+                    c = MutationOpsR27.mutate(p.spec,operation,rng,ic,study);
+                    picks.proposal(operation,pending.size()+births.size(),c);
+                    if (study != null && (c == null || "M_PRUNE".equals(c.meta.operator))) {
+                        Map<String,Object> result = study.report();
+                        pruneStudies.putIfAbsent(StatsR27.sha256(JsonR27.write(result)),result);
+                    }
+                }
+                if (c != null) births.add(c);
             }
-            List<PolicySpecR27> elites = archive.members();
-            for (PolicySpecR27 elite : elites) if (occupied.add(elite.policyHash())) available.add(elite);
-            if (cx > 0) crossAttempt = BranchScheduleR24.attempt(false, available, occupied,
-                    ctx, generation, rng.state, staticBranch, creation,Collections.emptyList(),gateMaxDepth);
-            if (fu > 0) fusionAttempt = BranchScheduleR24.attempt(true, elites, occupied,
-                    ctx, generation, rng.state, onlineBranch, creation,ic.nominatedR24,gateMaxDepth);
-            if (BranchScheduleR24.proposed(crossAttempt) != null) births.add(BranchScheduleR24.proposed(crossAttempt));
-            if (BranchScheduleR24.proposed(fusionAttempt) != null) births.add(BranchScheduleR24.proposed(fusionAttempt));
-        }
-        if(!ic.nominatedR24.isEmpty()){
-            genStats.put("i11NominationsR24",new ArrayList<>(ic.nominatedR24));
-            genStats.put("i11NominationStateR24",fu==0?"NO_FUSION_SLOT":fusionAttempt==null?
-                    "NO_ELIGIBLE_STUDY":fusionAttempt.record.get("state"));
-        }
-        for (int i = crossAttempt == null ? 0 : 1; i < cx; i++) {
-            Member a = population.get(rng.nextInt(population.size())), b = population.get(rng.nextInt(population.size()));
-            PolicySpecR27 c = rng.chance(0.6) ? CrossoverOpsR27.subtree(a.spec, b.spec, rng, generation, ctx) : CrossoverOpsR27.input(a.spec, b.spec, rng, generation, ctx);
-            if (c != null) births.add(c);
+            picks.publish(genStats);
+            if (!pruneStudies.isEmpty()) genStats.put("pairedPruningR24",pruneStudies);
+            // One bounded slot from each existing allocation. No new draws on the old RNG
+            // when no compatible parents exist. In particular, no synthetic parent is minted.
+            if ((cx > 0 || fu > 0) && generation > 0) {
+                Set<String> occupied = new HashSet<>(recordedBirthCandidates);
+                List<PolicySpecR27> available = new ArrayList<>();
+                for (Member member : population) {
+                    if (occupied.add(member.hash())) available.add(member.spec);
+                }
+                List<PolicySpecR27> elites = archive.members();
+                for (PolicySpecR27 elite : elites) if (occupied.add(elite.policyHash())) available.add(elite);
+                if (cx > 0) crossAttempt = BranchScheduleR24.attempt(false, available, occupied,
+                        ctx, generation, rng.state, staticBranch, creation,Collections.emptyList(),gateMaxDepth);
+                if (fu > 0) fusionAttempt = BranchScheduleR24.attempt(true, elites, occupied,
+                        ctx, generation, rng.state, onlineBranch, creation,ic.nominatedR24,gateMaxDepth);
+                if (BranchScheduleR24.proposed(crossAttempt) != null) births.add(BranchScheduleR24.proposed(crossAttempt));
+                if (BranchScheduleR24.proposed(fusionAttempt) != null) births.add(BranchScheduleR24.proposed(fusionAttempt));
+            }
+            if(!ic.nominatedR24.isEmpty()){
+                genStats.put("i11NominationsR24",new ArrayList<>(ic.nominatedR24));
+                genStats.put("i11NominationStateR24",fu==0?"NO_FUSION_SLOT":fusionAttempt==null?
+                        "NO_ELIGIBLE_STUDY":fusionAttempt.record.get("state"));
+            }
+            for (int i = crossAttempt == null ? 0 : 1; i < cx; i++) {
+                int first=ProposalDiversityR24.draw(diversity,rng,population.size(),1,-1);
+                int other=ProposalDiversityR24.draw(diversity,rng,population.size(),2,first);
+                Member a=population.get(first),b=population.get(other);
+                PolicySpecR27 c = rng.chance(0.6) ? CrossoverOpsR27.subtree(a.spec, b.spec, rng, generation, ctx) : CrossoverOpsR27.input(a.spec, b.spec, rng, generation, ctx);
+                if (c != null) births.add(c);
+            }
         }
         for (int i = fusionAttempt == null ? 0 : 1; i < fu; i++) { PolicySpecR27 c = FusionOpsR27.fuse(archive.members(), ctx, rng, generation,researchContext); if (c != null) births.add(c); }
         Map<String,Integer> selectedExperts=new LinkedHashMap<>();

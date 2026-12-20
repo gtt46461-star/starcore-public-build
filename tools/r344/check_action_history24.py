@@ -99,6 +99,90 @@ def segment(row):
     return [row['hits'], len(r), row['longest'], row['unscored']]
 
 
+def evidence(values, threshold, issued):
+    n, h, later, wins = values
+    require(0 <= h <= n and 0 <= wins <= later, 'LOCAL_COUNTS')
+    if min(n, later) < 24:
+        return 0
+    frozen = (h + .5) / (n + 1.)
+    # Score test at the reference is equivalent to comparing the
+    # corresponding Wilson bound. No dependence on the Java routine.
+    z = (wins - later * threshold) / math.sqrt(later * threshold * (1 - threshold))
+    direction = -1 if issued else 1
+    if direction * z <= 1.6448536269514722 or direction * (frozen - threshold) <= 0:
+        return 0
+    return wins * math.log(frozen / threshold) + (later - wins) * math.log((1 - frozen) / (1 - threshold))
+
+
+def recover(ops, leaves):
+    if not ops:
+        return [leaves[0]]
+    split = len(leaves) // 2
+    yes, no = recover(ops[1:], leaves[split:]), recover(ops[1:], leaves[:split])
+    return yes if yes == no else [ops[0]] + yes + no
+
+
+def verify_local(fit):
+    local = fit['localDecisionRepairR24']
+    n = fit['available']
+    require(local['formal'] is False and local['available'] == n and local['split'] == n // 2,
+            'LOCAL_SPLIT')
+    before = fit['unrestricted']
+    require(n == before['available'], 'LOCAL_ORIGIN')
+    if n < 96:
+        require(local['state'] == 'NO_SUPPORT', 'LOCAL_SMALL')
+        return local['state']
+    projections = local['projections']
+    require([p['path'] for p in projections] == [0, 1] and
+            all(p['tables'] == 252 for p in projections) and
+            fit['comparisons'] == before['comparisons'] + 512 +
+            fit.get('withoutGeometry', {}).get('comparisons', 0), 'LOCAL_COST')
+    ops = list(dict.fromkeys(p['op'] for p in projections if p['op'] not in (0, local['forbidden'])))
+    if not ops:
+        require(local['state'] == 'NO_DIRECTION', 'LOCAL_DIRECTION')
+        return local['state']
+    require(local['axes'] == ops and len(local['cells']) == 2 ** len(ops), 'LOCAL_AXES')
+    actions = []
+    opened = closed = unchanged = first = second = 0
+    cost = math.log(2 * len(local['cells']))
+    for cell in local['cells']:
+        require(len(cell) == 8, 'LOCAL_CELL')
+        first += cell[0] + cell[4]
+        second += cell[2] + cell[6]
+        add = evidence(cell[:4], .35, False) > cost
+        drop = evidence(cell[4:], .30, True) > cost
+        if add == drop:
+            actions.append(-3)
+            unchanged += cell[2] + cell[6]
+        elif add:
+            actions.append(-2)
+            opened += cell[2]
+        else:
+            actions.append(-1)
+            closed += cell[6]
+    require(actions == local['instructions'] and [opened, closed, unchanged] ==
+            [local['opened'], local['closed'], local['retained']], 'LOCAL_DECISIONS')
+    require(first <= n // 2 and second <= n - n // 2 and
+            first + second + local['unknown'] == n, 'LOCAL_COVERAGE')
+    change = opened + closed > 0 and unchanged >= 24 and 2 * first >= n // 2 and 2 * second >= n - n // 2
+    if change:
+        require(local['state'] == 'LOCAL_CHANGE' and local['program'] == fit['code']
+                == recover(ops, actions), 'LOCAL_RULE')
+    else:
+        require(local['state'] == 'NO_REPRODUCIBLE_CHANGE' and not local.get('program') and
+                fit.get('code') == before.get('code'), 'LOCAL_REJECT')
+    return local['state']
+
+
+def check_differences(mask, fold, passed):
+    opened, added, closed, lost, ok = mask
+    require(opened + closed == fold[5] and opened - closed == fold[1] - fold[3] and
+            added - lost == fold[2] - fold[4] and 0 <= added <= opened and 0 <= lost <= closed,
+            'CHANGES')
+    expect = opened + closed > 0 and 100 * added >= 35 * opened and (not closed or 100 * lost < 30 * closed)
+    require(ok == expect and (not passed or ok), 'MASK_CROSS_SUBSIDY')
+
+
 def evaluate(records, events):
     births = {(m['frame'], m['hash']): m for m in records if m['kind'] == 'birth'}
     issued = {(m['frame'], m['hash']): m for m in events if m['part'] == 'DEVELOP'}
@@ -111,6 +195,7 @@ def evaluate(records, events):
     frames = list(dict.fromkeys(m['frame'] for m in steps))
     require(len(frames) == 3 and all(m.get('holdoutAccesses') == 0 for m in steps), 'FUTURE')
     output, proofs, repairs, tensor, decisions = [], {}, {}, Counter(), Counter()
+    changes = Counter()
     repairs_run = []
     for step in steps:
         frame, g = step['frame'], step['generation']
@@ -191,6 +276,8 @@ def evaluate(records, events):
             require(fit['timingRepair'] == f['seal'] and fit['parent'] == f['hash'] and
                     fit['verifiedExecution'] == f['execution'] and fit['effects'] == f['effects']
                     and fit['formal'] is False, 'REPAIR_REPLAY')
+            if 'localDecisionRepairR24' in fit:
+                changes[verify_local(fit)] += 1
             if 'child' in fit:
                 source, child = (frame, f['hash']), (frame, fit['child'])
                 y, z = issued[source], issued[child]
@@ -203,6 +290,20 @@ def evaluate(records, events):
                 require(result['formal'] is False and
                         [result['full'][k] for k in ['hits', 'actions', 'longestObservedActionLosses', 'unscored']]
                         == segment(z), 'REPAIR_SUMMARY')
+                if 'localDecisionRepairR24' in fit:
+                    require(len(fit['held']) == len(fit['maskChanges']) == 3, 'MASK_FOLDS')
+                    for fold, mask in zip(fit['held'], fit['maskChanges']):
+                        check_differences(mask, fold, fit['trainGain'])
+                    parent, = [x for x in result['arms'] if x['control'] == 'PARENT']
+                    check_differences(result['maskChanges'], parent['changed'], result['passed'])
+                    changed = [(i, j) for i, j in zip(y['tape'], z['tape']) if i != j and 'x' not in (i, j)]
+                    require(all('-' in pair for pair in changed), 'MASK_IDENTITY')
+                    for name, k in (('added', 0), ('avoided', 1)):
+                        subset = [pair[1 - k] for pair in changed if pair[k] == '-']
+                        require([len(subset), subset.count('1')] == [parent[name], parent[name + 'Wins']],
+                                'MASK_ATTRIBUTION')
+                    if 'program' in fit['localDecisionRepairR24'] and 'code' in fit['unrestricted']:
+                        require('FREE_RULE' in [x['control'] for x in result['arms']], 'MASK_CONTROL')
                 if result['passed']:
                     panel = result['retestedActionR24']
                     require(panel['formal'] is False and panel['passed'] and panel['policy'] == z['hash']
@@ -210,11 +311,12 @@ def evaluate(records, events):
                 repairs_run.append(dict(parent=source[1], child=child[1], segment=frames.index(frame),
                                         parentCounts=segment(y), childCounts=segment(z),
                                         state=result['state']))
-            if 'thirdOrderStudyR24' in fit:
-                m = fit['thirdOrderStudyR24']
+            broad = fit.get('unrestricted', fit)
+            if 'thirdOrderStudyR24' in broad:
+                m = broad['thirdOrderStudyR24']
                 require(m['formal'] is False and m['available'] == fit['available'], 'TENSOR_SIZE')
                 if m['available'] >= 192:
-                    require(0 <= m['supported'] <= math.prod(m['dimensions']) <= fit['comparisons'], 'TENSOR_COST')
+                    require(0 <= m['supported'] <= math.prod(m['dimensions']) <= broad['comparisons'], 'TENSOR_COST')
                 if 'counts' in m:
                     require(len(m['counts']) == len(m['hits']) == 8 and
                             all(n >= max(24, s) and s >= 0 for n, s in zip(m['counts'], m['hits']))
@@ -225,7 +327,7 @@ def evaluate(records, events):
     require(output and len(output) == len(proofs), 'EMPTY')
     return output, dict(exposed=True, formal=False, independent=False, generationCount=len(steps),
                         executed=len(output), timingChildren=repairs_run, decisions=decisions, timingFailures=len(repairs),
-                        thirdOrder=tensor, conditionalRepairs=sum('timingRepair' in x.get(
+                        localDecisions=changes, thirdOrder=tensor, conditionalRepairs=sum('timingRepair' in x.get(
                             'conditionalInductionR24', {}) for x in steps),
                         comparisons=2 * len(output), holdoutAccesses=0)
 

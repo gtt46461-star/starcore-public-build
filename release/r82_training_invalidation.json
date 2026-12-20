@@ -5604,11 +5604,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f5d892d4efec703b4ca9694ec6f2b43517d8614ace401b7769588f364f830d2a",
+      "after_sha256": "100762738f965a442185c7aef3273af9edf32ac0357d49bff83510622e436bfe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
@@ -5856,11 +5856,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "38995ef2dd6c922a315472f9a9d982c89aec49ab424d4151012cd01be37b234f",
+      "after_sha256": "05824161137f1055b1b2fadc9879d9be2b566bde3d58c891597f05d40ab21cfb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
@@ -6027,11 +6027,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b4462216dd92b0b44b07e9f3be8243a204e9e93bd4300f95acdfc44e0deeeabf",
+      "after_sha256": "77ebdf39d21593e407a75fccd25b24b3ce53eeddac9b5f2d3d839f038369904a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
@@ -7476,6 +7476,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "df21955f7cbd6af8b19c1974f3dabd7cd288f02d6a345e378e7ef4e866b0826b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MaskRepairR24.java",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b2b31da970b1861b1e24dd4eae8721973bd10885c3b6d622b525ed9db17f2e81",
       "before_role": "",
       "before_sha256": "",
@@ -8412,6 +8421,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "b0822db4c2068ad6c1bb8716623d895814a83f155ad1dcdb608d3088abdbf59e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalDiversityR24.java",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "ecddd187a5da04ba470854a1e7c8603db070ca6bfd831b4b41e75bdbb285f39c",
       "before_role": "",
       "before_sha256": "",
@@ -8916,11 +8934,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7031c24d912d1e3ed4f521144b32ac9b063351c62b1cb1f45f8cf85df86ef80a",
+      "after_sha256": "5ee2299fedc3155c58ca96b02ec61ea3e3f3dd772e8ad425936b745dc40d525e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
@@ -9393,11 +9411,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c58e37fe2ce56fb84a7889daa6ce6db417c3c11ca924bff4ef6c3b958849fc72",
+      "after_sha256": "54a516f279049c36101da5c78c6964bc974eb85dd42e616da6075e02be22d908",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
@@ -9582,29 +9600,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "47d1b66f5df40c09818feec3d201c3ecd920ee9b6f68fdba9ef43a434b39b83f",
+      "after_sha256": "83a1234594acfd15eae1851221d2ba4673ddc6c50b0eb4e656d0d385cb5c15af",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleInductionR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5421850e0687d32c638f595de9b7c53631662c292645f1f80a6952987af6ab3",
+      "after_sha256": "ed7a2c561893494269417fa7e0b7f6dba9449a4f483449a26450399aa009a176",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleProgramR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3b8d28465d6fefb842be21b056884fc464e31637c5ec14b8e7d2be03539480e6",
+      "after_sha256": "6d3d644862fed7add1204483ad1b49a8efc0c27b3c3624e2dfcd85e0b57207c9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
       "reviewer": "Codex REV24"
     },
     {
@@ -10967,7 +10985,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5189a9d115b6fd478538c3e228ee96f748e21178215a734def6c12947598077a",
+  "current_controlled_roles_sha256": "1493e122e9be2d2927a3e40a602e697d8ad57e753420412b0eba6fe7babb16d7",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -16933,11 +16951,23 @@
       "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MaskRepairR24.java",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalDiversityR24.java",
+      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5fcde1c544804c9b2ca5e29fc087e6f5c639e893032d4963887e8b5a83a0f54d",
+  "reviewed_input_provenance_sha256": "a7e1afa5663cf5c61223765f409df6db09b65119f85b95814a1e3ca979882454",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

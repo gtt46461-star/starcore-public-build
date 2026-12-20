@@ -165,14 +165,15 @@ final class RuleStudyR24 {
         if(ticket.containsKey(ActionRepairR24.FAILURE)){
             units+=3L*CreationBudgetR31.costUnits(parent,c.split.trainTo+c.split.selectTo);
             var segments=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
-            if(segments!=null)units+=3L*RuleTensorR24.WORK*segments[1];
+            if(segments!=null)units+=3L*(RuleTensorR24.WORK+MaskRepairR24.WORK)*segments[1]
+                    +3L*(2L*ReplayEvaluatorR27.QUANTILE_WINDOW+128)*(c.split.trainTo+c.split.selectTo);
         }
         plan.put("units",units);
         if(replay?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
             plan.put("state","BUDGET_WAIT");return null;
         }
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (512L<<10)+1536L*c.data.size()+(ticket.containsKey(ActionRepairR24.FAILURE)?RuleTensorR24.BYTES:0),
+                (512L<<10)+1536L*c.data.size()+(ticket.containsKey(ActionRepairR24.FAILURE)?RuleTensorR24.BYTES+MaskRepairR24.BYTES:0),
                 ()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(MemoryBudgetR31.Lease lease=request.lease){
@@ -192,10 +193,34 @@ final class RuleStudyR24 {
             var first=ReplayEvaluatorR27.ruleTrainR24(parent,c,tau,v[1]);
             var examples=RuleInductionR24.examples(c.data,first,v[0],v[1]);
             int avoid=Math.toIntExact(number(ticket.get("exclude")));
-            var logic=RuleInductionR24.learn(examples,avoid,plan);
-            if(logic==null&&ticket.containsKey(ActionRepairR24.FAILURE))
-                logic=RuleTensorR24.learn(examples,avoid,plan);
+            boolean repair=ticket.containsKey(ActionRepairR24.FAILURE);
+            var free=repair?new LinkedHashMap<String,Object>():plan;
+            var logic=RuleInductionR24.learn(examples,avoid,free);
+            if(repair){
+                check(parent.rule==PolicySpecR27.Rule.SCORE_QUANTILE
+                        &&parent.rate==OpportunityClockR24.RATE);
+                if(logic==null)logic=RuleTensorR24.learn(examples,avoid,free);
+                // This is still a charged control if the two forecasts
+                // prescribe exactly the same set on the formation rows.
+                plan.put("unrestricted",free);
+                plan.put("available",examples.size());
+                plan.put("comparisons",number(free.get("comparisons")));
+                var correction=MaskRepairR24.learn(examples,avoid,plan);
+                if(correction!=null)logic=correction;
+                if(logic!=null){plan.put("code",logic.code());plan.put("depth",logic.depth());}
+            }
             if(logic==null){plan.put("state","NO_SUPPORTED_CONDITION");return null;}
+            // Charge the additional arm exactly when a local repair
+            // and a free tree both exist. A failed reservation blocks
+            // the proposal. No counterfactual can be skipped to admit it.
+            if(logic.anchored()&&free.containsKey("code")){
+                long extra=3L*(CreationBudgetR31.costUnits(parent,c.split.selectTo)
+                        +(ChoiceGeometryR24.MAX_WORK+2048L)*c.split.selectTo);
+                plan.put("freeControlUnits",extra);
+                if(replay?paid.spentThisGeneration()<units+extra:!paid.reserveComparisonR24("I13",extra)){
+                    plan.put("state","BUDGET_WAIT");return null;
+                }
+            }
             if(parent.program!=null&&parent.program.toString().equals(logic.toString())){
                 plan.put("state","UNCHANGED_RULE");return null;
             }
@@ -206,7 +231,7 @@ final class RuleStudyR24 {
                 plan.put("comparisons",Math.toIntExact(number(plan.get("comparisons"))+number(reduced.get("comparisons"))));
                 check(alternate==null||!alternate.usesTriples());
             }
-            int selected=0;for(var x:examples)if(logic.choose(x.inputs))selected++;
+            int selected=0;for(var x:examples)if(logic.choose(x.inputs,x.act))selected++;
             check(selected>0&&selected<examples.size());
             // Fixed before touching the three held intervals. Used only
             // for count planning by the unchanged qualification path.
@@ -217,9 +242,15 @@ final class RuleStudyR24 {
             var a=ReplayEvaluatorR27.ruleTrainR24(parent,c,tau,v[4]);
             var b=ReplayEvaluatorR27.ruleTrainR24(trial,c,tau,v[4]);
             List<Object> folds=new ArrayList<>();boolean ready=true;
+            var changes=new ArrayList<Object>();
+            if(repair)plan.put("maskChanges",changes);
             for(int j=1;j<4;j++){
                 var proof=new RuleInductionR24.Fold(c.data,a,b,v[j],v[j+1]);
                 folds.add(proof.report());ready&=proof.stronger();
+                if(repair){
+                    var delta=MaskRepairR24.changes(c.data,a,b,v[j],v[j+1]);
+                    changes.add(delta);ready&=Boolean.TRUE.equals(delta.get(4));
+                }
             }
             plan.put("held",folds);plan.put("trainGain",ready);plan.put("state","PROPOSED");
             return trial;
@@ -240,6 +271,10 @@ final class RuleStudyR24 {
     // change in utility on the symmetric difference of the two masks.
     private static boolean compareMask(PolicySpecR27 base,Trace trial,PolicyContrastR24 full,
                                        EvalContextR27 c,String name,List<Object> arms){
+        return compareMask(base,trial,full,c,name,arms,null);
+    }
+    private static boolean compareMask(PolicySpecR27 base,Trace trial,PolicyContrastR24 full,
+                                       EvalContextR27 c,String name,List<Object> arms,Map<String,Object> repair){
         var p=c.selectTrace(base,trial.temperature);
         var control=new PolicyContrastR24(p,c);
         var pair=new PolicyContrastR24.Pair(trial,p,c);
@@ -256,6 +291,11 @@ final class RuleStudyR24 {
                 &&100L*full.actions>=15L*full.opportunities&&full.hits*(long)control.actions>=control.hits*(long)full.actions
                 &&(full.opportunities<PolicyContrastR24.WINDOW||full.blocks>0&&full.blocks==control.blocks
                     &&full.worst>=StatsR27.BASE&&full.worst>=control.worst);
+        if(repair!=null){
+            var changes=MaskRepairR24.changes(c.data,p,trial,c.split.selectFrom,c.split.selectTo);
+            repair.put("maskChanges",changes);
+            good&=Boolean.TRUE.equals(changes.get(4));
+        }
         var a=new LinkedHashMap<String,Object>();
         a.put("control",name);a.put("id",base.policyHash());a.put("added",added);a.put("addedWins",extra);
         a.put("avoided",avoided);a.put("avoidedWins",dropped);a.put("samePredictions",true);
@@ -274,7 +314,16 @@ final class RuleStudyR24 {
         boolean good=Boolean.TRUE.equals(plan.get("trainGain"))&&quality.actions>0&&
                 100L*quality.hits>=35L*quality.actions&&quality.longestLoss<=CertificateGateR27.MAX_LOSS_STREAK;
         List<Object> arms=new ArrayList<>();
-        good&=compareMask(parent,trace,quality,c,"PARENT",arms);
+        boolean repair=plan.containsKey(MaskRepairR24.KEY);
+        good&=compareMask(parent,trace,quality,c,"PARENT",arms,repair?result:null);
+        if(repair){
+            var unrestricted=object(plan.get("unrestricted"));
+            if(child.program.anchored()&&unrestricted.containsKey("code")){
+                var alternative=RuleProgramR24.parse(unrestricted.get("code"));
+                var free=parent.withProgram(alternative,child.rate,parent.meta);
+                good&=compareMask(free,trace,quality,c,"FREE_RULE",arms);
+            }
+        }
         var mass=parent.withSelector(parent.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,
                 OpportunityClockR24.RATE,parent.meta);
         if(!parent.policyHash().equals(mass.policyHash()))good&=compareMask(mass,trace,quality,c,"ROLLING_MASS",arms);

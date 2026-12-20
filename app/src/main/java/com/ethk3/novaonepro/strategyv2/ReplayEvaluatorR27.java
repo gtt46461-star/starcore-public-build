@@ -216,8 +216,12 @@ public final class ReplayEvaluatorR27 {
                 case RANDOM:long gate=spec.ast.toString().hashCode()*0x9E3779B97F4A7C15L;act=unit(gate^(ordinal*0xBF58476D1CE4E5B9L))<spec.rate;break;
                 case CONDITIONAL:
                     mass=Math.min(1,mass);
+                    // Compute both decisions from exactly the same prior ring.
+                    // evaluate advances the clock, preview must precede it.
+                    boolean original=spec.program.anchored()
+                            &&calendar.preview(ordinal,mass,ring,head,filled,OpportunityClockR24.RATE);
                     act=calendar.evaluate(frame,ordinal,mass,probabilities,ring,head,filled)
-                            &&(!spec.program.needsDraws()||frame.available(ordinal))&&spec.program.choose(frame.x);
+                            &&(!spec.program.needsDraws()||frame.available(ordinal))&&spec.program.choose(frame.x,original);
                     break;
                 case SCORE_QUANTILE:
                     if(!Double.isFinite(mass)||mass<0||mass>1+1e-12)throw new IllegalArgumentException("R24_SCORE_DOMAIN");

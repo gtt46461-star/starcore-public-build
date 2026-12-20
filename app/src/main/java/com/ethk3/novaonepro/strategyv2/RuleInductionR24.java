@@ -22,7 +22,9 @@ final class RuleInductionR24 {
     static final class Example {
         final double[] inputs;
         final int hit;
-        Example(double[] values,int hit){inputs=values;this.hit=hit;}
+        final boolean act;
+        Example(double[] values,int hit){this(values,hit,false);}
+        Example(double[] values,int hit,boolean act){inputs=values;this.hit=hit;this.act=act;}
     }
     private RuleInductionR24(int forbidden,boolean geometry){this.forbidden=forbidden;this.geometry=geometry;}
     private static double entropyCost(int n,int h){
@@ -160,7 +162,7 @@ final class RuleInductionR24 {
             boolean ready=calendar.evaluate(frame,d.ordinals[t],mass,p,ring,head,count);
             ring[head]=mass;head=(head+1)%ring.length;count=Math.min(count+1,ring.length);
             if(!ready||t<begin||tr.skipped[t]||!RankRepairR24.known(d,t,end)||!physical)continue;
-            rows.add(new Example(frame.x.clone(),tr.hit[t]));
+            rows.add(new Example(frame.x.clone(),tr.hit[t],tr.act[t]));
         }
         return rows;
     }

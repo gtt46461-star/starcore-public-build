@@ -9,12 +9,13 @@ import java.util.*;
  * cannot create an action when a valid forecast is absent.
  *
  * A positive instruction is a dimensional comparison. The next subtree
- * is the true arm, then the false arm. The only leaves are wait and take.
+ * is the true arm, then the false arm. A repair may leave one region
+ * under the registered pre-draw score clock. Missing inputs fail closed.
  * Bounds limit work in one program, not a list of registered formulas.
  */
 final class RuleProgramR24 {
     static final String KEY="conditionalRuleR24";
-    static final int WAIT=-1,TAKE=-2,MAX_DEPTH=4,MAX_NODES=(1<<(MAX_DEPTH+1))-1;
+    static final int WAIT=-1,TAKE=-2,ORIGINAL=-3,MAX_DEPTH=4,MAX_NODES=(1<<(MAX_DEPTH+1))-1;
     static final int TEST=0,MIDPOINT=1,GEOMETRIC=2,SAME_SIDE=3;
     static final String[] FEATURE={
             "首位概率","第二概率","第三概率","第四概率","第五概率",
@@ -38,7 +39,8 @@ final class RuleProgramR24 {
     private final int[] ops,skip;
     private final int depth,inputs;
     private final String canonical;
-    private final boolean raw;
+    private final boolean raw,anchored;
+    boolean anchored(){return anchored;}
     boolean needsDraws(){return raw;}
     int inputs(){return inputs;}
     boolean usesTriples(){return inputs>ChoiceGeometryR24.FIRST;}
@@ -78,13 +80,16 @@ final class RuleProgramR24 {
         int limit=0;
         for(int op:ops)if(op>0)limit=Math.max(limit,1+Math.max(b(op),c(op)));
         inputs=limit;raw=use;
+        boolean keep=false;
+        for(int op:ops)if(op==ORIGINAL)keep=true;
+        anchored=keep;
         canonical=JsonR27.write(code());
     }
     private int check(int[] cursor,int d,int[] path){
         int pos=cursor[0]++;
         require(pos<ops.length);
         int op=ops[pos];
-        if(op==WAIT||op==TAKE)return d;
+        if(op==WAIT||op==TAKE||op==ORIGINAL)return d;
         require(d<MAX_DEPTH&&op==compare(kind(op),a(op),b(op),c(op)));
         for(int i=0;i<d;i++)require(op!=path[i]);
         path[d]=op;
@@ -117,18 +122,23 @@ final class RuleProgramR24 {
         return new RuleProgramR24(tree);
     }
     boolean choose(double[] x){
+        if(anchored)throw new IllegalStateException("R24_ORIGINAL_MASK_REQUIRED");
+        return choose(x,false);
+    }
+    boolean choose(double[] x,boolean before){
         int i=0;
         while(ops[i]>0){
             if(!supported(ops[i],x))return false;
             i=test(ops[i],x)?i+1:skip[i];
         }
-        return ops[i]==TAKE;
+        return ops[i]==TAKE||ops[i]==ORIGINAL&&before;
     }
     int size(){return ops.length;}
     int depth(){return depth;}
     @Override public String toString(){return canonical;}
     private String describe(int i){
         int op=ops[i];
+        if(op==ORIGINAL)return "沿用原出手条件";
         if(op<=0)return op==TAKE?"候选":"等待";
         String l=FEATURE[a(op)],r=FEATURE[b(op)],s=FEATURE[c(op)];
         String q;

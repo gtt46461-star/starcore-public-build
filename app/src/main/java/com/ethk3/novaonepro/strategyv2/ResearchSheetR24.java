@@ -12,7 +12,7 @@ final class ResearchSheetR24 {
     static final String KEY="mechanismReceiptR24";
     private ResearchSheetR24(){}
     private static boolean any(Map<String,Object> m){
-        if(m.containsKey(ActionStudyR24.NEXT))return true;
+        if(m.containsKey(ActionStudyR24.NEXT)||m.containsKey(ProposalDiversityR24.KEY))return true;
         for(String role:ActionStudyR24.ROLES)if(m.containsKey(ActionStudyR24.KEY+role)||m.containsKey(ActionStudyR24.PAIR+role))return true;
         if(m.containsKey(TrajectoryStudyR24.KEY)||m.containsKey(RuleStudyR24.KEY)||
                 m.containsKey(TrajectoryStudyR24.PAIR)||m.containsKey(RuleStudyR24.PAIR)||
@@ -79,7 +79,8 @@ final class ResearchSheetR24 {
         var f=new Score(score,count(score,"opportunities",BOUND));
         boolean conditional=controls<0;
         var tests=(List<?>)m.get(conditional?"arms":"controls");
-        check(conditional?tests.size()>=1&&tests.size()<=5:tests.size()==controls);
+        int max=plan.containsKey(MaskRepairR24.KEY)?6:5;
+        check(conditional?tests.size()>=1&&tests.size()<=max:tests.size()==controls);
         boolean pass=Boolean.TRUE.equals(m.get("passed"));
         check(m.get("passed") instanceof Boolean&&(pass?"DEVELOPMENT_GAIN":"NO_RELIABLE_GAIN").equals(m.get("state")));
         check(!pass||Boolean.TRUE.equals(plan.get("trainGain"))&&f.acts>0&&100L*f.hits>=35L*f.acts);
@@ -291,6 +292,21 @@ final class ResearchSheetR24 {
                 }
             }
         }
+        if(plan.containsKey(MaskRepairR24.KEY)){
+            check(plan.containsKey("timingRepair"));
+            var broad=row(plan.get("unrestricted"));
+            if(broad.containsKey(RuleTensorR24.KEY))out.append(RuleTensorR24.describe(broad));
+            out.append(MaskRepairR24.describe(plan));
+            if("PROPOSED".equals(plan.get("state"))){
+                for(Object delta:list(plan.get("maskChanges"),3))
+                    MaskRepairR24.detail(delta,Boolean.TRUE.equals(plan.get("trainGain")));
+                if(v!=null&&!"NOT_EXECUTED".equals(row(v).get("state"))){
+                    var result=row(v);
+                    out.append("\n同式筛选段 · ").append(MaskRepairR24.detail(result.get("maskChanges"),
+                            Boolean.TRUE.equals(result.get("passed"))));
+                }
+            }
+        }
         if(plan.containsKey(RuleTensorR24.KEY)){
             check(plan.containsKey("timingRepair"));out.append(RuleTensorR24.describe(plan));
         }
@@ -398,6 +414,11 @@ final class ResearchSheetR24 {
         trajectory(text,r,gen,source);
         condition(text,r,gen,source);
         action(text,r,gen,source);
+        if(r.containsKey(ProposalDiversityR24.KEY)){
+            var event=row(r.get(ProposalDiversityR24.KEY));
+            frame(event,gen,source,ProposalDiversityR24.SCOPE);
+            text.append(ProposalDiversityR24.describe(event));
+        }
         return text.toString();
     }
 }

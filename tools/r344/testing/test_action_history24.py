@@ -48,9 +48,22 @@ def main():
                   if r.get('conditionalInductionR24', {}).get('timingRepair'))
     probe(repair, 'verifiedExecution', '0' * 64, 'REPAIR_REPLAY')
     if expected['thirdOrder']:
-        ledger = next(r['conditionalInductionR24']['thirdOrderStudyR24'] for r in records
-                      if 'thirdOrderStudyR24' in r.get('conditionalInductionR24', {}))
+        fits = (r.get('conditionalInductionR24', {}) for r in records)
+        broad = (f.get('unrestricted', f) for f in fits)
+        ledger = next(m['thirdOrderStudyR24'] for m in broad if 'thirdOrderStudyR24' in m)
         probe(ledger, 'formal', True, 'TENSOR_SIZE')
+    if expected['localDecisions']:
+        probe(repair['localDecisionRepairR24'], 'formal', True, 'LOCAL_SPLIT')
+        full = [m['conditionalInductionR24'] for m in records if 'cells' in
+                m.get('conditionalInductionR24', {}).get('localDecisionRepairR24', {})]
+        if full:
+            cells = full[0]['localDecisionRepairR24']
+            probe(cells, 'opened', cells['opened'] + 1, 'LOCAL_DECISIONS')
+        children = [m['conditionalControlR24'] for m in records if 'maskChanges' in
+                    m.get('conditionalControlR24', {})]
+        if children:
+            delta = children[0]['maskChanges']
+            probe(delta, 4, not delta[4], 'MASK_CROSS_SUBSIDY')
     if checker.evaluate(records, events)[1] != expected:
         raise AssertionError('non-reproducible')
     print(json.dumps({'rejected': tests, 'restored': True, 'formal': False}, sort_keys=True))

@@ -137,6 +137,7 @@ public final class CreationBudgetR31 {
         if(RuleProgramR24.uses(spec)){
             size+=1024;
             if(spec.program.usesTriples())size+=ChoiceGeometryR24.MAX_WORK;
+            if(spec.program.anchored())size+=2L*ReplayEvaluatorR27.QUANTILE_WINDOW;
         }
         return size*Math.max(1,rows);
     }
