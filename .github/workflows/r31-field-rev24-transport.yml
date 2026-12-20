@@ -1,4 +1,4 @@
-name: STARCORE W10 API 34 restart training from staged prefixes and consume original shadow proof
+name: STARCORE W10 API 34 isolated qualification and exact settlement restart
 on:
   push:
     branches: [construction/r27-20261028]
@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        index: [0, 1]
+        index: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +52,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Advance each family through one closed training sandbox with a separate process per stage
+      - name: Test independent authority boundaries and a single shared offline restart scope
         uses: reactivecircus/android-emulator-runner@v2
         with:
           disk-size: 22G
