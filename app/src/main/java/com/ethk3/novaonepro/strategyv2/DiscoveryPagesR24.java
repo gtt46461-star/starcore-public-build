@@ -39,6 +39,7 @@ final class DiscoveryPagesR24 {
         }
     }
     static boolean keep(String key){
+        if(SurfaceReceiptR24.keep(key))return true;
         if(ProposalDiversityR24.KEY.equals(key)||ResearchSheetR24.KEY.equals(key)||"generation".equals(key)||"datasetHash".equals(key)||InductionLedgerR24.KEY.equals(key)
                 ||DiscoveryCohortR24.KEY.equals(key)||TrajectoryStudyR24.KEY.equals(key)
                 ||TrajectoryStudyR24.PAIR.equals(key)||TrajectoryStudyR24.NEXT.equals(key)

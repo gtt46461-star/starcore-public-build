@@ -84,7 +84,7 @@ final class InductionReadbackR24 {
 
     /** Joint counts can be smaller than either marginal when an input
      * was missing. A paired hit difference must be an attainable integer. */
-    private static final class Contrast {
+    static final class Contrast {
         final boolean comparable,won;
         Contrast(Score a,Object baseline,Object paired){
             Score b=new Score(baseline,a.n);

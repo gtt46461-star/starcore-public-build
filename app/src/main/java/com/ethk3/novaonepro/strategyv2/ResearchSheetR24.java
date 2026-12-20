@@ -12,6 +12,7 @@ final class ResearchSheetR24 {
     static final String KEY="mechanismReceiptR24";
     private ResearchSheetR24(){}
     private static boolean any(Map<String,Object> m){
+        if(SurfaceReceiptR24.any(m))return true;
         if(m.containsKey(ActionStudyR24.NEXT)||m.containsKey(ProposalDiversityR24.KEY))return true;
         for(String role:ActionStudyR24.ROLES)if(m.containsKey(ActionStudyR24.KEY+role)||m.containsKey(ActionStudyR24.PAIR+role))return true;
         if(m.containsKey(TrajectoryStudyR24.KEY)||m.containsKey(RuleStudyR24.KEY)||
@@ -65,7 +66,7 @@ final class ResearchSheetR24 {
             default:return "本轮未形成候选";
         }
     }
-    private static void verdict(StringBuilder out,Map<String,Object> plan,Object raw,int controls){
+    static void verdict(StringBuilder out,Map<String,Object> plan,Object raw,int controls){
         if(!"PROPOSED".equals(plan.get("state"))){
             check(raw==null);out.append(" · ").append(reason(plan.get("state")));return;
         }
@@ -528,6 +529,7 @@ final class ResearchSheetR24 {
         trajectory(text,r,gen,source);
         condition(text,r,gen,source);
         action(text,r,gen,source);
+        SurfaceReceiptR24.append(text,r,gen,source);
         if(r.containsKey(ProposalDiversityR24.KEY)){
             var event=row(r.get(ProposalDiversityR24.KEY));
             frame(event,gen,source,ProposalDiversityR24.SCOPE);

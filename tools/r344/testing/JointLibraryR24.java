@@ -18,6 +18,21 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
     private final Map<String,String> categories=new HashMap<>();
     private final Map<String,Integer> census=new TreeMap<>();
     private int looks;
+    private final List<Object> gate=new ArrayList<>();
+    // Reopen the original after-replay, before-halving draft. This
+    // supplies gate states even when the development sink never fired.
+    private void afterReplay(EvolutionLoopR27 loop){
+        var draft=(Map<?,?>)JsonR27.parse(loop.snapshot());
+        gate.clear();
+        for(Object row:(List<?>)draft.get("pending")){
+            var line=(Map<?,?>)row;
+            String source=(String)line.get("spec");
+            if(source==null||!source.contains("R24_"))continue;
+            var p=PolicySpecR27.parse(source);
+            if(!SurfaceStudyR24.tracks(p))continue;
+            gate.add(Arrays.asList(p.fullJson(),line.get("state"),line.get("reason"),line.get("tau")));
+        }
+    }
     private static void check(boolean b){if(!b)throw new IllegalStateException("R24_LIBRARY_AUDIT");}
     JointLibraryR24(Frame f,List<Program> p){frame=f;fixed=p;}
     public void policy(PolicySpecR27 s,String state,String why,int g,String dataset){
@@ -43,7 +58,13 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
                 "archiveCells","champion","championHash","championHR","diagnosis","mutation","crossover","fusion"}){
             Object value=m.get(k);if(value instanceof String||value instanceof Number)r.put(k,value);
         }
-        for(String key:new String[]{"actionSlotsR24",ProposalDiversityR24.KEY,ActionStudyR24.KEY+ActionSetR24.COVER,ActionStudyR24.PAIR+ActionSetR24.COVER,
+        r.put("surfaceGateR24",new ArrayList<>(gate));
+        for(String key:new String[]{"birthPolicyHashes","birthBuildR24","survivors",BirthCohortR24.KEY,
+                "surfaceSlotsR24",SurfaceDesignR24.NEXT,SurfaceDesignR24.PREVIOUS,
+                SurfaceStudyR24.KEY+RankSurfaceR24.TENSOR,SurfaceStudyR24.PAIR+RankSurfaceR24.TENSOR,
+                SurfaceStudyR24.KEY+RankSurfaceR24.JOINT,SurfaceStudyR24.PAIR+RankSurfaceR24.JOINT,
+                SurfaceStudyR24.KEY+RankSurfaceR24.AREA,SurfaceStudyR24.PAIR+RankSurfaceR24.AREA,
+                "actionSlotsR24",ProposalDiversityR24.KEY,ActionStudyR24.KEY+ActionSetR24.COVER,ActionStudyR24.PAIR+ActionSetR24.COVER,
                 ActionStudyR24.KEY+ActionSetR24.EXCHANGE,ActionStudyR24.PAIR+ActionSetR24.EXCHANGE,ActionStudyR24.NEXT,
                 ActionStudyR24.KEY+ActionSetR24.INNOVATION,ActionStudyR24.PAIR+ActionSetR24.INNOVATION,
                 ActionStudyR24.KEY+ActionSetR24.PARTITION,ActionStudyR24.PAIR+ActionSetR24.PARTITION,
@@ -126,6 +147,7 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
                         for(int j=1;j<=9;j++){
                             check(loop.step==j&&loop.generation==i);
                             loop.step();
+                            if(j==4)sink.afterReplay(loop);
                         }
                         check(loop.generation==i+1&&loop.step==1&&sink.looks==0);
                     }

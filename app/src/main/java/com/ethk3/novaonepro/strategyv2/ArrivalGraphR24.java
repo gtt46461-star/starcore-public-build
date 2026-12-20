@@ -13,7 +13,7 @@ final class ArrivalGraphR24 {
         return v==null?0:ArrivalPathR24.PATH.equals(v)?PATH:WINDOW;
     }
     static Node project(Node n,int target){
-        if(ArrivalPathR24.kind(n.op))return n;
+        if(ArrivalPathR24.kind(n.op)||RankSurfaceR24.kind(n.op))return n;
         if((target&family(n.op))!=0)return op(ArrivalPathR24.transform(n.op),n);
         Node[] kids=null;
         for(int i=0;i<n.kids.length;i++){
@@ -35,7 +35,7 @@ final class ArrivalGraphR24 {
     // conditional path can have different useful observation clocks.
     private static Node single(Node root,Node focus){
         if(root.equals(focus))return project(root,BOTH);
-        if(ArrivalPathR24.kind(root.op))return root;
+        if(ArrivalPathR24.kind(root.op)||RankSurfaceR24.kind(root.op))return root;
         Node[] kids=null;
         for(int i=0;i<root.kids.length;i++){
             Node k=root.kids[i],z=single(k,focus);
@@ -46,7 +46,7 @@ final class ArrivalGraphR24 {
         return kids==null?root:new Node(root.op,root.ints,root.param,kids);
     }
     static List<Node> designs(Node n,int depth){
-        if(n.modelPositions!=0||ArrivalPathR24.present(n)||RankResponseR24.present(n)||
+        if(n.modelPositions!=0||RankSurfaceR24.present(n)||ArrivalPathR24.present(n)||RankResponseR24.present(n)||
                 BranchUpdateR24.present(n))return Collections.emptyList();
         LinkedHashSet<Node> ideas=new LinkedHashSet<>();
         for(int mode:new int[]{PATH,WINDOW,BOTH})nominate(ideas,project(n,mode),depth);

@@ -39,6 +39,7 @@ public final class PolicyAstR27 {
         ARITY.put("softmax", 1); ARITY.put("ema", 1); ARITY.put("mix", 2); ARITY.put("if", 4); ARITY.put("adapt", 4);ARITY.put(BranchUpdateR24.STATE,4);
         ARITY.put(TrajectoryTreeR24.OFFSET,1);ARITY.put(TrajectoryTreeR24.ENCOUNTER,1);
         ARITY.put(DrawAlgebraR24.EVEN,1);ARITY.put(DrawAlgebraR24.ODD,1);
+        ARITY.put(RankSurfaceR24.JOINT,2);ARITY.put(RankSurfaceR24.AREA,2);ARITY.put(RankSurfaceR24.TENSOR,3);
         ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
         ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);
         ARITY.put(RankResponseR24.OP,4);ARITY.put(RankResponseR24.TIME,4);ARITY.put(RankResponseR24.ORDER,4); ARITY.put(SwitchTreeR24.OP, 2); ARITY.put(BoundaryRankR24.OP, 2); ARITY.put(PairedClockR24.OP, 2); ARITY.put(OpportunityClockR24.OP, 2); ARITY.put(EpisodeRankR24.OP, 1); ARITY.put(EpisodeRankR24.GUARDED, 1); ARITY.put(RankTableR24.OP, 2);
@@ -165,6 +166,11 @@ public final class PolicyAstR27 {
             if(problem!=null)throw new IllegalArgumentException(problem);
             return Type.PROB;
         }
+        if(RankSurfaceR24.kind(n.op)){
+            String problem=RankSurfaceR24.invalid(n);
+            if(problem!=null)throw new IllegalArgumentException(problem);
+            return Type.PROB;
+        }
         if(ArrivalPathR24.kind(n.op)){
             String problem=ArrivalPathR24.invalid(n);
             if(problem!=null)throw new IllegalArgumentException(problem);
@@ -231,6 +237,11 @@ public final class PolicyAstR27 {
             }
             case DrawAlgebraR24.EVEN:case DrawAlgebraR24.ODD:{
                 String problem=BondForecastR24.invalid(n);
+                if(problem!=null)return problem;
+                break;
+            }
+            case RankSurfaceR24.JOINT:case RankSurfaceR24.AREA:case RankSurfaceR24.TENSOR:{
+                String problem=RankSurfaceR24.invalid(n);
                 if(problem!=null)return problem;
                 break;
             }
@@ -399,6 +410,13 @@ public final class PolicyAstR27 {
                 if(DrawAlgebraR24.kind(n.op)){
                     result=f.scratchPoolR31().borrow(critical);
                     BondForecastR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
+                if(RankSurfaceR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    try(var a=f.scratchPoolR31().borrow(critical);var b=f.scratchPoolR31().borrow(critical)){
+                        RankSurfaceR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates,a.values,b.values);
+                    }
                     complete=true;return result;
                 }
                 if(ArrivalPathR24.kind(n.op)){
@@ -740,6 +758,12 @@ public final class PolicyAstR27 {
             case TrajectoryTreeR24.ENCOUNTER:return "换位及回返轨迹的条件选择树（"+describe(n.kids[0])+"）";
             case DrawAlgebraR24.EVEN:return "去端点效应后的对称配对场（"+describe(n.kids[0])+"）";
             case DrawAlgebraR24.ODD:return "去势差后的有向交换场（"+describe(n.kids[0])+"）";
+            case RankSurfaceR24.TENSOR:
+                return "条件转移与观测强度、间隔的三元分解（"+describe(n.kids[0])+" × "+describe(n.kids[1])
+                        +" × "+describe(n.kids[2])+"，剥离单项及两两作用）";
+            case RankSurfaceR24.JOINT:case RankSurfaceR24.AREA:
+                return (RankSurfaceR24.JOINT.equals(n.op)?"条件名次曲面":"连续三期名次轨迹的有向面积")
+                        +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，单项与交互分窗学习）";
             case ArrivalPathR24.PATH:return "来源转移与目标矩阵的条件路径求和（"+describe(n.kids[0])+"）";
             case ArrivalPathR24.WINDOW:return "截至本期已到达的历史窗口（"+describe(n.kids[0])+"）";
             case RankResponseR24.OP:return "条件排名校准（"+describe(n.kids[0])+"，依据原分数形态和已到结果同时更新排名与置信度）";

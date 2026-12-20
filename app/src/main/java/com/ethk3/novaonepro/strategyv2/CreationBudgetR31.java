@@ -116,7 +116,7 @@ public final class CreationBudgetR31 {
     /** Deterministic replay cost of one candidate. */
     public static long costUnits(PolicySpecR27 spec, int rows) {
         long size=Math.max(1,spec.ast.size());
-        if(ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
+        if(RankSurfaceR24.present(spec.ast)||ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
             for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast)){
                 if(ActionSetR24.kind(node.op))size+=ActionSetR24.units(node.op);
                 if(RankTableR24.OP.equals(node.op))size+=RankTableR24.WORK;
@@ -128,6 +128,7 @@ public final class CreationBudgetR31 {
                 if(TrajectoryTreeR24.kind(node.op))size+=TrajectoryTreeR24.WORK;
                 if(OrbitSpectrumR24.kind(node.op))size+=OrbitSpectrumR24.enriched(node.op)?OrbitMemoryR24.WORK:OrbitMemoryR24.BASE_WORK;
                 if(DrawAlgebraR24.kind(node.op))size+=BondForecastR24.WORK;
+                if(RankSurfaceR24.kind(node.op))size+=RankSurfaceR24.WORK+(RankSurfaceR24.TENSOR.equals(node.op)?RankSurfaceR24.TENSOR_WORK:0);
                 if(ArrivalPathR24.kind(node.op))size+=ArrivalPathR24.WORK;
                 if(RankResponseR24.kind(node.op))size+=RankResponseR24.WORK;
                 if(EpisodeRankR24.kind(node.op))size+=EpisodeRankR24.WORK;

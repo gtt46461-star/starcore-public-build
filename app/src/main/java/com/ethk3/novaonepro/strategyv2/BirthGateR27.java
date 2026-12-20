@@ -98,6 +98,7 @@ public final class BirthGateR27 {
             else if(TrajectoryTreeR24.kind(n.op))state+=TrajectoryTreeR24.BYTES;
             else if(OrbitSpectrumR24.kind(n.op))state+=OrbitMemoryR24.bytes(n);
             else if(DrawAlgebraR24.kind(n.op))state+=BondForecastR24.BYTES;
+            else if(RankSurfaceR24.kind(n.op))state+=RankSurfaceR24.BYTES+(RankSurfaceR24.TENSOR.equals(n.op)?RankSurfaceR24.TENSOR_BYTES:0);
             else if(ArrivalPathR24.kind(n.op))state+=ArrivalPathR24.BYTES;
             else if(ActionSetR24.kind(n.op))state+=ActionSetR24.bytes(n.op);
             else if(RankResponseR24.kind(n.op))state+=RankResponseR24.BYTES;

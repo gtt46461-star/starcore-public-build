@@ -78,6 +78,12 @@ final class FormulaMechanismR24 {
             case TrajectoryTreeR24.ENCOUNTER:return pathFamily("ENCOUNTER_RETURN_TREE",n,broad);
             case DrawAlgebraR24.EVEN:return pathFamily("SYMMETRIC_PAIR_FIELD",n,broad);
             case DrawAlgebraR24.ODD:return pathFamily("ORIENTED_CIRCULATION_FIELD",n,broad);
+            case RankSurfaceR24.TENSOR:
+                return "CONDITIONAL_THIRD_ORDER("+describe(n.kids[0],broad)+","+describe(n.kids[1],broad)
+                        +","+describe(n.kids[2],broad)+")";
+            case RankSurfaceR24.JOINT:case RankSurfaceR24.AREA:
+                return (RankSurfaceR24.AREA.equals(n.op)?"ORIENTED_RANK_PATH":"ORTHOGONAL_RANK_SURFACE")
+                        +"("+describe(n.kids[0],broad)+","+describe(n.kids[1],broad)+")";
             case ArrivalPathR24.PATH:return "MARGINAL_TRANSITION("+describe(n.kids[0],broad)+")";
             case ArrivalPathR24.WINDOW:return describe(n.kids[0],broad);
             case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.PARTITION:{

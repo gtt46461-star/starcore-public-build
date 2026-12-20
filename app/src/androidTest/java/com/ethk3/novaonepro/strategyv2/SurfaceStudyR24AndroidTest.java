@@ -1,0 +1,126 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.CancellationSignal;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.AtomLedgerR24AndroidTest.apply;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.leaf;
+import static com.ethk3.novaonepro.strategyv2.SurfaceStudyR24.*;
+import static com.ethk3.novaonepro.strategyv2.SurfaceDesignR24.*;
+import static com.ethk3.novaonepro.strategyv2.RankSurfaceR24.TENSOR;
+
+/** Synthetic, isolated SQLite. No publication or real-account writers. */
+@RunWith(AndroidJUnit4.class)
+@SuppressWarnings("unchecked")
+public final class SurfaceStudyR24AndroidTest {
+    private static final String BUILD=StatsR27.sha256("isolated-surface-test").substring(0,40);
+    private static Map<String,Object> map(Object o){return (Map<String,Object>)o;}
+    private static EvolutionLoopR27.Pending evaluate(EvalContextR27 c,PolicySpecR27 p){
+        var run=FormulaExecutionR24.evaluate(c,p);
+        var x=new EvolutionLoopR27.Pending();
+        x.spec=p;x.tau=run.tau;x.trace=run.trace;x.state="BORN";return x;
+    }
+    private static PolicySpecR27 donor(PolicyAstR27.Node atom,int seed){
+        return new PolicySpecR27(atom,1,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
+                IdeaFamilyR27.meta("I03","GENERATE",0,seed,"ledger fixture"));
+    }
+    private static Map<String,Object> generation(EvalContextR27 c){
+        var group=new SuccessiveHalvingR27.Result();
+        var parents=Arrays.asList(evaluate(c,donor(leaf("crosscond",2),35)),
+                evaluate(c,donor(leaf("fdecay",6,128),37)),evaluate(c,donor(leaf("meangap",8,32),41)));
+        var ids=new ArrayList<String>();
+        for(var row:parents){
+            var entry=new SuccessiveHalvingR27.Candidate(row.spec,row.trace,row.tau);
+            if(ids.isEmpty()){
+                entry.retiredRound="R0";entry.retiredReason="BELOW_HALF_BY_PAIRED_U";group.retired.add(entry);
+            }else group.survivors.add(entry);
+            ids.add(row.spec.policyHash());
+        }
+        var birth=new LinkedHashMap<String,Object>();
+        birth.put("birthBuildR24",BUILD);birth.put("datasetHash",c.data.datasetHash);birth.put("birthPolicyHashes",ids);
+        BirthCohortR24.record(birth,BUILD,0,c.split.selectSize(),parents,group);
+        var paid=new CreationBudgetR31(19,1L<<40,1L<<32);
+        SurfaceDesignR24.nominate(birth,group,c,0,6,paid);
+        var stats=new LinkedHashMap<String,Object>();
+        stats.put("generation",1);stats.put("datasetHash",c.data.datasetHash);
+        stats.put(PREVIOUS,carry(map(JsonR27.parse(JsonR27.write(birth))),c,1,BUILD));
+        var pending=new ArrayList<EvolutionLoopR27.Pending>();
+        checkAdmitted(c,stats,paid,pending);
+        SurfaceStudyR24.measure(stats,pending,c);
+        for(var p:pending){
+            var verdict=map(stats.get(PAIR+p.spec.ast.op));
+            assertEquals(false,verdict.get("formal"));
+            assertEquals(false,verdict.get("passed"));
+            assertEquals(controls(p.spec.ast.op).size()+p.spec.meta.parents.size(),
+                    ((List<?>)verdict.get("controls")).size());
+            assertNotNull(SurfaceStudyR24.inspect(stats,p,c,1,6,paid));
+        }
+        stats.put("births",pending.size());
+        ResearchSheetR24.seal(stats);return stats;
+    }
+    private static void checkAdmitted(EvalContextR27 c,Map<String,Object> stats,CreationBudgetR31 paid,
+                                      List<EvolutionLoopR27.Pending> pending){
+        assertNotNull(stats.get(PREVIOUS));
+        for(String k:LAWS){
+            var proposal=propose(c,1,6,k,paid,stats);
+            assertNotNull(proposal);
+            assertNotNull(admitted(map(JsonR27.parse(JsonR27.write(stats))),proposal,c,1,6,paid));
+            pending.add(evaluate(c,proposal));
+        }
+    }
+    private static void persist(SQLiteDatabase db,Map<String,Object> stats)throws Exception{
+        var sink=new StoreR27.EvolutionSink(RuntimeR27.LOOP,"");
+        sink.generation(stats);
+        apply(db,sink.batch);
+    }
+    @Test public void pagedSurfaceReadbackRejectsReassignedControlsAndFakeQualification()throws Exception{
+        var d=ReplayDatasetR27.synthetic(3200,9191,null);
+        Map<String,Object> record;
+        try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+            record=generation(c);
+        }
+        String expected=ResearchSheetR24.read(map(JsonR27.parse(JsonR27.write(record))),1,d.datasetHash);
+        assertTrue(expected.contains("三元作用")&&expected.contains("有向面积")&&expected.contains("交互曲面"));
+        assertTrue(expected.contains("换号采纳")&&expected.contains("未计入正式结算"));
+        Context app=ApplicationProvider.getApplicationContext();
+        File file=File.createTempFile("r24-surface-",".db",app.getCacheDir());
+        try{
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                for(String sql:SchemaR27.DDL)db.execSQL(sql);
+                persist(db,record);
+                assertEquals("第 1 代\n"+expected,DiscoverySummaryR24.recent(db,new CancellationSignal()));
+                char[] unused=new char[DiscoverySummaryR24.BYTE_CAP/3+1];
+                Arrays.fill(unused,'列');record.put("unrelatedFixture",new String(unused));
+                persist(db,record);
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                int n=JsonR27.write(record).getBytes(StandardCharsets.UTF_8).length;
+                assertTrue(n>DiscoverySummaryR24.BYTE_CAP&&n<DiscoveryPagesR24.LIMIT);
+                String page=DiscoveryPagesR24.read(db,new CancellationSignal(),1,d.datasetHash,n);
+                assertFalse(page.contains("unrelatedFixture"));
+                assertEquals(expected,ResearchSheetR24.read(map(JsonR27.parse(page)),1,d.datasetHash));
+                assertEquals("第 1 代\n"+expected,DiscoverySummaryR24.recent(db,new CancellationSignal()));
+                var forged=map(JsonR27.parse(JsonR27.write(record)));
+                var audit=map(map(map(forged.get(PAIR+TENSOR)).get("learning")).get("routing"));
+                audit.put("choices",Arrays.asList(0,1,0,0,0,0,0));
+                ResearchSheetR24.seal(forged);
+                persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                map(record.get(PAIR+TENSOR)).put("formal",true);
+                ResearchSheetR24.seal(record);persist(db,record);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                try(var cursor=db.rawQuery("SELECT count(*),max(verified) FROM r27_generation",null)){
+                    assertTrue(cursor.moveToFirst());assertEquals(1,cursor.getInt(0));assertEquals(0,cursor.getInt(1));
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+}
