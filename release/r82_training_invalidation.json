@@ -5910,20 +5910,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6fae67b26b3e6ad4301af4027cb99d2f76bbb24e4045b55d92c699305f8b9dfe",
+      "after_sha256": "ee82581dcc4eb92a8f21f57cf69c67bccdb3f0d14985347df0e6d3cefd0bd307",
       "before_role": "",
       "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertPageR24.java",
-      "rationale": "REV24 W08 Follow every R09 prescription across retries with branch gates and recompute expert credit before selection",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertOriginR24.java",
+      "rationale": "REV24 W10 Separate generated expert drafts and direct imports from real strategy parents, preserve multi-source lineage and refuse substituted prescriptions on the original reader",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf16b57c12f4c69422cbb539d5ea647016fd043e58e4f88cc13dfeb6ecad9c61",
+      "after_sha256": "8a1ca29f28397a399bc2ffc97887e2271cae1297692497fb1906542f872bce2f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertPageR24.java",
+      "rationale": "REV24 W10 Separate generated expert drafts and direct imports from real strategy parents, preserve multi-source lineage and refuse substituted prescriptions on the original reader",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "423a3f8d5392db3ca3e564c12c77beedb68f3c4fa0bffd4ea0c537252df432dd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertProposalsR27.java",
-      "rationale": "REV24 W08 Rotate original parents and aligned pairs across research pages and remeasure executable failure edits before expert proposals",
+      "rationale": "REV24 W10 Separate generated expert drafts and direct imports from real strategy parents, preserve multi-source lineage and refuse substituted prescriptions on the original reader",
       "reviewer": "Codex REV24"
     },
     {
@@ -6297,11 +6306,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a428468827be7052e34763c8954db184b47a590717ea42a110fd0dde69e87985",
+      "after_sha256": "75d8ac30b02d1e96ffb36119c71d3cf41bcaacaea64a860041d7287c992ce153",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Separate generated expert drafts and direct imports from real strategy parents, preserve multi-source lineage and refuse substituted prescriptions on the original reader",
       "reviewer": "Codex REV24"
     },
     {
@@ -10373,7 +10382,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "8799fabd9534b6b272f68cc848f0ae0e814c114cbf2358983ad266c392ec4662",
+  "current_controlled_roles_sha256": "40a8a2b50b60a9388bb1e40732c57bdedb1a26704d88823aa7bb48f647cd8dca",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -15943,11 +15952,17 @@
       "rationale": "REV24 W10 Apply checked per-connection WAL retention on API 33 or newer and pinned writers on older releases without forcing live checkpoints or relaxing phase limits",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertOriginR24.java",
+      "rationale": "REV24 W10 Separate generated expert drafts and direct imports from real strategy parents, preserve multi-source lineage and refuse substituted prescriptions on the original reader",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3c776ac7882051bd79e52482a8bf72685a130360db3a330c3e65d63dc76e1510",
+  "reviewed_input_provenance_sha256": "a758fd45883ea34b0f294c218c4b19104775ba23bf33cdce1bb5f3720bbedd2e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

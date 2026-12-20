@@ -49,7 +49,7 @@ final class ExpertPageR24 {
             if(child==null){status("NO_PROGRAM");return;}
             if(original){
                 String source=PruneLinkR24.text(src,"source"),data=PruneLinkR24.text(src,"datasetHash");
-                PolicySpecR27 proposed=PolicySpecR27.parse(PruneLinkR24.text(src,"program"));
+                PolicySpecR27 proposed=ExpertOriginR24.read(PruneLinkR24.text(src,"program"));
                 if(!child.equals(proposed.policyHash())||PruneLinkR24.value(src,"generation")!=generation||
                         !proposed.ast.toString().equals(m.get("executableAst"))){status("WRONG_PROGRAM");return;}
                 if(!gate(db,ticket,source,data))return;
@@ -64,11 +64,23 @@ final class ExpertPageR24 {
                 if("REJECTED".equals(q.getString(3))){status("REJECTED");return;}
                 if(evaluationData!=null&&!evaluationData.equals(data)||q.getLong(2)!=generation){status("OTHER_BIRTH");return;}
                 if(q.isNull(0)){status("CHILD_TOO_LARGE");return;}
-                p=PolicySpecR27.parse(q.getString(0));
+                p=ExpertOriginR24.read(q.getString(0));
                 if(!p.policyHash().equals(child)||!p.ast.toString().equals(m.get("executableAst"))){status("CHILD_CHANGED");return;}
                 if(full)record.put("actualChild",q.getString(0));
             }
             training(db,data);
+            if(original&&(src.containsKey("originVersion")||src.containsKey(ExpertOriginR24.KEY))){
+                if(!ExpertOriginR24.matches(src,p,expert,generation)){
+                    status("EXPERT_ORIGIN_CHANGED");return;
+                }
+                record.put("originR24",src.get(ExpertOriginR24.KEY));
+                record.put("parentsR24",p.meta.parents);
+                record.put("contextChampionR24",src.get("contextChampionR24"));
+                // A no-parent proposal has no baseline for single-parent
+                // credit. A real multi-parent fusion requires every member
+                // and its own ablations, never just the first returned row.
+                if(p.meta.parents.size()!=1){nonPair(db,data,full);return;}
+            }
             lineage(db,data,full);
         }
         boolean gate(SQLiteDatabase db,String ticket,String source,String data){
@@ -102,10 +114,44 @@ final class ExpertPageR24 {
             record.put("training",scores.containsKey("H_SELECT")?"DEVELOPMENT_SCORE_RECORDED":
                     scores.containsKey("H_TRAIN")?"TRAIN_SCORE_ONLY":"NO_SCORE_RECORDED");
         }
+        // A succession records a frozen comparison, not an ancestor.
+        private static final String ANCESTRY="SELECT parent_hash,operator,role FROM r27_lineage "+
+                "WHERE child_hash=? AND generation=? AND NOT "+
+                "(role='CHAMPION_FROZEN_FOR_CONFIRMATION' AND operator='SUCCESSION') "+
+                "ORDER BY parent_hash,role LIMIT 6";
+        private void nonPair(SQLiteDatabase db,String data,boolean full){
+            Set<String> expected=new LinkedHashSet<>(p.meta.parents);
+            try(Cursor q=db.rawQuery(ANCESTRY,new String[]{child,Integer.toString(generation)})){
+                while(q.moveToNext()){
+                    if(!expected.remove(q.getString(0))||!p.meta.operator.equals(q.getString(1))||
+                            !EvolutionLoopR27.role(p.meta.operator).equals(q.getString(2))){
+                        status("LINEAGE_CHANGED");return;
+                    }
+                }
+            }
+            if(!expected.isEmpty()){status("WAITING_LINEAGE");return;}
+            if(p.meta.parents.isEmpty()){
+                status(ExpertOriginR24.imported(p)?"VERIFIED_IMPORT_WITHOUT_PAIR":"VERIFIED_DRAFT_WITHOUT_PAIR");
+                return;
+            }
+            List<String> verified=new ArrayList<>();
+            for(String id:p.meta.parents){
+                try(Cursor q=db.rawQuery("SELECT "+PROG+",birth_generation FROM r27_policy "+
+                        "WHERE policy_hash=? AND dataset_hash=?",new String[]{id,data})){
+                    if(!q.moveToFirst()||q.isNull(0)){status("PARENT_UNAVAILABLE");return;}
+                    PolicySpecR27 parent=ExpertOriginR24.read(q.getString(0));
+                    if(!id.equals(parent.policyHash())||parent.position!=p.position||
+                            q.getLong(1)>=generation){status("PARENT_CHANGED");return;}
+                    if(full)verified.add(q.getString(0));
+                }
+            }
+            if(full)record.put("actualParents",verified);
+            record.put("position",p.position);
+            status("VERIFIED_FUSION_REQUIRES_JOINT_STUDY");
+        }
         void lineage(SQLiteDatabase db,String data,boolean full){
             String parent;
-            try(Cursor q=db.rawQuery("SELECT parent_hash,operator,role FROM r27_lineage WHERE child_hash=? AND generation=? "+
-                    "ORDER BY parent_hash,role LIMIT 2",new String[]{child,Integer.toString(generation)})){
+            try(Cursor q=db.rawQuery(ANCESTRY,new String[]{child,Integer.toString(generation)})){
                 if(!q.moveToFirst()){status("WAITING_LINEAGE");return;}
                 parent=q.getString(0);
                 record.put("operator",q.getString(1));record.put("role",q.getString(2));
@@ -113,13 +159,14 @@ final class ExpertPageR24 {
             }
             record.put("parentHash",parent);
             if(original&&(p.meta==null||!Collections.singletonList(parent).equals(p.meta.parents)||
-                    !p.meta.operator.equals(record.get("operator"))||p.meta.generation!=generation)){
+                    !p.meta.operator.equals(record.get("operator"))||p.meta.generation!=generation||
+                    (record.containsKey("originR24")&&!EvolutionLoopR27.role(p.meta.operator).equals(record.get("role"))))){
                 status("LINEAGE_CHANGED");return;
             }
             try(Cursor q=db.rawQuery("SELECT "+PROG+" FROM r27_policy WHERE policy_hash=? AND dataset_hash=?",
                     new String[]{parent,data})){
                 if(!q.moveToFirst()||q.isNull(0)){status("PARENT_UNAVAILABLE");return;}
-                a=PolicySpecR27.parse(q.getString(0));
+                a=ExpertOriginR24.read(q.getString(0));
                 if(full)record.put("actualParent",q.getString(0));
             }
             if(!a.policyHash().equals(parent)||parent.equals(child)){status("PARENT_CHANGED");return;}

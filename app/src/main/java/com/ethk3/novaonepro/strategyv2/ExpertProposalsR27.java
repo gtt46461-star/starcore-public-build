@@ -27,7 +27,15 @@ public final class ExpertProposalsR27 {
     }
 
     public static List<Proposal> propose(String expert, IdeaFamilyR27.Context ctx, StatsR27.SplitMix r) {
-        if(ctx.research!=null)ctx.research.begin();List<Proposal> out=proposeInternal(expert,ctx,r);List<Proposal> result=new ArrayList<>();for(Proposal p:out){PolicySpecR27 spec=ctx.research==null?p.spec:ctx.research.annotate(p.spec);Proposal bound=new Proposal(p.expert,p.failureCluster,p.hypothesis,p.structuralChange,p.mechanism,p.refutation,spec);java.util.Map<String,Object> evidence=new java.util.LinkedHashMap<>();evidence.put("role","SELECT");evidence.put("datasetHash",ctx.evaluation==null?null:ctx.evaluation.data.datasetHash);evidence.put("failureProfile",ctx.champion==null?null:FailureProfileR30.forParent(ctx.champion,ctx).json());evidence.put("parentHash",ctx.champion==null?null:ctx.champion.policyHash());evidence.put("status",ctx.champion==null?"EXPLORATORY_HYPOTHESIS_WITHOUT_PARENT_FAILURE_PROOF":"DEVELOPMENT_FAILURE_HYPOTHESIS_NOT_QUALITY_PROOF");bound.sourceInputs=java.util.Collections.unmodifiableMap(evidence);result.add(bound);}return result;
+        if(ctx.research!=null)ctx.research.begin();
+        List<Proposal> result=new ArrayList<>();
+        for(Proposal p:proposeInternal(expert,ctx,r)){
+            PolicySpecR27 spec=ctx.research==null?p.spec:ctx.research.annotate(p.spec);
+            Proposal bound=new Proposal(p.expert,p.failureCluster,p.hypothesis,p.structuralChange,p.mechanism,p.refutation,spec);
+            bound.sourceInputs=ExpertOriginR24.inputs(p,spec,ctx);
+            result.add(bound);
+        }
+        return result;
     }
     private static List<Proposal> proposeInternal(String expert, IdeaFamilyR27.Context ctx, StatsR27.SplitMix r) {
         PolicySpecR27 champ = ctx.champion; int g = ctx.generation;
@@ -40,7 +48,7 @@ public final class ExpertProposalsR27 {
             case "E02":
                 if (ctx.legacySeeds.isEmpty()) return audit(expert, cluster, "旧资产种子为空：缺少原状态时记UNKNOWN，不捏造复现");
                 PolicySpecR27 seed = ctx.legacySeeds.get(r.nextInt(ctx.legacySeeds.size()));
-                return one(expert, cluster, "旧高分若可复现，应在回放上保持", "导入旧资产程序", "原执行器逐期一致", refute, seed.withMeta(meta(expert, g, r, "旧资产复现", seed)));
+                return ExpertOriginR24.source(one(expert, cluster, "旧高分若可复现，应在回放上保持", "导入旧资产程序", "原执行器逐期一致", refute, seed.withMeta(meta(expert, g, r, "旧资产复现", null))),seed,ExpertOriginR24.IMPORT);
             case "E03": ast = PolicyAstR27.op("if", PolicyAstR27.leaf("regime",ctx.research==null?512:ctx.research.applyWindowR24(r,512,tp)), PolicyAstR27.constant(0.1), base.ast, PolicyAstR27.op("zscore", PolicyAstR27.leaf("trans1"))); hyp = "全局弱但特定重复体制下有结构"; change = "加入状态窗口门控"; mech = "体制内条件分布不同"; break;
             case "E04": ast = PolicyAstR27.op("sub", PolicyAstR27.op("zscore", PolicyAstR27.leaf("freq", tp, 32)), PolicyAstR27.op("zscore", PolicyAstR27.leaf("freq", tp, 2048))); hyp = "短长尺度意见相反时短期偏离回归"; change = "短长窗口差分"; mech = "多尺度回归"; break;
             case "E05": ast = PolicyAstR27.op("add", PolicyAstR27.op("zscore", base.ast), PolicyAstR27.op("zscore", PolicyAstR27.leaf("crosscond", 1 + (tp % 10)))); hyp = "相邻位置上期号码影响本位"; change = "加入跨位置条件转移项"; mech = "跨位置依赖"; break;
@@ -55,25 +63,25 @@ public final class ExpertProposalsR27 {
                             structural?"A redundant branch increases held-prefix paired loss":"Window sensitivity in a counterfactual trailing window",
                             structural?"Retain measured value subtree":"Parameter window change only",guided.meta.reason,refute,guided);
                     }
-                    guided=ctx.research.residualHypothesis(base,ctx,r);if(guided!=null)return one(expert,cluster,"Actual class residual", "Causal frequency smoothing hypothesis", "Residual-driven research",refute,guided);}
+                    guided=champ==null?null:ctx.research.residualHypothesis(champ,ctx,r);if(guided!=null)return one(expert,cluster,"Actual class residual", "Causal frequency smoothing hypothesis", "Residual-driven research",refute,guided);}
                 ast = PolicyAstR27.op("if", PolicyAstR27.leaf("regime", 128), PolicyAstR27.constant(0.1), base.ast, PolicyAstR27.op("neg", PolicyAstR27.op("zscore", base.ast))); hyp = "特定状态反复失误"; change = "失败状态下反向残差分支"; mech = "定向残差修复"; break;
             case "E10":
                 if (ctx.archive.size() < 2) return audit(expert, cluster, "档案成员不足2个，无法互补融合");
                 if(ctx.evaluation==null)return audit(expert,cluster,"缺少同目标配对评价输入");PolicySpecR27 fused=FusionOpsR27.fuse(ctx.archive,ctx.evaluation,r,g,ctx.research);if(fused==null)return audit(expert,cluster,"同目标残差或配对增益证据不足，融合未产出");return one(expert,cluster,"同目标父代互补研究", "TRAIN拟合的新融合身份", "原SELECT同期proper增益",refute,fused.withMeta(new PolicySpecR27.Meta("EXPERT:E10","EXPERT_PROPOSAL",fused.meta.parents,g,r.state,fused.meta.reason)));
-            case "E11": return one(expert, cluster, "子代从零学习过慢", "继承父代更新器并加大学习率", "状态迁移", refute,
-                    base.withUpdater(Math.min(0.2, base.lr * 2 + 0.005), base.forget, meta(expert, g, r, "学习状态迁移：学习率加倍", base)));
-            case "E12": if(ctx.research!=null){PolicySpecR27 guided=ctx.research.calibrationHypothesis(base,ctx,r);if(guided!=null)return one(expert,cluster,"Actual SELECT confidence error", "New frozen readout identity", "Research calibration hypothesis",refute,guided);}
-                return one(expert, cluster, "高分高频窗口反而低命中", "提高出手阈值", "选择后校准", refute,
-                    base.withSelector(base.position, PolicySpecR27.Rule.MARGIN, Math.min(0.3, base.threshold + 0.03), 0, meta(expert, g, r, "校准与门控：阈值+0.03", base)));
+            case "E11": return ExpertOriginR24.source(one(expert, cluster, "子代从零学习过慢", champ==null?"调整临时底稿的更新步长":"沿用父代更新器并加大学习率", "更新速度对照", refute,
+                    base.withUpdater(Math.min(0.2, base.lr * 2 + 0.005), base.forget, meta(expert, g, r, "学习率取原值的两倍加 0.005，上限 0.2", champ))),base,ExpertOriginR24.DRAFT);
+            case "E12": if(ctx.research!=null&&champ!=null){PolicySpecR27 guided=ctx.research.calibrationHypothesis(base,ctx,r);if(guided!=null)return one(expert,cluster,"Actual SELECT confidence error", "New frozen readout identity", "Research calibration hypothesis",refute,guided);}
+                return ExpertOriginR24.source(one(expert, cluster, "高分高频窗口反而低命中", "提高出手阈值", "选择后校准", refute,
+                    base.withSelector(base.position, PolicySpecR27.Rule.MARGIN, Math.min(0.3, base.threshold + 0.03), 0, meta(expert, g, r, "校准与门控：阈值+0.03", champ))),base,ExpertOriginR24.DRAFT);
             case "E13": ast = PolicyAstR27.op("ema", 0.3, base.ast); hyp = "最差块/连挂退化来自分数抖动"; change = "分数指数平滑"; mech = "稳定性"; break;
             default: return audit(expert, cluster, expert.equals("E01") ? "出生门已强制因果滞后≥1与PIT泄漏测试；无越界程序" : expert.equals("E14") ? "成本门：单期预测≤5ms、状态≤4MiB" : expert.equals("E15") ? "资格只由FUTURE序贯检验给出" : "任务健康由wait_kind枚举诊断");
         }
-        PolicySpecR27 spec = base.withAst(ast, meta(expert, g, r, hyp + "；" + change, base));
-        return one(expert, cluster, hyp, change, mech, refute, spec);
+        PolicySpecR27 spec = base.withAst(ast, meta(expert, g, r, hyp + "；" + change, champ));
+        return ExpertOriginR24.source(one(expert, cluster, hyp, change, mech, refute, spec),base,ExpertOriginR24.DRAFT);
     }
 
     static PolicySpecR27.Meta meta(String expert, int g, StatsR27.SplitMix r, String reason, PolicySpecR27 parent) {
-        return new PolicySpecR27.Meta("EXPERT:" + expert, "EXPERT_PROPOSAL", parent == null || parent.meta == null && parent.ast == null ? Collections.<String>emptyList() : Collections.singletonList(parent.policyHash()), g, r.state, "专家" + expert + "提案：" + reason);
+        return new PolicySpecR27.Meta("EXPERT:" + expert, "EXPERT_PROPOSAL", parent == null ? Collections.<String>emptyList() : Collections.singletonList(parent.policyHash()), g, r.state, "专家" + expert + "提案：" + reason);
     }
     static List<Proposal> one(String e, String c, String h, String s, String m, String refute, PolicySpecR27 spec) {
         List<String> violations;

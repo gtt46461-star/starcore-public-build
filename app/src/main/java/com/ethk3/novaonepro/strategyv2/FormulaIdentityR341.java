@@ -137,7 +137,8 @@ public final class FormulaIdentityR341 {
 
     static String origin(PolicySpecR27 spec) {
         if (spec.meta == null) return "REGISTERED_SEED";
-        if ("LEGACY_SEED".equals(spec.meta.operator)) return "IMPORTED_SEED";
+        if ("LEGACY_SEED".equals(spec.meta.operator)||ExpertOriginR24.imported(spec)) return "IMPORTED_SEED";
+        if (ExpertOriginR24.parameterDraft(spec)) return "EXPERT_PARAMETER_DRAFT";
         if (spec.meta.parents.isEmpty()) return "ROOT_PROPOSAL_AWAITING_FIRST_EVALUATION";
         return "PARENTED_PROPOSAL";
     }

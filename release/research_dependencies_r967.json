@@ -8429,6 +8429,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/WalRetentionR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExpertOriginR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {
