@@ -43,7 +43,9 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
                 "archiveCells","champion","championHash","championHR","diagnosis","mutation","crossover","fusion"}){
             Object value=m.get(k);if(value instanceof String||value instanceof Number)r.put(k,value);
         }
-        for(String key:new String[]{EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,
+        for(String key:new String[]{ActionStudyR24.KEY+ActionSetR24.COVER,ActionStudyR24.PAIR+ActionSetR24.COVER,
+                ActionStudyR24.KEY+ActionSetR24.EXCHANGE,ActionStudyR24.PAIR+ActionSetR24.EXCHANGE,ActionStudyR24.NEXT,
+                EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,
                 BondStudyR24.KEY+DrawAlgebraR24.EVEN,BondStudyR24.PAIR+DrawAlgebraR24.EVEN,
                 BondStudyR24.KEY+DrawAlgebraR24.ODD,BondStudyR24.PAIR+DrawAlgebraR24.ODD,BondStudyR24.NEXT,
                 BondStudyR24.KEY+OrbitSpectrumR24.KERNEL,BondStudyR24.PAIR+OrbitSpectrumR24.KERNEL,
@@ -84,6 +86,12 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
         meta.put("idea",identity.idea);
         meta.put("strategy",identity.strategy);meta.put("relation",identity.relation);
         meta.put("fit",rec.fit);meta.put("updates",rec.changed);meta.put("scheduled",frame.s.selectSize());
+        // Independent local checker gets the label agreement on held
+        // predictions too. No draw, chosen digit or timestamp is exported.
+        StringBuilder outcome=new StringBuilder(c.split.selectSize());
+        for(int i=c.split.selectFrom;i<c.split.selectTo;i++)
+            outcome.append(t.skipped[i]?'x':t.hit[i]==1?'1':'0');
+        meta.put("scoreAllR24",outcome.toString());
         meta.put("scored",rec.scored);meta.put("hits",rec.hits);meta.put("actions",rec.acts);
         System.err.println(JsonR27.write(meta));
         consume(p,frame,t,"DEVELOP",null,null,g);

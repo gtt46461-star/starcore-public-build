@@ -12,6 +12,8 @@ final class ResearchSheetR24 {
     static final String KEY="mechanismReceiptR24";
     private ResearchSheetR24(){}
     private static boolean any(Map<String,Object> m){
+        if(m.containsKey(ActionStudyR24.NEXT))return true;
+        for(String role:ActionStudyR24.ROLES)if(m.containsKey(ActionStudyR24.KEY+role)||m.containsKey(ActionStudyR24.PAIR+role))return true;
         if(m.containsKey(TrajectoryStudyR24.KEY)||m.containsKey(RuleStudyR24.KEY)||
                 m.containsKey(TrajectoryStudyR24.PAIR)||m.containsKey(RuleStudyR24.PAIR)||
                 m.containsKey(TrajectoryStudyR24.NEXT)||m.containsKey(BondStudyR24.NEXT))return true;
@@ -93,6 +95,98 @@ final class ResearchSheetR24 {
                 " · 训练留段未通过":" · 对照或稳定性未通过");
     }
 
+    private static void cycles(StringBuilder text,Map<String,Object> r,int opened,int n,int settled,int target){
+        check(CycleLawR24.ABI.equals(r.get("abi"))&&Boolean.FALSE.equals(r.get("formal")));
+        check(opened==count(r,"opened",BOUND));
+        int patterns=count(r,"created",opened),width=count(r,"maxClasses",CycleLawR24.CLASSES);
+        check(opened==0?patterns==0&&width==0:patterns>0&&width>0);
+        int matched=count(r,"matched",opened-patterns);
+        int ordered=count(r,"ordered",n);
+        check(ordered+count(r,"outOfOrder",n)==n);
+        int paired=count(r,"scored",n);check(paired==settled);
+        int comparisons=count(r,"comparisons",matched*CycleLawR24.BLOCKS);
+        int favored=count(r,"recentFavored",Math.min(comparisons,matched));
+        long last=ResearchSignalR24.number(r.get("latest"));
+        check(favored==0?last==-1:last>=0&&last<BOUND);
+        double weight=finite(r.get("restartMass")),diff=finite(r.get("variation"));
+        double past=finite(r.get("orderedHistory")),used=finite(r.get("effectiveRows"));
+        check(weight>=0&&weight<=matched&&diff>=0&&diff<=weight+1e-6);
+        check(past>=0&&past<=(double)matched*ordered&&used>=0&&used<=past+1e-6);
+        check(comparisons>0?past>0:past==0&&weight==0&&diff==0);
+        double local=finite(r.get("issuedNLL")),whole=finite(r.get("pooledNLL"));
+        check(paired==0?local==0&&whole==0:local>0&&whole>0);
+        text.append("\n环结构复用 ").append(matched).append("/").append(opened)
+                .append(" 期 · 最多 ").append(width).append(" 类有向关系");
+        text.append("\n按结构比较 ").append(comparisons).append(" 个时段边界 · 近期权重过半 ")
+                .append(favored).append(" 期");
+        if(past>0)text.append(String.format(Locale.ROOT," · 加权保留历史 %.1f%%",100*used/past));
+        if(matched>0)text.append(CycleLawR24.explain(r.get("example"),target,n,opened));
+        else check(r.get("example")==null);
+        if(paired>0)text.append(String.format(Locale.ROOT,
+                "\n环路核对 %d 期 · 近期与长期组合损失 %.4f · 仅用长期 %.4f",paired,local/paired,whole/paired));
+    }
+    static void moments(StringBuilder out,Map<String,Object> plan,Object raw){
+        var result=row(raw);
+        var record=row(plan.get("forward"));
+        if(!OrbitSpectrumR24.ABI.equals(plan.get("abi"))){
+            check(OrbitSpectrumR24.PRIOR_ABI.equals(plan.get("abi"))&&!record.containsKey("moments")
+                    &&!result.containsKey("assignmentControls"));
+            return;
+        }
+        var r=row(record.get("moments"));
+        check(ExchangeMemoryR24.ABI.equals(r.get("abi"))&&Boolean.FALSE.equals(r.get("formal")));
+        int n=count(r,"deposits",BOUND),opened=count(r,"opened",BOUND);
+        check(n==count(record,"updateRows",opened)&&opened==count(record,"offered",BOUND));
+        int trials=count(r,"contrasts",n*ExchangeMemoryR24.FIELDS),changes=count(r,"changes",Math.min(trials,n));
+        int old=count(r,"earlierReceipts",n),ambiguous=count(r,"overlap",n);
+        int paired=count(r,"pairedRows",count(record,"settled",n));
+        long sum=0;
+        for(Object k:list(r.get("axes"),ExchangeMemoryR24.FIELDS)){
+            long i=ResearchSignalR24.number(k);check(i>=0&&i<=changes);sum+=i;
+        }
+        check(sum==changes);
+        long start=ResearchSignalR24.number(r.get("firstKnown")),end=ResearchSignalR24.number(r.get("lastKnown"));
+        check(changes==0?start==-1&&end==-1:start>=0&&end>=start&&end<BOUND);
+        double peak=finite(r.get("peak"));check(changes==0?peak==0:peak>0);
+        double total=0;
+        for(Object w:list(r.get("mass"),ExchangeMemoryR24.MODELS)){
+            double m=finite(w);check(m>=0&&m<=opened+1e-8);total+=m;
+        }
+        check(close(total,opened));
+        double mixed=finite(r.get("issuedNLL")),kernel=finite(r.get("kernelNLL"));
+        check(paired==0?mixed==0&&kernel==0:mixed>0&&kernel>0);
+        out.append("\n整列计数 ").append(n).append(" 次 · 分布比较 ").append(trials)
+                .append(" 次 · 窗口切换 ").append(changes).append(" 次");
+        if(changes>0)out.append("（最近在训练行 ").append(end+1).append(" 收到反馈）");
+        out.append("\n到达次序重叠，暂缓比较 ").append(ambiguous).append(" 次 · 仅入长期计数 ").append(old).append(" 期");
+        if(paired>0)out.append(String.format(Locale.ROOT,
+                "\n共同核对 %d 期 · 整列平均对数损失 %.4f · 原记忆 %.4f（越低越好）",
+                paired,mixed/paired,kernel/paired));
+        else out.append("\n整列联合评分暂无样本");
+        cycles(out,row(r.get("orbits")),opened,n,count(record,"settled",n),count(plan,"target",10));
+        if("NOT_EXECUTED".equals(result.get("state"))){check(!result.containsKey("assignmentControls"));return;}
+        int opportunities=count(row(result.get("full")),"opportunities",BOUND);
+        var original=new HashSet<>(Arrays.asList("NO_KERNEL","ORDER_TWO","RECENT","STATIC_TIME",
+                "NO_DELAY","NO_FEEDBACK","TARGET_ONLY",
+                OrbitSpectrumR24.TRANSPORT.equals(plan.get("channel"))?"NO_FRAME":"MOVING_FRAME"));
+        for(Object v:list(result.get("controls"),8))check(original.remove(row(v).get("arm")));
+        check(original.isEmpty());
+        out.append("\n另核对 4 项整列记忆对照");
+        var types=new HashSet<String>();
+        for(Object v:list(result.get("assignmentControls"),4)){
+            var control=row(v);
+            var arm=(String)control.get("arm");
+            check(BondStudyR24.extra(arm)&&types.add(arm));
+            String title=arm.equals("NO_SEGMENT")?"关闭切换":arm.equals("NO_AXES")?"不变换坐标":
+                    arm.equals("NO_ORBITS")?"关闭环路学习":"仅用原记忆";
+            var stats=new Score(control.get("compared"),opportunities);
+            check(control.get("loss") instanceof Boolean&&control.get("gain") instanceof Boolean);
+            if(Boolean.TRUE.equals(control.get("loss")))check(Boolean.FALSE.equals(result.get("passed")));
+            out.append("\n").append(title).append(" · ");
+            if(stats.acts==0)out.append("无出号");
+            else out.append("命中 ").append(stats.hits).append("/").append(stats.acts);
+        }
+    }
     private static void matrix(StringBuilder out,Map<String,Object> r,int gen,String source){
         var memo=r.get(BondStudyR24.NEXT);
         if(memo==null){
@@ -116,7 +210,7 @@ final class ResearchSheetR24 {
             if("PROPOSED".equals(plan.get("state"))){
                 int key=count(plan,"path",Integer.MAX_VALUE);
                 check(BondStudyR24.validCode(f,key));
-                var spec=orbit?OrbitFitR24.policy(f,gen,position,key):
+                var spec=orbit?OrbitFitR24.policy(f,gen,position,key,OrbitSpectrumR24.PRIOR_ABI.equals(plan.get("abi"))):
                         BondInductionR24.policy(f,position,gen,key>>>16,key&65535);
                 check(spec.policyHash().equals(plan.get("child")));
                 long status=ResearchSignalR24.number(active.get(index+position-1));
@@ -131,6 +225,7 @@ final class ResearchSheetR24 {
                 int delayed=count(forward,"delayed",updates);
                 out.append("\n训练可用 ").append(offered).append(" 期 · 已更新 ").append(updates)
                         .append(" 期（含迟到 ").append(delayed).append("） · 已核对预测 ").append(settled).append(" 期");
+                if(orbit)moments(out,plan,result);
                 int wins=0;
                 for(Object q:list(plan.get("held"),3)){
                     var ok=row(q).get("passed");check(ok instanceof Boolean);if(Boolean.TRUE.equals(ok))wins++;
@@ -172,6 +267,33 @@ final class ResearchSheetR24 {
         if(raw==null){check(v==null);return;}
         var plan=row(raw);frame(plan,gen,source,"EXPOSED_RULE_COMPARISON");
         out.append("\n出号条件");
+        if(plan.containsKey("timingRepair")){
+            out.append(" · 追查原式时机损失");
+            for(Object o:list(plan.get("effects"),2)){
+                var pair=list(o,2);long rank=ResearchSignalR24.number(pair.get(0));
+                double time=finite(pair.get(1));
+                out.append(String.format(Locale.ROOT,"（换号 %+d，时机 %+.2f）",rank,time));
+            }
+            if(v!=null){
+                var result=row(v);
+                Object extra=result.get(ActionRepairR24.PANEL);
+                if(Boolean.TRUE.equals(result.get("passed")))check(extra!=null&&Boolean.TRUE.equals(row(extra).get("passed")));
+                if(extra!=null){
+                    var panel=row(extra);
+                    check(Boolean.FALSE.equals(panel.get("formal"))&&"REPEAT_ACTION_CONTROLS".equals(panel.get("scope"))
+                            &&plan.get("child").equals(panel.get("policy"))&&plan.get("ticket").equals(panel.get("source")));
+                    if("BUDGET_WAIT".equals(panel.get("state"))){
+                        check(Boolean.FALSE.equals(panel.get("passed")));out.append(" · 等待原排序对照预算");
+                    }else{
+                        list(panel.get("controls"),ActionStudyR24.CONTROLS.length+2);
+                        out.append(Boolean.TRUE.equals(panel.get("passed"))?" · 原排序复核通过":" · 原排序复核未通过");
+                    }
+                }
+            }
+        }
+        if(plan.containsKey(RuleTensorR24.KEY)){
+            check(plan.containsKey("timingRepair"));out.append(RuleTensorR24.describe(plan));
+        }
         if(plan.containsKey("available"))out.append(" · 训练可用 ").append(count(plan,"available",BOUND)).append(" 期");
         if(plan.containsKey("code")){
             var p=RuleProgramR24.parse(plan.get("code"));
@@ -180,13 +302,102 @@ final class ResearchSheetR24 {
         }
         verdict(out,plan,v,-1);
     }
+    private static void action(StringBuilder out,Map<String,Object> r,int gen,String source){
+        if(r.get(ActionStudyR24.NEXT)!=null){
+            var ticket=row(r.get(ActionStudyR24.NEXT));frame(ticket,gen,source,null);verify(ticket,"seal");
+            check(ActionSetR24.ABI.equals(ticket.get("abi")));
+            var left=PolicySpecR27.parse((String)row(ticket.get("left")).get("formula"));
+            var right=PolicySpecR27.parse((String)row(ticket.get("right")).get("formula"));
+            check(left.position==right.position&&ActionSetR24.diverse(left.ast,right.ast)
+                    &&left.policyHash().equals(row(ticket.get("left")).get("id"))
+                    &&right.policyHash().equals(row(ticket.get("right")).get("id")));
+            int common=count(ticket,"overlap",BOUND),diff=count(ticket,"disagreements",common);
+            check(diff>0);
+            out.append("\n下一轮配对 · 第 ").append(left.position).append(" 位 · 共同可评 ").append(common)
+                    .append(" 期 · 前三分歧 ").append(diff).append(" 期");
+        }
+        for(String role:ActionStudyR24.ROLES){
+            Object raw=r.get(ActionStudyR24.KEY+role),v=r.get(ActionStudyR24.PAIR+role);
+            if(raw==null){check(v==null);continue;}
+            var plan=row(raw);frame(plan,gen,source,"EXPOSED_ACTION_COMPARISON");
+            check(ActionSetR24.ABI.equals(plan.get("abi"))&&role.equals(plan.get("role")));
+            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":"\n入选边界换位");
+            out.append(" · 第 ").append(count(plan,"target",10)).append(" 位");
+            int n=ActionStudyR24.CONTROLS.length+2;
+            if("PROPOSED".equals(plan.get("state"))){
+                int path=count(plan,"path",Integer.MAX_VALUE);
+                var basis=row(plan.get("basis"));
+                check(ActionBasisR24.supported(path)&&path==count(basis,"path",Integer.MAX_VALUE)
+                        &&"ALIGNED_RESIDUAL".equals(basis.get("state")));
+                int prefix=count(basis,"stop",BOUND);
+                check(prefix==ResearchSignalR24.number(list(plan.get("cuts"),6).get(1))
+                        &&count(basis,"middle",prefix-1)>0);
+                var aligned=list(basis.get("common"),2);
+                for(Object count:aligned)check(ResearchSignalR24.number(count)>=ActionBasisR24.MIN);
+                var spans=list(basis.get("periods"),2);
+                out.append(" · 误差路径 ").append(spans.get(0)).append(" 期与 ").append(spans.get(1))
+                        .append(" 期 · 分段支持 ").append(aligned.get(0)).append(" / ").append(aligned.get(1));
+                var f=row(plan.get("forward"));int issued=count(f,"emitted",BOUND);
+                int trained=count(f,"trained",BOUND),late=count(f,"late",trained);
+                int changed=count(f,"changed",issued),wins=count(f,"wins",issued),losses=count(f,"losses",issued-wins);
+                check(wins+losses<=trained&&count(f,"same",issued)+changed==issued);
+                count(f,"rescued",wins);count(f,"discarded",losses);
+                int held=0;
+                for(Object fold:list(plan.get("held"),3)){
+                    Object ok=row(fold).get("passed");check(ok instanceof Boolean);if(Boolean.TRUE.equals(ok))held++;
+                }
+                check((held==3)==Boolean.TRUE.equals(plan.get("trainGain")));
+                out.append(" · 训练更新 ").append(trained).append(" 次（迟到 ").append(late)
+                        .append("） · 前三异于双方 ").append(changed).append("/").append(issued)
+                        .append(" · 留段通过 ").append(held).append("/3");
+            }
+            verdict(out,plan,v,n);
+            if(v==null||"NOT_EXECUTED".equals(row(v).get("state")))continue;
+            var result=row(v);var score=row(result.get("full"));
+            var full=new Score(score,count(score,"opportunities",BOUND));
+            var controls=list(result.get("controls"),n);
+            int k=0;
+            for(Object item:controls){
+                var m=row(item);
+                String arm=k==0?"LEFT":k==1?"RIGHT":ActionStudyR24.CONTROLS[k-2].name();
+                check(arm.equals(m.get("arm"))&&m.get("gain") instanceof Boolean);
+                var control=new Score(m.get("control"),full.n);var x=row(m.get("exchanges"));
+                int both=count(x,"compared",Math.min(control.valid,full.acts)),different=count(x,"changed",both);
+                int added=count(x,"won",different),lost=count(x,"lost",different-added);
+                int single=count(x,"one",different),rescued=count(x,"added",Math.min(added,single));
+                int dropped=count(x,"removed",Math.min(lost,single-rescued));
+                int swaps=count(x,"third",single),gain=count(x,"thirdWon",Math.min(rescued,swaps));
+                int miss=count(x,"thirdLost",Math.min(dropped,swaps-gain));
+                int opened=count(x,"opened",both),held=count(x,"held",control.acts);
+                int extra=count(x,"openedHits",opened),omitted=count(x,"heldHits",held);
+                int rank=added-lost;
+                double time=extra-omitted-StatsR27.BASE*(opened-held);
+                check(rank==ResearchSignalR24.number(x.get("rankGain"))&&Math.abs(time-finite(x.get("timeGain")))<1.e-9);
+                var paired=row(m.get("paired"));int valid=count(paired,"valid",Math.min(control.valid,full.valid));
+                int common=count(paired,"commonActions",Math.min(control.acts,full.acts));
+                check(common+opened==both&&common+opened+held<=valid&&common+held<=control.acts);
+                if(valid!=0)check(Math.abs(rank+time-valid*finite(paired.get("meanUtilityDifference")))<1.e-8);
+                if(Boolean.TRUE.equals(result.get("passed")))check(Boolean.TRUE.equals(m.get("gain"))&&added>lost);
+                if(k<2){
+                    check(plan.get(k==0?"left":"right").equals(m.get("id")));
+                    out.append(k==0?"\n与父式甲同日比":"\n与父式乙同日比").append(" · 可比 ").append(both)
+                            .append(" 次 · 新增命中 ").append(added).append(" · 丢失命中 ").append(lost)
+                            .append(" · 仅换第三名 ").append(swaps).append(" 次（得 ").append(gain)
+                            .append("，失 ").append(miss).append("）");
+                    out.append(String.format(Locale.ROOT,"\n同日换号净命中 %+d · 时机差 %+.2f（按 30%% 基准折算）",rank,time));
+                }else check(m.get("id")==null);
+                k++;
+            }
+        }
+    }
     static String read(Map<String,Object> r,int gen,String source){
         if(!any(r)){check(!r.containsKey(KEY));return "";}
         check(pin(r).equals(r.get(KEY)));
-        StringBuilder text=new StringBuilder("历史机制检验 · 回算与正式盈亏分开");
+        StringBuilder text=new StringBuilder("历史机制检验 · 仅用于研究，未计入正式结算");
         matrix(text,r,gen,source);
         trajectory(text,r,gen,source);
         condition(text,r,gen,source);
+        action(text,r,gen,source);
         return text.toString();
     }
 }

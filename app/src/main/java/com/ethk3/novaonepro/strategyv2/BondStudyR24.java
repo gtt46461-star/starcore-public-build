@@ -19,7 +19,9 @@ final class BondStudyR24 {
     private static final OrbitMemoryR24.Cut[] CHANGES={
             OrbitMemoryR24.Cut.NO_KERNEL,OrbitMemoryR24.Cut.ORDER_TWO,OrbitMemoryR24.Cut.RECENT,
             OrbitMemoryR24.Cut.STATIC_TIME,OrbitMemoryR24.Cut.NO_DELAY,
-            OrbitMemoryR24.Cut.NO_FEEDBACK,OrbitMemoryR24.Cut.TARGET_ONLY};
+            OrbitMemoryR24.Cut.NO_FEEDBACK,OrbitMemoryR24.Cut.TARGET_ONLY,
+            OrbitMemoryR24.Cut.LEGACY_BANK,OrbitMemoryR24.Cut.NO_SEGMENT,OrbitMemoryR24.Cut.NO_AXES,
+            OrbitMemoryR24.Cut.NO_ORBITS};
     private static final Cut[] CUTS={Cut.NO_PAIR,Cut.NO_CONTEXT,Cut.FIXED_EMBEDDING,Cut.NO_MATRIX_INPUT,
             Cut.SHORT_ONLY,Cut.LONG_ONLY,Cut.NO_DELAY,Cut.NO_FEEDBACK};
     static String operator(String kind){check(FIELDS.contains(kind));return "R24_PROJECTED_"+kind;}
@@ -40,31 +42,65 @@ final class BondStudyR24 {
     static long cost(EvalContextR27 c,String field){
         if(kind(field))return cost(c);
         check(OrbitSpectrumR24.kind(field));
-        long unit=OrbitMemoryR24.WORK+512;
+        long search=OrbitFitR24.MAX_WORDS*720L+OrbitFitR24.MAX_SCALES*96L+1408;
+        if(OrbitSpectrumR24.TRANSPORT.equals(field))search+=
+                2L*OrbitFitR24.MAX_SCALES*1344+12288;
+        long full=OrbitMemoryR24.work(OrbitMemoryR24.Cut.FULL);
+        long base=OrbitMemoryR24.work(OrbitSpectrumR24.KERNEL.equals(field)?
+                OrbitMemoryR24.Cut.NO_KERNEL:OrbitMemoryR24.Cut.NO_FRAME);
+        long training=3L*((full+base+2L*512+1536)*c.split.trainTo+search*OrbitFitR24.quote(c));
+        // Full production and opposing orientation remain independent. Only
+        // two count ablations share the new recurrence. Price every
+        // cyclic projection independently, even on read-only reuse.
+        // The old recurrence has its own dense gradient and exact charge.
+        long passes=2*full+OrbitMemoryR24.panelWork()+512L*(CHANGES.length+2);
+        for(var arm:CHANGES)if(!extended(arm.name()))passes+=OrbitMemoryR24.work(arm);
+        long selection=2L*passes*c.split.selectTo;
+        return training+selection+2L*ChronologyControlR24.units(c.split.selectSize());
+    }
+    private static long oldCost(EvalContextR27 c,String field){
+        if(kind(field))return cost(c);
+        check(OrbitSpectrumR24.kind(field));
+        long unit=OrbitMemoryR24.BASE_WORK+512;
         long search=OrbitFitR24.MAX_WORDS*720L+OrbitFitR24.MAX_SCALES*96L+1408;
         if(OrbitSpectrumR24.TRANSPORT.equals(field))search+=
                 2L*OrbitFitR24.MAX_SCALES*1344+12288;
         long training=3L*((2*unit+1536)*c.split.trainTo+search*OrbitFitR24.quote(c));
-        long selection=2L*(CHANGES.length+2)*unit*c.split.selectTo;
+        long selection=2L*(7+2)*unit*c.split.selectTo;
         return training+selection+2L*ChronologyControlR24.units(c.split.selectSize());
     }
     static boolean validCode(String channel,int key){
         return kind(channel)?validPath(key):OrbitFitR24.validKey(channel,key);
     }
-    private static String clock(EvalContextR27 c,int gen){
-        return hash(Arrays.asList(ABI,OrbitSpectrumR24.ABI,c.data.datasetHash,c.split.describe(),gen,false));
+    // Logical research channels do not change when the executable
+    // changes. Reconstruct an in-flight plan using the protocol under
+    // which the charge, action rule and controls were first committed.
+    private static String clock(EvalContextR27 c,int gen,boolean archived){
+        return hash(Arrays.asList(ABI,archived?OrbitSpectrumR24.PRIOR_ABI:OrbitSpectrumR24.ABI,
+                c.data.datasetHash,c.split.describe(),gen,false));
     }
-    private static int[] history(Object prior,EvalContextR27 c,int gen){
+    private static boolean archived(Object plan,EvalContextR27 c,int gen){
+        Object stored=object(plan).get("clock");
+        if(clock(c,gen,false).equals(stored))return false;
+        check(clock(c,gen,true).equals(stored));
+        return true;
+    }
+    private static int[] history(Object prior,EvalContextR27 c,int gen,boolean legacy){
         int[] recent=new int[K*FIELDS.size()];
         if(prior==null)return recent;
         var m=object(prior);
         var body=new LinkedHashMap<Object,Object>(m);
         var seal=body.remove("seal");
-        check(hash(body).equals(seal)&&clock(c,gen-1).equals(m.get("clock"))&&Boolean.FALSE.equals(m.get("formal")));
+        check(hash(body).equals(seal)&&Boolean.FALSE.equals(m.get("formal")));
+        boolean wasOld=archived(m,c,gen-1);
+        check(wasOld||!legacy);
         var ids=(List<?>)m.get("recent");check(ids.size()==recent.length);
         for(int i=0;i<ids.size();i++){
             int code=recent[i]=Math.toIntExact(number(ids.get(i)));
             if(code!=0)check(validCode(FIELDS.get(i/K),Math.abs(code)));
+            // A retired or rewarded path is specific to its original
+            // learner. The two untouched channels retain their credits.
+            if(wasOld&&!legacy&&i>=K*TYPES.size())recent[i]=0;
         }
         return recent;
     }
@@ -72,7 +108,7 @@ final class BondStudyR24 {
         if(stats.get(NEXT)==null)return null;
         var m=object(stats.get(NEXT));
         if(!c.data.datasetHash.equals(m.get("dataset"))||!c.split.describe().equals(m.get("split")))return null;
-        history(m,c,gen);
+        history(m,c,gen,archived(m,c,gen-1));
         for(String kind:FIELDS){
             check(hash(Arrays.asList(stats.get(KEY+kind),stats.get(PAIR+kind))).equals(m.get(kind)));
         }
@@ -86,13 +122,17 @@ final class BondStudyR24 {
     static void finish(Map<String,Object> stats,List<EvolutionLoopR27.Member> survivors,EvalContextR27 c,int gen){
         if(FIELDS.stream().noneMatch(ch->stats.containsKey(KEY+ch)))return;
         var memory=new LinkedHashMap<String,Object>();
-        int[] recent=history(stats.get(PREVIOUS),c,gen);
+        boolean legacy=false;
+        for(String k:FIELDS)if(stats.containsKey(KEY+k)){
+            legacy=archived(stats.get(KEY+k),c,gen);break;
+        }
+        int[] recent=history(stats.get(PREVIOUS),c,gen,legacy);
         for(String channel:FIELDS){
             var raw=stats.get(KEY+channel);var measured=stats.get(PAIR+channel);
             memory.put(channel,hash(Arrays.asList(raw,measured)));
             if(raw==null)continue;
             var plan=object(raw);int i=index(channel,axis(gen,channel));
-            check(clock(c,gen).equals(plan.get("clock"))&&number(plan.get("previous"))==recent[i]);
+            check(clock(c,gen,legacy).equals(plan.get("clock"))&&number(plan.get("previous"))==recent[i]);
             if(!plan.containsKey("path"))continue;
             int path=Math.toIntExact(number(plan.get("path")));check(validCode(channel,path));
             boolean retained=false;
@@ -106,7 +146,7 @@ final class BondStudyR24 {
             recent[i]=retained?path:-path;
         }
         var saved=new ArrayList<Integer>();for(int value:recent)saved.add(value);
-        memory.put("recent",saved);memory.put("formal",false);memory.put("clock",clock(c,gen));
+        memory.put("recent",saved);memory.put("formal",false);memory.put("clock",clock(c,gen,legacy));
         memory.put("dataset",c.data.datasetHash);memory.put("split",c.split.describe());memory.put("generation",gen);
         memory.put("seal",hash(memory));stats.put(NEXT,memory);
     }
@@ -124,13 +164,17 @@ final class BondStudyR24 {
         }
     }
     static Trace orbit(EvalContextR27 c,PolicySpecR27 p,int end,OrbitMemoryR24.Cut cut,OrbitMemoryR24.Audit audit){
+        return orbit(c,p,end,cut,audit,null);
+    }
+    private static Trace orbit(EvalContextR27 c,PolicySpecR27 p,int end,OrbitMemoryR24.Cut cut,
+                               OrbitMemoryR24.Audit audit,CycleLawR24.Tape shared){
         check(c.labels==c.data.draws&&end<=c.split.selectTo&&end>c.split.trainFrom&&p.temperature==1&&!p.fitTemperature);
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                OrbitMemoryR24.BYTES+80L*end,()->Thread.currentThread().isInterrupted());
+                OrbitMemoryR24.bytes(p.ast)+80L*end,()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(var lease=request.lease){
             double[] values=new double[10*end];
-            OrbitMemoryR24.fill(p.ast,c.data,p.position,c.labels,end,values,cut,audit);
+            OrbitMemoryR24.fill(p.ast,c.data,p.position,c.labels,end,values,cut,audit,shared);
             try(var input=PolicyAstR27.ScopedScoresR31.legacy(values)){
                 return ReplayEvaluatorR27.runScopedR31(p,input,c.data,c.labels,1,c.split.trainFrom,end);
             }
@@ -138,24 +182,26 @@ final class BondStudyR24 {
     }
     static PolicySpecR27 propose(EvalContextR27 c,int gen,int depth,String channel,CreationBudgetR31 paid,
                                  Map<String,Object> stats){
-        return build(c,gen,depth,channel,paid,stats,false);
+        return build(c,gen,depth,channel,paid,stats,false,false);
     }
     private static PolicySpecR27 build(EvalContextR27 c,int gen,int depth,String channel,CreationBudgetR31 paid,
-                                       Map<String,Object> stats,boolean cold){
+                                       Map<String,Object> stats,boolean cold,boolean legacy){
         if(gen<1||depth<2||c.labels!=c.data.draws||c.split.trainSize()<800||c.split.selectSize()<200)return null;
         boolean orbit=OrbitSpectrumR24.kind(channel);
         int target=axis(gen,channel);
         var plan=new LinkedHashMap<String,Object>();stats.put(KEY+channel,plan);
-        var prior=stats.get(PREVIOUS);int[] previous=history(prior,c,gen);
+        var prior=stats.get(PREVIOUS);int[] previous=history(prior,c,gen,legacy);
         int prev=previous[index(channel,target)];
         var failed=new TreeSet<Integer>();
         if(orbit)for(int pos=1;pos<=K;pos++){
             int key=previous[index(channel,pos)];if(key<0)failed.add(-key);
         }
-        plan.put("clock",clock(c,gen));plan.put("abi",orbit?OrbitSpectrumR24.ABI:ABI);plan.put("channel",channel);plan.put("target",target);
+        plan.put("clock",clock(c,gen,legacy));
+        plan.put("abi",orbit?(legacy?OrbitSpectrumR24.PRIOR_ABI:OrbitSpectrumR24.ABI):ABI);
+        plan.put("channel",channel);plan.put("target",target);
         plan.put("scope","EXPOSED_MATRIX_DISCOVERY");plan.put("formal",false);plan.put("generation",gen);
         plan.put("previous",prev);plan.put("source",prior==null?null:object(prior).get("seal"));
-        long units=cost(c,channel);plan.put("units",units);
+        long units=legacy?oldCost(c,channel):cost(c,channel);plan.put("units",units);
         if(cold?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I05",units)){
             plan.put("state","BUDGET_WAIT");return null;
         }
@@ -179,7 +225,9 @@ final class BondStudyR24 {
                 full=orbit(c,s,v[4],OrbitMemoryR24.Cut.FULL,audit);
                 simple=orbit(c,s,v[4],OrbitSpectrumR24.TRANSPORT.equals(channel)?
                         OrbitMemoryR24.Cut.NO_FRAME:OrbitMemoryR24.Cut.NO_KERNEL,null);
-                plan.put("forward",audit.report());
+                var original=audit.report();
+                if(legacy)original.remove("moments");
+                plan.put("forward",original);
             }else{
                 var audit=new BondForecastR24.Audit();
                 full=trace(c,s,v[4],Cut.FULL,audit);
@@ -199,13 +247,55 @@ final class BondStudyR24 {
     }
     static boolean admitted(Map<String,Object> stats,PolicySpecR27 p,EvalContextR27 c,int gen,
                             int depth,CreationBudgetR31 paid){
-        if(!tracks(p)||!FIELDS.contains(p.ast.op)||!p.meta.parents.isEmpty()||stats.get(KEY+p.ast.op)==null)return false;
-        var plan=object(stats.get(KEY+p.ast.op));
+        if(!tracks(p)||!p.meta.parents.isEmpty())return false;
+        String role=OrbitSpectrumR24.channel(p.ast.op);
+        if(!FIELDS.contains(role)||stats.get(KEY+role)==null)return false;
+        var plan=object(stats.get(KEY+role));
         if(!"PROPOSED".equals(plan.get("state"))||!p.policyHash().equals(plan.get("child")))return false;
         var copy=new LinkedHashMap<String,Object>();
         if(stats.get(PREVIOUS)!=null)copy.put(PREVIOUS,stats.get(PREVIOUS));
-        var fresh=build(c,gen,depth,p.ast.op,paid,copy,true);
-        return fresh!=null&&p.fullJson().equals(fresh.fullJson())&&hash(plan).equals(hash(copy.get(KEY+p.ast.op)));
+        var fresh=build(c,gen,depth,role,paid,copy,true,archived(plan,c,gen));
+        return fresh!=null&&p.fullJson().equals(fresh.fullJson())&&hash(plan).equals(hash(copy.get(KEY+role)));
+    }
+    private static Map<OrbitMemoryR24.Cut,Trace> orbitControls(EvalContextR27 c,PolicySpecR27 p){
+        int end=c.split.selectTo;
+        check(c.labels==c.data.draws&&end>c.split.trainFrom&&p.temperature==1&&!p.fitTemperature);
+        var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
+                OrbitMemoryR24.BYTES+131072L+240L*end,()->Thread.currentThread().isInterrupted());
+        if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
+        var batch=new EnumMap<OrbitMemoryR24.Cut,Trace>(OrbitMemoryR24.Cut.class);
+        try(var lease=request.lease){
+            var old=new double[10*end];var all=new double[10*end];var direct=new double[10*end];
+            OrbitMemoryR24.panel(p.ast,c.data,p.position,c.labels,end,old,all,direct);
+            for(var cut:new OrbitMemoryR24.Cut[]{OrbitMemoryR24.Cut.LEGACY_BANK,
+                    OrbitMemoryR24.Cut.NO_SEGMENT,OrbitMemoryR24.Cut.NO_AXES}){
+                double[] values=cut==OrbitMemoryR24.Cut.LEGACY_BANK?old:
+                        cut==OrbitMemoryR24.Cut.NO_SEGMENT?all:direct;
+                try(var input=PolicyAstR27.ScopedScoresR31.legacy(values)){
+                    batch.put(cut,ReplayEvaluatorR27.runScopedR31(p,input,c.data,c.labels,1,c.split.trainFrom,end));
+                }
+            }
+        }
+        return batch;
+    }
+    static boolean extended(String name){
+        return "LEGACY_BANK".equals(name)||"NO_SEGMENT".equals(name)||"NO_AXES".equals(name);
+    }
+    static boolean extra(String name){return extended(name)||"NO_ORBITS".equals(name);}
+    // The eight original controls retain their identities and ordering.
+    // Charge and adjudicate the four additional interventions on this same
+    // run, and preserve their pairs independently for old readers.
+    private static void controls(Map<String,Object> out,List<Object> values,boolean orbit){
+        if(!orbit){out.put("controls",values);return;}
+        var ordinary=new ArrayList<Object>();
+        var extra=new ArrayList<Object>();
+        for(Object item:values){
+            String name=(String)object(item).get("arm");
+            (extra(name)?extra:ordinary).add(item);
+        }
+        check(ordinary.size()==8&&extra.size()==4);
+        out.put("controls",ordinary);
+        out.put("assignmentControls",extra);
     }
     private static Map<String,Object> compare(Map<?,?> plan,PolicySpecR27 policy,Trace full,EvalContextR27 c){
         Map<String,Object> m=new LinkedHashMap<>();
@@ -217,20 +307,47 @@ final class BondStudyR24 {
                 &&x.longestLoss<=CertificateGateR27.MAX_LOSS_STREAK&&100L*x.actions>=15L*x.opportunities;
         var controls=new ArrayList<Object>();
         boolean orbit=OrbitSpectrumR24.kind(policy.ast.op);
-        int length=orbit?CHANGES.length:CUTS.length;
+        boolean enriched=OrbitSpectrumR24.enriched(policy.ast.op);
+        int length=orbit?(enriched?CHANGES.length:7):CUTS.length;
+        var assignment=enriched?orbitControls(c,policy):null;
+        if(enriched){
+            var request=c.cache.memoryBudgetR31().tryAcquire("R24_ORBIT_CONTROL_TAPE",
+                    MemoryBudgetR31.Kind.RESEARCH,CycleLawR24.Tape.bytes(c.split.selectTo),
+                    ()->Thread.currentThread().isInterrupted());
+            if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
+            try(var lease=request.lease){
+                var shared=new CycleLawR24.Tape(policy.ast,c.data,policy.position,c.split.selectTo);
+                ok&=challenge(policy,full,x,controls,c,length,orbit,enriched,assignment,shared);
+            }
+        }else ok&=challenge(policy,full,x,controls,c,length,orbit,false,null,null);
+        controls(m,controls,enriched);
+        long comparisons=((orbit?OrbitFitR24.QUESTIONS:MAX_QUESTIONS)+controls.size())*(1L+policy.meta.generation)*FIELDS.size();
+        var guard=ChronologyControlR24.run(c,full,comparisons);m.put("calendar",guard.audit);
+        ok&=guard.passed();
+        m.put("passed",ok);m.put("state",ok?"DEVELOPMENT_GAIN":"NO_RELIABLE_GAIN");
+        return m;
+    }
+    private static boolean challenge(PolicySpecR27 policy,Trace full,PolicyContrastR24 x,List<Object> controls,
+            EvalContextR27 c,int length,boolean orbit,boolean enriched,Map<OrbitMemoryR24.Cut,Trace> assignment,
+            CycleLawR24.Tape shared){
+        boolean ok=true;
         for(int i=0;i<=length;i++){
             CooperativeContinuationR26.poll();
             String name;boolean primary;Trace base;
             if(orbit){
-                boolean moving=OrbitSpectrumR24.TRANSPORT.equals(policy.ast.op);
+                boolean moving=OrbitSpectrumR24.TRANSPORT.equals(OrbitSpectrumR24.channel(policy.ast.op));
                 primary=moving?i==length:i==0;
                 if(!moving&&i==length){
-                    var p=policy.withAst(PolicyAstR27.leaf(OrbitSpectrumR24.TRANSPORT,policy.ast.ints),policy.meta);
+                    String other=OrbitSpectrumR24.opcode(OrbitSpectrumR24.TRANSPORT,!enriched);
+                    var p=policy.withAst(PolicyAstR27.leaf(other,policy.ast.ints),policy.meta);
                     name="MOVING_FRAME";
-                    base=orbit(c,p,c.split.selectTo,OrbitMemoryR24.Cut.FULL,null);
+                    base=orbit(c,p,c.split.selectTo,OrbitMemoryR24.Cut.FULL,null,shared);
                 }else{
                     var change=i==length?OrbitMemoryR24.Cut.NO_FRAME:CHANGES[i];
-                    name=change.name();base=orbit(c,policy,c.split.selectTo,change,null);
+                    name=change.name();
+                    base=extended(name)?assignment.get(change):orbit(c,policy,c.split.selectTo,change,null,
+                            CycleLawR24.Tape.eligible(change)?shared:null);
+                    check(base!=null);
                 }
             }else{
                 boolean opposite=i==length;
@@ -253,12 +370,7 @@ final class BondStudyR24 {
                 item.put("window",fold.summary());ok&=better&&fold.stronger();
             }else ok&=!worse;
         }
-        m.put("controls",controls);
-        long comparisons=((orbit?OrbitFitR24.QUESTIONS:MAX_QUESTIONS)+controls.size())*(1L+policy.meta.generation)*FIELDS.size();
-        var guard=ChronologyControlR24.run(c,full,comparisons);m.put("calendar",guard.audit);
-        ok&=guard.passed();
-        m.put("passed",ok);m.put("state",ok?"DEVELOPMENT_GAIN":"NO_RELIABLE_GAIN");
-        return m;
+        return ok;
     }
     static void measure(Map<String,Object> stats,List<Pending> batch,EvalContextR27 c){
         for(String channel:FIELDS){
@@ -266,18 +378,19 @@ final class BondStudyR24 {
             var plan=object(stats.get(KEY+channel));
             if(!"PROPOSED".equals(plan.get("state")))continue;
             Pending found=null;
-            for(var p:batch)if("BORN".equals(p.state)&&tracks(p.spec)&&channel.equals(p.spec.ast.op)){
+            for(var p:batch)if("BORN".equals(p.state)&&tracks(p.spec)&&channel.equals(OrbitSpectrumR24.channel(p.spec.ast.op))){
                 check(found==null&&p.trace!=null);found=p;
             }
             stats.put(PAIR+channel,compare(plan,found==null?null:found.spec,found==null?null:found.trace,c));
         }
     }
     static String inspect(Map<String,Object> stats,Pending p,EvalContextR27 c,int gen,int depth,CreationBudgetR31 paid){
-        String channel=p.spec.ast.op;
+        String channel=OrbitSpectrumR24.channel(p.spec.ast.op);
         var plan=object(stats.get(KEY+channel));var m=object(stats.get(PAIR+channel));
         check(tracks(p.spec)&&hash(plan).equals(m.get("plan"))&&p.spec.policyHash().equals(plan.get("child"))
                 &&Boolean.FALSE.equals(m.get("formal"))&&Boolean.FALSE.equals(plan.get("formal"))
-                &&clock(c,gen).equals(plan.get("clock")));
+                &&(!OrbitSpectrumR24.kind(channel)||archived(plan,c,gen)!=OrbitSpectrumR24.enriched(p.spec.ast.op)));
+        archived(plan,c,gen);
         if(!Boolean.TRUE.equals(m.get("passed")))return operator(channel)+":NO_RELIABLE_GAIN";
         check(admitted(stats,p.spec,c,gen,depth,paid));
         var fresh=FormulaExecutionR24.evaluate(c,p.spec);var original=FormulaExecutionR24.measure(c,p.spec,gen,fresh.trace);

@@ -395,8 +395,11 @@ final class OrbitFitR24 {
         return key>0&&complete(key&32767)&&valid(kind,key>>>15,key&32767);
     }
     static PolicySpecR27 policy(String kind,int gen,int target,int key){
+        return policy(kind,gen,target,key,false);
+    }
+    static PolicySpecR27 policy(String kind,int gen,int target,int key,boolean archived){
         require(validKey(kind,key));
-        var node=PolicyAstR27.leaf(kind,key>>>15,key&32767);
+        var node=PolicyAstR27.leaf(opcode(kind,archived),key>>>15,key&32767);
         return new PolicySpecR27(node,target,PolicySpecR27.Rule.SCORE_QUANTILE,0,OpportunityClockR24.RATE,
                 1,false,0,0,IdeaFamilyR27.meta("I05",BondStudyR24.operator(kind),gen,
                 (long)target<<32|key,"在整列排列上拆分独立作用，按跨期响应构造"+explain(node)));
@@ -431,6 +434,6 @@ final class OrbitFitR24 {
             plan.put("fitBaseline",winner.reference[0]);plan.put("laterBaseline",winner.reference[1]);
         }
         if(winner.score<=0){plan.put("state","NO_ALIGNED_INTERACTION");return null;}
-        return policy(kind,gen,target,path);
+        return policy(kind,gen,target,path,PRIOR_ABI.equals(plan.get("abi")));
     }
 }

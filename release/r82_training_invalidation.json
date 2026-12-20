@@ -4434,11 +4434,47 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "dd855185e491335eed15b612b4f5a9d3ac414d140a8d22f69dddae8c2279a1c0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionBasisR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4070dd635cd53cef6664a795f2aa53755479a126a135721541578df1ae88fb4a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionRepairR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e547928a3af2d5961075e1625444256b0f8f505697618103f18568435ec42dc7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionScopeR24.java",
       "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "28b643c046ad68bb890625fe4bac620cd2d6d1ef3775c1ccda853bf90d614edf",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionSetR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4dca84bb50a3d732d62d272bc85a14271112d1a6f40c33530822bda79eb2dab2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -4785,11 +4821,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e6bf0d3685faab79fcbb7ed9137593f87f7d88891dd4b38cbf620a4c2eabdf91",
+      "after_sha256": "bbb8ffd967308b266f7f92afd3bef956041c82111c7d5c9640069c92a1150938",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -4821,11 +4857,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "90e2d8bf041125686804cefa983aec4bb70940f2b998c0ed04c8b133f650b3ec",
+      "after_sha256": "61156756289e48546cd2a869b1f3b2162a24a6a1674239fddad047e547bdcc54",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BondStudyR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -4884,11 +4920,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5598c6715c2a599be695309571737d23cc1dbb80ad630bf6d146ab51187627e7",
+      "after_sha256": "668e5d0ea15116c5e050ef2ffa1a780a19293dc61f92f188d44e8e5847fd5d3a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchUpdateR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -5568,11 +5604,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db1b9d9dd58db7eebe098e09f4fa1333f0479237461efbf8bbb1088cb928ce72",
+      "after_sha256": "f5d892d4efec703b4ca9694ec6f2b43517d8614ace401b7769588f364f830d2a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -5592,6 +5628,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CurrentPolicyR26.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "db50bdffa4ef8a94afc52866cd854fe86e045ca257a108019531257ed6d2c50f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CycleLawR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5811,11 +5856,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "c8788ee4f215ed06c66892fc9e6fc15e32fe455397e0b5ab26cb53b7783dc825",
+      "after_sha256": "38995ef2dd6c922a315472f9a9d982c89aec49ab424d4151012cd01be37b234f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -5982,11 +6027,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7364bacde58d49e71f8f40bf896d5def9b39b83462306aaa2cb919478bfd7383",
+      "after_sha256": "b4462216dd92b0b44b07e9f3be8243a204e9e93bd4300f95acdfc44e0deeeabf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -6024,6 +6069,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExactPermutationR26.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f51869c94da99556580622247aeae666a95d753869c73654c87dd953137e8541",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeMemoryR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6459,20 +6513,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "89b54504250817a03a344e9248789020ea834ce58d2854f03cec0a9ac5c3986a",
+      "after_sha256": "e78f93ab6a3f9f30df1f6e75559717913027fda662dffe79d5474d645b61542b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d48e42fa7d4c466e4d11acb1d015a029290c23b1ef0ef7fa08fdeb503b57d3c",
+      "after_sha256": "7274da12c835f64fdd4206773d43d93c6ced91b6a096f29a518e4f3170dff739",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -7080,11 +7134,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf69c607332b69b085a1b580355e0d3d320d5b3231943c12c1b60f47a9b595ea",
+      "after_sha256": "fd956da8a9ce820757b42d19f7b38e1ca964422d0b0543a7114341dedc73d99d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LearningStepsR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -7962,11 +8016,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "17e71569de62f5fbda94097702ed68672dc4d2dfacfb4b5aa8da963c4b06d09d",
+      "after_sha256": "ded3cb921185a361b97d406dba7238df89e95ddd93098a434d0c21400d9c14d7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Validate nested operator sample ranges at startup and reuse the registered arrival window without changing legacy vector identities",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -7998,29 +8052,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b781c2844bac8e679266c2946b2d8c164fbe093c40ec134f9c7c149552d203f3",
+      "after_sha256": "1ad56dbda51ec446b60a530fc4f169de978272c349f8a721e62da699a22c0df4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrbitFitR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "38ea007a5c972248a2dab70d4bd8e7fa35281ef9cedbb4aa041b6bfd5904e6ac",
+      "after_sha256": "e87ca5790387ca3cc2e80b3d70197dfe18abab60aaa531fb31ccc79cfe483ce6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrbitMemoryR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a1ef93ee7540bc92571979064bd3e1e9283ce74432620d950021811cd7a6fa75",
+      "after_sha256": "5f793588b12ac2e55bbb845369ac7403aef7474f0953f139006156afe5e8300e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrbitSpectrumR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -8124,11 +8178,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e71ef4938f12376c4787654b13bd02e7f68d7c790da5698aa3d1bf8bce783621",
+      "after_sha256": "c9101c7c31cf173464d3e22f8cd542660caa522f443b576a4ead5fc4aa67207b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -8187,11 +8241,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f0c39d2271dc75010b0fb50853fc08ab6d331b9972c7e0504cfc5186b06ba4f4",
+      "after_sha256": "b2d0f0797fdee02cb5e99c04e263d8e4602b8699c15b5b8bb07364b2828a561a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -8547,11 +8601,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b8d461866f4864dce28f6223bfbe6a03fcf99cb833dcae9b42aa19af7d56bcfb",
+      "after_sha256": "27984a6eaa466fcf01598afebeb454194fef035545b04847ca798afdf38bff0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankResponseR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -8799,11 +8853,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f20a572e8782219226e25bc85f628bfc73d93d3b964f763daaf469c632c6a24f",
+      "after_sha256": "3630a3496ab42779b99c12fd3773e353517541de5b6bc033d40c4ea5fd23c444",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RepairCompatibilityR30R1.java",
-      "rationale": "REV24 W10 Learn clock-aware regime tensors in two structural discovery channels, validate every branch, reopen paired residual evidence before selection, enforce unique admissions and distinguish authority failures",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -8862,11 +8916,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "05ee2d2a8883b3090caea44745a86a2fd0a5253c3b63c349c49675c59f7f817f",
+      "after_sha256": "7031c24d912d1e3ed4f521144b32ac9b063351c62b1cb1f45f8cf85df86ef80a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -9339,11 +9393,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b6c334d232d138cfdbef31cb5c63c51228b07f49acb702925f0c493a30ed2d5d",
+      "after_sha256": "c58e37fe2ce56fb84a7889daa6ce6db417c3c11ca924bff4ef6c3b958849fc72",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -9546,11 +9600,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "46cdeec3d750fc8372e5cf5715d082289d4ce2256b4451d59151c3e8df0bacf5",
+      "after_sha256": "3b8d28465d6fefb842be21b056884fc464e31637c5ec14b8e7d2be03539480e6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6d3905fc64aed4a49b716065391b961dc0f651b976c46f39dc17eab31060c29d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleTensorR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
       "reviewer": "Codex REV24"
     },
     {
@@ -10904,7 +10967,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "27227518f69313fae1333e615cc66b723e79a86a7e30c7c9ba7825651793dbf9",
+  "current_controlled_roles_sha256": "5189a9d115b6fd478538c3e228ee96f748e21178215a734def6c12947598077a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -16828,11 +16891,53 @@
       "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionBasisR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionRepairR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionSetR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CycleLawR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeMemoryR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleTensorR24.java",
+      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "a2f86933c779e7f5563028c0bb1806aa47b965f30b72bebc1b451747cb38dc57",
+  "reviewed_input_provenance_sha256": "5fcde1c544804c9b2ca5e29fc087e6f5c639e893032d4963887e8b5a83a0f54d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

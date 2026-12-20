@@ -22,11 +22,12 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
  * weights or normalizer used in a delayed gradient.
  */
 final class OrbitMemoryR24 {
-    static final int WIDTH=K*K,DIM=CHANNELS+2,WAIT=128,WORK=28672,BYTES=1536*1024;
+    static final int WIDTH=K*K,DIM=CHANNELS+2,WAIT=128,BYTES=4000*1024;
     static final int LEVELS=8,BUCKET=10,CAP=LEVELS*BUCKET;
     enum Cut { FULL, NO_FRAME, NO_KERNEL, ORDER_TWO, RECENT, STATIC_TIME, NO_DELAY,
-        NO_FEEDBACK, TARGET_ONLY, FROZEN }
+        NO_FEEDBACK, TARGET_ONLY, FROZEN, LEGACY_BANK, NO_SEGMENT, NO_AXES, NO_ORBITS }
     static final class Audit {
+        final ExchangeMemoryR24.Log exact=new ExchangeMemoryR24.Log();
         int opened,issued,received,settled,delayed,expired,missing,resets,reduced,oldest;
         final int[] lags=new int[MAX_LAG];
         final double[] changes=new double[DIM];
@@ -37,6 +38,7 @@ final class OrbitMemoryR24 {
             m.put("settled",settled);m.put("delayed",delayed);m.put("expired",expired);
             m.put("wait",missing);m.put("gaps",resets);m.put("lags",lags);m.put("compacted",reduced);
             m.put("maxIssueDistance",oldest);m.put("observation",example);
+            m.put("moments",exact.report());
             m.put("totalWeightMovement",changes);m.put("formal",false);return m;
         }
     }
@@ -44,6 +46,16 @@ final class OrbitMemoryR24 {
         final int[] context=new int[K],toReal=new int[K];
         final double[] p=new double[WIDTH];
         final double[] gradient=new double[WIDTH*DIM];
+        final ExchangeMemoryR24.Stamp exact;
+        Receipt(){this(true);}
+        final byte[] issuedMap;
+        int n;
+        double normalizer;
+        boolean deferred;
+        Receipt(boolean enriched){
+            exact=enriched?new ExchangeMemoryR24.Stamp():null;
+            issuedMap=enriched?new byte[CAP*K]:null;
+        }
         boolean framed,issued;
         int row,source,lag;
         void start(Clock c,Frame f,int word,boolean transport){
@@ -101,6 +113,49 @@ final class OrbitMemoryR24 {
         }
     }
 
+    // Use the exact set of nonzero derivative channels. A full feature
+    // adds one accumulator read and one add per cell per retained
+    // assignment, plus a quotient and subtraction at normalization.
+    // Skip the whole vector for a fixed, untrained counterfactual. This
+    // does not skip any outcome or mask, and never discounts a full pass.
+    private static int[] directions(Cut c){
+        int[] result=new int[DIM];int n=0;
+        for(int i=0;i<DIM;i++){
+            if(c==Cut.NO_FEEDBACK||c==Cut.FROZEN)continue;
+            if(c==Cut.NO_KERNEL&&i<CHANNELS||c==Cut.STATIC_TIME&&i>=CHANNELS
+                    ||c==Cut.ORDER_TWO&&i>=3&&i<CHANNELS)continue;
+            result[n++]=i;
+        }
+        return Arrays.copyOf(result,n);
+    }
+    static int bytes(Node n){return enriched(n.op)?BYTES:1536*1024;}
+    static final int BASE_WORK=28672,CYCLIC_WORK=6144,COUNT_WORK=8448;
+    static final int WORK=(int)work(Cut.FULL);
+    static long work(Cut c){
+        int atoms=c==Cut.RECENT?ExchangeMemoryR24.SHORT:CAP;
+        int rows=c==Cut.TARGET_ONLY?1:K;
+        int dim=directions(c).length;
+        int removed=2*((CAP+K)*K*DIM-(atoms+K)*rows*dim);
+        // Recent records contain at most one original ticket per issue.
+        // Do not discount bank iteration, projections, or label clocks.
+        boolean none=c==Cut.RECENT||c==Cut.NO_ORBITS||c==Cut.NO_AXES;
+        if(c==Cut.LEGACY_BANK)return BASE_WORK;
+        int updates=2*(atoms+K)*rows*dim;
+        if(dim>0&&rows==K){
+            // Copy d(weight)/d(theta), then contract once per atom,
+            // matching each cell and subtracting the held normalizer.
+            int compact=3*atoms*dim+2*atoms*rows+2*rows*dim+120;
+            removed+=updates-compact;
+        }
+        return BASE_WORK-removed+COUNT_WORK+(none?0:CYCLIC_WORK);
+    }
+    static long panelWork(){
+        // The two new readouts share one kernel, one set of
+        // archived sufficient statistics and one pass through the clock.
+        // Charge an additional full posterior over the three global axes
+        // along with the extra output vectors and their scoring below.
+        return BASE_WORK+work(Cut.NO_AXES)+CYCLIC_WORK+3072;
+    }
     static final class Law {
         final Bank bank=new Bank();
         final double[] theta=new double[DIM],square=new double[DIM];
@@ -108,16 +163,42 @@ final class OrbitMemoryR24 {
         private final OrbitSpectrumR24.Character signature=new OrbitSpectrumR24.Character();
         private int updated;
         private void features(Atom a,int delta,Cut cut){
-            int[] dots=signature.compare(a.context);
+            int[] dots=cut==Cut.NO_KERNEL?null:signature.compare(a.context);
             for(int j=0;j<CHANNELS;j++)f[j]=(cut==Cut.NO_KERNEL||cut==Cut.ORDER_TWO&&j>=3)?0:dots[j];
             f[CHANNELS]=cut==Cut.STATIC_TIME?0:24./(24.+delta);
             f[CHANNELS+1]=cut==Cut.STATIC_TIME?0:240./(240.+delta);
         }
-        void predict(Receipt x,Cut cut,Audit audit){
+        // The on-line loss needs the derivative only along the observed
+        // matching. Keep each pre-draw derivative once, together with
+        // the assignment and its normalizer, until its result is known.
+        // This avoids building 100 Jacobian rows for unanswered tickets.
+        private final double[] inverse=new double[K];
+        private void contract(Receipt x,int[] y){
+            for(int i=0;i<K;i++)inverse[i]=1./(x.normalizer*x.p[i*K+y[i]]);
+            for(int i=0;i<x.n;i++){
+                double scale=0;
+                int start=i*K;
+                for(int j=0;j<K;j++)if(x.issuedMap[start+j]==y[j])scale+=inverse[j];
+                if(scale==0)continue;
+                int first=i*DIM;
+                for(int k:indices)step[k]+=scale*x.gradient[first+k];
+            }
+            for(int k:indices)step[k]-=K*x.gradient[CAP*DIM+k];
+        }
+        private Cut mode;
+        private int[] indices;
+        void predict(Receipt x,Cut cut,Audit audit){predict(x,cut,audit,-1);}
+        void predict(Receipt x,Cut cut,Audit audit,int target){
+            if(mode!=cut){indices=directions(cut);mode=cut;}
+            boolean only=target>=0&&cut==Cut.TARGET_ONLY;
+            // Legacy operators and their exact ablation use the same
+            // floating point order as the previous installation.
+            x.deferred=x.issuedMap!=null&&target>=0&&!only&&indices.length!=0;
+            x.n=0;
             double[] p=x.p,g=x.gradient;
             Arrays.fill(p,1.);Arrays.fill(g,0.);Arrays.fill(mean,0.);
             double z=K;
-            signature.reference(x.context);
+            if(indices.length!=0&&cut!=Cut.NO_KERNEL)signature.reference(x.context);
             for(int layer=0;layer<LEVELS;layer++){
                 if(bank.count[layer]==0)break;
                 for(int i=0;i<bank.count[layer];i++){
@@ -125,29 +206,43 @@ final class OrbitMemoryR24 {
                     int delta=x.row-a.row;require(delta>0);
                     if(cut==Cut.RECENT&&delta>24)continue;
                     if(audit!=null)audit.oldest=Math.max(audit.oldest,delta);
-                    features(a,delta,cut);
+                    if(indices.length!=0)features(a,delta,cut);
                     double projection=0;
-                    for(int k=0;k<DIM;k++)projection+=theta[k]*f[k];
+                    for(int k:indices)projection+=theta[k]*f[k];
                     // Smooth bounded log tilt. Keep the derivative of
                     // this saturation, including for extreme matches.
                     double gain=1./StrictMath.sqrt(1+projection*projection/64.);
                     double weight=(1<<layer)*StrictMath.exp(projection*gain)/(1+delta/720.);
                     double jac=weight*gain*gain*gain;
                     z+=weight;
-                    for(int k=0;k<DIM;k++)mean[k]+=f[k]*=jac;
+                    for(int k:indices)mean[k]+=f[k]*=jac;
+                    int at=x.n;
+                    if(x.deferred){
+                        for(int k:indices)g[DIM*at+k]=f[k];
+                        x.n++;
+                    }
                     for(int r=0;r<K;r++){
                         int cell=x.toReal[r]*K+x.toReal[a.answer[r]];
                         p[cell]+=weight;
+                        if(x.deferred){
+                            x.issuedMap[at*K+x.toReal[r]]=(byte)x.toReal[a.answer[r]];
+                            continue;
+                        }
+                        if(only&&x.toReal[r]!=target)continue;
                         int start=cell*DIM;
-                        for(int k=0;k<DIM;k++)g[start+k]+=f[k];
+                        for(int k:indices)g[start+k]+=f[k];
                     }
                 }
             }
-            for(int k=0;k<DIM;k++)mean[k]/=z;
+            x.normalizer=z;
+            for(int k:indices){
+                mean[k]/=z;
+                if(x.deferred)g[CAP*DIM+k]=mean[k];
+            }
             x.issued=false;
             for(int i=0;i<WIDTH;i++){
                 int offset=i*DIM;
-                for(int k=0;k<DIM;k++)g[offset+k]=g[offset+k]/p[i]-mean[k];
+                if(!x.deferred&&(!only||i/K==target))for(int k:indices)g[offset+k]=g[offset+k]/p[i]-mean[k];
                 p[i]/=z;
                 require(p[i]>0&&p[i]<1);
                 if(Math.abs(p[i]-.1)>1.e-12)x.issued=true;
@@ -157,7 +252,8 @@ final class OrbitMemoryR24 {
             require(now>x.row&&now>=updated);
             if(cut!=Cut.NO_FEEDBACK&&x.issued){
                 Arrays.fill(step,0.);
-                for(int r=0;r<K;r++){
+                if(x.deferred)contract(x,y);
+                else for(int r=0;r<K;r++){
                     if(cut==Cut.TARGET_ONLY&&r!=target)continue;
                     int cell=(r*K+y[r])*DIM;
                     for(int k=0;k<DIM;k++)step[k]+=x.gradient[cell+k];
@@ -187,11 +283,14 @@ final class OrbitMemoryR24 {
     private final Frame frame=new Frame();
     private final Receipt[] receipts=new Receipt[WAIT];
     private final Law[] laws=new Law[MAX_LAG];
+    private final ExchangeMemoryR24[] learners=new ExchangeMemoryR24[MAX_LAG];
+    private final boolean useExact;
     private final int[] pending=new int[WAIT],answer=new int[K],inverse=new int[K];
     private int count;
     private OrbitMemoryR24(Node n,ReplayDatasetR27 d,int target,int[][] labels,Cut cut,Audit audit){
         this.target=target-1;this.labels=labels;this.cut=cut;this.audit=audit;
-        transport=TRANSPORT.equals(n.op)&&cut!=Cut.NO_FRAME;
+        transport=TRANSPORT.equals(channel(n.op))&&cut!=Cut.NO_FRAME;
+        useExact=enriched(n.op)&&cut!=Cut.FROZEN&&cut!=Cut.LEGACY_BANK;
         clocks=n.ints[0];word=n.ints[1];clock=new Clock(d);
     }
     private void settle(){
@@ -201,17 +300,21 @@ final class OrbitMemoryR24 {
             require(delay>=1&&delay<=WAIT&&x.row==row&&x.source>=clock.first);
             if(!clock.visible(row)){
                 if(delay<WAIT&&cut!=Cut.NO_DELAY)pending[keep++]=row;
-                else if(audit!=null)audit.expired++;
+                else {
+                    if(useExact){x.exact.created=-1;x.exact.owner=null;}
+                    if(audit!=null)audit.expired++;
+                }
                 continue;
             }
             // Only outcomes come from the counterfactual tape. The
             // source and all reference assignments are always original.
             relative(labels[row],clock.d.draws[x.source],answer,inverse);
+            if(useExact)learners[x.lag].consume(x,answer,clock.t);
             laws[x.lag].learn(x,answer,target,clock.t,cut,audit);
             LearningStepsR24.observed(clock.t);
             if(audit!=null){
                 audit.received++;
-                if(x.issued)audit.settled++;
+                if(useExact?x.exact.available:x.issued)audit.settled++;
                 if(delay>1)audit.delayed++;
             }
         }
@@ -220,7 +323,7 @@ final class OrbitMemoryR24 {
 
     private void describe(Receipt x){
         var d=clock.d;
-        var m=new LinkedHashMap<String,Object>();m.put("abi",ABI);m.put("formal",false);
+        var m=new LinkedHashMap<String,Object>();m.put("abi",useExact?ABI:PRIOR_ABI);m.put("formal",false);
         m.put("word",word);m.put("clocks",clocks);m.put("transport",transport);
         m.put("issue",d.issues[x.row]);m.put("before",clock.before);m.put("age",x.lag+1);
         var rows=new ArrayList<Object>();
@@ -229,8 +332,23 @@ final class OrbitMemoryR24 {
             int t=j<0?x.source:frame.rows[j];
             rows.add(Arrays.asList(d.issues[t],d.ordinals[t],d.knownAtR31[t],d.draws[t].clone()));
         }
-        m.put("inputs",rows);m.put("assignment",x.context.clone());m.put("marginals",x.p.clone());
+        m.put("inputs",rows);m.put("assignment",x.context.clone());m.put("marginals",(useExact?x.exact.mix:x.p).clone());
+        if(useExact)m.put("kernel",x.p.clone());
         m.put("coefficients",laws[x.lag].theta.clone());audit.example=m;
+    }
+    private CycleLawR24.Tape tape;
+    private double[] global;
+    static void panel(Node n,ReplayDatasetR27 d,int target,int[][] labels,int end,
+                      double[] old,double[] whole,double[] direct){
+        require(valid(n)&&enriched(n.op)&&end>=0&&end<=d.size()&&end<=10000&&target>=1&&target<=K
+                &&old.length>=end*K&&whole.length>=end*K&&direct.length>=end*K
+                &&old!=whole&&whole!=direct&&old!=direct);
+        // Only the pre-upgrade comparator retains the old dense Jacobian.
+        fill(n,d,target,labels,end,old,Cut.LEGACY_BANK,null);
+        var batch=new OrbitMemoryR24(n,d,target,labels,Cut.NO_AXES,null);
+        batch.global=whole;
+        Arrays.fill(whole,Double.NaN);
+        batch.run(end,direct);
     }
     private void run(int end,double[] out){
         Arrays.fill(out,Double.NaN);
@@ -238,7 +356,11 @@ final class OrbitMemoryR24 {
             if((t&7)==0)CooperativeContinuationR26.poll();
             if(clock.advance(t)){
                 if(audit!=null){audit.resets++;audit.expired+=count;}
-                count=0;Arrays.fill(laws,null);
+                if(useExact)for(int i=0;i<count;i++){
+                    var stamp=receipts[pending[i]%WAIT].exact;
+                    stamp.created=-1;stamp.owner=null;
+                }
+                count=0;Arrays.fill(laws,null);Arrays.fill(learners,null);
             }
             settle();
             if(clock.source<0||cut==Cut.NO_DELAY&&clock.source!=t-1||!frame.read(clock,clocks,word)){
@@ -246,30 +368,55 @@ final class OrbitMemoryR24 {
                 continue;
             }
             int index=t%WAIT;
-            if(receipts[index]==null)receipts[index]=new Receipt();
+            if(receipts[index]==null)receipts[index]=new Receipt(useExact);
             var x=receipts[index];x.start(clock,frame,word,transport);
             if(laws[x.lag]==null)laws[x.lag]=new Law();
-            laws[x.lag].predict(x,cut,audit);
+            laws[x.lag].predict(x,cut,audit,target);
+            if(useExact){
+                if(learners[x.lag]==null){
+                    learners[x.lag]=new ExchangeMemoryR24(target,cut,audit==null?null:audit.exact);
+                    if(global!=null)learners[x.lag].startPanel();
+                    if(tape!=null)learners[x.lag].attach(tape);
+                }
+                learners[x.lag].predict(x);
+            }
+            boolean ready=useExact?x.exact.available:x.issued;
             if(audit!=null){
                 audit.opened++;
-                if(x.issued){
+                if(ready){
                     audit.issued++;audit.lags[x.lag]++;
                     if(audit.example==null)describe(x);
                 }
             }
-            if(x.issued||cut==Cut.FROZEN)for(int s=0;s<K;s++)
-                out[t*K+clock.d.draws[x.source][s]-1]=x.p[target*K+s];
+            if(ready||cut==Cut.FROZEN)for(int s=0;s<K;s++)
+                out[t*K+clock.d.draws[x.source][s]-1]=(useExact?x.exact.mix:x.p)[target*K+s];
+            if(global!=null){
+                var m=learners[x.lag];
+                for(int s=0;s<K;s++){
+                    int cell=t*K+clock.d.draws[x.source][s]-1;
+                    if(m.globalAvailable)global[cell]=m.globalAt(target*K+s);
+                }
+            }
             if(cut!=Cut.FROZEN)pending[count++]=t;
         }
     }
     static void fill(Node n,ReplayDatasetR27 d,int target,int[][] labels,int end,double[] out,Cut cut,Audit audit){
+        fill(n,d,target,labels,end,out,cut,audit,null);
+    }
+    static void fill(Node n,ReplayDatasetR27 d,int target,int[][] labels,int end,double[] out,
+                     Cut cut,Audit audit,CycleLawR24.Tape shared){
         require(valid(n)&&end>=0&&end<=d.size()&&end<=10000&&out.length>=end*K&&target>=1&&target<=K&&cut!=null);
-        new OrbitMemoryR24(n,d,target,labels,cut,audit).run(end,out);
+        var loop=new OrbitMemoryR24(n,d,target,labels,cut,audit);
+        if(shared!=null){
+            require(audit==null);shared.start(n,d,labels,target,end,cut);loop.tape=shared;
+        }
+        loop.run(end,out);
+        if(shared!=null)shared.finish();
     }
     static void evaluate(Node n,FeatureCacheR27 f,int target,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze){
         var priority=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
-        var request=f.memoryBudgetR31().tryAcquire(n.op,priority,BYTES,()->Thread.currentThread().isInterrupted());
+        var request=f.memoryBudgetR31().tryAcquire(n.op,priority,bytes(n),()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(var lease=request.lease){fill(n,f.data,target,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);}
     }

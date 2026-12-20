@@ -43,7 +43,8 @@ final class DiscoveryPagesR24 {
                 ||DiscoveryCohortR24.KEY.equals(key)||TrajectoryStudyR24.KEY.equals(key)
                 ||TrajectoryStudyR24.PAIR.equals(key)||TrajectoryStudyR24.NEXT.equals(key)
                 ||RuleStudyR24.KEY.equals(key)||RuleStudyR24.PAIR.equals(key)
-                ||BondStudyR24.NEXT.equals(key))return true;
+                ||ActionStudyR24.NEXT.equals(key)||BondStudyR24.NEXT.equals(key))return true;
+        for(String k:ActionStudyR24.ROLES)if((ActionStudyR24.KEY+k).equals(key)||(ActionStudyR24.PAIR+k).equals(key))return true;
         for(String k:BondStudyR24.FIELDS)if((BondStudyR24.KEY+k).equals(key)||(BondStudyR24.PAIR+k).equals(key))return true;
         return false;
     }

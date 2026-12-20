@@ -11,10 +11,24 @@ import static com.ethk3.novaonepro.strategyv2.DrawAlgebraR24.K;
  * The two clocks are selected from the observed history by OrbitFitR24.
  */
 final class OrbitSpectrumR24 {
-    static final String KERNEL="orbit_memory",TRANSPORT="orbit_frame",ABI="R24_ORBIT_ASSIGNMENT_1";
+    static final String KERNEL="orbit_memory",TRANSPORT="orbit_frame",ABI="R24_ORBIT_ASSIGNMENT_2";
+    // The spelling of each executable is part of the policy hash. The
+    // original two opcodes stay bound to the original recurrence forever.
+    static final String PRIOR_ABI="R24_ORBIT_ASSIGNMENT_1";
+    static final String MOMENTS="orbit_conditioned",MOVING="orbit_conjugate";
+    static boolean enriched(String op){return MOMENTS.equals(op)||MOVING.equals(op);}
+    static String channel(String op){
+        if(MOMENTS.equals(op))return KERNEL;
+        if(MOVING.equals(op))return TRANSPORT;
+        return op;
+    }
+    static String opcode(String kind,boolean archived){
+        require(KERNEL.equals(kind)||TRANSPORT.equals(kind));
+        return archived?kind:KERNEL.equals(kind)?MOMENTS:MOVING;
+    }
     static final int MAX_LAG=8,CHANNELS=8;
     static final int[] RANK={9,35,36,75,84,90,126,42};
-    static boolean kind(String op){return KERNEL.equals(op)||TRANSPORT.equals(op);}
+    static boolean kind(String op){return KERNEL.equals(op)||TRANSPORT.equals(op)||enriched(op);}
     static boolean present(PolicyAstR27.Node n){
         if(kind(n.op))return true;
         for(var child:n.kids)if(present(child))return true;
@@ -37,14 +51,14 @@ final class OrbitSpectrumR24 {
         // Do not encode an unused distance, or count the inverse of a
         // memory word as a new program. Characters are invariant under
         // simultaneous inversion of the compared permutations.
-        return Integer.bitCount(seen)>=2&&(!KERNEL.equals(kind)||!PermutationWordR24.valid(PATH,1,reverse(word))||word<=reverse(word));
+        return Integer.bitCount(seen)>=2&&(!KERNEL.equals(channel(kind))||!PermutationWordR24.valid(PATH,1,reverse(word))||word<=reverse(word));
     }
     static boolean valid(PolicyAstR27.Node n){
         return n!=null&&n.ints.length==2&&n.kids.length==0&&valid(n.op,n.ints[0],n.ints[1]);
     }
     static String shape(String kind,int word){
         String s=PermutationWordR24.shape(PATH,word);
-        if(KERNEL.equals(kind)){
+        if(KERNEL.equals(channel(kind))){
             int inverse=reverse(word);
             if(PermutationWordR24.valid(PATH,1,inverse)){
                 String other=PermutationWordR24.shape(PATH,inverse);
@@ -56,7 +70,8 @@ final class OrbitSpectrumR24 {
     static String explain(PolicyAstR27.Node n){
         require(valid(n));
         int a=span(n.ints[0]>>>8),b=span(n.ints[0]&255);
-        StringBuilder s=new StringBuilder(KERNEL.equals(n.op)?"整列复现学习":"共同坐标转移学习");
+        StringBuilder s=new StringBuilder(KERNEL.equals(channel(n.op))?"整列复现学习":"共同坐标转移学习");
+        if(enriched(n.op))s.append(" · 全列条件矩阵与变点反馈");
         s.append("（从最近可见期");
         for(int w=n.ints[1];w!=0;w>>>=3){
             int letter=w&7;

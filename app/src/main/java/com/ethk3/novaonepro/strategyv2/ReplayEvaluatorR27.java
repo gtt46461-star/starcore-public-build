@@ -273,6 +273,19 @@ public final class ReplayEvaluatorR27 {
     }
     private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
             int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd,boolean average){
+        return runInputR31(spec,scores,data,labels,temperature,from,to,capture,trainingEnd,average,null);
+    }
+    // The durable signature is a sorted set. A live comparison additionally
+    // needs the original third-ranked digit. Capture it before sorting and
+    // never infer a rank from a serialized action set.
+    static Trace rankedControlR24(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
+            int[][] labels,double temperature,int from,int to,byte[] third){
+        if(third==null||third.length!=to)throw new IllegalArgumentException("R24_RANKED_CONTROL_SCOPE");
+        Arrays.fill(third,(byte)-1);
+        return runInputR31(spec,scores,data,labels,temperature,from,to,false,-1,false,third);
+    }
+    private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
+            int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd,boolean average,byte[] third){
         checkEvolutionRangeR30(to);
         int tp = spec.position - 1; Trace tr = new Trace(data.size(), from, to, spec.position, temperature,capture);
         if(trainingEnd>=0)tr.changedTrainingStepsR24=0;
@@ -321,6 +334,7 @@ public final class ReplayEvaluatorR27 {
                 guardK3[0]=s[0]+1;guardK3[1]=s[1]+1;guardK3[2]=s[2]+1;
                 if (selector.calendar!=null||pitReplaySampleR30(spec, data, t, guardK3, p)) {
                 if(tr.probabilityRows!=null)tr.probabilityRows[t]=p.clone();
+                if(third!=null)third[t]=(byte)c;
                 tr.skipped[t] = false; tr.act[t] = act; tr.k3[t * 3] = s[0]; tr.k3[t * 3 + 1] = s[1]; tr.k3[t * 3 + 2] = s[2];
                 boolean h = y == a || y == b || y == c; tr.hit[t] = (byte) (h ? 1 : 0);
                 tr.pHit[t] = Math.min(1, mass); tr.pActual[t] = p[y];
@@ -358,7 +372,7 @@ public final class ReplayEvaluatorR27 {
     // 0.10001 versus 0.09999 would turn estimation noise into conviction.
     // A descendant arithmetic operator restores ordinary score semantics.
     static boolean nativeProbabilityR24(PolicyAstR27.Node root){
-        return OrbitSpectrumR24.kind(root.op)||DrawAlgebraR24.kind(root.op)||TrajectoryTreeR24.kind(root.op)||SwitchTreeR24.OP.equals(root.op)||ReceiptMatrixR24.supports(root.op)||BoundaryRankR24.kind(root.op)||EpisodeRankR24.kind(root.op)||RankResponseR24.kind(root.op);
+        return ActionSetR24.kind(root.op)||OrbitSpectrumR24.kind(root.op)||DrawAlgebraR24.kind(root.op)||TrajectoryTreeR24.kind(root.op)||SwitchTreeR24.OP.equals(root.op)||ReceiptMatrixR24.supports(root.op)||BoundaryRankR24.kind(root.op)||EpisodeRankR24.kind(root.op)||RankResponseR24.kind(root.op);
     }
     static boolean logitsR24(PolicyAstR27.Node root,PolicyAstR27.ScoreInputR31 s,int t,double[] z){
         if(!nativeProbabilityR24(root))return standardizeScopedR31(s,t,z);

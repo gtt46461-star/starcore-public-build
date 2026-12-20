@@ -62,7 +62,7 @@ public final class FormulaIdentityR341 {
         if (node.op.equals("neg") && children.length == 1 && children[0].op.equals("neg")
                 && children[0].kids.length == 1
                 && PolicyAstR27.type(children[0].kids[0]) == PolicyAstR27.Type.SCORE) return children[0].kids[0];
-        if (children.length == 2 && COMMUTATIVE.contains(node.op)
+        if ((children.length == 2 && COMMUTATIVE.contains(node.op)||ActionSetR24.kind(node.op))
                 && children[0].toString().compareTo(children[1].toString()) > 0) {
             PolicyAstR27.Node swap = children[0];
             children[0] = children[1];
@@ -94,7 +94,9 @@ public final class FormulaIdentityR341 {
 
     private static String shape(PolicyAstR27.Node node, int target, Set<Integer> sources) {
         String operator = node.op;
-        if(OrbitSpectrumR24.kind(node.op)){
+        if(ActionSetR24.kind(node.op)){
+            operator+=":"+OrbitSpectrumR24.shape(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(node,3));
+        }else if(OrbitSpectrumR24.kind(node.op)){
             operator+=":"+OrbitSpectrumR24.shape(node.op,node.ints[1]);
         }else if (node.ints.length > 0 && POSITION_INPUT.contains(operator)) {
             int source = node.ints[0];
@@ -106,6 +108,7 @@ public final class FormulaIdentityR341 {
         }
         List<String> children = new ArrayList<>();
         for (PolicyAstR27.Node child : node.kids) children.add(shape(child, target, sources));
+        if(ActionSetR24.kind(node.op))Collections.sort(children.subList(0,2));
         if (COMMUTATIVE.contains(node.op)) Collections.sort(children);
         return operator + children;
     }

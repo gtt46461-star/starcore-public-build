@@ -25,6 +25,9 @@ public final class OperatorGoldenR27 {
         out.put("ema", hash(PolicyAstR27.op("ema", 0.3, f), golden, tp));
         out.put("mix", hash(PolicyAstR27.op("mix", 0.25, f, g), golden, tp));
         out.put("if", hash(PolicyAstR27.op("if", f, g, f, g), golden, tp));
+        for(String arm:new String[]{ActionSetR24.COVER,ActionSetR24.EXCHANGE})
+            out.put(arm,hash(ActionSetR24.compose(arm,PolicyAstR27.leaf("crosscond",3),PolicyAstR27.leaf("knn",2,5),
+                    OrbitFitR24.key(OrbitSpectrumR24.pair(1,2),PermutationWordR24.append(1,3))),golden,tp));
         out.put(RankTableR24.OP,hash(PolicyAstR27.op(RankTableR24.OP,f,g),golden,tp));
         for(String role:new String[]{TrajectoryTreeR24.OFFSET,TrajectoryTreeR24.ENCOUNTER})
             out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("slot_word",3,PermutationWordR24.append(1,3))),golden,tp));

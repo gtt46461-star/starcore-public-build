@@ -15,7 +15,7 @@ final class BranchUpdateR24 {
     // positive bias rate changes the parent. A zero-rate legacy "adapt"
     // node is the original no-learning intervention and must stay so.
     static boolean intrinsic(Node n){
-        return n!=null&&(OrbitSpectrumR24.kind(n.op)||DrawAlgebraR24.kind(n.op)||TrajectoryTreeR24.kind(n.op)||RankResponseR24.OP.equals(n.op)
+        return n!=null&&(ActionSetR24.kind(n.op)||OrbitSpectrumR24.kind(n.op)||DrawAlgebraR24.kind(n.op)||TrajectoryTreeR24.kind(n.op)||RankResponseR24.OP.equals(n.op)
                 ||PermutationLearnerR24.scoped(n.op)||SwitchTreeR24.OP.equals(n.op)
                 ||RankTableR24.OP.equals(n.op)||EpisodeRankR24.kind(n.op)
                 ||BoundaryRankR24.kind(n.op));

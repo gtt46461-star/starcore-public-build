@@ -55,7 +55,75 @@ public final class RecordedGraphR24AndroidTest {
         DiscoveryDutyR24.install(db);
     }
     private static Map<String,Object> map(Object v){return (Map<String,Object>)v;}
-    private static void step(File store,ReplayDatasetR27 d,int index)throws Exception{
+    /** Compare the physical restart points across runtimes, even when
+     * their last policy counts differ. Only the isolated instrumentation
+     * process writes this file. It contains no input rows or model text. */
+    private static String category(Object raw){
+        String r=String.valueOf(raw);
+        if(r.startsWith("COST:predictMsPerPeriod"))return "COST_ELAPSED";
+        for(var reason:BirthGateR27.Reason.values())if(r.startsWith(reason.name()+":"))return reason.name();
+        return raw==null?"NONE":"OTHER";
+    }
+    private static void checkpoint(File path,int index,String snapshot,SQLiteDatabase db)throws Exception{
+        var cursor=map(JsonR27.parse(snapshot));var detail=new LinkedHashMap<String,Object>();
+        detail.put("boundary",index+1);detail.put("dataset",FRAME);
+        detail.put("generation",cursor.get("generation"));detail.put("stage",cursor.get("step"));
+        detail.put("random",cursor.get("rng"));detail.put("formal",false);detail.put("independent",false);
+        detail.put("records",Long.parseLong(value(db,"SELECT count(*) FROM "+FormulaExecutionR24.TABLE)));
+        if(index%9==1||index%9==2||index%9==3||index%9==4||index%9==8){
+            for(String key:new String[]{"pending","population","live"}){
+                List<?> raw=(List<?>)cursor.get(key);assertNotNull(raw);
+                var panel=new ArrayList<Object>();
+                for(Object item:raw){
+                    var q=map(item);
+                    var wire=(String)q.get("spec");
+                    var fields=new ArrayList<Object>();
+                    fields.add(q.get("state"));
+                    fields.add(StatsR27.sha256(String.valueOf(q.get("reason"))));
+                    if(wire!=null){
+                        var policy=map(JsonR27.parse(wire));
+                        Object meta=policy.remove("meta");
+                        fields.add(StatsR27.sha256(JsonR27.write(policy)));
+                        fields.add(StatsR27.sha256(JsonR27.write(policy.get("model"))));
+                        fields.add(StatsR27.sha256(JsonR27.write(policy.get("selector"))));
+                        fields.add(StatsR27.sha256(JsonR27.write(meta)));
+                    }
+                    fields.add(category(q.get("reason")));
+                    fields.add(StatsR27.sha256(JsonR27.write(q.get("tau"))));
+                    panel.add(fields);
+                }
+                detail.put(key,panel);
+            }
+        }
+        if(index%9==3){
+            // Distinguish a floating-point score difference from a change
+            // in the stored outcome tape, without exporting any raw row.
+            var executions=new TreeMap<String,Object>();
+            try(Cursor rows=db.rawQuery("SELECT "+FormulaExecutionR24.COLUMNS+" FROM "+FormulaExecutionR24.TABLE+
+                    " WHERE generation="+(index/9)+" ORDER BY policy",null)){
+                while(rows.moveToNext()){
+                    var r=FormulaExecutionR24.Record.read(rows);
+                    var curve=FormulaCurveR24.reopen(db,new CancellationSignal(),r.policy,r.dataset,r.generation,true);
+                    assertTrue(curve.complete());assertEquals(r.proof,curve.execution);
+                    StringBuilder states=new StringBuilder(curve.n);
+                    for(int j=0;j<curve.n;j++)states.append((char)('A'+curve.state(j)));
+                    assertNull(executions.put(r.policy,Arrays.asList(r.scored,r.acts,r.hits,r.changed,
+                            StatsR27.sha256(states.toString()),r.trace,r.proof)));
+                }
+            }
+            detail.put("executions",executions);
+        }
+        var commits=new TreeMap<String,Object>();
+        for(var e:map(cursor.get("genStats")).entrySet()){
+            commits.put(e.getKey(),StatsR27.sha256(JsonR27.write(e.getValue())));
+        }
+        detail.put("components",commits);
+        try(var out=new FileOutputStream(path,true)){
+            out.write((JsonR27.write(detail)+"\n").getBytes("UTF-8"));out.getFD().sync();
+        }
+        assertTrue(path.length()<=4L*1024*1024);
+    }
+    private static void step(File store,ReplayDatasetR27 d,int index,File path)throws Exception{
         var cfg=new EvolutionLoopR27.Config();
         int stage=1+index%9;
         try(var db=SQLiteDatabase.openOrCreateDatabase(store,null);var cache=new FeatureCacheR27(d)){
@@ -82,6 +150,7 @@ public final class RecordedGraphR24AndroidTest {
                 apply(db,sink.preparedRowsR24(db));
                 assertEquals(text,value(db,"SELECT snapshot FROM r27_evolution_cursor"));
                 assertEquals("0",value(db,"SELECT count(*) FROM r27_live_shadow"));
+                checkpoint(path,index,text,db);
             }
         }
     }
@@ -184,6 +253,7 @@ public final class RecordedGraphR24AndroidTest {
             String before=DiscoverySummaryR24.recent(db,stop);
             assertFalse(before,before.contains("未通过核对"));
             assertTrue(before,before.contains("历史机制检验")&&before.contains("整列复现")&&
+                    before.contains("环结构复用")&&before.contains("关闭环路学习")&&
                     before.contains("共同坐标转移")&&before.contains("对称配对")&&before.contains("有向交换"));
             assertTrue(before,before.contains("回算")&&before.contains("轨迹学习")&&before.contains("出号条件"));
             // Trigger the paging path regardless of the sizes of unrelated
@@ -208,9 +278,10 @@ public final class RecordedGraphR24AndroidTest {
         assumeTrue(input.isFile());
         var d=data(input);File store=ResearchDutyR24AndroidTest.file();
         var output=new File(app.getCacheDir(),"r24-growth-checked");
-        assertFalse(output.exists());
+        File path=new File(app.getCacheDir(),"r24-boundaries");
+        assertFalse(output.exists());assertFalse(path.exists());
         try{
-            for(int j=0;j<27;j++)step(store,d,j);
+            for(int j=0;j<27;j++)step(store,d,j,path);
             try(var db=SQLiteDatabase.openOrCreateDatabase(store,null);
                 var out=new FileOutputStream(output)){
                 assertEquals("ok",value(db,"PRAGMA integrity_check"));

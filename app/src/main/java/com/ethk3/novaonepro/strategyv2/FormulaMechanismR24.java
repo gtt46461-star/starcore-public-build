@@ -27,6 +27,7 @@ final class FormulaMechanismR24 {
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
             case ReceiptMatrixR24.TRANSITION:case ReceiptMatrixR24.ORBIT:
+            case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
             case "slot_word":case "slot_cycle":
             case "regime_transport":case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
@@ -52,9 +53,11 @@ final class FormulaMechanismR24 {
                 case "freq":case "freqnb":case "fdecay":case "bigsmall":case "oddeven":
                 case "sumbucket":case "regime":case "neighbor":return "DESCRIPTOR";
                 case "gap":case "gaprank":case "meangap":return "AGE";
+                case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
                 case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:{
-                    String law=OrbitSpectrumR24.KERNEL.equals(n.op)?"ASSIGNMENT_RECURRENCE":"CONJUGATE_TRANSPORT";
-                    return broad?law:law+"("+OrbitSpectrumR24.shape(n.op,n.ints[1])+")";
+                    String law=OrbitSpectrumR24.KERNEL.equals(OrbitSpectrumR24.channel(n.op))?"ASSIGNMENT_RECURRENCE":"CONJUGATE_TRANSPORT";
+                    return broad?law:law+(OrbitSpectrumR24.enriched(n.op)?"_CONDITIONAL_DENSITY":"")
+                            +"("+OrbitSpectrumR24.shape(n.op,n.ints[1])+")";
                 }
                 case "cross":case "repeat":return "LAG_INDICATOR";
                 case "family":case "model_surface":return "FIXED_INPUT";
@@ -77,6 +80,12 @@ final class FormulaMechanismR24 {
             case DrawAlgebraR24.ODD:return pathFamily("ORIENTED_CIRCULATION_FIELD",n,broad);
             case ArrivalPathR24.PATH:return "MARGINAL_TRANSITION("+describe(n.kids[0],broad)+")";
             case ArrivalPathR24.WINDOW:return describe(n.kids[0],broad);
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:{
+                String a=describe(n.kids[0],broad),v=describe(n.kids[1],broad);
+                String pair=a.compareTo(v)<0?a+","+v:v+","+a;
+                String target=ActionSetR24.COVER.equals(n.op)?"TOPSET_COVERAGE":"BOUNDARY_EXCHANGE";
+                return target+"("+pair+(broad?"":","+OrbitSpectrumR24.shape(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,3)))+")";
+            }
             case RankResponseR24.TIME:case RankResponseR24.ORDER:
             case RankResponseR24.OP:return "CONDITIONAL_RANK_CALIBRATION("+describe(n.kids[0],broad)+")";
             case EpisodeRankR24.GUARDED:

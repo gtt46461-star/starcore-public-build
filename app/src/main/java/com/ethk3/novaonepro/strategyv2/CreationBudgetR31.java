@@ -116,8 +116,9 @@ public final class CreationBudgetR31 {
     /** Deterministic replay cost of one candidate. */
     public static long costUnits(PolicySpecR27 spec, int rows) {
         long size=Math.max(1,spec.ast.size());
-        if(RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
+        if(ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
             for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast)){
+                if(ActionSetR24.kind(node.op))size+=ActionSetR24.WORK;
                 if(RankTableR24.OP.equals(node.op))size+=RankTableR24.WORK;
                 if(SwitchTreeR24.OP.equals(node.op))size+=SwitchTreeR24.WORK;
                 if(ReceiptMatrixR24.supports(node.op))size+=ReceiptMatrixR24.WORK;
@@ -125,7 +126,7 @@ public final class CreationBudgetR31 {
                 if(PairedClockR24.OP.equals(node.op)||OpportunityClockR24.OP.equals(node.op))size+=PairedClockR24.WORK;
                 if(OpportunityClockR24.OP.equals(node.op))size+=OpportunityClockR24.WORK;
                 if(TrajectoryTreeR24.kind(node.op))size+=TrajectoryTreeR24.WORK;
-                if(OrbitSpectrumR24.kind(node.op))size+=OrbitMemoryR24.WORK;
+                if(OrbitSpectrumR24.kind(node.op))size+=OrbitSpectrumR24.enriched(node.op)?OrbitMemoryR24.WORK:OrbitMemoryR24.BASE_WORK;
                 if(DrawAlgebraR24.kind(node.op))size+=BondForecastR24.WORK;
                 if(ArrivalPathR24.kind(node.op))size+=ArrivalPathR24.WORK;
                 if(RankResponseR24.kind(node.op))size+=RankResponseR24.WORK;

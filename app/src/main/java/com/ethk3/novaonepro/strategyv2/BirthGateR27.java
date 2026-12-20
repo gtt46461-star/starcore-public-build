@@ -96,9 +96,10 @@ public final class BirthGateR27 {
             else if(SwitchTreeR24.OP.equals(n.op))state+=SwitchTreeR24.BYTES;
             else if(ReceiptMatrixR24.supports(n.op))state+=ReceiptMatrixR24.bytes(cache.data.size());
             else if(TrajectoryTreeR24.kind(n.op))state+=TrajectoryTreeR24.BYTES;
-            else if(OrbitSpectrumR24.kind(n.op))state+=OrbitMemoryR24.BYTES;
+            else if(OrbitSpectrumR24.kind(n.op))state+=OrbitMemoryR24.bytes(n);
             else if(DrawAlgebraR24.kind(n.op))state+=BondForecastR24.BYTES;
             else if(ArrivalPathR24.kind(n.op))state+=ArrivalPathR24.BYTES;
+            else if(ActionSetR24.kind(n.op))state+=ActionSetR24.BYTES;
             else if(RankResponseR24.kind(n.op))state+=RankResponseR24.BYTES;
             else if(EpisodeRankR24.kind(n.op))state+=EpisodeRankR24.BYTES+
                     (EpisodeRankR24.GUARDED.equals(n.op)?OpportunityClockR24.BYTES:0);

@@ -92,6 +92,12 @@ final class RuleStudyR24 {
                 selection=p;slot=i;best=score;tie=order;
             }
         }
+        var failure=ActionRepairR24.choose(stats,ids,outcomes,selection!=null,gen);
+        if(failure!=null){
+            selection=PolicySpecR27.parse((String)failure.get("formula"));slot=ids.indexOf(selection.policyHash());
+            ActionRepairR24.sources(failure,selection);
+            check(slot>=0&&allowed(selection)&&BirthCohortR24.STOP.equals(outcomes.get(slot)));
+        }
         if(selection==null)return;
         var m=new LinkedHashMap<String,Object>();
         m.put("abi",ABI);m.put("dataset",c.data.datasetHash);m.put("split",c.split.describe());
@@ -100,6 +106,7 @@ final class RuleStudyR24 {
         m.put("hash",selection.policyHash());m.put("original",selection.fullJson());
         m.put("axis",axis(selection));m.put("strategy",new FormulaMechanismR24(selection).strategy);
         m.put("recent",history);m.put("exclude",excluded(history,axis(selection)));
+        if(failure!=null)m.put(ActionRepairR24.FAILURE,failure);
         m.put("seal",hash(m));stats.put(NEXT,m);
     }
     private static PolicySpecR27 decode(Map<?,?> ticket,EvalContextR27 c,int gen){
@@ -112,6 +119,11 @@ final class RuleStudyR24 {
         check(allowed(p)&&p.policyHash().equals(ticket.get("hash"))&&p.fullJson().equals(ticket.get("original"))
                 &&axis(p).equals(ticket.get("axis"))&&new FormulaMechanismR24(p).strategy.equals(ticket.get("strategy"))
                 &&excluded(recent(ticket),axis(p))==number(ticket.get("exclude")));
+        if(ticket.containsKey(ActionRepairR24.FAILURE)){
+            var failure=object(ticket.get(ActionRepairR24.FAILURE));
+            ActionRepairR24.sources(failure,p);
+            check(number(failure.get("generation"))==gen-1&&BirthCohortR24.STOP.equals(ticket.get("outcome")));
+        }
         return p;
     }
     static Object carry(Map<String,Object> stats,EvalContextR27 c,int gen,String build){
@@ -123,8 +135,8 @@ final class RuleStudyR24 {
         var ids=(List<?>)stats.get("birthPolicyHashes");
         int i=Math.toIntExact(number(note.get("index")));
         check(i>=0&&i<ids.size()&&ids.get(i).equals(s.policyHash())&&build.equals(cohort.get("build"))
-                &&note.get("cohort").equals(cohort.get("digest"))&&note.get("cohort").equals(BirthCohortR24.digest(ids,cohort))
-                &&note.get("outcome").equals(((List<?>)cohort.get("outcomes")).get(i)));
+                &&note.get("cohort").equals(cohort.get("digest"))&&note.get("cohort").equals(BirthCohortR24.digest(ids,cohort)));
+        ActionRepairR24.checkOrigin(stats,note,s,((List<?>)cohort.get("outcomes")).get(i));
         return note;
     }
     private static PolicySpecR27 child(PolicySpecR27 p,int gen,RuleProgramR24 logic,double rate){
@@ -144,15 +156,32 @@ final class RuleStudyR24 {
         plan.put("abi",ABI);plan.put("dataset",c.data.datasetHash);plan.put("split",c.split.describe());
         plan.put("generation",gen);plan.put("ticket",ticket.get("seal"));plan.put("formal",false);
         plan.put("scope","EXPOSED_RULE_COMPARISON");plan.put("parent",parent.policyHash());
+        if(ticket.containsKey(ActionRepairR24.FAILURE)){
+            var f=object(ticket.get(ActionRepairR24.FAILURE));
+            plan.put("timingRepair",f.get("seal"));plan.put("effects",f.get("effects"));
+        }
         plan.put("family",ticket.get("strategy"));plan.put("previousRule",parent.rule.name());
-        long units=cost(c,parent);plan.put("units",units);
+        long units=cost(c,parent);
+        if(ticket.containsKey(ActionRepairR24.FAILURE)){
+            units+=3L*CreationBudgetR31.costUnits(parent,c.split.trainTo+c.split.selectTo);
+            var segments=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
+            if(segments!=null)units+=3L*RuleTensorR24.WORK*segments[1];
+        }
+        plan.put("units",units);
         if(replay?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
             plan.put("state","BUDGET_WAIT");return null;
         }
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (512L<<10)+1536L*c.data.size(),()->Thread.currentThread().isInterrupted());
+                (512L<<10)+1536L*c.data.size()+(ticket.containsKey(ActionRepairR24.FAILURE)?RuleTensorR24.BYTES:0),
+                ()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(MemoryBudgetR31.Lease lease=request.lease){
+            if(ticket.containsKey(ActionRepairR24.FAILURE)){
+                var observed=FormulaExecutionR24.evaluate(c,parent);
+                var proof=FormulaExecutionR24.measure(c,parent,gen-1,observed.trace);
+                check(proof!=null&&proof.proof.equals(object(ticket.get(ActionRepairR24.FAILURE)).get("execution")));
+                plan.put("verifiedExecution",proof.proof);
+            }
             int[] v=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
             if(v==null){plan.put("state","NO_VISIBLE_PREFIX");return null;}
             plan.put("cuts",Arrays.asList(v[0],v[1],v[2],v[3],v[4]));
@@ -164,6 +193,8 @@ final class RuleStudyR24 {
             var examples=RuleInductionR24.examples(c.data,first,v[0],v[1]);
             int avoid=Math.toIntExact(number(ticket.get("exclude")));
             var logic=RuleInductionR24.learn(examples,avoid,plan);
+            if(logic==null&&ticket.containsKey(ActionRepairR24.FAILURE))
+                logic=RuleTensorR24.learn(examples,avoid,plan);
             if(logic==null){plan.put("state","NO_SUPPORTED_CONDITION");return null;}
             if(parent.program!=null&&parent.program.toString().equals(logic.toString())){
                 plan.put("state","UNCHANGED_RULE");return null;
@@ -231,7 +262,8 @@ final class RuleStudyR24 {
         a.put("paired",pair.summary());a.put("old",control.summary());a.put("changed",fold.report());
         a.put("gain",good);arms.add(a);return good;
     }
-    private static Map<String,Object> compare(Map<String,Object> stats,EvalContextR27 c,PolicySpecR27 child,Trace trace){
+    private static Map<String,Object> compare(Map<String,Object> stats,EvalContextR27 c,PolicySpecR27 child,Trace trace,
+                                              CreationBudgetR31 paid,boolean reopen){
         var result=new LinkedHashMap<String,Object>();var plan=object(stats.get(KEY));
         result.put("plan",hash(plan));result.put("formal",false);result.put("scope","EXPOSED_RULE_COMPARISON");
         if(trace==null){result.put("passed",false);result.put("state","NOT_EXECUTED");return result;}
@@ -269,14 +301,24 @@ final class RuleStudyR24 {
         var chrono=ChronologyControlR24.run(c,trace,
                 (1L+number(plan.get("comparisons"))+arms.size())*(gen+1L));
         good&=chrono.passed();result.put("calendar",chrono.audit);
+        var ticket=object(stats.get(PREVIOUS));
+        check(ticket.containsKey(ActionRepairR24.FAILURE)==plan.containsKey("timingRepair"));
+        if(good&&ticket.containsKey(ActionRepairR24.FAILURE)){
+            var panel=ActionRepairR24.panelForRule(c,ticket,child,trace,paid,reopen);
+            result.put(ActionRepairR24.PANEL,panel);
+            good=Boolean.TRUE.equals(panel.get("passed"));
+        }
         result.put("state",good?"DEVELOPMENT_GAIN":"NO_RELIABLE_GAIN");result.put("passed",good);
         return result;
     }
     static void measure(Map<String,Object> stats,List<Pending> trials,EvalContextR27 c){
+        measure(stats,trials,c,null);
+    }
+    static void measure(Map<String,Object> stats,List<Pending> trials,EvalContextR27 c,CreationBudgetR31 paid){
         if(stats.get(KEY)==null||!"PROPOSED".equals(object(stats.get(KEY)).get("state")))return;
         Pending winner=null;
         for(var p:trials)if("BORN".equals(p.state)&&tracks(p.spec)){check(winner==null&&p.trace!=null);winner=p;}
-        stats.put(PAIR,compare(stats,c,winner==null?null:winner.spec,winner==null?null:winner.trace));
+        stats.put(PAIR,compare(stats,c,winner==null?null:winner.spec,winner==null?null:winner.trace,paid,false));
     }
     static String inspect(Map<String,Object> stats,Pending p,EvalContextR27 c,int gen,CreationBudgetR31 paid){
         var plan=object(stats.get(KEY));var result=object(stats.get(PAIR));
@@ -291,7 +333,7 @@ final class RuleStudyR24 {
             var before=FormulaExecutionR24.measure(c,p.spec,gen,p.trace);
             check(before!=null&&before.proof.equals(actual.proof));
         }
-        check(hash(result).equals(hash(compare(stats,c,p.spec,fresh.trace))));
+        check(hash(result).equals(hash(compare(stats,c,p.spec,fresh.trace,paid,true))));
         return null;
     }
 }

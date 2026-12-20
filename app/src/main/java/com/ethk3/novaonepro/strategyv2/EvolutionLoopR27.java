@@ -363,6 +363,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object jointPrior=JointStudyR24.carry(genStats,ctx,generation);
         Object switchPrior=SwitchStudyR24.carry(genStats,ctx,generation);
         Object trailPrior=TrajectoryStudyR24.carry(genStats,ctx,generation);
+        Object setPrior=ActionStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object rulePrior=RuleStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object experienceClock=ResearchSignalR24.readClock(genStats);
         Object bondPrior=BondStudyR24.carry(genStats,ctx,generation);
@@ -375,6 +376,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(jointPrior!=null)genStats.put(JointStudyR24.PREVIOUS,jointPrior);
         if(switchPrior!=null)genStats.put(SwitchStudyR24.PREVIOUS,switchPrior);
         if(boundaryPrior!=null)genStats.put(BoundaryStudyR24.PREVIOUS,boundaryPrior);
+        if(setPrior!=null)genStats.put(ActionStudyR24.PREVIOUS,setPrior);
         if(bondPrior!=null)genStats.put(BondStudyR24.PREVIOUS,bondPrior);
         if(trailPrior!=null)genStats.put(TrajectoryStudyR24.PREVIOUS,trailPrior);
         if(rulePrior!=null)genStats.put(RuleStudyR24.PREVIOUS,rulePrior);
@@ -521,6 +523,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if(rest<8)break;
             PolicySpecR27 molecule=BondStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
             if(molecule!=null){births.add(molecule);rest--;}
+        }
+        if(genStats.get(ActionStudyR24.PREVIOUS)!=null)for(String role:ActionStudyR24.ROLES){
+            if(rest<8)break;
+            PolicySpecR27 action=ActionStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
+            if(action!=null){births.add(action);rest--;}
         }
         int mut = haveParents ? (int) Math.round(rest * cfg.mutationShare / 1.0) : 0, cx = haveParents ? (int) Math.round(rest * cfg.crossoverShare) : 0;
         int fu = archive.filled() >= 2 ? (int) Math.round(rest * cfg.fusionShare) : 0;
@@ -712,6 +719,16 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
             String familyR31 = familyR31(p.spec); creation.record(familyR31, "contractValid", 1);valid++;
             String h = p.spec.policyHash();
+            if(ActionStudyR24.tracks(p.spec)){
+                var sources=ActionStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation);
+                if(sources==null){
+                    p.state="REJECTED";p.reason="UNREPRODUCIBLE_ACTION_SET";rejected++;
+                    reasons.merge(p.reason,1,Integer::sum);
+                    sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                    continue;
+                }
+                for(var original:sources)parentPrograms.put(original.policyHash(),original);
+            }
             if(RuleStudyR24.tracks(p.spec)){
                 var original=RuleStudyR24.admitted(genStats,p.spec,ctx,generation,creation);
                 if(original==null){
@@ -1057,9 +1074,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             JointStudyR24.measure(genStats,pending,ctx);
             SwitchStudyR24.measure(genStats,pending,ctx);
             BoundaryStudyR24.measure(genStats,pending,ctx);
+            ActionStudyR24.measure(genStats,pending,ctx);
             BondStudyR24.measure(genStats,pending,ctx);
             TrajectoryStudyR24.measure(genStats,pending,ctx);
-            RuleStudyR24.measure(genStats,pending,ctx);
+            RuleStudyR24.measure(genStats,pending,ctx,creation);
             ConfidenceRepairR24.measure(genStats,pending,ctx);
             EpisodeStudyR24.measure(genStats,pending,ctx);
             ArrivalStudyR24.measure(genStats,pending,ctx);
@@ -1192,6 +1210,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for(Pending p:pending)if("BORN".equals(p.state)&&ConfidenceRepairR24.tracks(p.spec)){
             CooperativeContinuationR26.poll();
             screened.put(p,ConfidenceRepairR24.inspect(genStats,p,ctx,generation,creation));
+        }
+        for(Pending p:pending)if("BORN".equals(p.state)&&ActionStudyR24.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,ActionStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation));
         }
         for(Pending p:pending)if("BORN".equals(p.state)&&RuleStudyR24.tracks(p.spec)){
             CooperativeContinuationR26.poll();
@@ -1328,6 +1350,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         genStats.put("familySurvivors", fs);
         BirthCohortR24.record(genStats,sourceCommit,generation,ctx.split.selectTo-ctx.split.selectFrom,pending,r);
         ConfidenceRepairR24.nominate(genStats,r,ctx,generation);
+        ActionStudyR24.nominate(genStats,r,ctx,generation,gateMaxDepth,creation);
+        genStats.put("creationSpentUnits",creation.spentThisGeneration());
         RuleStudyR24.nominate(genStats,r,ctx,generation);
         EpisodeStudyR24.nominate(genStats,r,ctx,generation);
         if (!population.isEmpty()) { Member best = population.get(0); if (champion == null || !best.hash().equals(champion.policyHash())) { previousChampion = champion; previousTau = championTau; champion = best.spec; championTau = best.tau; } }
