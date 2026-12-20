@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          run-id: 50640968110
+          run-id: 50646756736
           github-token: ${{ github.token }}
           name: w10-offline-inspection-do-not-publish
           path: ${{ runner.temp }}/bundle
@@ -47,8 +47,8 @@ jobs:
           test "$(git -C app-source rev-parse HEAD)" = "$SOURCE"
           test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
           (cd "$RUNNER_TEMP/bundle" && sha256sum -c SHA256SUMS)
-          echo "df9f2ad2f0735b0050783ca8df627796e381bda26972e6d86d0a90fe041b41ac  $RUNNER_TEMP/bundle/inspection.apk" | sha256sum -c -
-          echo "aa270fe21b822a1166a6beb1f5835900937e8a63cc356d86d272b95584bf2263  $RUNNER_TEMP/bundle/instrument.apk" | sha256sum -c -
+          echo "7af9620f4acfe2d0e039165d6f4b3ac6f9f08eb84d3dce793b1eb92309ff6368  $RUNNER_TEMP/bundle/inspection.apk" | sha256sum -c -
+          echo "f537620cfadb311637445752583cd9a2ef46ecc2b618e47a7f83ac3582efc991  $RUNNER_TEMP/bundle/instrument.apk" | sha256sum -c -
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm

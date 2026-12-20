@@ -173,6 +173,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
+    require(appdigest == '7af9620f4acfe2d0e039165d6f4b3ac6f9f08eb84d3dce793b1eb92309ff6368' and testdigest == 'f537620cfadb311637445752583cd9a2ef46ecc2b618e47a7f83ac3582efc991', 'SOURCE_BUILD_PIN')
     require('versionCode=577311327 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_CONTROLLED_VIEW_DRAWS_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
