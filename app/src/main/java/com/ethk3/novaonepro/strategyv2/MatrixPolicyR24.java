@@ -22,14 +22,19 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     // Includes the fragment calendar (at most 10,000 entries), six
     // 1,110-short moment tables and the two exchange histories (<192 KiB)
     // plus object/array headers, scratch and warm clock replacement.
-    static final long BYTES=3968L<<10;
+    // Seven response networks, two paired credits per network, nine
+    // 200-period score calendars, comparison ledgers and array headers.
+    // Allow an additional 64 KiB for selector and admission state.
+    // The 10,000-row full table probe retained <= 3,120,372 bytes
+    // (host JVM). The reservation includes > 950 KiB of headroom.
+    static final long BYTES=4032L<<10;
     static int work(Node n){
         int units=ASSIGN.equals(n.op)?147456:MEMORY.equals(n.op)?77824:65536;
-        return units+65536+49152+MatrixProductsR24.WORK+FragmentFitR24.WORK+n.size()*2048;
+        return units+65536+49152+MatrixProductsR24.WORK+FragmentFitR24.WORK+WindowTimingR24.WORK+n.size()*2048;
     }
     enum Cut { FULL, FROZEN, NO_CHANGE, NO_SCALE, NO_CATCHUP, ONLY_ONE, NO_STRUCTURE, NO_SHOCK,
         NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED, NO_RECALL, ONE_CONTEXT, NO_CROSS_RANK, NO_CROSS_CONFIDENCE, NO_EXCHANGE_PROOF,
-        NO_FRAGMENT, NO_PAST_SEGMENTS, NO_WINDOW_PROOF, NO_RECENT_DEFENSE, NO_EXCHANGE_CONTEXT }
+        NO_FRAGMENT, NO_PAST_SEGMENTS, NO_WINDOW_PROOF, NO_RECENT_DEFENSE, NO_EXCHANGE_CONTEXT, NO_TIMING_CREDIT }
     static final class Audit {
         int rows,missing,tickets,ambiguous,issued,trained,closed,voided,expired,open;
         int backfill,afterCut,trainOnly,late,timely,shifts,shocks,starts,retired,changes,recovered,paired,won;
@@ -319,8 +324,13 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         // not manufacture a new alarm and change later candidate sets.
         double raw=multi?scales.products.plain:family[who].calibration.shrink(k3);
         preTiming[r]=cut==Cut.NO_SCALE?1.:raw;
-        double rho=factor[r]=cut==Cut.NO_SCALE?1.:multi?scales.calibrated:raw;
-        a.issued++;
+        double rho=cut==Cut.NO_SCALE?1.:multi?scales.calibrated:raw;
+        if(scales!=null&&scales.timing!=null){
+            long ordinal=clock.d.ordinals[t];
+            if(multi)rho=scales.timing.propose(t,ordinal,scales,rho);
+            else scales.timing.advance(ordinal,k3,forecasts,K*r,rho);
+        }
+        factor[r]=rho;a.issued++;
         int[] digits=clock.d.draws[anchor];
         for(int k=0;k<K;k++)out[t*K+digits[k]-1]=rho*forecasts[K*r+k]+(1.-rho)/K;
     }
@@ -347,6 +357,10 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     }
     void finish(){
         for(int v:id)if(v>=0)a.open++;
+        if(scales!=null&&scales.timing!=null){
+            var log=a.windows;
+            log.schedules.check(log.issued,log.settled,log.trained);
+        }
         a.finish();
     }
     static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,

@@ -1,0 +1,197 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.StableSelectionR24.*;
+import static com.ethk3.novaonepro.strategyv2.SuccessiveHalvingR27.Candidate;
+import static com.ethk3.novaonepro.strategyv2.ReplayEvaluatorR27.Trace;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.leaf;
+
+@SuppressWarnings("unchecked")
+public final class StableSelectionR24Test {
+    // Engineering tapes. A and B are independently specified numbers
+    // of successes in the older and newer 125-action intervals.
+    static Candidate tape(int rows,int end,int a,int b,int tag){
+        var spec=new PolicySpecR27(leaf("crosscond",tag),2,
+                PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
+                IdeaFamilyR27.meta("I03","TEST",0,3,"paired"));
+        var t=new Trace(rows,0,end,2,1.);
+        for(int i=0;i<end;i++){
+            t.skipped[i]=false;t.pHit[i]=.30;t.pActual[i]=.1;
+            int step=i-(end-500);
+            if(step<0||(step&1)==1)continue;
+            int j=step/2;
+            int r=j<125?a:b;
+            t.act[i]=true;t.hit[i]=(byte)(((j+1)*r/125-j*r/125));
+            t.u[i]=t.hit[i]-.30;
+        }
+        return new Candidate(spec,t,1.);
+    }
+    static Profile grade(Candidate c,int from,int to){
+        var s=ReplayScoreR27.of(SplitR27.SELECT,c.trace,from,to);
+        return assess(c.spec,c.trace,from,to,s,ReplayScoreR27.constantBrier(c.trace,from,to));
+    }
+    static EvolutionLoopR27.Member member(Candidate c,int from,int to){
+        var m=new EvolutionLoopR27.Member();m.spec=c.spec;m.tau=c.temperature;m.trace=c.trace;
+        m.stabilityR24=grade(c,from,to);m.u=m.stabilityR24.u;return m;
+    }
+    @Test public void equalExposureAndUnderThreePointsWinOverHigherButUnstableUtility(){
+        var d=ReplayDatasetR27.synthetic(5000,999,null);
+        var split=SplitR27.of(d,null);
+        int n=d.size(),end=split.selectTo;
+        assertTrue(split.selectSize()>=500);
+        var unstable=tape(n,end,71,36,2);var stable=tape(n,end,45,46,3);
+        var x=member(unstable,split.selectFrom,end);var y=member(stable,split.selectFrom,end);
+        assertTrue(x.u>y.u);assertEquals(2,level(y.stabilityR24));
+        assertTrue(order(y,x)<0);
+        for(int i=0;i<2;i++){
+            var result=SuccessiveHalvingR27.run(i==0?Arrays.asList(unstable,stable):Arrays.asList(stable,unstable),split);
+            assertEquals(1,result.survivors.size());assertSame(stable,result.survivors.get(0));
+            assertEquals(BELOW,unstable.retiredReason);
+            assertEquals(1,result.selectionR24.shifted());
+            assertEquals(1,result.selectionR24.rounds[0].stable);
+            assertEquals(3,result.roundIn.length);
+        }
+        // No opportunity in the confirmation or current open blocks
+        // can affect a development ordering.
+        Arrays.fill(unstable.trace.act,end,n,true);
+        Arrays.fill(unstable.trace.skipped,end,n,false);
+        Arrays.fill(unstable.trace.hit,end,n,(byte)1);
+        Arrays.fill(unstable.trace.u,end,n,.7);
+        assertSame(stable,SuccessiveHalvingR27.run(Arrays.asList(unstable,stable),split).survivors.get(0));
+    }
+    @Test public void exactIntegerThresholdsAndCalibrationGuardHaveDifferentJobs(){
+        assertEquals(2,level(grade(tape(500,500,44,47,3),0,500)));
+        assertTrue(level(grade(tape(500,500,44,48,3),0,500))<2);
+        assertTrue(level(grade(tape(500,500,43,46,3),0,500))<2);
+        var c=tape(500,500,62,62,2);
+        Arrays.fill(c.trace.pHit,.99);
+        var lost=grade(c,0,500);
+        assertEquals(40,lost.tier);assertEquals(0,lost.level);
+        Arrays.fill(c.trace.pHit,.30);c.trace.skipped[0]=true;
+        var fewer=grade(c,0,500);
+        assertEquals(249,fewer.acts);assertTrue(fewer.level<2);
+        Arrays.fill(c.trace.skipped,true);
+        assertNull(grade(c,0,500));
+    }
+    @Test public void allFourEligiblePairsAndClocksMatchTheOperationalDefinition(){
+        int end=5400;
+        var c=tape(end,end,50,60,2);
+        var r=c.trace;
+        for(int w=0;w<4;w++){
+            Arrays.fill(r.act,false);Arrays.fill(r.hit,(byte)0);Arrays.fill(r.u,0.);
+            int n=250<<w;
+            var envelope=new WinEnvelopeR24();
+            for(int j=0;j<n;j++){
+                int t=end-2*n+2*j;
+                r.act[t]=true;
+                boolean hit=(j%5)<2;
+                r.hit[t]=(byte)(hit?1:0);r.u[t]=r.hit[t]-.30;envelope.add(hit);
+            }
+            var s=grade(c,end-2*n,end);assertEquals(2,s.level);
+            var q=envelope.review(n,2L*n/5L);
+            assertTrue(q.passed());
+            assertEquals(((Number)q.facts.get("sustainedTier")).intValue(),s.tier);
+            assertEquals(2*(w+1),((List<?>)s.values().get(8)).size());
+            for(int j=0;j<n/2;j++){
+                int t=end-2*n+2*j;
+                r.hit[t]=(byte)(j%2);r.u[t]=r.hit[t]-.30;
+            }
+            // The most recent small pairs can be identical even while
+            // the oldest available pair fails by ten percentage points.
+            var broken=grade(c,end-2*n,end);
+            assertTrue(broken.level<2);assertTrue(broken.spread>900);
+        }
+    }
+    @Test public void actualObserverFreezeHonoursTheProfileAndExistingReservations(){
+        var d=ReplayDatasetR27.synthetic(5000,3211,null);
+        var s=SplitR27.of(d,null);
+        int end=s.selectTo;
+        var raw=member(tape(d.size(),end,76,38,2),s.selectFrom,end);
+        var leader=member(tape(d.size(),end,46,47,3),s.selectFrom,end);
+        var confirmation=new LinkedHashMap<String,String>();
+        for(int i=0;i<23;i++)confirmation.put("keep"+i,"base"+i);
+        raw.selectActionsR24="raw";leader.selectActionsR24="second";
+        try(var f=new FeatureCacheR27(d);
+            var loop=new EvolutionLoopR27(new EvolutionLoopR27.Config(),f,null,()->1L)){
+            loop.population.add(raw);loop.population.add(leader);
+            var claim=new RuntimeCoordinatorR26.Claim("r27-evolution","unit",11,0);
+            try(var frozen=ObserverPublicationStoreR31.freeze(loop,claim,()->false)){
+                // The previous immutable inputs, not the new generation,
+                // must determine the decision on the prepared page.
+                leader.stabilityR24=null;raw.u=2.;Collections.reverse(loop.population);
+                assertEquals(List.of(RuntimeR27.observerId(leader.hash())),
+                        frozen.allocate(confirmation,0,0,()->false).ids);
+                assertTrue(frozen.allocate(confirmation,1,0,()->false).ids.isEmpty());
+                confirmation.put("keep0",leader.hash());
+                assertEquals(List.of(RuntimeR27.observerId(raw.hash())),
+                        frozen.allocate(confirmation,0,0,()->false).ids);
+            }
+        }
+    }
+    @Test public void aPositiveLowerBoundWithOnly249ActionsDoesNotUnseatTheStrongerForecast(){
+        var strong=tape(500,500,77,75,1);var young=tape(500,500,59,58,2);
+        young.trace.act[0]=false;young.trace.u[0]=0.;
+        var parent=member(strong,0,500);var early=member(young,0,500);
+        assertEquals(249,early.stabilityR24.acts);
+        assertTrue(early.stabilityR24.lower>0.&&early.stabilityR24.guarded>0.);
+        assertEquals(0,level(early.stabilityR24));
+        assertTrue(order(parent,early)<0);
+        var volatilePeer=member(tape(500,500,99,52,3),0,500);
+        assertEquals(0,level(volatilePeer.stabilityR24));
+        assertTrue(volatilePeer.u>early.u&&order(volatilePeer,early)<0);
+        // A larger positive total does not buy priority if the adjacent
+        // blocks are too far apart, even when both happen to clear 35%.
+        var variable=member(tape(500,500,100,62,4),0,500);
+        assertTrue(variable.u>parent.u&&order(parent,variable)<0);
+    }
+    @Test public void controlsRemainAuditableButCannotCollectStructuralCredit(){
+        var d=ReplayDatasetR27.synthetic(5000,99671,null);
+        var s=SplitR27.of(d,null);
+        int end=s.selectTo,n=d.size();
+        var u=tape(n,end,65,64,2);var v=tape(n,end,47,45,3);
+        var gap=new PolicySpecR27(leaf("gap",2),2,
+                PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
+                IdeaFamilyR27.meta("I02","TEST",0,3,"paired"));
+        var c=new Candidate(gap,u.trace,1.);
+        var base=member(c,s.selectFrom,end);var relation=member(v,s.selectFrom,end);
+        assertFalse(base.stabilityR24.structural);assertEquals(50,base.stabilityR24.tier);
+        assertEquals(0,base.stabilityR24.level);assertTrue(base.u>relation.u);
+        var result=SuccessiveHalvingR27.run(Arrays.asList(c,v),s);
+        assertEquals(1,result.selectionR24.rounds[0].stable);
+        assertSame(v,result.survivors.get(0));
+        var r=new LinkedHashMap<String,Object>();
+        record(r,Arrays.asList(base,relation),result,2,d.datasetHash);
+        var text=new StringBuilder();append(text,r,2,d.datasetHash);
+        assertTrue(text.toString(),text.toString().contains("描述或对照 1 条，其中分段胜率达标 1"));
+        var weaker=member(tape(n,end,29,28,3),s.selectFrom,end);
+        assertTrue(order(base,weaker)<0);
+        // Formula identity and results are unchanged. The distinction
+        // affects preference in SELECT, never data or eligibility.
+        assertEquals(129,grade(c,s.selectFrom,end).hits);
+        assertFalse(new FormulaMechanismR24(gap).substantive);
+    }
+    @Test public void durableComparisonSurvivesReadbackButNotAnAlteredOutcome(){
+        var d=ReplayDatasetR27.synthetic(5000,4421,null);
+        var s=SplitR27.of(d,null);
+        int end=s.selectTo;
+        var u=tape(d.size(),end,76,38,2);var v=tape(d.size(),end,47,46,3);
+        var result=SuccessiveHalvingR27.run(Arrays.asList(u,v),s);
+        var a=member(u,s.selectFrom,end);var b=member(v,s.selectFrom,end);
+        var r=new LinkedHashMap<String,Object>();
+        r.put("generation",0);r.put("datasetHash",d.datasetHash);
+        record(r,Arrays.asList(a,b),result,0,d.datasetHash);
+        ResearchSheetR24.seal(r);
+        var copy=(Map<String,Object>)JsonR27.parse(JsonR27.write(r));
+        var report=ResearchSheetR24.read(copy,0,d.datasetHash);
+        assertTrue(report,report.contains("47 → 46")&&report.contains("按平均收益首位"));
+        var m=(Map<String,Object>)copy.get(KEY);
+        var item=(List<?>)m.get("selected");
+        var grade=(List<Object>)item.get(1);
+        var counts=(List<Object>)grade.get(8);
+        counts.set(0,1L);
+        ResearchSheetR24.seal(copy);
+        assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(copy,0,d.datasetHash));
+    }
+}

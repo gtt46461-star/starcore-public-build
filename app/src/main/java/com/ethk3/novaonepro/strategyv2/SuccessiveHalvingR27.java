@@ -1,7 +1,6 @@
 package com.ethk3.novaonepro.strategyv2;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 /** R27-026 successive-halving elimination on H_SELECT (docs/05 5.5). Replaces the 120-live-label Wilson pruning
@@ -17,13 +16,17 @@ public final class SuccessiveHalvingR27 {
         public Candidate(PolicySpecR27 spec, ReplayEvaluatorR27.Trace trace, double temperature) { this.spec = spec; this.trace = trace; this.temperature = temperature; }
     }
 
-    public static final class Result { public final List<Candidate> survivors = new ArrayList<>(), retired = new ArrayList<>(); public final int[] roundIn = new int[3]; }
+    public static final class Result {
+        final StableSelectionR24.Log selectionR24=new StableSelectionR24.Log();
+        public final List<Candidate> survivors = new ArrayList<>(), retired = new ArrayList<>(); public final int[] roundIn = new int[3]; }
 
     public static Result run(List<Candidate> in, SplitR27 split) {
         Result res = new Result(); List<Candidate> alive = new ArrayList<>(in);
         int[] windows = {500, 1500, Integer.MAX_VALUE};
         for (int round = 0; round < 3; round++) {
             res.roundIn[round] = alive.size();
+            var audit=res.selectionR24.rounds[round];audit.entered=alive.size();
+            var profiles=new ArrayList<StableSelectionR24.Profile>();
             int from = Math.max(split.selectFrom, split.selectTo - windows[round]), to = split.selectTo;
             List<Candidate> ok = new ArrayList<>(); final List<String> hashes = new ArrayList<>();
             final double[] u = new double[alive.size()];
@@ -32,12 +35,16 @@ public final class SuccessiveHalvingR27 {
                 ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, c.trace, from, to);
                 if (round == 2) c.select = s;
                 String reason = null;
+                double reference=ReplayScoreR27.constantBrier(c.trace,from,to);
                 if (s.actRate() < MIN_ACT) reason = "ACT_RATE_LT_1PCT";
                 else if (s.actRate() > MAX_ACT) reason = "ACT_RATE_GT_60PCT";
-                else if (round >= 1 && s.brier > ReplayScoreR27.constantBrier(c.trace, from, to) + BRIER_SLACK) reason = "BRIER_WORSE_THAN_CONSTANT_0_30";
+                else if (round >= 1 && s.brier > reference + BRIER_SLACK) reason = "BRIER_WORSE_THAN_CONSTANT_0_30";
                 else if (round >= 2 && Double.isFinite(s.worstBlockHr) && s.worstBlockHr < WORST_BLOCK_MIN) reason = "WORST_720_BLOCK_HR_LT_22PCT";
                 if (reason != null) { c.retiredRound = "R" + round; c.retiredReason = reason; res.retired.add(c); }
                 else {
+                    var profile=StableSelectionR24.assess(c.spec,c.trace,from,to,s,reference);
+                    profiles.add(profile);
+                    if(StableSelectionR24.level(profile)==2)audit.stable++;
                     u[ok.size()] = s.pairedUMean;
                     hashes.add(c.spec.policyHash());
                     ok.add(c);
@@ -45,12 +52,25 @@ public final class SuccessiveHalvingR27 {
             }
             final List<Candidate> sorted = new ArrayList<>(ok);
             List<Integer> order = new ArrayList<>(); for (int i = 0; i < sorted.size(); i++) order.add(i);
-            order.sort(Comparator.<Integer>comparingDouble(i -> -u[i]).thenComparing(hashes::get));
-            int keep = Math.max(1, (sorted.size() + 1) / 2);
+            var referenceOrder=new ArrayList<>(order);
+            referenceOrder.sort((i,j)->StableSelectionR24.raw(u[i],hashes.get(i),u[j],hashes.get(j)));
+            order.sort((i,j)->StableSelectionR24.compare(profiles.get(i),u[i],hashes.get(i),
+                    profiles.get(j),u[j],hashes.get(j)));
+            int keep = (sorted.size() + 1) / 2;
+            audit.passed=sorted.size();audit.kept=keep;
+            boolean[] base=new boolean[order.size()];
+            for(int i=0;i<keep;i++)base[referenceOrder.get(i)]=true;
             alive = new ArrayList<>();
             for (int k = 0; k < order.size(); k++) {
                 Candidate c = sorted.get(order.get(k));
-                if (k < keep) alive.add(c); else { c.retiredRound = "R" + round; c.retiredReason = "BELOW_HALF_BY_PAIRED_U"; res.retired.add(c); }
+                if(k<keep){
+                    if(!base[order.get(k)])audit.changed++;
+                    alive.add(c);
+                }else{
+                    c.retiredRound="R"+round;
+                    c.retiredReason=base[order.get(k)]?StableSelectionR24.BELOW:"BELOW_HALF_BY_PAIRED_U";
+                    res.retired.add(c);
+                }
             }
             if (alive.isEmpty()) break;
         }

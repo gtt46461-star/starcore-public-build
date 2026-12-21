@@ -62,6 +62,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         transient ReplayEvaluatorR27.Trace trace;
         // H_SELECT only. Recomputed at every cold restore and dataset rebind.
         transient String selectActionsR24;
+        transient StableSelectionR24.Profile stabilityR24;
         public String island() { return island; } public double selectU() { return u; } public String hash() { return spec.policyHash(); }
     }
     static final class Pending { PolicySpecR27 spec; String state = "NEW", reason = "",researchProposal,componentPreparationR24,expertTicketR24; int[] sig; double tau = Double.NaN; boolean structural; transient ReplayEvaluatorR27.Trace trace; }
@@ -1526,13 +1527,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if (probes.ready()) archive.offer(m.cell, m.spec, m.u, m.tau, fingerprints.get(m.hash()),
                     (signature, kept, dropped) -> sink.behaviorDuplicate(new BehaviorSignatureR30.Duplicate(probes, signature, kept, dropped, "ARCHIVE")));
         }
-        population.sort((a, b) -> a.u != b.u ? Double.compare(b.u, a.u) : a.hash().compareTo(b.hash()));
+        population.sort(StableSelectionR24::order);
         int removed = 0;
         for (int pass = 0; pass < 2 && population.size() > cfg.populationCap; pass++)
             for (int i = population.size() - 1; i >= 0 && population.size() > cfg.populationCap; i--) {
                 Member m = population.get(i);
                 if (pass == 0 && archive.occupies(m.hash())) continue; // elites leave only if nothing else can
-                population.remove(i); gate.unregister(m.hash()); removed++; sink.policy(m.spec, "RETIRED", "R3:POPULATION_CAP_WORST_H_SELECT", generation, ctx.data.datasetHash);
+                population.remove(i); gate.unregister(m.hash()); removed++; sink.policy(m.spec, "RETIRED", "R3:POPULATION_CAP_STABLE_SELECT", generation, ctx.data.datasetHash);
                 releaseRetiredR31(m);
             }
         for (SuccessiveHalvingR27.Candidate c : r.retired) { CooperativeContinuationR26.poll(); Member transientMember = new Member(); transientMember.spec = c.spec; releaseRetiredR31(transientMember); }
@@ -1565,8 +1566,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         LagLineageR24.nominate(genStats,ctx,generation,sourceCommit);
         TripleLineageR24.nominate(genStats,ctx,generation,sourceCommit);
         MatrixLineageR24.nominate(genStats,ctx,generation,sourceCommit);
+        StableSelectionR24.record(genStats,population,r,generation,ctx.data.datasetHash);
         if (!population.isEmpty()) { Member best = population.get(0); if (champion == null || !best.hash().equals(champion.policyHash())) { previousChampion = champion; previousTau = championTau; champion = best.spec; championTau = best.tau; } }
-        if (!population.isEmpty() && population.get(0).u > bestSelectSeen + 1e-12) { bestSelectSeen = population.get(0).u; generationsWithoutSelectImprovement = 0; }
+        // The exploration restart counter still measures the original
+        // utility objective, independent of which formula led on stability.
+        double bestUtility=Double.NEGATIVE_INFINITY;
+        for(Member m:population)bestUtility=Math.max(bestUtility,m.u);
+        if (!population.isEmpty() && bestUtility > bestSelectSeen + 1e-12) { bestSelectSeen = bestUtility; generationsWithoutSelectImprovement = 0; }
         else generationsWithoutSelectImprovement++;
         // Negative control generation and the I00 random-baseline champion for this generation.
         CooperativeContinuationR26.poll();
@@ -1691,6 +1697,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if (m.trace == null) m.trace = ctx.selectTrace(m.spec, m.tau);
         m.selectActionsR24=ObserverTrajectoryR24.signature(m,ctx);
         ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, m.trace, ctx.split.selectFrom, ctx.split.selectTo);
+        m.stabilityR24=StableSelectionR24.assess(m.spec,m.trace,ctx.split.selectFrom,ctx.split.selectTo,s,
+                ReplayScoreR27.constantBrier(m.trace,ctx.split.selectFrom,ctx.split.selectTo));
         m.u = s.pairedUMean; m.lcb = s.pairedULcb; m.hr = s.hitRate(); m.actRate = s.actRate(); m.brier = s.brier;
         m.cell = cellOf(m);
     }
@@ -1888,7 +1896,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Map<String, Object> x = (Map<String, Object>) o; Member m = new Member(); m.spec = spec(x.get("spec")); m.tau = JsonR27.num(x.get("tau")); m.island = (String) x.get("island");
             // Behavior signatures are not persisted (size); they are recomputed deterministically on restore.
             if(validated==null){BirthGateR27.Verdict v = l.gate.check(m.spec); m.sig = v.ok ? v.signature : new int[0];}
-            else {Member original=null;for(Member candidate:validated.population)if(candidate.hash().equals(m.hash())){original=candidate;break;}if(original==null)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");m.sig=original.sig==null?null:original.sig.clone();m.u=original.u;m.lcb=original.lcb;m.hr=original.hr;m.actRate=original.actRate;m.brier=original.brier;m.cell=original.cell;m.trace=original.trace;m.selectActionsR24=original.selectActionsR24;}
+            else {Member original=null;for(Member candidate:validated.population)if(candidate.hash().equals(m.hash())){original=candidate;break;}if(original==null)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");m.sig=original.sig==null?null:original.sig.clone();m.u=original.u;m.lcb=original.lcb;m.hr=original.hr;m.actRate=original.actRate;m.brier=original.brier;m.cell=original.cell;m.trace=original.trace;m.selectActionsR24=original.selectActionsR24;m.stabilityR24=original.stabilityR24;}
             l.population.add(m); if(m.sig!=null)l.gate.register(m.spec,m.sig);
         }
         if(validated==null)for (Member m : l.population) l.refresh(m);

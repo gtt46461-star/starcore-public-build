@@ -50,7 +50,8 @@ final class MatrixReceiptR24 {
     private static boolean accepted(Map<?,?> m,String version){
         return MatrixLineageR24.ABI.equals(version)?research(m):
                 (MatrixLineageR24.OLD_ABI.equals(version)||MatrixLineageR24.CONTEXT_ABI.equals(version)
-                ||MatrixLineageR24.PRODUCT_ABI.equals(version)||MatrixLineageR24.EXCHANGE_ABI.equals(version))
+                ||MatrixLineageR24.PRODUCT_ABI.equals(version)||MatrixLineageR24.EXCHANGE_ABI.equals(version)
+                ||MatrixLineageR24.FRAGMENT_ABI.equals(version))
                 &&version.equals(m.get("version"))&&Boolean.FALSE.equals(m.get("formal"))
                 &&Boolean.FALSE.equals(m.get("independent"));
     }
@@ -140,7 +141,7 @@ final class MatrixReceiptR24 {
         if(finished>0)text.append(String.format(Locale.ROOT,"\n与原组合比较 · 对数得分变化 %+.4f，概率平方误差减少 %+.4f",gain,brier));
         text.append("\n以上为训练与筛选期间的模型比较，实际出号由当期规则决定。");
     }
-    static void process(StringBuilder text,Map<String,Object> m,int end,boolean old,boolean hasProducts,boolean exchange,boolean fragments){
+    static void process(StringBuilder text,Map<String,Object> m,int end,boolean old,boolean hasProducts,boolean exchange,boolean fragments,boolean schedules){
         var c=list(m.get("calendar"),5);var r=list(m.get("receipts"),6);
         var h=list(m.get("history"),4);var after=list(m.get("afterCut"),2);
         int tickets=n(c,2),issued=n(c,4),closed=n(r,0),late=n(r,5),trained=n(r,4);
@@ -169,7 +170,8 @@ final class MatrixReceiptR24 {
         windows(text,w,issued,closed,late);
         check(old==!w.containsKey("recall")&&hasProducts==w.containsKey("products"));
         if(hasProducts)products(text,w,exchange,fragments);
-        check(fragments==w.containsKey("fragments"));
+        check(fragments==w.containsKey("fragments")&&schedules==w.containsKey("schedules"));
+        if(schedules)TimingReceiptR24.show(text,w);
         if(fragments){
             var settled=list(w.get("paired"),7);
             FragmentReceiptR24.show(text,row(w.get("fragments")),n(settled,0),n(settled,1),end);
@@ -218,7 +220,8 @@ final class MatrixReceiptR24 {
         var plans=MatrixLineageR24.plans(record);var reviews=row(record.get(REVIEW));
         check(!plans.isEmpty());int seen=0;
         var version=(String)row(plans.get(0)).get("version");
-        boolean old=MatrixLineageR24.OLD_ABI.equals(version),fragments=MatrixLineageR24.ABI.equals(version);
+        boolean old=MatrixLineageR24.OLD_ABI.equals(version),schedules=MatrixLineageR24.ABI.equals(version);
+        boolean fragments=schedules||MatrixLineageR24.FRAGMENT_ABI.equals(version);
         boolean exchange=fragments||MatrixLineageR24.EXCHANGE_ABI.equals(version);
         boolean hasProducts=exchange||MatrixLineageR24.PRODUCT_ABI.equals(version);
         for(int i=0;i<plans.size();i++){
@@ -301,7 +304,7 @@ final class MatrixReceiptR24 {
                     score.hits,score.acts,100.*score.hits/score.acts,result.get("longestObservedActionLosses"),
                     (99L*score.hits-30L*score.acts)/10.));
             else text.append("\n无出手样本");
-            process(text,row(m.get("process")),count(tail,"to",10000)+score.n,old,hasProducts,exchange,fragments);
+            process(text,row(m.get("process")),count(tail,"to",10000)+score.n,old,hasProducts,exchange,fragments,schedules);
             var expr=new MatrixExpressionR24(s.ast.kids[0]);
             var keys=new LinkedHashMap<String,Boolean>();
             for(int j=0;j<expr.root;j++)keys.put("REMOVE_"+j,true);
@@ -312,6 +315,7 @@ final class MatrixReceiptR24 {
                 if(!exchange&&mode==Cut.NO_EXCHANGE_PROOF)continue;
                 if(!fragments&&(mode==Cut.NO_FRAGMENT||mode==Cut.NO_PAST_SEGMENTS||mode==Cut.NO_WINDOW_PROOF||mode==Cut.NO_RECENT_DEFENSE
                         ||mode==Cut.NO_EXCHANGE_CONTEXT))continue;
+                if(!schedules&&mode==Cut.NO_TIMING_CREDIT)continue;
                 variations++;
                 if(mode!=Cut.FULL)keys.put(mode.name(),false);
             }

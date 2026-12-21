@@ -30,6 +30,7 @@ final class MatrixScalesR24 {
         }
     }
     static final class Log {
+        final WindowTimingR24.Log schedules=new WindowTimingR24.Log();
         final MatrixRecallR24.Log recall=new MatrixRecallR24.Log();
         final FragmentFitR24.Log fragments=new FragmentFitR24.Log();
         final MatrixProductsR24.Log products=new MatrixProductsR24.Log();
@@ -46,7 +47,8 @@ final class MatrixScalesR24 {
             for(int i=0;i<MARKS.length;i++)marks.add(Arrays.asList(MARKS[i],seen[i],trained[i],
                     historical[i],weight[i],gain[i]));
             r.put("windows",marks);r.put("recall",recall.record());
-            r.put("products",products.record());r.put("fragments",fragments.record());return r;
+            r.put("products",products.record());r.put("fragments",fragments.record());
+            r.put("schedules",schedules.record());return r;
         }
         void check(){
             recall.check(issued,settled);products.check(issued,settled);
@@ -157,6 +159,7 @@ final class MatrixScalesR24 {
     final MatrixRecallR24 recall;
     final MatrixContextR24 context;
     final MatrixProductsR24 products;
+    final WindowTimingR24 timing;
     final FragmentFitR24 fragments;
     final byte[] unusedSigns=new byte[MatrixContextR24.FIELDS];
     double calibrated;
@@ -168,6 +171,8 @@ final class MatrixScalesR24 {
                 new MatrixRecallR24(scales,pos,mode!=MatrixPolicyR24.Cut.ONE_CONTEXT,log.recall);
         context=recall==null?new MatrixContextR24(scales,pos):recall.geometry;
         products=new MatrixProductsR24(context,mode,log.products);
+        timing=mode==MatrixPolicyR24.Cut.NO_TIMING_CREDIT||mode==MatrixPolicyR24.Cut.NO_SCALE?
+                null:new WindowTimingR24(log.schedules);
         fragments=new FragmentFitR24(pos,end,skip,mode,log.fragments);
     }
     void clear(){
@@ -175,7 +180,7 @@ final class MatrixScalesR24 {
         for(var s:scales)if(s!=null)s.clear();
         calibration.clear();
         if(recall!=null)recall.clear();
-        products.clear();fragments.clear();
+        products.clear();fragments.clear();if(timing!=null)timing.clear();
     }
     void backfill(LagWordR24.Coordinates path,int anchor,int length,double[] expression,
                   MatrixModelR24 base,int y){
@@ -234,6 +239,7 @@ final class MatrixScalesR24 {
     void settle(int i,int y){
         if(i!=pending)return;
         pending=-1;audit.settled++;
+        if(timing!=null)timing.settle(i,y);
         if(recall!=null)recall.settle(y);
         products.settle(i,y);fragments.settle(y);
         int b=(baseMask&(1<<y))==0?0:1,a=(predictedMask&(1<<y))==0?0:1;

@@ -15,6 +15,10 @@ final class EpisodeStudyR24 {
     static final String OP="R24_RANK_RENEWAL",NEXT="rankQuestionR24",PREVIOUS="rankPriorR24",
             KEY="rankStudyR24",PAIR="rankComparisonR24";
     private static final String BELOW="/BELOW_HALF_BY_PAIRED_U";
+    private static boolean below(String outcome){
+        return ("R1"+BELOW).equals(outcome)||("R2"+BELOW).equals(outcome)||
+                ("R1/"+StableSelectionR24.BELOW).equals(outcome)||("R2/"+StableSelectionR24.BELOW).equals(outcome);
+    }
     private static final String[] CONTROL={"RETIRED_PARENT","NO_DURATION","NO_TRANSPORT","NO_TRANSFER"};
     private static String hash(Object o){return StatsR27.sha256(JsonR27.write(o));}
     private static void check(boolean ok){if(!ok)throw new IllegalStateException("R24_EPISODE_BINDING");}
@@ -39,12 +43,12 @@ final class EpisodeStudyR24 {
         PolicyContrastR24 result=null;
         for(var a:r.retired){
             if(!("R1".equals(a.retiredRound)||"R2".equals(a.retiredRound))
-                    ||!BELOW.equals("/"+a.retiredReason)||!source(a.spec,BirthGateR27.MAX_DEPTH))continue;
+                    ||!below(a.retiredRound+"/"+a.retiredReason)||!source(a.spec,BirthGateR27.MAX_DEPTH))continue;
             CooperativeContinuationR26.poll();
             PolicyContrastR24 x=new PolicyContrastR24(a.trace,c);
             if(!exposed(x))continue;
             int index=ids.indexOf(a.spec.policyHash());
-            check(index>=0&&ids.lastIndexOf(a.spec.policyHash())==index&&(a.retiredRound+BELOW).equals(out.get(index)));
+            check(index>=0&&ids.lastIndexOf(a.spec.policyHash())==index&&(a.retiredRound+"/"+a.retiredReason).equals(out.get(index)));
             // Reserve attention for a repeatable deficiency in a supported
             // signal, without optimizing a particular issue, family or seed.
             tested++;
@@ -81,7 +85,7 @@ final class EpisodeStudyR24 {
     static PolicySpecR27 original(Map<?,?> q,EvalContextR27 c,int gen){
         var m=new LinkedHashMap<>(q);Object expected=m.remove("digest");
         check(hash(m).equals(expected)&&EpisodeRankR24.ABI.equals(q.get("kernel"))
-                &&(("R1"+BELOW).equals(q.get("status"))||("R2"+BELOW).equals(q.get("status")))
+                &&below((String)q.get("status"))
                 &&Boolean.FALSE.equals(q.get("formal"))&&c.data.datasetHash.equals(q.get("dataset"))
                 &&c.split.describe().equals(q.get("split"))&&((Number)q.get("generation")).doubleValue()==gen-1);
         var p=PolicySpecR27.parse((String)q.get("original"));

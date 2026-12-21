@@ -25,11 +25,17 @@ final class FormulaMechanismR24 {
     private FormulaMechanismR24(PolicySpecR27 spec,boolean previous){
         Node ast=previous?spec.ast:SourceBindingR24.project(spec.ast,spec.position,true);
         taxonomy=ast==spec.ast?KEY:BOUND;
-        substantive=hasRelation(ast)&&spec.rule!=PolicySpecR27.Rule.RANDOM;
+        substantive=substantive(spec,ast);
         if(!substantive){relation="DESCRIPTOR_OR_CONTROL";idea=strategy="";return;}
         relation=describe(ast,true);
         idea=HashingSU1.fields(KEY,"IDEA",relation);
         strategy=HashingSU1.fields(KEY,"STRATEGY",idea,describe(ast,false));
+    }
+    static boolean structural(PolicySpecR27 spec){
+        return substantive(spec,SourceBindingR24.project(spec.ast,spec.position,true));
+    }
+    private static boolean substantive(PolicySpecR27 spec,Node ast){
+        return spec.rule!=PolicySpecR27.Rule.RANDOM&&hasRelation(ast);
     }
     static boolean hasRelation(Node node){
         if(MatrixProgramR24.head(node.op))return MatrixProgramR24.valid(node);

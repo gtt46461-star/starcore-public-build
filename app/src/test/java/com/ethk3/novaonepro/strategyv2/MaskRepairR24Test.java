@@ -92,12 +92,33 @@ public final class MaskRepairR24Test {
             assertEquals(units+extra,paid.spentThisGeneration());
             if(trial!=null)assertNotNull(RuleStudyR24.admitted(next,trial,c,2,paid));
             assertEquals(units+extra,paid.spentThisGeneration());
-            var constrained=new CreationBudgetR31(cfg.seed,cfg.creationCostUnits,units-1);
-            var delayed=new LinkedHashMap<String,Object>();delayed.put(RuleStudyR24.PREVIOUS,original);
-            assertNull(RuleStudyR24.propose(c,2,constrained,delayed));
-            var prior=InductionReadbackR24.row(delayed.get(RuleStudyR24.KEY));
-            assertEquals("BUDGET_WAIT",prior.get("state"));assertFalse(prior.containsKey("verifiedExecution"));
-            assertEquals(0,constrained.spentThisGeneration());
+            // Check the two separate failure boundaries against the
+            // actual list of individual passes. A slice can legitimately
+            // be smaller than the price of the entire job.
+            var steps=(List<?>)plan.get("operations");
+            long high=0L,sum=0L;
+            for(Object step:steps){
+                long q=ResearchSignalR24.number(step);assertTrue(q>0);
+                high=Math.max(high,q);sum=Math.addExact(sum,q);
+            }
+            assertEquals(units,sum);assertEquals(ResearchSignalR24.number(plan.get("peakUnits")),high);
+            assertTrue(high<units);
+            for(var constrained:new CreationBudgetR31[]{
+                    new CreationBudgetR31(cfg.seed,cfg.creationCostUnits,high-1),
+                    new CreationBudgetR31(cfg.seed,units-1,high)}){
+                var delayed=new LinkedHashMap<String,Object>();delayed.put(RuleStudyR24.PREVIOUS,original);
+                assertNull(RuleStudyR24.propose(c,2,constrained,delayed));
+                var prior=InductionReadbackR24.row(delayed.get(RuleStudyR24.KEY));
+                assertEquals("BUDGET_WAIT",prior.get("state"));
+                assertFalse(prior.containsKey("verifiedExecution"));
+                assertEquals(0,constrained.spentThisGeneration());
+            }
+            var exactly=new CreationBudgetR31(cfg.seed,units+extra,high);
+            var again=new LinkedHashMap<String,Object>();again.put(RuleStudyR24.PREVIOUS,original);
+            var replay=RuleStudyR24.propose(c,2,exactly,again);
+            assertEquals(trial==null?null:trial.fullJson(),replay==null?null:replay.fullJson());
+            assertEquals(units+extra,exactly.spentThisGeneration());
+            assertEquals(JsonR27.write(plan),JsonR27.write(again.get(RuleStudyR24.KEY)));
         }
     }
     @Test public void registeredDecisionIsReadBeforeTheCurrentIssueAndSurvivesRestart(){

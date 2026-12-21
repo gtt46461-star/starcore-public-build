@@ -153,15 +153,15 @@ public class BranchScheduleR24Test {
                 assertNotNull(plans);assertFalse(plans.isEmpty());
                 int depth=loop.gateMaxDepth,terms=Math.min(40,1<<(depth-1));
                 int tries=7+Math.max(1,31-Integer.numberOfLeadingZeros(stop))-2+depth;
-                long step=147456L+65536L+49152L+73728L+114688L+3*12288L+40*2048L+8192L;
+                long step=147456L+65536L+49152L+73728L+114688L+3*12288L+65536L+40*2048L+8192L;
                 long price=3*(stop*(196608L+tries*(8192L+terms*2048L)+step)+fit*(selector+4*step+131072L))
-                        +2*((terms+32)*end*step+calendar)+end*step;
+                        +2*((terms+33)*end*step+calendar)+end*step;
                 for(Object object:plans){
                     var item=(Map<?,?>)object;
                     assertNotEquals("BUDGET_WAIT",item.get("state"));
                     assertEquals(price,((Number)item.get("cost")).longValue());
                     int stopPages=(stop+4095)/4096,fitPages=(fit+4095)/4096,endPages=(end+4095)/4096;
-                    assertEquals(3*(3+tries+stopPages+4*fitPages)+2*((terms+32)*endPages+1)+endPages,
+                    assertEquals(3*(3+tries+stopPages+4*fitPages)+2*((terms+33)*endPages+1)+endPages,
                             ((Number)item.get("slices")).intValue());
                     assertTrue(((Number)item.get("peak")).longValue()<=cfg.creationSliceUnits);
                     extra+=price;
@@ -186,7 +186,9 @@ public class BranchScheduleR24Test {
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                 } else {
-                    assertEquals(String.valueOf(selected.get("selectionReason")), "SURVIVED",selected.get("selection"));
+                    assertEquals(selected.get("selectionReason")+" "+JsonR27.write(
+                            ((Map<?,?>)read(loop).get("genStats")).get(StableSelectionR24.KEY)),
+                            "SURVIVED",selected.get("selection"));
                     assertTrue(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                 }
                 loop.step();

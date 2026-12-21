@@ -51,7 +51,7 @@ final class MatrixStudyR24 {
                            Map<String,Object> r,boolean cold){
         int terms=Math.min(BirthGateR27.MAX_NODES,1<<(depth-1));
         int attempts=MatrixGrowthR24.steps(stop,depth);
-        long work=147456L+65536L+49152L+MatrixProductsR24.WORK+FragmentFitR24.WORK+2048L*BirthGateR27.MAX_NODES+8192L;
+        long work=147456L+65536L+49152L+MatrixProductsR24.WORK+FragmentFitR24.WORK+WindowTimingR24.WORK+2048L*BirthGateR27.MAX_NODES+8192L;
         var units=new ArrayList<Long>();
         for(int pass=0;pass<3;pass++){
             units.add(stop*196608L); // interval accounting and marginal fits
@@ -61,7 +61,7 @@ final class MatrixStudyR24 {
             for(int k=0;k<4;k++)matrixPass(units,fit,work); // predicate, chronological tail and two operands
         }
         for(int pass=0;pass<2;pass++){
-            for(int j=0;j<terms+32;j++)matrixPass(units,end,work);
+            for(int j=0;j<terms+33;j++)matrixPass(units,end,work);
             units.add(ChronologyControlR24.units(end-fit));
         }
         matrixPass(units,end,work);

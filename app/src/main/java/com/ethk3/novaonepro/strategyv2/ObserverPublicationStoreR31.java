@@ -37,9 +37,10 @@ public final class ObserverPublicationStoreR31 {
     }
     private static final class Ranked {
         final String id,base,json,track;final double tau,u;
-        Ranked(EvolutionLoopR27.Member member){base=member.hash();id=RuntimeR27.observerId(base);json=member.spec.fullJson();tau=member.tau;u=member.u;track=member.selectActionsR24;}
+        final StableSelectionR24.Profile stability;
+        Ranked(EvolutionLoopR27.Member member){base=member.hash();id=RuntimeR27.observerId(base);json=member.spec.fullJson();tau=member.tau;u=member.u;track=member.selectActionsR24;stability=member.stabilityR24;}
     }
-    /** Owns immutable strings/doubles only. No mutable model/cache is shared with a subsequent generation. */
+    /** Owns immutable values and the SELECT profile only. No mutable model/cache is shared with a subsequent generation. */
     public static final class FrozenInput implements AutoCloseable {
         public final int generation,completedGeneration,completedStep;
         public final String dataset,rankHash;public final long rng;
@@ -52,10 +53,11 @@ public final class ObserverPublicationStoreR31 {
                 generation=loop.generation-1;completedGeneration=loop.generation;completedStep=loop.step;
                 dataset=loop.context().data.datasetHash;rng=loop.rng.state;
                 List<Ranked> copy=new ArrayList<>();long retained=16384;
-                for(EvolutionLoopR27.Member member:loop.population){check(cancel);Ranked row=new Ranked(member);retained+=4*(utf8(row.json)+utf8(row.id)+utf8(row.base)+(row.track==null?0:64)+128);if(retained>MAX_FROZEN_BYTES)throw new Dependency("R31_OBSERVER_FROZEN_INPUT_BYTES_DEBT");grow(memory,retained);copy.add(row);}
-                // The original comparator, including its tie behavior, remains unchanged.
-                copy.sort((a,b)->a.u!=b.u?Double.compare(b.u,a.u):a.base.compareTo(b.base));
-                List<Object> identity=new ArrayList<>();for(Ranked row:copy)identity.add(java.util.Arrays.asList(row.base,Long.toHexString(Double.doubleToRawLongBits(row.tau)),Long.toHexString(Double.doubleToRawLongBits(row.u)),row.json,row.track));
+                for(EvolutionLoopR27.Member member:loop.population){check(cancel);Ranked row=new Ranked(member);retained+=4*(utf8(row.json)+utf8(row.id)+utf8(row.base)+(row.track==null?0:64)+192);if(retained>MAX_FROZEN_BYTES)throw new Dependency("R31_OBSERVER_FROZEN_INPUT_BYTES_DEBT");grow(memory,retained);copy.add(row);}
+                // Keep the same order used to nominate the development champion.
+                // Confirmation seats remain owned by the granted queue.
+                copy.sort((a,b)->StableSelectionR24.compare(a.stability,a.u,a.base,b.stability,b.u,b.base));
+                List<Object> identity=new ArrayList<>();identity.add(StableSelectionR24.ABI);for(Ranked row:copy)identity.add(java.util.Arrays.asList(row.base,Long.toHexString(Double.doubleToRawLongBits(row.tau)),Long.toHexString(Double.doubleToRawLongBits(row.u)),row.json,row.track,row.stability==null?null:row.stability.values()));
                 rankHash=StatsR27.sha256(JsonR27.write(identity));ranked=Collections.unmodifiableList(copy);
             }catch(RuntimeException|Error failure){memory.close();throw failure;}
         }
