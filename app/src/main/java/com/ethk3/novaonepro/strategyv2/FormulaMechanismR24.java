@@ -32,11 +32,14 @@ final class FormulaMechanismR24 {
         strategy=HashingSU1.fields(KEY,"STRATEGY",idea,describe(ast,false));
     }
     static boolean hasRelation(Node node){
+        if(MatrixProgramR24.head(node.op))return MatrixProgramR24.valid(node);
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
             case ReceiptMatrixR24.TRANSITION:case ReceiptMatrixR24.ORBIT:
             case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
+            case LagWordR24.SYMMETRIC:case LagWordR24.ALTERNATING:
+            case TripleRuleR24.SLOT:case TripleRuleR24.TURN:
             case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:
             case MotionWordR24.INNER:case MotionWordR24.OUTER:
             case "slot_word":case "slot_cycle":
@@ -53,6 +56,7 @@ final class FormulaMechanismR24 {
         return broad?group:group+"("+PermutationWordR24.shape(PermutationWordR24.PATH,n.kids[0].ints[1])+")";
     }
     static String describe(Node n,boolean broad){
+        if(MatrixProgramR24.head(n.op))return MatrixProgramR24.topology(n,broad);
         if(n.leaf()){
             switch(n.op){
                 case "trans1":case "trans2":return "CONDITIONAL_TRANSITION";
@@ -63,6 +67,14 @@ final class FormulaMechanismR24 {
                 case "freq":case "freqnb":case "fdecay":case "bigsmall":case "oddeven":
                 case "sumbucket":case "regime":case "neighbor":return "DESCRIPTOR";
                 case "gap":case "gaprank":case "meangap":return "AGE";
+                case LagWordR24.SYMMETRIC:case LagWordR24.ALTERNATING:{
+                    String action=LagWordR24.SYMMETRIC.equals(n.op)?"UNDIRECTED_PAIR_INCIDENCE":"EXTERIOR_CYCLE_ALIGNMENT";
+                    return broad?action:action+"("+LagWordR24.topology(LagWordR24.word(n))+")";
+                }
+                case TripleRuleR24.SLOT:case TripleRuleR24.TURN:{
+                    String action=TripleRuleR24.SLOT.equals(n.op)?"CONDITIONAL_SLOT_INTERACTION":"ORDERED_TRIANGLE_TRANSPORT";
+                    return broad?action:action+"("+TripleRuleR24.topology(TripleRuleR24.rule(n))+")";
+                }
                 case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:{
                     String action=RelationCircuitR24.SWAP.equals(n.op)?"TWO_EDGE_CONDITIONAL_EXCHANGE":"THREE_EDGE_ORIENTED_ROTATION";
                     return broad?action:action+"("+RelationCircuitR24.form(RelationCircuitR24.word(n),true)+")";
@@ -120,6 +132,9 @@ final class FormulaMechanismR24 {
             }
             case FlowPolicyR24.TREE:return "POSITION_FLOW_CONDITIONAL_TREE("+describe(n.kids[0],broad)+")";
             case FlowPolicyR24.PROJECTION:return "POSITION_FLOW_FISHER_SYSTEM("+describe(n.kids[0],broad)+")";
+            case RankTransportR24.TENSOR:case RankTransportR24.WALK:
+                return (RankTransportR24.TENSOR.equals(n.op)?"RANK_TENSOR":"RANK_WALK")
+                        +"(CLOCK="+describe(n.kids[0],broad)+",ORDER="+describe(n.kids[1],broad)+")";
             case RankResponseR24.TIME:case RankResponseR24.ORDER:
             case RankResponseR24.OP:return "CONDITIONAL_RANK_CALIBRATION("+describe(n.kids[0],broad)+")";
             case EpisodeRankR24.GUARDED:

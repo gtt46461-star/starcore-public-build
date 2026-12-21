@@ -242,7 +242,7 @@ public final class ResearchStoreR30R1 {
         if(query==null||!ready(db))return;
         try(Cursor c=db.rawQuery(query,null)){
             if(!c.moveToFirst()||c.isNull(0)||c.isNull(1)||c.getLong(0)<0)return;long cursor=c.getLong(0),at=calendar(db);Long completed=null,pending=null,oldest=null;
-            if(task.equals("r27-replay-dataset")){cursor=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(c.getString(0));completed=cursor;pending=at<0?null:Math.max(0,at-cursor-RuntimeR27.REFRESH_NEW_ROWS+1);}
+            if(task.equals("r27-replay-dataset")){cursor=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1(c.getString(0));completed=cursor;pending=at<0?null:RefreshClockR24.pending(cursor,at);}
             else if(task.equals("live-model-training")||task.equals("legacy-replay")||task.equals("r27-live")){completed=cursor;pending=at<0?null:Math.max(0,at-cursor);if(pending!=null&&pending>0)oldest=cursor+1;}
             else if(task.equals("r27-atomnet")){AtomNetSessionR30 state=AtomNetStoreR30.restore(db);if(state==null)return;cursor=state.pretrainSamples+state.trainer.onlineSteps;completed=state.ready()?state.trainedThroughOrdinal():null;pending=null;}
             if(task.equals("r27-evolution"))pending=1L;

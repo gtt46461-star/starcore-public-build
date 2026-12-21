@@ -9,7 +9,8 @@ import static com.ethk3.novaonepro.strategyv2.FreezeReturnR24.hash;
  * additions have the same order as the full reference walk. Never used for
  * training. The fixed bins and complete blocks are determined before labels. */
 final class QualityFoldR24 {
-    static final String VERSION="R24_FUTURE_ACT_FOLD_1";
+    static final String VERSION="R24_FUTURE_ACT_FOLD_2";
+    final WinEnvelopeR24 envelope=new WinEnvelopeR24();
     final long first,firstBlock;
     final long[] counts=new long[BINS],hits=new long[BINS];
     final double[] sum=new double[BINS];
@@ -41,7 +42,7 @@ final class QualityFoldR24 {
         if(!act)return;
         int k=bin(mass);
         counts[k]++;hits[k]+=hit;sum[k]+=mass;
-        acts++;totalHits+=hit;
+        acts++;totalHits+=hit;envelope.add(hit==1);
         streak=hit==1?0:streak+1;longest=Math.max(longest,streak);
         min=Math.min(min,mass);max=Math.max(max,mass);
         double err=mass-hit,base=StatsR27.BASE-hit;
@@ -66,7 +67,7 @@ final class QualityFoldR24 {
     List<Object> snapshot(){
         return Arrays.asList(VERSION,first,seen,lastOrdinal,acts,totalHits,list(counts),list(hits),sum,
                 list(fullActs),list(fullHits),min,max,forecast,reference,streak,longest,
-                firstCrossing,crossing,crossUp,crossDown,intervalActs,intervalHits,priorActs,priorHits,driftPairs,peakDrop);
+                firstCrossing,crossing,crossUp,crossDown,intervalActs,intervalHits,priorActs,priorHits,driftPairs,peakDrop,envelope.tape());
     }
     static long n(List<?> a,int i){return (Long)a.get(i);}
     static double d(List<?> a,int i){return ((Number)a.get(i)).doubleValue();}
@@ -75,7 +76,7 @@ final class QualityFoldR24 {
         for(int i=0;i<array.length;i++)array[i]=n(values,i);
     }
     void restore(List<?> row){
-        if(row.size()!=27||!VERSION.equals(row.get(0))||first!=n(row,1))throw new IllegalArgumentException("R24_FOLD_VERSION");
+        if(row.size()!=28||!VERSION.equals(row.get(0))||first!=n(row,1))throw new IllegalArgumentException("R24_FOLD_VERSION");
         seen=n(row,2);lastOrdinal=n(row,3);acts=n(row,4);totalHits=n(row,5);
         load(counts,(List<?>)row.get(6));load(hits,(List<?>)row.get(7));
         for(int i=0;i<BINS;i++)sum[i]=d((List<?>)row.get(8),i);
@@ -85,6 +86,7 @@ final class QualityFoldR24 {
         firstCrossing=n(row,17);crossing=(String)row.get(18);crossUp=d(row,19);crossDown=d(row,20);
         intervalActs=n(row,21);intervalHits=n(row,22);priorActs=n(row,23);priorHits=n(row,24);
         driftPairs=n(row,25);peakDrop=d(row,26);
+        envelope.restore((String)row.get(27),acts,totalHits);
         long n=0,total=0;
         for(int k=0;k<BINS;k++){
             if(counts[k]<0||hits[k]<0||hits[k]>counts[k]||sum[k]<0||sum[k]>counts[k])

@@ -46,7 +46,7 @@ final class ArrivalGraphR24 {
         return kids==null?root:new Node(root.op,root.ints,root.param,kids);
     }
     static List<Node> designs(Node n,int depth){
-        if(n.modelPositions!=0||RankSurfaceR24.present(n)||ArrivalPathR24.present(n)||RelationCircuitR24.present(n)||MotionWordR24.present(n)||FlowPolicyR24.present(n)||RankResponseR24.present(n)||
+        if(n.modelPositions!=0||RankSurfaceR24.present(n)||ArrivalPathR24.present(n)||TripleRuleR24.present(n)||LagWordR24.present(n)||RelationCircuitR24.present(n)||MotionWordR24.present(n)||FlowPolicyR24.present(n)||RankResponseR24.present(n)||
                 BranchUpdateR24.present(n))return Collections.emptyList();
         LinkedHashSet<Node> ideas=new LinkedHashSet<>();
         for(int mode:new int[]{PATH,WINDOW,BOTH})nominate(ideas,project(n,mode),depth);

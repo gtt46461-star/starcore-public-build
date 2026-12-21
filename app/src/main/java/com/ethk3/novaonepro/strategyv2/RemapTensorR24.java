@@ -40,7 +40,9 @@ final class RemapTensorR24 {
         cross=outer?new int[CELLS*CELLS]:null;clear();
     }
     void clear(){
-        n=fitted=0;Arrays.fill(prior,1.);
+        n=fitted=0;
+        Arrays.fill(prior,outer?1./K:1.);
+        if(outer)Arrays.fill(energies,1./K);
         if(outer)Arrays.fill(cross,0);
         Arrays.fill(observed,0);Arrays.fill(given,0);
         Arrays.fill(first,0);Arrays.fill(second,0);
@@ -139,6 +141,14 @@ final class RemapTensorR24 {
             update(true);update(false);
             conditionalLeft(right,first);
             conditionalRight(left,second);
+            // OUTER does not use the INNER prior or its score table.
+            // Materialize both conditionals once per actual refit.
+            // The readout reuses exactly the former divided operands,
+            // never a reciprocal multiply or a different sum order.
+            for(int i=0;i<CELLS;i++){
+                prior[i]=(first[i]+1.)/(n+K);
+                energies[i]=(second[i]+1.)/(n+K);
+            }
         }else if(coupled){
             // The smoothed assignment posterior encodes competition
             // between rows for the same slot. Estimate it on the
@@ -168,14 +178,13 @@ final class RemapTensorR24 {
             }
             return;
         }
-        int size=fitted;
         Arrays.fill(out,offset,offset+K,0.);
         for(int u=0;u<K;u++){
             if(!learnA&&u!=slot)continue;
-            double a=learnA?(first[slot*K+u]+1.)/(size+K):1.;
+            double a=learnA?prior[slot*K+u]:1.;
             int v=f.chain[u];
             if(!learnB)out[offset+v]+=a;
-            else for(int j=0;j<K;j++)out[offset+j]+=a*((second[v*K+j]+1.)/(size+K));
+            else for(int j=0;j<K;j++)out[offset+j]+=a*energies[v*K+j];
         }
     }
     double probability(Frame f,int slot,int y){
@@ -186,10 +195,10 @@ final class RemapTensorR24 {
         double total=0;
         for(int u=0;u<K;u++){
             if(!learnA&&u!=slot)continue;
-            double a=learnA?(first[slot*K+u]+1.)/(fitted+K):1.;
+            double a=learnA?prior[slot*K+u]:1.;
             int v=f.chain[u];
             if(!learnB){if(v==y)total+=a;}
-            else total+=a*((second[v*K+y]+1.)/(fitted+K));
+            else total+=a*energies[v*K+y];
         }
         return total;
     }

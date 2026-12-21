@@ -12,6 +12,26 @@ import static com.ethk3.novaonepro.strategyv2.AllocationInputR24.*;
  */
 final class AllocationMassR24 {
     private static final int SIZE=1<<N,ALL=SIZE-1;
+    /** One immutable edge schedule for the finite ten-column lattice.
+     * The score and prefix remain local to a reader. Keep mask order
+     * and the original ascending order of removed columns, including
+     * the last bit of each floating-point sum. */
+    private static final class Schedule {
+        static final int[] arc=new int[N*(SIZE/2)-N];
+        static final int[] end=new int[SIZE];
+        static {
+            int j=0;
+            for(int used=1;used<ALL;used++){
+                int row=N*(Integer.bitCount(used)-1);
+                for(int bits=used;bits!=0;bits&=bits-1){
+                    int flag=bits&-bits;
+                    arc[j++]=((used^flag)<<7)|(row+Integer.numberOfTrailingZeros(flag));
+                }
+                end[used]=j;
+            }
+            if(j!=arc.length)throw new AssertionError("R24_ASSIGNMENT_ARCS");
+        }
+    }
     private final double[] prefix=new double[SIZE],suffix=new double[SIZE],weight=new double[CELLS];
     // Conditional marginals for one target with a derived component
     // removed. Expand all other rows first. Each size-nine coefficient
@@ -33,14 +53,18 @@ final class AllocationMassR24 {
             }
         }
         prefix[0]=1.;
-        if(!separate)for(int used=1;used<ALL;used++){
-            int row=N*(Integer.bitCount(used)-1);
-            double total=0.;
-            for(int bits=used;bits!=0;bits&=bits-1){
-                int flag=bits&-bits;
-                total+=weight[row+Integer.numberOfTrailingZeros(flag)]*prefix[used^flag];
+        if(!separate){
+            int[] arcs=Schedule.arc,ends=Schedule.end;
+            int j=0;
+            for(int used=1;used<ALL;used++){
+                int stop=ends[used];
+                double total=0.;
+                do{
+                    int arc=arcs[j++];
+                    total+=weight[arc&127]*prefix[arc>>>7];
+                }while(j<stop);
+                prefix[used]=total;
             }
-            prefix[used]=total;
         }
         double sum=0.;
         for(int j=0;j<N;j++){

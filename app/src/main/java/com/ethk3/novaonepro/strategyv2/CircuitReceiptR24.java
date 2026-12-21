@@ -109,10 +109,14 @@ final class CircuitReceiptR24 {
             text.append("\n亲本原位置 ").append(target).append(" · 同位置对照采用第 ").append(s.position).append(" 位");
             keys.put("PARENT_AT_SAME_TARGET",true);
         }
+        return controls(text,review,score,keys,true);
+    }
+    static boolean controls(StringBuilder text,Map<String,Object> review,Score score,
+                            LinkedHashMap<String,Boolean> keys,boolean circuit){
         var rows=list(review.get("controls"),keys.size());
         int ix=0,changed=0,improved=0;
         boolean allowed=true;
-        var effects=row(review.get("effects"));
+        var effects=circuit?row(review.get("effects")):null;
         for(var k:keys.entrySet()){
             var m=row(rows.get(ix++));var pair=row(m.get("pair"));var paid=row(m.get("paid"));
             same(m.get("cut"),k.getKey());same(m.get("required"),k.getValue());
@@ -139,15 +143,18 @@ final class CircuitReceiptR24 {
             if(edited>0)changed++;
             if(k.getValue())allowed&=rank;
             else if(edited>0||"REFERENCE_CLOCK".equals(k.getKey()))allowed&=rank||time;
-            if(Cut.BASE_ONLY.name().equals(k.getKey())){
-                same(effects.get("joint"),contributes);
+            if(circuit&&Cut.BASE_ONLY.name().equals(k.getKey())||!circuit&&"CLOCK_PARENT".equals(k.getKey())){
+                if(circuit)same(effects.get("joint"),contributes);
+                else check(clock==0&&n>=0&&valid==score.valid&&score.valid==ref.valid&&matched==acts&&matched==other);
                 text.append("\n同位置去掉组合层 · 共同出手 ").append(matched).append(" 次 · 换号 ").append(exchanges)
                         .append(" 次 · 新增命中 ").append(paid.get("rescued")).append(" · 损失 ").append(paid.get("harmed"));
             }
         }
-        same(effects.get("left"),payment(row(effects.get("leftOnly")),score.n));
-        same(effects.get("right"),payment(row(effects.get("rightOnly")),score.n));
-        check(!Boolean.TRUE.equals(effects.get("left"))||!Boolean.TRUE.equals(effects.get("right")));
+        if(circuit){
+            same(effects.get("left"),payment(row(effects.get("leftOnly")),score.n));
+            same(effects.get("right"),payment(row(effects.get("rightOnly")),score.n));
+            check(!Boolean.TRUE.equals(effects.get("left"))||!Boolean.TRUE.equals(effects.get("right")));
+        }
         same(changed,review.get("compared"));same(improved,review.get("improved"));
         text.append("\n对照 ").append(keys.size()).append(" 组 · 行为有差异 ").append(changed)
                 .append(" 组 · 达到增益条件 ").append(improved).append(" 组");

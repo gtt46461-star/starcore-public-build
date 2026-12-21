@@ -11,7 +11,7 @@ import static com.ethk3.novaonepro.strategyv2.CertificateGateR27.*;
  * They are never a reason to act more often or grant the first certificate.
  */
 final class QualityDecisionR24 {
-    static final String KEY="qualityDecision",VERSION="R24_VERIFIED_FUTURE_V1";
+    static final String KEY="qualityDecision",VERSION="R24_VERIFIED_FUTURE_V2";
     static final String PASS="PASS",FAIL="FAIL",UNKNOWN="INSUFFICIENT";
     final List<String> veto=new ArrayList<>();
     final Map<String,Object> checks=new LinkedHashMap<>(),document=new LinkedHashMap<>();
@@ -75,8 +75,15 @@ final class QualityDecisionR24 {
         risk.put("allActsLongest",q.longest);risk.put("utilityDrawdown",f.drawdown);
         risk.put("eligibleElapsed",f.eligible);risk.put("sparseElapsed",f.sparse);
         risk.put("currentPeriods",f.blockPeriods);risk.put("drift",q.drift());
+        var bands=q.envelope.review(s.acts,s.hits);
+        risk.put("winEnvelope",bands.facts);
         String stable=stability(worst,recent,q.longest);
-        put("Q04","FIXED_720_CALENDAR_AND_ALL_ACTS",stable,stable.equals(PASS)?"STABLE":"BLOCK_OR_LOSS_STREAK",risk);
+        String why=stable.equals(PASS)?"STABLE":"BLOCK_OR_LOSS_STREAK";
+        if(!bands.passed()){
+            if(stable.equals(PASS))why=bands.reason;
+            if(!stable.equals(FAIL))stable=s.acts<MIN_ACTS?UNKNOWN:FAIL;
+        }
+        put("Q04","FIXED_720_CALENDAR_AND_ALL_ACTS",stable,why,risk);
         String problem=calibration(cal,q);
         var calibration=new LinkedHashMap<String,Object>();
         var frozen=q.calibration();

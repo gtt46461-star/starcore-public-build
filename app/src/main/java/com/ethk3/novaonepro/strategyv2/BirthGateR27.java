@@ -82,7 +82,7 @@ public final class BirthGateR27 {
     Verdict structuralProblemR24(PolicySpecR27 spec) {
         if(spec==null||spec.ast==null)return reject(Reason.TYPE,"MISSING_PROGRAM");
         PolicyAstR27.Node ast = spec.ast;
-        if(SetIntersectionPolicyR30.exact(spec) || BranchUpdateR24.present(ast) || RankResponseR24.diagnostic(ast)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
+        if(RankTransportR24.present(ast)||SetIntersectionPolicyR30.exact(spec) || BranchUpdateR24.present(ast) || RankResponseR24.diagnostic(ast)){Verdict contract=candidateContract(spec);if(!contract.ok)return contract;}
         if (!fitsR24(ast,maxDepth))
             return reject(Reason.TOO_COMPLEX, "depth=" + ast.depth() + ",nodes=" + ast.size() + ",constants=" + ast.constants());
         try { PolicyAstR27.type(ast); } catch (IllegalArgumentException e) { return reject(Reason.TYPE, e.getMessage()); }
@@ -91,6 +91,11 @@ public final class BirthGateR27 {
         if (spec.position < 1 || spec.position > 10 || !(spec.threshold >= 0 && spec.threshold <= MAX_THRESHOLD_R24) || !(spec.rate >= 0 && spec.rate <= 1)
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
+        // These four evaluators finish and close their model lease
+        // before evaluation of a sibling. Only the result vector remains
+        // alive, separately charged to ScratchPoolR31. Charge the peak of
+        // these transient models. All persistent state stays additive.
+        long transientPeak=0L;
         long state = 160L+(RuleProgramR24.uses(spec)?8192:0);
         for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (RankTableR24.OP.equals(n.op)) state+=RankTableR24.BYTES;
             else if(SwitchTreeR24.OP.equals(n.op))state+=SwitchTreeR24.BYTES;
@@ -102,7 +107,11 @@ public final class BirthGateR27 {
             else if(ArrivalPathR24.kind(n.op))state+=ArrivalPathR24.BYTES;
             else if(ActionSetR24.kind(n.op))state+=ActionSetR24.bytes(n.op);
             else if(FlowPolicyR24.kind(n.op))state+=FlowPolicyR24.BYTES;
-            else if(RelationCircuitR24.kind(n.op))state+=CircuitPolicyR24.BYTES;
+            else if(RankTransportR24.kind(n.op))state+=RankTransportR24.BYTES;
+            else if(LagWordR24.kind(n.op))transientPeak=Math.max(transientPeak,LagPolicyR24.BYTES);
+            else if(MatrixProgramR24.head(n.op))transientPeak=Math.max(transientPeak,MatrixPolicyR24.BYTES);
+            else if(TripleRuleR24.kind(n.op))transientPeak=Math.max(transientPeak,TriplePolicyR24.BYTES);
+            else if(RelationCircuitR24.kind(n.op))transientPeak=Math.max(transientPeak,CircuitPolicyR24.BYTES);
             else if(MotionWordR24.kind(n.op))state+=RemapPolicyR24.BYTES;
             else if(RankResponseR24.kind(n.op))state+=RankResponseR24.BYTES;
             else if(EpisodeRankR24.kind(n.op))state+=EpisodeRankR24.BYTES+
@@ -112,6 +121,7 @@ public final class BirthGateR27 {
                 if(!BoundaryRankR24.OP.equals(n.op))state+=PairedClockR24.BYTES;
                 if(OpportunityClockR24.OP.equals(n.op))state+=OpportunityClockR24.BYTES;
             }else if (n.op.equals("family")) state += 64L << 10; else if(PermutationWordR24.supports(n.op))state+=512; else if(RegimeSwitchR24.OP.equals(n.op))state+=RegimeSwitchR24.STATE_BYTES; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || BranchUpdateR24.kind(n.op)) state += 80;
+        state+=transientPeak;
         if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
         return null;
     }

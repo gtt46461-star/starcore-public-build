@@ -18,6 +18,8 @@ public final class OperatorGoldenR27 {
             if (kind.equals("family")) { for (int fam : PolicyAstR27.FAMILY_LEAVES) out.put("family:" + fam, hash(PolicyAstR27.leaf("family", fam), golden, tp)); continue; }
             out.put(kind, hash(sample(kind), golden, tp));
         }
+        for(String name:MatrixProgramR24.OPS)out.put(name,hash(sample(name),golden,tp));
+        for(String name:MatrixProgramR24.LAWS)out.put(name,hash(sample(name),golden,tp));
         out.put("c", hash(PolicyAstR27.constant(0.125), golden, tp));
         for (String u : new String[] {"neg", "abs", "log1p", "sqrt", "sigmoid", "tanh", "rank", "zscore", "lagdiff"}) out.put(u, hash(PolicyAstR27.op(u, f), golden, tp));
         for (String b : new String[] {"add", "sub", "mul", "div", "max", "min"}) out.put(b, hash(PolicyAstR27.op(b, f, g), golden, tp));
@@ -44,6 +46,11 @@ public final class OperatorGoldenR27 {
             out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("crosscond",3),sample("fdecay")),golden,tp));
         out.put(ArrivalPathR24.PATH,hash(PolicyAstR27.op(ArrivalPathR24.PATH,PolicyAstR27.leaf("crosscond",3)),golden,tp));
         out.put(ArrivalPathR24.WINDOW,hash(PolicyAstR27.op(ArrivalPathR24.WINDOW,sample("regime")),golden,tp));
+        for(String law:new String[]{RankTransportR24.TENSOR,RankTransportR24.WALK})
+            out.put(law,hash(new PolicyAstR27.Node(law,new int[]{OrderClockR24.SCORE},0.,PolicyAstR27.leaf("trans2"),g,
+                    PolicyAstR27.constant(.3),PolicyAstR27.constant(.02),PolicyAstR27.constant(.01),
+                    PolicyAstR27.constant(.45),PolicyAstR27.constant(.2),PolicyAstR27.constant(.01),
+                    PolicyAstR27.constant(1./3)),golden,tp));
         for(String arm:new String[]{FlowPolicyR24.TREE,FlowPolicyR24.PROJECTION})
             out.put(arm,hash(PolicyAstR27.op(arm,f,PolicyAstR27.constant(.3),PolicyAstR27.constant(.02),
                     PolicyAstR27.constant(.01),PolicyAstR27.constant(1.),PolicyAstR27.constant(.30)),golden,tp));
@@ -74,8 +81,12 @@ public final class OperatorGoldenR27 {
     }
 
     static PolicyAstR27.Node sample(String kind) {
+        if(MatrixProgramR24.kind(kind))return MatrixProgramR24.sample(kind);
         // Use a legal source distinct from the fingerprint target (3).
         // A missing position used to reach the learner as position zero.
+        if(TripleRuleR24.kind(kind))return TripleRuleR24.ast(kind,TripleRuleR24.compose(
+                TripleRuleR24.atom(0,0,0,1),TripleRuleR24.atom(3,41,1,3),TripleRuleR24.atom(1,108,0,4)));
+        if(LagWordR24.kind(kind))return LagWordR24.ast(kind,LagWordR24.compose(LagWordR24.edge(0,1),LagWordR24.edge(2,0)));
         if(RelationCircuitR24.kind(kind))return RelationCircuitR24.ast(kind,RelationCircuitR24.push(1,3));
         if(MotionWordR24.kind(kind))return PolicyAstR27.leaf(kind,1,2);
         if(OrbitSpectrumR24.kind(kind))return PolicyAstR27.leaf(kind,OrbitSpectrumR24.pair(1,2),25);

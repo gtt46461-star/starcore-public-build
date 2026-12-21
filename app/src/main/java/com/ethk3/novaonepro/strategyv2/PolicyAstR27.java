@@ -20,12 +20,17 @@ public final class PolicyAstR27 {
     static final Map<String, Object[]> LEAVES = new HashMap<>();
     static final Map<String, Integer> ARITY = new HashMap<>();
     static {
+        for(String name:MatrixProgramR24.SOURCES)LEAVES.put(name,new Object[]{2,Type.SCORE});
+        for(String name:MatrixProgramR24.OPS)ARITY.put(name,2);
+        for(String name:MatrixProgramR24.LAWS)ARITY.put(name,1);
         Object[][] leaves = {
             {"perm_route",1,Type.PROB},{"renewal_odds",1,Type.PROB},
             {"expert_share",1,Type.PROB},{"route_mlp",1,Type.PROB},
             {"regime_transport",1,Type.PROB},
             {ReceiptMatrixR24.TRANSITION,1,Type.PROB},{ReceiptMatrixR24.ORBIT,1,Type.PROB},
             {"slot_match",1,Type.PROB},{"path_lift",1,Type.PROB},
+            {LagWordR24.SYMMETRIC,2,Type.PROB},{LagWordR24.ALTERNATING,2,Type.PROB},
+            {TripleRuleR24.SLOT,2,Type.PROB},{TripleRuleR24.TURN,2,Type.PROB},
             {RelationCircuitR24.SWAP,2,Type.PROB},{RelationCircuitR24.CYCLE,2,Type.PROB},
             {MotionWordR24.OUTER,2,Type.PROB},{MotionWordR24.INNER,2,Type.PROB},
             {OrbitSpectrumR24.MOMENTS,2,Type.PROB},{OrbitSpectrumR24.MOVING,2,Type.PROB},
@@ -47,6 +52,7 @@ public final class PolicyAstR27 {
         ARITY.put(RankSurfaceR24.JOINT,2);ARITY.put(RankSurfaceR24.AREA,2);ARITY.put(RankSurfaceR24.TENSOR,3);
         ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
         ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);
+        ARITY.put(RankTransportR24.TENSOR,9);ARITY.put(RankTransportR24.WALK,9);
         ARITY.put(FlowPolicyR24.TREE,6);ARITY.put(FlowPolicyR24.PROJECTION,6);
         ARITY.put(RankResponseR24.OP,4);ARITY.put(RankResponseR24.TIME,4);ARITY.put(RankResponseR24.ORDER,4); ARITY.put(SwitchTreeR24.OP, 2); ARITY.put(BoundaryRankR24.OP, 2); ARITY.put(PairedClockR24.OP, 2); ARITY.put(OpportunityClockR24.OP, 2); ARITY.put(EpisodeRankR24.OP, 1); ARITY.put(EpisodeRankR24.GUARDED, 1); ARITY.put(RankTableR24.OP, 2);
     }
@@ -150,6 +156,10 @@ public final class PolicyAstR27 {
     // ------------------------------------------------------------------ checks
     /** Static type. Throws IllegalArgumentException("TYPE:...") on an illegal combination. */
     public static Type type(Node n) {
+        if(MatrixProgramR24.kind(n.op)){
+            if(!MatrixProgramR24.valid(n))throw new IllegalArgumentException("TYPE:MATRIX_PROGRAM:"+n.op);
+            return Type.PROB;
+        }
         if (n.op.equals("c")) {
             if (n.kids.length != 0 || n.ints.length != 0 || !Double.isFinite(n.param)) {
                 throw new IllegalArgumentException("TYPE:CONSTANT_SHAPE");
@@ -159,9 +169,15 @@ public final class PolicyAstR27 {
         Object[] lf = LEAVES.get(n.op);
         if (lf != null) { if (n.kids.length != 0 || n.ints.length != (Integer) lf[0]) throw new IllegalArgumentException("TYPE:LEAF_SHAPE:" + n.op); return (Type) lf[1]; }
         Integer arity = ARITY.get(n.op);
-        if (arity == null || n.kids.length != arity || n.ints.length != 0) throw new IllegalArgumentException("TYPE:ARITY:" + n.op);
+        if (arity == null || n.kids.length != arity || n.ints.length != 0 && !RankTransportR24.kind(n.op)) throw new IllegalArgumentException("TYPE:ARITY:" + n.op);
         Type[] k = new Type[n.kids.length];
         for (int i = 0; i < k.length; i++) k[i] = type(n.kids[i]);
+        if(RankTransportR24.kind(n.op)){
+            String error=RankTransportR24.validate(n);
+            if(error!=null||k[0]==Type.CONST||k[1]==Type.CONST)
+                throw new IllegalArgumentException(error==null?"TYPE:TRANSPORT_CONSTANT":error);
+            return Type.PROB;
+        }
         if(TrajectoryTreeR24.kind(n.op)){
             String problem=TrajectoryTreeR24.invalid(n);
             if(problem!=null)throw new IllegalArgumentException(problem);
@@ -238,6 +254,11 @@ public final class PolicyAstR27 {
 
     /** Parameter ranges (RANGE) and causality (CAUSAL). Returns null when legal, else "RANGE:..."/"CAUSAL:...". */
     public static String rangeAndCausality(Node n) {
+        if(MatrixProgramR24.kind(n.op))return MatrixProgramR24.valid(n)?null:"RANGE:MATRIX_PROGRAM:"+n.op;
+        if(RankTransportR24.kind(n.op)){
+            String error=RankTransportR24.validate(n);
+            if(error!=null)return error;
+        }
         if (hasParam(n.op) && (!Double.isFinite(n.param) || Math.abs(n.param) > 1000)) return "RANGE:PARAM:" + n.op;
         switch (n.op) {
             case "set_intersection_when_repeat": case "set_intersection": if(!window(n.ints[0])||!window(n.ints[1])||n.ints[0]>=n.ints[1])return "RANGE:SET_SOURCE_WINDOWS";break;
@@ -298,6 +319,12 @@ public final class PolicyAstR27 {
             case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:
                 if(!RelationCircuitR24.valid(n))return "RANGE:"+n.op;
                 break;
+            case LagWordR24.SYMMETRIC:case LagWordR24.ALTERNATING:
+                if(!LagWordR24.valid(n))return "RANGE:"+n.op;
+                break;
+            case TripleRuleR24.SLOT:case TripleRuleR24.TURN:
+                if(!TripleRuleR24.valid(n))return "RANGE:"+n.op;
+                break;
             case MotionWordR24.INNER:case MotionWordR24.OUTER:
                 if(!MotionWordR24.valid(n))return "RANGE:"+n.op;
                 break;
@@ -322,8 +349,8 @@ public final class PolicyAstR27 {
     // ------------------------------------------------------------------ evaluation
     /** Vectorized PIT evaluation for target position tp: returns double[T*10] (NaN = unavailable). */
     public static double[] eval(Node n, FeatureCacheR27 f, int tp) {
-        if(!LEAVES.containsKey(n.op)||PermutationLearnerR24.scoped(n.op)
-                ||PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op)||MotionWordR24.kind(n.op)||RelationCircuitR24.kind(n.op)){
+        if(!LEAVES.containsKey(n.op)||MatrixProgramR24.kind(n.op)||PermutationLearnerR24.scoped(n.op)
+                ||PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op)||MotionWordR24.kind(n.op)||RelationCircuitR24.kind(n.op)||TripleRuleR24.kind(n.op)||LagWordR24.kind(n.op)){
             try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){
                 return scores.copyForPublicCaller();
             }
@@ -402,8 +429,24 @@ public final class PolicyAstR27 {
                                                   int[][] labels,int to,boolean freezeUpdates) {
         CooperativeContinuationR26.poll();ScopedScoresR31 result=null;ScopedScoresR31[] k=new ScopedScoresR31[n.kids.length];boolean complete=false;
         try{
+            if(MatrixProgramR24.kind(n.op)){
+                if(!MatrixProgramR24.valid(n))throw new IllegalArgumentException("TYPE:MATRIX_PROGRAM:"+n.op);
+                result=f.scratchPoolR31().borrow(critical);
+                MatrixPolicyR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                complete=true;return result;
+            }
             if(LEAVES.containsKey(n.op)){
                 int a=n.ints.length>0?n.ints[0]:0,b=n.ints.length>1?n.ints[1]:0;if(n.op.equals("regime")){b=a;a=0;}
+                if(LagWordR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    LagPolicyR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
+                if(TripleRuleR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    TriplePolicyR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
                 if(RelationCircuitR24.kind(n.op)){
                     result=f.scratchPoolR31().borrow(critical);
                     CircuitPolicyR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
@@ -459,7 +502,7 @@ public final class PolicyAstR27 {
                     ArrivalPathR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
                     complete=true;return result;
                 }
-                int inputs = ActionSetR24.kind(n.op)?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)) ? 1 : k.length;
+                int inputs = (RankTransportR24.kind(n.op)||ActionSetR24.kind(n.op))?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)) ? 1 : k.length;
                 boolean freezeChild=freezeUpdates||n.op.equals("adapt")&&n.kids[2].param==0;
                 for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to,freezeChild);
                 result = f.scratchPoolR31().borrow(critical);
@@ -473,6 +516,9 @@ public final class PolicyAstR27 {
                         break;
                     case FlowPolicyR24.TREE:case FlowPolicyR24.PROJECTION:
                         FlowPolicyR24.evaluate(n,f,tp,k[0],labels,to,scores,critical,freezeUpdates);
+                        break;
+                    case RankTransportR24.TENSOR:case RankTransportR24.WALK:
+                        RankTransportR24.evaluate(n,f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
                         break;
                     case RankResponseR24.OP:case RankResponseR24.TIME:case RankResponseR24.ORDER:
                         RankResponseR24.evaluate(n,f,tp,k[0],labels,to,scores,critical,freezeUpdates);
@@ -754,6 +800,7 @@ public final class PolicyAstR27 {
 
     /** Main information source class for the MAP-Elites descriptor (docs/05 5.2). */
     public static int sourceClass(Node root) {
+        if(MatrixProgramR24.present(root))return 7;
         int[] c = new int[8];
         for (Node n : nodes(root)) {
             switch (n.op) {
@@ -776,6 +823,7 @@ public final class PolicyAstR27 {
 
     /** Chinese rendering for the lineage dialog (docs/04 4.7 readability). */
     public static String describe(Node n) {
+        if(MatrixProgramR24.kind(n.op))return MatrixProgramR24.explain(n);
         switch (n.op) {
             case "c": return num(n.param);
             case "set_intersection_when_repeat": return "过去"+n.ints[1]+"期重复状态>0.1时的精确交集；条件不满足或不足3弃权";
@@ -814,6 +862,9 @@ public final class PolicyAstR27 {
             case ArrivalPathR24.WINDOW:return "截至本期已到达的历史窗口（"+describe(n.kids[0])+"）";
             case FlowPolicyR24.TREE:return "位置流分组（"+describe(n.kids[0])+"，按条件差异学习分支和组内名次）";
             case FlowPolicyR24.PROJECTION:return "位置流联合投影（"+describe(n.kids[0])+"，联合估计位置搬运和两步路径的残差）";
+            case RankTransportR24.TENSOR:case RankTransportR24.WALK:
+                return (RankTransportR24.TENSOR.equals(n.op)?"双序交互":"有向循环")
+                        +"（选时 "+describe(n.kids[0])+"，排序 "+describe(n.kids[1])+"，逐期复核）";
             case RankResponseR24.OP:return "条件排名校准（"+describe(n.kids[0])+"，依据原分数形态和已到结果同时更新排名与置信度）";
             case RankResponseR24.TIME:return "条件排名校准的时机对照（保留原排名）";
             case RankResponseR24.ORDER:return "条件排名校准的排序对照（保留原概率档位）";
@@ -832,6 +883,8 @@ public final class PolicyAstR27 {
             case "repeat": return "上期本位重复";
             case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:return OrbitSpectrumR24.explain(n);
+            case LagWordR24.SYMMETRIC:case LagWordR24.ALTERNATING:return LagWordR24.describe(n);
+            case TripleRuleR24.SLOT:case TripleRuleR24.TURN:return TripleRuleR24.describe(n);
             case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:return RelationCircuitR24.describe(n);
             case MotionWordR24.INNER:case MotionWordR24.OUTER:return MotionWordR24.describe(n);
             case "slot_word": case "slot_cycle": return PermutationWordR24.explain(n.op,n.ints[0],n.ints[1]);

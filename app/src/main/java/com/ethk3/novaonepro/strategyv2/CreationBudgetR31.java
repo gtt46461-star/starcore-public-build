@@ -116,7 +116,7 @@ public final class CreationBudgetR31 {
     /** Deterministic replay cost of one candidate. */
     public static long costUnits(PolicySpecR27 spec, int rows) {
         long size=Math.max(1,spec.ast.size());
-        if(RelationCircuitR24.present(spec.ast)||MotionWordR24.present(spec.ast)||FlowPolicyR24.present(spec.ast)||RankSurfaceR24.present(spec.ast)||ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
+        if(RankTransportR24.present(spec.ast)||MatrixProgramR24.present(spec.ast)||TripleRuleR24.present(spec.ast)||LagWordR24.present(spec.ast)||RelationCircuitR24.present(spec.ast)||MotionWordR24.present(spec.ast)||FlowPolicyR24.present(spec.ast)||RankSurfaceR24.present(spec.ast)||ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
             for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast)){
                 if(ActionSetR24.kind(node.op))size+=ActionSetR24.units(node.op);
                 if(RankTableR24.OP.equals(node.op))size+=RankTableR24.WORK;
@@ -131,6 +131,10 @@ public final class CreationBudgetR31 {
                 if(RankSurfaceR24.kind(node.op))size+=FactorLawR24.work(node.op);
                 if(ArrivalPathR24.kind(node.op))size+=ArrivalPathR24.WORK;
                 if(FlowPolicyR24.kind(node.op))size+=FlowPolicyR24.WORK;
+                if(RankTransportR24.kind(node.op))size+=RankTransportR24.WORK;
+                if(LagWordR24.kind(node.op))size+=LagPolicyR24.WORK;
+                if(MatrixProgramR24.head(node.op))size+=MatrixPolicyR24.work(node);
+                if(TripleRuleR24.kind(node.op))size+=TriplePolicyR24.WORK;
                 if(RelationCircuitR24.kind(node.op))size+=CircuitPolicyR24.WORK;
                 if(MotionWordR24.kind(node.op))size+=RemapPolicyR24.work(node.op);
                 if(RankResponseR24.kind(node.op))size+=RankResponseR24.WORK;

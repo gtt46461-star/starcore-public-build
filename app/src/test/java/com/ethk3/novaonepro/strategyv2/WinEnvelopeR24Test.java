@@ -1,0 +1,53 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import org.junit.Test;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.strategyv2.WinEnvelopeR24.*;
+
+public final class WinEnvelopeR24Test {
+    static void interval(WinEnvelopeR24 tape,int length,int count){
+        for(int i=0;i<length;i++)tape.add((i+1)*count/length>i*count/length);
+    }
+    static WinEnvelopeR24.Evidence compare(int a,int b){
+        var w=new WinEnvelopeR24();
+        interval(w,125,a);interval(w,125,b);
+        return w.review(250,a+b);
+    }
+    @Test public void integerBandEdgesAndV1FloorAreDistinct(){
+        assertEquals("PASS",QualityDecisionR24.point(250,85));
+        assertEquals("OVERALL_BELOW_35",compare(42,43).reason);
+        assertEquals("WINDOW_BELOW_35",compare(43,47).reason);
+        assertEquals("SPREAD_AT_LEAST_3",compare(45,49).reason);
+        assertTrue(compare(44,47).passed());
+        assertEquals(35,compare(44,47).facts.get("sustainedTier"));
+        assertEquals(40,compare(50,51).facts.get("sustainedTier"));
+        assertEquals(50,compare(63,63).facts.get("sustainedTier"));
+        assertEquals(0,spread(360,390,1000));
+        assertEquals(3,spread(360,389,1000));
+        assertEquals(2,spread(360,370,1000));
+        assertEquals(1,spread(360,369,1000));
+        assertEquals(35,tier(350,1000));assertEquals(0,tier(349,1000));
+        assertEquals(50,tier(Long.MAX_VALUE,Long.MAX_VALUE));
+    }
+    @Test public void longWindowVetoSurvivesCompactionAndRestoration(){
+        var tape=new WinEnvelopeR24();
+        interval(tape,125,80);interval(tape,1000,500);interval(tape,1000,400);
+        var a=tape.review(2125,980);
+        assertEquals("SPREAD_AT_LEAST_3",a.reason);
+        assertEquals(4,((List<?>)a.facts.get("pairs")).size());
+        assertEquals(2000,tape.tape().length());
+        var b=new WinEnvelopeR24();b.restore(tape.tape(),2125,980);
+        assertEquals(tape.description(),b.description());
+        assertEquals(JsonR27.write(a.facts),JsonR27.write(b.review(2125,980).facts));
+        assertThrows(IllegalArgumentException.class,()->b.restore(tape.tape(),2125,400));
+        assertThrows(IllegalArgumentException.class,()->b.restore("_",1,0));
+        assertThrows(IllegalArgumentException.class,()->b.restore("HL",3,1));
+    }
+    @Test public void missingActsNeverCountAsLossesOrCompleteAWindow(){
+        var w=new WinEnvelopeR24();interval(w,249,180);
+        assertFalse(w.review(249,180).passed());
+        assertTrue(w.description().contains("至少需 250"));
+        assertEquals("NEED_250_VERIFIED_ACTS",w.review(249,180).reason);
+    }
+}

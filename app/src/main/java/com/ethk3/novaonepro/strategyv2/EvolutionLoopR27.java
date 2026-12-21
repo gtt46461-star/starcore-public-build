@@ -372,6 +372,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object readoutPrior=ConfidenceRepairR24.carry(genStats,ctx,generation,sourceCommit);
         Object motionOrigin=MotionLineageR24.carry(genStats,ctx,generation,sourceCommit);
         Object circuitOrigin=CircuitLineageR24.carry(genStats,ctx,generation,sourceCommit);
+        Object lagOrigin=LagLineageR24.carry(genStats,ctx,generation,sourceCommit);
+        Object matrixOrigin=MatrixLineageR24.carry(genStats,ctx,generation,sourceCommit);
+        Object tripleOrigin=TripleLineageR24.carry(genStats,ctx,generation,sourceCommit);
+        Object orderOrigin=OrderDiscoveryR24.carry(genStats,ctx,generation,sourceCommit);
         Object rankQuestion=EpisodeStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
@@ -388,6 +392,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(readoutPrior!=null)genStats.put(ConfidenceRepairR24.PREVIOUS,readoutPrior);
         if(motionOrigin!=null)genStats.put(MotionLineageR24.PREVIOUS,motionOrigin);
         if(circuitOrigin!=null)genStats.put(CircuitLineageR24.PREVIOUS,circuitOrigin);
+        if(lagOrigin!=null)genStats.put(LagLineageR24.PREVIOUS,lagOrigin);
+        if(matrixOrigin!=null)genStats.put(MatrixLineageR24.PREVIOUS,matrixOrigin);
+        if(tripleOrigin!=null)genStats.put(TripleLineageR24.PREVIOUS,tripleOrigin);
+        if(orderOrigin!=null)genStats.put(OrderDiscoveryR24.PREVIOUS,orderOrigin);
         if(rankQuestion!=null)genStats.put(EpisodeStudyR24.PREVIOUS,rankQuestion);
         genStats.put("datasetHash", ctx.data.datasetHash); genStats.put("split", ctx.split.describe());
         if(ctx.cache.readbackR24()!=null)genStats.put("consumedInputR24",ctx.cache.readbackR24());
@@ -687,6 +695,26 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if(s!=null)births.add(s);
             genStats.put(CircuitLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
         }
+        if(births.size()<total&&genStats.containsKey(OrderDiscoveryR24.PREVIOUS)){
+            int free=total-births.size();
+            var s=OrderStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
+            if(s!=null)births.add(s);
+            genStats.put(OrderDiscoveryR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
+        }
+        if(births.size()<total){
+            int free=total-births.size();
+            var s=LagStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
+            if(s!=null)births.add(s);
+            genStats.put(LagLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
+        }
+        if(births.size()<total){
+            int free=total-births.size();
+            var s=TripleStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
+            if(s!=null)births.add(s);
+            genStats.put(TripleLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
+        }
+        if(births.size()<total)births.addAll(MatrixStudyR24.propose(ctx,generation,
+                gateMaxDepth,total-births.size(),creation,genStats,sourceCommit));
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
@@ -805,6 +833,20 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             String familyR31 = familyR31(p.spec); creation.record(familyR31, "contractValid", 1);valid++;
             String h = p.spec.policyHash();
             Map<String,PolicySpecR27> lineage=parentPrograms;
+            if(OrderStudyR24.tracks(p.spec)){
+                lineage=OrderStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit);
+                if(lineage==null){
+                    p.state="REJECTED";p.reason="UNREPRODUCIBLE_ORDER_SOURCE";rejected++;
+                    reasons.merge(p.reason,1,Integer::sum);
+                    sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                    continue;
+                }
+            }else if(RankTransportR24.present(p.spec.ast)){
+                p.state="REJECTED";p.reason="UNKNOWN_ORDER_SOURCE";rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
             if(FlowStudyR24.tracks(p.spec)){
                 var original=FlowStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation);
                 if(original==null){
@@ -816,7 +858,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 // A retired source belongs only to this receipt. Do not
                 // add it to the generator pool or a sibling's ancestry.
                 lineage=Collections.singletonMap(original.policyHash(),original);
-            }else if(!FlowStudyR24.inherited(p.spec,parentPrograms)){
+            }else if(!FlowStudyR24.inherited(p.spec,lineage)){
                 p.state="REJECTED";p.reason="UNKNOWN_FLOW_OPERAND";rejected++;
                 reasons.merge(p.reason,1,Integer::sum);
                 sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
@@ -834,6 +876,36 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     ?!CircuitStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit)
                     :!CircuitStudyR24.inherited(p.spec,lineage)){
                 p.state="REJECTED";p.reason="UNREPRODUCIBLE_RELATION_CIRCUIT";rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
+            if(LagStudyR24.tracks(p.spec)
+                    ?!LagStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit)
+                    :!LagStudyR24.inherited(p.spec,lineage)){
+                p.state="REJECTED";p.reason="UNREPRODUCIBLE_LAG_PATH";rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
+            if(MatrixStudyR24.tracks(p.spec)){
+                lineage=MatrixStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit);
+                if(lineage==null){
+                    p.state="REJECTED";p.reason="UNREPRODUCIBLE_MATRIX_STUDY";rejected++;
+                    reasons.merge(p.reason,1,Integer::sum);
+                    sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                    continue;
+                }
+            }else if(!MatrixStudyR24.inherited(p.spec,lineage)){
+                p.state="REJECTED";p.reason="UNKNOWN_MATRIX_EXPRESSION";rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
+            if(TripleStudyR24.tracks(p.spec)
+                    ?!TripleStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit)
+                    :!TripleStudyR24.inherited(p.spec,lineage)){
+                p.state="REJECTED";p.reason="UNREPRODUCIBLE_TRIPLE_PATH";rejected++;
                 reasons.merge(p.reason,1,Integer::sum);
                 sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
                 continue;
@@ -1028,8 +1100,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             }
             if (!v.ok) { p.state = "REJECTED"; p.reason = v.reason + ":" + v.detail; rejected++; reasons.merge(v.reason.name(), 1, Integer::sum); sink.policy(p.spec, "REJECTED", "BIRTH_REJECTED(" + v.reason + "):" + v.detail, generation, ctx.data.datasetHash); continue; }
             p.sig = v.signature;
-            if(FlowStudyR24.tracks(p.spec)){
-                String same=FlowStudyR24.duplicate(gate,ctx,p.spec,lineage.get(p.spec.meta.parents.get(0)),p.sig);
+            if(OrderStudyR24.tracks(p.spec)||FlowStudyR24.tracks(p.spec)){
+                String same=OrderStudyR24.tracks(p.spec)?OrderStudyR24.duplicate(gate,ctx,p.spec,lineage,p.sig)
+                        :FlowStudyR24.duplicate(gate,ctx,p.spec,lineage.get(p.spec.meta.parents.get(0)),p.sig);
                 if(same!=null){
                     p.reason=same;
                     if("SIGNATURE_EQUALS_PARENT".equals(same)){p.state="NO_OP";noop++;}
@@ -1231,6 +1304,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             FlowStudyR24.measure(genStats,pending,ctx);
             RemapStudyR24.measure(genStats,pending,ctx,sourceCommit);
             CircuitStudyR24.measure(genStats,pending,ctx,sourceCommit);
+            LagStudyR24.measure(genStats,pending,ctx,sourceCommit);
+            TripleStudyR24.measure(genStats,pending,ctx,sourceCommit);
+            MatrixStudyR24.measure(genStats,pending,ctx,sourceCommit);
+            OrderStudyR24.measure(genStats,pending,ctx,sourceCommit);
         }
         catch (RuntimeException | Error unfinished) { for (Pending p : deferredThisReplayR31) { p.state = "BORN"; p.reason = ""; } deferredThisReplayR31.clear(); throw unfinished; }
         // Deferral records are written only once the step has completed (same sink transaction as the cursor).
@@ -1369,13 +1446,36 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             CooperativeContinuationR26.poll();
             screened.put(p,CircuitStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation,sourceCommit));
         }
+        for(Pending p:pending)if("BORN".equals(p.state)&&LagStudyR24.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,LagStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation,sourceCommit));
+        }
+        for(Pending p:pending)if("BORN".equals(p.state)&&MatrixStudyR24.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,MatrixStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation,sourceCommit));
+        }
+        for(Pending p:pending)if("BORN".equals(p.state)&&TripleStudyR24.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,TripleStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation,sourceCommit));
+        }
+        for(Pending p:pending)if("BORN".equals(p.state)){
+            if(OrderStudyR24.tracks(p.spec)){
+                CooperativeContinuationR26.poll();
+                screened.put(p,OrderStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation,sourceCommit));
+            }else if(RankTransportR24.present(p.spec.ast)){
+                throw new IllegalStateException("UNKNOWN_ORDER_SOURCE");
+            }
+        }
         for(Pending p:pending)if("BORN".equals(p.state)&&FlowStudyR24.tracks(p.spec)){
             CooperativeContinuationR26.poll();
             screened.put(p,FlowStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation));
         }
-        for(Pending p:pending)if("BORN".equals(p.state)&&!FlowStudyR24.tracks(p.spec)
+        for(Pending p:pending)if("BORN".equals(p.state)&&!OrderStudyR24.tracks(p.spec)&&!FlowStudyR24.tracks(p.spec)
                 &&(FlowPolicyR24.present(p.spec.ast)||!SurfaceStudyR24.tracks(p.spec)&&RankSurfaceR24.present(p.spec.ast)
                     ||!RemapStudyR24.tracks(p.spec)&&MotionWordR24.present(p.spec.ast)
+                    ||!LagStudyR24.tracks(p.spec)&&LagWordR24.present(p.spec.ast)
+                    ||!MatrixStudyR24.tracks(p.spec)&&MatrixProgramR24.present(p.spec.ast)
+                    ||!TripleStudyR24.tracks(p.spec)&&TripleRuleR24.present(p.spec.ast)
                     ||!CircuitStudyR24.tracks(p.spec)&&RelationCircuitR24.present(p.spec.ast))){
             if(surfaceParents==null){
                 surfaceParents=new HashMap<>();
@@ -1387,6 +1487,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 throw new IllegalStateException("UNKNOWN_REMAP_OPERAND");
             if(!CircuitStudyR24.tracks(p.spec)&&!CircuitStudyR24.inherited(p.spec,surfaceParents))
                 throw new IllegalStateException("UNKNOWN_CIRCUIT_OPERAND");
+            if(!LagStudyR24.tracks(p.spec)&&!LagStudyR24.inherited(p.spec,surfaceParents))
+                throw new IllegalStateException("UNKNOWN_LAG_OPERAND");
+            if(!MatrixStudyR24.tracks(p.spec)&&!MatrixStudyR24.inherited(p.spec,surfaceParents))
+                throw new IllegalStateException("UNKNOWN_MATRIX_OPERAND");
+            if(!TripleStudyR24.tracks(p.spec)&&!TripleStudyR24.inherited(p.spec,surfaceParents))
+                throw new IllegalStateException("UNKNOWN_TRIPLE_OPERAND");
             if(!SurfaceStudyR24.tracks(p.spec)&&!SurfaceStudyR24.inherited(p.spec,surfaceParents))
                 throw new IllegalStateException("UNKNOWN_RANK_OPERAND");
         }
@@ -1535,11 +1641,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         ConfidenceRepairR24.nominate(genStats,r,ctx,generation);
         ActionStudyR24.nominate(genStats,r,ctx,generation,gateMaxDepth,creation);
         SurfaceDesignR24.nominate(genStats,r,ctx,generation,gateMaxDepth,creation);
+        OrderDiscoveryR24.nominate(genStats,r,ctx,generation,gateMaxDepth,creation,sourceCommit);
         genStats.put("creationSpentUnits",creation.spentThisGeneration());
         RuleStudyR24.nominate(genStats,r,ctx,generation);
         EpisodeStudyR24.nominate(genStats,r,ctx,generation);
         MotionLineageR24.nominate(genStats,ctx,generation,sourceCommit);
         CircuitLineageR24.nominate(genStats,ctx,generation,sourceCommit);
+        LagLineageR24.nominate(genStats,ctx,generation,sourceCommit);
+        TripleLineageR24.nominate(genStats,ctx,generation,sourceCommit);
+        MatrixLineageR24.nominate(genStats,ctx,generation,sourceCommit);
         if (!population.isEmpty()) { Member best = population.get(0); if (champion == null || !best.hash().equals(champion.policyHash())) { previousChampion = champion; previousTau = championTau; champion = best.spec; championTau = best.tau; } }
         if (!population.isEmpty() && population.get(0).u > bestSelectSeen + 1e-12) { bestSelectSeen = population.get(0).u; generationsWithoutSelectImprovement = 0; }
         else generationsWithoutSelectImprovement++;

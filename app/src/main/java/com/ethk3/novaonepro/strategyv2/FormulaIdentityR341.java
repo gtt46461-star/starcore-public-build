@@ -103,9 +103,14 @@ public final class FormulaIdentityR341 {
     }
 
     private static String shape(PolicyAstR27.Node node, int target, Set<Integer> sources) {
+        if(MatrixProgramR24.head(node.op))return MatrixProgramR24.topology(node,false);
         String operator = node.op;
         if(ActionSetR24.kind(node.op)){
             operator+=":"+OrbitSpectrumR24.shape(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(node,3));
+        }else if(LagWordR24.kind(node.op)){
+            operator+=":"+LagWordR24.topology(LagWordR24.word(node));
+        }else if(TripleRuleR24.kind(node.op)){
+            operator+=":"+TripleRuleR24.topology(TripleRuleR24.rule(node));
         }else if(RelationCircuitR24.kind(node.op)){
             operator+=":"+RelationCircuitR24.form(RelationCircuitR24.word(node),true);
         }else if(MotionWordR24.kind(node.op)){

@@ -116,12 +116,20 @@ final class FormulaStabilityR24 {
         return WINDOWS[0];
     }
     static int[] options(){return WINDOWS.clone();}
+    String rateEnvelope(){
+        var e=new com.ethk3.novaonepro.strategyv2.WinEnvelopeR24();
+        for(int i=size-1;i>=0;i--){
+            if(values[i]==FormulaCurveR24.HIT)e.add(true);
+            if(values[i]==FormulaCurveR24.MISS)e.add(false);
+        }
+        return e.description();
+    }
     String contrast(int span){
         Block b=recent(span),a=earlier(span);
         String what=domain==Domain.REAL?"正式记录":domain==Domain.SELECT?"历史期次":"冻结记录";
         String title="最近 "+span+" 条"+what;
         if(b.span<span)title+="    仅有 "+b.span+" 条";
-        String text=title+"\n"+b.details(domain);
+        String text=title+"\n"+b.details(domain)+"\n\n"+rateEnvelope();
         if(a==null)return text+"\n\n前一个完整窗口不足，无法比较";
         text+="\n\n此前 "+span+" 条\n"+a.details(domain);
         if(a.acts==0||b.acts==0)return text+"\n\n至少一段无有效出号，不比较命中率";

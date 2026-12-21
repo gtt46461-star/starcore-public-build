@@ -264,7 +264,7 @@ public final class RuntimeCoordinatorR26 implements AutoCloseable {
                     if(clock!=null&&latest!=null&&clock>latest){current=false;workPending=null;sourceFailure="COMMIT_CLOCK_AHEAD_OF_SOURCE";}
                     if(workPending!=null&&latest!=null){
                         if((id.equals("r27-live")||id.equals("legacy-replay")||id.equals("live-model-training"))&&committedInput!=null&&latest>=committedInput)workPending=latest-committedInput;
-                        else if(id.equals("r27-replay-dataset")&&!rows.isNull(8)&&latest>=rows.getLong(8))workPending=Math.max(0,latest-rows.getLong(8)-RuntimeR27.REFRESH_NEW_ROWS+1);
+                        else if(id.equals("r27-replay-dataset")&&!rows.isNull(8)&&latest>=rows.getLong(8))workPending=RefreshClockR24.pending(rows.getLong(8),latest);
                         else if(id.equals(ColdRebirthR34.TASK))workPending=ColdRebirthR34.pendingParentsForHealth(db);
                         else if(workPending==0&&entry.unit!=TaskProgressR30R1.Unit.TIME_TICK&&(clock==null||latest>clock)){workPending=null;sourceFailure="PENDING_ZERO_IS_FROM_OLDER_SOURCE_WATERMARK";}
                     }
