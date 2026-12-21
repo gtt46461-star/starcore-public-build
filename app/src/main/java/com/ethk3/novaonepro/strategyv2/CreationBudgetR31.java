@@ -138,7 +138,8 @@ public final class CreationBudgetR31 {
                 if(RelationCircuitR24.kind(node.op))size+=CircuitPolicyR24.WORK;
                 if(MotionWordR24.kind(node.op))size+=RemapPolicyR24.work(node.op);
                 if(RankResponseR24.kind(node.op))size+=RankResponseR24.WORK;
-                if(RankDestinationR24.OP.equals(node.op))size+=RankDestinationR24.WORK;
+                if(ClockExchangeR24.kind(node.op))size+=RankDestinationR24.WORK+ClockExchangeR24.UNITS;
+                else if(RankDestinationR24.OP.equals(node.op))size+=RankDestinationR24.WORK;
                 else if(EpisodeRankR24.kind(node.op))size+=EpisodeRankR24.WORK;
                 if(EpisodeRankR24.GUARDED.equals(node.op))size+=OpportunityClockR24.WORK;
             }

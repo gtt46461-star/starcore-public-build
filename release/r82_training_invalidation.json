@@ -4947,11 +4947,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7398b0961d7fc395d97868433f234e18fcdc421f06e5a1395a22f988e1a86a1b",
+      "after_sha256": "ab8643ce9fa55aeab712fd4048619eee270d533c19d04862292bf6f5cf347973",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -5622,6 +5622,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "d562715540002165f6f79e5afdd1d788aae211f28701c4000a59c37ee5b8f59e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ClockExchangeR24.java",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "960c8485b465a359989e6bf73000557f1aede257c88bf2ba107dfac1d04a0aef",
       "before_role": "",
       "before_sha256": "",
@@ -5847,11 +5856,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cbf4d88c5eb92ed8b4d4a02c2e9483bc57176b3874a178d50c5efd923324689e",
+      "after_sha256": "5ef74a055878b81c3132d51e181beb975c77208823c0c758f0a36f6f345b24f0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -6189,20 +6198,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2df14ea50143e4918f19b79347aa9f843bb6a6e98f4453fe5a40be5fffa515a1",
+      "after_sha256": "c1ddf4e682cdcf849eb9b0eb35a0a6b91fafc16db9dd1402ddc00b255e792436",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EpisodeRankR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "355dec848e715de3e6c6d7bc152244f68839b38910e259b8f7a7c7d2c8e1e1b6",
+      "after_sha256": "0dbe4aeaf45d38c935e05e0b7008854c87ec5eedb5dd84ab94d8e214929214c1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EpisodeStudyR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -6927,11 +6936,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2a5aac39d8e2e2028227d39af197fe8662f1f79e78ff37f9bd19d8844820b08",
+      "after_sha256": "0b7fe7e25880314c4c263c35a84b6d965536baac96601c3ffe82a955c0d28d9d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -8448,11 +8457,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9aea45e456cc7b8d1b08a0bf6974317a4834cfd83969889475cb5a0fd4754077",
+      "after_sha256": "fd9fca2c4e144bd32b06576e61196421e1b3af89b04ca02e0d2d8be20d9bfe2c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -8907,11 +8916,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7794f32df586d92c1888132a3be67708c8c829ae4d0382292936cc34ae8ae137",
+      "after_sha256": "25e1dadca885d01323c476e21bf6e7d31f7d48d834de782132270d619c9df990",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -9150,6 +9159,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "b40db261a06d3847f1ea3efa68aa4cc94ee1fe5e66a51b7d31a4e7ba29a3e669",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathHorizonR24.java",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d01b5ea316cc77528a932ea457fb362bdc0d049a9fef0e2175dbccffef4bf545",
       "before_role": "",
       "before_sha256": "",
@@ -9222,11 +9240,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5e850c0ae46f321ba8592402f07926f684dda3f0d0747a6a983797e084d2de91",
+      "after_sha256": "7a7695466503d3529f413b68e5f1ab12c7a7d942e5249d3d0bb75c1171f83329",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -9240,11 +9258,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "46e41501bef07995eb2101bc17b9b8dd120522bee9014cd27aebfadd6e1ada93",
+      "after_sha256": "8f892227e3737b123677b45d2f53be0500d89d151deff95a5be06bb074ff60f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContractR30.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -9591,20 +9609,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9896e6f9ef413106c3b7501194cc521d212578744a55435c6c9d87eeeff3743",
+      "after_sha256": "41c0f855cd24a0c7c823135896a113dceb9aa34e065b339ace223d3362a843da",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankDestinationNoteR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6e5b1756d990c29e750592f755f9ac23357bc166550e8796f6862a6d758937f1",
+      "after_sha256": "de2ef65363b0a578b3cc802ec0975673623818e12dc90f76c66e58df2a38b3f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankDestinationR24.java",
-      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -9681,11 +9699,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d9d204f4c8a122b27a70d891b8e8ff0839288aa0e448a8d70c6d23a857028fc",
+      "after_sha256": "39aad41a962f7d4ccb9df12f7ff02f0e36be8a958cd60b28b42e467038e442ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankResponseR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
       "reviewer": "Codex REV24"
     },
     {
@@ -12443,7 +12461,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "507f1b105f8826a222f522993c5539fd703b71ae32821cff8cfbe3f5686c5c10",
+  "current_controlled_roles_sha256": "9169045a22c06e212f7bd9101003c065fd1bc2e35a930f4e3e556f8e08925ca8",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19393,11 +19411,23 @@
       "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ClockExchangeR24.java",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathHorizonR24.java",
+      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9feda04333ceb56349960b2c14bf0cde4b9d7a6c846fa6b1dfa7046caba53722",
+  "reviewed_input_provenance_sha256": "d99226df7c590e1233885c17cdcd2d72b83181006bb499dd9a5bd54e654fc729",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

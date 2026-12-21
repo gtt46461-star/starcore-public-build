@@ -106,15 +106,34 @@ final class EpisodeStudyR24 {
         return p;
     }
     private static final String[] DESTINATION={"RETIRED_PARENT","RENEWAL","NO_INTERACTION","NO_BALANCE","SHORT_ONLY","NO_GATE"};
-    private static boolean destination(PolicySpecR27 s){return RankDestinationR24.OP.equals(s.ast.op);}
-    private static String[] controls(PolicySpecR27 s){return destination(s)?DESTINATION:CONTROL;}
+    private static final String[] EXCHANGE={"RETIRED_PARENT","RENEWAL","NO_INTERACTION","NO_BALANCE","SHORT_ONLY","NO_GATE",
+            "NO_ARCHIVE","NO_CONTEXT","ORIGINAL_ASSIGNMENT"};
+    private static boolean destination(PolicySpecR27 s){return ClockExchangeR24.joint(s.ast.op);}
+    private static boolean exchange(PolicySpecR27 s){return ClockExchangeR24.kind(s.ast.op);}
+    private static String[] controls(PolicySpecR27 s){return exchange(s)?EXCHANGE:destination(s)?DESTINATION:CONTROL;}
+    private static boolean suitable(PolicySpecR27 p,boolean joint){
+        return joint&&ScoreCalendarR24.uses(p)&&ClockExchangeR24.validate(ClockExchangeR24.wrap(p,1.))==null;
+    }
+    private static int fits(PolicySpecR27 p,boolean joint){return suitable(p,joint)?33:joint?21:15;}
+    private static int streams(PolicySpecR27 p,boolean joint){return suitable(p,joint)?39:joint?30:21;}
+    private static PolicySpecR27 formula(PolicySpecR27 parent,int gen,boolean joint,double scale){
+        boolean locked=suitable(parent,joint);
+        var ast=locked?ClockExchangeR24.wrap(parent,scale):
+                PolicyAstR27.op(joint?RankDestinationR24.OP:EpisodeRankR24.GUARDED,parent.ast);
+        return new PolicySpecR27(ast,parent.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,
+                locked?parent.rate:OpportunityClockR24.RATE,1,false,0,0,
+                IdeaFamilyR27.meta(parent.meta.idea,OP,gen,parent.meta.seed,
+                        locked?"保留原公式的出手条件，依据各期位置分配和成对换号的收益动态选择观察窗口":
+                        joint?"用整列去向学习原排序在不同时段和位置路径下的误差":
+                        "原公式连续漏选。学习各名次在不同失误时长与上期结果迁移后的转移概率",parent.policyHash()));
+    }
     private static long unit(PolicySpecR27 p,boolean joint){
-        return CreationBudgetR31.costUnits(p,1)+2048L+
+        return CreationBudgetR31.costUnits(p,1)+2048L+(suitable(p,joint)?ClockExchangeR24.UNITS:0)+
                 (joint?RankDestinationR24.WORK:EpisodeRankR24.WORK+OpportunityClockR24.WORK);
     }
     static long cost(EvalContextR27 c,PolicySpecR27 p){return cost(c,p,false);}
     static long cost(EvalContextR27 c,PolicySpecR27 p,boolean joint){
-        long rows=(joint?21L:15L)*c.split.trainTo+(joint?30L:21L)*c.split.selectTo;
+        long rows=(long)fits(p,joint)*c.split.trainTo+(long)streams(p,joint)*c.split.selectTo;
         return rows*unit(p,joint)+2L*ChronologyControlR24.units(c.split.selectSize());
     }
     static Trace reopen(EvalContextR27 c,PolicySpecR27 p,Map<?,?> q){
@@ -146,16 +165,22 @@ final class EpisodeStudyR24 {
         check(c.labels==c.data.draws&&start>=c.split.trainFrom&&start<stop&&stop<=c.split.selectTo
                 &&s.ast.kids[0].equals(parent.ast)&&s.position==parent.position&&tau==1.);
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                RankDestinationR24.BYTES+80L*stop,()->Thread.currentThread().isInterrupted());
+                RankDestinationR24.bytes(s.ast)+80L*stop,()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(var lease=request.lease;var scores=c.borrowScoresR24(parent,stop)){
             double[] raw=new double[10*stop];
-            if("RENEWAL".equals(mode))EpisodeRankR24.fill(c.data,s.position,scores,c.labels,stop,
-                    raw,Cut.FULL,null,true,null);
-            else RankDestinationR24.fill(c.data,s.position,scores,c.labels,stop,raw,
+            PolicySpecR27 readout=s;
+            if("RENEWAL".equals(mode)){
+                EpisodeRankR24.fill(c.data,s.position,scores,c.labels,stop,raw,Cut.FULL,null,true,null);
+                if(exchange(s))readout=formula(parent,s.meta.generation,false,1.);
+            }else if("ORIGINAL_ASSIGNMENT".equals(mode)){
+                RankDestinationR24.fill(c.data,s.position,scores,c.labels,stop,raw,RankDestinationR24.Cut.FULL,null);
+                readout=new PolicySpecR27(PolicyAstR27.op(RankDestinationR24.OP,parent.ast),parent.position,
+                        PolicySpecR27.Rule.SCORE_QUANTILE,0,OpportunityClockR24.RATE,1,false,0,0,s.meta);
+            }else RankDestinationR24.fill(s.ast,c.data,s.position,scores,c.labels,stop,raw,
                     RankDestinationR24.Cut.valueOf(mode),audit);
             try(var input=PolicyAstR27.ScopedScoresR31.legacy(raw)){
-                return ReplayEvaluatorR27.runScopedR31(s,input,c.data,c.labels,tau,start,stop);
+                return ReplayEvaluatorR27.runScopedR31(readout,input,c.data,c.labels,tau,start,stop);
             }
         }
     }
@@ -170,6 +195,7 @@ final class EpisodeStudyR24 {
         for(int i=0;i<reference.length;i++){
             Trace ref=i==0?RankRepairR24.run(c,p,start,end,work):
                     alternative(c,s,p,start,end,full.temperature,reference[i],null);
+            if(exchange(s)&&i==0)paired(full,ref,start,end);
             var counts=new RankRepairR24.Counts();
             for(int t=start;t<end;t++){
                 if(!RankRepairR24.known(c.data,t,end)){counts.scheduled++;continue;}
@@ -194,10 +220,7 @@ final class EpisodeStudyR24 {
         plan.put("scope","QUESTION_FROM_EXPOSED_RETIREMENT");plan.put("formal",false);
         if(!source(parent,depth)){plan.put("state","DEPTH");return null;}
         boolean joint=q.containsKey(ActionDriftR24.KEY);
-        var s=new PolicySpecR27(PolicyAstR27.op(joint?RankDestinationR24.OP:EpisodeRankR24.GUARDED,parent.ast),parent.position,
-                PolicySpecR27.Rule.SCORE_QUANTILE,0,OpportunityClockR24.RATE,1,false,0,0,IdeaFamilyR27.meta(parent.meta.idea,OP,gen,parent.meta.seed,
-                joint?"用整列去向学习原排序在不同时段和位置路径下的误差":
-                        "原公式连续漏选。学习各名次在不同失误时长与上期结果迁移后的转移概率",parent.policyHash()));
+        var s=formula(parent,gen,joint,((Number)q.get("scale")).doubleValue());
         if(!BirthGateR27.fitsR24(s.ast,depth)||!BirthGateR27.candidateContract(s).ok||
                 RouteGuardR24.reject(s.ast)!=null||!FormulaIdentityR341.graphChangeR24(parent,s)){
             plan.put("state","CONTRACT");return null;
@@ -207,7 +230,7 @@ final class EpisodeStudyR24 {
         // All passes must fit. Price the longest replay as the maximum
         // operation, not the sum of the entire experiment as one slice.
         long per=unit(parent,joint);
-        int fits=joint?21:15,streams=joint?30:21;
+        int fits=fits(parent,joint),streams=streams(parent,joint);
         long train=per*c.split.trainTo,select=per*c.split.selectTo;
         long calendar=ChronologyControlR24.units(c.split.selectSize());
         long peak=Math.max(Math.max(train,select),calendar);
@@ -227,7 +250,19 @@ final class EpisodeStudyR24 {
         try(MemoryBudgetR31.Lease lease=request.lease){
             reopen(c,parent,q);
             int to=c.split.trainTo,from=to-Math.min(512,c.split.trainSize()/4);
-            plan.put("child",s.policyHash());plan.put("tail",tail(c,s,parent,from,to));
+            var pilot=s;
+            if(exchange(s)){
+                // The scale used in SELECT may use all of TRAIN. Its
+                // earlier tail must only see the preceding prefix.
+                double tau;
+                try(var base=c.borrowScoresR24(parent,from)){
+                    tau=RankRepairR24.scale(parent,c,base,from,new double[10*from]);
+                }
+                pilot=formula(parent,gen,true,tau);
+                check(ClockExchangeR24.validate(pilot.ast)==null);
+                plan.put("calibration",Arrays.asList(from,tau,pilot.policyHash(),to,s.ast.kids[1].param));
+            }
+            plan.put("child",s.policyHash());plan.put("tail",tail(c,pilot,parent,from,to));
             plan.put("state","PROPOSED");return s;
         }
     }
@@ -240,6 +275,23 @@ final class EpisodeStudyR24 {
         var again=fit(c,gen,depth,paid,cold,true);
         return again!=null&&s.fullJson().equals(again.fullJson())&&hash(plan).equals(hash(cold.get(KEY)))
                 ?original(row(stats.get(PREVIOUS)),c,gen):null;
+    }
+    static List<Integer> paired(Trace full,Trace parent,int start,int stop){
+        int same=0,altered=0,saved=0,lost=0;
+        for(int t=start;t<stop;t++){
+            if((t&63)==0)CooperativeContinuationR26.poll();
+            check(full.skipped[t]==parent.skipped[t]);
+            if(parent.skipped[t])continue;
+            check(full.act[t]==parent.act[t]&&full.pHit[t]==parent.pHit[t]);
+            boolean changed=false;
+            for(int j=0;j<3;j++)changed|=full.k3[3*t+j]!=parent.k3[3*t+j];
+            if(!full.act[t]){check(!changed);continue;}
+            if(!changed){same++;continue;}
+            altered++;
+            if(full.hit[t]>parent.hit[t])saved++;
+            if(full.hit[t]<parent.hit[t])lost++;
+        }
+        return Arrays.asList(same,altered,saved,lost);
     }
     static Map<String,Object> compare(Map<String,Object> stats,EvalContextR27 c,PolicySpecR27 s,Trace tr){
         var result=new LinkedHashMap<String,Object>();var plan=row(stats.get(KEY));
@@ -263,6 +315,7 @@ final class EpisodeStudyR24 {
                 for(int k=0;k<3;k++)check(tr.k3[3*t+k]==repeated.k3[3*t+k]);
             }
             result.put("destination",audit.receipt());
+            if(exchange(s))result.put("exchange",audit.exchange.row(s.rate));
         }
         boolean pass=Boolean.TRUE.equals(row(plan.get("tail")).get("passed"))&&full.actions>0&&100L*full.hits>=35L*full.actions;
         var controls=new ArrayList<Object>();
@@ -270,6 +323,11 @@ final class EpisodeStudyR24 {
         for(int i=0;i<reference.length;i++){
             Trace ref=i==0?reopen(c,parent,q):alternative(c,s,parent,c.split.trainFrom,c.split.selectTo,
                     tr.temperature,reference[i],null);
+            if(i==0&&exchange(s)){
+                var swap=paired(tr,ref,c.split.selectFrom,c.split.selectTo);
+                result.put("sameSchedule",swap);
+                pass&=swap.get(2)>swap.get(3);
+            }
             var arm=new PolicyContrastR24(ref,c);var diff=new PolicyContrastR24.Pair(tr,ref,c);
             boolean better=PermutationSearchR24.advantage(full,arm,diff)
                     &&full.hits*(long)arm.actions>arm.hits*(long)full.actions

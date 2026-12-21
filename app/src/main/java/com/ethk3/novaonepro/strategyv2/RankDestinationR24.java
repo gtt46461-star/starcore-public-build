@@ -2,6 +2,7 @@ package com.ethk3.novaonepro.strategyv2;
 
 import java.util.*;
 import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.ScoreInputR31;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
 import static com.ethk3.novaonepro.strategyv2.MatrixScalesR24.MARKS;
 
 /**
@@ -17,11 +18,12 @@ final class RankDestinationR24 {
     static final int K=10,R=19,A=3,H=MARKS.length,EXPERTS=A*H,WAIT=128;
     static final int RING=MARKS[H-1]+1,WORK=196608,BYTES=1280<<10;
     static final int FIRST=K+R,COLUMNS=FIRST+K*R,STEP=K+1;
-    enum Cut {FULL,NO_INTERACTION,NO_BALANCE,SHORT_ONLY,NO_GATE,FROZEN}
+    enum Cut {FULL,NO_INTERACTION,NO_BALANCE,SHORT_ONLY,NO_GATE,FROZEN,NO_ARCHIVE,NO_CONTEXT}
     static final class Audit {
         int issued,settled,delayed,expired,open,skipped,resets,eligible,switched,onTime;
         final int[] active=new int[H],paid=new int[H],votes=new int[H];
         final int[] axes=new int[A];
+        ClockExchangeR24.Report exchange;
         final OpportunityClockR24.Audit gate=new OpportunityClockR24.Audit();
         List<Object> receipt(){
             List<Object> scales=new ArrayList<>(),paths=new ArrayList<>();
@@ -91,6 +93,9 @@ final class RankDestinationR24 {
     private final Cut cut;
     private final Audit audit;
     private final OpportunityClockR24 gate;
+    private final ClockExchangeR24 exchange;
+    private final int[] floor=new int[H];
+    private int fragment;
     private final Ticket[] pending=new Ticket[WAIT];
     private final int[] queue=new int[WAIT],history=new int[RING*K];
     private final int[] slots=new int[K],older=new int[K],first=new int[K],second=new int[K],where=new int[K];
@@ -99,15 +104,21 @@ final class RankDestinationR24 {
     private final MatrixProductsR24.Evidence[] credit=new MatrixProductsR24.Evidence[EXPERTS];
     private final double[] input=new double[K],matrix=new double[K*K],scores=new double[K];
     private int begin,size;
-    RankDestinationR24(int position,Cut mode,Audit receipt){
+    RankDestinationR24(int position,Cut mode,Audit receipt){this(null,position,mode,receipt);}
+    RankDestinationR24(Node root,int position,Cut mode,Audit receipt){
         target=position-1;cut=mode;audit=receipt;
-        gate=mode==Cut.NO_GATE||mode==Cut.FROZEN?null:new OpportunityClockR24(receipt==null?null:receipt.gate);
+        boolean locked=root!=null&&ClockExchangeR24.kind(root.op);
+        if(locked&&audit!=null)audit.exchange=new ClockExchangeR24.Report();
+        exchange=locked?new ClockExchangeR24(root,position,mode,audit==null?null:audit.exchange):null;
+        gate=locked||mode==Cut.NO_GATE||mode==Cut.FROZEN?null:new OpportunityClockR24(receipt==null?null:receipt.gate);
         Arrays.setAll(pending,i->new Ticket());Arrays.setAll(bank,i->new Counts());
         Arrays.setAll(credit,i->new MatrixProductsR24.Evidence());
     }
     private void reset(int t){
         if(audit!=null){audit.expired+=size;audit.resets++;}
-        size=0;begin=t;
+        size=0;begin=fragment=t;
+        Arrays.fill(floor,t);
+        if(exchange!=null)exchange.forget();
         Arrays.fill(support,0);
         for(var b:bank)b.clear();
         for(var e:credit)e.clear();
@@ -120,7 +131,7 @@ final class RankDestinationR24 {
         return (axis==0?word:axis==1?word/10:word/100)%K;
     }
     private boolean prepare(ReplayDatasetR27 d,Ticket ticket,int t,long before){
-        if(t-begin<3||!d.consecutive(t,3))return false;
+        if(t-fragment<3||!d.consecutive(t,3))return false;
         for(int i=1;i<=3;i++)if(!d.legacyIdentityR31&&
                 (!d.recordedDrawKnownByR341(t-i,before)||d.causal.placeholder(t-i)))return false;
         int[] a=d.draws[t-1],b=d.draws[t-2],c=d.draws[t-3];
@@ -144,8 +155,11 @@ final class RankDestinationR24 {
             ticket.frozen[j]=slot+10*path+100*reverse+1000*rank;
         }
         if(!(scale>1.e-24&&Double.isFinite(scale)))return false;
-        for(int j=0;j<K;j++)scores[j]/=StrictMath.sqrt(scale);
-        ReplayEvaluatorR27.softmax(scores,.25,null,ticket.base);
+        if(exchange!=null)exchange.copy(ticket.base);
+        else{
+            for(int j=0;j<K;j++)scores[j]/=StrictMath.sqrt(scale);
+            ReplayEvaluatorR27.softmax(scores,.25,null,ticket.base);
+        }
         ticket.at=t;ticket.eligible=0;
         return true;
     }
@@ -158,7 +172,20 @@ final class RankDestinationR24 {
         support[h]+=sign;
         for(int k=0;k<A;k++)bank[A*h+k].rows=support[h];
     }
-    private void expire(int t){
+    private void expire(ReplayDatasetR27 d,int t){
+        if(exchange!=null){
+            // Use physical issue age. Missing rows cannot become invented
+            // observations or make an expired sufficient statistic live longer.
+            for(int h=0;h<H;h++){
+                while(floor[h]<t&&d.ordinals[t]-d.ordinals[floor[h]]>MARKS[h]){
+                    if((floor[h]&63)==0)CooperativeContinuationR26.poll();
+                    int at=floor[h]++%RING*K;
+                    if(history[at]!=0)update(h,at,-1);
+                }
+            }
+            history[t%RING*K]=0;
+            return;
+        }
         // Before t, the h-window consists of [t-h,t). Expire by issue
         // date even when the disclosure arrived later. Remove the oldest
         // row before its ring address can be reused.
@@ -187,11 +214,12 @@ final class RankDestinationR24 {
             if(prompt)audit.onTime++;else audit.delayed++;
         }
         for(int h=0;h<H;h++){
-            if(now-at<=MARKS[h])update(h,start,1);
+            if(exchange!=null?at>=floor[h]:now-at<=MARKS[h])update(h,start,1);
             // A delayed label can train the table but may not buy
             // model selection weight retroactively.
             if(!prompt||(ticket.eligible&(1<<h))==0)continue;
             if(audit!=null)audit.paid[h]++;
+            if(exchange!=null)continue;
             for(int a=0;a<A;a++){
                 int id=h*A+a;
                 credit[id].pay(ticket.rows[id*K+label]/ticket.base[label]);
@@ -219,7 +247,11 @@ final class RankDestinationR24 {
             if(t-begin<MARKS[h]||cut==Cut.SHORT_ONLY&&MARKS[h]>100)break;
             if(2*support[h]<MARKS[h])continue;
             f.eligible|=1<<h;
-            if(audit!=null)audit.active[h]++;
+            if(audit!=null){
+                audit.active[h]++;
+                if(exchange!=null&&floor[h]<fragment&&support[h]>t-fragment)
+                    audit.exchange.carried[h]++;
+            }
             for(int a=0;a<A;a++){
                 int id=h*A+a;
                 Counts counts=bank[id];
@@ -230,6 +262,15 @@ final class RankDestinationR24 {
                 if(cut!=Cut.NO_BALANCE)balance(matrix);
                 double total=0.;
                 for(int j=0;j<K;j++)total+=matrix[target*K+j];
+                if(exchange!=null){
+                    if(cut!=Cut.NO_CONTEXT&&cut!=Cut.FROZEN)
+                        exchange.horizon.stage(id,matrix,f.frozen,target,support[h]);
+                    if(exchange.nominate(id,matrix,target*K,d.ordinals[t])){
+                        if(audit!=null){audit.axes[a]++;audit.votes[h]++;}
+                        norm+=1.;
+                    }
+                    continue;
+                }
                 double w=Math.max(credit[id].odds-1.,0.)/EXPERTS;
                 if(credit[id].paid<10||w<1.e-10)w=0.;
                 if(w>0&&audit!=null){audit.axes[a]++;audit.votes[h]++;}
@@ -240,7 +281,8 @@ final class RankDestinationR24 {
                 norm+=w;
             }
         }
-        for(int j=0;j<K;j++)out[start+j]/=norm;
+        if(exchange==null){for(int j=0;j<K;j++)out[start+j]/=norm;}
+        else exchange.finish(d.ordinals[t],out,start);
         if(gate!=null){
             int context=(f.eligible&~3)!=0?0:f.eligible!=0?1:2;
             gate.decide(f.offered,d,t,context,f.base,out);
@@ -259,19 +301,36 @@ final class RankDestinationR24 {
         check(t==nextRow++);
         if((t&7)==0)CooperativeContinuationR26.poll();
         long before=d.causal.before(t);
-        if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(lastBefore<=0||before<=lastBefore)))reset(t);
-        lastBefore=before;expire(t);
+        boolean broken=t>0&&!d.legacyIdentityR31&&(lastBefore<=0||before<=lastBefore);
+        boolean gap=t>0&&!d.consecutive(t,1);
+        if(broken||gap&&(exchange==null||cut==Cut.NO_ARCHIVE))reset(t);
+        else if(gap){
+            // A gap may carry older completed observations, never an
+            // unresolved forecast, a path edge or continuity of the clock.
+            if(audit!=null){audit.expired+=size;audit.resets++;}
+            fragment=t;size=0;
+        }
+        lastBefore=before;expire(d,t);
         if(!d.legacyIdentityR31&&before<=0){if(audit!=null)audit.skipped++;return;}
         settle(d,labels,t,before);
-        x.copyRow(t,input);
+        if(exchange==null)x.copyRow(t,input);
+        else if(exchange.begin(d,x,labels,t,before,out))exchange.copy(input);
+        else{if(audit!=null)audit.skipped++;return;}
         Ticket f=pending[t%WAIT];
         if(prepare(d,f,t,before))issue(d,f,out);
-        else if(audit!=null)audit.skipped++;
+        else if(audit!=null){
+            audit.skipped++;
+            if(exchange!=null)audit.exchange.originalOnly++;
+        }
     }
     static void fill(ReplayDatasetR27 d,int position,ScoreInputR31 x,int[][] labels,
                      int end,double[] out,Cut mode,Audit audit){
+        fill(null,d,position,x,labels,end,out,mode,audit);
+    }
+    static void fill(Node root,ReplayDatasetR27 d,int position,ScoreInputR31 x,int[][] labels,
+                     int end,double[] out,Cut mode,Audit audit){
         check(position>=1&&position<=K&&end>=0&&end<=d.size()&&labels.length>=end&&out.length>=K*end&&mode!=null);
-        var m=new RankDestinationR24(position,mode,audit);
+        var m=new RankDestinationR24(root,position,mode,audit);
         Arrays.fill(out,Double.NaN);
         for(int t=0;t<end;t++)m.step(d,x,labels,t,out);
         if(audit!=null){
@@ -280,13 +339,14 @@ final class RankDestinationR24 {
                     (mode==Cut.FROZEN?0:audit.issued));
         }
     }
-    static void evaluate(FeatureCacheR27 f,int tp,ScoreInputR31 x,int[][] labels,int end,
+    static int bytes(Node node){return BYTES+(ClockExchangeR24.kind(node.op)?ClockExchangeR24.SPACE:0);}
+    static void evaluate(Node node,FeatureCacheR27 f,int tp,ScoreInputR31 x,int[][] labels,int end,
                          double[] out,boolean critical,boolean freeze){
         var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
-        var request=f.memoryBudgetR31().tryAcquire(OP,kind,BYTES,()->Thread.currentThread().isInterrupted());
+        var request=f.memoryBudgetR31().tryAcquire(node.op,kind,bytes(node),()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(var ignored=request.lease){
-            fill(f.data,tp,x,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);
+            fill(node,f.data,tp,x,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);
         }
     }
 }

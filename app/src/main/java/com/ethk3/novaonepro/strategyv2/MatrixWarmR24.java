@@ -29,7 +29,8 @@ final class MatrixWarmR24 implements AutoCloseable {
         return true;
     }
     private static boolean destination(Node node){
-        return RankDestinationR24.OP.equals(node.op)&&node.kids.length==1&&isolated(node.kids[0]);
+        return ClockExchangeR24.joint(node.op)&&node.kids.length==(ClockExchangeR24.kind(node.op)?4:1)
+                &&isolated(node.kids[0]);
     }
     static final class Draft implements AutoCloseable {
         final MatrixPolicyR24 model;
@@ -46,7 +47,7 @@ final class MatrixWarmR24 implements AutoCloseable {
             values=new double[(d.size()+2)*K];Arrays.fill(values,Double.NaN);
             if(destination(r.node)){
                 model=null;
-                rank=new RankDestinationR24(position,RankDestinationR24.Cut.FULL,null);
+                rank=new RankDestinationR24(r.node,position,RankDestinationR24.Cut.FULL,null);
                 var raw=CooperativeContinuationR26.inSpareTimeR24(stop,()->{
                     try(var cache=frame.shiftedWindowR24(d);
                         var parent=PolicyAstR27.evalScopedR31(r.node.kids[0],cache,position)){
@@ -175,7 +176,7 @@ final class MatrixWarmR24 implements AutoCloseable {
             require(loan.position==p.position&&loan.formula.equals(p.ast.toString()));
             if(!loan.sameParent(parent)){
                 invalidated++;misses++;lastSaved=0;
-                return PolicyAstR27.freshDestinationR24(cache,p.position,parent);
+                return PolicyAstR27.freshDestinationR24(p.ast,cache,p.position,parent);
             }
             var scores=cache.scratchPoolR31().borrow(true);
             boolean complete=false;
@@ -218,7 +219,7 @@ final class MatrixWarmR24 implements AutoCloseable {
             if(draft!=null&&draft.done==n)continue;
             if(done>=maxRows||stop.getAsBoolean())break;
             long bytes=(destination(entry.getValue().node)
-                    ?RankDestinationR24.BYTES+160L*(n+2):MatrixPolicyR24.BYTES+80L*(n+2))+(512L<<10);
+                    ?RankDestinationR24.bytes(entry.getValue().node)+160L*(n+2):MatrixPolicyR24.BYTES+80L*(n+2))+(512L<<10);
             if(draft==null){
                 // This is a cache, not a claim on critical-path capacity.
                 if(spent+bytes>budget.heapLimitR24()/8){denied++;break;}

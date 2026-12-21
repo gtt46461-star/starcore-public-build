@@ -143,6 +143,7 @@ final class FormulaMechanismR24 {
                         +"(CLOCK="+describe(n.kids[0],broad)+",ORDER="+describe(n.kids[1],broad)+")";
             case RankResponseR24.TIME:case RankResponseR24.ORDER:
             case RankResponseR24.OP:return "CONDITIONAL_RANK_CALIBRATION("+describe(n.kids[0],broad)+")";
+            case ClockExchangeR24.NAME:return "PAIRED_CALENDAR_EXCHANGE("+describe(n.kids[0],broad)+")";
             case RankDestinationR24.OP:return "RANK_DESTINATION_ASSIGNMENT("+describe(n.kids[0],broad)+")";
             case EpisodeRankR24.GUARDED:
             case EpisodeRankR24.OP:return "RANK_RENEWAL("+describe(n.kids[0],broad)+")";

@@ -54,10 +54,11 @@ public final class PolicyAstR27 {
         ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);
         ARITY.put(RankTransportR24.TENSOR,9);ARITY.put(RankTransportR24.WALK,9);
         ARITY.put(FlowPolicyR24.TREE,6);ARITY.put(FlowPolicyR24.PROJECTION,6);
+        ARITY.put(ClockExchangeR24.NAME,4);
         ARITY.put(RankResponseR24.OP,4);ARITY.put(RankResponseR24.TIME,4);ARITY.put(RankResponseR24.ORDER,4); ARITY.put(SwitchTreeR24.OP, 2); ARITY.put(BoundaryRankR24.OP, 2); ARITY.put(PairedClockR24.OP, 2); ARITY.put(OpportunityClockR24.OP, 2); ARITY.put(RankDestinationR24.OP,1); ARITY.put(EpisodeRankR24.OP, 1); ARITY.put(EpisodeRankR24.GUARDED, 1); ARITY.put(RankTableR24.OP, 2);
     }
     /** Operators that carry one real parameter (trainable constant). */
-    static boolean hasParam(String op) { return op.equals("softmax") || op.equals("ema") || op.equals("mix") || op.equals("c"); }
+    static boolean hasParam(String op) { return ClockExchangeR24.kind(op) || op.equals("softmax") || op.equals("ema") || op.equals("mix") || op.equals("c"); }
 
     public static final class Node {
         public final String op; public final int[] ints; public final double param; public final Node[] kids; public final int modelPositions;
@@ -219,6 +220,11 @@ public final class PolicyAstR27 {
                 if(problem!=null)throw new IllegalArgumentException(problem);
                 return Type.PROB;
             }
+            case ClockExchangeR24.NAME:{
+                String problem=ClockExchangeR24.validate(n);
+                if(problem!=null||k[0]==Type.CONST)throw new IllegalArgumentException(problem==null?"TYPE:EXCHANGE_CONSTANT":problem);
+                return Type.PROB;
+            }
             case RankDestinationR24.OP:
             case EpisodeRankR24.GUARDED:
             case EpisodeRankR24.OP:
@@ -293,6 +299,11 @@ public final class PolicyAstR27 {
             }
             case RankResponseR24.OP:case RankResponseR24.TIME:case RankResponseR24.ORDER:{
                 String problem=RankResponseR24.validate(n);
+                if(problem!=null)return problem;
+                break;
+            }
+            case ClockExchangeR24.NAME:{
+                String problem=ClockExchangeR24.validate(n);
                 if(problem!=null)return problem;
                 break;
             }
@@ -410,12 +421,12 @@ public final class PolicyAstR27 {
     static ScopedScoresR31 evalScopedR31(Node n,FeatureCacheR27 f,int tp){
         return evalLabeledR24(n, f, tp, f.data.draws, f.data.size());
     }
-    static ScopedScoresR31 freshDestinationR24(FeatureCacheR27 f,int tp,ScoreInputR31 parent){
+    static ScopedScoresR31 freshDestinationR24(Node n,FeatureCacheR27 f,int tp,ScoreInputR31 parent){
         ReplayEvaluatorR27.checkEvolutionRangeR30(f.data.size());
         ScopedScoresR31 result=f.scratchPoolR31().borrow(true);
         boolean complete=false;
         try{
-            RankDestinationR24.evaluate(f,tp,parent,f.data.draws,f.data.size(),result.values,true,false);
+            RankDestinationR24.evaluate(n,f,tp,parent,f.data.draws,f.data.size(),result.values,true,false);
             complete=true;
             return result;
         }finally{if(!complete)result.close();}
@@ -518,7 +529,7 @@ public final class PolicyAstR27 {
                     ArrivalPathR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
                     complete=true;return result;
                 }
-                int inputs = (RankTransportR24.kind(n.op)||ActionSetR24.kind(n.op))?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)) ? 1 : k.length;
+                int inputs = (RankTransportR24.kind(n.op)||ActionSetR24.kind(n.op))?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)||ClockExchangeR24.kind(n.op)) ? 1 : k.length;
                 boolean freezeChild=freezeUpdates||n.op.equals("adapt")&&n.kids[2].param==0;
                 for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to,freezeChild);
                 result = f.scratchPoolR31().borrow(critical);
@@ -539,8 +550,9 @@ public final class PolicyAstR27 {
                     case RankResponseR24.OP:case RankResponseR24.TIME:case RankResponseR24.ORDER:
                         RankResponseR24.evaluate(n,f,tp,k[0],labels,to,scores,critical,freezeUpdates);
                         break;
+                    case ClockExchangeR24.NAME:
                     case RankDestinationR24.OP:
-                        RankDestinationR24.evaluate(f,tp,k[0],labels,to,scores,critical,freezeUpdates);
+                        RankDestinationR24.evaluate(n,f,tp,k[0],labels,to,scores,critical,freezeUpdates);
                         break;
                     case EpisodeRankR24.GUARDED:
                     case EpisodeRankR24.OP:
@@ -887,6 +899,7 @@ public final class PolicyAstR27 {
             case RankResponseR24.OP:return "条件排名校准（"+describe(n.kids[0])+"，依据原分数形态和已到结果同时更新排名与置信度）";
             case RankResponseR24.TIME:return "条件排名校准的时机对照（保留原排名）";
             case RankResponseR24.ORDER:return "条件排名校准的排序对照（保留原概率档位）";
+            case ClockExchangeR24.NAME: return "保留原式出手条件的换号研究（"+describe(n.kids[0])+"，按历史分配和同一期的改号净收益选择窗口）";
             case RankDestinationR24.OP: return "位置与名次联合分配（"+describe(n.kids[0])+"，按过去多期的单步、顺向及反向路径估计整列去向）";
             case EpisodeRankR24.GUARDED: return "原排序与转移排序对照（"+describe(n.kids[0])+"，按已结算时段选择是否替换排名和时机）";
             case EpisodeRankR24.OP: return "排名转移学习（"+describe(n.kids[0])+"，按连续漏选时长与前次开奖号码的名次变化学习后续分布）";

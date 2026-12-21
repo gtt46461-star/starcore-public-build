@@ -104,9 +104,10 @@ public class RetiredQuestionR24Test {
             // This cohort supplies a recorded rank drift. Rebuild the
             // distinct assignment graph and price each control directly.
             assertTrue(read(prior,EpisodeStudyR24.NEXT).containsKey(ActionDriftR24.KEY));
-            assertEquals(RankDestinationR24.OP,s.ast.op);
-            long per=CreationBudgetR31.costUnits(p,1)+RankDestinationR24.WORK+2048L;
-            long expected=(21L*c.split.trainTo+30L*c.split.selectTo)*per+
+            assertEquals(ClockExchangeR24.NAME,s.ast.op);
+            assertEquals(p.rate,s.rate,0.);assertEquals(p.lr,s.ast.kids[2].param,0.);
+            long per=CreationBudgetR31.costUnits(p,1)+RankDestinationR24.WORK+ClockExchangeR24.UNITS+2048L;
+            long expected=(33L*c.split.trainTo+39L*c.split.selectTo)*per+
                     2L*ChronologyControlR24.units(c.split.selectSize());
             assertEquals(expected,b.spentThisGeneration());
             assertEquals(expected,EpisodeStudyR24.cost(c,p,true));
@@ -114,11 +115,12 @@ public class RetiredQuestionR24Test {
             EpisodeStudyR24.measure(stats,Collections.singletonList(pending),c);
             var cold=reopened(stats);
             var receipt=read(cold,EpisodeStudyR24.PAIR);
-            assertEquals(6,((List<?>)receipt.get("controls")).size());
+            assertEquals(9,((List<?>)receipt.get("controls")).size());
+            assertTrue(receipt.containsKey("exchange")&&receipt.containsKey("sameSchedule"));
             assertTrue(receipt.containsKey("destination"));
             ResearchSheetR24.seal(cold);
             var actual=ResearchSheetR24.read(cold,1,d.datasetHash);
-            assertTrue(actual,actual.contains("整列去向")&&actual.contains("移除交互")&&actual.contains("仅短中期"));
+            assertTrue(actual,actual.contains("整列去向")&&actual.contains("移除交互")&&actual.contains("仅短中期")&&actual.contains("同出手")&&actual.contains("移除窗口学习"));
             var wrong=reopened(cold);var note=read(wrong,RankDestinationNoteR24.KEY);
             note.put("through",159);note.remove("seal");note.put("seal",ResearchSignalR24.hash(note));
             ResearchSheetR24.seal(wrong);

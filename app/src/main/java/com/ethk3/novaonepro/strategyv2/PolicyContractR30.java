@@ -23,6 +23,8 @@ public final class PolicyContractR30 {
             String rc = PolicyAstR27.rangeAndCausality(s.ast);
             if (rc != null) v.add("PROGRAM_" + rc);
             for(PolicyAstR27.Node n:PolicyAstR27.nodes(s.ast))if(n.op.startsWith("set_intersection")&&n!=s.ast)v.add("SET_INTERSECTION_MUST_BE_DECLARED_ROOT_READOUT");
+            for(PolicyAstR27.Node n:PolicyAstR27.nodes(s.ast))if(ClockExchangeR24.kind(n.op)
+                    &&(n!=s.ast||!ClockExchangeR24.preserves(s)))v.add("CALENDAR_EXCHANGE_REQUIRES_UNCHANGED_SELECTOR");
             if(RankTransportR24.present(s.ast)&&!RankTransportR24.complete(s))
                 v.add("R24_UNBOUND_ORDER_CLOCK");
             if (BranchUpdateR24.present(s.ast) && !BranchUpdateR24.complete(s))
