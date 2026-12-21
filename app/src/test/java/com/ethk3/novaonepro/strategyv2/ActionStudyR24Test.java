@@ -98,9 +98,25 @@ public class ActionStudyR24Test {
                     long total=2*(train*c.split.trainTo+select*c.split.selectTo
                             +ChronologyControlR24.units(c.split.selectSize()));
                     assertEquals(total,ActionRepairR24.panelCost(c,shortRule,sources));
-                    total+=2L*ChoiceGeometryR24.MAX_WORK*(2*c.split.trainTo+9*c.split.selectTo);
+                    long repeated=2L*(2L*c.split.trainTo+9L*c.split.selectTo);
+                    total+=repeated*9216L;
+                    assertEquals(9216,longRule.program.setCost());
                     assertEquals(total,ActionRepairR24.panelCost(c,longRule,sources));
                     assertTrue(total+"",total<=4294967296L);
+                    var motionRule=RulePassR24Test.alternate(proposal,SetMotionR24.END-1);
+                    assertEquals(9216+32768,motionRule.program.setCost());
+                    var q=ActionRepairR24.panelPasses(c,motionRule,sources);
+                    assertEquals(total+repeated*32768L,q.total);
+                    assertEquals(2*(2+2+9+1),q.operations.size());
+                    assertTrue(q.peak<=(1L<<32));
+                    for(int i=0;i<2;i++){
+                        var denied=new CreationBudgetR31(19,q.total-i,q.peak-1+i);
+                        assertFalse(q.book(denied,false,0));assertEquals(0,denied.spentThisGeneration());
+                    }
+                    var exact=new CreationBudgetR31(19,q.total,q.peak);
+                    assertTrue(q.book(exact,false,0));assertTrue(q.book(exact,true,0));
+                    assertFalse(q.book(exact,true,1));
+                    assertEquals(q.total,exact.spentThisGeneration());
                     assertThrows(IllegalStateException.class,()->ActionRepairR24.panelCost(c,longRule,
                             new PolicySpecR27[]{sources[1],sources[0]}));
                 }

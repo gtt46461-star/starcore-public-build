@@ -9285,6 +9285,22 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SetRegimeR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeContextR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentArchiveR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFitR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentReceiptR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

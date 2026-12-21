@@ -89,6 +89,13 @@ final class MatrixWarmR24 implements AutoCloseable {
         if(!building.isEmpty()){
             if(frame!=null&&frame.memoryBudgetR31()==next.memoryBudgetR31()
                     &&scope!=null&&scope.equals(abiAndSchema)&&extendsExactly(prefix,next.data)){
+                // Carry the very same delayed-disclosure heap and sufficient
+                // statistics. Replaying full banks in the live call defeats
+                // the purpose of staging a prefix off the critical path.
+                for(Draft draft:building.values()){
+                    var archive=draft.model.scales.fragments.archive;
+                    if(archive!=null)archive.extendChecked(prefix,next.data);
+                }
                 ready.putAll(building);building.clear();
             }else{invalidated+=building.size();dispose(building);}
         }

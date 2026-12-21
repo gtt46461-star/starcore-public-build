@@ -37,9 +37,53 @@ public final class MatrixScalesR24Test {
         }
         assertEquals(0,w.seen[4]);
         assertArrayEquals(Arrays.copyOf(full,728*K),run(DEEP,d,728,Cut.FULL,null),0.);
-        assertTrue(w.swaps>0);assertEquals(w.hits,w.referenceHits+w.recovered-w.harmed);
+        // A measured probability change is not permission to edit a
+        // triple. Compare with the actual unprotected intervention on
+        // exactly the same rows. A supported edit is tested below.
+        var noGuard=new Audit();run(DEEP,d,d.size(),Cut.NO_WINDOW_PROOF,noGuard);
+        assertTrue(noGuard.windows.swaps>0);
+        assertTrue(w.fragments.continuous.trials.groups[0].paid>0);
+        assertEquals(w.hits,w.referenceHits+w.recovered-w.harmed);
+        assertEquals(noGuard.windows.hits,noGuard.windows.referenceHits+
+                noGuard.windows.recovered-noGuard.windows.harmed);
         var no=new Audit();run(DEEP,d,d.size(),Cut.NO_WINDOWS,no);
         assertEquals(0,no.windows.issued);
+    }
+    @Test public void repeatedMeasuredDisplacementEarnsAndConsumesARealSwap(){
+        // A fixed shift of three slots is the sole data-generating law.
+        // The reference always ranks the true origin fourth. No fitted
+        // weight, swap vote, learner state or probability is injected.
+        int n=470;
+        int[][] rows=new int[n][K];
+        for(int t=0;t<n;t++)for(int j=0;j<K;j++)rows[t][j]=1+(3*t+j)%K;
+        var d=CausalRowsR24Test.dataset(n,-1,-1,n).withDraws(rows);
+        var path=new LagWordR24(LagWordR24.edge(0,1)).new Coordinates(d,n);
+        double[] ref={.17,.16,.13,.12,.07,.07,.07,.07,.07,.07};
+        double[] p=new double[K];
+        var w=new MatrixScalesR24.Log();
+        var core=new MatrixScalesR24(0,n,Cut.FULL,w);
+        var rank=new SetReliabilityR24(true);
+        var expr=new MatrixExpressionR24(MatrixProgramR24Test.series(DEEP,10,40).kids[0]);
+        int key=rank.seal(ref,0);assertEquals(7,key&SetReliabilityR24.MASK);
+        int observed=0;
+        for(int t=1;t<n;t++){
+            path.release(t-1);
+            if(t>50){
+                int actual=TriplePolicyR24Test.find(rows[t-2],rows[t-1][0]);
+                core.settle(t-1,actual);
+            }
+            if(t<50)continue;
+            assertTrue(expr.read(path,t-1,-1));
+            int next=core.issue(t,path,t,expr.values[expr.root],ref,0,key,p,0);
+            assertEquals(next&SetReliabilityR24.MASK,rank.seal(p,0)&SetReliabilityR24.MASK);
+            if(t==50)assertEquals(7,next&SetReliabilityR24.MASK);
+            if(t+1<n&&(next&8)!=0)observed++;
+        }
+        w.check();assertEquals(n-51,w.settled);
+        assertTrue(w.swaps>0);assertTrue(w.fragments.continuous.changed>0);
+        assertTrue(w.fragments.continuous.trials.skippedWins>0);
+        assertEquals(observed,w.recovered);assertEquals(0,w.harmed);
+        assertEquals(w.hits,w.referenceHits+w.recovered-w.harmed);
     }
     @Test public void everyProjectedAndContractedCellMatchesIndependentWindowMath(){
         var d=changes(1176,0,640,-1,374);

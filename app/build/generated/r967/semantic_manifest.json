@@ -1,12 +1,12 @@
 {
   "revision": "R967_SEMANTIC_BUILD_V1",
-  "training_rule_sha256": "083027626a52b9d95508d9b7456d00f80bc8f763caba1097e3f798a2f6ecd004",
+  "training_rule_sha256": "cefdccd9407a5c66d0d545c4e56e56a61431f7ce5bb91bda42bc3294a584328a",
   "policy_hash": "04f759e6d907a70779951147e1e5acf95adbd29c1b4da814ae18919b436f5ca8",
   "policy_json": "{\"allocation_revision\":\"CP3_GLOBAL_LIFETIME_SUMMABLE_V1\",\"alpha_formula\":\"0.05/(j*(j+1));j=global_index+1\",\"baseline_probability\":0.3,\"brier_relative_gate\":\"LTE_SAME_WINDOW_CONSTANT_0_30_EMPIRICAL_BRIER\",\"calibration_revision\":\"R932_CANDIDATE_CAL_LOGISTIC_V1\",\"certificate_valid_issues\":120,\"comparison_reference_required\":true,\"consumer_cap\":0.05,\"crossing_rule\":\"CURRENT_LOG_E_GTE_NEG_LOG_ALPHA\",\"data_roles\":{\"calibration_fit\":120,\"calibration_validation\":120,\"development\":\"TRAINABLE_ONLY\",\"embargo\":1,\"formal\":\"SEALED_NOT_TRAINABLE\"},\"decision_p\":\"MIN_1_EXP_NEG_MAX_LOG_E\",\"duplicate_jaccard_min\":0.98,\"duplicate_paired_advantage_max\":0.0,\"ece_bins\":10,\"eprocess_alternatives\":[0.31,0.32,0.34,0.36,0.4,0.45,0.5,0.6,0.7,0.8,0.9],\"eprocess_weights\":\"UNIFORM_FIXED\",\"heap_increment_bytes_max\":67108864,\"hypotheses_per_freeze_protocol\":1,\"latency_measurements_min\":50,\"latency_p95_ms_max\":700,\"legacy_point_rate_alone_is_certificate\":false,\"max_brier\":0.24,\"max_ece\":0.04,\"max_js_drift\":0.1,\"max_looks\":5,\"max_loss_streak\":12,\"max_residual_drawdown\":8.0,\"min_certificate_n\":360,\"min_coverage\":0.95,\"min_fixed_window_hit_rate\":0.3,\"min_hit_rate\":0.34,\"min_regime_hit_rate\":0.27,\"min_regime_n\":50,\"min_wilson_lower\":0.3,\"min_window_integrity\":1.0,\"missing_policy\":\"KEEP_ORIGINAL_ENDPOINT_PAUSED_CAPTURE_NO_IMPUTATION\",\"mode\":\"STATIC_FROZEN\",\"null_assumption\":\"CONDITIONAL_HIT_PROBABILITY_LE_0_30\",\"planned_endpoints\":[120,360,600,840,1200],\"real_authority\":false,\"renewal_new_future_n\":120,\"resource_unmeasured\":\"BLOCK\",\"restart_policy\":\"AFTER_OLD_ENDPOINT_NEW_PAID_CLAIM_SAME_FAMILY_NO_REFUND\",\"revision\":\"CP3_STATIC_FIXED_POLICY_V1\",\"rolling_hit_rate_min\":{\"100\":0.27,\"20\":0.15,\"300\":0.34,\"50\":0.22},\"statistical_family\":\"CP3_ALL_PRODUCTION\",\"statistics_revision\":\"CP3_PREQUENTIAL_EPROCESS_V1\",\"terminal_look_id\":\"CP3_PROTOCOL_FINAL\",\"total_alpha\":0.05,\"unsupported_regime_policy\":\"EXCLUDE_FROM_CERTIFICATE_DOMAIN_NO_SUPPORTED_GROUP_BLOCKS\",\"wilson_comparison\":\"STRICT_GREATER\",\"wilson_role\":\"IID_DESCRIPTIVE_ADDITIONAL_GATE\",\"window_sizes\":[120,240,240,240,360]}",
-  "manifest_sha256": "b415e4315691c4c0f7a0b6bcbb2edba358b096e9d5e15fc871ad88b5cd933f7e",
-  "controlled_file_count": 2163,
-  "numeric_dependency_count": 1987,
-  "source_provenance_sha256": "72b0d12b2e95ca47620151b38736e4d47da7221074014f7ecd16e1188a3edafb",
+  "manifest_sha256": "e816bf6c7a7c1f6751dc76dd26ad930ab04c46a1885d17048eacee156d114486",
+  "controlled_file_count": 2167,
+  "numeric_dependency_count": 1991,
+  "source_provenance_sha256": "8f905724e3279c909f8cbb29a59ec9b1029f3ae0a92b73c9cbc96bb64a6f269a",
   "dependencies": [
     [
       "app/build.gradle",
@@ -5721,7 +5721,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionRepairR24.java",
       "NUMERIC",
-      "e52577a4572caa82cda0d2bc54401afe0771d6e0ca36d554fe66f63ccfd59b64"
+      "37605d68c08c1a1ebe7c44773bb04aede2ce0b6a627aa0c45a0f36f76b54cfc9"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionScopeR24.java",
@@ -6709,6 +6709,11 @@
       "5e56dd7e6d6be8f1bb9bac79786a564a8be6c9c64d4d6e67c5b8947116486c32"
     ],
     [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeContextR24.java",
+      "NUMERIC",
+      "a34e20a6ab2f81c5905c0882d2e52e7e82c68bf0438e5fe3fc99176e36e793c6"
+    ],
+    [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeLossR24.java",
       "NUMERIC",
       "969ce9c9d9094e6c1a3206146d4803a115700d2fea2da60cae79a5ca562b86ee"
@@ -7032,6 +7037,21 @@
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
       "NUMERIC",
       "c7cf8360198cc4245225e97c4dfe6af1354ba5217a9e38304adaf74a2187bebe"
+    ],
+    [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentArchiveR24.java",
+      "NUMERIC",
+      "26879e332e65d9106e8b031638a70cc89af64da9f20f4a955aa660d4f53c644a"
+    ],
+    [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFitR24.java",
+      "NUMERIC",
+      "0875a9807302ad5195238c77dbb5a71acfd11f48462f96002e2db89bbf2e8dc2"
+    ],
+    [
+      "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentReceiptR24.java",
+      "NUMERIC",
+      "0c9245e70ae338c1c4d9d6fbb60d94f622d7290c74005cdc07d010c0d0cb44ee"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/FreezeReturnR24.java",
@@ -7741,7 +7761,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixLineageR24.java",
       "NUMERIC",
-      "97c6733493bc73d0c37799759ad11c5af94a1eca623e4121a44da363fdc878d3"
+      "67411114c695e0e418332293e4544dadb7210f00588067533cb4b0ae97a09d5c"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixModelR24.java",
@@ -7756,12 +7776,12 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
       "NUMERIC",
-      "0ae1e9e0a4dc35df4136c7c325c5d59bf1e008d1938d871b3b3ec5b15550c5d1"
+      "d125c0530a47f72d404827a549d865f19c3f96b1d7911bc328768d6a57a044df"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixProductsR24.java",
       "NUMERIC",
-      "00284ec4aef32b31b9983cdfc02a6ea72f66cae43de132a1a5d4fa986d2a5553"
+      "95762c81e4a361d380759edb1fa5c11811e3ef9519e168e1f29369140d5d4c4d"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixProgramR24.java",
@@ -7776,7 +7796,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixReceiptR24.java",
       "NUMERIC",
-      "75884802c1c749e2e32295726e3faf315dbbfbc6fb3cbe80933bac077894f1a0"
+      "5365e58cfcf8d620c071d1b057fd72f2b72f768ad58bf8941beb04185351e793"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRegistryR30.java",
@@ -7796,7 +7816,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixScalesR24.java",
       "NUMERIC",
-      "590996b5639c248dc268f625db719e344fe671c788103952deccea3ded8456a1"
+      "9ca5bdbca5f1c57afc3848afb02fcf34b929354f5861068db94725b2d32e1fc8"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixSnapshotSU2.java",
@@ -7811,7 +7831,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStudyR24.java",
       "NUMERIC",
-      "99c4fc8b9ecf00186f14865a06bcb36e74f4c827e15463e740b340ce7b446a7e"
+      "b56baa387b1dadb386f59a3bb2998ec6a529fc49b8ad678991b2026feb3b8214"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTemporalR24.java",
@@ -7836,7 +7856,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
       "NUMERIC",
-      "18ec3f4cd8d0e6b77e8f3476aff996f262498d28347334eb8ff6b5718ec5f37e"
+      "d26cd7e8bcbd5f857a2d3de9c3f0955412bf05959c2b2b3ccdaaa37d4f1e5822"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWindowR24.java",
@@ -8971,7 +8991,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
       "NUMERIC",
-      "173dfc758ccc732a328743d99785a211c248b764a8a062a9b0d8c8280ea02d3b"
+      "50c300ea8307327072c6a148f26851f540c18177fdd6030efd1656f188696673"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSignalR24.java",
@@ -9096,7 +9116,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
       "NUMERIC",
-      "74ff569249efc8426ba432acdeb0d59004a8218067a547e24e012b41030986a9"
+      "e56769360f9243b260fe5a51d51761937f39511efa33bbb9b233da204423d89a"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleTensorR24.java",
@@ -9221,7 +9241,7 @@
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/SetExchangeR24.java",
       "NUMERIC",
-      "591c8a542c57f6b053395320b89f10a159430ea8c886fc15d5c7786c2617cda8"
+      "bfb63495df81dfe9881ef9926df4064658cbd12c794f243697c3aa9837c339f2"
     ],
     [
       "app/src/main/java/com/ethk3/novaonepro/strategyv2/SetFamilyR26.java",
@@ -9946,6 +9966,6 @@
   ],
   "compatible_predecessor_rule_sha256": "",
   "compatible_predecessor_rules_sha256": [],
-  "continuation_proof_sha256": "a992d38fe3f23ded7cae8521f1174d0459a17c35450e8aa3f2769905660b09d9",
+  "continuation_proof_sha256": "8e535b3e32dba49863289e88c0edcb7a1a00352b65be5049c3b08d7cf4306282",
   "compatibility_scope": "DEV_ONLY; historical_evidence_and_certificate_compatibility_NOT_GRANTED"
 }

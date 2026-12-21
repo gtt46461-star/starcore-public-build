@@ -4443,11 +4443,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e52577a4572caa82cda0d2bc54401afe0771d6e0ca36d554fe66f63ccfd59b64",
+      "after_sha256": "37605d68c08c1a1ebe7c44773bb04aede2ce0b6a627aa0c45a0f36f76b54cfc9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionRepairR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -6324,6 +6324,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "a34e20a6ab2f81c5905c0882d2e52e7e82c68bf0438e5fe3fc99176e36e793c6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeContextR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "969ce9c9d9094e6c1a3206146d4803a115700d2fea2da60cae79a5ca562b86ee",
       "before_role": "",
       "before_sha256": "",
@@ -6905,6 +6914,33 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FoundryCampaignR26.java",
       "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "26879e332e65d9106e8b031638a70cc89af64da9f20f4a955aa660d4f53c644a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentArchiveR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0875a9807302ad5195238c77dbb5a71acfd11f48462f96002e2db89bbf2e8dc2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFitR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0c9245e70ae338c1c4d9d6fbb60d94f622d7290c74005cdc07d010c0d0cb44ee",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentReceiptR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8205,11 +8241,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "97c6733493bc73d0c37799759ad11c5af94a1eca623e4121a44da363fdc878d3",
+      "after_sha256": "67411114c695e0e418332293e4544dadb7210f00588067533cb4b0ae97a09d5c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixLineageR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8232,20 +8268,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0ae1e9e0a4dc35df4136c7c325c5d59bf1e008d1938d871b3b3ec5b15550c5d1",
+      "after_sha256": "d125c0530a47f72d404827a549d865f19c3f96b1d7911bc328768d6a57a044df",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "00284ec4aef32b31b9983cdfc02a6ea72f66cae43de132a1a5d4fa986d2a5553",
+      "after_sha256": "95762c81e4a361d380759edb1fa5c11811e3ef9519e168e1f29369140d5d4c4d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixProductsR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8268,11 +8304,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75884802c1c749e2e32295726e3faf315dbbfbc6fb3cbe80933bac077894f1a0",
+      "after_sha256": "5365e58cfcf8d620c071d1b057fd72f2b72f768ad58bf8941beb04185351e793",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixReceiptR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8304,11 +8340,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "590996b5639c248dc268f625db719e344fe671c788103952deccea3ded8456a1",
+      "after_sha256": "9ca5bdbca5f1c57afc3848afb02fcf34b929354f5861068db94725b2d32e1fc8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixScalesR24.java",
-      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8331,11 +8367,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "99c4fc8b9ecf00186f14865a06bcb36e74f4c827e15463e740b340ce7b446a7e",
+      "after_sha256": "b56baa387b1dadb386f59a3bb2998ec6a529fc49b8ad678991b2026feb3b8214",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStudyR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -8376,11 +8412,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "18ec3f4cd8d0e6b77e8f3476aff996f262498d28347334eb8ff6b5718ec5f37e",
+      "after_sha256": "d26cd7e8bcbd5f857a2d3de9c3f0955412bf05959c2b2b3ccdaaa37d4f1e5822",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -10500,11 +10536,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "173dfc758ccc732a328743d99785a211c248b764a8a062a9b0d8c8280ea02d3b",
+      "after_sha256": "50c300ea8307327072c6a148f26851f540c18177fdd6030efd1656f188696673",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -10725,11 +10761,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "74ff569249efc8426ba432acdeb0d59004a8218067a547e24e012b41030986a9",
+      "after_sha256": "e56769360f9243b260fe5a51d51761937f39511efa33bbb9b233da204423d89a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -10959,11 +10995,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "591c8a542c57f6b053395320b89f10a159430ea8c886fc15d5c7786c2617cda8",
+      "after_sha256": "bfb63495df81dfe9881ef9926df4064658cbd12c794f243697c3aa9837c339f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SetExchangeR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
       "reviewer": "Codex REV24"
     },
     {
@@ -12299,7 +12335,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "44782b9f02adee5d83656d79cdb5a85f16521b39fc37b1e05a280adc214433cb",
+  "current_controlled_roles_sha256": "19d6cef63fca3e4514bfaa9aa2a34252d9747005f8c78491cd1d9538b9e30bcf",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19153,11 +19189,35 @@
       "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeContextR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentArchiveR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFitR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentReceiptR24.java",
+      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "72b0d12b2e95ca47620151b38736e4d47da7221074014f7ecd16e1188a3edafb",
+  "reviewed_input_provenance_sha256": "8f905724e3279c909f8cbb29a59ec9b1029f3ae0a92b73c9cbc96bb64a6f269a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

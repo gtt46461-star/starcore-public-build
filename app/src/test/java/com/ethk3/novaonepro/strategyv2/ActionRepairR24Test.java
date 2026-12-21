@@ -88,6 +88,18 @@ public class ActionRepairR24Test {
             long before=paid.spentThisGeneration();
             var replay=panelForRule(c,ticket,candidate,tr.trace,paid,true);
             assertEquals(before,paid.spentThisGeneration());assertEquals(JsonR27.write(actual),JsonR27.write(replay));
+            var insufficient=panelForRule(c,ticket,candidate,tr.trace,paid,true,1);
+            assertEquals("BUDGET_WAIT",insufficient.get("state"));
+            assertEquals(before,paid.spentThisGeneration());
+            assertEquals(28,((List<?>)actual.get("operations")).size());
+            verifyCost(reopened(actual));
+            var wrong=reopened(actual);
+            wrong.put("peakUnits",before);
+            assertThrows(IllegalStateException.class,()->verifyCost(wrong));
+            var splice=reopened(actual);
+            Collections.swap((List<?>)splice.get("operations"),0,1);
+            assertThrows(IllegalStateException.class,()->verifyCost(splice));
+            var old=reopened(actual);old.remove("operations");old.remove("peakUnits");verifyCost(old);
         }
     }
 }

@@ -19,14 +19,17 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     // six fits, multiscale tables and expression <1.40 MiB.
     // Each fork consumes >=40 rows. At most 251 active tables and
     // 39 promotions to 16-bit counts. Votes use packed exact prefixes.
-    // Include object/array headers, scratch and warm clock replacement.
+    // Includes the fragment calendar (at most 10,000 entries), six
+    // 1,110-short moment tables and the two exchange histories (<192 KiB)
+    // plus object/array headers, scratch and warm clock replacement.
     static final long BYTES=3968L<<10;
     static int work(Node n){
         int units=ASSIGN.equals(n.op)?147456:MEMORY.equals(n.op)?77824:65536;
-        return units+65536+49152+MatrixProductsR24.WORK+n.size()*2048;
+        return units+65536+49152+MatrixProductsR24.WORK+FragmentFitR24.WORK+n.size()*2048;
     }
     enum Cut { FULL, FROZEN, NO_CHANGE, NO_SCALE, NO_CATCHUP, ONLY_ONE, NO_STRUCTURE, NO_SHOCK,
-        NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED, NO_RECALL, ONE_CONTEXT, NO_CROSS_RANK, NO_CROSS_CONFIDENCE, NO_EXCHANGE_PROOF }
+        NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED, NO_RECALL, ONE_CONTEXT, NO_CROSS_RANK, NO_CROSS_CONFIDENCE, NO_EXCHANGE_PROOF,
+        NO_FRAGMENT, NO_PAST_SEGMENTS, NO_WINDOW_PROOF, NO_RECENT_DEFENSE, NO_EXCHANGE_CONTEXT }
     static final class Audit {
         int rows,missing,tickets,ambiguous,issued,trained,closed,voided,expired,open;
         int backfill,afterCut,trainOnly,late,timely,shifts,shocks,starts,retired,changes,recovered,paired,won;
@@ -321,15 +324,25 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         int[] digits=clock.d.draws[anchor];
         for(int k=0;k<K;k++)out[t*K+digits[k]-1]=rho*forecasts[K*r+k]+(1.-rho)/K;
     }
+    // Preserve the same learner, votes and disclosure queue across pages.
+    // A page is an interruptible pass over at most 4096 forecast origins,
+    // never a reset or a shorter training window.
+    static final int PAGE=4096;
+    static int through(int from,int end){return from+Math.min(PAGE,end-from);}
+    void page(int from,int to,double[] output){
+        require(from==a.rows&&to>from&&to-from<=PAGE);
+        for(int t=from;t<to;t++){
+            if((t&15)==0)CooperativeContinuationR26.poll();
+            step(t,output);
+        }
+    }
     static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,
                      Cut cut,int omit,Audit log){
         require(end>=0&&end<=d.size()&&end*K<=out.length&&ReplayEvaluatorR27.allowedRowsR24(end)==end);
         Arrays.fill(out,Double.NaN);
         var reader=new MatrixPolicyR24(n,d,tp,labels,end,cut,omit,log);
-        for(int t=0;t<end;t++){
-            if((t&15)==0)CooperativeContinuationR26.poll();
-            reader.step(t,out);
-        }
+        for(int from=0;from<end;from=through(from,end))
+            reader.page(from,through(from,end),out);
         reader.finish();
     }
     void finish(){

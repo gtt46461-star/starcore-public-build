@@ -407,7 +407,9 @@ final class RuleStudyR24 {
         var ticket=object(stats.get(PREVIOUS));
         check(ticket.containsKey(ActionRepairR24.FAILURE)==plan.containsKey("timingRepair"));
         if(good&&ticket.containsKey(ActionRepairR24.FAILURE)){
-            var panel=ActionRepairR24.panelForRule(c,ticket,child,trace,paid,reopen);
+            long prior=number(plan.get("units"));
+            if(plan.containsKey("freeControlUnits"))prior=Math.addExact(prior,number(plan.get("freeControlUnits")));
+            var panel=ActionRepairR24.panelForRule(c,ticket,child,trace,paid,reopen,prior);
             result.put(ActionRepairR24.PANEL,panel);
             good=Boolean.TRUE.equals(panel.get("passed"));
         }

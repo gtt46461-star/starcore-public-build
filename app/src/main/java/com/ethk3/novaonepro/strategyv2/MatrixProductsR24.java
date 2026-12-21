@@ -66,7 +66,11 @@ final class MatrixProductsR24 {
         double odds=1.;
         int paid;
         void clear(){odds=1.;paid=0;}
-        double weight(int j){return Math.max(0.,odds-1.)/((j+1.)*(j+2.));}
+        double weight(int j){
+            // Rounding in a ten-way normalization cannot earn a vote.
+            if(odds<=1.+32.*Math.ulp(1.))return 0.;
+            return (odds-1.)/((j+1.)*(j+2.));
+        }
         void pay(double ratio){
             require(ratio>0.&&Double.isFinite(ratio));
             double p=odds*ratio,share=1./(++paid+2.);
@@ -204,7 +208,7 @@ final class MatrixProductsR24 {
     double before,after,plain;
     MatrixProductsR24(MatrixContextR24 context,MatrixPolicyR24.Cut cut,Log log){
         trace=log.actual;study=log.study;
-        exchange=cut==MatrixPolicyR24.Cut.NO_EXCHANGE_PROOF?null:new SetExchangeR24(log.exchange);
+        exchange=cut==MatrixPolicyR24.Cut.NO_EXCHANGE_PROOF?null:new SetExchangeR24(log.exchange,cut);
         sealed=study==null?null:new double[GROUPS][L];
         useRank=cut!=MatrixPolicyR24.Cut.NO_CROSS_RANK;
         useTime=cut!=MatrixPolicyR24.Cut.NO_CROSS_CONFIDENCE;
@@ -250,7 +254,7 @@ final class MatrixProductsR24 {
             for(int k=0;k<K;k++)proposal[k]/=total;
             int mask=rank.seal(proposal,0)&MASK;
             if(mask!=0&&(mask==reference||exchange==null||exchange.propose(reference,mask,
-                    mass(mask,proposal,0)>mass(reference,previous,0)))){
+                    mass(mask,proposal,0)>mass(reference,previous,0),previous,proposal,scales))){
                 selected=mask;routed=true;
                 System.arraycopy(proposal,0,p,0,K);
             }

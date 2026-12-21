@@ -63,7 +63,9 @@ public final class MatrixStudyR24AndroidTest {
         assertTrue(expected.contains("多窗口矩阵")&&expected.contains("观望")&&expected.contains(id.substring(0,12))
                 &&expected.contains("未计入正式结算")&&expected.contains("新增命中")
                 &&expected.contains("历史补训")&&expected.contains("超长期 1000 期")
-                &&expected.contains("分开比较相邻历史区间")&&expected.contains("模型内变更")&&expected.contains("换号复核"));
+                &&expected.contains("分开比较相邻历史区间")&&expected.contains("模型内变更")&&expected.contains("换号复核")
+                &&expected.contains("分段转移学习")&&expected.contains("原记录行距")
+                &&expected.contains("分窗口换号学习")&&expected.contains("近期反转"));
         Context app=ApplicationProvider.getApplicationContext();
         File file=File.createTempFile("r24-matrix-",".db",app.getCacheDir());
         try{
@@ -119,6 +121,19 @@ public final class MatrixStudyR24AndroidTest {
                 process=map(map(map(forged.get(REVIEW)).get("0")).get("process"));
                 products=map(map(process.get("windows")).get("products"));
                 map(products.get("exchange")).put("missed",100001L);
+                ResearchSheetR24.seal(forged);persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                forged=map(JsonR27.parse(JsonR27.write(record)));
+                process=map(map(map(forged.get(REVIEW)).get("0")).get("process"));
+                var fragments=map(map(process.get("windows")).get("fragments"));
+                var block=(List<Object>)((List<?>)fragments.get("blocks")).get(0);
+                block.set(6,89L); // only 88 complete triples can fit into the first band
+                ResearchSheetR24.seal(forged);persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                forged=map(JsonR27.parse(JsonR27.write(record)));
+                process=map(map(map(forged.get(REVIEW)).get("0")).get("process"));
+                products=map(map(process.get("windows")).get("products"));
+                map(products.get("exchange")).remove("local");
                 ResearchSheetR24.seal(forged);persist(db,forged);
                 assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
                 forged=map(JsonR27.parse(JsonR27.write(record)));

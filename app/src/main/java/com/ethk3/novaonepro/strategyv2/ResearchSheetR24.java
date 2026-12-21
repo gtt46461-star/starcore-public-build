@@ -287,6 +287,7 @@ final class ResearchSheetR24 {
                     var panel=row(extra);
                     check(Boolean.FALSE.equals(panel.get("formal"))&&"REPEAT_ACTION_CONTROLS".equals(panel.get("scope"))
                             &&plan.get("child").equals(panel.get("policy"))&&plan.get("ticket").equals(panel.get("source")));
+                    ActionRepairR24.verifyCost(panel);
                     if("BUDGET_WAIT".equals(panel.get("state"))){
                         check(Boolean.FALSE.equals(panel.get("passed")));out.append(" · 等待原排序对照预算");
                     }else{

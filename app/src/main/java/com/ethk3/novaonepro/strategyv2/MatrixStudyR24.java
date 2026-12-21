@@ -41,24 +41,30 @@ final class MatrixStudyR24 {
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         return req.lease;
     }
+    // Account for the identical, chronological work pages executed by fill().
+    // The entire quote is still required up front, including all controls.
+    private static void matrixPass(List<Long> units,int count,long work){
+        for(int j=0;j<count;j=through(j,count))
+            units.add((through(j,count)-j)*work);
+    }
     static boolean reserve(CreationBudgetR31 paid,int stop,int fit,int end,int depth,
                            Map<String,Object> r,boolean cold){
         int terms=Math.min(BirthGateR27.MAX_NODES,1<<(depth-1));
         int attempts=MatrixGrowthR24.steps(stop,depth);
-        long work=147456L+65536L+49152L+MatrixProductsR24.WORK+2048L*BirthGateR27.MAX_NODES+8192L;
+        long work=147456L+65536L+49152L+MatrixProductsR24.WORK+FragmentFitR24.WORK+2048L*BirthGateR27.MAX_NODES+8192L;
         var units=new ArrayList<Long>();
         for(int pass=0;pass<3;pass++){
             units.add(stop*196608L); // interval accounting and marginal fits
             for(int t=0;t<attempts;t++)units.add(stop*(8192L+2048L*terms));
-            units.add(stop*work);units.add(CircuitSelectorR24.WORK*fit);
+            matrixPass(units,stop,work);units.add(CircuitSelectorR24.WORK*fit);
             units.add((long)fit*MatrixAttributionR24.WORK);
-            for(int k=0;k<4;k++)units.add(fit*work); // predicate, chronological tail and two operands
+            for(int k=0;k<4;k++)matrixPass(units,fit,work); // predicate, chronological tail and two operands
         }
         for(int pass=0;pass<2;pass++){
-            for(int j=0;j<terms+27;j++)units.add(end*work);
+            for(int j=0;j<terms+32;j++)matrixPass(units,end,work);
             units.add(ChronologyControlR24.units(end-fit));
         }
-        units.add(end*work);
+        matrixPass(units,end,work);
         long total=0,high=0;
         for(long cost:units){require(cost>0);total=Math.addExact(total,cost);high=Math.max(high,cost);}
         r.put("cost",total);r.put("slices",units.size());r.put("peak",high);r.put("workDigest",digest(units));

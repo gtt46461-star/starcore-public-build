@@ -31,6 +31,7 @@ final class MatrixScalesR24 {
     }
     static final class Log {
         final MatrixRecallR24.Log recall=new MatrixRecallR24.Log();
+        final FragmentFitR24.Log fragments=new FragmentFitR24.Log();
         final MatrixProductsR24.Log products=new MatrixProductsR24.Log();
         final int[] seen=new int[MARKS.length],trained=new int[MARKS.length],historical=new int[MARKS.length];
         final double[] weight=new double[MARKS.length],gain=new double[MARKS.length];
@@ -45,7 +46,7 @@ final class MatrixScalesR24 {
             for(int i=0;i<MARKS.length;i++)marks.add(Arrays.asList(MARKS[i],seen[i],trained[i],
                     historical[i],weight[i],gain[i]));
             r.put("windows",marks);r.put("recall",recall.record());
-            r.put("products",products.record());return r;
+            r.put("products",products.record());r.put("fragments",fragments.record());return r;
         }
         void check(){
             recall.check(issued,settled);products.check(issued,settled);
@@ -156,6 +157,7 @@ final class MatrixScalesR24 {
     final MatrixRecallR24 recall;
     final MatrixContextR24 context;
     final MatrixProductsR24 products;
+    final FragmentFitR24 fragments;
     final byte[] unusedSigns=new byte[MatrixContextR24.FIELDS];
     double calibrated;
     MatrixScalesR24(int pos,int end,MatrixPolicyR24.Cut mode,Log log){
@@ -166,13 +168,14 @@ final class MatrixScalesR24 {
                 new MatrixRecallR24(scales,pos,mode!=MatrixPolicyR24.Cut.ONE_CONTEXT,log.recall);
         context=recall==null?new MatrixContextR24(scales,pos):recall.geometry;
         products=new MatrixProductsR24(context,mode,log.products);
+        fragments=new FragmentFitR24(pos,end,skip,mode,log.fragments);
     }
     void clear(){
         pending=-1;
         for(var s:scales)if(s!=null)s.clear();
         calibration.clear();
         if(recall!=null)recall.clear();
-        products.clear();
+        products.clear();fragments.clear();
     }
     void backfill(LagWordR24.Coordinates path,int anchor,int length,double[] expression,
                   MatrixModelR24 base,int y){
@@ -210,6 +213,7 @@ final class MatrixScalesR24 {
         for(int j=0;j<K;j++)updated[j]/=total;
         if(recall!=null)recall.issue(scales,path,t-1,length,expr,prior,mix,total,updated);
         else context.encode(scales,path,t-1,length,expr,false,unusedSigns);
+        fragments.issue(path.data,t,length,expr,prior,updated,scales);
         products.issue(scales,context,length,updated);
         System.arraycopy(updated,0,output,at,K);
         int next=calibration.seal(updated,0);
@@ -231,7 +235,7 @@ final class MatrixScalesR24 {
         if(i!=pending)return;
         pending=-1;audit.settled++;
         if(recall!=null)recall.settle(y);
-        products.settle(i,y);
+        products.settle(i,y);fragments.settle(y);
         int b=(baseMask&(1<<y))==0?0:1,a=(predictedMask&(1<<y))==0?0:1;
         if(baseMask!=predictedMask)audit.swaps++;
         audit.referenceHits+=b;audit.hits+=a;

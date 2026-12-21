@@ -87,31 +87,59 @@ final class ActionRepairR24 {
         var expected=event(object(stats.get(PAIR+p.ast.op)),object(stats.get(KEY+p.ast.op)));
         check(BirthCohortR24.STOP.equals(outcome)&&outcome.equals(ticket.get("outcome"))&&expected!=null&&hash(expected).equals(hash(event)));
     }
-    static long panelCost(EvalContextR27 c,PolicySpecR27 p,PolicySpecR27[] parents){
-        long raw=CreationBudgetR31.costUnits(parents[0],1)+CreationBudgetR31.costUnits(parents[1],1)+2048;
-        // Both source graphs run once per stage. The intervention trials
-        // below consume the borrowed scores directly. Charge full selector
-        // work (including all geometry, anchored masks and history) for
-        // each trial, even for cuts that make no recommendation.
+    // The two parents are evaluated once in each stage. The controls
+    // reuse them and invoke independent selector passes. The full
+    // cold-read price is included before training. Large comparisons
+    // are not a single indivisible model operation.
+    static RuleStudyR24.Passes panelPasses(EvalContextR27 c,PolicySpecR27 p,PolicySpecR27[] parents){
         check(ActionSetR24.kind(p.ast.op)&&RuleProgramR24.uses(p)
                 &&p.ast.kids[0].equals(parents[0].ast)&&p.ast.kids[1].equals(parents[1].ast));
-        long per=1L+ActionSetR24.units(p.ast.op)+1536+1024;
-        per+=p.program.setCost();
+        long raw=CreationBudgetR31.costUnits(parents[0],1)+CreationBudgetR31.costUnits(parents[1],1)+2048;
+        long per=1L+ActionSetR24.units(p.ast.op)+1536+1024+p.program.setCost();
         if(p.program.anchored())per+=2L*ReplayEvaluatorR27.QUANTILE_WINDOW;
-        long held=2*per,controls=CONTROLS.length*per;
-        if(ActionSetR24.INNOVATION.equals(p.ast.op)){
-            check(!InnovationTransportR24.usesTree(ActionSetR24.Cut.CLASS_ONLY));
-            held-=InnovationTransportR24.TREE_WORK;
-            for(var cut:CONTROLS)if(!InnovationTransportR24.usesTree(cut))
-                controls-=InnovationTransportR24.TREE_WORK;
+        var q=new RuleStudyR24.Passes();
+        int t=c.split.trainTo,s=c.split.selectTo;
+        boolean innovation=ActionSetR24.INNOVATION.equals(p.ast.op);
+        for(int pass=0;pass<2;pass++){
+            q.add(1,raw*t);
+            q.add(1,per*t);
+            q.add(1,(per-(innovation?InnovationTransportR24.TREE_WORK:0))*t);
+            q.add(1,(raw+8192)*s);
+            for(var cut:CONTROLS){
+                boolean skipTree=innovation&&!InnovationTransportR24.usesTree(cut);
+                q.add(1,(per-(skipTree?InnovationTransportR24.TREE_WORK:0))*s);
+            }
+            q.add(1,ChronologyControlR24.units(c.split.selectSize()));
         }
-        return 2*((raw+held)*c.split.trainTo+(raw+controls+8192)*c.split.selectTo
-                +ChronologyControlR24.units(c.split.selectSize()));
+        if(innovation)check(!InnovationTransportR24.usesTree(ActionSetR24.Cut.CLASS_ONLY)
+                &&InnovationTransportR24.usesTree(ActionSetR24.Cut.FULL));
+        return q;
+    }
+    static long panelCost(EvalContextR27 c,PolicySpecR27 p,PolicySpecR27[] parents){
+        return panelPasses(c,p,parents).total;
+    }
+    static void verifyCost(Map<String,Object> panel){
+        long units=number(panel.get("units"));check(units>0);
+        // Receipts predating operation accounting have only a total.
+        if(!panel.containsKey("operations")&&!panel.containsKey("peakUnits"))return;
+        int count=5+CONTROLS.length;
+        var entries=InductionReadbackR24.list(panel.get("operations"),2*count);
+        long total=0,peak=0;
+        for(int i=0;i<count;i++){
+            long x=number(entries.get(i));
+            check(x>0&&x==number(entries.get(i+count)));
+            total=Math.addExact(total,Math.multiplyExact(2,x));peak=Math.max(peak,x);
+        }
+        check(total==units&&peak==number(panel.get("peakUnits")));
     }
     // A successful rule is still provisional. It must independently pass
     // the original ranking gates using the new rule, on all eleven controls.
     static Map<String,Object> panelForRule(EvalContextR27 c,Map<?,?> ticket,PolicySpecR27 proposed,Trace trace,
                                            CreationBudgetR31 paid,boolean reopen){
+        return panelForRule(c,ticket,proposed,trace,paid,reopen,0);
+    }
+    static Map<String,Object> panelForRule(EvalContextR27 c,Map<?,?> ticket,PolicySpecR27 proposed,Trace trace,
+                                           CreationBudgetR31 paid,boolean reopen,long previous){
         var initial=PolicySpecR27.parse((String)ticket.get("original"));
         var parents=sources(object(ticket.get(FAILURE)),initial);
         check(proposed.ast.equals(initial.ast)&&RuleStudyR24.tracks(proposed)&&RuleProgramR24.uses(proposed)
@@ -119,8 +147,9 @@ final class ActionRepairR24 {
         var out=new LinkedHashMap<String,Object>();
         out.put("scope","REPEAT_ACTION_CONTROLS");out.put("formal",false);out.put("policy",proposed.policyHash());
         out.put("source",ticket.get("seal"));out.put("passed",false);
-        long units=panelCost(c,proposed,parents);out.put("units",units);
-        if(paid==null||(reopen?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units))){
+        var work=panelPasses(c,proposed,parents);
+        out.put("units",work.total);out.put("peakUnits",work.peak);out.put("operations",work.operations);
+        if(paid==null||!work.book(paid,reopen,previous)){
             out.put("state","BUDGET_WAIT");return out;
         }
         int[] v=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
