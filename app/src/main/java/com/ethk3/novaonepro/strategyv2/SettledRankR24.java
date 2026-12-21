@@ -69,7 +69,9 @@ final class SettledRankR24 {
         final Span common;
         final double paired;
         final long[] priority;
-        Merit(Entry subject,Entry incumbent,int span,int contenders){
+        final MatchedReturnR24 local;
+        Merit(Entry subject,Entry incumbent,int span,int contenders){this(subject,incumbent,span,contenders,null);}
+        Merit(Entry subject,Entry incumbent,int span,int contenders,StateMatchR24 current){
             require(subject!=incumbent&&span>=240&&span<=incumbent.tape.length());
             this.subject=subject;
             common=new Span(subject.tape,span);
@@ -78,9 +80,12 @@ final class SettledRankR24 {
             // Same number of complete blocks for *all* competitors, even
             // when the original incumbent comparisons had different lengths.
             paired=StablePoolR24.commonFloor(subject,incumbent,span,contenders);
+            local=current==null?null:new MatchedReturnR24(current,subject,incumbent,span);
             priority=new long[]{
                     longer.covered==longer.windows?1:0,
                     medium.covered==medium.windows?1:0,
+                    local!=null&&local.positive?1:0,
+                    local!=null&&local.positive?order(local.lower):0,
                     order(Math.min(medium.downside,longer.downside)),
                     order(longer.downside),
                     order(medium.minimum),-order(common.drawdown),-common.worst,
@@ -102,6 +107,7 @@ final class SettledRankR24 {
         }
         Map<String,Object> describe(){
             Map<String,Object> row=new LinkedHashMap<>();
+            if(local!=null)row.put(MatchedReturnR24.KEY,local.describe());
             row.put("experiment",subject.e.policyHash);row.put("through",subject.through);
             row.put("matched",common.periods);row.put("blocksFloor",paired);
             row.put("net",common.net);row.put("drawdown",common.drawdown);
@@ -112,11 +118,18 @@ final class SettledRankR24 {
 
     // The incumbent and V1 are never counted as alternatives here. Sorting
     // the canonical ids makes the receipt independent of cursor order.
-    final int matched,alternatives,supported;
+    final int matched,alternatives,supported,blockedHere;
+    final StateMatchR24 context;
+    final Map<String,Object> firstVeto;
     final Merit best,second;
     final String chain;
     SettledRankR24(Entry incumbent,List<CertificateGateR27.Evidence> stronger,Map<String,Entry> pool){
+        this(incumbent,stronger,pool,null);
+    }
+    SettledRankR24(Entry incumbent,List<CertificateGateR27.Evidence> stronger,Map<String,Entry> pool,
+                   StateMatchR24 current){
         require(incumbent!=null&&pool.get(incumbent.e.policyHash)==incumbent&&!stronger.isEmpty());
+        context=current;
         int n=incumbent.tape.length();
         SortedMap<String,Entry> sorted=new TreeMap<>();
         for(var e:stronger){
@@ -130,16 +143,24 @@ final class SettledRankR24 {
         int count=0;Merit first=null,next=null;
         String proof=StatsR27.sha256(VERSION+"|"+incumbent.prefix+"|"+incumbent.digest+"|"+
                 incumbent.through+"|"+matched+"|"+pool.size());
+        if(context!=null)proof=StatsR27.sha256(proof+context.seal);
+        int denied=0;Map<String,Object> risk=null;
         for(Entry x:sorted.values()){
-            var score=new Merit(x,incumbent,matched,pool.size()-1);
+            var score=new Merit(x,incumbent,matched,pool.size()-1,current);
+            if(score.local!=null)proof=StatsR27.sha256(proof+JsonR27.write(score.local.describe()));
             proof=StatsR27.sha256(proof+x.e.policyHash+x.prefix+x.digest+Arrays.toString(score.priority));
             if(!(score.paired>0))continue;
+            if(score.local!=null&&score.local.veto){
+                denied++;
+                if(risk==null){risk=score.local.describe();risk.put("experiment",x.e.policyHash);}
+                continue;
+            }
             count++;
             if(first==null||score.compareTo(first)<0){
                 next=first;first=score;
             }else if(next==null||score.compareTo(next)<0)next=score;
         }
-        supported=count;best=first;second=next;chain=proof;
+        supported=count;best=first;second=next;chain=proof;blockedHere=denied;firstVeto=risk;
     }
     Map<String,Object> describe(){
         Map<String,Object> row=new LinkedHashMap<>();
@@ -147,6 +168,10 @@ final class SettledRankR24 {
         row.put("alternatives",alternatives);row.put("supported",supported);
         row.put("winner",best==null?null:best.describe());
         row.put("runnerUp",second==null?null:second.describe());
+        if(context!=null){
+            row.put(StateMatchR24.KEY,context.record());
+            row.put("blockedInPattern",blockedHere);row.put("patternExample",firstVeto);
+        }
         row.put("rollingWindowsAreDescriptive",true);
         row.put("replayHash",chain);
         return row;

@@ -347,6 +347,31 @@ public final class LiveShadowsR27 {
     }
 
     /** The sole writer verifies the original draw and scheduled clock immediately before publication. */
+    // Read only the canonical committed prefix, never the next draw or
+    // imports. This optional comparison must leave time for the existing
+    // freeze. It runs outside the writer, once for the entire field.
+    static StateMatchR24 matchStructure(SQLiteDatabase ro,java.util.function.BooleanSupplier cancelled,
+                                        long latest,long deadline,long revision,long schema){
+        long asOf=System.currentTimeMillis(),start=System.nanoTime();
+        java.util.function.BooleanSupplier stop=()->cancelled.getAsBoolean()||Thread.currentThread().isInterrupted()
+                ||System.currentTimeMillis()>=deadline-2*FREEZE_MARGIN_MS
+                ||System.nanoTime()-start>=1_500_000_000L;
+        if(revision<0||schema<0||stop.getAsBoolean()||!SchemaR27.liveSourceTriggersValid(ro)||
+                !ResearchSourceJournalR31.readySchemaR31(ro)||revision!=SchemaR27.liveSourceRevision(ro)||
+                schema!=SchemaR27.liveSourceSchemaVersion(ro)||
+                !sameDrawHead(ro,TargetIssueResolver.fromSequenceOrdinalSU1(latest),deadline))return null;
+        var permit=MemoryBudgetR31.processBudget().tryAcquire("settled-pattern-match",
+                MemoryBudgetR31.Kind.FEATURE_CACHE,8L<<20,stop);
+        if(!permit.acquired())return null;
+        try{
+            var data=StoreR27.loadDatasetThrough(ro,RuntimeR27.DATASET_ROWS,
+                    TargetIssueResolver.fromSequenceOrdinalSU1(latest));
+            if(stop.getAsBoolean()||revision!=SchemaR27.liveSourceRevision(ro)||
+                    schema!=SchemaR27.liveSourceSchemaVersion(ro))return null;
+            return StateMatchR24.create(data,latest,asOf,revision,stop);
+        }finally{permit.lease.close();}
+    }
+
     static boolean sameDrawHead(SQLiteDatabase db,String issue,long deadline) {
         try (Cursor c=db.rawQuery("SELECT issue,open_time FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1",null)) {
             if (!c.moveToFirst()) return false;
@@ -459,7 +484,11 @@ public final class LiveShadowsR27 {
             } else nearest.add(new Object[] {s.id, failing.size(), failing, st.progress()});
         }
         final boolean decide=due;
-        String choice = pool.decide(active).choice;
+        final long sourceSchema=active.size()>1?SchemaR27.liveSourceSchemaVersion(w.ro):-1;
+        final var context=active.size()>1?matchStructure(w.ro,w::cancelled,latestOrd,deadline,sourceRevision,sourceSchema):null;
+        if(context!=null)b.guardBefore(db->sourceSchema==SchemaR27.liveSourceSchemaVersion(db)&&
+                ResearchSourceJournalR31.readySchemaR31(db)&&SchemaR27.liveSourceTriggersValid(db)&&context.revision==SchemaR27.liveSourceRevision(db)?0:-1);
+        String choice = pool.decide(active,null,context).choice;
         nearest.sort((x, y) -> (Integer) x[1] != (Integer) y[1] ? (Integer) x[1] - (Integer) y[1] : Double.compare((Double) y[3], (Double) x[3]));
         StringBuilder near = new StringBuilder();
         for (int i = 0; i < Math.min(3, nearest.size()); i++) near.append(i == 0 ? "" : "；").append(((String) nearest.get(i)[0]).substring(0, 10)).append(" 差：").append(nearest.get(i)[2]);
@@ -473,7 +502,7 @@ public final class LiveShadowsR27 {
                 if(c.moveToFirst()&&pool.matches(e,c.getString(0))&&!CertificateRevocationR30.blockedPolicy(db,"R27",e.policyHash))committed.add(e);
             }
             String prior=committed.isEmpty()?null:StablePoolR24.previousSelection(db,latestOrd,sourceRevision,committedAt);
-            var decision=pool.decide(committed,prior);
+            var decision=pool.decide(committed,prior,committed.size()>1?context:null);
             String actual=decision.choice;Map<String,Object> saved=new LinkedHashMap<>(m);
             saved.put(StablePoolR24.KEY,decision.record);
             saved.put("qualified",(long)committed.size());saved.put("choice",actual==null?"PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE":actual);saved.put("at",committedAt);

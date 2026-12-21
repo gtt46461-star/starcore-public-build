@@ -219,7 +219,9 @@ final class StablePoolR24 {
         }
     }
     Decision decide(List<Evidence> committed){return decide(committed,previous);}
-    Decision decide(List<Evidence> committed,String previous){
+    Decision decide(List<Evidence> committed,String previous){return decide(committed,previous,null);}
+    Decision decide(List<Evidence> committed,String previous,StateMatchR24 current){
+        check(current==null||current.through==through);
         SortedMap<String,Entry> pool=new TreeMap<>();
         for(Evidence e:committed){
             Entry x=verified.get(e.policyHash);
@@ -247,7 +249,7 @@ final class StablePoolR24 {
         }
         // Every replacement still has to beat the verified reference in
         // the original pair test, then on a calendar shared by *all* rivals.
-        SettledRankR24 ranking=stronger.isEmpty()?null:new SettledRankR24(base,stronger,pool);
+        SettledRankR24 ranking=stronger.isEmpty()?null:new SettledRankR24(base,stronger,pool,current);
         boolean replace=ranking!=null&&ranking.best!=null;
         String choice=base==null?null:replace?ranking.best.subject.e.policyHash:base.e.policyHash;
         Map<String,Object> out=new LinkedHashMap<>();

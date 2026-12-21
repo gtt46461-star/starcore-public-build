@@ -38,6 +38,50 @@ public final class StabilityPanelR24 {
                 &&id.equals(summary.get("experiment"))&&Objects.equals(r.get("through"),summary.get("through"))
                 &&summary.get("windows") instanceof Map&&((Number)r.get("size")).longValue()>0;
     }
+    private static boolean structure(StringBuilder b,Map<?,?> rank,Map<?,?> r,int n,int rivals,int support){
+        Object context=rank.get(StateMatchR24.KEY);
+        if(context==null)return !rank.containsKey("blockedInPattern")&&!rank.containsKey("patternExample");
+        if(!(context instanceof Map)||!(rank.get("blockedInPattern") instanceof Number))return false;
+        Map<?,?> c=(Map<?,?>)context;
+        if(!StateMatchR24.ABI.equals(c.get("method"))||!r.get("through").equals(c.get("through"))||
+                !Boolean.TRUE.equals(c.get("descriptive"))||!(c.get("window") instanceof Number)||
+                !(c.get("available") instanceof Number)||!(c.get("scoreVsUniform") instanceof Number))return false;
+        for(String k:Arrays.asList("calendar","source"))
+            if(!(c.get(k) instanceof String)||!ResearchDutyR24.hex((String)c.get(k)))return false;
+        int width=((Number)c.get("window")).intValue(),blocked=((Number)rank.get("blockedInPattern")).intValue();
+        int possible=((Number)c.get("available")).intValue();
+        if(blocked<0||blocked+support>rivals||possible<0||possible>StateMatchR24.LIMIT)return false;
+        boolean known=false;
+        for(int m:MatrixScalesR24.MARKS)if(m==width)known=true;
+        if(!known)return false;
+        b.append("\n当前结构与历史位置迁移比较，权重最高的窗口为 ").append(width)
+                .append(" 期，近 720 期有 ").append(possible).append(" 期结构相近。")
+                .append("因相似期表现不足，拦下 ").append(blocked).append(" 次替换。");
+        if(((Number)c.get("scoreVsUniform")).doubleValue()<=0)b.append("位置预测未胜过均匀分配，本次沿用原排序。");
+        if(blocked>0&&!showMatch(b,rank.get("patternExample"),n,true))return false;
+        if(support==0)return true;
+        if(!(rank.get("winner") instanceof Map))return false;
+        Object stat=((Map<?,?>)rank.get("winner")).get(MatchedReturnR24.KEY);
+        return showMatch(b,stat,n,false);
+    }
+    private static boolean showMatch(StringBuilder b,Object raw,int n,boolean veto){
+        if(!(raw instanceof Map))return false;
+        var m=(Map<?,?>)raw;
+        for(String key:Arrays.asList("periods","actions","hits","groups"))if(!(m.get(key) instanceof Number))return false;
+        int periods=((Number)m.get("periods")).intValue(),a=((Number)m.get("actions")).intValue(),
+                h=((Number)m.get("hits")).intValue(),groups=((Number)m.get("groups")).intValue();
+        if(h<0||h>a||a>periods||periods>n||groups<0||groups>n/24||groups*24<periods||groups>periods)return false;
+        String state=String.valueOf(m.get("finding"));
+        if(veto?!"WEAK_IN_CURRENT_PATTERN".equals(state):
+                !Arrays.asList("NO_ASSIGNMENT_EDGE","TOO_FEW_MATCHES","SUPPORTED_IN_CURRENT_PATTERN","INCONCLUSIVE").contains(state))return false;
+        b.append(veto?"\n被拦候选示例":"\n入选公式").append("在共同区间内有 ").append(periods)
+                .append(" 个相似期，命中/出号 ").append(h).append("/").append(a);
+        if(a>0)b.append(String.format(Locale.ROOT,"（%.2f%%）",100.*h/a));
+        if("SUPPORTED_IN_CURRENT_PATTERN".equals(state))b.append("，逐个去掉一个 24 期区段后净收益差仍为正");
+        if("TOO_FEW_MATCHES".equals(state)||"INCONCLUSIVE".equals(state))b.append("，相似期证据不足以改变排序");
+        b.append("。相似期已计入原样本。");
+        return true;
+    }
     public static String explain(Map<?,?> frame){
         Object raw=frame.get(StablePoolR24.KEY);
         if(!(raw instanceof Map))return "";
@@ -70,6 +114,7 @@ public final class StabilityPanelR24 {
             if(n<240||n>720||n%24!=0||rivals<1||support<0||support>rivals)return "";
             b.append("\n同段比较 ").append(n).append(" 期，候选 ").append(rivals)
                     .append(" 条，其中 ").append(support).append(" 条保持相对优势。");
+            if(!structure(b,rank,r,n,rivals,support))return "";
             if(support>0){
                 if(!(rank.get("winner") instanceof Map))return "";
                 Map<?,?> top=(Map<?,?>)rank.get("winner");

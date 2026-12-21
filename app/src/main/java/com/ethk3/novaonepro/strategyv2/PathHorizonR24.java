@@ -100,7 +100,7 @@ final class PathHorizonR24 {
         }
         var h=heads[id];double[] x=h.x;
         x[0]=1.;x[1]=energy/K;x[2]=skew/(2*K);x[3]=cycles/K;
-        x[4]=shortGap/(2*K);x[5]=localGap/(2*K);x[6]=boundary;
+        x[4]=shortGap/(2*K);x[5]=localGap/(2*K);x[6]=target<0?energy/K:boundary;
         x[7]=support/(double)MARKS[id/A];x[8]=StrictMath.tanh(h.fast-h.slow);x[9]=StrictMath.tanh(h.slow);
         w[id]=h.predict();open[id]=true;count++;
     }

@@ -130,20 +130,32 @@ final class RankDestinationR24 {
     static int coordinate(int word,int axis){
         return (axis==0?word:axis==1?word/10:word/100)%K;
     }
-    private boolean prepare(ReplayDatasetR27 d,Ticket ticket,int t,long before){
-        if(t-fragment<3||!d.consecutive(t,3))return false;
-        for(int i=1;i<=3;i++)if(!d.legacyIdentityR31&&
-                (!d.recordedDrawKnownByR341(t-i,before)||d.causal.placeholder(t-i)))return false;
+    // Callers enforce the complete visibility and continuity of the three
+    // prior draws. No read of row t, even for the next physical target.
+    static void origins(ReplayDatasetR27 d,int t,int[] words,int[] slots,int[] older,
+                        int[] where,int[] first,int[] second){
         int[] a=d.draws[t-1],b=d.draws[t-2],c=d.draws[t-3];
         for(int i=0;i<K;i++){
             slots[a[i]-1]=i;
             older[b[i]-1]=i;
             where[c[i]-1]=i;
         }
-        double mean=0.,scale=0.;
         for(int j=0;j<K;j++){
             first[j]=older[a[j]-1];
             second[j]=where[b[j]-1];
+        }
+        for(int j=0;j<K;j++){
+            int slot=slots[j],path=second[first[slot]],reverse=first[second[slot]];
+            words[j]=slot+10*path+100*reverse;
+        }
+    }
+    private boolean prepare(ReplayDatasetR27 d,Ticket ticket,int t,long before){
+        if(t-fragment<3||!d.consecutive(t,3))return false;
+        for(int i=1;i<=3;i++)if(!d.legacyIdentityR31&&
+                (!d.recordedDrawKnownByR341(t-i,before)||d.causal.placeholder(t-i)))return false;
+        origins(d,t,ticket.frozen,slots,older,where,first,second);
+        double mean=0.,scale=0.;
+        for(int j=0;j<K;j++){
             if(!Double.isFinite(input[j]))return false;
             mean+=input[j]/K;
         }
@@ -151,8 +163,7 @@ final class RankDestinationR24 {
             double centered=scores[j]=input[j]-mean;scale+=centered*centered/K;
             int rank=0;
             for(int k=0;k<K;k++)if(k!=j)rank+=input[k]>input[j]?2:input[k]==input[j]?1:0;
-            int slot=slots[j],path=second[first[slot]],reverse=first[second[slot]];
-            ticket.frozen[j]=slot+10*path+100*reverse+1000*rank;
+            ticket.frozen[j]+=1000*rank;
         }
         if(!(scale>1.e-24&&Double.isFinite(scale)))return false;
         if(exchange!=null)exchange.copy(ticket.base);
