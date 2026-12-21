@@ -1185,6 +1185,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "73de3c88197300de659542c812a59092d34c0ba6b885b4a481d10beba9e66f6d",
+      "before_role": "NUMERIC",
+      "before_sha256": "7ab5fad2442def45191af496f4a8a1fe25fb77012a56f389e89e2c03cc4b8a36",
+      "path": "app/src/main/java/com/ethk3/novaonepro/HistoricalDrawImportEngine.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "8bc57cf7db94b939ca50b09cd51cb9417aae8bd2f5f49966b87d69296dc34b4a",
       "before_role": "NUMERIC",
       "before_sha256": "dbe843cd339f8f5bf345746530e0e37bbd433a75a9602ceb55c54777181f9e01",
@@ -4947,11 +4956,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ab8643ce9fa55aeab712fd4048619eee270d533c19d04862292bf6f5cf347973",
+      "after_sha256": "71b44b98fe49f3d091b877d65bb9d6b7510afb0dd7de1e8e5cb134fb6ed4da0f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -5856,11 +5865,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ef74a055878b81c3132d51e181beb975c77208823c0c758f0a36f6f345b24f0",
+      "after_sha256": "5fbeb108a550fcafed19a4215a5589a7027a54676e658a4a0158bea00754a2c8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6126,20 +6135,20 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "a7c8f1abdf176aac33749527bd115695e54cc2667d1fb1142042ea04c939bf80",
+      "after_sha256": "f6b374aedf953077ca52770b1e3f6d1b5fc1d38a6966a67ee3469f717b435185",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aacbbb44c2e42f25ed636c3e7f82184989b12a27f1f9670505f1b94e16def8d6",
+      "after_sha256": "bc63f26ce0db1f957a390e5792715f7c91aaacaf2c6aa601c6125a602c2f36f9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySectionsR24.java",
-      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6315,11 +6324,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8aaaa5a61351e6b959336efb8ad422779ee650ffb75fd3ff488ad123be632049",
+      "after_sha256": "51ee9dd52d41344a7e3fdc0d0764bdfde85cb5adae35f89244cb907c0029abcb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6927,20 +6936,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "51f5b4c882ac8551c5a4c05c0ac26658ee19167244074578f2ff35238594512e",
+      "after_sha256": "7b8c64ff755b03cdb8669524a476b4d3db13584633b6c2471ee8a5ca3639e571",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0b7fe7e25880314c4c263c35a84b6d965536baac96601c3ffe82a955c0d28d9d",
+      "after_sha256": "51cc2ba797c2585a303e78c9bec1ef9564c7efe81236d9fd69280fbe99f56c78",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -7809,11 +7818,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4b0f11eead5cb48a41d2a7fefefac68cdc25470189b87beef944069894f8554a",
+      "after_sha256": "a585b8863ea55b4eb90fa3b914cf0005953c7935a62ba437c523050c210a93d7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LearningStepsR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -8925,11 +8934,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25e1dadca885d01323c476e21bf6e7d31f7d48d834de782132270d619c9df990",
+      "after_sha256": "159a5f57bff0ada086c130b2f3fd46eb8133af1c5e74856f100e947bf309454f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9078,6 +9087,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3b1c1a256ad20a2632bce86d4931cf66709b0425f0158f6abaeceb4a1ecf2578",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrthogonalPathR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "2e8487e49428d92d0965e0132f010a3cbbef9ae74f92968df4ba0aece7d2084e",
       "before_role": "",
       "before_sha256": "",
@@ -9168,11 +9186,56 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "9860a045d1174365c39eec28813fb5bebda6e82ddcca341507fad3bc46a6f03c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathArchiveR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "4ad788e8de05dbefc7ab3384e2b292493edfdaed143a6bccafe998b5441c0a8b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathHorizonR24.java",
       "rationale": "REV24 W10 W10 rank eligible replacements on shared pre-draw regimes with correction and deadline guards",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b8345f9230de3925ebac7a13fd62c21cfec26f2c3a7502d1053ad6914a9be262",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathInductionR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "bf802bfa5db11b709d803c3afc5322b4a5eaba2917676fde7f1ecc010d6f44a3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathMarketR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ef35acf0ed1becadbca58a31236d3ac6a4b742619809be211909ea33d754f8f8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathReceiptR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "52679fb7cc7aa13309931a0c6a9426bfce6a5c77938e0c34e72c983aa2048008",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathStudyR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9186,11 +9249,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "28f1ea8e12970db1042e72fd82cf3639b6b5bc16b9588fca5593b5a2ccc20e34",
+      "after_sha256": "4111977e980fae4e1e856e630dced6390179819455242c9704b20824a0c70abe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9249,11 +9312,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a7695466503d3529f413b68e5f1ab12c7a7d942e5249d3d0bb75c1171f83329",
+      "after_sha256": "94ebaf9f2d64bcbfa977759743783a47202bf382d45f72b5a56c5a8fd2c6fa50",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -9708,11 +9771,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "39aad41a962f7d4ccb9df12f7ff02f0e36be8a958cd60b28b42e467038e442ea",
+      "after_sha256": "87db5e671afff38f6266b69f653d6c7c0490fb58bda8bd9a9365f281206a6c8d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankResponseR24.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -10140,11 +10203,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9893d81107773d0a10fc7f837bf5ced0970792fecdc89a1e5245f98aa910a4ae",
+      "after_sha256": "d8de4b9a790c48a62a680f65639dfa360da2c4156360bffd59a9799939dbfae7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -10617,11 +10680,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "31852925c4efd040e9be342f18ad033423d8d33a347df2c0b5fff551a7a89e42",
+      "after_sha256": "9a6118776942b29357029f5edd89d6c811ffcc2bb2fa7c18cee12a1fd7455d93",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -10905,11 +10968,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a01d77370de99136f16347736ec9fe3e7e788d4e1e72362869aac8c58b607ab3",
+      "after_sha256": "66ceef1acc0429dff937a0428302e199732da3b573dae7c276f63e42bb734ebb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
       "reviewer": "Codex REV24"
     },
     {
@@ -12479,7 +12542,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "849f4e7556dff1b9197cf49987ea989d3a9629f7932bd331424b706b22ec5e3c",
+  "current_controlled_roles_sha256": "cb93a5ed0e81283483f00194dafeca0c2b2167dd4fe5a304372089b8e193cc19",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19453,11 +19516,47 @@
       "rationale": "REV24 W10 W10 rank eligible replacements on shared pre-draw regimes with correction and deadline guards",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrthogonalPathR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathArchiveR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathInductionR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathMarketR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathReceiptR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathStudyR24.java",
+      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "b41c3017aede293dae398983e9b35e036f512d6211d625feb81845803d9e0d5e",
+  "reviewed_input_provenance_sha256": "12239ad3f062564b160f2dfe7f5a55087dcd474f5284fd04c9f63be423afb543",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

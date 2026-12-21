@@ -109,6 +109,13 @@ public final class HistoricalDrawImportEngine {
         return new BufferedReader(new InputStreamReader(raw, "UTF-8"), 32768);
     }
 
+    /** Read-only access to the exact same packaged data and parser.
+     * No writes to draws and no seed-import completion mark. */
+    public static InputStream openResearchSeedR24(Context app)throws IOException{
+        return app.getAssets().open(SEED_ASSET_PATH);
+    }
+    public static Models.Draw readResearchSeedR24(String line){return parse(line);}
+
     private static Models.Draw parse(String line) {
         if (line == null || line.length() == 0) return null;
         ArrayList<String> f = csv(line);

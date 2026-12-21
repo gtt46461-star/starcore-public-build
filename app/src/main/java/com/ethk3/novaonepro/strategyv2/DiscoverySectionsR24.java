@@ -17,11 +17,12 @@ final class DiscoverySectionsR24 {
         Overflow(){super("R24_DISCOVERY_PROJECTION");}
     }
     interface Scan {String read(DiscoverySectionsR24 part);}
-    private static final int BASE=1,MOTION=2,CIRCUIT=4,ORDER=8,LAG=16,TRIPLE=32,MATRIX=64,SURFACE=128;
+    private static final int BASE=1,MOTION=2,CIRCUIT=4,ORDER=8,LAG=16,TRIPLE=32,MATRIX=64,SURFACE=128,PATH=256;
     private final int mask;
-    private final int[] sizes=new int[8];
+    private final int[] sizes=new int[9];
     private int present,group;
     private static int group(String key){
+        if(PathStudyR24.keep(key))return PATH;
         if(MotionReceiptR24.keep(key))return MOTION;
         if(CircuitReceiptR24.keep(key))return CIRCUIT;
         if(OrderReceiptR24.keep(key))return ORDER;
@@ -116,6 +117,7 @@ final class DiscoverySectionsR24 {
         check(result.original.present==part.present&&(part.present&mask)==mask);
         ResearchSheetR24.relations(result.head,r,gen,source);
         SurfaceReceiptR24.append(result.head,r,gen,source);
+        PathReceiptR24.append(result.head,r,gen,source);
     }
     static String describe(int gen,String source,Scan scan){
         return describe(gen,source,scan,false);
@@ -136,7 +138,7 @@ final class DiscoverySectionsR24 {
         check(todo!=0);
         while(todo!=0){
             int mask=0,bytes=256; // punctuation, receipt hash, id and generation
-            for(int tag=MOTION;tag<=SURFACE;tag<<=1)if((todo&tag)!=0){
+            for(int tag=MOTION;tag<=PATH;tag<<=1)if((todo&tag)!=0){
                 int cost=first.sizes[Integer.numberOfTrailingZeros(tag)];
                 if(mask!=0&&bytes+cost>DiscoverySummaryR24.BYTE_CAP)break;
                 bytes+=cost;mask|=tag;

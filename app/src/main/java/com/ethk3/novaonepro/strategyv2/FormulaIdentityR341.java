@@ -113,6 +113,8 @@ public final class FormulaIdentityR341 {
             operator+=":"+TripleRuleR24.topology(TripleRuleR24.rule(node));
         }else if(RelationCircuitR24.kind(node.op)){
             operator+=":"+RelationCircuitR24.form(RelationCircuitR24.word(node),true);
+        }else if(OrthogonalPathR24.accepts(node.op)){
+            operator+=":"+OrthogonalPathR24.family(node);
         }else if(MotionWordR24.kind(node.op)){
             operator+=":"+MotionWordR24.text(node.ints[0],node.ints[1],true);
         }else if(OrbitSpectrumR24.kind(node.op)){

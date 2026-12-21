@@ -38,6 +38,7 @@ final class FormulaMechanismR24 {
         return spec.rule!=PolicySpecR27.Rule.RANDOM&&hasRelation(ast);
     }
     static boolean hasRelation(Node node){
+        if(OrthogonalPathR24.accepts(node.op))return OrthogonalPathR24.legal(node);
         if(MatrixProgramR24.head(node.op))return MatrixProgramR24.valid(node);
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
@@ -62,6 +63,10 @@ final class FormulaMechanismR24 {
         return broad?group:group+"("+PermutationWordR24.shape(PermutationWordR24.PATH,n.kids[0].ints[1])+")";
     }
     static String describe(Node n,boolean broad){
+        if(OrthogonalPathR24.accepts(n.op)){
+            String relation=OrthogonalPathR24.family(n);
+            return broad?relation.substring(0,relation.indexOf('(')):relation;
+        }
         if(MatrixProgramR24.head(n.op))return MatrixProgramR24.topology(n,broad);
         if(n.leaf()){
             switch(n.op){

@@ -91,6 +91,7 @@ public final class OperatorGoldenR27 {
                 TripleRuleR24.atom(0,0,0,1),TripleRuleR24.atom(3,41,1,3),TripleRuleR24.atom(1,108,0,4)));
         if(LagWordR24.kind(kind))return LagWordR24.ast(kind,LagWordR24.compose(LagWordR24.edge(0,1),LagWordR24.edge(2,0)));
         if(RelationCircuitR24.kind(kind))return RelationCircuitR24.ast(kind,RelationCircuitR24.push(1,3));
+        if(OrthogonalPathR24.accepts(kind))return PolicyAstR27.leaf(kind,1,2);
         if(MotionWordR24.kind(kind))return PolicyAstR27.leaf(kind,1,2);
         if(OrbitSpectrumR24.kind(kind))return PolicyAstR27.leaf(kind,OrbitSpectrumR24.pair(1,2),25);
         if(PermutationWordR24.supports(kind))return PolicyAstR27.leaf(kind,2,PermutationWordR24.append(3,1));

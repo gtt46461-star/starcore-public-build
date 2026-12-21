@@ -607,6 +607,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 loop.atomSourceR24=AtomSamplingR24.load(w.ro,selectedData.datasetHash);
                 loop.leafWeight=loop.atomSourceR24==null?java.util.Collections.emptyMap():loop.atomSourceR24.weights;
             }
+            if(stepBefore==2||stepBefore==3)loop.pathSourceR24=new PathArchiveR24.Reader(store,w.ro);
             if(stepBefore==2){loop.stageObserverLearningR24(w.ro);loop.directedResearch=ResearchStoreR30R1.ready(w.ro,loop.context(),loop.generation,4,sink.batch);loop.researchContext=ResearchContextR30R1.readForCandidates(w.ro,loop.context(),loop.typedRuleScanR17,ActionScopeR24.candidates(loop),System.currentTimeMillis());}
             if(stepBefore==3){
                 CooperativeContinuationR26.poll();

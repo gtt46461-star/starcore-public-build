@@ -1,0 +1,179 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.MotionWordR24.*;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
+import static com.ethk3.novaonepro.strategyv2.MatrixScalesR24.MARKS;
+
+/**
+ * An issue owns one field and one set of forecasts. After disclosure the
+ * matching against THAT field fits a bounded linear density over assignments.
+ * The zero row/column sums and pointwise bound preserve both marginals.
+ * Each horizon also competes on the log score it earned before disclosure.
+ */
+final class PathMarketR24 {
+    static final int H=MARKS.length,WAIT=128,BYTES=1024*1024;
+    static final long WORK=24576;
+    enum Cut {FULL,FROZEN,SHORT,LONG,NO_COMPETITION,ON_TIME}
+    static final class Log {
+        int trained,delayed,expired,ready,nonzero,switches,unsupported,missing;
+        int last=-1;
+        double relative;
+        final int[] lead=new int[H],active=new int[H];
+        List<Object> row(){
+            var v=new ArrayList<Object>();
+            for(int h=0;h<H;h++)v.add(Arrays.asList(MARKS[h],active[h],lead[h]));
+            return Arrays.asList(trained,delayed,expired,ready,nonzero,switches,unsupported,missing,relative,v);
+        }
+    }
+    private static final class Ticket {
+        final double[] field=new double[CELLS],stamp=new double[H];
+        final int[] origin=new int[K];
+        double mixed,information;
+        int row;
+    }
+    private final int target;
+    private final Node op;
+    private final Log audit;
+    private final Cut cut;
+    private final Frame path=new Frame();
+    private final Scratch vectors=new Scratch();
+    private final OrthogonalPathR24.Field field=new OrthogonalPathR24.Field();
+    private final int[] open=new int[WAIT];
+    private final Ticket[] issued=new Ticket[WAIT];
+    private final int[] start=new int[H],count=new int[H];
+    private final double[] gradient,info;
+    private final double[] sum=new double[H],exposure=new double[H],wealth=new double[H];
+    private int waiting;
+    private PathMarketR24(Node n,int pos,int rows,Cut mode,Log log){
+        check(OrthogonalPathR24.legal(n)&&pos>=1&&pos<=K&&rows>=0&&rows<=RemapTensorR24.LIMIT);
+        op=n;target=pos-1;cut=mode;audit=log;
+        gradient=new double[rows];info=new double[rows];
+        for(int i=0;i<WAIT;i++)issued[i]=new Ticket();
+        Arrays.fill(wealth,1./H);
+    }
+    private void settle(Ticket f,int[] result,int now){
+        if(cut==Cut.FROZEN)return;
+        int t=f.row;
+        check(info[t]==0.);
+        double score=0.,loss=0.;
+        for(int i=0;i<K;i++){
+            double x=f.field[i*K+f.origin[result[i]-1]];
+            score+=x;
+            loss+=StrictMath.log1p(f.mixed*x);
+        }
+        double focus=f.field[target*K+f.origin[result[target]-1]];
+        gradient[t]=score;
+        info[t]=f.information;
+        double weight=0.;
+        for(int h=0;h<H;h++){
+            if(t>=start[h]){
+                count[h]++;
+                sum[h]+=score;exposure[h]+=info[t];
+            }
+            double beta=f.stamp[h];
+            if(Double.isFinite(beta)){
+                // Half weight to the forecast position, half to the full
+                // assignment. A held or unready expert earns no hindsight.
+                double all=0.;
+                for(int i=0;i<K;i++)all+=StrictMath.log1p(beta*f.field[i*K+f.origin[result[i]-1]]);
+                wealth[h]*=StrictMath.exp(.5*(all/K+StrictMath.log1p(beta*focus)));
+            }
+            weight+=wealth[h];
+        }
+        check(Double.isFinite(weight)&&weight>0.);
+        // Uniform innovations let a retired horizon return when its
+        // forecasts improve. Age is measured by elapsed issue ordinal.
+        double share=1./MARKS[2];
+        for(int h=0;h<H;h++)wealth[h]=(1.-share)*wealth[h]/weight+share/H;
+        audit.trained++;audit.relative+=loss/K;
+        if(now>t+1)audit.delayed++;
+        LearningStepsR24.observed(now);
+    }
+    private void slide(ReplayDatasetR27 d,int t){
+        for(int h=0;h<H;h++){
+            int low=start[h];
+            while(low<t&&d.ordinals[t]-d.ordinals[low]>MARKS[h]){
+                if((low&255)==0)CooperativeContinuationR26.poll();
+                if(info[low]>0.){
+                    count[h]--;sum[h]-=gradient[low];exposure[h]-=info[low];
+                }
+                low++;
+            }
+            if(count[h]==0)sum[h]=exposure[h]=0.;
+            start[h]=low;
+        }
+    }
+    private void post(OrbitSpectrumR24.Clock clock,double[] out){
+        int t=clock.t;
+        if(!path.read(clock,op.ints[0],op.ints[1],vectors)){audit.missing++;return;}
+        if(!field.form(op.op,path)){audit.unsupported++;return;}
+        var ticket=issued[t%WAIT];
+        check(waiting<WAIT);open[waiting++]=t%WAIT;ticket.row=t;
+        System.arraycopy(path.prior,0,ticket.origin,0,K);
+        System.arraycopy(field.value,0,ticket.field,0,CELLS);
+        ticket.information=field.energy/K;
+        Arrays.fill(ticket.stamp,Double.NaN);
+        double sumWeight=0.,prediction=0.,leader=-1.;
+        int selected=-1;
+        for(int h=0;h<H;h++){
+            if(t<MARKS[h]||count[h]*2<MARKS[h]||count[h]<MARKS[0]||
+                    cut==Cut.SHORT&&h>1||cut==Cut.LONG&&h<=1)continue;
+            // Under P_ij=(1+b F_ij)/K, E[sum_i F_i,Yi]=b*||F||²/K.
+            // Shrink noisy estimates toward the neutral assignment.
+            double beta=.99*StrictMath.tanh(sum[h]/(4.+exposure[h]));
+            double w=cut==Cut.NO_COMPETITION?1.:wealth[h];
+            prediction+=w*beta;sumWeight+=w;
+            audit.active[h]++;
+            ticket.stamp[h]=beta;
+            if(w>leader){leader=w;selected=h;}
+        }
+        ticket.mixed=0.;
+        if(selected<0){audit.unsupported++;return;}
+        if(audit.last>=0&&selected!=audit.last)audit.switches++;
+        audit.last=selected;audit.lead[selected]++;audit.ready++;
+        ticket.mixed=prediction/sumWeight;
+        boolean varied=false;
+        for(int j=0;j<K;j++){
+            double offset=ticket.mixed*ticket.field[target*K+ticket.origin[j]];
+            if(Math.abs(offset)>1.e-10)varied=true;
+            out[t*K+j]=(1.+offset)/K;
+        }
+        if(varied)audit.nonzero++;
+        else Arrays.fill(out,t*K,t*K+K,Double.NaN);
+    }
+    private void next(OrbitSpectrumR24.Clock clock,boolean reset,int[][] labels,double[] out){
+        int t=clock.t,keep=0;
+        if(reset){audit.expired+=waiting;waiting=0;}
+        slide(clock.d,t);
+        for(int i=0;i<waiting;i++){
+            int slot=open[i];
+            var f=issued[slot];check(f.row<t&&t-f.row<=WAIT);
+            if(clock.visible(f.row))settle(f,labels[f.row],t);
+            else if(t-f.row>=WAIT||cut==Cut.ON_TIME)audit.expired++;
+            else open[keep++]=slot;
+        }
+        waiting=keep;
+        post(clock,out);
+    }
+    static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,Cut cut,Log log){
+        check(end<=d.size()&&end<=labels.length&&end*K<=out.length);
+        Arrays.fill(out,Double.NaN);
+        if(cut==Cut.FROZEN)return;
+        var model=new PathMarketR24(n,tp,end,cut,log==null?new Log():log);
+        var clock=new OrbitSpectrumR24.Clock(d);
+        for(int t=0;t<end;t++){
+            if((t&15)==0)CooperativeContinuationR26.poll();
+            model.next(clock,clock.advance(t),labels,out);
+        }
+    }
+    static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
+                         boolean critical,boolean freeze){
+        var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
+        var state=f.memoryBudgetR31().tryAcquire(n.op,kind,BYTES,()->Thread.currentThread().isInterrupted());
+        if(!state.acquired())throw new MemoryBudgetR31.CapacityWait(state.reason);
+        try(MemoryBudgetR31.Lease lease=state.lease){
+            fill(n,f.data,tp,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);
+        }
+    }
+}

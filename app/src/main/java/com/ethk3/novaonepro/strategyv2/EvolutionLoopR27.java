@@ -143,6 +143,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         catalogR24=new FormulaCatalogR24(read);
         catalogR24.protect(batch);
     }
+    transient PathArchiveR24.Source pathSourceR24;
     private transient ResearchIntakeR24 experienceR24;
     void stageObserverLearningR24(android.database.sqlite.SQLiteDatabase db){
         if(step!=2)throw new IllegalStateException("R24_RESEARCH_READ_PHASE");
@@ -372,6 +373,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object bondPrior=BondStudyR24.carry(genStats,ctx,generation);
         Object boundaryPrior=BoundaryStudyR24.carry(genStats,ctx,generation);
         Object readoutPrior=ConfidenceRepairR24.carry(genStats,ctx,generation,sourceCommit);
+        Object pathPrior=PathStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object motionOrigin=MotionLineageR24.carry(genStats,ctx,generation,sourceCommit);
         Object circuitOrigin=CircuitLineageR24.carry(genStats,ctx,generation,sourceCommit);
         Object lagOrigin=LagLineageR24.carry(genStats,ctx,generation,sourceCommit);
@@ -393,6 +395,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(rulePrior!=null)genStats.put(RuleStudyR24.PREVIOUS,rulePrior);
         if(experienceClock!=null)genStats.put(ResearchSignalR24.MEMORY,experienceClock);
         if(readoutPrior!=null)genStats.put(ConfidenceRepairR24.PREVIOUS,readoutPrior);
+        if(pathPrior!=null)genStats.put(PathStudyR24.PREVIOUS,pathPrior);
         if(motionOrigin!=null)genStats.put(MotionLineageR24.PREVIOUS,motionOrigin);
         if(circuitOrigin!=null)genStats.put(CircuitLineageR24.PREVIOUS,circuitOrigin);
         if(lagOrigin!=null)genStats.put(LagLineageR24.PREVIOUS,lagOrigin);
@@ -541,6 +544,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             PolicySpecR27 molecule=BondStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
             if(molecule!=null){births.add(molecule);rest--;}
         }
+        // Discretionary seats only. Neither the family minima nor the
+        // unrelated expert, induction and control commitments are consumed.
+        if(pathSourceR24!=null)try{
+            var paths=PathStudyR24.propose(ctx,generation,rest,creation,genStats,sourceCommit,pathSourceR24,false);
+            births.addAll(paths);rest-=paths.size();
+        }finally{pathSourceR24=null;}
         boolean flexibleActions=false;
         if(genStats.get(ActionStudyR24.PREVIOUS)!=null){
             for(String role:Arrays.asList(ActionSetR24.COVER,ActionSetR24.EXCHANGE)){
@@ -710,6 +719,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
 
     void stepGate() {
+        Set<String> admittedPaths;
+        try{admittedPaths=PathStudyR24.reopen(ctx,generation,creation,genStats,sourceCommit,pathSourceR24);}
+        finally{pathSourceR24=null;}
         Set<String> existing = new HashSet<>();
         Map<String,PolicySpecR27> parentPrograms = new HashMap<>();
         Set<String> existingShapes = new HashSet<>(), localStrategies=new HashSet<>();
@@ -749,6 +761,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             String familyR31 = familyR31(p.spec); creation.record(familyR31, "contractValid", 1);valid++;
             String h = p.spec.policyHash();
             Map<String,PolicySpecR27> lineage=parentPrograms;
+            if(PathStudyR24.tracks(p.spec)?!admittedPaths.contains(p.spec.fullJson()):
+                    !PathStudyR24.inherited(p.spec,lineage)){
+                p.state="REJECTED";p.reason="UNREPRODUCIBLE_ORTHOGONAL_PATH";rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
             if(OrderStudyR24.tracks(p.spec)){
                 lineage=OrderStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit);
                 if(lineage==null){
@@ -1218,6 +1237,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             ArrivalStudyR24.measure(genStats,pending,ctx);
             ResponseStudyR24.measure(genStats,pending,ctx);
             FlowStudyR24.measure(genStats,pending,ctx);
+            PathStudyR24.measure(genStats,pending,ctx,generation,sourceCommit);
             RemapStudyR24.measure(genStats,pending,ctx,sourceCommit);
             CircuitStudyR24.measure(genStats,pending,ctx,sourceCommit);
             LagStudyR24.measure(genStats,pending,ctx,sourceCommit);
@@ -1338,6 +1358,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Validate all measured lanes before any sink callback or change
         // to a pending reason. One corrupt later lane aborts the whole step.
         Map<Pending,String> screened=new java.util.IdentityHashMap<>(4);
+        for(Pending p:pending)if("BORN".equals(p.state)&&PathStudyR24.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,PathStudyR24.inspect(genStats,p,ctx,generation,sourceCommit));
+        }
         for(Pending p:pending)if("BORN".equals(p.state)&&ResponseStudyR24.tracks(p.spec)){
             CooperativeContinuationR26.poll();
             screened.put(p,ResponseStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation));
