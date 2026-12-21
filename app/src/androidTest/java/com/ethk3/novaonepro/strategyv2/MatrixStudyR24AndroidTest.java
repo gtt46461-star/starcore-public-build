@@ -109,6 +109,13 @@ public final class MatrixStudyR24AndroidTest {
                 ResearchSheetR24.seal(forged);persist(db,forged);
                 assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
                 forged=map(JsonR27.parse(JsonR27.write(record)));
+                process=map(map(map(forged.get(REVIEW)).get("0")).get("process"));
+                var products=map(map(process.get("windows")).get("products"));
+                var band=(List<Object>)((List<?>)products.get("bands")).get(0);
+                band.set(3,100000L);
+                ResearchSheetR24.seal(forged);persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                forged=map(JsonR27.parse(JsonR27.write(record)));
                 var p=map(((List<?>)forged.get(PLAN)).get(0));var report=map(map(forged.get(REVIEW)).get("0"));
                 map(map(p.get("tail")).get("lesson")).put("scope","EXPOSED_SELECT");
                 report.put("plan",MotionLineageR24.digest(p));

@@ -13,7 +13,8 @@ import static com.ethk3.novaonepro.strategyv2.MotionLineageR24.number;
  * search direction, it does not erase the last useful donor. */
 final class MatrixLineageR24 {
     static final String PREVIOUS="matrixOriginR24",NEXT="matrixNextR24",SLOTS="matrixSlotsR24",
-            PLAN="matrixPlansR24",REVIEW="matrixReviewsR24",OLD_ABI="R24_MATRIX_PROGRAM_1",ABI="R24_MATRIX_PROGRAM_2";
+            PLAN="matrixPlansR24",REVIEW="matrixReviewsR24",OLD_ABI="R24_MATRIX_PROGRAM_1",
+            CONTEXT_ABI="R24_MATRIX_PROGRAM_2",ABI="R24_MATRIX_PROGRAM_3";
     static Map<String,Object> header(EvalContextR27 c,String build,int gen){
         var m=MotionLineageR24.header(c,build,gen);m.put("version",ABI);return m;
     }
@@ -66,7 +67,7 @@ final class MatrixLineageR24 {
     }
     static final class Direction {
         final String lane,law;
-        final int weak,phase,round,signal;
+        final int weak,phase,round,signal,interaction;
         final PolicySpecR27 parent,donor;
         final Object source;
         final Set<String> exclude=new TreeSet<>();
@@ -81,6 +82,8 @@ final class MatrixLineageR24 {
             weak=parent==null?-1:number(own.get("weak"));
             signal=parent==null?-1:number(own.get("contextField"));
             require(signal>=-1&&signal<MatrixContextR24.FIELDS);
+            interaction=parent==null?-1:number(own.get("interaction"));
+            require(interaction>=-1&&interaction<MatrixAttributionR24.COUNT);
             if(parent!=null)require(parent.ast.op.equals(law)&&weak>=-1&&weak<parent.ast.size()-2);
             var others=new ArrayList<PolicySpecR27>();
             for(var e:records.entrySet()){
@@ -98,7 +101,7 @@ final class MatrixLineageR24 {
             m.put("lane",lane);m.put("law",law);m.put("weak",weak);m.put("round",round);
             m.put("parent",parent==null?null:parent.policyHash());
             m.put("donor",donor==null?null:donor.policyHash());
-            m.put("contextField",signal);
+            m.put("contextField",signal);m.put("interaction",interaction);
             m.put("excluded",digest(new ArrayList<>(exclude)));m.put("origin",source);
             return m;
         }
@@ -175,6 +178,9 @@ final class MatrixLineageR24 {
                     item.put("evidence",digest(result));item.put("weak",result.get("weak"));
                     var tail=row(p.get("tail"));require(number(tail.get("to"))==c.split.trainTo);
                     item.put("contextField",MatrixContextR24.read(tail.get("lesson"),c.split.trainTo));
+                    int split=c.split.trainTo-Math.min(512,c.split.trainSize()/4);
+                    require(number(tail.get("from"))==split&&number(p.get("stop"))==split);
+                    item.put("interaction",MatrixAttributionR24.read(tail.get("interaction"),split,c.split.trainTo));
                     item.put("transfer",Boolean.TRUE.equals(result.get("transfer"))&&Boolean.TRUE.equals(bank.get("confirmed")));
                     var s=read(item,gen+1);require(s!=null&&s.ast.toString().equals(item.get("attempted")));
                     dir.bind(s);

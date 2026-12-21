@@ -8079,6 +8079,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e5934a90f3dda8c431f5434f1e3fd92c80004ee5f6cad255cc54f194aee827b9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAttributionR24.java",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "b2b31da970b1861b1e24dd4eae8721973bd10885c3b6d622b525ed9db17f2e81",
       "before_role": "",
       "before_sha256": "",
@@ -8178,11 +8187,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5be3f322cc2236bdcd626a485f793526e9c02926cf99aa419ddca46caaf18434",
+      "after_sha256": "336e964726a218997d94671667d6f8ee1de4910f292f4c3f017b01879054904f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixGrowthR24.java",
-      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
       "reviewer": "Codex REV24"
     },
     {
@@ -8196,11 +8205,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a995e4989fb2174d06088c8b61f323ff1d87e1cc4f332b19dfa952bce516616c",
+      "after_sha256": "323633c204001cff17ffe13c90cc9070c398573dd311b16db69f78a77861f49e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixLineageR24.java",
-      "rationale": "REV24 W10 Protect candidate replay before spending on fresh searches and rotate scarce discovery opportunities across eligible research streams",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
       "reviewer": "Codex REV24"
     },
     {
@@ -8223,11 +8232,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "32a6fee043ff72a48057d3f5261135d27b25021eacac4df276343a2dee6d8fb3",
+      "after_sha256": "38e5b4728eb658d179f590a6ed6a4762e7ce3bb3859b1ef8a25add0aa128ad6d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
-      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d188da156b823f5312765893db94579df8b345a2f4942ca7da9f1bef1371945e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixProductsR24.java",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
       "reviewer": "Codex REV24"
     },
     {
@@ -8250,11 +8268,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7dfbab7389bd0bf463358eb3b50d132c8711d0a9348e95a6aeceee190e21a522",
+      "after_sha256": "5a6badeeb892a0fe5bd6ff0bb83e2a155896780910c1db621290ed8dac246dce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixReceiptR24.java",
-      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
       "reviewer": "Codex REV24"
     },
     {
@@ -8286,11 +8304,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7858a41c1a71cf216190032af4dc31894b7554b82ec9322852ba11dfb7e4103c",
+      "after_sha256": "590996b5639c248dc268f625db719e344fe671c788103952deccea3ded8456a1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixScalesR24.java",
-      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
       "reviewer": "Codex REV24"
     },
     {
@@ -8313,11 +8331,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec8a1a6e47b9ebaa1ad08fdcf69649a666eb473d0f7613722109a84a1dda970b",
+      "after_sha256": "3cf749cd1611dff0d7bd89ed14cb22a39e954d042677a18fa15e4400b7c841ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStudyR24.java",
-      "rationale": "REV24 W10 Protect candidate replay before spending on fresh searches and rotate scarce discovery opportunities across eligible research streams",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
       "reviewer": "Codex REV24"
     },
     {
@@ -12254,7 +12272,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9c85acc9b16b53273ec5553b6f97309fd183e7c3a77b7b2ee765cf8f840b05b2",
+  "current_controlled_roles_sha256": "e25402329dc80edbd99b3ff214ee0804b9104c34c60a5d769a52778e993e5e5e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19078,11 +19096,23 @@
       "rationale": "REV24 W10 Protect candidate replay before spending on fresh searches and rotate scarce discovery opportunities across eligible research streams",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixAttributionR24.java",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixProductsR24.java",
+      "rationale": "REV24 W10 W10 REV24 Learn cross-window ranking and confidence from frozen comparisons and pass confirmed operand interactions to fresh fits",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e32612c992bb5a855b5bdc43166d62ab2180288ef4fe4376ab7117c671962597",
+  "reviewed_input_provenance_sha256": "13047ad838a818095c007de17228cf3f48db0f51eff56dde6d586c84c3928d9a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

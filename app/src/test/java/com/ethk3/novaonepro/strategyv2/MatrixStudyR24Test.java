@@ -71,6 +71,8 @@ public final class MatrixStudyR24Test {
                 MatrixReceiptR24.append(display,reopened(stats),g,c.data.datasetHash);
                 if(!all.isEmpty()){
                     assertTrue(display.toString().contains("校正"));
+                    assertTrue(display.toString().contains("跨窗交互合并"));
+                    assertTrue(display.toString().contains("近 10 期 × 此前 90 期"));
                     assertTrue(display.toString().contains("超长期 1000 期"));
                 }
                 for(var p:all){

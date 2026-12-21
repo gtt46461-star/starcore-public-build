@@ -45,16 +45,17 @@ final class MatrixStudyR24 {
                            Map<String,Object> r,boolean cold){
         int terms=Math.min(BirthGateR27.MAX_NODES,1<<(depth-1));
         int attempts=MatrixGrowthR24.steps(stop,depth);
-        long work=147456L+65536L+49152L+2048L*BirthGateR27.MAX_NODES+8192L;
+        long work=147456L+65536L+49152L+MatrixProductsR24.WORK+2048L*BirthGateR27.MAX_NODES+8192L;
         var units=new ArrayList<Long>();
         for(int pass=0;pass<3;pass++){
             units.add(stop*196608L); // interval accounting and marginal fits
             for(int t=0;t<attempts;t++)units.add(stop*(8192L+2048L*terms));
             units.add(stop*work);units.add(CircuitSelectorR24.WORK*fit);
+            units.add((long)fit*MatrixAttributionR24.WORK);
             for(int k=0;k<4;k++)units.add(fit*work); // predicate, chronological tail and two operands
         }
         for(int pass=0;pass<2;pass++){
-            for(int j=0;j<terms+24;j++)units.add(end*work);
+            for(int j=0;j<terms+26;j++)units.add(end*work);
             units.add(ChronologyControlR24.units(end-fit));
         }
         units.add(end*work);
@@ -79,6 +80,7 @@ final class MatrixStudyR24 {
     }
     private static Map<String,Object> tail(EvalContextR27 c,PolicySpecR27 p,int start,int end){
         var audit=new Audit();
+        audit.windows.products.study=new MatrixAttributionR24(start,end);
         var tr=cut(c,p,end,Cut.FULL,-1,audit);
         var expr=new MatrixExpressionR24(p.ast.kids[0]);
         var r=new LinkedHashMap<String,Object>();
@@ -90,7 +92,8 @@ final class MatrixStudyR24 {
             ok&=paid.contributes()&&paid.outcomes.eligible();
         }
         r.put("from",start);r.put("to",end);r.put("passed",ok);
-        r.put("lesson",MatrixContextR24.lesson(audit.windows.recall));return r;
+        r.put("lesson",MatrixContextR24.lesson(audit.windows.recall));
+        r.put("interaction",audit.windows.products.study.record());return r;
     }
     private static PolicySpecR27 make(int i,int gen,MatrixGrowthR24 bank,String hash){
         var m=bank.best;
@@ -115,7 +118,7 @@ final class MatrixStudyR24 {
         try(var resource=lease(c,(2L<<20)+120L*stop)){
             var panel=new MatrixPanelR24(c.data,c.split.trainFrom,stop);
             var bank=new MatrixGrowthR24(panel,dir.law,depth,dir.phase,dir.exclude);
-            bank.grow(dir.parent,dir.donor,dir.weak,dir.signal);
+            bank.grow(dir.parent,dir.donor,dir.weak,dir.signal,dir.interaction);
             var record=bank.record();r.put("bank",record);
             if(bank.best==null){r.put("state","NO_TRANSFER");return null;}
             raw=make(i,g,bank,digest(record));

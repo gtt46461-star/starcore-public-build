@@ -31,6 +31,7 @@ final class MatrixScalesR24 {
     }
     static final class Log {
         final MatrixRecallR24.Log recall=new MatrixRecallR24.Log();
+        final MatrixProductsR24.Log products=new MatrixProductsR24.Log();
         final int[] seen=new int[MARKS.length],trained=new int[MARKS.length],historical=new int[MARKS.length];
         final double[] weight=new double[MARKS.length],gain=new double[MARKS.length];
         int issued,settled,latest=-1,continuous,swaps,recovered,harmed,referenceHits,hits;
@@ -43,10 +44,11 @@ final class MatrixScalesR24 {
             var marks=new ArrayList<Object>();
             for(int i=0;i<MARKS.length;i++)marks.add(Arrays.asList(MARKS[i],seen[i],trained[i],
                     historical[i],weight[i],gain[i]));
-            r.put("windows",marks);r.put("recall",recall.record());return r;
+            r.put("windows",marks);r.put("recall",recall.record());
+            r.put("products",products.record());return r;
         }
         void check(){
-            recall.check(issued,settled);
+            recall.check(issued,settled);products.check(issued,settled);
             require(settled<=issued&&swaps<=settled&&recovered+harmed<=swaps
                     &&referenceHits+recovered-harmed==hits&&hits<=settled&&referenceHits<=settled
                     &&Double.isFinite(logGain+brierGain));
@@ -152,18 +154,25 @@ final class MatrixScalesR24 {
     final double[] prior=new double[K],updated=new double[K],forHistory=new double[K];
     final SetReliabilityR24 calibration=new SetReliabilityR24(false);
     final MatrixRecallR24 recall;
+    final MatrixContextR24 context;
+    final MatrixProductsR24 products;
+    final byte[] unusedSigns=new byte[MatrixContextR24.FIELDS];
+    double calibrated;
     MatrixScalesR24(int pos,int end,MatrixPolicyR24.Cut mode,Log log){
         audit=log;skip=excluded(mode);
         for(int j=0;j<MARKS.length;j++)if(MARKS[j]<end&&band(MARKS[j])!=skip)
             scales[j]=new Scale(MARKS[j],pos);
         recall=mode==MatrixPolicyR24.Cut.NO_RECALL?null:
                 new MatrixRecallR24(scales,pos,mode!=MatrixPolicyR24.Cut.ONE_CONTEXT,log.recall);
+        context=recall==null?new MatrixContextR24(scales,pos):recall.geometry;
+        products=new MatrixProductsR24(context,mode,log.products);
     }
     void clear(){
         pending=-1;
         for(var s:scales)if(s!=null)s.clear();
         calibration.clear();
         if(recall!=null)recall.clear();
+        products.clear();
     }
     void backfill(LagWordR24.Coordinates path,int anchor,int length,double[] expression,
                   MatrixModelR24 base,int y){
@@ -174,7 +183,9 @@ final class MatrixScalesR24 {
             s.prepare(s.history,path,anchor,expression,forHistory,0);
             s.train(s.history,y);audit.historical[j]++;
         }
-        if(recall!=null)recall.backfill(scales,path,anchor,length,expression,y);
+        if(recall!=null&&recall.separate)recall.backfill(scales,path,anchor,length,expression,y);
+        else context.encode(scales,path,anchor,length,expression,true,unusedSigns);
+        products.backfill(scales,context,length,forHistory,y);
     }
     // A telescoping code assigns decreasing prior odds to later scales.
     // Its normalizer includes only complete windows at this issue. The
@@ -198,9 +209,12 @@ final class MatrixScalesR24 {
         require(Double.isFinite(total));
         for(int j=0;j<K;j++)updated[j]/=total;
         if(recall!=null)recall.issue(scales,path,t-1,length,expr,prior,mix,total,updated);
+        else context.encode(scales,path,t-1,length,expr,false,unusedSigns);
+        products.issue(scales,context,length,updated);
         System.arraycopy(updated,0,output,at,K);
         int next=calibration.seal(updated,0);
         if(next==0)return 0;
+        calibrated=products.calibrate(next,calibration.shrink(next));
         audit.baseShare=1./total;audit.latest=t;audit.continuous=length;
         System.arraycopy(mix,0,audit.weight,0,mix.length);
         for(int j=0;j<MARKS.length;j++)if(audit.weight[j]>0.){
@@ -217,6 +231,7 @@ final class MatrixScalesR24 {
         if(i!=pending)return;
         pending=-1;audit.settled++;
         if(recall!=null)recall.settle(y);
+        products.settle(i,y);
         int b=(baseMask&(1<<y))==0?0:1,a=(predictedMask&(1<<y))==0?0:1;
         if(baseMask!=predictedMask)audit.swaps++;
         audit.referenceHits+=b;audit.hits+=a;

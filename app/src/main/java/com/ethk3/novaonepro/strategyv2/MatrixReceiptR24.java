@@ -47,9 +47,48 @@ final class MatrixReceiptR24 {
         }
         check(close(mass,last==-1?0.:1.));
     }
-    private static boolean accepted(Map<?,?> m,boolean old){
-        return old?MatrixLineageR24.OLD_ABI.equals(m.get("version"))
-                &&Boolean.FALSE.equals(m.get("formal"))&&Boolean.FALSE.equals(m.get("independent")):research(m);
+    private static boolean accepted(Map<?,?> m,String version){
+        return MatrixLineageR24.ABI.equals(version)?research(m):
+                (MatrixLineageR24.OLD_ABI.equals(version)||MatrixLineageR24.CONTEXT_ABI.equals(version))
+                &&version.equals(m.get("version"))&&Boolean.FALSE.equals(m.get("formal"))
+                &&Boolean.FALSE.equals(m.get("independent"));
+    }
+    private static void products(StringBuilder text,Map<String,Object> w){
+        var data=row(w.get("products"));
+        same(MatrixProductsR24.ABI,data.get("version"));
+        var marks=list(w.get("windows"),MatrixScalesR24.MARKS.length);
+        var bands=list(data.get("bands"),MatrixProductsR24.GROUPS);
+        int supportRank=0,supportTime=0;
+        for(int j=0;j<=bands.size();j++){
+            boolean actual=j==bands.size();
+            var a=list(actual?data.get("actual"):bands.get(j),13);
+            int historical=n(a,1),seen=n(a,2),paid=n(a,3),rank=n(a,4),time=n(a,5);
+            int changed=n(a,6),added=n(a,7),lost=n(a,8);
+            double delta=finite(a.get(9)),brier=finite(a.get(10)),gain=finite(a.get(11)),quadratic=finite(a.get(12));
+            var scale=list(marks.get(actual?1:j+1),6);
+            check(n(a,0)==j&&seen==n(scale,1)&&paid==n(scale,2)&&historical==(actual?0:n(scale,3))
+                    &&paid<=seen&&rank<=paid&&time<=paid&&changed<=paid&&added+lost<=changed
+                    &&Math.abs(brier)<=paid+1.e-8&&Math.abs(quadratic)<=paid+1.e-8
+                    &&(paid>0||delta==0.&&brier==0.&&gain==0.&&quadratic==0.));
+            if(actual){
+                check(changed<=rank&&rank<=supportRank&&time<=supportTime
+                        &&(rank>0||delta==0.&&brier==0.)&&(time>0||gain==0.&&quadratic==0.));
+                text.append("\n跨窗交互合并 · 参与排序 ").append(rank)
+                        .append(" 次，调整概率 ").append(time).append(" 次");
+            }else{
+                supportRank+=rank;supportTime+=time;
+                if(seen==0&&historical==0)continue;
+                int first=MatrixScalesR24.MARKS[j];
+                text.append("\n近 ").append(first).append(" 期 × 此前 ").append(n(scale,0)-first)
+                        .append(" 期 · 单独比较，补训 ").append(historical).append(" 次");
+            }
+            text.append("，按期核对 ").append(paid).append('/').append(seen).append(" 次");
+            if(paid==0)continue;
+            text.append("，前三换号 ").append(changed).append(" 次，得 ").append(added).append(" 失 ").append(lost);
+            text.append(String.format(Locale.ROOT,"\n排名对数得分变化 %+.4f，换号前后平方误差减少 %+.4f",delta,brier));
+            text.append(String.format(Locale.ROOT,"\n固定三号码的对数得分变化 %+.4f，平方误差减少 %+.4f",gain,quadratic));
+        }
+        text.append("\n各区间有重叠样本，不能相加计为出手。概率调整不换号。");
     }
     private static void recall(StringBuilder text,Map<String,Object> row,int issued,int paired,int backfill){
         same("DISJOINT_RESPONSE_1",row.get("version"));
@@ -98,7 +137,7 @@ final class MatrixReceiptR24 {
         if(finished>0)text.append(String.format(Locale.ROOT,"\n与原组合比较 · 对数得分变化 %+.4f，概率平方误差减少 %+.4f",gain,brier));
         text.append("\n以上为训练与筛选期间的模型比较，实际出号由当期规则决定。");
     }
-    static void process(StringBuilder text,Map<String,Object> m,int end,boolean old){
+    static void process(StringBuilder text,Map<String,Object> m,int end,boolean old,boolean hasProducts){
         var c=list(m.get("calendar"),5);var r=list(m.get("receipts"),6);
         var h=list(m.get("history"),4);var after=list(m.get("afterCut"),2);
         int tickets=n(c,2),issued=n(c,4),closed=n(r,0),late=n(r,5),trained=n(r,4);
@@ -125,7 +164,8 @@ final class MatrixReceiptR24 {
                 .append(" 次，切换 ").append(n(routing,2)).append(" 次，恢复长期模型 ").append(n(routing,3)).append(" 次");
         var w=row(m.get("windows"));
         windows(text,w,issued,closed,late);
-        check(old==!w.containsKey("recall"));
+        check(old==!w.containsKey("recall")&&hasProducts==w.containsKey("products"));
+        if(hasProducts)products(text,w);
         if(!old){
             var p=list(w.get("paired"),7);
             recall(text,row(w.get("recall")),n(p,0),n(p,1),n(h,0));
@@ -169,9 +209,10 @@ final class MatrixReceiptR24 {
         if(!any(record))return;
         var plans=MatrixLineageR24.plans(record);var reviews=row(record.get(REVIEW));
         check(!plans.isEmpty());int seen=0;
-        boolean old=MatrixLineageR24.OLD_ABI.equals(row(plans.get(0)).get("version"));
+        var version=(String)row(plans.get(0)).get("version");
+        boolean old=MatrixLineageR24.OLD_ABI.equals(version),hasProducts=MatrixLineageR24.ABI.equals(version);
         for(int i=0;i<plans.size();i++){
-            var p=row(plans.get(i));check(accepted(p,old)&&"TRAIN".equals(p.get("scope")));
+            var p=row(plans.get(i));check(accepted(p,version)&&"TRAIN".equals(p.get("scope")));
             same(p.get("generation"),generation);same(p.get("dataset"),dataset);same(p.get("index"),i);
             text.append("\n\n多窗口矩阵 · 第 ").append(i+1).append(" 项");
             String phase=(String)p.get("state");
@@ -186,7 +227,7 @@ final class MatrixReceiptR24 {
             var m=row(reviews.get(Integer.toString(i)));
             check(MatrixProgramR24.valid(s.ast)&&MatrixStudyR24.index(s)==i&&s.meta.generation==generation
                     &&s.fullJson().equals(p.get("formula"))&&s.ast.op.equals(p.get("law"))
-                    &&s.policyHash().equals(p.get("child"))&&accepted(m,old)&&digest(p).equals(m.get("plan")));
+                    &&s.policyHash().equals(p.get("child"))&&accepted(m,version)&&digest(p).equals(m.get("plan")));
             for(String k:new String[]{"generation","dataset","split","build"})same(m.get(k),p.get(k));
             var bank=row(p.get("bank"));boolean confirmed=validate(bank,s);
             text.append(" · 公式 ").append(s.policyHash().substring(0,12)).append("\n第 ").append(s.position)
@@ -194,6 +235,28 @@ final class MatrixReceiptR24 {
             text.append("\n前两段新增解释量为正 ").append(bank.get("transfers")).append('/').append(bank.get("attempts"))
                     .append(confirmed?" · 第三段方向一致":" · 第三段未支持");
             var tail=row(p.get("tail"));
+            if(hasProducts){
+                int split=count(p,"stop",10000);
+                check(split==count(tail,"from",10000));
+                var note=row(tail.get("interaction"));
+                int term=MatrixAttributionR24.read(note,split,count(tail,"to",10000));
+                int prior=MotionLineageR24.number(bank.get("interaction"));
+                same(prior,row(p.get("origin")).get("interaction"));
+                check(prior>=-1&&prior<MatrixAttributionR24.COUNT);
+                if(prior>=0)text.append("\n上代交互 · ").append(MatrixAttributionR24.name(prior));
+                if("COMPILE_PRODUCT".equals(bank.get("method"))){
+                    check(prior>=0&&s.meta.parents.size()==1);
+                    same(row(p.get("origin")).get("parent"),s.meta.parents.get(0));
+                    text.append(" · 已编成新公式，自零开始训练");
+                }
+                int chosen=MotionLineageR24.number(note.get("chosen"));
+                if(chosen>=0){
+                    text.append("\n前段训练选定 · ").append(MatrixAttributionR24.name(chosen))
+                        .append(" · 后段按期复核 ").append(note.get("rows")).append(" 次")
+                        .append(String.format(Locale.ROOT,"，删除该项时对数损失增加 %+.4f",finite(note.get("gain"))))
+                        .append(term<0?" · 不传递":" · 仅供下一代尝试");
+                }
+            }else check(!tail.containsKey("interaction")&&!bank.containsKey("interaction"));
             if(!old){
                 int learned=MatrixContextR24.read(tail.get("lesson"),count(tail,"to",10000));
                 int prior=MotionLineageR24.number(bank.get("contextField"));
@@ -228,13 +291,14 @@ final class MatrixReceiptR24 {
                     score.hits,score.acts,100.*score.hits/score.acts,result.get("longestObservedActionLosses"),
                     (99L*score.hits-30L*score.acts)/10.));
             else text.append("\n无出手样本");
-            process(text,row(m.get("process")),count(tail,"to",10000)+score.n,old);
+            process(text,row(m.get("process")),count(tail,"to",10000)+score.n,old,hasProducts);
             var expr=new MatrixExpressionR24(s.ast.kids[0]);
             var keys=new LinkedHashMap<String,Boolean>();
             for(int j=0;j<expr.root;j++)keys.put("REMOVE_"+j,true);
             int variations=0;
             for(Cut mode:Cut.values()){
                 if(old&&(mode==Cut.NO_RECALL||mode==Cut.ONE_CONTEXT))continue;
+                if(!hasProducts&&(mode==Cut.NO_CROSS_RANK||mode==Cut.NO_CROSS_CONFIDENCE))continue;
                 variations++;
                 if(mode!=Cut.FULL)keys.put(mode.name(),false);
             }

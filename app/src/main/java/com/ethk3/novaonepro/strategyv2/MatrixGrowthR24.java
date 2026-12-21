@@ -160,7 +160,24 @@ final class MatrixGrowthR24 {
         // full-span response as a separate operand for this contrast.
         return 2*width==limit?combine(PROJECT,relation,leaf(channel,0,limit-1)):relation;
     }
-    int signal=-1;
+    // Compile an observed cross-field contribution into a new local
+    // product program. Centering and scaling in the symbolic program
+    // are freshly fitted on TRAIN. No previous weights enter the AST.
+    private static Node term(PolicySpecR27 parent,int f,int first,int end){
+        Node raw=leaf(ROLLING.get(f%ROLLING.size()),first,end-1);
+        return f<ROLLING.size()?raw:combine(CHAIN,parent.ast.kids[0],raw);
+    }
+    static Node fromInteraction(PolicySpecR27 parent,int code){
+        require(parent!=null&&valid(parent.ast)&&code>=0&&code<MatrixAttributionR24.COUNT);
+        int band=code/MatrixProductsR24.L,i=code%MatrixProductsR24.L/MatrixScalesR24.D,j=code%MatrixScalesR24.D;
+        int width=MatrixScalesR24.MARKS[band],total=MatrixScalesR24.MARKS[band+1];
+        Node fresh=term(parent,i,0,width),old=term(parent,j,width,total);
+        Node product=combine(LOCAL,fresh,old);
+        if(2*width==total)
+            return combine(PROJECT,product,leaf(ROLLING.get(i%ROLLING.size()),0,total-1));
+        return product;
+    }
+    int signal=-1,interaction=-1;
     private void disjoint(){
         // Rank the raw components on the first TRAIN block only. The
         // two different geometries compete in the next block as usual.
@@ -182,10 +199,16 @@ final class MatrixGrowthR24 {
         grow(parent,donor,weak,-1);
     }
     void grow(PolicySpecR27 parent,PolicySpecR27 donor,int weak,int lesson){
+        grow(parent,donor,weak,lesson,-1);
+    }
+    void grow(PolicySpecR27 parent,PolicySpecR27 donor,int weak,int lesson,int pair){
+        require(pair>=-1&&pair<MatrixAttributionR24.COUNT&&(pair<0||parent!=null));
+        interaction=pair;
         require(lesson>=-1&&lesson<MatrixContextR24.FIELDS&&(lesson<0||parent!=null));
         signal=lesson;
         features();
         if(basis.size()<2||contrast(pick(0),1)==null)return;
+        if(pair>=0)offer(fromInteraction(parent,pair),"COMPILE_PRODUCT",Collections.singletonList(parent));
         if(signal>=0)offer(fromContext(parent,signal),"COMPILE_CONTEXT",Collections.singletonList(parent));
         rewrite(parent,donor,weak);
         disjoint();
@@ -222,7 +245,7 @@ final class MatrixGrowthR24 {
         var r=panel.account();
         var inputs=new ArrayList<Object>();
         for(Atom a:basis)inputs.add(Arrays.asList(a.node.toString(),a.support,a.gain));
-        r.put("contextField",signal);
+        r.put("contextField",signal);r.put("interaction",interaction);
         r.put("basis",inputs);r.put("phase",phase);r.put("limit",limit);r.put("law",law);
         r.put("attempts",tried);r.put("repeated",repeated);r.put("malformed",malformed);
         r.put("rejected",uninformative);r.put("transfers",transferred);

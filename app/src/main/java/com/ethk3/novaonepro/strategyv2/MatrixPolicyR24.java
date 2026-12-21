@@ -23,10 +23,10 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     static final long BYTES=3968L<<10;
     static int work(Node n){
         int units=ASSIGN.equals(n.op)?147456:MEMORY.equals(n.op)?77824:65536;
-        return units+65536+49152+n.size()*2048;
+        return units+65536+49152+MatrixProductsR24.WORK+n.size()*2048;
     }
     enum Cut { FULL, FROZEN, NO_CHANGE, NO_SCALE, NO_CATCHUP, ONLY_ONE, NO_STRUCTURE, NO_SHOCK,
-        NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED, NO_RECALL, ONE_CONTEXT }
+        NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED, NO_RECALL, ONE_CONTEXT, NO_CROSS_RANK, NO_CROSS_CONFIDENCE }
     static final class Audit {
         int rows,missing,tickets,ambiguous,issued,trained,closed,voided,expired,open;
         int backfill,afterCut,trainOnly,late,timely,shifts,shocks,starts,retired,changes,recovered,paired,won;
@@ -79,7 +79,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     final int[] y=new int[K];
     final boolean[] used;
     final MatrixInputsR24 inputs;
-    final double[] prob,factor;
+    final double[] prob,factor,preTiming;
     final byte[] slot;
     int choice,epoch,serial,last=-1,previous=-1,batch;
     MatrixPolicyR24(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,Cut mode,int drop,Audit log){
@@ -109,7 +109,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         scales=mode==Cut.FROZEN||mode==Cut.NO_WINDOWS?null:
                 new MatrixScalesR24(tp-1,end,mode,a.windows);
         id=new int[width];chosen=new int[width];group=new int[width];version=new int[width];
-        conditions=new int[width];factor=new double[width];born=new int[M*width];key=new int[M*width];
+        conditions=new int[width];factor=new double[width];preTiming=new double[width];born=new int[M*width];key=new int[M*width];
         used=new boolean[end];inputs=new MatrixInputsR24(width,expr.span);
         prob=new double[width*M*K];slot=new byte[width*K];
         Arrays.fill(id,-1);
@@ -219,7 +219,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         if(previous+1!=i||version[r]!=epoch)shock.clear();
         previous=i;
         if(block==null&&cut!=Cut.NO_SHOCK&&version[r]==epoch&&shock.pay(ordinal,
-                cell,actual,finalKeys[r],forecasts,K*r,factor[r],serial)){
+                cell,actual,finalKeys[r],forecasts,K*r,preTiming[r],serial)){
             block=detector.turn(ordinal,shock);a.shocks++;
         }else if(block!=null)a.shifts++;
         if(block==null)return;
@@ -311,8 +311,12 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
             k3=scales.issue(t,clock.path,length,x,prob,K*addr,k3,forecasts,K*r);
         }else System.arraycopy(prob,K*addr,forecasts,K*r,K);
         finalKeys[r]=k3;
-        if(k3==0){a.ambiguous++;factor[r]=1.;return;}
-        double rho=factor[r]=cut==Cut.NO_SCALE?1.:(multi?scales.calibration:family[who].calibration).shrink(k3);
+        if(k3==0){a.ambiguous++;preTiming[r]=factor[r]=1.;return;}
+        // Confidence is downstream of ranking. A timing ablation must
+        // not manufacture a new alarm and change later candidate sets.
+        double raw=multi?scales.products.plain:family[who].calibration.shrink(k3);
+        preTiming[r]=cut==Cut.NO_SCALE?1.:raw;
+        double rho=factor[r]=cut==Cut.NO_SCALE?1.:multi?scales.calibrated:raw;
         a.issued++;
         int[] digits=clock.d.draws[anchor];
         for(int k=0;k<K;k++)out[t*K+digits[k]-1]=rho*forecasts[K*r+k]+(1.-rho)/K;
