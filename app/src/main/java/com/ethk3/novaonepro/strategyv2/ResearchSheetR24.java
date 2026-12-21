@@ -12,7 +12,7 @@ final class ResearchSheetR24 {
     static final String KEY="mechanismReceiptR24",DOMAIN="R24_DISCOVERY_ORIGINAL_1";
     private ResearchSheetR24(){}
     private static boolean any(Map<String,Object> m){
-        if(m.containsKey(DiscoveryTurnR24.KEY)||m.containsKey(StableSelectionR24.KEY))return true;
+        if(m.containsKey(DiscoveryTurnR24.KEY)||m.containsKey(StableSelectionR24.KEY)||m.containsKey(ActionDriftLedgerR24.KEY))return true;
         if(MatrixReceiptR24.any(m)||TripleReceiptR24.any(m)||LagReceiptR24.any(m)||OrderReceiptR24.any(m)||CircuitReceiptR24.any(m)||MotionReceiptR24.any(m)||SurfaceReceiptR24.any(m))return true;
         if(m.containsKey(ActionStudyR24.NEXT)||m.containsKey(ProposalDiversityR24.KEY))return true;
         for(String role:ActionStudyR24.ROLES)if(m.containsKey(ActionStudyR24.KEY+role)||m.containsKey(ActionStudyR24.PAIR+role))return true;
@@ -270,7 +270,9 @@ final class ResearchSheetR24 {
         if(raw==null){check(v==null);return;}
         var plan=row(raw);frame(plan,gen,source,"EXPOSED_RULE_COMPARISON");
         out.append("\n出号条件");
+        if(plan.containsKey(ActionDriftR24.KEY))ActionDriftR24.describe(out,plan.get(ActionDriftR24.KEY));
         SetRegimeR24.describe(out,plan);
+        InvariantRuleR24.describe(out,plan);
         if(plan.containsKey("unrestricted"))SetRegimeR24.describe(out,row(plan.get("unrestricted")));
         if(plan.containsKey("timingRepair")){
             out.append(" · 追查原式时机损失");
@@ -537,6 +539,7 @@ final class ResearchSheetR24 {
     static void begin(StringBuilder text,Map<String,Object> r,int gen,String source){
         text.append("历史机制检验 · 仅用于研究，未计入正式结算");
         StableSelectionR24.append(text,r,gen,source);
+        ActionDriftLedgerR24.append(text,r,gen,source);
         DiscoveryTurnR24.append(text,r,gen,source);
         matrix(text,r,gen,source);
         trajectory(text,r,gen,source);

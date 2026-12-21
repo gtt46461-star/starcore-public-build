@@ -4443,6 +4443,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f9910a708f1993c47dd6912463c8d3a726467998f307ab396ed846934214dde0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionDriftLedgerR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "dd19365eafbc2e45462d1a14cb7d327570269a3baeed396b8be975d2d654e1a5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionDriftR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "37605d68c08c1a1ebe7c44773bb04aede2ce0b6a627aa0c45a0f36f76b54cfc9",
       "before_role": "",
       "before_sha256": "",
@@ -6063,6 +6081,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0219c0a4863bd86baf101e36a3c562ff3b41f36fce3395d9ca9780160d11abd4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DirectionalTimingR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "0fba1aa963515a53c6049cac733a1c89c8327e4d77f59782706574173f817e91",
       "before_role": "",
       "before_sha256": "",
@@ -6090,11 +6117,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "bb5b52fd3a0d0bbdd8e1fc22486e7782f3a3bf500bfe4bc80b96ae6c94e9f412",
+      "after_sha256": "3f3a3da6f161e0d1dc824291c71303aece266b15db914b376c5e2d62db0a805c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -6171,11 +6198,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "72d208ccbfd9c939412d222bb3eafef9736da49a0fe4cdb33c200d6b3ef9f9a3",
+      "after_sha256": "2c84712936d8c5b5c567132e919e306e5f65ea730c298f77ca0a65e124725fbf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EpisodeStudyR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -6279,11 +6306,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "46db49dbbb40723aab566acb54b6fce3bb4a9193eaaa2d33454b149dc10fa645",
+      "after_sha256": "8aaaa5a61351e6b959336efb8ad422779ee650ffb75fd3ff488ad123be632049",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -7530,6 +7557,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "ab4734e679111d523649598ae9f4ba04d6513fbc4dd37343f97f4999e0bb462a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InvariantRuleR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "78cddca9788654b869f60cd059f235be12713b27c98239c25f143c1f0fd7bea3",
       "before_role": "",
       "before_sha256": "",
@@ -8241,11 +8277,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1157e43debbe1ed2d9de29ce29c8c78579f179cf5d12a42757581097a405cdcc",
+      "after_sha256": "8588f64f07e1c006e6ea6b416d6770060c080c274c0dddd21bbd80addf0588ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixLineageR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -8268,11 +8304,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bbd918de048b30f610beb06aea896910f5792559cd3943116d69d49a5f18477a",
+      "after_sha256": "bf03af81e718b37add3761dfdbfc7c128baca91804e0566ba1e492aec7bfae72",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -8304,11 +8340,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5004fffcdccec3dd8ec11ef494b3039953b78f3c036526d1ec72c5bf125de10c",
+      "after_sha256": "ea357d0e02e5d3a3a111530c5144332a952770be824a44ab906a431925f10e38",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixReceiptR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -8340,11 +8376,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a5b28eef91a1adea8a56c111d2d22cefad939d6ee71fe95dccdfa2a2b0dddc6f",
+      "after_sha256": "b91a1cf1746320b667c45797b881c52c2a47ecb634ca025b13514772543756f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixScalesR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -8367,11 +8403,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e3199504b5060e8494adfb884d8b479cd1eaa52e3ce729aee99af77784b45c43",
+      "after_sha256": "e2cdff51cb22ffc1f241f1c5df325c14211105f23a23e5c40a10c2e45528d55b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStudyR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -10536,11 +10572,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "988355ea93c6a6a23fb0c7d6088f4be0291e9d513d37a4f6a1d66f2beaa31d9d",
+      "after_sha256": "a65c7fcf0e39f46d8b4c4d04cab593ad52140293a6857f3166ae2b4799171be6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -10761,11 +10797,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e56769360f9243b260fe5a51d51761937f39511efa33bbb9b233da204423d89a",
+      "after_sha256": "eaabb3796ee73c07e8d64892cf331e39af7c339fe1e4ed0a68c9aa1ab7ad8011",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -11769,11 +11805,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "18f8e82d5a447ca34f9d8391404abef28b7419827ef0e26c67622c143873e8e4",
+      "after_sha256": "7a4e6c2487b956fed9794737d59b55734b86fef2c10e61afddbabf6ec265a095",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TimingReceiptR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -12120,11 +12156,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9dee17d1ddc2ee9cababf7728804b8418a98d8fb82b67cc7d2ff0fb7f5d65774",
+      "after_sha256": "1dead3f4a88373d52b6873c3ed9fe71c39d0b03ea2d219f0a62e853e4721099d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowTimingR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
       "reviewer": "Codex REV24"
     },
     {
@@ -12380,7 +12416,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9a865b1f3d0c1762116b47a8713a7bab3bf76f5cfa4aad3a80600f02e5e7e24b",
+  "current_controlled_roles_sha256": "2cd4d3a664643a3f18bd7979053e8e0d80c3e0722138cff142d76751154b9967",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19288,11 +19324,35 @@
       "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionDriftLedgerR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionDriftR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DirectionalTimingR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InvariantRuleR24.java",
+      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "83f525ab83bdadb93a2cd0dfe93d7a41a88b18ac745cbac19a508a164bdb08fe",
+  "reviewed_input_provenance_sha256": "983983269876397af73a805229c9a761f2da862f8ab52b00a5b5bb91274a7b12",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

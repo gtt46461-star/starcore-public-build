@@ -25,16 +25,15 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     // Seven response networks, two paired credits per network, nine
     // 200-period score calendars, comparison ledgers and array headers.
     // Allow an additional 64 KiB for selector and admission state.
-    // The 10,000-row full table probe retained <= 3,120,372 bytes
-    // (host JVM). The reservation includes > 950 KiB of headroom.
+    // Directional histories hold at most 16 x 512 one-byte events.
     static final long BYTES=4032L<<10;
     static int work(Node n){
         int units=ASSIGN.equals(n.op)?147456:MEMORY.equals(n.op)?77824:65536;
-        return units+65536+49152+MatrixProductsR24.WORK+FragmentFitR24.WORK+WindowTimingR24.WORK+n.size()*2048;
+        return units+65536+49152+MatrixProductsR24.WORK+FragmentFitR24.WORK+WindowTimingR24.WORK+DirectionalTimingR24.WORK+n.size()*2048;
     }
     enum Cut { FULL, FROZEN, NO_CHANGE, NO_SCALE, NO_CATCHUP, ONLY_ONE, NO_STRUCTURE, NO_SHOCK,
         NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED, NO_RECALL, ONE_CONTEXT, NO_CROSS_RANK, NO_CROSS_CONFIDENCE, NO_EXCHANGE_PROOF,
-        NO_FRAGMENT, NO_PAST_SEGMENTS, NO_WINDOW_PROOF, NO_RECENT_DEFENSE, NO_EXCHANGE_CONTEXT, NO_TIMING_CREDIT }
+        NO_FRAGMENT, NO_PAST_SEGMENTS, NO_WINDOW_PROOF, NO_RECENT_DEFENSE, NO_EXCHANGE_CONTEXT, NO_TIMING_CREDIT, NO_DIRECTION_PROOF }
     static final class Audit {
         int rows,missing,tickets,ambiguous,issued,trained,closed,voided,expired,open;
         int backfill,afterCut,trainOnly,late,timely,shifts,shocks,starts,retired,changes,recovered,paired,won;
@@ -360,6 +359,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         if(scales!=null&&scales.timing!=null){
             var log=a.windows;
             log.schedules.check(log.issued,log.settled,log.trained);
+            if(scales.timing.directional!=null)log.schedules.direction.check(log.schedules);
         }
         a.finish();
     }

@@ -1308,6 +1308,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     }
     private void applyReplayR31(Pending p, ReplayResultR31 result) {
         p.tau = result.tau; p.trace = result.trace;
+        ActionDriftLedgerR24.offer(genStats,ctx,generation,p.spec,p.trace);
         synchronized (candidateReplayMs) { candidateReplayMs.add(result.millis); }
     }
     private void replayOne(Pending p) {

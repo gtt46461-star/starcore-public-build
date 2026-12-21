@@ -49,10 +49,42 @@ final class TimingReceiptR24 {
         }
         return used;
     }
+    private static void sides(StringBuilder text,Map<String,Object> m,int issued,int paid,int used){
+        var directions=list(m.get("direction"),5);
+        var live=list(m.get("actual"),6);
+        var all=read(live.get(1),paid);
+        var actual=read(live.get(2),paid);
+        int altered=0,asked=0,closed=0,paidGranted=0,eligible=0;
+        text.append("\n分开验证多出号与少出号，均只统计按时反馈的单步比较");
+        for(int j=0;j<2;j++){
+            var r=list(directions.get(j),9);
+            int mismatch=n(r,0),window=n(r,1),choice=n(r,2),run=n(r,3),grant=n(r,4);
+            int opportunities=n(r,5),hits=n(r,6),applied=n(r,7),right=n(r,8);
+            int aligned=window+choice+run+grant;
+            check(aligned<=issued&&opportunities<=aligned&&hits<=opportunities
+                    &&right<=applied&&applied<=grant&&right<=hits
+                    &&applied-right<=opportunities-hits&&grant-applied<=aligned-opportunities);
+            check(right==(j==0?actual.added:actual.missed)
+                    &&applied-right==(j==0?actual.wrong:actual.saved));
+            asked+=aligned+mismatch;altered+=grant;closed+=opportunities;
+            eligible+=aligned;paidGranted+=applied;
+            text.append(j==0?"\n增加出号":"\n减少出号").append(" · 同期同号比较 ").append(opportunities)
+                    .append(" 次，其中命中 ").append(hits).append(" 次，实际采用并反馈 ").append(applied)
+                    .append(" 次\n未采用 · 时钟不一致 ").append(mismatch).append("，本窗数据不足或无增益 ")
+                    .append(window).append("，切换后无足够增益 ").append(choice).append("，连失保护 ").append(run);
+        }
+        check(asked<=issued&&altered==used&&paidGranted==actual.changes()&&closed<=paid&&eligible-closed<=issued-paid);
+        int highest=n(directions,2),prior=n(directions,3);
+        check(highest<=actual.acts()-actual.correct()&&prior<=all.reference-all.hits&&n(directions,4)<=10000);
+        text.append("\n按时单步最长连失 ").append(prior).append(" → ").append(highest);
+    }
     static void show(StringBuilder text,Map<String,Object> windows){
+        show(text,windows,true);
+    }
+    static void show(StringBuilder text,Map<String,Object> windows,boolean split){
         var m=row(windows.get("schedules"));
         var p=list(windows.get("paired"),7);int issued=n(p,0),paid=n(p,1);
-        check(m.size()==5&&WindowTimingR24.ABI.equals(m.get("version"))
+        check(m.size()==(split?6:5)&&split==m.containsKey("direction")&&WindowTimingR24.ABI.equals(m.get("version"))
                 &&count(m,"issued",10000)==issued);
         int picked=count(m,"adjusted",issued);
         int used=describe(text,m.get("actual"),0,paid,picked);
@@ -65,6 +97,7 @@ final class TimingReceiptR24 {
             total+=describe(text,schedules.get(i),MARKS[i],closed,used);
         }
         check(total==used&&picked-used<=issued-paid);
+        if(split)sides(text,m,issued,paid,picked);
     }
     private TimingReceiptR24(){}
 }

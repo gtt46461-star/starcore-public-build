@@ -172,7 +172,7 @@ final class MatrixScalesR24 {
         context=recall==null?new MatrixContextR24(scales,pos):recall.geometry;
         products=new MatrixProductsR24(context,mode,log.products);
         timing=mode==MatrixPolicyR24.Cut.NO_TIMING_CREDIT||mode==MatrixPolicyR24.Cut.NO_SCALE?
-                null:new WindowTimingR24(log.schedules);
+                null:new WindowTimingR24(log.schedules,mode!=MatrixPolicyR24.Cut.NO_DIRECTION_PROOF);
         fragments=new FragmentFitR24(pos,end,skip,mode,log.fragments);
     }
     void clear(){

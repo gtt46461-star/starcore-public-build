@@ -35,7 +35,7 @@ final class RuleStudyR24 {
         // chronology, predicates, counterfactual masks and outcomes do not.
         long decisions=2048L*(9L*t+14L*s);
         long geometry=ChoiceGeometryR24.MAX_WORK*(3L*t+5L*s);
-        return scoring+decisions+geometry+3L*(RuleInductionR24.WORK+4096)*t+
+        return scoring+decisions+geometry+3L*(RuleInductionR24.WORK+4096+InvariantRuleR24.WORK)*t+
                 2L*ChronologyControlR24.units(c.split.selectSize());
     }
     // Quote consecutive real passes as separate operations. An entire
@@ -66,6 +66,7 @@ final class RuleStudyR24 {
         q.add(9,2048L*t);q.add(14,2048L*s);
         q.add(3,(long)ChoiceGeometryR24.MAX_WORK*t);q.add(5,(long)ChoiceGeometryR24.MAX_WORK*s);
         q.add(3,(RuleInductionR24.WORK+4096L)*t);
+        q.add(3,InvariantRuleR24.WORK*t);
         q.add(2,ChronologyControlR24.units(c.split.selectSize()));
         check(q.total==cost(c,p));
         if(repair){
@@ -118,6 +119,7 @@ final class RuleStudyR24 {
         PolicySpecR27 selection=null;
         int best=Integer.MAX_VALUE,slot=-1;
         String tie=null;
+        ActionDriftR24 chosenDrift=null;
         for(var group:Arrays.asList(r.survivors,r.retired))for(var item:group){
             CooperativeContinuationR26.poll();
             var p=item.spec;
@@ -133,8 +135,15 @@ final class RuleStudyR24 {
                 if(row.get(1).equals(mechanism))score+=j+1;
             }
             String order=hash(Arrays.asList(gen,id));
-            if(selection==null||score<best||score==best&&order.compareTo(tie)<0){
-                selection=p;slot=i;best=score;tie=order;
+            var drift=ActionDriftR24.observe(c,item.trace);
+            if(drift!=null&&!drift.selection)drift=null;
+            // Keep the rotation across unrelated families. Within an
+            // equally fresh group prefer the question with observed
+            // selection slippage. A hash can only break a remaining tie.
+            if(selection==null||score<best||score==best&&(
+                    drift!=null&&chosenDrift==null||
+                    (drift==null)==(chosenDrift==null)&&order.compareTo(tie)<0)){
+                selection=p;slot=i;best=score;tie=order;chosenDrift=drift;
             }
         }
         var failure=ActionRepairR24.choose(stats,ids,outcomes,selection!=null,gen);
@@ -153,6 +162,7 @@ final class RuleStudyR24 {
         m.put("axis",axis(selection));m.put("strategy",mechanism.strategy);m.put("taxonomy",mechanism.taxonomy);
         m.put("recent",history);m.put("exclude",excluded(history,axis(selection)));
         if(failure!=null)m.put(ActionRepairR24.FAILURE,failure);
+        else if(chosenDrift!=null)m.put(ActionDriftR24.KEY,chosenDrift.values());
         m.put("seal",hash(m));stats.put(NEXT,m);
     }
     private static PolicySpecR27 decode(Map<?,?> ticket,EvalContextR27 c,int gen){
@@ -166,6 +176,9 @@ final class RuleStudyR24 {
                 &&axis(p).equals(ticket.get("axis"))&&FormulaMechanismR24.replay(p,
                         ticket.containsKey("taxonomy")?ticket.get("taxonomy"):FormulaMechanismR24.KEY).strategy.equals(ticket.get("strategy"))
                 &&excluded(recent(ticket),axis(p))==number(ticket.get("exclude")));
+        if(ticket.containsKey(ActionDriftR24.KEY)){
+            check(!ticket.containsKey(ActionRepairR24.FAILURE)&&ActionDriftR24.read(ticket.get(ActionDriftR24.KEY)).selection);
+        }
         if(ticket.containsKey(ActionRepairR24.FAILURE)){
             var failure=object(ticket.get(ActionRepairR24.FAILURE));
             ActionRepairR24.sources(failure,p);
@@ -209,13 +222,17 @@ final class RuleStudyR24 {
         }
         plan.put("family",ticket.get("strategy"));plan.put("previousRule",parent.rule.name());
         var scheduled=operations(c,parent,ticket.containsKey(ActionRepairR24.FAILURE));
+        if(ticket.containsKey(ActionDriftR24.KEY)){
+            scheduled.add(3,CreationBudgetR31.costUnits(parent,c.split.trainTo));
+            scheduled.add(3,CreationBudgetR31.costUnits(parent,c.split.selectTo));
+        }
         long units=scheduled.total;
         plan.put("units",units);plan.put("operations",scheduled.operations);plan.put("peakUnits",scheduled.peak);
         if(!scheduled.book(paid,replay,0)){
             plan.put("state","BUDGET_WAIT");return null;
         }
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (768L<<10)+1920L*c.data.size()+SetMotionR24.bytes(c.data.size())+(ticket.containsKey(ActionRepairR24.FAILURE)?RuleTensorR24.BYTES+MaskRepairR24.BYTES:0),
+                (768L<<10)+InvariantRuleR24.BYTES+1920L*c.data.size()+SetMotionR24.bytes(c.data.size())+(ticket.containsKey(ActionRepairR24.FAILURE)?RuleTensorR24.BYTES+MaskRepairR24.BYTES:0),
                 ()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(MemoryBudgetR31.Lease lease=request.lease){
@@ -224,6 +241,14 @@ final class RuleStudyR24 {
                 var proof=FormulaExecutionR24.measure(c,parent,gen-1,observed.trace);
                 check(proof!=null&&proof.proof.equals(object(ticket.get(ActionRepairR24.FAILURE)).get("execution")));
                 plan.put("verifiedExecution",proof.proof);
+            }
+            if(ticket.containsKey(ActionDriftR24.KEY)){
+                var observed=FormulaExecutionR24.evaluate(c,parent);
+                ActionDriftR24.verify(ticket.get(ActionDriftR24.KEY),c,observed.trace);
+                var evidence=FormulaExecutionR24.measure(c,parent,gen-1,observed.trace);
+                check(evidence!=null);
+                plan.put("verifiedExecution",evidence.proof);
+                plan.put(ActionDriftR24.KEY,ticket.get(ActionDriftR24.KEY));
             }
             int[] v=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
             if(v==null){plan.put("state","NO_VISIBLE_PREFIX");return null;}
@@ -238,6 +263,11 @@ final class RuleStudyR24 {
             boolean repair=ticket.containsKey(ActionRepairR24.FAILURE);
             var free=repair?new LinkedHashMap<String,Object>():plan;
             var logic=RuleInductionR24.learn(examples,avoid,free);
+            // If marginal proposals cannot support a tree, ask a
+            // different question about conditional, repeatable effects.
+            // No retry on later TRAIN controls or on SELECT. Never apply
+            // this alternate to an anchored mask-repair experiment.
+            if(!repair&&logic==null)logic=InvariantRuleR24.learn(examples,avoid,plan);
             if(repair){
                 check(parent.rule==PolicySpecR27.Rule.SCORE_QUANTILE
                         &&parent.rate==OpportunityClockR24.RATE);

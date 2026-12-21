@@ -19,6 +19,9 @@ final class EpisodeStudyR24 {
         return ("R1"+BELOW).equals(outcome)||("R2"+BELOW).equals(outcome)||
                 ("R1/"+StableSelectionR24.BELOW).equals(outcome)||("R2/"+StableSelectionR24.BELOW).equals(outcome);
     }
+    private static boolean early(String result){
+        return ("R0"+BELOW).equals(result)||("R0/"+StableSelectionR24.BELOW).equals(result);
+    }
     private static final String[] CONTROL={"RETIRED_PARENT","NO_DURATION","NO_TRANSPORT","NO_TRANSFER"};
     private static String hash(Object o){return StatsR27.sha256(JsonR27.write(o));}
     private static void check(boolean ok){if(!ok)throw new IllegalStateException("R24_EPISODE_BINDING");}
@@ -40,13 +43,19 @@ final class EpisodeStudyR24 {
         double best=-1;
         int tested=0,selected=-1;
         SuccessiveHalvingR27.Candidate top=null;
-        PolicyContrastR24 result=null;
+        PolicyContrastR24 result=null;ActionDriftR24 chosen=null;
         for(var a:r.retired){
-            if(!("R1".equals(a.retiredRound)||"R2".equals(a.retiredRound))
-                    ||!below(a.retiredRound+"/"+a.retiredReason)||!source(a.spec,BirthGateR27.MAX_DEPTH))continue;
+            String outcome=a.retiredRound+"/"+a.retiredReason;
+            if(!(below(outcome)||early(outcome))||!source(a.spec,BirthGateR27.MAX_DEPTH))continue;
             CooperativeContinuationR26.poll();
             PolicyContrastR24 x=new PolicyContrastR24(a.trace,c);
             if(!exposed(x))continue;
+            var drift=ActionDriftR24.observe(c,a.trace);
+            if(drift!=null&&!drift.ordering())drift=null;
+            // Allow a first-round retirement to supply a question only
+            // after a complete 250-action comparison and an attribution
+            // to rank. No early retirement can become a survivor here.
+            if(early(outcome)&&drift==null)continue;
             int index=ids.indexOf(a.spec.policyHash());
             check(index>=0&&ids.lastIndexOf(a.spec.policyHash())==index&&(a.retiredRound+"/"+a.retiredReason).equals(out.get(index)));
             // Reserve attention for a repeatable deficiency in a supported
@@ -54,8 +63,9 @@ final class EpisodeStudyR24 {
             tested++;
             double merit=StatsR27.wilson(x.hits,x.actions,StatsR27.Z95_ONE_SIDED)[0]*
                     StrictMath.log1p(x.longestLoss-CertificateGateR27.MAX_LOSS_STREAK);
-            if(merit>best||merit==best&&index<selected){
-                best=merit;top=a;result=x;selected=index;
+            if(top==null||drift!=null&&chosen==null||(drift==null)==(chosen==null)
+                    &&(merit>best||merit==best&&index<selected)){
+                best=merit;top=a;result=x;selected=index;chosen=drift;
             }
         }
         if(top==null)return;
@@ -64,6 +74,7 @@ final class EpisodeStudyR24 {
         q.put("build",cohort.get("build"));q.put("cohort",cohort.get("digest"));q.put("generation",gen);
         q.put("formal",false);q.put("tested",tested);q.put("status",out.get(selected));q.put("index",selected);
         q.put("original",top.spec.fullJson());q.put("parent",top.spec.policyHash());
+        if(chosen!=null)q.put(ActionDriftR24.KEY,chosen.values());
         q.put("scale",top.temperature);q.put("exposed",result.summary());
         q.put("digest",hash(q));stats.put(NEXT,q);
     }
@@ -85,7 +96,8 @@ final class EpisodeStudyR24 {
     static PolicySpecR27 original(Map<?,?> q,EvalContextR27 c,int gen){
         var m=new LinkedHashMap<>(q);Object expected=m.remove("digest");
         check(hash(m).equals(expected)&&EpisodeRankR24.ABI.equals(q.get("kernel"))
-                &&below((String)q.get("status"))
+                &&(below((String)q.get("status"))||early((String)q.get("status"))&&q.containsKey(ActionDriftR24.KEY))
+                &&(!q.containsKey(ActionDriftR24.KEY)||ActionDriftR24.read(q.get(ActionDriftR24.KEY)).ordering())
                 &&Boolean.FALSE.equals(q.get("formal"))&&c.data.datasetHash.equals(q.get("dataset"))
                 &&c.split.describe().equals(q.get("split"))&&((Number)q.get("generation")).doubleValue()==gen-1);
         var p=PolicySpecR27.parse((String)q.get("original"));
@@ -102,6 +114,7 @@ final class EpisodeStudyR24 {
         var record=new PolicyContrastR24(original.trace,c);
         check(exposed(record)&&hash(record.summary()).equals(hash(q.get("exposed")))
                 &&original.tau==((Number)q.get("scale")).doubleValue());
+        if(q.containsKey(ActionDriftR24.KEY))ActionDriftR24.verify(q.get(ActionDriftR24.KEY),c,original.trace);
         return original.trace;
     }
     static Trace cut(EvalContextR27 c,PolicySpecR27 s,PolicySpecR27 parent,int start,int stop,
@@ -159,9 +172,23 @@ final class EpisodeStudyR24 {
                 RouteGuardR24.reject(s.ast)!=null||!FormulaIdentityR341.graphChangeR24(parent,s)){
             plan.put("state","CONTRACT");return null;
         }
+        if(q.containsKey(ActionDriftR24.KEY))plan.put(ActionDriftR24.KEY,q.get(ActionDriftR24.KEY));
         long charge=cost(c,parent);plan.put("cost",charge);
-        if(repeat?paid.spentThisGeneration()<charge:!paid.reserveComparisonR24(parent.meta.idea,charge)){
+        // All passes must fit. Price the longest replay as the maximum
+        // operation, not the sum of the entire experiment as one slice.
+        long per=CreationBudgetR31.costUnits(parent,1)+EpisodeRankR24.WORK+OpportunityClockR24.WORK+2048;
+        long train=per*c.split.trainTo,select=per*c.split.selectTo;
+        long calendar=ChronologyControlR24.units(c.split.selectSize());
+        long peak=Math.max(Math.max(train,select),calendar);
+        plan.put("peak",peak);
+        plan.put("passes",Arrays.asList(15,train,21,select,2,calendar));
+        if(!paid.quoteR24(charge,peak,repeat)){
             plan.put("state","BUDGET_WAIT");return null;
+        }
+        if(!repeat){
+            for(int j=0;j<15;j++)check(paid.reserveComparisonR24(parent.meta.idea,train));
+            for(int j=0;j<21;j++)check(paid.reserveComparisonR24(parent.meta.idea,select));
+            for(int j=0;j<2;j++)check(paid.reserveComparisonR24(parent.meta.idea,calendar));
         }
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 512L*1024+256L*c.data.size(),()->Thread.currentThread().isInterrupted());

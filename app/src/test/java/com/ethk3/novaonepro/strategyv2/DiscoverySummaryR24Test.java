@@ -23,13 +23,28 @@ public class DiscoverySummaryR24Test {
         assertNotNull(sink.text);
         return sink.text;
     }
+    // Route complete records through the same byte and projection
+    // boundaries as the SQLite reader, including all corruptions.
+    private static String render(int id,String source,String text){
+        byte[] bytes=text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        if(bytes.length<=DiscoverySummaryR24.BYTE_CAP)return DiscoverySummaryR24.describe(id,source,text);
+        DiscoveryPagesR24.Fetch fetch=offset->Arrays.copyOfRange(bytes,offset,
+                Math.min(bytes.length,offset+DiscoveryPagesR24.PAGE));
+        try{
+            String view=DiscoveryPagesR24.project(bytes.length,fetch);
+            return DiscoverySummaryR24.describe(id,source,view);
+        }catch(DiscoverySectionsR24.Overflow overflow){
+            return DiscoverySectionsR24.describe(id,source,
+                    part->DiscoveryPagesR24.project(bytes.length,fetch,part),bytes.length>3*DiscoverySummaryR24.BYTE_CAP);
+        }
+    }
     @Test public void validatesFinalizedRecordsForBothRetentionAndRejection(){
         for(int index:new int[]{33,-1}){
             String json=runSteps(index);
             var generation=obj(JsonR27.parse(json));
             int serial=((Number)generation.get("generation")).intValue();
             String id=(String)generation.get("datasetHash");
-            String actual=DiscoverySummaryR24.describe(serial,id,json);
+            String actual=render(serial,id,json);
             assertTrue(actual,actual.contains(index<0?"筛选区间配对比较未胜描述对照":"保留研究，仍需未来验证"));
             assertTrue(actual.contains("描述对照"));
             assertTrue(actual.contains("本轮关系式")&&actual.contains("拟合期最佳描述对照"));
@@ -37,8 +52,8 @@ public class DiscoverySummaryR24Test {
                     "57 次，命中次数差（关系式减对照）+13 次"));
             assertTrue(actual.contains("思路 ")&&actual.contains("策略 "));
             assertFalse(actual.contains("盈亏"));
-            assertThrows(IllegalStateException.class,()->DiscoverySummaryR24.describe(serial+1,id,json));
-            assertThrows(IllegalStateException.class,()->DiscoverySummaryR24.describe(serial,hash("wrong"),json));
+            assertThrows(IllegalStateException.class,()->render(serial+1,id,json));
+            assertThrows(IllegalStateException.class,()->render(serial,hash("wrong"),json));
             for(int n=0;n<8;n++){
                 var r=obj(JsonR27.parse(json));
                 var t=obj(r.get(InductionLedgerR24.KEY));
@@ -55,7 +70,7 @@ public class DiscoverySummaryR24Test {
                 if(n<7){t.remove("feedback");t.put("feedback",hash(t));}
                 String corrupt=JsonR27.write(r);
                 assertThrows("mutation "+n,IllegalStateException.class,
-                        ()->DiscoverySummaryR24.describe(serial,id,corrupt));
+                        ()->render(serial,id,corrupt));
             }
         }
     }

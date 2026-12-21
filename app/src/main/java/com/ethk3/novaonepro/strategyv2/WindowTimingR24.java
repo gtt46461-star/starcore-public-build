@@ -37,6 +37,7 @@ final class WindowTimingR24 {
     }
     static final class Log {
         final Account live=new Account();
+        final DirectionalTimingR24.Log direction=new DirectionalTimingR24.Log();
         final Account[] bands=new Account[MARKS.length];
         int opened,adaptive;
         Log(){Arrays.setAll(bands,i->new Account());}
@@ -45,7 +46,7 @@ final class WindowTimingR24 {
             m.put("version",ABI);m.put("issued",opened);m.put("adjusted",adaptive);
             m.put("actual",live.values(0));var data=new ArrayList<Object>();
             for(int i=0;i<bands.length;i++)data.add(bands[i].values(MARKS[i]));
-            m.put("bands",data);return m;
+            m.put("bands",data);m.put("direction",direction.values());return m;
         }
         void check(int issued,int settled,int[] supported){
             live.verify(settled);int used=0;
@@ -62,12 +63,13 @@ final class WindowTimingR24 {
         final TimingResponseR24 model=new TimingResponseR24();
         final TimingCreditR24 separate=new TimingCreditR24(),common=new TimingCreditR24();
         final History clock=new History();
+        final DirectionalTimingR24.Pair sides=new DirectionalTimingR24.Pair();
         final Account log;
         double probability;
         boolean ready,other,preview;
         Head(Account a){log=a;}
         void clear(){
-            clock.reset();model.clear();separate.clear();common.clear();ready=false;
+            clock.reset();sides.clear();model.clear();separate.clear();common.clear();ready=false;
         }
         double score(){
             // Evidence measured on previously closed comparisons only.
@@ -75,18 +77,20 @@ final class WindowTimingR24 {
         }
     }
     final History raw=new History(),actual=new History();
+    final DirectionalTimingR24 directional;
     final Log log;
     final Head[] heads=new Head[MARKS.length];
     int pending=-1,mask,choice;
     boolean base,preview,issued;
     double initial,value;
-    WindowTimingR24(Log log){
+    WindowTimingR24(Log log,boolean split){
         this.log=log;
+        directional=split?new DirectionalTimingR24(log.direction):null;
         Arrays.setAll(heads,i->new Head(log.bands[i]));
     }
     void clear(){
         pending=-1;
-        raw.reset();actual.reset();
+        raw.reset();actual.reset();if(directional!=null)directional.clear();
         for(Head h:heads)h.clear();
     }
     // Sum in exactly the same order as ReplayEvaluatorR27 after applying
@@ -133,6 +137,9 @@ final class WindowTimingR24 {
                 choice=i;best=grade;value=h.probability;
             }
         }
+        if(directional!=null&&!directional.issue(base,preview,choice<0?null:heads[choice])){
+            choice=-1;value=initial;
+        }
         issued=actual.add(ordinal,value);
         require((choice>=0)==(issued!=preview));
         log.opened++;
@@ -147,6 +154,7 @@ final class WindowTimingR24 {
         if(i!=pending)return;
         pending=-1;
         int hit=(mask>>>answer)&1;
+        if(directional!=null)directional.settle(base,issued,hit);
         log.live.record(base,issued,preview,issued,hit,choice>=0,choice>=0,gain(hit,value));
         for(int j=0;j<heads.length;j++){
             var h=heads[j];if(!h.ready)continue;
@@ -154,6 +162,8 @@ final class WindowTimingR24 {
             h.log.record(base,h.other,preview,h.preview,hit,h.probability!=initial,j==choice,sq);
             h.separate.observe(base,h.other,hit,sq);
             h.common.observe(preview,h.preview,hit,sq);
+            if(directional!=null&&base==preview&&h.other==h.preview)
+                h.sides.pay(base,h.other,hit);
             h.model.train(hit);
         }
     }

@@ -9321,6 +9321,22 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowTimingR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionDriftLedgerR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionDriftR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DirectionalTimingR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InvariantRuleR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {
