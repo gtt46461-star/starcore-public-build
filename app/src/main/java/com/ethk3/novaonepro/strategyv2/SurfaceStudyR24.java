@@ -160,9 +160,8 @@ final class SurfaceStudyR24 {
         var parts=new ArrayList<Long>();
         for(long n:quotes){check(n>0);parts.add(n);sum=Math.addExact(sum,n);max=Math.max(max,n);}
         plan.put("steps",parts);plan.put("cost",sum);
-        if(max>paid.sliceCostUnits||sum>paid.generationCostUnits)return false;
-        if(verify)return paid.spentThisGeneration()>=sum;
-        if(sum>paid.generationCostUnits-paid.spentThisGeneration())return false;
+        if(!paid.quoteR24(sum,max,verify))return false;
+        if(verify)return true;
         for(long n:quotes)check(paid.reserveComparisonR24("I13",n));
         return true;
     }

@@ -46,6 +46,24 @@ final class MatrixLineageR24 {
         require(index>=0&&gen>=0);
         return LAWS.get((int)((index+(long)gen)%LAWS.size()))+"_"+(index/LAWS.size());
     }
+    // If the queue grants a single opening every third generation,
+    // cycling by generation alone would never reach the other two laws.
+    // For each batch of three, order by completed searches, breaking
+    // ties by the historical phase. A wait never increments the count.
+    static String scheduled(Map<?,?> records,int index,int gen){
+        require(index>=0&&gen>=0);
+        int base=index-index%LAWS.size();
+        var candidates=new ArrayList<String>();
+        var counts=new HashMap<String,Integer>();
+        for(int k=0;k<LAWS.size();k++){
+            String id=identity(Math.addExact(base,k),gen);
+            int round=records.containsKey(id)?number(row(records.get(id)).get("round")):0;
+            require(round>=0&&round<=gen);
+            candidates.add(id);counts.put(id,round);
+        }
+        candidates.sort(Comparator.comparingInt(counts::get));
+        return candidates.get(index%LAWS.size());
+    }
     static final class Direction {
         final String lane,law;
         final int weak,phase,round,signal;
@@ -53,9 +71,9 @@ final class MatrixLineageR24 {
         final Object source;
         final Set<String> exclude=new TreeSet<>();
         Direction(Map<?,?> memory,int index,int gen){
-            lane=identity(index,gen);source=memory.get("digest");
-            law=LAWS.get((int)((index+(long)gen)%LAWS.size()));
             var records=entries(memory);
+            lane=scheduled(records,index,gen);source=memory.get("digest");
+            law=lane.substring(0,lane.lastIndexOf('_'));
             var own=records.containsKey(lane)?row(records.get(lane)):null;
             round=own==null?0:number(own.get("round"));
             phase=Math.addExact(round,Math.multiplyExact(17,index/LAWS.size()));

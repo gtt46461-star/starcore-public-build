@@ -55,9 +55,8 @@ final class RemapStudyR24 {
         long sum=0,max=0;
         for(long t:costs){need(t>0);sum=Math.addExact(sum,t);max=Math.max(max,t);}
         data.put("operations",costs);data.put("cost",sum);
-        if(max>paid.sliceCostUnits||sum>paid.generationCostUnits)return false;
-        if(cold)return paid.spentThisGeneration()>=sum;
-        if(sum>paid.generationCostUnits-paid.spentThisGeneration())return false;
+        if(!paid.quoteR24(sum,max,cold))return false;
+        if(cold)return true;
         for(long n:costs)need(paid.reserveComparisonR24("I05",n));
         return true;
     }

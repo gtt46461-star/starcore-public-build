@@ -360,6 +360,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     void stepDataset() {
         permutation.discardUnfinished();
+        Integer firstStudy=DiscoveryTurnR24.carry(genStats,ctx.data.datasetHash,sourceCommit,generation);
         Object jointPrior=JointStudyR24.carry(genStats,ctx,generation);
         Object switchPrior=SwitchStudyR24.carry(genStats,ctx,generation);
         Object trailPrior=TrajectoryStudyR24.carry(genStats,ctx,generation);
@@ -379,6 +380,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object rankQuestion=EpisodeStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
+        if(firstStudy!=null)genStats.put(DiscoveryTurnR24.PREVIOUS,firstStudy);
         if(feedback!=null)genStats.put(ResidualFeedbackR24.PREVIOUS,feedback);
         if(jointPrior!=null)genStats.put(JointStudyR24.PREVIOUS,jointPrior);
         if(switchPrior!=null)genStats.put(SwitchStudyR24.PREVIOUS,switchPrior);
@@ -624,97 +626,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     gateMaxDepth,creation,genStats);
             if(correction!=null)births.add(correction);
         }
-        // The new research streams use only the generator residue after
-        // ordinary draws, directed research and the residual study. Their
-        // presence cannot reduce the mutation, crossover or fusion quotas.
-        // If there is only one place, alternate first access across rounds.
-        if(flexibleActions&&births.size()<total){
-            int free=total-births.size();
-            for(int k=0;k<2&&births.size()<total;k++){
-                String role=((generation+k)&1)==0?ActionSetR24.INNOVATION:ActionSetR24.PARTITION;
-                PolicySpecR27 study=ActionStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-                if(study!=null)births.add(study);
-            }
-            genStats.put("actionSlotsR24",Arrays.asList(free,free-(total-births.size())));
-        }
-        // Consume actual unallocated generator places after every older
-        // stream. Neither a rejected ticket nor a budget wait takes a place.
-        if(genStats.get(SurfaceDesignR24.PREVIOUS)!=null&&births.size()<total){
-            int free=total-births.size();
-            for(int k=0;k<SurfaceDesignR24.LAWS.size()&&births.size()<total;k++){
-                String role=SurfaceDesignR24.LAWS.get((generation+k)%SurfaceDesignR24.LAWS.size());
-                var s=SurfaceStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-                if(s!=null)births.add(s);
-            }
-            genStats.put("surfaceSlotsR24",Arrays.asList(free,free-(total-births.size())));
-            // Use only the remaining opportunities. Program structure
-            // grows from settled conditional errors inside each learner.
-            // A compared donor may neither confer a pass nor an action.
-            int slots=total-births.size();
-            for(int k=0;k<FactorLawR24.PROGRAMS.size()&&births.size()<total;k++){
-                String role=FactorLawR24.PROGRAMS.get((generation+k)%FactorLawR24.PROGRAMS.size());
-                var s=SurfaceStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-                if(s!=null)births.add(s);
-            }
-            genStats.put("factorSlotsR24",Arrays.asList(slots,slots-(total-births.size())));
-            int positions=total-births.size();
-            for(int k=0;k<AllocationPolicyR24.LAWS.size()&&births.size()<total;k++){
-                String role=AllocationPolicyR24.LAWS.get((generation+k)%AllocationPolicyR24.LAWS.size());
-                var s=SurfaceStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-                if(s!=null)births.add(s);
-            }
-            genStats.put("allocationSlotsR24",Arrays.asList(positions,positions-(total-births.size())));
-            int moments=total-births.size();
-            for(int k=0;k<HankelScreenR24.LAWS.size()&&births.size()<total;k++){
-                String role=HankelScreenR24.LAWS.get((generation+k)%HankelScreenR24.LAWS.size());
-                var s=SurfaceStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
-                if(s!=null)births.add(s);
-            }
-            genStats.put("momentSlotsR24",Arrays.asList(moments,moments-(total-births.size())));
-        }
-        // Reopen retired sources using the remaining generator places.
-        // The two learning laws pay separately. No minimum is transferred.
-        if(genStats.containsKey(FlowStudyR24.PREVIOUS)&&births.size()<total){
-            int free=total-births.size();
-            for(int k=0;k<FlowStudyR24.LAWS.size()&&births.size()<total;k++){
-                String law=FlowStudyR24.LAWS.get((generation+k)%FlowStudyR24.LAWS.size());
-                var s=FlowStudyR24.propose(ctx,generation,gateMaxDepth,law,creation,genStats);
-                if(s!=null)births.add(s);
-            }
-            genStats.put(FlowStudyR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
-        }
-        if(births.size()<total){
-            int free=total-births.size();
-            var s=RemapStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
-            if(s!=null)births.add(s);
-            genStats.put(MotionLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
-        }
-        if(births.size()<total){
-            int free=total-births.size();
-            var s=CircuitStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
-            if(s!=null)births.add(s);
-            genStats.put(CircuitLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
-        }
-        if(births.size()<total&&genStats.containsKey(OrderDiscoveryR24.PREVIOUS)){
-            int free=total-births.size();
-            var s=OrderStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
-            if(s!=null)births.add(s);
-            genStats.put(OrderDiscoveryR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
-        }
-        if(births.size()<total){
-            int free=total-births.size();
-            var s=LagStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
-            if(s!=null)births.add(s);
-            genStats.put(LagLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
-        }
-        if(births.size()<total){
-            int free=total-births.size();
-            var s=TripleStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
-            if(s!=null)births.add(s);
-            genStats.put(TripleLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
-        }
-        if(births.size()<total)births.addAll(MatrixStudyR24.propose(ctx,generation,
-                gateMaxDepth,total-births.size(),creation,genStats,sourceCommit));
+        // Preserve every earlier quota. Rotate the remaining generator
+        // places against the last completed generation's actual queue.
+        DiscoveryTurnR24.submit(ctx,generation,gateMaxDepth,total,flexibleActions,
+                creation,genStats,sourceCommit,births);
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }

@@ -149,18 +149,78 @@ public final class CreationBudgetR31 {
         }
         return size*Math.max(1,rows);
     }
+    // Step 2 must not spend the replay capacity of an earlier proposal
+    // on the search for its successor. This guard lasts only within one
+    // atomic birth step. It books no hypothetical cost or admission.
+    private ReplayRoom replayRoom;
+    final class ReplayRoom implements AutoCloseable {
+        final int rows;
+        long held,blocked;
+        ReplayRoom(int rows,List<PolicySpecR27> existing){
+            if(rows<=0||replayRoom!=null)throw new IllegalStateException("R24_REPLAY_SCOPE");
+            this.rows=rows;
+            for(var p:existing)protect(p);
+        }
+        private void protect(PolicySpecR27 p){
+            if(p==null||p.ast==null)return;
+            // Invalid operator output is allowed to reach the ordinary
+            // rejection gate. It cannot require an unlimited reservation.
+            long units;
+            try{units=costUnits(p,rows);}
+            catch(RuntimeException bad){
+                if(BirthGateR27.candidateContract(p).ok)throw bad;
+                return;
+            }
+            // Such a candidate cannot be admitted under the slice rule.
+            if(units>0&&units<=sliceCostUnits)held=Math.addExact(held,units);
+        }
+        long available(){
+            long left=generationCostUnits-spentThisGeneration;
+            // One further slot up to the legal slice ceiling. It is
+            // replaced by the actual cost if a proposal is produced.
+            if(left<=held||left-held<=sliceCostUnits)return 0;
+            return left-held-sliceCostUnits;
+        }
+        public void close(){
+            if(replayRoom!=this)throw new IllegalStateException("R24_REPLAY_SCOPE");
+            replayRoom=null;
+        }
+    }
+    ReplayRoom protectReplayR24(int rows,List<PolicySpecR27> existing){
+        return replayRoom=new ReplayRoom(rows,existing);
+    }
+    void protectCandidateR24(PolicySpecR27 s){
+        if(replayRoom!=null)replayRoom.protect(s);
+    }
+    long availableComparisonR24(){
+        return replayRoom==null?generationCostUnits-spentThisGeneration:replayRoom.available();
+    }
+    long blockedComparisonsR24(){
+        return deferredTotal+(replayRoom==null?0:replayRoom.blocked);
+    }
+    // Check the ENTIRE list before the first charge. Cold verification
+    // reads paid work. In particular it never pays a second time.
+    boolean quoteR24(long total,long largest,boolean cold){
+        if(largest<=0||total<largest)throw new IllegalArgumentException("R24_QUOTE");
+        if(largest<=sliceCostUnits&&total<=generationCostUnits){
+            if(cold)return total<=spentThisGeneration;
+            if(total<=availableComparisonR24())return true;
+        }
+        if(!cold&&replayRoom!=null)replayRoom.blocked++;
+        return false;
+    }
     public void beginGeneration() { spentThisGeneration = 0; }
     /** Charges a candidate if it fits the slice and the remaining generation budget; otherwise records a deferral. */
     public boolean admit(String family, long units) {
         if (units <= 0) throw new IllegalArgumentException("R31_CREATION_COST");
-        if (units > sliceCostUnits || spentThisGeneration + units > generationCostUnits) { record(family, "deferred", 1); deferredTotal++; return false; }
+        if (units > sliceCostUnits || units > availableComparisonR24()) { record(family, "deferred", 1); deferredTotal++; return false; }
         spentThisGeneration += units; record(family, "replayed", 1); record(family, "costUnits", units); return true;
     }
     /** Reserve the study before replaying its arms. It is neither a new candidate replay
      * nor a surviving child and must not increase either counter. */
     boolean reserveComparisonR24(String family, long units) {
         if (units <= 0) throw new IllegalArgumentException("R24_COMPARISON_COST");
-        if (units > sliceCostUnits || units > generationCostUnits - spentThisGeneration) {
+        if (units > sliceCostUnits || units > availableComparisonR24()) {
             record(family, "deferred", 1);
             deferredTotal++;
             return false;

@@ -68,9 +68,8 @@ final class FlowStudyR24 {
         var parts=new ArrayList<Long>();
         for(long n:quote){check(n>0);sum=Math.addExact(sum,n);max=Math.max(max,n);parts.add(n);}
         plan.put("steps",parts);plan.put("cost",sum);
-        if(max>paid.sliceCostUnits||sum>paid.generationCostUnits)return false;
-        if(cold)return paid.spentThisGeneration()>=sum;
-        if(sum>paid.generationCostUnits-paid.spentThisGeneration())return false;
+        if(!paid.quoteR24(sum,max,cold))return false;
+        if(cold)return true;
         for(long n:quote)check(paid.reserveComparisonR24(p.meta.idea,n));
         return true;
     }

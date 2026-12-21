@@ -61,9 +61,8 @@ final class MatrixStudyR24 {
         long total=0,high=0;
         for(long cost:units){require(cost>0);total=Math.addExact(total,cost);high=Math.max(high,cost);}
         r.put("cost",total);r.put("slices",units.size());r.put("peak",high);r.put("workDigest",digest(units));
-        if(high>paid.sliceCostUnits||total>paid.generationCostUnits)return false;
-        if(cold)return total<=paid.spentThisGeneration();
-        if(total>paid.generationCostUnits-paid.spentThisGeneration())return false;
+        if(!paid.quoteR24(total,high,cold))return false;
+        if(cold)return true;
         for(long cost:units)require(paid.reserveComparisonR24("I05",cost));
         return true;
     }
@@ -146,7 +145,7 @@ final class MatrixStudyR24 {
             CooperativeContinuationR26.poll();
             var r=new LinkedHashMap<String,Object>();list.add(r);
             var p=build(c,g,depth,budget,stats,build,i,r,false);
-            if(p!=null)results.add(p);
+            if(p!=null){budget.protectCandidateR24(p);results.add(p);}
             if("BUDGET_WAIT".equals(r.get("state")))break;
         }
         stats.put(SLOTS,Arrays.asList(free,requests,list.size(),results.size()));

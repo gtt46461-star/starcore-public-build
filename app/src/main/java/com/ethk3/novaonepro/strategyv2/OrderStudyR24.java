@@ -53,9 +53,8 @@ final class OrderStudyR24 {
             need(price>0);sum=Math.addExact(sum,price);max=Math.max(max,price);
         }
         plan.put("steps",fees);plan.put("cost",sum);
-        if(sum>paid.generationCostUnits||max>paid.sliceCostUnits)return false;
-        if(cold)return paid.spentThisGeneration()>=sum;
-        if(sum>paid.generationCostUnits-paid.spentThisGeneration())return false;
+        if(!paid.quoteR24(sum,max,cold))return false;
+        if(cold)return true;
         for(long x:fees)need(paid.reserveComparisonR24(parents[0].meta.idea,x));
         return true;
     }

@@ -64,9 +64,8 @@ final class TripleStudyR24 {
         long cost=0,max=0;
         for(long units:charges){require(units>0);cost=Math.addExact(cost,units);max=Math.max(max,units);}
         plan.put("operations",charges);plan.put("cost",cost);
-        if(max>paid.sliceCostUnits||cost>paid.generationCostUnits)return false;
-        if(cold)return paid.spentThisGeneration()>=cost;
-        if(cost>paid.generationCostUnits-paid.spentThisGeneration())return false;
+        if(!paid.quoteR24(cost,max,cold))return false;
+        if(cold)return true;
         for(long n:charges)require(paid.reserveComparisonR24("I05",n));
         return true;
     }
