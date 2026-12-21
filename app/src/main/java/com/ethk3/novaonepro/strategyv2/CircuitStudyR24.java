@@ -146,10 +146,7 @@ final class CircuitStudyR24 {
             if(r==null){plan.put("state","NO_SUPPORTED_PRODUCT");return null;}
             raw=make(op,r,gen,digest(Arrays.asList(screening,selection)));
         }
-        PolicySpecR27 s;
-        try(var ignored=lease(c,(1024L<<10)+1600L*c.data.size()+RuleTensorR24.BYTES)){
-            s=CircuitSelectorR24.fit(c,raw,stop,d.parent,plan);
-        }
+        PolicySpecR27 s=CircuitSelectorR24.fit(c,raw,stop,d.parent,plan);
         if(!BirthGateR27.fitsR24(s.ast,depth)||!BirthGateR27.candidateContract(s).ok
                 ||!new FormulaMechanismR24(s).substantive||RouteGuardR24.reject(s.ast)!=null){
             plan.put("state","CONTRACT");return null;

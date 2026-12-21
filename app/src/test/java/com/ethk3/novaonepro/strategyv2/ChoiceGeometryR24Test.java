@@ -83,7 +83,9 @@ public class ChoiceGeometryR24Test {
         assertFalse(rule.choose(unsupported));
         assertEquals(rule.toString(),RuleProgramR24.parse(JsonR27.parse(rule.toString())).toString());
         assertThrows(IllegalArgumentException.class,()->new RuleProgramR24(test|1<<23,TAKE,WAIT));
-        assertThrows(IllegalArgumentException.class,()->compare(TEST,8,END,0));
+        int reserved=(1<<24)|(1<<18)|(8<<12)|(END<<6);
+        assertThrows(IllegalArgumentException.class,()->new RuleProgramR24(reserved,TAKE,WAIT));
+        assertThrows(IllegalArgumentException.class,()->compare(TEST,8,N,0));
     }
 
     @Test public void everyIssuedDecisionReopensWithTheSameHistoryAndNoLaterAnswer(){

@@ -14,7 +14,7 @@ import static com.ethk3.novaonepro.strategyv2.MotionLineageR24.number;
 final class MatrixLineageR24 {
     static final String PREVIOUS="matrixOriginR24",NEXT="matrixNextR24",SLOTS="matrixSlotsR24",
             PLAN="matrixPlansR24",REVIEW="matrixReviewsR24",OLD_ABI="R24_MATRIX_PROGRAM_1",
-            CONTEXT_ABI="R24_MATRIX_PROGRAM_2",ABI="R24_MATRIX_PROGRAM_3";
+            CONTEXT_ABI="R24_MATRIX_PROGRAM_2",PRODUCT_ABI="R24_MATRIX_PROGRAM_3",ABI="R24_MATRIX_PROGRAM_4";
     static Map<String,Object> header(EvalContextR27 c,String build,int gen){
         var m=MotionLineageR24.header(c,build,gen);m.put("version",ABI);return m;
     }

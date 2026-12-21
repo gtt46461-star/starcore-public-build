@@ -55,7 +55,7 @@ final class MatrixStudyR24 {
             for(int k=0;k<4;k++)units.add(fit*work); // predicate, chronological tail and two operands
         }
         for(int pass=0;pass<2;pass++){
-            for(int j=0;j<terms+26;j++)units.add(end*work);
+            for(int j=0;j<terms+27;j++)units.add(end*work);
             units.add(ChronologyControlR24.units(end-fit));
         }
         units.add(end*work);
@@ -123,10 +123,7 @@ final class MatrixStudyR24 {
             if(bank.best==null){r.put("state","NO_TRANSFER");return null;}
             raw=make(i,g,bank,digest(record));
         }
-        PolicySpecR27 p;
-        try(var resource=lease(c,(1L<<20)+1600L*c.data.size()+RuleTensorR24.BYTES)){
-            p=CircuitSelectorR24.fit(c,raw,stop,dir.parent,r);
-        }
+        PolicySpecR27 p=CircuitSelectorR24.fit(c,raw,stop,dir.parent,r);
         if(!BirthGateR27.fitsR24(p.ast,depth)||!BirthGateR27.candidateContract(p).ok
                 ||!new FormulaMechanismR24(p).substantive||RouteGuardR24.reject(p.ast)!=null){
             r.put("state","CONTRACT");return null;

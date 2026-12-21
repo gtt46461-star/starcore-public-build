@@ -17,7 +17,39 @@ final class CircuitSelectorR24 {
         need(c.data.draws==c.labels&&stop>c.split.trainFrom&&stop<c.split.trainTo
                 &&raw.position>=1&&raw.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&raw.temperature==1.);
         var r=new LinkedHashMap<String,Object>();plan.put("predicate",r);
-        Trace prefix=ReplayEvaluatorR27.ruleTrainR24(raw,c,1.,stop);
+        // Prefix scoring, induction and the two held forecasts do not
+        // run concurrently. The predictor has its own MODEL reservation.
+        // Never reserve a still-unallocated example matrix on top of it.
+        int n=c.data.size();
+        PolicySpecR27 proposed;
+        try(var issued=reserve(c,(128L<<10)+256L*n)){
+            Trace prefix=ReplayEvaluatorR27.ruleTrainR24(raw,c,1.,stop);
+            long bytes=(1024L<<10)+2048L*(stop-c.split.trainFrom)
+                    +SetMotionR24.bytes(n)+RuleTensorR24.BYTES;
+            try(var rows=reserve(c,bytes)){
+                proposed=induce(c,raw,stop,prior,r,prefix);
+            }
+        }
+        if(proposed==raw)return raw;
+        var folds=new ArrayList<Object>();r.put("intervals",folds);
+        boolean ok;
+        try(var paired=reserve(c,(512L<<10)+640L*n+SetMotionR24.bytes(n));
+            var stream=new ReplayEvaluatorR27.RulePassR24(c,raw,1.,true)){
+            var base=stream.apply(raw);var child=stream.apply(proposed);
+            ok=validate(c.data,base,child,stop,c.split.trainTo,folds);
+            need(stream.uses()==2);
+        }
+        r.put("state",ok?"ADOPT":"KEEP_REFERENCE");
+        return ok?proposed:raw;
+    }
+    private static MemoryBudgetR31.Lease reserve(EvalContextR27 c,long bytes){
+        var req=c.cache.memoryBudgetR31().tryAcquire("R24_SELECTOR",MemoryBudgetR31.Kind.RESEARCH,
+                bytes,()->Thread.currentThread().isInterrupted());
+        if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
+        return req.lease;
+    }
+    private static PolicySpecR27 induce(EvalContextR27 c,PolicySpecR27 raw,int stop,PolicySpecR27 prior,
+                                         Map<String,Object> r,Trace prefix){
         var observations=RuleInductionR24.examples(c.data,prefix,c.split.trainFrom,stop);
         int avoid=prior==null||prior.program==null?0:prior.program.code().get(0);
         r.put("until",stop);r.put("exclude",avoid);
@@ -32,15 +64,7 @@ final class CircuitSelectorR24 {
         if(!BirthGateR27.candidateContract(proposed).ok){r.put("state","CONTRACT");return raw;}
         r.put("candidate",proposed.fullJson());
         r.put("policy",proposed.policyHash());
-        var folds=new ArrayList<Object>();r.put("intervals",folds);
-        boolean ok;
-        try(var stream=new ReplayEvaluatorR27.RulePassR24(c,raw,1.,true)){
-            var base=stream.apply(raw);var child=stream.apply(proposed);
-            ok=validate(c.data,base,child,stop,c.split.trainTo,folds);
-            need(stream.uses()==2);
-        }
-        r.put("state",ok?"ADOPT":"KEEP_REFERENCE");
-        return ok?proposed:raw;
+        return proposed;
     }
     static boolean validate(ReplayDatasetR27 data,Trace base,Trace child,int stop,int end,List<Object> folds){
         need(stop>=base.from&&stop<end&&end==base.to&&child.to==end&&base.position==child.position);

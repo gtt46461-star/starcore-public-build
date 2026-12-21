@@ -270,6 +270,8 @@ final class ResearchSheetR24 {
         if(raw==null){check(v==null);return;}
         var plan=row(raw);frame(plan,gen,source,"EXPOSED_RULE_COMPARISON");
         out.append("\n出号条件");
+        SetRegimeR24.describe(out,plan);
+        if(plan.containsKey("unrestricted"))SetRegimeR24.describe(out,row(plan.get("unrestricted")));
         if(plan.containsKey("timingRepair")){
             out.append(" · 追查原式时机损失");
             for(Object o:list(plan.get("effects"),2)){

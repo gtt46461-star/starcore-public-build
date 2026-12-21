@@ -66,6 +66,29 @@ public class RuleStudyR24Test {
         var r=new SuccessiveHalvingR27.Result();r.survivors.add(execute(c,p));
         var m=question(c,r);nominate(m,r,c,0);return m;
     }
+    @Test public void aHeavyComparisonMustFitEachPhysicalPassAndTheEntireGeneration(){
+        var d=intermittent(5100);
+        try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+            var p=RuleProgramR24Test.root();
+            for(boolean repair:new boolean[]{false,true}){
+                var planned=operations(c,p,repair);
+                assertTrue(planned.peak<planned.total);
+                assertEquals(planned.total,planned.operations.stream().mapToLong(Long::longValue).sum());
+                assertEquals(planned.peak,Collections.max(planned.operations).longValue());
+                if(repair)assertTrue(planned.total>cost(c,p));else assertEquals(cost(c,p),planned.total);
+                var narrow=new CreationBudgetR31(203,planned.total,planned.peak-1);
+                assertFalse(planned.book(narrow,false,0));assertEquals(0,narrow.spentThisGeneration());
+                var shortOne=new CreationBudgetR31(203,planned.total-1,planned.peak);
+                assertFalse(planned.book(shortOne,false,0));assertEquals(0,shortOne.spentThisGeneration());
+                var exact=new CreationBudgetR31(203,planned.total,planned.peak);
+                assertFalse(planned.book(exact,true,0));
+                assertTrue(planned.book(exact,false,0));
+                assertFalse(planned.book(exact,false,0));
+                assertTrue(planned.book(exact,true,0));assertFalse(planned.book(exact,true,1));
+                assertEquals(planned.total,exact.spentThisGeneration());
+            }
+        }
+    }
     @Test public void conditionalChildRetainsItsSourceAndPaysTheFullCostBeforeUse(){
         var d=intermittent(5100);
         try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){

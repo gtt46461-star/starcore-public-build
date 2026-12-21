@@ -17,7 +17,7 @@ final class RuleProgramR24 {
     static final String KEY="conditionalRuleR24";
     static final int WAIT=-1,TAKE=-2,ORIGINAL=-3,MAX_DEPTH=4,MAX_NODES=(1<<(MAX_DEPTH+1))-1;
     static final int TEST=0,MIDPOINT=1,GEOMETRIC=2,SAME_SIDE=3;
-    static final String[] FEATURE={
+    static final String[] FEATURE=SetMotionR24.names(new String[]{
             "首位概率","第二概率","第三概率","第四概率","第五概率",
             "前三平均","第四到六位平均","末四位平均","全体平均","碰撞概率",
             "当前边界间距","首三间距","首二间距","次三间距","中段极差",
@@ -34,8 +34,9 @@ final class RuleProgramR24 {
         "72期前三单点作用","72期前三配对作用","72期前三三元作用",
         "240期前三单点作用","240期前三配对作用","240期前三三元作用",
         "720期前三单点作用","720期前三配对作用","720期前三三元作用"
-    };
+    });
     static final int N=FEATURE.length;
+    private static final int WIDE=1<<26;
     private final int[] ops,skip;
     private final int depth,inputs;
     private final String canonical;
@@ -44,19 +45,27 @@ final class RuleProgramR24 {
     boolean needsDraws(){return raw;}
     int inputs(){return inputs;}
     boolean usesTriples(){return inputs>ChoiceGeometryR24.FIRST;}
+    boolean usesSetMotion(){return inputs>SetMotionR24.FIRST;}
+    int setCost(){
+        return usesSetMotion()?ChoiceGeometryR24.MAX_WORK:usesTriples()?ChoiceGeometryR24.PRIOR_WORK:0;
+    }
     static int compare(int kind,int a,int b,int c){
         if(a<0||b<=a||b>=N||kind<0||kind>SAME_SIDE||
                 (kind==TEST?c!=0:c<0||c>=N||c==a||c==b))
             throw new IllegalArgumentException("R24_RULE_TEST");
+        // Preserve old encodings exactly. Never reinterpret unused values
+        // of the 6-bit format as members of the new evidence family.
+        if(Math.max(b,c)>=SetMotionR24.FIRST)return WIDE|(kind+1)<<21|a<<14|b<<7|c;
         if(Math.max(b,c)>=ChoiceGeometryR24.FIRST)return 1<<24|(kind+1)<<18|a<<12|b<<6|c;
         return (kind+1)<<15|a<<10|b<<5|c;
     }
-    static int kind(int op){return (op>=1<<24?op>>>18&7:op>>>15)-1;}
-    static int a(int op){return op>=1<<24?op>>>12&63:op>>>10&31;}
-    static int b(int op){return op>=1<<24?op>>>6&63:op>>>5&31;}
-    static int c(int op){return op>=1<<24?op&63:op&31;}
+    static int kind(int op){return (op>=WIDE?op>>>21&7:op>=1<<24?op>>>18&7:op>>>15)-1;}
+    static int a(int op){return op>=WIDE?op>>>14&127:op>=1<<24?op>>>12&63:op>>>10&31;}
+    static int b(int op){return op>=WIDE?op>>>7&127:op>=1<<24?op>>>6&63:op>>>5&31;}
+    static int c(int op){return op>=WIDE?op&127:op>=1<<24?op&63:op&31;}
     static boolean supported(int op,double[] x){
-        return Double.isFinite(x[a(op)])&&Double.isFinite(x[b(op)])&&(kind(op)==TEST||Double.isFinite(x[c(op)]));
+        return Double.isFinite(x[a(op)])&&Double.isFinite(x[b(op)])&&(kind(op)==TEST||Double.isFinite(x[c(op)]))
+                &&(op<WIDE||SetRegimeR24.supported(op,x));
     }
     static boolean test(int op,double[] x){
         double l=x[a(op)],r=x[b(op)],s=x[c(op)];
@@ -169,7 +178,7 @@ final class RuleProgramR24 {
         private final ChoiceGeometryR24 triples=new ChoiceGeometryR24();
         private final int end;
         Frame(){this(N);}
-        Frame(int end){require(end>=0&&end<=N&&N==ChoiceGeometryR24.END);this.end=end;}
+        Frame(int end){require(end>=0&&end<=N&&N==SetMotionR24.END);this.end=end;}
         private long at=-1;
         boolean bind(ReplayDatasetR27 d,int row){
             current=d;at=d.ordinals[row];

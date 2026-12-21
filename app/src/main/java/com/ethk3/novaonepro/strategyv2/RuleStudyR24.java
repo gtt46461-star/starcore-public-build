@@ -38,6 +38,47 @@ final class RuleStudyR24 {
         return scoring+decisions+geometry+3L*(RuleInductionR24.WORK+4096)*t+
                 2L*ChronologyControlR24.units(c.split.selectSize());
     }
+    // Quote consecutive real passes as separate operations. An entire
+    // experiment may be larger than a slice. A single stream may not.
+    // Book nothing until both the largest operation and the aggregate
+    // fit. A cold proof must reopen the recorded work without recharging.
+    static final class Passes {
+        final List<Long> operations=new ArrayList<>();
+        long total,peak;
+        void add(int count,long units){
+            check(count>0&&units>0);
+            for(int i=0;i<count;i++){
+                total=Math.addExact(total,units);
+                peak=Math.max(peak,units);operations.add(units);
+            }
+        }
+        boolean book(CreationBudgetR31 paid,boolean replay,long already){
+            if(!paid.quoteR24(total,peak,replay))return false;
+            if(replay)return Math.addExact(already,total)<=paid.spentThisGeneration();
+            for(long step:operations)check(paid.reserveComparisonR24("I13",step));
+            return true;
+        }
+    }
+    static Passes operations(EvalContextR27 c,PolicySpecR27 p,boolean repair){
+        var q=new Passes();
+        int t=c.split.trainTo,s=c.split.selectTo;
+        q.add(10,CreationBudgetR31.costUnits(p,t));q.add(4,CreationBudgetR31.costUnits(p,s));
+        q.add(9,2048L*t);q.add(14,2048L*s);
+        q.add(3,(long)ChoiceGeometryR24.MAX_WORK*t);q.add(5,(long)ChoiceGeometryR24.MAX_WORK*s);
+        q.add(3,(RuleInductionR24.WORK+4096L)*t);
+        q.add(2,ChronologyControlR24.units(c.split.selectSize()));
+        check(q.total==cost(c,p));
+        if(repair){
+            q.add(3,CreationBudgetR31.costUnits(p,t));q.add(3,CreationBudgetR31.costUnits(p,s));
+            var cuts=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,t);
+            if(cuts!=null){
+                q.add(3,(RuleTensorR24.WORK+MaskRepairR24.WORK)*cuts[1]);
+                long calendar=2L*ReplayEvaluatorR27.QUANTILE_WINDOW+128;
+                q.add(3,calendar*t);q.add(3,calendar*s);
+            }
+        }
+        return q;
+    }
     private static List<?> recent(Map<?,?> data){
         var entries=(List<?>)data.get("recent");check(entries!=null&&entries.size()<=RECENT);
         for(Object item:entries){
@@ -167,19 +208,14 @@ final class RuleStudyR24 {
             plan.put("timingRepair",f.get("seal"));plan.put("effects",f.get("effects"));
         }
         plan.put("family",ticket.get("strategy"));plan.put("previousRule",parent.rule.name());
-        long units=cost(c,parent);
-        if(ticket.containsKey(ActionRepairR24.FAILURE)){
-            units+=3L*CreationBudgetR31.costUnits(parent,c.split.trainTo+c.split.selectTo);
-            var segments=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
-            if(segments!=null)units+=3L*(RuleTensorR24.WORK+MaskRepairR24.WORK)*segments[1]
-                    +3L*(2L*ReplayEvaluatorR27.QUANTILE_WINDOW+128)*(c.split.trainTo+c.split.selectTo);
-        }
-        plan.put("units",units);
-        if(replay?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
+        var scheduled=operations(c,parent,ticket.containsKey(ActionRepairR24.FAILURE));
+        long units=scheduled.total;
+        plan.put("units",units);plan.put("operations",scheduled.operations);plan.put("peakUnits",scheduled.peak);
+        if(!scheduled.book(paid,replay,0)){
             plan.put("state","BUDGET_WAIT");return null;
         }
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (512L<<10)+1536L*c.data.size()+(ticket.containsKey(ActionRepairR24.FAILURE)?RuleTensorR24.BYTES+MaskRepairR24.BYTES:0),
+                (768L<<10)+1920L*c.data.size()+SetMotionR24.bytes(c.data.size())+(ticket.containsKey(ActionRepairR24.FAILURE)?RuleTensorR24.BYTES+MaskRepairR24.BYTES:0),
                 ()->Thread.currentThread().isInterrupted());
         if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
         try(MemoryBudgetR31.Lease lease=request.lease){
@@ -220,10 +256,11 @@ final class RuleStudyR24 {
             // and a free tree both exist. A failed reservation blocks
             // the proposal. No counterfactual can be skipped to admit it.
             if(logic.anchored()&&free.containsKey("code")){
-                long extra=3L*(CreationBudgetR31.costUnits(parent,c.split.selectTo)
-                        +(ChoiceGeometryR24.MAX_WORK+2048L)*c.split.selectTo);
-                plan.put("freeControlUnits",extra);
-                if(replay?paid.spentThisGeneration()<units+extra:!paid.reserveComparisonR24("I13",extra)){
+                var extra=new Passes();
+                extra.add(3,CreationBudgetR31.costUnits(parent,c.split.selectTo));
+                extra.add(3,(ChoiceGeometryR24.MAX_WORK+2048L)*c.split.selectTo);
+                plan.put("freeControlUnits",extra.total);plan.put("freeControlOperations",extra.operations);
+                if(!extra.book(paid,replay,units)){
                     plan.put("state","BUDGET_WAIT");return null;
                 }
             }

@@ -26,7 +26,7 @@ public final class MatrixProductsR24Test {
     }
     static double loss(Band b,boolean win){
         b.calibrate(73,.58,.48);
-        return -Math.log(win?b.q:1.-b.q);
+        return -Math.log(win?b.estimate:1.-b.estimate);
     }
     @Test public void twoDifferentLossesAgreeWithAllPartialDerivatives(){
         var b=new Band(0,new MatrixProductsR24.Record());
@@ -51,6 +51,32 @@ public final class MatrixProductsR24Test {
                 h[j]=start;assertEquals((hi-lo)/(2.*eps),g[j],1.e-8);
             }
         }
+    }
+    @Test public void nearFlatRanksCanStillLearnWhenAnAlreadySelectedSetIsReliable(){
+        var b=new Band(0,new MatrixProductsR24.Record());
+        double[] x=new double[K*D],y=new double[K*D],g=new double[L];
+        x[0]=1.;var seal=new SetReliabilityR24(true);
+        double raw=.30003;
+        for(int t=0;t<100;t++){
+            boolean hit=t%2==0;y[1]=hit?1.:-1.;
+            b.start(x,y,prior(),seal);
+            b.calibrate(7,raw,.4);
+            if(t==0)assertEquals(.4,b.rho,0.);
+            if(t>60){
+                assertTrue(hit?b.estimate>.7:b.estimate<.1);
+                assertTrue(hit?b.q>b.old:b.q<b.old);
+                assertTrue(b.q>.3&&b.q<raw);
+                assertTrue(b.clock>0.);
+            }
+            b.settle(prior(),7,7,hit?0:9,g);
+        }
+        assertTrue(b.report.event>0.&&b.report.quadratic>0.);
+        b.clear();assertEquals(0,b.exposures);
+        b.start(x,y,prior(),seal);b.calibrate(7,raw,.4);
+        assertEquals(0.,b.clock,0.);assertEquals(.4,b.rho,0.);
+        Arrays.fill(y,0.);b.trust.beta[1]=1.;
+        b.start(x,y,prior(),seal);b.calibrate(7,.3,.4);
+        assertEquals(.3,b.estimate,0.);assertEquals(.4,b.rho,0.);
     }
     @Test public void everyPairOfFieldsUsesIndependentCenteringAndTheSealedSet(){
         double[] x=series(K*D,72),y=series(K*D,36);
@@ -117,18 +143,27 @@ public final class MatrixProductsR24Test {
         var full=run(DEEP,d,d.size(),Cut.FULL,a);
         var raw=run(DEEP,d,d.size(),Cut.NO_CROSS_CONFIDENCE,nt);
         var off=run(DEEP,d,d.size(),Cut.NO_CROSS_RANK,nr);
+        var uncapped=new Audit();
+        var free=run(DEEP,d,d.size(),Cut.NO_EXCHANGE_PROOF,uncapped);
         var r=a.windows.products.actual;
-        int moved=0,switched=0;
+        int moved=0,switched=0,unconfirmed=0;
         var seal=new SetReliabilityR24(true);
         for(int i=0;i<d.size()*K;i+=K){
             if(!Arrays.equals(full,i,i+K,raw,i,i+K))moved++;
             int set=seal.seal(full,i)&MASK;
             assertEquals(set,seal.seal(raw,i)&MASK);
             if(set!=(seal.seal(off,i)&MASK))switched++;
+            if((seal.seal(free,i)&MASK)!=(seal.seal(off,i)&MASK))unconfirmed++;
         }
         System.out.println("PROBE SYNTHETIC PRODUCTS paid="+r.paid+" rank="+r.rankOn+
-                " confidence="+r.timeOn+" sets="+switched+" masses="+moved);
-        assertTrue(r.rankOn>0&&r.timeOn>0&&moved>0&&switched>0);
+                " confidence="+r.timeOn+" sets="+switched+" unguarded="+unconfirmed+" masses="+moved);
+        assertTrue(r.rankOn>0&&r.timeOn>0&&moved>0);
+        // This fixture has no repeatable improvement from its proposed
+        // exchanges. The same learner without the paired guard swaps.
+        assertEquals(0,switched);
+        assertTrue(unconfirmed>0&&uncapped.windows.products.actual.changed>0);
+        assertTrue(a.windows.products.exchange.groups[0].paid>0);
+        assertEquals(0,r.changed);
         assertEquals(0,nt.windows.products.actual.timeOn);
         assertEquals(0,nr.windows.products.actual.rankOn);
         assertEquals(0,nr.windows.products.actual.changed);

@@ -63,7 +63,7 @@ public final class MatrixStudyR24AndroidTest {
         assertTrue(expected.contains("多窗口矩阵")&&expected.contains("观望")&&expected.contains(id.substring(0,12))
                 &&expected.contains("未计入正式结算")&&expected.contains("新增命中")
                 &&expected.contains("历史补训")&&expected.contains("超长期 1000 期")
-                &&expected.contains("分开比较相邻历史区间")&&expected.contains("模型内变更"));
+                &&expected.contains("分开比较相邻历史区间")&&expected.contains("模型内变更")&&expected.contains("换号复核"));
         Context app=ApplicationProvider.getApplicationContext();
         File file=File.createTempFile("r24-matrix-",".db",app.getCacheDir());
         try{
@@ -113,6 +113,12 @@ public final class MatrixStudyR24AndroidTest {
                 var products=map(map(process.get("windows")).get("products"));
                 var band=(List<Object>)((List<?>)products.get("bands")).get(0);
                 band.set(3,100000L);
+                ResearchSheetR24.seal(forged);persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                forged=map(JsonR27.parse(JsonR27.write(record)));
+                process=map(map(map(forged.get(REVIEW)).get("0")).get("process"));
+                products=map(map(process.get("windows")).get("products"));
+                map(products.get("exchange")).put("missed",100001L);
                 ResearchSheetR24.seal(forged);persist(db,forged);
                 assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
                 forged=map(JsonR27.parse(JsonR27.write(record)));

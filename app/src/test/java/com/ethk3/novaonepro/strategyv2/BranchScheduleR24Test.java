@@ -153,14 +153,14 @@ public class BranchScheduleR24Test {
                 assertNotNull(plans);assertFalse(plans.isEmpty());
                 int depth=loop.gateMaxDepth,terms=Math.min(40,1<<(depth-1));
                 int tries=7+Math.max(1,31-Integer.numberOfLeadingZeros(stop))-2+depth;
-                long step=147456L+65536L+49152L+65536L+40*2048L+8192L;
+                long step=147456L+65536L+49152L+73728L+40*2048L+8192L;
                 long price=3*(stop*(196608L+tries*(8192L+terms*2048L)+step)+fit*(selector+4*step+131072L))
-                        +2*((terms+26)*end*step+calendar)+end*step;
+                        +2*((terms+27)*end*step+calendar)+end*step;
                 for(Object object:plans){
                     var item=(Map<?,?>)object;
                     assertNotEquals("BUDGET_WAIT",item.get("state"));
                     assertEquals(price,((Number)item.get("cost")).longValue());
-                    assertEquals(3*(8+tries)+2*(terms+27)+1,((Number)item.get("slices")).intValue());
+                    assertEquals(3*(8+tries)+2*(terms+28)+1,((Number)item.get("slices")).intValue());
                     assertTrue(((Number)item.get("peak")).longValue()<=cfg.creationSliceUnits);
                     extra+=price;
                 }

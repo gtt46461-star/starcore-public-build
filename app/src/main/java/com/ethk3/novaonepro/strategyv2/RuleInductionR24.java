@@ -13,7 +13,8 @@ import static com.ethk3.novaonepro.strategyv2.ResearchSignalR24.check;
  */
 final class RuleInductionR24 {
     private static final int MIN_SIDE=24,WIDTH=12;
-    static final int WORK=16384+ChoiceGeometryR24.MAX_WORK;
+    static final int WORK=16384+ChoiceGeometryR24.MAX_WORK+SetRegimeR24.WORK;
+    private final List<Object> motion=new ArrayList<>();
     private final List<Object> coupled=new ArrayList<>();
     private final boolean geometry;
     private final List<Object> proposals=new ArrayList<>();
@@ -21,10 +22,13 @@ final class RuleInductionR24 {
     private int queries;
     static final class Example {
         final double[] inputs;
-        final int hit;
+        final int hit,segment;
         final boolean act;
         Example(double[] values,int hit){this(values,hit,false);}
-        Example(double[] values,int hit,boolean act){inputs=values;this.hit=hit;this.act=act;}
+        Example(double[] values,int hit,boolean act){this(values,hit,act,-1);}
+        Example(double[] values,int hit,boolean act,int segment){
+            inputs=values;this.hit=hit;this.act=act;this.segment=segment;
+        }
     }
     private RuleInductionR24(int forbidden,boolean geometry){this.forbidden=forbidden;this.geometry=geometry;}
     private static double entropyCost(int n,int h){
@@ -95,7 +99,11 @@ final class RuleInductionR24 {
         if(depth==MAX_DEPTH||n<2*MIN_SIDE||y==0||y==n)return fallback;
         var e=new Error();
         for(var row:rows)e.add(row);
-        var candidates=propose(e,geometry?N:ChoiceGeometryR24.FIRST);
+        // Long-window terms require their own residual and time checks.
+        // A large single-block correlation alone cannot make one usable.
+        var candidates=propose(e,geometry?ChoiceGeometryR24.END:ChoiceGeometryR24.FIRST);
+        int temporal=geometry?SetRegimeR24.nominate(rows,motion,path):0;
+        if(temporal!=0)candidates.add(temporal);
         int joint=geometry?RuleCouplingR24.nominate(rows,coupled,path):0;
         if(joint!=0)candidates.add(joint);
         candidates.removeAll(used);if(depth==0)candidates.remove(forbidden);
@@ -116,6 +124,7 @@ final class RuleInductionR24 {
             // A nominated joint table pays for the whole projection
             // space. Unsupported rows cannot earn an improvement.
             if(op==joint)gain-=StrictMath.log(RuleCouplingR24.DIM);
+            if(op==temporal)gain-=StrictMath.log(SetRegimeR24.DIM);
             if(gain>best){best=gain;selected=op;}
         }
         proposals.add(Arrays.asList(path,n,y,new ArrayList<>(candidates),selected,best));
@@ -138,7 +147,10 @@ final class RuleInductionR24 {
         int[] tree=fit.grow(rows,0,1,new HashSet<>());
         plan.put("steps",fit.proposals);plan.put("available",rows.size());
         plan.put("couplings",fit.coupled);
-        plan.put("comparisons",fit.queries+RuleCouplingR24.DIM*fit.coupled.size());
+        if(geometry&&rows instanceof SetRegimeR24.Ordered)
+            plan.put(SetRegimeR24.CALENDAR,((SetRegimeR24.Ordered)rows).clock.receipt());
+        if(!fit.motion.isEmpty())plan.put(SetRegimeR24.KEY,fit.motion);
+        plan.put("comparisons",fit.queries+RuleCouplingR24.DIM*fit.coupled.size()+SetRegimeR24.DIM*fit.motion.size());
         if(tree.length==1||tree[0]==exclude)return null;
         var program=new RuleProgramR24(tree);
         plan.put("code",program.code());plan.put("depth",program.depth());
@@ -147,7 +159,8 @@ final class RuleInductionR24 {
 
     static List<Example> examples(ReplayDatasetR27 d,ReplayEvaluatorR27.Trace tr,int begin,int end){
         check(tr.probabilityRows!=null&&begin>=0&&end<=tr.to);
-        var rows=new ArrayList<Example>();
+        var rows=new SetRegimeR24.Ordered(begin,end);
+        int[] moments=new int[end-begin];
         var frame=new Frame();var calendar=new ScoreCalendarR24();
         double[] ring=new double[ReplayEvaluatorR27.QUANTILE_WINDOW];
         int head=0,count=0;int[] order=new int[10];
@@ -161,8 +174,20 @@ final class RuleInductionR24 {
             boolean physical=frame.bind(d,t);
             boolean ready=calendar.evaluate(frame,d.ordinals[t],mass,p,ring,head,count);
             ring[head]=mass;head=(head+1)%ring.length;count=Math.min(count+1,ring.length);
-            if(!ready||t<begin||tr.skipped[t]||!RankRepairR24.known(d,t,end)||!physical)continue;
+            if(!ready||t<begin||!physical)continue;
+            boolean visible=Double.isFinite(frame.x[SetMotionR24.FIRST]);
+            if(visible)rows.clock.offer(t);
+            // The forecast counter above never inspects a hit, a skipped
+            // label or the time of its future disclosure.
+            if(tr.skipped[t]||!RankRepairR24.known(d,t,end))continue;
+            moments[rows.size()]=visible?t:-1;
             rows.add(new Example(frame.x.clone(),tr.hit[t],tr.act[t]));
+        }
+        for(int i=0;i<rows.size();i++){
+            if((i&127)==0)CooperativeContinuationR26.poll();
+            if(moments[i]<0)continue;
+            var v=rows.get(i);int level=rows.clock.account(d,moments[i]);
+            if(level>=0)rows.set(i,new Example(v.inputs,v.hit,v.act,level));
         }
         return rows;
     }

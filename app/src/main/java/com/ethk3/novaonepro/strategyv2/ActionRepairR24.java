@@ -96,7 +96,7 @@ final class ActionRepairR24 {
         check(ActionSetR24.kind(p.ast.op)&&RuleProgramR24.uses(p)
                 &&p.ast.kids[0].equals(parents[0].ast)&&p.ast.kids[1].equals(parents[1].ast));
         long per=1L+ActionSetR24.units(p.ast.op)+1536+1024;
-        if(p.program.usesTriples())per+=ChoiceGeometryR24.MAX_WORK;
+        per+=p.program.setCost();
         if(p.program.anchored())per+=2L*ReplayEvaluatorR27.QUANTILE_WINDOW;
         long held=2*per,controls=CONTROLS.length*per;
         if(ActionSetR24.INNOVATION.equals(p.ast.op)){

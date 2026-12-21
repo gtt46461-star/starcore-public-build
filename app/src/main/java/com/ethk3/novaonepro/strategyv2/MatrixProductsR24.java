@@ -19,7 +19,7 @@ import static com.ethk3.novaonepro.strategyv2.SetReliabilityR24.mass;
  * that was not paid at its next boundary cannot be reconstructed here.
  */
 final class MatrixProductsR24 {
-    static final int GROUPS=MatrixContextR24.GROUPS,L=D*D,WORK=65536;
+    static final int GROUPS=MatrixContextR24.GROUPS,L=D*D,WORK=73728;
     static final String ABI="R24_DISJOINT_PRODUCTS_1";
     static final class Record {
         int rows,tickets,paid,rankOn,timeOn,changed,won,lost;
@@ -36,6 +36,7 @@ final class MatrixProductsR24 {
     }
     static final class Log {
         MatrixAttributionR24 study;
+        final SetExchangeR24.Log exchange=new SetExchangeR24.Log();
         final Record actual=new Record();
         final Record[] bands=new Record[GROUPS];
         Log(){for(int i=0;i<GROUPS;i++)bands[i]=new Record();}
@@ -51,7 +52,7 @@ final class MatrixProductsR24 {
             m.put("version",ABI);m.put("actual",actual.values(GROUPS));
             var r=new ArrayList<Object>();
             for(int i=0;i<GROUPS;i++)r.add(bands[i].values(i));
-            m.put("bands",r);return m;
+            m.put("bands",r);m.put("exchange",exchange.record());return m;
         }
     }
     static double square(double x){return x*x;}
@@ -124,11 +125,12 @@ final class MatrixProductsR24 {
         final double[] shape=new double[L];
         final Record report;
         final int index;
-        double share,clock,q,rho,nominal,old,tilt;
+        double share,clock,q,rho,old,estimate,meanSquare;
+        int exposures;
         boolean ready;
         int mask;
         Band(int i,Record r){index=i;report=r;}
-        void clear(){order.clear();trust.clear();ready=false;}
+        void clear(){order.clear();trust.clear();ready=false;meanSquare=0.;exposures=0;}
         void start(double[] x,double[] y,double[] base,SetReliabilityR24 rank){
             issued.form(x,y);issued.predict(base,order.beta);
             mask=rank.seal(issued.p,0)&MASK;
@@ -138,18 +140,32 @@ final class MatrixProductsR24 {
         }
         void calibrate(int selected,double raw,double base){
             issued.setFeatures(shape,selected);
-            double s=0.;
-            for(int a=0;a<L;a++)s+=shape[a]*trust.beta[a];
-            // Tilt only the reliability of the set. A convex combination
-            // with the original strictly positive prior keeps all ten
-            // probabilities ordered. Never exceed the uncalibrated mass.
-            double odds=base*StrictMath.exp(s);
-            tilt=odds/(1.-base+odds);rho=.5*(base+tilt);
-            nominal=raw;old=.3+(raw-.3)*base;q=.3+(raw-.3)*rho;
-            require(rho>0.&&rho<1.&&q>=.3&&q<1.);
+            // Learn the actual binary event with an offset, not the
+            // derivative of the reliability multiplier. That derivative
+            // vanished whenever the unadjusted triple was near 0.30.
+            // Do not magnify cancellation noise or low-energy rows.
+            double magnitude=0.;
+            for(double v:shape)magnitude+=v*v;
+            meanSquare+=(magnitude-meanSquare)/(++exposures);
+            double scale=StrictMath.sqrt(Math.max(1.e-24,Math.max(meanSquare,magnitude)));
+            double shift=0.;
+            for(int a=0;a<L;a++){
+                shape[a]/=scale;
+                shift+=shape[a]*trust.beta[a];
+            }
+            old=.3+(raw-.3)*base;
+            double odds=old*StrictMath.exp(shift);
+            estimate=shift==0.?old:odds/(1.-old+odds);
+            // The unconstrained head learns either sign. Only a feasible
+            // shrinkage can buy a vote. Score the exact projected ticket
+            // that would be used. Keep the strict ranking and its anchor.
+            double desired=estimate==old||raw<=.3?base:Math.max(0.,Math.min(1.,(estimate-.3)/(raw-.3)));
+            rho=.5*(base+desired);
+            q=.3+(raw-.3)*rho;
+            require(estimate>0.&&estimate<1.&&rho>0.&&rho<1.&&q>=.3&&q<1.);
         }
         void confidenceGradient(double[] g,boolean hit){
-            double score=(q-(hit?1.:0.))*(nominal-.3)*.5*tilt*(1.-tilt)/(q*(1.-q));
+            double score=estimate-(hit?1.:0.);
             for(int j=0;j<L;j++)g[j]=score*shape[j];
         }
         void settle(double[] base,int reference,int selected,int answer,double[] g){
@@ -180,6 +196,7 @@ final class MatrixProductsR24 {
     final double[] g=new double[L],previous=new double[K],proposal=new double[K];
     final boolean useRank,useTime;
     final Record trace;
+    final SetExchangeR24 exchange;
     final MatrixAttributionR24 study;
     final double[][] sealed;
     boolean pending,routed,calibrated;
@@ -187,6 +204,7 @@ final class MatrixProductsR24 {
     double before,after,plain;
     MatrixProductsR24(MatrixContextR24 context,MatrixPolicyR24.Cut cut,Log log){
         trace=log.actual;study=log.study;
+        exchange=cut==MatrixPolicyR24.Cut.NO_EXCHANGE_PROOF?null:new SetExchangeR24(log.exchange);
         sealed=study==null?null:new double[GROUPS][L];
         useRank=cut!=MatrixPolicyR24.Cut.NO_CROSS_RANK;
         useTime=cut!=MatrixPolicyR24.Cut.NO_CROSS_CONFIDENCE;
@@ -194,6 +212,7 @@ final class MatrixProductsR24 {
     }
     void clear(){
         pending=false;
+        if(exchange!=null)exchange.clear();
         for(Band band:bands)if(band!=null)band.clear();
     }
     void backfill(Scale[] scales,MatrixContextR24 context,int length,double[] base,int y){
@@ -206,6 +225,7 @@ final class MatrixProductsR24 {
     }
     void issue(Scale[] scales,MatrixContextR24 context,int length,double[] p){
         pending=routed=calibrated=false;
+        if(exchange!=null)exchange.discard();
         if(length<MARKS[1])return;
         reference=rank.seal(p,0)&MASK;
         if(reference==0)return;
@@ -229,7 +249,8 @@ final class MatrixProductsR24 {
         if(total>1.){
             for(int k=0;k<K;k++)proposal[k]/=total;
             int mask=rank.seal(proposal,0)&MASK;
-            if(mask!=0){
+            if(mask!=0&&(mask==reference||exchange==null||exchange.propose(reference,mask,
+                    mass(mask,proposal,0)>mass(reference,previous,0)))){
                 selected=mask;routed=true;
                 System.arraycopy(proposal,0,p,0,K);
             }
@@ -245,17 +266,18 @@ final class MatrixProductsR24 {
         double q=mass(selected,proposal,0),sum=rho,total=1.;
         for(var b:bands)if(b!=null&&b.ready){
             b.calibrate(selected,q,rho);
-            if(useTime&&b.clock>0.){sum+=b.clock*b.rho;total+=b.clock;}
+            if(useTime&&b.clock>0.&&b.rho!=rho){sum+=b.clock*b.rho;total+=b.clock;}
         }
         before=.3+(q-.3)*rho;
         double result=sum/total;
-        after=.3+(q-.3)*result;calibrated=result!=rho;
+        after=.3+(q-.3)*result;calibrated=after!=before;
         require(result>0.&&result<1.&&after<1.);
         return result;
     }
     void settle(int i,int y){
         if(!pending)return;
         pending=false;trace.paid++;
+        if(exchange!=null)exchange.settle(y);
         boolean prior=(reference&(1<<y))!=0,correct=(selected&(1<<y))!=0;
         if(routed)trace.rankOn++;
         if(calibrated)trace.timeOn++;

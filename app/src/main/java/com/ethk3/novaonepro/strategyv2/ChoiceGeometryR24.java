@@ -13,7 +13,8 @@ import java.util.Arrays;
 final class ChoiceGeometryR24 {
     static final int FIRST=DrawAlgebraR24.END,BANDS=FIRST+15,END=BANDS+12;
     static final int[] WINDOWS={24,72,240,720};
-    static final int MAX_WORK=9216;
+    static final int PRIOR_WORK=9216,MAX_WORK=PRIOR_WORK+SetMotionR24.WORK;
+    private SetMotionR24 motion;
     private static final double[][] AXES={
         {-3./7,1./21,11./21,1},
         {1./7,-1./7,1./7,1},
@@ -41,7 +42,7 @@ final class ChoiceGeometryR24 {
      * including missing observations. Sparse windows remain unavailable.
      */
     void read(ReplayDatasetR27 d,DrawAlgebraR24.Frame frame,double[] p,double[] x,int end){
-        Arrays.fill(x,FIRST,END,Double.NaN);
+        Arrays.fill(x,FIRST,end>END?SetMotionR24.END:END,Double.NaN);
         ReplayEvaluatorR27.top3(p,order);
         for(int i=3;i<10;i++)if(p[order[i]]>=p[order[2]])return;
         int symbols=(1<<order[0])|(1<<order[1])|(1<<order[2]);
@@ -57,6 +58,10 @@ final class ChoiceGeometryR24 {
                 next|=1<<s;
             }
             emit(x,FIRST+3*j,Integer.bitCount(next&selection));
+        }
+        if(end>END){
+            if(motion==null)motion=new SetMotionR24();
+            motion.read(d,source,frame.before,slots,x,end);
         }
         if(end<=BANDS)return;
         Arrays.fill(histogram,0);
@@ -80,7 +85,7 @@ final class ChoiceGeometryR24 {
             }
             if(distance==WINDOWS[k]){
                 if(n*2>=distance)aggregate(x,BANDS+3*k,n);
-                if(BANDS+3*++k>=end)break;
+                if(BANDS+3*++k>=end||k==WINDOWS.length)break;
             }
         }
     }
