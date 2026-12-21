@@ -84,7 +84,7 @@ def test(directory):
             (m, 'r', backup+'arms.NO_AXES.1', -1, 'REPLAY'),
             (m, 'r', backup+'arms.ONE_SPLIT.3', '', 'REPLAY'),
         ])
-    for name in ROLES[6:]:
+    for name in ROLES[6:8]:
         positions = [i for i, (_, step) in enumerate(records) if step.get('surfaceFitR24_'+name,{}).get('state') == 'PROPOSED']
         if not positions:
             continue
@@ -127,6 +127,65 @@ def test(directory):
                 (j, 'r', backup+'arms.NO_ASSIGNMENT.0', -1, 'REPLAY'),
                 (j, 's', 'surfaceResultR24_'+name+'.calendar.attempt', 0, 'ATTEMPTS'),
             ])
+    for name in ROLES[8:]:
+        positions = [i for i, (_, step) in enumerate(records)
+                     if step.get('surfaceFitR24_'+name,{}).get('state') == 'PROPOSED']
+        if not positions:
+            continue
+        i = positions[0]
+        fit,actual,proof = 'surfaceFitR24_'+name+'.', 'surfaceResultR24_'+name+'.', 'profile.'+name+'.'
+        screen = d+'.momentDesigns.'+name+'.transferMode.'
+        record = records[i][1]['surfaceFitR24_'+name]
+        limit = record['bounds'][4]
+        declared = record['transferMode']
+        triple = (declared['schedule'][0][:3] if 'schedule' in declared else
+                  [declared[k] for k in ('created','fitted','expression')])
+        slot = record['learning']['temporal']['templates'].index(triple)
+        tests.extend([
+            (i, 's', fit+'learning.temporal.extension.5', -1, 'EXTENSION'),
+            (i, 's', fit+'learning.temporal.extension.9', 2, 'EXTENSION_JOIN'),
+            (i, 's', fit+'learning.temporal.extension.8', 39, 'EXTENSION_JOIN'),
+            (i, 's', fit+'learning.temporal.conditional.2', -1, 'CONDITIONAL'),
+            (i, 's', fit+'learning.temporal.conditional.11', 1.e12, 'CONDITIONAL_JOIN'),
+            (i, 's', fit+'learning.temporal.conditional.8', limit, 'CONDITIONAL_JOIN'),
+            (i, 's', fit+'learning.temporal.boundary.2', -1, 'MARGIN'),
+            (i, 's', fit+'learning.temporal.boundary.9', limit, 'MARGIN_MATCH'),
+            (i, 's', fit+'learning.temporal.boundary.12', 1.e12, 'MARGIN_GAIN'),
+            (i, 's', fit+'learning.temporal.windows.0', -1, 'BAND'),
+            (i, 's', fit+'learning.temporal.windows.16', limit, 'BAND_MATCH'),
+            (i, 's', fit+'learning.temporal.templates.'+str(slot)+'.2', '0'*64, 'TRAINED_DIRECTION'),
+        ])
+        tests.extend([
+            (i, 's', 'momentSlotsR24.0', -1, 'SLOTS'),
+            (i, 's', d+'.momentWork', -1, 'MOMENT_WORK'),
+            (i-1, 's', screen+'schedule.0.1', 0, 'TRANSFER'),
+            (i-1, 's', screen+'projection', -1000000, 'TRANSFER'),
+            (i-1, 's', screen+'schedule.0.2', 'forged', 'TRANSFER'),
+            (i, 's', fit+'transferMode.evaluated', -1, 'MOMENT_ORIGIN'),
+            (i, 's', fit+'learning.temporal.issued.3', -1, 'TEMPORAL'),
+            (i, 's', fit+'learning.temporal.clock.0', 1, 'TEMPORAL_CLOCK'),
+            (i, 's', fit+'learning.temporal.hypotheses.5', 4, 'MOMENT_BIRTH'),
+            (i, 's', fit+'learning.temporal.terms.0', 12, 'MOMENT_BIRTH'),
+            (i, 's', fit+'learning.temporal.likelihood.1', 1e12, 'MOMENT_LIKELIHOOD'),
+            (i, 's', fit+'learning.temporal.overlap.3', records[i][1]['surfaceFitR24_'+name]['bounds'][4], 'MOMENT_MATCH'),
+            (i, 's', fit+'learning.temporal.structure', {}, 'MOMENT_STRUCTURE'),
+            (i, 's', fit+'steps.24', 1, 'BUDGET'),
+            (i, 's', fit+'train.3.reference', 'LINEAR', 'TRAIN'),
+            (i, 'r', proof+'oldField', 'forged', 'PREDECESSOR'),
+        ])
+        executed = [j for j in positions if records[j][1]['surfaceResultR24_'+name].get('controls')]
+        if executed:
+            j = executed[0]
+            tests.extend([
+                (j, 'r', proof+'temporal.extension.4', -1, 'MOMENT_REPLAY'),
+                (j, 'r', proof+'temporal.conditional.3', -1, 'MOMENT_REPLAY'),
+                (j, 'r', proof+'temporal.boundary.9', -1, 'MOMENT_REPLAY'),
+                (j, 'r', proof+'temporal.settled.1', -1, 'MOMENT_REPLAY'),
+                (j, 's', actual+'calendar.attempt', 0, 'ATTEMPTS'),
+            ])
+            for label in ('POOLED','LINEAR','RAW_LINEAR','NO_LINEAR','FIRST_ORDER','OLD_FIELD',
+                          'OLD_SURFACE','NO_REUSE','NO_REFIT','NO_PRUNE','RECENT','ONE_LEVEL','OTHER','NO_RANGE','NO_LONG','NO_RENEWAL','NO_RETRACT','NO_BOUNDARY','NO_SUBSET','NO_CHANGE','NO_CONDITIONAL','NO_SITE','NO_MINOR','NO_EXTENSION'):
+                tests.append((j, 'r', proof+'arms.'+label+'.4.1', -1, 'REPLAY'))
     for n, kind, path, replacement, expected in tests:
         steps, replay, summaries = list(records), list(proofs), list(panels)
         if kind == 's':

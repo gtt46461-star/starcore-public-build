@@ -15,8 +15,9 @@ BASE = ('rank_surface', 'rank_area', 'intensity_tensor')
 PROGRAMS = ('split_surface', 'split_path', 'split_tensor')
 ORIGIN = dict(zip(PROGRAMS + BASE, BASE + BASE))
 ALLOCATIONS = ('swap_field', 'cycle_field')
-ROLES = BASE + PROGRAMS + ALLOCATIONS
-ORIGIN.update({k:k for k in ALLOCATIONS})
+MOMENTS = ('moment_square', 'moment_area')
+ROLES = BASE + PROGRAMS + ALLOCATIONS + MOMENTS
+ORIGIN.update({k:k for k in ALLOCATIONS + MOMENTS})
 COUNTS = ('compared', 'changed', 'won', 'lost', 'one', 'added', 'removed',
           'opened', 'openedHits', 'held', 'heldHits', 'third', 'thirdWon', 'thirdLost')
 SCOPE = 'EXPOSED_RANK_RESEARCH'
@@ -189,9 +190,158 @@ def assignment(audit, n, role):
     return used > 0 and min(gains) > 0 and aw > al and rw > rl and delta > 0, inactive
 
 
+def moment_probe(role, design, ticket):
+    m = design['transferMode']
+    require(set(m) == {'oriented','schedule','evaluated','projection','energy','transfer'}
+            and m['oriented'] is (role==MOMENTS[1]),'TRANSFER')
+    n,best=0,0
+    gain=energy=0.
+    until=ticket['from']-1
+    for at,width,key,start,last,held,x,q in m['schedule']:
+        require(until<at<=start<=last<ticket['end'] and 70<=width<=at-ticket['from']
+                and width%70==0 and (width//70).bit_count()==1 and re.fullmatch('[a-f0-9]{64}',key)
+                and 0<held<=last-start+1 and 0<=q<=held and x*x<=100.*held*q, 'TRANSFER')
+        n+=held
+        best=max(best,held)
+        gain+=x
+        energy+=q
+        until=last
+    require(best>=70 and n==m['evaluated'] and gain==m['projection'] and energy==m['energy']>0
+            and 2*gain-energy==m['transfer']>0, 'TRANSFER')
+
+
+def ranges(audit,plan,n):
+    a = audit['temporal']
+    w, templates = a['windows'],a['templates']
+    require(len(w)==19 and all(type(x)is int and 0<=x<=
+            (16*n if i in (7,9,10) else n) for i,x in enumerate(w[:17])), 'BAND')
+    require(w[1]<=w[0] and w[0]*70<=4*n and 0<=w[1]-w[2]<=16 and
+            w[4]<=w[3]<=w[2]<=w[1] and (w[5]==0)==(w[1]==0)
+            and (w[5]==0 or (w[5]%70==0 and (w[5]//70).bit_count()==1)), 'BAND_BIRTH')
+    require(w[8]<=w[6]<=w[7]<=16*w[6] and w[7]>=w[9]+w[10]+w[3]
+            and w[13]+w[14]<=w[12]<=w[11]<=w[8] and w[16]<=w[8]
+            and (w[15]>0 or w[16]==0) and w[15]+len(templates)==w[1]
+            and all(abs(x)<=100*w[8]+1.e-8 for x in w[-2:]), 'BAND_MATCH')
+    previous=-1
+    for at,num,key in templates:
+        require(previous<=at<n and at>=num>=70 and num<=w[5] and num%70==0
+                and (num//70).bit_count()==1 and re.fullmatch('[a-f0-9]{64}',key), 'TEMPLATE')
+        previous=at
+    m=plan['transferMode']
+    schedule=m['schedule']
+    cursor=0
+    for stamp in templates:
+        if cursor<len(schedule) and schedule[cursor][:3]==stamp:
+            cursor+=1
+    require(cursor and cursor==len(schedule),'TRAINED_DIRECTION')
+    return min(w[17:])>0 and w[8]>0 and w[13]>w[14]
+
+
+def verify_boundary(z, active, receipts, n):
+    require(len(z)==14 and all(type(v) is int and 0<=v<=n*(
+        32 if j==11 else 3 if j in (3,5) else 1) for j,v in enumerate(z[:12])), 'MARGIN')
+    require(z[1]+z[2]<=z[0]<=active and z[2]<=z[3]<=3*z[2]
+            and z[4]<=z[2] and z[4]<=z[5]<=min(3*z[4],z[3])
+            and z[6]<=min(z[2], receipts) and z[7]<=z[6] and z[8]<=min(z[4],z[7])
+            and z[9]+z[10]==z[8] and 32*(z[7]>0)<=z[11]<=32*z[7], 'MARGIN_MATCH')
+    require(abs(z[12])<=100*z[7] and abs(z[13])<=100*z[8]
+            and (z[9] or z[13]<=0) and (z[10] or z[13]>=0), 'MARGIN_GAIN')
+    return z[9]>z[10] and min(z[12:])>0.
+
+
+def moment_log(audit, n, plan):
+    require(set(audit) == {'temporal'}, 'TEMPORAL')
+    a = audit['temporal']
+    require(set(a) == {'issued','settled','clock','training','hypotheses','terms','overlap',
+                       'likelihood','structure','windows','templates','boundary','conditional','extension'}, 'TEMPORAL')
+    for key, size in zip(('issued','settled','clock','training','hypotheses','terms','overlap'),(6,7,3,6,6,9,4)):
+        require(len(a[key]) == size and all(type(x) is int and 0 <= x <= (max(16383,n*10) if key == 'clock' else n)
+                                            for x in a[key]), 'TEMPORAL')
+    i,s,c,d,h,t,o = (a[k] for k in ('issued','settled','clock','training','hypotheses','terms','overlap'))
+    require(i[0]+i[1] == n and i[1] == i[2]+i[3] and i[5] <= i[4] <= i[3]
+            and s[0]+sum(s[3:6]) == i[3] and s[1] <= min(s[0],i[4]) and s[2] <= s[0]
+            and s[5] <= 128 and s[6] and c[0] == c[1] <= n*10 and c[0]%10 == 0 and c[2] < 16384
+            and (not c[2] or (1 << (c[2].bit_length()-1)) < n), 'TEMPORAL_CLOCK')
+    require(d[1]<=s[0] and h[0]*70<=d[0] and h[1]<=h[0]+t[3] and h[5]<=2
+            and t[1]<=t[0]<=min(4,h[2]) and t[1]+t[2]==h[2] and t[3]==d[5]
+            and t[4]<=min(t[3],h[2]) and t[7]<=t[6]<=min(t[4],h[0]) and t[8]<=d[0]
+            and t[2]>=d[5]+t[5]+t[7] and t[4]+t[7]<=h[2], 'MOMENT_BIRTH')
+    require(o[0]<=min(i[5],s[1]) and o[1]<=o[0] and o[2]+o[3]<=o[1], 'MOMENT_MATCH')
+    ll = a['likelihood']
+    require(len(ll)==5 and all(math.isfinite(v) for v in ll) and ll[0]<=s[1]*math.log(3628800)+1.e-7
+            and ll[1]<=s[1]*math.log(10)+1.e-7 and 0<=ll[4]<=100*d[1]
+            and (ll[4]>0) == (h[2]>0) and max(map(abs,ll[2:4]))<=100*i[5]+1.e-7, 'MOMENT_LIKELIHOOD')
+    require(isinstance(a['structure'], list) and bool(a['structure'])==(i[5]>0)
+            and len(a['structure'])<=t[0], 'MOMENT_STRUCTURE')
+    last, when = 0, -1
+    for level, item in enumerate(a['structure']):
+        require(len(item)==11 and type(item[10]) is bool and item[10]==a['structure'][0][10]
+                and last<item[0]<=h[1] and when<item[1]<n
+                and type(item[2]) is type(item[3]) is bool and not all(item[2:4])
+                and re.fullmatch('[0-9a-f]{64}', item[4]) and abs(item[5])<=1+1.e-8
+                and abs(item[6]**2+item[7]**2-1)<1.e-8, 'MOMENT_STRUCTURE')
+        for j,p,k,q in item[8:10]:
+            require(0<=j<70+level and 0<=k<70+level and j!=k
+                    and abs(q)<=abs(p)<=100+1.e-8 and p!=0, 'MOMENT_STRUCTURE')
+        last,when = item[:2]
+    inactive = set()
+    if not s[2]+s[3]+c[0]+c[1]:
+        inactive.add('ON_TIME')
+    if not d[5]:
+        inactive.add('NO_PRUNE')
+    if not t[3]:
+        inactive.add('NO_REUSE')
+    if not t[4]:
+        inactive.add('NO_REFIT')
+    if t[0]<2:
+        inactive.add('ONE_LEVEL')
+    x=a['extension']
+    require(isinstance(x,list) and len(x)==13 and all(type(v) is int and 0<=v<=10000 for v in x), 'EXTENSION')
+    idle,park,send,read,paid,failed,outdated,cancel,plan_length,held,rev,early,local=x
+    require(rev<=h[3] and max(early,local)<=idle and rev+early+t[4]<=t[3]
+            and held<=1 and held<=h[5]<=held+1 and not(held and t[1])
+            and park==paid+failed+outdated+cancel+held and idle<=h[1] and park<=h[0] and send<=i[3]
+            and paid+failed+outdated<=read<=min(d[1],send) and 70*park+read<=d[1]
+            and paid<=h[2] and failed<=h[3] and outdated<=idle and cancel<=h[4]
+            and ((not park and not plan_length and not send) or (park and plan_length>=140 and n>=140))
+            and (plan_length==10000 or plan_length%70==0 and (plan_length//70).bit_count()<=1), 'EXTENSION_JOIN')
+    if not park:
+        inactive.add('NO_EXTENSION')
+    require(h[1]==sum(h[2:])+idle,'MOMENT_BIRTH')
+    require(sum(d)==s[0]+read-paid,'MOMENT_BIRTH')
+    v=a['conditional']
+    require(len(v)==12 and all(type(x) is int and 0<=x<=n for x in v[:11]),'CONDITIONAL')
+    require(v[0]<=h[3]+park+idle and v[2]<=v[1]<=i[3] and v[3]<=min(v[1],s[0])
+            and v[4]<=h[1] and v[5]<=min(v[3],d[1]) and v[6]<=h[2] and v[7]<=h[3]
+            and v[6]+v[7]+local<=min(v[5],v[4]) and v[9]+v[10]<=v[8]<=min(i[5],v[3])
+            and abs(v[11])<=100*v[8] and (v[0] or not v[1]) and (v[6] or not v[8])
+            and (v[4] or not v[5]), 'CONDITIONAL_JOIN')
+    if not v[5]:
+        inactive.update(('NO_CONDITIONAL','NO_SITE','NO_MINOR'))
+    benefit=ranges(audit,plan,n) and (not v[8] or v[11]>0 and v[9]>v[10])
+    z=a['boundary']
+    boundary=verify_boundary(z,i[4],s[1],n)
+    if z[7]<2:
+        inactive.add('NO_CHANGE')
+    if not z[7]:
+        inactive.add('NO_SUBSET')
+    w=a['windows']
+    if w[3]:
+        inactive.discard('NO_PRUNE')
+    else:
+        inactive.add('NO_RETRACT')
+    if not w[15]:
+        inactive.add('NO_RENEWAL')
+    return boundary and benefit and i[5]>0 and min(ll[:4])>0 and o[2]>o[3], inactive
+
+
 def receipt(plan, gen, role, ticket, gate, cohort):
     allocated = role in ALLOCATIONS
-    design = ticket['conditionalAssignments' if allocated else 'designs'][ORIGIN[role]]
+    design = ticket['momentDesigns' if role in MOMENTS else 'conditionalAssignments' if allocated else 'designs'][ORIGIN[role]]
+    if role in MOMENTS:
+        require(plan['transferMode'] == design['transferMode'] and
+                plan['momentPilots'] == ticket['momentPilots'] and
+                plan['assignmentPilots'] == ticket['assignmentPilots'], 'MOMENT_ORIGIN')
     if allocated:
         require(plan['allocationScreen'] == design['allocationScreen']
                 and plan['assignmentPilots'] == ticket['assignmentPilots'], 'BASIS')
@@ -211,7 +361,16 @@ def receipt(plan, gen, role, ticket, gate, cohort):
     steps = plan['steps']
     require(all(type(x) is int and 0 < x <= 1 << 32 for x in steps) and sum(steps) == plan['cost'], 'BUDGET')
     tests = plan['train']
-    if allocated:
+    if role in MOMENTS:
+        u,b,price = plan['until'],bounds[4],402432+3072+3
+        require(len(steps)==91 and steps[:10]==steps[10:20]==steps[50:60]
+                and steps[20:50]==steps[60:90] and steps[0]==b*(229376+16384)
+                and steps[2:10]==[b*price]*8 and steps[21:49]==[u*price]*28
+                and steps[-1]==u*price and steps[49]==4096*u+9*(u-b)
+                and steps[1]*u == (steps[20]+12288*u)*b, 'BUDGET')
+        moment_log(plan['learning'],b,plan)
+        expected = ['LINEAR','RAW_LINEAR','NO_RANGE','NO_BOUNDARY','NO_CONDITIONAL','NO_EXTENSION','OLD_SURFACE','OLD_FIELD'] + expected
+    elif allocated:
         require(len(steps) == 25 and steps[:2] == steps[2:4] == steps[13:15]
                 and steps[4:13] == steps[15:24] and steps[0] == bounds[4]*81920
                 and steps[-1] == plan['until']*(143360+8192+32768+3072+3)
@@ -263,7 +422,13 @@ def action(role, gen, plan, result, witness, counts):
     counts['trainedGain'] += plan['trainGain']
     counts['streakWithinSix'] += n > 0 and longest(full) <= 6
     arms = plan['parents'] + ['NO_LEFT', 'NO_RIGHT']
-    if role in ALLOCATIONS:
+    if role in MOMENTS:
+        arms += ['FIRST_ORDER','LINEAR','RAW_LINEAR','NO_LINEAR','ONE_LEVEL',
+                 'NO_ASSIGNMENT','OTHER','RECENT','NO_PRUNE','NO_REUSE',
+                 'NO_REFIT','POOLED','NO_RANGE','NO_RENEWAL','NO_LONG','NO_RETRACT','NO_BOUNDARY','NO_SUBSET','NO_CHANGE',
+                 'NO_CONDITIONAL','NO_SITE','NO_MINOR','NO_EXTENSION',
+                 'ON_TIME','OLD_SURFACE','OLD_FIELD','FROZEN']
+    elif role in ALLOCATIONS:
         arms += ['NO_WORD','OLD_SURFACE','NO_PRUNE','UNSPLIT','NO_ASSIGNMENT','OTHER','REORDER','ON_TIME','LOCAL_ONLY','NO_EDIT','BASE_EDIT','LINEAR_EDIT','FROZEN']
     else:
         if ORIGIN[role] == BASE[2]:
@@ -285,7 +450,7 @@ def action(role, gen, plan, result, witness, counts):
         tree_ok = factors(audit)
         tree = audit['factors']
         require(tree == witness.get('factors'), 'TREE_REPLAY')
-        choices = len(ROLES)*plan['pilots'] + 2*tree['search'][0]
+        choices = 8*plan['pilots'] + 2*tree['search'][0]
         if tree['branches'][3] <= 1:
             inactive.add('ONE_SPLIT')
         if tree['search'][1] == 0:
@@ -299,6 +464,39 @@ def action(role, gen, plan, result, witness, counts):
         counts['newForecast'] += tree['issued'][4]
         counts['corrected'] += tree['paired'][1]
         counts['damaged'] += tree['paired'][2]
+    elif role in MOMENTS:
+        tree_ok, inactive = moment_log(audit,plan['until'],plan)
+        a = audit['temporal']
+        require(a == witness.get('temporal'), 'MOMENT_REPLAY')
+        choices = 10*plan['pilots']+9*plan['assignmentPilots']
+        w=a['windows']
+        choices += (2*(plan['bounds'][1]//70)*plan['momentPilots']+a['hypotheses'][0]+w[0])*(74*75+10)
+        z=a['boundary']
+        v=a['conditional']
+        x=a['extension']
+        choices += x[1]+x[2]
+        for key,k in [('unresolved',0),('extended',1),('tickets',2),('tested',3),('accepted',4),('failed',5),('expired',6),('void',7)]:
+            counts['continuation_'+key]+=x[k]
+        choices += w[7]+w[12]+z[3]+z[11]+32*z[7]+v[0]+2*v[1]
+        for key,i in [('switched',0),('rankTwo',2),('contracts',4),('trials',5),('accepted',6),('applied',8)]:
+            counts['conditional_'+key]+=v[i]
+        for key,i in [('questions',2),('changedRanks',4),('learnedPairs',7),('corrected',9),('spoilt',10)]:
+            counts[key]+=z[i]
+        for key,i in [('spans',1),('resets',4),('influenced',8),('later',9),('outdated',10),('changes',12),
+                      ('gains',13),('losses',14),('local',16)]:
+            counts[key] += w[i]
+        choices += 2*a['training'][1]+a['hypotheses'][1]+a['overlap'][1]
+        for key,value in zip(('refits','proposals','accepted','rejected','abandoned','activeTrial'),a['hypotheses']):
+            counts[key] += value
+        for key,value in zip(('both','edits','helped','hurt'),a['overlap']):
+            counts[key] += value
+        counts['inversions'] += a['terms'][3]
+        counts['recovered'] += a['terms'][4]
+        counts['rebuilt'] += a['terms'][6]
+        counts['emitted'] += a['issued'][4]
+        counts['withLearnedTerms'] += a['issued'][5]
+        counts['settled'] += a['settled'][0]
+        counts['stale'] += a['training'][4]
     elif role in ALLOCATIONS:
         tree_ok, inactive = assignment(audit, plan['until'], role)
         a = audit['assignment']
@@ -325,7 +523,7 @@ def action(role, gen, plan, result, witness, counts):
         require('factors' not in audit and 'factors' not in witness, 'TREE_FORMAT')
     require(calendar['attempt'] == (gen + 1) * (1 + len(arms) + choices), 'ATTEMPTS')
     good = (tree_ok and plan['trainGain'] and n > 0 and 100*h >= 35*n and 100*n >= 15*full['opportunities']
-            and longest(full) <= 6 and (role in ALLOCATIONS or audit['inputs'][4] > 0 and pair[2] > pair[3]
+            and longest(full) <= 6 and (role in ALLOCATIONS + MOMENTS or audit['inputs'][4] > 0 and pair[2] > pair[3]
             and audit['allForecastLogGain'] > 0 and audit['allForecastBrierGain'] >= 0)
             and calendar['verdict'] == 'NO_REFUTATION')
     for control in result['controls']:
@@ -389,12 +587,18 @@ def verify(records, evidence, frames, partial=False):
         require(ticket['work'] == ticket['end']*(16384*ticket['pilots'] + 14336*ticket['measuredTriples'])
                 and 0 <= ticket['measuredTriples'] <= min(ticket['pilots'], ticket['triples'])
                 and set(ticket['designs']) <= set(BASE), 'PILOT')
+        moment = ticket['momentDesigns']
+        require(set(moment)<=set(MOMENTS) and 0<=ticket['momentPilots']<=ticket['pilots']
+                and (not moment or ticket['momentPilots'])
+                and ticket['momentWork']==ticket['momentPilots']*ticket['end']*229376,'MOMENT_WORK')
         proposed = ticket['conditionalAssignments']
         require(set(proposed) <= set(ALLOCATIONS) and 0 <= ticket['assignmentPilots'] <= ticket['pilots']
                 and (not proposed or ticket['assignmentPilots'])
                 and ticket['assignmentWork'] == ticket['assignmentPilots']*ticket['end']*81920
-                and checked['nominated'] == len(ticket['designs']) + len(proposed), 'PILOT')
-        for law, d in {**ticket['designs'],**proposed}.items():
+                and checked['nominated'] == len(ticket['designs']) + len(proposed) + len(moment), 'PILOT')
+        for law, d in {**ticket['designs'],**proposed,**moment}.items():
+            if law in MOMENTS:
+                moment_probe(law,d,ticket)
             if law in ALLOCATIONS:
                 transfer(law,d,ticket)
             require((law == ROLES[2]) == ('interval' in d), 'ARITY')
@@ -417,7 +621,10 @@ def verify(records, evidence, frames, partial=False):
             left, consumed = step['surfaceSlotsR24']
             extra, programs = step.get('factorSlotsR24', [left - consumed, 0])
             places, allocations = step.get('allocationSlotsR24', [extra - programs, 0])
-            require(offered == consumed + programs + allocations and 0 <= consumed <= left <= step['births']
+            remaining, learned = step.get('momentSlotsR24', [places - allocations,0])
+            require(offered == consumed + programs + allocations + learned and 0 <= consumed <= left <= step['births']
+                    and 0 <= learned <= remaining == places-allocations
+                    and learned == sum(x in MOMENTS for x in checked['profile'])
                     and 0 <= allocations <= places == extra - programs
                     and allocations == sum(x in ALLOCATIONS for x in checked['profile'])
                     and 0 <= programs <= extra == left - consumed
@@ -435,7 +642,12 @@ def verify(records, evidence, frames, partial=False):
             require(proof['formula'] == plan['child'] and proof['status'] == draft[1]
                     and result['formal'] is False and result['scope'] == SCOPE
                     and re.fullmatch('[0-9a-f]{64}', proof['controlHash']), 'BIND')
-            if role in ALLOCATIONS:
+            if role in MOMENTS:
+                old = step.get('surfaceFitR24_'+ALLOCATIONS[MOMENTS.index(role)],{})
+                require(re.fullmatch('[a-f0-9]{64}',proof.get('oldField','')) and
+                        (plan['key']!=old.get('key') or not old.get('child') or proof['oldField']==old['child']),
+                        'PREDECESSOR')
+            if role in ALLOCATIONS + MOMENTS:
                 require(proof.get('restoredCells') == plan['until'] * 10 and
                         re.fullmatch('[a-f0-9]{64}',proof.get('previous','')), 'PREDECESSOR')
             if role in PROGRAMS:

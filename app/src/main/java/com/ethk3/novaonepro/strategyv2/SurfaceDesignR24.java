@@ -52,6 +52,8 @@ final class SurfaceDesignR24 {
     }
     static String operator(String role){
         check(kind(role));
+        if(HankelScreenR24.POINT.equals(role))return "R24_MOMENT_SQUARE";
+        if(HankelScreenR24.PATH.equals(role))return "R24_MOMENT_AREA";
         if(AllocationPolicyR24.PAIR.equals(role))return "R24_SWAP_FIELD";
         if(AllocationPolicyR24.CYCLE.equals(role))return "R24_CYCLE_FIELD";
         if(FactorLawR24.program(role))return FactorLawR24.operator(role);
@@ -92,6 +94,8 @@ final class SurfaceDesignR24 {
             return new PolicySpecR27(tree,source.donor.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,
                     OpportunityClockR24.RATE,1,false,0,0,IdeaFamilyR27.meta("I13",operator(role),gen,
                     Long.parseLong(key.substring(0,15),16),
+                    HankelScreenR24.POINT.equals(role)?"从多尺度排列响应中分解对称交互，逐期复核非线性增益":
+                    HankelScreenR24.PATH.equals(role)?"从顺逆方向相反的相邻期响应中分解有向面积，逐期复核非线性增益":
                     AllocationPolicyR24.PAIR.equals(role)?"用两位互换的条件得分学习矩阵乘积的结构与作用":
                     AllocationPolicyR24.CYCLE.equals(role)?"用三位有向轮换学习跨行跨列组合路径和区间":
                     FactorLawR24.program(role)?"分离输入效应，按已到结果学习、分裂和撤销条件分支":
@@ -209,7 +213,7 @@ final class SurfaceDesignR24 {
         var memory=(List<?>)ticket.get("recent");check(memory!=null&&memory.size()<=HISTORY);
         for(Object item:memory){
             var line=(List<?>)item;
-            check(line.size()==4&&FactorLawR24.CATALOG.contains(line.get(0))&&line.get(1) instanceof String
+            check(line.size()==4&&FactorLawR24.ALL.contains(line.get(0))&&line.get(1) instanceof String
                     &&line.get(2) instanceof String&&((String)line.get(2)).matches("[a-f0-9]{64}")
                     &&line.get(3) instanceof Boolean);
         }
@@ -219,7 +223,7 @@ final class SurfaceDesignR24 {
         var past=new ArrayList<Object>();
         if(stats.get(PREVIOUS)==null)return past;
         var ticket=object(stats.get(PREVIOUS));past.addAll(recent(ticket));
-        for(String k:FactorLawR24.CATALOG){
+        for(String k:FactorLawR24.ALL){
             if(stats.get(SurfaceStudyR24.KEY+k)==null)continue;
             var plan=object(stats.get(SurfaceStudyR24.KEY+k));
             if(!plan.containsKey("child"))continue;
@@ -365,7 +369,12 @@ final class SurfaceDesignR24 {
                 (paid.generationCostUnits-paid.spentThisGeneration())/cost));
         if(probes>0&&!paid.reserveComparisonR24("I13",cost*probes))probes=0;
         var alternatives=new LinkedHashMap<String,Map<String,Object>>();
-        if(n>0)try(var lease=SurfaceStudyR24.lease(c,cuts[1],probes>0)){
+        long screenWork=(long)HankelScreenR24.WORK*cuts[1];
+        int examined=(int)Math.min(n,Math.min(paid.sliceCostUnits/screenWork,
+                (paid.generationCostUnits-paid.spentThisGeneration())/screenWork));
+        if(examined>0&&!paid.reserveComparisonR24("I13",screenWork*examined))examined=0;
+        var learned=new LinkedHashMap<String,Map<String,Object>>();
+        if(n>0)try(var lease=SurfaceStudyR24.lease(c,cuts[1],probes>0||examined>0)){
             double[] a=new double[K*cuts[1]],b=new double[K*cuts[1]];
             for(int i=0;i<n;i++){
                 CooperativeContinuationR26.poll();
@@ -380,6 +389,12 @@ final class SurfaceDesignR24 {
                         for(String law:AllocationPolicyR24.LAWS)
                             AllocationPilotR24.consider(scores[AllocationPilotR24.index(law)],law,design,info,
                                     memory,outcomes,values,alternatives);
+                    }
+                    if(JOINT.equals(role)&&i<examined&&info.value()>0){
+                        var scores=HankelScreenR24.screen(c,design,cuts[0],cuts[1]);
+                        for(String law:HankelScreenR24.LAWS)
+                            HankelScreenR24.consider(scores[HankelScreenR24.index(law)],law,design,info,
+                                    memory,outcomes,values,learned);
                     }
                 }
                 Design expanded=triples.get(i);
@@ -399,6 +414,9 @@ final class SurfaceDesignR24 {
         note.put(AllocationPilotR24.ROUTES,alternatives);
         note.put(AllocationPilotR24.PROBES,probes);
         note.put(AllocationPilotR24.BUDGET,cost*probes);
+        note.put(HankelScreenR24.ROUTES,learned);
+        note.put(HankelScreenR24.PROBES,examined);
+        note.put(HankelScreenR24.WORK_KEY,screenWork*examined);
         note.put("designs",winners);note.put("recent",memory);
         note.put("seal",hash(note));stats.put(NEXT,note);
     }
@@ -412,6 +430,7 @@ final class SurfaceDesignR24 {
                 &&number(ticket.get("work"))==(n*DESIGN_WORK+extra*TRIPLE_WORK)*end);
         recent(ticket);
         AllocationPilotR24.validate(ticket,from,end,n);
+        HankelScreenR24.validate(ticket,from,end,n);
         var routes=object(ticket.get("designs"));
         check(LAWS.containsAll(routes.keySet())&&(n>0||routes.isEmpty()));
         for(Object role:routes.keySet()){
@@ -424,7 +443,7 @@ final class SurfaceDesignR24 {
         validate(ticket);
         int[] cuts=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
         role=FactorLawR24.source(role);
-        check((LAWS.contains(role)||AllocationPolicyR24.kind(role))&&gen-1==number(ticket.get("generation"))
+        check((LAWS.contains(role)||AllocationPolicyR24.kind(role)||HankelScreenR24.kind(role))&&gen-1==number(ticket.get("generation"))
                 &&c.data.datasetHash.equals(ticket.get("dataset"))&&c.split.describe().equals(ticket.get("split"))
                 &&cuts!=null&&cuts[0]==number(ticket.get("from"))&&cuts[1]==number(ticket.get("end")));
         var choices=AllocationPilotR24.catalog(ticket,role);

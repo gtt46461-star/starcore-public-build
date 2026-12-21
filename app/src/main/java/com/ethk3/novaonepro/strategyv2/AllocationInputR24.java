@@ -11,7 +11,11 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  */
 final class AllocationInputR24 {
     static final int N=10,CELLS=N*N;
-    static final int BYTES=2*N*ArrivalPathR24.BYTES;
+    // One full release heap and visibility bitmap, a conservative
+    // allowance per pair of 10x10 counters plus score vectors, and
+    // both projected fields. No per-target arrays grow with history.
+    static final int BYTES=ArrivalPathR24.BYTES+(2*N+1)*(16<<10);
+    private final ArrivalPathR24.Clock clock;
     private final ArrivalPathR24[] left=new ArrivalPathR24[N],right=new ArrivalPathR24[N];
     final double[] path=new double[CELLS],context=new double[CELLS];
     final ArrivalPathR24.Audit transition=new ArrivalPathR24.Audit(),observation=new ArrivalPathR24.Audit();
@@ -26,18 +30,20 @@ final class AllocationInputR24 {
         if(!RankSurfaceR24.source(a)||!RankSurfaceR24.context(b))
             throw new IllegalArgumentException("R24_ALLOCATION_OPERAND");
         var mode=timely?ArrivalPathR24.Cut.ON_TIME_ONLY:ArrivalPathR24.Cut.FULL;
+        clock=new ArrivalPathR24.Clock(d,labels,end,mode,2*N);
         for(int r=0;r<N;r++){
             Node source=op(ArrivalPathR24.PATH,shift(a,position,r+1));
             Node window=op(ArrivalPathR24.WINDOW,shift(b,position,r+1));
-            left[r]=ArrivalPathR24.cursor(source,d,r+1,labels,end,mode,transition);
-            right[r]=ArrivalPathR24.cursor(window,d,r+1,labels,end,mode,observation);
+            left[r]=clock.attach(source,r+1,transition);
+            right[r]=clock.attach(window,r+1,observation);
         }
     }
     boolean read(int t){
+        clock.step(t);
         boolean ready=true;
         for(int i=0;i<N;i++){
-            ready&=left[i].read(t,path,N*i);
-            ready&=right[i].read(t,context,N*i);
+            ready&=left[i].output(t,path,N*i);
+            ready&=right[i].output(t,context,N*i);
         }
         return ready;
     }

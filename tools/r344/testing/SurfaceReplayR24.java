@@ -187,6 +187,131 @@ public final class SurfaceReplayR24 {
         check(term>=0&&Math.abs(best-JsonR27.num(m.get("transfer")))<1.e-8);
         same(term,m.get("term"));
     }
+    // Reconstruct shifted fields with full vectors. Independently check
+    // every time feature against direct interval sums before refitting.
+    private static double limit(double x){return x/StrictMath.sqrt(1.+x*x);}
+    private static final class Exposure {
+        final HankelModeR24.Mode fit;
+        final int born,span;
+        int first=-1,last=-1,n;
+        double projection,energy;
+        Exposure(int t,int count,HankelModeR24.Mode m){born=t;span=count;fit=m;}
+        void settle(Point z,int i,double u,double v){
+            check(born<=i);
+            double ax=0.,bx=0.,aw=0.,bw=0.;
+            for(int j=0;j<70;j++){
+                ax+=z.x[j]*fit.a[j];bx+=z.x[j]*fit.b[j];
+                if(fit.oriented){aw+=z.prev[j]*fit.a[j];bw+=z.prev[j]*fit.b[j];}
+            }
+            double pred=limit((fit.oriented?.5*(ax*bw-bx*aw):ax*bx)-fit.mean)*limit(fit.strength);
+            first=n==0?i:Math.min(first,i);last=Math.max(last,i);
+            n++;energy+=pred*pred;projection+=pred*(fit.first*u+fit.second*v);
+        }
+        List<Object> snapshot(){return Arrays.asList(born,span,fit.key(),first,last,n,projection,energy);}
+    }
+    private static final class Point {
+        Exposure frozen;
+        double[] x=new double[70],prev;
+        double[][] columns={new double[100],new double[100]};
+        boolean a,b;
+        int mask;
+    }
+    private static void direct(double[][] visible,int first,int t,Point f){
+        int mask=0;
+        for(int bit=0;bit<14;bit++){
+            int size=1<<bit;
+            if(t-first<size)break;
+            double[] left=new double[5],right=left.clone();int nr=0,nl=0;
+            for(int j=t-size;j<t;j++){
+                if(visible[j]==null)continue;
+                boolean newest=bit==0||j>=t-size/2;
+                if(newest)nr++;else nl++;
+                for(int k=0;k<5;k++)(newest?right:left)[k]+=visible[j][k];
+            }
+            boolean have=nr>0&&(nl>0||bit==0);
+            if(have)mask|=size;
+            for(int k=0;k<5;k++){
+                double z=!have?0.:bit==0?right[k]:
+                        (right[k]/nr-left[k]/nl)*StrictMath.sqrt((double)nl*nr/(nr+nl));
+                check(Math.abs(f.x[bit*5+k]-limit(z))<1e-9);
+            }
+        }
+        check(mask==f.mask);
+    }
+    private static double assigned(double[] x,int[] draw){
+        double result=0.;
+        for(int i=0;i<10;i++)result+=x[10*i+draw[i]-1];
+        return result*3./10.;
+    }
+    void moment(PolicySpecR27 p,Map<String,Object> m,int begin,int end){
+        boolean path=p.ast.op.equals("moment_area");
+        var history=new ArrayList<Exposure>();
+        double[][][] data=new double[2][10][10*end];
+        for(int i=0;i<2;i++)for(int r=0;r<10;r++){
+            var raw=p.ast.kids[i];
+            var offset=raw.ints.clone();
+            if(offset.length>0)offset[0]=1+Math.floorMod(offset[0]+r-p.position,10);
+            var source=PolicyAstR27.leaf(raw.op,offset);
+            var node=PolicyAstR27.op(i==0?ArrivalPathR24.PATH:ArrivalPathR24.WINDOW,source);
+            ArrivalPathR24.fill(node,f.d,r+1,c.labels,end,data[i][r],ArrivalPathR24.Cut.FULL,null);
+        }
+        check(end<=f.s.trainTo&&end<f.d.size());
+        var ledger=new HankelTraceR24(end+1);
+        var tensor=new HankelModeR24(path);
+        Exposure active=null;
+        double[][] visible=new double[end][];
+        Point[] points=new Point[end];boolean[] closed=new boolean[end];
+        int first=0,tested=0;
+        double energy=0.,projection=0.;
+        for(int t=0;t<=end;t++){
+            long current=f.d.causal.before(t);
+            boolean reset=t>0&&(!f.d.consecutive(t,1)||!f.d.legacyIdentityR31&&
+                    (current<=0||f.d.causal.before(t-1)<=0||current<=f.d.causal.before(t-1)));
+            if(reset){first=t;tensor.begin(70);active=null;}
+            ledger.advance(t,reset);
+            for(int i=Math.max(first,t-128);i<t;i++){
+                Point z=points[i];
+                if(z==null||closed[i]||!f.d.causal.label(i))continue;
+                if(!f.d.legacyIdentityR31&&!f.d.recordedDrawKnownByR341(i,current))continue;
+                closed[i]=true;
+                double u=assigned(z.columns[0],c.labels[i]),v=assigned(z.columns[1],c.labels[i]);
+                visible[i]=new double[]{u,v,u*v,z.a?(u*u-1)/StrictMath.sqrt(2.):0.,z.b?(v*v-1)/StrictMath.sqrt(2.):0.};
+                ledger.record(i,u,v,z.a,z.b);
+                if(z.mask==0||path&&z.prev==null)continue;
+                if(z.frozen!=null)z.frozen.settle(z,i,u,v);
+                tensor.observe(z.x,z.prev,u,v);
+                int n=tensor.observed();
+                if(n%70==0&&Integer.bitCount(n/70)==1){
+                    var direction=tensor.propose();
+                    active=direction==null?null:new Exposure(t,n,direction);
+                    if(active!=null)history.add(active);
+                }
+            }
+            if(t<begin||t>=end)continue;
+            var z=new Point();
+            boolean ready=true;
+            for(int k=0;k<2;k++)for(int r=0;r<10;r++)for(int j=0;j<10;j++){
+                double x=data[k][r][t*10+j];ready&=Double.isFinite(x);
+                z.columns[k][r*10+j]=x;
+            }
+            if(!ready)continue;
+            z.a=orthogonal(z.columns[0],z.columns,0);
+            z.b=orthogonal(z.columns[1],z.columns,1);
+            if(!z.a&&!z.b)continue;
+            points[t]=z;
+            if(t>first&&points[t-1]!=null)z.prev=points[t-1].x;
+            z.mask=ledger.read(z.x);direct(visible,first,t,z);z.frozen=active;
+        }
+        int best=0;var spans=new ArrayList<Object>();
+        for(var h:history)if(h.n>0){
+            spans.add(h.snapshot());best=Math.max(best,h.n);
+            tested+=h.n;energy+=h.energy;projection+=h.projection;
+        }
+        same(spans,m.get("schedule"));
+        check(best>=70&&energy>0.&&2*projection>energy&&m.size()==6);
+        same(path,m.get("oriented"));same(tested,m.get("evaluated"));
+        same(energy,m.get("energy"));same(projection,m.get("projection"));same(2*projection-energy,m.get("transfer"));
+    }
     void donors(Map<String,Object> step,int g){
         var note=row(step.get(NEXT));var ledger=row(step.get(BirthCohortR24.KEY));
         var ids=(List<?>)step.get("birthPolicyHashes");var out=list(ledger.get("outcomes"),ids.size());
@@ -201,6 +326,10 @@ public final class SurfaceReplayR24 {
         var matrix=new LinkedHashMap<String,Object>(row(note.get("designs")));
         for(var v:row(note.get("conditionalAssignments")).entrySet()){
             check(v.getKey().equals("swap_field")||v.getKey().equals("cycle_field"));
+            check(matrix.put(v.getKey(),v.getValue())==null);
+        }
+        for(var v:row(note.get("momentDesigns")).entrySet()){
+            check(v.getKey().equals("moment_area")||v.getKey().equals("moment_square"));
             check(matrix.put(v.getKey(),v.getValue())==null);
         }
         for(var e:matrix.entrySet()){
@@ -219,6 +348,7 @@ public final class SurfaceReplayR24 {
                 }
             }
             confirmMatrix(p,row(d.get("matrix")),cuts[0],cuts[1]);
+            if(HankelScreenR24.kind(role))moment(p,row(d.get("transferMode")),cuts[0],cuts[1]);
             if(AllocationPolicyR24.kind(role))transfer(p,row(d.get("allocationScreen")),cuts[0],cuts[1]);
         }
     }
@@ -239,14 +369,16 @@ public final class SurfaceReplayR24 {
     void verifyTraining(Map<String,Object> plan,PolicySpecR27 s,PolicySpecR27[] parents){
         int[] bounds=training();same(plan.get("bounds"),bounds);
         boolean assignment=AllocationPolicyR24.kind(s.ast.op);
-        int first=assignment||FactorLawR24.program(s.ast.op)?2:1;
+        var initial=Arrays.asList(Cut.LINEAR,Cut.RAW_LINEAR,Cut.NO_RANGE,Cut.NO_BOUNDARY,Cut.NO_CONDITIONAL,Cut.NO_EXTENSION,Cut.OLD_SURFACE,Cut.OLD_FIELD);
+        boolean temporal=HankelScreenR24.kind(s.ast.op);
+        int first=temporal?initial.size():assignment||FactorLawR24.program(s.ast.op)?2:1;
         var rows=list(plan.get("train"),parents.length+first);
         var original=new Audit();var full=cold(s,bounds[1],bounds[4],Cut.FULL,original,null);
         same(SurfaceStudyR24.detail(original),plan.get("learning"));
         boolean ok=true;
         for(int j=0;j<rows.size();j++){
             var r=row(rows.get(j));var spec=j<first?s:parents[j-first];
-            Cut cut=j>=first?null:assignment?(j==0?Cut.NO_WORD:Cut.OLD_SURFACE):
+            Cut cut=j>=first?null:temporal?initial.get(j):assignment?(j==0?Cut.NO_WORD:Cut.OLD_SURFACE):
                     j==0?Cut.LAG_ONLY:Cut.NO_RULES;
             String arm=cut==null?spec.policyHash():cut.name();same(arm,r.get("reference"));
             var alt=cold(spec,bounds[1],bounds[4],cut,null,null);
@@ -306,7 +438,12 @@ public final class SurfaceReplayR24 {
         if(s.ast.kids.length==3){labels.add("NO_THIRD");labels.add("PAIR_ONLY");}
         boolean learned=FactorLawR24.program(s.ast.op);
         boolean assignment=AllocationPolicyR24.kind(s.ast.op);
-        if(assignment)labels.addAll(Arrays.asList("NO_WORD","OLD_SURFACE","NO_PRUNE","UNSPLIT",
+        boolean temporal=HankelScreenR24.kind(s.ast.op);
+        if(temporal)labels.addAll(Arrays.asList("FIRST_ORDER","LINEAR","RAW_LINEAR","NO_LINEAR","ONE_LEVEL",
+                "NO_ASSIGNMENT","OTHER","RECENT","NO_PRUNE","NO_REUSE","NO_REFIT","POOLED",
+                "NO_RANGE","NO_RENEWAL","NO_LONG","NO_RETRACT","NO_BOUNDARY","NO_SUBSET","NO_CHANGE","NO_CONDITIONAL","NO_SITE","NO_MINOR","NO_EXTENSION","ON_TIME",
+                "OLD_SURFACE","OLD_FIELD","FROZEN"));
+        else if(assignment)labels.addAll(Arrays.asList("NO_WORD","OLD_SURFACE","NO_PRUNE","UNSPLIT",
                 "NO_ASSIGNMENT","OTHER","REORDER","ON_TIME","LOCAL_ONLY","NO_EDIT","BASE_EDIT","LINEAR_EDIT","FROZEN"));
         else {
             labels.addAll(Arrays.asList("MAIN_ONLY","JOINT_ONLY","LAG_ONLY","NO_LINK"));
@@ -337,6 +474,14 @@ public final class SurfaceReplayR24 {
             controlCount++;
         }
         long choices=(learned||assignment?8L:3L)*count(note,"pilots",10000000);
+        if(temporal){
+            var book=audit.temporal;
+            choices=10L*count(note,"pilots",10000000)+9L*count(note,"assignmentPilots",10000000);
+            choices+=(2L*(training()[1]/70)*count(note,"momentPilots",10000000)+book.attempts+book.fits)*(74L*75+10);
+            choices+=2L*book.started+book.offered+book.edits+book.measured+book.overturned;
+            choices+=book.parked+book.allocated+book.contested+book.cellsUsed+32L*book.resolved+book.switches+2L*book.observedHead;
+            output.put("temporal",book.original);
+        }
         if(assignment){
             check(audit.assignment!=null);
             choices+=9L*count(note,"assignmentPilots",10000000)+2L*audit.assignment.attempts+audit.assignment.searches+28L+2L*audit.assignment.pairedChoices;
@@ -363,16 +508,23 @@ public final class SurfaceReplayR24 {
             var policy=PolicySpecR27.parse((String)tuple.get(0));
             check(gate.put(policy.ast.op,tuple)==null);
         }
-        int offers=gate.size(),programs=0,allocations=0;
-        for(String role:Arrays.asList(JOINT,AREA,TENSOR,FactorLawR24.RANK,FactorLawR24.PATH,FactorLawR24.TRIPLE,"swap_field","cycle_field")){
+        int offers=gate.size(),programs=0,allocations=0,moments=0;
+        for(String role:Arrays.asList(JOINT,AREA,TENSOR,FactorLawR24.RANK,FactorLawR24.PATH,FactorLawR24.TRIPLE,"swap_field","cycle_field","moment_square","moment_area")){
             if(!step.containsKey(SurfaceStudyR24.KEY+role))continue;
             var note=row(step.get(SurfaceStudyR24.KEY+role));
             if(!"PROPOSED".equals(note.get("state")))continue;
             String source=FactorLawR24.source(role);
             boolean allocation=AllocationPolicyR24.kind(role);
+            boolean temporal=HankelScreenR24.kind(role);
+            if(temporal)moments++;
             if(allocation)allocations++;
             var ticket=row(earlier.get(NEXT));
-            var choice=row(row(ticket.get(allocation?"conditionalAssignments":"designs")).get(source));
+            var choice=row(row(ticket.get(temporal?"momentDesigns":allocation?"conditionalAssignments":"designs")).get(source));
+            if(temporal){
+                same(note.get("momentPilots"),ticket.get("momentPilots"));
+                same(note.get("assignmentPilots"),ticket.get("assignmentPilots"));
+                same(note.get("transferMode"),choice.get("transferMode"));
+            }
             if(allocation){
                 same(note.get("assignmentPilots"),ticket.get("assignmentPilots"));
                 same(note.get("allocationScreen"),choice.get("allocationScreen"));
@@ -383,18 +535,24 @@ public final class SurfaceReplayR24 {
             var out=new LinkedHashMap<String,Object>();
             out.put("formula",s.policyHash());out.put("status",gateRow.get(1));out.put("controlHash",hash(result));
             verifyTraining(note,s,design.parents());
-            if(!source.equals(role)||allocation){
-                if(!allocation)programs++;
+            if(!source.equals(role)||allocation||temporal){
+                if(!allocation&&!temporal)programs++;
                 // Full old policy against disabled partitions, all raw
                 // coordinates including withheld rows and every donor.
                 int end=f.s.selectTo;
                 double[] x=new double[10*end],y=x.clone(),scratch=x.clone(),other=x.clone();
-                var parent=design.child(allocation?JOINT:source,gen);
+                var parent=design.child(allocation||temporal?JOINT:source,gen);
                 RankSurfaceR24.run(parent.ast,f.d,parent.position,c.labels,end,x,scratch,other,Cut.FULL,null);
-                RankSurfaceR24.run(s.ast,f.d,s.position,c.labels,end,y,scratch,other,allocation?Cut.OLD_SURFACE:Cut.NO_RULES,null);
+                RankSurfaceR24.run(s.ast,f.d,s.position,c.labels,end,y,scratch,other,allocation||temporal?Cut.OLD_SURFACE:Cut.NO_RULES,null);
                 check(Arrays.equals(x,y));
                 out.put("restoredCells",x.length);
                 out.put("previous",parent.policyHash());
+                if(temporal){
+                    var old=design.child(role.equals("moment_area")?"cycle_field":"swap_field",gen);
+                    RankSurfaceR24.run(old.ast,f.d,old.position,c.labels,end,x,scratch,other,Cut.FULL,null);
+                    RankSurfaceR24.run(s.ast,f.d,s.position,c.labels,end,y,scratch,other,Cut.OLD_FIELD,null);
+                    check(Arrays.equals(x,y));out.put("oldField",old.policyHash());
+                }
             }
             if("BORN".equals(gateRow.get(1))){
                 same(1.,gateRow.get(3));
@@ -408,15 +566,19 @@ public final class SurfaceReplayR24 {
         check(gate.isEmpty());
         if(step.containsKey("surfaceSlotsR24")){
             var existing=list(step.get("surfaceSlotsR24"),2);
-            same(offers-programs-allocations,existing.get(1));
+            same(offers-programs-allocations-moments,existing.get(1));
             if(step.containsKey("factorSlotsR24")){
                 var slots=list(step.get("factorSlotsR24"),2);
-                same(programs,slots.get(1));same(ResearchSignalR24.number(existing.get(0))-offers+programs+allocations,slots.get(0));
+                same(programs,slots.get(1));same(ResearchSignalR24.number(existing.get(0))-offers+programs+allocations+moments,slots.get(0));
             }else check(programs==0);
             if(step.containsKey("allocationSlotsR24")){
                 var slots=list(step.get("allocationSlotsR24"),2);
-                same(allocations,slots.get(1));same(ResearchSignalR24.number(existing.get(0))-offers+allocations,slots.get(0));
+                same(allocations,slots.get(1));same(ResearchSignalR24.number(existing.get(0))-offers+allocations+moments,slots.get(0));
             }else check(allocations==0);
+            if(step.containsKey("momentSlotsR24")){
+                var slots=list(step.get("momentSlotsR24"),2);
+                same(moments,slots.get(1));same(ResearchSignalR24.number(existing.get(0))-offers+moments,slots.get(0));
+            }else check(moments==0);
         }else check(offers==0);
         var result=new LinkedHashMap<String,Object>();
         result.put("frame",f.index);result.put("generation",gen);result.put("source",hash(step));

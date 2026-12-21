@@ -9,6 +9,13 @@ final class FactorLawR24 {
     static final String RANK="split_surface",PATH="split_path",TRIPLE="split_tensor";
     static final List<String> PROGRAMS=Collections.unmodifiableList(Arrays.asList(RANK,PATH,TRIPLE));
     static final List<String> CATALOG=Collections.unmodifiableList(Arrays.asList(JOINT,AREA,TENSOR,RANK,PATH,TRIPLE,AllocationPolicyR24.PAIR,AllocationPolicyR24.CYCLE));
+    // Preserve old trial charges. ALL includes separately costed families.
+    static final List<String> ALL;
+    static {
+        var laws=new ArrayList<>(CATALOG);
+        laws.addAll(HankelScreenR24.LAWS);
+        ALL=Collections.unmodifiableList(laws);
+    }
     static boolean program(String name){return RANK.equals(name)||PATH.equals(name)||TRIPLE.equals(name);}
     static String source(String name){
         if(RANK.equals(name))return JOINT;
@@ -24,10 +31,12 @@ final class FactorLawR24 {
         throw new IllegalArgumentException("R24_FACTOR_LAW");
     }
     static int bytes(String name){
+        if(HankelScreenR24.kind(name))return HankelReviewR24.BYTES;
         if(AllocationPolicyR24.kind(name))return AllocationPolicyR24.BYTES;
         return BYTES+(tensor(name)?TENSOR_BYTES:0)+(program(name)?FactorRulesR24.BYTES:0);
     }
     static int work(String name){
+        if(HankelScreenR24.kind(name))return HankelReviewR24.WORK;
         if(AllocationPolicyR24.kind(name))return AllocationPolicyR24.WORK;
         return WORK+(tensor(name)?TENSOR_WORK:0)+(program(name)?FactorRulesR24.WORK:0);
     }

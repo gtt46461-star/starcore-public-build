@@ -69,10 +69,10 @@ public final class CohortWindowR24 {
                     check(id.equals(spec.policyHash())&&origin.equals(c.getString(1))
                             &&generation==c.getLong(2)&&!c.isNull(2)&&dataset.equals(c.getString(3))&&!c.moveToNext());
                     Map<?,?> probe=(Map<?,?>)probes.get(i);
-                    FormulaMechanismR24 m=new FormulaMechanismR24(spec);
+                    FormulaMechanismR24 m=FormulaMechanismR24.replay(spec,probe.get("taxonomy"));
                     check(id.equals(probe.get("policy"))&&origin.equals(probe.get("generatorR24"))
                             &&m.idea.equals(probe.get("ideaKey"))&&m.strategy.equals(probe.get("strategyKey"))
-                            &&m.relation.equals(probe.get("mechanism"))&&FormulaMechanismR24.KEY.equals(probe.get("taxonomy")));
+                            &&m.relation.equals(probe.get("mechanism"))&&m.taxonomy.equals(probe.get("taxonomy")));
                     String key=m.idea+"/"+m.strategy+"/"+spec.position;
                     groups.computeIfAbsent(key,k->new Group(m,spec.position)).observe(spec,(String)results.get(i),rows,row,source);
                 }catch(IllegalArgumentException|NullPointerException|ClassCastException invalid){unknown++;}

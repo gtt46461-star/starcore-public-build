@@ -46,15 +46,13 @@ public final class DevelopmentRosterR24 {
                 FormulaCatalogR24.Entry e=FormulaCatalogR24.Entry.read(c);
                 var p=PolicySpecR27.parse(c.getString(9));
                 var m=new FormulaMechanismR24(p);
-                if(!p.policyHash().equals(e.policy)||!e.program.equals(FormulaIdentityR341.programR24(p))
-                        ||!e.structure.equals(FormulaIdentityR341.structure(p))||
-                        !m.idea.equals(e.idea)||!m.strategy.equals(e.strategy))
+                if(!SourceArchiveR24.matches(p,e,m))
                     throw new IllegalArgumentException("R24_ROSTER_REBOUND");
                 if(!m.substantive){
                     out.block(structure,id,"DESCRIPTOR_OR_CONTROL");
                     out.block(behavior,id,"DESCRIPTOR_OR_CONTROL");continue;
                 }
-                String role=shortState(c.getString(10))+"|"+shortState(c.getString(11))+"|"+e.idea+"|"+e.strategy;
+                String role=shortState(c.getString(10))+"|"+shortState(c.getString(11))+"|"+m.idea+"|"+m.strategy;
                 out.add(structure,id,id,e.structure,role,e.proof);
                 if(!"OBSERVED_PROBE".equals(e.source)||e.probe.isEmpty()||!Batch2ContractCoreR926.isSha256(e.actions)){
                     out.block(behavior,id,"NO_NONEMPTY_PROBE");continue;
@@ -62,6 +60,8 @@ public final class DevelopmentRosterR24 {
                 out.add(behavior,id,id,e.actions,"FROZEN_PROBE_ONLY|"+e.probe,e.proof);
             }
         }
+        if(table(SourceArchiveR24.STATE)&&!SourceArchiveR24.ready(db))
+            out.missing(SourceArchiveR24.STATE,"BOUND_PROGRAMS_BEING_CHECKED");
         if(table(FormulaCatalogR24.MIGRATION)&&!FormulaCatalogR24.Progress.read(db).closed)
             out.missing(FormulaCatalogR24.MIGRATION,"PREVIOUS_PROGRAMS_BEING_CHECKED");
     }

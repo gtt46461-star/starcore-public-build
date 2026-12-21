@@ -61,16 +61,16 @@ def cohort(root):
             continue
         m = row[KEY]
         require(m['scope'] == 'EXPOSED_PARENT_SAMPLING' and m['formal'] is False
-                and m['abi'] == 'R24_ASSIGNMENT_GEOMETRY_1', 'SCOPE')
+                and m['abi'] == 'R24_ASSIGNMENT_VOLUME_2', 'SCOPE')
         require(m['generation'] == g and m['dataset'] == frozen[f]['identity']
                 and m['rows'] == frozen[f]['select'], 'WINDOW')
         n = m['size']
         length = m['rows']
         words = ((length + 1) // 2 + 63) // 64
-        units = n * length * 24 + (2 * words * 11 * 9 + 192) * n * (n-1) // 2 + 64 * samples * n
+        units = n * length * 24 + (2 * words * 11 * 9 + 224) * n * (n-1) // 2 + (192 + 8*n) * samples * n
         require(n == before and n >= 2 and units == m['units'], 'CHARGE')
         if m['state'] == 'BUDGET_WAIT':
-            require('roster' not in m and 'weights' not in m and 'picks' not in m, 'WAIT')
+            require('roster' not in m and 'weights' not in m and 'picks' not in m and 'conditionalSlots' not in m, 'WAIT')
             reports.append(row)
             continue
         ids = m['roster']
@@ -134,6 +134,106 @@ def scalar(use, pairs):
             out[f, b, a] = r, [counts[i] for i in (1,0,2,3,4,6,5,7,8,9)]
     return out
 
+def volume(row, use, pairs, eligible):
+    """Recreate the incidence Gram from scalar action intersections.
+    Solve a new positive definite system for each prefix of selections.
+    A formula selected c times contributes one column scaled by sqrt(c).
+    No rank-one update is shared with the application.
+    """
+    frame=row['frame']
+    r=row[KEY]
+    ids=r['roster']
+    n=len(ids)
+    prior=r['weights']
+    uniform=all(w==prior[0] for w in prior)
+    g=[[0.]*n for _ in ids]
+    overlap=[[0.]*n for _ in ids]
+    for i,a in enumerate(ids):
+        if a not in eligible:
+            continue
+        g[i][i]=1.
+        for j,b in enumerate(ids[:i]):
+            if b not in eligible:
+                continue
+            x,c=pairs[frame,a,b]
+            overlap[i][j]=overlap[j][i]=x
+            if use[frame,a]['position']==use[frame,b]['position']:
+                g[i][j]=g[j][i]=math.fsum(c[k+4]/math.sqrt(c[k]*c[k+1]) for k in (0,5))*.5
+
+    def solve(picks):
+        idx=[i for i,k in enumerate(picks) if k and g[i][i]]
+        lower=[]
+        # diag(1/count) + Gram is similar to the normal equations
+        # on the selected, repeated columns, without repeated copies.
+        for i in idx:
+            branch=[]
+            for j,w in zip(idx,lower):
+                branch.append((g[i][j]-sum(x*y for x,y in zip(w,branch)))/w[-1])
+            branch.append(math.sqrt(1+1/picks[i]-sum(x*x for x in branch)))
+            lower.append(branch)
+        d=[]
+        for k in range(n):
+            v=[]
+            for j,w in zip(idx,lower):
+                v.append((g[k][j]-sum(x*y for x,y in zip(w,v)))/w[-1])
+            d.append(g[k][k]-sum(y*y for y in v))
+        return d
+
+    def choose(raw, lock, factors):
+        word=raw if raw<1<<63 else raw-(1<<64)
+        q=(raw>>11)*2.**-53
+        if lock<0 and uniform:
+            q=(word%n+q)/n
+        w=[0. if i==lock else prior[i]*(1. if lock<0 else 1.-overlap[i][lock])*factors[i]
+           for i in range(n)]
+        total=sum(w)
+        if total==0:
+            require(lock>=0,'SHARED')
+            j=word%(n-1)
+            return j+int(j>=lock)
+        z=q*total
+        for k,v in enumerate(w):
+            z-=v
+            if z<0:
+                return k
+        return max(k for k,v in enumerate(w) if v)
+
+    data=r.get('conditionalSlots')
+    require(isinstance(data,list) and len(data)==2 and len(data[0])==4,'VOLUME')
+    counts,records=data
+    selected=[0]*n
+    observed=[[0]*n for _ in range(3)]
+    lock=-1
+    changed=more=less=0
+    difference=0.
+    for item in records:
+        require(isinstance(item,list) and len(item)==7,'TICKET')
+        role,partner,text,b,p,x,y=item
+        require(all(type(v) is int for v in (role,partner,b,p)) and role in (0,1,2) and
+                (role==2)==(lock>=0) and partner==lock and 0<=b<n and 0<=p<n,'PARTNER')
+        require(type(text) is str and 1<=len(text)<=16 and all(c in 'abcdef0123456789' for c in text),'DRAW')
+        bits=int(text,16)
+        d=solve(selected)
+        require(same(x,d[b]) and same(y,d[p]),'LEVERAGE')
+        scale=sum(w for w,h in zip(prior,ids) if h in eligible)
+        weights=[math.log1p(t) for t in d]
+        den=math.fsum(a*b for a,b in zip(prior,weights))
+        gains=[z*scale/den if z else 1. for z in weights]
+        require(choose(bits,partner,[1.]*n)==b and choose(bits,partner,gains)==p,'PARENT_CHOICE')
+        if b!=p:
+            changed+=1
+            if x and y:
+                more+=int(y>x)
+                less+=int(y<x)
+                difference+=math.log1p(d[p])-math.log1p(d[b])
+        selected[p]+=1
+        observed[role][p]+=1
+        lock=p if role==1 else -1
+    require(lock<0 and observed==r['picks'],'ALLOCATION')
+    require(all(type(x) is int for x in counts) and counts==[len(records),changed,more,less],'VOLUME_STATS')
+    return dict(credited=len(records),changed=changed,more=more,less=less,logInformation=difference)
+
+
 def verify(row, use, pairs):
     f = row['frame']
     m = row[KEY]
@@ -182,7 +282,8 @@ def verify(row, use, pairs):
     require(mu == row['mutationInvocations'] and first == second and max(0,cx-1) <= first <= cx, 'USES')
     require(all(x+y <= first for x, y in zip(m['picks'][1], m['picks'][2])), 'SELF')
     return dict(frame=f, generation=row['generation'], size=n, supported=u, mass=total,
-                positive=count, maximum=peak, mutations=mu, crosses=first)
+                positive=count, maximum=peak, mutations=mu, crosses=first,
+                **volume(row,use,pairs,eligible))
 
 
 def main(mode, dst):
@@ -199,7 +300,8 @@ def main(mode, dst):
     results = [verify(r, use, pairs) for r in reports]
     completed = [r for r in results if r]
     require(completed, 'UNMEASURED')
-    counts = {k:sum(r[k] for r in completed) for k in ('size','supported','mass','positive','mutations','crosses')}
+    counts = {k:sum(r[k] for r in completed) for k in ('size','supported','mass','positive','mutations','crosses',
+                                                         'credited','changed','more','less','logInformation')}
     counts.update(generations=sum(g+1 for g in previous.values()), programs=len(use), replayedPairs=len(pairs)//2,
                   formal=False, independent=False, exposed=True, measured=len(completed), deferred=results.count(None),
                   holdoutAccesses=0)

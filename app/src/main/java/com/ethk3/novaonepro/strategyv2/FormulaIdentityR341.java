@@ -47,10 +47,18 @@ public final class FormulaIdentityR341 {
     static String programR24(PolicySpecR27 spec) {
         return StatsR27.sha256(JsonR27.write(Arrays.asList("R24_PROGRAM_1",normalizedModel(spec))));
     }
+    static String originalProgramR24(PolicySpecR27 spec){
+        return StatsR27.sha256(JsonR27.write(Arrays.asList("R24_PROGRAM_1",modelWithSource(spec,spec.ast))));
+    }
     private static Map<String,Object> normalizedModel(PolicySpecR27 spec){
-        Map<String, Object> executable = spec.executable();
+        return modelWithSource(spec,SourceBindingR24.program(spec));
+    }
+    private static Map<String,Object> modelWithSource(PolicySpecR27 spec,PolicyAstR27.Node node){
+        // The input manifest is derived from the AST too. Rebuild both
+        // from the same bound tree, or a renamed leaf survives in inputs.
+        Map<String, Object> executable = (spec.ast==node?spec:spec.withAst(node,spec.meta)).executable();
         Map<String, Object> model = new LinkedHashMap<>();
-        model.put("ast", spec.rule == PolicySpecR27.Rule.RANDOM ? spec.ast.toString() : normalize(spec.ast).toString());
+        model.put("ast", spec.rule == PolicySpecR27.Rule.RANDOM ? spec.ast.toString() : normalize(node).toString());
         executable.put("model", model);
         return executable;
     }
@@ -79,9 +87,11 @@ public final class FormulaIdentityR341 {
      */
     static boolean graphChangeR24(PolicySpecR27 parent,PolicySpecR27 child){
         if(child.meta!=null&&child.meta.operator!=null&&!MutationOpsR27.structural(child.meta.operator))return false;
-        if(normalize(parent.ast).toString().equals(normalize(child.ast).toString()))return false;
-        String a=shape(normalize(parent.ast),0,new HashSet<>());
-        String b=shape(normalize(child.ast),0,new HashSet<>());
+        var before=normalize(SourceBindingR24.program(parent));
+        var after=normalize(SourceBindingR24.program(child));
+        if(before.toString().equals(after.toString()))return false;
+        String a=shape(before,0,new HashSet<>());
+        String b=shape(after,0,new HashSet<>());
         return !a.equals(b);
     }
 

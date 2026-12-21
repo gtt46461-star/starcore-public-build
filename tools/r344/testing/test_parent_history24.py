@@ -50,6 +50,13 @@ def exercise(path):
         ('POSITIONS', lambda m:m['locations'].__setitem__(0, 11)),
         ('PEAK', lambda m:m['counts'].__setitem__(0, -1)),
         ('DRAWS', lambda m:m['picks'][0].pop()),
+        ('VOLUME',lambda m:m.pop('conditionalSlots')),
+        ('TICKET',lambda m:m['conditionalSlots'][1][0].pop()),
+        ('DRAW',lambda m:m['conditionalSlots'][1][0].__setitem__(2,'not a word')),
+        ('PARTNER',lambda m:m['conditionalSlots'][1][0].__setitem__(1,17)),
+        ('LEVERAGE',lambda m:m['conditionalSlots'][1][0].__setitem__(6,1.25)),
+        ('VOLUME_STATS',lambda m:m['conditionalSlots'][0].__setitem__(0,123456)),
+        ('ALLOCATION',lambda m:m['conditionalSlots'][1].clear()),
         ('USES', lambda m:m['picks'][1].__setitem__(0, 99999)),
         ('SELF', lambda m:m['picks'].__setitem__(slice(1,3), [[sum(q)]+[0]*(len(q)-1) for q in m['picks'][1:]]))):
         r = deepcopy(best)

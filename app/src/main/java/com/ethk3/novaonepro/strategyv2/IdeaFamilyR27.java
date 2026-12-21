@@ -82,7 +82,16 @@ public interface IdeaFamilyR27 {
 
         /** Random leaf of the given kind with legal parameters; src defaults to the target position half the time. */
         public static PolicyAstR27.Node leaf(String kind, int tp, StatsR27.SplitMix r) {
-            int src = r.chance(0.5) ? tp : pos(r);
+            // Retain the original number of RNG draws. A cross-source
+            // conditional draw genuinely leaves the target position.
+            double choice=r.nextDouble();
+            int src = choice<0.5 ? tp : pos(r);
+            if("crosscond".equals(kind)&&tp>=1&&tp<=10&&src==tp){
+                // Conditional on reverting to self, each half of this
+                // uniform input is itself uniform. Map onto the other 9.
+                int j=1+(int)(9.*(choice*2.-(choice>=.5?1.:0.)));
+                src=j>=tp?j+1:j;
+            }
             switch (kind) {
                 case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": return PolicyAstR27.leaf(kind, src, window(r));
                 case "fdecay": return PolicyAstR27.leaf(kind, src, FeatureCacheR27.HALF_LIVES[r.nextInt(3)]);
@@ -130,7 +139,7 @@ public interface IdeaFamilyR27 {
             }
             double u = r.nextDouble();
             if (u < 0.25) return PolicyAstR27.op(UNARY[r.nextInt(UNARY.length)], tree(kinds, tp, depth - 1, full, ctx, r));
-            if (u < 0.75) return PolicyAstR27.op(BINARY[r.nextInt(BINARY.length)], tree(kinds, tp, depth - 1, full, ctx, r), tree(kinds, tp, depth - 1, full, ctx, r));
+            if (u < 0.75) return SourceBindingR24.join(BINARY[r.nextInt(BINARY.length)], tree(kinds, tp, depth - 1, full, ctx, r), tree(kinds, tp, depth - 1, full, ctx, r));
             if (u < 0.85) return PolicyAstR27.op("mix", round(r.nextDouble()), tree(kinds, tp, depth - 1, full, ctx, r), tree(kinds, tp, depth - 1, full, ctx, r));
             if (u < 0.92) return PolicyAstR27.op("ema", round(0.05 + 0.9 * r.nextDouble()), tree(kinds, tp, depth - 1, full, ctx, r));
             return PolicyAstR27.op("mul", PolicyAstR27.constant(round(0.25 + 2 * r.nextDouble())), tree(kinds, tp, depth - 1, full, ctx, r));

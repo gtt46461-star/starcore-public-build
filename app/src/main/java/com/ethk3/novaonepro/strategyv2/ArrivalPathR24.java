@@ -64,56 +64,33 @@ final class ArrivalPathR24 {
     private final boolean path,decay,age,regime,neighbors;
     private final int target,source,lag,w;
     private final double discount;
-    private final int[] pending,latest=new int[K];
+    private final Clock clock;
+    private final int[] latest=new int[K];
     private final boolean[] seen;
     private final Matrix self=new Matrix(),terminal=new Matrix();
     private final double[] state=new double[K],next=new double[K],count=new double[K];
-    private int first,size,repeat,pairs;
+    private int first,repeat,pairs;
     private double support;
 
-    private ArrivalPathR24(Node n,ReplayDatasetR27 data,int tp,int[][] y,int end,Cut mode,Audit a){
-        if(end<0||end>data.size()||end>10000||!pos(tp)||invalid(n)!=null)
-            throw new IllegalArgumentException("R24_ARRIVAL_SCOPE");
+    private ArrivalPathR24(Node n,int tp,Audit a,Clock owner){
+        if(!pos(tp)||invalid(n)!=null)throw new IllegalArgumentException("R24_ARRIVAL_SCOPE");
+        clock=owner;d=owner.d;cut=owner.cut;labels=owner.labels;seen=owner.seen;
         type(n);
         if(rangeAndCausality(n)!=null)throw new IllegalArgumentException("R24_ARRIVAL_INPUT");
-        Node x=n.kids[0];atom=x.op;cut=mode;audit=a;d=data;target=tp-1;labels=y;
+        Node x=n.kids[0];atom=x.op;audit=a;target=tp-1;
         path=PATH.equals(n.op);regime="regime".equals(atom);age="gap".equals(atom)||"gaprank".equals(atom);
         decay="fdecay".equals(atom);neighbors="freqnb".equals(atom);
         source=x.ints.length==0||regime?target:x.ints[0]-1;lag="trans2".equals(atom)?2:1;
         w=regime?x.ints[0]:x.ints.length<2?0:x.ints[1];
         discount=decay?Math.pow(.5,1./w):0;
-        seen=new boolean[end];pending=new int[end];reset(0);
+        reset(0,0);
     }
-    private void reset(int at){
+    private void reset(int at,int size){
         if(audit!=null&&at>0){audit.restarts++;audit.expired+=size;}
-        first=at;size=repeat=pairs=0;support=0;
+        first=at;repeat=pairs=0;support=0;
         Arrays.fill(count,0);Arrays.fill(latest,-1);self.clear();terminal.clear();
     }
     private boolean visible(int i){return i>=first&&seen[i];}
-    private boolean earlier(int a,int b){
-        long x=d.knownAtR31[a],y=d.knownAtR31[b];
-        return x<y||x==y&&a<b;
-    }
-    private void enqueue(int i){
-        int j=size++;
-        while(j>0){
-            int k=(j-1)/2;
-            if(earlier(pending[k],i))break;
-            pending[j]=pending[k];j=k;
-        }
-        pending[j]=i;
-    }
-    private int pop(){
-        int i=pending[0],v=pending[--size],k=0;
-        while(2*k+1<size){
-            int j=2*k+1;
-            if(j+1<size&&earlier(pending[j+1],pending[j]))j++;
-            if(earlier(v,pending[j]))break;
-            pending[k]=pending[j];k=j;
-        }
-        if(size>0)pending[k]=v;
-        return i;
-    }
     private void window(int r,double weight){
         if(neighbors){
             count[d.draws[r][(source+K-1)%K]-1]+=.5*weight;
@@ -146,9 +123,7 @@ final class ArrivalPathR24 {
         LearningStepsR24.observed(t);
         if(audit!=null){audit.pairs++;if(r+1<t)audit.reopened++;}
     }
-    private void release(int r,int t){
-        if(r<first||r>=t||seen[r])throw new IllegalStateException("R24_ARRIVAL_DUPLICATE");
-        seen[r]=true;
+    private void released(int r,int t){
         if(audit!=null){audit.released++;if(t>r+1)audit.late++;}
         // The endpoint that arrives second closes an edge exactly once.
         if(path){
@@ -209,34 +184,104 @@ final class ArrivalPathR24 {
         }
         return true;
     }
-    private long last=-1;
-    private int cursor;
-    // The cursor exposes the current ten coordinates, without retaining
-    // ten full copies of a history per operand. Both callers deliberately
-    // share the same release queue and discontinuity handling.
+    /**
+     * One visibility heap per formula invocation, shared only by
+     * operands on the same immutable dataset, label plane, deadline
+     * and treatment of late draws. Every disclosure is delivered to
+     * each position before the next one becomes visible. The fitted
+     * matrices, targets, missing paths and scores remain independent.
+     */
+    static final class Clock {
+        private final ReplayDatasetR27 d;
+        private final int[][] labels;
+        private final Cut cut;
+        private final ArrivalPathR24[] channels;
+        private final boolean[] seen;
+        private final int[] pending;
+        private int first,size,cursor,bound;
+        private long last=-1;
+        private boolean ready;
+        Clock(ReplayDatasetR27 data,int[][] labels,int end,Cut mode,int streams){
+            if(end<0||end>data.size()||end>10000||mode==null||streams<1||streams>2*K)
+                throw new IllegalArgumentException("R24_ARRIVAL_SCOPE");
+            this.labels=labels;cut=mode;d=data;
+            seen=new boolean[end];pending=new int[end];channels=new ArrivalPathR24[streams];
+        }
+        ArrivalPathR24 attach(Node source,int position,Audit audit){
+            if(bound==channels.length||cursor!=0)throw new IllegalStateException("R24_ARRIVAL_BIND");
+            ArrivalPathR24 channel=new ArrivalPathR24(source,position,audit,this);
+            channels[bound++]=channel;return channel;
+        }
+        private boolean earlier(int a,int b){
+            long x=d.knownAtR31[a],y=d.knownAtR31[b];
+            return x<y||x==y&&a<b;
+        }
+        private void enqueue(int i){
+            int j=size++;
+            while(j>0){
+                int k=(j-1)/2;
+                if(earlier(pending[k],i))break;
+                pending[j]=pending[k];j=k;
+            }
+            pending[j]=i;
+        }
+        private int pop(){
+            int i=pending[0],v=pending[--size],k=0;
+            while(2*k+1<size){
+                int j=2*k+1;
+                if(j+1<size&&earlier(pending[j+1],pending[j]))j++;
+                if(earlier(v,pending[j]))break;
+                pending[k]=pending[j];k=j;
+            }
+            if(size>0)pending[k]=v;
+            return i;
+        }
+        private void release(int r,int t){
+            if(r<first||r>=t||seen[r])throw new IllegalStateException("R24_ARRIVAL_DUPLICATE");
+            seen[r]=true;
+            for(var stream:channels)stream.released(r,t);
+        }
+        void step(int t){
+            if(t!=cursor||t>=seen.length||bound!=channels.length)
+                throw new IllegalArgumentException("R24_ARRIVAL_CLOCK");
+            cursor++;ready=false;
+            long before=d.causal.before(t);
+            if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(last<=0||before<=last))){
+                for(var stream:channels)stream.reset(t,size);
+                first=t;size=0;
+            }
+            last=before;
+            if(!d.legacyIdentityR31&&before<=0)return;
+            for(var stream:channels)stream.advance(t);
+            if(t>first){
+                int r=t-1;
+                if(d.legacyIdentityR31||d.recordedDrawKnownByR341(r,before))release(r,t);
+                else if(cut!=Cut.ON_TIME_ONLY&&d.recordedDrawKnownByR341(r,Long.MAX_VALUE))enqueue(r);
+            }
+            while(size>0&&d.knownAtR31[pending[0]]<=before){
+                if((size&31)==0)CooperativeContinuationR26.poll();
+                release(pop(),t);
+            }
+            ready=true;
+        }
+    }
     static ArrivalPathR24 cursor(Node n,ReplayDatasetR27 data,int tp,int[][] labels,int end,Cut mode,Audit a){
         if(mode==null)throw new IllegalArgumentException("R24_ARRIVAL_CURSOR");
-        return new ArrivalPathR24(n,data,tp,labels,end,mode,a);
+        return new Clock(data,labels,end,mode,1).attach(n,tp,a);
     }
     boolean read(int t,double[] out,int offset){
-        if(t!=cursor||t>=seen.length||offset<0||offset>out.length-K)
+        if(clock.channels.length!=1||offset<0||offset>out.length-K)
             throw new IllegalArgumentException("R24_ARRIVAL_CLOCK");
-        cursor++;
+        clock.step(t);
+        return output(t,out,offset);
+    }
+    private int nextOutput;
+    boolean output(int t,double[] out,int offset){
+        if(t!=nextOutput||clock.cursor!=t+1||offset<0||offset>out.length-K)
+            throw new IllegalArgumentException("R24_ARRIVAL_SNAPSHOT");
         Arrays.fill(out,offset,offset+K,Double.NaN);
-        long before=d.causal.before(t);
-        if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(last<=0||before<=last)))reset(t);
-        last=before;
-        if(!d.legacyIdentityR31&&before<=0)return false;
-        advance(t);
-        if(t>first){
-            int r=t-1;
-            if(d.legacyIdentityR31||d.recordedDrawKnownByR341(r,before))release(r,t);
-            else if(cut!=Cut.ON_TIME_ONLY&&d.recordedDrawKnownByR341(r,Long.MAX_VALUE))enqueue(r);
-        }
-        while(size>0&&d.knownAtR31[pending[0]]<=before){
-            if((size&31)==0)CooperativeContinuationR26.poll();
-            release(pop(),t);
-        }
+        nextOutput++;
+        if(!clock.ready)return false;
         boolean offered=score(t,out,offset);
         if(!offered&&audit!=null)audit.withheld++;
         return offered;
@@ -250,7 +295,7 @@ final class ArrivalPathR24 {
     }
     static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,Cut cut,Audit audit){
         if(out.length<10*end||cut==null)throw new IllegalArgumentException("R24_ARRIVAL_OUTPUT");
-        new ArrivalPathR24(n,d,tp,labels,end,cut,audit).run(end,out);
+        cursor(n,d,tp,labels,end,cut,audit).run(end,out);
     }
     static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze){

@@ -35,7 +35,8 @@ public final class OperatorGoldenR27 {
             out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("slot_word",3,PermutationWordR24.append(1,3))),golden,tp));
         out.put(FactorLawR24.TRIPLE,hash(PolicyAstR27.op(FactorLawR24.TRIPLE,
                 PolicyAstR27.leaf("crosscond",3),sample("fdecay"),sample("gap")),golden,tp));
-        for(String role:new String[]{FactorLawR24.RANK,FactorLawR24.PATH,AllocationPolicyR24.PAIR,AllocationPolicyR24.CYCLE})
+        for(String role:new String[]{FactorLawR24.RANK,FactorLawR24.PATH,AllocationPolicyR24.PAIR,AllocationPolicyR24.CYCLE,
+                HankelScreenR24.POINT,HankelScreenR24.PATH})
             out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("crosscond",3),sample("fdecay")),golden,tp));
         out.put(RankSurfaceR24.TENSOR,hash(PolicyAstR27.op(RankSurfaceR24.TENSOR,
                 PolicyAstR27.leaf("crosscond",3),sample("fdecay"),sample("gap")),golden,tp));

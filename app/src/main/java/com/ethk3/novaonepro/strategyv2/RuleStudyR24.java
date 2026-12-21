@@ -108,7 +108,8 @@ final class RuleStudyR24 {
         m.put("generation",gen);m.put("formal",false);m.put("build",cohort.get("build"));
         m.put("index",slot);m.put("outcome",outcomes.get(slot));m.put("cohort",cohort.get("digest"));
         m.put("hash",selection.policyHash());m.put("original",selection.fullJson());
-        m.put("axis",axis(selection));m.put("strategy",new FormulaMechanismR24(selection).strategy);
+        var mechanism=new FormulaMechanismR24(selection);
+        m.put("axis",axis(selection));m.put("strategy",mechanism.strategy);m.put("taxonomy",mechanism.taxonomy);
         m.put("recent",history);m.put("exclude",excluded(history,axis(selection)));
         if(failure!=null)m.put(ActionRepairR24.FAILURE,failure);
         m.put("seal",hash(m));stats.put(NEXT,m);
@@ -121,7 +122,8 @@ final class RuleStudyR24 {
                 &&c.split.describe().equals(ticket.get("split")));
         PolicySpecR27 p=PolicySpecR27.parse((String)ticket.get("original"));
         check(allowed(p)&&p.policyHash().equals(ticket.get("hash"))&&p.fullJson().equals(ticket.get("original"))
-                &&axis(p).equals(ticket.get("axis"))&&new FormulaMechanismR24(p).strategy.equals(ticket.get("strategy"))
+                &&axis(p).equals(ticket.get("axis"))&&FormulaMechanismR24.replay(p,
+                        ticket.containsKey("taxonomy")?ticket.get("taxonomy"):FormulaMechanismR24.KEY).strategy.equals(ticket.get("strategy"))
                 &&excluded(recent(ticket),axis(p))==number(ticket.get("exclude")));
         if(ticket.containsKey(ActionRepairR24.FAILURE)){
             var failure=object(ticket.get(ActionRepairR24.FAILURE));

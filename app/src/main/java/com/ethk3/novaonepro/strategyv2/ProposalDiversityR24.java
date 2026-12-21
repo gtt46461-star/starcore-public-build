@@ -16,7 +16,7 @@ import static com.ethk3.novaonepro.strategyv2.EvolutionLoopR27.Member;
  * contribute zero centered exposure. Disjoint clocks are orthogonal.
  */
 final class ProposalDiversityR24 implements AutoCloseable {
-    static final String KEY="proposalDiversityR24",ABI="R24_ASSIGNMENT_GEOMETRY_1";
+    static final String KEY="proposalDiversityR24",ABI="R24_ASSIGNMENT_VOLUME_2",LEGACY="R24_ASSIGNMENT_GEOMETRY_1";
     static final String SCOPE="EXPOSED_PARENT_SAMPLING";
     private static final int WIDTH=11;
     static final class Exposure {
@@ -92,6 +92,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
     }
 
     private final double[] weight;
+    final ProposalVolumeR24 volume;
     private final double[][] overlap;
     private final int[][] picks;
     private final Map<String,Object> report;
@@ -101,18 +102,20 @@ final class ProposalDiversityR24 implements AutoCloseable {
 
     ProposalDiversityR24(Exposure[] rows,Map<String,Object> report,MemoryBudgetR31.Lease lease){
         this.lease=lease;this.report=report;
-        n=rows.length;
+        n=rows.length;volume=new ProposalVolumeR24(n);
+        volume.register(report);
         weight=new double[n];overlap=new double[n][n];picks=new int[3][n];
         int[] counts=new int[10],strongest=null;double max=0;int x=-1,y=-1;
         int supported=0,pairs=0;double total=0;
         for(int i=0;i<n;i++){
             CooperativeContinuationR26.poll();
             if(!rows[i].both())continue;
-            supported++;double mass=1.;
+            supported++;volume.active(i);double mass=1.;
             overlap[i][i]=1.;
             for(int j=0;j<i;j++)mass+=overlap[i][j];
             for(int j=i+1;j<n;j++)if(rows[j].both()){
                 double r=overlap(rows[i],rows[j],counts);
+                if(rows[i].position==rows[j].position)volume.pair(i,j,counts);
                 if(r>0)pairs++;
                 if(r>max){
                     max=r;strongest=counts.clone();x=i;y=j;
@@ -142,21 +145,29 @@ final class ProposalDiversityR24 implements AutoCloseable {
         if(partner==index)return 0.;
         return weight[index]*(1.-overlap[partner][index]);
     }
-    private int choose(StatsR27.SplitMix rng,int partner){
-        if(uniform&&partner<0)return rng.nextInt(n);
+    private int choose(long bits,int partner,boolean adapt){
+        if(uniform&&partner<0){
+            int direct=(int)Math.floorMod(bits,(long)n);
+            if(!adapt)return direct;
+            boolean equal=true;
+            for(int i=1;i<n;i++)if(volume.factor(i)!=volume.factor(0)){equal=false;break;}
+            if(equal)return direct;
+        }
         double total=0.;
-        for(int i=0;i<n;i++)total+=mass(i,partner);
+        for(int i=0;i<n;i++)total+=mass(i,partner)*(adapt?volume.factor(i):1.);
         if(total==0.){
-            // If all exposures are identical retain exploration of
-            // syntactically distinct parents using the old RNG budget.
             check(n>=2&&partner>=0);
-            int pick=rng.nextInt(n-1);
+            int pick=(int)Math.floorMod(bits,(long)(n-1));
             return pick>=partner?pick+1:pick;
         }
-        double x=rng.nextDouble()*total;
+        double unit=(bits>>>11)*0x1.0p-53;
+        // For a uniform predecessor keep its index as the quantile
+        // stratum. Both alternatives spend the same single random word.
+        if(uniform&&partner<0)unit=(Math.floorMod(bits,(long)n)+unit)/n;
+        double x=unit*total;
         int last=-1;
         for(int i=0;i<n;i++){
-            double w=mass(i,partner);
+            double w=mass(i,partner)*(adapt?volume.factor(i):1.);
             if(w==0)continue;
             last=i;x-=w;if(x<0)return i;
         }
@@ -165,7 +176,11 @@ final class ProposalDiversityR24 implements AutoCloseable {
     static int draw(ProposalDiversityR24 study,StatsR27.SplitMix rng,int size,int role,int partner){
         if(study==null)return rng.nextInt(size);
         check(study.n==size&&role>=0&&role<=2&&partner<size&&(role==2)==(partner>=0));
-        int index=study.choose(rng,partner);
+        long bits=rng.nextLong();
+        study.volume.predict(study.weight);
+        int prior=study.choose(bits,partner,false);
+        int index=study.choose(bits,partner,true);
+        study.volume.record(role,partner,bits,prior,index);
         study.picks[role][index]++;
         return index;
     }
@@ -177,8 +192,8 @@ final class ProposalDiversityR24 implements AutoCloseable {
         for(var m:parents)if(m.trace==null)return null;
         check(c.split.trainTo==c.split.selectFrom&&c.split.selectTo<=c.split.holdoutFrom);
         int words=Exposure.words(length);
-        long perPair=2L*words*WIDTH*9+192;
-        long units=n*(long)length*24+perPair*n*(n-1L)/2+64L*slots*n;
+        long perPair=2L*words*WIDTH*9+224;
+        long units=n*(long)length*24+perPair*n*(n-1L)/2+(192L+8L*n)*slots*n;
         var event=new LinkedHashMap<String,Object>();stats.put(KEY,event);
         event.put("scope",SCOPE);event.put("formal",false);event.put("abi",ABI);
         event.put("dataset",c.data.datasetHash);event.put("generation",generation);
@@ -186,7 +201,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
         if(!paid.reserveComparisonR24("PARENT_SELECTION",units)){
             event.put("state","BUDGET_WAIT");return null;
         }
-        long bytes=(96L<<10)+n*(1024L+16L*words*WIDTH+8L*n);
+        long bytes=(96L<<10)+n*(1200L+16L*words*WIDTH+16L*n)+640L*slots;
         var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,bytes,
                 ()->Thread.currentThread().isInterrupted());
         if(!grant.acquired())throw new MemoryBudgetR31.CapacityWait(grant.reason);
@@ -213,7 +228,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
     static String describe(Map<String,Object> event){
         int n=count(event,"size",10000),len=count(event,"rows",Integer.MAX_VALUE);
         check(n>=2&&len>=2&&Boolean.FALSE.equals(event.get("formal"))
-                &&ABI.equals(event.get("abi"))&&SCOPE.equals(event.get("scope")));
+                &&(ABI.equals(event.get("abi"))||LEGACY.equals(event.get("abi")))&&SCOPE.equals(event.get("scope")));
         String prefix="\n生成用父式 · "+n+" 条";
         if("BUDGET_WAIT".equals(event.get("state"))){
             check(!event.containsKey("weights")&&!event.containsKey("roster"));
@@ -240,6 +255,8 @@ final class ProposalDiversityR24 implements AutoCloseable {
         }
         check(uses[1]==uses[2]);
         prefix+=" · 两段有出手 "+supported+" 条 · 变异抽取 "+uses[0]+" 次 · 交叉配对 "+uses[1]+" 次";
+        if(ABI.equals(event.get("abi")))prefix+=ProposalVolumeR24.inspect(event,n,uses);
+        else check(!event.containsKey(ProposalVolumeR24.KEY));
         if(pairs==0){check(!event.containsKey("maximum"));return prefix+" · 无持续同向重合";}
         var indices=list(event.get("indices"),2);
         int i=Math.toIntExact(ResearchSignalR24.number(indices.get(0)));

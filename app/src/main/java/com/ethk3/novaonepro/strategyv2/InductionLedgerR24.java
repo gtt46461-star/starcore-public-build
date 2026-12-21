@@ -351,7 +351,7 @@ final class InductionLedgerR24 {
             if(stabilityKeys && expected==7)
                 FitRegimesR24.verify(fit);
             if(semanticKeys){
-                FormulaMechanismR24 kind=new FormulaMechanismR24(policy);
+                FormulaMechanismR24 kind=FormulaMechanismR24.replay(policy,fit.get("taxonomy"));
                 require(kind.substantive&&kind.idea.equals(m.get("ideaFamily"))&&kind.strategy.equals(m.get("strategyFamily"))
                         &&kind.idea.equals(fit.get("ideaKey"))&&kind.strategy.equals(fit.get("strategyKey")));
             }

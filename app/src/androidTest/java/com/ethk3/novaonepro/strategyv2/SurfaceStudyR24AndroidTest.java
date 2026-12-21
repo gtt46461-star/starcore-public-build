@@ -172,4 +172,63 @@ public final class SurfaceStudyR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }
+    // Synthetic alternating full permutations with phase memory. The
+    // first-order transition alone is ambiguous at the repeated offsets.
+    private static ReplayDatasetR27 cycle(int n){
+        int[] offsets={0,1,4,1,0,4,8,0,2,8,4,2,0,8,2,4,0,1,2,8,1,2,4};
+        var rows=new ArrayList<ReplayDatasetR27.Row>();
+        for(int t=0;t<n;t++){
+            int[] label=new int[10];
+            int offset=offsets[t%offsets.length];
+            for(int k=0;k<10;k++)label[k]=1+(offset+k)%10;
+            rows.add(new ReplayDatasetR27.Row("S"+(10000000000L+t),1000000L+t,label));
+        }
+        return ReplayDatasetR27.of(rows);
+    }
+    @Test public void delayedMomentReceiptsSurviveSqliteAndRejectBorrowedEvidence()throws Exception{
+        var data=cycle(3500);
+        Map<String,Object> record;
+        try(var f=new FeatureCacheR27(data);var c=new EvalContextR27(f,SplitR27.of(data,null),null)){
+            record=generation(c,HankelScreenR24.LAWS);
+        }
+        String expected=ResearchSheetR24.read(map(JsonR27.parse(JsonR27.write(record))),1,data.datasetHash);
+        for(String needle:Arrays.asList("多尺度独立拟合","前三名边界","目标位条件分解","续评实际反馈","未计入正式结算"))
+            assertTrue(needle,expected.contains(needle));
+        Context app=ApplicationProvider.getApplicationContext();
+        File file=File.createTempFile("r24-moments-",".db",app.getCacheDir());
+        try{
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                for(String sql:SchemaR27.DDL)db.execSQL(sql);
+                persist(db,record);
+                assertEquals("第 1 代\n"+expected,DiscoverySummaryR24.recent(db,new CancellationSignal()));
+                char[] unused=new char[DiscoverySummaryR24.BYTE_CAP/3+1];
+                Arrays.fill(unused,'行');record.put("testPadding",new String(unused));
+                persist(db,record);
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                int n=JsonR27.write(record).getBytes(StandardCharsets.UTF_8).length;
+                assertTrue(n>DiscoverySummaryR24.BYTE_CAP&&n<DiscoveryPagesR24.LIMIT);
+                String page=DiscoveryPagesR24.read(db,new CancellationSignal(),1,data.datasetHash,n);
+                assertFalse(page.contains("testPadding"));
+                assertEquals(expected,ResearchSheetR24.read(map(JsonR27.parse(page)),1,data.datasetHash));
+                for(String op:HankelScreenR24.LAWS){
+                    var alias=map(JsonR27.parse(page));
+                    var audit=map(map(map(alias.get(PAIR+op)).get("learning")).get("temporal"));
+                    var held=new ArrayList<>((List<Object>)audit.get("extension"));
+                    held.set(9,2);audit.put("extension",held);
+                    ResearchSheetR24.seal(alias);persist(db,alias);
+                    assertTrue(op,DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                    var forged=map(JsonR27.parse(page));
+                    map(forged.get(PAIR+op)).put("formal",true);
+                    ResearchSheetR24.seal(forged);persist(db,forged);
+                    assertTrue(op,DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                }
+                persist(db,record);
+                assertEquals("第 1 代\n"+expected,DiscoverySummaryR24.recent(db,new CancellationSignal()));
+                try(var cursor=db.rawQuery("SELECT count(*),max(verified) FROM r27_generation",null)){
+                    assertTrue(cursor.moveToFirst());assertEquals(1,cursor.getInt(0));assertEquals(0,cursor.getInt(1));
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
 }

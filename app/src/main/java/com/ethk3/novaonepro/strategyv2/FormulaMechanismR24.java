@@ -13,10 +13,18 @@ import com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
  */
 final class FormulaMechanismR24 {
     static final String KEY="R24_RELATION_GRAPH_1";
-    final String relation,idea,strategy;
+    static final String BOUND="R24_RELATION_GRAPH_AT_TARGET_2";
+    final String relation,idea,strategy,taxonomy;
     final boolean substantive;
-    FormulaMechanismR24(PolicySpecR27 spec){
-        Node ast=spec.ast;
+    FormulaMechanismR24(PolicySpecR27 spec){this(spec,false);}
+    static FormulaMechanismR24 replay(PolicySpecR27 spec,Object revision){
+        var result=new FormulaMechanismR24(spec,KEY.equals(revision));
+        if(!result.taxonomy.equals(revision))throw new IllegalArgumentException("R24_SOURCE_BINDING_MISMATCH");
+        return result;
+    }
+    private FormulaMechanismR24(PolicySpecR27 spec,boolean previous){
+        Node ast=previous?spec.ast:SourceBindingR24.project(spec.ast,spec.position,true);
+        taxonomy=ast==spec.ast?KEY:BOUND;
         substantive=hasRelation(ast)&&spec.rule!=PolicySpecR27.Rule.RANDOM;
         if(!substantive){relation="DESCRIPTOR_OR_CONTROL";idea=strategy="";return;}
         relation=describe(ast,true);
@@ -78,6 +86,9 @@ final class FormulaMechanismR24 {
             case TrajectoryTreeR24.ENCOUNTER:return pathFamily("ENCOUNTER_RETURN_TREE",n,broad);
             case DrawAlgebraR24.EVEN:return pathFamily("SYMMETRIC_PAIR_FIELD",n,broad);
             case DrawAlgebraR24.ODD:return pathFamily("ORIENTED_CIRCULATION_FIELD",n,broad);
+            case HankelScreenR24.POINT:case HankelScreenR24.PATH:
+                return (HankelScreenR24.POINT.equals(n.op)?"HANKEL_SYMMETRIC":"HANKEL_EXTERIOR")
+                        +"("+describe(n.kids[0],broad)+","+describe(n.kids[1],broad)+")";
             case AllocationPolicyR24.PAIR:case AllocationPolicyR24.CYCLE:
                 return (AllocationPolicyR24.PAIR.equals(n.op)?"CONDITIONAL_SWAP_PRODUCT":"CYCLIC_CONTRACTION")
                         +"("+describe(n.kids[0],broad)+","+describe(n.kids[1],broad)+")";
@@ -140,7 +151,7 @@ final class FormulaMechanismR24 {
         }
     }
     void describe(Map<String,Object> m){
-        m.put("taxonomy",KEY);m.put("mechanism",relation);m.put("hasRelation",substantive);
+        m.put("taxonomy",taxonomy);m.put("mechanism",relation);m.put("hasRelation",substantive);
         m.put("ideaKey",idea);m.put("strategyKey",strategy);
     }
 }

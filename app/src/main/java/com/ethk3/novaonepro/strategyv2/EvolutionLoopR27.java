@@ -652,6 +652,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 if(s!=null)births.add(s);
             }
             genStats.put("allocationSlotsR24",Arrays.asList(positions,positions-(total-births.size())));
+            int moments=total-births.size();
+            for(int k=0;k<HankelScreenR24.LAWS.size()&&births.size()<total;k++){
+                String role=HankelScreenR24.LAWS.get((generation+k)%HankelScreenR24.LAWS.size());
+                var s=SurfaceStudyR24.propose(ctx,generation,gateMaxDepth,role,creation,genStats);
+                if(s!=null)births.add(s);
+            }
+            genStats.put("momentSlotsR24",Arrays.asList(moments,moments-(total-births.size())));
         }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births

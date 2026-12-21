@@ -15,13 +15,14 @@ final class RankSurfaceR24 {
     static final String JOINT="rank_surface",AREA="rank_area",TENSOR="intensity_tensor",ABI="R24_RANK_FIELD_4";
     static final int WAIT=128,WORK=28672+RankOddsR24.WORK+RankChoiceR24.WORK,BYTES=896*1024+RankChoiceR24.BYTES;
     static final int TENSOR_WORK=8192,TENSOR_BYTES=900*1024;
-    enum Cut {FULL,ON_TIME,NO_LEFT,NO_RIGHT,NO_THIRD,PAIR_ONLY,MAIN_ONLY,JOINT_ONLY,OTHER,NO_LINK,DENSE_ONLY,DENSE_UNSPLIT,RAW_RESPONSE,NO_SWAP,NO_TIME,LAG_ONLY,UNSPLIT,UNCALIBRATED,FROZEN,NO_RULES,ONE_SPLIT,NO_AXES,NO_RESTART,NO_WORD,NO_PRUNE,REORDER,NO_ASSIGNMENT,OLD_SURFACE,LOCAL_ONLY,NO_EDIT,BASE_EDIT,LINEAR_EDIT}
+    enum Cut {FULL,ON_TIME,NO_LEFT,NO_RIGHT,NO_THIRD,PAIR_ONLY,MAIN_ONLY,JOINT_ONLY,OTHER,NO_LINK,DENSE_ONLY,DENSE_UNSPLIT,RAW_RESPONSE,NO_SWAP,NO_TIME,LAG_ONLY,UNSPLIT,UNCALIBRATED,FROZEN,NO_RULES,ONE_SPLIT,NO_AXES,NO_RESTART,NO_WORD,NO_PRUNE,REORDER,NO_ASSIGNMENT,OLD_SURFACE,LOCAL_ONLY,NO_EDIT,BASE_EDIT,LINEAR_EDIT,
+        FIRST_ORDER,LINEAR,RAW_LINEAR,NO_LINEAR,ONE_LEVEL,RECENT,NO_REUSE,NO_REFIT,OLD_FIELD,POOLED,NO_RANGE,NO_RENEWAL,NO_LONG,NO_RETRACT,NO_BOUNDARY,NO_SUBSET,NO_CHANGE,NO_CONDITIONAL,NO_SITE,NO_MINOR,NO_EXTENSION}
     static boolean sparse(Cut cut){
         return cut==Cut.NO_RULES||cut==Cut.ONE_SPLIT||cut==Cut.NO_AXES||cut==Cut.NO_RESTART
                 ||cut==Cut.FULL||cut==Cut.NO_SWAP||cut==Cut.NO_TIME||cut==Cut.RAW_RESPONSE
                 ||cut==Cut.UNSPLIT||cut==Cut.OTHER||cut==Cut.ON_TIME||cut==Cut.UNCALIBRATED;
     }
-    static boolean kind(String s){return JOINT.equals(s)||AREA.equals(s)||TENSOR.equals(s)||FactorLawR24.program(s)||AllocationPolicyR24.kind(s);}
+    static boolean kind(String s){return JOINT.equals(s)||AREA.equals(s)||TENSOR.equals(s)||FactorLawR24.program(s)||AllocationPolicyR24.kind(s)||HankelScreenR24.kind(s);}
     static boolean sparse(Cut cut,boolean tensor){
         return sparse(cut)||tensor&&(cut==Cut.NO_LEFT||cut==Cut.NO_RIGHT||cut==Cut.NO_THIRD||cut==Cut.PAIR_ONLY);
     }
@@ -54,6 +55,7 @@ final class RankSurfaceR24 {
         FactorRulesR24 tree;
         FactorSheetR24 factors;
         AllocationPolicyR24.Audit assignment;
+        HankelBookR24 temporal;
         double mainScale,jointScale,brierGain,logGain;
         final ArrivalPathR24.Audit path=new ArrivalPathR24.Audit(),window=new ArrivalPathR24.Audit(),third=new ArrivalPathR24.Audit();
     }
@@ -276,6 +278,16 @@ final class RankSurfaceR24 {
                     Cut cut,Audit audit){
         if(invalid(n)!=null||end<0||end>d.size()||end>10000||out.length<end*K||a==b||a==out||b==out)
             throw new IllegalArgumentException("R24_RANK_SURFACE_INPUT");
+        if(HankelScreenR24.kind(n.op)){
+            if(cut==Cut.OLD_FIELD||cut==Cut.OLD_SURFACE){
+                if(audit!=null)throw new IllegalArgumentException("R24_MOMENT_COMPARATOR");
+                String field=HankelScreenR24.PATH.equals(n.op)?AllocationPolicyR24.CYCLE:AllocationPolicyR24.PAIR;
+                run(op(cut==Cut.OLD_SURFACE?JOINT:field,n.kids),d,tp,labels,end,out,a,b,Cut.FULL,null);return;
+            }
+            var report=HankelReviewR24.run(n,d,tp,labels,end,out,cut,audit!=null);
+            if(audit!=null)audit.temporal=report;
+            return;
+        }
         if(AllocationPolicyR24.kind(n.op)){
             if(cut==Cut.OLD_SURFACE){
                 if(audit!=null)throw new IllegalArgumentException("R24_ASSIGNMENT_COMPARATOR");

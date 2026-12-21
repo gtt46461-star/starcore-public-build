@@ -103,4 +103,68 @@ public final class FormulaCatalogR24AndroidTest {
             }
         }finally{SQLiteDatabase.deleteDatabase(f);}
     }
+    @Test public void previousSelfSourcesBindAcrossProcessDeathAndStalePages()throws Exception{
+        File f=file();
+        PolicySpecR27 original=SymbolicInductionR24.executable(leaf("crosscond",5),5,0,72,"R24_TEST_SCOPE");
+        PolicySpecR27 implicit=original.withAst(leaf("trans1"),original.meta);
+        PolicySpecR27 outside=original.withAst(leaf("crosscond",9),original.meta);
+        String proof;
+        try{
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                setup(db);
+                assertNotNull(prepareImport(db));
+                apply(db,prepareImport(db).batch);
+                assertNull(prepareImport(db));
+                var marker=FormulaMechanismR24.replay(original,FormulaMechanismR24.KEY);
+                String old=FormulaIdentityR341.originalProgramR24(original);
+                String shape=FormulaIdentityR341.structure(original);
+                String scope="TRAIN/R24_PREVIOUS/28";
+                String trace=behavior(scope,5,new int[]{123,461,810});
+                proof=HashingSU1.fields(STEP,original.policyHash(),old,marker.idea,marker.strategy,shape,scope,trace,"OBSERVED_PROBE");
+                db.execSQL("INSERT INTO r27_policy VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        new Object[]{original.policyHash(),original.fullJson(),"I09",0,"OLD","past","RETIRED","archived",1,2});
+                db.execSQL(INSERT,new Object[]{original.policyHash(),old,marker.idea,marker.strategy,shape,scope,
+                        trace,"OBSERVED_PROBE",proof});
+                for(int i=0;i<29;i++){
+                    var p=spec(i,false);
+                    archive(db,i,"RETIRED");
+                    var b=new ResearchWriteQueueR27.Batch();
+                    new Entry(p,new FormulaMechanismR24(p),"",null).append(b);apply(db,b);
+                }
+                // Remove only the new side index from this private test
+                // database to reconstruct the pre-upgrade schema.
+                db.execSQL("DROP TABLE "+SourceArchiveR24.MAP);
+                db.execSQL("DROP TABLE "+SourceArchiveR24.STATE);
+                install(db);
+                assertThrows(IllegalStateException.class,()->new FormulaCatalogR24(db));
+                var first=prepareImport(db);
+                assertEquals(24,first.end.visited);
+                db.execSQL("UPDATE r27_policy SET spec_json=? WHERE policy_hash=?",
+                        new Object[]{outside.fullJson(),original.policyHash()});
+                stale(db,first.batch);
+                assertThrows(IllegalStateException.class,()->prepareImport(db));
+                assertEquals("0",value(db,"SELECT count(*) FROM "+SourceArchiveR24.MAP));
+                db.execSQL("UPDATE r27_policy SET spec_json=? WHERE policy_hash=?",
+                        new Object[]{original.fullJson(),original.policyHash()});
+                apply(db,first.batch);stale(db,first.batch);
+                assertFalse(SourceArchiveR24.ready(db));
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                install(db);var last=prepareImport(db);
+                assertEquals(30,last.end.visited);apply(db,last.batch);
+                assertNull(prepareImport(db));
+                assertEquals(1,SourceArchiveR24.adjusted(db));
+                var lib=new FormulaCatalogR24(db);
+                assertEquals(original.policyHash(),lib.program(implicit));
+                assertEquals(original.policyHash(),lib.program(original));
+                assertNull(lib.program(outside));
+                assertEquals(original.policyHash(),lib.duplicate("TRAIN/R24_PREVIOUS/28",5,new int[]{123,461,810}));
+                assertTrue(lib.firstStrategy(new Entry(outside,new FormulaMechanismR24(outside),"",null)));
+                assertFalse(lib.firstStrategy(new Entry(implicit,new FormulaMechanismR24(implicit),"",null)));
+                assertEquals(proof,value(db,"SELECT proof FROM "+TABLE+" WHERE policy='"+original.policyHash()+"'"));
+                db.execSQL("UPDATE "+SourceArchiveR24.MAP+" SET proof='forged'");
+                assertThrows(IllegalStateException.class,()->lib.program(implicit));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
 }

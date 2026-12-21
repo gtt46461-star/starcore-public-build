@@ -197,7 +197,8 @@ final class MechanismStudyR24 {
             for(PolicySpecR27 p:eligible)if(child.meta.parents.contains(p.policyHash())){
                 Map<String,Object> m=map();new FormulaMechanismR24(p).describe(m);
                 m.put("position",p.position);m.put("parent",p.policyHash());m.put("child",child.policyHash());
-                m.put("childStrategy",new FormulaMechanismR24(child).strategy);m.put("granted",1);
+                var boundChild=new FormulaMechanismR24(child);
+                m.put("childStrategy",boundChild.strategy);m.put("childTaxonomy",boundChild.taxonomy);m.put("granted",1);
                 m.put("born",null);m.put("trained",null);m.put("passes",null);m.put("actions",null);
                 proposals.put(child.policyHash(),m);
             }
@@ -228,7 +229,7 @@ final class MechanismStudyR24 {
         for(Object value:row(ledger.get("proposals")).values()){
             Map<?,?> data=row(value);
             PolicySpecR27 p=original(db,dataset,String.valueOf(data.get("parent")));
-            require(new FormulaMechanismR24(p).strategy.equals(data.get("strategyKey")),"REPLACED_PARENT");
+            require(FormulaMechanismR24.replay(p,data.get("taxonomy")).strategy.equals(data.get("strategyKey")),"REPLACED_PARENT");
         }
     }
 
@@ -242,7 +243,8 @@ final class MechanismStudyR24 {
             String id=p.spec.policyHash();
             Map<String,Object> m=(Map<String,Object>)all.get(id);
             require(m!=null&&accounted.add(id)&&p.spec.meta.parents.equals(Collections.singletonList(m.get("parent")))
-                    &&new FormulaMechanismR24(p.spec).strategy.equals(m.get("childStrategy")),"CHILD_ORIGIN");
+                    &&FormulaMechanismR24.replay(p.spec,m.getOrDefault("childTaxonomy",FormulaMechanismR24.KEY))
+                            .strategy.equals(m.get("childStrategy")),"CHILD_ORIGIN");
             if(!replay){
                 m.put("born","BORN".equals(p.state)?1:0);m.put("gate",p.state);
                 if(!"BORN".equals(p.state))m.put("trained",0);

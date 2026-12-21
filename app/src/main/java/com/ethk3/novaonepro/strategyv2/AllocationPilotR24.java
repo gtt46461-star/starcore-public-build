@@ -107,11 +107,13 @@ final class AllocationPilotR24 {
         return ticket.containsKey(ROUTES)?object(ticket.get(ROUTES)):Collections.emptyMap();
     }
     static Map<?,?> catalog(Map<?,?> ticket,String role){
+        if(HankelScreenR24.kind(role))return HankelScreenR24.designs(ticket);
         return AllocationPolicyR24.kind(role)?assignments(ticket):object(ticket.get("designs"));
     }
     static Collection<Object> all(Map<?,?> ticket){
         var entries=new ArrayList<Object>(object(ticket.get("designs")).values());
-        entries.addAll(assignments(ticket).values());return entries;
+        entries.addAll(assignments(ticket).values());
+        entries.addAll(HankelScreenR24.designs(ticket).values());return entries;
     }
     static void validate(Map<?,?> ticket,int from,int end,long total){
         if(!ticket.containsKey(ROUTES)){

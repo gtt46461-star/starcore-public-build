@@ -12,13 +12,13 @@ import java.util.*;
  */
 public final class FormulaCatalogR24 {
     public static final String STEP="R24_FORMULA_CATALOG_1";
-    public static final String INSTALL_STEP="R24_FORMULA_CATALOG_EXECUTION_3";
+    public static final String INSTALL_STEP="R24_FORMULA_CATALOG_EXECUTION_4";
     static final String TABLE="r24_formula_catalog",MIGRATION="r24_formula_import";
     static final int PAGE=24;
-    private static final String FIELDS="policy,program,idea,strategy,structure,probe,actions,source,proof";
+    static final String FIELDS="policy,program,idea,strategy,structure,probe,actions,source,proof";
     static final String INSERT="INSERT INTO "+TABLE+"("+FIELDS+") VALUES(?,?,?,?,?,?,?,?,?)";
     private final SQLiteDatabase read;
-    private final long boundary;
+    private final long boundary,corrections;
     private final Set<String> newIdeas=new HashSet<>(),newStrategies=new HashSet<>();
     public static void install(SQLiteDatabase db){
         FormulaExecutionR24.install(db);
@@ -30,6 +30,7 @@ public final class FormulaCatalogR24 {
             db.execSQL("CREATE INDEX IF NOT EXISTS r24_catalog_"+col+" ON "+TABLE+"("+col+")");
         db.execSQL("CREATE TABLE IF NOT EXISTS "+MIGRATION+"(owner TEXT PRIMARY KEY,until_hash TEXT NOT NULL,"
                 +"visited INTEGER NOT NULL,indexed INTEGER NOT NULL,closed INTEGER NOT NULL,proof TEXT NOT NULL)");
+        SourceArchiveR24.install(db);
     }
     static final class Entry {
         final String policy,program,idea,strategy,structure,probe,actions,source,proof;
@@ -103,6 +104,8 @@ public final class FormulaCatalogR24 {
     // Single owner, before the first gate on upgrade. Canonicalization
     // never runs under a cursor, writer lock or Android transaction.
     static Page prepareImport(SQLiteDatabase db){
+        Page rebound=SourceArchiveR24.prepare(db);
+        if(rebound!=null)return rebound;
         Progress start=Progress.read(db);
         if(start.closed)return null;
         ResearchWriteQueueR27.Batch b=new ResearchWriteQueueR27.Batch();
@@ -127,17 +130,19 @@ public final class FormulaCatalogR24 {
         return new Page(b,end);
     }
     FormulaCatalogR24(SQLiteDatabase db){
-        read=db;boundary=boundary(db);
+        read=db;boundary=boundary(db);corrections=SourceArchiveR24.adjusted(db);
         if(!Progress.read(db).closed)throw new IllegalStateException("R24_CATALOG_NOT_IMPORTED");
     }
     void protect(ResearchWriteQueueR27.Batch batch){
         batch.guardBefore(db->{
-            if(boundary!=boundary(db))throw new ResearchStoreR30R1.StaleResearch();
+            if(boundary!=boundary(db)||corrections!=SourceArchiveR24.adjusted(db))throw new ResearchStoreR30R1.StaleResearch();
             return 0;
         });
     }
     private Entry prior(String field,String key){
         if(key.isEmpty())return null;
+        if(corrections>0&&("strategy".equals(field)||"program".equals(field)))
+            return SourceArchiveR24.find(read,field,key);
         try(Cursor c=read.rawQuery("SELECT "+FIELDS+" FROM "+TABLE+" WHERE "+field+"=? LIMIT 1",new String[]{key})){
             return c.moveToFirst()?Entry.read(c):null;
         }

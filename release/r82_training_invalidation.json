@@ -4506,11 +4506,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ff2bfe071a2a7bd8133b4a8a147ff1d808f9e47efa89c85a296226caef15a84",
+      "after_sha256": "d432888a91420273d97574f166886b04e1cecd0c9b8bcb5e2968f93dae9fd9d2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationInputR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -4533,11 +4533,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "84f3ac551037dc934f51ae91df05dd21c7ad33b5151a0dda465af3bb6e7d60c5",
+      "after_sha256": "cfc0f53e5b68e4d1989b952275c39aaacd43de327ece1b2bb5864f5883488c87",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AllocationPilotR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -4614,11 +4614,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d3c2ba6b065c336172dc09b3b88be168d12971161fd0a56ccffd18706b110d05",
+      "after_sha256": "04d2b3038daec85e6a767ef0c6e8643c91c92d0999dcd88ae78992fb9f9fe5d4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ArrivalPathR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -5514,11 +5514,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "54a4c1963e22b586a01af573c1e62c35962f3f6903f05b83883247e0a0607766",
+      "after_sha256": "76b71d6e82e7bb1142631c3be6dbc5f6e82bc78437e59b14a97ccc4c843cc2b9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortWindowR24.java",
-      "rationale": "REV24 W08 Reopen same generation mechanism cohorts with charged work and measured halving outcomes",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -5820,11 +5820,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "229ad64298d8138f39c7761ba8e411f5842deadb1e265b2e75997d7c0b6ff889",
+      "after_sha256": "9ddf6d581a646f0326177dd6d7278a0b5b08f230837d0fd27facd6fd1c876fdb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DevelopmentRosterR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -6153,11 +6153,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd2f745c97d381897e0c427639d598ef30f265d4a9a568f36655b3f0d0d62756",
+      "after_sha256": "3f3b765abefd8357eacbb0c59c5c0530cb19cbaa31306ebcd76bb0f60230ec28",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -6306,11 +6306,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c26ab485cfc69d5a5185f4b58f58dbeea6a9333a4d9142a11bd8db7d759c24c",
+      "after_sha256": "5214f2f0b2e4c40623be09d1af3c4c223f1eec279c6c4a83b1173518dd7d6f6c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FactorLawR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -6639,11 +6639,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ca2e89ffcf1d37f7e80e61d6203f852d9f7794e22b0797aebcef33d80d720fb8",
+      "after_sha256": "cd0a07b2d81c49a38b8dec16209a2f6b49d268f2f497509ad49f7d38be46ff76",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCatalogR24.java",
-      "rationale": "REV24 W10 Learn permutation expressions from causal histories, verify chronological vetoes and persist selectable traces before elimination",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -6675,20 +6675,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e78f93ab6a3f9f30df1f6e75559717913027fda662dffe79d5474d645b61542b",
+      "after_sha256": "9d4495cfbc3e7f9da37f2605354ba5a215f833ed645d99a703495d66ce635306",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ddf0f85b1e6b887748a1778e1b3542a12e299958bbfaed73b2738abf4b67c7cc",
+      "after_sha256": "b5d59ca4c2cc94b26f7a2afcec64680bedaea7d660833efcdcf6e94fdcc11ab8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -6882,6 +6882,114 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2b63d06b2a4af7f2e95233df60b060995f47c66a458ed60f83da3ff1b6396121",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelBookR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b571f20a9e8f56e071d27a44fc5f92039d9879d175f0b94cdb85786e42b95303",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelBoundaryR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a03adcb71b006cc22803f9b36769791a766f5ff61df398cda8c6b102270c83ca",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelConditionalR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b57c9bf75ecc987900936996ad057c7768d5a4d956d9e2cd39faa52830ee4547",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelIssueR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "55ae44b387d13a5c54cee472f132094f0b87502a53dd3fa21ddb33f963b7ca45",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelModeR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ba9144fbb17352093bcc02f4e5db5117a03b9d36e8bc28f90e272a0fd8bb5a0d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelPartitionR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "77562ee7e05551fc41f9d9ac1288850753d91bc23d78541623a3bb048d967fd5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelProgramR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4843d769e0c3cd2cedf8012421ba3e99a3cedcaf43f8f3a96551c8f0058273e1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelRegressionR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1958086f369761c25da4de3140c14cd306ab8229d244c05213e9abf54ee14d2a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelReviewR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d857d7f4214b1ba5de525488de5d838dbd2c0aded1800d7a1d58de882534085f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelScreenR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c593decd08c3481da301b6c58cc18ce39e45d0f9abcfe0aba001c0ae2414e777",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelTraceR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4b8e23cb5eb68222705b9e3529c98c8eca3d968d5a704bb90b09cf51be6c8b6b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelWindowsR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "5f0757a4374d1ff88babbfcfa306f96aee2a988ee91132743764ad1f4d18dc1a",
       "before_role": "",
       "before_sha256": "",
@@ -6945,11 +7053,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "86758db0af9c97e5812ce6154fef494b7da8ed0fdea35e20241b228b5a129164",
+      "after_sha256": "b38bf91e06894e5fb7b6aaa86287e313440b606c728309af0119f91b461f7ce1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -7107,11 +7215,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40d0aa175b1351d6b9a534e531061f5527bb93059ed354fd751a75e88d526719",
+      "after_sha256": "10bd5c51aef0588d6b64858a6cf704c76b20b884c5128fc4fa0bdf82645b5f59",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InductionLedgerR24.java",
-      "rationale": "REV24 W10 Learn clock-aware regime tensors in two structural discovery channels, validate every branch, reopen paired residual evidence before selection, enforce unique admissions and distinguish authority failures",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -7809,11 +7917,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2f71af6f88128b9edc9948c5f774265c9edaf3ec7e6601ed2bee9dc819605bd",
+      "after_sha256": "592f35a79012998a3fed2184dff004d6013cfc58f33b2ae63366627b5bfda645",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MechanismStudyR24.java",
-      "rationale": "REV24 W08 Tie exploration slots to independent TRAIN structures and sealed SELECT rescue pairs",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -8205,11 +8313,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ac39e978f928ecdacb364eddb7498907189eb9f2f33edc8489c0a969000be1c4",
+      "after_sha256": "82234f5ceb3ac7e746b2d466e30bf0fd00f96ab32054e2e5ee82e5225d97016f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -8439,11 +8547,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ecd0f9228fdc13720dea0faed67c3450bb2de4c04e4a8682432ef5a0eda04427",
+      "after_sha256": "bb0c0ba212b628a21f31b55aadd96d63642be7e490be08354d060693fb2b93b4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -8610,11 +8718,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b0822db4c2068ad6c1bb8716623d895814a83f155ad1dcdb608d3088abdbf59e",
+      "after_sha256": "d86a1516e7efb1107bcdd8dd4c95f2dc7a22bd06e14128354f72eebc9759c909",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalDiversityR24.java",
-      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "453113a7373b97ca169f23e2a69b641dc0642fab76da72319fbea9e9b032aa9e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalVolumeR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -8880,11 +8997,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "05aa8a236b2d48fe6dd7f88f3852a5efb28769155471e7b60e362c46ff62f2cd",
+      "after_sha256": "b25a71ec6093c8450e077e379c90d59210c59b443c09c8bddc9191b62fbef48b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankSurfaceR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -9870,11 +9987,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8c5f88b37c58f65a7d58f73e6495e8e083bc76591a66bdaec92f4ab0bfc0cae7",
+      "after_sha256": "d70954b1d4d68ac014f4c0b7346b66fb118358abc6984a7140f0927738170b8f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -10191,6 +10308,24 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SnapshotPayloadSU1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "066e79810db960d834df5b1dcb6353bd92bbbeb03b31612790c4ceba7c7be711",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SourceArchiveR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6df220150dbedcb5b206c3022120dfc5e3cbc14937d4f3e82679e6a73b3c6ad9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SourceBindingR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10599,29 +10734,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ee17ce1d2ac3c65010fe16d2cef96e0c0334db4e153a6ecd52d738dfdbc59e5",
+      "after_sha256": "2928d10ad7b0be4bd89130160c3a91844358129c98242b4bf4ee911d40c70e74",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceDesignR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2064c87ded3b2f17a6fd5fe61bb4d5de7ec17b154b656c10eaf5f20e1b3812a1",
+      "after_sha256": "a7de471461824c3ddf55a44049d65679dde18e1753963eb7060886710b2b5231",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceReceiptR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "00267454c6390d43eac8c62f767430b472beed0fca4a3a291f04d7ee64bb8cba",
+      "after_sha256": "adfd8bf7fe8347e944322366d1f7c7cd3afbca3ab52af53015d14f41cfaedef9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceStudyR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24"
     },
     {
@@ -11282,7 +11417,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b3cfbe0b7d63e9e5015d0a81da4200dcca94efec47fe91787ba419495ebed48f",
+  "current_controlled_roles_sha256": "9b7b28774681b230063991bb6e5d2c6d2642f4238bc98bcbf61c0992a5b6968c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -17458,11 +17593,101 @@
       "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelBookR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelBoundaryR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelConditionalR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelIssueR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelModeR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelPartitionR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelProgramR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelRegressionR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelReviewR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelScreenR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelTraceR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/HankelWindowsR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalVolumeR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SourceArchiveR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SourceBindingR24.java",
+      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "3fb762e3f14dd8fdab7881b7a45814e14f5ad78726267f679109c64bea2c9f0f",
+  "reviewed_input_provenance_sha256": "5e8e9c3ae48aa47b66a6dd12b9670ab982936776dd323d2f9cf1c59fc406fbc5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
