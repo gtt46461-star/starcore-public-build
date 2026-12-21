@@ -10,15 +10,15 @@ concurrency:
   group: r344-rev24-w10-inspection-checks
   cancel-in-progress: false
 env:
-  SOURCE: c05ef6b66d135ba8e409facac2c8405c2bad4e3c
-  TREE: 2cc44bbb7facf96858125278f433efd79acced3f
+  SOURCE: 3710198ba94cb19d1bb57478c3bd2547dd54559d
+  TREE: 1645be7e8b721b6c1c7f44a4ad2181513ddb3682
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
   inspection:
     if: github.repository == 'gtt46461-star/starcore-public-build'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 220
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +38,7 @@ jobs:
           test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
           test -z "$(git -C app-source status --porcelain)"
           test "$(cat app-source/release/repair_wave.txt)" = W10
-          test "$(jq -er .versionCode app-source/release/release_manifest.json)" = 577311339
+          test "$(jq -er .versionCode app-source/release/release_manifest.json)" = 577311340
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
           git -C app-source fetch -q --no-tags origin "$previous" "$policy"
@@ -88,7 +88,7 @@ jobs:
               assert all(int(root.attrib[x])==0 for x in ('failures','skipped','errors'))
               for t in root.findall('testcase'):
                   records.append(t.attrib['classname']+'#'+t.attrib['name'])
-          assert len(records)==len(set(records)) and len(records)>=898
+          assert len(records)==len(set(records)) and len(records)>=904
           (dst/'tests.json').write_text(json.dumps(records))
           print('JVM',len(records))
           with zipfile.ZipFile(dst/'inspection.apk') as z:
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: c05ef6b66d135ba8e409facac2c8405c2bad4e3c
+          ref: 3710198ba94cb19d1bb57478c3bd2547dd54559d
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
