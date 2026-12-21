@@ -10,6 +10,82 @@ import static com.ethk3.novaonepro.strategyv2.TriplePolicyR24Test.changes;
 /** The actual scorer, real rolling length and gate inputs. Artificial
  * response laws here test invariants, never independent performance. */
 public final class MatrixWarmR24Test {
+    static PolicySpecR27 destination(){
+        var p=RetiredQuestionR24Test.base(1.);
+        return p.withAst(PolicyAstR27.op(RankDestinationR24.OP,p.ast),p.meta);
+    }
+    @Test public void jointAssignmentEvictsOneRowAndResumesDelayedTrainingExactly(){
+        int n=RuntimeR27.DATASET_ROWS;
+        var all=changes(n+1,0,2980,-1,4759);
+        var d=subset(all,0,n,n-3,-1);var e=subset(all,1,n+1,n-3,-1);
+        var p=destination();
+        try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+            owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+            assertEquals(819,owner.stage(819,()->false));
+            assertEquals(n-1-819,owner.stage(Long.MAX_VALUE,()->false));
+            owner.bind(e,after,"abi|1");
+            // Compare the full clock inputs, including the embargoed row,
+            // since the last score alone cannot prove an equal calendar.
+            try(var direct=PolicyAstR27.evalRealtimeScopedR31(p.ast,after,p.position);
+                var staged=owner.input(p,after)){
+                for(int i=0;i<(n+1)*10;i++)
+                    assertEquals("row "+i/10,Double.doubleToLongBits(direct.at(i)),Double.doubleToLongBits(staged.at(i)));
+            }
+            assertEquals(n-1,stat(owner,"consumedRows"));
+            assertEquals(1,stat(owner,"resumed"));
+            // With this embargo the conditional-transition parent restarted
+            // and has no evidence for this key yet. Do not invent a top 3.
+            var fresh=ReplayEvaluatorR27.predictNext(p,after,1.,owner);
+            for(double x:fresh)assertTrue(Double.isNaN(x));
+            assertEquals(0,stat(owner,"lastReused"));
+        }
+    }
+    @Test public void assignmentRejectsModifiedParentEvenIfRawWindowAndScopeStillMatch(){
+        var e=changes(1101,0,450,-1,931);var d=subset(e,0,1100,-1,-1);
+        var p=destination();
+        try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+            owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+            assertEquals(974,owner.stage(974,()->false));
+            var original=after.leaf("crosscond",p.position,2,0).clone();
+            original[5630]=29.;
+            after.override("crosscond",(f,tp,a,b)->original.clone());
+            owner.bind(e,after,"abi|1");
+            equal(p,after,owner);
+            assertEquals(1,stat(owner,"invalidated"));
+            assertEquals(0,stat(owner,"resumed"));
+            assertEquals(0,stat(owner,"consumedRows"));
+        }
+    }
+    @Test public void assignmentReturnsIdenticalFourteenLiveFieldsAfterAFullShift(){
+        int n=RuntimeR27.DATASET_ROWS;
+        var all=changes(n+1,0,2980,-1,4759);
+        var d=subset(all,0,n,-1,-1);var e=all.tail(n);
+        var p=destination();
+        try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+            owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+            assertEquals(n-1,owner.stage(Long.MAX_VALUE,()->false));
+            owner.bind(e,after,"abi|1");
+            equal(p,after,owner);
+            assertEquals(1,stat(owner,"resumed"));
+            assertEquals(n-1,stat(owner,"lastReused"));
+        }
+    }
+    @Test public void assigningStopsDuringParentAndCanRestartWithPartialHistory(){
+        var e=changes(1831,0,1250,-1,935);var d=subset(e,0,1830,-1,-1);
+        var p=destination();
+        try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+            owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+            int[] calls={0};
+            assertEquals(0,owner.stage(1000,()->++calls[0]>3));
+            assertEquals(1,stat(owner,"deferred"));
+            CooperativeContinuationR26.poll();
+            assertEquals(1200,owner.stage(1200,()->false));
+            owner.bind(e,after,"abi|1");
+            equal(p,after,owner);
+            assertEquals(1,stat(owner,"resumed"));
+            assertEquals(1200,stat(owner,"lastReused"));
+        }
+    }
     static PolicySpecR27 formula(String op,int pos){
         var m=IdeaFamilyR27.meta("I05","R24_MATRIX_TEST",0,32,"双窗口先行运算");
         var s=new PolicySpecR27(series(op,10,100),pos,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,m);

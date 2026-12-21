@@ -5811,11 +5811,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a5bd81ed069aec255919900226c1c394bb2b78bf3f730e0afba3131a2e43b762",
+      "after_sha256": "9efb190632f95289d043b05b5a25c4cbeb2d4eba4d1fcb558f4f7f2404c9021d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CooperativeContinuationR26.java",
-      "rationale": "REV24 W07 Induce executable relations from a causal training prefix and challenge each factor before ranking, checkpoint private cursors",
+      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -6747,11 +6747,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0b89a04d53cebef510fa7398751019f421d839c640d6bb1023c270b2d4c8bfe5",
+      "after_sha256": "12a15d739f7b0ec69d7e43b07b270d1e201d62e04f4d0e3e449af9959750a555",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W10 Repair live learning from settled rank, motion and gap errors, deduplicate retired actions, and compare independently qualified policies on matched calendars",
+      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -8448,11 +8448,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d26cd7e8bcbd5f857a2d3de9c3f0955412bf05959c2b2b3ccdaaa37d4f1e5822",
+      "after_sha256": "9aea45e456cc7b8d1b08a0bf6974317a4834cfd83969889475cb5a0fd4754077",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9222,11 +9222,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1bcf463cc95949ee7b878d4aaa8a8364ffcafc964fa5471b58d4a349bdf96058",
+      "after_sha256": "5e850c0ae46f321ba8592402f07926f684dda3f0d0747a6a983797e084d2de91",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9600,11 +9600,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "950761206b6ac46d2c9c56ac293265e4577ebbd86550417351acb5960cedbf63",
+      "after_sha256": "6e5b1756d990c29e750592f755f9ac23357bc166550e8796f6862a6d758937f1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankDestinationR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -19397,7 +19397,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5fdf782cc2458faed7e736c6fa75d64e3cc31099c114bb7c7bb1333fc20b56af",
+  "reviewed_input_provenance_sha256": "9feda04333ceb56349960b2c14bf0cde4b9d7a6c846fa6b1dfa7046caba53722",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

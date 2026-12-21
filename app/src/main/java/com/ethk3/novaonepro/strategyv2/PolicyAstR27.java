@@ -378,10 +378,10 @@ public final class PolicyAstR27 {
             else shared.copyRangeTo(from, target, to, count);
         }
         private void open(){if(closed)throw new IllegalStateException("R31_SCORE_READER_CLOSED");}
-        void resumeMatrixR24(MatrixWarmR24.Draft draft,ReplayDatasetR27 data){
+        void resumeMatrixR24(MatrixWarmR24.Draft draft,ReplayDatasetR27 data,ScoreInputR31 parent){
             open();
             if(pool==null||block==null||shared!=null)throw new IllegalStateException("R24_REQUIRES_PRIVATE_SCRATCH");
-            draft.complete(data,values);
+            draft.complete(data,values,parent);
         }
         double[] copyForPublicCaller(){open();double[] copy=new double[shared==null?values.length:shared.length()];if(shared==null)System.arraycopy(values,0,copy,0,copy.length);else shared.copyTo(copy,0);return copy;}
         static ScopedScoresR31 legacy(double[] values){return new ScopedScoresR31(values);}
@@ -409,6 +409,16 @@ public final class PolicyAstR27 {
     }
     static ScopedScoresR31 evalScopedR31(Node n,FeatureCacheR27 f,int tp){
         return evalLabeledR24(n, f, tp, f.data.draws, f.data.size());
+    }
+    static ScopedScoresR31 freshDestinationR24(FeatureCacheR27 f,int tp,ScoreInputR31 parent){
+        ReplayEvaluatorR27.checkEvolutionRangeR30(f.data.size());
+        ScopedScoresR31 result=f.scratchPoolR31().borrow(true);
+        boolean complete=false;
+        try{
+            RankDestinationR24.evaluate(f,tp,parent,f.data.draws,f.data.size(),result.values,true,false);
+            complete=true;
+            return result;
+        }finally{if(!complete)result.close();}
     }
     static ScopedScoresR31 evalRealtimeScopedR31(Node n,FeatureCacheR27 f,int tp){return evalScopedR31(n,f,tp,true,f.data.draws,ReplayEvaluatorR27.allowedRowsR24(f.data.size()));}
 

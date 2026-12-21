@@ -251,24 +251,29 @@ final class RankDestinationR24 {
         }
         if(cut!=Cut.FROZEN){check(size<WAIT);queue[size++]=t;}
     }
+    // A stage ends between rows. Keep the last physical visibility cut,
+    // queue and expiring history together across exactly one live extension.
+    private long lastBefore=-1;
+    private int nextRow;
+    void step(ReplayDatasetR27 d,ScoreInputR31 x,int[][] labels,int t,double[] out){
+        check(t==nextRow++);
+        if((t&7)==0)CooperativeContinuationR26.poll();
+        long before=d.causal.before(t);
+        if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(lastBefore<=0||before<=lastBefore)))reset(t);
+        lastBefore=before;expire(t);
+        if(!d.legacyIdentityR31&&before<=0){if(audit!=null)audit.skipped++;return;}
+        settle(d,labels,t,before);
+        x.copyRow(t,input);
+        Ticket f=pending[t%WAIT];
+        if(prepare(d,f,t,before))issue(d,f,out);
+        else if(audit!=null)audit.skipped++;
+    }
     static void fill(ReplayDatasetR27 d,int position,ScoreInputR31 x,int[][] labels,
                      int end,double[] out,Cut mode,Audit audit){
         check(position>=1&&position<=K&&end>=0&&end<=d.size()&&labels.length>=end&&out.length>=K*end&&mode!=null);
         var m=new RankDestinationR24(position,mode,audit);
         Arrays.fill(out,Double.NaN);
-        long last=-1;
-        for(int t=0;t<end;t++){
-            if((t&7)==0)CooperativeContinuationR26.poll();
-            long before=d.causal.before(t);
-            if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(last<=0||before<=last)))m.reset(t);
-            last=before;m.expire(t);
-            if(!d.legacyIdentityR31&&before<=0){if(audit!=null)audit.skipped++;continue;}
-            m.settle(d,labels,t,before);
-            x.copyRow(t,m.input);
-            Ticket f=m.pending[t%WAIT];
-            if(m.prepare(d,f,t,before))m.issue(d,f,out);
-            else if(audit!=null)audit.skipped++;
-        }
+        for(int t=0;t<end;t++)m.step(d,x,labels,t,out);
         if(audit!=null){
             audit.open=m.size;
             check(audit.issued+audit.skipped==end&&audit.settled+audit.expired+audit.open==

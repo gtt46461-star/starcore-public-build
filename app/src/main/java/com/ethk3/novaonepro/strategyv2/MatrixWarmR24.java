@@ -23,29 +23,75 @@ final class MatrixWarmR24 implements AutoCloseable {
         final int position;
         Request(PolicySpecR27 p){node=p.ast;position=p.position;}
     }
+    private static boolean isolated(Node node){
+        if(node.modelPositions!=0||"family".equals(node.op)||"model_surface".equals(node.op))return false;
+        for(var child:node.kids)if(!isolated(child))return false;
+        return true;
+    }
+    private static boolean destination(Node node){
+        return RankDestinationR24.OP.equals(node.op)&&node.kids.length==1&&isolated(node.kids[0]);
+    }
     static final class Draft implements AutoCloseable {
         final MatrixPolicyR24 model;
+        final RankDestinationR24 rank;
+        final PolicyAstR27.ScopedScoresR31 base;
         final MemoryBudgetR31.Lease lease;
         final double[] values;
         final String formula;
+        final int position;
         int done;
-        Draft(Request r,ReplayDatasetR27 d,MemoryBudgetR31.Lease allocation){
-            lease=allocation;formula=r.node.toString();
+        Draft(Request r,ReplayDatasetR27 d,FeatureCacheR27 frame,MemoryBudgetR31.Lease allocation,
+              BooleanSupplier stop){
+            lease=allocation;formula=r.node.toString();position=r.position;
             values=new double[(d.size()+2)*K];Arrays.fill(values,Double.NaN);
-            model=MatrixPolicyR24.prefix(r.node,d,r.position);
+            if(destination(r.node)){
+                model=null;
+                rank=new RankDestinationR24(position,RankDestinationR24.Cut.FULL,null);
+                var raw=CooperativeContinuationR26.inSpareTimeR24(stop,()->{
+                    try(var cache=frame.shiftedWindowR24(d);
+                        var parent=PolicyAstR27.evalScopedR31(r.node.kids[0],cache,position)){
+                        CooperativeContinuationR26.poll();
+                        return parent.copyForPublicCaller();
+                    }
+                });
+                base=PolicyAstR27.ScopedScoresR31.legacy(raw);
+            }else{
+                model=MatrixPolicyR24.prefix(r.node,d,r.position);
+                rank=null;base=null;
+            }
         }
-        void complete(ReplayDatasetR27 live,double[] dst){
-            require(done==model.clock.now+1&&done>0&&live.size()*K<=dst.length);
-            model.clock=model.clock.resumeMatrix(live);
+        void advance(ReplayDatasetR27 d){
+            if(rank==null)model.step(done,values);
+            else rank.step(d,base,d.draws,done,values);
+            done++;
+        }
+        boolean sameParent(PolicyAstR27.ScoreInputR31 parent){
+            if(rank==null)return parent==null;
+            for(int i=0;i<done*K;i++){
+                if((i&1023)==0)CooperativeContinuationR26.poll();
+                if(Double.doubleToLongBits(base.at(i))!=Double.doubleToLongBits(parent.at(i)))return false;
+            }
+            return true;
+        }
+        void complete(ReplayDatasetR27 live,double[] dst,PolicyAstR27.ScoreInputR31 parent){
+            require(done>0&&live.size()*K<=dst.length);
+            if(rank==null){
+                require(done==model.clock.now+1);
+                model.clock=model.clock.resumeMatrix(live);
+            }
             System.arraycopy(values,0,dst,0,done*K);
             Arrays.fill(dst,done*K,dst.length,Double.NaN);
             for(int t=done;t<live.size();t++){
                 if((t&15)==0)CooperativeContinuationR26.poll();
-                model.step(t,dst);
+                if(rank==null)model.step(t,dst);
+                else rank.step(live,parent,live.draws,t,dst);
             }
-            model.finish();
+            if(rank==null)model.finish();
         }
-        @Override public void close(){lease.close();}
+        @Override public void close(){
+            if(base!=null)base.close();
+            lease.close();
+        }
     }
     private final Map<String,Draft> ready=new LinkedHashMap<>(),building=new LinkedHashMap<>();
     private final Map<String,Request> requests=new LinkedHashMap<>();
@@ -93,6 +139,7 @@ final class MatrixWarmR24 implements AutoCloseable {
                 // statistics. Replaying full banks in the live call defeats
                 // the purpose of staging a prefix off the critical path.
                 for(Draft draft:building.values()){
+                    if(draft.rank!=null)continue;
                     var archive=draft.model.scales.fragments.archive;
                     if(archive!=null)archive.extendChecked(prefix,next.data);
                 }
@@ -111,7 +158,7 @@ final class MatrixWarmR24 implements AutoCloseable {
         return spec.position+"|"+spec.ast.toString();
     }
     PolicyAstR27.ScopedScoresR31 input(PolicySpecR27 p,FeatureCacheR27 cache){
-        if(cache!=frame||scope==null||!head(p.ast.op)||!valid(p.ast)||LearningStepsR24.measuring()
+        if(cache!=frame||scope==null||(!destination(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
                 ||!cache.data.causal.placeholder(cache.data.size()-1))
             return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
         ReplayEvaluatorR27.checkEvolutionRangeR30(cache.data.size());
@@ -123,12 +170,17 @@ final class MatrixWarmR24 implements AutoCloseable {
             misses++;lastSaved=0;
             return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
         }
-        try(Draft loan=found){
-            require(loan.model.clock.position==p.position-1&&loan.formula.equals(p.ast.toString()));
+        try(Draft loan=found;
+            var parent=loan.rank==null?null:PolicyAstR27.evalRealtimeScopedR31(p.ast.kids[0],cache,p.position)){
+            require(loan.position==p.position&&loan.formula.equals(p.ast.toString()));
+            if(!loan.sameParent(parent)){
+                invalidated++;misses++;lastSaved=0;
+                return PolicyAstR27.freshDestinationR24(cache,p.position,parent);
+            }
             var scores=cache.scratchPoolR31().borrow(true);
             boolean complete=false;
             try{
-                scores.resumeMatrixR24(loan,cache.data);
+                scores.resumeMatrixR24(loan,cache.data,parent);
                 reused+=loan.done;lastSaved=loan.done;resumed++;
                 complete=true;return scores;
             }finally{if(!complete)scores.close();}
@@ -159,12 +211,14 @@ final class MatrixWarmR24 implements AutoCloseable {
             }finally{if(prefix==null)releaseInput();}
         }
         int n=prefix.size(),done=0;
-        long bytes=MatrixPolicyR24.BYTES+80L*(n+2)+(512L<<10);
+
         for(var entry:requests.entrySet()){
             String k=entry.getKey();
             Draft draft=building.get(k);
             if(draft!=null&&draft.done==n)continue;
             if(done>=maxRows||stop.getAsBoolean())break;
+            long bytes=(destination(entry.getValue().node)
+                    ?RankDestinationR24.BYTES+160L*(n+2):MatrixPolicyR24.BYTES+80L*(n+2))+(512L<<10);
             if(draft==null){
                 // This is a cache, not a claim on critical-path capacity.
                 if(spent+bytes>budget.heapLimitR24()/8){denied++;break;}
@@ -173,8 +227,12 @@ final class MatrixWarmR24 implements AutoCloseable {
                 if(!admit.acquired()){denied++;break;}
                 boolean retained=false;
                 try{
-                    draft=new Draft(entry.getValue(),prefix,admit.lease);
+                    draft=new Draft(entry.getValue(),prefix,frame,admit.lease,stop);
                     building.put(k,draft);retained=true;spent+=bytes;
+                }catch(CooperativeContinuationR26.EndSpareR24 timeout){
+                    denied++;break;
+                }catch(MemoryBudgetR31.CapacityWait pressure){
+                    denied++;continue;
                 }finally{if(!retained)admit.lease.close();}
             }
             boolean clean=false;
@@ -184,8 +242,8 @@ final class MatrixWarmR24 implements AutoCloseable {
                         CooperativeContinuationR26.poll();
                         if(stop.getAsBoolean()){clean=true;return done;}
                     }
-                    draft.model.step(draft.done,draft.values);
-                    draft.done++;done++;staged++;
+                    draft.advance(prefix);
+                    done++;staged++;
                 }
                 clean=true;
             }finally{

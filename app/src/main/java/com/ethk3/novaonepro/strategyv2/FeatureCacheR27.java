@@ -125,6 +125,16 @@ public final class FeatureCacheR27 implements AutoCloseable {
     private double[] modelSurfaceValues(int position){double[] out=nan();ModelSurfaceProviderR30.Source snapshot=modelSurfaces;for(int t=0;t<data.size();t++){ModelSurfaceProviderR30.Surface s=checkedSurface(snapshot,t,position);CooperativeContinuationR26.poll();if(s!=null)System.arraycopy(s.probabilities(),0,out,t*10,10);}return out;}
 
 
+    /** Private, non-critical feature evaluation for a shifted window.
+     * Keep the same memory owner. Use a fresh namespace, without live
+     * snapshots, live-family streams, test overrides or rolling reuse. */
+    synchronized FeatureCacheR27 shiftedWindowR24(ReplayDatasetR27 prefix){
+        if(closedR31)throw new java.util.concurrent.CancellationException("R31_FEATURE_CACHE_CLOSED");
+        var result=new FeatureCacheR27(prefix,4,memory,sharedR31);
+        result.transientPrefixR24=true;
+        return result;
+    }
+    private boolean transientPrefixR24;
     public FeatureCacheR27(ReplayDatasetR27 data) { this(data, 48); }
     public FeatureCacheR27(ReplayDatasetR27 data, int capacity) {
         this(data,capacity,MemoryBudgetR31.processBudget(),SharedHolderR31.STORE);
@@ -164,7 +174,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
     private SharedFeatureStoreR31.Reader acquireLeafImplR31(String kind,int tp,int a,int b) {
         if(!targetDependent(kind))tp=0;final int target=tp;String local=kind+'|'+tp+'|'+a+'|'+b;
         final SharedFeatureStoreR31 store;final SharedFeatureStoreR31.Key key;final BuildLockR31 build;
-        synchronized(this){if(closedR31)throw new IllegalStateException("R31_FEATURE_CACHE_CLOSED");if(!overrides.isEmpty()||kind.equals("model_surface")||kind.equals("family")||data.size()==0)return null;store=sharedR31;key=new SharedFeatureStoreR31.Key(data.datasetHash,Math.max(0,data.ordinals[data.size()-1]-1),featureAbiR31,CausalRowsR24.ABI,local);SharedFeatureStoreR31.Reader hit=store.acquire(key,"ast-leaf-reader");if(hit!=null){sharedReads++;return hit;}if(buildLocksR31.size()>=128&&!buildLocksR31.containsKey(local))throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.OWNER_LIMIT);build=buildLocksR31.computeIfAbsent(local,k->new BuildLockR31());build.users++;}
+        synchronized(this){if(closedR31)throw new IllegalStateException("R31_FEATURE_CACHE_CLOSED");if(transientPrefixR24||!overrides.isEmpty()||kind.equals("model_surface")||kind.equals("family")||data.size()==0)return null;store=sharedR31;key=new SharedFeatureStoreR31.Key(data.datasetHash,Math.max(0,data.ordinals[data.size()-1]-1),featureAbiR31,CausalRowsR24.ABI,local);SharedFeatureStoreR31.Reader hit=store.acquire(key,"ast-leaf-reader");if(hit!=null){sharedReads++;return hit;}if(buildLocksR31.size()>=128&&!buildLocksR31.containsKey(local))throw new MemoryBudgetR31.CapacityWait(MemoryBudgetR31.WaitReason.OWNER_LIMIT);build=buildLocksR31.computeIfAbsent(local,k->new BuildLockR31());build.users++;}
         boolean locked=false;
         try{
             while(!(locked=build.lock.tryLock(20,TimeUnit.MILLISECONDS)))CooperativeContinuationR26.poll();

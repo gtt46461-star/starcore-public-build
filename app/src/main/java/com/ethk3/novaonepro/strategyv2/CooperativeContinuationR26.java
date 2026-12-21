@@ -249,10 +249,25 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
         try { awaitPermit(); }
         catch (InterruptedException stopped) { Thread.currentThread().interrupt(); throw new BudgetTokenSU1.Yield("R26_CONTINUATION_CANCELLED"); }
     }
+    // Optional prefix work on the live owner's thread. Expiry must
+    // unwind scratch/feature leases but never swallow real cancellation.
+    private static final ThreadLocal<BooleanSupplier> SPARE_R24=new ThreadLocal<>();
+    static final class EndSpareR24 extends CancellationException {
+        EndSpareR24(){super("R24_SPARE_TIME_EXHAUSTED");}
+    }
+    static <U> U inSpareTimeR24(BooleanSupplier stop,Supplier<U> body){
+        var owner=CURRENT.get();
+        if((owner!=null&&owner.criticalDepth>0)||SPARE_R24.get()!=null)throw new EndSpareR24();
+        SPARE_R24.set(Objects.requireNonNull(stop));
+        try{poll();return body.get();}
+        finally{SPARE_R24.remove();}
+    }
     public static void poll() {
         CooperativeContinuationR26<?> task = CURRENT.get();
         if (task != null) task.checkpoint();
-        else if (Thread.currentThread().isInterrupted()) throw new CancellationException("R31_EXECUTION_INTERRUPTED");
+        else if(Thread.currentThread().isInterrupted())throw new CancellationException("R31_EXECUTION_INTERRUPTED");
+        BooleanSupplier expired=SPARE_R24.get();
+        if(expired!=null&&expired.getAsBoolean())throw new EndSpareR24();
     }
     public static void phase(String phase) { CooperativeContinuationR26<?> task = CURRENT.get(); if (task != null) task.phase = bounded(phase, 96); }
     /** Call only after the durable checkpoint succeeds; phase markers alone are not checkpoint evidence. */
