@@ -57,6 +57,7 @@ public final class OperatorGoldenR27 {
         for(String arm:new String[]{RankResponseR24.OP,RankResponseR24.TIME,RankResponseR24.ORDER})
             out.put(arm,hash(PolicyAstR27.op(arm,f,PolicyAstR27.constant(.3),
                     PolicyAstR27.constant(.02),PolicyAstR27.constant(.01)),golden,tp));
+        out.put(RankDestinationR24.OP,hash(PolicyAstR27.op(RankDestinationR24.OP,f),golden,tp));
         out.put(EpisodeRankR24.GUARDED,hash(PolicyAstR27.op(EpisodeRankR24.GUARDED,f),golden,tp));
         out.put(EpisodeRankR24.OP,hash(PolicyAstR27.op(EpisodeRankR24.OP,f),golden,tp));
         out.put(OpportunityClockR24.OP,hash(PolicyAstR27.op(OpportunityClockR24.OP,f,g),golden,tp));

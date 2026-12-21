@@ -101,12 +101,29 @@ public class RetiredQuestionR24Test {
             var p=EpisodeStudyR24.admitted(reopened(stats),s,c,1,6,b);
             assertNotNull(p);assertEquals(s.meta.parents,Collections.singletonList(p.policyHash()));
             assertTrue(result.retired.stream().anyMatch(x->x.spec.policyHash().equals(p.policyHash())));
-            assertEquals(EpisodeStudyR24.cost(c,p),b.spentThisGeneration());
+            // This cohort supplies a recorded rank drift. Rebuild the
+            // distinct assignment graph and price each control directly.
+            assertTrue(read(prior,EpisodeStudyR24.NEXT).containsKey(ActionDriftR24.KEY));
+            assertEquals(RankDestinationR24.OP,s.ast.op);
+            long per=CreationBudgetR31.costUnits(p,1)+RankDestinationR24.WORK+2048L;
+            long expected=(21L*c.split.trainTo+30L*c.split.selectTo)*per+
+                    2L*ChronologyControlR24.units(c.split.selectSize());
+            assertEquals(expected,b.spentThisGeneration());
+            assertEquals(expected,EpisodeStudyR24.cost(c,p,true));
             var pending=record(c,s);
             EpisodeStudyR24.measure(stats,Collections.singletonList(pending),c);
             var cold=reopened(stats);
             var receipt=read(cold,EpisodeStudyR24.PAIR);
-            assertEquals(4,((List<?>)receipt.get("controls")).size());
+            assertEquals(6,((List<?>)receipt.get("controls")).size());
+            assertTrue(receipt.containsKey("destination"));
+            ResearchSheetR24.seal(cold);
+            var actual=ResearchSheetR24.read(cold,1,d.datasetHash);
+            assertTrue(actual,actual.contains("整列去向")&&actual.contains("移除交互")&&actual.contains("仅短中期"));
+            var wrong=reopened(cold);var note=read(wrong,RankDestinationNoteR24.KEY);
+            note.put("through",159);note.remove("seal");note.put("seal",ResearchSignalR24.hash(note));
+            ResearchSheetR24.seal(wrong);
+            assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(wrong,1,d.datasetHash));
+            assertEquals(RankDestinationR24.ABI,((List<?>)receipt.get("destination")).get(0));
             assertEquals(receipt.get("passed"),EpisodeStudyR24.inspect(cold,pending,c,1,6,b)==null);
             receipt.put("passed",true);receipt.put("controls",Collections.emptyList());
             invalid(()->EpisodeStudyR24.inspect(cold,pending,c,1,6,b),"R24_EPISODE_BINDING");

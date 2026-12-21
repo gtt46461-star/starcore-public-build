@@ -334,6 +334,7 @@ final class MatrixReceiptR24 {
                 joint&=Boolean.TRUE.equals(row(row(arms.get(j)).get("paid")).get("contributes"));
             same(joint,m.get("transfer"));
             SetRegimeR24.describe(text,row(p.get("predicate")));
+            SelectorTransferR24.describe(text,p,row(p.get("predicate")));
             long rules=((Number)row(p.get("predicate")).get("comparisons")).longValue();
             int tries=count(bank,"limit",1000);
             long fee=Math.multiplyExact((tries*10+rules)*(expr.root+variations+6L),generation+1L);

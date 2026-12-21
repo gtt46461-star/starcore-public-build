@@ -57,6 +57,7 @@ final class MatrixStudyR24 {
             units.add(stop*196608L); // interval accounting and marginal fits
             for(int t=0;t<attempts;t++)units.add(stop*(8192L+2048L*terms));
             matrixPass(units,stop,work);units.add(CircuitSelectorR24.WORK*fit);
+            SelectorTransferR24.charge(r,units,stop);
             units.add((long)fit*MatrixAttributionR24.WORK);
             for(int k=0;k<4;k++)matrixPass(units,fit,work); // predicate, chronological tail and two operands
         }
@@ -208,6 +209,7 @@ final class MatrixStudyR24 {
             var audit=new Audit();
             var main=cut(c,p,end,Cut.FULL,-1,audit);
             if(actual!=null)same(actual,main,start,end);
+            SelectorTransferR24.capture(stats,review,c,p,actual,main);
             var test=new CircuitControlsR24(c,main,actual!=null&&Boolean.TRUE.equals(row(r.get("bank")).get("confirmed"))
                     &&Boolean.TRUE.equals(row(r.get("tail")).get("passed")));
             review.put("result",test.full.summary());review.put("process",facts(audit));

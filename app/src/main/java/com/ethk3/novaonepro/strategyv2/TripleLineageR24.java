@@ -59,7 +59,7 @@ final class TripleLineageR24 {
         final String mode;
         final int phase;
         final long stem;
-        final Object source;
+        final Object source,question;
         final LinkedHashSet<Long> seen=new LinkedHashSet<>();
         Direction(Map<?,?> memory,String op,int gen){
             source=memory.get("digest");
@@ -86,11 +86,13 @@ final class TripleLineageR24 {
                 }else{require(RESTART.equals(mode));stem=0;}
             }
             phase=age;
+            question=SelectorTransferR24.question(entry,parent);
         }
         Map<String,Object> receipt(){
             var item=new LinkedHashMap<String,Object>();
             item.put("edit",mode);item.put("iteration",phase);
             item.put("parent",parent==null?null:parent.policyHash());
+            if(question!=null)item.put(SelectorTransferR24.KEY,question);
             item.put("other",partner==null?null:partner.policyHash());
             item.put("stem",stem==0?null:Long.toString(stem));item.put("seen",digest(asText(seen)));
             return item;
@@ -153,6 +155,7 @@ final class TripleLineageR24 {
                                 &&"BORN".equals(verdict.get("admission")));
                         item.put("policy",plan.get("child"));item.put("formula",plan.get("formula"));
                         item.put("status",states.get(index));item.put("born",gen);
+                        SelectorTransferR24.bind(stats,item,verdict);
                         var feedback=row(verdict.get("effects"));
                         item.put("transfer",Boolean.TRUE.equals(feedback.get("joint"))
                                 &&Boolean.TRUE.equals(row(plan.get("bank")).get("confirmed")));

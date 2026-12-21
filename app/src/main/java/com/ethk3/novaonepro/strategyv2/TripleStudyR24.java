@@ -48,6 +48,7 @@ final class TripleStudyR24 {
             charges.add(1048576L*(stop/3+1)+134217728L);
             charges.add(65536L*stop);
             charges.add(CircuitSelectorR24.WORK*fit);
+            SelectorTransferR24.charge(plan,charges,stop);
             charges.add(16384L*(stop+3*fit));
             charges.add(own*stop);charges.add(own*fit); // predicate, training folds
             charges.add(own*fit);charges.add(own*fit); // frozen tail, paired baseline
@@ -209,6 +210,7 @@ final class TripleStudyR24 {
             var audit=new Audit();
             Trace original=cut(c,s,end,Cut.FULL,audit);
             if(actual!=null)same(actual,original,start,end);
+            SelectorTransferR24.capture(stats,review,c,s,actual,original);
             var study=new CircuitControlsR24(c,original,actual!=null&&Boolean.TRUE.equals(row(plan.get("bank")).get("confirmed"))
                     &&Boolean.TRUE.equals(row(plan.get("tail")).get("passed")));
             review.put("result",study.full.summary());review.put("process",facts(audit));

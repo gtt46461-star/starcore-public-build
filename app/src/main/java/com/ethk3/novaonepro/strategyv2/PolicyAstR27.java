@@ -54,7 +54,7 @@ public final class PolicyAstR27 {
         ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);
         ARITY.put(RankTransportR24.TENSOR,9);ARITY.put(RankTransportR24.WALK,9);
         ARITY.put(FlowPolicyR24.TREE,6);ARITY.put(FlowPolicyR24.PROJECTION,6);
-        ARITY.put(RankResponseR24.OP,4);ARITY.put(RankResponseR24.TIME,4);ARITY.put(RankResponseR24.ORDER,4); ARITY.put(SwitchTreeR24.OP, 2); ARITY.put(BoundaryRankR24.OP, 2); ARITY.put(PairedClockR24.OP, 2); ARITY.put(OpportunityClockR24.OP, 2); ARITY.put(EpisodeRankR24.OP, 1); ARITY.put(EpisodeRankR24.GUARDED, 1); ARITY.put(RankTableR24.OP, 2);
+        ARITY.put(RankResponseR24.OP,4);ARITY.put(RankResponseR24.TIME,4);ARITY.put(RankResponseR24.ORDER,4); ARITY.put(SwitchTreeR24.OP, 2); ARITY.put(BoundaryRankR24.OP, 2); ARITY.put(PairedClockR24.OP, 2); ARITY.put(OpportunityClockR24.OP, 2); ARITY.put(RankDestinationR24.OP,1); ARITY.put(EpisodeRankR24.OP, 1); ARITY.put(EpisodeRankR24.GUARDED, 1); ARITY.put(RankTableR24.OP, 2);
     }
     /** Operators that carry one real parameter (trainable constant). */
     static boolean hasParam(String op) { return op.equals("softmax") || op.equals("ema") || op.equals("mix") || op.equals("c"); }
@@ -219,6 +219,7 @@ public final class PolicyAstR27 {
                 if(problem!=null)throw new IllegalArgumentException(problem);
                 return Type.PROB;
             }
+            case RankDestinationR24.OP:
             case EpisodeRankR24.GUARDED:
             case EpisodeRankR24.OP:
                 if(k[0]==Type.CONST)throw new IllegalArgumentException("TYPE:EPISODE_CONSTANT");
@@ -527,6 +528,9 @@ public final class PolicyAstR27 {
                         break;
                     case RankResponseR24.OP:case RankResponseR24.TIME:case RankResponseR24.ORDER:
                         RankResponseR24.evaluate(n,f,tp,k[0],labels,to,scores,critical,freezeUpdates);
+                        break;
+                    case RankDestinationR24.OP:
+                        RankDestinationR24.evaluate(f,tp,k[0],labels,to,scores,critical,freezeUpdates);
                         break;
                     case EpisodeRankR24.GUARDED:
                     case EpisodeRankR24.OP:
@@ -873,6 +877,7 @@ public final class PolicyAstR27 {
             case RankResponseR24.OP:return "条件排名校准（"+describe(n.kids[0])+"，依据原分数形态和已到结果同时更新排名与置信度）";
             case RankResponseR24.TIME:return "条件排名校准的时机对照（保留原排名）";
             case RankResponseR24.ORDER:return "条件排名校准的排序对照（保留原概率档位）";
+            case RankDestinationR24.OP: return "位置与名次联合分配（"+describe(n.kids[0])+"，按过去多期的单步、顺向及反向路径估计整列去向）";
             case EpisodeRankR24.GUARDED: return "原排序与转移排序对照（"+describe(n.kids[0])+"，按已结算时段选择是否替换排名和时机）";
             case EpisodeRankR24.OP: return "排名转移学习（"+describe(n.kids[0])+"，按连续漏选时长与前次开奖号码的名次变化学习后续分布）";
             case OpportunityClockR24.OP: return "逐期比较换号和时机（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，分别比较原排名、换号、改变时机及合并后的表现）";

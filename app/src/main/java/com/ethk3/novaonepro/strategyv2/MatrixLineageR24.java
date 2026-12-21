@@ -70,7 +70,7 @@ final class MatrixLineageR24 {
         final String lane,law;
         final int weak,phase,round,signal,interaction;
         final PolicySpecR27 parent,donor;
-        final Object source;
+        final Object source,question;
         final Set<String> exclude=new TreeSet<>();
         Direction(Map<?,?> memory,int index,int gen){
             var records=entries(memory);
@@ -80,6 +80,7 @@ final class MatrixLineageR24 {
             round=own==null?0:number(own.get("round"));
             phase=Math.addExact(round,Math.multiplyExact(17,index/LAWS.size()));
             parent=read(own,gen);
+            question=SelectorTransferR24.question(own,parent);
             weak=parent==null?-1:number(own.get("weak"));
             signal=parent==null?-1:number(own.get("contextField"));
             require(signal>=-1&&signal<MatrixContextR24.FIELDS);
@@ -101,6 +102,7 @@ final class MatrixLineageR24 {
             var m=new LinkedHashMap<String,Object>();
             m.put("lane",lane);m.put("law",law);m.put("weak",weak);m.put("round",round);
             m.put("parent",parent==null?null:parent.policyHash());
+            if(question!=null)m.put(SelectorTransferR24.KEY,question);
             m.put("donor",donor==null?null:donor.policyHash());
             m.put("contextField",signal);m.put("interaction",interaction);
             m.put("excluded",digest(new ArrayList<>(exclude)));m.put("origin",source);
@@ -176,6 +178,7 @@ final class MatrixLineageR24 {
                             &&"BORN".equals(result.get("admission")));
                     item.put("policy",p.get("child"));item.put("formula",p.get("formula"));item.put("born",gen);
                     item.put("status",outcomes.get(id));item.put("cohort",cohort.get("digest"));
+                    SelectorTransferR24.bind(stats,item,result);
                     item.put("evidence",digest(result));item.put("weak",result.get("weak"));
                     var tail=row(p.get("tail"));require(number(tail.get("to"))==c.split.trainTo);
                     item.put("contextField",MatrixContextR24.read(tail.get("lesson"),c.split.trainTo));

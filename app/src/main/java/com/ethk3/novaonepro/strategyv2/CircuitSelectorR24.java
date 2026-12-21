@@ -21,11 +21,16 @@ final class CircuitSelectorR24 {
         // run concurrently. The predictor has its own MODEL reservation.
         // Never reserve a still-unallocated example matrix on top of it.
         int n=c.data.size();
+        Object question=SelectorTransferR24.from(plan);
+        if(question!=null){
+            need(prior!=null&&prior.policyHash().equals(((List<?>)question).get(0)));
+            r.put(SelectorTransferR24.KEY,ResearchSignalR24.hash(question));
+        }
         PolicySpecR27 proposed;
         try(var issued=reserve(c,(128L<<10)+256L*n)){
             Trace prefix=ReplayEvaluatorR27.ruleTrainR24(raw,c,1.,stop);
             long bytes=(1024L<<10)+2048L*(stop-c.split.trainFrom)
-                    +SetMotionR24.bytes(n)+RuleTensorR24.BYTES;
+                    +SetMotionR24.bytes(n)+(question==null?RuleTensorR24.BYTES:InvariantRuleR24.BYTES);
             try(var rows=reserve(c,bytes)){
                 proposed=induce(c,raw,stop,prior,r,prefix);
             }
@@ -53,8 +58,7 @@ final class CircuitSelectorR24 {
         var observations=RuleInductionR24.examples(c.data,prefix,c.split.trainFrom,stop);
         int avoid=prior==null||prior.program==null?0:prior.program.code().get(0);
         r.put("until",stop);r.put("exclude",avoid);
-        var logic=RuleInductionR24.learn(observations,avoid,r);
-        if(logic==null)logic=RuleTensorR24.learn(observations,avoid,r);
+        var logic=SelectorTransferR24.fit(observations,avoid,r,r.containsKey(SelectorTransferR24.KEY));
         if(logic==null){r.put("state","NO_SUPPORTED_CONDITION");return raw;}
         int n=0;
         for(var ex:observations)if(logic.choose(ex.inputs,ex.act))n++;

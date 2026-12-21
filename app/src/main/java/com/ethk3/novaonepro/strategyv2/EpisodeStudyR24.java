@@ -105,9 +105,17 @@ final class EpisodeStudyR24 {
                 &&source(p,BirthGateR27.MAX_DEPTH));
         return p;
     }
-    static long cost(EvalContextR27 c,PolicySpecR27 p){
-        long per=CreationBudgetR31.costUnits(p,1)+EpisodeRankR24.WORK+OpportunityClockR24.WORK+2048;
-        return (15L*c.split.trainTo+21L*c.split.selectTo)*per+2L*ChronologyControlR24.units(c.split.selectSize());
+    private static final String[] DESTINATION={"RETIRED_PARENT","RENEWAL","NO_INTERACTION","NO_BALANCE","SHORT_ONLY","NO_GATE"};
+    private static boolean destination(PolicySpecR27 s){return RankDestinationR24.OP.equals(s.ast.op);}
+    private static String[] controls(PolicySpecR27 s){return destination(s)?DESTINATION:CONTROL;}
+    private static long unit(PolicySpecR27 p,boolean joint){
+        return CreationBudgetR31.costUnits(p,1)+2048L+
+                (joint?RankDestinationR24.WORK:EpisodeRankR24.WORK+OpportunityClockR24.WORK);
+    }
+    static long cost(EvalContextR27 c,PolicySpecR27 p){return cost(c,p,false);}
+    static long cost(EvalContextR27 c,PolicySpecR27 p,boolean joint){
+        long rows=(joint?21L:15L)*c.split.trainTo+(joint?30L:21L)*c.split.selectTo;
+        return rows*unit(p,joint)+2L*ChronologyControlR24.units(c.split.selectSize());
     }
     static Trace reopen(EvalContextR27 c,PolicySpecR27 p,Map<?,?> q){
         var original=FormulaExecutionR24.evaluate(c,p);
@@ -132,6 +140,25 @@ final class EpisodeStudyR24 {
             }
         }
     }
+    static Trace alternative(EvalContextR27 c,PolicySpecR27 s,PolicySpecR27 parent,int start,int stop,
+                             double tau,String mode,RankDestinationR24.Audit audit){
+        if(!destination(s))return cut(c,s,parent,start,stop,tau,Cut.valueOf(mode),null);
+        check(c.labels==c.data.draws&&start>=c.split.trainFrom&&start<stop&&stop<=c.split.selectTo
+                &&s.ast.kids[0].equals(parent.ast)&&s.position==parent.position&&tau==1.);
+        var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
+                RankDestinationR24.BYTES+80L*stop,()->Thread.currentThread().isInterrupted());
+        if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
+        try(var lease=request.lease;var scores=c.borrowScoresR24(parent,stop)){
+            double[] raw=new double[10*stop];
+            if("RENEWAL".equals(mode))EpisodeRankR24.fill(c.data,s.position,scores,c.labels,stop,
+                    raw,Cut.FULL,null,true,null);
+            else RankDestinationR24.fill(c.data,s.position,scores,c.labels,stop,raw,
+                    RankDestinationR24.Cut.valueOf(mode),audit);
+            try(var input=PolicyAstR27.ScopedScoresR31.legacy(raw)){
+                return ReplayEvaluatorR27.runScopedR31(s,input,c.data,c.labels,tau,start,stop);
+            }
+        }
+    }
     static Map<String,Object> tail(EvalContextR27 c,PolicySpecR27 s,PolicySpecR27 p,int start,int end){
         double[] work=new double[10*start];
         Trace full=RankRepairR24.run(c,s,start,end,work);
@@ -139,9 +166,10 @@ final class EpisodeStudyR24 {
         result.put("from",start);result.put("to",end);result.put("temperature",full.temperature);
         var controls=new ArrayList<Object>();
         boolean clear=true;
-        for(int i=0;i<CONTROL.length;i++){
+        var reference=controls(s);
+        for(int i=0;i<reference.length;i++){
             Trace ref=i==0?RankRepairR24.run(c,p,start,end,work):
-                    cut(c,s,p,start,end,full.temperature,Cut.valueOf(CONTROL[i]),null);
+                    alternative(c,s,p,start,end,full.temperature,reference[i],null);
             var counts=new RankRepairR24.Counts();
             for(int t=start;t<end;t++){
                 if(!RankRepairR24.known(c.data,t,end)){counts.scheduled++;continue;}
@@ -149,7 +177,7 @@ final class EpisodeStudyR24 {
             }
             boolean helped=counts.eligible()&&counts.raised>counts.dropped;
             Map<String,Object> row=counts.record();
-            row.put("control",CONTROL[i]);row.put("scale",ref.temperature);row.put("improved",helped);
+            row.put("control",reference[i]);row.put("scale",ref.temperature);row.put("improved",helped);
             controls.add(row);clear&=helped;
         }
         result.put("controls",controls);result.put("passed",clear);return result;
@@ -165,29 +193,32 @@ final class EpisodeStudyR24 {
         plan.put("source",q.get("digest"));plan.put("parent",parent.policyHash());plan.put("generation",gen);
         plan.put("scope","QUESTION_FROM_EXPOSED_RETIREMENT");plan.put("formal",false);
         if(!source(parent,depth)){plan.put("state","DEPTH");return null;}
-        var s=new PolicySpecR27(PolicyAstR27.op(EpisodeRankR24.GUARDED,parent.ast),parent.position,
+        boolean joint=q.containsKey(ActionDriftR24.KEY);
+        var s=new PolicySpecR27(PolicyAstR27.op(joint?RankDestinationR24.OP:EpisodeRankR24.GUARDED,parent.ast),parent.position,
                 PolicySpecR27.Rule.SCORE_QUANTILE,0,OpportunityClockR24.RATE,1,false,0,0,IdeaFamilyR27.meta(parent.meta.idea,OP,gen,parent.meta.seed,
-                "原公式连续漏选。学习各名次在不同失误时长与上期结果迁移后的转移概率",parent.policyHash()));
+                joint?"用整列去向学习原排序在不同时段和位置路径下的误差":
+                        "原公式连续漏选。学习各名次在不同失误时长与上期结果迁移后的转移概率",parent.policyHash()));
         if(!BirthGateR27.fitsR24(s.ast,depth)||!BirthGateR27.candidateContract(s).ok||
                 RouteGuardR24.reject(s.ast)!=null||!FormulaIdentityR341.graphChangeR24(parent,s)){
             plan.put("state","CONTRACT");return null;
         }
         if(q.containsKey(ActionDriftR24.KEY))plan.put(ActionDriftR24.KEY,q.get(ActionDriftR24.KEY));
-        long charge=cost(c,parent);plan.put("cost",charge);
+        long charge=cost(c,parent,joint);plan.put("cost",charge);
         // All passes must fit. Price the longest replay as the maximum
         // operation, not the sum of the entire experiment as one slice.
-        long per=CreationBudgetR31.costUnits(parent,1)+EpisodeRankR24.WORK+OpportunityClockR24.WORK+2048;
+        long per=unit(parent,joint);
+        int fits=joint?21:15,streams=joint?30:21;
         long train=per*c.split.trainTo,select=per*c.split.selectTo;
         long calendar=ChronologyControlR24.units(c.split.selectSize());
         long peak=Math.max(Math.max(train,select),calendar);
         plan.put("peak",peak);
-        plan.put("passes",Arrays.asList(15,train,21,select,2,calendar));
+        plan.put("passes",Arrays.asList(fits,train,streams,select,2,calendar));
         if(!paid.quoteR24(charge,peak,repeat)){
             plan.put("state","BUDGET_WAIT");return null;
         }
         if(!repeat){
-            for(int j=0;j<15;j++)check(paid.reserveComparisonR24(parent.meta.idea,train));
-            for(int j=0;j<21;j++)check(paid.reserveComparisonR24(parent.meta.idea,select));
+            for(int j=0;j<fits;j++)check(paid.reserveComparisonR24(parent.meta.idea,train));
+            for(int j=0;j<streams;j++)check(paid.reserveComparisonR24(parent.meta.idea,select));
             for(int j=0;j<2;j++)check(paid.reserveComparisonR24(parent.meta.idea,calendar));
         }
         var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
@@ -219,20 +250,35 @@ final class EpisodeStudyR24 {
         PolicySpecR27 parent=original(q,c,s.meta.generation);
         var full=new PolicyContrastR24(tr,c);
         result.put("full",full.summary());
+        check(destination(s)==q.containsKey(ActionDriftR24.KEY));
+        if(destination(s)){
+            var audit=new RankDestinationR24.Audit();
+            var repeated=alternative(c,s,parent,c.split.trainFrom,c.split.selectTo,tr.temperature,"FULL",audit);
+            for(int t=c.split.selectFrom;t<c.split.selectTo;t++){
+                if((t&63)==0)CooperativeContinuationR26.poll();
+                check(tr.skipped[t]==repeated.skipped[t]);
+                if(tr.skipped[t])continue;
+                check(tr.hit[t]==repeated.hit[t]&&tr.act[t]==repeated.act[t]&&tr.pActual[t]==repeated.pActual[t]&&
+                        tr.pHit[t]==repeated.pHit[t]);
+                for(int k=0;k<3;k++)check(tr.k3[3*t+k]==repeated.k3[3*t+k]);
+            }
+            result.put("destination",audit.receipt());
+        }
         boolean pass=Boolean.TRUE.equals(row(plan.get("tail")).get("passed"))&&full.actions>0&&100L*full.hits>=35L*full.actions;
         var controls=new ArrayList<Object>();
-        for(int i=0;i<CONTROL.length;i++){
-            Trace ref=i==0?reopen(c,parent,q):cut(c,s,parent,c.split.trainFrom,c.split.selectTo,
-                    tr.temperature,Cut.valueOf(CONTROL[i]),null);
+        var reference=controls(s);
+        for(int i=0;i<reference.length;i++){
+            Trace ref=i==0?reopen(c,parent,q):alternative(c,s,parent,c.split.trainFrom,c.split.selectTo,
+                    tr.temperature,reference[i],null);
             var arm=new PolicyContrastR24(ref,c);var diff=new PolicyContrastR24.Pair(tr,ref,c);
             boolean better=PermutationSearchR24.advantage(full,arm,diff)
                     &&full.hits*(long)arm.actions>arm.hits*(long)full.actions
                     &&full.longestLoss<=arm.longestLoss&&(i!=0||full.longestLoss<arm.longestLoss);
-            Map<String,Object> item=new LinkedHashMap<>();item.put("arm",CONTROL[i]);item.put("scale",ref.temperature);
+            Map<String,Object> item=new LinkedHashMap<>();item.put("arm",reference[i]);item.put("scale",ref.temperature);
             item.put("summary",arm.summary());item.put("pair",diff.summary());item.put("better",better);
             controls.add(item);pass&=better;
         }
-        var chronology=ChronologyControlR24.run(c,tr,(1L+s.meta.generation)*((Number)q.get("tested")).longValue());
+        var chronology=ChronologyControlR24.run(c,tr,(1L+s.meta.generation)*((Number)q.get("tested")).longValue()*(destination(s)?1+reference.length:1));
         result.put("calendar",chronology.audit);pass&=chronology.passed();
         result.put("controls",controls);result.put("passed",pass);
         result.put("state",pass?"DEVELOPMENT_RECOVERY":"NO_RELIABLE_RECOVERY");
@@ -245,7 +291,9 @@ final class EpisodeStudyR24 {
             check(found==null&&p.trace!=null&&p.spec.policyHash().equals(row(stats.get(KEY)).get("child")));
             found=p;
         }
-        stats.put(PAIR,compare(stats,c,found==null?null:found.spec,found==null?null:found.trace));
+        var result=compare(stats,c,found==null?null:found.spec,found==null?null:found.trace);
+        stats.put(PAIR,result);
+        if(found!=null)RankDestinationNoteR24.write(stats,c,found.spec,result);
     }
     static String inspect(Map<String,Object> stats,Pending p,EvalContextR27 c,int gen,int depth,
                           CreationBudgetR31 paid){

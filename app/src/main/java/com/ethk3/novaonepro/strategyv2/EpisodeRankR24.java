@@ -12,7 +12,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.ScoreInputR31;
  */
 final class EpisodeRankR24 {
     static final String OP="episode_rank",GUARDED="episode_transfer",ABI="R24_RANK_DURATION_TRANSPORT_2";
-    static boolean kind(String name){return OP.equals(name)||GUARDED.equals(name);}
+    static boolean kind(String name){return OP.equals(name)||GUARDED.equals(name)||RankDestinationR24.OP.equals(name);}
     static final int WORK=4096,BYTES=512*1024,WAIT=128;
     private static final int K=10,LEVELS=5,H=4,MODELS=2+H*LEVELS,CELLS=136;
     private static final int[] HALF={12,96,768,6144};

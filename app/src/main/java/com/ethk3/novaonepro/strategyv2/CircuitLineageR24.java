@@ -52,7 +52,7 @@ final class CircuitLineageR24 {
         final String mode;
         final int phase;
         final long stem;
-        final Object source;
+        final Object source,question;
         final LinkedHashSet<Long> seen=new LinkedHashSet<>();
         Direction(Map<?,?> memory,String op,int gen){
             source=memory.get("digest");
@@ -76,11 +76,13 @@ final class CircuitLineageR24 {
                 else{need(RESTART.equals(mode));stem=0;}
             }
             phase=age;
+            question=SelectorTransferR24.question(entry,parent);
         }
         Map<String,Object> receipt(){
             var item=new LinkedHashMap<String,Object>();
             item.put("edit",mode);item.put("iteration",phase);
             item.put("parent",parent==null?null:parent.policyHash());
+            if(question!=null)item.put(SelectorTransferR24.KEY,question);
             item.put("stem",stem==0?null:form(stem,false));item.put("seen",digest(asText(seen)));
             return item;
         }
@@ -142,6 +144,7 @@ final class CircuitLineageR24 {
                                 &&"BORN".equals(verdict.get("admission")));
                         item.put("policy",plan.get("child"));item.put("formula",plan.get("formula"));
                         item.put("status",states.get(index));item.put("born",gen);
+                        SelectorTransferR24.bind(stats,item,verdict);
                         item.put("next",edit(w,row(verdict.get("effects"))));
                         read(item,op,gen+1);
                     }

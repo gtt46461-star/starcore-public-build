@@ -208,6 +208,7 @@ final class CircuitReceiptR24 {
         routing(text,row(m.get("process")),score,op);
         boolean comparable=controls(text,m,score,s);
         SetRegimeR24.describe(text,row(p.get("predicate")));
+        SelectorTransferR24.describe(text,p,row(p.get("predicate")));
         long predicates=((Number)row(p.get("predicate")).get("comparisons")).longValue();
         check(predicates>=0);
         long attempts=Math.multiplyExact((2048L+predicates)*(4+CircuitStudyR24.ARMS.size()),gen+1L);

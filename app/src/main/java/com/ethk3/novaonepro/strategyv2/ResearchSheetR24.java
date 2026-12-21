@@ -12,7 +12,7 @@ final class ResearchSheetR24 {
     static final String KEY="mechanismReceiptR24",DOMAIN="R24_DISCOVERY_ORIGINAL_1";
     private ResearchSheetR24(){}
     private static boolean any(Map<String,Object> m){
-        if(m.containsKey(DiscoveryTurnR24.KEY)||m.containsKey(StableSelectionR24.KEY)||m.containsKey(ActionDriftLedgerR24.KEY))return true;
+        if(m.containsKey(RankDestinationNoteR24.KEY)||m.containsKey(DiscoveryTurnR24.KEY)||m.containsKey(StableSelectionR24.KEY)||m.containsKey(ActionDriftLedgerR24.KEY))return true;
         if(MatrixReceiptR24.any(m)||TripleReceiptR24.any(m)||LagReceiptR24.any(m)||OrderReceiptR24.any(m)||CircuitReceiptR24.any(m)||MotionReceiptR24.any(m)||SurfaceReceiptR24.any(m))return true;
         if(m.containsKey(ActionStudyR24.NEXT)||m.containsKey(ProposalDiversityR24.KEY))return true;
         for(String role:ActionStudyR24.ROLES)if(m.containsKey(ActionStudyR24.KEY+role)||m.containsKey(ActionStudyR24.PAIR+role))return true;
@@ -540,6 +540,7 @@ final class ResearchSheetR24 {
         text.append("历史机制检验 · 仅用于研究，未计入正式结算");
         StableSelectionR24.append(text,r,gen,source);
         ActionDriftLedgerR24.append(text,r,gen,source);
+        RankDestinationNoteR24.append(text,r,gen,source);
         DiscoveryTurnR24.append(text,r,gen,source);
         matrix(text,r,gen,source);
         trajectory(text,r,gen,source);

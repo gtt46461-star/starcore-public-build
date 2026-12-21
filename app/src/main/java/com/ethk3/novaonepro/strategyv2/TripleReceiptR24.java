@@ -246,6 +246,7 @@ final class TripleReceiptR24 {
         boolean used=routing(text,row(m.get("process")),score,op,count(tail,"to",10000));
         boolean comparable=controls(text,m,score,s);
         SetRegimeR24.describe(text,row(p.get("predicate")));
+        SelectorTransferR24.describe(text,p,row(p.get("predicate")));
         long predicates=((Number)row(p.get("predicate")).get("comparisons")).longValue();
         check(predicates>=0);
         long attempts=Math.multiplyExact(((long)TripleSearchR24.CAP*10+predicates)*(7+TripleStudyR24.ARMS.size()),gen+1L);
