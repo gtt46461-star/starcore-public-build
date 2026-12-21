@@ -29,7 +29,7 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
             String source=(String)line.get("spec");
             if(source==null||!source.contains("R24_"))continue;
             var p=PolicySpecR27.parse(source);
-            if(RemapStudyR24.tracks(p)||FlowStudyR24.tracks(p))
+            if(RemapStudyR24.tracks(p)||FlowStudyR24.tracks(p)||CircuitStudyR24.tracks(p))
                 motions.add(Arrays.asList(p.fullJson(),line.get("state"),line.get("reason"),line.get("tau")));
             if(!SurfaceStudyR24.tracks(p))continue;
             gate.add(Arrays.asList(p.fullJson(),line.get("state"),line.get("reason"),line.get("tau")));
@@ -80,6 +80,7 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
                 ActionStudyR24.KEY+ActionSetR24.INNOVATION,ActionStudyR24.PAIR+ActionSetR24.INNOVATION,
                 ActionStudyR24.KEY+ActionSetR24.PARTITION,ActionStudyR24.PAIR+ActionSetR24.PARTITION,
                 EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,EpisodeStudyR24.PREVIOUS,
+                CircuitLineageR24.SLOTS,CircuitLineageR24.PLAN,CircuitLineageR24.REVIEW,CircuitLineageR24.NEXT,CircuitLineageR24.PREVIOUS,
                 MotionLineageR24.SLOTS,MotionLineageR24.PLAN,MotionLineageR24.REVIEW,MotionLineageR24.NEXT,MotionLineageR24.PREVIOUS,
                 FlowStudyR24.SLOTS,FlowStudyR24.KEY+FlowPolicyR24.TREE,FlowStudyR24.PAIR+FlowPolicyR24.TREE,
                 FlowStudyR24.KEY+FlowPolicyR24.PROJECTION,FlowStudyR24.PAIR+FlowPolicyR24.PROJECTION,

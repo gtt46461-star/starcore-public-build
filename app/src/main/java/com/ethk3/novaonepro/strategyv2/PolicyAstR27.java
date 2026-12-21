@@ -26,6 +26,7 @@ public final class PolicyAstR27 {
             {"regime_transport",1,Type.PROB},
             {ReceiptMatrixR24.TRANSITION,1,Type.PROB},{ReceiptMatrixR24.ORBIT,1,Type.PROB},
             {"slot_match",1,Type.PROB},{"path_lift",1,Type.PROB},
+            {RelationCircuitR24.SWAP,2,Type.PROB},{RelationCircuitR24.CYCLE,2,Type.PROB},
             {MotionWordR24.OUTER,2,Type.PROB},{MotionWordR24.INNER,2,Type.PROB},
             {OrbitSpectrumR24.MOMENTS,2,Type.PROB},{OrbitSpectrumR24.MOVING,2,Type.PROB},
             {OrbitSpectrumR24.KERNEL,2,Type.PROB},{OrbitSpectrumR24.TRANSPORT,2,Type.PROB},
@@ -294,6 +295,9 @@ public final class PolicyAstR27 {
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
                 if(!OrbitSpectrumR24.valid(n))return "RANGE:"+n.op;
                 break;
+            case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:
+                if(!RelationCircuitR24.valid(n))return "RANGE:"+n.op;
+                break;
             case MotionWordR24.INNER:case MotionWordR24.OUTER:
                 if(!MotionWordR24.valid(n))return "RANGE:"+n.op;
                 break;
@@ -319,7 +323,7 @@ public final class PolicyAstR27 {
     /** Vectorized PIT evaluation for target position tp: returns double[T*10] (NaN = unavailable). */
     public static double[] eval(Node n, FeatureCacheR27 f, int tp) {
         if(!LEAVES.containsKey(n.op)||PermutationLearnerR24.scoped(n.op)
-                ||PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op)||MotionWordR24.kind(n.op)){
+                ||PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op)||MotionWordR24.kind(n.op)||RelationCircuitR24.kind(n.op)){
             try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){
                 return scores.copyForPublicCaller();
             }
@@ -400,6 +404,11 @@ public final class PolicyAstR27 {
         try{
             if(LEAVES.containsKey(n.op)){
                 int a=n.ints.length>0?n.ints[0]:0,b=n.ints.length>1?n.ints[1]:0;if(n.op.equals("regime")){b=a;a=0;}
+                if(RelationCircuitR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    CircuitPolicyR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
                 if(MotionWordR24.kind(n.op)){
                     result=f.scratchPoolR31().borrow(critical);
                     RemapPolicyR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
@@ -823,6 +832,7 @@ public final class PolicyAstR27 {
             case "repeat": return "上期本位重复";
             case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:return OrbitSpectrumR24.explain(n);
+            case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:return RelationCircuitR24.describe(n);
             case MotionWordR24.INNER:case MotionWordR24.OUTER:return MotionWordR24.describe(n);
             case "slot_word": case "slot_cycle": return PermutationWordR24.explain(n.op,n.ints[0],n.ints[1]);
             case "perm_route": return "排列位置迁移（来源第"+n.ints[0]+"位）";

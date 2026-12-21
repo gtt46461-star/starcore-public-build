@@ -4605,11 +4605,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "33566e6f5698d52b99d6708053cfbdfa251e5346346406b090b41680f1e402dd",
+      "after_sha256": "a3b192735e38b31d0c7afec930fcedb2464df604845f20d1fac2be1f20bc823b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ArrivalGraphR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -4929,11 +4929,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cfc104468c4802c348741b12ee4d71aaf7cd751fd8b363cd0fe7e4bccdec372b",
+      "after_sha256": "e87340b1ceb52a29ed7917dce756585bc68a517c7e709e173520ca599bca37f6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -5496,6 +5496,114 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "22a5723bf940c946fa185b0481f0abe7756391eb30b291b8764ef83d5a8d40df",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitControlsR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cff29373f87df59a5de3ad05c59f46fba7bd60d8d5017ec8172725c8d1c9a4e2",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitDiscoveryR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9c48b2ff2b47210a8fc9b3087688cff07fed0ff558b3a2755ebcfaff7020594f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitElectionR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b97529a26abfe7394a3e29698baa926b71558d25d8201ab940f1be4774fcaea9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitLineageR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "672df50bbd7d22cd9629ff067dc2aa49ec0f65b375b41fb5954fa4d49bc49ad3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitMetricR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "ee2a6ca2cf1d0f6fe2c2c56b112cf24f44102dad19ad4578e81d326a11c82abe",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitPolicyR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c858f4de54f15d57628616ec2732b9369060d356e72976a88ef472eea4f2df47",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitReceiptR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b4bdd0e535240c921322538d5208c953ec6f7ecf58a5f1f53f7a4248f56353fb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitResolverR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "b5021313e3eff70e825f1817f59aee72a51d6970e68c39cf693450971d50054a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitResponseR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "351dc5c938de779b9faf3b54c852c50e16d633610124d54e3d20dea71034fc4f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitSelectorR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c594bb39b806862603f056b2543b109b26244ae25b90f36800494fa69cb9ec5e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitStudyR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "2c5d3ce54db698fd5a046df862289c16264e9716b318ad75e495a60c5cfddecf",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitTimingR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "960c8485b465a359989e6bf73000557f1aede257c88bf2ba107dfac1d04a0aef",
       "before_role": "",
       "before_sha256": "",
@@ -5721,11 +5829,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "90aec9f31e447e2282a9be53daf95d06d5f4f83fd6d3f3df9e911f9bdc930289",
+      "after_sha256": "a12b9115d63e8c350bc23856ebaca455421e2ead0a8277093fb04760f00411a5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -5982,11 +6090,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "c573922e8cf4912e1041dcabe9765ba12ba29afb1d6f08d54f2da3bd6f2e91cc",
+      "after_sha256": "d66c132e01f82257a149f52dee2684b12621332c94e2a8e4a54f819325760e79",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -6162,11 +6270,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "43e765e14580952f09a6bdef9891188c93701b88b6e1ef68fb559913d050f01e",
+      "after_sha256": "6f63b9c2e42eb091053f514fa5db9224936d518aac8d02271b2de48e6e5cf6c8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -6207,11 +6315,29 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "969ce9c9d9094e6c1a3206146d4803a115700d2fea2da60cae79a5ca562b86ee",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeLossR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f51869c94da99556580622247aeae666a95d753869c73654c87dd953137e8541",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeMemoryR24.java",
       "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "407d77308d4a906f95a3c1f6327235fa1732796a91b7754d11c0255d2df2f2c5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeNetworkR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -6747,20 +6873,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "458447c3d7be075d38d6d9522f7ee34202cd3a35d7ddd79ee275f89b31e667c6",
+      "after_sha256": "e75677c1903fb5a5ae4cade670b44f3a5c3a37e5f8ad0496ede84a69b04c35a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9261261e795978fae49d0fc36d1285934f344f3b0039b2a134c33d6969af2f4",
+      "after_sha256": "fd05ee1b29d7f180ca272e3c8a824427aaa5a6ebedf9408e50a32b48777bc78e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -7485,11 +7611,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d392e33c28c747b39569dafa2fe84acbea712d44e7faef624893189a5e4477be",
+      "after_sha256": "da36505bf51050797010330473789e3f0612a9a7078524ab5c16e5f8b68526d9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LearningStepsR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -8421,11 +8547,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6186c7d4e79e8ced6f7ae50be69850073f198fdc1289a9dd7c0edb34e561ad57",
+      "after_sha256": "8fb1f9a6baa6e42c6a2d714353f0ed17ffbc709b45139d9d3ce86021477a22d5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -8480,6 +8606,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrbitSpectrumR24.java",
       "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4ddec09b9ad0bdb4217e52be4f9440441a9083283a03586913069496c7c2ff8a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrdinalCalibrationR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -8592,11 +8727,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5ce9bf273602aa71b1fd6519ad155d0b9c6eed9fcf63079a13e29370c90abc9d",
+      "after_sha256": "4d0333f8456ff94338b14fc2624561c339717ff7ac72e0222f74eb8978d5d714",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -8655,11 +8790,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "35c29078692af59abfffc07367576824d0d3ae44a2913d9e7f72d5e2429f34eb",
+      "after_sha256": "1e9d3ae61df7159bbd4226ca285dbd5ef7bbed4f52be7e5623c297ec311926b8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -9087,11 +9222,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bfd782a1cfac9b6e1cb89ff7acad76da598295ce5e6b23b3ef8c0f3057321b89",
+      "after_sha256": "727227dbbf751c82e05192ab8db8ec4c07af061e8c853bb399846475027c289c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankResponseR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -9303,6 +9438,33 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "53a993f2efc8eb102566abb59d0c6ef4d3d79f7ed0243e4e54ca96d7aed05e7d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationAdjointR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8a8c515e8ab600a4ea4205458be758cefed0f2407ca3e214cc2bd2a411befc96",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationCircuitR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "52c1529f4d7a719374d83a1630554371017c461ebfdca3c66e5031f331bb0289",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationFrameR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "7a37ee9db35cacc7ad3487fcab5183fe63c77bd3b156e188373605d40804ebb6",
       "before_role": "",
       "before_sha256": "",
@@ -9474,11 +9636,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dfa0038d9e3ef7cec91bd6246f795b6e7ced398124272f495ef0401b1b7c0258",
+      "after_sha256": "460ee3065cab5edd8dd6d9d3c4c633ed7dd4d5cb2edd2391821ba15c16ae4adb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -9951,11 +10113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ba59493e88000fab88dcb340aecb5e76c3e27dc5cecfc3c55e595f74f5840b5a",
+      "after_sha256": "3a790e47efd26e7ae81f98daa5edf20df0434c9a70b045e0b3d7bd39580126c3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -10941,11 +11103,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6166f8e715d68c925900c5b1f9726b6a539cbb35954d284e247905018c4f5327",
+      "after_sha256": "6d672f4e8942796953045a555d8e806336b59e63f5204df07e405fcc7159c12e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SwitchGraphR24.java",
-      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
       "reviewer": "Codex REV24"
     },
     {
@@ -11588,7 +11750,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "c05dba29414174438cf8c3c8edae56b1dfde08c9f09179bdc696518f1e95ee2a",
+  "current_controlled_roles_sha256": "f51b75073dbb001451ba19ff3cd4aad413bb320a86efb6e166353acfaea09c0e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -17968,11 +18130,119 @@
       "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitControlsR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitDiscoveryR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitElectionR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitLineageR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitMetricR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitPolicyR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitReceiptR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitResolverR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitResponseR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitSelectorR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitStudyR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitTimingR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeLossR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ExchangeNetworkR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrdinalCalibrationR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationAdjointR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationCircuitR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationFrameR24.java",
+      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d953cc47f554f3d9395fc59b23c7b8a867f58effb7477868f881ca7f11ab299f",
+  "reviewed_input_provenance_sha256": "ed31da1ed9a1ae6b5d7bb7cec46b5baed0fd48fa521985b6784c4ad6c134adf1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

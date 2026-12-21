@@ -37,6 +37,7 @@ final class FormulaMechanismR24 {
             case ReceiptMatrixR24.TRANSITION:case ReceiptMatrixR24.ORBIT:
             case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
+            case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:
             case MotionWordR24.INNER:case MotionWordR24.OUTER:
             case "slot_word":case "slot_cycle":
             case "regime_transport":case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
@@ -62,6 +63,10 @@ final class FormulaMechanismR24 {
                 case "freq":case "freqnb":case "fdecay":case "bigsmall":case "oddeven":
                 case "sumbucket":case "regime":case "neighbor":return "DESCRIPTOR";
                 case "gap":case "gaprank":case "meangap":return "AGE";
+                case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:{
+                    String action=RelationCircuitR24.SWAP.equals(n.op)?"TWO_EDGE_CONDITIONAL_EXCHANGE":"THREE_EDGE_ORIENTED_ROTATION";
+                    return broad?action:action+"("+RelationCircuitR24.form(RelationCircuitR24.word(n),true)+")";
+                }
                 case MotionWordR24.OUTER:case MotionWordR24.INNER:{
                     String action=MotionWordR24.OUTER.equals(n.op)?"MATCHED_TENSOR_CORRESPONDENCE":"PULLED_BACK_ASSIGNMENT";
                     return broad?action:action+"("+MotionWordR24.text(n.ints[0],n.ints[1],true)+")";

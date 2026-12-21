@@ -12,7 +12,7 @@ final class ResearchSheetR24 {
     static final String KEY="mechanismReceiptR24",DOMAIN="R24_DISCOVERY_ORIGINAL_1";
     private ResearchSheetR24(){}
     private static boolean any(Map<String,Object> m){
-        if(MotionReceiptR24.any(m)||SurfaceReceiptR24.any(m))return true;
+        if(CircuitReceiptR24.any(m)||MotionReceiptR24.any(m)||SurfaceReceiptR24.any(m))return true;
         if(m.containsKey(ActionStudyR24.NEXT)||m.containsKey(ProposalDiversityR24.KEY))return true;
         for(String role:ActionStudyR24.ROLES)if(m.containsKey(ActionStudyR24.KEY+role)||m.containsKey(ActionStudyR24.PAIR+role))return true;
         if(m.containsKey(TrajectoryStudyR24.KEY)||m.containsKey(RuleStudyR24.KEY)||
@@ -537,6 +537,7 @@ final class ResearchSheetR24 {
         condition(text,r,gen,source);
         action(text,r,gen,source);
         MotionReceiptR24.append(text,r,gen,source);
+        CircuitReceiptR24.append(text,r,gen,source);
     }
     static void end(StringBuilder text,Map<String,Object> r,int gen,String source){
         if(r.containsKey(ProposalDiversityR24.KEY)){

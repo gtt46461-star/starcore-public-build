@@ -76,6 +76,7 @@ public final class OperatorGoldenR27 {
     static PolicyAstR27.Node sample(String kind) {
         // Use a legal source distinct from the fingerprint target (3).
         // A missing position used to reach the learner as position zero.
+        if(RelationCircuitR24.kind(kind))return RelationCircuitR24.ast(kind,RelationCircuitR24.push(1,3));
         if(MotionWordR24.kind(kind))return PolicyAstR27.leaf(kind,1,2);
         if(OrbitSpectrumR24.kind(kind))return PolicyAstR27.leaf(kind,OrbitSpectrumR24.pair(1,2),25);
         if(PermutationWordR24.supports(kind))return PolicyAstR27.leaf(kind,2,PermutationWordR24.append(3,1));

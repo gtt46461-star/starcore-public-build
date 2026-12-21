@@ -105,7 +105,26 @@ public class BranchScheduleR24Test {
                     itemized+=cost;
                 }
                 assertEquals(motionCost,itemized);
-                assertEquals(original+induction+interaction+pairwise+motionCost,spent);
+                var exchange=(Map<?,?>)stats.get(CircuitLineageR24.PLAN);
+                assertNotNull(exchange);
+                assertEquals(RelationCircuitR24.CYCLE,exchange.get("law"));
+                assertNotEquals("BUDGET_WAIT",exchange.get("state"));
+                // Two contraction banks, four resolvers, predicate
+                // induction and each separate issue stream. A replay
+                // must not charge any of these operations a second time.
+                long selector=RuleInductionR24.WORK+RuleTensorR24.WORK+4L*(ChoiceGeometryR24.MAX_WORK+2048);
+                long stream=423936L+16384;
+                long formation=(16384L+2*393216L+4*65536L)*stop+selector*fit+stream*(stop+3*fit);
+                long panel=stream*(4+32)*end+ChronologyControlR24.units(end-fit)+16384L*end;
+                long expected=3*formation+stream*end+2*panel;
+                long entered=0;
+                for(Object term:(List<?>)exchange.get("operations")){
+                    long charge=((Number)term).longValue();
+                    assertTrue(charge>0&&charge<=cfg.creationSliceUnits);entered+=charge;
+                }
+                assertEquals(expected,entered);
+                assertEquals(expected,((Number)exchange.get("cost")).longValue());
+                assertEquals(original+induction+interaction+pairwise+motionCost+expected,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
                         EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));

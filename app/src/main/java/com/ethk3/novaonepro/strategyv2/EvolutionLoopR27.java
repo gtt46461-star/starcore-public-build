@@ -371,6 +371,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object boundaryPrior=BoundaryStudyR24.carry(genStats,ctx,generation);
         Object readoutPrior=ConfidenceRepairR24.carry(genStats,ctx,generation,sourceCommit);
         Object motionOrigin=MotionLineageR24.carry(genStats,ctx,generation,sourceCommit);
+        Object circuitOrigin=CircuitLineageR24.carry(genStats,ctx,generation,sourceCommit);
         Object rankQuestion=EpisodeStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object feedback=ResidualFeedbackR24.carry(genStats,ctx,generation);
         startedAt = clock.now(); genStats.clear(); pending = new ArrayList<>(); pendingConfirmation = null; confirmationDispatched = false;
@@ -386,6 +387,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(experienceClock!=null)genStats.put(ResearchSignalR24.MEMORY,experienceClock);
         if(readoutPrior!=null)genStats.put(ConfidenceRepairR24.PREVIOUS,readoutPrior);
         if(motionOrigin!=null)genStats.put(MotionLineageR24.PREVIOUS,motionOrigin);
+        if(circuitOrigin!=null)genStats.put(CircuitLineageR24.PREVIOUS,circuitOrigin);
         if(rankQuestion!=null)genStats.put(EpisodeStudyR24.PREVIOUS,rankQuestion);
         genStats.put("datasetHash", ctx.data.datasetHash); genStats.put("split", ctx.split.describe());
         if(ctx.cache.readbackR24()!=null)genStats.put("consumedInputR24",ctx.cache.readbackR24());
@@ -679,6 +681,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if(s!=null)births.add(s);
             genStats.put(MotionLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
         }
+        if(births.size()<total){
+            int free=total-births.size();
+            var s=CircuitStudyR24.propose(ctx,generation,gateMaxDepth,creation,genStats,sourceCommit);
+            if(s!=null)births.add(s);
+            genStats.put(CircuitLineageR24.SLOTS,Arrays.asList(free,free-(total-births.size())));
+        }
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
@@ -818,6 +826,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     ?!RemapStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit)
                     :!RemapStudyR24.inherited(p.spec,lineage)){
                 p.state="REJECTED";p.reason="UNREPRODUCIBLE_POSITION_REMAP";rejected++;
+                reasons.merge(p.reason,1,Integer::sum);
+                sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
+                continue;
+            }
+            if(CircuitStudyR24.tracks(p.spec)
+                    ?!CircuitStudyR24.admitted(genStats,p.spec,ctx,generation,gateMaxDepth,creation,sourceCommit)
+                    :!CircuitStudyR24.inherited(p.spec,lineage)){
+                p.state="REJECTED";p.reason="UNREPRODUCIBLE_RELATION_CIRCUIT";rejected++;
                 reasons.merge(p.reason,1,Integer::sum);
                 sink.policy(p.spec,p.state,p.reason,generation,ctx.data.datasetHash);
                 continue;
@@ -1214,6 +1230,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             ResponseStudyR24.measure(genStats,pending,ctx);
             FlowStudyR24.measure(genStats,pending,ctx);
             RemapStudyR24.measure(genStats,pending,ctx,sourceCommit);
+            CircuitStudyR24.measure(genStats,pending,ctx,sourceCommit);
         }
         catch (RuntimeException | Error unfinished) { for (Pending p : deferredThisReplayR31) { p.state = "BORN"; p.reason = ""; } deferredThisReplayR31.clear(); throw unfinished; }
         // Deferral records are written only once the step has completed (same sink transaction as the cursor).
@@ -1348,13 +1365,18 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             CooperativeContinuationR26.poll();
             screened.put(p,RemapStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation,sourceCommit));
         }
+        for(Pending p:pending)if("BORN".equals(p.state)&&CircuitStudyR24.tracks(p.spec)){
+            CooperativeContinuationR26.poll();
+            screened.put(p,CircuitStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation,sourceCommit));
+        }
         for(Pending p:pending)if("BORN".equals(p.state)&&FlowStudyR24.tracks(p.spec)){
             CooperativeContinuationR26.poll();
             screened.put(p,FlowStudyR24.inspect(genStats,p,ctx,generation,gateMaxDepth,creation));
         }
         for(Pending p:pending)if("BORN".equals(p.state)&&!FlowStudyR24.tracks(p.spec)
                 &&(FlowPolicyR24.present(p.spec.ast)||!SurfaceStudyR24.tracks(p.spec)&&RankSurfaceR24.present(p.spec.ast)
-                    ||!RemapStudyR24.tracks(p.spec)&&MotionWordR24.present(p.spec.ast))){
+                    ||!RemapStudyR24.tracks(p.spec)&&MotionWordR24.present(p.spec.ast)
+                    ||!CircuitStudyR24.tracks(p.spec)&&RelationCircuitR24.present(p.spec.ast))){
             if(surfaceParents==null){
                 surfaceParents=new HashMap<>();
                 for(Member m:population)surfaceParents.put(m.hash(),m.spec);
@@ -1363,6 +1385,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if(!FlowStudyR24.inherited(p.spec,surfaceParents))throw new IllegalStateException("UNKNOWN_FLOW_OPERAND");
             if(!RemapStudyR24.tracks(p.spec)&&!RemapStudyR24.inherited(p.spec,surfaceParents))
                 throw new IllegalStateException("UNKNOWN_REMAP_OPERAND");
+            if(!CircuitStudyR24.tracks(p.spec)&&!CircuitStudyR24.inherited(p.spec,surfaceParents))
+                throw new IllegalStateException("UNKNOWN_CIRCUIT_OPERAND");
             if(!SurfaceStudyR24.tracks(p.spec)&&!SurfaceStudyR24.inherited(p.spec,surfaceParents))
                 throw new IllegalStateException("UNKNOWN_RANK_OPERAND");
         }
@@ -1515,6 +1539,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         RuleStudyR24.nominate(genStats,r,ctx,generation);
         EpisodeStudyR24.nominate(genStats,r,ctx,generation);
         MotionLineageR24.nominate(genStats,ctx,generation,sourceCommit);
+        CircuitLineageR24.nominate(genStats,ctx,generation,sourceCommit);
         if (!population.isEmpty()) { Member best = population.get(0); if (champion == null || !best.hash().equals(champion.policyHash())) { previousChampion = champion; previousTau = championTau; champion = best.spec; championTau = best.tau; } }
         if (!population.isEmpty() && population.get(0).u > bestSelectSeen + 1e-12) { bestSelectSeen = population.get(0).u; generationsWithoutSelectImprovement = 0; }
         else generationsWithoutSelectImprovement++;

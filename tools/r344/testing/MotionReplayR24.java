@@ -9,7 +9,7 @@ import static com.ethk3.novaonepro.strategyv2.ReplayEvaluatorR27.Trace;
 
 /**
  * Cold execution check on disjoint, already exposed development segments.
- * Regenerate both proposals from the preceding cohort before reading their
+ * Regenerate all proposals from the preceding cohort before reading their
  * recorded scores. Reconcile the gate with the separate birth event stream.
  * Export only masked agreement with truth, indexed by row, for local replay.
  * Never invokes a promotion, confirmation, live store or accounting API.
@@ -103,6 +103,36 @@ public final class MotionReplayR24 {
         replays+=cuts.size();
         result.put("masks",cuts);return result;
     }
+    Map<String,Object> circuit(Map<String,Object> stats,Pending p,int gen){
+        var s=p.spec;int to=c.split.selectTo;
+        var verdict=row(stats.get(CircuitLineageR24.REVIEW));
+        var result=new LinkedHashMap<String,Object>();
+        result.put("review",digest(verdict));result.put("id",s.policyHash());
+        if(!verdict.containsKey("controls"))return result;
+        var direction=new CircuitLineageR24.Direction(CircuitLineageR24.origin(stats,c,gen,BUILD),s.ast.op,gen);
+        var original=CircuitPolicyR24.Cut.FULL;
+        var full=CircuitStudyR24.cut(c,s,to,original,null);
+        var cuts=new LinkedHashMap<String,Object>();
+        cuts.put("FULL",observe(full,full));
+        for(var mode:CircuitStudyR24.ARMS){
+            if(mode==CircuitPolicyR24.Cut.SWAP_LOSS&&RelationCircuitR24.SWAP.equals(s.ast.op)
+                    ||mode==CircuitPolicyR24.Cut.ROTATION_LOSS&&RelationCircuitR24.CYCLE.equals(s.ast.op))continue;
+            cuts.put(mode.name(),observe(full,CircuitStudyR24.cut(c,s,to,mode,null)));
+        }
+        if(s.program!=null)cuts.put("REFERENCE_CLOCK",observe(full,
+                CircuitStudyR24.cut(c,CircuitSelectorR24.mass(s),to,original,null)));
+        if(direction.parent!=null){
+            var before=direction.parent;
+            var matched=CircuitControlsR24.matched(before,s);
+            need(matched.position==s.position&&before.policyHash().equals(verdict.get("previousPolicy"))
+                    &&matched.policyHash().equals(verdict.get("pairedPolicy")));
+            var previous=CircuitStudyR24.cut(c,before,to,original,null);
+            result.put("previous",observe(previous,previous));replays++;
+            cuts.put("PARENT_AT_SAME_TARGET",observe(full,CircuitStudyR24.cut(c,matched,to,original,null)));
+        }
+        replays+=cuts.size();
+        result.put("masks",cuts);return result;
+    }
     void generation(Map<String,Object> m,Map<String,Object> prev,int gen){
         need(gen<20&&gen==number(m.get("generation"))&&BUILD.equals(m.get("birthBuildR24"))
                 &&f.d.datasetHash.equals(m.get("datasetHash"))&&number(m.get("holdoutAccesses"))==0);
@@ -111,11 +141,14 @@ public final class MotionReplayR24 {
         var programs=new LinkedHashMap<String,PolicySpecR27>();
         if(prev!=null){
             Object a=MotionLineageR24.carry(prev,c,gen,BUILD),b=EpisodeStudyR24.carry(prev,c,gen,BUILD);
+            var circuit=CircuitLineageR24.carry(prev,c,gen,BUILD);
+            if(circuit!=null)fresh.put(CircuitLineageR24.PREVIOUS,circuit);
             if(a!=null)fresh.put(PREVIOUS,a);
             if(b!=null)fresh.put(FlowStudyR24.PREVIOUS,b);
         }
         same(fresh.get(PREVIOUS),m.get(PREVIOUS));
         same(fresh.get(FlowStudyR24.PREVIOUS),m.get(FlowStudyR24.PREVIOUS));
+        same(fresh.get(CircuitLineageR24.PREVIOUS),m.get(CircuitLineageR24.PREVIOUS));
         int depth=BirthGateR27.MAX_DEPTH;
         int free=-1;
         if(m.containsKey("momentSlotsR24")){
@@ -139,7 +172,14 @@ public final class MotionReplayR24 {
             var s=RemapStudyR24.propose(c,gen,depth,paid,fresh,BUILD);
             same(Arrays.asList(number(slots.get(0)),s==null?0:1),slots);
             if(s!=null)need(programs.put(s.fullJson(),s)==null);
+            free=number(slots.get(0))-(s==null?0:1);
         }else need(!m.containsKey(SLOTS));
+        if(free>0){
+            var s=CircuitStudyR24.propose(c,gen,depth,paid,fresh,BUILD);
+            same(Arrays.asList(free,s==null?0:1),m.get(CircuitLineageR24.SLOTS));
+            if(s!=null)need(programs.put(s.fullJson(),s)==null);
+        }else need(!m.containsKey(CircuitLineageR24.SLOTS));
+        same(fresh.get(CircuitLineageR24.PLAN),m.get(CircuitLineageR24.PLAN));
         same(fresh.get(PLAN),m.get(PLAN));
         for(String op:FlowStudyR24.LAWS)same(fresh.get(FlowStudyR24.KEY+op),m.get(FlowStudyR24.KEY+op));
         var pending=new ArrayList<Pending>();
@@ -162,18 +202,29 @@ public final class MotionReplayR24 {
         RemapStudyR24.measure(fresh,pending,c,BUILD);
         for(String op:FlowStudyR24.LAWS)same(fresh.get(FlowStudyR24.PAIR+op),m.get(FlowStudyR24.PAIR+op));
         same(fresh.get(REVIEW),m.get(REVIEW));
+        CircuitStudyR24.measure(fresh,pending,c,BUILD);
+        same(fresh.get(CircuitLineageR24.REVIEW),m.get(CircuitLineageR24.REVIEW));
         for(String key:new String[]{"birthBuildR24","birthPolicyHashes",BirthCohortR24.KEY})fresh.put(key,m.get(key));
         MotionLineageR24.nominate(fresh,c,gen,BUILD);
         same(fresh.get(NEXT),m.get(NEXT));
+        CircuitLineageR24.nominate(fresh,c,gen,BUILD);
+        same(fresh.get(CircuitLineageR24.NEXT),m.get(CircuitLineageR24.NEXT));
         var out=new LinkedHashMap<String,Object>();var tests=new LinkedHashMap<String,Object>();
         out.put("frame",f.index);out.put("generation",gen);out.put("source",digest(m));
         out.put("rows",c.split.selectSize());out.put("origin",digest(fresh.get(PREVIOUS)));
         out.put("next",digest(fresh.get(NEXT)));
+        out.put("circuitSource",digest(fresh.get(CircuitLineageR24.PREVIOUS)));
+        out.put("circuitNext",digest(fresh.get(CircuitLineageR24.NEXT)));
+        var known=new StringBuilder();
+        for(int t=c.split.selectFrom;t<c.split.selectTo;t++)
+            known.append(RankRepairR24.known(c.data,t,c.split.selectTo)?'1':'0');
+        out.put("known",known.toString());
         var breaks=new StringBuilder();
         for(int t=c.split.selectFrom;t<c.split.selectTo;t++)breaks.append(f.d.causal.reset(t)?'1':'0');
         out.put("reset",breaks.toString());
         for(Pending p:pending)
-            need(tests.put(p.spec.ast.op,experiments(fresh,p,RemapStudyR24.tracks(p.spec)))==null);
+            need(tests.put(p.spec.ast.op,CircuitStudyR24.tracks(p.spec)?circuit(fresh,p,gen):
+                    experiments(fresh,p,RemapStudyR24.tracks(p.spec)))==null);
         out.put("experiments",tests);out.put("formal",false);out.put("independent",false);
         System.out.println(JsonR27.write(out));
     }
