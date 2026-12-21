@@ -13,7 +13,7 @@ import static com.ethk3.novaonepro.strategyv2.MotionLineageR24.number;
  * search direction, it does not erase the last useful donor. */
 final class MatrixLineageR24 {
     static final String PREVIOUS="matrixOriginR24",NEXT="matrixNextR24",SLOTS="matrixSlotsR24",
-            PLAN="matrixPlansR24",REVIEW="matrixReviewsR24",ABI="R24_MATRIX_PROGRAM_1";
+            PLAN="matrixPlansR24",REVIEW="matrixReviewsR24",OLD_ABI="R24_MATRIX_PROGRAM_1",ABI="R24_MATRIX_PROGRAM_2";
     static Map<String,Object> header(EvalContextR27 c,String build,int gen){
         var m=MotionLineageR24.header(c,build,gen);m.put("version",ABI);return m;
     }
@@ -48,7 +48,7 @@ final class MatrixLineageR24 {
     }
     static final class Direction {
         final String lane,law;
-        final int weak,phase,round;
+        final int weak,phase,round,signal;
         final PolicySpecR27 parent,donor;
         final Object source;
         final Set<String> exclude=new TreeSet<>();
@@ -61,6 +61,8 @@ final class MatrixLineageR24 {
             phase=Math.addExact(round,Math.multiplyExact(17,index/LAWS.size()));
             parent=read(own,gen);
             weak=parent==null?-1:number(own.get("weak"));
+            signal=parent==null?-1:number(own.get("contextField"));
+            require(signal>=-1&&signal<MatrixContextR24.FIELDS);
             if(parent!=null)require(parent.ast.op.equals(law)&&weak>=-1&&weak<parent.ast.size()-2);
             var others=new ArrayList<PolicySpecR27>();
             for(var e:records.entrySet()){
@@ -78,6 +80,7 @@ final class MatrixLineageR24 {
             m.put("lane",lane);m.put("law",law);m.put("weak",weak);m.put("round",round);
             m.put("parent",parent==null?null:parent.policyHash());
             m.put("donor",donor==null?null:donor.policyHash());
+            m.put("contextField",signal);
             m.put("excluded",digest(new ArrayList<>(exclude)));m.put("origin",source);
             return m;
         }
@@ -152,6 +155,8 @@ final class MatrixLineageR24 {
                     item.put("policy",p.get("child"));item.put("formula",p.get("formula"));item.put("born",gen);
                     item.put("status",outcomes.get(id));item.put("cohort",cohort.get("digest"));
                     item.put("evidence",digest(result));item.put("weak",result.get("weak"));
+                    var tail=row(p.get("tail"));require(number(tail.get("to"))==c.split.trainTo);
+                    item.put("contextField",MatrixContextR24.read(tail.get("lesson"),c.split.trainTo));
                     item.put("transfer",Boolean.TRUE.equals(result.get("transfer"))&&Boolean.TRUE.equals(bank.get("confirmed")));
                     var s=read(item,gen+1);require(s!=null&&s.ast.toString().equals(item.get("attempted")));
                     dir.bind(s);

@@ -42,12 +42,63 @@ final class MatrixReceiptR24 {
             text.append("\n").append(MatrixScalesR24.title(width)).append(" ").append(width).append(" 期");
             text.append(" · 历史补训 ").append(n(q,3)).append(" 次，参与 ").append(used)
                     .append(" 次，按时结算 ").append(trained).append(" 次");
-            if(weight>0.)text.append(String.format(Locale.ROOT,"，最近权重 %.2f%%",100.*weight));
+            if(weight>0.)text.append(String.format(Locale.ROOT,"，原组合最近权重 %.2f%%",100.*weight));
             if(trained>0)text.append(String.format(Locale.ROOT,"，对数得分差 %+.4f",gain));
         }
         check(close(mass,last==-1?0.:1.));
     }
-    static void process(StringBuilder text,Map<String,Object> m,int end){
+    private static boolean accepted(Map<?,?> m,boolean old){
+        return old?MatrixLineageR24.OLD_ABI.equals(m.get("version"))
+                &&Boolean.FALSE.equals(m.get("formal"))&&Boolean.FALSE.equals(m.get("independent")):research(m);
+    }
+    private static void recall(StringBuilder text,Map<String,Object> row,int issued,int paired,int backfill){
+        same("DISJOINT_RESPONSE_1",row.get("version"));
+        var context=list(row.get("context"),10);
+        int imported=n(context,0),seen=n(context,1),paid=n(context,2),matched=n(context,3),returns=n(context,4);
+        int forks=n(context,5),depth=n(context,6),resets=n(context,7);
+        int signal=MotionLineageR24.number(context.get(8)),last=MotionLineageR24.number(context.get(9));
+        var x=list(row.get("actual"),7);
+        int selected=n(x,0),finished=n(x,1),swaps=n(x,2),wins=n(x,3),loss=n(x,4);
+        double gain=finite(x.get(5)),brier=finite(x.get(6));
+        check(imported<=backfill&&seen<=issued&&paid<=seen&&paid<=paired&&matched<=seen&&returns<=matched
+                &&depth<=forks&&40L*forks<=imported+paid&&selected<=seen&&finished<=selected&&finished<=paid
+                &&swaps<=finished&&wins+loss<=swaps&&selected-finished<=seen-paid&&Math.abs(brier)<=finished
+                &&(finished>0||gain==0.&&brier==0.)&&last>=-1&&last<MatrixRecallR24.ARMS);
+        var fields=list(row.get("fields"),MatrixContextR24.FIELDS);int total=0;
+        for(int i=0;i<fields.size();i++)total=Math.addExact(total,n(fields,i));
+        check(total==forks&&(forks==0?depth==0&&signal==-1:
+                depth>0&&signal>=0&&signal<fields.size()&&n(fields,signal)>0));
+        text.append("\n分开比较相邻历史区间 · 补训 ").append(imported).append(" 次，按期核对 ")
+                .append(paid).append('/').append(seen).append(" 次 · 新分支 ").append(forks)
+                .append(" 处，最深 ").append(depth).append(" 层");
+        if(forks>0)text.append("\n最近分支依据 · ").append(MatrixContextR24.name(signal))
+                .append(" · 进入已分状态 ").append(matched).append(" 次，重返旧状态 ").append(returns).append(" 次");
+        var arms=list(row.get("arms"),MatrixRecallR24.ARMS);
+        int chosen=0,settled=0,won=0,lost=0,tests=0,decisive=0;
+        for(int j=0;j<arms.size();j++){
+            var a=list(arms.get(j),8);
+            int comparisons=n(a,1),different=n(a,2),better=n(a,3),used=n(a,4),done=n(a,5),added=n(a,6),removed=n(a,7);
+            check(j==n(a,0)&&comparisons<=paid&&different<=comparisons&&better<=different
+                    &&used<=seen&&done<=used&&done<=comparisons&&added+removed<=done&&added<=better
+                    &&removed<=different-better&&used-done<=seen-paid&&(last!=j||used>0));
+            if(j==MatrixRecallR24.CONDITIONAL)check(used<=matched&&comparisons<=matched);
+            tests+=comparisons;decisive+=different;chosen+=used;settled+=done;won+=added;lost+=removed;
+            if(comparisons==0&&used==0)continue;
+            text.append(j==MatrixRecallR24.CONDITIONAL?"\n状态转移预测":"\n去掉 "+MatrixScalesR24.MARKS[j]+" 期修正")
+                .append(" · 对照 ").append(comparisons).append(" 次，分出胜负 ").append(different)
+                .append(" 次，胜 ").append(better).append(" 次 · 采用 ").append(used).append(" 次");
+            if(done>0)text.append("，已核 ").append(done).append(" 次，新增命中 ").append(added).append("，损失 ").append(removed);
+            if(j==last)text.append("（最近采用）");
+        }
+        check(chosen==selected&&settled==finished&&won==wins&&lost==loss&&resets<=tests&&swaps<=finished
+                &&wins+loss<=decisive&&selected-finished<=seen-paid);
+        text.append("\n模型内变更 · 已核 ").append(finished).append('/').append(selected)
+                .append(" 次，前三换号 ").append(swaps).append(" 次，得 ").append(wins)
+                .append(" 失 ").append(loss).append(" · 清除失效比较 ").append(resets).append(" 次");
+        if(finished>0)text.append(String.format(Locale.ROOT,"\n与原组合比较 · 对数得分变化 %+.4f，概率平方误差减少 %+.4f",gain,brier));
+        text.append("\n以上为训练与筛选期间的模型比较，实际出号由当期规则决定。");
+    }
+    static void process(StringBuilder text,Map<String,Object> m,int end,boolean old){
         var c=list(m.get("calendar"),5);var r=list(m.get("receipts"),6);
         var h=list(m.get("history"),4);var after=list(m.get("afterCut"),2);
         int tickets=n(c,2),issued=n(c,4),closed=n(r,0),late=n(r,5),trained=n(r,4);
@@ -72,7 +123,13 @@ final class MatrixReceiptR24 {
                 .append(" 次，跨分段后才可用于训练 ").append(n(after,0)+n(after,1)).append(" 次");
         text.append("\n位置结构变化 ").append(n(changes,1)).append(" 次，原预测失效信号 ").append(n(changes,2))
                 .append(" 次，切换 ").append(n(routing,2)).append(" 次，恢复长期模型 ").append(n(routing,3)).append(" 次");
-        windows(text,row(m.get("windows")),issued,closed,late);
+        var w=row(m.get("windows"));
+        windows(text,w,issued,closed,late);
+        check(old==!w.containsKey("recall"));
+        if(!old){
+            var p=list(w.get("paired"),7);
+            recall(text,row(w.get("recall")),n(p,0),n(p,1),n(h,0));
+        }
     }
     private static boolean validate(Map<String,Object> bank,PolicySpecR27 s){
         var chosen=row(bank.get("selected"));var cuts=list(bank.get("cuts"),4);
@@ -112,8 +169,9 @@ final class MatrixReceiptR24 {
         if(!any(record))return;
         var plans=MatrixLineageR24.plans(record);var reviews=row(record.get(REVIEW));
         check(!plans.isEmpty());int seen=0;
+        boolean old=MatrixLineageR24.OLD_ABI.equals(row(plans.get(0)).get("version"));
         for(int i=0;i<plans.size();i++){
-            var p=row(plans.get(i));check(research(p)&&"TRAIN".equals(p.get("scope")));
+            var p=row(plans.get(i));check(accepted(p,old)&&"TRAIN".equals(p.get("scope")));
             same(p.get("generation"),generation);same(p.get("dataset"),dataset);same(p.get("index"),i);
             text.append("\n\n多窗口矩阵 · 第 ").append(i+1).append(" 项");
             String phase=(String)p.get("state");
@@ -128,22 +186,41 @@ final class MatrixReceiptR24 {
             var m=row(reviews.get(Integer.toString(i)));
             check(MatrixProgramR24.valid(s.ast)&&MatrixStudyR24.index(s)==i&&s.meta.generation==generation
                     &&s.fullJson().equals(p.get("formula"))&&s.ast.op.equals(p.get("law"))
-                    &&s.policyHash().equals(p.get("child"))&&research(m)&&digest(p).equals(m.get("plan")));
+                    &&s.policyHash().equals(p.get("child"))&&accepted(m,old)&&digest(p).equals(m.get("plan")));
             for(String k:new String[]{"generation","dataset","split","build"})same(m.get(k),p.get(k));
             var bank=row(p.get("bank"));boolean confirmed=validate(bank,s);
             text.append(" · 公式 ").append(s.policyHash().substring(0,12)).append("\n第 ").append(s.position)
                     .append(" 位 · ").append(MatrixProgramR24.explain(s.ast));
             text.append("\n前两段新增解释量为正 ").append(bank.get("transfers")).append('/').append(bank.get("attempts"))
                     .append(confirmed?" · 第三段方向一致":" · 第三段未支持");
+            var tail=row(p.get("tail"));
+            if(!old){
+                int learned=MatrixContextR24.read(tail.get("lesson"),count(tail,"to",10000));
+                int prior=MotionLineageR24.number(bank.get("contextField"));
+                same(prior,row(p.get("origin")).get("contextField"));
+                check(prior>=-1&&prior<MatrixContextR24.FIELDS);
+                if(prior>=0)text.append("\n上代训练关系 · ").append(MatrixContextR24.name(prior));
+                if(learned>=0)text.append("\n本代训练发现 · ").append(MatrixContextR24.name(learned));
+                if("COMPILE_CONTEXT".equals(bank.get("method"))){
+                    check(prior>=0&&s.meta.parents.size()==1);
+                    same(row(p.get("origin")).get("parent"),s.meta.parents.get(0));
+                    text.append(" · 上代关系已形成候选公式");
+                }
+            }else{
+                check(!tail.containsKey("lesson")&&!bank.containsKey("contextField"));
+                for(var node:PolicyAstR27.nodes(s.ast))
+                    check(!MatrixProgramR24.ANGLE.equals(node.op)&&!MatrixProgramR24.ENERGY.equals(node.op));
+            }
             if("NOT_EXECUTED".equals(m.get("state"))){
                 check(Boolean.FALSE.equals(m.get("executed"))&&Boolean.FALSE.equals(m.get("passed"))
-                        &&!"BORN".equals(m.get("admission")));text.append("\n未执行 · ").append(m.get("admission"));continue;
+                        &&!"BORN".equals(m.get("admission"))&&m.get("admission") instanceof String
+                            &&!m.containsKey("result")&&!m.containsKey("process")&&!m.containsKey("controls"));
+                text.append("\n未执行 · ").append(m.get("admission"));continue;
             }
             boolean active=Boolean.TRUE.equals(m.get("executed"));
             check(m.get("executed") instanceof Boolean&&active=="BORN".equals(m.get("admission"))
                     &&"EXPOSED_SELECT".equals(m.get("scope")));
             var result=row(m.get("result"));var score=new Score(result,count(result,"opportunities",10000));
-            var tail=row(p.get("tail"));
             text.append(active?"\n历史筛选":"\n仅作对照").append(" · 可评分 ").append(score.valid).append('/').append(score.n)
                     .append(" · 观望 ").append(score.valid-score.acts).append(" 期");
             if(score.acts>0)text.append(String.format(Locale.ROOT,
@@ -151,11 +228,16 @@ final class MatrixReceiptR24 {
                     score.hits,score.acts,100.*score.hits/score.acts,result.get("longestObservedActionLosses"),
                     (99L*score.hits-30L*score.acts)/10.));
             else text.append("\n无出手样本");
-            process(text,row(m.get("process")),count(tail,"to",10000)+score.n);
+            process(text,row(m.get("process")),count(tail,"to",10000)+score.n,old);
             var expr=new MatrixExpressionR24(s.ast.kids[0]);
             var keys=new LinkedHashMap<String,Boolean>();
             for(int j=0;j<expr.root;j++)keys.put("REMOVE_"+j,true);
-            for(Cut mode:Cut.values())if(mode!=Cut.FULL)keys.put(mode.name(),false);
+            int variations=0;
+            for(Cut mode:Cut.values()){
+                if(old&&(mode==Cut.NO_RECALL||mode==Cut.ONE_CONTEXT))continue;
+                variations++;
+                if(mode!=Cut.FULL)keys.put(mode.name(),false);
+            }
             if(s.program!=null)keys.put("REFERENCE_CLOCK",false);
             var parents=list(m.get("parents"),s.meta.parents.size());
             for(int j=0;j<parents.size();j++){
@@ -170,7 +252,7 @@ final class MatrixReceiptR24 {
             same(joint,m.get("transfer"));
             long rules=((Number)row(p.get("predicate")).get("comparisons")).longValue();
             int tries=count(bank,"limit",1000);
-            long fee=Math.multiplyExact((tries*10+rules)*(expr.root+Cut.values().length+6L),generation+1L);
+            long fee=Math.multiplyExact((tries*10+rules)*(expr.root+variations+6L),generation+1L);
             var calendar=ChronologyControlR24.reopen(m.get("calendar"),score,Math.multiplyExact(fee,plans.size()));
             boolean passed=active&&confirmed&&joint&&ok&&calendar.passed()&&Boolean.TRUE.equals(tail.get("passed"))
                     &&score.acts>0&&score.acts*100L>=score.n*15L&&score.hits*100L>=35L*score.acts

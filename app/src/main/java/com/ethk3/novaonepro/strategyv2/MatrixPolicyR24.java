@@ -14,16 +14,19 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
  */
 final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     static final int H=LagPolicyR24.HORIZONS,W=LagPolicyR24.WAIT,M=3;
-    // 1024 sealed inputs + probabilities + issue bindings < 1.2 MiB.
-    // Calendar < 0.45 MiB, paired detector < 0.46 MiB, six largest
-    // model states < 0.40 MiB, paired votes < 0.12 MiB. Include scratch.
-    static final long BYTES=3584L<<10;
+    // 1024 bindings, forecasts, pending lists and <=94 distinct
+    // expressions <0.63 MiB. Inverse-only clock, causal change detector,
+    // six fits, multiscale tables and expression <1.40 MiB.
+    // Each fork consumes >=40 rows. At most 251 active tables and
+    // 39 promotions to 16-bit counts. Votes use packed exact prefixes.
+    // Include object/array headers, scratch and warm clock replacement.
+    static final long BYTES=3968L<<10;
     static int work(Node n){
         int units=ASSIGN.equals(n.op)?147456:MEMORY.equals(n.op)?77824:65536;
-        return units+65536+n.size()*2048;
+        return units+65536+49152+n.size()*2048;
     }
     enum Cut { FULL, FROZEN, NO_CHANGE, NO_SCALE, NO_CATCHUP, ONLY_ONE, NO_STRUCTURE, NO_SHOCK,
-        NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED }
+        NO_WINDOWS, NO_SHORT, NO_MIDDLE, NO_LONG, NO_EXTENDED, NO_RECALL, ONE_CONTEXT }
     static final class Audit {
         int rows,missing,tickets,ambiguous,issued,trained,closed,voided,expired,open;
         int backfill,afterCut,trainOnly,late,timely,shifts,shocks,starts,retired,changes,recovered,paired,won;
@@ -75,7 +78,8 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     final BitSet absent=new BitSet();
     final int[] y=new int[K];
     final boolean[] used;
-    final double[] tape,prob,factor;
+    final MatrixInputsR24 inputs;
+    final double[] prob,factor;
     final byte[] slot;
     int choice,epoch,serial,last=-1,previous=-1,batch;
     MatrixPolicyR24(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,Cut mode,int drop,Audit log){
@@ -92,7 +96,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         expr=new MatrixExpressionR24(n.kids[0]);require(drop>=-1&&drop<expr.root);
         absent.set(0,end);
         waiting=new int[end];next=new int[end];Arrays.fill(waiting,-1);
-        clock=new LagCalendarR24(d,labels,stage?d.size():end,tp,LagWordR24.edge(0,1),false);
+        clock=new LagCalendarR24(d,labels,stage?d.size():end,tp,LagWordR24.edge(0,1),false,true);
         boolean adaptive=mode!=Cut.NO_CHANGE&&mode!=Cut.FROZEN;
         detector=adaptive?new MatrixBreakR24(end,tp-1,0xfe,true):null;
         for(int h=0;h<H;h++){
@@ -103,14 +107,15 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         width=Math.min(end,W);
         forecasts=new double[K*width];finalKeys=new int[width];
         scales=mode==Cut.FROZEN||mode==Cut.NO_WINDOWS?null:
-                new MatrixScalesR24(tp-1,end,MatrixScalesR24.excluded(mode),a.windows);
+                new MatrixScalesR24(tp-1,end,mode,a.windows);
         id=new int[width];chosen=new int[width];group=new int[width];version=new int[width];
         conditions=new int[width];factor=new double[width];born=new int[M*width];key=new int[M*width];
-        used=new boolean[end];tape=new double[width*N];prob=new double[width*M*K];slot=new byte[width*K];
+        used=new boolean[end];inputs=new MatrixInputsR24(width,expr.span);
+        prob=new double[width*M*K];slot=new byte[width*K];
         Arrays.fill(id,-1);
     }
     @Override public void boundary(int t){
-        a.segments++;
+        a.segments++;inputs.clear();
         for(int i=0;i<width;i++)if(id[i]!=-1){id[i]=-1;a.voided++;}
         for(var family:fits)for(int m=0;m<family.length;m++)family[m].begin(m==0?0:-1);
         if(detector!=null)detector.clear();
@@ -131,18 +136,26 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     }
     @Override public void release(int i,int t,boolean label){
         absent.clear(i);
-        if(label)settle(i,t);
+        boolean ticket=id[i%width]==i;
+        try{
+            if(label)settle(i,t);
+            else if(ticket&&cut!=Cut.NO_CATCHUP&&cut!=Cut.FROZEN&&available(i,t)){
+                int r=i%width,h=group[r];
+                require(t>i&&t-i<=W&&used[i]);
+                decode(i,slot,r*K);
+                fits[h][0].model.train(inputs.data,inputs.offset(r,i,clock.path,expr,omit),y);
+                id[r]=-1;a.closed++;a.settled[h]++;a.trained++;a.trainOnly++;learn(t);
+                if(t-i>1)a.late++;
+            }
+        }finally{
+            // Once disclosed there can be no second payment, even for
+            // a censored row, and even if its ring id remains for audit.
+            if(ticket)inputs.release(i%width);
+        }
         if(cut==Cut.NO_CATCHUP||cut==Cut.FROZEN)return;
         // A delayed real draw can arrive after its original scoring
         // segment has closed. It is still an observed example TODAY.
         // Never reopen a score, assign it a vote or cross a null view.
-        if(!label&&available(i,t)&&id[i%width]==i){
-            int r=i%width,h=group[r];
-            require(t>i&&t-i<=W&&used[i]);
-            decode(i,slot,r*K);fits[h][0].model.train(tape,r*N,y);
-            id[r]=-1;a.closed++;a.settled[h]++;a.trained++;a.trainOnly++;learn(t);
-            if(t-i>1)a.late++;
-        }
         if(label||available(i,t))catchUp(i,t);
         // Keep a training-only row on ONE wait list. A late release wakes
         // only those rows actually missing that operand. No suffix scans.
@@ -239,11 +252,12 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
             a.rawSquared+=(q-correct)*(q-correct);a.squared+=(v-correct)*(v-correct);
         }
         var family=fits[h];
+        int input=inputs.offset(r,i,clock.path,expr,omit);
         for(int m=0;m<family.length;m++){
             var f=family[m];
             if(f.born<0||f.born!=born[index+m])continue;
             f.calibration.learn(key[index+m],prob,K*(index+m),actual);
-            f.model.train(tape,N*r,y);
+            f.model.train(inputs.data,input,y);
             if(m>0)a.trainedLocal++;
         }
         a.trained++;learn(t);
@@ -266,7 +280,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     void step(int t,double[] out){
         clock.advance(t,this);a.rows++;
         int r=t%width;
-        if(id[r]>=0){require(t-id[r]==W);id[r]=-1;a.expired++;}
+        if(id[r]>=0){require(t-id[r]==W);inputs.release(r);id[r]=-1;a.expired++;}
         int anchor=clock.anchor;
         if(anchor<clock.path.start+expr.span||cut==Cut.ONLY_ONE&&clock.horizon!=1
                 ||absent.previousSetBit(anchor)>=anchor-expr.span){
@@ -278,7 +292,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         var family=fits[h];
         double[] x=expr.values[expr.root];
         require(!used[t]);used[t]=true;
-        System.arraycopy(x,0,tape,r*N,N);
+        inputs.seal(r,anchor,x);
         System.arraycopy(clock.path.inverse,anchor*K,slot,r*K,K);
         id[r]=t;chosen[r]=who;group[r]=h;version[r]=epoch;conditions[r]=condition(x);
         a.tickets++;a.bands[h]++;

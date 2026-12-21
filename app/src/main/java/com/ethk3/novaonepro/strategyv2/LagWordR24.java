@@ -99,9 +99,11 @@ final class LagWordR24 {
         final byte[] inverse,permutation,back;
         final ReplayDatasetR27 data;
         int latest=-1,start;
-        Coordinates(ReplayDatasetR27 d,int n){
-            data=d;disclosed=new boolean[n];built=new boolean[n];
-            inverse=new byte[n*K];permutation=new byte[n*K];back=new byte[n*K];
+        Coordinates(ReplayDatasetR27 d,int n){this(d,n,false);}
+        Coordinates(ReplayDatasetR27 d,int n,boolean inverseOnly){
+            data=d;disclosed=new boolean[n];inverse=new byte[n*K];
+            int words=inverseOnly?0:n;
+            built=new boolean[words];permutation=new byte[words*K];back=new byte[words*K];
         }
         // Read-only formation view. The inverse table is shared; the
         // word cache belongs to one expression and chronological reader.
@@ -122,6 +124,7 @@ final class LagWordR24 {
             disclosed[i]=true;latest=Math.max(latest,i);
         }
         boolean prepare(int a){
+            require(built.length==disclosed.length);
             if(a-start<span||!disclosed[a])return false;
             if(built[a])return true;
             for(int j=0;j<length;j++)if(!disclosed[a-u[j]]||!disclosed[a-v[j]])return false;

@@ -30,6 +30,7 @@ final class MatrixScalesR24 {
         }
     }
     static final class Log {
+        final MatrixRecallR24.Log recall=new MatrixRecallR24.Log();
         final int[] seen=new int[MARKS.length],trained=new int[MARKS.length],historical=new int[MARKS.length];
         final double[] weight=new double[MARKS.length],gain=new double[MARKS.length];
         int issued,settled,latest=-1,continuous,swaps,recovered,harmed,referenceHits,hits;
@@ -42,9 +43,10 @@ final class MatrixScalesR24 {
             var marks=new ArrayList<Object>();
             for(int i=0;i<MARKS.length;i++)marks.add(Arrays.asList(MARKS[i],seen[i],trained[i],
                     historical[i],weight[i],gain[i]));
-            r.put("windows",marks);return r;
+            r.put("windows",marks);r.put("recall",recall.record());return r;
         }
         void check(){
+            recall.check(issued,settled);
             require(settled<=issued&&swaps<=settled&&recovered+harmed<=swaps
                     &&referenceHits+recovered-harmed==hits&&hits<=settled&&referenceHits<=settled
                     &&Double.isFinite(logGain+brierGain));
@@ -64,6 +66,7 @@ final class MatrixScalesR24 {
         final Prediction issue=new Prediction(),history=new Prediction();
         final double level,slope,bridge,turn;
         double odds;
+        int localPaid;
         Scale(int size,int pos){
             ticks=size;position=pos;
             motion=new MatrixWindowR24(leaf(FLOW,0,ticks-1));
@@ -76,10 +79,9 @@ final class MatrixScalesR24 {
         }
         void clear(){
             Arrays.fill(beta,0.);Arrays.fill(diag,1.);
-            issue.ready=history.ready=false;odds=1.;
+            issue.ready=history.ready=false;odds=1.;localPaid=0;
         }
-        void prepare(Prediction f,LagWordR24.Coordinates path,int anchor,double[] expression,
-                     double[] base,int start){
+        void measure(Prediction f,LagWordR24.Coordinates path,int anchor,double[] expression){
             motion.read(path,anchor,scratch);paths.read(path,anchor,scratch);
             // Contract before multiplying the two single-step means.
             // This is exactly X[target,:] times the 100-cell residual.
@@ -106,19 +108,25 @@ final class MatrixScalesR24 {
                     }
                 }
             }
-            double total=0.;
             for(int j=0;j<K;j++){
                 int q=D*j;
                 for(int k=0;k<K;k++)x[q+2]-=paths.front[position*K+k]*paths.back[k*K+j];
                 for(int k=0;k<=4;k+=4){
                     x[q+k]*=level;x[q+k+1]*=slope;x[q+k+2]*=bridge;x[q+k+3]*=turn;
                 }
-                double delta=0.;
                 for(int k=0;k<D;k++){
                     double v=x[q+k];
                     x[q+k]=v/(1.+Math.abs(v));
-                    delta+=beta[k]*x[q+k];
                 }
+            }
+        }
+        void prepare(Prediction f,LagWordR24.Coordinates path,int anchor,double[] expression,
+                     double[] base,int start){
+            measure(f,path,anchor,expression);
+            double total=0.;
+            for(int j=0;j<K;j++){
+                double delta=0.;
+                for(int k=0;k<D;k++)delta+=beta[k]*f.x[j*D+k];
                 total+=f.p[j]=base[start+j]*StrictMath.exp(delta);
             }
             require(total>0.&&Double.isFinite(total));
@@ -143,15 +151,19 @@ final class MatrixScalesR24 {
     double priorMass,newMass;
     final double[] prior=new double[K],updated=new double[K],forHistory=new double[K];
     final SetReliabilityR24 calibration=new SetReliabilityR24(false);
-    MatrixScalesR24(int pos,int end,int exclude,Log log){
-        audit=log;skip=exclude;
+    final MatrixRecallR24 recall;
+    MatrixScalesR24(int pos,int end,MatrixPolicyR24.Cut mode,Log log){
+        audit=log;skip=excluded(mode);
         for(int j=0;j<MARKS.length;j++)if(MARKS[j]<end&&band(MARKS[j])!=skip)
             scales[j]=new Scale(MARKS[j],pos);
+        recall=mode==MatrixPolicyR24.Cut.NO_RECALL?null:
+                new MatrixRecallR24(scales,pos,mode!=MatrixPolicyR24.Cut.ONE_CONTEXT,log.recall);
     }
     void clear(){
         pending=-1;
         for(var s:scales)if(s!=null)s.clear();
         calibration.clear();
+        if(recall!=null)recall.clear();
     }
     void backfill(LagWordR24.Coordinates path,int anchor,int length,double[] expression,
                   MatrixModelR24 base,int y){
@@ -162,6 +174,7 @@ final class MatrixScalesR24 {
             s.prepare(s.history,path,anchor,expression,forHistory,0);
             s.train(s.history,y);audit.historical[j]++;
         }
+        if(recall!=null)recall.backfill(scales,path,anchor,length,expression,y);
     }
     // A telescoping code assigns decreasing prior odds to later scales.
     // Its normalizer includes only complete windows at this issue. The
@@ -183,7 +196,9 @@ final class MatrixScalesR24 {
             for(int i=0;i<K;i++)updated[i]+=w*s.issue.p[i];
         }
         require(Double.isFinite(total));
-        for(int j=0;j<K;j++)output[at+j]=updated[j]/=total;
+        for(int j=0;j<K;j++)updated[j]/=total;
+        if(recall!=null)recall.issue(scales,path,t-1,length,expr,prior,mix,total,updated);
+        System.arraycopy(updated,0,output,at,K);
         int next=calibration.seal(updated,0);
         if(next==0)return 0;
         audit.baseShare=1./total;audit.latest=t;audit.continuous=length;
@@ -201,6 +216,7 @@ final class MatrixScalesR24 {
     void settle(int i,int y){
         if(i!=pending)return;
         pending=-1;audit.settled++;
+        if(recall!=null)recall.settle(y);
         int b=(baseMask&(1<<y))==0?0:1,a=(predictedMask&(1<<y))==0?0:1;
         if(baseMask!=predictedMask)audit.swaps++;
         audit.referenceHits+=b;audit.hits+=a;
@@ -212,7 +228,8 @@ final class MatrixScalesR24 {
             if(s==null||!s.issue.ready)continue;
             double ratio=s.issue.p[y]/prior[y];require(ratio>0.&&Double.isFinite(ratio));
             audit.gain[j]+=StrictMath.log(ratio);
-            double q=s.odds*ratio,share=1./(2.+(++audit.trained[j]));
+            audit.trained[j]++;
+            double q=s.odds*ratio,share=1./(2.+(++s.localPaid));
             // Contrast against the unchanged predictor. Give either side
             // a decreasing chance to recover after an observed reversal.
             s.odds=((1.-share)*q+share)/((1.-share)+share*q);

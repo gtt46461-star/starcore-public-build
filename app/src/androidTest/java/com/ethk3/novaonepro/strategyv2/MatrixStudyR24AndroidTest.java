@@ -62,7 +62,8 @@ public final class MatrixStudyR24AndroidTest {
         String expected=ResearchSheetR24.read(map(JsonR27.parse(JsonR27.write(record))),0,d.datasetHash);
         assertTrue(expected.contains("多窗口矩阵")&&expected.contains("观望")&&expected.contains(id.substring(0,12))
                 &&expected.contains("未计入正式结算")&&expected.contains("新增命中")
-                &&expected.contains("历史补训")&&expected.contains("超长期 1000 期"));
+                &&expected.contains("历史补训")&&expected.contains("超长期 1000 期")
+                &&expected.contains("分开比较相邻历史区间")&&expected.contains("模型内变更"));
         Context app=ApplicationProvider.getApplicationContext();
         File file=File.createTempFile("r24-matrix-",".db",app.getCacheDir());
         try{
@@ -100,6 +101,21 @@ public final class MatrixStudyR24AndroidTest {
                 map(map(map(forged.get(REVIEW)).get("0")).get("process")).put("calendar",Arrays.asList(0,0,0,0,0,0));
                 ResearchSheetR24.seal(forged);persist(db,forged);
                 assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                forged=map(JsonR27.parse(JsonR27.write(record)));
+                var process=map(map(map(forged.get(REVIEW)).get("0")).get("process"));
+                var recall=map(map(process.get("windows")).get("recall"));
+                var a=(List<Object>)((List<?>)recall.get("arms")).get(0);
+                a.set(6,10000L);  // impossible rescued hits, with a new outer digest
+                ResearchSheetR24.seal(forged);persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                forged=map(JsonR27.parse(JsonR27.write(record)));
+                var p=map(((List<?>)forged.get(PLAN)).get(0));var report=map(map(forged.get(REVIEW)).get("0"));
+                map(map(p.get("tail")).get("lesson")).put("scope","EXPOSED_SELECT");
+                report.put("plan",MotionLineageR24.digest(p));
+                ResearchSheetR24.seal(forged);persist(db,forged);
+                assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));
+                var invalidLesson=forged;
+                assertThrows(RuntimeException.class,()->carry(invalidLesson,c,1,BUILD));
                 map(map(record.get(REVIEW)).get("0")).put("formal",true);
                 ResearchSheetR24.seal(record);persist(db,record);
                 assertTrue(DiscoverySummaryR24.recent(db,new CancellationSignal()).contains("未通过核对"));

@@ -141,10 +141,54 @@ final class MatrixGrowthR24 {
             offer(combine(combineAt(2),root,donor.ast.kids[0]),"JOIN_EXPRESSIONS",Arrays.asList(parent,donor));
         }
     }
+    // Compile a prior TRAIN discovery into a new, executable hypothesis.
+    // The two operands now read disjoint raw intervals. Contracted
+    // evidence needs the exact prior expression on BOTH sides.
+    static Node fromContext(PolicySpecR27 parent,int signal){
+        require(parent!=null&&valid(parent.ast)&&signal>=0&&signal<MatrixContextR24.FIELDS);
+        int group=signal/MatrixContextR24.CHANNELS;
+        int width=MatrixScalesR24.MARKS[group],limit=MatrixScalesR24.MARKS[group+1];
+        int type=signal%MatrixScalesR24.D;
+        String channel=ROLLING.get(type%ROLLING.size());
+        Node a=leaf(channel,0,width-1),b=leaf(channel,width,limit-1);
+        if(type>=ROLLING.size()){
+            a=combine(CHAIN,parent.ast.kids[0],a);
+            b=combine(CHAIN,parent.ast.kids[0],b);
+        }
+        Node relation=combine(signal%MatrixContextR24.CHANNELS<MatrixScalesR24.D?ANGLE:ENERGY,a,b);
+        // Equal-length adjacent halves alone are one scale. Remove the
+        // full-span response as a separate operand for this contrast.
+        return 2*width==limit?combine(PROJECT,relation,leaf(channel,0,limit-1)):relation;
+    }
+    int signal=-1;
+    private void disjoint(){
+        // Rank the raw components on the first TRAIN block only. The
+        // two different geometries compete in the next block as usual.
+        for(int j=0;j<basis.size();j++){
+            Node a=pick((long)phase+j);
+            int width=a.ints[1]+1;
+            for(int k=0;k<basis.size();k++){
+                Node b=pick((long)phase+k);
+                int total=b.ints[1]+1;
+                if(total-width<4||total==2*width||Math.max(width,total-width)<10)continue;
+                Node prior=leaf(b.op,width,total-1);
+                offer(combine(ANGLE,a,prior),"DIRECTION_INTERACTION",Collections.emptyList());
+                offer(combine(ENERGY,a,prior),"SCALE_INTERACTION",Collections.emptyList());
+                return;
+            }
+        }
+    }
     void grow(PolicySpecR27 parent,PolicySpecR27 donor,int weak){
+        grow(parent,donor,weak,-1);
+    }
+    void grow(PolicySpecR27 parent,PolicySpecR27 donor,int weak,int lesson){
+        require(lesson>=-1&&lesson<MatrixContextR24.FIELDS&&(lesson<0||parent!=null));
+        signal=lesson;
         features();
         if(basis.size()<2||contrast(pick(0),1)==null)return;
+        if(signal>=0)offer(fromContext(parent,signal),"COMPILE_CONTEXT",Collections.singletonList(parent));
         rewrite(parent,donor,weak);
+        disjoint();
         while(tried<limit){
             int j=tried;
             Node a=pick(j+(long)phase),b=contrast(a,2L*j+1);
@@ -178,6 +222,7 @@ final class MatrixGrowthR24 {
         var r=panel.account();
         var inputs=new ArrayList<Object>();
         for(Atom a:basis)inputs.add(Arrays.asList(a.node.toString(),a.support,a.gain));
+        r.put("contextField",signal);
         r.put("basis",inputs);r.put("phase",phase);r.put("limit",limit);r.put("law",law);
         r.put("attempts",tried);r.put("repeated",repeated);r.put("malformed",malformed);
         r.put("rejected",uninformative);r.put("transfers",transferred);

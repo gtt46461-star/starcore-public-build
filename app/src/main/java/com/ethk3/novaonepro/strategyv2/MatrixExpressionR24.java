@@ -81,6 +81,22 @@ final class MatrixExpressionR24 {
             out[i*K+j]=s;
         }
     }
+    // Lift the scalar relation between two response rows into the
+    // interaction subspace via P diag(s) P, P=I-11'/K. The following
+    // join or learned model decides what this contrast predicts.
+    static void diagonal(double[] x,double[] y,double[] out,boolean angular){
+        Arrays.fill(out,0.);
+        for(int i=0;i<K;i++){
+            double left=0.,right=0.,cross=0.;
+            for(int j=0;j<K;j++){
+                double a=x[i*K+j],b=y[i*K+j];
+                left+=a*a;right+=b*b;cross+=a*b;
+            }
+            if(angular){
+                if(left>1.e-24&&right>1.e-24)out[i*(K+1)]=cross/StrictMath.sqrt(left*right);
+            }else if(left+right>1.e-24)out[i*(K+1)]=(left-right)/(left+right);
+        }
+    }
     void join(String op,double[] x,double[] y,double[] out){
         switch(op){
             case CHAIN:product(x,y,out,false);break;
@@ -96,6 +112,8 @@ final class MatrixExpressionR24 {
                 for(int j=0;j<N;j++)out[j]=x[j]-gain*y[j];
                 break;
             case PULL:product(x,y,temp,false);product(temp,x,out,true);break;
+            case ANGLE:diagonal(x,y,out,true);break;
+            case ENERGY:diagonal(x,y,out,false);break;
             default:throw new IllegalArgumentException("R24_MATRIX_JOIN");
         }
         center(out);

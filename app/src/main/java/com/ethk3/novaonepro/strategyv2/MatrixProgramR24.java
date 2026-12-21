@@ -15,10 +15,11 @@ final class MatrixProgramR24 {
             BRIDGE="series_bridge",TWIST="series_order";
     static final List<String> ROLLING=Collections.unmodifiableList(Arrays.asList(FLOW,SLOPE,BRIDGE,TWIST));
     static final String CHAIN="tensor_chain",COMMUTATOR="tensor_bracket",LOCAL="tensor_cell",
-            PROJECT="tensor_reject",PULL="tensor_pull";
+            PROJECT="tensor_reject",PULL="tensor_pull",
+            ANGLE="tensor_coherence",ENERGY="tensor_energy_shift";
     static final String ASSIGN="predict_matching",MEMORY="predict_analogue",DEEP="predict_embedding";
     static final List<String> SOURCES=Collections.unmodifiableList(Arrays.asList(BALANCE,CURRENT,CYCLE,FLOW,SLOPE,BRIDGE,TWIST));
-    static final List<String> OPS=Collections.unmodifiableList(Arrays.asList(CHAIN,COMMUTATOR,LOCAL,PROJECT,PULL));
+    static final List<String> OPS=Collections.unmodifiableList(Arrays.asList(CHAIN,COMMUTATOR,LOCAL,PROJECT,PULL,ANGLE,ENERGY));
     static final List<String> LAWS=Collections.unmodifiableList(Arrays.asList(ASSIGN,MEMORY,DEEP));
     static final int K=10,N=100;
     static boolean kind(String x){return head(x)||term(x);}
@@ -30,7 +31,7 @@ final class MatrixProgramR24 {
         return false;
     }
     static void require(boolean x){if(!x)throw new IllegalArgumentException("R24_MATRIX_PROGRAM");}
-    static boolean canonicalPair(String name){return LOCAL.equals(name)||COMMUTATOR.equals(name);}
+    static boolean canonicalPair(String name){return LOCAL.equals(name)||COMMUTATOR.equals(name)||ANGLE.equals(name)||ENERGY.equals(name);}
     static Node combine(String name,Node a,Node b){
         if(canonicalPair(name)&&a.toString().compareTo(b.toString())>0)return op(name,b,a);
         return op(name,a,b);
@@ -101,6 +102,8 @@ final class MatrixProgramR24 {
             case LOCAL:title="局部耦合";break;
             case PROJECT:title="剔除共线响应";break;
             case PULL:title="坐标传递";break;
+            case ANGLE:title="逐位置方向一致度";break;
+            case ENERGY:title="逐位置相对能量差";break;
             case MEMORY:title="核条件预测";break;
             case ASSIGN:title="全位置分配";break;
             case DEEP:title="双隐层预测";break;

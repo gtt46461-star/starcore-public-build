@@ -7575,11 +7575,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa9544c7b787f10e9bb1a89c23150e56f266fd69cc4999a2e058d5863fbdbb4f",
+      "after_sha256": "444181dba6b92744c36b0e039dc573d44563949c8f61ca682ddae86304cd566d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LagCalendarR24.java",
-      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -7683,11 +7683,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d243f82209b9193193e0390c9f23d1761897c1545337b3bc7acc49b7f25f2b8",
+      "after_sha256": "d1ab1b9820d1f896e62968bef47c108ca14edae30b23cbb658291a0b3389d834",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LagWordR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8097,6 +8097,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "cee0c5ff3831aa288c0d1219681b37e946854df026ded49c1a275473b09a821d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContextR24.java",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "223769e798e2cd0bc62aa9420a6449b902d2478656314d6d74d48d4657a41fca",
       "before_role": "",
       "before_sha256": "",
@@ -8142,11 +8151,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8b0988fa95ffa6287225f723a82d829a5603709c77d138ee3d88767404b73d01",
+      "after_sha256": "bed72c251e09664b182753a294cd2b2cf3a9b58c714a371e01ae21dfdffa624b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixExpressionR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8160,20 +8169,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4dfeef7babfe5413975c599a0f6d52373893fe5433b7ef924629ef70edc456b0",
+      "after_sha256": "5be3f322cc2236bdcd626a485f793526e9c02926cf99aa419ddca46caaf18434",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixGrowthR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f00926fa75a56c66354fcbef3e421f8fe6f8c36d979263ab8da43cfbe7a77146",
+      "after_sha256": "4a9120417f4bb3f62d084fa842eb9726aa569de958c55e7ab34354094f9b0a57",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixInputsR24.java",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9c90c25a8bc54501dc35ebbe0473caea99dc6d466645087f77ac470f25b260c6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixLineageR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8187,38 +8205,47 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "905f6b091f0dc662c0404393332383489e59c407c993db69bed524a1b686d035",
+      "after_sha256": "9b63c211ecc0af7229708c4b818ae9aba813b62ecab1b3cc7e0e19f3aedf69b5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPanelR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "da95fb43ca17ece930e8f7c661d728779bf3b61988645772f9ba5f7c6c870085",
+      "after_sha256": "32a6fee043ff72a48057d3f5261135d27b25021eacac4df276343a2dee6d8fb3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
-      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "92ff7a6a9ec900bbe178812d4b1525d09f96e2a52fdc1177f9b9a1bb58c02639",
+      "after_sha256": "30582093ae96cd1773fb862454555210e438af0a694505177c394bc3022d805f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixProgramR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b412a4c5615779f5917728007acd5dfe190169b4adb563b2c890916b665390d",
+      "after_sha256": "fd13adfd3ff7c87b78088fb7faed4007ed711698a0612084a9de5afccfa9f859",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRecallR24.java",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7dfbab7389bd0bf463358eb3b50d132c8711d0a9348e95a6aeceee190e21a522",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixReceiptR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8250,11 +8277,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dea2a23a1cdcc52da6a3843d16465b178abb3a80b5a8c5ac63a3793633929a55",
+      "after_sha256": "7858a41c1a71cf216190032af4dc31894b7554b82ec9322852ba11dfb7e4103c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixScalesR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -8277,11 +8304,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "009d26ed3f3943903ce4a098897842fa2bae7522cb17d6cfcae30d2fa26cc536",
+      "after_sha256": "cfcdf38caa6ca613afb04dcaaf6a5e16eef082fc3ebedd0b9a65e834d41bd52d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixStudyR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -9465,11 +9492,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "431af7bd1b1d39dd8113827c6457c73601c1be45a61b39c4992e78e6379f8775",
+      "after_sha256": "80ab25c8ff47aacb15ed212cce296f7c8664257fa9d0646f26677ee9c03d18f5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankDuelR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
       "reviewer": "Codex REV24"
     },
     {
@@ -12218,7 +12245,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "efe56213cfcbfcc1de4c19d21dd42af9c08ba13e1370cbf9be80684e383998bd",
+  "current_controlled_roles_sha256": "4f9bd55a3d37e496a653249e4ebb07e5a5449d95bf8025159982366c41f5bb1c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19018,11 +19045,29 @@
       "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixContextR24.java",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixInputsR24.java",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixRecallR24.java",
+      "rationale": "REV24 W10 Learn recurrent regimes from disjoint transition windows and compile settled context into new typed programs with lossless delayed inputs",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1c4e93eaac626ead7bd18f40cc54de975ccbcdbce363587a5d64d878f2e138fc",
+  "reviewed_input_provenance_sha256": "1ece7a11d3de1ed11a0e25bac786cf3278c52ce7de51a01e1894e9452abfc752",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

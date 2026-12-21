@@ -48,9 +48,12 @@ final class LagCalendarR24 {
     final int[] ranks=new int[BANDS];
     int anchor,horizon,samples;
     LagCalendarR24(ReplayDatasetR27 data,int[][] y,int end,int tp,long word,boolean exterior){
+        this(data,y,end,tp,word,exterior,false);
+    }
+    LagCalendarR24(ReplayDatasetR27 data,int[][] y,int end,int tp,long word,boolean exterior,boolean inverseOnly){
         require(end>=0&&end<=data.size()&&end<=1<<20&&y.length>=end&&tp>=1&&tp<=K);
         d=data;labels=y;position=tp-1;oriented=exterior;
-        path=new LagWordR24(word).new Coordinates(data,end);
+        path=new LagWordR24(word).new Coordinates(data,end,inverseOnly);
         pending=new int[end];
         Arrays.setAll(design,i->new LagProjectionR24());
     }
@@ -60,7 +63,7 @@ final class LagCalendarR24 {
     LagCalendarR24 resumeMatrix(ReplayDatasetR27 actual){
         require(d.size()+2==actual.size()&&labels==d.draws&&now>=-1&&now<d.size()
                 &&!oriented&&samples==0&&actual.causal.placeholder(actual.size()-1));
-        var r=new LagCalendarR24(actual,actual.draws,actual.size(),position+1,edge(0,1),false);
+        var r=new LagCalendarR24(actual,actual.draws,actual.size(),position+1,edge(0,1),false,true);
         r.size=size;r.now=now;r.clock=clock;r.anchor=anchor;r.horizon=horizon;
         System.arraycopy(pending,0,r.pending,0,size);
         r.path.latest=path.latest;r.path.start=path.start;

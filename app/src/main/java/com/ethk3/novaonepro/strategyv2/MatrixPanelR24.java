@@ -22,9 +22,9 @@ final class MatrixPanelR24 {
         d=data;low=from;stop=end;
         cut=new int[]{from,from+3*(end-from)/5,from+4*(end-from)/5,end};
         ready=new int[end];timely=new int[end];starts=new int[end];
-        path=new LagWordR24(LagWordR24.edge(0,1)).new Coordinates(data,end);
+        path=new LagWordR24(LagWordR24.edge(0,1)).new Coordinates(data,end,true);
         BitSet absent=new BitSet(end);absent.set(0,end);
-        var clock=new LagCalendarR24(data,data.draws,end,1,LagWordR24.edge(0,1),false);
+        var clock=new LagCalendarR24(data,data.draws,end,1,LagWordR24.edge(0,1),false,true);
         var reader=new LagCalendarR24.Listener(){
             @Override public void settle(int i,int t){}
             @Override public void release(int i,int t,boolean label){absent.clear(i);}
