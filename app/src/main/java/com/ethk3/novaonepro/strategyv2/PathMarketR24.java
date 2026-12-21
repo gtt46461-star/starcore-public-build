@@ -14,10 +14,15 @@ import static com.ethk3.novaonepro.strategyv2.MatrixScalesR24.MARKS;
 final class PathMarketR24 {
     static final int H=MARKS.length,WAIT=128,BYTES=1024*1024;
     static final long WORK=24576;
-    enum Cut {FULL,FROZEN,SHORT,LONG,NO_COMPETITION,ON_TIME}
+    static final int ROUTED_BYTES=3584*1024;
+    static final long ROUTED_WORK=49152;
+    static long storage(Node n){return OrthogonalPathR24.routed(n.op)?ROUTED_BYTES:BYTES;}
+    static long cost(Node n){return OrthogonalPathR24.routed(n.op)?ROUTED_WORK:WORK;}
+    enum Cut {FULL,FROZEN,SHORT,LONG,NO_COMPETITION,ON_TIME,SCALAR}
     static final class Log {
         int trained,delayed,expired,ready,nonzero,switches,unsupported,missing;
         int last=-1;
+        final PathTransferR24.Log spatial=new PathTransferR24.Log();
         double relative;
         final int[] lead=new int[H],active=new int[H];
         List<Object> row(){
@@ -29,11 +34,14 @@ final class PathMarketR24 {
     private static final class Ticket {
         final double[] field=new double[CELLS],stamp=new double[H];
         final int[] origin=new int[K];
+        final PathTransferR24.Forecast spatial;
+        Ticket(boolean routed){spatial=routed?new PathTransferR24.Forecast():null;}
         double mixed,information;
         int row;
     }
     private final int target;
     private final Node op;
+    private final PathTransferR24 spatial;
     private final Log audit;
     private final Cut cut;
     private final Frame path=new Frame();
@@ -49,7 +57,8 @@ final class PathMarketR24 {
         check(OrthogonalPathR24.legal(n)&&pos>=1&&pos<=K&&rows>=0&&rows<=RemapTensorR24.LIMIT);
         op=n;target=pos-1;cut=mode;audit=log;
         gradient=new double[rows];info=new double[rows];
-        for(int i=0;i<WAIT;i++)issued[i]=new Ticket();
+        spatial=OrthogonalPathR24.routed(op.op)&&mode!=Cut.SCALAR?new PathTransferR24(target,rows,log.spatial):null;
+        for(int i=0;i<WAIT;i++)issued[i]=new Ticket(spatial!=null);
         Arrays.fill(wealth,1./H);
     }
     private void settle(Ticket f,int[] result,int now){
@@ -60,14 +69,21 @@ final class PathMarketR24 {
         for(int i=0;i<K;i++){
             double x=f.field[i*K+f.origin[result[i]-1]];
             score+=x;
-            loss+=StrictMath.log1p(f.mixed*x);
+            if(spatial==null)loss+=StrictMath.log1p(f.mixed*x);
         }
-        double focus=f.field[target*K+f.origin[result[target]-1]];
+        int observed=f.origin[result[target]-1];
+        double focus=f.field[target*K+observed];
+        if(spatial!=null){
+            spatial.remember(t,f.field,f.origin,result);
+            spatial.account(f.spatial,observed,focus);
+            if(f.spatial.selected>=0)loss=K*StrictMath.log1p(f.spatial.aggregate[observed]);
+        }
         gradient[t]=score;
         info[t]=f.information;
         double weight=0.;
         for(int h=0;h<H;h++){
             if(t>=start[h]){
+                if(spatial!=null)spatial.change(t,h,1);
                 count[h]++;
                 sum[h]+=score;exposure[h]+=info[t];
             }
@@ -75,9 +91,16 @@ final class PathMarketR24 {
             if(Double.isFinite(beta)){
                 // Half weight to the forecast position, half to the full
                 // assignment. A held or unready expert earns no hindsight.
-                double all=0.;
-                for(int i=0;i<K;i++)all+=StrictMath.log1p(beta*f.field[i*K+f.origin[result[i]-1]]);
-                wealth[h]*=StrictMath.exp(.5*(all/K+StrictMath.log1p(beta*focus)));
+                if(spatial==null){
+                    double all=0.;
+                    for(int i=0;i<K;i++)all+=StrictMath.log1p(beta*f.field[i*K+f.origin[result[i]-1]]);
+                    wealth[h]*=StrictMath.exp(.5*(all/K+StrictMath.log1p(beta*focus)));
+                }else{
+                    // Use the window's own posted distribution at the
+                    // actual forecast position. The scalar benchmark is
+                    // still replayed on every identical opportunity.
+                    wealth[h]*=spatial.settle(f.spatial,h,observed);
+                }
             }
             weight+=wealth[h];
         }
@@ -96,6 +119,7 @@ final class PathMarketR24 {
             while(low<t&&d.ordinals[t]-d.ordinals[low]>MARKS[h]){
                 if((low&255)==0)CooperativeContinuationR26.poll();
                 if(info[low]>0.){
+                    if(spatial!=null)spatial.change(low,h,-1);
                     count[h]--;sum[h]-=gradient[low];exposure[h]-=info[low];
                 }
                 low++;
@@ -114,6 +138,7 @@ final class PathMarketR24 {
         System.arraycopy(field.value,0,ticket.field,0,CELLS);
         ticket.information=field.energy/K;
         Arrays.fill(ticket.stamp,Double.NaN);
+        if(spatial!=null)ticket.spatial.begin();
         double sumWeight=0.,prediction=0.,leader=-1.;
         int selected=-1;
         for(int h=0;h<H;h++){
@@ -126,6 +151,7 @@ final class PathMarketR24 {
             prediction+=w*beta;sumWeight+=w;
             audit.active[h]++;
             ticket.stamp[h]=beta;
+            if(spatial!=null)spatial.stage(ticket.spatial,h,beta,ticket.field,exposure[h],w,cut==Cut.NO_COMPETITION);
             if(w>leader){leader=w;selected=h;}
         }
         ticket.mixed=0.;
@@ -133,9 +159,11 @@ final class PathMarketR24 {
         if(audit.last>=0&&selected!=audit.last)audit.switches++;
         audit.last=selected;audit.lead[selected]++;audit.ready++;
         ticket.mixed=prediction/sumWeight;
+        if(spatial!=null)spatial.finish(ticket.spatial,sumWeight,ticket.mixed,ticket.field);
         boolean varied=false;
         for(int j=0;j<K;j++){
-            double offset=ticket.mixed*ticket.field[target*K+ticket.origin[j]];
+            double offset=spatial==null?ticket.mixed*ticket.field[target*K+ticket.origin[j]]:
+                    ticket.spatial.aggregate[ticket.origin[j]];
             if(Math.abs(offset)>1.e-10)varied=true;
             out[t*K+j]=(1.+offset)/K;
         }
@@ -156,6 +184,20 @@ final class PathMarketR24 {
         waiting=keep;
         post(clock,out);
     }
+    /** Speculative state for just one target. Use every pending label,
+     * age band and optimizer as-is only after exact prefix validation. */
+    static final class Prefix {
+        final PathMarketR24 market;
+        private OrbitSpectrumR24.Clock clock;
+        Prefix(Node node,int pos,ReplayDatasetR27 data){
+            market=new PathMarketR24(node,pos,data.size()+2,Cut.FULL,new Log());
+            clock=new OrbitSpectrumR24.Clock(data);
+        }
+        void resume(ReplayDatasetR27 live,int done){clock=clock.continuePath(live,done);}
+        void advance(int t,double[] out){
+            market.next(clock,clock.advance(t),clock.d.draws,out);
+        }
+    }
     static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,Cut cut,Log log){
         check(end<=d.size()&&end<=labels.length&&end*K<=out.length);
         Arrays.fill(out,Double.NaN);
@@ -170,7 +212,7 @@ final class PathMarketR24 {
     static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze){
         var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
-        var state=f.memoryBudgetR31().tryAcquire(n.op,kind,BYTES,()->Thread.currentThread().isInterrupted());
+        var state=f.memoryBudgetR31().tryAcquire(n.op,kind,storage(n),()->Thread.currentThread().isInterrupted());
         if(!state.acquired())throw new MemoryBudgetR31.CapacityWait(state.reason);
         try(MemoryBudgetR31.Lease lease=state.lease){
             fill(n,f.data,tp,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);

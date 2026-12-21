@@ -136,7 +136,7 @@ public final class CreationBudgetR31 {
                 if(MatrixProgramR24.head(node.op))size+=MatrixPolicyR24.work(node);
                 if(TripleRuleR24.kind(node.op))size+=TriplePolicyR24.WORK;
                 if(RelationCircuitR24.kind(node.op))size+=CircuitPolicyR24.WORK;
-                if(OrthogonalPathR24.accepts(node.op))size+=PathMarketR24.WORK;
+                if(OrthogonalPathR24.accepts(node.op))size+=PathMarketR24.cost(node);
                 if(MotionWordR24.kind(node.op))size+=RemapPolicyR24.work(node.op);
                 if(RankResponseR24.kind(node.op))size+=RankResponseR24.WORK;
                 if(ClockExchangeR24.kind(node.op))size+=RankDestinationR24.WORK+ClockExchangeR24.UNITS;

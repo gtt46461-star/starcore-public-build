@@ -41,6 +41,24 @@ public final class PathArchiveR24Test {
         assertThrows(IOException.class,()->seed(new ByteArrayInputStream(new byte[SEED_BYTES])));
         assertThrows(IOException.class,()->seed(new ByteArrayInputStream(new byte[50])));
     }
+    @Test public void chunkedReadsAndLastByteDamageDoNotChangeTheIdentityRules()throws Exception{
+        byte[] all;
+        try(var stream=new GZIPInputStream(Files.newInputStream(Path.of("src/main/assets/history_seed.csv.gz")))){
+            all=stream.readAllBytes();
+        }
+        assertEquals(SEED_BYTES,all.length);
+        var page=new ByteArrayInputStream(all){
+            @Override public int read(byte[] b,int start,int length){
+                return super.read(b,start,Math.min(length,113));
+            }
+        };
+        assertEquals(SEED,seed(page).identity);
+        all[0]^=1;
+        assertThrows(IOException.class,()->seed(new ByteArrayInputStream(all)));
+        all[0]^=1;
+        assertThrows(IOException.class,()->seed(new ByteArrayInputStream(all,0,all.length-1)));
+        assertThrows(IOException.class,()->seed(new ByteArrayInputStream(Arrays.copyOf(all,all.length+1))));
+    }
     @Test public void publicationMustPrecedeTrainingAndCannotCrossTheHeadOrFabricateDates(){
         List<ReplayDatasetR27.Row> rows=new ArrayList<>();
         for(int k=30000;k>29000;k--){
@@ -51,6 +69,15 @@ public final class PathArchiveR24Test {
         assertNull(published(rows,30000,891));assertNull(published(rows,30001,890));
         var a=published(rows,30001,891);
         assertNotNull(a);assertEquals(PUBLISHED,a.provenance);
+        StringBuilder expected=new StringBuilder("R24_EARLY_CSV");
+        for(int i=rows.size()-1;i>=0;i--){
+            var row=rows.get(i);
+            expected.append('|').append(row.ordinal).append('/').append(row.knownAt).append('/').append(Arrays.toString(row.numbers));
+        }
+        assertEquals(StatsR27.sha256(expected.toString()),a.identity);
+        int[] consumed={0};
+        assertNull(published(1000,()->++consumed[0]<=999?rows.get(1000-consumed[0]):null,30001,891));
+        assertEquals(1000,consumed[0]);
         assertEquals(-1,a.opened[999]);assertEquals(890,a.known[999]);
         assertFalse(a.witness(999,889));assertTrue(a.witness(999,891));
         Collections.swap(rows,1,2);assertNull(published(rows,30001,891));Collections.swap(rows,1,2);

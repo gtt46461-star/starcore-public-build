@@ -115,7 +115,11 @@ final class PathInductionR24 {
         final int a,b;
         final String id;
         final boolean keep;
-        Parent(int x,int y,String hash,boolean transfer){a=x;b=y;id=hash;keep=transfer;}
+        final String diagnosis;
+        Parent(int x,int y,String hash,boolean transfer){this(x,y,hash,transfer,"NONE");}
+        Parent(int x,int y,String hash,boolean transfer,String reason){
+            a=x;b=y;id=hash;keep=transfer;diagnosis=reason;
+        }
     }
     private static int splice(int word,int letter){
         // Fold an old word into the new generation without exceeding the
@@ -140,7 +144,7 @@ final class PathInductionR24 {
         }
         PolicySpecR27 emit(int generation){
             int pos=target(check);
-            var meta=new PolicySpecR27.Meta(ORDER.equals(ast.op)?"I05":REWIRE.equals(ast.op)?"I06":"I08",
+            var meta=new PolicySpecR27.Meta(ORDER.equals(contrast(ast.op))?"I05":REWIRE.equals(contrast(ast.op))?"I06":"I08",
                     OP,parents,generation,generation,OrthogonalPathR24.describe(ast)+" · "+origin+" · 正交位置残差，近段另验");
             return new PolicySpecR27(ast,pos,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,meta);
         }
@@ -157,7 +161,7 @@ final class PathInductionR24 {
     }
     static Hypothesis induce(String op,int phase,int gen,PathArchiveR24 historical,PathArchiveR24 train,
                              long cutoff,Parent prior,Parent sibling){
-        int anchor=prior==null?1:prior.keep?prior.a:(prior.b&127);
+        int anchor=prior==null?1:prior.keep?prior.a:PathRevisionR24.redirect(train,prior,gen,phase,cutoff);
         int local=extend(train,anchor,gen,phase,cutoff);
         if(local==0)return null;
         List<String> parents=new ArrayList<>();
@@ -172,7 +176,7 @@ final class PathInductionR24 {
                 b=splice(prior.b,local);origin="扩展已测路径";
             }
         }else if(prior!=null){
-            origin="弱段重建";parents.add(prior.id);
+            origin=anchor==(prior.b&127)?"弱段重建":"跨窗映射重组";parents.add(prior.id);
         }
         var current=make(op,a,b);
         if(current==null)return null;

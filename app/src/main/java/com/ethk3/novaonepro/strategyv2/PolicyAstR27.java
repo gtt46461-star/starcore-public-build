@@ -32,6 +32,7 @@ public final class PolicyAstR27 {
             {LagWordR24.SYMMETRIC,2,Type.PROB},{LagWordR24.ALTERNATING,2,Type.PROB},
             {TripleRuleR24.SLOT,2,Type.PROB},{TripleRuleR24.TURN,2,Type.PROB},
             {RelationCircuitR24.SWAP,2,Type.PROB},{RelationCircuitR24.CYCLE,2,Type.PROB},
+            {OrthogonalPathR24.ROW_ORDER,2,Type.PROB},{OrthogonalPathR24.ROW_REWIRE,2,Type.PROB},{OrthogonalPathR24.ROW_ORBIT,2,Type.PROB},
             {OrthogonalPathR24.ORDER,2,Type.PROB},{OrthogonalPathR24.REWIRE,2,Type.PROB},{OrthogonalPathR24.ORBIT,2,Type.PROB},
             {MotionWordR24.OUTER,2,Type.PROB},{MotionWordR24.INNER,2,Type.PROB},
             {OrbitSpectrumR24.MOMENTS,2,Type.PROB},{OrbitSpectrumR24.MOVING,2,Type.PROB},
@@ -339,6 +340,7 @@ public final class PolicyAstR27 {
                 if(!TripleRuleR24.valid(n))return "RANGE:"+n.op;
                 break;
             case OrthogonalPathR24.ORDER:case OrthogonalPathR24.REWIRE:case OrthogonalPathR24.ORBIT:
+            case OrthogonalPathR24.ROW_ORDER:case OrthogonalPathR24.ROW_REWIRE:case OrthogonalPathR24.ROW_ORBIT:
                 if(!OrthogonalPathR24.legal(n))return "RANGE:"+n.op;
                 break;
             case MotionWordR24.INNER:case MotionWordR24.OUTER:
@@ -928,7 +930,8 @@ public final class PolicyAstR27 {
             case LagWordR24.SYMMETRIC:case LagWordR24.ALTERNATING:return LagWordR24.describe(n);
             case TripleRuleR24.SLOT:case TripleRuleR24.TURN:return TripleRuleR24.describe(n);
             case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:return RelationCircuitR24.describe(n);
-            case OrthogonalPathR24.ORDER:case OrthogonalPathR24.REWIRE:case OrthogonalPathR24.ORBIT:return OrthogonalPathR24.describe(n);
+            case OrthogonalPathR24.ORDER:case OrthogonalPathR24.REWIRE:case OrthogonalPathR24.ORBIT:
+            case OrthogonalPathR24.ROW_ORDER:case OrthogonalPathR24.ROW_REWIRE:case OrthogonalPathR24.ROW_ORBIT:return OrthogonalPathR24.describe(n);
             case MotionWordR24.INNER:case MotionWordR24.OUTER:return MotionWordR24.describe(n);
             case "slot_word": case "slot_cycle": return PermutationWordR24.explain(n.op,n.ints[0],n.ints[1]);
             case "perm_route": return "排列位置迁移（来源第"+n.ints[0]+"位）";

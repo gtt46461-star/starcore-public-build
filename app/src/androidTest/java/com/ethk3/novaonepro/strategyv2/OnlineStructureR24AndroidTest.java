@@ -56,6 +56,34 @@ public final class OnlineStructureR24AndroidTest {
         });
     }
 
+    @Test public void historyAssetTeachesOnlyBeforeTheCurrentTrainPartition()throws Exception{
+        Field173NativeEvidence.run((app,checks)->{
+            DbStore store=new DbStore(app);
+            try{
+                var migration=WriteContext.of(WriteClass.MIGRATION,"R24_LIVE_STRUCTURE_PREPARE");
+                store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(migration,tx->{
+                    tx.execSQL(HistoryImportR27.DDL);
+                    HistoryImportR27.ensureR31PublicationSchema(tx);
+                    return 0;
+                });
+                var db=store.readable();
+                var reader=new PathArchiveR24.Reader(store,db);
+                long last=TargetIssueResolver.sequenceOrdinalSU1("202603110295");
+                assertNull(reader.load(last,Long.MAX_VALUE));
+                var archive=reader.load(ORD,Long.MAX_VALUE);
+                assertNotNull(archive);assertEquals(PathArchiveR24.SEED,archive.identity);
+                assertEquals(PathArchiveR24.BUILT,archive.provenance);
+                assertEquals(10000,archive.n);assertEquals(6,archive.gaps);
+                assertEquals(190,archive.late);assertEquals(last,archive.ordinal[archive.n-1]);
+                assertFalse(archive.before(ORD,archive.known[archive.n-1]));
+                checks.require(archive.n-archive.lower(8000)==5471,"Verified historical archive with physical gaps");
+                checks.record("descriptiveOnly",archive.identity);
+                checks.databaseWithoutTarget("ENGINEERING_SYNTHETIC",RuntimeObservationScopeR341.databaseIdentity(db),
+                        "Isolated cursor and packaged archive only. No independent forecast, consent or booking.");
+            }finally{store.close();}
+        });
+    }
+
     @Test public void currentCalendarComesFromCanonicalRowsAndExpiresOnKnownAtCorrection()throws Exception{
         Field173NativeEvidence.run((app,checks)->{
             DbStore store=new DbStore(app);

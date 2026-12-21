@@ -105,6 +105,15 @@ final class OrbitSpectrumR24 {
         int first,source,t;
         long before;
         Clock(ReplayDatasetR27 data){d=data;}
+        // The caller owns the full prefix equality and scope check. Copy
+        // only cursor state. No array from the previous dataset is reused.
+        Clock continuePath(ReplayDatasetR27 next,int done){
+            require(done>0&&done==previous+1&&done<=d.size()&&next.size()==d.size()+2&&
+                    t==previous&&last==next.causal.before(previous));
+            var out=new Clock(next);
+            out.previous=previous;out.last=last;out.t=t;out.before=before;out.first=first;out.source=source;
+            return out;
+        }
         boolean visible(int row){
             return row>=first&&row<t&&d.consecutive(t,t-row)
                     &&(d.legacyIdentityR31||before>0&&d.recordedDrawKnownByR341(row,before));

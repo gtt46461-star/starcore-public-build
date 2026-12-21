@@ -112,7 +112,7 @@ public final class BirthGateR27 {
             else if(MatrixProgramR24.head(n.op))transientPeak=Math.max(transientPeak,MatrixPolicyR24.BYTES);
             else if(TripleRuleR24.kind(n.op))transientPeak=Math.max(transientPeak,TriplePolicyR24.BYTES);
             else if(RelationCircuitR24.kind(n.op))transientPeak=Math.max(transientPeak,CircuitPolicyR24.BYTES);
-            else if(OrthogonalPathR24.accepts(n.op))state+=PathMarketR24.BYTES;
+            else if(OrthogonalPathR24.accepts(n.op))state+=PathMarketR24.storage(n);
             else if(MotionWordR24.kind(n.op))state+=RemapPolicyR24.BYTES;
             else if(RankResponseR24.kind(n.op))state+=RankResponseR24.BYTES;
             else if(ClockExchangeR24.joint(n.op))transientPeak=Math.max(transientPeak,RankDestinationR24.bytes(n));

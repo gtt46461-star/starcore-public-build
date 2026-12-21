@@ -35,6 +35,7 @@ final class MatrixWarmR24 implements AutoCloseable {
     static final class Draft implements AutoCloseable {
         final MatrixPolicyR24 model;
         final RankDestinationR24 rank;
+        final PathMarketR24.Prefix paths;
         final PolicyAstR27.ScopedScoresR31 base;
         final MemoryBudgetR31.Lease lease;
         final double[] values;
@@ -45,7 +46,10 @@ final class MatrixWarmR24 implements AutoCloseable {
               BooleanSupplier stop){
             lease=allocation;formula=r.node.toString();position=r.position;
             values=new double[(d.size()+2)*K];Arrays.fill(values,Double.NaN);
-            if(destination(r.node)){
+            paths=OrthogonalPathR24.legal(r.node)?new PathMarketR24.Prefix(r.node,position,d):null;
+            if(paths!=null){
+                model=null;rank=null;base=null;
+            }else if(destination(r.node)){
                 model=null;
                 rank=new RankDestinationR24(r.node,position,RankDestinationR24.Cut.FULL,null);
                 var raw=CooperativeContinuationR26.inSpareTimeR24(stop,()->{
@@ -62,7 +66,8 @@ final class MatrixWarmR24 implements AutoCloseable {
             }
         }
         void advance(ReplayDatasetR27 d){
-            if(rank==null)model.step(done,values);
+            if(paths!=null)paths.advance(done,values);
+            else if(rank==null)model.step(done,values);
             else rank.step(d,base,d.draws,done,values);
             done++;
         }
@@ -76,7 +81,8 @@ final class MatrixWarmR24 implements AutoCloseable {
         }
         void complete(ReplayDatasetR27 live,double[] dst,PolicyAstR27.ScoreInputR31 parent){
             require(done>0&&live.size()*K<=dst.length);
-            if(rank==null){
+            if(paths!=null)paths.resume(live,done);
+            else if(rank==null){
                 require(done==model.clock.now+1);
                 model.clock=model.clock.resumeMatrix(live);
             }
@@ -84,10 +90,11 @@ final class MatrixWarmR24 implements AutoCloseable {
             Arrays.fill(dst,done*K,dst.length,Double.NaN);
             for(int t=done;t<live.size();t++){
                 if((t&15)==0)CooperativeContinuationR26.poll();
-                if(rank==null)model.step(t,dst);
+                if(paths!=null)paths.advance(t,dst);
+                else if(rank==null)model.step(t,dst);
                 else rank.step(live,parent,live.draws,t,dst);
             }
-            if(rank==null)model.finish();
+            if(model!=null)model.finish();
         }
         @Override public void close(){
             if(base!=null)base.close();
@@ -126,6 +133,7 @@ final class MatrixWarmR24 implements AutoCloseable {
                     ||!prefix.readerAbiR31[i].equals(future.readerAbiR31[i])
                     ||!prefix.knowledgeScopeR31[i].equals(future.knowledgeScopeR31[i])
                     ||prefix.causal.label(i)!=future.causal.label(i)
+                    ||prefix.causal.before(i)!=future.causal.before(i)
                     ||!Arrays.equals(prefix.draws[i],future.draws[i]))return false;
         }
         return true;
@@ -140,7 +148,7 @@ final class MatrixWarmR24 implements AutoCloseable {
                 // statistics. Replaying full banks in the live call defeats
                 // the purpose of staging a prefix off the critical path.
                 for(Draft draft:building.values()){
-                    if(draft.rank!=null)continue;
+                    if(draft.model==null)continue;
                     var archive=draft.model.scales.fragments.archive;
                     if(archive!=null)archive.extendChecked(prefix,next.data);
                 }
@@ -159,7 +167,7 @@ final class MatrixWarmR24 implements AutoCloseable {
         return spec.position+"|"+spec.ast.toString();
     }
     PolicyAstR27.ScopedScoresR31 input(PolicySpecR27 p,FeatureCacheR27 cache){
-        if(cache!=frame||scope==null||(!destination(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
+        if(cache!=frame||scope==null||(!destination(p.ast)&&!OrthogonalPathR24.legal(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
                 ||!cache.data.causal.placeholder(cache.data.size()-1))
             return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
         ReplayEvaluatorR27.checkEvolutionRangeR30(cache.data.size());
@@ -218,8 +226,10 @@ final class MatrixWarmR24 implements AutoCloseable {
             Draft draft=building.get(k);
             if(draft!=null&&draft.done==n)continue;
             if(done>=maxRows||stop.getAsBoolean())break;
-            long bytes=(destination(entry.getValue().node)
-                    ?RankDestinationR24.bytes(entry.getValue().node)+160L*(n+2):MatrixPolicyR24.BYTES+80L*(n+2))+(512L<<10);
+            Node root=entry.getValue().node;
+            long bytes=(destination(root)?RankDestinationR24.bytes(root)+160L*(n+2):
+                    (OrthogonalPathR24.legal(root)?PathMarketR24.storage(root):MatrixPolicyR24.BYTES)
+                            +80L*(n+2))+(512L<<10);
             if(draft==null){
                 // This is a cache, not a claim on critical-path capacity.
                 if(spent+bytes>budget.heapLimitR24()/8){denied++;break;}

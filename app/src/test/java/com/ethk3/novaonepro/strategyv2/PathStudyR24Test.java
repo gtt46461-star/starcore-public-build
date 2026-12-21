@@ -53,7 +53,9 @@ public final class PathStudyR24Test {
             var reloaded=row(JsonR27.parse(JsonR27.write(disk)));
             for(var p:pending){
                 var x=row(row(row(reloaded.get(RESULT)).get("children")).get(p.spec.ast.op));
-                assertEquals(4,row(x.get("controls")).size());
+                assertEquals(5,row(x.get("controls")).size());
+                assertTrue(routed(p.spec.ast.op));
+                assertNotNull(x.get("channels"));assertNotNull(x.get("changedPicks"));
                 assertTrue(row(x.get("summary")).containsKey("rate"));
                 assertEquals(Boolean.TRUE.equals(x.get("extend")),inspect(reloaded,p,c,0,BUILD)==null);
             }

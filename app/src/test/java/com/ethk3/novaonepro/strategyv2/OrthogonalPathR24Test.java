@@ -98,13 +98,15 @@ public final class OrthogonalPathR24Test {
         var ids=new HashSet<String>();var programs=new HashSet<String>();
         var raw=regime(1600,false);
         var d=StateMatchR24Test.data(1600,0,false,-1,-1).withDraws(raw.draws);
-        for(String law:TYPES){
+        for(String law:Arrays.asList(ORDER,REWIRE,ORBIT,ROW_ORDER,ROW_REWIRE,ROW_ORBIT)){
             var spec=policy(law,1,2);var copied=PolicySpecR27.parse(spec.fullJson());
             assertTrue(BirthGateR27.candidateContract(copied).ok);assertEquals(spec.policyHash(),copied.policyHash());
             assertTrue(ReplayEvaluatorR27.nativeProbabilityR24(spec.ast));
             assertTrue(CreationBudgetR31.costUnits(spec,1)>WORK);
             var id=new FormulaMechanismR24(spec);
-            assertTrue(id.substantive);assertTrue(ids.add(id.idea));assertTrue(programs.add(id.strategy));
+            assertTrue(id.substantive);
+            if(routed(law))assertTrue(ids.contains(id.idea));else assertTrue(ids.add(id.idea));
+            assertTrue(programs.add(id.strategy));
             assertEquals(id.strategy,new FormulaMechanismR24(policy(law,3,9)).strategy);
             assertNotEquals(id.strategy,new FormulaMechanismR24(policy(law,3,push(1,3))).strategy);
             assertFalse(legal(leaf(law,1,1)));assertFalse(legal(leaf(law,1,65)));
@@ -134,6 +136,7 @@ public final class OrthogonalPathR24Test {
         }
     }
     @Test public void lateResponsesReachOnlyTheirOwnTicketsAndGapsCannotSupplyAPredecessor(){
+        for(String model:new String[]{ORDER,ROW_ORDER}){
         var base=StateMatchR24Test.data(1600,0,false,-1,-1).withDraws(regime(1600,true).draws);
         var rows=new ArrayList<ReplayDatasetR27.Row>();
         for(int i=0;i<base.size();i++){
@@ -143,10 +146,11 @@ public final class OrthogonalPathR24Test {
                     r.openTime+143000,ReplayDatasetR27.READER_ABI_R31,"DRAW_FIRST_SEEN"):r);
         }
         var d=ReplayDatasetR27.of(rows);
-        var a=new Log();var b=new Log();var x=run(d,d.draws,ORDER,Cut.FULL,a);var y=run(d,d.draws,ORDER,Cut.ON_TIME,b);
+        var a=new Log();var b=new Log();var x=run(d,d.draws,model,Cut.FULL,a);var y=run(d,d.draws,model,Cut.ON_TIME,b);
         assertArrayEquals(Arrays.copyOf(x,7040),Arrays.copyOf(y,7040),0.);
         assertTrue(a.delayed>0);assertEquals(0,b.delayed);assertTrue(b.expired>a.expired);
         for(int t:new int[]{702,703,999,1000,1001})assertTrue(Double.isNaN(x[t*K]));
         assertTrue(a.trained>b.trained);assertTrue(a.active[2]>0);assertEquals(0,a.active[4]);
+        }
     }
 }

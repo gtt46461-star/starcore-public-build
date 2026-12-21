@@ -12,7 +12,16 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
 final class OrthogonalPathR24 {
     static final String ORDER="path_bracket",REWIRE="path_conjugacy",ORBIT="path_quotient";
     static final String[] TYPES={ORDER,REWIRE,ORBIT};
-    static boolean accepts(String name){return ORDER.equals(name)||REWIRE.equals(name)||ORBIT.equals(name);}
+    static final String ROW_ORDER="transport_bracket",ROW_REWIRE="transport_conjugacy",ROW_ORBIT="transport_quotient";
+    static final String[] ROUTED={ROW_ORDER,ROW_REWIRE,ROW_ORBIT};
+    static boolean routed(String name){return ROW_ORDER.equals(name)||ROW_REWIRE.equals(name)||ROW_ORBIT.equals(name);}
+    static String contrast(String law){
+        if(ROW_ORDER.equals(law))return ORDER;
+        if(ROW_REWIRE.equals(law))return REWIRE;
+        if(ROW_ORBIT.equals(law))return ORBIT;
+        return law;
+    }
+    static boolean accepts(String name){return ORDER.equals(name)||REWIRE.equals(name)||ORBIT.equals(name)||routed(name);}
     static boolean uses(Node n){
         if(accepts(n.op))return true;
         for(Node child:n.kids)if(uses(child))return true;
@@ -36,12 +45,14 @@ final class OrthogonalPathR24 {
         return w;
     }
     static String describe(Node n){
-        return (ORDER.equals(n.op)?"次序差":REWIRE.equals(n.op)?"路径共轭":"交换环商空间")+"（"+
+        String law=contrast(n.op);
+        return (routed(n.op)?"双向矩阵回归 · ":"")+(ORDER.equals(law)?"次序差":REWIRE.equals(law)?"路径共轭":"交换环商空间")+"（"+
                 text(n.ints[0],n.ints[1],false)+"）";
     }
     static String family(Node n){
-        return (ORDER.equals(n.op)?"COMPOSITION_BRACKET":REWIRE.equals(n.op)?"CONJUGATE_DIFFERENCE":
-                "COMMUTATOR_ORBIT_PROJECTION")+"("+text(n.ints[0],n.ints[1],true)+")";
+        String law=contrast(n.op);
+        return (ORDER.equals(law)?"COMPOSITION_BRACKET":REWIRE.equals(law)?"CONJUGATE_DIFFERENCE":
+                "COMMUTATOR_ORBIT_PROJECTION")+"("+(routed(n.op)?"LEFT_RIGHT_TRANSFER,":"")+text(n.ints[0],n.ints[1],true)+")";
     }
     static final class Field {
         final double[] value=new double[CELLS];
@@ -69,6 +80,7 @@ final class OrthogonalPathR24 {
             dimension++;
         }
         boolean form(String law,Frame f){
+            law=contrast(law);
             int[] a=f.a,b=f.b;
             Arrays.fill(value,0.);dimension=0;energy=0.;
             if(ORDER.equals(law)){

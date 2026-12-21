@@ -14,6 +14,50 @@ public final class MatrixWarmR24Test {
         var p=RetiredQuestionR24Test.base(1.);
         return p.withAst(PolicyAstR27.op(RankDestinationR24.OP,p.ast),p.meta);
     }
+    @Test public void conditionalMatricesResumeOnEveryPendingLabelAndRejectStaleDraws(){
+        int n=RuntimeR27.DATASET_ROWS;
+        var all=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);
+        var d=subset(all,0,n,n-4,-1);var e=subset(all,1,n+1,n-4,-1);
+        var revised=subset(all,1,n+1,n-4,702);
+        var p=OrthogonalPathR24Test.policy(OrthogonalPathR24.ROW_ORDER,1,2);
+        for(int mode=0;mode<3;mode++){
+            var next=mode==2?revised:e;
+            try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(next))){
+                owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+                assertEquals(0,owner.stage(800,()->true));
+                assertEquals(807,owner.stage(807,()->false));
+                if(mode!=1)assertEquals(n-1-807,owner.stage(Long.MAX_VALUE,()->false));
+                owner.bind(next,after,"abi|1");
+                equal(p,after,owner);
+                assertEquals(mode==2?0:mode==1?807:n-1,stat(owner,"consumedRows"));
+                assertEquals(mode==2?1:0,stat(owner,"invalidated"));
+                assertEquals(mode==2?0:1,stat(owner,"resumed"));
+                assertEquals(0,stat(owner,"deferred"));
+            }
+        }
+    }
+    @Test public void conditionalMatrixWarmStateIsNotSharedWithItsControlOrOtherPrograms(){
+        int n=1180;
+        var all=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);
+        var d=subset(all,0,n,-1,-1);
+        var p=OrthogonalPathR24Test.policy(OrthogonalPathR24.ROW_REWIRE,1,2);
+        var control=OrthogonalPathR24Test.policy(OrthogonalPathR24.REWIRE,1,2);
+        var other=OrthogonalPathR24Test.policy(OrthogonalPathR24.ROW_REWIRE,2,3);
+        try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(all))){
+            owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+            assertEquals(n,owner.stage(Long.MAX_VALUE,()->false));
+            owner.bind(all,after,"abi|1");
+            ReplayEvaluatorR27.predictNext(control,after,1.,owner);
+            ReplayEvaluatorR27.predictNext(other,after,1.,owner);
+            assertEquals(0,stat(owner,"resumed"));
+            try(var direct=PolicyAstR27.evalRealtimeScopedR31(p.ast,after,p.position);var staged=owner.input(p,after)){
+                for(int i=0;i<(n+2)*10;i++)
+                    assertEquals(Double.doubleToLongBits(direct.at(i)),Double.doubleToLongBits(staged.at(i)));
+            }
+            assertEquals(n,stat(owner,"consumedRows"));
+            assertEquals(1,stat(owner,"resumed"));
+        }
+    }
     @Test public void jointAssignmentEvictsOneRowAndResumesDelayedTrainingExactly(){
         int n=RuntimeR27.DATASET_ROWS;
         var all=changes(n+1,0,2980,-1,4759);

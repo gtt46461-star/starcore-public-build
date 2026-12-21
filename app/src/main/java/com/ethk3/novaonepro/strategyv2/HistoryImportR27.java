@@ -691,6 +691,13 @@ public final class HistoryImportR27 {
     static String join(int[] p) { StringBuilder s = new StringBuilder(); for (int i = 0; i < p.length; i++) { if (i > 0) s.append(','); s.append(p[i]); } return s.toString(); }
 
     /** Imported rows older than the oldest database draw (replay only). */
+    static ReplayDatasetR27.Row importedRowR24(Cursor c){
+        String issue=c.getString(0);String[] values=c.getString(2).split(",",-1);if(values.length!=10||!TargetIssueResolver.isValid(issue))throw new IllegalStateException("HISTORY_PUBLISHED_INPUT_INVALID");
+        int[] numbers=new int[10];for(int n=0;n<10;n++)numbers[n]=Integer.parseInt(values[n]);
+        if(!ReplayDatasetR27.legal(numbers)||c.getLong(1)!=TargetIssueResolver.sequenceOrdinalSU1(issue))throw new IllegalStateException("HISTORY_PUBLISHED_INPUT_INVALID");
+        return new ReplayDatasetR27.Row(issue,c.getLong(1),numbers,-1,c.isNull(3)?-1:c.getLong(3),ReplayDatasetR27.READER_ABI_R31,c.isNull(3)?"IMPORT_LEGACY_TIME_UNKNOWN":"IMPORT_APP_PUBLISHED");
+    }
+
     public static void appendOlder(SQLiteDatabase ro, List<ReplayDatasetR27.Row> rows, String oldestDbIssue, int limit) {
         if(limit<=0||oldestDbIssue==null)return;
         final String relation;
@@ -702,10 +709,7 @@ public final class HistoryImportR27 {
         }
         try(Cursor c=ro.rawQuery("SELECT issue,ordinal,numbers,known_at FROM "+relation+" WHERE status='IMPORTED' AND issue<? ORDER BY issue DESC LIMIT "+Math.min(limit,10000),new String[]{oldestDbIssue})){
             while(c.moveToNext()){
-                String issue=c.getString(0);String[] values=c.getString(2).split(",",-1);if(values.length!=10||!TargetIssueResolver.isValid(issue))throw new IllegalStateException("HISTORY_PUBLISHED_INPUT_INVALID");
-                int[] numbers=new int[10];for(int n=0;n<10;n++)numbers[n]=Integer.parseInt(values[n]);
-                if(!ReplayDatasetR27.legal(numbers)||c.getLong(1)!=TargetIssueResolver.sequenceOrdinalSU1(issue))throw new IllegalStateException("HISTORY_PUBLISHED_INPUT_INVALID");
-                rows.add(new ReplayDatasetR27.Row(issue,c.getLong(1),numbers,-1,c.isNull(3)?-1:c.getLong(3),ReplayDatasetR27.READER_ABI_R31,c.isNull(3)?"IMPORT_LEGACY_TIME_UNKNOWN":"IMPORT_APP_PUBLISHED"));
+                rows.add(importedRowR24(c));
             }
         }
     }
