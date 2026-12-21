@@ -61,6 +61,12 @@ public final class FormulaStabilityR24Test {
         assertEquals(240,d.recent(720).hits);assertEquals(720,d.recent(720).acts);
         assertEquals(0,d.earlier(720).acts);assertEquals(-1,d.earlier(720).band());
         assertFalse(d.contrast(720).contains("个百分点"));
+        assertTrue(d.contrast(720).contains("不比较命中率"));
+        String actions=d.rateEnvelope();
+        assertTrue(actions.contains("每段 125 次")&&actions.contains("每段 250 次"));
+        assertFalse(actions.contains("每段 500 次"));
+        assertTrue(d.contrast(250).contains("个百分点"));
+        assertEquals(actions,d.rateEnvelope());
         assertEquals(250,d.recent(250).acts);assertEquals(250,d.earlier(250).acts);
         assertThrows(IllegalArgumentException.class,()->d.accept(page(20,30,1)));
         var other=new FormulaStabilityR24(REAL,"asset");

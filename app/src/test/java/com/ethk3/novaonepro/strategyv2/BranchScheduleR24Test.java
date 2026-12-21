@@ -124,7 +124,47 @@ public class BranchScheduleR24Test {
                 }
                 assertEquals(expected,entered);
                 assertEquals(expected,((Number)exchange.get("cost")).longValue());
-                assertEquals(original+induction+interaction+pairwise+motionCost+expected,spent);
+                // Compare independent totals to both receipts and every
+                // operation. TRAIN discovery is paid even if a proposal
+                // does not transfer. COLD reopening must add zero.
+                long calendar=ChronologyControlR24.units(end-fit);
+                long extra=0;
+                for(int arm=0;arm<2;arm++){
+                    boolean triple=arm==1;
+                    var plan=(Map<?,?>)stats.get(triple?TripleLineageR24.PLAN:LagLineageR24.PLAN);
+                    assertNotNull(plan);assertNotEquals("BUDGET_WAIT",plan.get("state"));
+                    int controls=triple?28:15;
+                    assertEquals(controls,triple?TripleStudyR24.ARMS.size():LagStudyR24.ARMS.size());
+                    long work=(triple?131072L:81920L)+16384L;
+                    long scan=triple?1048576L*(stop/3+1)+134217728L+65536L*stop:196608L*stop;
+                    long train=scan+selector*fit+work*(stop+3L*fit);
+                    long eval=work*end;
+                    long total=3*train+eval+2*((7+controls)*eval+calendar+16384L*end);
+                    long seenCost=0;
+                    for(Object value:(List<?>)plan.get("operations")){
+                        long charge=((Number)value).longValue();
+                        assertTrue(charge>0&&charge<=cfg.creationSliceUnits);seenCost+=charge;
+                    }
+                    assertEquals(total,seenCost);
+                    assertEquals(total,((Number)plan.get("cost")).longValue());
+                    extra+=total;
+                }
+                var plans=(List<?>)stats.get(MatrixLineageR24.PLAN);
+                assertNotNull(plans);assertFalse(plans.isEmpty());
+                int depth=loop.gateMaxDepth,terms=Math.min(40,1<<(depth-1));
+                int tries=5+Math.max(1,31-Integer.numberOfLeadingZeros(stop))-2+depth;
+                long step=147456L+65536L+40*2048L+8192L;
+                long price=3*(stop*(196608L+tries*(8192L+terms*2048L)+step)+fit*(selector+4*step))
+                        +2*((terms+22)*end*step+calendar)+end*step;
+                for(Object object:plans){
+                    var item=(Map<?,?>)object;
+                    assertNotEquals("BUDGET_WAIT",item.get("state"));
+                    assertEquals(price,((Number)item.get("cost")).longValue());
+                    assertEquals(3*(7+tries)+2*(terms+23)+1,((Number)item.get("slices")).intValue());
+                    assertTrue(((Number)item.get("peak")).longValue()<=cfg.creationSliceUnits);
+                    extra+=price;
+                }
+                assertEquals(original+induction+interaction+pairwise+motionCost+expected+extra,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
                         EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));

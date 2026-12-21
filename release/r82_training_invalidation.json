@@ -1050,20 +1050,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "987a614669a75211acf9256cf248eff835082c97b6fd7d41cb44c13878cfad7a",
+      "after_sha256": "db3aec24f927be122269b6632828c6edb2ec0c09e75d4ed919d3e45e92a03b04",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStabilityR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "32bcca02d17004d9521a7b61340c56c75061248c03a5403022339a05f0e9cad4",
+      "after_sha256": "1a0c77cce0e38ce0e7e95a1a730ed1942a78b983745afe7715d39269977c1040",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Learn adaptive joint rank tables and K3 exchanges from causal training evidence, with time-bound selectors, recovery, ablation and cross-page returns",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -6090,20 +6090,20 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "592cb7d4e38ca1b6b6ded6dee81614b749f7cceb5bc0fb9dea16efb42d2c1b9f",
+      "after_sha256": "e49be968eb07758684beed71a22255a478a100013a723b26abe57ebdeb86e0ce",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f7b09edc170628024342334316fdbf2227d9ba3c13633b9773e418fa579f1ef",
+      "after_sha256": "aacbbb44c2e42f25ed636c3e7f82184989b12a27f1f9670505f1b94e16def8d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoverySectionsR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -7575,11 +7575,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e956ef072b9c366e867650dbadd6a43a66b964ae8afac4ea5677989a6be59422",
+      "after_sha256": "aa9544c7b787f10e9bb1a89c23150e56f266fd69cc4999a2e058d5863fbdbb4f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LagCalendarR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -7926,11 +7926,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "81276ea55461f493c7f0c76beab9f6000cb657bddbb506c32589b48b9d59be57",
+      "after_sha256": "5b1cf17121e146b0ecf39c9c9259ff67133f8a16adc84befdf4467da81a6d8d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 Repair live learning from settled rank, motion and gap errors, deduplicate retired actions, and compare independently qualified policies on matched calendars",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -8196,11 +8196,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9e9a73ebd630971e94a27e377f649b0b8af2ed7b1799d8f901357f011d4f6b14",
+      "after_sha256": "da95fb43ca17ece930e8f7c661d728779bf3b61988645772f9ba5f7c6c870085",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -8318,6 +8318,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixUseR24.java",
       "rationale": "REV24 W08 Bind directed lag graph cells to actual supported cross hypotheses and transaction-scoped first birth receipts while retaining the cold prior",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "18ec3f4cd8d0e6b77e8f3476aff996f262498d28347334eb8ff6b5718ec5f37e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -9087,11 +9096,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f111b50120981deddbd8f5a16550a4b050e773e717ed7b874f7777aab1287ba",
+      "after_sha256": "9aca9cde1a3e9c37e5924a09b2fb211a3b2c14ecdcd076283d94e919b1d6d9f6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -9960,11 +9969,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9dbe7e3a9d984ce833c629d023e23678deab415b659301ecf487d4c20cd26e1f",
+      "after_sha256": "9893d81107773d0a10fc7f837bf5ced0970792fecdc89a1e5245f98aa910a4ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -10437,11 +10446,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8fe9c76724b2565b4d987a37b6fbdef2f95fa2a77856b6e3a6f397191dca62e2",
+      "after_sha256": "bf496f651d324310d7dcf8e0b5ab66271970353f30a0d272980487dd877128b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -10725,11 +10734,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3fb1d98173f92593ea696dea303f48ea5a5b886e2ec270009f2d29a8e4192a3f",
+      "after_sha256": "a01d77370de99136f16347736ec9fe3e7e788d4e1e72362869aac8c58b607ab3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
       "reviewer": "Codex REV24"
     },
     {
@@ -12209,7 +12218,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5bc2a717e1e7b2386b6b81cc8e454fca528f4a13e0db53c9ecf095bc6bfab08d",
+  "current_controlled_roles_sha256": "efe56213cfcbfcc1de4c19d21dd42af9c08ba13e1370cbf9be80684e383998bd",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19003,11 +19012,17 @@
       "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
+      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "4cd538062b9335bd5594569f386d101399ec9f302eb2b4095d94cf5806cfabe7",
+  "reviewed_input_provenance_sha256": "1c4e93eaac626ead7bd18f40cc54de975ccbcdbce363587a5d64d878f2e138fc",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -54,6 +54,20 @@ final class LagCalendarR24 {
         pending=new int[end];
         Arrays.setAll(design,i->new LagProjectionR24());
     }
+    // When the next live snapshot exactly extends the prefix, move the
+    // disclosure queue to its real dataset. Do not fabricate any future
+    // issue, label, opening time or permutation to allocate capacity.
+    LagCalendarR24 resumeMatrix(ReplayDatasetR27 actual){
+        require(d.size()+2==actual.size()&&labels==d.draws&&now>=-1&&now<d.size()
+                &&!oriented&&samples==0&&actual.causal.placeholder(actual.size()-1));
+        var r=new LagCalendarR24(actual,actual.draws,actual.size(),position+1,edge(0,1),false);
+        r.size=size;r.now=now;r.clock=clock;r.anchor=anchor;r.horizon=horizon;
+        System.arraycopy(pending,0,r.pending,0,size);
+        r.path.latest=path.latest;r.path.start=path.start;
+        System.arraycopy(path.disclosed,0,r.path.disclosed,0,path.disclosed.length);
+        System.arraycopy(path.inverse,0,r.path.inverse,0,path.inverse.length);
+        return r;
+    }
     private boolean earlier(int x,int y){
         long a=d.knownAtR31[x],b=d.knownAtR31[y];
         return a<b||a==b&&x<y;

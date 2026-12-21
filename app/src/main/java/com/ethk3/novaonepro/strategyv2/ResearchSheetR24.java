@@ -536,6 +536,9 @@ final class ResearchSheetR24 {
         trajectory(text,r,gen,source);
         condition(text,r,gen,source);
         action(text,r,gen,source);
+        relations(text,r,gen,source);
+    }
+    static void relations(StringBuilder text,Map<String,Object> r,int gen,String source){
         MotionReceiptR24.append(text,r,gen,source);
         CircuitReceiptR24.append(text,r,gen,source);
         OrderReceiptR24.append(text,r,gen,source);

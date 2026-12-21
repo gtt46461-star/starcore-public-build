@@ -272,6 +272,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             group.setTag("formula_stability_"+span+"_r24");
         }
         info.setText(data.contrast(initial));
+        line(panel,"按已核出号次数比较",15,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+        line(panel,"以下比较使用本页核对范围内的全部已核出号，切换上方的记录条数不会改变此处的分段。",12,MUTED);
+        line(panel,data.rateEnvelope(),14,INK).setTextIsSelectable(true);
         line(panel,"35%、40%、50% 是描述分档。历史、观察与正式账分开，分档不授予出手资格。",12,MUTED);
     }
     private void retire(){

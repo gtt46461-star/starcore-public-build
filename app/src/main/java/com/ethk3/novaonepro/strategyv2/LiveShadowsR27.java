@@ -244,7 +244,8 @@ public final class LiveShadowsR27 {
                         if(!pair)modelCache.put(key,modelPrepared);
                     }else modelPrepared.bind(cache);
                 }
-                double[] out = ReplayEvaluatorR27.predictNext(s.spec, cache, s.tau);
+                // Paired CPU comparisons must include both full costs.
+                double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices);
                 if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);
                 double[] p = new double[10]; if (ok) System.arraycopy(out, 0, p, 0, 10);

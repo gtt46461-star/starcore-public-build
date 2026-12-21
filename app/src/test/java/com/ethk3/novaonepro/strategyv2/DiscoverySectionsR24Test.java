@@ -9,6 +9,45 @@ import static com.ethk3.novaonepro.strategyv2.SurfaceDesignR24.NEXT;
 import static com.ethk3.novaonepro.strategyv2.JointStudyR24Test.read;
 
 public final class DiscoverySectionsR24Test {
+    private static byte[] wide(String source,String extension,boolean formal){
+        var r=new LinkedHashMap<String,Object>();
+        r.put("datasetHash",source);r.put("generation",0);
+        var x=new LinkedHashMap<String,Object>();
+        x.put("dataset",source);x.put("generation",0);x.put("independent",false);x.put("formal",false);
+        x.put("state","BUDGET_WAIT");x.put("scope","TRAIN_INDUCTION");
+        x.put("version",TripleRuleR24.ABI);x.put("law",TripleLineageR24.law(0));
+        x.put("extension","参".repeat(72000));
+        r.put(TripleLineageR24.PLAN,x);
+        var y=new LinkedHashMap<>(x);
+        y.put("formal",formal);y.put("index",0);y.put("version",MatrixLineageR24.ABI);
+        y.put("scope","TRAIN");y.put("extension",extension);
+        r.put(MatrixLineageR24.PLAN,List.of(y));r.put(MatrixLineageR24.REVIEW,Map.of());
+        ResearchSheetR24.seal(r);
+        return JsonR27.write(r).getBytes(StandardCharsets.UTF_8);
+    }
+    private static String grouped(String source,byte[] first,byte[] tail){
+        int[] reads={0};
+        String rendered=DiscoverySectionsR24.describe(0,source,part->{
+            byte[] b=++reads[0]>=4?tail:first;
+            return project(b.length,pos->Arrays.copyOfRange(b,pos,Math.min(b.length,pos+PAGE)),part);
+        });
+        assertEquals(4,reads[0]);return rendered;
+    }
+    @Test public void wholeRelationPairsStayTogetherAcrossLargeNonSurfaceReceipts(){
+        String source=StatsR27.sha256("test");
+        var a=wide(source,"甲".repeat(76000),false);var b=wide(source,"乙".repeat(76000),false);
+        var invalid=wide(source,"乙".repeat(76000),true);
+        assertEquals(a.length,b.length);
+        String expected=DiscoverySummaryR24.describe(0,source,new String(wide(source,"",false),StandardCharsets.UTF_8));
+        assertTrue(expected.contains("三项条件交互")&&expected.contains("多窗口矩阵"));
+        assertEquals(expected,grouped(source,a,a));assertEquals(expected,grouped(source,b,b));
+        assertThrows(IllegalStateException.class,()->grouped(source,a,b));
+        assertThrows(IllegalStateException.class,()->grouped(source,invalid,invalid));
+        var tampered=new String(a,StandardCharsets.UTF_8).replace("参","伪").getBytes(StandardCharsets.UTF_8);
+        assertThrows(IllegalStateException.class,()->grouped(source,a,tampered));
+        var huge=wide(source,"甲".repeat(140000),false);
+        assertThrows(DiscoverySectionsR24.Overflow.class,()->grouped(source,huge,huge));
+    }
     static String scan(String source,int generation,byte[] first,byte[] second){
         int[] calls={0};
         String text=DiscoverySectionsR24.describe(generation,source,part->{

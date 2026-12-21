@@ -1,0 +1,199 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import static com.ethk3.novaonepro.strategyv2.MatrixProgramR24.*;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
+
+/**
+ * Single owner: r27-live. An optional, one-use working set for the next
+ * bounded data window. There are no speculative draws, no policy choices
+ * and no writes here. Only the matrix input to the ordinary replay moves
+ * off the critical path. The selector, risk gate, freeze, settlement and
+ * all source guards still run in their original order.
+ *
+ * If the hot table is full, precompute from row 1, not row 0. Retaining
+ * one extra historical training example in an optimizer would silently
+ * change the deployed algorithm. A correction or even a change in a
+ * visibility cut forces an ordinary cold evaluation.
+ */
+final class MatrixWarmR24 implements AutoCloseable {
+    static final class Request {
+        final Node node;
+        final int position;
+        Request(PolicySpecR27 p){node=p.ast;position=p.position;}
+    }
+    static final class Draft implements AutoCloseable {
+        final MatrixPolicyR24 model;
+        final MemoryBudgetR31.Lease lease;
+        final double[] values;
+        final String formula;
+        int done;
+        Draft(Request r,ReplayDatasetR27 d,MemoryBudgetR31.Lease allocation){
+            lease=allocation;formula=r.node.toString();
+            values=new double[(d.size()+2)*K];Arrays.fill(values,Double.NaN);
+            model=MatrixPolicyR24.prefix(r.node,d,r.position);
+        }
+        void complete(ReplayDatasetR27 live,double[] dst){
+            require(done==model.clock.now+1&&done>0&&live.size()*K<=dst.length);
+            model.clock=model.clock.resumeMatrix(live);
+            System.arraycopy(values,0,dst,0,done*K);
+            Arrays.fill(dst,done*K,dst.length,Double.NaN);
+            for(int t=done;t<live.size();t++){
+                if((t&15)==0)CooperativeContinuationR26.poll();
+                model.step(t,dst);
+            }
+            model.finish();
+        }
+        @Override public void close(){lease.close();}
+    }
+    private final Map<String,Draft> ready=new LinkedHashMap<>(),building=new LinkedHashMap<>();
+    private final Map<String,Request> requests=new LinkedHashMap<>();
+    private FeatureCacheR27 frame;
+    private ReplayDatasetR27 actual,prefix;
+    private MemoryBudgetR31.Lease inputLease;
+    private String scope;
+    private long spent;
+    private volatile long staged,resumed,reused,misses,invalidated,denied;
+    private volatile int lastSaved;
+    private static void dispose(Map<String,Draft> drafts){
+        for(Draft slot:drafts.values())slot.close();
+        drafts.clear();
+    }
+    void releaseReady(){dispose(ready);}
+    @Override public void close(){
+        releaseReady();dispose(building);requests.clear();
+        actual=null;prefix=null;frame=null;scope=null;spent=0;
+        if(inputLease!=null){inputLease.close();inputLease=null;}
+    }
+    static boolean extendsExactly(ReplayDatasetR27 prefix,ReplayDatasetR27 future){
+        int n=prefix.size();
+        if(n<1||future.size()!=n+2||prefix.legacyIdentityR31||future.legacyIdentityR31
+                ||future.rejectedRows!=0||prefix.rejectedRows!=0||!future.causal.placeholder(n+1)
+                ||prefix.causal.placeholder(n-1)||!future.provenanceRecordedR31[n]
+                ||!future.consecutive(n+1,2))return false;
+        for(int i=0;i<n;i++){
+            if(!prefix.provenanceRecordedR31[i]||!future.provenanceRecordedR31[i]
+                    ||prefix.ordinals[i]!=future.ordinals[i]||!prefix.issues[i].equals(future.issues[i])
+                    ||prefix.openTimeR31[i]!=future.openTimeR31[i]||prefix.knownAtR31[i]!=future.knownAtR31[i]
+                    ||!prefix.readerAbiR31[i].equals(future.readerAbiR31[i])
+                    ||!prefix.knowledgeScopeR31[i].equals(future.knowledgeScopeR31[i])
+                    ||prefix.causal.label(i)!=future.causal.label(i)
+                    ||!Arrays.equals(prefix.draws[i],future.draws[i]))return false;
+        }
+        return true;
+    }
+    void bind(ReplayDatasetR27 observed,FeatureCacheR27 next,String abiAndSchema){
+        if(next==frame)return;
+        releaseReady();
+        if(!building.isEmpty()){
+            if(frame!=null&&frame.memoryBudgetR31()==next.memoryBudgetR31()
+                    &&scope!=null&&scope.equals(abiAndSchema)&&extendsExactly(prefix,next.data)){
+                ready.putAll(building);building.clear();
+            }else{invalidated+=building.size();dispose(building);}
+        }
+        requests.clear();prefix=null;spent=0;
+        // Retain the input reservation until all consumers finish.
+        if(ready.isEmpty())releaseInput();
+        frame=next;scope=abiAndSchema;actual=observed;
+    }
+    private void releaseInput(){
+        if(inputLease!=null){inputLease.close();inputLease=null;}
+    }
+    private String key(PolicySpecR27 spec){
+        return spec.position+"|"+spec.ast.toString();
+    }
+    PolicyAstR27.ScopedScoresR31 input(PolicySpecR27 p,FeatureCacheR27 cache){
+        if(cache!=frame||scope==null||!head(p.ast.op)||!valid(p.ast)||LearningStepsR24.measuring()
+                ||!cache.data.causal.placeholder(cache.data.size()-1))
+            return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
+        ReplayEvaluatorR27.checkEvolutionRangeR30(cache.data.size());
+        String k=key(p);
+        requests.putIfAbsent(k,new Request(p));
+        Draft found=ready.remove(k);
+        if(found==null||found.done==0){
+            if(found!=null)found.close();
+            misses++;lastSaved=0;
+            return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
+        }
+        try(Draft loan=found){
+            require(loan.model.clock.position==p.position-1&&loan.formula.equals(p.ast.toString()));
+            var scores=cache.scratchPoolR31().borrow(true);
+            boolean complete=false;
+            try{
+                scores.resumeMatrixR24(loan,cache.data);
+                reused+=loan.done;lastSaved=loan.done;resumed++;
+                complete=true;return scores;
+            }finally{if(!complete)scores.close();}
+        }finally{if(ready.isEmpty())releaseInput();}
+    }
+    // Called only after all pending live owners have run. A partial
+    // prefix is useful. Yield to the caller between short row groups.
+    // Quotas govern optional work in this call, never family eligibility.
+    int stage(long maxRows,BooleanSupplier stop){
+        releaseReady();
+        if(prefix==null)releaseInput();
+        if(requests.isEmpty()||maxRows<=0||frame==null||scope==null
+                ||actual==null||actual.legacyIdentityR31||actual.rejectedRows!=0
+                ||actual.size()<10||actual.size()>RuntimeR27.DATASET_ROWS||stop.getAsBoolean())return 0;
+        ReplayEvaluatorR27.checkEvolutionRangeR30(frame.data.size());
+        var budget=frame.memoryBudgetR31();
+        if(prefix==null){
+            int n=Math.min(actual.size(),RuntimeR27.DATASET_ROWS-1);
+            long cost=(2L<<20)+512L*n;
+            var permit=budget.tryAcquire("live-matrix-window",MemoryBudgetR31.Kind.FEATURE_CACHE,
+                    cost,()->Thread.currentThread().isInterrupted());
+            if(!permit.acquired()){denied++;return 0;}
+            inputLease=permit.lease;
+            try{
+                var source=actual.tail(n);
+                prefix=source.withDraws(source.draws);
+                spent=cost;
+            }finally{if(prefix==null)releaseInput();}
+        }
+        int n=prefix.size(),done=0;
+        long bytes=MatrixPolicyR24.BYTES+80L*(n+2)+(512L<<10);
+        for(var entry:requests.entrySet()){
+            String k=entry.getKey();
+            Draft draft=building.get(k);
+            if(draft!=null&&draft.done==n)continue;
+            if(done>=maxRows||stop.getAsBoolean())break;
+            if(draft==null){
+                // This is a cache, not a claim on critical-path capacity.
+                if(spent+bytes>budget.heapLimitR24()/8){denied++;break;}
+                var admit=budget.tryAcquire("live-matrix-fit",MemoryBudgetR31.Kind.FEATURE_CACHE,
+                        bytes,()->Thread.currentThread().isInterrupted());
+                if(!admit.acquired()){denied++;break;}
+                boolean retained=false;
+                try{
+                    draft=new Draft(entry.getValue(),prefix,admit.lease);
+                    building.put(k,draft);retained=true;spent+=bytes;
+                }finally{if(!retained)admit.lease.close();}
+            }
+            boolean clean=false;
+            try{
+                while(draft.done<n&&done<maxRows){
+                    if((done&7)==0){
+                        CooperativeContinuationR26.poll();
+                        if(stop.getAsBoolean()){clean=true;return done;}
+                    }
+                    draft.model.step(draft.done,draft.values);
+                    draft.done++;done++;staged++;
+                }
+                clean=true;
+            }finally{
+                if(!clean){building.remove(k);draft.close();spent-=bytes;}
+            }
+        }
+        if(building.isEmpty()){prefix=null;spent=0;releaseInput();}
+        return done;
+    }
+    Map<String,Object> snapshot(){
+        var r=new LinkedHashMap<String,Object>();
+        r.put("scope","VOLATILE_PREFIX_CACHE_ONLY");
+        r.put("computedRows",staged);r.put("consumedRows",reused);r.put("lastReused",lastSaved);
+        r.put("resumed",resumed);r.put("cold",misses);r.put("invalidated",invalidated);
+        r.put("deferred",denied);
+        return r;
+    }
+}

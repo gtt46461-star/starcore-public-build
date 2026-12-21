@@ -17,6 +17,17 @@ public class DiscoveryPagesR24Test {
         });
         assertTrue(cursor[0]>=raw.length);return projected;
     }
+    @Test public void extraAuditPagesNeverIncreaseTheDecodedRecordAllowance(){
+        Map<String,Object> gen=new LinkedHashMap<>();
+        gen.put("generation",42);gen.put("datasetHash",StatsR27.sha256("series"));
+        String expected=JsonR27.write(gen);
+        gen.put("unusedTest","外".repeat(700000));
+        String whole=JsonR27.write(gen);
+        assertTrue(whole.getBytes(StandardCharsets.UTF_8).length>2L*1024*1024);
+        assertEquals(expected,projectText(whole));
+        gen.put(MatrixLineageR24.PLAN,"内".repeat(DiscoverySummaryR24.BYTE_CAP/3+1));
+        assertThrows(DiscoverySectionsR24.Overflow.class,()->projectText(JsonR27.write(gen)));
+    }
     @Test public void exactTokensWithoutReadingTheWholeReceiptAtOnce(){
         Map<String,Object> gen=new LinkedHashMap<>();
         gen.put("generation",172);

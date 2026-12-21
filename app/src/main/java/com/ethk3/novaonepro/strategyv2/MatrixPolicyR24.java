@@ -60,7 +60,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
             model.clear();calibration.clear();born=t;if(duel!=null)duel.clear();
         }
     }
-    final LagCalendarR24 clock;
+    LagCalendarR24 clock;
     final MatrixExpressionR24 expr;
     final MatrixBreakR24 detector;
     final ResponseShockR24 shock=new ResponseShockR24();
@@ -79,12 +79,20 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     final byte[] slot;
     int choice,epoch,serial,last=-1,previous=-1,batch;
     MatrixPolicyR24(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,Cut mode,int drop,Audit log){
+        this(n,d,tp,labels,end,mode,drop,log,false);
+    }
+    static MatrixPolicyR24 prefix(Node n,ReplayDatasetR27 d,int tp){
+        require(d.size()>=10&&!d.legacyIdentityR31&&d.rejectedRows==0&&!d.causal.placeholder(d.size()-1));
+        return new MatrixPolicyR24(n,d,tp,d.draws,d.size()+2,Cut.FULL,-1,null,true);
+    }
+    private MatrixPolicyR24(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,
+                            Cut mode,int drop,Audit log,boolean stage){
         require(valid(n)&&end<=10000&&mode!=null);
         a=log==null?new Audit():log;cut=mode;omit=drop;
         expr=new MatrixExpressionR24(n.kids[0]);require(drop>=-1&&drop<expr.root);
         absent.set(0,end);
         waiting=new int[end];next=new int[end];Arrays.fill(waiting,-1);
-        clock=new LagCalendarR24(d,labels,end,tp,LagWordR24.edge(0,1),false);
+        clock=new LagCalendarR24(d,labels,stage?d.size():end,tp,LagWordR24.edge(0,1),false);
         boolean adaptive=mode!=Cut.NO_CHANGE&&mode!=Cut.FROZEN;
         detector=adaptive?new MatrixBreakR24(end,tp-1,0xfe,true):null;
         for(int h=0;h<H;h++){
@@ -304,8 +312,11 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
             if((t&15)==0)CooperativeContinuationR26.poll();
             reader.step(t,out);
         }
-        for(int v:reader.id)if(v>=0)reader.a.open++;
-        reader.a.finish();
+        reader.finish();
+    }
+    void finish(){
+        for(int v:id)if(v>=0)a.open++;
+        a.finish();
     }
     static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze){

@@ -18,7 +18,9 @@ import static com.ethk3.novaonepro.strategyv2.DiscoverySummaryR24.BYTE_CAP;
  * decoder and evidence checks still own those subtrees.
  */
 final class DiscoveryPagesR24 {
-    static final int PAGE=16384,LIMIT=4*BYTE_CAP;
+    // The wire record includes all audits. The decoded, selected
+    // subtree remains capped at BYTE_CAP even in a multi-pass scan.
+    static final int PAGE=16384,LIMIT=8*BYTE_CAP;
     static final String SQL="WITH RECURSIVE pages(p) AS (SELECT 0 UNION ALL SELECT p+"+PAGE+
             " FROM pages WHERE p+"+PAGE+"<CAST(? AS INTEGER)) "+
             "SELECT p,substr(CAST(g.detail_json AS BLOB),p+1,"+PAGE+") FROM r27_generation g CROSS JOIN pages "+
@@ -31,7 +33,7 @@ final class DiscoveryPagesR24 {
         String view;
         try{view=read(db,cancel,id,source,bytes);}
         catch(DiscoverySectionsR24.Overflow full){
-            return DiscoverySectionsR24.describe(id,source,part->read(db,cancel,id,source,bytes,part));
+            return DiscoverySectionsR24.describe(id,source,part->read(db,cancel,id,source,bytes,part),bytes>3*BYTE_CAP);
         }
         return DiscoverySummaryR24.describe(id,source,view);
     }

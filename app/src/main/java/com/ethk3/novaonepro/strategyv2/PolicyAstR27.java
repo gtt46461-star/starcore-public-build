@@ -377,6 +377,11 @@ public final class PolicyAstR27 {
             else shared.copyRangeTo(from, target, to, count);
         }
         private void open(){if(closed)throw new IllegalStateException("R31_SCORE_READER_CLOSED");}
+        void resumeMatrixR24(MatrixWarmR24.Draft draft,ReplayDatasetR27 data){
+            open();
+            if(pool==null||block==null||shared!=null)throw new IllegalStateException("R24_REQUIRES_PRIVATE_SCRATCH");
+            draft.complete(data,values);
+        }
         double[] copyForPublicCaller(){open();double[] copy=new double[shared==null?values.length:shared.length()];if(shared==null)System.arraycopy(values,0,copy,0,copy.length);else shared.copyTo(copy,0);return copy;}
         static ScopedScoresR31 legacy(double[] values){return new ScopedScoresR31(values);}
         @Override public void close(){if(!closed){closed=true;values=null;if(shared!=null){shared.close();shared=null;}if(pool!=null){pool.release(block);pool=null;block=null;}}}

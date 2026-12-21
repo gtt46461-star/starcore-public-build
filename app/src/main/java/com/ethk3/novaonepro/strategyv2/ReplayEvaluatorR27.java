@@ -396,10 +396,16 @@ public final class ReplayEvaluatorR27 {
      * cache has a slot; by the PIT invariant its content cannot influence the result. Returns the 10 probabilities
      * at the target position in [0..9], then K3 (3 ints as doubles), then act (0/1). */
     public static double[] predictNext(PolicySpecR27 spec, FeatureCacheR27 withPlaceholder, double temperature) {
+        return predictNext(spec,withPlaceholder,temperature,null);
+    }
+    static double[] predictNext(PolicySpecR27 spec,FeatureCacheR27 withPlaceholder,double temperature,
+                                MatrixWarmR24 prepared) {
         int last = withPlaceholder.data.size() - 1;
         checkEvolutionRangeR30(last+1);
         int[][] labels = withPlaceholder.data.draws;
-        Trace tr;try(PolicyAstR27.ScopedScoresR31 scores=PolicyAstR27.evalRealtimeScopedR31(spec.ast,withPlaceholder,spec.position)){tr=runInputR31(spec,scores,withPlaceholder.data,labels,temperature,last,last+1,false);}
+        Trace tr;try(PolicyAstR27.ScopedScoresR31 scores=prepared==null
+                ?PolicyAstR27.evalRealtimeScopedR31(spec.ast,withPlaceholder,spec.position)
+                :prepared.input(spec,withPlaceholder)){tr=runInputR31(spec,scores,withPlaceholder.data,labels,temperature,last,last+1,false);}
         double[] out = new double[14];
         if (tr.skipped[last]) { Arrays.fill(out, Double.NaN); return out; }
         System.arraycopy(tr.lastProbs, 0, out, 0, 10);

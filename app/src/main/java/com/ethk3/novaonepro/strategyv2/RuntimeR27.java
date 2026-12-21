@@ -30,6 +30,7 @@ public final class RuntimeR27 implements AutoCloseable {
     volatile String recoveredLegacyCursor;
     // Live dataset grows by appending; family streams continue incrementally.
     ReplayDatasetR27 liveData; FeatureCacheR27 liveCache;
+    final MatrixWarmR24 warmMatrices=new MatrixWarmR24();
     /** Live positions share one cache tied to the source revision, schema, feature ABI and exact replay bytes. */
     volatile String liveCacheKeyR30 = "";
     // Golden set and operator ABI (semantic ABI).
@@ -142,6 +143,7 @@ public final class RuntimeR27 implements AutoCloseable {
         for(FeatureCacheR27 cache:new FeatureCacheR27[]{evoCache,pendingCache,liveCache,goldenCache})
             if(cache!=null&&caches.add(cache))cache.close();
         evo=null;evoCache=null;pendingCache=null;liveCache=null;goldenCache=null;
+        warmMatrices.close();
         evoData=null;pendingData=null;liveData=null;golden=null;liveCacheKeyR30="";
         // This drops owned references. Heap/array reclamation requires an actual later observation.
         resourceCachesClosedR31=true;
@@ -168,6 +170,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 break;
             case "r27-live":
                 if(liveCache!=null)liveCache.close();
+                warmMatrices.close();
                 liveData=null;liveCache=null;liveCacheKeyR30="";
                 break;
             case "r27-atoms":
@@ -1040,6 +1043,14 @@ public final class RuntimeR27 implements AutoCloseable {
                     throw new java.util.concurrent.CancellationException("R24_LINEAGE_CANCELLED");
                 }
             }))units++;
+            // Spare worker time only. Don't turn speculative computation
+            // into a progress receipt or delay a freeze, write or renewal.
+            if(liveData!=null&&liveData.ordinals[liveData.size()-1]==latestOrd){
+                long startNanos=System.nanoTime();
+                warmMatrices.stage(Long.MAX_VALUE,()->w.cancelled()||ResearchWriteQueueR27.p0Writing()
+                        ||System.nanoTime()-startNanos>=650_000_000L
+                        ||System.currentTimeMillis()>=deadline-2*LiveShadowsR27.FREEZE_MARGIN_MS);
+            }
             return units > 0 ? ResearchPoolR27.Outcome.progress(units, latestOrd) : ResearchPoolR27.Outcome.idle("NO_NEW_EVENT", latestOrd, latestOrd);
         }
     }
@@ -1119,6 +1130,7 @@ public final class RuntimeR27 implements AutoCloseable {
             synchronized(this){
                 if(liveData!=previousData||liveCache!=previousCache||!java.util.Objects.equals(abi,operatorAbiHash))
                     throw new java.util.concurrent.CancellationException("R31_STALE_LIVE_CACHE_PREPARATION");
+                warmMatrices.bind(fresh,c,abi==null?null:sourceKey);
                 liveData=fresh;liveCacheKeyR30=preparedKey;liveCache=c;
             }
         }catch(RuntimeException|Error failed){c.close();throw failed;}
@@ -1405,6 +1417,7 @@ public final class RuntimeR27 implements AutoCloseable {
             if(evoCache!=null)caches.put("evolution",evoCache.memorySnapshotR31());
             if(pendingCache!=null)caches.put("pending",pendingCache.memorySnapshotR31());
             if(liveCache!=null)caches.put("live",liveCache.memorySnapshotR31());
+            caches.put("liveMatrixWindow",warmMatrices.snapshot());
             m.put("featureCacheObservationR31",caches);
             m.put("observationScopeR31","PER_PID_MEMORY_AND_INTERVAL_DISK; NOT_MODEL_PROGRESS_OR_NATURAL_QUALITY");
             b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('health','summary',?,?)", JsonR27.write(m), preparedAt);
