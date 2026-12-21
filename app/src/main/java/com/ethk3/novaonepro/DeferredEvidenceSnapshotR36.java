@@ -319,7 +319,7 @@ public final class DeferredEvidenceSnapshotR36 {
                 out.writeDouble(selectedP);
                 out.writeInt(action.rank);
                 writeUtf(out, safe(action.fingerprint));
-                writeUtf(out, featureText.encode(action.metaFeatures));
+                featureText.write(out,action.metaFeatures);
                 writeUtf(out, safe(action.checksum));
                 writeUtf(out, actionRecordHash);
             }
@@ -1019,26 +1019,40 @@ public final class DeferredEvidenceSnapshotR36 {
     /** The action surface reuses many position-level feature values. Keep the
      * original decimal representation and bound reuse to this snapshot. */
     static final class MetaFeatureText {
-        private final long[] keys = new long[1024];
-        private final String[] values = new String[keys.length];
+        private final long[] keys=new long[1024];
+        private final byte[][] values=new byte[keys.length][];
+        private byte[] row=new byte[2560];
 
-        String encode(double[] features) {
-            if (features == null) return "";
-            StringBuilder output = new StringBuilder(features.length * 12);
-            for (int index = 0; index < features.length; index++) {
-                double value = finite(features[index], 0.0d);
-                long bits = Double.doubleToLongBits(value);
-                int slot = (int) (((bits ^ (bits >>> 33)) * 0xff51afd7ed558ccdL) >>> 54);
-                String decimal = values[slot];
-                if (decimal == null || keys[slot] != bits) {
-                    decimal = Double.toString(value);
-                    keys[slot] = bits;
-                    values[slot] = decimal;
+        // Finite Double.toString contains ASCII characters only. Reuse
+        // the exact decimals and the staging buffer for all 1,200 rows.
+        // No alternate rounding, compact notation or reduction of precision.
+        private int render(double[] features){
+            int used=0;
+            if(features==null)return 0;
+            for(int i=0;i<features.length;i++){
+                double value=finite(features[i],0.);
+                long bits=Double.doubleToLongBits(value);
+                int slot=(int)(((bits^(bits>>>33))*0xff51afd7ed558ccdL)>>>54);
+                byte[] decimal=values[slot];
+                if(decimal==null||keys[slot]!=bits){
+                    decimal=Double.toString(value).getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+                    keys[slot]=bits;values[slot]=decimal;
                 }
-                if (index > 0) output.append(',');
-                output.append(decimal);
+                int next=used+(i==0?0:1)+decimal.length;
+                if(next>1048576)throw new IllegalStateException("R36_UTF_TOO_LARGE");
+                if(next>row.length)row=java.util.Arrays.copyOf(row,Math.min(1048576,2*row.length));
+                if(i>0)row[used++]=',';
+                System.arraycopy(decimal,0,row,used,decimal.length);used=next;
             }
-            return output.toString();
+            return used;
+        }
+        void write(DataOutputStream out,double[] features)throws java.io.IOException{
+            int n=render(features);
+            out.writeInt(n);out.write(row,0,n);
+        }
+        String encode(double[] features){
+            int n=render(features);
+            return new String(row,0,n,java.nio.charset.StandardCharsets.US_ASCII);
         }
     }
 

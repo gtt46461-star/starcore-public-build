@@ -44,6 +44,9 @@ public final class OperatorGoldenR27 {
             out.put(role,hash(PolicyAstR27.op(role,PolicyAstR27.leaf("crosscond",3),sample("fdecay")),golden,tp));
         out.put(ArrivalPathR24.PATH,hash(PolicyAstR27.op(ArrivalPathR24.PATH,PolicyAstR27.leaf("crosscond",3)),golden,tp));
         out.put(ArrivalPathR24.WINDOW,hash(PolicyAstR27.op(ArrivalPathR24.WINDOW,sample("regime")),golden,tp));
+        for(String arm:new String[]{FlowPolicyR24.TREE,FlowPolicyR24.PROJECTION})
+            out.put(arm,hash(PolicyAstR27.op(arm,f,PolicyAstR27.constant(.3),PolicyAstR27.constant(.02),
+                    PolicyAstR27.constant(.01),PolicyAstR27.constant(1.),PolicyAstR27.constant(.30)),golden,tp));
         for(String arm:new String[]{RankResponseR24.OP,RankResponseR24.TIME,RankResponseR24.ORDER})
             out.put(arm,hash(PolicyAstR27.op(arm,f,PolicyAstR27.constant(.3),
                     PolicyAstR27.constant(.02),PolicyAstR27.constant(.01)),golden,tp));
@@ -73,6 +76,7 @@ public final class OperatorGoldenR27 {
     static PolicyAstR27.Node sample(String kind) {
         // Use a legal source distinct from the fingerprint target (3).
         // A missing position used to reach the learner as position zero.
+        if(MotionWordR24.kind(kind))return PolicyAstR27.leaf(kind,1,2);
         if(OrbitSpectrumR24.kind(kind))return PolicyAstR27.leaf(kind,OrbitSpectrumR24.pair(1,2),25);
         if(PermutationWordR24.supports(kind))return PolicyAstR27.leaf(kind,2,PermutationWordR24.append(3,1));
         if(PermutationLearnerR24.scoped(kind))return PolicyAstR27.leaf(kind,2);

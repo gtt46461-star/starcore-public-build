@@ -105,6 +105,9 @@ public final class PreparedCanonicalCodecR335 {
     }
     private static final class Limits {
         int elements;
+        // One invocation owns a buffer. Never share partially written
+        // vectors across requests or retain a reference after a failure.
+        final byte[] vector=new byte[8*128];
         void use(int count,int depth)throws IOException {
             if(count<0||depth>MAX_DEPTH||count>MAX_ELEMENTS-elements)throw new IOException("R335_CODEC_ALLOCATION_BOUND");
             elements+=count;
@@ -154,7 +157,20 @@ public final class PreparedCanonicalCodecR335 {
             // per-element depth, allocation and interrupt checks, including
             // raw NaN payloads and signed zero, without reflective boxing.
             if(type==double[].class){
-                for(double d:(double[])value){limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(d));}
+                double[] values=(double[])value;
+                byte[] page=limits.vector;
+                for(int start=0;start<n;start+=page.length/8){
+                    int pos=0,stop=Math.min(start+page.length/8,n);
+                    for(int i=start;i<stop;i++){
+                        limits.use(1,depth+1);
+                        long w=Double.doubleToRawLongBits(values[i]);
+                        page[pos++]=(byte)(w>>>56);page[pos++]=(byte)(w>>>48);
+                        page[pos++]=(byte)(w>>>40);page[pos++]=(byte)(w>>>32);
+                        page[pos++]=(byte)(w>>>24);page[pos++]=(byte)(w>>>16);
+                        page[pos++]=(byte)(w>>>8);page[pos++]=(byte)w;
+                    }
+                    out.write(page,0,pos);
+                }
             }else if(type==int[].class){
                 for(int v:(int[])value){limits.use(1,depth+1);out.writeInt(v);}
             }else{
@@ -163,7 +179,28 @@ public final class PreparedCanonicalCodecR335 {
             }
         } else {
             int index=schemaIndex(type);out.writeInt(index);Schema schema=SCHEMAS[index];
-            try{for(Field field:schema.fields)write(out,field.get(value),field.getType(),handles,active,limits,depth+1);}
+            // The 1,200 ranked actions have this fixed schema. The
+            // same schemaIndex and class-initialization checks apply.
+            // Visit every field in wire order, retaining the original
+            // allocation charges and handles of reference values.
+            if(type==V51Models.PositionAction.class){
+                V51Models.PositionAction a=(V51Models.PositionAction)value;
+                limits.use(1,depth+1);out.writeInt(a.position);
+                limits.use(1,depth+1);out.writeInt(a.n1);
+                limits.use(1,depth+1);out.writeInt(a.n2);
+                limits.use(1,depth+1);out.writeInt(a.n3);
+                limits.use(1,depth+1);out.writeInt(a.n4);
+                limits.use(1,depth+1);out.writeInt(a.rank);
+                limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(a.rawActionP));
+                limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(a.rankScore));
+                limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(a.rankMargin));
+                limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(a.thirdMargin));
+                limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(a.entropy));
+                limits.use(1,depth+1);out.writeLong(Double.doubleToRawLongBits(a.stability));
+                write(out,a.metaFeatures,double[].class,handles,active,limits,depth+1);
+                write(out,a.fingerprint,String.class,handles,active,limits,depth+1);
+                write(out,a.checksum,String.class,handles,active,limits,depth+1);
+            }else try{for(Field field:schema.fields)write(out,field.get(value),field.getType(),handles,active,limits,depth+1);}
             catch(IllegalAccessException denied){throw new IOException("R335_CODEC_FIELD_ACCESS",denied);}
         }
         active.remove(value);

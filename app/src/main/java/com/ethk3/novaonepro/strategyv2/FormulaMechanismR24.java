@@ -37,6 +37,7 @@ final class FormulaMechanismR24 {
             case ReceiptMatrixR24.TRANSITION:case ReceiptMatrixR24.ORBIT:
             case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
+            case MotionWordR24.INNER:case MotionWordR24.OUTER:
             case "slot_word":case "slot_cycle":
             case "regime_transport":case "slot_match":case "path_lift":case "trans1":case "trans2":case "crosscond":
             case "knn":return true;
@@ -61,6 +62,10 @@ final class FormulaMechanismR24 {
                 case "freq":case "freqnb":case "fdecay":case "bigsmall":case "oddeven":
                 case "sumbucket":case "regime":case "neighbor":return "DESCRIPTOR";
                 case "gap":case "gaprank":case "meangap":return "AGE";
+                case MotionWordR24.OUTER:case MotionWordR24.INNER:{
+                    String action=MotionWordR24.OUTER.equals(n.op)?"MATCHED_TENSOR_CORRESPONDENCE":"PULLED_BACK_ASSIGNMENT";
+                    return broad?action:action+"("+MotionWordR24.text(n.ints[0],n.ints[1],true)+")";
+                }
                 case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
                 case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:{
                     String law=OrbitSpectrumR24.KERNEL.equals(OrbitSpectrumR24.channel(n.op))?"ASSIGNMENT_RECURRENCE":"CONJUGATE_TRANSPORT";
@@ -108,6 +113,8 @@ final class FormulaMechanismR24 {
                 String target=ActionSetR24.COVER.equals(n.op)?"TOPSET_COVERAGE":ActionSetR24.INNOVATION.equals(n.op)?"INNOVATION_TRANSPORT":ActionSetR24.PARTITION.equals(n.op)?"RECURSIVE_CONDITIONAL_ODDS":"BOUNDARY_EXCHANGE";
                 return target+"("+pair+(broad?"":","+OrbitSpectrumR24.shape(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,3)))+")";
             }
+            case FlowPolicyR24.TREE:return "POSITION_FLOW_CONDITIONAL_TREE("+describe(n.kids[0],broad)+")";
+            case FlowPolicyR24.PROJECTION:return "POSITION_FLOW_FISHER_SYSTEM("+describe(n.kids[0],broad)+")";
             case RankResponseR24.TIME:case RankResponseR24.ORDER:
             case RankResponseR24.OP:return "CONDITIONAL_RANK_CALIBRATION("+describe(n.kids[0],broad)+")";
             case EpisodeRankR24.GUARDED:

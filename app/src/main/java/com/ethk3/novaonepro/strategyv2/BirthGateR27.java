@@ -101,6 +101,8 @@ public final class BirthGateR27 {
             else if(RankSurfaceR24.kind(n.op))state+=FactorLawR24.bytes(n.op);
             else if(ArrivalPathR24.kind(n.op))state+=ArrivalPathR24.BYTES;
             else if(ActionSetR24.kind(n.op))state+=ActionSetR24.bytes(n.op);
+            else if(FlowPolicyR24.kind(n.op))state+=FlowPolicyR24.BYTES;
+            else if(MotionWordR24.kind(n.op))state+=RemapPolicyR24.BYTES;
             else if(RankResponseR24.kind(n.op))state+=RankResponseR24.BYTES;
             else if(EpisodeRankR24.kind(n.op))state+=EpisodeRankR24.BYTES+
                     (EpisodeRankR24.GUARDED.equals(n.op)?OpportunityClockR24.BYTES:0);

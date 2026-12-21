@@ -106,6 +106,8 @@ public final class FormulaIdentityR341 {
         String operator = node.op;
         if(ActionSetR24.kind(node.op)){
             operator+=":"+OrbitSpectrumR24.shape(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(node,3));
+        }else if(MotionWordR24.kind(node.op)){
+            operator+=":"+MotionWordR24.text(node.ints[0],node.ints[1],true);
         }else if(OrbitSpectrumR24.kind(node.op)){
             operator+=":"+OrbitSpectrumR24.shape(node.op,node.ints[1]);
         }else if (node.ints.length > 0 && POSITION_INPUT.contains(operator)) {

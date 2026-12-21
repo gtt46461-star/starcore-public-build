@@ -82,7 +82,30 @@ public class BranchScheduleR24Test {
                 assertNotEquals("BUDGET_WAIT",boundary.get("state"));
                 long pairwise=BoundaryStudyR24.cost(loop.context());
                 assertEquals(pairwise,((Number)boundary.get("units")).longValue());
-                assertEquals(original+induction+interaction+pairwise,spent);
+                var motion=(Map<?,?>)stats.get(MotionLineageR24.PLAN);
+                assertNotNull(motion);
+                assertEquals(MotionWordR24.INNER,motion.get("law"));
+                assertNotEquals("BUDGET_WAIT",motion.get("state"));
+                // Independent price of the three TRAIN reconstructions,
+                // cold execution and two 25-control reviews. Count each
+                // operation exactly once across a restored gate.
+                SplitR27 split=loop.context().split;
+                int fit=split.trainTo,end=split.selectTo;
+                int stop=fit-Math.min(512,split.trainSize()/4);
+                long inner=114688L+8192,outer=311296L+8192;
+                long dictionary=126L*(4096L*(stop-split.trainFrom)+524288L);
+                long inductionCost=3*(dictionary+8192L*stop+2*inner*fit);
+                long reviewCost=(25*inner+outer+8192)*end+ChronologyControlR24.units(end-fit);
+                long motionCost=inductionCost+inner*end+2*reviewCost;
+                assertEquals(motionCost,((Number)motion.get("cost")).longValue());
+                long itemized=0;
+                for(Object term:(List<?>)motion.get("operations")){
+                    long cost=((Number)term).longValue();
+                    assertTrue(cost>0&&cost<=cfg.creationSliceUnits);
+                    itemized+=cost;
+                }
+                assertEquals(motionCost,itemized);
+                assertEquals(original+induction+interaction+pairwise+motionCost,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
                         EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));

@@ -18,17 +18,19 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
     private final Map<String,String> categories=new HashMap<>();
     private final Map<String,Integer> census=new TreeMap<>();
     private int looks;
-    private final List<Object> gate=new ArrayList<>();
+    private final List<Object> gate=new ArrayList<>(),motions=new ArrayList<>();
     // Reopen the original after-replay, before-halving draft. This
     // supplies gate states even when the development sink never fired.
     private void afterReplay(EvolutionLoopR27 loop){
         var draft=(Map<?,?>)JsonR27.parse(loop.snapshot());
-        gate.clear();
+        gate.clear();motions.clear();
         for(Object row:(List<?>)draft.get("pending")){
             var line=(Map<?,?>)row;
             String source=(String)line.get("spec");
             if(source==null||!source.contains("R24_"))continue;
             var p=PolicySpecR27.parse(source);
+            if(RemapStudyR24.tracks(p)||FlowStudyR24.tracks(p))
+                motions.add(Arrays.asList(p.fullJson(),line.get("state"),line.get("reason"),line.get("tau")));
             if(!SurfaceStudyR24.tracks(p))continue;
             gate.add(Arrays.asList(p.fullJson(),line.get("state"),line.get("reason"),line.get("tau")));
         }
@@ -59,6 +61,8 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
             Object value=m.get(k);if(value instanceof String||value instanceof Number)r.put(k,value);
         }
         r.put("surfaceGateR24",new ArrayList<>(gate));
+        r.put("motionGateR24",new ArrayList<>(motions));
+        r.put("datasetHash",m.get("datasetHash"));
         for(String key:new String[]{"birthPolicyHashes","birthBuildR24","survivors",BirthCohortR24.KEY,
                 "surfaceSlotsR24","factorSlotsR24","allocationSlotsR24","momentSlotsR24",SurfaceDesignR24.NEXT,SurfaceDesignR24.PREVIOUS,
                 SurfaceStudyR24.KEY+HankelScreenR24.POINT,SurfaceStudyR24.PAIR+HankelScreenR24.POINT,
@@ -75,7 +79,10 @@ public final class JointLibraryR24 implements EvolutionLoopR27.Sink {
                 ActionStudyR24.KEY+ActionSetR24.EXCHANGE,ActionStudyR24.PAIR+ActionSetR24.EXCHANGE,ActionStudyR24.NEXT,
                 ActionStudyR24.KEY+ActionSetR24.INNOVATION,ActionStudyR24.PAIR+ActionSetR24.INNOVATION,
                 ActionStudyR24.KEY+ActionSetR24.PARTITION,ActionStudyR24.PAIR+ActionSetR24.PARTITION,
-                EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,
+                EpisodeStudyR24.KEY,EpisodeStudyR24.PAIR,EpisodeStudyR24.NEXT,EpisodeStudyR24.PREVIOUS,
+                MotionLineageR24.SLOTS,MotionLineageR24.PLAN,MotionLineageR24.REVIEW,MotionLineageR24.NEXT,MotionLineageR24.PREVIOUS,
+                FlowStudyR24.SLOTS,FlowStudyR24.KEY+FlowPolicyR24.TREE,FlowStudyR24.PAIR+FlowPolicyR24.TREE,
+                FlowStudyR24.KEY+FlowPolicyR24.PROJECTION,FlowStudyR24.PAIR+FlowPolicyR24.PROJECTION,
                 BondStudyR24.KEY+DrawAlgebraR24.EVEN,BondStudyR24.PAIR+DrawAlgebraR24.EVEN,
                 BondStudyR24.KEY+DrawAlgebraR24.ODD,BondStudyR24.PAIR+DrawAlgebraR24.ODD,BondStudyR24.NEXT,
                 BondStudyR24.KEY+OrbitSpectrumR24.KERNEL,BondStudyR24.PAIR+OrbitSpectrumR24.KERNEL,

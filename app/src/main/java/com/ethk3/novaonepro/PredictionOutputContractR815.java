@@ -13,6 +13,7 @@ public final class PredictionOutputContractR815 {
         public final int numberRows;
         public final int actionRows;
         public final int rankOneCount;
+        public final String refusal;
 
         Validation(
                 boolean valid,
@@ -23,6 +24,12 @@ public final class PredictionOutputContractR815 {
                 int numberRows,
                 int actionRows,
                 int rankOneCount) {
+            this(valid,availability,code,targetIssue,checksum,numberRows,actionRows,rankOneCount,"");
+        }
+
+        private Validation(boolean valid, PredictionAvailabilityR815 availability, String code,
+                String targetIssue,String checksum,int numberRows,int actionRows,int rankOneCount,String refusal) {
+            this.refusal=refusal;
             this.valid = valid;
             this.availability = availability == null ? PredictionAvailabilityR815.PRODUCER_FAILED : availability;
             this.code = safe(code);
@@ -46,7 +53,8 @@ public final class PredictionOutputContractR815 {
                     + "|availability="
                     + availability.name()
                     + "|hash="
-                    + checksum;
+                    + checksum
+                    + (refusal.isEmpty()?"":"|refusal="+refusal);
         }
     }
 
@@ -128,15 +136,9 @@ public final class PredictionOutputContractR815 {
         }
         if (rankOne != 1 || rankOneAction == null)
             return fail(target, PredictionAvailabilityR815.PRODUCER_FAILED, "RANK_ONE_INVALID", numberRows, actions.length, rankOne);
-        boolean controlledBet = result.authorized != null
-                && result.authorized.action == V51Enums.DecisionAction.BET
-                && V51CandidateRealGateR915.verifyAuthorizedEnvelopeR24(result.contract, result.authorized);
-        if (result.selected == null
-                || result.selected.action == null
-                || result.selected.action.rank != 1
-                || result.authorized == null
-                || (result.authorized.action == V51Enums.DecisionAction.BET && !controlledBet))
-            return fail(target, PredictionAvailabilityR815.PRODUCER_FAILED, "CANONICAL_SELECTION_INVALID", numberRows, actions.length, rankOne);
+        String refusal=selectionRefusalR24(result,rankOneAction);
+        if(refusal!=null)
+            return selectionFailureR24(target,numberRows,actions.length,rankOne,refusal);
         String checksum =
                 V51ChecksumEngine.sha256(
                         "R815_OUTPUT|"
@@ -151,7 +153,7 @@ public final class PredictionOutputContractR815 {
                 true,
                 AppConfig.R815_MODEL_PROVEN
                         ? PredictionAvailabilityR815.CANONICAL_READY_PROVEN
-                        : controlledBet
+                        : result.authorized.action==V51Enums.DecisionAction.BET
                                 ? PredictionAvailabilityR815.CANONICAL_READY_CONTROLLED_UNPROVEN
                                 : PredictionAvailabilityR815.CANONICAL_READY_SHADOW,
                 "READY",
@@ -160,6 +162,27 @@ public final class PredictionOutputContractR815 {
                 numberRows,
                 actions.length,
                 rankOne);
+    }
+
+    // Preserve the original failure code and digest. The diagnostic
+    // is a bounded reason from the same check and the same clock sample.
+    // A successful check never grants a new decision or substitutes an action.
+    static String selectionRefusalR24(V51RuntimeResult result,V51Models.PositionAction winner){
+        if(result==null||result.selected==null||result.selected.action==null)return "MISSING_SELECTION";
+        if(result.selected.action.rank!=1)return "WRONG_RANK";
+        if(result.authorized==null)return "MISSING_AUTHORIZATION";
+        if(result.authorized.action!=V51Enums.DecisionAction.BET)return null;
+        if(result.selected.action!=winner)return "RANK_ONE_REBOUND";
+        if(result.authorized.selected!=result.selected)return "ENVELOPE_REBOUND";
+        return V51CandidateRealGateR915.envelopeRefusalR24(result.contract,result.authorized);
+    }
+
+    static Validation selectionFailureR24(String target,int numbers,int actions,int first,String refusal){
+        Validation original=fail(target,PredictionAvailabilityR815.PRODUCER_FAILED,
+                "CANONICAL_SELECTION_INVALID",numbers,actions,first);
+        String detail=refusal!=null&&refusal.matches("[A-Z][A-Z0-9_]{0,95}")?refusal:"UNSPECIFIED";
+        return new Validation(false,original.availability,original.code,original.targetIssue,original.checksum,
+                numbers,actions,first,detail);
     }
 
     public static void requireCanonicalReady(Validation validation) {

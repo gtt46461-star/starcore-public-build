@@ -717,12 +717,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fe6aae460c2496aef7e84e054d80a6a19b23afa37e5b71f2bbe8634afe79f20e",
+      "after_sha256": "557f405707584bb614e1393c202395ebc2e78b6c6b5f4cc59ba024ea270d7e39",
       "before_role": "NUMERIC",
       "before_sha256": "b56c1430a119b8bfc8b6fb53a8a1163b10d10984dce322e941d1a821813ddc65",
       "path": "app/src/main/java/com/ethk3/novaonepro/DeferredEvidenceSnapshotR36.java",
-      "rationale": "Reuse identical point-in-time evidence and numeric snapshot text in the predraw owner. Retain the existing dependency role and invalidate prior numerical qualification.",
-      "reviewer": "STARCORE R34.4 exact 211 source review"
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -1689,11 +1689,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4d8b5294f5e810d884600d563d4c2686234e71473712f6ccd9b4488e9522ec76",
+      "after_sha256": "0a75a55239ad66f2bb3707584db43874da4836c064a0f57c3b13e38fe6692570",
       "before_role": "NUMERIC",
       "before_sha256": "60566f4aa485aa332dd7d4b0acb1310487e7331f1d0c30b01f4c842108bc519c",
       "path": "app/src/main/java/com/ethk3/novaonepro/PredictionOutputContractR815.java",
-      "rationale": "REV24 W09 Validate original gate receipts at decision and commit and restore typed rule reporting without SQLite JSON",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -1725,11 +1725,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd3bca8eaa514d1f6c56d72191498072f8aa716ba43316d6777fde6df0f9397f",
+      "after_sha256": "fba5ebf02e60dc26c28e219dc956a0f7300d739594aaf1ab5b8b06bf3fb4f92d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/PreparedCanonicalCodecR335.java",
-      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -2904,11 +2904,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "340321eda98eea5cb918de02a3ff9cb7de26effe30127a77c2b2ba0625b9c691",
+      "after_sha256": "e0b8d905a193b7912fc6d2892fc303a6de93938261869479cbdc46dcddb0005a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/StorageBudgetR31.java",
-      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -4605,11 +4605,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e6556b2d8f13cd833ea364c86ecebe643109d19590cafafe170134236011afb5",
+      "after_sha256": "33566e6f5698d52b99d6708053cfbdfa251e5346346406b090b41680f1e402dd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ArrivalGraphR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -4655,6 +4655,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssetQualityVerdictR341.java",
       "rationale": "REV24 W09 Stream fixed future calibration bins and risk from the verified paid prefix and size caches without sorting live memory owners",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d955423cf93d9d56a3a59ee17b119e3cbc7ae2073e67498941e9f8aa4bc75cea",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssignmentMapR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -4920,11 +4929,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "326666d3dc148cce76849134e4a536542003183a60f8b55ef32cd18029774806",
+      "after_sha256": "cfc104468c4802c348741b12ee4d71aaf7cd751fd8b363cd0fe7e4bccdec372b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -5019,11 +5028,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "668e5d0ea15116c5e050ef2ffa1a780a19293dc61f92f188d44e8e5847fd5d3a",
+      "after_sha256": "8b4bd38421b5459d4f0f3603624fecac46917016c56d0d63c9e55c47de32bcef",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BranchUpdateR24.java",
-      "rationale": "REV24 W10 Fit conditional permutation laws and triple exchange losses with delayed updates, residual interaction trees and independent issue-level attribution",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -5712,11 +5721,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed66226f54ad8fe5621fd432395201fbd740a23b2e45c2c70ef28345408b435b",
+      "after_sha256": "90aec9f31e447e2282a9be53daf95d06d5f4f83fd6d3f3df9e911f9bdc930289",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -5973,11 +5982,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "39db4de7e2ed65aa85d341682c46d4271cf1be2cf463e9c7f9adfc41c4f65cb7",
+      "after_sha256": "c573922e8cf4912e1041dcabe9765ba12ba29afb1d6f08d54f2da3bd6f2e91cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -6153,11 +6162,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3f3b765abefd8357eacbb0c59c5c0530cb19cbaa31306ebcd76bb0f60230ec28",
+      "after_sha256": "43e765e14580952f09a6bdef9891188c93701b88b6e1ef68fb559913d050f01e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -6621,6 +6630,69 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "6a12189b8deb1c2f284fdadaf8199f39f2050fb382d51cb7de4478a42aa11dd6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowCalendarR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "7d6e19fd3ec7c01ce9d2b06a3caad99d2360da0f5fb07f62f1ecd26bc5fd2bbb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowLedgerR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "195611df5a7d29ea44d9aede1b512f3262b5a3e34ac122db1e686fefb49a4650",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowPolicyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d0144678bcc0a5744fb29a545de2b8591ea3652c3a54646d89f416cda74a81e1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowProjectionR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f740e29f012be9600297253bf3e3d1909ee5254560f16662abda468d521aaa34",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowProofR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "21c3837664a6a191f90d53c8cad1df21979a4fb2d8a478152b454e960d8c0872",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowStudyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "edd7687a623be02f8141bcf00ca1a1048022811c3ca8aab21d4b1cf0d838c3b9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowTreeR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "fb078812989297eb0cf85b8bf8edacdcf795aff8fd72523e6965adf0595495c5",
       "before_role": "",
       "before_sha256": "",
@@ -6675,20 +6747,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d4495cfbc3e7f9da37f2605354ba5a215f833ed645d99a703495d66ce635306",
+      "after_sha256": "458447c3d7be075d38d6d9522f7ee34202cd3a35d7ddd79ee275f89b31e667c6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b5d59ca4c2cc94b26f7a2afcec64680bedaea7d660833efcdcf6e94fdcc11ab8",
+      "after_sha256": "a9261261e795978fae49d0fc36d1285934f344f3b0039b2a134c33d6969af2f4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -7413,11 +7485,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "592f7ea6b3dd1ccac800ff35106799c6475e7c6d9c71fcc60e8e93b96341514f",
+      "after_sha256": "d392e33c28c747b39569dafa2fe84acbea712d44e7faef624893189a5e4477be",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LearningStepsR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8160,6 +8232,42 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "b15a2d5d4a1b2816d3ca67df7c493c76a00d09df6faa752369533751a627390f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionInductionR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "57acb0b5d32b888d316b8e14e8624e82ced38aea964eccba33fdb02dfa045a39",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionLineageR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f5320c0574a7e584a618cafc9b37d5c45f1778a898dc42299895f84cf1be9602",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionReceiptR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f0903697923feed4f8553a46c96a8c555ff288caefa27e1e05faa769aad7f1dd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionWordR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e4c058a6fea328c7999369d3839ae6f0884251343168c2bfd51d6625366ddbe2",
       "before_role": "",
       "before_sha256": "",
@@ -8313,11 +8421,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "82234f5ceb3ac7e746b2d466e30bf0fd00f96ab32054e2e5ee82e5225d97016f",
+      "after_sha256": "6186c7d4e79e8ced6f7ae50be69850073f198fdc1289a9dd7c0edb34e561ad57",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8484,11 +8592,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "da9257fa49d6185ca74dce56e087e4db8fda50f1d68dd3c43848910741a1d306",
+      "after_sha256": "5ce9bf273602aa71b1fd6519ad155d0b9c6eed9fcf63079a13e29370c90abc9d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8547,11 +8655,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bb0c0ba212b628a21f31b55aadd96d63642be7e490be08354d060693fb2b93b4",
+      "after_sha256": "35c29078692af59abfffc07367576824d0d3ae44a2913d9e7f72d5e2429f34eb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8642,6 +8750,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PortfolioFamilyR26.java",
       "rationale": "REV24 W07 Replay measured foundry members against frozen controls and seal prequential checkpoint evidence outside the promotion path",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "9280101bc962c05c94fdbf426d161f23b7c7056381083957bcdee2e2d743ff94",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PositionFlowR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -8970,11 +9087,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5c6c677eaa8d9c6d06603b02e49fca0d873c78d69a3e9d9d22f1572777eb75b9",
+      "after_sha256": "bfd782a1cfac9b6e1cb89ff7acad76da598295ce5e6b23b3ef8c0f3057321b89",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankResponseR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -9240,6 +9357,60 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e6e9e8272a75e190a350e02cb6c472f9f77c5ad0b30a75210776137b0b5e3841",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapBalanceR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3671c4e5c2d32cdeaaca6bc9f696c98c102e26b771c0eac92ef9c6ecdad1a939",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapExchangeR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f7e1ceb5b61dda3f4df81c9494d9e2546bfd784f584e95075f1236846ee69ef6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapPolicyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "68bbe4fbe3f632c57c1c4cdc04973661ce8310f95ddeadd53649dd3f9e783053",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapRankR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "035367da4bc161c03db6bd4f26390259b5c005b6c8debc704e811ca50fe2493a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapStudyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3a0487caddc35c0f41cd409f09ca5a37050f57ac4106f32f3c2a2dfd1b7df76a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapTensorR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "3630a3496ab42779b99c12fd3773e353517541de5b6bc033d40c4ea5fd23c444",
       "before_role": "",
       "before_sha256": "",
@@ -9303,11 +9474,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ad5ed8101972f42ef7363e9df0e6bb97a9faf54c8c94e261a81376c5a5bc554",
+      "after_sha256": "dfa0038d9e3ef7cec91bd6246f795b6e7ced398124272f495ef0401b1b7c0258",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -9780,11 +9951,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25c4b5e5d4bcaf24170c2a97beb587ea621fa40c1641dd97e879d6a6e0825196",
+      "after_sha256": "ba59493e88000fab88dcb340aecb5e76c3e27dc5cecfc3c55e595f74f5840b5a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Learn conditional trees, permutation interactions and ranked exchanges from settled draws with bounded replay and independent readback",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -10770,11 +10941,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cb8b026cab6ef9196ca3f214cbdd8190139f81c780f482ece26b7b6702b7d762",
+      "after_sha256": "6166f8e715d68c925900c5b1f9726b6a539cbb35954d284e247905018c4f5327",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SwitchGraphR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
       "reviewer": "Codex REV24"
     },
     {
@@ -11417,7 +11588,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9b7b28774681b230063991bb6e5d2c6d2642f4238bc98bcbf61c0992a5b6968c",
+  "current_controlled_roles_sha256": "c05dba29414174438cf8c3c8edae56b1dfde08c9f09179bdc696518f1e95ee2a",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -17683,11 +17854,125 @@
       "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssignmentMapR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowCalendarR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowLedgerR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowPolicyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowProjectionR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowProofR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowStudyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FlowTreeR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionInductionR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionLineageR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionReceiptR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MotionWordR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PositionFlowR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapBalanceR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapExchangeR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapPolicyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapRankR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapStudyR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RemapTensorR24.java",
+      "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5e8e9c3ae48aa47b66a6dd12b9670ab982936776dd323d2f9cf1c59fc406fbc5",
+  "reviewed_input_provenance_sha256": "d953cc47f554f3d9395fc59b23c7b8a867f58effb7477868f881ca7f11ab299f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

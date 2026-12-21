@@ -127,9 +127,20 @@ public final class StorageBudgetR31 {
                 throw new Rejected("CENSUS_STALE");
         }
     }
-    private CensusTicket measureOutside(String extra,boolean ownerScopesOnly)throws IOException {
-        CensusTicket ticket=locked(state->{CensusTicket t=new CensusTicket();t.generation=state.generation;t.scopes=new ArrayList<>();
-            for(Row row:state.active.values())t.scopes.add(row.scope);if(extra!=null&&!t.scopes.contains(extra))t.scopes.add(extra);return t;});
+    private CensusTicket measureOutside(String extra,boolean ownerScopesOnly,boolean recover)throws IOException {
+        // Reservation used to read and validate the complete ledger,
+        // close the OS lease and immediately read the ledger again.
+        // Publish any recovered owners durably before sampling the
+        // post-recovery generation. No traversal or grant under this lease.
+        CensusTicket ticket=locked(state->{
+            if(recover&&recoverWithin(state)>0)writeState(state);
+            CensusTicket t=new CensusTicket();
+            t.generation=state.generation;
+            t.scopes=new ArrayList<>();
+            for(Row row:state.active.values())t.scopes.add(row.scope);
+            if(extra!=null&&!t.scopes.contains(extra))t.scopes.add(extra);
+            return t;
+        });
         ticket.ownerScopesOnly=ownerScopesOnly;
         if(ownerScopesOnly){
             // StatFs already includes every file on this volume. Only promised but still
@@ -155,7 +166,7 @@ public final class StorageBudgetR31 {
         return ticket;
     }
     private CensusTicket measureOutsideContextR31(String owner,long fence,String operation,String scope)throws IOException {
-        try{return measureOutside(scope,config.capacityDriven);}catch(Rejected rejected){throw rejected.context(owner,fence,operation);}
+        try{return measureOutside(scope,config.capacityDriven,"RESERVE".equals(operation));}catch(Rejected rejected){throw rejected.context(owner,fence,operation);}
     }
     public Reservation reserve(String owner,long fence,Category category,String relativeScope,long maximumGrowth,long maximumWritten,boolean transientWork)throws IOException{
         long retryDeadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
@@ -170,7 +181,6 @@ public final class StorageBudgetR31 {
         if(owner==null||owner.isEmpty()||owner.length()>160||fence<0||category==null||maximumGrowth<1||maximumWritten<maximumGrowth)throw new IllegalArgumentException("STORAGE_RESERVATION");
         final File scope=inside(root,relativeScope);final String relative=scope.getPath().substring(root.getPath().length()+1);
         if(Thread.currentThread().isInterrupted())throw new Rejected("CANCELLED").context(owner,fence,"RESERVE");
-        try{recoverReservations();}catch(Rejected rejected){throw rejected.context(owner,fence,"RESERVE");}
         final CensusTicket ticket=measureOutsideContextR31(owner,fence,"RESERVE",relative);
         return lockedContext(owner,fence,"RESERVE",state->{
             ticket.validate(state);
@@ -345,7 +355,7 @@ public final class StorageBudgetR31 {
             }if(recovered&&file.exists()&&!file.delete())throw new IOException("STORAGE_OWNER_METADATA_CLEANUP_PENDING");
         }return count;
     }
-    public Map<String,Object> snapshot()throws IOException{final CensusTicket ticket=measureOutside(null,false);return locked(state->{ticket.validate(state);StorageCensusSU2.Census c=ticket.census;long pending=0;List<Map<String,Object>> owners=new ArrayList<>();
+    public Map<String,Object> snapshot()throws IOException{final CensusTicket ticket=measureOutside(null,false,false);return locked(state->{ticket.validate(state);StorageCensusSU2.Census c=ticket.census;long pending=0;List<Map<String,Object>> owners=new ArrayList<>();
         for(Row row:state.active.values()){long actual=censusAccounted(c,row.scope),remaining=Math.max(0,row.bound-Math.max(0,actual-row.baseline));pending=add(pending,remaining);Map<String,Object> x=new LinkedHashMap<>();x.put("id",row.id);x.put("owner",row.owner);x.put("fence",row.fence);x.put("category",row.category);x.put("scope",row.scope);x.put("maximumGrowthBytes",row.bound);x.put("chargedWriteBytes",row.charged);x.put("scopeAccountedBytes",actual);x.put("scopeRegularFileBytes",c.scopeBytes.get(row.scope));x.put("scopeAllocatedBytes",c.allocatedBytesKnown&&!c.truncated?c.allocatedScopeBytes.get(row.scope):null);x.put("unallocatedReservationBytes",remaining);x.put("growthReceipt",c.allocatedBytesKnown&&!c.truncated?StoragePolicyR341.reconcile(row.baseline,actual,row.bound):null);x.put("boot",row.boot);x.put("pid",row.pid);owners.add(x);}
         Map<String,Object> out=new LinkedHashMap<>();out.put("version",VERSION);out.put("configurationHash",config.hash());out.put("measuredRegularFileBytes",c.total);out.put("measuredAllocatedBytes",c.allocatedBytesKnown&&!c.truncated?c.allocatedFileAndDirectoryBytes:null);out.put("accountingBasis",config.requireAllocated?"MAX_REGULAR_AND_ALLOCATED; UNKNOWN_BLOCKS_DENY_ADMISSION":"EXPLICIT_FIXTURE_FILE_LENGTH_WITH_ALLOCATED_IF_AVAILABLE");out.put("complete",!c.truncated&&(!config.requireAllocated||c.allocatedBytesKnown));out.put("incompleteReasons",new ArrayList<>(c.incompleteReasons));out.put("unallocatedReservationBytes",pending);out.put("accountedPlusPendingBytes",add(censusAccounted(c,null),pending));out.put("normalAdmissionBytes",config.capacityDriven?null:config.normalHard);out.put("transientAdmissionBytes",config.capacityDriven?null:config.transientHard);out.put("retentionTargetBytes",config.normalHard);out.put("capacityDriven",config.capacityDriven);out.put("freeSpaceBytes",available());out.put("owners",owners);out.put("receipts",new ArrayList<>(state.receipts));out.put("state",c.truncated?"UNKNOWN_INCOMPLETE_CENSUS":config.requireAllocated&&!c.allocatedBytesKnown?"UNKNOWN_ALLOCATION_DENY_ADMISSION":censusAccounted(c,null)>config.normalHard?(config.capacityDriven?"ABOVE_RETENTION_TARGET":"BLOCKED_PROTECTED_DEBT"):"MEASURED");out.put("coverage","REGISTERED_WRITERS_ONLY; other growth sources must be explicitly integrated");out.put("memoryMetric",false);
         out.put("growthPolicyHash",config.capacityDriven?StoragePolicyR341.HASH:null);
