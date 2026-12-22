@@ -11,7 +11,12 @@ public final class BoardReceiptR24 {
     public final boolean acted,settled,hit;
     private final double[] values,score,scale;
     private final int[] selected,permutation;
+    private final BoardReferenceR24 reference;
     BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact){
+        this(board,fact,board.reference);
+    }
+    BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact,BoardReferenceR24 earlier){
+        reference=earlier!=null&&earlier.valid(board.selected)?earlier:null;
         ordinal=board.ordinal;issue=fact.issue;position=board.selected;feedback=board.settled;
         scale=board.mixture.clone();values=board.values.clone();score=board.merit.clone();selected=board.masks.clone();
         acted=fact.acted;settled="VERIFIED".equals(fact.status);
@@ -39,11 +44,53 @@ public final class BoardReceiptR24 {
         return out.toString();
     }
     public int opened(int row){return permutation==null?0:permutation[row];}
+    public String prior(){
+        if(reference==null)return "";
+        String role=reference.kind==BoardReferenceR24.SIGNAL?"同日比较":
+                reference.kind==BoardReferenceR24.ROLE?"次序比较":
+                reference.kind==BoardReferenceR24.ORDER?"校正前":"配对前";
+        return "\n"+role+"    "+(reference.prior==position?"保留第 "+position+" 位":
+                "第 "+reference.prior+" 位 → 第 "+position+" 位")+
+                (reference.kind==BoardReferenceR24.SIGNAL?"    同时过线 "+Integer.bitCount(reference.admissible)+" 位":"");
+    }
+    /** Restrict to verified signals with an actual sealed alternative.
+     * Include retained sites in both denominators. An exact comparison
+     * always uses the same result date and candidate masks for both sides.
+     */
+    public static String changes(java.util.List<BoardReceiptR24> list){
+        int all=0,n=0,before=0,after=0,switched=0,saved=0,lost=0,both=0;
+        var seen=new java.util.HashSet<Long>();
+        for(var b:list){
+            if(!b.settled||!b.acted)continue;
+            if(!seen.add(b.ordinal))return "期次重复，暂停对照";
+            all++;
+            if(b.reference==null)continue;
+            int j=b.reference.prior-1;
+            boolean original=b.included(j,b.opened(j)-1);
+            n++;
+            if(original)before++;
+            if(b.hit)after++;
+            if(b.position==j+1)continue;
+            switched++;
+            if(!original&&b.hit)saved++;
+            if(original&&!b.hit)lost++;
+            if(original&&b.hit)both++;
+        }
+        if(n==0)return all==0?"暂无已结信号":"本页 "+all+" 次已结信号没有换位前原件";
+        return String.format(Locale.ROOT,"同一期换位对照    %d/%d 次有原件\n"+
+                "调整前 %d/%d    %.2f%%\n最终选择 %d/%d    %.2f%%    %+.2f 点\n"+
+                "保留 %d 次    换位 %d 次\n挽回 %d    丢失 %d    同中 %d    同失 %d",
+                n,all,before,n,100.*before/n,after,n,100.*after/n,100.*(after-before)/n,
+                n-switched,switched,saved,lost,both,switched-saved-lost-both);
+    }
     public String comparison(){
         if(!settled)return "开奖后核对原选与其余位置";
         int n=0;
         for(int i=0;i<10;i++)if(included(i,opened(i)-1))n++;
-        return "十位中有 "+n+" 位的候选包含对应开奖号";
+        String text="十位中有 "+n+" 位的候选包含对应开奖号";
+        if(reference==null||!acted||reference.prior==position)return text;
+        int j=reference.prior-1;
+        return text+"\n换位前第 "+(j+1)+" 位"+(included(j,opened(j)-1)?"命中":"未中")+"，仅作对照";
     }
     /** Every issue has equal weight. Non-actions contribute to the diagnostic
      * denominators only. No alternative action, trade or monetary amount. */

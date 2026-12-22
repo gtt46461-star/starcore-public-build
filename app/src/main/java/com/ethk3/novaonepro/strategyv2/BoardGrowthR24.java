@@ -284,7 +284,7 @@ final class BoardGrowthR24 {
         if(!mutation&&used.contains(origin.toString()))return null;
         // One forecast for each parent and one for the conditional mix,
         // including the immutable equal-weight rival in the same pass.
-        long cost=3L*BoardFieldR24.WORK*n;
+        long cost=(3L*BoardFieldR24.WORK+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0))*n;
         if(!budget.quoteR24(cost,cost,false))return null;
         var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 BoardFieldR24.bytes(origin,c.data,end)+(512L<<10),()->Thread.currentThread().isInterrupted());
@@ -381,6 +381,7 @@ final class BoardGrowthR24 {
         if(diagnosed.add(id)){
             String law=BoardPreferenceR24.base(parent.ast);
             long units=(BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
+            units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                         (768L<<10)+BoardFieldR24.bytes(parent.ast,c.data,end),()->Thread.currentThread().isInterrupted());
@@ -399,7 +400,7 @@ final class BoardGrowthR24 {
                         var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,"I10",
                                 split,support.cut(5,6),trial);
                         if(!program.equals(parent.ast)&&used.add(program.toString())){
-                            String why=explain(program)+" · 比较父策略原选位与另九位的可挽回失误和原有命中";
+                            String why=explain(program)+" · 仅用原评分产生信号的日期学习十位差异，两段分开核对父策略和新策略";
                             var p=policy(program,IdeaFamilyR27.meta("I10","REPAIR",generation,rng.state,why,id));
                             trial.put("state","PROPOSED");trial.put("program",program.toString());
                             issued.put(program,trial);return p;

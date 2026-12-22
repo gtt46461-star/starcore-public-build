@@ -73,7 +73,7 @@ public final class PolicySpecR27 {
             m.put("requiredSuffix",(long)BoardProgramR24.need(ast));
             m.put("positions",1023L);
             m.put("forecastWarmup",24L);
-            if(BoardRoutingR24.member(ast))m.put("positionChoice","PAIRED_ROLE_ROUTING_1");
+            if(BoardRoutingR24.member(ast))m.put("positionChoice",BoardSignalR24.member(ast)?BoardSignalR24.ABI:"PAIRED_ROLE_ROUTING_1");
             if(BoardNeuralR24.member(ast))m.put("jointAtomNet",BoardNeuralR24.ABI);
             if(BoardOrderR24.member(ast))m.put("jointRanks",BoardOrderR24.ABI);
             if(BoardMotifR24.member(ast))m.put("jointMotif",BoardMotifR24.ABI);

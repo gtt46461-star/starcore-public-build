@@ -39,7 +39,8 @@ public final class FormulaDescriptionR24 {
         if(BoardBlendR24.contested(root))return "每期比较两位父公式、分布融合和等权对照。按已揭晓的三个号码命中差与十位整体表现择优，近期出现反向证据时回退。每期最多保留一个位置。";
         if(BoardBlendR24.blend(root))return BoardBlendR24.fixed(root)?"两个十位模型各占一半，仅供配对对照。":
                 "两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。";
-        if(BoardProgramR24.kind(root.op))return (BoardRoutingR24.member(root)?
+        if(BoardProgramR24.kind(root.op))return (BoardSignalR24.member(root)?
+                "同日条件选位。先看原选位能否产生信号，再比较同时过线的位置。开奖后按十位中实际命中的位置组合学习。短期和长期都支持才换位。":BoardRoutingR24.member(root)?
                 "逐期比较十位的相对次序、联合次序和整盘结构变化。对照原选位，只有两种选择命中结果不同时才调整优先级。":"")+
                 (BoardMotifR24.member(root)?"把十位与各号码的来路沿两条历史路径展开，比较四至六个节点怎样交汇。扣掉号码互斥和上一级共有的影响，按已开奖的整盘误差更新 10、100、1000、4096 期四个尺度。":"")+
                 (BoardContrastR24.member(root)?"用 10、100、1000、4096 期半衰期学习十位关系。比较两个位置互换号码的差异，联合判断 100 个配对。开奖后按当期留存的网络状态学习，各窗口按贡献调整权重。":"")+

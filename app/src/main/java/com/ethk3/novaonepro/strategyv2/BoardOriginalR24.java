@@ -76,6 +76,7 @@ public final class BoardOriginalR24 {
                 "AND status='FROZEN' AND hit=-1 AND settled_at=0 AND deadline_at=? AND position=? "+
                 "AND n1=? AND n2=? AND n3=? AND act=? AND probabilities=?",
                 policy,source,rev,schema,data,proof,id,t,issue,deadline,site,a,b,c,act,raw);
+        if(f.reference!=null)f.reference.append(q,id,t,proof,site);
     }
     static BoardFieldR24.Frame decode(Cursor q,RankedResultR24 f,String base){
         if(!f.wellTyped||!f.frozen||f.raw==null||!LiveInputR24.exact(f.issue,f.ordinal)||
@@ -256,7 +257,7 @@ public final class BoardOriginalR24 {
         if(!owner.board||rows.isEmpty()||!RankedResultR24.has(db,TABLE))return page;
         Map<String,RankedResultR24.Observation> wanted=new HashMap<>();
         for(RankedResultR24.Observation x:rows)wanted.put(x.issue,x);
-        try(Cursor q=db.rawQuery(SELECT+"AND f.target_ordinal<? ORDER BY f.target_ordinal DESC LIMIT ?",
+        try(Cursor q=db.rawQuery(BoardReferenceR24.withReference(db,SELECT)+"AND f.target_ordinal<? ORDER BY f.target_ordinal DESC LIMIT ?",
                 new String[]{id,String.valueOf(before),String.valueOf(rows.size())},cancel)){
             int prior=0;
             while(q.moveToNext()){
@@ -268,7 +269,7 @@ public final class BoardOriginalR24 {
                 if(frame==null)continue;
                 page.valid.put(f.issue,f);
                 if(!page.accepts(item)){page.valid.remove(f.issue);continue;}
-                if(receipts!=null)receipts.add(new BoardReceiptR24(frame,item));
+                if(receipts!=null)receipts.add(new BoardReceiptR24(frame,item,BoardReferenceR24.read(q,frame.selected)));
                 if(page.last==null){page.last=frame;page.latest=f.issue;}
                 if(prior!=0&&prior!=frame.selected)page.changes++;
                 prior=frame.selected;

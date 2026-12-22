@@ -56,7 +56,7 @@ final class BoardPreferenceR24 {
         return provider(law(node.ints[2]));
     }
     static String formula(int gene){
-        return (BoardRoutingR24.enabled(gene)?"动态次序竞选 · ":"")+COMPOSE[mode(gene)]+"("+FACTORS[left(gene)]+"，"+FACTORS[right(gene)]+")";
+        return (BoardSignalR24.tagged(gene)?"同日条件选位 · ":BoardRoutingR24.enabled(gene)?"动态次序竞选 · ":"")+COMPOSE[mode(gene)]+"("+FACTORS[left(gene)]+"，"+FACTORS[right(gene)]+")";
     }
     static final class Receipt {
         // These are predictions, never retrospective ranks. Tickets are
@@ -218,15 +218,20 @@ final class BoardPreferenceR24 {
     final Fit[] models=new Fit[LEVELS];
     final int gene;
     final BoardRoutingR24.Learner route;
+    final BoardSignalR24 signal;
     final double[] candidate=new double[K],response=new double[K],gain=new double[K],mix=new double[LEVELS];
     int receipts;
     BoardPreferenceR24(int gene){
         if(!validGene(gene))throw new IllegalArgumentException("PAIR_PROGRAM");
         this.gene=gene;
-        route=BoardRoutingR24.enabled(gene)?new BoardRoutingR24.Learner():null;
+        signal=BoardSignalR24.tagged(gene)?new BoardSignalR24():null;
+        route=signal==null&&BoardRoutingR24.enabled(gene)?new BoardRoutingR24.Learner():null;
         for(int i=0;i<models.length;i++)models[i]=new Fit(SPANS[i]);
     }
     void predict(Ticket q,double[] p,double[] alpha,double[] rank){
+        predict(q,p,alpha,rank,q.issued);
+    }
+    void predict(Ticket q,double[] p,double[] alpha,double[] rank,long ordinal){
         if(q.duel==null)q.duel=new Receipt();
         var r=q.duel;
         basis.extract(q,p,alpha);basis.features(gene,r.x);
@@ -260,6 +265,7 @@ final class BoardPreferenceR24 {
         for(double v:gain)max=Math.max(max,v);
         for(int i=0;i<K;i++)rank[i]+=(gain[i]-max)*.5;
         if(route!=null)route.predict(q,basis.v,r.x,rank);
+        if(signal!=null)signal.predict(q,ordinal,p,r.x,rank);
     }
     void settle(Ticket q,int[] label,int t){
         if(q.masks[0]==0||q.duel==null)return;
@@ -267,6 +273,7 @@ final class BoardPreferenceR24 {
         if(route!=null)route.settle(q,label,t);
         int hits=0;
         for(int i=0;i<K;i++)if((q.masks[i]&(1<<(label[i]-1)))!=0)hits|=1<<i;
+        if(signal!=null)signal.settle(q,hits,t);
         double mean=Integer.bitCount(hits)/(double)K;
         for(int i=0;i<K;i++)response[i]=((hits>>>i)&1)-mean-(q.mass[i]-q.duel.baseMean);
         for(int h=0;h<LEVELS;h++){

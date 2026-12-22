@@ -846,6 +846,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             var outcomes=new BoardDistributionR24(FormulaStatisticsActivityR24.this,positions);
             outcomes.setTag("formula_live_position_plot_r24");
             area.addView(outcomes,new LinearLayout.LayoutParams(-1,dp(252)));
+            line(area,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.changes(data),14,INK)
+                    .setTag("formula_position_changes_r24");
+            line(area,"每期只按最终选择记一次。调整前的结果只用于对照，缺少原件的期次单列。",12,MUTED);
             area.setVisibility(View.GONE);
             var drift=line(card,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.contrast(data)+
                     "\n\n本页已核实期次按时间分两段。每段只比较发出信号当期的原选位置和十位平均。未选位置不计盈亏。",14,INK);
@@ -907,7 +910,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             var frame=data.get(index);
             String step=opened||!frame.settled?frame.state():(frame.acted?"当期发出信号":"原定跳过");
             result.setText("原选第 "+frame.position+" 位    "+frame.members(frame.position-1)+
-                    "\n"+step+"    已用 "+frame.feedback+" 期反馈");
+                    "\n"+step+"    已用 "+frame.feedback+" 期反馈"+frame.prior());
             overlay.setEnabled(frame.settled);overlay.setAlpha(frame.settled?1f:.45f);
             overlay.setText(!frame.settled?"等待开奖":opened?"隐藏开奖标记":"核对十位开奖");
             grid.reveal(opened&&frame.settled);

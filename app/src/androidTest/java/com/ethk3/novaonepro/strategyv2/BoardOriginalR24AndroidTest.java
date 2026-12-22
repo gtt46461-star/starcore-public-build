@@ -52,6 +52,125 @@ public final class BoardOriginalR24AndroidTest {
             assertEquals(2,q.ops.size());return q;
         }
     }
+    private static ResearchWriteQueueR27.Batch withPrior(Original x){
+        var q=new ResearchWriteQueueR27.Batch();
+        LiveShadowsR27.addOriginalR24(q,x.s,x.target,issue(T),x.end,true,x.p,x.a,x.b,x.c,x.act,
+                "FROZEN",null,x.frame,x.dataset,4,5);
+        assertEquals(3,q.ops.size());return q;
+    }
+    static BoardReceiptR24 restored(SQLiteDatabase db,Original x){
+        var rows=RankedResultR24.observations(db,ID,Long.MAX_VALUE,10,null);
+        var desc=FormulaDescriptionR24.read(x.s.spec.policyHash(),x.s.spec.fullJson());
+        var out=new ArrayList<BoardReceiptR24>();
+        var page=BoardOriginalR24.page(db,null,ID,desc,rows,Long.MAX_VALUE,out);
+        assertEquals(1,rows.size());assertTrue(page.accepts(rows.peekFirst()));
+        assertEquals(1,out.size());return out.get(0);
+    }
+    @Test public void sameDateAlternativeBoundBeforeRevealDoesNotReplaceAction()throws Exception{
+        int gene=BoardPreferenceR24.code(0,1,4,1)|BoardRoutingR24.MARK|BoardSignalR24.MARK;
+        var policy=BoardProgramR24.policy(PolicyAstR27.leaf(BoardPreferenceR24.OP,1,2,gene),
+                IdeaFamilyR27.meta("I04","GENERATE",1,501,"test"));
+        var file=ResearchDutyR24AndroidTest.file();
+        final String sql="SELECT count(*) FROM r24_board_reference";
+        try{
+            Original x;
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                x=new Original(db,policy);assertNotNull(x.frame.reference);
+                assertEquals(BoardReferenceR24.SIGNAL,x.frame.reference.kind);
+                commit(db,withPrior(x),false);assertEquals(0,count(db,sql));assertEquals(0,count(db,COUNT));
+                var q=withPrior(x);
+                var proof=new FreezeReturnR24.Attempt(q,Collections.singletonList(new FreezeReturnR24.Key(ID,x.target)),edge());
+                commit(db,q,true);
+                commit(db,proof.returned(edge()).get(0),true);
+                commit(db,withPrior(x),true);
+                assertEquals(1,count(db,sql));assertEquals(1,count(db,COUNT));
+                assertEquals(x.frame.reference.prior,count(db,"SELECT prior FROM r24_board_reference"));
+                assertEquals(x.frame.selected,count(db,"SELECT position FROM r27_live_frozen"));
+                for(String change:new String[]{"UPDATE r24_board_reference SET prior=1","DELETE FROM r24_board_reference",
+                        "INSERT OR REPLACE INTO r24_board_reference SELECT * FROM r24_board_reference"}){
+                    try{db.execSQL(change);fail(change);}catch(RuntimeException denied){assertEquals(1,count(db,sql));}
+                }
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                var b=restored(db,x);
+                assertTrue(b.prior(),b.prior().contains("同日比较"));
+                assertTrue(BoardReceiptR24.changes(Collections.singletonList(b)).contains("暂无已结"));
+                db.execSQL("DROP TRIGGER r24_board_reference_no_update");
+                db.execSQL("UPDATE r24_board_reference SET seal='tampered'");
+                assertEquals("",restored(db,x).prior());
+                assertTrue(BoardOriginalR24.matches(db,x.s.spec,ID,x.target,x.frame.selected));
+                db.execSQL("DROP TABLE r24_board_reference");
+                assertEquals("",restored(db,x).prior());
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+    /** Isolated paired outcomes. Explicitly exercise the accounting
+     * boundary with both opposite results on a single permutation. */
+    @Test public void alternativeCanExplainRescueOrLossButCannotSettleTwice()throws Exception{
+        for(int result=0;result<=1;result++){
+            var file=ResearchDutyR24AndroidTest.file();
+            try{
+                Original x;
+                int prior;
+                try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                    // Use the settlement schema, including the rolling store's
+                    // row key. The ranking-only miniature has no _id column.
+                    var parent=BoardProgramR24.policy(PolicyAstR27.leaf(BoardProgramR24.RELATION,0,1),
+                            IdeaFamilyR27.meta("I04","GENERATE",1,501,"paired-outcomes"));
+                    x=new Original(db,parent);var f=x.frame;
+                    prior=f.selected%10+1;
+                    var r=new BoardReferenceR24(BoardReferenceR24.ROLE,prior,0,0);
+                    var proposal=new BoardFieldR24.Frame(f.index,f.ordinal,f.selected,f.settled,
+                            f.values,f.merit,f.masks,f.mixture,f.modelVersion,r);
+                    var q=new ResearchWriteQueueR27.Batch();
+                    LiveShadowsR27.addOriginalR24(q,x.s,x.target,issue(T),x.end,true,x.p,x.a,x.b,x.c,1,
+                            "FROZEN",null,proposal,x.dataset,4,5);
+                    assertEquals(3,q.ops.size());
+                    long at=AT-10000;
+                    var head=q.ops.get(0);
+                    int start=head.sql.indexOf("CAST(strftime("),end=head.sql.lastIndexOf(",?)");
+                    assertTrue(start>0&&end>start);
+                    q.ops.set(0,new ResearchWriteQueueR27.Op(head.sql.substring(0,start)+at+head.sql.substring(end),head.args));
+                    var proof=new FreezeReturnR24.Attempt(q,Collections.singletonList(new FreezeReturnR24.Key(ID,x.target)),
+                            new FreezeReturnR24.Edge("TEST_CLOCK",at-10,1));
+                    commit(db,q,true);
+                    commit(db,proof.returned(new FreezeReturnR24.Edge("TEST_CLOCK",at+10,21)).get(0),true);
+                }
+                try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                    var d=new com.ethk3.novaonepro.Models.Draw();d.issue=issue(T);d.openTime=AT;
+                    int i=x.frame.selected-1,j=prior-1;
+                    int a=0,b=0;
+                    while(((x.frame.masks[i]>>>a)&1)!=result)a++;
+                    while(a==b||((x.frame.masks[j]>>>b)&1)==result)b++;
+                    int[] y=d.numbers;y[i]=a+1;y[j]=b+1;
+                    int v=0;
+                    for(int k=0;k<10;k++)if(k!=i&&k!=j){
+                        while(v==a||v==b)v++;
+                        y[k]=++v;
+                    }
+                    assertTrue(ReplayDatasetR27.legal(y));
+                    RetainedSettlementR24AndroidTest.tx(db,()->com.ethk3.novaonepro.RollingFixtureR24.save(db,d));
+                    var pieces=LiveShadowsR27.settleOutcomeChunksR31(db,x.target,new long[1],16);
+                    assertEquals(1,pieces.size());commit(db,pieces.get(0),true);
+                    assertTrue(LiveShadowsR27.settleOutcomeChunksR31(db,x.target,new long[1],16).isEmpty());
+                    var receipt=restored(db,x);
+                    assertTrue(receipt.settled);assertEquals(result==1,receipt.hit);
+                    String text=BoardReceiptR24.changes(Collections.singletonList(receipt));
+                    assertTrue(text,text.contains("挽回 "+result+"    丢失 "+(1-result)));
+                    assertEquals(1,count(db,"SELECT count(*) FROM "+FreezeReturnR24.RESULT));
+                    // No insertion after the opening, even if an external
+                    // maintenance error has removed the original diagnostic.
+                    db.execSQL("DROP TRIGGER r24_board_reference_no_delete");
+                    db.execSQL("DELETE FROM r24_board_reference");
+                    try{
+                        db.execSQL("INSERT INTO r24_board_reference SELECT policy_hash,target_ordinal,binding,1,1,0,0,'x' FROM r24_board_predraw");
+                        fail("added after opening");
+                    }catch(RuntimeException denied){assertEquals(0,count(db,"SELECT count(*) FROM r24_board_reference"));}
+                    assertEquals(result==1,restored(db,x).hit);
+                }
+            }finally{SQLiteDatabase.deleteDatabase(file);}
+        }
+    }
     static PolicySpecR27 contest(PolicySpecR27 a,PolicySpecR27 b){
         return BoardProgramR24.policy(BoardBlendR24.contest(a.ast,b.ast),
                 IdeaFamilyR27.meta("I11",BoardGrowthR24.COMBINE,4,105,"fixture",a.policyHash(),b.policyHash()));

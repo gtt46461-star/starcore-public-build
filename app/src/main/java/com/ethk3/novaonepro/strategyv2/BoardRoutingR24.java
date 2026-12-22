@@ -16,7 +16,10 @@ final class BoardRoutingR24 {
     // corruption of an old selector must not activate an alternative model.
     static final int MARK=0x01400000;
     static boolean enabled(int gene){return (gene&MARK)==MARK;}
-    static int original(int gene){return enabled(gene)?gene^MARK:gene;}
+    static int original(int gene){
+        if(BoardSignalR24.tagged(gene))return gene^(MARK|BoardSignalR24.MARK);
+        return enabled(gene)?gene^MARK:gene;
+    }
 
     static boolean member(PolicyAstR27.Node n){
         if(BoardBlendR24.blend(n))return member(BoardBlendR24.arm(n,0))||member(BoardBlendR24.arm(n,1));

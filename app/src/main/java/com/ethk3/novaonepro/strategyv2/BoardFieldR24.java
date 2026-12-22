@@ -32,10 +32,16 @@ final class BoardFieldR24 {
         final long modelVersion;
         final double[] values,merit,mixture;
         final int[] masks;
+        final BoardReferenceR24 reference;
         Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a){
             this(t,o,chosen,count,p,rank,k,a,-1);
         }
         Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a,long session){
+            this(t,o,chosen,count,p,rank,k,a,session,null);
+        }
+        Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a,long session,
+              BoardReferenceR24 prior){
+            reference=prior;
             index=t;ordinal=o;selected=chosen;settled=count;modelVersion=session;
             values=p.clone();merit=rank.clone();mixture=a.clone();masks=k.clone();
         }
@@ -51,6 +57,7 @@ final class BoardFieldR24 {
         double[] hidden;
         BoardPreferenceR24.Receipt duel;
         BoardRoutingR24.Ballot ballot;
+        BoardSignalR24.Stamp signal;
         BoardContestR24.Snapshot contest;
         BoardOrderR24.Receipt order;
         BoardNeuralR24.Evidence neural;
@@ -237,6 +244,8 @@ final class BoardFieldR24 {
             if(alignment instanceof BoardAdaptiveR24)
                 ((BoardAdaptiveR24)alignment).context(q,d.draws[t-1]);
             Arrays.fill(q.masks,0);q.energy=0.;
+            // This ticket has left the pending queue or never entered it.
+            if(q.signal!=null)q.signal.time=-1;
         }
         void learn(Ticket q,int[] y,int t){
             if(fusion!=null){
@@ -314,7 +323,7 @@ final class BoardFieldR24 {
                 }else rank[i]=m+Math.min(0.,reliability)-risk;
             }
             if(ordered)((BoardAssignmentR24)alignment).choice.compare(q.order,rank);
-            if(preference!=null)preference.predict(q,p,alpha,rank);
+            if(preference!=null)preference.predict(q,p,alpha,rank,d.ordinals[q.issued]);
             if(ordered)for(int i=0;i<K;i++)rank[i]=Math.max(-2.,rank[i]);
             return best(rank);
         }
@@ -377,9 +386,10 @@ final class BoardFieldR24 {
                 tape.order.put(q);
             }
             tape.position[t]=(byte)physical;tape.scored++;
-            if(preference!=null&&preference.route!=null&&q.ballot!=null){
+            if(preference!=null&&(q.signal!=null||preference.route!=null&&q.ballot!=null)){
                 if(tape.originalSite==null)tape.originalSite=new byte[tape.position.length];
-                tape.originalSite[t]=(byte)(q.ballot.pick[BoardRoutingR24.ANCHOR]+1);
+                int origin=q.signal==null?q.ballot.pick[BoardRoutingR24.ANCHOR]:q.signal.anchor;
+                tape.originalSite[t]=(byte)(origin+1);
             }
             if(prior!=0&&prior!=physical)tape.switches++;
             prior=physical;
@@ -388,7 +398,7 @@ final class BoardFieldR24 {
                 double[] shown=alignment instanceof BoardMotifR24?((BoardMotifR24)alignment).weight:
                         alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
                         alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
-                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version);
+                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version,BoardReferenceR24.capture(q));
             }
         }
         Tape run(int[][] labels,int end,double[] out,boolean frozen){
@@ -405,6 +415,7 @@ final class BoardFieldR24 {
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
         long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end,BoardMotifR24.member(n));
         if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
+        if(BoardSignalR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*(24L<<10);
         if(!BoardRoutingR24.member(n))return base;
         // Two competing parents may own disjoint histories. The per-ticket
         // reserve already includes the stored keys, positions and centering.

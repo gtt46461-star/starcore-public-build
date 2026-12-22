@@ -75,6 +75,16 @@ final class BoardActionPairR24 {
         return after*x*y<=before*a*b||100*after<3*a*b;
     }
 
+    static boolean retain(Window early,Window late,boolean signal){
+        if(!retain(early,late))return false;
+        if(!signal)return true;
+        // A new signal-conditioned repair needs its own positive bands.
+        // A less bad late segment or merely fewer attempts cannot pass.
+        long a=early.actions(),b=late.actions();
+        return 100L*early.childHits>=MIN*a&&100L*late.childHits>=MIN*b&&
+                100L*Math.abs(early.childHits*b-late.childHits*a)<3L*a*b;
+    }
+
     static Window compare(BoardGrowthR24 g,ReplayEvaluatorR27.Trace parent,ReplayEvaluatorR27.Trace child,int start,int limit){
         var c=g.c;
         if(start<c.split.trainFrom||start>=limit||limit>c.split.trainTo||
@@ -124,6 +134,8 @@ final class BoardActionPairR24 {
         long work=bill(old,next,end-c.split.trainFrom);
         var paired=new LinkedHashMap<String,Object>();trial.put(KEY,paired);
         paired.put("scope","H_TRAIN");paired.put("abi",ABI);
+        boolean signal=BoardSignalR24.member(chosen);
+        if(signal)paired.put("signalRepair",BoardSignalR24.ABI);
         paired.put("original",old.policyHash());paired.put("derived",next.policyHash());
         paired.put("cuts",Arrays.asList(start,mid,end));
         if(c.labels!=c.data.draws||!g.budget.quoteR24(work,work,false)){
@@ -145,7 +157,7 @@ final class BoardActionPairR24 {
             var left=compare(g,a,b,start,mid);
             var right=compare(g,a,b,mid,end);
             paired.put("before",left.values());paired.put("after",right.values());
-            boolean ok=retain(left,right);
+            boolean ok=retain(left,right,signal);
             paired.put("state",ok?APPLIED:VETO);
             return ok?chosen:original;
         }
@@ -170,7 +182,9 @@ final class BoardActionPairR24 {
             var cuts=list(p.get("cuts"),3);
             int from=val(cuts,0,10000),mid=val(cuts,1,10000),end=val(cuts,2,10000);
             check(from<mid&&mid<end&&mid-from==a.rows+a.missing&&end-mid==b.rows+b.missing);
-            check(retain(a,b)==APPLIED.equals(state));
+            boolean signal=p.containsKey("signalRepair");
+            check(!signal||BoardSignalR24.ABI.equals(p.get("signalRepair")));
+            check(retain(a,b,signal)==APPLIED.equals(state));
             tested++;if(APPLIED.equals(state))accepted++;
             for(Window w:Arrays.asList(a,b)){
                 switched+=w.switched;rescued+=w.rescued;lost+=w.lost;

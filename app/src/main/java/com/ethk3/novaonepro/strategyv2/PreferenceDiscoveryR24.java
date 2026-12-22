@@ -76,6 +76,8 @@ final class PreferenceDiscoveryR24 {
         if(repair)info.put("target","INCUMBENT_VS_NINE");
         var design=new Design();
         var stream=new BoardFieldR24.Stream(original,d,c.cache);
+        BoardSignalR24.Clock clock=repair?new BoardSignalR24.Clock():null;
+        if(repair)info.put("calendar","PRE_DRAW_PARENT_SCORE_QUANTILE");
         var b=new Basis();double[] y=new double[K],term=new double[K];
         int a=-1,r=-1,f=-1,after=0;
         double[] crosses=new double[4],norm=new double[4];
@@ -104,6 +106,10 @@ final class PreferenceDiscoveryR24 {
                 info.put("designCross",crosses[f]);info.put("designNorm",norm[f]);
             }
             var q=stream.advance(c.labels,t,t+1<end);
+            if(repair){
+                if(t>0&&!d.consecutive(t,1))clock=new BoardSignalR24.Clock();
+                if(q==null||stream.chosen<0||!clock.take(d.ordinals[t],clock.mass(stream.p,stream.chosen)))continue;
+            }
             if(t<fit||q==null||!d.causal.label(t)||d.causal.placeholder(t))continue;
             int fence=t<expand?expand:t<split?split:end;
             if(!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(t,d.causal.before(fence)))continue;
@@ -144,8 +150,8 @@ final class PreferenceDiscoveryR24 {
         // The interaction and the right to use it were decided on
         // disjoint TRAIN intervals. Only newly created formulas are
         // equipped with the causal role contest. Old genes are immutable.
-        int gene=code(index(source),a,r,f)|BoardRoutingR24.MARK;
-        info.put("gene",gene);info.put("roleContest","PAIRED_ROLE_ROUTING_1");
+        int gene=code(index(source),a,r,f)|BoardRoutingR24.MARK|(repair?BoardSignalR24.MARK:0);
+        info.put("gene",gene);info.put("roleContest",repair?BoardSignalR24.ABI:"PAIRED_ROLE_ROUTING_1");
         info.put("state","DERIVED");info.put("formula",formula(gene));
         return leaf(OP,original.ints[0],original.ints[1],gene);
     }
