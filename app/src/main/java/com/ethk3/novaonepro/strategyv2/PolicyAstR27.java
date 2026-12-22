@@ -38,6 +38,7 @@ public final class PolicyAstR27 {
             {OrthogonalPathR24.ROW_ORDER,2,Type.PROB},{OrthogonalPathR24.ROW_REWIRE,2,Type.PROB},{OrthogonalPathR24.ROW_ORBIT,2,Type.PROB},
             {OrthogonalPathR24.ORDER,2,Type.PROB},{OrthogonalPathR24.REWIRE,2,Type.PROB},{OrthogonalPathR24.ORBIT,2,Type.PROB},
             {MotionWordR24.OUTER,2,Type.PROB},{MotionWordR24.INNER,2,Type.PROB},
+            {SubsetTransportR24.PAIR,2,Type.PROB},{SubsetTransportR24.TRIPLE,2,Type.PROB},
             {OrbitSpectrumR24.MOMENTS,2,Type.PROB},{OrbitSpectrumR24.MOVING,2,Type.PROB},
             {OrbitSpectrumR24.KERNEL,2,Type.PROB},{OrbitSpectrumR24.TRANSPORT,2,Type.PROB},
             {"slot_word",2,Type.FLAG},{"slot_cycle",2,Type.PROB},
@@ -341,6 +342,9 @@ public final class PolicyAstR27 {
             case "perm_route": case "renewal_odds": case "expert_share": case "regime_transport": case "slot_match": case "path_lift": case "route_mlp":
             case ReceiptMatrixR24.TRANSITION: case ReceiptMatrixR24.ORBIT:
             case "model_surface": case "gap": case "gaprank": case "crosscond": case "neighbor": if (!pos(n.ints[0])) return "RANGE:" + n.op; break;
+            case SubsetTransportR24.PAIR:case SubsetTransportR24.TRIPLE:
+                if(!SubsetTransportR24.valid(n))return "RANGE:"+n.op;
+                break;
             case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
                 if(!OrbitSpectrumR24.valid(n))return "RANGE:"+n.op;
@@ -384,7 +388,7 @@ public final class PolicyAstR27 {
     /** Vectorized PIT evaluation for target position tp: returns double[T*10] (NaN = unavailable). */
     public static double[] eval(Node n, FeatureCacheR27 f, int tp) {
         if(!LEAVES.containsKey(n.op)||MatrixProgramR24.kind(n.op)||PermutationLearnerR24.scoped(n.op)
-                ||PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op)||OrthogonalPathR24.accepts(n.op)||MotionWordR24.kind(n.op)||RelationCircuitR24.kind(n.op)||TripleRuleR24.kind(n.op)||LagWordR24.kind(n.op)){
+                ||PermutationWordR24.supports(n.op)||SubsetTransportR24.kind(n.op)||OrbitSpectrumR24.kind(n.op)||OrthogonalPathR24.accepts(n.op)||MotionWordR24.kind(n.op)||RelationCircuitR24.kind(n.op)||TripleRuleR24.kind(n.op)||LagWordR24.kind(n.op)){
             try(ScopedScoresR31 scores=evalScopedR31(n,f,tp)){
                 return scores.copyForPublicCaller();
             }
@@ -525,6 +529,11 @@ public final class PolicyAstR27 {
                 if(MotionWordR24.kind(n.op)){
                     result=f.scratchPoolR31().borrow(critical);
                     RemapPolicyR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    complete=true;return result;
+                }
+                if(SubsetTransportR24.kind(n.op)){
+                    result=f.scratchPoolR31().borrow(critical);
+                    SubsetTransportR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
                     complete=true;return result;
                 }
                 if(OrbitSpectrumR24.kind(n.op)){
@@ -887,6 +896,7 @@ public final class PolicyAstR27 {
                 case "trans1": case "trans2": case "repeat": case "sumbucket": c[2]++; break;
                 case ReceiptStreamR24.ROUTE:case ReceiptStreamR24.NET:case ReceiptStreamR24.MATCH:case ReceiptStreamR24.PATH:
                 case ReceiptMatrixR24.TRANSITION: case ReceiptMatrixR24.ORBIT:
+                case SubsetTransportR24.PAIR:case SubsetTransportR24.TRIPLE:
                 case "cross": case "crosscond": case "neighbor": c[3]++; break;
                 case "regime": case "if": c[4]++; break;
                 case "knn": c[5]++; break;
@@ -957,6 +967,9 @@ public final class PolicyAstR27 {
             case PairedClockR24.OP: return "逐期对照前三名（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，用已到达结果判断换号得失并修正置信度）";
             case BoundaryRankR24.OP: return "前三名分界学习（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，结算后学习漏选与误选之间的差异）";
             case SwitchTreeR24.OP: return "分支切换树（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按两路逐期结算选择条件分支或回退总体）";
+            case SubsetTransportR24.PAIR:case SubsetTransportR24.TRIPLE:
+                return (SubsetTransportR24.order(n.op)==2?"二阶":"三阶")+"子集条件分布与组内归属，位置偏移从目标位计 1，目标组 "+
+                        SubsetTransportR24.positions(n.ints[0])+"，条件组 "+SubsetTransportR24.positions(n.ints[1]);
             case ReceiptStreamR24.ROUTE:return "按到账顺序与近期连续段学习第"+n.ints[0]+"位的位置转移";
             case ReceiptStreamR24.NET:return "第"+n.ints[0]+"位的双层路由网络，按已结预测更新长短模型权重";
             case ReceiptStreamR24.MATCH:return "第"+n.ints[0]+"位的全排列匹配，比较补齐记录与连续段";

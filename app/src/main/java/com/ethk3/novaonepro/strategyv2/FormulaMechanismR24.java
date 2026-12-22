@@ -57,6 +57,7 @@ final class FormulaMechanismR24 {
     static boolean hasRelation(Node node){
         if(OrthogonalPathR24.accepts(node.op))return OrthogonalPathR24.legal(node);
         if(MatrixProgramR24.head(node.op))return MatrixProgramR24.valid(node);
+        if(SubsetTransportR24.kind(node.op))return SubsetTransportR24.valid(node);
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
             case ReceiptStreamR24.ROUTE:case ReceiptStreamR24.NET:case ReceiptStreamR24.MATCH:case ReceiptStreamR24.PATH:
@@ -86,6 +87,10 @@ final class FormulaMechanismR24 {
             return broad?relation.substring(0,relation.indexOf('(')):relation;
         }
         if(MatrixProgramR24.head(n.op))return MatrixProgramR24.topology(n,broad);
+        if(SubsetTransportR24.kind(n.op)){
+            String law=SubsetTransportR24.PAIR.equals(n.op)?"PAIR_RESIDUAL_ALLOCATION":"THIRD_ORDER_RESIDUAL_ALLOCATION";
+            return broad?law:law+"("+SubsetTransportR24.shape(n)+")";
+        }
         if(n.leaf()){
             switch(n.op){
                 case "trans1":case "trans2":return "CONDITIONAL_TRANSITION";

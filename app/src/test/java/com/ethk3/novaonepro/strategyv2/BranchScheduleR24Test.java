@@ -166,11 +166,42 @@ public class BranchScheduleR24Test {
                     assertTrue(((Number)item.get("peak")).longValue()<=cfg.creationSliceUnits);
                     extra+=price;
                 }
+                // Three-source induction reserves two event matrices,
+                // two streams, a regime switch, slate feedback, fitting
+                // and the independent source projection. Never charge the
+                // same study again when resuming the birth gate.
+                var sources=(List<?>)stats.get(CouplingGrowthR24.KEY);
+                assertNotNull(sources);assertFalse(sources.isEmpty());
+                var groups=(List<?>)stats.get(SubsetGrowthR24.KEY);
+                assertNotNull(groups);assertFalse(groups.isEmpty());
+                long projection=8192L*fit+4194304L;
+                for(Object raw:groups){
+                    Map<?,?> group=(Map<?,?>)raw;
+                    assertEquals(1,((Number)group.get("generation")).intValue());
+                    assertEquals("H_TRAIN",group.get("scope"));
+                    assertEquals(projection,((Number)group.get("units")).longValue());
+                    assertTrue(projection>0&&projection<=cfg.creationSliceUnits);
+                    extra+=projection;
+                }
+                long axes=(2*4096L+2*16384L+4096L+12288L+16384L+32768L)*fit;
+                for(Object raw:sources){
+                    Map<?,?> source=(Map<?,?>)raw;
+                    assertTrue(List.of("I01","I02").contains(source.get("family")));
+                    assertEquals(1,((Number)source.get("generation")).intValue());
+                    assertEquals("H_TRAIN",source.get("scope"));
+                    assertEquals(axes,((Number)source.get("units")).longValue());
+                    assertTrue(axes>0&&axes<=cfg.creationSliceUnits);
+                    extra+=axes;
+                }
                 assertEquals(original+induction+interaction+pairwise+motionCost+expected+extra,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
                         EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));
                 loop = reopen(loop,cfg,f,rec);
+                assertEquals(JsonR27.write(groups),JsonR27.write(((Map<?,?>)read(loop).get("genStats"))
+                        .get(SubsetGrowthR24.KEY)));
+                assertEquals(JsonR27.write(sources),JsonR27.write(((Map<?,?>)read(loop).get("genStats"))
+                        .get(CouplingGrowthR24.KEY)));
                 loop.step();
                 assertEquals(spent,loop.creation.spentThisGeneration());
                 Map<String,Object> after = body(read(loop),ONLINE);

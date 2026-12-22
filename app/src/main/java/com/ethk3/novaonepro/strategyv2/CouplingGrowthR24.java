@@ -14,6 +14,7 @@ import static com.ethk3.novaonepro.strategyv2.CouplingAxesR24.*;
  */
 final class CouplingGrowthR24 {
     static final String KEY="couplingsR24",REBUILD="R24_COUPLING_REBUILD";
+    final SubsetGrowthR24 subsets;
     private final EvalContextR27 c;
     private final CreationBudgetR31 budget;
     private final int generation,depth;
@@ -26,7 +27,7 @@ final class CouplingGrowthR24 {
     CouplingGrowthR24(EvalContextR27 c,CreationBudgetR31 budget,int generation,int depth,
                       Map<String,Object> stats,List<EvolutionLoopR27.Member> members){
         this.c=c;this.budget=budget;this.generation=generation;this.depth=depth;this.stats=stats;
-        this.members=members;
+        this.members=members;subsets=new SubsetGrowthR24(c,budget,generation,stats);
     }
     static boolean owns(PolicySpecR27 p){
         return !describe(p).isEmpty();
@@ -75,7 +76,7 @@ final class CouplingGrowthR24 {
     }
     // Only consider edge positions already contained in surviving
     // executable programs. Never borrow a parent's frozen predictions.
-    private Node[] choose(CouplingAxesR24 a,int target,boolean rank,PolicySpecR27 parent,
+    private Node[] choose(CouplingAxesR24 a,int from,int middle,int target,boolean rank,PolicySpecR27 parent,
                           Map<String,Object> trial){
         int[] avoid=new int[3];
         if(parent!=null)for(Node n:nodes(parent.ast)){
@@ -98,26 +99,37 @@ final class CouplingGrowthR24 {
         // novelty constraints. Rebuilding a parent has to replace an edge.
         int first=rank?EDGE:SYMBOL;
         double top=Double.NEGATIVE_INFINITY,lowest=Double.POSITIVE_INFINITY;
-        int key=-1;
+        int[] third=new int[K];
+        for(int j=0;j<K;j++){
+            int hint=TemporalMatrixR24.PATH.equals(transfer[j])?PATH:TemporalMatrixR24.MATCH.equals(transfer[j])?MATCH:EDGE;
+            third[j]=transfer[j]!=null&&(!rank||hint!=EDGE)&&a.effect[hint][j]>0.?hint:a.third(j,rank);
+        }
+        AxisProjectionR24 projection=new AxisProjectionR24(c,target,from,middle,first,third);
+        double marginal=Double.NEGATIVE_INFINITY;
+        int key=-1,prior=-1;
         String tag=(rank?"PAIR/":"JOINT/")+target+"/";
         for(int i=0;i<K;i++)if(i!=target-1)
             for(int j=0;j<K;j++)if(j!=target-1&&j!=i)
                 for(int k=0;k<K;k++)if(k!=target-1&&k!=i&&k!=j){
                     if((avoid[0]&(1<<i))!=0&&(avoid[1]&(1<<j))!=0&&(avoid[2]&(1<<k))!=0)continue;
-                    double s=a.effect[first][i]+a.effect[CYCLE][j]+a.effect[a.third(k,rank)][k];
-                    lowest=Math.min(lowest,s);
+                    double x=a.effect[first][i],y=a.effect[CYCLE][j],z=a.effect[third[k]][k];
                     int id=i*100+j*10+k;
-                    if(s>top&&!occupied.contains(tag+id)){top=s;key=id;}
+                    if(occupied.contains(tag+id))continue;
+                    if(x+y+z>marginal){marginal=x+y+z;prior=id;}
+                    double s=projection.value(i,j,k,x,y,z);
+                    if(!Double.isFinite(s))continue;
+                    lowest=Math.min(lowest,s);
+                    if(s>top){top=s;key=id;}
                 }
+        projection.record(trial,key,prior);
         if(key<0||!(top>0.)||!(top-lowest>1.e-12))return null;
         occupied.add(tag+key);
         int k=key%10;
         a.sources[0]=key/100+1;a.sources[1]=key/10%10+1;a.sources[2]=k+1;
         Node[] in=a.inputs(rank);
         int h=a.third(k,rank);
-        int hint=TemporalMatrixR24.PATH.equals(transfer[k])?PATH:TemporalMatrixR24.MATCH.equals(transfer[k])?MATCH:EDGE;
-        if(transfer[k]!=null&&(!rank||hint!=EDGE)&&a.effect[hint][k]>0.&&hint!=h){
-            h=hint;
+        if(third[k]!=h){
+            h=third[k];
             in[2]=op("zscore",leaf(transfer[k],k+1));
             trial.put("structuralHint",donor[k]);
         }
@@ -146,22 +158,23 @@ final class CouplingGrowthR24 {
         if(depth<5||len<240||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
         if(parent!=null&&(!owns(parent)||parent.position!=start||
                 parent.meta.generation>=generation||!family.equals(parent.meta.idea)))return null;
-        long units=Math.multiplyExact(ReceiptMatrixR24.WORK*2L+2L*ReceiptStreamR24.WORK+RegimeSwitchR24.WORK_PER_ROW+SlateCreditR24.WORK+16384L,end);
+        long units=Math.multiplyExact(ReceiptMatrixR24.WORK*2L+2L*ReceiptStreamR24.WORK+RegimeSwitchR24.WORK_PER_ROW+SlateCreditR24.WORK+16384L+AxisProjectionR24.WORK,end);
         if(!budget.quoteR24(units,units,false)||!budget.reserveComparisonR24(family,units))return null;
         var req=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (512L<<10)+256L*end,()->Thread.currentThread().isInterrupted());
+                (704L<<10)+256L*end,()->Thread.currentThread().isInterrupted());
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         try(var lease=req.lease){
             int target=parent==null?target(start,rank):start;
-            int[] cuts=boundaries(c);
-            if(cuts==null)return null;
-            int middle=cuts[0],freeze=cuts[1];
             var trial=new LinkedHashMap<String,Object>();
             trials.add(trial);stats.put(KEY,trials);
             trial.put("generation",generation);trial.put("family",family);
             trial.put("objective",rank?"RANK_CONTRAST":"MULTICLASS");
             trial.put("scope","H_TRAIN");trial.put("formal",false);trial.put("independent",false);
-            trial.put("target",target);trial.put("partition",Arrays.asList(from,middle,freeze,end));
+            trial.put("units",units);trial.put("target",target);
+            int[] cuts=boundaries(c);
+            if(cuts==null)return stop(trial,"INSUFFICIENT_CLOCK");
+            int middle=cuts[0],freeze=cuts[1];
+            trial.put("partition",Arrays.asList(from,middle,freeze,end));
             if(parent!=null)trial.put("parent",parent.policyHash());
             CouplingAxesR24 a=new CouplingAxesR24(c,target,from,middle);
             trial.put("calendars",ints(WIDTH));trial.put("observed",ints(a.support));
@@ -172,7 +185,7 @@ final class CouplingGrowthR24 {
             }
             trial.put("intervals",intervals);
             if(a.eligible<48)return stop(trial,"INSUFFICIENT_HISTORY");
-            Node[] in=choose(a,target,rank,parent,trial);
+            Node[] in=choose(a,from,middle,target,rank,parent,trial);
             if(in==null)return stop(trial,"NO_NEW_AXES");
             double[][] x=new double[3][K*end];int[] y=new int[end];Arrays.fill(y,-1);
             for(int t=from;t<end;t++)if(usable(c,t,t<middle?middle:t<freeze?freeze:end))
@@ -237,6 +250,7 @@ final class CouplingGrowthR24 {
         }
     }
     void bind(List<PolicySpecR27> births){
+        subsets.bind(births);
         for(PolicySpecR27 p:births)if(p!=null){
             var trial=submitted.get(p.ast);
             if(trial!=null)trial.put("policy",p.policyHash());
@@ -244,19 +258,24 @@ final class CouplingGrowthR24 {
     }
     static void selected(Map<String,Object> stats,List<EvolutionLoopR27.Pending> pending,
                          SuccessiveHalvingR27.Result r){
-        if(!stats.containsKey(KEY))return;
+        collect(stats,KEY,"couplingSelectionR24",pending,r);
+        collect(stats,SubsetGrowthR24.KEY,"subsetSelectionR24",pending,r);
+    }
+    private static void collect(Map<String,Object> stats,String source,String destination,
+                                List<EvolutionLoopR27.Pending> pending,SuccessiveHalvingR27.Result r){
+        if(!stats.containsKey(source))return;
         Set<String> tracked=new HashSet<>();
-        for(Object obj:(List<?>)stats.get(KEY)){
+        for(Object obj:(List<?>)stats.get(source)){
             Object id=((Map<?,?>)obj).get("policy");
             if(id instanceof String)tracked.add((String)id);
         }
         Map<String,String> states=new TreeMap<>();
-        for(var p:pending)if(p.spec!=null&&owns(p.spec)&&tracked.contains(p.spec.policyHash()))
+        for(var p:pending)if(p.spec!=null&&tracked.contains(p.spec.policyHash()))
             states.put(p.spec.policyHash(),p.state+"/"+p.reason);
         for(var c:r.retired)if(tracked.contains(c.spec.policyHash()))
             states.put(c.spec.policyHash(),"RETIRED/"+c.retiredRound+"/"+c.retiredReason);
         for(var c:r.survivors)if(tracked.contains(c.spec.policyHash()))
             states.put(c.spec.policyHash(),"SURVIVED_SELECT");
-        stats.put("couplingSelectionR24",states);
+        stats.put(destination,states);
     }
 }

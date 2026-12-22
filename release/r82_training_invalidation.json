@@ -1077,11 +1077,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4fe2581cfe0c71e4fcac7c4383bfc71e68d7d1d6d48fcba039cce3e02e977953",
+      "after_sha256": "b4e2e25bb5d0a10331f1a654c462410737b68677cd73dbaf987850eff4cc2ae7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4983,6 +4983,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2fe3acb8bea46b3fbd26152811e3dbc10e32a091f68b264eb9160b48a0016235",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AxisProjectionR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "754af2b337229925d91ed7ad18cdf7cdd5785b98b1efe72ae11b58af1da69a31",
       "before_role": "",
       "before_sha256": "",
@@ -5028,11 +5037,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e40f57ab308ef4ec4aef9c7d9d5e796c6cc6368202566541aac03295fd9318b5",
+      "after_sha256": "8b49a08377c675d4843c59ed401d9de228386f42887216cbde6ed5b07c0ca4a7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5955,11 +5964,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8ae564294a4c957f8083f44d44fff3114df374610a742032d90d6720bd2972f8",
+      "after_sha256": "220ab72704f463b560fcfc8a343f31717d2cb746ce8008cd7b8e31c595b50847",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingAxesR24.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5973,20 +5982,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8c2bb263881ead8c852267da6f069664f9e185f3b9595eb86de6c6efbf8221e2",
+      "after_sha256": "a765e61618f6400d6c21b76bb62c2ce267ffc4cc4668333e182b3024c6702978",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a3928173b91c337620842ff938ff89709652076e4584c2a840ac43126510205",
+      "after_sha256": "9e9db785ae6627ba4ea1e1b059023101f8dfcc4787ee0982a8c0184c7d07aeda",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7044,11 +7053,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "84272ce7748e5d71324806f96d6dd8bef49e3c71a6a10f9c131960b73d90d927",
+      "after_sha256": "9d1dca483ed8330f128cdaefd9addbc3e46383a936c3c48341b52af3c95d9550",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7062,20 +7071,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d163250e006605307f98327569659f3bec519b6f078f9d082b2c49cb02f066f",
+      "after_sha256": "3381c5819e792077deca1e37fa0b35828ed0cdae017b7ec57a79a652b77b5edd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "83138cf422b9e494ee1580a583bdf4a97676912b32c25501ceefc840171460c6",
+      "after_sha256": "d55ad1f8b781f3c3fce1d6dc3186a56ea63bc374125ca09b4a6e40e014550343",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7530,12 +7539,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa4464591d12ec2a5b033bf22f9f80a25866232e2cd3f131c6848c3aa887d35e",
+      "after_sha256": "c307091218ef8c777f84c77a865f63f92432ae7b713774405e987ab8baac3695",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI05PermutationConsistencyR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7962,11 +7971,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "edcc69aa5319b14a87c39ae5a4511474afcb451c2b29b3bd5c253cddf8ce7d2c",
+      "after_sha256": "a56dd42fd95c94eab3a83091d2b88159da62bd3aa9b80f64a390a78fc5ae7e2d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LearningStepsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8268,11 +8277,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b2f49f87930135ce7ed5d2695b8331ccf9ccbc38f2fc07894fca9eed2be87e0b",
+      "after_sha256": "229f615359f1d006fa07935373c5644a9eb742dadb8a5f2c02b292f070ee2ad9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9105,11 +9114,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d1fb87fbfcc136ea69bf29c8bbe67306cb40fe43f32304aca889b47bee77337d",
+      "after_sha256": "0bf098d372dffad7a033c3e22baaa76f461b544f77d2c8e40afa89c5c79c5889",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9465,11 +9474,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b7922bfa4ac7cb147112ba79cc282ed228b571510e5908aeaa7249f2df36f30",
+      "after_sha256": "d41f05d2dc254c038183d9a912cc6e17dbf83dcf5d364bfee81c005a5103f3d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9528,11 +9537,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40a5c2828f7784aba73304b11becd882b74c4fbbf31b4df70bf1a2ff8f7b0987",
+      "after_sha256": "d0a90e6a7f31a274c0763b9228b8fb77f5d0b377ea11e09e7e5587613ef2fb07",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9843,11 +9852,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c60f9d150c9dbc44b3d431a7b655e6d17785bc7fcfb8275e253bc5e323027a9",
+      "after_sha256": "bb1e357c271234627ee7e96d6ecaf20cea3afde5bbb14be9fa9179bce757ad6f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/QualityDecisionR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10446,11 +10455,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a1e3678dee159eb8fa08e02b7577b7d7bd001b57b179c1c2bec87acad75997b",
+      "after_sha256": "a12ff1fe8068106fa76de5d2c16587d10eb374658fa872d337f9b48a3e7b3918",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11958,6 +11967,33 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "0d1ccdab1f2a321b730abf64865c43ee35ce0078fb1ce0d530c75bb5a83f235a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubsetGrowthR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "074f848d6481ec7fa4664f9a6aac288f591f4004e60d40fa80fe12e0f36a7f5b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubsetRoleR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "60422e662b04bd5f995d687fdaf18ca7c408463ba8076e64e98df563972c706c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubsetTransportR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "2ec7bc77b2188b2a830d95eb042f39655f2a978be89e720523968ef1103c4f09",
       "before_role": "",
       "before_sha256": "",
@@ -12848,7 +12884,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9086a16682533b8770342155ae016c2c1e4db8c400320a14f1fefa6aa784d2ff",
+  "current_controlled_roles_sha256": "3a9ac83fbd39507dd3d4b12450ccbd00d9361ada9fcd49c2a961a0550abba1cc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20056,11 +20092,35 @@
       "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AxisProjectionR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubsetGrowthR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubsetRoleR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubsetTransportR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "60a978ac891373e9469a9e2e586146805b9fe00221a7b0336adba1da94f3ff18",
+  "reviewed_input_provenance_sha256": "617e4fb2d77e2ad17bde71edd9cc698ec5f0ed3f005f58943efced3af6c0d85f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -98,6 +98,8 @@ public final class OperatorGoldenR27 {
         if(RelationCircuitR24.kind(kind))return RelationCircuitR24.ast(kind,RelationCircuitR24.push(1,3));
         if(OrthogonalPathR24.accepts(kind))return PolicyAstR27.leaf(kind,1,2);
         if(MotionWordR24.kind(kind))return PolicyAstR27.leaf(kind,1,2);
+        if(SubsetTransportR24.PAIR.equals(kind))return PolicyAstR27.leaf(kind,5,18);
+        if(SubsetTransportR24.TRIPLE.equals(kind))return PolicyAstR27.leaf(kind,37,26);
         if(OrbitSpectrumR24.kind(kind))return PolicyAstR27.leaf(kind,OrbitSpectrumR24.pair(1,2),25);
         if(PermutationWordR24.supports(kind))return PolicyAstR27.leaf(kind,2,PermutationWordR24.append(3,1));
         if(PermutationLearnerR24.scoped(kind))return PolicyAstR27.leaf(kind,2);

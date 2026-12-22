@@ -103,6 +103,7 @@ public final class BirthGateR27 {
             else if(ReceiptStreamR24.kind(n.op))state+=ReceiptStreamR24.BYTES;
             else if(SlateCreditR24.OP.equals(n.op))state+=SlateCreditR24.bytes(cache.data.size());
             else if(TrajectoryTreeR24.kind(n.op))state+=TrajectoryTreeR24.BYTES;
+            else if(SubsetTransportR24.kind(n.op))state+=SubsetTransportR24.bytes(n,cache.data.size());
             else if(OrbitSpectrumR24.kind(n.op))state+=OrbitMemoryR24.bytes(n);
             else if(DrawAlgebraR24.kind(n.op))state+=BondForecastR24.BYTES;
             else if(RankSurfaceR24.kind(n.op))state+=FactorLawR24.bytes(n.op);

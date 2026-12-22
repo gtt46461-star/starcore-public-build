@@ -483,6 +483,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         switch(id){
             case "GENERATE":return "初始生成";
             case "R24_COUPLING_REBUILD":return "联立关系重建";
+            case "R24_SUBSET_REWIRE":return "联合迁移重组";
             case "EXPERT_PROPOSAL":return "研究提案";
             case "X_INPUT":return "输入交叉";
             case "X_SUBTREE":return "子树交叉";

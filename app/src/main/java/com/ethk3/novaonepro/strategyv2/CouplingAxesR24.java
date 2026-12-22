@@ -84,6 +84,28 @@ final class CouplingAxesR24 {
         }
         return n-1;
     }
+    static final class Frame {
+        final int[] old=new int[K],now=new int[K],move=new int[K],older=new int[K];
+        final int[] keys=new int[K*SURFACES];
+        void read(ReplayDatasetR27 d,int target,int t){
+            int[] a=d.draws[t-2],b=d.draws[t-1];
+            for(int j=0;j<K;j++){
+                old[a[j]-1]=j;now[b[j]-1]=j;older[d.draws[t-3][j]-1]=j;
+            }
+            for(int j=0;j<K;j++)move[j]=old[b[j]-1];
+            for(int j=0;j<K;j++){
+                keys[SYMBOL*K+j]=b[j]-1;
+                keys[CYCLE*K+j]=orbit(move,j);
+                keys[EDGE*K+j]=move[j];
+                keys[MATCH*K+j]=(move[target-1]+move[j])%K;
+                keys[PATH*K+j]=move[older[a[j]-1]];
+            }
+        }
+        int coordinate(int axis,int digit){return axis<K?digit:now[digit];}
+        void learn(Table[] cells,int y){
+            for(int i=0;i<cells.length;i++)cells[i].add(keys[i],coordinate(i,y));
+        }
+    }
     CouplingAxesR24(EvalContextR27 c,int target,int start,int end){
         if(target<1||target>K||start<c.split.trainFrom||end>c.split.trainTo||start>=end
                 ||ReplayEvaluatorR27.allowedRowsR24(end)!=end)throw new IllegalArgumentException("R24_COUPLING_SCOPE");
@@ -99,7 +121,7 @@ final class CouplingAxesR24 {
         // Each scale uses the last complete uninterrupted interval, with
         // a penalty for age in actual issue ordinals. A late batch can no
         // longer make all coordinates equal by blanking the last month.
-        int[] old=new int[K],now=new int[K],move=new int[K],older=new int[K],cycle=new int[K];
+        var frame=new Frame();
         Table[][][] cells=new Table[WIDTH.length][2][K*SURFACES];
         for(int h=0;h<WIDTH.length;h++)if(right[h]>0)
             for(Table[] side:cells[h])for(int j=0;j<side.length;j++)side[j]=new Table();
@@ -109,25 +131,9 @@ final class CouplingAxesR24 {
             for(int h=0;h<WIDTH.length;h++){
                 int w=WIDTH[h],lag=right[h]-t;
                 if(lag<=0||lag>w)continue;
-                int[] a=d.draws[t-2],b=d.draws[t-1];
-                if(!prepared){
-                    for(int j=0;j<K;j++){
-                        old[a[j]-1]=j;now[b[j]-1]=j;older[d.draws[t-3][j]-1]=j;
-                    }
-                    for(int j=0;j<K;j++)move[j]=old[b[j]-1];
-                    for(int j=0;j<K;j++)cycle[j]=orbit(move,j);
-                    prepared=true;
-                }
-                int y=c.labels[t][target-1]-1;
-                var side=cells[h][lag>w/2?0:1];
+                if(!prepared){frame.read(d,target,t);prepared=true;}
+                frame.learn(cells[h][lag>w/2?0:1],c.labels[t][target-1]-1);
                 support[h]++;
-                for(int j=0;j<K;j++){
-                    side[SYMBOL*K+j].add(b[j]-1,y);
-                    side[CYCLE*K+j].add(cycle[j],now[y]);
-                    side[EDGE*K+j].add(move[j],now[y]);
-                    side[MATCH*K+j].add((move[target-1]+move[j])%K,now[y]);
-                    side[PATH*K+j].add(move[older[a[j]-1]],now[y]);
-                }
             }
         }
         for(int h=0;h<WIDTH.length;h++){

@@ -11,12 +11,18 @@ public final class IdeaI05PermutationConsistencyR27 implements IdeaFamilyR27 {
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
         int tp = IdeaFamilyR27.Grow.pos(r);
+        if(ctx!=null&&ctx.couplings!=null){
+            var program=ctx.couplings.subsets.create(tp,r,null);
+            if(program!=null)return program;
+        }
         PolicyAstR27.Node fam = PolicyAstR27.op("zscore", IdeaFamilyR27.Grow.leaf("family", tp, r));
         PolicyAstR27.Node other = IdeaFamilyR27.Grow.tree(KINDS, tp, 2 + r.nextInt(2), false, ctx, r);
         PolicyAstR27.Node ast = PolicyAstR27.op("mix", IdeaFamilyR27.Grow.round(0.5 + 0.5 * r.nextDouble()), fam, other);
         return IdeaFamilyR27.Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", gen(ctx), r.state, "排列一致：精确排列核家族边际为主，频率修正为辅"));
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(SubsetGrowthR24.belongs(p))return ctx==null||ctx.couplings==null?null:
+                ctx.couplings.subsets.create(p.position,r,p);
         return IdeaFamilyR27.Grow.swapLeaf(p, KINDS, id(), gen(ctx), ctx, r);
     }
 }

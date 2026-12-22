@@ -38,7 +38,7 @@ final class PermutationLearnerR24 {
     // be simulated by reveal(row, label) without an arrival clock.
     static boolean scoped(String op){return supports(op)||RegimeSwitchR24.OP.equals(op)||ReceiptMatrixR24.supports(op)||ReceiptStreamR24.kind(op);}
     static boolean present(PolicyAstR27.Node node){
-        if(SlateCreditR24.OP.equals(node.op)||RankSurfaceR24.kind(node.op)||ActionSetR24.kind(node.op)||scoped(node.op)||RankTableR24.OP.equals(node.op)||SwitchTreeR24.OP.equals(node.op)||BoundaryRankR24.kind(node.op)||TrajectoryTreeR24.kind(node.op)||OrbitSpectrumR24.kind(node.op)||DrawAlgebraR24.kind(node.op)||ArrivalPathR24.kind(node.op)||RankTransportR24.kind(node.op)||MatrixProgramR24.head(node.op)||TripleRuleR24.kind(node.op)||LagWordR24.kind(node.op)||RelationCircuitR24.kind(node.op)||OrthogonalPathR24.accepts(node.op)||MotionWordR24.kind(node.op)||FlowPolicyR24.kind(node.op)||RankResponseR24.kind(node.op)||EpisodeRankR24.kind(node.op))return true;
+        if(SlateCreditR24.OP.equals(node.op)||RankSurfaceR24.kind(node.op)||ActionSetR24.kind(node.op)||scoped(node.op)||RankTableR24.OP.equals(node.op)||SwitchTreeR24.OP.equals(node.op)||BoundaryRankR24.kind(node.op)||TrajectoryTreeR24.kind(node.op)||SubsetTransportR24.kind(node.op)||OrbitSpectrumR24.kind(node.op)||DrawAlgebraR24.kind(node.op)||ArrivalPathR24.kind(node.op)||RankTransportR24.kind(node.op)||MatrixProgramR24.head(node.op)||TripleRuleR24.kind(node.op)||LagWordR24.kind(node.op)||RelationCircuitR24.kind(node.op)||OrthogonalPathR24.accepts(node.op)||MotionWordR24.kind(node.op)||FlowPolicyR24.kind(node.op)||RankResponseR24.kind(node.op)||EpisodeRankR24.kind(node.op))return true;
         for(PolicyAstR27.Node child:node.kids)if(present(child))return true;
         return false;
     }

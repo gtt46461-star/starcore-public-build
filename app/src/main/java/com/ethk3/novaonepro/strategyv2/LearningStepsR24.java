@@ -19,7 +19,7 @@ final class LearningStepsR24 implements AutoCloseable {
     }
     static LearningStepsR24 begin(EvalContextR27 c,PolicySpecR27 spec){
         var n=spec.ast;
-        return RankSurfaceR24.present(n)||ActionSetR24.present(n)||OrbitSpectrumR24.present(n)||BondForecastR24.present(n)||TrajectoryTreeR24.present(n)||ArrivalPathR24.present(n)||RankTransportR24.present(n)||MatrixProgramR24.present(n)||TripleRuleR24.present(n)||LagWordR24.present(n)||RelationCircuitR24.present(n)||OrthogonalPathR24.uses(n)||MotionWordR24.present(n)||FlowPolicyR24.present(n)||RankResponseR24.present(n)||EpisodeRankR24.present(n)||BoundaryRankR24.present(n)||RankTableR24.present(n)
+        return RankSurfaceR24.present(n)||ActionSetR24.present(n)||SubsetTransportR24.present(n)||OrbitSpectrumR24.present(n)||BondForecastR24.present(n)||TrajectoryTreeR24.present(n)||ArrivalPathR24.present(n)||RankTransportR24.present(n)||MatrixProgramR24.present(n)||TripleRuleR24.present(n)||LagWordR24.present(n)||RelationCircuitR24.present(n)||OrthogonalPathR24.uses(n)||MotionWordR24.present(n)||FlowPolicyR24.present(n)||RankResponseR24.present(n)||EpisodeRankR24.present(n)||BoundaryRankR24.present(n)||RankTableR24.present(n)
                 ||SwitchTreeR24.present(n)||ReceiptMatrixR24.present(n)||ReceiptStreamR24.present(n)||SlateCreditR24.present(n)?new LearningStepsR24(c):null;
     }
     static boolean measuring(){return CURRENT.get()!=null;}

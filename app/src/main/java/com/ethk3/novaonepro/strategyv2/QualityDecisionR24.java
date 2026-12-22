@@ -133,6 +133,11 @@ final class QualityDecisionR24 {
         var support=PairedSupportR27.read(db,id,last);
         if(support.reason!=null||support.scope.first!=first||!support.agrees(evidence)||
                 !JsonR27.write(support.record).equals(JsonR27.write(gates.get(PairedSupportR27.KEY))))return false;
+        // The scope is re-read from the live shadow under the same
+        // transaction as the original paired receipts. Apply the same
+        // exclusion at issue and at consumption, including older grants.
+        // Already frozen settlements do not call current().
+        if(!FormulaMechanismR24.applicationInput(support.scope.spec))return false;
         var lineage=LineageDecisionR24.evaluate(db,support.scope,last,at);
         if(lineage.reason!=null||!lineage.binding.equals(gates.get(LineageReviewR24.KEY)))return false;
         return matches(gates.get(KEY),review(id,support,cal,lineage));

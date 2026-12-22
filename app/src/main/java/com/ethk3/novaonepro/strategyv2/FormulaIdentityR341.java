@@ -118,6 +118,8 @@ public final class FormulaIdentityR341 {
             operator+=":"+OrthogonalPathR24.family(node);
         }else if(MotionWordR24.kind(node.op)){
             operator+=":"+MotionWordR24.text(node.ints[0],node.ints[1],true);
+        }else if(SubsetTransportR24.kind(node.op)){
+            operator+=":"+SubsetTransportR24.shape(node);
         }else if(OrbitSpectrumR24.kind(node.op)){
             operator+=":"+OrbitSpectrumR24.shape(node.op,node.ints[1]);
         }else if (node.ints.length > 0 && POSITION_INPUT.contains(operator)) {

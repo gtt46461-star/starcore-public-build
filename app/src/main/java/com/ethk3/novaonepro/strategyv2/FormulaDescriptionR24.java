@@ -18,12 +18,12 @@ public final class FormulaDescriptionR24 {
         idea=m.idea;strategy=m.strategy;
         mechanism=m.relation;
         boolean learned=false;
-        for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast)) learned|=PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op);
+        for(PolicyAstR27.Node n:PolicyAstR27.nodes(p.ast)) learned|=PermutationWordR24.supports(n.op)||OrbitSpectrumR24.kind(n.op)||SubsetTransportR24.kind(n.op);
         learnedPermutation=learned;
         expression=p.ast.toString();
         String detail=CouplingGrowthR24.describe(p);
         learning=learning(p,detail);
-        String description=PolicyAstR27.describe(p.ast);
+        String description=method(p);
         caption=title(p,detail,description);
         recipe=explain(detail,description,learning)+(p.program==null?"":" · 选择条件 "+p.program.describe());
         origin=p.meta==null?"":p.meta.idea;
@@ -32,14 +32,15 @@ public final class FormulaDescriptionR24 {
     // Display actual operators and their time scales. A decay constant
     // does not imply that many rows were available on this phone.
     static String windows(PolicyAstR27.Node root){
-        boolean matrix=false,credit=false,stream=false;
+        boolean matrix=false,credit=false,stream=false,group=SubsetTransportR24.present(root);
         for(var n:PolicyAstR27.nodes(root)){
             stream|=ReceiptStreamR24.kind(n.op);
             matrix|=ReceiptMatrixR24.ORBIT.equals(n.op)||ReceiptMatrixR24.TRANSITION.equals(n.op);
             credit|=SlateCreditR24.OP.equals(n.op);
         }
-        if(!matrix&&!stream&&!credit)return "";
+        if(!matrix&&!stream&&!credit&&!group)return "";
         StringBuilder s=new StringBuilder("学习尺度（实际期数取决于已到数据）");
+        if(group)s.append("\n联合迁移 · 先估计整组号码的来源，再在组内分配。反馈权重每 10、100、1000、4096 期分别减半，组内证据不足时均分。");
         if(matrix)s.append("\n转移或循环矩阵 · 权重每 8、64、512、4096 期分别减半。按真实间隔学习，迟到记录从收到后才生效。");
         if(stream)s.append("\n双路学习 · 比较完整记录和近期连续记录，按 10、100、1000 期三档速度调整比重。");
         if(credit)s.append("\n前三名分歧 · 区分共同入选、拟合独有、等权独有和都未入选，回报权重分别按 10、100、1000 期减半。");
@@ -67,9 +68,15 @@ public final class FormulaDescriptionR24 {
     private static String explain(String detail,String description,String learning){
         return (detail.isEmpty()?"":detail+"\n")+(learning.isEmpty()?"":learning+"\n")+description;
     }
+    private static String method(PolicySpecR27 p){
+        if(!SubsetTransportR24.kind(p.ast.op))return PolicyAstR27.describe(p.ast);
+        return SubsetTransportR24.describe(p.ast,p.position)+"\n"+
+                (SubsetTransportR24.PAIR.equals(p.ast.op)?"从条件关系扣除单位置效应。":"从条件关系扣除单位置和两两效应。")+
+                "用前两期还原当前迁移，跨期学习组合。组内分配按目标、循环和有向路径拟合，连续输给均分时重新学习。";
+    }
     static String training(PolicySpecR27 p){
         String detail=CouplingGrowthR24.describe(p);
-        return explain(detail,PolicyAstR27.describe(p.ast),learning(p,detail));
+        return explain(detail,method(p),learning(p,detail));
     }
     private static String title(PolicySpecR27 p,String link,String text){
         if(!link.isEmpty()){
@@ -77,6 +84,7 @@ public final class FormulaDescriptionR24 {
                     "I02".equals(p.meta.idea)?"逐对排序":"十类分布";
             return method+" · "+link.substring(link.indexOf('·')+1).trim();
         }
+        if(SubsetTransportR24.kind(p.ast.op))return SubsetTransportR24.describe(p.ast,p.position);
         if(SlateCreditR24.OP.equals(p.ast.op))return "前三名分歧学习";
         return text.length()<=24?text:text.substring(0,24)+"…";
     }
