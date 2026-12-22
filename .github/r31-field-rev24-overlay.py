@@ -4,6 +4,7 @@ from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
 SOURCE='2b91a9536cee052cf556fef24cc5fb70ae6b5852'
+VERSION="R34.2-B12-2026-12-22-577311354"
 APK=os.environ['OVERLAY_HASH']
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
@@ -91,6 +92,21 @@ def identity(version,digest):
     require(shell('settings','get','global','airplane_mode_on')=='1','AIRPLANE')
     return dict(uid=int(uid[1]),apkSha256=installed,versionCode=declared,package=PACKAGE,path=path[8:],airplaneMode=True)
 
+def diagnostic(blob):
+    # Disclose predefined method and class names only.
+    names=sorted(set(re.findall(rb'(?:j\$|java)(?:[./]util)?[./](?:function[./])?(?:Comparator|ToIntFunction|IntFunction|Function|ToLongFunction|LongFunction)(?:\$[-a-zA-Z0-9_]+)?|(?:comparingInt|thenComparing|reversed|NoSuchMethodError|NoClassDefFoundError|VerifyError|AbstractMethodError|IncompatibleClassChangeError|ClassNotFoundException|ExceptionInInitializerError)\b|(?:ResearchRetentionR30|SchemaDomainCoordinatorR926|ResearchRetentionStoreR30|DatabaseCoordinator|DbStore)\.java:[0-9]+',blob)))
+    print('LIBRARY_DIAGNOSTIC',[d.decode()for d in names[:30]],flush=True)
+
+def verify_marker(dbfile,expected,tag):
+    with sqlite3.connect(dbfile.resolve().as_uri()+'?mode=ro',uri=True) as db:
+        kv=dict(db.execute("SELECT state_key,state_value FROM app_state WHERE state_key IN ('field294-overlay-readback','r817_runtime_epoch_version','r817_runtime_epoch_at')"))
+        require(kv.get('field294-overlay-readback')=='before-install','LOST_294_MARKER')
+        if kv.get('r817_runtime_epoch_version')!=expected:
+            diagnostic(ui.adb('logcat','-d',timeout=80).encode())
+            raise ValueError('NO_RUNTIME_EPOCH')
+        require(int(kv.get('r817_runtime_epoch_at','-1'))>0,'EPOCH_TIME')
+        save('runtime-'+tag,kv)
+
 def control(case,name):
     command=instrument_command(ui.DEVICE,'VivoReportOverlayTest#'+case,'R344-preservation-'+uuid.uuid4().hex,real=True)
     raw=subprocess.check_output(command,timeout=360)
@@ -102,6 +118,7 @@ def control(case,name):
         # Public failure classes & app source file positions only.
         desc=sorted(set(re.findall(rb'(?:[a-zA-Z0-9_$.]+(?:Exception|Error)\b|[a-zA-Z0-9_$]+\.java:[0-9]+|INSTRUMENTATION_(?:FAILED|CODE: -?[0-9]+)|Process crashed)',raw+b'\n'+errors)))
         print('EMULATOR_READBACK_FAILED',name,[d.decode()for d in desc[:42]],flush=True)
+        diagnostic(raw+b'\n'+errors)
         raise
 
 def baseline(db,uid):
@@ -150,15 +167,29 @@ def campaign():
     baseline(db,a['uid'])
     before=rows.capture(adb,ui.DEVICE,ROOT/'before',PACKAGE,DB)
     first=check_rows(before,expected,'before')
+    require(next(sqlite3.connect(before).execute("select state_value from app_state where state_key='r817_runtime_epoch_version'"))[0].endswith('577311294'),'OLD_VERSION')
     milestone('cover-install')
     require('Success' in ui.adb('install','-r',str(new),timeout=150),'NONEMPTY_DIRECT_UPGRADE')
-    milestone('verify-original-marker')
-    require('Success' in ui.adb('install','-r','-t',str(ROOT/'overlay-tests.apk'),timeout=150),'CURRENT_TEST_APK')
+    # Launch without instrumentation. The app must write its new runtime version itself.
+    milestone('ordinary-ui-before-any-instrumented-open')
+    shell('logcat','-c')
+    start=shell('am','start','-W','-n',ui.ACTIVITY)
+    require('Status: ok' in start and 'Error:' not in start,'CLEAN_LAUNCH')
+    time.sleep(23)
+    diagnostic(ui.adb('logcat','-d',timeout=80).encode())
+    require(PACKAGE in shell('dumpsys','window','windows'),'NO_WINDOW')
+    startup=rows.capture(adb,ui.DEVICE,ROOT/'first-launch',PACKAGE,DB)
+    verify_marker(startup,VERSION,'ordinary')
+    require(check_rows(startup,expected,'unassisted')==first,'LOST_HISTORY_FIRST_LAUNCH')
+    require(rows.verify(before,startup)['databaseIdentity'],'NO_FIRST_OPEN_IDENTITY')
+    # Same archived instrumentation and method for every read of the 294 marker.
+    milestone('ordinary-open-proven-now-read-original-marker')
     control('overlayReadsThePreviousWrite','new-open')
     b=save('installed',identity(577311354,APK))
     require(a['uid']==b['uid'],'UID_CHANGED')
     after=rows.capture(adb,ui.DEVICE,ROOT/'after',PACKAGE,DB)
     require(first==check_rows(after,expected,'after'),'BASELINE_CHANGED')
+    verify_marker(after,VERSION,'upgraded')
     proof=rows.verify(before,after)
     save('upgrade',dict(proof,beforeInstall=a,afterInstall=b,drawDigest=first))
     milestone('verified-'+str(proof['tables']['draws']['originalRows'])+'-business-rows')
@@ -181,6 +212,7 @@ def campaign():
         require(status['uid']==a['uid'],'RESTART_UID')
         control('overlayReadsThePreviousWrite','after-'+str(k))
         current=rows.capture(adb,ui.DEVICE,ROOT/('restart-'+str(k)),PACKAGE,DB)
+        verify_marker(current,VERSION,'restart-'+str(k))
         require(check_rows(current,expected,'restarted-'+str(k))==first,'ROWS_AFTER_RESTART')
         require(rows.verify(before,current)['databaseIdentity']==proof['databaseIdentity'],'IDENTITY_AFTER_RESTART')
     errors=ui.adb('logcat','-b','crash','-d',timeout=90)
@@ -188,7 +220,7 @@ def campaign():
     final=dict(scope='OFFLINE_API_34_SYNTHETIC_DATABASE_REAL_APKS', source=SOURCE, apkSha256=APK,
           versionCode=577311354, originalApk=OLD, originalVersion=577311294, uidPreserved=True,
           databaseIdPreserved=True, originalHistorySha256=first, launchMs=timings, integrity='ok',
-          tables=proof['tables'], installedByteMatch=True, trades=0, online=False, independentFuture=False,
+          tables=proof['tables'], runtimeVersionBeforeTest=VERSION, unassistedFirstOpen=True, probe='W01_294_FIXED', installedByteMatch=True, trades=0, online=False, independentFuture=False,
           formalSettlement=None, deviceVerified=False, publishedWave=None)
     (ROOT/'delivery'/'upgrade.json').write_text(json.dumps(final,indent=2)+'\n')
     milestone("two-starts-and-readback-complete")
