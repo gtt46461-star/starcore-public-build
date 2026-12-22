@@ -90,7 +90,7 @@ final class ResearchRotationR24 {
                     if(policies.size()==take)return;
                 }else if(left==null){
                     left=p;birth=q.getInt(2);anchor=after;
-                }else if(left.position==p.position){
+                }else if(left.position==p.position&&(!"OBSERVATORY:R07".equals(scope)||left.position!=0||BoardMoleculeR24.pair(left,p))){
                     policies.add(left);policies.add(p);generation=Math.max(birth,q.getInt(2));return;
                 }
             }

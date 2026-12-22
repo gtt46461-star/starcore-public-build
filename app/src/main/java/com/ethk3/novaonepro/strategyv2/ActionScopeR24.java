@@ -23,6 +23,12 @@ final class ActionScopeR24 {
     static final String FIELD_DDL=DDL.replace(TABLE,FIELD).replace("position BETWEEN 1 AND 10",
             "position=0 AND view_id IN ('R08','R12','R13')");
     static final String FIELD_INDEX=INDEX.replace(TABLE,FIELD).replace("r24_domain_by_candidate","r24_field_by_candidate");
+    // Additive migration. Do not rewrite the existing FIELD check or move
+    // any of the fixed-site R07 records during an in-place upgrade.
+    static final String MOLECULE="r24_molecule_domain";
+    static final String MOLECULE_DDL=DDL.replace(TABLE,MOLECULE).replace("position BETWEEN 1 AND 10",
+            "position=0 AND view_id='R07' AND second_parent<>'' AND first_parent<>second_parent");
+    static final String MOLECULE_INDEX=INDEX.replace(TABLE,MOLECULE).replace("r24_domain_by_candidate","r24_molecule_by_candidate");
     static final List<String> VIEWS=Arrays.asList("R05","R07","R12","R13","R08");
     static void attach(Map<String,Object> f,List<PolicySpecR27> participants){
         String view=String.valueOf(f.get("viewId"));
@@ -40,9 +46,11 @@ final class ActionScopeR24 {
         List<?> parts=(List<?>)value;
         if(parts.size()!=3)throw new IllegalArgumentException("FRAME_SCOPE");
         boolean board=MatrixContractR24.number(parts.get(2))==0;
-        if(board&&!Arrays.asList("R08","R12","R13").contains(f.get("viewId")))
+        boolean joint=board&&"R07".equals(f.get("viewId"));
+        if(joint&&("".equals(parts.get(1))||parts.get(0).equals(parts.get(1))))throw new IllegalArgumentException("BOARD_MOLECULE_ADDRESS");
+        if(board&&!joint&&!Arrays.asList("R08","R12","R13").contains(f.get("viewId")))
             throw new IllegalArgumentException("BOARD_FRAME_VIEW");
-        b.add("INSERT OR IGNORE INTO "+(board?FIELD:TABLE)+" VALUES(?,?,?,?,?,?,?,?,?,?,?)",f.get("runId"),f.get("viewId"),f.get("datasetHash"),
+        b.add("INSERT OR IGNORE INTO "+(joint?MOLECULE:board?FIELD:TABLE)+" VALUES(?,?,?,?,?,?,?,?,?,?,?)",f.get("runId"),f.get("viewId"),f.get("datasetHash"),
                 revision,BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics(),parts.get(0),parts.get(1),parts.get(2),
                 now,f.get("originalMachineFrameSha256"));
     }
@@ -78,9 +86,12 @@ final class ActionScopeR24 {
             }
         }
         String slots=String.join(",",Collections.nCopies(addresses.size(),"?"));
-        boolean hasField=false;
-        if(addresses.containsValue(0))try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{FIELD})){
-            hasField=c.moveToFirst();
+        boolean hasField=false,hasMolecule=false;
+        if(addresses.containsValue(0))try(Cursor c=db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name IN (?,?)",new String[]{FIELD,MOLECULE})){
+            while(c.moveToNext()){
+                hasField|=FIELD.equals(c.getString(0));
+                hasMolecule|=MOLECULE.equals(c.getString(0));
+            }
         }
         // Restrict both sides by the same candidate and time fences.
         // Drop no history and never rank on the measured outcome.
@@ -95,6 +106,10 @@ final class ActionScopeR24 {
                     BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics(),view));
             args.addAll(addresses.keySet());args.addAll(addresses.keySet());args.add(Long.toString(cutoff));
             String lookup=sql;
+            if("R07".equals(view)&&hasMolecule){
+                if(!hasField)throw new IllegalStateException("R24_INCOMPLETE_MOLECULE_SCHEMA");
+                lookup=sql.replace("FROM "+FIELD+")","FROM "+MOLECULE+")");
+            }
             // Match the fixed TRAIN pair by address, never by its score.
             if("R08".equals(view)&&chosen.containsKey("R12")){
                 Observation dev=chosen.get("R12");

@@ -70,6 +70,13 @@ public final class ResearchObservatoryR30R1 {
     outer:for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++){
      PolicySpecR27 a=ps.get(i),b=ps.get(j);
      if(a.position!=b.position||a.policyHash().equals(b.policyHash()))continue;
+     if(a.position==0){
+      if(!BoardMoleculeR24.pair(a,b))continue;
+      var joint=BoardMoleculeR24.create(a,b);
+      p=joint.combined;sources=joint.sources;
+      f.put("parentOrigin","PRE_DRAW_TEN_POSITION_PAIR");
+      break outer;
+     }
      PolicySpecR27 candidate=a.withAst(PolicyAstR27.op("add",a.ast,b.ast),new PolicySpecR27.Meta("I11","RESEARCH_MOLECULE_PROBE",
              Arrays.asList(a.policyHash(),b.policyHash()),Math.max(a.meta==null?0:a.meta.generation,b.meta==null?0:b.meta.generation),
              0,"Unqualified same-target two-component hypothesis; four-arm SELECT research only"));
@@ -84,7 +91,8 @@ public final class ResearchObservatoryR30R1 {
    }
    if(p==null)return blocked(f,"LEGAL_TWO_COMPONENT_ADD_PARENT_REQUIRED");
    MoleculeProofR24 proof=new MoleculeProofR24(p,sources);
-   if(!FailureProfileR30.legal(proof.a)||!FailureProfileR30.legal(proof.b))return blocked(f,"SINGLE_ARMS_MUST_RETAIN_TYPED_POLICY_CONTRACT");
+   if(p.position==0)ActionScopeR24.attach(f,sources);
+   if(!BoardMatrixR24.legal(proof.a)||!BoardMatrixR24.legal(proof.b))return blocked(f,"SINGLE_ARMS_MUST_RETAIN_TYPED_POLICY_CONTRACT");
    f.put("matrixRows",Collections.singletonList("A:"+proof.a.policyHash().substring(0,8)));
    f.put("matrixColumns",Collections.singletonList("B:"+proof.b.policyHash().substring(0,8)));
    points(f).add(proof.measure(c));return f;

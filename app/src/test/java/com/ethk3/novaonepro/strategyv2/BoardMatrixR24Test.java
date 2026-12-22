@@ -81,7 +81,8 @@ public class BoardMatrixR24Test {
                 assertEquals(List.of(p.policyHash(),q.policyHash(),0),f.get(ActionScopeR24.KEY));
                 assertFalse(((List)f.get("points")).isEmpty());
             }
-            assertFalse(accepts("OBSERVATORY:R05",p));assertFalse(accepts("OBSERVATORY:R07",q));
+            assertFalse(accepts("OBSERVATORY:R05",p));assertTrue(accepts("OBSERVATORY:R07",q));
+            assertFalse(accepts("OBSERVATORY:R07",BoardMoleculeR24.create(p,q).combined));
         }
     }
     @Test public void allMissAndAllHitAreTiesButRescueAndProtectionHaveOppositeSigns(){

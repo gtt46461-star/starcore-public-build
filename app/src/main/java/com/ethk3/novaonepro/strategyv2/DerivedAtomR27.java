@@ -9,7 +9,7 @@ import java.util.Map;
 /** R27-044 derived atoms and molecules (docs/07 7.1-3, 7.2). Every 50 generations the most frequent depth-≤3
  * subtree among surviving programs whose ablation (replacing it by a constant) costs H_SELECT same-period paired Brier is registered
  * as a DERIVED atom (identity = canonical subtree hash). Molecules are 2–4-leaf typed combinations (depth ≤ 2) of
- * USEFUL/NEUTRAL leaf kinds, sampled by H_TRAIN mutual information with the hit label; 32 per generation are
+ * USEFUL/NEUTRAL leaf kinds sampled with the whole-field TRAIN prior. Groups of 32 per generation are
  * replayed like policies and survivors become generator leaves. Both are composed only of PIT leaves, and the
  * leakage test is run on each before registration. */
 public final class DerivedAtomR27 {
@@ -77,13 +77,63 @@ public final class DerivedAtomR27 {
         return m.n == 0 ? Double.NaN : m.mean;
     }
 
+    /** Only the prefix through SELECT participates in component validation.
+     * Reuse one perturbation across all ten target interpretations. */
+    static boolean fieldLeakFree(PolicyAstR27.Node sub,EvalContextR27 ctx){
+        if(BoardProgramR24.present(sub)||sub.modelPositions!=0)return false;
+        int end=ctx.split.selectTo;
+        ReplayEvaluatorR27.checkEvolutionRangeR30(end);
+        int start=Math.max(0,end-3000),n=end-start;
+        if(n<2)return false;
+        var grant=ctx.cache.memoryBudgetR31().tryAcquire("DERIVED_TEN_SITE_PROBE",MemoryBudgetR31.Kind.RESEARCH,
+                (512L<<10)+2100L*n,()->Thread.currentThread().isInterrupted());
+        if(!grant.acquired())throw new MemoryBudgetR31.CapacityWait(grant.reason);
+        try(var lease=grant.lease){
+            var rows=new ArrayList<ReplayDatasetR27.Row>(n);
+            for(int i=start;i<end;i++){
+                if((i&127)==0)CooperativeContinuationR26.poll();
+                rows.add(ctx.data.rowR31(i));
+            }
+            var data=ReplayDatasetR27.of(rows);
+            if(data.size()!=n)return false;
+            var random=new StatsR27.SplitMix(27);
+            try(var f=ctx.cache.shiftedWindowR24(data)){
+                for(int at:new int[]{n/2,n-1}){
+                    int[][] x=data.draws.clone();
+                    for(int i=at;i<n;i++){
+                        if((i&127)==0)CooperativeContinuationR26.poll();
+                        x[i]=ReplayDatasetR27.randomPermutation(random);
+                    }
+                    try(var changed=ctx.cache.shiftedWindowR24(data.withDraws(x))){
+                        for(int tp=1;tp<=10;tp++){
+                            try(var base=PolicyAstR27.evalScopedR31(sub,f,tp);
+                                var alternative=PolicyAstR27.evalScopedR31(sub,changed,tp)){
+                                for(int i=0;i<(at+1)*10;i++){
+                                    if((i&1023)==0)CooperativeContinuationR26.poll();
+                                    if(Double.doubleToLongBits(base.at(i))!=Double.doubleToLongBits(alternative.at(i)))return false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return true;
+        }catch(IllegalArgumentException unsupported){
+            // A source that cannot be replayed for every target must
+            // stay out of the shared, position-independent grammar.
+            return false;
+        }
+    }
+
     /** PIT leakage check of a candidate leaf/subtree: perturbing draws from row t on must not change its row-t values. */
     public static boolean leakFree(PolicyAstR27.Node sub, ReplayDatasetR27 d, int tp, int[] rows, long seed) {
-        double[] base = PolicyAstR27.eval(sub, new FeatureCacheR27(d, 16), tp);
+        double[] base;
+        try(var f=new FeatureCacheR27(d,16)){base=PolicyAstR27.eval(sub,f,tp);}
         StatsR27.SplitMix r = new StatsR27.SplitMix(seed);
         for (int t : rows) {
             int[][] x = new int[d.size()][]; for (int i = 0; i < d.size(); i++) x[i] = i < t ? d.draws[i] : ReplayDatasetR27.randomPermutation(r);
-            double[] v = PolicyAstR27.eval(sub, new FeatureCacheR27(d.withDraws(x), 16), tp);
+            double[] v;
+            try(var f=new FeatureCacheR27(d.withDraws(x),16)){v=PolicyAstR27.eval(sub,f,tp);}
             for (int k = 0; k <= t * 10 + 9 && k < v.length; k++) if (Double.doubleToLongBits(v[k]) != Double.doubleToLongBits(base[k])) return false;
         }
         return true;

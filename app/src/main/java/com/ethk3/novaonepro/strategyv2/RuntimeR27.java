@@ -580,7 +580,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 return waitingForExactPinR344(selectedData.datasetHash,"PIN_READBACK_REQUIRED");
             if(loop.context().cache!=selectedCache)loop.rebind(selectedCache);
             ConfirmReadStoreR30.restore(w.ro,loop.ledger());
-            loop.executor=null;loop.serialWhile=()->pool.narrow(System.currentTimeMillis());loop.leafWeight=leafWeights();loop.derivedLeaves=derived;
+            loop.executor=null;loop.serialWhile=()->pool.narrow(System.currentTimeMillis());loop.leafWeight=leafWeights();loop.derivedLeaves=ingredientsR24.forDataset(selectedData.datasetHash);
             String birthIssue = selectedData.issues[selectedData.size() - 1];
             StoreR27.EvolutionSink sink = new StoreR27.EvolutionSink(LOOP, birthIssue);
             loop.setSink(sink);
@@ -922,7 +922,8 @@ public final class RuntimeR27 implements AutoCloseable {
             }
         }
     }
-    volatile boolean derivedDue; volatile List<PolicyAstR27.Node> derived = new ArrayList<>();
+    volatile boolean derivedDue;
+    final ActiveIngredientsR24 ingredientsR24=new ActiveIngredientsR24();
 
     // ------------------------------------------------------------------ R27.4 observers (every strategy runs every period)
     /** Best evolved candidates (by H_SELECT score) frozen and settled every period as observers. */

@@ -23,6 +23,7 @@ public final class ResearchSchemaR30R1 {
       OnlineStructureR24.DDL,OnlineStructureR24.PENDING,
       ActionScopeR24.DDL,ActionScopeR24.INDEX,
       "CREATE INDEX IF NOT EXISTS r24_run_heads ON r30r1_analysis_run(dataset_hash,source_revision,source_commit,status,role,recorded_at DESC,run_id)",
-      ActionScopeR24.FIELD_DDL,ActionScopeR24.FIELD_INDEX
+      ActionScopeR24.FIELD_DDL,ActionScopeR24.FIELD_INDEX,
+      ActionScopeR24.MOLECULE_DDL,ActionScopeR24.MOLECULE_INDEX
     };
 }

@@ -9749,6 +9749,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRenewalR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActiveIngredientsR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardIngredientsR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMoleculeR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

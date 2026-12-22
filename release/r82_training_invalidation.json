@@ -4560,11 +4560,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f312bae08908e6b5ab33106db0a4c428b2bdeffcb6ff54e881367064c98af802",
+      "after_sha256": "1bfb224d508ec946160e36be067a9ae065d185830168ca603e8eb1123b33f281",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionScopeR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4583,6 +4583,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
       "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "32b94f544a66f07e480463a39fb35f68c80428dd9fdf15bdcc7deeddda320b4a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActiveIngredientsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4992,11 +5001,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "60d8239a1d1ab1a846366b04afce13b026e5d17077ebba10cd871a22403e04ab",
+      "after_sha256": "ed7bd6f2b4494d31634cddf5441e8ba6b866693c71d091be9c9cea652f907e23",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5271,11 +5280,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36672b6ae0df91996d9557f4ba3290b144001bf2861dbd865cba7dddd7ad4d49",
+      "after_sha256": "17e2f5d0ae83dd8eccc09bfc1bf080f4c479ed5c73cb18af8432cedfbb7c4318",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardIngredientsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a0e0bcba9e1da9a0bcfa308aadf54f2ef1a839791acf3a0f26d90727df122425",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatrixR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d2ee9f9cd5230fce3ad3a789a49009feb9b9021155ffdf59ab58a50f481b0680",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMoleculeR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6504,11 +6531,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "96658e21362b9a566f3ab867e8d3866faa1d570cce042e73a6b5775564580519",
+      "after_sha256": "5d680113322d42032456a6d816add3620be0cb274696f690cfd23949751573b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DerivedAtomR27.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7917,11 +7944,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "60e8e40bf026eecb8dedfe7be8fc1a44a2588a1fd29ce1e2c31e7d4e558f8ad3",
+      "after_sha256": "6c0364c6bb229db5a8a923e93d4ea19162aa49bb2db5c7539dc9ffb2d0ec7dd1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9357,11 +9384,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d1782cd9d8b734f3bf4b335ad3e5f01d4e040304a0a4d8cd7c7574a6ac9f4e23",
+      "after_sha256": "c642c0a2f6028ddcbc553c7e6b5d283d383740ccebc532099e21cae9900eef20",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MoleculeProofR24.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11112,11 +11139,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e0b1a2d028e60940e93e97dc26ef0a5ce5888c1da2f17df6dead5aedcf881871",
+      "after_sha256": "354e3746a1e2b88770be7fede53905a794871e5fbe9eac155cd63c7b5206b82d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchBytesR24.java",
-      "rationale": "REV24 W08 Resolve candidate and cutoff specific research originals with paged byte verification and aligned intersection denominators",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11148,11 +11175,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e5732f32d9945fa54e78f981f07bab2e11f8ed726c4cb4977269de865fda6543",
+      "after_sha256": "31ea09059e0e1058e42862246886e5995b5685a28c7a4f5fbc6d51fbbf6c96c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11319,11 +11346,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b07ded4aac8ddebc32b95cf8cda29a43d1c8ca90f53806ec61a920918aea5eac",
+      "after_sha256": "07e1c0e70968f6400307ebde3db28cbe6d1262fdc7becaf8edf09641bd78dc8d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchObservatoryR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11382,20 +11409,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "edea8f5ebfd915f5f929d25f630777ec8acb3dd5db7c7ed2a2fb6a59a0ba5def",
+      "after_sha256": "e4a5ecaf6114d9f94330f666a0aee80b85d1c293aa01d4ca3c29786b66c5b75d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchRotationR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6b1f4a5daa339f1d6e0a705a265e3d66773ad7553c0177657b2d1daab3918926",
+      "after_sha256": "1adf50e64b5d048cfb040bad4ddbe7b86032c3594488f3f8553160e146466130",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSchemaR30R1.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11697,11 +11724,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f9770a97d15d0bed7ccca04e06e0901024c099ddfc5f9afc61c505771576150",
+      "after_sha256": "02399a60393c897f3c90aadf5636192982b25c3838f9d6c5d420d4909c74732d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13361,7 +13388,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "4d3c092f7bb822e458759564afc9e5673d3fb0ecfe8ebdae91e1f4e7f388a633",
+  "current_controlled_roles_sha256": "ba175dab0c7674a87a69706b36c9787043f8b5b7670330fdfcd965100faea842",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20911,11 +20938,29 @@
       "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActiveIngredientsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardIngredientsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMoleculeR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "bf6ee4fdead259de9c75b93ae59a25e5350907d1785f1e6a24e47123c5959a6b",
+  "reviewed_input_provenance_sha256": "aadb787f22bef3ed7500d61e34e6acf54d2ed53d9f2b10ffd87beb61a9c538b8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -84,29 +84,36 @@ public final class ResearchContextR30R1 {
   return readForCandidates(db,context,scanR17,null,System.currentTimeMillis());
  }
  static Cursor readHeadsR24(SQLiteDatabase db,String dataset,long revision,ActionScopeR24 scope,long preparedAtR24,boolean moleculeOnly){
-  List<String> args=new ArrayList<>(Arrays.asList(dataset,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26));
+  List<String> args=new ArrayList<>(Arrays.asList(dataset,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26,
+      Long.toString(preparedAtR24)));
   // Find a head once for each (measure, role), never once per
   // historic version. Keep all eligibility checks AFTER choosing the
   // head. A corrupt latest record must not revive an older result.
+  // One bounded-date aggregate over index columns. Previously every
+  // (view, role) restarted its search at the newest run, crossing all
+  // intervening runs from unrelated views. Probe just the winning time
+  // for that key and break ties by the original SQLite insertion order.
   String newest="SELECT nr.run_id FROM r30r1_analysis_run nr "+
       "CROSS JOIN r30r1_research_measure nm ON nm.run_id=nr.run_id AND nm.measure_key=m.measure_key "+
       "WHERE nr.dataset_hash=?1 AND nr.source_revision=?2 AND nr.source_commit=?3 AND nr.role=m.role "+
-      "AND nr.status='COMMITTED' AND nr.recorded_at<=? ORDER BY nr.recorded_at DESC,nr.rowid DESC,nr.run_id DESC LIMIT 1";
-  String sql="WITH keys AS (SELECT DISTINCT a.measure_key,s.role FROM r30r1_analysis_run s "+
+      "AND nr.status='COMMITTED' AND nr.recorded_at=m.latest ORDER BY nr.rowid DESC,nr.run_id DESC LIMIT 1";
+  String sql="WITH keys AS (SELECT a.measure_key,s.role,MAX(s.recorded_at) AS latest FROM r30r1_analysis_run s "+
       "CROSS JOIN r30r1_research_measure a ON a.run_id=s.run_id "+
-      "WHERE s.dataset_hash=?1 AND s.source_revision=?2 AND s.source_commit=?3 AND s.status='COMMITTED' "+
+      "WHERE s.dataset_hash=?1 AND s.source_revision=?2 AND s.source_commit=?3 AND s.status='COMMITTED' AND s.recorded_at<=?4 AND s.role IN ('SELECT','TRAIN') "+
       (moleculeOnly?"AND a.measure_key='R07' ":"")+
-      "AND (s.role='SELECT' OR (s.role='TRAIN' AND a.measure_key='R08'))), "+
+      "AND (s.role='SELECT' OR (s.role='TRAIN' AND a.measure_key='R08')) GROUP BY a.measure_key,s.role), "+
       "heads AS (SELECT m.measure_key,m.role,("+scope.selection(args,newest)+") AS chosen "+
       "FROM keys m LIMIT -1 OFFSET 0) "+
-      "SELECT m.measure_key,length(CAST(m.payload_json AS BLOB)),r.run_id,length(CAST(r.summary_json AS BLOB)),r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash,m.rowid,m.evaluated_calendar_issues "+
+      // A single CursorWindow fill must never cast all original documents.
+      // Preserve offsets and read the two lengths only for consumed rows.
+      "SELECT m.measure_key,NULL AS deferred_measure,r.run_id,NULL AS deferred_summary,r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash,m.rowid,m.evaluated_calendar_issues "+
       "FROM heads h CROSS JOIN r30r1_analysis_run r ON r.run_id=h.chosen "+
       "CROSS JOIN r30r1_research_measure m ON m.run_id=h.chosen AND m.measure_key=h.measure_key "+
       "WHERE r.role=h.role AND (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) "+
       "AND r.status='COMMITTED' AND r.dataset_hash=?1 AND r.source_revision=?2 AND r.source_commit=?3 "+
       "AND ("+ResearchInputPinR30R1.validRunSql("r")+")"+
       " AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
-  args.add(Long.toString(preparedAtR24));
+  if(!db.inTransaction())CooperativeContinuationR26.poll();
   return db.rawQuery(sql,args.toArray(new String[0]));
  }
  private final Map<String,Object> selectionR24=new LinkedHashMap<>();
@@ -122,6 +129,7 @@ public final class ResearchContextR30R1 {
   result.isolatedSourcesR341.putAll(scope.rejected);result.selectionR24.putAll(scope.audit);
   try(Cursor rows=readHeadsR24(db,context.data.datasetHash,revision,scope,preparedAtR24,moleculeOnly)){
    while(rows.moveToNext()){
+    if(!db.inTransaction())CooperativeContinuationR26.poll();
     String view=rows.getString(0),run=rows.getString(2);
     if(result.frames.containsKey(view)||ResearchActionPolicyR33.READ_ONLY.contains(view))continue;
     try{
@@ -396,7 +404,7 @@ public final class ResearchContextR30R1 {
  String moleculeOwnerR24(){return runs.getOrDefault("R07","");}
  int moleculeTargetR24(String[] legal){
   MoleculeProofR24 measured=measuredMoleculeR24(0);
-  if(measured==null)return 0;
+  if(measured==null||measured.combined.position==0)return 0;
   List<String> allowed=Arrays.asList(legal);
   for(PolicyAstR27.Node node:PolicyAstR27.nodes(measured.combined.ast))
    if(node.leaf()&&!"c".equals(node.op)&&!allowed.contains(node.op))return 0;
@@ -406,7 +414,7 @@ public final class ResearchContextR30R1 {
  public PolicyAstR27.Node molecule(StatsR27.SplitMix r){return molecule(0,r);}
  PolicyAstR27.Node molecule(int position,StatsR27.SplitMix r){
   MoleculeProofR24 measured=measuredMoleculeR24(position);
-  if(measured==null||r.chance(.25))return null;
+  if(measured==null||measured.combined.position==0||r.chance(.25))return null;
   use(MoleculeProofR24.VIEW);return measured.combined.ast;
  }
  PolicySpecR27 moleculeHypothesisR24(IdeaFamilyR27.Context ctx,StatsR27.SplitMix r){

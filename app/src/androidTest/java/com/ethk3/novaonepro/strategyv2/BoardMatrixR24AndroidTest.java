@@ -33,6 +33,45 @@ public final class BoardMatrixR24AndroidTest {
             }
         }
     }
+    @Test public void moleculePairReadsTheOriginalTwoBoardsAndRejectsAnAlteredSiteCount()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            var a=program(TRANSPORT,0);var b=program(BoardSequenceR24.LINK,extend(0,1));
+            var d=ActChangeR24AndroidTest.setup(db,a,false);
+            db.execSQL("INSERT INTO r27_policy VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    new Object[]{b.policyHash(),b.fullJson(),b.meta.idea,1,"",d.datasetHash,"ACTIVE","CONTROL",1,1});
+            long rev=ResearchInputPinR30R1.revision(db,d.datasetHash);
+            long at=System.currentTimeMillis()-101;
+            var pair=Arrays.asList(a,b);
+            try(var cache=new FeatureCacheR27(d);var c=new EvalContextR27(cache,SplitR27.of(d,null),null)){
+                var page=ResearchRotationR24.read(db,d.datasetHash,rev,"OBSERVATORY:R07");
+                assertEquals(2,page.policies.size());
+                var frame=ResearchObservatoryR30R1.compute("R07",c,page.policies,rev);
+                var batch=ResearchObservatoryR30R1.product("R07","MOLECULE_SYNERGY",c,rev,frame,17,at);
+                apply(db,batch);String id=(String)frame.get("runId");
+                assertNotNull(id);
+                assertFalse(new ActionScopeR24(db,d,rev,pair,at-1).chosen.containsKey("R07"));
+                assertFalse(new ActionScopeR24(db,d,rev,Collections.singletonList(a),at).chosen.containsKey("R07"));
+                var found=new ActionScopeR24(db,d,rev,pair,at);
+                assertEquals(id,((List<?>)found.audit.get("R07")).get(0));
+                var owned=(Map<?,?>)JsonR27.parse(JsonR27.write(frame));
+                MoleculeProofR24.validate(db,c,owned);
+                var row=MoleculeProofR24.point(owned);
+                int n=((Number)row.get("sharedObserved")).intValue();
+                assertTrue(n>0);assertEquals(BoardMoleculeR24.ABI,row.get("version"));
+                assertTrue(n<=c.split.selectSize());
+                var read=ResearchContextR30R1.readForCandidates(db,c,null,pair,at,true);
+                if(Boolean.TRUE.equals(frame.get("usableResearchProduct")))
+                    assertEquals(read.isolatedSourcesR341().toString(),id,read.moleculeOwnerR24());
+                assertNull(read.molecule(1,new StatsR27.SplitMix(202)));
+                ((Map)row).put("differentSite",n+1);
+                try{MoleculeProofR24.validate(db,c,owned);fail("altered site count");}
+                catch(IllegalArgumentException expected){assertTrue(expected.getMessage().contains("differentSite"));}
+                db.execSQL("INSERT INTO r30r1_research_measure VALUES(?,'REVOKED','INPUT_INVALIDATION','P','',1,2,0,NULL,NULL,NULL,'{}')",new Object[]{id});
+                assertFalse(ResearchContextR30R1.readForCandidates(db,c,null,pair,at,true).sourceRunsR31().contains(id));
+                System.out.println("R07_BOARD_CONTROLLED shared="+n+" usable="+frame.get("usableResearchProduct"));
+            }
+        }
+    }
     @Test public void movingStudentsAreReadOnTheirOwnCalendarAlongsideLegacyRecords()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             var a=program(TRANSPORT,0);var b=program(BoardSequenceR24.LINK,extend(0,1));
@@ -44,7 +83,7 @@ public final class BoardMatrixR24AndroidTest {
             List<PolicySpecR27> pair=Arrays.asList(a,b);
             try(var cache=new FeatureCacheR27(d);var c=new EvalContextR27(cache,SplitR27.of(d,null),null)){
                 assertEquals(0,ResearchRotationR24.read(db,d.datasetHash,rev,"OBSERVATORY:R05").policies.size());
-                assertEquals(0,ResearchRotationR24.read(db,d.datasetHash,rev,"OBSERVATORY:R07").policies.size());
+                assertEquals(2,ResearchRotationR24.read(db,d.datasetHash,rev,"OBSERVATORY:R07").policies.size());
                 for(String kind:MatrixResearchR30R1.STUDENT_KINDS_R31){
                     var chosen=ResearchRotationR24.read(db,d.datasetHash,rev,"MATRICES:"+kind);
                     var students=chosen.policies;

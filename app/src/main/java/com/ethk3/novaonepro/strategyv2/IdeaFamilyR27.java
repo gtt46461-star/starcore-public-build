@@ -132,19 +132,24 @@ public interface IdeaFamilyR27 {
         }
         /** Grows a SCORE-typed tree over the given leaf kinds; every leaf is wrapped by zscore so sums are type-safe. */
         public static PolicyAstR27.Node tree(String[] kinds, int tp, int depth, boolean full, Context ctx, StatsR27.SplitMix r) {
+            int room=ctx==null?BirthGateR27.MAX_DEPTH:Math.min(ctx.maxDepth,BirthGateR27.MAX_DEPTH);
+            return grow(kinds,tp,depth,full,ctx,r,room);
+        }
+        static PolicyAstR27.Node grow(String[] kinds,int tp,int depth,boolean full,Context ctx,
+                                      StatsR27.SplitMix r,int room){
             if (depth <= 1 || (!full && r.chance(0.3))) {
                 if (ctx != null && !ctx.derivedLeaves.isEmpty() && r.chance(0.1)) {
                     var node=ctx.derivedLeaves.get(r.nextInt(ctx.derivedLeaves.size()));
-                    if (embeddable(node,3) && node.size()<=5 && PolicyAstR27.type(node)==PolicyAstR27.Type.SCORE) return node;
+                    if (embeddable(node,room) && BirthGateR27.fitsR24(node,room) && !BoardProgramR24.present(node) && PolicyAstR27.type(node)==PolicyAstR27.Type.SCORE) return node;
                 }
                 return PolicyAstR27.op("zscore", leaf(pick(kinds, ctx, r), tp, r));
             }
             double u = r.nextDouble();
-            if (u < 0.25) return PolicyAstR27.op(UNARY[r.nextInt(UNARY.length)], tree(kinds, tp, depth - 1, full, ctx, r));
-            if (u < 0.75) return SourceBindingR24.join(BINARY[r.nextInt(BINARY.length)], tree(kinds, tp, depth - 1, full, ctx, r), tree(kinds, tp, depth - 1, full, ctx, r));
-            if (u < 0.85) return PolicyAstR27.op("mix", round(r.nextDouble()), tree(kinds, tp, depth - 1, full, ctx, r), tree(kinds, tp, depth - 1, full, ctx, r));
-            if (u < 0.92) return PolicyAstR27.op("ema", round(0.05 + 0.9 * r.nextDouble()), tree(kinds, tp, depth - 1, full, ctx, r));
-            return PolicyAstR27.op("mul", PolicyAstR27.constant(round(0.25 + 2 * r.nextDouble())), tree(kinds, tp, depth - 1, full, ctx, r));
+            if (u < 0.25) return PolicyAstR27.op(UNARY[r.nextInt(UNARY.length)], grow(kinds,tp,depth-1,full,ctx,r,room-1));
+            if (u < 0.75) return SourceBindingR24.join(BINARY[r.nextInt(BINARY.length)], grow(kinds,tp,depth-1,full,ctx,r,room-1), grow(kinds,tp,depth-1,full,ctx,r,room-1));
+            if (u < 0.85) return PolicyAstR27.op("mix", round(r.nextDouble()), grow(kinds,tp,depth-1,full,ctx,r,room-1), grow(kinds,tp,depth-1,full,ctx,r,room-1));
+            if (u < 0.92) return PolicyAstR27.op("ema", round(0.05 + 0.9 * r.nextDouble()), grow(kinds,tp,depth-1,full,ctx,r,room-1));
+            return PolicyAstR27.op("mul", PolicyAstR27.constant(round(0.25 + 2 * r.nextDouble())), grow(kinds,tp,depth-1,full,ctx,r,room-1));
         }
 
         public static double round(double x) { return Math.round(x * 1000) / 1000.0; }

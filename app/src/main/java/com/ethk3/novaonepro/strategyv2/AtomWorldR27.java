@@ -17,16 +17,22 @@ public final class AtomWorldR27 {
     private static final Map<RuntimeR27,PublicationR31> PUBLICATIONS_R31=java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final class PublicationR31 {
         BoardAtomsR24 joint;
-        String scoreDataset="",moleculeRun="",ruleDataset="";int moleculeGeneration=-1,ruleGeneration=-1;
+        String scoreDataset="",ruleDataset="";int ruleGeneration=-1;
     }
     private static PublicationR31 publicationR31(RuntimeR27 rt){synchronized(PUBLICATIONS_R31){PublicationR31 p=PUBLICATIONS_R31.get(rt);if(p==null){p=new PublicationR31();PUBLICATIONS_R31.put(rt,p);}return p;}}
-    private static void restoreCompleteR31(RuntimeR27 rt,ResearchPoolR27.Worker w)throws InterruptedException {
+    private static void restoreCompleteR31(RuntimeR27 rt,ResearchPoolR27.Worker w,String dataset)throws InterruptedException {
         if(w.cancelled())throw new InterruptedException("R31_ATOM_CONSUMER_CANCELLED");
-        synchronized(rt.atomStates){Map<Integer,String> complete=AtomPublicationStoreR31.activeStates(w.ro);if(w.cancelled())throw new InterruptedException("R31_ATOM_CONSUMER_CANCELLED");/* Corrected/invalid source returns an empty valid set: retire stale in-memory priors, preserve every original score row. */rt.atomStates.clear();rt.atomStates.putAll(complete);}
-        synchronized(rt){PublicationR31 publication=publicationR31(rt);String run=AtomPublicationStoreR31.activeRun(w.ro,"MOLECULES");if(run!=null&&!run.equals(publication.moleculeRun)){
-            List<PolicyAstR27.Node> complete=AtomPublicationStoreR31.activeMolecules(w.ro);if(w.cancelled())throw new InterruptedException("R31_MOLECULE_CONSUMER_CANCELLED");
-            if(!complete.isEmpty()){List<PolicyAstR27.Node> next=new ArrayList<>(rt.derived);next.addAll(complete);while(next.size()>32)next.remove(0);rt.derived=next;}publication.moleculeRun=run;
-        }}
+        // Perform cursor reads and decode ASTs outside both runtime locks.
+        AtomPublicationStoreR31.requireReadyR31(w.ro);
+        String scores=ActiveIngredientsR24.pointer(w.ro,"SCORES",dataset);
+        String run=ActiveIngredientsR24.pointer(w.ro,"MOLECULES",dataset);
+        Map<Integer,String> states=scores.isEmpty()?java.util.Collections.emptyMap():AtomPublicationStoreR31.activeStates(w.ro);
+        List<PolicyAstR27.Node> nodes=run.isEmpty()?java.util.Collections.emptyList():AtomPublicationStoreR31.activeMolecules(w.ro);
+        ActiveIngredientsR24.unchanged(w.ro,"SCORES",scores,dataset);
+        ActiveIngredientsR24.unchanged(w.ro,"MOLECULES",run,dataset);
+        if(w.cancelled())throw new InterruptedException("R31_MOLECULE_CONSUMER_CANCELLED");
+        synchronized(rt.atomStates){rt.atomStates.clear();rt.atomStates.putAll(states);}
+        rt.ingredientsR24.publish(dataset,run,nodes);
     }
 
     // ------------------------------------------------------------------ atoms
@@ -34,7 +40,7 @@ public final class AtomWorldR27 {
         ReplayDatasetR27 d;EvolutionLoopR27 evo;synchronized(rt){d=rt.evoData;evo=rt.evo;}
         if (d == null || evo == null) return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-evolution)", 0, -1);
         if(!d.datasetHash.equals(evo.context().data.datasetHash))return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOM_SOURCE_SNAPSHOT)",0,-1);
-        restoreCompleteR31(rt,w);
+        restoreCompleteR31(rt,w,d.datasetHash);
         SplitR27 sp = evo.context().split;
         PublicationR31 publication=publicationR31(rt);
         BoardAtomsR24 joint=publication.joint;
@@ -133,8 +139,7 @@ public final class AtomWorldR27 {
         for (DerivedAtomR27.Candidate c : cands) {
             c.contributionStats=DerivedAtomR27.pairedContribution(c.subtree,programs,evo.context());c.contribution=c.contributionStats.mean();
             if (!(c.contribution > 0)||!(c.contributionStats.lower95()>0)) { why.append(c.id()).append(":contribution=").append(c.contribution).append(";"); continue; }
-            int[] rows = {evo.context().split.selectFrom + 1, evo.context().split.selectTo - 1};
-            if (!DerivedAtomR27.leakFree(c.subtree, evo.context().data.tail(3000), 1, new int[] {Math.max(1,Math.min(2999,evo.context().data.size()-1)/2),Math.max(1,Math.min(2999,evo.context().data.size()-1))}, 27)) { why.append(c.id()).append(":LEAK;"); continue; }
+            if(!DerivedAtomR27.fieldLeakFree(c.subtree,evo.context())){why.append(c.id()).append(":FIELD_CAUSALITY_OR_DOMAIN;");continue;}
             if (best == null || c.contribution * c.frequency > best.contribution * best.frequency) best = c;
         }
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = System.currentTimeMillis();
@@ -148,29 +153,29 @@ public final class AtomWorldR27 {
         m.put("status", best == null ? "NO_QUALIFYING_SUBTREE" : "DERIVED_ATOM_REGISTERED");
         b.add("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('atoms','derived',?,?)", JsonR27.write(m), now);
         RuntimeR27.submit(w, "DERIVED_ATOM", b);
-        if(best!=null) synchronized(rt){List<PolicyAstR27.Node> list=new ArrayList<>(rt.derived);list.add(best.subtree);while(list.size()>32)list.remove(0);rt.derived=list;}
+        if(best!=null)rt.ingredientsR24.append(evo.context().data.datasetHash,best.subtree);
         return 1;
     }
 
     // Legacy ABI observation only. Publication cursors belong to a runtime, never to another owner's static state.
     static int moleculeGeneration = -1;
-    static int publishedMoleculeGenerationR31(RuntimeR27 rt){return publicationR31(rt).moleculeGeneration;}
+    static int publishedMoleculeGenerationR31(RuntimeR27 rt){return rt.ingredientsR24.generation();}
     static long molecules(RuntimeR27 rt, ResearchPoolR27.Worker w, EvolutionLoopR27 evo) throws Exception {
         final int generation=evo.generation;
-        PublicationR31 publication=publicationR31(rt);
-        if (generation == publication.moleculeGeneration) return 0;
+        if(rt.ingredientsR24.built(evo.context().data.datasetHash,generation))return 0;
         Map<String, Double> lw = rt.leafWeights(); List<String> kinds = new ArrayList<>();
         for (String k : MutationOpsR27.ALL_KINDS) { Double x = lw.get(k); if (x == null || x >= 1.0) kinds.add(k); } // USEFUL/NEUTRAL sources only
-        if (kinds.size() < 2) return 0;
+        if (kinds.size() < 2||kinds.stream().noneMatch(BoardIngredientsR24::structural)) return 0;
         String[] ks = kinds.toArray(new String[0]); EvalContextR27 ctx = evo.context(); StatsR27.SplitMix r = new StatsR27.SplitMix(evo.rng.state ^ 0x6D6F6CL);
-        // Mutual-information prior on H_TRAIN for source selection.
+        // Component controls are separate from the joint R07 programs.
+        // Fit donors on TRAIN only. A different location can lead in each generation.
         IdeaFamilyR27.Context ic = new IdeaFamilyR27.Context(); ic.leafWeight = new java.util.HashMap<>();
-        for (String k : ks) { int tp = 1; double mi = 0; try { mi = DerivedAtomR27.mutualInformation(k, k.equals("knn") ? 3 : 1, k.equals("knn") ? 20 : 32, ctx.cache, tp, ctx.split.trainFrom, Math.min(ctx.split.trainTo, ctx.split.trainFrom + 1500)); } catch (RuntimeException shapeMismatch) { } ic.leafWeight.put(k, 1 + 100 * mi); }
+        var ingredients=BoardIngredientsR24.learn(ctx,ks,generation);
         long revision=ResearchInputPinR30R1.revision(w.ro,ctx.data.datasetHash);
         ResearchContextR30R1 research=ResearchContextR30R1.readForCandidates(w.ro,ctx,null,
                 ActionScopeR24.candidates(evo),System.currentTimeMillis(),true);
         int target=research.moleculeTargetR24(ks);
-        String input=HashingSU1.fields("R24_MOLECULE_INPUT_2",research.moleculeOwnerR24(),Integer.toString(target),ctx.data.datasetHash,Integer.toString(generation),Long.toString(evo.rng.state),Long.toString(revision),JsonR27.write(new java.util.TreeMap<>(lw)),JsonR27.write(new java.util.TreeMap<>(ic.leafWeight)));
+        String input=HashingSU1.fields(BoardIngredientsR24.ABI,research.moleculeOwnerR24(),Integer.toString(target),ctx.data.datasetHash,Integer.toString(generation),Long.toString(evo.rng.state),Long.toString(revision),JsonR27.write(new java.util.TreeMap<>(lw)),ingredients.seal);
         AtomPublicationStoreR31.Input source=AtomPublicationStoreR31.open(w,"MOLECULES",ctx.data.datasetHash,input,generation,revision,ctx.data.ordinals[ctx.data.size()-1]);
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = source.computedAt; int survived = 0;
         List<PolicyAstR27.Node> keep = new ArrayList<>();
@@ -178,8 +183,10 @@ public final class AtomWorldR27 {
             // One slot may try the proven compound at its own target.
             // All other slots preserve unconstrained exploration.
             ic.research=i==0&&target!=0?research:null;
-            int tp=ic.research!=null?target:1+r.nextInt(10);
-            PolicyAstR27.Node mol=DerivedAtomR27.molecule(ks,tp,r,ic);
+            int tp=ic.research!=null?target:ingredients.next();
+            ingredients.focus(ic,tp);
+            PolicyAstR27.Node original=ic.research==null?null:research.molecule(tp,r);
+            PolicyAstR27.Node mol=original==null?ingredients.compose(ks,tp,r,ic):original;
             PolicySpecR27 s = new PolicySpecR27(mol, tp, PolicySpecR27.Rule.QUANTILE, 0, 0.15, 1.0, true, 0.01, 0.01,
                     IdeaFamilyR27.meta("I09","DERIVED_MOLECULE",generation,r.state,"Typed compound evaluated on the same development slice"));
             String state, reason; Double gain = null;AtomScoreR27.Contribution paired=new AtomScoreR27.Contribution();
@@ -212,17 +219,19 @@ public final class AtomWorldR27 {
                 if (e instanceof BudgetTokenSU1.Yield || e instanceof java.util.concurrent.CancellationException) throw e;
                 Error fatal=FailureDispositionR31.processFatalCause(e);
                 if(fatal!=null)throw fatal;
+                if(e instanceof MemoryBudgetR31.CapacityWait||FailureDispositionR31.classify(e).disposition!=FailureDispositionR31.Disposition.FAULT)throw e;
                 state = "REJECTED"; reason = e.getClass().getSimpleName() + ":" + e.getMessage();
             }
             if(ic.research!=null&&research.moleculeUsedR24())reason="R07 "+research.moleculeOwnerR24()+" "+reason;
+            reason+=original==null?ingredients.note(tp):" · 旧分子原位复核";
             String moleculeHash=StatsR27.sha256(mol+"@"+tp);contribution(b,"MOLECULE:"+moleculeHash,ctx.data.datasetHash,ctx.split.selectFrom,ctx.split.selectTo,paired,now);
             b.add("INSERT OR IGNORE INTO r27_molecule(molecule_hash,definition,generation,state,select_gain,reason,created_at) VALUES(?,?,?,?,?,?,?)", StatsR27.sha256(mol + "@" + tp), mol.toString() + "@" + tp, generation, state, gain, reason, now);
         }
         List<AtomPublicationStoreR31.Pair> prepared=new ArrayList<>();for(int i=0;i<32;i++)prepared.add(new AtomPublicationStoreR31.Pair(i,b.ops.get(i*2+1).args,b.ops.get(i*2).args));
         AtomPublicationStoreR31.publish(w,AtomPublicationStoreR31.prepare(source,prepared,32,null));
-        restoreCompleteR31(rt,w);
+        restoreCompleteR31(rt,w,ctx.data.datasetHash);
         if(w.cancelled())throw new InterruptedException("R31_MOLECULE_CONSUMER_CANCELLED");
-        publication.moleculeGeneration=generation;
+        rt.ingredientsR24.completed(ctx.data.datasetHash,generation);
         return 32;
     }
 

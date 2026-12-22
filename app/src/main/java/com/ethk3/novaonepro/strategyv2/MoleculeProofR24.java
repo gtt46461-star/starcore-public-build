@@ -16,11 +16,17 @@ final class MoleculeProofR24 {
     final List<String> hashes=new ArrayList<>();
     MoleculeProofR24(PolicySpecR27 program,List<PolicySpecR27> originals){
         combined=program;
-        check("add".equals(program.ast.op)&&program.ast.kids.length==2,"NOT_TWO_COMPONENTS");
-        a=program.withAst(program.ast.kids[0],program.meta);b=program.withAst(program.ast.kids[1],program.meta);
+        boolean board=BoardProgramR24.root(program);
+        if(board){
+            BoardMoleculeR24.require(program,originals);
+            a=originals.get(0);b=originals.get(1);
+        }else{
+            check("add".equals(program.ast.op)&&program.ast.kids.length==2,"NOT_TWO_COMPONENTS");
+            a=program.withAst(program.ast.kids[0],program.meta);b=program.withAst(program.ast.kids[1],program.meta);
+        }
         sources=new ArrayList<>(originals);
         for(PolicySpecR27 p:sources){
-            check(p.position==program.position&&ResearchStudyTaskR30R1.supported(p),"PARENT_TARGET");
+            check(p.position==program.position&&(board?BoardMoleculeR24.source(p):ResearchStudyTaskR30R1.supported(p)),"PARENT_TARGET");
             hashes.add(p.policyHash());
         }
         check(hashes.size()==2?(!hashes.get(0).equals(hashes.get(1))&&originals.get(0).ast.equals(a.ast)&&
@@ -39,11 +45,12 @@ final class MoleculeProofR24 {
     }
     Map<String,Object> measure(EvalContextR27 ctx){
         check(ctx.labels==ctx.data.draws,"MOLECULE_LABELS");
+        if(BoardProgramR24.root(combined))return BoardMoleculeR24.measure(this,ctx);
         Map<String,ReplayEvaluatorR27.Trace> traces=new HashMap<>();
         List<PolicySpecR27> arms=new ArrayList<>(Arrays.asList(combined,a,b));
         if(sources.size()==2)arms.addAll(sources);
         ReplayEvaluatorR27.Trace[] scores=new ReplayEvaluatorR27.Trace[arms.size()];
-        List<Object> temperatures=new ArrayList<>(),frozen=new ArrayList<>();
+        List<Object> temperatures=new ArrayList<>();
         ResearchGainR30R1[] gain=new ResearchGainR30R1[arms.size()];
         for(int k=0;k<arms.size();k++){
             PolicySpecR27 p=arms.get(k);String key=p.policyHash();
@@ -51,7 +58,6 @@ final class MoleculeProofR24 {
             scores[k]=traces.get(key);temperatures.add(scores[k].temperature);
             gain[k]=window(ctx);
         }
-        for(PolicySpecR27 owner:sources)frozen.add(owner.fullJson());
         double[] sums=new double[4],uniform=new double[10],loss=new double[arms.size()];
         Arrays.fill(uniform,.1);int n=0;
         calendar:for(int t=ctx.split.selectFrom;t<ctx.split.selectTo;t++){
@@ -68,18 +74,24 @@ final class MoleculeProofR24 {
             for(int j=1;j<loss.length;j++)gain[j].add(ord,loss[j],loss[0]);
             sums[0]+=control;sums[1]+=loss[1];sums[2]+=loss[2];sums[3]+=loss[0];n++;
         }
+        return finish(ctx,gain,sums,n,temperatures);
+    }
+    Map<String,Object> finish(EvalContextR27 ctx,ResearchGainR30R1[] gain,double[] sums,int n,List<?> temperatures){
+        boolean board=BoardProgramR24.root(combined);
+        List<Object> frozen=new ArrayList<>();
+        for(PolicySpecR27 owner:sources)frozen.add(owner.fullJson());
         Map<String,Object> row=ResearchObservatoryR30R1.point(combined.policyHash(),null,n,"");
         ResearchObservatoryR30R1.estimate(row,gain[0],4);
         row.put("parent",combined.fullJson());row.put("aHash",a.policyHash());row.put("bHash",b.policyHash());
-        row.put("abHash",combined.policyHash());row.put("nodeCost",combined.ast.size());
+        row.put("abHash",combined.policyHash());row.put("nodeCost",BoardMoleculeR24.cost(combined));
         row.put("fourArmLossSums",sums);row.put("formalRowsRead",0);row.put("sharedObserved",n);
         row.put("frozenParents",frozen);row.put("trainedTemperatures",temperatures);
         row.put("targetPosition",combined.position);row.put("trainThrough",ctx.data.ordinals[ctx.split.trainTo-1]);
-        row.put("version",VERSION);
-        boolean cost=combined.ast.depth()<=3&&combined.ast.size()<=16&&FailureProfileR30.legal(combined)
+        row.put("version",board?BoardMoleculeR24.ABI:VERSION);
+        boolean cost=combined.ast.depth()<=3&&BoardMoleculeR24.cost(combined)<=16&&BoardMatrixR24.legal(combined)
                 &&!a.ast.equals(b.ast);
         row.put("withinCost",cost);
-        String[] names={"synergy","overA","overB","overOriginalA","overOriginalB"};
+        String[] names={"synergy","overA","overB","overOriginalA","overOriginalB","overEqual"};
         boolean qualifies=cost;
         for(int k=0;k<gain.length;k++){
             ResearchGainR30R1.Estimate e=gain[k].estimate();
@@ -92,23 +104,25 @@ final class MoleculeProofR24 {
         row.put("measuredAdvantage",qualifies);
         row.put("details","交互收益为 A 和 B 的损失之和减去组合与均匀分布的损失。"+
                 " 相对 A 下界 "+bound(row,"overA")+" · 相对 B 下界 "+bound(row,"overB")+
-                " · 完整块 "+row.get("completeBlocks")+" · 节点 "+combined.ast.size()+
+                " · 完整块 "+row.get("completeBlocks")+" · 节点 "+row.get("nodeCost")+
                 " · "+(qualifies?"允许提出新假设":"未达到双亲优势及成本条件"));
         return row;
     }
-    private static String bound(Map<?,?> row,String name){
+    static String bound(Map<?,?> row,String name){
         Object value=map(row.get(name)).get("lower");
         return value instanceof Number?String.format(Locale.ROOT,"%.6f",JsonR27.num(value)):"未确定";
     }
     static MoleculeProofR24 reopen(Map<?,?> p){
-        equal(VERSION,p.get("version"),"MOLECULE_VERSION");
         List<PolicySpecR27> originals=new ArrayList<>();
         for(Object raw:list(p.get("frozenParents")))originals.add(PolicySpecR27.parse((String)raw));
         PolicySpecR27 ab=ActChangeR24.lockedPolicy(hash(p.get("abHash")),(String)p.get("parent"));
+        boolean board=BoardProgramR24.root(ab);
+        equal(board?BoardMoleculeR24.ABI:VERSION,p.get("version"),"MOLECULE_VERSION");
+        if(board)equal(BoardMoleculeR24.BASIS,p.get("basis"),"MOLECULE_BASIS");
         MoleculeProofR24 proof=new MoleculeProofR24(ab,originals);
         equal(p.get("aHash"),proof.a.policyHash(),"MOLECULE_A");
         equal(p.get("bHash"),proof.b.policyHash(),"MOLECULE_B");
-        check(number(p.get("targetPosition"))==ab.position&&number(p.get("nodeCost"))==ab.ast.size(),"MOLECULE_COST");
+        check(number(p.get("targetPosition"))==ab.position&&number(p.get("nodeCost"))==BoardMoleculeR24.cost(ab),"MOLECULE_COST");
         return proof;
     }
     void original(SQLiteDatabase db,String dataset){
@@ -126,7 +140,9 @@ final class MoleculeProofR24 {
     }
     static boolean supported(Map<?,?> row){
         if(!Boolean.TRUE.equals(row.get("withinCost"))||!Boolean.TRUE.equals(row.get("measuredAdvantage")))return false;
-        for(String arm:Arrays.asList("synergy","overA","overB","overOriginalA","overOriginalB")){
+        boolean board=BoardMoleculeR24.ABI.equals(row.get("version"));
+        for(String arm:Arrays.asList("synergy","overA","overB","overOriginalA","overOriginalB","overEqual")){
+            if(!board&&arm.equals("overEqual"))continue;
             if(arm.startsWith("overOriginal")&&list(row.get("frozenParents")).size()<2)continue;
             Map<?,?> result="synergy".equals(arm)?row:map(row.get(arm));
             if(number(result.get("n"))<200||number(result.get("n"))!=number(row.get("n"))||
@@ -143,7 +159,7 @@ final class MoleculeProofR24 {
                 ((a.equals(domain.get(0))&&b.equals(domain.get(1)))||(a.equals(domain.get(1))&&b.equals(domain.get(0)))),
                 "MOLECULE_ORIGIN");
         proof.original(db,ctx.data.datasetHash);
-        if(supported(p)){
+        if(supported(p)||BoardProgramR24.root(proof.combined)){
             Map<?,?> replay=proof.measure(ctx);
             for(Object key:replay.keySet())
                 equal(JsonR27.write(replay.get(key)),JsonR27.write(p.get(key)),"MOLECULE_"+key);
@@ -161,12 +177,12 @@ final class MoleculeProofR24 {
         PolicySpecR27.Meta m=new PolicySpecR27.Meta("I09",OP,hashes,ctx.generation,rng.state,
                 "四臂同目标重放产生的分子，后继策略重新训练及验收");
         PolicySpecR27 child=combined.withAst(expression,m);
-        return expression.depth()<=ctx.maxDepth&&!hashes.contains(child.policyHash())&&FailureProfileR30.legal(child)?child:null;
+        return expression.depth()<=ctx.maxDepth&&!hashes.contains(child.policyHash())&&BoardMatrixR24.legal(child)?child:null;
     }
     static Map<String,Object> bind(PolicySpecR27 child,Map<?,?> frame){
         Map<?,?> row=point(frame);check(supported(row),"MOLECULE_SUPPORT");
         MoleculeProofR24 proof=reopen(row);
-        check(proof.combined.ast.depth()<=3&&proof.combined.ast.size()<=16&&!proof.a.ast.equals(proof.b.ast)&&
+        check(proof.combined.ast.depth()<=3&&BoardMoleculeR24.cost(proof.combined)<=16&&!proof.a.ast.equals(proof.b.ast)&&
                 child.position==proof.combined.position&&child.meta!=null&&OP.equals(child.meta.operator)&&
                 child.meta.parents.equals(proof.hashes)&&!proof.hashes.contains(child.policyHash()),"MOLECULE_DESCENT");
         boolean pair=proof.hashes.size()==2;

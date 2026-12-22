@@ -19,7 +19,8 @@ final class BoardMatrixR24 {
     }
     static boolean accepts(String scope,PolicySpecR27 p){
         if(!BoardProgramR24.root(p))return ResearchStudyTaskR30R1.supported(p);
-        return legal(p)&&("OBSERVATORY:R13".equals(scope)
+        return legal(p)&&("OBSERVATORY:R07".equals(scope)&&!BoardBlendR24.blend(p.ast)
+                ||"OBSERVATORY:R13".equals(scope)
                 ||"OBSERVATORY:R12".equals(scope)||"OBSERVATORY:R08".equals(scope)
                 ||scope.startsWith("MATRICES:")&&MatrixResearchR30R1.STUDENT_KINDS_R31.contains(scope.substring(9)));
     }

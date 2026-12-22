@@ -11,6 +11,25 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class AtomSamplingR24AndroidTest {
+    @Test public void componentPointerRequiresPublishedMatchingDatasetKindAndOperator(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r31_atom_result_run(run_id,kind,dataset_hash,state,source_revision,operator_version)");
+            db.execSQL("CREATE TABLE r31_atom_result_active(run_id,kind)");
+            db.execSQL("INSERT INTO r31_atom_result_run VALUES('X','MOLECULES','S','PREPARING',8,?)",
+                    new Object[]{AtomPublicationStoreR31.OPERATOR});
+            db.execSQL("INSERT INTO r31_atom_result_active VALUES('X','MOLECULES')");
+            assertEquals("",ActiveIngredientsR24.pointer(db,"MOLECULES","S"));
+            db.execSQL("UPDATE r31_atom_result_run SET state='PUBLISHED'");
+            assertEquals("X",ActiveIngredientsR24.pointer(db,"MOLECULES","S"));
+            assertEquals("",ActiveIngredientsR24.pointer(db,"MOLECULES","T"));
+            assertEquals("",ActiveIngredientsR24.pointer(db,"SCORES","S"));
+            ActiveIngredientsR24.unchanged(db,"MOLECULES","X","S");
+            db.execSQL("UPDATE r31_atom_result_run SET operator_version='older'");
+            assertEquals("",ActiveIngredientsR24.pointer(db,"MOLECULES","S"));
+            try{ActiveIngredientsR24.unchanged(db,"MOLECULES","X","S");fail("changed during read");}
+            catch(RuntimeException ex){assertTrue(ex.getMessage().contains("INGREDIENT_RUN_CHANGED"));}
+        }
+    }
     @Test public void replayOriginalDrawsAgainstThePublishedStatesOrShowMissing(){
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             String run=StatsR27.sha256("test-run"),dataset=StatsR27.sha256("test-data");

@@ -84,6 +84,41 @@ public class ActionScopeR24AndroidTest {
             }
         }
     }
+    @Test public void latestIsPerViewAndRoleAndWithdrawalAfterListingBlocksDeferredBody()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            var d=PinColdR24AndroidTest.create(db,1500,false);
+            FailureEditR24AndroidTest.ResearchEvolutionStoreFixture.schema(db);
+            long rev=ResearchInputPinR30R1.revision(db,d.datasetHash);
+            String ch=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
+            long t=System.currentTimeMillis();
+            String insert="INSERT INTO r30r1_analysis_run VALUES(?,?,'P',?,?,?,1,2,'C','COMMITTED',?,?)";
+            for(int i=0;i<8;i++){
+                String id="joint."+i;
+                db.execSQL(insert,new Object[]{id,d.datasetHash,i==1||i==5?"TRAIN":"SELECT",ch,
+                        i==7?rev+1:rev,"{\"v\":"+i+"}",t+(i==4?3:i)});
+                String key=i==1||i==5||i==2?"R08":i==0?"R09":"R03";
+                db.execSQL("INSERT INTO r30r1_research_measure VALUES(?,?,?,'P','',1,2,2,NULL,NULL,NULL,?)",
+                    new Object[]{id,key,"R08".equals(key)?"BEHAVIOR_DIVERSITY":i==0?"EXPERT_EXECUTABLE_CREDIT":
+                            "POSITION_COMPATIBILITY","{\"v\":"+i+"}"});
+            }
+            var scope=new ActionScopeR24(db,d,rev,null,t+5);
+            List<String> read=new ArrayList<>();
+            try(Cursor c=ResearchContextR30R1.readHeadsR24(db,d.datasetHash,rev,scope,t+5,false)){
+                while(c.moveToNext()){
+                    String id=c.getString(2);
+                    read.add(id);
+                    assertTrue(c.isNull(1)&&c.isNull(3));
+                    assertEquals("{\"v\":"+id.substring(6)+"}",ResearchBytesR24.original(db,c));
+                    if("joint.4".equals(id)){
+                        db.execSQL("INSERT INTO r30r1_research_measure VALUES('joint.4','CANCELLED','INPUT_INVALIDATION','P','',1,2,0,NULL,NULL,NULL,'{}')");
+                        try{ResearchBytesR24.original(db,c);fail("withdrawn head");}
+                        catch(IllegalArgumentException e){assertEquals("ORIGINAL_MEASURE_PAGE_CHANGED",e.getMessage());}
+                    }
+                }
+            }
+            assertEquals(Arrays.asList("joint.5","joint.4","joint.2","joint.0"),read);
+        }
+    }
     @Test public void crowdedHeadsAreUniqueAndCannotFallBackPastRevocation()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,1500,false);
