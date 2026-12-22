@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='f1cb81a2bc1b1a72a4c7a494d1bc785750d35eb6'
-VERSION="R34.2-B12-2026-12-22-577311360"
-APK='4242356027bd6837f328f794c1e56d00c52ff2db3aa6d53551ffc2afc5326dac'
+SOURCE='21e0c89dbdbc1106c292c7c8c0f34bce98df3dc2'
+VERSION="R34.2-B12-2026-12-22-577311361"
+APK='89761049850ce6b7ae33fac6ba31a9b46167f50b8eda9b8a4c53a7e5ba1cb601'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -171,6 +171,12 @@ def verify_ticks(db):
         counts['verdicts']=db.execute("SELECT reason,count(*) FROM r29_freeze_verdict_r24 GROUP BY reason").fetchall()
     if 'r29_freeze_return_r24' in tables:
         counts['stamps']=db.execute("SELECT count(*) FROM r29_freeze_return_r24").fetchone()[0]
+    for key,result in categories.items():
+        if '|' not in key:
+            result.pop('maxRun')
+            result.pop('run')
+            result['identities']=sum(name.startswith(key+'|') for name in categories)
+        require(result['hits']<=result['acted']<=result['decided']-result['skipped'],'LEDGER_SCOPE')
     return dict(testOnly=True,preDrawIdentityChecked=True,perPolicy=categories,outcomes=outcomes,independent=False,real=False,count=len(entries),retained=len(window),retired=5000+len(entries)-len(window),**counts)
 
 def fixture(file):
@@ -315,6 +321,11 @@ def snapshot(index,closing=False):
         count_group("r34_atomnet_optimizer_step","SELECT role,count(*),max(adam_step),sum(sample_count) FROM r34_atomnet_optimizer_step GROUP BY role")
         count_group("r31_atomnet_publication","SELECT status,count(*),max(materialized_samples),count(model_hash) FROM r31_atomnet_publication GROUP BY status")
         count_group("r24_atom_input_plan","SELECT train_rows,select_rows,short_or_late FROM r24_atom_input_plan ORDER BY as_of DESC LIMIT 2")
+        count_group("r33_atomnet_progress_head","SELECT effective_phase,materialized_samples,materialization_required_samples,pretrain_samples,online_position_updates,epoch,phase_offset,next_position,published_at FROM r33_atomnet_progress_head WHERE owner='ATOMNET_TEN_R24_PIT1'")
+        count_group("r324_atomnet_sample_archive","SELECT count(*),sum(row_count),min(row_count),max(row_count) FROM r324_atomnet_sample_archive")
+        count_group("r24_atom_input","SELECT role,count(*),min(depth),max(depth) FROM r24_atom_input GROUP BY role")
+        if 'r27_policy' in names:
+            census['byState']=allrows("SELECT birth_generation,state,CASE WHEN state_reason LIKE 'R_:%' THEN substr(state_reason,1,78) ELSE 'OTHER' END why,count(*) FROM r27_policy GROUP BY birth_generation,state,why ORDER BY birth_generation DESC,count(*) DESC LIMIT 128")
         out["countsByRole"]=census
         if 'r27_task_error' in names:
             # Only this synthetic case. No SQL, free-form messages, paths,
@@ -465,7 +476,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311360,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311361,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -481,7 +492,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311360,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311361,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -500,7 +511,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=40,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311360,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311361,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
