@@ -34,7 +34,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private ScrollView scroll;
     private FormulaAccountsR24.Page page;
     private TextView detail,headline,recipe,identifiers;
-    private Button sourceButton,entryDetail;
+    private Button sourceButton,entryDetail,positionsButton;
+    private String focusPosition="";
     private ResearchProgressR24.Snapshot progress;
     private boolean showTasks,recent=true,boundRecent,fieldOnly;
     private TextView stale;
@@ -116,6 +117,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             boundRecent=state.getBoolean("executionBoundary",false);
             only=state.getString("only","");after=state.getString("after","");earlier=state.getString("earlier","");
             explicitSelection=state.getBoolean("explicitSelection",false);
+            if(!only.isEmpty()&&state.getBoolean("positionFocus",false))focusPosition=only;
             listSelection=state.getInt("listSelection",0);selected=state.getInt("selected",-1);ceiling=state.getLong("ceiling",-1);
             pages=state.getStringArrayList("pages");windows=state.getStringArrayList("windows");
             if(pages==null)pages=new ArrayList<>();if(windows==null)windows=new ArrayList<>();
@@ -148,6 +150,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         state.putString("domain",domain.name());state.putBoolean("money",money);
         state.putBoolean("executionOrder",recent);
         state.putBoolean("fieldOnly",fieldOnly);
+        state.putBoolean("positionFocus",!only.isEmpty()&&only.equals(focusPosition));
         state.putBoolean("executionBoundary",boundRecent);
         state.putString("only",only);state.putString("after",after);state.putString("earlier",earlier);
         state.putBoolean("explicitSelection",explicitSelection);
@@ -162,7 +165,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             View toggle=body.findViewWithTag("formula_compare_r24");
             if(toggle!=null){toggle.performClick();return;}
         }
-        if(!only.isEmpty()){only=earlier="";windows.clear();selected=listSelection;load();}
+        if(!only.isEmpty()){only=earlier=focusPosition="";windows.clear();selected=listSelection;load();}
         else if(!pages.isEmpty())previous();
         else super.onBackPressed();
     }
@@ -171,7 +174,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     }
     private void reset(Domain target,boolean wantJoint){
         fieldOnly=wantJoint&&(target==Domain.SELECT||target==Domain.OBSERVE);
-        domain=target;showTasks=false;explicitSelection=false;only=after=earlier="";pages.clear();windows.clear();
+        domain=target;showTasks=false;explicitSelection=false;only=after=earlier=focusPosition="";pages.clear();windows.clear();
         ceiling=-1;selected=-1;load();
     }
     private void dismissRecipe(){
@@ -527,6 +530,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     // verified structural expression first, regardless of its return.
     static int initialSelection(FormulaAccountsR24.Page result,int prior){
         if(prior>=0&&prior<result.items.size())return prior;
+        // Prefer a whole-board record with both a result and the original
+        // decision. Do not search later pages or rank it by its outcome.
+        for(int i=0;i<result.items.size();i++){
+            var item=result.items.get(i);
+            if(item.jointPlot()&&item.window.acts>0)return i;
+        }
         for(int i=0;i<result.items.size();i++){
             var item=result.items.get(i);
             if(item.structured()&&item.window.acts>0)return i;
@@ -536,6 +545,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             if(!item.control()&&item.window.acts>0)return i;
         }
         for(int i=0;i<result.items.size();i++)if(result.items.get(i).window.acts>0)return i;
+        for(int i=0;i<result.items.size();i++)if(result.items.get(i).jointPlot())return i;
         for(int i=0;i<result.items.size();i++)if(result.items.get(i).structured())return i;
         for(int i=0;i<result.items.size();i++)if(!result.items.get(i).control())return i;
         return result.items.isEmpty()?-1:0;
@@ -606,7 +616,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(page==null)return;
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
-        comparison=null;entryDetail=null;observation=null;
+        comparison=null;entryDetail=null;positionsButton=null;observation=null;
         boolean stageFirst=!fieldOnly&&trainingFirst(domain,!curve&&after.isEmpty(),page,progress);
         if(!stageFirst)trainingJump();
         if(!curve&&(domain==Domain.SELECT||domain==Domain.OBSERVE)){
@@ -615,6 +625,16 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .setTag("formula_every_site_r24");
             button(sites,"十位联选",fieldOnly,()->{if(!fieldOnly){fieldOnly=true;reset(domain);}})
                     .setTag("formula_field_only_r24");
+            if(page.items.stream().anyMatch(FormulaAccountsR24.Item::jointPlot)){
+                positionsButton=button(sites,"位置图",false,()->{
+                    if(selected<0||selected>=page.items.size())return;
+                    var current=page.items.get(selected);
+                    if(!current.jointPlot())return;
+                    listSelection=selected;explicitSelection=true;
+                    focusPosition=only=current.id;earlier="";windows.clear();selected=-1;load();
+                });
+                positionsButton.setTag("formula_positions_jump_r24");
+            }
             if(fieldOnly){
                 int controls=0,other=0,models=0;
                 for(var item:page.items){
@@ -868,6 +888,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .setTag("formula_board_breakdown_r24");
             line(card,"点数为相邻两行的命中率差。十位均值和原选均含跳过期，仅用于研究，同一期最多结算一次。",12,MUTED);
             show(0);
+            if(!only.isEmpty()&&only.equals(focusPosition)){
+                bySite.performClick();
+                focusPositions(card,compare);
+            }
         }
         void show(int i){
             if(i<0||i>=data.size())return;
@@ -895,6 +919,14 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
     }
     private ObservationPanel observation;
+    private void focusPositions(LinearLayout card,View section){
+        int ticket=epoch;String key=only;
+        card.post(()->{
+            if(ticket!=epoch||card.getParent()!=body||!key.equals(only)||!key.equals(focusPosition))return;
+            scroll.scrollTo(0,Math.max(0,card.getTop()+(section==null?0:section.getTop())-dp(6)));
+            focusPosition="";
+        });
+    }
     private void boardPanel(FormulaAccountsR24.Item item){
         var sites=item.sites;var tape=item.training;
         if(sites==null||tape==null||!tape.complete())return;
@@ -907,6 +939,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         var plot=new BoardDistributionR24(this,sites);
         plot.setTag("formula_position_plot_r24");
         panel.addView(plot,new LinearLayout.LayoutParams(-1,dp(242)));
+        if(!only.isEmpty()&&only.equals(focusPosition))focusPositions(panel,null);
         final int end=tape.before(earlier),from=Math.max(0,end-FormulaWindowR24.LIMIT);
         StringBuilder detail=new StringBuilder();
         for(int i=end-1;i>=from;i--){
@@ -977,6 +1010,11 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaAccountsR24.Item entry=page.items.get(curve?0:index);
         FormulaWindowR24 w=entry.window;
         StringBuilder b=new StringBuilder();
+        if(positionsButton!=null){
+            boolean ready=entry.jointPlot();
+            positionsButton.setEnabled(ready);positionsButton.setAlpha(ready?1f:.5f);
+            positionsButton.setContentDescription(ready?"位置图 · 查看所选公式的十位分布":"位置图 · 请先点选有原件的十位联选公式");
+        }
         if(entryDetail!=null){
             boolean show=domain!=Domain.SELECT||entry.hasCurve();
             entryDetail.setEnabled(show);

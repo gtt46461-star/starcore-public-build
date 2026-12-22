@@ -13,7 +13,7 @@ final class BoardNominationR24 {
     static final String KEY="boardNominationR24", ABI="ALL_SITE_CHALLENGER_1";
     private BoardNominationR24(){}
 
-    private static boolean contender(EvolutionLoopR27.Member m,EvalContextR27 c){
+    static boolean contender(EvolutionLoopR27.Member m,EvalContextR27 c){
         if(!BoardProgramR24.root(m.spec))return false;
         if(!BoardProgramR24.contract(m.spec)||Double.compare(m.tau,1.)!=0)
             throw new IllegalStateException("R24_CHALLENGER_DOMAIN");

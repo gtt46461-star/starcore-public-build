@@ -1077,11 +1077,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "293fba10ea9963a8f4d4af19fd053b941d975ef8446c1bb44c57c732bc437c48",
+      "after_sha256": "a017b2403ac5958d10678419b90ad2ffb6145b5d613bccd91eeeb989d66dbc1d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1113,11 +1113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "56619965d159747828783db1c4e566454fc87f6439418cf7753a2497c99f2461",
+      "after_sha256": "5405a0724bbddf2149db571f4132dec8c109722faed0748b59dcad1890def49a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5082,11 +5082,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3031e7fcb5ae1f690683f2eb70f2c2d012b5ff6ee580c6be32677e475c01895a",
+      "after_sha256": "244f140d39de525483708c7ea7c549293049b16586ceec4a065bd5bad2c52be0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5100,11 +5100,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a0b4ea7b62a29d8f725280169337b484bcdd1bba25e8770b6166011cd38a27c5",
+      "after_sha256": "ad0c1ab2887331e04aa7c1df738405a78c43440a6965914791a66a00c9529296",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5226,6 +5226,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "19a0a713af4a98256954880c950d334e5acaaeace51c62f41a7ff9f725d25263",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCoverageR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9e94fe7cdf9156edd8087386863c6b45ba1684f78c0be29aaf42e47a3b855272",
       "before_role": "",
       "before_sha256": "",
@@ -5289,11 +5298,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "300ec1443f48bb1f2931d29e4673079742e36d2d261bdadec1861bf49c20beb5",
+      "after_sha256": "82242efed5433d2de164053cff7b8db97943cf124c5a72ce4871b9f0a1ce06c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardNominationR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5397,6 +5406,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "d7afecc8a74afc90b453fb1d24d6fcb557185820612cb40305b9f7fdf12781e3",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRenewalR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "8dd2d781e4899b2a1e1fcd77b704d4a79bf00f14bcd799aa5c0c3191678f2108",
       "before_role": "",
       "before_sha256": "",
@@ -5433,11 +5451,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "996503f642d305ae12ee472c0c60af745010c9713b9c1a00c4c263fee5face9e",
+      "after_sha256": "508d4eee1ec9b9eea1856c4d7f70db851fd048382dccc5acfa2eca00609ffaf3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9474,11 +9492,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "00296e132a7fefdf4628edd206c375a50e38ed2159bdb3ce8bafcd74f9b90d32",
+      "after_sha256": "d1878fca9756be322142698ef358418318137bcaa6a0c382c22702e73ffa79f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverPublicationStoreR31.java",
-      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9492,11 +9510,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad195957e9afc7624e727078b8c6173ef0d441923823df6302d6babd73453c5f",
+      "after_sha256": "157cceb37be735f7bccc4148fae74f8655d6d8d615ed16d7d7689907fe151af5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverTrajectoryR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11607,11 +11625,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c19d3edf70c645c0686da28b6c6512f663918ab0f3c5bcd345a26d8a1a6f39a0",
+      "after_sha256": "fa22e873d9c2bc8ed7f1052ad2d0c62f20d8e639d1379bf506d569bd6b4d1f5c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13343,7 +13361,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b5429c39fee05774e504bd970ef5c0545c0bdd67ddcd3b443249729aa7225154",
+  "current_controlled_roles_sha256": "4d3c092f7bb822e458759564afc9e5673d3fb0ecfe8ebdae91e1f4e7f388a633",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20881,11 +20899,23 @@
       "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCoverageR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRenewalR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "9d85b2b8cdd08e925b6814f79e44a8f2dda8b159e3bd7f7506d2bdd135d5cc8b",
+  "reviewed_input_provenance_sha256": "bf6ee4fdead259de9c75b93ae59a25e5350907d1785f1e6a24e47123c5959a6b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

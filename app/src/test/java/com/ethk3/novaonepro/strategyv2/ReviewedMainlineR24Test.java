@@ -250,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -325,6 +326,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -428,6 +430,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -585,6 +588,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -687,6 +691,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -716,6 +721,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -794,6 +800,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -842,6 +849,61 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before380(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardActionNoteR24".equals(name)){
+            body=revert369(body,"        var right=block(text,data.get(1),end-mid,\"后段\");\n        boolean keep=renewal?BoardActionStudyR24.renew(left,right):BoardActionStudyR24.keep(left,right);\n        if(renewal)text.append(\"\\n要求两段各至少 24 次新旧信号，新规则均达 35%，段间差小于 3 个百分点\");\n        check(keep?\"PROPOSED\".equals(state)&&tested.equals(m.get(\"policy\")):\"VETO\".equals(state)&&!m.containsKey(\"policy\"));\n","        var right=block(text,data.get(1),end-mid,\"后段\");\n        boolean keep=BoardActionStudyR24.keep(left,right);\n        check(keep?\"PROPOSED\".equals(state)&&tested.equals(m.get(\"policy\")):\"VETO\".equals(state)&&!m.containsKey(\"policy\"));\n");
+            body=revert369(body,"        text.append(\"\\n\").append(program.describe());\n        boolean renewal=program.joint.kind==BoardRenewalR24.KIND;\n        check(renewal==m.containsKey(\"renewal\"));\n        if(renewal){\n            var terms=list(m.get(\"renewal\"),3);\n            int boundary=n(terms.get(0),fit);\n            var early=motion(terms.get(1),program.joint,boundary-start);\n            var later=motion(terms.get(2),program.joint,fit-boundary);\n            var all=motion(m.get(\"question\"),program.joint,fit-start);\n            check(BoardRenewalR24.Discovery.direction(early)*BoardRenewalR24.Discovery.direction(later)>0.);\n            for(int i=0;i<4;i++){\n                check(early.n[i]+later.n[i]==all.n[i]);\n                check(close(early.success[i]+later.success[i],all.success[i]));\n            }\n            text.append(\"\\n两段迁移方向一致 · 对照同期开出的其余九位\")\n                    .append(\"\\n按十位候选重叠和位置关系变化，逐期更新各窗口权重\");\n        }\n        if(\"SAME_RULE\".equals(state)){\n","        text.append(\"\\n\").append(program.describe());\n        if(\"SAME_RULE\".equals(state)){\n");
+            body=revert369(body,"    }\n    private static BoardActionStudyR24.Table motion(Object raw,BoardTimingR24.Form form,int length){\n        var row=list(JsonR27.parse(JsonR27.write(raw)),6);\n        var question=new BoardActionStudyR24.Table(BoardRenewalR24.KIND,form.a,form.b);\n        check(n(row.get(0),100)==question.law&&n(row.get(1),10)==form.a&&n(row.get(2),10)==form.b);\n        var counts=list(row.get(3),4);var sums=list(row.get(4),4);\n        double total=0.;\n        for(int j=0;j<4;j++){\n            double w=question.n[j]=finite(counts.get(j)),v=question.success[j]=finite(sums.get(j));\n            check(w>=8.&&w==Math.rint(w)&&Math.abs(v)<=w+1e-8);\n            total+=w;\n        }\n        check(total<=length&&close(question.evidence(),finite(row.get(5))));\n        return question;\n    }\n    static void append(StringBuilder text,Map<String,Object> record,int gen,String source){\n","    }\n    static void append(StringBuilder text,Map<String,Object> record,int gen,String source){\n");
+        }
+        if("BoardActionStudyR24".equals(name)){
+            body=revert369(body,"            trial.put(\"tested\",next.policyHash());\n            boolean supported=best.law==BoardRenewalR24.KIND?renew(left,right):keep(left,right);\n            if(!supported){trial.put(\"state\",\"VETO\");return null;}\n            trial.put(\"state\",\"PROPOSED\");trial.put(\"policy\",next.policyHash());\n","            trial.put(\"tested\",next.policyHash());\n            if(!keep(left,right)){trial.put(\"state\",\"VETO\");return null;}\n            trial.put(\"state\",\"PROPOSED\");trial.put(\"policy\",next.policyHash());\n");
+            body=revert369(body,"                if((t&31)==0)CooperativeContinuationR26.poll();\n                if(!g.allowed(t,first)||baseline.skipped[t])continue;\n                fit.add(tape,t,d.draws[t]);\n                if(change!=null&&t>start&&d.consecutive(t,1)&&!baseline.skipped[t-1]&&\n                        g.allowed(t,t<change.cut?change.cut:first))change.add(tape,t,d.draws[t]);\n            }\n            trial.put(\"samples\",fit.count);\n            var best=change==null?null:change.choose();\n            if(best==null)best=fit.nominate();\n            else trial.put(\"renewal\",Arrays.asList(change.cut,change.winner[0].record(),change.winner[1].record()));\n            if(best==null){trial.put(\"state\",\"NO_INTERACTION\");return null;}\n","                if((t&31)==0)CooperativeContinuationR26.poll();\n                if(g.allowed(t,first)&&!baseline.skipped[t])fit.add(tape,t,d.draws[t]);\n            }\n            trial.put(\"samples\",fit.count);\n            var best=fit.nominate();\n            if(best==null){trial.put(\"state\",\"NO_INTERACTION\");return null;}\n");
+            body=revert369(body,"            var fit=new Fit(rank,BoardContrastR24.member(p.ast));\n            var change=rank?new BoardRenewalR24.Discovery(clock.cut(1,4)):null;\n            trial.put(\"rankEligible\",rank);\n","            var fit=new Fit(rank,BoardContrastR24.member(p.ast));\n            trial.put(\"rankEligible\",rank);\n");
+            body=revert369(body,"        long base=CreationBudgetR31.costUnits(p,n);\n        long estimate=base+(Math.max(BoardOpportunityR24.COST,BoardRenewalR24.COST)+4096L)*n;\n        boolean rank=g.budget.quoteR24(estimate,estimate,false);\n","        long base=CreationBudgetR31.costUnits(p,n);\n        long estimate=base+(BoardOpportunityR24.COST+4096L)*n;\n        boolean rank=g.budget.quoteR24(estimate,estimate,false);\n");
+            body=revert369(body,"    }\n    static boolean renew(Comparison middle,Comparison last){\n        if(!keep(middle,last))return false;\n        for(var c:Arrays.asList(middle,last)){\n            if(c.after<24||c.base<24||100*c.afterWins<WinEnvelopeR24.MIN*c.after||\n                    100*(c.afterWins-c.beforeWins)<=WinEnvelopeR24.MIN*(c.after-c.base))return false;\n        }\n        long gap=Math.abs((long)middle.afterWins*last.after-(long)last.afterWins*middle.after);\n        return 100*gap<3L*middle.after*last.after;\n    }\n    static boolean keep(Comparison middle,Comparison last){\n","    }\n    static boolean keep(Comparison middle,Comparison last){\n");
+        }
+        if("BoardNominationR24".equals(name)){
+            body=revert369(body,"\n    static boolean contender(EvolutionLoopR27.Member m,EvalContextR27 c){\n        if(!BoardProgramR24.root(m.spec))return false;\n","\n    private static boolean contender(EvolutionLoopR27.Member m,EvalContextR27 c){\n        if(!BoardProgramR24.root(m.spec))return false;\n");
+        }
+        if("BoardTimingR24".equals(name)){
+            body=revert369(body,"    boolean accept(boolean ranked,boolean reference){\n        if(renewal!=null)return renewal.decide(ranked,reference,learned,predicted);\n        if(opportunity!=null)return opportunity.decide(ranked,reference,learned);\n","    boolean accept(boolean ranked,boolean reference){\n        if(opportunity!=null)return opportunity.decide(ranked,reference,learned);\n");
+            body=revert369(body,"        r.baseline=Math.min(1.,mass);\n        if(opportunity!=null||renewal!=null){\n            double value=renewal!=null?renewal.issue(this,r,t):opportunity.issue(this,r,t);\n            retain(r,t);return value;\n","        r.baseline=Math.min(1.,mass);\n        if(opportunity!=null){\n            double value=opportunity.issue(this,r,t);\n            retain(r,t);return value;\n");
+            body=revert369(body,"        if(!d.legacyIdentityR31&&now<=0)return;\n        if(renewal!=null)renewal.tick();\n        else if(opportunity==null)for(Bank b:bank)b.tick();\n        else opportunity.tick();\n","        if(!d.legacyIdentityR31&&now<=0)return;\n        if(opportunity==null)for(Bank b:bank)b.tick();\n        else opportunity.tick();\n");
+            body=revert369(body,"            int hit=(field.rows.members(then,site)>>>(number-1))&1;\n            if(renewal!=null)renewal.settle(this,q,hit,t-then-1);\n            else opportunity.settle(this,q,hit,t-then-1);\n            learned++;\n","            int hit=(field.rows.members(then,site)>>>(number-1))&1;\n            opportunity.settle(this,q,hit,t-then-1);\n            learned++;\n");
+            body=revert369(body,"        check(then<t&&site>=0&&site<K);\n        if(opportunity!=null||renewal!=null){\n            int number=labels[then][site];\n","        check(then<t&&site>=0&&site<K);\n        if(opportunity!=null){\n            int number=labels[then][site];\n");
+            body=revert369(body,"        opportunity=form.kind==BoardOpportunityR24.KIND?new BoardOpportunityR24():null;\n        renewal=form.kind==BoardRenewalR24.KIND?new BoardRenewalR24():null;\n        learned=0;pending.clear();Arrays.fill(ownership,1./ownership.length);\n","        opportunity=form.kind==BoardOpportunityR24.KIND?new BoardOpportunityR24():null;\n        learned=0;pending.clear();Arrays.fill(ownership,1./ownership.length);\n");
+            body=revert369(body,"    BoardOpportunityR24 opportunity;\n    BoardRenewalR24 renewal;\n    int learned,last=-1;\n","    BoardOpportunityR24 opportunity;\n    int learned,last=-1;\n");
+            body=revert369(body,"        BoardOpportunityR24.Issued rank;\n        BoardRenewalR24.Issued renewal;\n        Record(int issued,long at){t=issued;due=at;}\n","        BoardOpportunityR24.Issued rank;\n        Record(int issued,long at){t=issued;due=at;}\n");
+            body=revert369(body,"            kind=code[1];a=code[2];b=code[3];\n            check((kind==BoardRenewalR24.KIND||kind==BoardOpportunityR24.KIND||kind>=0&&kind<LABELS.length)&&a>=0&&a<b&&b<BoardRowsR24.N);\n        }\n        String label(){\n            String name=kind==BoardRenewalR24.KIND?BoardRenewalR24.LABEL:\n                    kind==BoardOpportunityR24.KIND?BoardOpportunityR24.LABEL:LABELS[kind];\n            return name+\" · \"+BoardRowsR24.AXES[a]+\" × \"+BoardRowsR24.AXES[b]+\n","            kind=code[1];a=code[2];b=code[3];\n            check((kind==BoardOpportunityR24.KIND||kind>=0&&kind<LABELS.length)&&a>=0&&a<b&&b<BoardRowsR24.N);\n        }\n        String label(){\n            String name=kind==BoardOpportunityR24.KIND?BoardOpportunityR24.LABEL:LABELS[kind];\n            return name+\" · \"+BoardRowsR24.AXES[a]+\" × \"+BoardRowsR24.AXES[b]+\n");
+        }
+        if("RuleProgramR24".equals(name)){
+            body=revert369(body,"    int setCost(){\n        if(joint!=null&&joint.kind==BoardRenewalR24.KIND)return BoardRenewalR24.COST;\n        if(joint!=null)return joint.kind==BoardOpportunityR24.KIND?BoardOpportunityR24.COST:BoardTimingR24.COST;\n","    int setCost(){\n        if(joint!=null)return joint.kind==BoardOpportunityR24.KIND?BoardOpportunityR24.COST:BoardTimingR24.COST;\n");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointArchiveGeneration380IsPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardActionNoteR24","244f140d39de525483708c7ea7c549293049b16586ceec4a065bd5bad2c52be0"},
+                {"BoardActionStudyR24","ad0c1ab2887331e04aa7c1df738405a78c43440a6965914791a66a00c9529296"},
+                {"BoardCoverageR24","19a0a713af4a98256954880c950d334e5acaaeace51c62f41a7ff9f725d25263"},
+                {"BoardNominationR24","82242efed5433d2de164053cff7b8db97943cf124c5a72ce4871b9f0a1ce06c0"},
+                {"BoardRenewalR24","d7afecc8a74afc90b453fb1d24d6fcb557185820612cb40305b9f7fdf12781e3"},
+                {"BoardTimingR24","508d4eee1ec9b9eea1856c4d7f70db851fd048382dccc5acfa2eca00609ffaf3"},
+                {"ObserverPublicationStoreR31","d1878fca9756be322142698ef358418318137bcaa6a0c382c22702e73ffa79f3"},
+                {"ObserverTrajectoryR24","157cceb37be735f7bccc4148fae74f8655d6d8d615ed16d7d7689907fe151af5"},
+                {"RuleProgramR24","fa22e873d9c2bc8ed7f1052ad2d0c62f20d8e639d1379bf506d569bd6b4d1f5c"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -870,6 +932,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -903,6 +966,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -932,6 +996,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
@@ -959,6 +1024,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before380(x[0],source);
             source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);

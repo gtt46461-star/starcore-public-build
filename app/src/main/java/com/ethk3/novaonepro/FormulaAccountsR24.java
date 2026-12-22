@@ -67,7 +67,12 @@ public final class FormulaAccountsR24 {
         FormulaCurveR24 training;
         com.ethk3.novaonepro.strategyv2.BoardTimelineR24 sites;
         final List<com.ethk3.novaonepro.strategyv2.BoardReceiptR24> boards=new ArrayList<>();
-        boolean executionOrder;
+        boolean executionOrder,hasObservationBoard;
+        boolean jointPlot(){
+            return structured()&&formula.board&&(
+                    window.domain==Domain.SELECT&&sites!=null&&hasCurve()||
+                    window.domain==Domain.OBSERVE&&hasObservationBoard);
+        }
         final Map<String,FrozenFormulaR24.Origin> origins=new HashMap<>();
         boolean hasCurve(){return training!=null&&training.complete();}
         String note="",dataset="",earlier="",rawReason="";
@@ -380,6 +385,8 @@ public final class FormulaAccountsR24 {
                 detail?item.boards:null):null;
         for(RankedResultR24.Observation r:rows){
             if(choices!=null?!choices.accepts(r):r.position!=item.formula.position){w.reject(r.issue);continue;}
+            if(choices!=null&&("VERIFIED".equals(r.status)||"PENDING".equals(r.status)))
+                item.hasObservationBoard=true;
             if("PENDING".equals(r.status)){
                 // The pre-draw board has already irrevocably skipped this
                 // opportunity. It is waiting for a label, never a result.

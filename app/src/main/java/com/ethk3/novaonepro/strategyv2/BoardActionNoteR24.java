@@ -24,6 +24,20 @@ final class BoardActionNoteR24 {
                 .append("\n新增 ").append(c.added).append(" 次 · 拦下 ").append(c.removed).append(" 次");
         return c;
     }
+    private static BoardActionStudyR24.Table motion(Object raw,BoardTimingR24.Form form,int length){
+        var row=list(JsonR27.parse(JsonR27.write(raw)),6);
+        var question=new BoardActionStudyR24.Table(BoardRenewalR24.KIND,form.a,form.b);
+        check(n(row.get(0),100)==question.law&&n(row.get(1),10)==form.a&&n(row.get(2),10)==form.b);
+        var counts=list(row.get(3),4);var sums=list(row.get(4),4);
+        double total=0.;
+        for(int j=0;j<4;j++){
+            double w=question.n[j]=finite(counts.get(j)),v=question.success[j]=finite(sums.get(j));
+            check(w>=8.&&w==Math.rint(w)&&Math.abs(v)<=w+1e-8);
+            total+=w;
+        }
+        check(total<=length&&close(question.evidence(),finite(row.get(5))));
+        return question;
+    }
     static void append(StringBuilder text,Map<String,Object> record,int gen,String source){
         if(!record.containsKey(KEY))return;
         var m=row(record.get(KEY));
@@ -45,6 +59,22 @@ final class BoardActionNoteR24 {
         var program=RuleProgramR24.parse(m.get("code"));
         check(program.joint!=null);
         text.append("\n").append(program.describe());
+        boolean renewal=program.joint.kind==BoardRenewalR24.KIND;
+        check(renewal==m.containsKey("renewal"));
+        if(renewal){
+            var terms=list(m.get("renewal"),3);
+            int boundary=n(terms.get(0),fit);
+            var early=motion(terms.get(1),program.joint,boundary-start);
+            var later=motion(terms.get(2),program.joint,fit-boundary);
+            var all=motion(m.get("question"),program.joint,fit-start);
+            check(BoardRenewalR24.Discovery.direction(early)*BoardRenewalR24.Discovery.direction(later)>0.);
+            for(int i=0;i<4;i++){
+                check(early.n[i]+later.n[i]==all.n[i]);
+                check(close(early.success[i]+later.success[i],all.success[i]));
+            }
+            text.append("\n两段迁移方向一致 · 对照同期开出的其余九位")
+                    .append("\n按十位候选重叠和位置关系变化，逐期更新各窗口权重");
+        }
         if("SAME_RULE".equals(state)){
             check(parent.equals(m.get("parent"))&&!m.containsKey("policy"));text.append("\n条件未变，保留原式");return;
         }
@@ -52,7 +82,8 @@ final class BoardActionNoteR24 {
         String tested=(String)m.get("tested");check(tested.matches("[0-9a-f]{64}")&&!parent.equals(tested));
         var left=block(text,data.get(0),mid-fit,"中段");
         var right=block(text,data.get(1),end-mid,"后段");
-        boolean keep=BoardActionStudyR24.keep(left,right);
+        boolean keep=renewal?BoardActionStudyR24.renew(left,right):BoardActionStudyR24.keep(left,right);
+        if(renewal)text.append("\n要求两段各至少 24 次新旧信号，新规则均达 35%，段间差小于 3 个百分点");
         check(keep?"PROPOSED".equals(state)&&tested.equals(m.get("policy")):"VETO".equals(state)&&!m.containsKey("policy"));
         text.append(keep?"\n两段比较通过，提交候选，仍需后续筛选":"\n后两段未共同支持，未提交此次改动");
     }

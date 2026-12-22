@@ -89,10 +89,16 @@ public final class BoardFeedReaderR24AndroidTest {
         return id;
     }
     @Test public void selectorComparisonCommitsOnceUnderItsOwnPhysicalTargets()throws Exception{
+        comparison(BoardTimingR24.CHANGE);
+    }
+    @Test public void renewalComparisonUsesTheOriginalBoardAndReopensExactlyOnce()throws Exception{
+        comparison(BoardRenewalR24.KIND);
+    }
+    private static void comparison(int kind)throws Exception{
         var file=ResearchDutyR24AndroidTest.file();
         ReplayDatasetR27 d;
         var base=BoardMatrixR24AndroidTest.program(BoardProgramR24.TRANSPORT,0);
-        var p=base.withProgram(BoardTimingR24.rule(BoardTimingR24.CHANGE,0,2),.30,
+        var p=base.withProgram(BoardTimingR24.rule(kind,0,2),.30,
                 new PolicySpecR27.Meta("I13",BoardTimingR24.OP,Collections.singletonList(base.policyHash()),1,1,"TEST"));
         String saved;
         try{

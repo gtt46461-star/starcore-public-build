@@ -56,7 +56,13 @@ public final class ObserverPublicationStoreR31 {
     private static final class Ranked {
         final String id,base,json,track;final double tau,u;
         final StableSelectionR24.Profile stability;
-        Ranked(EvolutionLoopR27.Member member){base=member.hash();id=RuntimeR27.observerId(base);json=member.spec.fullJson();tau=member.tau;u=member.u;track=member.selectActionsR24;stability=member.stabilityR24;}
+        final BoardCoverageR24.Exposure field;
+        Ranked(EvolutionLoopR27.Member member,BoardCoverageR24.Exposure field){
+            base=member.hash();id=RuntimeR27.observerId(base);json=member.spec.fullJson();
+            tau=member.tau;u=member.u;track=member.selectActionsR24;stability=member.stabilityR24;
+            this.field=field;
+        }
+        int band(){return field==null?-1:stability.level==2?2:u>0.?1:0;}
     }
     /** Owns immutable values and the SELECT profile only. No mutable model/cache is shared with a subsequent generation. */
     public static final class FrozenInput implements AutoCloseable {
@@ -71,11 +77,29 @@ public final class ObserverPublicationStoreR31 {
                 generation=loop.step==6?loop.generation:loop.generation-1;completedGeneration=loop.generation;completedStep=loop.step;
                 dataset=loop.context().data.datasetHash;rng=loop.rng.state;
                 List<Ranked> copy=new ArrayList<>();long retained=16384;
-                for(EvolutionLoopR27.Member member:loop.population){check(cancel);Ranked row=new Ranked(member);retained+=4*(utf8(row.json)+utf8(row.id)+utf8(row.base)+(row.track==null?0:64)+192);if(retained>MAX_FROZEN_BYTES)throw new Dependency("R31_OBSERVER_FROZEN_INPUT_BYTES_DEBT");grow(memory,retained);copy.add(row);}
+                long claims=0;
+                var c=loop.context();
+                for(EvolutionLoopR27.Member member:loop.population){
+                    check(cancel);
+                    boolean projected=BoardNominationR24.contender(member,c);
+                    if(projected){
+                        // Keep only decisions, never hold a live trace or a label.
+                        // The projection has its own measured memory lease charge.
+                        claims+=64L+2L*c.split.selectSize();
+                        grow(memory,retained+claims+2L*c.split.selectSize());
+                    }
+                    Ranked row=new Ranked(member,projected?BoardCoverageR24.Exposure.freeze(member,c):null);
+                    retained+=4*(utf8(row.json)+utf8(row.id)+utf8(row.base)+(row.track==null?0:64)+192);
+                    if(retained>MAX_FROZEN_BYTES)throw new Dependency("R31_OBSERVER_FROZEN_INPUT_BYTES_DEBT");
+                    grow(memory,retained+claims);copy.add(row);
+                }
                 // Keep the same order used to nominate the development champion.
                 // Confirmation seats remain owned by the granted queue.
                 copy.sort((a,b)->StableSelectionR24.compare(a.stability,a.u,a.base,b.stability,b.u,b.base));
-                List<Object> identity=new ArrayList<>();identity.add(StableSelectionR24.ABI);for(Ranked row:copy)identity.add(java.util.Arrays.asList(row.base,Long.toHexString(Double.doubleToRawLongBits(row.tau)),Long.toHexString(Double.doubleToRawLongBits(row.u)),row.json,row.track,row.stability==null?null:row.stability.values()));
+                List<Object> identity=new ArrayList<>();identity.add(StableSelectionR24.ABI);
+                if(claims>0)identity.add(BoardCoverageR24.ABI);
+                // The exact observer digest already binds every position, date and mask.
+                for(Ranked row:copy)identity.add(java.util.Arrays.asList(row.base,Long.toHexString(Double.doubleToRawLongBits(row.tau)),Long.toHexString(Double.doubleToRawLongBits(row.u)),row.json,row.track,row.stability==null?null:row.stability.values()));
                 rankHash=StatsR27.sha256(JsonR27.write(identity));ranked=Collections.unmodifiableList(copy);
             }catch(RuntimeException|Error failure){memory.close();throw failure;}
         }
@@ -98,16 +122,51 @@ public final class ObserverPublicationStoreR31 {
             var seats=new ObserverTrajectoryR24.Seats(confirmation,reservedPairs,lineage);
             List<Ranked> chosen=new ArrayList<>();
             List<String> keys=new ArrayList<>();
+            var basis=new BoardCoverageR24.Basis();
+            var delayed=new ArrayList<Ranked>();
+            int available=0,overlap=0,restored=0;
+            for(var row:ranked)if(row.field!=null)available++;
+            // Preserve the H_SELECT order within a band. An observer is
+            // never a qualification. Registered, pair and lineage slots
+            // have already been removed from this allocation.
+            for(int band=2;band>=0&&!seats.full()&&available>0;band--){
+                delayed.clear();
+                for(Ranked row:ranked){
+                    if(seats.full())break;
+                    check(cancel);
+                    if(row.band()!=band)continue;
+                    if(!basis.independent(row.field,cancel)){
+                        delayed.add(row);overlap++;continue;
+                    }
+                    if(seats.take(row.id,row.base,row.tau,row.track)){
+                        basis.commit(row.field);
+                        chosen.add(row);keys.add(row.id);
+                    }
+                }
+                for(var row:delayed){
+                    if(seats.full())break;
+                    check(cancel);
+                    if(seats.take(row.id,row.base,row.tau,row.track)){
+                        restored++;chosen.add(row);keys.add(row.id);
+                    }
+                }
+            }
+            int joint=chosen.size();
+            // Older position-specific references can use spare research
+            // space. They cannot crowd out an eligible whole-board program.
             for(Ranked row:ranked){
                 if(seats.full())break;
                 check(cancel);
-                if(seats.take(row.id,row.base,row.tau,row.track)){
+                if(row.field==null&&seats.take(row.id,row.base,row.tau,row.track)){
                     chosen.add(row);keys.add(row.id);
                 }
             }
             keep=Collections.unmodifiableList(chosen);
             ids=Collections.unmodifiableList(keys);
-            grouping=Collections.unmodifiableMap(seats.report());
+            var report=seats.report();
+            if(available>0)report.put("jointExposureR24",java.util.Arrays.asList(
+                    BoardCoverageR24.ABI,available,joint,basis.set.size(),overlap,restored));
+            grouping=Collections.unmodifiableMap(report);
         }
     }
 

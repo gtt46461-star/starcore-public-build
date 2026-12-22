@@ -91,6 +91,15 @@ final class BoardActionStudyR24 {
         }
         List<Object> record(){return Arrays.asList(n,base,beforeWins,after,afterWins,added,removed,gain(),supported());}
     }
+    static boolean renew(Comparison middle,Comparison last){
+        if(!keep(middle,last))return false;
+        for(var c:Arrays.asList(middle,last)){
+            if(c.after<24||c.base<24||100*c.afterWins<WinEnvelopeR24.MIN*c.after||
+                    100*(c.afterWins-c.beforeWins)<=WinEnvelopeR24.MIN*(c.after-c.base))return false;
+        }
+        long gap=Math.abs((long)middle.afterWins*last.after-(long)last.afterWins*middle.after);
+        return 100*gap<3L*middle.after*last.after;
+    }
     static boolean keep(Comparison middle,Comparison last){
         return middle.supported()&&last.supported()&&middle.gain()+last.gain()>0;
     }
@@ -114,7 +123,7 @@ final class BoardActionStudyR24 {
                 !BoardProgramR24.root(p)||!BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p)||
                 p.meta==null||p.meta.generation>=g.generation||g.stats.containsKey(KEY))return null;
         long base=CreationBudgetR31.costUnits(p,n);
-        long estimate=base+(BoardOpportunityR24.COST+4096L)*n;
+        long estimate=base+(Math.max(BoardOpportunityR24.COST,BoardRenewalR24.COST)+4096L)*n;
         boolean rank=g.budget.quoteR24(estimate,estimate,false);
         long units=rank?estimate:base+(COST+4096L)*n;
         if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24("I13",units))return null;
@@ -131,13 +140,19 @@ final class BoardActionStudyR24 {
         try(var bytes=reservation.lease;var panel=new ReplayEvaluatorR27.RulePassR24(c,p,1.,true)){
             var tape=panel.fieldRows();var baseline=panel.apply(p);
             var fit=new Fit(rank,BoardContrastR24.member(p.ast));
+            var change=rank?new BoardRenewalR24.Discovery(clock.cut(1,4)):null;
             trial.put("rankEligible",rank);
             for(int t=start;t<first;t++){
                 if((t&31)==0)CooperativeContinuationR26.poll();
-                if(g.allowed(t,first)&&!baseline.skipped[t])fit.add(tape,t,d.draws[t]);
+                if(!g.allowed(t,first)||baseline.skipped[t])continue;
+                fit.add(tape,t,d.draws[t]);
+                if(change!=null&&t>start&&d.consecutive(t,1)&&!baseline.skipped[t-1]&&
+                        g.allowed(t,t<change.cut?change.cut:first))change.add(tape,t,d.draws[t]);
             }
             trial.put("samples",fit.count);
-            var best=fit.nominate();
+            var best=change==null?null:change.choose();
+            if(best==null)best=fit.nominate();
+            else trial.put("renewal",Arrays.asList(change.cut,change.winner[0].record(),change.winner[1].record()));
             if(best==null){trial.put("state","NO_INTERACTION");return null;}
             var logic=rule(best.law,best.a,best.b);
             trial.put("question",best.record());trial.put("code",logic.code());
@@ -161,7 +176,8 @@ final class BoardActionStudyR24 {
             }
             trial.put("blocks",Arrays.asList(left.record(),right.record()));
             trial.put("tested",next.policyHash());
-            if(!keep(left,right)){trial.put("state","VETO");return null;}
+            boolean supported=best.law==BoardRenewalR24.KIND?renew(left,right):keep(left,right);
+            if(!supported){trial.put("state","VETO");return null;}
             trial.put("state","PROPOSED");trial.put("policy",next.policyHash());
             return next;
         }

@@ -38,6 +38,7 @@ public final class FormulaCurveR24AndroidTest {
                 assertEquals(1,page.items.size());assertTrue(page.next.isEmpty());
                 assertEquals(target,page.items.get(0).id);assertTrue(page.items.get(0).hasCurve());
                 assertTrue(page.items.get(0).formula.board);
+                assertTrue(page.items.get(0).jointPlot());
                 var item=r.load(SELECT,page.ceiling,"",target,"",recent,true).items.get(0);
                 assertEquals(page.items.get(0).sites.summary(),item.sites.summary());
             }
@@ -56,6 +57,16 @@ public final class FormulaCurveR24AndroidTest {
             assertEquals(page.status,1,page.items.size());assertEquals(id,page.items.get(0).id);
             var detail=r.load(OBSERVE,page.ceiling,"",id,"",false,true).items.get(0);
             assertEquals(detail.note,6,detail.boards.size());assertEquals(base,writes(db));
+            assertTrue(page.items.get(0).jointPlot());assertTrue(detail.jointPlot());
+            var mixed=new FormulaAccountsR24.Page();
+            var fixed=new PolicySpecR27(PolicyAstR27.leaf("trans2"),2,PolicySpecR27.Rule.MARGIN,.04,.30,1.,false,0,0,null);
+            var other=new FormulaAccountsR24.Item(OBSERVE,"fixture-"+fixed.policyHash(),
+                    fixed.policyHash(),fixed.fullJson(),RuntimeR27.OBSERVE);
+            assertTrue(other.structured());assertFalse(other.jointPlot());
+            other.window.settle(detail.boards.get(0).issue,true,null,"isolated");
+            mixed.items.add(other);mixed.items.add(page.items.get(0));
+            assertEquals(1,FormulaStatisticsActivityR24.initialSelection(mixed,-1));
+            assertEquals(0,FormulaStatisticsActivityR24.initialSelection(mixed,0));
             var sites=BoardReceiptR24.positions(detail.boards);
             assertEquals(1,sites.waiting);assertEquals(1,sites.waiting(9));assertEquals(0,sites.waiting(8));
             assertEquals(0,sites.actions(9));assertEquals(0,sites.actions(8));

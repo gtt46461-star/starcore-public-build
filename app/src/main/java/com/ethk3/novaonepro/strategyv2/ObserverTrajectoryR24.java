@@ -13,8 +13,14 @@ final class ObserverTrajectoryR24 {
     private ObserverTrajectoryR24(){}
 
     static String signature(EvolutionLoopR27.Member member,EvalContextR27 context){
+        return signature(member,context,null);
+    }
+    /** Export only the calendar decisions already committed by the digest. */
+    static String signature(EvolutionLoopR27.Member member,EvalContextR27 context,short[] claims){
         ReplayEvaluatorR27.Trace t=member.trace;
         SplitR27 s=context.split;
+        if(claims!=null&&(claims.length!=s.selectSize()||member.spec.position!=BoardProgramR24.DOMAIN))
+            throw new IllegalArgumentException("R24_EXPOSURE_RANGE");
         if(t==null&&member.kept==null||context.labels!=context.data.draws||s.selectFrom>=s.selectTo)return null;
         if(member.kept!=null)member.kept.verify(member,context);
         else if(t.position!=member.spec.position||!BoardProgramR24.contract(member.spec)||t.from!=s.trainFrom
@@ -39,6 +45,7 @@ final class ObserverTrajectoryR24 {
                 any=true;
             }
             if(bytes.remaining()<10){sha.update(bytes.array(),0,bytes.position());bytes.clear();}
+            if(claims!=null)claims[i-s.selectFrom]=(short)code;
             bytes.putLong(context.data.ordinals[i]).putShort((short)code);
         }
         sha.update(bytes.array(),0,bytes.position());

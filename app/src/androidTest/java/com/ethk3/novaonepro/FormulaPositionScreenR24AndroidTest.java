@@ -1,0 +1,63 @@
+package com.ethk3.novaonepro;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.graphics.Rect;
+import android.os.SystemClock;
+import android.view.View;
+import android.widget.TextView;
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.core.app.ApplicationProvider;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import com.ethk3.novaonepro.strategyv2.BoardFeedReaderR24AndroidTest;
+import java.io.File;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import static org.junit.Assert.*;
+import static com.ethk3.novaonepro.FormulaPlotR24AndroidTest.*;
+
+/** Exercise the actual navigation, asynchronous source reader and visible
+ * region of the live chart, without opening an installed user's data. */
+@RunWith(AndroidJUnit4.class)
+public final class FormulaPositionScreenR24AndroidTest {
+    @Test public void selectedRecordOpensVisiblePositionChartAndReturnsToTheSamePage()throws Exception{
+        Context app=ApplicationProvider.getApplicationContext();
+        File f=app.getDatabasePath(AppConfig.DB_NAME);
+        assertTrue(f.getPath(),f.getPath().contains("/r30-instrumentation/"));
+        assertFalse("fresh isolated test database required",f.exists());
+        try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+            BoardFeedReaderR24AndroidTest.chartWithPending(db);
+        }
+        try(var screen=ActivityScenario.launch(FormulaStatisticsActivityR24.class)){
+            loaded(screen,"十位联选");
+            click(screen,"位置图");
+            loaded(screen,"本页可核对 6 期");
+            var shown=new AtomicBoolean();
+            long until=SystemClock.elapsedRealtime()+10000;
+            while(!shown.get()&&SystemClock.elapsedRealtime()<until){
+                screen.onActivity(a->{
+                    View graph=root(a).findViewWithTag("formula_live_position_plot_r24");
+                    var visible=new Rect();
+                    if(graph!=null&&graph.getGlobalVisibleRect(visible)&&visible.height()>graph.getHeight()/2){
+                        TextView summary=root(a).findViewWithTag("formula_live_position_count_r24");
+                        String label=summary.getText().toString();
+                        assertTrue(label,label.contains("覆盖 6/10 位")&&label.contains("已结信号 2")&&
+                                label.contains("待结 1")&&label.contains("跳过 3"));
+                        shown.set(true);
+                    }
+                });
+                if(!shown.get())SystemClock.sleep(50);
+            }
+            assertTrue("position chart never reached the visible viewport",shown.get());
+            capture(screen,"positions");
+            click(screen,"前后段对照");
+            screen.onActivity(a->{
+                assertFalse(root(a).findViewWithTag("formula_live_position_plot_r24").isShown());
+                assertTrue(root(a).findViewWithTag("formula_site_contrast_r24").isShown());
+            });
+            click(screen,"回列表");loaded(screen,"十位联选");
+            screen.onActivity(a->assertTrue(find(root(a),"位置图").isEnabled()));
+        }
+    }
+}
