@@ -10,8 +10,8 @@ concurrency:
   group: r344-rev24-w10-inspection-checks
   cancel-in-progress: false
 env:
-  SOURCE: 9ae222ab7f0b794050a134e4fe96603aec692f55
-  TREE: c03b3f1b51446ed267f62e1f3a47aa49f0ec9cc7
+  SOURCE: 0d40b3d5348fdee82417d97f502f279df466ceb4
+  TREE: 8b3edc32b74d75f89d97ead5b6eed236f6987da8
   PLAN: 932a83f347b49353f8639c205fcf583885ea9213
   PYTHONDONTWRITEBYTECODE: 1
 jobs:
@@ -38,7 +38,7 @@ jobs:
           test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "$TREE"
           test -z "$(git -C app-source status --porcelain)"
           test "$(cat app-source/release/repair_wave.txt)" = W10
-          test "$(jq -er .versionCode app-source/release/release_manifest.json)" = 577311355
+          test "$(jq -er .versionCode app-source/release/release_manifest.json)" = 577311356
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
           git -C app-source fetch -q --no-tags origin "$previous" "$policy"
@@ -129,7 +129,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app-source
-          ref: 9ae222ab7f0b794050a134e4fe96603aec692f55
+          ref: 0d40b3d5348fdee82417d97f502f279df466ceb4
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
