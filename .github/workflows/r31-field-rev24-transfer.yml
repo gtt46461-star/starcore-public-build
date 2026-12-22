@@ -12,16 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - name: Read only pinned STARCORE 577311363 ZIP and compare to the artifact digest
+      - name: Read only pinned STARCORE 577311364 ZIP and compare to the artifact digest
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu -o pipefail
           umask 077
           cd "$RUNNER_TEMP"
-          gh api 'repos/gtt46461-star/starcore-public-build/actions/artifacts/17537833245/zip' > complete.zip
-          test "$(stat --format=%s complete.zip)" = "33609034"
-          echo "52e4af4811394e1f454a295f9e1300d8d5a7b2448d45cdacfde1a2b42ef4a35a  complete.zip" | sha256sum -c -
+          gh api 'repos/gtt46461-star/starcore-public-build/actions/artifacts/17541575646/zip' > complete.zip
+          test "$(stat --format=%s complete.zip)" = "33632767"
+          echo "99c17e9833df7b68af304a2d56772f11056fce0a237d7ebf4a197711d44dda25  complete.zip" | sha256sum -c -
           split --bytes=20000000 -d -a 1 complete.zip overlay-
           test -s overlay-0 && test -s overlay-1
           cat overlay-0 overlay-1 | cmp complete.zip -
@@ -30,7 +30,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           path: ${{ runner.temp }}/overlay-0
-          name: starcore-577311363-verification-archive-0
+          name: starcore-577311364-verification-archive-0
           retention-days: 2
           compression-level: 0
           if-no-files-found: error
@@ -38,7 +38,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           path: ${{ runner.temp }}/overlay-1
-          name: starcore-577311363-verification-archive-1
+          name: starcore-577311364-verification-archive-1
           retention-days: 2
           compression-level: 0
           if-no-files-found: error
