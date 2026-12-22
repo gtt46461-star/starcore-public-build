@@ -9493,6 +9493,22 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankExchangeR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingAxesR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingFitR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingGrowthR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFieldsR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

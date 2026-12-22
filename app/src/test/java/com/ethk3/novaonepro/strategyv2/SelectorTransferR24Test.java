@@ -53,6 +53,29 @@ public final class SelectorTransferR24Test {
             }
         }
     }
+    @Test public void replacementWithoutTimingFailureRetiresOnlyThePredecessorsQuestion(){
+        var d=ReplayDatasetR27.synthetic(5000,7951,null);
+        try(var cache=new FeatureCacheR27(d);var c=new EvalContextR27(cache,SplitR27.of(d,null),null)){
+            var old=RetiredQuestionR24Test.base(.5);
+            var child=RetiredQuestionR24Test.base(.51);
+            var previous=recorded(c,old,true);
+            var copy=new LinkedHashMap<>(previous);
+            bind(Map.of(),copy,Map.of("executed",false,"formal",false));
+            assertNotNull(question(copy,old));
+            copy.put("policy",child.policyHash());
+            assertThrows(IllegalStateException.class,()->question(copy,child));
+            assertThrows(IllegalStateException.class,()->bind(Map.of(),copy,
+                Map.of("executed",true,"formal",false,KEY,previous.get(KEY))));
+            assertThrows(IllegalStateException.class,()->bind(Map.of(),copy,
+                Map.of("executed",true,"formal",true)));
+            assertEquals(previous.get(KEY),copy.get(KEY));
+            bind(Map.of(),copy,Map.of("executed",true,"formal",false));
+            var restored=(Map<?,?>)JsonR27.parse(JsonR27.write(copy));
+            assertNull(question(restored,child));assertFalse(restored.containsKey(KEY));
+            assertEquals(child.policyHash(),restored.get("policy"));
+            assertNotNull(question(previous,old));
+        }
+    }
     @Test public void aRankingFailureCannotTriggerASelectorChange(){
         var d=ReplayDatasetR27.synthetic(5000,84271,null);
         try(var cache=new FeatureCacheR27(d);var c=new EvalContextR27(cache,SplitR27.of(d,null),null)){

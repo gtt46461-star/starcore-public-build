@@ -17,6 +17,8 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
 final class MatrixCommonR24 implements AutoCloseable {
     private static final int CLEAR=0,PREDICT=1,TRAIN=2,STEP=N+K;
     final MatrixFieldsR24 fields;
+    final FragmentFieldsR24 fragments;
+    private Cut mode;
     private final Node root;
     private final ReplayDatasetR27 data;
     private final int position,limit;
@@ -38,34 +40,47 @@ final class MatrixCommonR24 implements AutoCloseable {
         long bytes=bytes(end);
         // Protect the peak for a fresh policy pass and the control traces.
         // Falling back to fully independent models changes no cut or cost gate.
-        if(!budget.researchRoomR24(2*bytes+BYTES+80L*end+(8L<<20)))return null;
-        long extra=MatrixFieldsR24.bytes(end);
-        boolean retain=budget.researchRoomR24(2*(bytes+extra)+BYTES+80L*end+(8L<<20));
-        var request=budget.tryAcquire("MATRIX_LIFETIME_SELECT",MemoryBudgetR31.Kind.MODEL,
-                bytes+(retain?extra:0),()->Thread.currentThread().isInterrupted());
-        if(retain&&!request.acquired()){
-            retain=false;
-            request=budget.tryAcquire("MATRIX_LIFETIME_SELECT",MemoryBudgetR31.Kind.MODEL,
-                    bytes,()->Thread.currentThread().isInterrupted());
+        // Prefer the more expensive historical contractions. Downgrade
+        // the optional storage only, never a window or a control.
+        for(int level=end>MatrixScalesR24.MARKS[1]?2:0;level>=0;level--){
+            long amount=bytes+(level>0?FragmentFieldsR24.bytes(end):0)
+                    +(level>1?MatrixFieldsR24.bytes(end):0);
+            if(!budget.researchRoomR24(2*amount+BYTES+80L*end+(8L<<20)))continue;
+            var request=budget.tryAcquire("MATRIX_LIFETIME_SELECT",MemoryBudgetR31.Kind.MODEL,
+                    amount,()->Thread.currentThread().isInterrupted());
+            if(!request.acquired())continue;
+            try{return new MatrixCommonR24(root,data,position,end,request.lease,level);}
+            catch(RuntimeException|Error failure){request.lease.close();throw failure;}
         }
-        if(!request.acquired())return null;
-        try{return new MatrixCommonR24(root,data,position,end,request.lease,retain);}
-        catch(RuntimeException|Error failure){request.lease.close();throw failure;}
+        return null;
     }
-    private MatrixCommonR24(Node root,ReplayDatasetR27 data,int position,int end,MemoryBudgetR31.Lease lease,boolean retain){
+    private MatrixCommonR24(Node root,ReplayDatasetR27 data,int position,int end,MemoryBudgetR31.Lease lease,int level){
         check(valid(root)&&position>=1&&position<=K&&end<=data.size());
         this.lease=lease;this.root=root;this.data=data;this.position=position;limit=end;
         events=new int[(H+2)*end];
         values=new double[2*STEP*end];
         var arrays=new java.util.ArrayList<Object>();
         arrays.add(events);arrays.add(values);
-        fields=retain?new MatrixFieldsR24(data,position,end,arrays):null;
+        fields=level>1?new MatrixFieldsR24(data,position,end,arrays):null;
+        fragments=level>0?new FragmentFieldsR24(end,arrays):null;
         lease.allocatedOwnedPrimitiveGraphR31(this,arrays);
     }
     void measure(int index,MatrixScalesR24.Scale scale,MatrixScalesR24.Prediction f,
                  LagWordR24.Coordinates path,int anchor,double[] expression){
         check(active&&!closed&&fields!=null);
         fields.measure(writing,index,scale,f,path,anchor,expression);
+    }
+    boolean sharesFragments(){
+        return active&&!closed&&fragments!=null&&mode!=Cut.NO_PAST_SEGMENTS&&mode!=Cut.NO_FRAGMENT;
+    }
+    void project(int t,int band,FragmentArchiveR24 archive,double[] x,FragmentFitR24.Head head){
+        // Clock advance can deliver several training rows. Only the
+        // subsequent horizon-zero forecast may supply this design.
+        check(sharesFragments()&&t>=0&&t<limit&&seq>0&&used>=STEP
+                &&events[seq-1]==((t+1)*H)*3+PREDICT&&archive.reusableAt(data,position-1,t));
+        int offset=used-STEP;
+        for(int j=0;j<N;j++)check(Double.doubleToRawLongBits(x[j])==Double.doubleToRawLongBits(values[offset+j]));
+        fragments.project(writing,t,band,archive,x,head);
     }
     static boolean eligible(Cut cut){
         switch(cut){
@@ -81,7 +96,7 @@ final class MatrixCommonR24 implements AutoCloseable {
     void begin(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,Cut cut,int omit){
         check(!closed&&!active&&n==root&&data==d&&tp==position&&end==limit
                 &&labels==data.draws&&omit==-1&&eligible(cut)&&((cut==Cut.FULL)!=sealed));
-        writing=!sealed;active=true;pass++;seq=used=0;
+        mode=cut;writing=!sealed;active=true;pass++;seq=used=0;
     }
     void end(){
         check(active&&!closed);

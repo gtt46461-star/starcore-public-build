@@ -181,6 +181,9 @@ public final class MainlineFreezeProofR31 {
         try(Cursor c=db.rawQuery("SELECT spec_json,semantic_abi FROM r27_live_shadow WHERE policy_hash=? AND status IN ('ACTIVE','ACTIVE_REPAIR1')",new String[]{policy})){
             if(!c.moveToFirst()||abi.isEmpty()||!abi.equals(c.getString(1)))return null;spec=PolicySpecR27.parse(c.getString(0));if(!spec.policyHash().equals(model.get("executablePolicyHash"))||!spec.canonical().equals(model.get("policyText")))return null;
         }
+        // Also enforce this on read-back of a still-current older grant.
+        // Past frozen receipts are retained and settled on their own terms.
+        if(!FormulaMechanismR24.applicationInput(spec))return null;
         if(spec.ast.modelPositions!=0&&!SchemaDomainCoordinatorR926.matches(db,SchemaDomainCoordinatorR926.r31AtomNetPublicationContract()))return null;
         if(!SemanticReceiptR24.matches(db,policy,g.get(SemanticReceiptR24.KEY),issued))return null;
         try(Cursor c=db.rawQuery("SELECT state,last_ordinal,acts,global_index,alpha FROM r27_eprocess WHERE policy_hash=?",new String[]{policy})){

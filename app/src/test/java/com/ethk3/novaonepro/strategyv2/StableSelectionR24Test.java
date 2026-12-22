@@ -236,7 +236,8 @@ public final class StableSelectionR24Test {
         var weaker=member(tape(n,end,29,28,3),s.selectFrom,end);
         assertTrue(order(base,weaker)<0);
         // Formula identity and results are unchanged. The distinction
-        // affects preference in SELECT, never data or eligibility.
+        // affects preference in SELECT. Application also checks the actual graph.
+        assertFalse(FormulaMechanismR24.applicationInput(gap));
         assertEquals(129,grade(c,s.selectFrom,end).hits);
         assertFalse(new FormulaMechanismR24(gap).substantive);
     }

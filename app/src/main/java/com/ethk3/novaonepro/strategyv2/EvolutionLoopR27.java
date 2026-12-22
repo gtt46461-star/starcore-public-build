@@ -449,6 +449,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             plans.commission(neutral,allocation,genStats);
             researchContext.familyBudgetR335(previous,allocation);
         }
+        ic.couplings=new CouplingGrowthR24(ctx,creation,generation,gateMaxDepth,genStats,population);
         Map<String,Integer> generatedByFamily=new LinkedHashMap<>();
         for (int f = 1; f < FAMILIES.length; f++) {
             int n = allocation.get(FAMILIES[f].id());
@@ -644,6 +645,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
+        ic.couplings.bind(births);
         int birthIndex=0;
         for (PolicySpecR27 s : births) { Pending p = new Pending(); p.spec = s; p.expertTicketR24=expertTickets.get(birthIndex++); p.structural = s != null && (s.meta == null || MutationOpsR27.structural(s.meta.operator)); for(ResearchStoreR30R1.Ready r:directedResearch)if(s==r.child){p.researchProposal=r.proposal;if(r.arm!=null)p.componentPreparationR24=PruneLinkR24.budget(r.arm,creation.sliceCostUnits);break;}pending.add(p); }
         directedResearch=Collections.emptyList();
@@ -1493,6 +1495,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             cands.add(new SuccessiveHalvingR27.Candidate(p.spec, p.trace, p.tau)); byHash.put(p.spec.policyHash(), p);
         }
         SuccessiveHalvingR27.Result r = SuccessiveHalvingR27.run(cands, ctx.split,ctx.data);
+        CouplingGrowthR24.selected(genStats,pending,r);
         Map<String, Integer> famSurv = new HashMap<>();
         for (SuccessiveHalvingR27.Candidate c : r.retired) {
             CooperativeContinuationR26.poll();

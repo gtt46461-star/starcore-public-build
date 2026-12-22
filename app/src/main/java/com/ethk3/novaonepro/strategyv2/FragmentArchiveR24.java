@@ -184,6 +184,9 @@ final class FragmentArchiveR24 {
         return true;
     }
     static int capacity(int band){return MARKS[band+1]-MARKS[band]-2;}
+    boolean reusableAt(ReplayDatasetR27 d,int seat,int t){
+        return history&&previous==d&&position==seat&&last==t&&stamp==d.causal.before(t);
+    }
     boolean supports(int band){
         var v=tables[band];
         return v!=null&&last>=MARKS[band+1]&&v.n*2>=capacity(band);

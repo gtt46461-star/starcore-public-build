@@ -17,6 +17,7 @@ public class FormulaMechanismR24Test {
                 op("if",w,constant(.32),leaf("cross",3,2),op("sub",w,y))}){
             FormulaMechanismR24 f=kind(d);
             assertFalse(f.substantive);assertEquals("",f.idea);assertEquals("",f.strategy);
+            assertFalse(FormulaMechanismR24.applicationInput(policy(d)));
         }
     }
     @Test public void reversingCoefficientsChangingSourcesAndLagsDoesNotMintFamilies(){
@@ -27,6 +28,10 @@ public class FormulaMechanismR24Test {
         assertEquals(FormulaIdentityR341.programR24(policy(original)),FormulaIdentityR341.programR24(policy(swapped)));
         assertNotEquals(FormulaIdentityR341.programR24(policy(original)),FormulaIdentityR341.programR24(policy(tuning)));
         assertTrue(kind(original).substantive);
+        assertTrue(FormulaMechanismR24.applicationInput(policy(original)));
+        assertTrue(FormulaMechanismR24.applicationInput(policy(leaf("model_surface",2))));
+        assertTrue(FormulaMechanismR24.applicationInput(policy(leaf("set_intersection",8,32))));
+        assertTrue(FormulaMechanismR24.applicationInput(policy(leaf("family",12))));
         for(Node n:new Node[]{swapped,tuning,op("neg",tuning),op("rank",tuning)}){
             assertEquals(kind(original).idea,kind(n).idea);assertEquals(kind(original).strategy,kind(n).strategy);
         }

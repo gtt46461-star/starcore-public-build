@@ -95,9 +95,14 @@ final class FragmentFitR24 {
             }
         }
         void start(FragmentArchiveR24 a,int index,double[] program,double[] ref){
+            start(a,index,program,ref,null,-1);
+        }
+        void start(FragmentArchiveR24 a,int index,double[] program,double[] ref,MatrixCommonR24 common,int t){
             var table=a.tables[index];
             support=table.n;external=table.external;
-            project(a,table,program);score(ref);
+            if(common==null)project(a,table,program);
+            else common.project(t,index,a,program,this);
+            score(ref);
             weight=evidence.weight(index);
             pending=true;report.issued++;
         }
@@ -178,6 +183,7 @@ final class FragmentFitR24 {
         }
     }
     final FragmentArchiveR24 archive;
+    MatrixCommonR24 shared;
     final Gate continuous,transfer;
     final Head[] heads=new Head[BANDS];
     final double[] saved=new double[K];
@@ -205,7 +211,7 @@ final class FragmentFitR24 {
         for(int j=0;j<BANDS;j++){
             var h=heads[j];
             if(h==null||!archive.supports(j))continue;
-            h.start(archive,j,program,saved);
+            h.start(archive,j,program,saved,shared,t);
             if(h.weight==0.)continue;
             total+=h.weight;
             for(int k=0;k<K;k++)out[k]+=h.weight*h.p[k];

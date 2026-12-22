@@ -281,6 +281,15 @@ public final class CooperativeContinuationR26<T> implements AutoCloseable, Budge
         if (task.criticalDepth != 0) throw new IllegalStateException("R30_YIELD_INSIDE_WRITER");
         task.endNanos = 0; task.checkpoint();
     }
+    // A bounded amount of private numerical work is complete. Release
+    // the current quantum, not the claim, ownership, or cancellation hook.
+    // No checkpoint is announced until the separate writer commits.
+    static void yieldComputationR24(){
+        var task=CURRENT.get();
+        if(task==null||task.criticalDepth!=0)throw new IllegalStateException("R24_INVALID_COMPUTE_YIELD");
+        task.endNanos=0;
+        task.checkpoint();
+    }
     public static boolean installed() { return CURRENT.get() != null; }
     /** Monotonic elapsed clock on this worker excluding time parked by the
      * scheduler. No wall clock, ownership, lease or writer timeout uses it. */

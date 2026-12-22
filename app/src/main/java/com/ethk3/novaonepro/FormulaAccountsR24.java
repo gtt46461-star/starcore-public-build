@@ -81,6 +81,17 @@ public final class FormulaAccountsR24 {
         boolean control(){
             return window.domain==Domain.OBSERVE&&status!=null&&status.startsWith("CONTROL_");
         }
+        boolean reference(){
+            return (window.domain==Domain.OBSERVE||window.domain==Domain.SELECT)
+                    &&!control()&&formula!=null&&!formula.substantive;
+        }
+        boolean structured(){
+            return (window.domain==Domain.OBSERVE||window.domain==Domain.SELECT)
+                    &&!control()&&formula!=null&&formula.substantive;
+        }
+        String mark(int i){
+            return (control()?"对":reference()?"基":"")+(i+1);
+        }
         String label(){
             String prefix=formula==null?"":formula.origin;
             if(prefix==null||prefix.isEmpty())prefix=domainName(id);

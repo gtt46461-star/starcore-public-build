@@ -27,7 +27,17 @@ final class SelectorTransferR24 {
         review.put(KEY,Arrays.asList(s.policyHash(),v));
     }
     static void bind(Map<String,Object> stats,Map<String,Object> item,Map<?,?> result){
-        if(!result.containsKey(KEY))return;
+        // All four lineages begin with a copy of the old slot. A new
+        // executed policy replaces the owner even if it has NO timing
+        // fault. Never leave its predecessor's question on the new owner.
+        // A wait/rejection leaves the previous donor and receipt intact.
+        if(!result.containsKey(KEY)){
+            if(Boolean.TRUE.equals(result.get("executed"))){
+                check(Boolean.FALSE.equals(result.get("formal"))&&item.get("policy")!=null);
+                item.remove(KEY);
+            }
+            return;
+        }
         var q=InductionReadbackR24.list(result.get(KEY),2);
         check(Boolean.TRUE.equals(result.get("executed"))&&Boolean.FALSE.equals(result.get("formal"))&&
                 q.get(0).equals(item.get("policy"))&&hash(q.get(1)).equals(

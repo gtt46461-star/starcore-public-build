@@ -6,12 +6,41 @@ import android.os.OperationCanceledException;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import com.ethk3.novaonepro.strategyv2.EvolutionEvaluationR24AndroidTest;
 import com.ethk3.novaonepro.strategyv2.RuntimeR27;
+import com.ethk3.novaonepro.strategyv2.PolicyAstR27;
+import com.ethk3.novaonepro.strategyv2.PolicySpecR27;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public final class ResearchProgressR24AndroidTest {
+    private static FormulaAccountsR24.Item observation(PolicyAstR27.Node n,String status){
+        var spec=new PolicySpecR27(n,2,PolicySpecR27.Rule.MARGIN,.04,.30,1.,false,0,0,null);
+        var row=new FormulaAccountsR24.Item(FormulaWindowR24.Domain.OBSERVE,"identity-"+spec.policyHash(),
+                spec.policyHash(),spec.fullJson(),status);
+        assertNotNull(row.formula);
+        row.window.acts=7;
+        return row;
+    }
+    @Test public void descriptorsAndRegisteredControlsNeverCountAsStructuralPrograms(){
+        var view=new FormulaAccountsR24.Page();
+        var g=observation(PolicyAstR27.leaf("gap",2),"OBSERVE_REPAIR1");
+        var c=observation(PolicyAstR27.leaf("trans1"),"CONTROL_NULL");
+        var p=observation(PolicyAstR27.leaf("trans2"),"OBSERVE_REPAIR1");
+        assertTrue(g.reference());assertFalse(g.structured());assertFalse(g.control());
+        assertTrue(c.control());assertFalse(c.reference());assertFalse(c.structured());
+        assertTrue(p.structured());assertFalse(p.reference());
+        assertEquals("基1",g.mark(0));assertEquals("对2",c.mark(1));assertEquals("3",p.mark(2));
+        g.window.hits=7;c.window.hits=6;p.window.hits=2;
+        view.items.add(g);view.items.add(c);view.items.add(p);
+        assertEquals("结构公式 1 · 基础参考 1 · 对照 1",FormulaStatisticsActivityR24.breakdown(view));
+        assertEquals(2,FormulaStatisticsActivityR24.initialSelection(view,-1));
+        assertEquals(0,FormulaStatisticsActivityR24.initialSelection(view,0));
+        var missing=new FormulaAccountsR24.Item(FormulaWindowR24.Domain.OBSERVE,"id","fake","{}","OBSERVE");
+        view.items.add(missing);
+        assertTrue(FormulaStatisticsActivityR24.breakdown(view).endsWith("未核实 1"));
+        assertFalse(missing.reference()||missing.control()||missing.structured());
+    }
     @Test public void modelProgressOnlyFromSameCommittedPlanAndCheckpoint(){
         try(var db=SQLiteDatabase.create(null)){
             db.execSQL("CREATE TABLE r33_atomnet_progress_head(owner TEXT PRIMARY KEY,publication_id,dataset_hash,state_hash,"+

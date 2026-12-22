@@ -1041,20 +1041,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2dacbb4a1c05f45193765c89227bbe0dc67d12772f36f16edfe2d8b86a46191b",
+      "after_sha256": "fa532aced6d141bbd48aef04d903d64753d61dc876a4f2c50a4a768c585cf859",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "18bde758d1f41e47d6a2091b40c2819acec0d984e7dfa7f655dfe865a2a8ee1c",
+      "after_sha256": "6e82f9438ba5e1db2e28e75fea1054fd8a1b763848b5edb3e63e17c7a7c5302b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaPlotR24.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -1077,11 +1077,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5233bc51f746ee420980b8bd03bbeb5718cd4ab71f668f56cd15e69c2fbf7a3c",
+      "after_sha256": "c0ea24dbe55e61486b6a1de941db09e6df7966284bf719f2d8ccab9f0b16f3cf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -4830,11 +4830,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a9e17fed65c73e811242cee3f068f2f489f775eac8a7e771665f843ba0802756",
+      "after_sha256": "cd9c7d331dd5da9ddbfc5f97e85f35008da8907255c646740bf1f0d30a924630",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -5919,11 +5919,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9efb190632f95289d043b05b5a25c4cbeb2d4eba4d1fcb558f4f7f2404c9021d",
+      "after_sha256": "c96cde1e8bc21d9190af988eb51d3e1afa84af2820db084b6ed06d2fec08cd81",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CooperativeContinuationR26.java",
-      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -5952,6 +5952,33 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CoordinatorTxR30.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8ae564294a4c957f8083f44d44fff3114df374610a742032d90d6720bd2972f8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingAxesR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "4990d6c5733f64a4e9c04d6d2aa8b0e10e06ff52d402ce46b1aeacd96d85f625",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingFitR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a49f9f19b9862e5206cb6239042133252cab54c3c27bb0a9c42525664e8ec32f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingGrowthR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -6414,11 +6441,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae7743f4c9177679ebfb8ee78efaad192d56119b5e6766345a0af090770680cb",
+      "after_sha256": "6aec9955430f78c770a9fdcd94a21dbf25ec2ab16919f133c0e4b9d57614b945",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -7017,11 +7044,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "18c61fd7ecc883edf3f0ea2aa15d53b9ad584a234bf6582f5339d28b480e8fba",
+      "after_sha256": "e3bad125d8e6788f9a9557c58424dc359d44066ae68eee0d2c037d38cc2631bd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -7044,11 +7071,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f7521ad2c83870ac081c3196064f3f56a3157c053b8dc2d09c75ae1a8aa32b3e",
+      "after_sha256": "9fb80986f5e0b006383c90fa030f5ed980b69f6c5a168a9e261d117183f13cac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -7062,20 +7089,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "26879e332e65d9106e8b031638a70cc89af64da9f20f4a955aa660d4f53c644a",
+      "after_sha256": "43e70744e2e2a10e8e41d68ccbadd956e5772c8f62a6b132d5184edd10a17842",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentArchiveR24.java",
-      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0875a9807302ad5195238c77dbb5a71acfd11f48462f96002e2db89bbf2e8dc2",
+      "after_sha256": "1210798a47f4505d44336c93b866a71bc6dc00ca177509d8a910e207558166f8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFieldsR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "20ab5d0db23bbe27f05da48df646cdd95765f14af017889807c86c00ad231ab5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFitR24.java",
-      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -7440,11 +7476,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b38bf91e06894e5fb7b6aaa86287e313440b606c728309af0119f91b461f7ce1",
+      "after_sha256": "9b7100216e75f6761cd55295b5122dcb6cce9d06e8716061d409727f8a543dcc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -7458,21 +7494,21 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fada898e1e8c9264d8796cb5b791a4738779081bafd0d24eb0d39e1c8c4d6c90",
+      "after_sha256": "a0fc71d0f17ed4015ee8ebacc236e171f56b60e80ac24ca1d491ed673f82500d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI01FrequencyReversionR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fdfdcb72e700a035b26d3d60f99f3fc0ced0050df479a1dcbe1ebbb3a8d9d605",
+      "after_sha256": "9424076b3301b597ed2daceaf9d25617655f173ff6e2b690f35288e20bd322f5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI02GapCycleR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8133,11 +8169,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "852e3c9564d49cd3d682a73e31913d1296ecdc5f4ab18712d4e88cd37c34b455",
+      "after_sha256": "426b0b39a8bfa035d5f9dd11fe43f60d487f0ae4e6e98ef6ae103471b05cfab7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -8232,11 +8268,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "229f615359f1d006fa07935373c5644a9eb742dadb8a5f2c02b292f070ee2ad9",
+      "after_sha256": "b2f49f87930135ce7ed5d2695b8331ccf9ccbc38f2fc07894fca9eed2be87e0b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W10 Read the two mainline contract catalogues and stamps in one SQLite statement. Preserve both exact fingerprint multisets, all attachment checks, rollback isolation, revocation checks and the original gate. Include concurrent poll and recovery tests in the inspection suite.",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -8313,11 +8349,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "717ec10ad2292da51966f92a610327a81efe5cd89b08d95ae7404824ae905a7d",
+      "after_sha256": "ba30ca874ccd24f5d956666c050eea131b1222556ea60a7fb179756d69e00214",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixCommonR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -8529,11 +8565,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9e6cd4c6a92853c45e70ef759938ad318e54eba8e2f567b36091890b35c29496",
+      "after_sha256": "212bfb263a2c0c4cdde29d2482663a3853adbba64f90db4dfb3a0210d860d6cf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixScalesR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -8610,11 +8646,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ae329976fb8f9592a81a22e19446639d9ac38a6f18e0e64488ca45656a1adefc",
+      "after_sha256": "70369b5287883a2e4312c9049b8432caf7fad70dc045fd19f3f0fec3ae2f342f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWindowR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -11301,11 +11337,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "24713f2d5230ef55af707d19f5057c00e8e25cf99c4c3213ba4b0a5e65ba9204",
+      "after_sha256": "e9c1795ec8619f1f8fed8ea8a6ec1fcb3ea03a357b1df79f179e0e07901d36c2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SelectorTransferR24.java",
-      "rationale": "REV24 W10 W10 learn destination interactions across horizons and transfer failed timing questions through retraining",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
       "reviewer": "Codex REV24"
     },
     {
@@ -12785,7 +12821,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f2a27bc58724014464f99ff7f8805bdddf07b167ffcd5808a40a506b7b4bdcc3",
+  "current_controlled_roles_sha256": "780297bcd9c4f66a5eddbf795d667eb88b31a438c3f786f3c735c67fdc8d21d4",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19951,11 +19987,35 @@
       "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingAxesR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingFitR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingGrowthR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFieldsR24.java",
+      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "178e5e172b092cb857c71f2903bb8241987cad1cf02895d2ae56bc8c5c087b1d",
+  "reviewed_input_provenance_sha256": "829206effbbf00510436bd3b22d96f114039f340b0a414e903e15f6fbcd386e9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

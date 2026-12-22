@@ -478,6 +478,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(id==null)return "";
         switch(id){
             case "GENERATE":return "初始生成";
+            case "R24_COUPLING_REBUILD":return "联立关系重建";
             case "EXPERT_PROPOSAL":return "研究提案";
             case "X_INPUT":return "输入交叉";
             case "X_SUBTREE":return "子树交叉";
@@ -486,15 +487,32 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             default:return id;
         }
     }
-    // Keep the reader's own choice, including a pass-only formula. On first
-    // opening a list choose the first observed denominator, not the best P&L.
+    static String breakdown(FormulaAccountsR24.Page page){
+        int structured=0,controls=0,basic=0;
+        for(var item:page.items){
+            if(item.control())controls++;
+            else if(item.reference())basic++;
+            else if(item.structured())structured++;
+        }
+        if(structured+controls+basic==0)return "";
+        int unknown=page.items.size()-structured-controls-basic;
+        return "结构公式 "+structured+" · 基础参考 "+basic+" · 对照 "+controls
+                +(unknown>0?" · 未核实 "+unknown:"");
+    }
+    // Preserve explicit selection. Among settled records, show a
+    // verified structural expression first, regardless of its return.
     static int initialSelection(FormulaAccountsR24.Page result,int prior){
         if(prior>=0&&prior<result.items.size())return prior;
+        for(int i=0;i<result.items.size();i++){
+            var item=result.items.get(i);
+            if(item.structured()&&item.window.acts>0)return i;
+        }
         for(int i=0;i<result.items.size();i++){
             var item=result.items.get(i);
             if(!item.control()&&item.window.acts>0)return i;
         }
         for(int i=0;i<result.items.size();i++)if(result.items.get(i).window.acts>0)return i;
+        for(int i=0;i<result.items.size();i++)if(result.items.get(i).structured())return i;
         for(int i=0;i<result.items.size();i++)if(!result.items.get(i).control())return i;
         return result.items.isEmpty()?-1:0;
     }
@@ -544,9 +562,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+(page.recent?" 条训练记录":" 个候选");
         if(!curve){
             long measured=page.items.stream().filter(x->x.window.acts>0).count();
-            long controls=page.items.stream().filter(FormulaAccountsR24.Item::control).count();
-            if(controls>0)title="第 "+(pages.size()+1)+" 页 · 公式 "+(page.items.size()-controls)+" · 对照 "+controls;
             title+=" · "+measured+" 项有样本";
+            String kinds=breakdown(page);
+            if(!kinds.isEmpty()){
+                if(domain==Domain.OBSERVE)title="第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 项 · "+measured+" 项有样本";
+                title+="\n"+kinds;
+            }
         }
         line(body,title,16,INK).setTypeface(Typeface.DEFAULT_BOLD);
         String window=domain==Domain.SELECT?(curve?"历史逐期 · 每页最多 60 期 · 按出手顺序累计":"各自历史区间 · 不跨数据集汇总 · 点选公式查看明细"):
@@ -554,7 +575,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 curve?"按出手顺序累计，点选看期号与结果":"每项最近 60 条以内 · 点选看范围和分母";
         line(body,window,12,MUTED);
         if(page.items.stream().anyMatch(FormulaAccountsR24.Item::control))
-            line(body,"紫色为对照，单独计数。点选查看该项的命中与净值。",13,0xffcebafa);
+            line(body,"紫色「对」为单独核算的实验对照。",13,0xffcebafa);
+        if(page.items.stream().anyMatch(FormulaAccountsR24.Item::reference))
+            line(body,"灰蓝「基」为基础指标或旧模型，未识别到独立结构。",13,0xffadcae5);
         if(!curve)selected=initialSelection(page,selected);
         int count=curve?page.items.get(0).window.series.size():page.items.size();
         if(curve&&(selected<0||selected>=count))selected=count-1;
@@ -659,7 +682,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         long hits=point!=null?point.hits:w.hits;
         long value=point!=null?point.cents:w.cents;
         String label=domain==Domain.REAL?"正式净额":domain==Domain.OBSERVE?"影子净值":"单注回算";
-        String prefix=(entry.control()?"对照 · ":"")+(point==null?"命中 ":"截至该笔 ");
+        String prefix=(entry.control()?"对照 · ":entry.reference()?"基础参考 · ":"")+(point==null?"命中 ":"截至该笔 ");
         headline.setText(prefix+hits+"/"+acts+" · "+format(false,hits/(double)acts)+" · "+label+" "+format(true,value));
     }
     private void highlight(int index){
@@ -689,7 +712,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .append("  ·  ").append(format(false,point.hits/(double)point.n))
                     .append("  ·  ").append(format(true,point.cents)).append("\n\n");
         }
-        b.append(curve?"本页合计":entry.label()).append("  ·  ").append(statusLabel(entry.status));
+        b.append(curve?"本页合计":entry.label()).append("  ·  ")
+                .append(entry.reference()&&domain==Domain.OBSERVE?"基础参考 · 逐期记录":statusLabel(entry.status));
         if(!w.first.isEmpty())b.append("\n").append(w.first).append(" 至 ").append(w.last);
         if(!entry.note.isEmpty()&&(w.acts==0||domain!=Domain.FROZEN))b.append("\n").append(entry.note);
         if(w.acts==0)b.append("\n暂无样本 · ").append(domain.unit).append("未计入");
@@ -721,7 +745,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .append("  ·  ").append(format(false,w.acts/(double)w.scheduled));
         }
         if(entry.formula!=null){
-            if(entry.formula.substantive)b.append("\n思路族 ").append(cut(entry.formula.idea))
+            if(entry.control())b.append("\n实验对照 · 单独核算");
+            else if(entry.formula.substantive)b.append("\n思路族 ").append(cut(entry.formula.idea))
                     .append("  ·  策略族 ").append(cut(entry.formula.strategy));
             else b.append("\n描述特征或对照 · 不新增家族");
             String algorithm=entry.formula.recipe;

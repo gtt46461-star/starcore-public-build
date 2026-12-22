@@ -80,6 +80,29 @@ public final class MatrixProgramR24Test {
         }
         assertEquals(K,MatrixExpressionR24.dot(p,p),1.e-10);
     }
+    @Test public void pairedWalkIncludesFirstEdgeAndEvictsItOnlyOnce(){
+        var d=changes(8200,0,7640,-1,93);
+        var path=new LagWordR24(LagWordR24.edge(0,1)).new Coordinates(d,d.size());
+        for(int i=0;i<d.size();i++)path.release(i);
+        for(int len:MatrixScalesR24.MARKS){
+            var z=new MatrixWindowR24(leaf(TWIST,0,len-1));
+            var e=new MatrixWindowR24(leaf(FLOW,0,len-1));
+            var p=new MatrixWindowR24(leaf(TWIST,0,len-1));
+            double[] tmp=new double[N];
+            for(int t:new int[]{len-1,len,len+2,len+2,8131,8144,8114,8115}){
+                z.joint(path,t);p.read(path,t,tmp);e.read(path,t,tmp);
+                assertArrayEquals(p.front,z.front);assertArrayEquals(p.back,z.back);
+                assertArrayEquals(p.direct,z.direct);assertArrayEquals(p.reverse,z.reverse);
+                assertArrayEquals(e.count,z.count);assertArrayEquals(e.time,z.time);
+            }
+            z.read(path,8115,tmp);
+            assertArrayEquals(oracle(d,TWIST,8116-len,8115),tmp,0.);
+            z.joint(path,8115);assertArrayEquals(e.time,z.time);
+            assertThrows(IllegalArgumentException.class,()->e.joint(path,8115));
+            var empty=new LagWordR24(LagWordR24.edge(0,1)).new Coordinates(d,d.size());
+            assertThrows(IllegalArgumentException.class,()->z.joint(empty,8116));
+        }
+    }
     static double score(MatrixModelR24.Network model,double[] x,int y){
         double[] p=new double[K];
         model.predict(x,0,p,0);

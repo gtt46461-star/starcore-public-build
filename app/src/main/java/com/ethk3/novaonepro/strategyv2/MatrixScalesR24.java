@@ -67,8 +67,7 @@ final class MatrixScalesR24 {
         MatrixCommonR24 common;
         int index;
         final int ticks,position;
-        final MatrixWindowR24 motion,paths;
-        final double[] scratch=new double[N];
+        final MatrixWindowR24 paths;
         final double[] beta=new double[D],diag=new double[D],g=new double[D];
         final Prediction issue=new Prediction(),history=new Prediction();
         final double level,slope,bridge,turn;
@@ -76,7 +75,6 @@ final class MatrixScalesR24 {
         int localPaid;
         Scale(int size,int pos){
             ticks=size;position=pos;
-            motion=new MatrixWindowR24(leaf(FLOW,0,ticks-1));
             paths=new MatrixWindowR24(leaf(TWIST,0,ticks-1));
             double edges=ticks-1.,pairs=ticks-2.;
             level=1./StrictMath.sqrt(edges);
@@ -93,26 +91,26 @@ final class MatrixScalesR24 {
             else compute(f,path,anchor,expression);
         }
         void compute(Prediction f,LagWordR24.Coordinates path,int anchor,double[] expression){
-            motion.read(path,anchor,scratch);paths.read(path,anchor,scratch);
+            paths.joint(path,anchor);
             // Contract before multiplying the two single-step means.
             // This is exactly X[target,:] times the 100-cell residual.
             double[] x=f.x;
             Arrays.fill(x,0.);
-            double n=ticks-1.,m=ticks-2.;
+            double n=ticks-1.,m=ticks-2.,expected=n/K;
             int time=2*anchor-ticks+2;
             for(int i=0;i<K;i++){
                 double transport=expression[position*K+i];
-                double cumulative=0.;
+                double cumulative=0.,scaled=transport*m;
                 for(int k=0;k<K;k++)cumulative+=expression[position*K+k]*paths.front[k*K+i];
                 for(int j=0;j<K;j++){
                     int cell=i*K+j;
-                    double value=motion.count[cell]-n/K;
-                    double trend=2.*motion.time[cell]-time*motion.count[cell];
+                    double value=paths.count[cell]-expected;
+                    double trend=2.*paths.time[cell]-time*paths.count[cell];
                     double direction=paths.direct[cell]-paths.reverse[cell];
                     int q=D*j;
                     x[q+4]+=transport*value;
                     x[q+5]+=transport*trend;
-                    x[q+6]+=transport*m*paths.direct[cell]-cumulative*paths.back[cell];
+                    x[q+6]+=scaled*paths.direct[cell]-cumulative*paths.back[cell];
                     x[q+7]+=transport*direction;
                     if(i==position){
                         x[q]=value;x[q+1]=trend;x[q+2]=m*paths.direct[cell];x[q+3]=direction;
@@ -182,7 +180,9 @@ final class MatrixScalesR24 {
         fragments=new FragmentFitR24(pos,end,skip,mode,log.fragments);
     }
     void share(MatrixCommonR24 common){
-        if(common==null||common.fields==null)return;
+        if(common==null)return;
+        if(common.sharesFragments())fragments.shared=common;
+        if(common.fields==null)return;
         for(int j=0;j<MARKS.length;j++){
             if(scales[j]!=null){scales[j].common=common;scales[j].index=2*j;}
             if(j>0&&context.earlier[j-1]!=null){

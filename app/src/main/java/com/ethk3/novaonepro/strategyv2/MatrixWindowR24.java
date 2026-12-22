@@ -20,6 +20,7 @@ final class MatrixWindowR24 {
     final int[] direct=new int[N],reverse=new int[N];
     final int[] u=new int[K],v=new int[K];
     int end=-1;
+    private boolean withEdges;
     LagWordR24.Coordinates owner;
     MatrixWindowR24(Node n){
         name=n.op;recent=n.ints[0];old=n.ints[1];
@@ -33,7 +34,7 @@ final class MatrixWindowR24 {
             count[z]+=sign;time[z]+=sign*i;
         }
     }
-    private void pair(LagWordR24.Coordinates c,int i,int sign){
+    private void pair(LagWordR24.Coordinates c,int i,int sign,boolean timed){
         require(i>c.start+1&&c.disclosed[i]&&c.disclosed[i-1]&&c.disclosed[i-2]);
         int[] x=c.data.draws[i],z=c.data.draws[i-1];
         for(int k=0;k<K;k++){
@@ -41,22 +42,35 @@ final class MatrixWindowR24 {
             v[k]=c.inverse[(i-2)*K+z[k]-1];
         }
         for(int k=0;k<K;k++){
-            front[k*K+u[k]]+=sign;
+            int cell=k*K+u[k];
+            front[cell]+=sign;
+            // A pair ending at i contains exactly the newer edge at i.
+            if(timed){count[cell]+=sign;time[cell]+=sign*i;}
             back[k*K+v[k]]+=sign;
             direct[k*K+v[u[k]]]+=sign;
             reverse[k*K+u[v[k]]]+=sign;
         }
     }
-    void read(LagWordR24.Coordinates c,int anchor,double[] out){
+    // Scale fitting consumes raw fields, not a rounded/materialized
+    // matrix. Advance all six counts with one walk over disclosed pairs.
+    void joint(LagWordR24.Coordinates c,int anchor){
+        require(TWIST.equals(name));
+        advance(c,anchor,true);
+    }
+    private int advance(LagWordR24.Coordinates c,int anchor,boolean timed){
         int hi=anchor-recent,lo=anchor-old;
         require(lo>=c.start&&hi<c.disclosed.length);
         boolean edges=FLOW.equals(name)||SLOPE.equals(name);
         int delta=edges?1:2,n=hi-lo+1-delta;
         int from=lo+delta;
-        if(owner==c&&end>=from&&end<=hi&&end-(old-recent)>=c.start){
+        if(owner==c&&withEdges==timed&&end>=from&&end<=hi&&end-(old-recent)>=c.start){
+            if(end==hi)return n;
+            // The oldest single edge has no earlier neighbour inside
+            // the window. Account for it exactly once, outside pair().
+            if(timed)edge(c,end-(old-recent)+1,-1);
             for(int i=end-n+1;i<from;i++){
                 if((i&255)==0)CooperativeContinuationR26.poll();
-                if(edges)edge(c,i,-1);else pair(c,i,-1);
+                if(edges)edge(c,i,-1);else pair(c,i,-1,timed);
             }
             from=end+1;
         }else{
@@ -65,9 +79,15 @@ final class MatrixWindowR24 {
         }
         for(int i=from;i<=hi;i++){
             if((i&255)==0)CooperativeContinuationR26.poll();
-            if(edges)edge(c,i,1);else pair(c,i,1);
+            if(edges)edge(c,i,1);else pair(c,i,1,timed);
         }
-        owner=c;end=hi;
+        if(timed)edge(c,lo+1,1);
+        owner=c;end=hi;withEdges=timed;
+        return n;
+    }
+    void read(LagWordR24.Coordinates c,int anchor,double[] out){
+        int n=advance(c,anchor,false);
+        int hi=anchor-recent,lo=anchor-old;
         switch(name){
             case FLOW:for(int q=0;q<N;q++)out[q]=count[q];break;
             case SLOPE:

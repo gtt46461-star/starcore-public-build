@@ -57,6 +57,73 @@ public class AtomInputR24Test {
         s.cachePeriod=24;
         assertThrows(IllegalArgumentException.class,()->restart(s));
     }
+    @Test public void yieldingKeepsEveryDenseSampleAndDoesNotCombineRoles()throws Exception{
+        var d=CausalRowsR24Test.dataset(144,-1,-1,144);
+        var p=AtomInputPlanR23.prepare(d,d.knownAtR31[143]);
+        var base=AtomNetSessionR30.rankedR24(p,745);
+        var next=restart(base);
+        var original=new ResearchWriteQueueR27.Batch();
+        int priorWrites=0,turns=0;
+        long[] clock={0};
+        while(base.cachePeriod<p.rows()){
+            int count=AtomNetRuntimeR30.materializeR24(original,p,base,()->false,
+                    ()->clock[0]+=40_000_000L,null);
+            assertTrue(count>0&&count<=30);priorWrites++;
+        }
+        var consolidated=new ResearchWriteQueueR27.Batch();
+        int[] parked={0};
+        while(next.cachePeriod<p.rows()){
+            var before=restart(next);
+            int start=next.cachePeriod;
+            int got=AtomNetRuntimeR30.materializeR24(consolidated,p,next,()->false,
+                    ()->clock[0]+=40_000_000L,()->parked[0]++);
+            assertTrue(got>0&&got<=120);
+            assertEquals(p.role(start),p.role(next.cachePeriod-1));
+            AtomNetProgressR33.validatePlan(before,next,p,got);
+            next=restart(next);turns++;
+        }
+        assertEquals(p.rows()*11,consolidated.ops.size());
+        assertEquals(original.ops.size(),consolidated.ops.size());
+        for(int i=0;i<original.ops.size();i++)
+            assertArrayEquals(original.ops.get(i).args,consolidated.ops.get(i).args);
+        assertArrayEquals(base.encode(),next.encode());
+        assertEquals((p.trainRows+11)/12+(p.selectRows+11)/12,turns);
+        assertTrue(priorWrites>turns&&parked[0]>0);
+        System.out.println("PROBE ATOM_FRAMES testClock samples="+base.materializedSamples+
+                " isolated="+priorWrites+" grouped="+turns+" pauses="+parked[0]);
+    }
+    @Test public void trueWorkerResumesAndCancelledWorkCannotMovePublishedHead()throws Exception{
+        var d=CausalRowsR24Test.dataset(102,-1,-1,102);
+        var plan=AtomInputPlanR23.prepare(d,d.knownAtR31[101]);
+        var published=AtomNetSessionR30.rankedR24(plan,321);
+        var before=published.encode();
+        var next=restart(published);var b=new ResearchWriteQueueR27.Batch();
+        long[] clock={0};int rounds=0;
+        String owner="r24-dense-unit";
+        try(var job=new CooperativeContinuationR26<Integer>("page",()->AtomNetRuntimeR30.materializeR24(
+                b,plan,next,()->false,()->clock[0]+=50_000_000L,CooperativeContinuationR26::yieldComputationR24),
+                ()->false,null,System::nanoTime,owner)){
+            while(true){
+                var slice=job.slice(100);
+                assertArrayEquals(before,published.encode());
+                if(slice.error!=null)throw new AssertionError(slice.error);
+                if(slice.done){assertEquals(120,(int)slice.result);break;}
+                assertTrue(++rounds<600);
+            }
+        }
+        assertTrue(rounds>=5);
+        assertTrue(CooperativeContinuationR26.awaitOwnerStopped(owner,5000));
+        assertEquals(132,b.ops.size());
+        AtomNetProgressR33.validatePlan(published,next,plan,120);
+        var abandoned=restart(published);
+        boolean[] revoked={false};
+        assertThrows(java.util.concurrent.CancellationException.class,()->AtomNetRuntimeR30.materializeR24(
+                new ResearchWriteQueueR27.Batch(),plan,abandoned,()->revoked[0],
+                ()->clock[0]+=100_000_000L,()->revoked[0]=true));
+        assertArrayEquals(before,published.encode());
+        assertThrows(IllegalStateException.class,()->AtomNetRuntimeR30.materializeR24(
+                new ResearchWriteQueueR27.Batch(),plan,abandoned,()->false,System::nanoTime,null));
+    }
     static void same(AtomNetSessionR30 s,AtomNetSessionR30 t){
         assertEquals(s.trainer.rng.state,t.trainer.rng.state);
         assertArrayEquals(s.trainer.net.encode(),t.trainer.net.encode());

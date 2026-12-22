@@ -95,7 +95,8 @@ final class FormulaPlotR24 extends View {
             float x=x(i);
             if(!Double.isFinite(v)){text(c,"—",x,y(0)-dp(7),MUTED,Paint.Align.CENTER,11);continue;}
             float y=y(v);
-            int color=page.items.get(curve?0:i).control()?0xffbfa5ef:v<0?ROSE:money?AQUA:BLUE;
+            var asset=page.items.get(curve?0:i);
+            int color=asset.control()?0xffbfa5ef:asset.reference()?0xff93adc7:v<0?ROSE:money?AQUA:BLUE;
             if(curve){
                 if(i>0)line(c,x(i-1),y(value(i-1)),x,y,color,2);
                 if(n<=20||i==n-1){p.setColor(color);c.drawCircle(x,y,dp(2.8f),p);}
@@ -112,12 +113,12 @@ final class FormulaPlotR24 extends View {
         if(curve){
             text(c,"首笔",left,bottom+dp(18),MUTED,Paint.Align.LEFT,11);
             text(c,"第 "+n+" 笔",right,bottom+dp(18),MUTED,Paint.Align.RIGHT,11);
-        }else for(int i=0;i<n;i++)text(c,page.items.get(i).control()?"对"+(i+1):Integer.toString(i+1),x(i),bottom+dp(18),MUTED,Paint.Align.CENTER,12);
+        }else for(int i=0;i<n;i++)text(c,page.items.get(i).mark(i),x(i),bottom+dp(18),MUTED,Paint.Align.CENTER,12);
         if(index>=0&&index<n){
             double v=value(index);float x=x(index);
             line(c,x,top,x,bottom,0x90ffffff,1.1f);
             if(Double.isFinite(v)){p.setColor(INK);p.setStyle(Paint.Style.FILL);c.drawCircle(x,y(v),dp(4),p);}
-            text(c,(curve?label(index):"#"+(index+1))+"    "+format(money,v),left,dp(17),INK,Paint.Align.LEFT,12);
+            text(c,(curve?label(index):"#"+page.items.get(index).mark(index))+"    "+format(money,v),left,dp(17),INK,Paint.Align.LEFT,12);
         }
     }
     void choose(int i){

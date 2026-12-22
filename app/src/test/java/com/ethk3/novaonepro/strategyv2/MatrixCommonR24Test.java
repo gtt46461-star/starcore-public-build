@@ -37,6 +37,9 @@ public final class MatrixCommonR24Test {
                 assertEquals(21,comparisons);
                 assertNotNull(tape.fields);assertTrue(tape.fields.writes>0);
                 assertTrue(tape.fields.reads>tape.fields.writes);
+                assertNotNull(tape.fragments);
+                assertTrue(tape.fragments.computed>0);
+                assertTrue(tape.fragments.reused>tape.fragments.computed);
             }
             assertEquals(0,budget.explicitOwnerLeaseCountR31());
         }
@@ -80,6 +83,50 @@ public final class MatrixCommonR24Test {
         var roomy=budget(192);
         assertThrows(IllegalStateException.class,()->MatrixCommonR24.open(roomy,root,d,0,d.size()));
         assertEquals(0,roomy.explicitOwnerLeaseCountR31());
+    }
+
+    @Test public void noFragmentBorrowingFromAnotherClockPositionOperandOrHistoryMode(){
+        int n=243,t=231;
+        var d=changes(n,0,169,-1,197);
+        var root=series(DEEP,10,40);
+        var b=budget(192);
+        try(var tape=MatrixCommonR24.open(b,root,d,10,n)){
+            var audit=new Audit();audit.rows=t+1;
+            var full=new FragmentArchiveR24(9,n);
+            var wrong=new FragmentArchiveR24(0,n);
+            var local=new FragmentArchiveR24(9,n,false);
+            assertTrue(full.read(d,t)&&wrong.read(d,t)&&local.read(d,t)&&full.supports(0));
+            var head=new FragmentFitR24.Head(new FragmentFitR24.Statistics());
+            double[] x=new double[N],p=new double[K];
+            for(int j=0;j<N;j++)x[j]=StrictMath.sin(j);
+            tape.begin(root,d,10,d.draws,n,Cut.FULL,-1);
+            assertThrows(IllegalStateException.class,()->tape.project(t,0,full,x,head));
+            tape.bind(0,audit).predict(x,0,p,0);
+            tape.project(t,0,full,x,head);
+            var before=head.design.clone();
+            assertThrows(IllegalStateException.class,()->tape.project(t,0,full,x,head));
+            tape.end();
+            tape.begin(root,d,10,d.draws,n,Cut.NO_PAST_SEGMENTS,-1);
+            tape.bind(0,audit).predict(x,0,p,0);
+            assertFalse(tape.sharesFragments());
+            assertThrows(IllegalStateException.class,()->tape.project(t,0,full,x,head));
+            tape.end();
+            tape.begin(root,d,10,d.draws,n,Cut.NO_CHANGE,-1);
+            tape.bind(0,audit).predict(x,0,p,0);
+            assertThrows(IllegalStateException.class,()->tape.project(t,0,wrong,x,head));
+            assertThrows(IllegalStateException.class,()->tape.project(t-1,0,full,x,head));
+            assertThrows(IllegalStateException.class,()->tape.project(t,0,local,x,head));
+            x[0]=-0.;
+            assertThrows(IllegalStateException.class,()->tape.project(t,0,full,x,head));
+            x[0]=0.;
+            java.util.Arrays.fill(head.design,Double.NaN);
+            tape.project(t,0,full,x,head);
+            assertArrayEquals(before,head.design,0.);
+            assertEquals(1,tape.fragments.reused);
+            tape.end();
+            assertThrows(IllegalStateException.class,()->tape.project(t,0,full,x,head));
+        }
+        assertEquals(0,b.explicitOwnerLeaseCountR31());
     }
 
     @Test public void noCrossScopeOrDivergentTrainingMayReuseARecord(){

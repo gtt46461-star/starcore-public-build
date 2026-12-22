@@ -34,6 +34,23 @@ final class FormulaMechanismR24 {
     static boolean structural(PolicySpecR27 spec){
         return substantive(spec,SourceBindingR24.project(spec.ast,spec.position,true));
     }
+    static final String DESCRIPTOR_ONLY="DESCRIPTOR_ONLY_NO_STRUCTURAL_FORMULA";
+    /** A descriptive baseline may be measured and plotted but cannot be
+     * promoted into an action. Historical engines and a bound model still
+     * require every one of their original, separate receipts. */
+    static boolean applicationInput(PolicySpecR27 spec){
+        if(spec==null||spec.ast==null||spec.rule==PolicySpecR27.Rule.RANDOM||
+                PolicyContractR30.controlOnly(spec))return false;
+        Node n=SourceBindingR24.project(spec.ast,spec.position,true);
+        if(substantive(spec,n))return true;
+        for(Node leaf:PolicyAstR27.nodes(n)){
+            switch(leaf.op){
+                case "family":case "model_surface":
+                case "set_intersection":case "set_intersection_when_repeat":return true;
+            }
+        }
+        return false;
+    }
     private static boolean substantive(PolicySpecR27 spec,Node ast){
         return spec.rule!=PolicySpecR27.Rule.RANDOM&&hasRelation(ast);
     }

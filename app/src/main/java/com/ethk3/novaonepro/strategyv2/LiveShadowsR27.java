@@ -494,6 +494,9 @@ public final class LiveShadowsR27 {
             var lineage=LineageDecisionR24.evaluate(w.ro,support.scope,latestOrd,now);
             var quality=QualityDecisionR24.review(s.id,support,calibrationBinding,lineage);
             if(!quality.veto.isEmpty()){issued=false;failing.addAll(quality.veto);}
+            if(!FormulaMechanismR24.applicationInput(s.spec)){
+                issued=false;failing.add(FormulaMechanismR24.DESCRIPTOR_ONLY);
+            }
             Map<String, Object> g = new LinkedHashMap<>(v.gates); g.put("gateVersion",CertificateGateR27.GATE_VERSION);
             if(semantics!=null)g.put(SemanticReceiptR24.KEY,semantics);
             g.put(QualityDecisionR24.KEY,quality.document);

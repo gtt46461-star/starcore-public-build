@@ -86,16 +86,15 @@ public final class AtomNetRuntimeR30 {
         // Existing original holdout rows remain intact; new work stops at SELECT.
         int end=next.cacheEndR24();
         if(next.cachePeriod<end){
-            long begin=System.nanoTime();int from=next.cachePeriod;
-            while(next.cachePeriod<end&&next.cachePeriod<from+12){
-                n+=appendPositionInputs(b,plan,next);
-                next.cachePeriod++;if((System.nanoTime()-begin)/1_000_000L>=100)break;
-            }
-            next.materializedSamples+=n;next.materializeMs+=(System.nanoTime()-begin)/1_000_000L;
+            long begin=System.nanoTime();
+            n=materializeR24(b,plan,next,w::cancelled,CooperativeContinuationR26::computeClockR24,
+                    CooperativeContinuationR26.installed()?CooperativeContinuationR26::yieldComputationR24:null);
+            // Keep the original wall elapsed metric comparable across upgrades.
+            next.materializeMs+=(System.nanoTime()-begin)/1_000_000L;
         }else if(!next.ready()){
-            long began=System.nanoTime();
+            long began=CooperativeContinuationR26.computeClockR24();
             n=next.researchSliceR24(AtomNetStoreR30.samples(w.ro,next,plan,rt.atomSampleOffsetsR24),
-                    ()->w.cancelled()||System.nanoTime()-began>=80_000_000L);
+                    ()->w.cancelled()||CooperativeContinuationR26.computeClockR24()-began>=80_000_000L);
         }else{
             final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
             String owed=OnlineResearchWindowR30R1.firstOwed(w.ro,next.datasetHash,next.completeIssue,next.partialIssue);
@@ -162,6 +161,38 @@ public final class AtomNetRuntimeR30 {
         if(forecastModelR32(rt,next)!=null)forecast(rt,w,next,StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64));
         return ResearchPoolR27.Outcome.progress(n,++rt.atomUnitsR30);
         }
+    }
+    /**
+     * Work on a detached state and a private unpublished batch only. A parked
+     * worker can finish at most one existing publication page across grants.
+     * A cancelled page is discarded by the caller. Readers can only see the
+     * previous complete checkpoint, never a half-prepared ten-position frame.
+     */
+    static int materializeR24(ResearchWriteQueueR27.Batch batch,AtomInputPlanR23 plan,
+                              AtomNetSessionR30 next,java.util.function.BooleanSupplier cancelled,
+                              java.util.function.LongSupplier clock,Runnable park){
+        next.requirePlanR24(plan);
+        final int first=next.cachePeriod,end=next.cacheEndR24();
+        if(first<0||end!=plan.rows()||first>=end||next.materializedSamples!=first*10L)
+            throw new IllegalStateException("R24_ATOM_OPEN_PAGE_CURSOR");
+        int boundary=first<plan.trainRows?plan.trainRows:end;
+        int stop=Math.min(boundary,first+AtomNetPublicationR31.MAX_SAMPLES/10);
+        long since=clock.getAsLong();
+        while(next.cachePeriod<stop){
+            CooperativeContinuationR26.poll();
+            if(cancelled.getAsBoolean())throw new java.util.concurrent.CancellationException("R24_ATOM_PAGE_CANCELLED");
+            if(appendPositionInputs(batch,plan,next)!=10)throw new IllegalStateException("R24_ATOM_TEN_REQUIRED");
+            next.cachePeriod++;
+            if(next.cachePeriod<stop&&clock.getAsLong()-since>=100_000_000L){
+                if(park==null)break;
+                park.run();
+                since=clock.getAsLong();
+            }
+        }
+        if(cancelled.getAsBoolean())throw new java.util.concurrent.CancellationException("R24_ATOM_PAGE_CANCELLED");
+        int count=10*(next.cachePeriod-first);
+        next.materializedSamples+=count;
+        return count;
     }
     static int appendPositionInputs(ResearchWriteQueueR27.Batch batch,AtomInputPlanR23 plan,AtomNetSessionR30 state){
         return AtomInputStoreR24.append(batch,plan,state);

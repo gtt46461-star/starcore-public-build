@@ -64,6 +64,7 @@ public interface IdeaFamilyR27 {
         public List<PolicyAstR27.Node> derivedLeaves = Collections.emptyList();
         /** Current dataset's role-checked evaluator; selectors and repair profiles use H_TRAIN/H_SELECT only. */
         public EvalContextR27 evaluation;
+        CouplingGrowthR24 couplings;
         public ResearchContextR30R1 research;
     }
 
