@@ -10,6 +10,12 @@ import static com.ethk3.novaonepro.strategyv2.BranchScheduleR24.*;
 public class BranchScheduleR24Test {
     private static final class Recorder extends R27BirthGateTest.Recorder {
         final List<Map<String,Object>> records = new ArrayList<>();
+        final Map<String,Integer> lostRound = new LinkedHashMap<>();
+        @Override public void policy(PolicySpecR27 s,String status,String reason,int gen,String dataset) {
+            super.policy(s,status,reason,gen,dataset);
+            if ("RETIRED".equals(status) && reason!=null && reason.matches("R[012]:.+"))
+                assertNull(lostRound.put(s.policyHash()+"@"+gen,reason.charAt(1)-'0'));
+        }
         @Override public void generation(Map<String,Object> record) { records.add(record); }
     }
     static EvolutionLoopR27.Config config() {
@@ -215,7 +221,7 @@ public class BranchScheduleR24Test {
                     // branching search. I05 likewise has two separate costs.
                     // Check the published opcode; never infer cost from debit.
                     boolean local=Set.of("field_local","field_monodromy","field_contraction",
-                            "field_partition","field_composition","field_order","field_contrast","field_atomnet").contains(domain);
+                            "field_partition","field_composition","field_order","field_contrast","field_motif","field_atomnet").contains(domain);
                     assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment",
                             "field_compatible","field_exchange").contains(domain));
                     long design=(shared?16384L:local?98304L:49152L)*split.trainSize();
@@ -230,7 +236,7 @@ public class BranchScheduleR24Test {
                         extra+=readout;
                     }
                 }
-                assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09"),channels);
+                assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12"),channels);
                 assertEquals(original+induction+interaction+pairwise+motionCost+expected+extra,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
@@ -256,27 +262,32 @@ public class BranchScheduleR24Test {
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                 } else {
-                    // The cohort now includes the joint partition provider.
-                    // This child passes both short screens, then loses the
-                    // paired comparison on the complete selection period.
+                    // Additional board competition changes the cut in this fixture.
                     assertEquals("RETIRED",selected.get("selection"));
-                    assertEquals("R2:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
+                    assertEquals("R1:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
+                    assertEquals(Integer.valueOf(1),rec.lostRound.get(child+"@1"));
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
-                    // Complete SELECT is persisted even for a final-round
-                    // loss. No early score, holdout, or survivor credit.
-                    assertEquals(1L,rec.events.stream().filter(x->x.startsWith("S|"+child+"|")).count());
-                    assertTrue(rec.events.contains("S|"+child+"|"+SplitR27.SELECT));
+                    // Include all final-round losses. Only a fully evaluated
+                    // comparison is persisted, exactly once. No holdout credit.
+                    assertTrue(rec.lostRound.containsValue(2));
+                    rec.lostRound.forEach((key,round)->{
+                        String hash=key.substring(0,key.indexOf('@'));
+                        var scores=rec.events.stream().filter(e->e.startsWith("S|"+hash+"|")).toList();
+                        assertEquals(round==2?List.of("S|"+hash+"|"+SplitR27.SELECT):List.of(),scores);
+                    });
                     assertFalse(rec.events.contains("P|"+child+"|ACTIVE"));
                     var halving=(Map<?,?>)((Map<?,?>)read(loop).get("genStats")).get(StableSelectionR24.KEY);
                     var rounds=(List<?>)halving.get("rounds");
                     assertEquals(3,rounds.size());
-                    int survivingCount=-1;
+                    int survivingCount=-1,stage=0;
                     for(Object raw:rounds){
                         var roundData=(List<?>)raw;
                         if(survivingCount>=0)assertEquals(survivingCount,((Number)roundData.get(0)).intValue());
                         int passed=((Number)roundData.get(1)).intValue();
                         survivingCount=((Number)roundData.get(2)).intValue();
                         assertEquals((passed+1)/2,survivingCount);
+                        assertEquals(((Number)roundData.get(0)).intValue()-survivingCount,
+                                Collections.frequency(rec.lostRound.values(),stage++));
                     }
                     assertTrue(survivingCount>0);
                     assertFalse(((List<?>)halving.get("selected")).contains(child));

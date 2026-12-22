@@ -55,6 +55,7 @@ final class BoardFieldR24 {
         BoardOrderR24.Receipt order;
         BoardNeuralR24.Evidence neural;
         BoardContrastR24.Stamp contrast;
+        BoardMotifR24.Stamp motif;
     }
     static final Comparator<Ticket> ORDER=Comparator.comparingLong((Ticket v)->v.due).thenComparingInt(v->v.issued);
     static final class View {
@@ -194,7 +195,8 @@ final class BoardFieldR24 {
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
-            alignment=BoardContrastR24.OP.equals(law)?new BoardContrastR24():
+            alignment=BoardMotifR24.OP.equals(law)?new BoardMotifR24():
+                    BoardContrastR24.OP.equals(law)?new BoardContrastR24():
                     BoardNeuralR24.OP.equals(law)?new BoardNeuralR24():
                     BoardOrderR24.OP.equals(law)?new BoardOrderR24():
                     BoardProcessR24.supports(law)?new BoardProcessR24(law):
@@ -203,7 +205,10 @@ final class BoardFieldR24 {
             preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;
             for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
             Arrays.fill(alpha,1./bank.length);
-            for(Ticket q:wait)if(q.contrast!=null)q.contrast.issued=-1;
+            for(Ticket q:wait){
+                if(q.contrast!=null)q.contrast.issued=-1;
+                if(q.motif!=null)q.motif.issued=-1;
+            }
             reusable.addAll(wait);wait.clear();
         }
         void coordinate(Ticket q,int t){
@@ -223,6 +228,8 @@ final class BoardFieldR24 {
                 while(j!=i&&degree<K){degree++;j=scratch[w[j]];}
                 q.context[i]=degree==1?0:degree==2?1:degree<=4?2:3;
             }
+            if(alignment instanceof BoardMotifR24)
+                ((BoardMotifR24)alignment).context(q,d.draws[t-1]);
             if(alignment instanceof BoardProcessR24)
                 ((BoardProcessR24)alignment).context(q,d.draws[t-1]);
             if(alignment instanceof BoardSequenceR24)
@@ -353,6 +360,7 @@ final class BoardFieldR24 {
             }
             if(!collect||d.causal.placeholder(t)||!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(t,Long.MAX_VALUE)){
                 if(q.contrast!=null)q.contrast.issued=-1;
+                if(q.motif!=null)q.motif.issued=-1;
                 reusable.addLast(q);
             }else{
                 q.due=d.legacyIdentityR31?t:d.knownAtR31[t];wait.add(q);
@@ -377,7 +385,8 @@ final class BoardFieldR24 {
             prior=physical;
             System.arraycopy(p,chosen*K,out,t*K,K);
             if(capture){
-                double[] shown=alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
+                double[] shown=alignment instanceof BoardMotifR24?((BoardMotifR24)alignment).weight:
+                        alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
                         alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
                 tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version);
             }
@@ -394,14 +403,15 @@ final class BoardFieldR24 {
         }
     }
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
-        long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);
+        long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end,BoardMotifR24.member(n));
         if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
         if(!BoardRoutingR24.member(n))return base;
         // Two competing parents may own disjoint histories. The per-ticket
         // reserve already includes the stored keys, positions and centering.
         return base+(BoardBlendR24.blend(n)?2L:1L)*(48L<<10);
     }
-    static long bytes(ReplayDatasetR27 data,int end){
+    static long bytes(ReplayDatasetR27 data,int end){return bytes(data,end,false);}
+    static long bytes(ReplayDatasetR27 data,int end,boolean motif){
         // Only one prediction can be formed before the next visible
         // result when lag one is required. Additional outstanding rows
         // with a late receipt receive a separate conservative charge.
@@ -418,7 +428,8 @@ final class BoardFieldR24 {
                 peak=Math.max(peak,delayed.size());
             }
         }
-        return (304L<<10)+21L*(end+2)+24576L*(peak+3);
+        return (304L<<10)+21L*(end+2)+24576L*(peak+3)
+                +(motif?BoardMotifR24.EXTRA+BoardMotifR24.TICKET*(peak+3):0L);
     }
     static Tape evaluate(PolicyAstR27.Node node,FeatureCacheR27 f,int target,int[][] labels,
                          int end,double[] out,boolean critical,boolean frozen){

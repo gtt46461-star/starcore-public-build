@@ -7,7 +7,13 @@ public final class IdeaI12LegacyAssetR27 implements IdeaFamilyR27 {
     static final String[] KINDS = {"freq","freqnb","fdecay"};
     public String id() { return "I12"; }
     public String nameZh() { return "旧资产族"; }
-    public String coreIdea() { return "原多集合×多位置交叉交集等旧策略复现为程序并再拟合"; }
+    public String coreIdea() { return "分别保留原始资产和十位多路径交汇的分层学习"; }
+    // A historical owner keeps its exact program and position. The new
+    // program must fit from H_TRAIN and emits one policy for the whole board.
+    static boolean jointSlot(int slot,int ordinary,boolean hasOriginal){
+        if(ordinary<1||slot<0||slot>=ordinary)return false;
+        return ordinary==1?!hasOriginal:slot==1;
+    }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
         if (ctx != null && !ctx.legacySeeds.isEmpty() && r.chance(0.5)) {
@@ -21,6 +27,7 @@ public final class IdeaI12LegacyAssetR27 implements IdeaFamilyR27 {
         return IdeaFamilyR27.Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", gen(ctx), r.state, "旧策略复现：多窗口×多位置热号交集"));
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(BoardProgramR24.root(p))return ctx==null||ctx.board==null?null:ctx.board.create(r,p,null);
         return IdeaFamilyR27.Grow.swapLeaf(p, KINDS, id(), gen(ctx), ctx, r);
     }
 }

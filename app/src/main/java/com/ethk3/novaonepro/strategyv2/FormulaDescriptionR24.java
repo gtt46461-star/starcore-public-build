@@ -41,6 +41,7 @@ public final class FormulaDescriptionR24 {
                 "两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。";
         if(BoardProgramR24.kind(root.op))return (BoardRoutingR24.member(root)?
                 "逐期比较十位的相对次序、联合次序和整盘结构变化。对照原选位，只有两种选择命中结果不同时才调整优先级。":"")+
+                (BoardMotifR24.member(root)?"把十位与各号码的来路沿两条历史路径展开，比较四至六个节点怎样交汇。扣掉号码互斥和上一级共有的影响，按已开奖的整盘误差更新 10、100、1000、4096 期四个尺度。":"")+
                 (BoardContrastR24.member(root)?"用 10、100、1000、4096 期半衰期学习十位关系。比较两个位置互换号码的差异，联合判断 100 个配对。开奖后按当期留存的网络状态学习，各窗口按贡献调整权重。":"")+
                 (BoardNeuralR24.member(root)?"同时读取同一期、同一版本的十行模型概率。结合四个时间尺度的迁移矩阵，计算一组号码不重复的联合分配。缺少任一行时暂停本期预测。":"")+
                 (BoardOrderR24.OP.equals(BoardPreferenceR24.base(root))?

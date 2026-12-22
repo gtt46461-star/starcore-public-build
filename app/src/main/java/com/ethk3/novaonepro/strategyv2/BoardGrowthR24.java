@@ -95,6 +95,7 @@ final class BoardGrowthR24 {
                     // the prediction after scoring it, without a fit or
                     // a second charge when the same scratch cell is reused.
                     if(ticket.contrast!=null)ticket.contrast.issued=-1;
+                    if(ticket.motif!=null)ticket.motif.issued=-1;
                 }
                 return;
             }
@@ -145,8 +146,10 @@ final class BoardGrowthR24 {
                         parent.policyHash().equals(other.policyHash())))return null;
         long units=(law==null?16384L:BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)||BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
         if(!budget.quoteR24(units,units,false))return null;
+        // Up to three simultaneous designs and one independent preference fit.
+        long extra=BoardMotifR24.OP.equals(law)?4L*(BoardMotifR24.EXTRA+BoardMotifR24.TICKET):0L;
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());
+                (768L<<10)+BoardFieldR24.bytes(c.data,end)+extra,()->Thread.currentThread().isInterrupted());
         if(!claim.acquired())throw new MemoryBudgetR31.CapacityWait(claim.reason);
         try(var lease=claim.lease){
             if(!budget.reserveComparisonR24(family,units))return null;
@@ -194,8 +197,15 @@ final class BoardGrowthR24 {
                     // lags in addition to the one-sided transfer candidates.
                     submit(list,law,grow(0,a),grow(0,b),null,null);
                 }else if(parent==null)submit(list,law,0,0,null,null);
-                submit(list,law,grow(x,a),v,parent,other);
-                submit(list,law,w,grow(y,b),parent,other);
+                if(parent==null&&BoardMotifR24.OP.equals(law)){
+                    // A single path would collapse the partition. Compare
+                    // both directed compositions with the two original arms.
+                    submit(list,law,grow(u,b),grow(0,b),null,null);
+                    submit(list,law,grow(0,a),grow(grow(0,b),a),null,null);
+                }else{
+                    submit(list,law,grow(x,a),v,parent,other);
+                    submit(list,law,w,grow(y,b),parent,other);
+                }
             }else if(other==null){
                 if(parent==null){
                     submit(list,TRANSPORT,0,0,null,null);
@@ -372,7 +382,7 @@ final class BoardGrowthR24 {
             long units=(BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                        (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());
+                        (768L<<10)+BoardFieldR24.bytes(parent.ast,c.data,end),()->Thread.currentThread().isInterrupted());
                 if(!grant.acquired())throw new MemoryBudgetR31.CapacityWait(grant.reason);
                 try(var lease=grant.lease){
                     if(budget.reserveComparisonR24("I10",units)){
