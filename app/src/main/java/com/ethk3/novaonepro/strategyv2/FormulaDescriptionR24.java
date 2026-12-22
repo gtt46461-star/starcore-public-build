@@ -43,6 +43,7 @@ public final class FormulaDescriptionR24 {
         if(group)s.append("\n联合迁移 · 先估计整组号码的来源，再在组内分配。反馈权重每 10、100、1000、4096 期分别减半，组内证据不足时均分。");
         if(matrix)s.append("\n转移或循环矩阵 · 权重每 8、64、512、4096 期分别减半。按真实间隔学习，迟到记录从收到后才生效。");
         if(stream)s.append("\n双路学习 · 比较完整记录和近期连续记录，按 10、100、1000 期三档速度调整比重。");
+        if(RankPartitionR24.present(root))s.append("\n分组校准 · 保留拟合时的分差，先估计原前三名合计命中概率，再在两组内按来源排序学习归属。反馈按 10、100、1000、4096 期减半。");
         if(credit)s.append("\n前三名分歧 · 区分共同入选、拟合独有、等权独有和都未入选，回报权重分别按 10、100、1000 期减半。");
         return s.toString();
     }
@@ -80,11 +81,12 @@ public final class FormulaDescriptionR24 {
     }
     private static String title(PolicySpecR27 p,String link,String text){
         if(!link.isEmpty()){
-            String method=SlateCreditR24.OP.equals(p.ast.op)?"分歧学习":
+            String method=RankPartitionR24.OP.equals(p.ast.op)?"分组校准":SlateCreditR24.OP.equals(p.ast.op)?"分歧学习":
                     "I02".equals(p.meta.idea)?"逐对排序":"十类分布";
             return method+" · "+link.substring(link.indexOf('·')+1).trim();
         }
         if(SubsetTransportR24.kind(p.ast.op))return SubsetTransportR24.describe(p.ast,p.position);
+        if(RankPartitionR24.OP.equals(p.ast.op))return "分组校准与成员重排";
         if(SlateCreditR24.OP.equals(p.ast.op))return "前三名分歧学习";
         return text.length()<=24?text:text.substring(0,24)+"…";
     }

@@ -9541,6 +9541,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdPinR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MembershipTrialR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankPartitionR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

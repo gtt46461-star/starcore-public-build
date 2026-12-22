@@ -221,19 +221,36 @@ final class CouplingGrowthR24 {
             // output probe. The real gate still checks actual available
             // observations. Never start the contest before the cut.
             long first=c.data.ordinals[freeze];
-            boolean contest=fit.confirmed==0&&fit.unresolved()
+            boolean nominated=fit.confirmed==0&&fit.unresolved()
                     &&end-freeze>BirthGateR27.PROBE/2&&first>=0&&first<1_000_000_000L;
             trial.put("fitVsEqual",Arrays.asList(fit.fittedOnly,fit.equalOnly));
-            if(contest){
+            // A veto is final for this proposal. Do not replace a
+            // rejected slate with a second learner on the same tail.
+            // Partition feedback belongs to the separate case where
+            // the original fitted ordering has beaten equal weights.
+            boolean contest=false;
+            trial.put("slateNominated",nominated);
+            if(nominated){
                 var next=SlateCreditR24.make(in,beta,first);
                 contest=SlateChallengeR24.accept(c,target,next,ast,x,beta,y,freeze,end,trial);
                 if(contest)ast=next;
             }
             trial.put("creditStart",contest?first:null);
+            // A linear Newton step has a meaningful amplitude. Only a
+            // genuine post-fit interval can teach the two conditional
+            // laws. Leave accepted interactions and contests unchanged.
+            int feedbackRows=0;
+            for(int i=freeze;i<end;i++)if(y[i]>=0)feedbackRows++;
+            trial.put("postFitRows",feedbackRows);
+            boolean partition=!nominated&&fit.confirmed==0&&fit.fittedOnly>fit.equalOnly
+                    &&first>=0&&first<1_000_000_000L
+                    &&feedbackRows>BirthGateR27.PROBE/2;
+            if(partition)ast=RankPartitionR24.make(in,beta,first);
+            trial.put("partitionStart",partition?first:null);
             StringJoiner observed=new StringJoiner("、");
             for(int window:a.support)if(window>0)observed.add(Integer.toString(window));
             String reason="跨期联立·"+(rank?"逐对排序":"十类分布")+" · "+
-                (fit.confirmed==1?"保留交互":contest?"逐期分歧反馈":"线性组合")+" · 来源位 "+a.sources[0]+"/"+a.sources[1]+"/"+a.sources[2]+
+                (fit.confirmed==1?"保留交互":contest?"逐期分歧反馈":partition?"分组校准与成员重排":"线性组合")+" · 来源位 "+a.sources[0]+"/"+a.sources[1]+"/"+a.sources[2]+
                 " · 训练 "+counts[0]+"+"+counts[1]+(counts[2]==0?"":" · 尾段比较 "+counts[2])+
                 (observed.length()==0?"":" · 选轴窗口 "+observed+" 期");
             // Compare each new ordering on the same trailing calendar as

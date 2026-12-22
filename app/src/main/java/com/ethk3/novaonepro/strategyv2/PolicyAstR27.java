@@ -59,6 +59,7 @@ public final class PolicyAstR27 {
         ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
         ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);ARITY.put(ActionSetR24.RESPONSE,4);ARITY.put(ActionSetR24.ASSIGN,4);ARITY.put(ActionSetR24.RELATION,4);ARITY.put(ActionSetR24.PAIRED,4);
         ARITY.put(SlateCreditR24.OP,9);
+        ARITY.put(RankPartitionR24.OP,9);
         ARITY.put(RankTransportR24.TENSOR,9);ARITY.put(RankTransportR24.WALK,9);
         ARITY.put(FlowPolicyR24.TREE,6);ARITY.put(FlowPolicyR24.PROJECTION,6);
         ARITY.put(ClockExchangeR24.NAME,4);
@@ -201,7 +202,7 @@ public final class PolicyAstR27 {
             if(problem!=null)throw new IllegalArgumentException(problem);
             return Type.PROB;
         }
-        if(SlateCreditR24.OP.equals(n.op)){
+        if(SlateCreditR24.OP.equals(n.op)||RankPartitionR24.OP.equals(n.op)){
             String problem=SlateCreditR24.invalid(n);
             if(problem!=null)throw new IllegalArgumentException("TYPE:"+problem);
             return Type.PROB;
@@ -299,7 +300,7 @@ public final class PolicyAstR27 {
                 if(problem!=null)return problem;
                 break;
             }
-            case SlateCreditR24.OP:{
+            case RankPartitionR24.OP:case SlateCreditR24.OP:{
                 String problem=SlateCreditR24.invalid(n);
                 if(problem!=null)return problem;
                 break;
@@ -581,7 +582,7 @@ public final class PolicyAstR27 {
                     ArrivalPathR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
                     complete=true;return result;
                 }
-                int inputs = SlateCreditR24.OP.equals(n.op)?3:(RankTransportR24.kind(n.op)||ActionSetR24.kind(n.op))?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)||ClockExchangeR24.kind(n.op)) ? 1 : k.length;
+                int inputs = (SlateCreditR24.OP.equals(n.op)||RankPartitionR24.OP.equals(n.op))?3:(RankTransportR24.kind(n.op)||ActionSetR24.kind(n.op))?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)||ClockExchangeR24.kind(n.op)) ? 1 : k.length;
                 boolean freezeChild=freezeUpdates||n.op.equals("adapt")&&n.kids[2].param==0;
                 for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to,freezeChild);
                 result = f.scratchPoolR31().borrow(critical);
@@ -589,6 +590,10 @@ public final class PolicyAstR27 {
                 switch (n.op) {
                     case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.PAIRED:case ActionSetR24.RELATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
                         result.window=ActionSetR24.evaluate(n,f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
+                        break;
+                    case RankPartitionR24.OP:
+                        RankPartitionR24.evaluate(n,f,tp,k,labels,to,scores,critical,
+                                freezeUpdates?RankPartitionR24.Cut.FROZEN:RankPartitionR24.Cut.FULL,null);
                         break;
                     case SlateCreditR24.OP:
                         SlateCreditR24.evaluate(n,f,tp,k,labels,to,scores,critical,
@@ -927,6 +932,7 @@ public final class PolicyAstR27 {
                 return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.PAIRED.equals(n.op)?"双轨排序贡献学习":ActionSetR24.RELATION.equals(n.op)?"双段位置关系核学习":ActionSetR24.ASSIGN.equals(n.op)?"十位置联合指派与窗口切换":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
                         +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，"
                         +OrbitSpectrumR24.explain(leaf(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,2),ActionSetR24.address(n,3)))+"）";
+            case RankPartitionR24.OP: return "分组校准与成员重排（从序号 "+SlateCreditR24.first(n)+" 开始，只在结果可见后更新）";
             case SlateCreditR24.OP: return "前三名分歧学习（从序号 "+SlateCreditR24.first(n)+" 开始比较拟合、等权和分组结果）"
                     +"\n"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，"+describe(n.kids[2]);
             case RankTableR24.OP: return "联合排序后验（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按已结误差加权）";

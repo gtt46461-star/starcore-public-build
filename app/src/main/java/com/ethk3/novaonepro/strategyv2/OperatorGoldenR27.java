@@ -30,6 +30,11 @@ public final class OperatorGoldenR27 {
         for(String arm:new String[]{ActionSetR24.COVER,ActionSetR24.EXCHANGE,ActionSetR24.INNOVATION,ActionSetR24.RESPONSE,ActionSetR24.PARTITION,ActionSetR24.ASSIGN,ActionSetR24.RELATION,ActionSetR24.PAIRED})
             out.put(arm,hash(ActionSetR24.compose(arm,PolicyAstR27.leaf("crosscond",3),PolicyAstR27.leaf("knn",2,5),
                     OrbitFitR24.key(OrbitSpectrumR24.pair(1,2),PermutationWordR24.append(1,3))),golden,tp));
+        out.put(RankPartitionR24.OP,hash(RankPartitionR24.make(new PolicyAstR27.Node[]{
+                PolicyAstR27.op("zscore",PolicyAstR27.leaf(ReceiptMatrixR24.TRANSITION,1)),
+                PolicyAstR27.op("zscore",PolicyAstR27.leaf(ReceiptMatrixR24.ORBIT,2)),
+                PolicyAstR27.op("zscore",PolicyAstR27.leaf(ReceiptStreamR24.PATH,4))},
+                new double[]{.1,-.2,.3},0L),golden,tp));
         out.put(SlateCreditR24.OP,hash(SlateCreditR24.make(new PolicyAstR27.Node[]{
                 PolicyAstR27.op("zscore",PolicyAstR27.leaf(ReceiptMatrixR24.TRANSITION,1)),
                 PolicyAstR27.op("zscore",PolicyAstR27.leaf(ReceiptMatrixR24.ORBIT,2)),

@@ -147,14 +147,50 @@ final class ResearchRunCardR24 {
     static void preview(LinearLayout card,ResearchProgressR24.Snapshot s,int count,
             java.util.function.Consumer<TrainingReadR24.Row> onOpen){
         if(s.samples.isEmpty())return;
-        int shown=Math.min(count,s.samples.size());
         boolean interim=s.samples.get(0).first.isEmpty();
+        int size=s.samples.size(),limit=Math.min(Math.max(1,count),size);
         String heading=interim?"本批阶段评分 · 历史筛选":"近期训练结果 · 历史筛选";
         line(card,heading,15,AQUA).setTag("training_banner_r24");
-        line(card,(interim?"固定计算图，尚未完成整批。":"已保存的执行记录。")+
-                "按写入顺序展示 "+shown+" 条。横条为命中率，净额按单注回算，均不计入逐期和正式账。"+
-                "曲线从左到右，绿为命中，红为未中，灰线为零。",12,MUTED);
-        for(int i=0;i<shown;i++){
+        line(card,(interim?"整批筛选仍在进行。":"已保存执行记录。")+"最近 "+size+
+                " 条按保存顺序展示。横条为命中率，曲线为单注回算，均不计入逐期和正式账。",12,MUTED);
+        if(size<=limit){
+            showRows(card,s,0,size,interim?null:onOpen);
+            return;
+        }
+        var bar=new LinearLayout(card.getContext());
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        card.addView(bar,new LinearLayout.LayoutParams(-1,-2));
+        var previous=new Button(card.getContext());var next=new Button(card.getContext());
+        previous.setTag("training_newer_r24");next.setTag("training_older_r24");
+        previous.setText("较新");next.setText("较早");
+        action(bar,previous,true);
+        var position=new TextView(card.getContext());
+        position.setTextSize(14);position.setGravity(android.view.Gravity.CENTER);position.setTextColor(INK);
+        position.setTag("training_range_r24");
+        bar.addView(position,new LinearLayout.LayoutParams(0,-1,1));
+        action(bar,next,true);
+        var content=new LinearLayout(card.getContext());
+        content.setOrientation(LinearLayout.VERTICAL);
+        card.addView(content,new LinearLayout.LayoutParams(-1,-2));
+        class Pager {
+            int from;
+            void at(int i){
+                if(i<0||i>=size)return;
+                from=i;int to=Math.min(i+limit,size);
+                content.removeAllViews();
+                previous.setEnabled(from>0);next.setEnabled(to<size);
+                position.setText((i+1)+(to==i+1?"":" – "+to)+" / "+size);
+                showRows(content,s,i,to,interim?null:onOpen);
+            }
+        }
+        var pager=new Pager();
+        previous.setOnClickListener(v->pager.at(pager.from-limit));
+        next.setOnClickListener(v->pager.at(pager.from+limit));
+        pager.at(0);
+    }
+    private static void showRows(LinearLayout card,ResearchProgressR24.Snapshot s,int from,int to,
+            java.util.function.Consumer<TrainingReadR24.Row> onOpen){
+        for(int i=from;i<to;i++){
             TrainingReadR24.Row r=s.samples.get(i);
             TextView headingRow=line(card,name(r),14,INK);
             headingRow.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -164,15 +200,15 @@ final class ResearchRunCardR24 {
                 bar.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE));
                 bar.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(GRID));
                 bar.setContentDescription(name(r)+" · 历史命中率 "+format(false,(double)r.hits/r.actions));
-                bar.setTag("training_rate_"+i);
+                bar.setTag("training_rate_"+(i-from));
                 int unit=Math.round(5*card.getResources().getDisplayMetrics().density);
                 LinearLayout.LayoutParams box=new LinearLayout.LayoutParams(-1,unit*3);
                 box.setMargins(unit,0,unit,0);card.addView(bar,box);
             }
             line(card,performance(r),14,INK);
-            line(card,(interim?"":r.first+" – "+r.last+"\n")+"训练窗口 "+r.train+" 期 · 拟合样本 "+r.fit+
+            line(card,(r.first.isEmpty()?"":r.first+" – "+r.last+"\n")+"训练窗口 "+r.train+" 期 · 拟合样本 "+r.fit+
                     " · 更新 "+r.changed+" · 评估 "+r.scored+(r.skips>0?" · 跳过 "+r.skips:""),12,MUTED);
-            formula(card,r,i,interim?null:onOpen);
+            formula(card,r,i-from,onOpen);
         }
     }
     static String summary(ResearchProgressR24.Snapshot s){

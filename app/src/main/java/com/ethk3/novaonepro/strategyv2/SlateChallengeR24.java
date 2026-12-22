@@ -15,7 +15,7 @@ final class SlateChallengeR24 {
     private SlateChallengeR24(){}
     static final int K=10;
     static PolicySpecR27 policy(Node root,int target,PolicySpecR27.Meta meta){
-        boolean credit=SlateCreditR24.OP.equals(root.op);
+        boolean credit=SlateCreditR24.OP.equals(root.op)||RankPartitionR24.OP.equals(root.op);
         return new PolicySpecR27(root,target,PolicySpecR27.Rule.SCORE_QUANTILE,0.,.30,1.,
                 !credit,credit?0.:.01,credit?0.:.01,meta);
     }

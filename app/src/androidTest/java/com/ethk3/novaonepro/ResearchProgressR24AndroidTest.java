@@ -120,6 +120,17 @@ public final class ResearchProgressR24AndroidTest {
             assertEquals("",snap.problem);assertEquals(4,snap.phase);assertEquals(800,snap.rows);
             assertEquals(2,snap.replays);assertEquals(0,snap.observers);
             assertEquals(2,snap.samples.size());assertTrue(snap.history.isEmpty());
+            var page=new FormulaAccountsR24.Page();
+            var select=FormulaWindowR24.Domain.SELECT;
+            var p=snap.samples.get(0);
+            var item=new FormulaAccountsR24.Item(select,p.policy,p.policy,null,"BORN");
+            page.items.add(item);
+            assertTrue(FormulaStatisticsActivityR24.trainingFirst(select,true,page,snap));
+            assertFalse(FormulaStatisticsActivityR24.trainingFirst(FormulaWindowR24.Domain.REAL,true,page,snap));
+            assertFalse(FormulaStatisticsActivityR24.trainingFirst(select,false,page,snap));
+            assertFalse(FormulaStatisticsActivityR24.trainingFirst(select,true,page,new ResearchProgressR24.Snapshot()));
+            item.window.acts=1;
+            assertFalse(FormulaStatisticsActivityR24.trainingFirst(select,true,page,snap));
             assertTrue(snap.details().contains("创造与进化"));assertTrue(snap.details().contains("等待新开奖"));
             assertTrue(snap.top().contains("历史评分"));assertTrue(snap.top().contains("800 期"));
             assertTrue(ResearchRunCardR24.performance(snap.samples.get(0)).contains("命中"));

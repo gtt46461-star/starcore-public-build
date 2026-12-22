@@ -41,6 +41,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private boolean viewingDetails(){
         if(showTasks||comparison!=null&&comparison.getVisibility()==View.VISIBLE||discoveryRead!=null||stabilityRead!=null||
                 identifiers!=null&&identifiers.getVisibility()==View.VISIBLE)return true;
+        View newer=body.findViewWithTag("training_newer_r24");
+        if(newer!=null&&newer.isEnabled())return true;
         for(int i=0;i<4;i++){
             View open=body.findViewWithTag("training_expression_"+i);
             if(open!=null&&open.getVisibility()==View.VISIBLE)return true;
@@ -432,7 +434,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             finish();
         });
         if(domain!=Domain.SELECT)button(row(card),"查看历史训练与已生成公式",false,()->reset(Domain.SELECT));
-        if(expanded||domain==Domain.SELECT)ResearchRunCardR24.preview(card,snap,expanded?4:3,this::openRecent);
+        if(expanded||domain==Domain.SELECT)ResearchRunCardR24.preview(card,snap,expanded?2:3,this::openRecent);
         TextView trace=line(card,snap.details(),13,MUTED);
         trace.setTextIsSelectable(true);trace.setTag("formula_tasks_r24");
         trace.setVisibility(showTasks?View.VISIBLE:View.GONE);
@@ -443,6 +445,14 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             toggle.setText(showTasks?"收起任务明细":"查看任务明细与最近 12 代");
         });
         if(after.isEmpty())line(card,(expanded?"每 15 秒读取已保存进度。":"")+"展开详情时暂停自动刷新，收起后恢复。",12,MUTED);
+    }
+    // A stage score is already a measured training result, but it is
+    // not the final score of the candidate roster. Keep the two owners
+    // separate and avoid mounting an empty plot ahead of measured work.
+    static boolean trainingFirst(Domain domain,boolean first,FormulaAccountsR24.Page page,
+                                  ResearchProgressR24.Snapshot progress){
+        return first&&domain==Domain.SELECT&&progress!=null&&!progress.samples.isEmpty()
+                &&!page.items.isEmpty()&&page.items.stream().noneMatch(r->r.window.acts>0);
     }
     private void trainingJump(){
         if(progress==null||!only.isEmpty()||page==null||page.items.isEmpty())return;
@@ -588,7 +598,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
         comparison=null;entryDetail=null;
-        trainingJump();
+        boolean stageFirst=trainingFirst(domain,!curve&&after.isEmpty(),page,progress);
+        if(!stageFirst)trainingJump();
         if(domain==Domain.SELECT&&!curve&&page.hasExecutions){
             var filters=row(body);
             button(filters,"最近训练",page.recent,()->{recent=true;reset(Domain.SELECT);})
@@ -596,9 +607,21 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             button(filters,"全部公式",!page.recent,()->{recent=false;reset(Domain.SELECT);})
                     .setTag("formula_all_r24");
         }
-        LinearLayout metric=row(body);
-        button(metric,"命中率",!money,()->{money=false;render();});
-        button(metric,domain.unit,money,()->{money=true;render();});
+        if(stageFirst){
+            button(row(body),"查看候选列表  ↓",false,v->{
+                View target=body.findViewWithTag("formula_roster_r24");
+                if(target!=null)scroll.smoothScrollTo(0,target.getTop());
+            }).setTag("formula_roster_jump_r24");
+            training(true);
+        }
+        if(stageFirst){
+            line(body,"候选列表 · 整批记录",16,AQUA).setTag("formula_roster_r24");
+            trainingJump();
+        }else{
+            LinearLayout metric=row(body);
+            button(metric,"命中率",!money,()->{money=false;render();});
+            button(metric,domain.unit,money,()->{money=true;render();});
+        }
         String basis=domain==Domain.REAL?"仅计已核实的正式结算。待结和缺证记录单列。":
                 domain==Domain.FROZEN?"冻结模型逐期核对开奖。已结预测按单注回算，不计入正式收益。":
                 domain==Domain.OBSERVE?"仅计算逐期冻结后按自身规则出手的影子记录，无正式收益。":
@@ -625,7 +648,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+(page.recent?" 条训练记录":" 个候选");
         if(!curve){
             long measured=page.items.stream().filter(x->x.window.acts>0).count();
-            title+=" · "+measured+" 项有样本";
+            if(stageFirst)title+=" · 本页暂无已核算的出手";
+            else title+=" · "+measured+" 项有样本";
             String kinds=breakdown(page);
             if(!kinds.isEmpty()){
                 if(domain==Domain.OBSERVE)title="第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 项 · "+measured+" 项有样本";
@@ -645,7 +669,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         int count=curve?page.items.get(0).window.series.size():page.items.size();
         if(curve&&(selected<0||selected>=count))selected=count-1;
         headline=null;
-        if(count>0){
+        if(count>0&&!stageFirst){
             headline=line(body,"",15,INK);headline.setTag("formula_headline_r24");
             headline.setTypeface(Typeface.DEFAULT_BOLD);
             FormulaPlotR24 plot=new FormulaPlotR24(this,page,money,curve,selected,i->{explicitSelection=true;highlight(i);});
@@ -680,7 +704,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         navigation(curve);
         if(!curve){
             boolean waiting=page.items.stream().noneMatch(x->x.window.acts>0);
-            training(waiting);
+            if(!stageFirst)training(waiting);
             if(after.isEmpty()&&(waiting||domain==Domain.OBSERVE||domain==Domain.FROZEN||domain==Domain.REAL
                     ||progress!=null&&(!progress.paused.isEmpty()||progress.phase>=2&&progress.phase<=5)))
                 ui.postDelayed(refreshSummary,waiting?15000:30000);
@@ -699,7 +723,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 if(domain==Domain.SELECT&&!item.hasCurve()){
                     FormulaPlotR24 plot=body.findViewWithTag("formula_plot_r24");
                     if(plot!=null)plot.choose(pos);
-                    scroll.smoothScrollTo(0,0);
+                    else highlight(pos);
+                    scroll.smoothScrollTo(0,stageFirst?detail.getTop():0);
                 }else{
                     listSelection=pos;only=item.id;earlier="";windows.clear();selected=-1;load();
                 }
@@ -833,6 +858,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 .append(entry.formula.expression).append("\n\n");
         if(entry.formula!=null)b.append("生成方式 ").append(entry.formula.operator).append("\n");
         b.append("记录状态 ").append(entry.status).append("\n候选 ").append(entry.id);
+        if(!entry.rawReason.isEmpty())b.append("\n原始原因 ").append(entry.rawReason);
         if(!entry.policy.equals(entry.id))b.append("\n公式 ").append(entry.policy);
         if(entry.dataset!=null&&!entry.dataset.isEmpty())b.append("\n数据集 ").append(entry.dataset);
         identifiers.setText(b.toString());

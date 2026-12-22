@@ -188,6 +188,8 @@ final class FormulaMechanismR24 {
                 String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);
                 return "SWITCH_CONTEXT("+ (a.compareTo(b)<0?a+","+b:b+","+a) +")";
             }
+            case RankPartitionR24.OP:return "RANK_PARTITION("+describe(n.kids[0],broad)+","+
+                    describe(n.kids[1],broad)+","+describe(n.kids[2],broad)+")";
             case SlateCreditR24.OP:return "SLATE_DISAGREEMENT("+describe(n.kids[0],broad)+","+
                     describe(n.kids[1],broad)+","+describe(n.kids[2],broad)+")";
             case RankTableR24.OP:{

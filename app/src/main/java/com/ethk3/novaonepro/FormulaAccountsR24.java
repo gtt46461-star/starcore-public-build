@@ -67,7 +67,7 @@ public final class FormulaAccountsR24 {
         boolean executionOrder;
         final Map<String,FrozenFormulaR24.Origin> origins=new HashMap<>();
         boolean hasCurve(){return training!=null&&training.complete();}
-        String note="",dataset="",earlier="";
+        String note="",dataset="",earlier="",rawReason="";
         Item(Domain domain,String id,String policy,String source,String status){
             this.id=id;this.policy=policy;this.status=status;
             window=new FormulaWindowR24(domain,id);
@@ -327,7 +327,8 @@ public final class FormulaAccountsR24 {
                     item.note=r==null?"旧版汇总 · 无训练执行证明":"已核对执行汇总 · 无逐期原件";
                 }else{
                     item.training=r;
-                    item.note="等待同一数据集的开发评分 · "+c.getString(9);
+                    item.note="等待同一数据集的开发评分";
+                    if(!c.isNull(9))item.rawReason=c.getString(9);
                 }
             }catch(IllegalArgumentException invalid){item.note="公式、筛选评分或执行回执无法核对，暂不计入";}
             return item;
