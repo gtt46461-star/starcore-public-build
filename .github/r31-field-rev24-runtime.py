@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='21e0c89dbdbc1106c292c7c8c0f34bce98df3dc2'
-VERSION="R34.2-B12-2026-12-22-577311361"
-APK='89761049850ce6b7ae33fac6ba31a9b46167f50b8eda9b8a4c53a7e5ba1cb601'
+SOURCE='438b6c1b75145c7c1f59a331014d08390cdc2b19'
+VERSION="R34.2-B12-2026-12-22-577311362"
+APK='ece10915b721c51dda3f567158f20567becdc46a3868248d619699a4165805bc'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -105,7 +105,7 @@ def feed(last,failures):
             now=ms()
             if now<opened+1000:
                 END.wait(min(20,(opened+1000-now)/1000));continue
-            require(opened<=now and now-opened<360000 and len(TICKS)<90,'OFFLINE_CLOCK')
+            require(opened<=now and now-opened<360000 and len(TICKS)<130,'OFFLINE_CLOCK')
             reveal(label_at(opened),opened)
             opened+=60000
     except Exception as exc:
@@ -317,6 +317,8 @@ def snapshot(index,closing=False):
         count_group("r24_atom_feedback","SELECT role,count(*),sum(selected),max(calibration_n) FROM r24_atom_feedback GROUP BY role")
         count_group("r31_mainline_choice","SELECT status,count(*),max(effective_from_ordinal) FROM r31_mainline_choice GROUP BY status")
         count_group("r27_certificate","SELECT status,count(*) FROM r27_certificate GROUP BY status")
+        count_group("r24_resource_grant","SELECT g.task,sum(p.n),count(*) FROM r24_resource_grant g JOIN r24_grant_packet p ON p.grant_id=g.id GROUP BY g.task ORDER BY g.task")
+        count_group("r24_resource_execution","SELECT g.task,e.outcome,count(*),sum(e.cpu_ns),sum(e.units) FROM r24_resource_grant g JOIN r24_resource_execution e ON e.grant_id=g.id GROUP BY g.task,e.outcome ORDER BY g.task,e.outcome")
         count_group("r24_grant_packet","SELECT count(*),sum(n) FROM r24_grant_packet")
         count_group("r34_atomnet_optimizer_step","SELECT role,count(*),max(adam_step),sum(sample_count) FROM r34_atomnet_optimizer_step GROUP BY role")
         count_group("r31_atomnet_publication","SELECT status,count(*),max(materialized_samples),count(model_hash) FROM r31_atomnet_publication GROUP BY status")
@@ -336,7 +338,7 @@ def snapshot(index,closing=False):
                 flat=re.findall(r"\b\w{1,62}\.java:\d{1,6}\b",stack)
                 return [list(dict.fromkeys(codes))[:16],(frames or flat)[:18]]
             out['faults']=[]
-            tasks=('r27-study-r1','r27-evolution','r27-live','r27-confirm','r27-atoms')
+            tasks=('r27-study-r1','r27-evolution','r27-live','r27-confirm','r27-atoms','r27-atomnet','r27-atomnet-archive')
             for task,kind,msg,stack in allrows("SELECT task_id,error_class,message,stack FROM r27_task_error ORDER BY error_id DESC LIMIT 100"):
                 if task not in tasks and not re.fullmatch(r"r27-[a-z0-9-]{1,55}",task):continue
                 info=[task,kind.rsplit('.',1)[-1],*scope(msg,stack)]
@@ -366,11 +368,14 @@ def trace():
         mem=ui.adb('shell','dumpsys','meminfo',pid,timeout=20)
         print('HEAP',re.findall(r'(?:Dalvik Heap|Native Heap|TOTAL PSS:)[\d ]{4,65}',mem)[:5],flush=True)
         dump=ui.adb('shell','debuggerd','-j',pid,timeout=45)
-        stacks=[]
+        stacks=[];extra=[]
         for part in re.split('(?m)^"',dump):
             keys=re.findall(r'at com\.ethk3\.novaonepro\.(?:strategyv2\.)?([A-Za-z0-9_.$]+)\([\w.]+:(\d+)\)',part)
             if keys and re.search(r'EvolutionLoopR27|RuntimeR27.Evolution|EvolutionEvaluationR24|ReplayEvaluatorR27|RuntimeR27.Evo|EvolutionPublicationStoreR31|R27.*(?:Evo|evo)',part):
                 stacks.append(['%s:%s'%t for t in keys[:22]])
+            elif keys and re.search(r'AtomNetRuntimeR30|AtomReplayR27|AtomSampleIndexR24|LiveShadowsR27|StudyRuntime|StudyScheduler|StudyPipeline|AtomNetTrainer|AtomResearch|GrantPacketR24',part):
+                extra.append(['%s:%s'%t for t in keys[:18]])
+        print('OTHER_STACK',len(extra),extra[:7],flush=True)
         print('EVO_STACK',len(dump),stacks[:3],flush=True)
     except (subprocess.SubprocessError,RuntimeError,ValueError):
         print('TRACE_UNAVAILABLE',flush=True)
@@ -476,7 +481,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311361,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311362,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -490,9 +495,9 @@ def run():
     ticker=threading.Thread(target=feed,args=(expected[-1][1],errors),daemon=True)
     ticker.start()
     print('CLICKED_START', flush=True)
-    for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870)):
+    for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311361,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311362,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -503,15 +508,15 @@ def run():
         if t>=115:trace()
         try:snapshot(i)
         except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True)
-        if t in (190,1035,2590):
+        if t in (190,1035,6060):
             try:examine('early' if t==190 else 'mid' if t==1035 else 'late')
             except Exception as userview:
                 print('VISUAL_INCOMPLETE',type(userview).__name__,str(userview)[:36] if isinstance(userview,RuntimeError) else '',flush=True)
     END.set();ticker.join(30)
-    require(not ticker.is_alive() and not errors and len(TICKS)>=40,'UNCLOSED_TICKER')
+    require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311361,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311362,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
