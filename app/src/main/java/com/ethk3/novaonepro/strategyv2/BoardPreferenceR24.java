@@ -22,9 +22,10 @@ final class BoardPreferenceR24 {
     // Bits above 12 extend the immutable law table. Legacy codes retain
     // their exact values, even in blend parents and replay documents.
     static boolean registered(int law){
-        return law>=0&&(law<OPS.length||law==BoardNeuralR24.CODE);
+        return law>=0&&(law<OPS.length||law==BoardNeuralR24.CODE||law==BoardContrastR24.CODE);
     }
     static String provider(int law){
+        if(law==BoardContrastR24.CODE)return BoardContrastR24.OP;
         return law==BoardNeuralR24.CODE?BoardNeuralR24.OP:OPS[law];
     }
     static int code(int law,int left,int right,int interaction){
@@ -42,6 +43,7 @@ final class BoardPreferenceR24 {
         return gene>=0&&registered(law(gene))&&f<COMPOSE.length&&a<INPUTS&&b<INPUTS&&a!=b&&(f>=2||a<b);
     }
     static int index(String op){
+        if(BoardContrastR24.OP.equals(op))return BoardContrastR24.CODE;
         if(BoardNeuralR24.OP.equals(op))return BoardNeuralR24.CODE;
         for(int i=0;i<OPS.length;i++)if(OPS[i].equals(op))return i;
         throw new IllegalArgumentException("ASSIGNMENT_LAW");

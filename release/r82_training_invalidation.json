@@ -312,6 +312,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "31262c8b947433411ed12f929c43ff0a498cb206773f6cf504e251b2adb242be",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/BoardTrailR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "9fa0d80ecded9aeaeb378237e64dd95195f7c55a43c22202e0a8228a1032ec02",
       "before_role": "NUMERIC",
       "before_sha256": "e8187a4b3fe214aafd76e6c4a7fa979c898e05f7f72321a4ccd7631a7a9223ab",
@@ -1077,11 +1086,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6e82f9438ba5e1db2e28e75fea1054fd8a1b763848b5edb3e63e17c7a7c5302b",
+      "after_sha256": "900d39870c2c2df275c4b45b6654bc7dfbd6d5eb5f17953a6565b353a57bc71a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaPlotR24.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1104,11 +1113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eeb53ad392c568603a2dc2c2decbaae1f545741d5301fee88f2316c3f0fde197",
+      "after_sha256": "1448b721a10ff43c2a059f65c1edd0041ae69946062e76abade10745d9fc9ef3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5082,11 +5091,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "428303b8ea868871e440af75d9f3a071775251de888286aa8cf9fb81a891ad35",
+      "after_sha256": "a0b4ea7b62a29d8f725280169337b484bcdd1bba25e8770b6166011cd38a27c5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5118,11 +5127,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2dc598a951994d05f1fcdb4473c740f4507adc7c4b19af21102609be9866e12",
+      "after_sha256": "d0b7b7be5fddaa8d1a387c8e38257fce06d754c70a2fe25d19062299906b9a1a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAssignmentR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5181,6 +5190,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "338f1efe228ed6cc309df7128a458b5dc54169ad34ec357f7e1a5688d65c9c67",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardContrastR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "5562dd4ed13117e8f4dcc07f57393542ac04219f039a52e9447edca41c8916f8",
       "before_role": "",
       "before_sha256": "",
@@ -5208,20 +5226,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2e058ff630c5933a853943b7dbcb9d18b384dde9d9a47aab2e4155795974b2b",
+      "after_sha256": "a834f5cd124e754e3a27aff0353d741b851dd4496f6361ab15a63169d48f270c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "101fa5d5b7c2b1dff476aefac8fa36ecb97e5e25b0c7c04a13f40259a2f16cef",
+      "after_sha256": "4ddd4de1cc99237e7d25f5a66ae54be92ed1a20bf758affd89d9913aeaed898d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5240,6 +5258,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardNeuralR24.java",
       "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6a3b10917ebab302877ca62fc49d4924a46e7f610ecc300eccfa8e14d9337582",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOpportunityR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5280,20 +5307,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6b305544b9a6dc7e76d092debbc8508b9aac8a51845a05147c01d469abd62c5",
+      "after_sha256": "00fe07a8c5a56999ca1deb7144bba796f2e52b1824a17e5269dbe688ec8fda71",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d24ddc07d6f9f0ff171b6cf7432935dd7c2f7b1a23fa344bda8fa29e8609ed4",
+      "after_sha256": "c03eb422a3506ae613bc7362695ca534fa3cf84dcf3996de9bf0d3b2541d249a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5307,11 +5334,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0c84462e713d36d1c01d3b4bfb0420072c20ecfd533fa2e3dd6fc105373c5727",
+      "after_sha256": "9c3f2cf6e118cc4446311f8e2c0b6fe8b55f325d2c54293538716ae1a79a97b7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5370,11 +5397,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "678bd67a1d12c5d8a34a1048c3643367f6d8c73e0055e39f865ac7833a7742cc",
+      "after_sha256": "996503f642d305ae12ee472c0c60af745010c9713b9c1a00c4c263fee5face9e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6801,11 +6828,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c152fc7d2990c572105fb7d93857c96da3bcd7dc03ef293d579cb50abeafcc60",
+      "after_sha256": "79ddbbb34ac8dd619d8711f4bca8dd97aee8593e9987b5898db1004786f18184",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7404,11 +7431,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b3e8bd56fc8a4259561a408649e5de763b476da5d72c9ddcf0a1b91a7aae15e6",
+      "after_sha256": "07055697f8e6a5d6694a744a47ed59ae291a97d7ef5786514bd6d17ac8275289",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7917,11 +7944,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f385c3c2bd7a0770678a7040ccdd733c3ae69a90c4134f76a22a73f366ad662",
+      "after_sha256": "175b1cacd416f581050c234ea542fe55919a9f6ae3111395aed73f2c520a6328",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI08NeuralRepresentationR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9906,11 +9933,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d2d68aab3d0314d888dd0510e0e9b2f964c13e96184421d684caa074505c658c",
+      "after_sha256": "5f02eefabf68b2e00ad6eabfa8df01fc32490203a208916953ec280a2d2fda7b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9969,11 +9996,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "55d0c51a1be446c035eb0c5873783ec079fe2c76aab5a9280404788a2b933c26",
+      "after_sha256": "526a0f3a9fef4bbd0e6f16b28f6d10bc7d7d5f984164c1dfd415d2a3ec20b812",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11544,11 +11571,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c63798f569b743523a163b1e70017d5dd52a386964627894439526890165bb37",
+      "after_sha256": "c19d3edf70c645c0686da28b6c6512f663918ab0f3c5bcd345a26d8a1a6f39a0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12975,11 +13002,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e605f1e30ed80b74f8e26d09768a705de021be38c749f2199220604e01cdc41c",
+      "after_sha256": "fc1e8db59be067fafa8a1f7ae9e1c0367f6fbe04d213d564e4472f4e1f23cf1c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WinEnvelopeR24.java",
-      "rationale": "REV24 W10 Publish selected observers before control replay, share exact chronological matrix fits and verify visible training curves",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13280,7 +13307,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "da74cc996431ef273b2b66508b75dc3d80292e133826b66a79a2893a4c65374b",
+  "current_controlled_roles_sha256": "dc9b8ddeb465ba7949f922fe22d66e97b3a6ab4e063509e5cc6b0861053ab844",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20776,11 +20803,29 @@
       "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/BoardTrailR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardContrastR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOpportunityR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "00b8e0ec1fe674fd62043ec319cd01429b3e92246083017a7fb272a0e1ede250",
+  "reviewed_input_provenance_sha256": "49dd0850adcbad4e400785af0b0c3cdba65411fb586d1802408ed415a0a1742c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

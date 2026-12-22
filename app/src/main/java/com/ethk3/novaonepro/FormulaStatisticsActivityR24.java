@@ -27,7 +27,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private boolean explicitSelection;
     private long ceiling=-1;
     private Domain domain=Domain.OBSERVE;
-    private boolean money=true;
+    private boolean money;
     private String after="",only="",earlier="";
     private ArrayList<String> pages=new ArrayList<>(),windows=new ArrayList<>();
     private LinearLayout body,domains,comparison;
@@ -110,7 +110,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(state==null&&getIntent()!=null&&getIntent().getBooleanExtra("openFormalAccount",false))domain=Domain.REAL;
         if(state==null&&getIntent()!=null&&getIntent().getBooleanExtra("openTrainingR24",false))domain=Domain.SELECT;
         if(state!=null){
-            domain=Domain.valueOf(state.getString("domain",domain.name()));money=state.getBoolean("money",true);
+            domain=Domain.valueOf(state.getString("domain",domain.name()));money=state.getBoolean("money",false);
             recent=state.getBoolean("executionOrder",true);
             fieldOnly=state.getBoolean("fieldOnly",false)&&(domain==Domain.SELECT||domain==Domain.OBSERVE);
             boundRecent=state.getBoolean("executionBoundary",false);
@@ -691,7 +691,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             line(body,why,16,INK).setTag("formula_empty_r24");
             boolean first=!curve&&after.isEmpty();
             if(first){training(true);ui.postDelayed(refreshSummary,15000);}
-            navigation(curve);return;
+            navigation(curve);
+            if(domain==Domain.SELECT&&!curve)discoverySection();
+            return;
         }
         String title=curve?"页内累计 · "+page.items.get(0).label():
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+(page.recent?" 条训练记录":" 个候选");
@@ -709,11 +711,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         String window=domain==Domain.SELECT?(curve?"历史逐期 · 每页最多 60 期 · 按出手顺序累计":"各自历史区间 · 不跨数据集汇总 · 点选公式查看明细"):
                 domain==Domain.FROZEN?(curve?"按已结预测顺序累计 · 每页最多 60 次机会":"每个版本最多 60 次机会 · 点选看明细"):
                 curve?"按出手顺序累计，点选看期号与结果":"每项最近 60 条以内 · 点选看范围和分母";
-        line(body,window,12,MUTED);
-        if(page.items.stream().anyMatch(FormulaAccountsR24.Item::control))
-            line(body,"紫色「对」为单独核算的实验对照。",13,0xffcebafa);
-        if(page.items.stream().anyMatch(FormulaAccountsR24.Item::reference))
-            line(body,"灰蓝「基」为基础指标或旧模型，未识别到独立结构。",13,0xffadcae5);
+
         if(!curve)selected=initialSelection(page,selected);
         int count=curve?page.items.get(0).window.series.size():page.items.size();
         if(curve&&(selected<0||selected>=count))selected=count-1;
@@ -723,12 +721,17 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             headline.setTypeface(Typeface.DEFAULT_BOLD);
             FormulaPlotR24 plot=new FormulaPlotR24(this,page,money,curve,selected,i->{explicitSelection=true;highlight(i);});
             plot.setTag("formula_plot_r24");body.addView(plot,new LinearLayout.LayoutParams(-1,dp(206)));
-            if(!curve)compare(plot);
-            if(!money)line(body,(curve?"":"白线为单项 95% Wilson 区间。")+"金色虚线为单注保本命中率 "+
-                    format(false,AppConfig.BREAK_EVEN_PROBABILITY)+"。仅作描述，不决定资格。",12,MUTED);
+            if(!curve){navigation(false);compare(plot);}
+            if(!money)line(body,"青线为目标 "+FLOOR+"%，金色虚线为保本 "+format(false,AppConfig.BREAK_EVEN_PROBABILITY)+
+                    (curve?"。":"。白线为单项 95% Wilson 区间。")+"单页不判定资格。",12,MUTED);
             else if(domain!=Domain.REAL)line(body,"固定口径为每次命中 +"+AppConfig.WIN_PNL_K3+
                     "，未中 "+AppConfig.MISS_PNL_K3+"。历史与观察均为回算。",12,MUTED);
         }
+        line(body,window,12,MUTED);
+        if(page.items.stream().anyMatch(FormulaAccountsR24.Item::control))
+            line(body,"紫色「对」为单独核算的实验对照。",13,0xffcebafa);
+        if(page.items.stream().anyMatch(FormulaAccountsR24.Item::reference))
+            line(body,"灰蓝「基」为基础指标或旧模型，未识别到独立结构。",13,0xffadcae5);
         if(curve&&domain==Domain.OBSERVE&&page.items.size()==1&&!page.items.get(0).boards.isEmpty())
             observation=new ObservationPanel(page.items.get(0));
         if(curve&&page.items.size()==1&&page.items.get(0).window.scheduled>0)
@@ -753,9 +756,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         identifiers=line(body,"",13,MUTED);
         identifiers.setTag("formula_identifiers_r24");identifiers.setTextIsSelectable(true);
         identifiers.setBackground(background(CARD));identifiers.setVisibility(View.GONE);
-        navigation(curve);
+        if(curve||stageFirst||count==0)navigation(curve);
         if(!curve){
             boolean waiting=page.items.stream().noneMatch(x->x.window.acts>0);
+            if(domain==Domain.SELECT)discoverySection();
             if(!stageFirst)training(waiting);
             if(after.isEmpty()&&(waiting||domain==Domain.OBSERVE||domain==Domain.FROZEN||domain==Domain.REAL
                     ||progress!=null&&(progress.impaired()||progress.phase>=2&&progress.phase<=5)))
@@ -791,6 +795,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private final class ObservationPanel {
         final List<com.ethk3.novaonepro.strategyv2.BoardReceiptR24> data;
         final BoardGridR24 grid;
+        final BoardTrailR24 trail;
         final Button overlay;
         final TextView comparison;
         boolean opened;
@@ -804,7 +809,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             card.setTag("formula_board_review_r24");
             body.addView(card,new LinearLayout.LayoutParams(-1,-2));
             line(card,"十位联选 · 开奖前原件",16,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+            trail=new BoardTrailR24(FormulaStatisticsActivityR24.this,BoardTrailR24.copy(data),this::show);
+            trail.setTag("formula_board_trail_r24");
+            card.addView(trail,new LinearLayout.LayoutParams(-1,dp(168)));
+            line(card,"每列一条开奖前原件，纵轴为位置。青块为信号，短横为跳过。点选列查看当时的十位矩阵，记录间可能缺期。",12,MUTED);
             issue=line(card,"",15,INK);
+            issue.setTag("formula_board_issue_r24");
             var bar=row(card);
             prior=button(bar,"较早一期",false,()->show(index+1));
             next=button(bar,"较新一期",false,()->show(index-1));
@@ -840,7 +850,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
         void show(int i){
             if(i<0||i>=data.size())return;
-            index=i;opened=false;
+            index=i;opened=false;trail.track(i);
             var frame=data.get(i);
             issue.setText(frame.issue+" 期  ·  本页 "+(data.size()-i)+" / "+data.size());
             scales.setText(frame.weights());
@@ -914,7 +924,6 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 pages.add(after);after=page.next;explicitSelection=false;selected=-1;load();
             });
         }
-        if(domain==Domain.SELECT&&!curve)discoverySection();
     }
     private static String rate(FormulaWindowR24 w){return w.acts==0?"暂无样本":format(false,w.rate());}
     private static String net(FormulaWindowR24 w){return w.acts==0?"未计净额":format(true,w.cents);}

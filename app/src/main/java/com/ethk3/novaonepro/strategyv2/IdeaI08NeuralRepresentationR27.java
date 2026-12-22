@@ -5,6 +5,12 @@ public final class IdeaI08NeuralRepresentationR27 implements IdeaFamilyR27 {
     // A legacy R26 kernel is a comparison proposal. Every new neural
     // consumer is an entire assignment, including after mutation.
     static final String[] KINDS = {"family"};
+    // Use a paid, native board slot for a history-trained model even
+    // before there is an archived external network in H_TRAIN.
+    static String jointSlot(int slot,int ordinary,int generation){
+        if(slot==1)return ordinary==2&&(generation&1)==1?BoardProgramR24.EXCHANGE:BoardContrastR24.OP;
+        return slot==2?BoardProgramR24.EXCHANGE:null;
+    }
     public String id() { return "I08"; }
     public String nameZh() { return "神经表示族"; }
     public String coreIdea() { return "让网络/家族模型自己学特征"; }

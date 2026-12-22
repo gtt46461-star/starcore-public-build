@@ -91,6 +91,10 @@ final class BoardGrowthR24 {
                 }else{
                     for(int i=0;i<K;i++)gain[part]+=StrictMath.log(K*stream.p[i*K+labels[i]-1])/K;
                     count[part]++;
+                    // This is sealed validation inside H_TRAIN. Discard
+                    // the prediction after scoring it, without a fit or
+                    // a second charge when the same scratch cell is reused.
+                    if(ticket.contrast!=null)ticket.contrast.issued=-1;
                 }
                 return;
             }

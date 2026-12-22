@@ -28,6 +28,43 @@ public class FormulaPlotR24AndroidTest {
             try{assertTrue(v.onTouchEvent(e));}finally{e.recycle();}
         }
     }
+    @Test public void allSixtyOriginalsRemainSelectableInOrderAlongTheTenPositions(){
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            Context app=ApplicationProvider.getApplicationContext();
+            int n=60;var rows=new BoardTrailR24.Sample[n];
+            for(int i=0;i<n;i++)rows[i]=new BoardTrailR24.Sample("p"+(n-i),i%10+1,i%3==0);
+            var choice=new AtomicInteger(-1);
+            var trail=new BoardTrailR24(app,rows,choice::set);
+            float density=app.getResources().getDisplayMetrics().density;
+            int w=Math.round(density*258),h=Math.round(density*168);
+            trail.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));
+            trail.layout(0,0,w,h);
+            Bitmap image=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            try{
+                trail.draw(new Canvas(image));
+                assertTrue(trail.center(n-1)<trail.center(0));assertEquals(-1,trail.hit(0));assertEquals(-1,trail.hit(w));
+                for(int i=n-1;i>=0;i--){
+                    tap(trail,trail.center(i),h*.45f);
+                    assertEquals(i,choice.get());
+                    String label=trail.getContentDescription().toString();
+                    assertTrue(label,label.startsWith("p"+(n-i)+" 期，原选第 "+(i%10+1)+" 位"));
+                    assertTrue(label,label.contains(i%3==0?"发出信号":"跳过"));
+                }
+                for(int key:new int[]{KeyEvent.KEYCODE_DPAD_LEFT,KeyEvent.KEYCODE_DPAD_RIGHT}){
+                    assertTrue(trail.onKeyDown(key,new KeyEvent(KeyEvent.ACTION_DOWN,key)));
+                    assertEquals(key==KeyEvent.KEYCODE_DPAD_LEFT?1:0,choice.get());
+                }
+                // Scroll through the chart: no accidental selection.
+                for(int a:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_MOVE,MotionEvent.ACTION_UP}){
+                    MotionEvent e=MotionEvent.obtain(80,150,a,trail.center(9),a==MotionEvent.ACTION_MOVE?h*.85f:h*.25f,0);
+                    try{trail.onTouchEvent(e);}finally{e.recycle();}
+                }
+                assertEquals(0,choice.get());
+            }finally{image.recycle();}
+            try{new BoardTrailR24.Sample("no-site",0,false);fail();}catch(IllegalArgumentException expected){}
+        });
+    }
     @Test public void bothMetricsEveryBarAndBothEndsOfTheLedger(){
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             replay(db);String id=observed(db,61);
@@ -128,6 +165,11 @@ public class FormulaPlotR24AndroidTest {
         }
         try(ActivityScenario<FormulaStatisticsActivityR24> screen=ActivityScenario.launch(FormulaStatisticsActivityR24.class)){
             loaded(screen,"+414.00");
+            screen.onActivity(a->{
+                assertTrue(find(root(a),"命中率").isSelected());
+                View plot=root(a).findViewWithTag("formula_plot_r24");
+                assertTrue(plot.getContentDescription().toString().contains("参考目标 35%"));
+            });
             click(screen,"逐笔明细");loaded(screen,"第 60 笔");
             click(screen,"命中率");loaded(screen,"100.0%");
             screen.recreate();loaded(screen,"第 60 笔");

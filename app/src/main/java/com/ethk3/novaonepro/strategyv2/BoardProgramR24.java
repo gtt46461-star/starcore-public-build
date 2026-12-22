@@ -20,7 +20,7 @@ final class BoardProgramR24 {
     static String family(String op){
         if(BoardBlendR24.OP.equals(op))return "I11";
         if(BoardOrderR24.OP.equals(op))return "I05";
-        if(BoardNeuralR24.OP.equals(op))return "I08";
+        if(BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op))return "I08";
         if(BoardProcessR24.supports(op))return BoardProcessR24.source(op);
         if(BoardAdaptiveR24.supports(op))return BoardAdaptiveR24.source(op);
         if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);
@@ -82,7 +82,7 @@ final class BoardProgramR24 {
         if(n.ints.length!=2)return false;
         int a=n.ints[0],b=n.ints[1];
         if(!word(a)||!word(b))return false;
-        if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op)||BoardOrderR24.OP.equals(n.op))return a!=b;
+        if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op)||BoardOrderR24.OP.equals(n.op)||BoardContrastR24.OP.equals(n.op))return a!=b;
         if(POOL.equals(n.op))return a!=0&&a!=b;
         return !RELATION.equals(n.op)||a!=0||b!=0;
     }
@@ -137,7 +137,8 @@ final class BoardProgramR24 {
         if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
         if(BoardPreferenceR24.OP.equals(n.op))
             return explain(underlying(n))+" · 配对选位 "+BoardPreferenceR24.formula(n.ints[2]);
-        String law=BoardNeuralR24.OP.equals(n.op)?"神经网络与跨期路径联合分配":
+        String law=BoardContrastR24.OP.equals(n.op)?"四尺度矩形竞争网络":
+                BoardNeuralR24.OP.equals(n.op)?"神经网络与跨期路径联合分配":
                 BoardOrderR24.OP.equals(n.op)?"行列联合次序分配":
                 BoardProcessR24.supports(n.op)?BoardProcessR24.label(n.op):
                 BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):

@@ -9,7 +9,8 @@ import java.util.*;
  * not a confidence bound or a substitute for the sequential comparison.
  */
 public final class WinEnvelopeR24 {
-    static final int MIN=35,WIDTH=125,CAP=2000;
+    public static final int MIN=35;
+    static final int WIDTH=125,CAP=2000;
     private final char[] history=new char[CAP];
     private int end,size;
     public void add(boolean success){

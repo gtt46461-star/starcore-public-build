@@ -54,6 +54,7 @@ final class BoardFieldR24 {
         BoardContestR24.Snapshot contest;
         BoardOrderR24.Receipt order;
         BoardNeuralR24.Evidence neural;
+        BoardContrastR24.Stamp contrast;
     }
     static final Comparator<Ticket> ORDER=Comparator.comparingLong((Ticket v)->v.due).thenComparingInt(v->v.issued);
     static final class View {
@@ -193,7 +194,8 @@ final class BoardFieldR24 {
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
-            alignment=BoardNeuralR24.OP.equals(law)?new BoardNeuralR24():
+            alignment=BoardContrastR24.OP.equals(law)?new BoardContrastR24():
+                    BoardNeuralR24.OP.equals(law)?new BoardNeuralR24():
                     BoardOrderR24.OP.equals(law)?new BoardOrderR24():
                     BoardProcessR24.supports(law)?new BoardProcessR24(law):
                     BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
@@ -201,6 +203,7 @@ final class BoardFieldR24 {
             preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;
             for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
             Arrays.fill(alpha,1./bank.length);
+            for(Ticket q:wait)if(q.contrast!=null)q.contrast.issued=-1;
             reusable.addAll(wait);wait.clear();
         }
         void coordinate(Ticket q,int t){
@@ -349,6 +352,7 @@ final class BoardFieldR24 {
                 if(receipts>=24)chosen=forecast(q);
             }
             if(!collect||d.causal.placeholder(t)||!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(t,Long.MAX_VALUE)){
+                if(q.contrast!=null)q.contrast.issued=-1;
                 reusable.addLast(q);
             }else{
                 q.due=d.legacyIdentityR31?t:d.knownAtR31[t];wait.add(q);
@@ -373,7 +377,8 @@ final class BoardFieldR24 {
             prior=physical;
             System.arraycopy(p,chosen*K,out,t*K,K);
             if(capture){
-                double[] shown=alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
+                double[] shown=alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
+                        alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
                 tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version);
             }
         }

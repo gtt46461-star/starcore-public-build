@@ -13,10 +13,10 @@ abstract class BoardAssignmentR24 extends BoardAlignmentR24 {
     final double[] potential=new double[CELL];
     int updates,learned,through=-1;
     static boolean covers(PolicyAstR27.Node n){
-        return BoardOrderR24.member(n)||BoardNeuralR24.member(n);
+        return BoardOrderR24.member(n)||BoardNeuralR24.member(n)||BoardContrastR24.member(n);
     }
     static boolean kind(String name){
-        return BoardOrderR24.OP.equals(name)||BoardNeuralR24.OP.equals(name);
+        return BoardOrderR24.OP.equals(name)||BoardNeuralR24.OP.equals(name)||BoardContrastR24.OP.equals(name);
     }
     final void project(Receipt a,double[] p){
         double normal=z.solve(potential,p);

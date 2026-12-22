@@ -9713,6 +9713,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPublicationR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/BoardTrailR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardContrastR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOpportunityR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

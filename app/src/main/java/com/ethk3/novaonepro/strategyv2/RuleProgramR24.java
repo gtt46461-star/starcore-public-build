@@ -48,7 +48,7 @@ final class RuleProgramR24 {
     boolean usesTriples(){return inputs>ChoiceGeometryR24.FIRST;}
     boolean usesSetMotion(){return inputs>SetMotionR24.FIRST;}
     int setCost(){
-        if(joint!=null)return BoardTimingR24.COST;
+        if(joint!=null)return joint.kind==BoardOpportunityR24.KIND?BoardOpportunityR24.COST:BoardTimingR24.COST;
         return usesSetMotion()?ChoiceGeometryR24.MAX_WORK:usesTriples()?ChoiceGeometryR24.PRIOR_WORK:0;
     }
     static int compare(int kind,int a,int b,int c){

@@ -11,6 +11,7 @@ final class FormulaPlotR24 extends View {
     static final int INK=0xffedf4fc,MUTED=0xffa6bfd2,AQUA=0xff50ddc7,
             ROSE=0xffff907e,BLUE=0xff72b9ff,GRID=0xff2c445c,CARD=0xff132235;
     final FormulaAccountsR24.Page page;
+    static final int FLOOR=com.ethk3.novaonepro.strategyv2.WinEnvelopeR24.MIN;
     final boolean money,curve;
     final java.util.function.IntConsumer select;
     final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -86,10 +87,6 @@ final class FormulaPlotR24 extends View {
             text(c,tick(v),left-dp(5),y(v)+dp(4),MUTED,Paint.Align.RIGHT,11);
         }
         if(low<0)line(c,left,y(0),right,y(0),MUTED,1.1f);
-        if(!money){
-            float ref=y(AppConfig.BREAK_EVEN_PROBABILITY);
-            for(float at=left;at<right;at+=dp(7))line(c,at,ref,Math.min(right,at+dp(4)),ref,0xffe8bf75,1);
-        }
         for(int i=0;i<n;i++){
             double v=value(i);
             float x=x(i);
@@ -110,6 +107,12 @@ final class FormulaPlotR24 extends View {
                 }
             }
         }
+        if(!money){
+            // Draw above the bars so neither reference disappears under a wide column.
+            float ref=y(AppConfig.BREAK_EVEN_PROBABILITY),goal=y(FLOOR/100.);
+            for(float at=left;at<right;at+=dp(7))line(c,at,ref,Math.min(right,at+dp(4)),ref,0xffe8bf75,1);
+            line(c,left,goal,right,goal,AQUA,1.25f);
+        }
         if(curve){
             text(c,"首笔",left,bottom+dp(18),MUTED,Paint.Align.LEFT,11);
             text(c,"第 "+n+" 笔",right,bottom+dp(18),MUTED,Paint.Align.RIGHT,11);
@@ -126,7 +129,7 @@ final class FormulaPlotR24 extends View {
         index=i;describe();invalidate();select.accept(i);
     }
     private void describe(){
-        setContentDescription((curve?"页内累计":"公式比较")+(money?"净额":"命中率")+
+        setContentDescription((curve?"页内累计":"公式比较")+(money?"净额":"命中率，参考目标 "+FLOOR+"%")+
                 (index<0||index>=size()?"":"，"+label(index)+"，"+format(money,value(index))));
     }
     @Override public boolean onTouchEvent(MotionEvent event){

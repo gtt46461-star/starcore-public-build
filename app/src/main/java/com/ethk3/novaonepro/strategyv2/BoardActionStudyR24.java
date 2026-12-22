@@ -32,7 +32,11 @@ final class BoardActionStudyR24 {
     static final class Fit {
         final List<Table> terms=new ArrayList<>();
         int count;
-        Fit(){
+        Fit(){this(false,false);}
+        Fit(boolean allowRank,boolean focus){
+            if(allowRank)for(int a=0;a<BoardRowsR24.N;a++)for(int b=a+1;b<BoardRowsR24.N;b++)
+                terms.add(new Table(BoardOpportunityR24.KIND,a,b));
+            if(allowRank&&focus)return;
             for(int law=CONTEXT;law<=CHANGE;law++)
                 for(int a=0;a<BoardRowsR24.N;a++)for(int b=a+1;b<BoardRowsR24.N;b++)
                     terms.add(new Table(law,a,b));
@@ -53,6 +57,9 @@ final class BoardActionStudyR24 {
                 int before=prior?rows.coordinates(t-1,i):0;
                 for(var table:terms){
                     if(table.law==CONTEXT)table.observe(state,h-.30,1./K);
+                    // Only the selected position can supply the objective for
+                    // an action-ranking child. The other nine determine context.
+                    if(table.law==BoardOpportunityR24.KIND&&i==chosen)table.observe(state,h-.30,1.);
                     if(table.law==CONTRAST&&i==chosen)table.observe(state,h-(double)total/K,1.);
                     if(table.law==CHANGE&&prior)table.observe(state^before,h-.30,1./K);
                 }
@@ -106,7 +113,10 @@ final class BoardActionStudyR24 {
         if(n<600||c.labels!=d.draws||ReplayEvaluatorR27.allowedRowsR24(end)!=end||
                 !BoardProgramR24.root(p)||!BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p)||
                 p.meta==null||p.meta.generation>=g.generation||g.stats.containsKey(KEY))return null;
-        long units=CreationBudgetR31.costUnits(p,n)+(COST+4096L)*n;
+        long base=CreationBudgetR31.costUnits(p,n);
+        long estimate=base+(BoardOpportunityR24.COST+4096L)*n;
+        boolean rank=g.budget.quoteR24(estimate,estimate,false);
+        long units=rank?estimate:base+(COST+4096L)*n;
         if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24("I13",units))return null;
         var trial=new LinkedHashMap<String,Object>();g.stats.put(KEY,trial);
         trial.put("abi",VERSION);trial.put("parent",p.policyHash());trial.put("dataset",d.datasetHash);
@@ -119,7 +129,9 @@ final class BoardActionStudyR24 {
                 (96L<<10)+d.size()*480L,()->Thread.currentThread().isInterrupted());
         if(!reservation.acquired())throw new MemoryBudgetR31.CapacityWait(reservation.reason);
         try(var bytes=reservation.lease;var panel=new ReplayEvaluatorR27.RulePassR24(c,p,1.,true)){
-            var tape=panel.fieldRows();var baseline=panel.apply(p);var fit=new Fit();
+            var tape=panel.fieldRows();var baseline=panel.apply(p);
+            var fit=new Fit(rank,BoardContrastR24.member(p.ast));
+            trial.put("rankEligible",rank);
             for(int t=start;t<first;t++){
                 if((t&31)==0)CooperativeContinuationR26.poll();
                 if(g.allowed(t,first)&&!baseline.skipped[t])fit.add(tape,t,d.draws[t]);

@@ -24,10 +24,11 @@ final class BoardTimingR24 {
         Form(int[] code){
             check(code.length==4&&code[0]==TAG);
             kind=code[1];a=code[2];b=code[3];
-            check(kind>=0&&kind<LABELS.length&&a>=0&&a<b&&b<BoardRowsR24.N);
+            check((kind==BoardOpportunityR24.KIND||kind>=0&&kind<LABELS.length)&&a>=0&&a<b&&b<BoardRowsR24.N);
         }
         String label(){
-            return LABELS[kind]+" · "+BoardRowsR24.AXES[a]+" × "+BoardRowsR24.AXES[b]+
+            String name=kind==BoardOpportunityR24.KIND?BoardOpportunityR24.LABEL:LABELS[kind];
+            return name+" · "+BoardRowsR24.AXES[a]+" × "+BoardRowsR24.AXES[b]+
                     " · 用已揭晓的十位结果动态学习，原选位置和三号码不变";
         }
         int group(BoardRowsR24 rows,int t,int i){
@@ -63,11 +64,12 @@ final class BoardTimingR24 {
             return kind==CONTRAST?selected+local:selected+(local-avg);
         }
     }
-    private static final class Record {
+    static final class Record {
         final int t;
         final long due;
         final double[] forecasts=new double[BoardFieldR24.SPANS.length];
         double baseline;
+        BoardOpportunityR24.Issued rank;
         Record(int issued,long at){t=issued;due=at;}
     }
     private static final Comparator<Record> ORDER=Comparator.comparingLong((Record r)->r.due).thenComparingInt(r->r.t);
@@ -80,6 +82,7 @@ final class BoardTimingR24 {
     final Bank[] bank=new Bank[BoardFieldR24.SPANS.length];
     final double[] successes=new double[GLOBAL],support=new double[GLOBAL];
     final double[] ownership=new double[BoardFieldR24.SPANS.length];
+    BoardOpportunityR24 opportunity;
     int learned,last=-1;
     private long cutoff=-1;
     double predicted,advantage,comparison,localSupport;
@@ -88,12 +91,21 @@ final class BoardTimingR24 {
         form=f;d=source;labels=y;field=tape;reset();
     }
     private void reset(){
+        opportunity=form.kind==BoardOpportunityR24.KIND?new BoardOpportunityR24():null;
         learned=0;pending.clear();Arrays.fill(ownership,1./ownership.length);
         for(int j=0;j<bank.length;j++)bank[j]=new Bank(BoardFieldR24.SPANS[j]);
     }
     private void settle(Record q,int t){
         int then=q.t,site=field.at(then)-1,win=0,chosen=-1;
         check(then<t&&site>=0&&site<K);
+        if(opportunity!=null){
+            int number=labels[then][site];
+            check(number>=1&&number<=K);
+            int hit=(field.rows.members(then,site)>>>(number-1))&1;
+            opportunity.settle(this,q,hit,t-then-1);
+            learned++;
+            return;
+        }
         Arrays.fill(successes,0.);Arrays.fill(support,0.);
         int[] draw=labels[then];
         for(int i=0;i<K;i++){
@@ -141,8 +153,10 @@ final class BoardTimingR24 {
         if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(cutoff<=0||now<=cutoff)))reset();
         cutoff=now;
         if(!d.legacyIdentityR31&&now<=0)return;
-        for(Bank b:bank)b.tick();
+        if(opportunity==null)for(Bank b:bank)b.tick();
+        else opportunity.tick();
         while(!pending.isEmpty()&&(d.legacyIdentityR31||pending.peek().due<=now)){
+            if(pending.size()>1)CooperativeContinuationR26.poll();
             Record r=pending.remove();
             check(d.legacyIdentityR31||d.recordedDrawKnownByR341(r.t,now));
             settle(r,t);
@@ -153,9 +167,13 @@ final class BoardTimingR24 {
         int site=field.at(t)-1;
         check(last==t&&emitted<t&&site>=0&&site<K&&Double.isFinite(mass)&&mass>=0&&mass<=1.+1e-12);
         emitted=t;
-        int bin=form.group(field.rows,t,site);
         Record r=new Record(t,d.legacyIdentityR31?t:d.knownAtR31[t]);
         r.baseline=Math.min(1.,mass);
+        if(opportunity!=null){
+            double value=opportunity.issue(this,r,t);
+            retain(r,t);return value;
+        }
+        int bin=form.group(field.rows,t,site);
         double total=0.,gain=0.,reliability=0.;
         for(int i=0;i<bank.length;i++){
             Bank b=bank[i];
@@ -175,15 +193,19 @@ final class BoardTimingR24 {
         }
         predicted=Math.max(.001,Math.min(.999,.30+gain/total));
         advantage=predicted-.30;
-        // Do not let the reveal time of *this* issue enter today's decision.
-        if(!field.holdLearning&&!d.causal.placeholder(t)&&(d.legacyIdentityR31||d.recordedDrawKnownByR341(t,Long.MAX_VALUE)))
-            pending.add(r);
+        retain(r,t);
         // Conservatively blend with the original ranking when local support
         // is sparse. This quantity is for ordering only; never stored as pHit.
         double rho=reliability/total;
         return rho*predicted+(1.-rho)*r.baseline;
     }
+    private void retain(Record r,int t){
+        // No decision depends on the eventual reveal timestamp.
+        if(!field.holdLearning&&!d.causal.placeholder(t)&&(d.legacyIdentityR31||d.recordedDrawKnownByR341(t,Long.MAX_VALUE)))
+            pending.add(r);
+    }
     boolean accept(boolean ranked,boolean reference){
+        if(opportunity!=null)return opportunity.decide(ranked,reference,learned);
         if(learned<ScoreCalendarR24.MIN||localSupport==0.)return false;
         if(form.kind==CONTEXT)return reference&&ranked&&advantage>0.;
         if(form.kind==CONTRAST)return ranked&&advantage>Math.max(0.,comparison);
