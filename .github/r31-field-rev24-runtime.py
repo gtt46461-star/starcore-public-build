@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='88a4225951e2f8ae9d0bbeb64bd7f044a5dfb05b'
-VERSION="R34.2-B12-2026-12-22-577311374"
-APK='037867cf342bd0dd948d3598a336686a53de7d0de93127b9cfd19a675a81dfe5'
+SOURCE='063e9919c03fe6cd0de0accbbefd6f791d639ebe'
+VERSION="R34.2-B12-2026-12-22-577311375"
+APK='a12fe1009a3608482ead7d917943b0421d6533ddf0dcefa124d7141e85d4292b'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -319,7 +319,7 @@ def snapshot(index,closing=False):
         count_group("r27_generation","SELECT generation,loop,births,rejected,no_op,duplicates,survivors,retired,verified FROM r27_generation ORDER BY generation DESC LIMIT 48")
         # Only telemetry of executed programs. Never promote or replay them from a probe.
         def components(alias):
-            cases=[('field_order','BOARD_ORDER'),('field_composition','BOARD_WORDS'),('field_partition','BOARD_BRANCH'),('field_local','BOARD_LOCAL'),('field_monodromy','BOARD_ORBIT'),('field_contraction','BOARD_CONTRACTION'),('field_blend','BOARD_MIX'),('field_preference','BOARD_LEARN_SITE'),('field_switch','BOARD_REGIME'),('field_transfer','BOARD_LINK'),('field_fragment','BOARD_PATH'),('field_transport','BOARD_TRANSFER'),('field_pool','BOARD_POOL'),('field_exchange','BOARD_EXCHANGE'),('field_relation','BOARD_CYCLE'),('field_compatible','BOARD_GRAPH'),('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
+            cases=[('field_atomnet','BOARD_NEURAL'),('field_order','BOARD_ORDER'),('field_composition','BOARD_WORDS'),('field_partition','BOARD_BRANCH'),('field_local','BOARD_LOCAL'),('field_monodromy','BOARD_ORBIT'),('field_contraction','BOARD_CONTRACTION'),('field_blend','BOARD_MIX'),('field_preference','BOARD_LEARN_SITE'),('field_switch','BOARD_REGIME'),('field_transfer','BOARD_LINK'),('field_fragment','BOARD_PATH'),('field_transport','BOARD_TRANSFER'),('field_pool','BOARD_POOL'),('field_exchange','BOARD_EXCHANGE'),('field_relation','BOARD_CYCLE'),('field_compatible','BOARD_GRAPH'),('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
             return "CASE "+" ".join("WHEN instr("+alias+".spec_json,'("+test+"')>0 THEN '"+label+"'" for test,label in cases)+" ELSE 'OTHER_OR_UNRESOLVED' END"
         if 'r27_policy' in names and 'r24_formula_execution' in names:
             category=components('p')
@@ -337,6 +337,11 @@ def snapshot(index,closing=False):
             census['learningBoards']=allrows("SELECT "+category+","+tag+",s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
             census['routeBoards']=allrows("SELECT "+category+",instr(s.spec_json,'PAIRED_ROLE_ROUTING_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
             census['orderBoards']=allrows("SELECT "+category+",instr(s.spec_json,'JOINT_RANK_PERMANENT_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
+            census['neuralBoards']=allrows("SELECT "+category+",instr(s.spec_json,'ATOMNET_COMPLETE_MATCHING_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
+            if 'r30_model_call' in names and 'r30_model_surface' in names:
+                census['tenNetworkRows']=allrows("SELECT count(*),coalesce(sum(n=10 AND k=10 AND m=1 AND h=1),0),count(DISTINCT target_ordinal) FROM (SELECT target_ordinal,model_hash,count(*) AS n,count(DISTINCT position) AS k,count(DISTINCT model_available_at) AS m,count(DISTINCT history_hash) AS h FROM r30_model_surface WHERE position BETWEEN 1 AND 10 GROUP BY target_ordinal,model_hash)")
+                census['tenNetworkCalls']=allrows("SELECT count(*),coalesce(sum(n=10 AND k=10 AND m=1 AND a=10 AND clock=1),0),count(DISTINCT target_ordinal) FROM (SELECT c.policy_hash,c.target_ordinal,count(*) AS n,count(DISTINCT c.position) AS k,count(DISTINCT c.model_hash) AS m,sum(c.required_count=10) AS a,count(DISTINCT c.frozen_at) AS clock FROM r30_model_call c JOIN r27_live_shadow s ON s.policy_hash=c.policy_hash WHERE instr(s.spec_json,'ATOMNET_COMPLETE_MATCHING_1')>0 AND c.status='MATCHED' GROUP BY c.policy_hash,c.target_ordinal)")
+
         if 'r30r1_research_measure' in names:
             census['trackedPair']=allrows("SELECT kind,count(*),sum(evaluated_calendar_issues) FROM r30r1_research_measure WHERE kind IN ('ATOM_PAIRED_GAIN','MATRIX_COUNTERFACTUAL') GROUP BY 1 ORDER BY 1")
         if 'r27_policy' in names:
@@ -532,7 +537,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311374,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311375,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -548,7 +553,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311374,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311375,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -567,7 +572,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311374,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311375,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
