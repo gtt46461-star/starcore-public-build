@@ -24,14 +24,14 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: starcore-577311385-original-overlay-verification
-          run-id: 51193293162
+          name: starcore-577311386-original-overlay-verification
+          run-id: 51196803135
           path: ${{ runner.temp }}/overlay
           github-token: ${{ github.token }}
       - name: Check pinned public engineering sources and load an empty historical schema
         run: |
           set -euo pipefail
-          source='d694399ccdd222179929795e01263bcd3e0cdd41'
+          source='0ec4992f385860063b85d9f803791abb00c3c9d4'
           repo="https://github.com/$GITHUB_REPOSITORY.git"
           git init -q app-source
           git -C app-source remote add origin "$repo"
@@ -40,7 +40,7 @@ jobs:
           git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
           git -C app-source checkout -q --detach "$source"
           git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$source"
-          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "6d8d48a431432ecfbe067f89e5284ab8ee0a25bf"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "c55cf6dee407f81ba4de4355f3cd09141eafbea2"
           test -z "$(git -C app-source status --porcelain)"
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           git -C app-source fetch -q --no-tags origin "$policy"
@@ -48,7 +48,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
           git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
           version=$(jq -er .versionCode app-source/release/release_manifest.json)
-          test "$version" = 577311385
+          test "$version" = 577311386
           R344_PLAN="$RUNNER_TEMP/rev4/$plan"
           python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip" > "$RUNNER_TEMP/template.log"
           (cd app-source && python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/fixture.json")
@@ -98,7 +98,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: offline-service-577311385
+          name: offline-service-577311386
           path: |
             ${{ runner.temp }}/proof/*.json
             ${{ runner.temp }}/proof/offline-*.png
