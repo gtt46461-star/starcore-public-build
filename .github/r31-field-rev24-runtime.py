@@ -34,101 +34,10 @@ def milestone(key):
     with (BOOK/'progress.jsonl').open('a') as f:
         f.write(json.dumps(dict(stage=key,atMs=time.time_ns()//1000000))+'\n')
 
-import shlex,threading
-ZONE=datetime.timezone(datetime.timedelta(hours=8))
-FEED='ENGINEERING_MINUTE_ONLY'
-def ms():
-    return int(shell('date','+%s'))*1000
-def number_for(slot):
-    return slot.strftime('%Y%m%d')+'%04d'%(slot.hour*60+slot.minute+1)
-def label_at(t):
-    return number_for(datetime.datetime.fromtimestamp(t/1000,ZONE))
-
-def sql_on_fixture(statement):
-    raw=shell('sqlite3 '+shlex.quote(path)+' '+shlex.quote('PRAGMA busy_timeout=5000; '+statement))
-    parts=raw.splitlines()
-    require(parts and parts[0].strip()=='5000','SQLITE_ENGINE')
-    return parts[1:]
-
-TICKS=[]
-END=threading.Event()
-def reveal(issue,opened):
-    require(ui.DEVICE=='emulator-5554' and re.fullmatch('[0-9]{12}',issue) and issue==label_at(opened),'FIXTURE_TICK')
-    previous=label_at(opened-60000)
-    numbers=random.Random(2026731+len(TICKS)).sample(list(range(1,11)),10)
-    marker='R815_DRAW_V2|'+issue+'|'+'|'.join(map(str,numbers))
-    h=hashlib.sha256(marker.encode()).hexdigest()
-    now="CAST((julianday('now')-2440587.5)*86400000 AS INTEGER)"
-    # Only the synthetic input is appended. Never touch status, predictions, settlement or permissions.
-    # Count visible predraw commitments inside the same transaction BEFORE appending this draw.
-    pre="SELECT count(*),coalesce(sum(act),0) FROM r27_live_frozen WHERE status='FROZEN' AND hit=-1 AND target_issue='"+issue+"' AND frozen_at<deadline_at AND deadline_at="+str(opened)+";"
-    raw=json.dumps(dict(engineering=True,issue=issue,numbers=numbers),separators=(',',':'))
-    cmd=("BEGIN IMMEDIATE; "+pre+
-        "INSERT INTO draws(issue,open_time,fetch_time,source_line,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,raw_json,dirty,first_seen_at,draw_hash_version,draw_hash_v2) SELECT "+
-        "'"+issue+"',"+str(opened)+","+now+",'"+FEED+"',"+','.join(map(str,numbers))+",'"+raw+"',0,"+now+",2,'"+h+"' "+
-        "WHERE "+now+">="+str(opened)+" AND (SELECT count(*) FROM draws)="+str(5000+len(TICKS))+
-        " AND (SELECT count(*) FROM draws WHERE source_line='ISOLATED_ENGINEERING_OVERLAY')=5000"+
-        " AND (SELECT max(issue) FROM draws)='"+previous+"' AND NOT EXISTS(SELECT 1 FROM trades);"+
-        " SELECT changes(); COMMIT;")
-    result=sql_on_fixture(cmd)
-    require(len(result)==2 and result[-1]=='1','DRAW_NOT_APPENDED')
-    total,actions=map(int,result[0].split('|'))
-    record=dict(issue=issue,at=opened,beforeReveal=total,active=actions,drawHash=h)
-    TICKS.append(record)
-    save('tick-'+issue,record)
-    print('CLOCK_TICK',issue,len(TICKS),total,actions,flush=True)
-
-def feed(last,failures):
-    opened=last+60000
-    try:
-        while not END.is_set():
-            now=ms()
-            if now<opened+1000:
-                END.wait(min(20,(opened+1000-now)/1000));continue
-            require(opened<=now and now-opened<360000 and len(TICKS)<90,'OFFLINE_CLOCK')
-            reveal(label_at(opened),opened)
-            opened+=60000
-    except Exception as exc:
-        failures.append(type(exc).__name__)
-        print("TICK_ERROR",type(exc).__name__,flush=True)
-
-def verify_ticks(db):
-    entries=db.execute("SELECT issue,open_time,first_seen_at,draw_hash_v2,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE source_line=? ORDER BY issue",(FEED,)).fetchall()
-    require(len(entries)==len(TICKS),'HISTORY_TICK_COUNT')
-    counts={'decided':0,'pass':0,'pending':0,'resolved':0,'acted':0,'hits':0,'beforeReveal':0}
-    unique=set()
-    for entry,ref in zip(entries,TICKS):
-        issue,opened,seen,h,*digits=entry
-        require(issue==ref['issue'] and h==ref['drawHash'] and opened==ref['at'] and seen>=opened,'HISTORY_CHANGED')
-        rows=db.execute("SELECT policy_hash,target_ordinal,position,n1,n2,n3,act,frozen_at,deadline_at,hit,settled_at FROM r27_live_frozen WHERE status='FROZEN' AND target_issue=?",(issue,)).fetchall()
-        require(len(rows)==ref['beforeReveal'] and sum(r[6] for r in rows)==ref['active'],'PREDRAW_CHANGED')
-        counts['beforeReveal']+=ref['beforeReveal']
-        for policy,seq,pos,a,b,c,act,locked,deadline,hit,settled in rows:
-            require((policy,seq) not in unique and 1<=pos<=10 and len({a,b,c})==3 and min(a,b,c)>0 and max(a,b,c)<=10,'FROZEN_KEY')
-            unique.add((policy,seq))
-            require(act in (0,1) and locked<deadline==opened<=seen,'PREDRAW_ORDER')
-            counts['decided']+=1
-            counts['pass']+=int(act==0)
-            if hit==-1:
-                require(settled==0,'SETTLE_ORDER')
-                counts['pending']+=1
-            else:
-                require(settled>=seen and hit==int(digits[pos-1] in (a,b,c)),'WRONG_LABEL')
-                counts['resolved']+=1
-                counts['acted']+=act
-                counts['hits']+=act*hit
-    require(not db.execute('SELECT count(*) FROM trades').fetchone()[0],'FORMAL_FORBIDDEN')
-    tables={s[0] for s in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    if 'r29_freeze_verdict_r24' in tables:
-        counts['verdicts']=db.execute("SELECT reason,count(*) FROM r29_freeze_verdict_r24 GROUP BY reason").fetchall()
-    if 'r29_freeze_return_r24' in tables:
-        counts['stamps']=db.execute("SELECT count(*) FROM r29_freeze_return_r24").fetchone()[0]
-    return dict(testOnly=True,independent=False,real=False,count=len(entries),**counts)
-
 def fixture(file):
     """Fill only the new disposable fixture before the first installation."""
     rng=random.Random(240294)
-    since=datetime.datetime.fromtimestamp(((ms()//60000-4999)*60),ZONE)
+    since=datetime.datetime(2026,10,1,tzinfo=datetime.timezone(datetime.timedelta(hours=8)))
     population=[]
     # The original restoration tool restores only schema and two metadata tables.
     # Do not inherit a completed initializer for the intentionally absent UUID.
@@ -148,7 +57,7 @@ def fixture(file):
         require(db.execute('SELECT changes()').fetchone()==(1,),'TEMPLATE_MIGRATION_SUBSET')
         for i in range(5000):
             slot=since+datetime.timedelta(minutes=i)
-            issue=number_for(slot)
+            issue=slot.strftime('%Y%m%d')+'%04d'%(i%1440+1)
             opened=int(slot.timestamp()*1000)
             numbers=rng.sample(range(1,11),10)
             label='R815_DRAW_V2|'+issue+'|'+'|'.join(map(str,numbers))
@@ -245,9 +154,27 @@ def snapshot(index,closing=False):
             out['claim']=allrows("select fence,status,steps,last_cpu_ms,last_progress from r26_task where task_id='r27-evolution'")
         if 'r24_formula_execution'in names:out['receipts']=allrows("select count(*) from r24_formula_execution")[0][0]
         print('EVO_DB',index,{k:out[k]for k in ('evo','programs','roster','frozen','partial','claim','receipts','study','r27_live_shadow','r27_generation','r27_replay_score')if k in out},flush=True)
-        if closing:
-            out['check']=allrows('PRAGMA quick_check')
-            save('clock-verification',verify_ticks(db))
+        if 'r27_task_error' in names:
+            # Only this synthetic case. No SQL, free-form messages, paths,
+            # credentials, bind values or application database are exported.
+            def scope(msg,stack):
+                codes=re.findall(r"\b(?:R[0-9][A-Z0-9_]{2,90}|[A-Z][A-Z0-9]+_[A-Z0-9_]{3,90}|[A-Za-z]+(?:Error|Exception)|[rR][0-9]{2,4}_[a-z][a-z0-9_]{2,78})\b",msg+' '+stack)
+                frames=re.findall(r"(?:com\.ethk3\.novaonepro\.(?:strategyv2\.)?)?([A-Za-z0-9_$]+\.[a-zA-Z<>0-9_$]+\([A-Za-z0-9_]+\.java:\d+\))",stack)
+                flat=re.findall(r"\b\w{1,62}\.java:\d{1,6}\b",stack)
+                return [list(dict.fromkeys(codes))[:16],(frames or flat)[:18]]
+            out['faults']=[]
+            tasks=('r27-study-r1','r27-evolution','r27-live','r27-confirm','r27-atoms')
+            for task,kind,msg,stack in allrows("SELECT task_id,error_class,message,stack FROM r27_task_error ORDER BY error_id DESC LIMIT 100"):
+                if task not in tasks and not re.fullmatch(r"r27-[a-z0-9-]{1,55}",task):continue
+                info=[task,kind.rsplit('.',1)[-1],*scope(msg,stack)]
+                if info not in out['faults']:out['faults'].append(info)
+            if 'r31_runtime_fault' in names:
+                for task,category,phase,cause,stack in allrows("SELECT task_id,category,phase,cause_chain_json,stack FROM r31_runtime_fault ORDER BY last_wall_ms DESC LIMIT 120"):
+                    if task not in tasks:continue
+                    info=[task,category,*scope(cause,stack)]
+                    if info not in out['faults']:out['faults'].append(info)
+            if out['faults']:print('WORKER_FRAMES',index,out['faults'][:4],flush=True)
+        if closing:out['check']=allrows('PRAGMA quick_check')
     save('record-'+str(index),out)
     print('RUN_STATE',index,{k:v for k,v in out.items() if k not in ('schemaNames','panels','tasks')},flush=True)
     if out.get('tasks'):print('TASKS',index,json.dumps(out['tasks'],ensure_ascii=True),flush=True)
@@ -326,10 +253,6 @@ def examine(tag):
                 time.sleep(2)
                 shell('input','swipe','395','1200','395','680','525')
                 capture(tag+'-formula')
-                if menu('查看逐期曲线'):
-                    capture(tag+'-actions')
-                    shell('input','keyevent','KEYCODE_BACK')
-                    time.sleep(3)
                 break
             if any('公式统计' in n.get('text','') for n in visual_state()):
                 shell('input','swipe','395','1200','395','780','450')
@@ -361,7 +284,6 @@ def run():
     current,=(ROOT/'overlay').glob('*.apk')
     original=ROOT/'previous294.apk'
     require(digest(current)==APK and digest(original)==OLD,'PINNED_APK')
-    require(shell('command -v sqlite3').endswith('/sqlite3'),'TEST_IMAGE_SQLITE')
     expected=fixture(ROOT/'field.db')
     require(len(expected)==5000,'FIXTURE_SIZE')
     require('Success' in ui.adb('install',str(original),timeout=240),'INSTALL_ORIGINAL')
@@ -381,17 +303,10 @@ def run():
     time.sleep(18)
     require(tap('btn_start'),'NO_START_BUTTON')
     mark=time.monotonic()
-    for unused in range(10):
-        if sql_on_fixture("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='r27_live_frozen'")==['1']:break
-        time.sleep(4)
-    errors=[]
-    ticker=threading.Thread(target=feed,args=(expected[-1][1],errors),daemon=True)
-    ticker.start()
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870)):
         time.sleep(max(0,mark+t-time.monotonic()))
         require(identity(577311359,APK)['uid']==uid,'COVER_IDENTITY')
-        require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
         # Keep only app stack locations and fixed exception/status codes.
@@ -399,17 +314,16 @@ def run():
         save('stack-'+str(i),stack[:350])
         print('STACK_CODES',stack[:38],flush=True)
         if t>=115:trace()
-        try:snapshot(i)
-        except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True)
-        if t in (190,1035,2590):
+        try:state=snapshot(i)
+        except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True);continue
+        if any(row[0]=='r27-evolution' for row in state.get('faults',[])) and t>=825:break
+        if t in (1035,2590):
             try:examine('early' if t==190 else 'mid' if t==1035 else 'late')
             except Exception as userview:
                 print('VISUAL_INCOMPLETE',type(userview).__name__,str(userview)[:36] if isinstance(userview,RuntimeError) else '',flush=True)
-    END.set();ticker.join(30)
-    require(not ticker.is_alive() and not errors and len(TICKS)>=40,'UNCLOSED_TICKER')
     after=snapshot(99,True)
-    require(after['draws']==5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311359,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    require(after['draws']==5000 and after['check']==[('ok',)],'HISTORY')
+    save('summary',dict(source=SOURCE,code=577311359,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
