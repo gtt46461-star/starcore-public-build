@@ -107,7 +107,8 @@ final class ActLedgerR24 {
             rows.putLong(ctx.data.ordinals[t]).putShort((short)code).putDouble(p);
         }
         Map<String,Object> m=new LinkedHashMap<>();
-        m.put("version",ABI);m.put("viewId","R13");m.put("role","SELECT");
+        BoardMatrixR24.attach(m,owner,tr,from,to);
+        m.put("version",owner.position==0?BoardMatrixR24.ABI:ABI);m.put("viewId","R13");m.put("role","SELECT");
         m.put("event","ORIGINAL_ACT_K3");m.put("parentHash",owner.policyHash());m.put("position",owner.position);
         m.put("modelTraceHash",RecoverySourceR24.hex(digest.digest()));m.put("fittedTemperature",tr.temperature);
         m.put("datasetHash",ctx.data.datasetHash);m.put("sourceRevision",rev);m.put("sourceCommit",BuildConfig.SOURCE_COMMIT_R26);
@@ -134,7 +135,11 @@ final class ActLedgerR24 {
                 "declaredPassCount","missingCount","calendarRows"})equal(m.get(key),chart.get(key),"ACT_CHART_"+key);
     }
     static void require(Map<?,?> m,String dataset,String parent,long revision,String source,EvalContextR27 ctx){
-        equal(ABI,m.get("version"),"ACT_VERSION");
+        boolean field=BoardMatrixR24.ABI.equals(m.get("version"));
+        if(!field){
+            equal(ABI,m.get("version"),"ACT_VERSION");
+            check(!m.containsKey(BoardMatrixR24.EXEC)&&!m.containsKey(BoardMatrixR24.TAPE),"FIXED_ACT_BOARD");
+        }
         equal(parent,hash(m.get("parentHash")),"ACT_PARENT");
         equal(dataset,hash(m.get("datasetHash")),"ACT_DATASET");
         equal(source,m.get("sourceCommit"),"ACT_SOURCE");
@@ -143,12 +148,13 @@ final class ActLedgerR24 {
         equal("ORIGINAL_ACT_K3",m.get("event"),"ACT_EVENT");
         int pos=(int)number(m.get("position"));
         double tau=real(m.get("fittedTemperature"));
-        check(pos>=1&&pos<=10&&number(m.get("position"))==pos&&tau>0&&number(m.get("futureLabelsUsed"))==0,"ACT_METADATA");
+        check((field?pos==0:pos>=1&&pos<=10)&&number(m.get("position"))==pos&&tau>0&&number(m.get("futureLabelsUsed"))==0,"ACT_METADATA");
         hash(m.get("modelTraceHash"));
         long count=number(m.get("calendarRows"));
         check(count>=1&&count<=MAX&&m.get("orderedSlots") instanceof String,"ACT_LENGTH");
         if(ctx!=null)check(count==ctx.split.selectTo-ctx.split.selectFrom&&dataset.equals(ctx.data.datasetHash)
                 &&ctx.labels==ctx.data.draws,"ACT_WINDOW");
+        String sites=field?BoardMatrixR24.require(m,parent,count):null;
         String raw=(String)m.get("orderedSlots");
         check(raw.length()==count*WIDTH*2,"ACT_WIRE");
         Map<Object,Object> original=new LinkedHashMap<>(m);
@@ -171,12 +177,14 @@ final class ActLedgerR24 {
             prior=ordinal;
             int row=ctx==null?0:ctx.split.selectFrom+i;
             if(ctx!=null)check(ordinal==ctx.data.ordinals[row],"ACT_CALENDAR");
+            int physical=field?BoardMatrixR24.site(sites,i):pos;
+            if(field)check((physical==0)==(code==0),"BOARD_SITE_MATCH");
             if(code==0)check(p==0,"ACT_SKIP_MASS");
             else{
                 int a=code/100%10,b=code/10%10,c=code%10;
                 check(code>0&&code<4000&&a<b&&b<c&&p>=0&&p<=1,"ACT_SLOT");
                 if(ctx!=null){
-                    int actual=ctx.data.draws[row][pos-1]-1;
+                    int actual=ctx.data.draws[row][physical-1]-1;
                     check(code/2000==(actual==a||actual==b||actual==c?1:0),"ACT_LABEL");
                 }
             }
@@ -214,7 +222,9 @@ final class ActLedgerR24 {
     }
     @SuppressWarnings("unchecked")
     static Decision choose(PolicySpecR27 base,Map<String,Object> chart,Map<String,Object> feedback,Map<String,Object> error){
-        if(base==null||SetIntersectionPolicyR30.exact(base))return null;
+        // A moving site is calibrated inside its own online, paired
+        // readout. The legacy scalar temperature edit has a fixed target.
+        if(base==null||base.position==0||SetIntersectionPolicyR30.exact(base))return null;
         Map<?,?> r=ledger(chart,base,true),a=ledger(feedback,base,false),b=ledger(error,base,false);
         // All three were checked against the same active calendar on load.
         // A conflicting same-parent result is quarantined, not cherry picked.

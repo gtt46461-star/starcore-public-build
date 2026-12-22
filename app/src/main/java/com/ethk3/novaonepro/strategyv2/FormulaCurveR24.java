@@ -25,6 +25,7 @@ public final class FormulaCurveR24 {
         db.execSQL("CREATE TABLE IF NOT EXISTS "+SERIES+
                 "(execution TEXT PRIMARY KEY NOT NULL,scope TEXT NOT NULL,n INTEGER NOT NULL,"+
                 "outcomes BLOB NOT NULL,proof TEXT NOT NULL)");
+        BoardTimelineR24.install(db);
         for(String table:new String[]{INTERVAL,SERIES}){
             String id=INTERVAL.equals(table)?"scope":"execution";
             String changed=INTERVAL.equals(table)?"x.issues<>NEW.issues":
@@ -87,8 +88,10 @@ public final class FormulaCurveR24 {
             byte[] bits=pack(trace,from,to);
             Outcomes actual=new Outcomes(count,bits);
             actual.checkAgainst(ref);
+            String proof=digest(ref.proof,scope,count,bits);
             batch.add("INSERT OR IGNORE INTO "+SERIES+"(execution,scope,n,outcomes,proof) VALUES(?,?,?,?,?)",
-                    ref.proof,scope,count,bits,digest(ref.proof,scope,count,bits));
+                    ref.proof,scope,count,bits,proof);
+            if(trace.position==0)BoardTimelineR24.from(trace,from,to).append(batch,ref,proof);
         }
     }
 
@@ -143,6 +146,8 @@ public final class FormulaCurveR24 {
     public final String stability;
     private final String[] issues;
     private final Outcomes outcomes;
+    private String verifiedCurve;
+    String outcomeProof(){return verifiedCurve;}
     private FormulaCurveR24(FormulaExecutionR24.Record ref,String[] issues,Outcomes outcomes){
         this.issues=issues;this.outcomes=outcomes;
         start=ref.start;cut=ref.cut;first=ref.first;last=ref.last;execution=ref.proof;
@@ -207,7 +212,9 @@ public final class FormulaCurveR24 {
             if(cancel!=null)cancel.throwIfCanceled();
             String[] issues=keys(raw,count,ref.first,ref.last);
             check(!c.moveToNext());
-            return new FormulaCurveR24(ref,issues,result);
+            var loaded=new FormulaCurveR24(ref,issues,result);
+            loaded.verifiedCurve=digest(ref.proof,scope,count,bits);
+            return loaded;
         }
     }
 }

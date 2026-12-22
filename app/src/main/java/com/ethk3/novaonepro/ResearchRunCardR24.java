@@ -63,7 +63,7 @@ final class ResearchRunCardR24 {
     }
     private static String name(TrainingReadR24.Row r){
         String idea=r.idea==null||r.idea.isEmpty()?"候选":r.idea;
-        return idea.substring(0,Math.min(24,idea.length()))+" · "+r.policy.substring(0,8)+" · 位 "+r.position;
+        return idea.substring(0,Math.min(24,idea.length()))+" · "+r.policy.substring(0,8)+(r.position==0?" · 十位联选":" · 位 "+r.position);
     }
     static String performance(TrainingReadR24.Row r){
         if(r.actions==0)return "未出手 · 无命中率";
@@ -206,6 +206,7 @@ final class ResearchRunCardR24 {
                 box.setMargins(unit,0,unit,0);card.addView(bar,box);
             }
             line(card,performance(r),14,INK);
+            if(r.sites!=null)line(card,r.sites.summary(),12,INK).setTag("training_sites_"+(i-from));
             line(card,(r.first.isEmpty()?"":r.first+" – "+r.last+"\n")+"训练窗口 "+r.train+" 期 · 拟合样本 "+r.fit+
                     " · 更新 "+r.changed+" · 评估 "+r.scored+(r.skips>0?" · 跳过 "+r.skips:""),12,MUTED);
             formula(card,r,i-from,onOpen);

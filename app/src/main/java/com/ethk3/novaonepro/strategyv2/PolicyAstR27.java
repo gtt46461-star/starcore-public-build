@@ -24,6 +24,8 @@ public final class PolicyAstR27 {
         for(String name:MatrixProgramR24.OPS)ARITY.put(name,2);
         for(String name:MatrixProgramR24.LAWS)ARITY.put(name,1);
         for(String name:BoardProgramR24.OPS)LEAVES.put(name,new Object[]{2,Type.PROB});
+        LEAVES.put(BoardPreferenceR24.OP,new Object[]{3,Type.PROB});
+        LEAVES.put(BoardBlendR24.OP,new Object[]{BoardBlendR24.WIDTH,Type.PROB});
         Object[][] leaves = {
             {"perm_route",1,Type.PROB},{"renewal_odds",1,Type.PROB},
             {"expert_share",1,Type.PROB},{"route_mlp",1,Type.PROB},
@@ -941,8 +943,10 @@ public final class PolicyAstR27 {
                 return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.PAIRED.equals(n.op)?"双轨排序贡献学习":ActionSetR24.RELATION.equals(n.op)?"双段位置关系核学习":ActionSetR24.ASSIGN.equals(n.op)?"十位置联合指派与窗口切换":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
                         +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，"
                         +OrbitSpectrumR24.explain(leaf(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,2),ActionSetR24.address(n,3)))+"）";
+            case BoardSequenceR24.LINK:case BoardSequenceR24.PATH:case BoardSequenceR24.SWITCH:
+            case BoardBlendR24.OP:
             case BoardProgramR24.TRANSPORT:case BoardProgramR24.POOL:case BoardProgramR24.RELATION:
-            case BoardProgramR24.EXCHANGE:case BoardProgramR24.COMPATIBLE:
+            case BoardProgramR24.EXCHANGE:case BoardProgramR24.COMPATIBLE:case BoardPreferenceR24.OP:
                 return BoardProgramR24.explain(n);
             case RankPartitionR24.OP: return "分组校准与成员重排（从序号 "+SlateCreditR24.first(n)+" 开始，只在结果可见后更新）";
             case SlateCreditR24.OP: return "前三名分歧学习（从序号 "+SlateCreditR24.first(n)+" 开始比较拟合、等权和分组结果）"

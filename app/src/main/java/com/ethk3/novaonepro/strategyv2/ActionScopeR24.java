@@ -17,6 +17,12 @@ final class ActionScopeR24 {
         "position INTEGER NOT NULL CHECK(position BETWEEN 1 AND 10),available_at INTEGER NOT NULL,frame_hash TEXT NOT NULL)";
     static final String INDEX="CREATE INDEX IF NOT EXISTS r24_domain_by_candidate ON "+TABLE+
         "(dataset,revision,source_commit,abi,view_id,first_parent,second_parent,available_at DESC)";
+    // Preserve the original 1..10 CHECK and every historical address.
+    // Dynamic evidence is only admitted under its own declared domain.
+    static final String FIELD="r24_field_domain";
+    static final String FIELD_DDL=DDL.replace(TABLE,FIELD).replace("position BETWEEN 1 AND 10",
+            "position=0 AND view_id IN ('R08','R12','R13')");
+    static final String FIELD_INDEX=INDEX.replace(TABLE,FIELD).replace("r24_domain_by_candidate","r24_field_by_candidate");
     static final List<String> VIEWS=Arrays.asList("R05","R07","R12","R13","R08");
     static void attach(Map<String,Object> f,List<PolicySpecR27> participants){
         String view=String.valueOf(f.get("viewId"));
@@ -25,13 +31,18 @@ final class ActionScopeR24 {
         PolicySpecR27 b=("R12".equals(view)||"R07".equals(view)||"R08".equals(view))&&participants.size()==2?participants.get(1):null;
         if(b!=null&&(a.position!=b.position||a.policyHash().equals(b.policyHash())))return;
         if(participants.size()>2)return;
+        if(a.position==0&&(!BoardMatrixR24.accepts("OBSERVATORY:"+view,a)||
+                b!=null&&!BoardMatrixR24.accepts("OBSERVATORY:"+view,b)))return;
         f.put(KEY,Arrays.asList(a.policyHash(),b==null?"":b.policyHash(),a.position));
     }
     static void append(ResearchWriteQueueR27.Batch b,Map<String,Object> f,long revision,long now){
         Object value=f.get(KEY);if(!(value instanceof List))return;
         List<?> parts=(List<?>)value;
         if(parts.size()!=3)throw new IllegalArgumentException("FRAME_SCOPE");
-        b.add("INSERT OR IGNORE INTO "+TABLE+" VALUES(?,?,?,?,?,?,?,?,?,?,?)",f.get("runId"),f.get("viewId"),f.get("datasetHash"),
+        boolean board=MatrixContractR24.number(parts.get(2))==0;
+        if(board&&!Arrays.asList("R08","R12","R13").contains(f.get("viewId")))
+            throw new IllegalArgumentException("BOARD_FRAME_VIEW");
+        b.add("INSERT OR IGNORE INTO "+(board?FIELD:TABLE)+" VALUES(?,?,?,?,?,?,?,?,?,?,?)",f.get("runId"),f.get("viewId"),f.get("datasetHash"),
                 revision,BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics(),parts.get(0),parts.get(1),parts.get(2),
                 now,f.get("originalMachineFrameSha256"));
     }
@@ -56,7 +67,7 @@ final class ActionScopeR24 {
         asOf=cutoff;scoped=parents!=null;
         if(!scoped)return;
         for(PolicySpecR27 p:parents){
-            if(p!=null&&FailureProfileR30.legal(p))addresses.put(p.policyHash(),p.position);
+            if(p!=null&&BoardMatrixR24.legal(p))addresses.put(p.policyHash(),p.position);
             if(addresses.size()>=128)break;
         }
         if(addresses.isEmpty())return;
@@ -67,10 +78,18 @@ final class ActionScopeR24 {
             }
         }
         String slots=String.join(",",Collections.nCopies(addresses.size(),"?"));
-        String sql="SELECT run_id,first_parent,second_parent,position,available_at,frame_hash FROM "+TABLE+
+        boolean hasField=false;
+        if(addresses.containsValue(0))try(Cursor c=db.rawQuery("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",new String[]{FIELD})){
+            hasField=c.moveToFirst();
+        }
+        // Restrict both sides by the same candidate and time fences.
+        // Drop no history and never rank on the measured outcome.
+        String source=hasField?"(SELECT rowid AS seq,* FROM "+TABLE+
+                " UNION ALL SELECT rowid AS seq,* FROM "+FIELD+")":TABLE;
+        String sql="SELECT run_id,first_parent,second_parent,position,available_at,frame_hash FROM "+source+
              " WHERE dataset=? AND revision=? AND source_commit=? AND abi=? AND view_id=? AND first_parent IN ("+slots+")"+
              " AND (second_parent='' OR second_parent IN ("+slots+")) AND available_at<=?"+
-             " ORDER BY available_at DESC,rowid DESC LIMIT 1";
+             " ORDER BY available_at DESC,"+(hasField?"seq DESC,run_id DESC":"rowid DESC")+" LIMIT 1";
         for(String view:VIEWS){
             List<String> args=new ArrayList<>(Arrays.asList(d.datasetHash,Long.toString(revision),
                     BuildConfig.SOURCE_COMMIT_R26,FrozenConfirmationR30.currentSemantics(),view));

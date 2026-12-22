@@ -233,6 +233,12 @@ final class ResearchWorkbenchRepositoryR30R1 {
     }
     static Panel missing(ResearchGraphSpecsR30R1.Spec s,String status,String reason){return new Panel("research-workbench",s.id+" "+s.title,"STATUS","r30r1_chart_cache/"+s.measure,"",reason+"\n消费者："+s.consumer+"\n验收："+s.verification,status,null,null);}
     static double number(Object x){return x instanceof Number&&Double.isFinite(((Number)x).doubleValue())?((Number)x).doubleValue():Double.NaN;}
+    static String siteTextR24(Object value){
+        if(!(value instanceof Number))return "位置未记录";
+        int p=((Number)value).intValue();
+        if(((Number)value).doubleValue()!=p||p<0||p>10)return "位置待核对";
+        return p==0?"十位联选":"第 "+p+" 位";
+    }
     @SuppressWarnings("unchecked") static Panel panel(ResearchGraphSpecsR30R1.Spec s,Map<String,Object> f,String dataset,String role,long through,String run){
         List<Point> points=new ArrayList<>();List<Edge> edges=new ArrayList<>();
         if("R06".equals(s.id)&&f.containsKey("mean")){
@@ -265,7 +271,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
                     String label=String.valueOf(p.get("label"));
                     if(p.containsKey("parentA")&&p.containsKey("parentB")){
                         if(!label.equals(p.get("parentA")+"/"+p.get("parentB")))throw new IllegalArgumentException("R12_PARENTS");
-                        evidence+="\n位置 "+(p.get("position")==null?"未记录":p.get("position"))+" · "+role+" · 数据集 "+dataset+
+                        evidence+="\n"+siteTextR24(p.get("position"))+" · "+role+" · 数据集 "+dataset+
                                 "\n父 A "+p.get("parentA")+"\n父 B "+p.get("parentB")+
                                 "\n共同失误 "+p.get("bothMiss")+" · 至少一方失误 "+p.get("eitherMiss")+
                                 "\n仅 A 命中 "+p.get("leftOnlyHit")+" · 仅 B 命中 "+p.get("rightOnlyHit")+
@@ -277,7 +283,7 @@ final class ResearchWorkbenchRepositoryR30R1 {
                 if ("R13".equals(s.id)) {
                     support=p.get("supported") instanceof Boolean?(Boolean)p.get("supported"):null;
                     double loss=number(p.get("binaryBrier"));
-                    evidence+="\n事件 "+f.getOrDefault("event","未记录")+" · 位置 "+f.getOrDefault("position","未记录")
+                    evidence+="\n事件 "+f.getOrDefault("event","未记录")+" · "+siteTextR24(f.get("position"))
                             +" · "+role+"\n事前出手 "+n+" · 命中 "+(p.get("hitCount")==null?"未记录":p.get("hitCount"))
                             +"\n样本支持 "+(support==null?"未记录":support?"满足":"不足")+" · Brier "+(Double.isFinite(loss)?loss:"未记录");
                 }

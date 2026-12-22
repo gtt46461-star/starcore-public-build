@@ -180,6 +180,8 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         if(!panel.canDraw()){
             String tip=panel.status.startsWith("HISTORICAL")?"当前没有新图，旧记录保留在历史页。":
                     panel.status.startsWith("READ_")?"可点当前分组重试，详情见来源。":
+                    "R13".equals(id)?"每个置信区间至少要有 20 条记录。有效校准样本合计达到 200 条后才可参与研究。":
+                    "R12".equals(id)?"等待两个父公式在相同的历史期数中完成逐期预测和结算。":
                     "数据写入后将自动刷新。";
             card.addView(text(tip,13));
         }

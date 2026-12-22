@@ -22,6 +22,7 @@ public final class TrainingReadR24 {
         public final String first,last;
         public final String algorithm,expression,selection,origin,stability;
         private final String actionsInOrder;
+        public final BoardTimelineR24 sites;
         public String actionsInOrder(){return actionsInOrder;}
         private static String rule(PolicySpecR27 spec){
             if(spec.program!=null)return spec.program.describe();
@@ -48,6 +49,10 @@ public final class TrainingReadR24 {
             return b.toString();
         }
         Row(PolicySpecR27 spec,FormulaExecutionR24.Record r,FormulaCurveR24 series,boolean damaged){
+            this(spec,r,series,damaged,null);
+        }
+        Row(PolicySpecR27 spec,FormulaExecutionR24.Record r,FormulaCurveR24 series,boolean damaged,BoardTimelineR24 sites){
+            this.sites=sites;
             algorithm=FormulaDescriptionR24.training(spec);expression=spec.ast.toString();
             selection=rule(spec);origin=lineage(spec);
             if(series!=null&&series.complete()){
@@ -73,6 +78,7 @@ public final class TrainingReadR24 {
             algorithm=FormulaDescriptionR24.training(spec);expression=spec.ast.toString();
             selection=rule(spec);origin=lineage(spec);
             first=last="";
+            sites=BoardProgramR24.root(spec)?BoardTimelineR24.from(trace,selectFrom,trace.to):null;
             policy=spec.policyHash();
             idea=spec.meta==null?"":spec.meta.idea;operator=spec.meta==null?"":spec.meta.operator;
             position=spec.position;
@@ -136,15 +142,17 @@ public final class TrainingReadR24 {
                 demand(r.policy.equals(s.policyHash()));
                 FormulaCurveR24 curve=null;
                 boolean damaged=false;
+                BoardTimelineR24 sites=null;
                 if(series)try{
                     curve=FormulaCurveR24.reopen(db,stop,r.policy,r.dataset,r.generation,true);
                     demand(curve!=null&&r.proof.equals(curve.execution));
+                    if(BoardProgramR24.root(s))sites=BoardTimelineR24.read(db,stop,curve);
                 }catch(IllegalArgumentException invalid){
                     // Keep the independently checked receipt, mark the
                     // separately stored time series explicitly unavailable.
-                    damaged=true;
+                    damaged=true;curve=null;sites=null;
                 }
-                result.add(new Row(s,r,curve,damaged));
+                result.add(new Row(s,r,curve,damaged,sites));
             }
         }
         return Collections.unmodifiableList(result);

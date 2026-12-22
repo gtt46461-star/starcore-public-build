@@ -85,6 +85,35 @@ public final class ResearchDenominatorR24 {
         String result=String.valueOf(f.get(UNIT));
         if(f.get(MATCHED)!=null)result+=" · 匹配 "+f.get(MATCHED)+" / 观察 "+f.get("observedDistinctTargetsR24");
         if(f.get("observationFromR24")!=null)result+=" · "+f.get("observationFromR24")+"–"+f.get("observationThroughR24");
+        String view=String.valueOf(f.get("viewId"));
+        Object scope=f.get(ActionScopeR24.KEY);
+        boolean adaptive=scope instanceof List && ((List<?>)scope).size()==3&&((List<?>)scope).get(2) instanceof Number
+                && ((Number)((List<?>)scope).get(2)).doubleValue()==0.;
+        if("R13".equals(view)){
+            if("CALIBRATION_SUPPORT_CONFLICT".equals(f.get("reason")))return result+"\n校准记录不一致，暂不采用";
+            Object n=f.get("supportedActCount");
+            if(n instanceof Number&&((Number)n).longValue()>=0){
+                long known=((Number)n).longValue();
+                result+="\n有效校准样本 "+known+(known<200?" / 200 · 尚缺 "+(200-known)+" 条":" · 已满足样本量");
+            }
+            if(adaptive||BoardMatrixR24.ABI.equals(map(f.get(ActLedgerR24.KEY)).get("version"))){
+                Map<?,?> ledger=map(f.get(ActLedgerR24.KEY));
+                Object tape=ledger.get(BoardMatrixR24.TAPE);
+                if(tape instanceof String&&((String)tape).length()<=ActLedgerR24.MAX){
+                    int sites=0,changes=0,last=0;
+                    for(int i=0;i<((String)tape).length();i++){
+                        int k=Character.digit(((String)tape).charAt(i),16);
+                        if(k<0||k>10)return result+"\n选位记录异常";
+                        if(k==0){last=0;continue;}
+                        sites|=1<<(k-1);
+                        if(last!=0&&k!=last)changes++;
+                        last=k;
+                    }
+                    result+="\n十位联选 · 含弃权期共选过 "+Integer.bitCount(sites)+" 个位置 · 相邻换位 "+changes+" 次";
+                }
+            }
+        }else if(adaptive&&"R12".equals(view))result+="\n十位联选 · 逐期比较两个父公式各自预选的位置";
+        else if(adaptive&&"R08".equals(view))result+="\n十位联选 · 同时核对目标期、位置和三个号码";
         return result;
     }
 }

@@ -639,6 +639,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(page.items.isEmpty()){
             String why=domain.empty.equals(page.status)?"暂无样本 · "+domain.empty:
                     "来源不完整，无法核实统计结果\n"+page.status;
+            if(domain.empty.equals(page.status)&&progress!=null&&!progress.samples.isEmpty()){
+                if(domain==Domain.OBSERVE)why=progress.observers==0?
+                        "逐期观察暂无样本 · 已有历史训练结果，观察名单尚为空":
+                        "逐期观察暂无样本 · 等待已冻结的信号结算";
+                if(domain==Domain.REAL)why="正式出手暂无样本 · 训练和观察记录单独显示";
+            }
             line(body,why,16,INK).setTag("formula_empty_r24");
             boolean first=!curve&&after.isEmpty();
             if(first){training(true);ui.postDelayed(refreshSummary,15000);}
@@ -682,6 +688,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
         if(curve&&page.items.size()==1&&page.items.get(0).window.scheduled>0)
             stabilityPanel(page.items.get(0));
+        if(curve&&domain==Domain.SELECT&&page.items.size()==1)boardPanel(page.items.get(0));
         if(curve&&domain==Domain.FROZEN&&!page.items.get(0).origins.isEmpty()){
             recipeRow=row(body);
             recipeButton=button(recipeRow,"查看冻结计算图",false,()->{});
@@ -733,6 +740,35 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         highlight(selected);
         line(body,(page.recent?"按执行记录分页。":"按候选标识分页。")+
                 "不同页和不同来源的成绩不合计。只有新开奖能增加未来证据。",12,MUTED);
+    }
+    private void boardPanel(FormulaAccountsR24.Item item){
+        var sites=item.sites;var tape=item.training;
+        if(sites==null||tape==null||!tape.complete())return;
+        var panel=stack(LinearLayout.VERTICAL);
+        panel.setBackground(background(CARD));panel.setPadding(dp(10),dp(9),dp(10),dp(10));
+        body.addView(panel,new LinearLayout.LayoutParams(-1,-2));
+        line(panel,"各位置表现 · 整段历史筛选",16,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+        line(panel,sites.summary(),13,INK);
+        line(panel,"蓝色总长为信号数，绿色为其中命中数。右侧显示命中 / 信号和命中率。",12,MUTED);
+        var plot=new BoardDistributionR24(this,sites);
+        plot.setTag("formula_position_plot_r24");
+        panel.addView(plot,new LinearLayout.LayoutParams(-1,dp(242)));
+        final int end=tape.before(earlier),from=Math.max(0,end-FormulaWindowR24.LIMIT);
+        StringBuilder detail=new StringBuilder();
+        for(int i=end-1;i>=from;i--){
+            if(detail.length()>0)detail.append('\n');
+            detail.append(tape.issue(i)).append("   ").append(sites.detail(i));
+        }
+        Button open=button(row(panel),"展开本页逐期选位与号码",false,()->{});
+        open.setTag("formula_position_toggle_r24");
+        TextView log=line(panel,detail.toString(),13,INK);
+        log.setTextIsSelectable(true);
+        log.setTag("formula_position_log_r24");log.setVisibility(View.GONE);
+        open.setOnClickListener(v->{
+            boolean show=log.getVisibility()!=View.VISIBLE;
+            log.setVisibility(show?View.VISIBLE:View.GONE);
+            open.setText(show?"收起逐期选位":"展开本页逐期选位与号码");
+        });
     }
     private void navigation(boolean curve){
         LinearLayout nav=row(body);
@@ -827,6 +863,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
         if(entry.training!=null){
             var r=entry.training;
+            if(!curve&&entry.sites!=null)b.append("\n").append(entry.sites.summary());
             if(!curve)b.append("\n历史分窗 · ").append(r.stability).append("\n仅作历史比较，不代表逐期资格。");
             b.append("\n训练区间 ").append(r.start).append(" 至 ").append(r.cut)
                     .append("\n训练记录 ").append(r.train).append("  ·  温度拟合样本 ").append(r.fit)

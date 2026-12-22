@@ -13,14 +13,17 @@ final class BoardProgramR24 {
     static final int K=10, DOMAIN=0;
     static final String TRANSPORT="field_transport", RELATION="field_relation", POOL="field_pool";
     static final String EXCHANGE="field_exchange",COMPATIBLE="field_compatible";
-    static final String[] OPS={TRANSPORT,RELATION,POOL,EXCHANGE,COMPATIBLE};
+    static final String[] OPS={TRANSPORT,RELATION,POOL,EXCHANGE,COMPATIBLE,
+            BoardSequenceR24.LINK,BoardSequenceR24.PATH,BoardSequenceR24.SWITCH};
     static String family(String op){
+        if(BoardBlendR24.OP.equals(op))return "I11";
+        if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);
         return EXCHANGE.equals(op)?"I08":COMPATIBLE.equals(op)?"I05":"I04";
     }
-    static boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op);}
+    static boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op);}
     static final int MAX_LAG=31;
     static boolean kind(String op){
-        return TRANSPORT.equals(op)||RELATION.equals(op)||POOL.equals(op)||structured(op);
+        return TRANSPORT.equals(op)||RELATION.equals(op)||POOL.equals(op)||structured(op)||BoardPreferenceR24.OP.equals(op)||BoardBlendR24.OP.equals(op);
     }
     static boolean root(PolicySpecR27 p){
         return p!=null&&p.ast!=null&&kind(p.ast.op);
@@ -63,11 +66,21 @@ final class BoardProgramR24 {
         return word(result)?result:-1;
     }
     static boolean valid(Node n){
-        if(n==null||!kind(n.op)||n.kids.length!=0||n.ints.length!=2||n.param!=0)return false;
+        if(n==null||!kind(n.op)||n.kids.length!=0||n.param!=0)return false;
+        if(BoardBlendR24.blend(n))return BoardBlendR24.legal(n);
+        if(BoardPreferenceR24.OP.equals(n.op)){
+            if(n.ints.length!=3||!BoardPreferenceR24.validGene(n.ints[2]))return false;
+            return valid(underlying(n));
+        }
+        if(n.ints.length!=2)return false;
         int a=n.ints[0],b=n.ints[1];
         if(!word(a)||!word(b))return false;
+        if(BoardSequenceR24.supports(n.op))return a!=b;
         if(POOL.equals(n.op))return a!=0&&a!=b;
         return !RELATION.equals(n.op)||a!=0||b!=0;
+    }
+    static Node underlying(Node n){
+        return BoardPreferenceR24.OP.equals(n.op)?leaf(BoardPreferenceR24.base(n),n.ints[0],n.ints[1]):n;
     }
     static int depth(int w){
         int n=1;
@@ -87,7 +100,10 @@ final class BoardProgramR24 {
         while(i<n&&d.consecutive(t,i+1)&&d.recordedDrawKnownByR341(t-1-i,before))i++;
         return i;
     }
-    static int need(Node n){return Math.max(depth(n.ints[0]),depth(n.ints[1]));}
+    static int need(Node n){
+        if(BoardBlendR24.blend(n))return Math.max(need(BoardBlendR24.arm(n,0)),need(BoardBlendR24.arm(n,1)));
+        return Math.max(depth(n.ints[0]),depth(n.ints[1]));
+    }
     // Numeric lags do not manufacture new ideas. The two operation
     // sequences and their direction of composition do change the law.
     static String shape(int w,boolean text){
@@ -100,12 +116,21 @@ final class BoardProgramR24 {
         return s.toString();
     }
     static String relation(Node n,boolean broad){
+        if(BoardBlendR24.blend(n))return BoardBlendR24.shape(n,broad);
+        if(BoardPreferenceR24.OP.equals(n.op)){
+            // Different lag values alone are never new mechanisms.
+            String law=relation(underlying(n),broad);
+            return broad?law:law+"/PAIRED("+BoardPreferenceR24.formula(n.ints[2])+")";
+        }
         String a=shape(n.ints[0],false),b=shape(n.ints[1],false);
         return "TEN_"+n.op.toUpperCase(Locale.ROOT)+"("+a+","+b+
                 (broad?"":n.ints[0]==n.ints[1]?",COUPLED":",SEPARATE")+")";
     }
     static String explain(Node n){
-        String law=TRANSPORT.equals(n.op)?"双轴迁移":RELATION.equals(n.op)?"环路条件迁移":
+        if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
+        if(BoardPreferenceR24.OP.equals(n.op))
+            return explain(underlying(n))+" · 配对选位 "+BoardPreferenceR24.formula(n.ints[2]);
+        String law=BoardSequenceR24.supports(n.op)?BoardSequenceR24.label(n.op):TRANSPORT.equals(n.op)?"双轴迁移":RELATION.equals(n.op)?"环路条件迁移":
                 EXCHANGE.equals(n.op)?"置换对比网络":COMPATIBLE.equals(n.op)?"双边分配协同":"双路径联合匹配";
         return "十位联选 · "+law+" · "+shape(n.ints[0],true)+" / "+shape(n.ints[1],true);
     }

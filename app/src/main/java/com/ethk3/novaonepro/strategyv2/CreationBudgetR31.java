@@ -123,7 +123,7 @@ public final class CreationBudgetR31 {
                 if(SwitchTreeR24.OP.equals(node.op))size+=SwitchTreeR24.WORK;
                 if(ReceiptMatrixR24.supports(node.op))size+=ReceiptMatrixR24.WORK;
                 if(ReceiptStreamR24.kind(node.op))size+=ReceiptStreamR24.WORK;
-                if(BoardProgramR24.kind(node.op))size+=BoardFieldR24.WORK;
+                if(BoardProgramR24.kind(node.op))size+=(BoardBlendR24.blend(node)?3L:1L)*BoardFieldR24.WORK;
                 if(RankPartitionR24.OP.equals(node.op))size+=RankPartitionR24.WORK;
                 if(SlateCreditR24.OP.equals(node.op))size+=SlateCreditR24.WORK;
                 if(BoundaryRankR24.kind(node.op))size+=BoundaryRankR24.WORK;

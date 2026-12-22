@@ -77,7 +77,7 @@ final class LineageSourceR24 {
         EvolutionLoopR27.Member first=null;
         for(var m:loop.population){
             if(!Double.isFinite(m.u)||!Double.isFinite(m.tau)||m.tau<=0||child.equals(m.hash())||
-                    m.spec.meta==null||"I00".equals(m.spec.meta.idea)||!FailureProfileR30.legal(m.spec))continue;
+                    m.spec.meta==null||"I00".equals(m.spec.meta.idea)||!BoardMatrixR24.legal(m.spec))continue;
             if(first==null||m.u>first.u||m.u==first.u&&m.hash().compareTo(first.hash())<0)first=m;
         }
         return first==null?null:new Program(first.spec,first.tau);
@@ -92,7 +92,7 @@ final class LineageSourceR24 {
         try(Cursor c=db.rawQuery("SELECT spec_json FROM r27_policy WHERE policy_hash=?",new String[]{id})){
             if(!c.moveToFirst())return null;
             var spec=PolicySpecR27.parse(c.getString(0));
-            if(!id.equals(spec.policyHash())||!FailureProfileR30.legal(spec))return null;
+            if(!id.equals(spec.policyHash())||!BoardMatrixR24.legal(spec))return null;
             return new Program(spec,loop.context().temperature(spec));
         }
     }

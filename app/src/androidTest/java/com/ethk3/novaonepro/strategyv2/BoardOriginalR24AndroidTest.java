@@ -21,9 +21,16 @@ public final class BoardOriginalR24AndroidTest {
         final String dataset;
         final int a,b,c,act;
         final double[] p;
-        Original(SQLiteDatabase db){
-            fixture(db);s.id=ID;s.tau=1.;
-            s.spec=BoardProgramR24.policy(PolicyAstR27.leaf(BoardProgramR24.RELATION,0,1),
+        Original(SQLiteDatabase db){this(db,null);}
+        Original(SQLiteDatabase db,PolicySpecR27 model){
+            if(model==null)fixture(db);
+            else{
+                RetainedSettlementR24AndroidTest.setup(db,true);
+                db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at)"+
+                        " VALUES(?,'{}',1.0,?,0,'OBSERVE','fixture',1,1)",new Object[]{ID,new byte[80]});
+            }
+            s.id=ID;s.tau=1.;
+            s.spec=model!=null?model:BoardProgramR24.policy(PolicyAstR27.leaf(BoardProgramR24.RELATION,0,1),
                     IdeaFamilyR27.meta("I04","GENERATE",1,501,"fixture"));
             db.execSQL("UPDATE r27_live_shadow SET spec_json=?,base_policy=?,global_index=0,status='OBSERVE' WHERE policy_hash=?",
                     new Object[]{s.spec.fullJson(),s.spec.policyHash(),s.id});
@@ -42,6 +49,62 @@ public final class BoardOriginalR24AndroidTest {
             var q=new ResearchWriteQueueR27.Batch();
             LiveShadowsR27.addOriginalR24(q,s,target,issue(T),end,true,p,a,b,c,decision,"FROZEN",null,frame,dataset,4,5);
             assertEquals(2,q.ops.size());return q;
+        }
+    }
+    static PolicySpecR27 contest(PolicySpecR27 a,PolicySpecR27 b){
+        return BoardProgramR24.policy(BoardBlendR24.contest(a.ast,b.ast),
+                IdeaFamilyR27.meta("I11",BoardGrowthR24.COMBINE,4,105,"fixture",a.policyHash(),b.policyHash()));
+    }
+    @Test public void contestSettlesOnlyThePredrawSiteWithItsOppositeNextDoor()throws Exception{
+        var p=contest(BoardMatrixR24AndroidTest.program(BoardProgramR24.TRANSPORT,0),
+                BoardMatrixR24AndroidTest.program(BoardSequenceR24.LINK,1));
+        for(int expected=0;expected<=1;expected++){
+            var file=ResearchDutyR24AndroidTest.file();
+            try{
+                long at=AT-10000;
+                Original x;
+                try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                    x=new Original(db,p);assertEquals(0,p.position);
+                    var q=x.batch();
+                    // Only the fixture clock is replaced. The second INSERT still seals the original.
+                    var insert=q.ops.get(0);
+                    int start=insert.sql.indexOf("CAST(strftime("),end=insert.sql.lastIndexOf(",?)");
+                    assertTrue(start>0&&end>start);
+                    q.ops.set(0,new ResearchWriteQueueR27.Op(insert.sql.substring(0,start)+at+insert.sql.substring(end),insert.args));
+                    var receipt=new FreezeReturnR24.Attempt(q,Collections.singletonList(new FreezeReturnR24.Key(ID,x.target)),
+                            new FreezeReturnR24.Edge("LOCAL_TEST",at-10,40));
+                    commit(db,q,true);
+                    commit(db,receipt.returned(new FreezeReturnR24.Edge("LOCAL_TEST",at+10,60)).get(0),true);
+                    assertNull(FreezeReturnR24.one(db,ID,x.target).predraw());
+                    assertEquals(-1,count(db,"SELECT hit FROM r27_live_frozen"));
+                }
+                try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                    int pos=x.frame.selected;
+                    assertTrue(BoardOriginalR24.matches(db,p,ID,x.target,pos));
+                    var draw=new com.ethk3.novaonepro.Models.Draw();draw.issue=issue(T);draw.openTime=AT;
+                    int miss=1;
+                    while(miss==x.a||miss==x.b||miss==x.c)miss++;
+                    int[] row=draw.numbers;
+                    row[pos-1]=expected==1?x.a:miss;row[pos%10]=expected==0?x.a:miss;
+                    int num=0;
+                    for(int i=0;i<10;i++)if(i!=pos-1&&i!=pos%10){
+                        do{num++;}while(num==x.a||num==miss);
+                        row[i]=num;
+                    }
+                    RetainedSettlementR24AndroidTest.tx(db,()->com.ethk3.novaonepro.RollingFixtureR24.save(db,draw));
+                    long[] planned={0};
+                    var list=LiveShadowsR27.settleOutcomeChunksR31(db,x.target,planned,16);
+                    assertEquals(1,list.size());assertEquals(1,planned[0]);
+                    commit(db,list.get(0),false);assertNull(FreezeReturnR24.one(db,ID,x.target).verdict);
+                    commit(db,list.get(0),true);
+                    var fact=FreezeReturnR24.one(db,ID,x.target);
+                    assertTrue(fact.verdict.reason,fact.valid());
+                    assertEquals(pos,fact.f.pos);assertEquals(row[pos-1],fact.verdict.actual);
+                    assertEquals(expected,fact.f.hit);assertEquals(1-expected,fact.hit(row[pos%10]));
+                    assertTrue(LiveShadowsR27.settleOutcomeChunksR31(db,x.target,new long[1],16).isEmpty());
+                    assertEquals(1,count(db,"SELECT count(*) FROM "+FreezeReturnR24.RESULT));
+                }
+            }finally{SQLiteDatabase.deleteDatabase(file);}
         }
     }
     @Test public void selectedPositionAndOtherNineRowsSurviveRestartAndCannotChange()throws Exception{

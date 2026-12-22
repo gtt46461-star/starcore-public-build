@@ -193,11 +193,41 @@ public class BranchScheduleR24Test {
                     assertTrue(axes>0&&axes<=cfg.creationSliceUnits);
                     extra+=axes;
                 }
+                // Every admitted whole-board proposal and optional preference
+                // pass has an independent price, including a rejected design.
+                var boards=(List<?>)stats.get(BoardGrowthR24.KEY);
+                assertNotNull(boards);
+                Set<String> channels=new HashSet<>();
+                for(var x:boards){
+                    var grant=(Map<?,?>)x;
+                    String family=(String)grant.get("family");
+                    channels.add(family);
+                    assertEquals("H_TRAIN",grant.get("scope"));
+                    assertEquals(1L,grant.get("generation"));
+                    assertEquals(1023L,grant.get("positions"));
+                    assertEquals(Boolean.FALSE,grant.get("formal"));
+                    assertEquals(Boolean.FALSE,grant.get("independent"));
+                    boolean shared=family.equals("I04");
+                    assertEquals(shared,"GENERAL".equals(grant.get("domain")));
+                    long design=(shared?16384L:49152L)*split.trainSize();
+                    assertEquals(design,grant.get("units"));
+                    assertTrue(design>0&&design<=cfg.creationSliceUnits);
+                    extra+=design;
+                    if(grant.containsKey("readoutUnits")){
+                        long readout=(shared?7168L:24576L)*split.trainSize();
+                        assertEquals(readout,grant.get("readoutUnits"));
+                        assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
+                        assertTrue(grant.get("preferenceR24") instanceof Map);
+                        extra+=readout;
+                    }
+                }
+                assertEquals(Set.of("I03","I04","I05","I06","I07","I08"),channels);
                 assertEquals(original+induction+interaction+pairwise+motionCost+expected+extra,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->
                         EvolutionLoopR27.restore(JsonR27.write(checkpoint),cfg,f,rec,()->0L));
                 loop = reopen(loop,cfg,f,rec);
+                assertEquals(JsonR27.write(boards),JsonR27.write(((Map<?,?>)read(loop).get("genStats")).get(BoardGrowthR24.KEY)));
                 assertEquals(JsonR27.write(groups),JsonR27.write(((Map<?,?>)read(loop).get("genStats"))
                         .get(SubsetGrowthR24.KEY)));
                 assertEquals(JsonR27.write(sources),JsonR27.write(((Map<?,?>)read(loop).get("genStats"))
@@ -217,16 +247,61 @@ public class BranchScheduleR24Test {
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                 } else {
-                    assertEquals(selected.get("selectionReason")+" "+JsonR27.write(
-                            ((Map<?,?>)read(loop).get("genStats")).get(StableSelectionR24.KEY)),
-                            "SURVIVED",selected.get("selection"));
-                    assertTrue(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
+                    // The 56-slot cohort now contains six whole-field
+                    // providers. The branch must pay the actual paired
+                    // elimination price against that expanded roster.
+                    assertEquals("RETIRED",selected.get("selection"));
+                    assertEquals("R1:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
+                    assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
+                    assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
+                    var halving=(Map<?,?>)((Map<?,?>)read(loop).get("genStats")).get(StableSelectionR24.KEY);
+                    assertEquals(3,((List<?>)halving.get("rounds")).size());
+                    assertFalse(((List<?>)halving.get("selected")).contains(child));
                 }
                 loop.step();
                 loop.step();
                 assertEquals(1,rec.records.size());
                 assertEquals(JsonR27.write(body(read(loop),ONLINE)),JsonR27.write(body(rec.records.get(0),ONLINE)));
             } finally { loop.close(); }
+        }
+    }
+
+    // Positive control with the same frozen parents, draws, gate,
+    // selector and promotion criteria. Isolate that existing fusion
+    // slot so its survival does not depend on other generators' rosters.
+    @Test public void theOriginalPaidBranchSurvivesWhenEvaluatedInItsOwnSlot(){
+        var cfg=config();cfg.births=1;cfg.minPerFamily=0;cfg.fusionShare=1;
+        cfg.expertShare=cfg.mutationShare=cfg.crossoverShare=0;
+        Recorder rec=new Recorder();
+        try(var f=new FeatureCacheR27(data(true))){
+            var loop=new EvolutionLoopR27(cfg,f,rec,()->0L);
+            try{
+                loop.generation=1;
+                var a=signalParent(1,.6);var b=signalParent(2,.6);
+                a=a.withSelector(1,PolicySpecR27.Rule.QUANTILE,0,.30,a.meta);
+                b=b.withSelector(1,PolicySpecR27.Rule.QUANTILE,0,.30,b.meta);
+                addArchive(loop,a,b);
+                loop.step();loop.step();
+                var receipt=body(read(loop),ONLINE);
+                String child=(String)receipt.get("child");
+                assertEquals("REVIEW_AT_BIRTH_GATE",receipt.get("state"));assertNotNull(child);
+                long spent=loop.creation.spentThisGeneration();assertTrue(spent>0);
+                loop=reopen(loop,cfg,f,rec);
+                loop.step();assertEquals(spent,loop.creation.spentThisGeneration());
+                var gate=body(read(loop),ONLINE);assertEquals("BORN",gate.get("gate"));
+                assertEquals(child,gate.get("child"));
+                for(Object parent:(List<?>)gate.get("parents"))
+                    assertTrue(rec.events.contains("L|"+child+"|"+parent+"|FUSION_MEMBER"));
+                loop.step();loop.step();
+                var selected=body(read(loop),ONLINE);
+                assertEquals(selected.get("selectionReason")+" "+JsonR27.write(
+                        ((Map<?,?>)read(loop).get("genStats")).get(StableSelectionR24.KEY)),
+                        "SURVIVED",selected.get("selection"));
+                assertTrue(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
+                loop.step();loop.step();
+                assertEquals(1,rec.records.size());
+                assertEquals(JsonR27.write(body(read(loop),ONLINE)),JsonR27.write(body(rec.records.get(0),ONLINE)));
+            }finally{loop.close();}
         }
     }
 

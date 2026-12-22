@@ -73,9 +73,9 @@ public final class FusionStudyR30R1 {
             ?context.data.ordinals[context.split.selectTo-1]-context.data.ordinals[context.split.selectFrom]+1:0;
         for(int row=context.split.selectFrom;row<context.split.selectTo;row++){
             if((row&31)==0)CooperativeContinuationR26.poll();
-            int actual=context.data.draws[row][left.position-1]-1;
             double[] p=x.probabilityRows[row],q=y.probabilityRows[row];
-            if(x.skipped[row]||y.skipped[row]||!Double.isFinite(loss(p,actual+1))||!Double.isFinite(loss(q,actual+1)))continue;
+            if(x.skipped[row]||y.skipped[row]||p==null||q==null)continue;
+            if(!Double.isFinite(realized(x,context,row))||!Double.isFinite(realized(y,context,row)))continue;
             double u=x.pHit[row]-x.hit[row],v=y.pHit[row]-y.hit[row];
             paired++;
             dot+=u*v;xx+=u*u;yy+=v*v;sx+=u;sy+=v;
@@ -119,9 +119,11 @@ public final class FusionStudyR30R1 {
                 a|=1<<observed.k3[row*3+digit];
                 b|=1<<counter.k3[row*3+digit];
             }
-            boolean changed=a!=b&&(observed.act[row]||counter.act[row]);
+            boolean dynamic=full.position==BoardProgramR24.DOMAIN;
+            boolean changed=(a!=b||dynamic&&observed.at(row)!=counter.at(row))&&(observed.act[row]||counter.act[row]);
             if(observed.act[row]!=counter.act[row])actionChanges++;
             if(changed){selectionChanges++;if(first==null)first=context.data.issues[row];}
+            if(dynamic)measurements.append("/slot=").append(observed.at(row)).append(',').append(counter.at(row));
             measurements.append('|').append(context.data.ordinals[row]).append(':').append(a).append(':').append(b)
                     .append(':').append(observed.act[row]).append(':').append(counter.act[row]);
         }
@@ -134,8 +136,17 @@ public final class FusionStudyR30R1 {
     }
 
     private static void requireTarget(PolicySpecR27 a,PolicySpecR27 b,EvalContextR27 c){
+        if(!BoardProgramR24.contract(a)||!BoardProgramR24.contract(b))throw new IllegalArgumentException("FUSION_FORECAST_SCOPE");
         if(a.position!=b.position)throw new IllegalArgumentException("FUSION_DIFFERENT_TARGET");
         if(c.labels!=c.data.draws)throw new IllegalArgumentException("FUSION_ORIGINAL_SELECT_ONLY");
+    }
+    // Both participants must forecast the same calendar issue. The target
+    // of an adaptive policy is the site it committed before that draw. Never
+    // score the challenger against the incumbent's label or a post-hoc site.
+    static double realized(ReplayEvaluatorR27.Trace tr,EvalContextR27 c,int row){
+        double[] p=tr.probabilityRows[row];
+        if(tr.skipped[row]||p==null)return Double.NaN;
+        return loss(p,c.data.draws[row][tr.at(row)-1]);
     }
     static ReplayEvaluatorR27.Trace trace(PolicySpecR27 p,EvalContextR27 c){
         return ReplayEvaluatorR27.selectTraceWithProbabilities(p,c,c.temperature(p));
@@ -149,8 +160,7 @@ public final class FusionStudyR30R1 {
         ResearchGainR30R1 result=gainWindow(c);
         ReplayEvaluatorR27.Trace a=trace(base,c),b=trace(child,c);
         for(int row=c.split.selectFrom;row<c.split.selectTo;row++){
-            int actual=c.data.draws[row][base.position-1];
-            double x=loss(a.probabilityRows[row],actual),y=loss(b.probabilityRows[row],actual);
+            double x=realized(a,c,row),y=realized(b,c,row);
             if(Double.isFinite(x)&&Double.isFinite(y))result.add(c.data.ordinals[row],x,y);
         }
         return result;
@@ -173,13 +183,18 @@ public final class FusionStudyR30R1 {
         double[] average=new double[10],parentLoss=new double[parents.size()];
         for(int row=c.split.selectFrom;row<c.split.selectTo;row++){
             if((row&31)==0)CooperativeContinuationR26.poll();
-            int actual=c.data.draws[row][child.position-1];
-            double childLoss=loss(candidate.probabilityRows[row],actual);
+            double childLoss=realized(candidate,c,row);
             if(!Double.isFinite(childLoss))continue;
+            int site=candidate.at(row);
+            int actual=c.data.draws[row][site-1];
             java.util.Arrays.fill(average,0);
             boolean complete=true;
             for(int i=0;i<inputs.size();i++){
-                double[] p=inputs.get(i).probabilityRows[row];
+                // A pointwise probability ensemble is defined only when
+                // every distribution describes exactly the same event.
+                var trace=inputs.get(i);
+                double[] p=trace.probabilityRows[row];
+                if(p==null||trace.skipped[row]||trace.at(row)!=site){complete=false;break;}
                 parentLoss[i]=loss(p,actual);
                 if(!Double.isFinite(parentLoss[i])){complete=false;break;}
                 for(int digit=0;digit<10;digit++)average[digit]+=p[digit]/inputs.size();

@@ -61,7 +61,7 @@ public final class PolicyContractR30 {
     }
 
     /** 随机对照及单独修改排序或时机的消融对照不得作为候选进入资格队列。 */
-    public static boolean controlOnly(PolicySpecR27 s) { return s != null && (s.rule == PolicySpecR27.Rule.RANDOM || RankResponseR24.diagnostic(s.ast)); }
+    public static boolean controlOnly(PolicySpecR27 s) { return s != null && (s.rule == PolicySpecR27.Rule.RANDOM || BoardBlendR24.fixed(s.ast) || RankResponseR24.diagnostic(s.ast)); }
 
     static boolean finite(double d) { return !Double.isNaN(d) && !Double.isInfinite(d); }
     static boolean blank(String s) { return s == null || s.trim().isEmpty(); }

@@ -132,12 +132,13 @@ public final class MatrixResearchR30R1 {
             v=new double[rows.size()][cols.size()];n=new long[rows.size()][cols.size()];
             for(int t=from;t<to;t++)if(!trace.skipped[t]){
                 double[] probabilities=trace.probabilityRows[t];if(probabilities==null)continue;
-                int condition=trace.pHit[t]<.30?0:trace.pHit[t]<.45?1:2,actual=d.draws[t][policy.position-1]-1;confidenceSum[condition]+=trace.pHit[t];confidenceN[condition]++;
+                int condition=trace.pHit[t]<.30?0:trace.pHit[t]<.45?1:2,actual=d.draws[t][trace.at(t)-1]-1;confidenceSum[condition]+=trace.pHit[t];confidenceN[condition]++;
                 if("STUDENT_ERROR".equals(kind)){v[0][trace.hit[t]==1?0:1]++;n[0][0]++;n[0][1]++;double loss=0;for(int j=0;j<10;j++){double e=probabilities[j]-(j==actual?1:0);loss+=.5*e*e;}v[0][2]+=loss;n[0][2]++;}
                 else if("FEEDBACK".equals(kind)){v[condition][trace.hit[t]==1?0:1]++;n[condition][0]++;n[condition][1]++;}
                 else for(int j=0;j<10;j++){v[condition][j]+=(j==actual?1:0)-probabilities[j];n[condition][j]++;}
             }
             for(int r=0;r<v.length;r++)for(int c=0;c<v[r].length;c++)if(n[r][c]>0)v[r][c]/=n[r][c];
+            BoardMatrixR24.attach(more,policy,trace,from,to);
             more.put("confidenceCutsR24",MatrixContractR24.CUTS);
             more.put("confidenceCountsR24",Arrays.asList(confidenceN[0],confidenceN[1],confidenceN[2]));
             more.put("estimator","STUDENT_ERROR".equals(kind)?"SAME_TARGET_HIT_MISS_AND_NORMALIZED_TEN_CLASS_BRIER":"FEEDBACK".equals(kind)?"PREDRAW_CONFIDENCE_CONDITIONED_K3_ERROR":"PREDRAW_CONFIDENCE_CONDITIONED_TEN_CLASS_RESIDUAL");List<Object> confidenceMeans=new ArrayList<>();for(int bin=0;bin<3;bin++)confidenceMeans.add(confidenceN[bin]==0?null:confidenceSum[bin]/confidenceN[bin]);more.put("confidenceBinMeanProbability",confidenceMeans);more.put("position",policy.position);more.put("conditionScope","FROZEN_BEFORE_LABEL_FROM_CAUSAL_REPLAY");

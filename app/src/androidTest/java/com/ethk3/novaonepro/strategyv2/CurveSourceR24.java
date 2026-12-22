@@ -23,7 +23,10 @@ public final class CurveSourceR24 {
         split=SplitR27.of(data,null);
         var source=SymbolicInductionR24.executable(op("add",op("zscore",leaf("slot_word",1,11)),
                 op("zscore",leaf("slot_cycle",1,9))),position,3,42,"TEST_ONLY");
-        policy=source.withSelector(position,PolicySpecR27.Rule.QUANTILE,0,rate,source.meta);
+        policy=position==0?BoardProgramR24.policy(
+                leaf(BoardPreferenceR24.OP,1,5,BoardPreferenceR24.code(2,1,5,3)),
+                IdeaFamilyR27.meta("I04","GENERATE",3,42,"TEST_ONLY")):
+                source.withSelector(position,PolicySpecR27.Rule.QUANTILE,0,rate,source.meta);
         writer=new StoreR27.EvolutionSink("TEST_ONLY","");
         try(var cache=new FeatureCacheR27(data);var context=new EvalContextR27(cache,split,null)){
             trace=FormulaExecutionR24.evaluate(context,policy).trace;
@@ -37,7 +40,7 @@ public final class CurveSourceR24 {
                 new Object[]{policy.policyHash(),policy.fullJson(),policy.meta.idea,3,"",data.datasetHash,"RETIRED","R0",1,1});
         var plan=new EvolutionPublicationSqlR31.Plan(db,writer.batch.ops);
         plan.requireCurrentTriggers(db);
-        assertEquals(score?4:3,plan.shapes.size());
+        assertEquals((score?4:3)+(position==0?1:0),plan.shapes.size());
         publish(db);
     }
     public void publish(SQLiteDatabase db)throws Exception{apply(db,writer.batch);}

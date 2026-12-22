@@ -219,7 +219,7 @@ final class MatrixContractR24 {
             equal("STUDENT_DIAGNOSTIC_FROZEN_BEFORE_LABEL",details.get("semanticsR31"),"STUDENT_SCOPE");
             equal("FROZEN_BEFORE_LABEL_FROM_CAUSAL_REPLAY",details.get("conditionScope"),"CONDITION");
             equal(CUTS,details.get("confidenceCutsR24"),"CUTS");
-            long pos=number(details.get("position"));check(pos>=1&&pos<=10,"POSITION");
+            long pos=number(details.get("position"));check(pos>=0&&pos<=10,"POSITION");
             List<?> means=list(details.get("confidenceBinMeanProbability"));
             List<?> sizes=list(details.get("confidenceCountsR24"));
             check(means.size()==3&&sizes.size()==3,"BINS");
@@ -234,6 +234,7 @@ final class MatrixContractR24 {
                 available+=n;
             }
             check(available<=calendar,"STUDENT_SUPPORT");
+            BoardMatrixR24.verify(details,policy,kind,calendar,available);
             if(kind.equals("STUDENT_ERROR")){
                 estimator="SAME_TARGET_HIT_MISS_AND_NORMALIZED_TEN_CLASS_BRIER";
                 dimensions(Collections.singletonList(policy),"K3_HIT","K3_MISS","TEN_CLASS_BRIER");

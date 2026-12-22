@@ -65,6 +65,7 @@ public final class FormulaAccountsR24 {
         final FormulaWindowR24 window;
         final FormulaDescriptionR24 formula;
         FormulaCurveR24 training;
+        com.ethk3.novaonepro.strategyv2.BoardTimelineR24 sites;
         boolean executionOrder;
         final Map<String,FrozenFormulaR24.Origin> origins=new HashMap<>();
         boolean hasCurve(){return training!=null&&training.complete();}
@@ -314,10 +315,13 @@ public final class FormulaAccountsR24 {
                     if(r!=null&&!r.matches(n,gaps,acts,hits,streak))throw new IllegalArgumentException("ACCOUNT_SCORE_DRIFT");
                 }
                 if(r!=null&&r.complete()){
-                    if(detail)item.earlier=item.window.replay(r,earlier);
+                    if(item.formula.board)item.sites=com.ethk3.novaonepro.strategyv2.BoardTimelineR24.read(db,cancel,r);
+                    if(detail)item.earlier=item.window.replay(r,earlier,item.sites);
                     else item.window.history(item.dataset,r.n,r.acts,r.hits,r.n-r.scored,r.worst);
                     item.training=r;
                     if(!score)item.note="已执行历史筛选 · 无最终轮评分";
+                    if(item.formula.board&&item.sites==null)
+                        item.note+=(item.note.isEmpty()?"":"\n")+"原始曲线没有选位明细，仅显示已核对的历史信号";
                 }else if(item.formula.learnedPermutation){
                     item.note="缺少同代逐期回执，暂不计入";
                 }else if(detail){

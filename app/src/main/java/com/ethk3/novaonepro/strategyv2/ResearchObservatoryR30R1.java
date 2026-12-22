@@ -21,7 +21,11 @@ public final class ResearchObservatoryR30R1 {
   return compute(view,c,population,revision,null);
  }
  @SuppressWarnings("unchecked") static Map<String,Object> compute(String view,EvalContextR27 c,List<PolicySpecR27> population,long revision,FailureEditR24 attempt){
-  if(c.labels!=c.data.draws||c.split.selectFrom>=c.split.selectTo)throw new IllegalArgumentException("OBSERVATORY_ORIGINAL_SELECT_REQUIRED");Map<String,Object> f=header(view,c);List<PolicySpecR27> ps=supported(population);PolicySpecR27 first=ps.isEmpty()?null:ps.get(0);
+  if(c.labels!=c.data.draws||c.split.selectFrom>=c.split.selectTo)throw new IllegalArgumentException("OBSERVATORY_ORIGINAL_SELECT_REQUIRED");Map<String,Object> f=header(view,c);List<PolicySpecR27> ps=new ArrayList<>();
+  for(var policy:population)if(BoardMatrixR24.accepts("OBSERVATORY:"+view,policy)){
+    ps.add(policy);if(ps.size()==8)break;
+  }
+  PolicySpecR27 first=ps.isEmpty()?null:ps.get(0);
   ActionScopeR24.attach(f,ps);
   if(view.equals("R01")||view.equals("R02")){
    StructureStudyR30R1.Product product=StructureStudyR30R1.compute(c,ResearchContractR30R1.Role.SELECT);Map<String,Object> original=(Map<String,Object>)JsonR27.parse(view.equals("R01")?product.statePayload:product.errorPayload);f.putAll(original);
@@ -88,7 +92,7 @@ public final class ResearchObservatoryR30R1 {
   if(view.equals("R08"))return MechanismStudyR24.probe(f,c,ps);
   if(view.equals("R12")){
    for(int i=0;i<ps.size();i++)for(int j=0;j<i;j++)if(ps.get(i).position==ps.get(j).position&&!SetIntersectionPolicyR30.exact(ps.get(i))&&!SetIntersectionPolicyR30.exact(ps.get(j))){FusionStudyR30R1.Pair pair=FusionStudyR30R1.pair(ps.get(i),ps.get(j),c);Map<String,Object> row=point(ps.get(i).policyHash()+"/"+ps.get(j).policyHash(),Double.isFinite(pair.residualCorrelation)?pair.residualCorrelation:null,pair.n,"同位置三号码命中概率与结果的残差相关，互补仅供提出融合");row.putAll(pair.json());
-    row.put("details","同位置三号码预测残差相关 · 两父出手 "+row.get("bothAct")+" · 仅 A 出手 "+row.get("leftOnlyAct")+
+    row.put("details",(ps.get(i).position==0?"同一期，各自预选位置的三号码残差相关":"同位置三号码预测残差相关")+" · 两父出手 "+row.get("bothAct")+" · 仅 A 出手 "+row.get("leftOnlyAct")+
             " · 仅 B 出手 "+row.get("rightOnlyAct")+" · 都弃权 "+row.get("bothPass")+" · 缺结果 "+row.get("absentResultIssues")+" · 预测缺失 "+row.get("unavailableForecastRows")+
             " · 同时出手且都失手 "+row.get("bothActFailed")+"。互补仅供提出融合。");
     row.put("position",ps.get(i).position);
@@ -354,7 +358,7 @@ public final class ResearchObservatoryR30R1 {
  static CalibrationR19 calibrationR19(Map<String,Object> f){
   if(!"R13".equals(f.get("viewId"))||!"SELECT".equals(f.get("role"))||!"ORIGINAL_ACT_K3".equals(f.get("event"))
      ||!(f.get("points") instanceof List)||((List<?>)f.get("points")).size()!=10
-     ||!integerR19(f.get("position"),1,10)||!integerR19(f.get("futureLabelsUsed"),0,0)
+     ||!(integerR19(f.get("position"),1,10)||BoardMatrixR24.chart(f))||!integerR19(f.get("futureLabelsUsed"),0,0)
      ||!integerR19(f.get("eligiblePredeclaredActs"),0,Integer.MAX_VALUE))return null;
   CalibrationR19 out=new CalibrationR19();
   int bin=0; long all=0;

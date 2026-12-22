@@ -39,8 +39,10 @@ final class BoardFieldR24 {
         long due;
         final int[] row=new int[K],column=new int[K],context=new int[K],masks=new int[K];
         final double[] mass=new double[K],predictions=new double[SPANS.length*CELL],delta=new double[CELL];
-        double energy;
+        double energy,retention;
         double[] hidden;
+        BoardPreferenceR24.Receipt duel;
+        BoardContestR24.Snapshot contest;
     }
     static final Comparator<Ticket> ORDER=Comparator.comparingLong((Ticket v)->v.due).thenComparingInt(v->v.issued);
     static final class View {
@@ -153,6 +155,8 @@ final class BoardFieldR24 {
         final PolicyAstR27.Node node;
         final boolean relation,pool;
         BoardAlignmentR24 alignment;
+        BoardPreferenceR24 preference;
+        BoardBlendR24 fusion;
         ReplayDatasetR27 d;
         final View[] bank=new View[SPANS.length];
         final double[] alpha=new double[bank.length],p=new double[CELL],rank=new double[K];
@@ -161,12 +165,19 @@ final class BoardFieldR24 {
         final ArrayDeque<Ticket> reusable=new ArrayDeque<>();
         int receipts,prior;
         Stream(PolicyAstR27.Node n,ReplayDatasetR27 data){
-            node=n;relation=RELATION.equals(n.op);pool=POOL.equals(n.op);d=data;
+            node=n;String law=BoardPreferenceR24.base(n);
+            relation=RELATION.equals(law);pool=POOL.equals(law);d=data;
             reset();
         }
         void reset(){
             receipts=prior=0;
-            alignment=BoardAlignmentR24.create(node);
+            if(BoardBlendR24.blend(node)){
+                if(fusion==null)fusion=new BoardBlendR24(node,d);
+                else fusion.reset();
+            }
+            String law=BoardPreferenceR24.base(node);
+            alignment=BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
+            preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;
             for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
             Arrays.fill(alpha,1./bank.length);
             reusable.addAll(wait);wait.clear();
@@ -188,9 +199,15 @@ final class BoardFieldR24 {
                 while(j!=i&&degree<K){degree++;j=scratch[w[j]];}
                 q.context[i]=degree==1?0:degree==2?1:degree<=4?2:3;
             }
+            if(alignment instanceof BoardSequenceR24)
+                ((BoardSequenceR24)alignment).context(q,d.draws[t-1],alpha);
             Arrays.fill(q.masks,0);q.energy=0.;
         }
         void learn(Ticket q,int[] y,int t){
+            if(fusion!=null){
+                fusion.learn(q,y,t);++receipts;LearningStepsR24.observed(t);return;
+            }
+            if(preference!=null)preference.settle(q,y,t);
             if(alignment!=null)alignment.learn(q,y);
             double max=-Double.MAX_VALUE;
             for(int h=0;h<bank.length;h++){
@@ -238,6 +255,7 @@ final class BoardFieldR24 {
                 }
                 rank[i]=m+Math.min(0.,reliability)-StrictMath.sqrt(dispersion);
             }
+            if(preference!=null)preference.predict(q,p,alpha,rank);
             return best(rank);
         }
         /** Advance only on arrivals known strictly before the target. The caller
@@ -250,19 +268,30 @@ final class BoardFieldR24 {
             long cutoff=d.causal.before(t);
             if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(lastCutoff<=0||cutoff<=lastCutoff)))reset();
             lastCutoff=cutoff;
-            if(!d.legacyIdentityR31&&cutoff<=0)return null;
-            for(View b:bank)b.tick();
+            if(!d.legacyIdentityR31&&cutoff<=0){
+                if(fusion!=null)fusion.skip(this,labels,t);
+                return null;
+            }
+            if(fusion!=null)fusion.tick();
+            else for(View b:bank)b.tick();
             while(!wait.isEmpty()&&(d.legacyIdentityR31||wait.peek().due<=cutoff)){
                 Ticket q=wait.remove();
                 if(q.issued>=t)throw new IllegalStateException("R24_BOARD_EARLY");
                 learn(q,labels[q.issued],t);
                 reusable.addLast(q);consumed++;
             }
-            int need=need(node);
-            if(visible(d,t,need)<need)return null;
-            Ticket q=reusable.isEmpty()?new Ticket():reusable.removeLast();
-            coordinate(q,t);
-            if(receipts>=24)chosen=forecast(q);
+            Ticket q;
+            if(fusion!=null){
+                q=reusable.isEmpty()?new Ticket():reusable.removeLast();
+                if(!fusion.forecast(this,q,labels,t,collect)){reusable.addLast(q);return null;}
+                if(receipts>=24)chosen=best(rank);
+            }else{
+                int need=need(node);
+                if(visible(d,t,need)<need)return null;
+                q=reusable.isEmpty()?new Ticket():reusable.removeLast();
+                coordinate(q,t);
+                if(receipts>=24)chosen=forecast(q);
+            }
             if(!collect||d.causal.placeholder(t)||!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(t,Long.MAX_VALUE)){
                 reusable.addLast(q);
             }else{
@@ -291,6 +320,9 @@ final class BoardFieldR24 {
             return tape;
         }
     }
+    static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
+        return (BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);
+    }
     static long bytes(ReplayDatasetR27 data,int end){
         // Only one prediction can be formed before the next visible
         // result when lag one is required. Additional outstanding rows
@@ -308,7 +340,7 @@ final class BoardFieldR24 {
                 peak=Math.max(peak,delayed.size());
             }
         }
-        return (192L<<10)+end+22528L*(peak+3);
+        return (280L<<10)+end+24576L*(peak+3);
     }
     static Tape evaluate(PolicyAstR27.Node node,FeatureCacheR27 f,int target,int[][] labels,
                          int end,double[] out,boolean critical,boolean frozen){
@@ -316,7 +348,7 @@ final class BoardFieldR24 {
                 out.length!=f.data.size()*K||ReplayEvaluatorR27.allowedRowsR24(end)!=end)
             throw new IllegalArgumentException("R24_BOARD_INPUT");
         var req=f.memoryBudgetR31().tryAcquire(node.op,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL,
-                bytes(f.data,end),()->Thread.currentThread().isInterrupted());
+                bytes(node,f.data,end),()->Thread.currentThread().isInterrupted());
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         try(var lease=req.lease){
             return new Stream(node,f.data).run(labels,end,out,frozen);

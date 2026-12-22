@@ -310,7 +310,7 @@ final class MatrixWarmR24 implements AutoCloseable {
             if(draft!=null&&draft.done==n)continue;
             if(done>=maxRows||stop.getAsBoolean())break;
             Node root=entry.getValue().node;
-            long bytes=(BoardProgramR24.kind(root.op)?BoardFieldR24.bytes(prefix,n)+80L*(n+2):
+            long bytes=(BoardProgramR24.kind(root.op)?BoardFieldR24.bytes(root,prefix,n)+80L*(n+2):
                     transport(root)?ActionSetR24.bytes(root.op,n+2)+252L*(n+2):
                     destination(root)?RankDestinationR24.bytes(root)+160L*(n+2):
                     (OrthogonalPathR24.legal(root)?PathMarketR24.storage(root):MatrixPolicyR24.BYTES)

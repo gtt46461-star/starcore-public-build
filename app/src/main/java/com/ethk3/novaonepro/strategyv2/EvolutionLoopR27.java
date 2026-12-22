@@ -442,6 +442,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String,Integer> neutral=creation.allocate(generation,familyIds,null,researchCredit,
                 minTotal+bonusPool,cfg.minPerFamily,cfg.creationPressure,false);
         MechanismStudyR24 plans=researchContext==null?new MechanismStudyR24():researchContext.mechanismsR24;
+        ic.board=new BoardGrowthR24(ctx,creation,generation,genStats);
         plans.prepare(ic,rng.state);
         Map<String,Integer> allocation=creation.reserveMechanisms(neutral,minTotal+bonusPool,cfg.minPerFamily,
                 cfg.creationPressure,plans.children.size());
@@ -449,7 +450,6 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             plans.commission(neutral,allocation,genStats);
             researchContext.familyBudgetR335(previous,allocation);
         }
-        ic.board=new BoardGrowthR24(ctx,creation,generation,genStats);
         ic.couplings=new CouplingGrowthR24(ctx,creation,generation,gateMaxDepth,genStats,population);
         Map<String,Integer> generatedByFamily=new LinkedHashMap<>();
         for (int f = 1; f < FAMILIES.length; f++) {

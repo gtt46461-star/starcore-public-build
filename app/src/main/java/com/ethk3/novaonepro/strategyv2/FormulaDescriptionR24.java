@@ -36,9 +36,13 @@ public final class FormulaDescriptionR24 {
     // Display actual operators and their time scales. A decay constant
     // does not imply that many rows were available on this phone.
     static String windows(PolicyAstR27.Node root){
-        if(BoardProgramR24.kind(root.op))return
-                (BoardProgramR24.EXCHANGE.equals(root.op)?"两层隐藏网络学习实际排列与 45 种两两换位的差异。":
-                BoardProgramR24.COMPATIBLE.equals(root.op)?"比较两项分配在历史中的共同出现与独立预期，排除重复占位。":"")+
+        if(BoardBlendR24.contested(root))return "每期比较两位父公式、分布融合和等权对照。按已揭晓的三个号码命中差与十位整体表现择优，近期出现反向证据时回退。每期最多保留一个位置。";
+        if(BoardBlendR24.blend(root))return BoardBlendR24.fixed(root)?"两个十位模型各占一半，仅供配对对照。":
+                "两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。";
+        if(BoardProgramR24.kind(root.op))return BoardSequenceR24.explanation(BoardPreferenceR24.base(root))+
+                (BoardPreferenceR24.OP.equals(root.op)?"每期比较十位候选的相对命中差，按已揭晓的反馈学习选位。未选九位不计出手。":"")+
+                (BoardProgramR24.EXCHANGE.equals(BoardPreferenceR24.base(root))?"两层隐藏网络学习实际排列与 45 种两两换位的差异。":
+                BoardProgramR24.COMPATIBLE.equals(BoardPreferenceR24.base(root))?"比较两项分配在历史中的共同出现与独立预期，排除重复占位。":"")+
                 "逐期更新十个位置与十个号码的关联 · 学习尺度 10、100、1000、4096 期。"+
                 "每期按已到结果更新权重，结合三号合计概率、分歧和过往高估选一位，最高分并列时跳过。";
         boolean matrix=false,credit=false,stream=false,group=SubsetTransportR24.present(root);

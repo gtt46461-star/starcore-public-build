@@ -40,7 +40,7 @@ final class LineageProgramsR24 {
     LineageProgramsR24(Program child,List<Program> parents,Program best,Program previous,Program incumbent){
         this.child=child;
         PolicySpecR27 spec=child.spec;
-        if(!FailureProfileR30.legal(spec)||spec.meta==null)throw new IllegalArgumentException("ILLEGAL_CHILD");
+        if(!BoardMatrixR24.legal(spec)||spec.meta==null)throw new IllegalArgumentException("ILLEGAL_CHILD");
         var graph=new FormulaMechanismR24(spec);
         family=graph.substantive?graph.idea:spec.meta.idea;
         mechanism=graph.substantive?graph.strategy:FormulaIdentityR341.structure(spec);
@@ -52,7 +52,7 @@ final class LineageProgramsR24 {
         List<PolicySpecR27> original=new ArrayList<>();
         for(int i=0;i<ids.size();i++){
             Program p=parents.get(i);
-            if(p==null||!p.spec.policyHash().equals(ids.get(i))||!FailureProfileR30.legal(p.spec))
+            if(p==null||!p.spec.policyHash().equals(ids.get(i))||!BoardMatrixR24.legal(p.spec))
                 throw new IllegalArgumentException("PARENT_VERSION_MISMATCH");
             add("PARENT_"+i,p);
             original.add(p.spec);
@@ -60,13 +60,55 @@ final class LineageProgramsR24 {
             for(var edit:FormulaIdentityR341.diff(p.spec.ast,spec.ast))diff.add(edit.fields());
             edits.add(Arrays.asList(ids.get(i),p.key,FormulaIdentityR341.structure(p.spec),diff));
         }
-        if(best==null||!FailureProfileR30.legal(best.spec)||previous!=null&&!FailureProfileR30.legal(previous.spec)
-                ||incumbent!=null&&!FailureProfileR30.legal(incumbent.spec))throw new IllegalArgumentException("REQUIRED_BASELINE");
+        if(best==null||!BoardMatrixR24.legal(best.spec)||previous!=null&&!BoardMatrixR24.legal(previous.spec)
+                ||incumbent!=null&&!BoardMatrixR24.legal(incumbent.spec))throw new IllegalArgumentException("REQUIRED_BASELINE");
         add(SELECT,best);
         if(previous!=null)add(PRIOR,previous);
         if(incumbent!=null)add(CURRENT,incumbent);
-        if(!original.isEmpty()&&"F_STACK".equals(spec.meta.operator))fusion(original);
+        if(BoardProgramR24.root(spec))field(original);
+        else if(!original.isEmpty()&&"F_STACK".equals(spec.meta.operator))fusion(original);
         else reductions(original);
+    }
+    private void field(List<PolicySpecR27> originals){
+        var s=child.spec;
+        if(BoardBlendR24.fixed(s.ast)||originals.size()>2)throw new IllegalArgumentException("FIELD_CHILD");
+        for(var p:originals)if(!BoardProgramR24.root(p)||BoardBlendR24.fixed(p.ast))
+            throw new IllegalArgumentException("FIELD_PARENT");
+        if(BoardBlendR24.blend(s.ast)){
+            Node first=BoardBlendR24.arm(s.ast,0),second=BoardBlendR24.arm(s.ast,1);
+            if(originals.size()==2){
+                if(!BoardGrowthR24.COMBINE.equals(s.meta.operator)||
+                        !s.ast.equals(BoardBlendR24.contested(s.ast)?
+                                BoardBlendR24.contest(originals.get(0).ast,originals.get(1).ast):
+                                BoardBlendR24.join(originals.get(0).ast,originals.get(1).ast,true)))
+                    throw new IllegalArgumentException("FIELD_PAIR_CHANGED");
+                drop("REMOVE_0",originals.get(1).ast);drop("REMOVE_1",originals.get(0).ast);
+            }else if(originals.size()==1&&BoardBlendR24.blend(originals.get(0).ast)&&
+                    (BoardGrowthR24.CHANGE.equals(s.meta.operator)||MechanismStudyR24.OP.equals(s.meta.operator))){
+                Node before=originals.get(0).ast;
+                Node left=BoardBlendR24.arm(before,0),right=BoardBlendR24.arm(before,1);
+                if(BoardBlendR24.contested(before)!=BoardBlendR24.contested(s.ast))
+                    throw new IllegalArgumentException("FIELD_CHANGED_COMPETITION");
+                int shared=(first.equals(left)||first.equals(right)?1:0)+(second.equals(left)||second.equals(right)?1:0);
+                if(shared!=1)throw new IllegalArgumentException("FIELD_EDIT_CHANGED_BOTH");
+                drop("UNDO_EDIT",before);drop("REMOVE_0",second);drop("REMOVE_1",first);
+            }else throw new IllegalArgumentException("FIELD_PAIR_MISSING");
+            drop(BASELINE,BoardBlendR24.equal(s.ast));
+            if(BoardBlendR24.contested(s.ast))drop("DISTRIBUTION_ONLY",BoardBlendR24.join(first,second,true));
+        }else if(originals.size()==2){
+            if(!BoardGrowthR24.JOIN.equals(s.meta.operator))throw new IllegalArgumentException("FIELD_UNDECLARED_JOIN");
+            Node a=originals.get(0).ast,b=originals.get(1).ast;
+            Node[] off=BoardBlendR24.reductions(s.ast,a,b);
+            if(off==null)throw new IllegalArgumentException("FIELD_NO_DISTINCT_DONORS");
+            drop("REMOVE_0",off[0]);drop("REMOVE_1",off[1]);
+            drop(BASELINE,BoardBlendR24.join(a,b,false));
+        }else if(originals.size()==1){
+            if(!BoardGrowthR24.CHANGE.equals(s.meta.operator)&&!MechanismStudyR24.OP.equals(s.meta.operator)
+                    &&!"REPAIR".equals(s.meta.operator))throw new IllegalArgumentException("FIELD_UNDECLARED_EDIT");
+            if(BoardBlendR24.blend(originals.get(0).ast))throw new IllegalArgumentException("FIELD_PARENT_DROPPED");
+            drop("UNDO_EDIT",originals.get(0).ast);
+        }else if(!"GENERATE".equals(s.meta.operator))throw new IllegalArgumentException("FIELD_MISSING_ORIGIN");
+        if(BoardPreferenceR24.OP.equals(s.ast.op))drop("REMOVE_READOUT",BoardProgramR24.underlying(s.ast));
     }
     private static double[] weights(Node sum,List<PolicySpecR27> parents){
         int n=parents.size();

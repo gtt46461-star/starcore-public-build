@@ -59,17 +59,21 @@ public class LineageLedgerR24AndroidTest {
         return file(db,p,intact,0);
     }
     static FrozenConfirmationR30.Task file(SQLiteDatabase db,PolicySpecR27 p,boolean intact,long frozenAt)throws Exception{
-        record(db,signal(1));record(db,signal(2));record(db,p);
+        return file(db,p,intact,frozenAt,signal(1),signal(2),.6);
+    }
+    static FrozenConfirmationR30.Task file(SQLiteDatabase db,PolicySpecR27 p,boolean intact,long frozenAt,
+                                            PolicySpecR27 left,PolicySpecR27 right,double tau)throws Exception{
+        record(db,left);record(db,right);record(db,p);
         if(!intact)db.execSQL("DELETE FROM r27_lineage WHERE child_hash=? AND parent_hash=?",
-                new Object[]{p.policyHash(),signal(2).policyHash()});
+                new Object[]{p.policyHash(),right.policyHash()});
         var data=dataset();
         try(var cache=new FeatureCacheR27(data)){
             var loop=new EvolutionLoopR27(new EvolutionLoopR27.Config(),cache,null,System::currentTimeMillis);
             loop.sourceCommit=BuildConfig.SOURCE_COMMIT_R26;loop.generation=4;
             loop.creation.record(p.meta.idea,"attempts",57);
             loop.champion=p;loop.championTau=1;
-            loop.previousChampion=signal(2);loop.previousTau=.6;
-            member(loop,p,1,.18);member(loop,signal(1),.6,.14);member(loop,signal(2),.6,.1);
+            loop.previousChampion=right;loop.previousTau=tau;
+            member(loop,p,1,.18);member(loop,left,tau,.14);member(loop,right,tau,.1);
             var t=FrozenConfirmationR30.freeze(loop,frozenAt==0?System.currentTimeMillis():frozenAt);
             assertNotNull(t);loop.pendingConfirmation=t;
             var b=new ResearchWriteQueueR27.Batch();
@@ -94,6 +98,31 @@ public class LineageLedgerR24AndroidTest {
         assertNotNull(b);apply(db,b,false);apply(db,b,true);
         assertEquals(Integer.valueOf(-1),b.before.call(db));
         return open(db,number(db,"SELECT max(id) FROM "+SLOT));
+    }
+    @Test public void tenSiteChildCommitsBothDonorsAndSeparateDistributionAndEqualWeightControls()throws Exception{
+        var left=BoardMatrixR24AndroidTest.program(BoardProgramR24.TRANSPORT,0);
+        var right=BoardMatrixR24AndroidTest.program(BoardSequenceR24.LINK,1);
+        var child=BoardOriginalR24AndroidTest.contest(left,right);
+        for(boolean intact:new boolean[]{false,true})try(var db=SQLiteDatabase.create(null)){
+            setup(db);
+            var t=file(db,child,intact,0,left,right,1.);
+            var entry=read(db,t.key);
+            if(!intact){
+                assertNull(entry);assertEquals("MISSING_OR_CONFLICTING_PARENTS",scalar(db,"SELECT state FROM "+REQUEST));
+                assertNull(schedule(db,System.currentTimeMillis()));continue;
+            }
+            assertNotNull(scalar(db,"SELECT state FROM "+REQUEST),entry);
+            assertTrue(entry.versions(db));assertEquals(5,entry.arms);assertEquals(8,entry.tests);
+            var roles=entry.programs.roles;
+            assertEquals(roles.get("PARENT_0"),roles.get("REMOVE_1"));
+            assertEquals(roles.get("PARENT_1"),roles.get("REMOVE_0"));
+            assertNotNull(roles.get("DISTRIBUTION_ONLY"));
+            assertNotEquals(roles.get(LineageProgramsR24.BASELINE),roles.get("DISTRIBUTION_ONLY"));
+            for(var arm:entry.programs.unique.values())assertTrue(BoardProgramR24.contract(arm.spec));
+            var window=book(db);assertNotNull(window);assertEquals(t.key,window.e.task);
+            assertEquals(720,window.to-window.from+1);
+            assertEquals(0,number(db,"SELECT count(*) FROM r27_eprocess"));
+        }
     }
     @Test public void parentMismatchIsChargedNeverQueued()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){

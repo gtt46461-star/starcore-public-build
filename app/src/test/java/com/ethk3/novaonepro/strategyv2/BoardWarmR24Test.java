@@ -12,10 +12,11 @@ public final class BoardWarmR24Test {
         var all=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);
         var d=subset(all,0,n,n-5,-1);
         int index=0;
-        for(String law:OPS){
-            int mode=index++%3;
+        var laws=new ArrayList<>(Arrays.asList(OPS));laws.add(BoardBlendR24.OP);
+        for(String law:laws){
+            int mode=BoardBlendR24.OP.equals(law)?0:index++%3;
             var e=subset(all,1,n+1,n-5,mode==2?562:-1);
-            var p=BoardFieldR24Test.contract(law,1,2);
+            var p=BoardBlendR24.OP.equals(law)?BoardBlendR24Test.mix():BoardFieldR24Test.contract(law,1,2);
             try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
                 owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
                 assertEquals(0,owner.stage(800,()->true));

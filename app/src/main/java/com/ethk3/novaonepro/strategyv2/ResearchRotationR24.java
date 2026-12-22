@@ -58,8 +58,8 @@ final class ResearchRotationR24 {
         try {
             if(q.isNull(1))throw new IllegalArgumentException("NULL_OR_OVERSIZE_PARENT");
             PolicySpecR27 p=PolicySpecR27.parse(q.getString(1));
-            if(!p.policyHash().equals(hash)||!FailureProfileR30.legal(p))throw new IllegalArgumentException("R335_RESEARCH_POLICY_CONTRACT");
-            if(!ResearchStudyTaskR30R1.supported(p))return null;
+            if(!p.policyHash().equals(hash)||!BoardMatrixR24.legal(p))throw new IllegalArgumentException("R335_RESEARCH_POLICY_CONTRACT");
+            if(!BoardMatrixR24.accepts(scope,p))return null;
             return p;
         }catch(IllegalArgumentException|IllegalStateException invalid){
             Error fatal=FailureDispositionR31.processFatalCause(invalid);if(fatal!=null)throw fatal;

@@ -10,11 +10,22 @@ public final class IdeaI10FailureRepairR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "针对上一代冠军在 H_SELECT 的失败簇做局部结构修改"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        int tp = ctx != null && ctx.champion != null ? ctx.champion.position : IdeaFamilyR27.Grow.pos(r);
+        PolicySpecR27 incumbent=ctx==null?null:ctx.champion;
+        if(BoardProgramR24.root(incumbent)){
+            if(!BoardProgramR24.contract(incumbent))throw new IllegalArgumentException("REPAIR_BOARD_SCOPE");
+            if(ctx.board!=null){
+                PolicySpecR27 repair=ctx.board.repair(r,incumbent);
+                if(repair!=null)return repair;
+            }
+            // An unfunded or unidentifiable repair cannot claim parentage.
+            // Keep the ordinary independent generator as a separate birth.
+            incumbent=null;
+        }
+        int tp = incumbent!=null ? incumbent.position : IdeaFamilyR27.Grow.pos(r);
         PolicyAstR27.Node alt = IdeaFamilyR27.Grow.tree(KINDS, tp, 2 + r.nextInt(2), false, ctx, r);
-        if (ctx == null || ctx.champion == null) return IdeaFamilyR27.Grow.spec(alt, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", gen(ctx), r.state, "失败修复：尚无冠军，生成替代打分"));
+        if (incumbent==null) return IdeaFamilyR27.Grow.spec(alt, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", gen(ctx), r.state, "失败修复：尚无冠军，生成替代打分"));
         String cluster = ctx.failureCluster == null ? "" : ctx.failureCluster;
-        PolicySpecR27 parent=ctx.champion;
+        PolicySpecR27 parent=incumbent;
         // The observed cluster is computed on the 128-period regime only.
         // Its low side may be vetoed by the existing conditional K3 readout.
         // No inner set may emit a partial score when the intersection abstains.
@@ -36,6 +47,7 @@ public final class IdeaI10FailureRepairR27 implements IdeaFamilyR27 {
         return ctx.champion.withAst(ast, IdeaFamilyR27.meta(id(), "REPAIR", gen(ctx), r.state, "失败簇" + cluster + "：在该状态下改用替代子打分", ctx.champion.policyHash()));
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(BoardProgramR24.root(p))return ctx==null||ctx.board==null?null:ctx.board.repair(r,p);
         return IdeaFamilyR27.Grow.swapLeaf(p, KINDS, id(), gen(ctx), ctx, r);
     }
 }

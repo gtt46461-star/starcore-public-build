@@ -23,6 +23,68 @@ public final class FormulaCurveR24AndroidTest {
         try(Cursor c=db.rawQuery("SELECT count(*) FROM "+table,null)){assertTrue(c.moveToFirst());return c.getLong(0);}
     }
 
+    @Test public void tenPositionOriginalSurvivesPublicationAndReadOnlyPaging()throws Exception{
+        File f=File.createTempFile("board-sites-R24-",".db",ApplicationProvider.getApplicationContext().getCacheDir());
+        try{
+            CurveSourceR24 s;
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                replay(db);s=new CurveSourceR24(db,true,0,.3);
+                s.publish(db);
+                assertEquals(1,count(db,"r24_formula_sites"));
+                s.failInsideTransaction(db);
+                assertEquals(1,count(db,"r24_formula_sites"));
+                for(String stmt:new String[]{"UPDATE r24_formula_sites SET seal='invalid'",
+                        "DELETE FROM r24_formula_sites","INSERT OR REPLACE INTO r24_formula_sites SELECT execution,curve,n,sites,'wrong' FROM r24_formula_sites"}){
+                    assertThrows(android.database.sqlite.SQLiteException.class,()->db.execSQL(stmt));
+                }
+            }
+            try(var db=SQLiteDatabase.openDatabase(f.getPath(),null,SQLiteDatabase.OPEN_READONLY)){
+                long baseline=writes(db);
+                var summary=account(db);
+                assertTrue(summary.note,summary.hasCurve());
+                assertTrue(summary.formula.board);assertNotNull(summary.sites);
+                var sites=summary.sites;assertTrue(sites.distinct>1);assertTrue(sites.changes>0);
+                assertEquals(s.aggregate.nAct,sites.acts);assertEquals(s.aggregate.hits,sites.hits);
+                var recent=com.ethk3.novaonepro.strategyv2.TrainingReadR24.recent(db,null).get(0);
+                assertEquals(0,recent.position);assertEquals(sites.summary(),recent.sites.summary());
+                int seen=0,signals=0;
+                String before="";
+                do{
+                    var item=reader(db).load(SELECT,-1,"",s.policy.policyHash(),before).items.get(0);
+                    int end=item.training.before(before);
+                    int j=0;
+                    for(int k=Math.max(0,end-60);k<end;k++){
+                        int t=k+s.split.selectFrom;seen++;
+                        assertEquals(s.trace.skipped[t]?0:s.trace.at(t),item.sites.site(k));
+                        if(s.trace.skipped[t]){assertEquals(0,item.sites.members(k));continue;}
+                        int mask=0;
+                        for(int x=0;x<3;x++)mask|=1<<s.trace.k3[3*t+x];
+                        assertEquals(mask,item.sites.members(k));
+                        if(!s.trace.act[t])continue;
+                        var step=item.window.series.get(j++);
+                        assertEquals(s.data.issues[t],step.key);
+                        assertTrue(step.detail,step.detail.contains(item.sites.detail(k)));
+                        signals++;
+                    }
+                    before=item.earlier;
+                }while(!before.isEmpty());
+                assertEquals(sites.n,seen);assertEquals(sites.acts,signals);
+                assertEquals(baseline,writes(db));
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+                db.execSQL("DROP TRIGGER r24_formula_sites_update");
+                db.execSQL("UPDATE r24_formula_sites SET sites=zeroblob(length(sites))");
+                assertFalse(account(db).hasCurve());
+                assertEquals(0,account(db).window.acts);
+                db.execSQL("DROP TRIGGER r24_formula_sites_delete");
+                db.execSQL("DELETE FROM r24_formula_sites");
+                var legacy=account(db);
+                assertTrue(legacy.hasCurve());assertNull(legacy.sites);
+                assertTrue(legacy.note,legacy.note.contains("没有选位明细"));
+                assertEquals(0,count(db,"r24_formula_sites"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(f);}
+    }
     @Test public void newestExecutedFirstWithFrozenPagesAndVerifiedDetail()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             replay(db);

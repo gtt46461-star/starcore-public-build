@@ -108,17 +108,23 @@ final class BoardGrowthR24 {
     }
     private void submit(List<Proposal> list,String law,int a,int b,PolicySpecR27 parent,PolicySpecR27 other){
         Node n=leaf(law,a,b);
-        if(!valid(n)||used.contains(n.toString())||parent!=null&&n.equals(parent.ast)
-                ||other!=null&&n.equals(other.ast))return;
+        if(!valid(n)||used.contains(n.toString())||parent!=null&&n.equals(underlying(parent.ast))
+                ||other!=null&&n.equals(underlying(other.ast)))return;
+        if(other!=null&&BoardBlendR24.reductions(n,parent.ast,other.ast)==null)return;
         for(var q:list)if(n.equals(q.n))return;
         list.add(new Proposal(n,c.data));
     }
     PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other){
-        String law=parent!=null&&structured(parent.ast.op)?parent.ast.op:null;
-        if(other!=null&&structured(other.ast.op)&&(parent==null||!structured(parent.ast.op)))law=other.ast.op;
-        return create(rng,parent,other,law);
+        if(parent!=null&&BoardBlendR24.blend(parent.ast))return other==null?combine(rng,parent,null):null;
+        if(other!=null&&BoardBlendR24.blend(other.ast))return null;
+        String provider=parent==null?null:BoardPreferenceR24.base(parent.ast);
+        String law=structured(provider)?provider:null;
+        if(other!=null&&law==null&&structured(BoardPreferenceR24.base(other.ast)))law=BoardPreferenceR24.base(other.ast);
+        var candidate=create(rng,parent,other,law);
+        return candidate!=null||other==null?candidate:combine(rng,parent,other);
     }
     PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law){
+        if(parent!=null&&BoardBlendR24.blend(parent.ast)||other!=null&&BoardBlendR24.blend(other.ast))return null;
         if(law!=null&&!structured(law))throw new IllegalArgumentException("R24_BOARD_PROVIDER");
         String family=family(law);
         int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
@@ -127,16 +133,26 @@ final class BoardGrowthR24 {
                 ||other!=null&&(parent==null||!root(other)||other.meta==null||other.meta.generation>=generation||
                         parent.policyHash().equals(other.policyHash())))return null;
         long units=(law==null?16384L:49152L)*n;
-        if(!budget.quoteR24(units,units,false)||!budget.reserveComparisonR24(family,units))return null;
+        if(!budget.quoteR24(units,units,false))return null;
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                768L<<10,()->Thread.currentThread().isInterrupted());
+                (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());
         if(!claim.acquired())throw new MemoryBudgetR31.CapacityWait(claim.reason);
         try(var lease=claim.lease){
-            int fit=start+n/4,freeze=start+2*n/3,late=freeze+(end-freeze)/2;
-            var links=relationships(start,fit);
-            if(links.size()<2)return null;
+            if(!budget.reserveComparisonR24(family,units))return null;
+            var support=new BoardCalendarR24(c,start,end,MAX_LAG+1,24);
+            int fit=support.cut(1,4),freeze=support.cut(2,3),late=support.cut(5,6);
             int slot=0;
-            for(var trial:trials)if(family.equals(trial.get("family")))slot++;
+            for(var prior:trials)if(family.equals(prior.get("family")))slot++;
+            var trial=new LinkedHashMap<String,Object>();
+            trials.add(trial);stats.put(KEY,trials);
+            trial.put("scope","H_TRAIN");trial.put("formal",false);trial.put("independent",false);
+            trial.put("family",family);trial.put("generation",generation);trial.put("units",units);
+            trial.put("positions",1023);trial.put("cuts",Arrays.asList(start,fit,freeze,late,end));
+            trial.put("availability",support.audit());
+            trial.put("domain",law==null?"GENERAL":law);
+            trial.put("state","RESERVED");
+            var links=relationships(start,fit);
+            if(links.size()<2){trial.put("state","NO_LINK_SUPPORT");return null;}
             int first=Math.floorMod(generation+slot,links.size());
             int a=links.get(first).signed(),b=links.get((first+1)%links.size()).signed();
             int u=extend(0,a);
@@ -145,7 +161,11 @@ final class BoardGrowthR24 {
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
                 int w=other==null?x:other.ast.ints[0];
-                if(parent==null)submit(list,law,0,0,null,null);
+                if(parent==null&&BoardSequenceR24.supports(law)){
+                    // Include a composed path induced from two distinct
+                    // lags in addition to the one-sided transfer candidates.
+                    submit(list,law,grow(0,a),grow(0,b),null,null);
+                }else if(parent==null)submit(list,law,0,0,null,null);
                 submit(list,law,grow(x,a),v,parent,other);
                 submit(list,law,w,grow(y,b),parent,other);
             }else if(other==null){
@@ -164,7 +184,7 @@ final class BoardGrowthR24 {
                 submit(list,RELATION,grow(j,b),y,parent,other);
                 submit(list,TRANSPORT,x,grow(k,b),parent,other);
             }
-            if(list.isEmpty())return null;
+            if(list.isEmpty()){trial.put("state","NO_DISTINCT_PROPOSAL");return null;}
             int depth=1;
             for(var q:list)depth=Math.max(depth,need(q.n));
             for(int t=fit;t<end;t++){
@@ -174,11 +194,6 @@ final class BoardGrowthR24 {
                         !c.data.recordedDrawKnownByR341(t,c.data.causal.before(t+1)))continue;
                 for(var q:list)q.observe(t,c.labels[t],t<freeze?-1:t<late?0:1);
             }
-            var trial=new LinkedHashMap<String,Object>();
-            trials.add(trial);stats.put(KEY,trials);
-            trial.put("scope","H_TRAIN");trial.put("formal",false);trial.put("independent",false);
-            trial.put("family",family);trial.put("generation",generation);trial.put("units",units);
-            trial.put("positions",1023);trial.put("cuts",Arrays.asList(start,fit,freeze,late,end));
             trial.put("paths",Arrays.asList(a,b));
             var report=new ArrayList<Object>();trial.put("laws",report);
             Proposal best=null;
@@ -193,23 +208,183 @@ final class BoardGrowthR24 {
             String[] sources=parent==null?new String[0]:other==null?new String[]{parent.policyHash()}:
                                     new String[]{parent.policyHash(),other.policyHash()};
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;
-            String why=explain(best.n)+" · 10 个位置同步学习，逐期选位 · 建模 "+best.train+" 期 · 后两段 "+
+            // Pay for one new TRAIN-only contrast path separately. A denied
+            // grant keeps the original, already measured assignment law.
+            long readoutCost=(structured(best.n.op)?24576L:7168L)*n;
+            Node program=best.n;
+            if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
+                trial.put("readoutUnits",readoutCost);
+                program=PreferenceDiscoveryR24.attach(c,best.n,start,fit,freeze,end,trial);
+            }else trial.put("preferenceR24","WAIT_BUDGET");
+            if(used.contains(program.toString())||parent!=null&&program.equals(parent.ast)||
+                    other!=null&&program.equals(other.ast)){
+                trial.put("state","EXISTING_ASSIGNMENT");return null;
+            }
+            String why=explain(program)+" · 10 个位置同步学习，逐期选位 · 建模 "+best.train+" 期 · 后两段 "+
                     best.count[0]+" / "+best.count[1]+" 期";
-            var proposed=policy(best.n,IdeaFamilyR27.meta(family,kind,generation,rng.state,why,sources));
+            var proposed=policy(program,IdeaFamilyR27.meta(family,kind,generation,rng.state,why,sources));
             trial.put("state","PROPOSED");trial.put("parents",Arrays.asList(sources));
-            trial.put("program",best.n.toString());
-            issued.put(best.n,trial);used.add(best.n.toString());laws.add(best.n.op);
+            trial.put("program",program.toString());
+            issued.put(program,trial);used.add(best.n.toString());used.add(program.toString());laws.add(best.n.op);
             return proposed;
         }
+    }
+    static final String COMBINE="R24_CONDITIONAL_FIELD_PAIR";
+    private PolicySpecR27 combine(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other){
+        if(!root(parent)||parent.meta==null||parent.meta.generation>=generation||!contract(parent)||
+                BoardBlendR24.fixed(parent.ast))return null;
+        boolean mutation=other==null;
+        if(mutation&&!BoardBlendR24.blend(parent.ast)||!mutation&&(!root(other)||!contract(other)
+                ||other.meta==null||other.meta.generation>=generation||BoardBlendR24.blend(other.ast)
+                ||BoardBlendR24.blend(parent.ast)||underlying(parent.ast).equals(underlying(other.ast))))return null;
+        int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
+        if(n<300||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
+        Node origin=mutation?parent.ast:BoardBlendR24.contest(parent.ast,other.ast);
+        if(!mutation&&used.contains(origin.toString()))return null;
+        // One forecast for each parent and one for the conditional mix,
+        // including the immutable equal-weight rival in the same pass.
+        long cost=3L*BoardFieldR24.WORK*n;
+        if(!budget.quoteR24(cost,cost,false))return null;
+        var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
+                BoardFieldR24.bytes(origin,c.data,end)+(512L<<10),()->Thread.currentThread().isInterrupted());
+        if(!grant.acquired())throw new MemoryBudgetR31.CapacityWait(grant.reason);
+        try(var lease=grant.lease){
+            if(!budget.reserveComparisonR24("I11",cost))return null;
+            var support=new BoardCalendarR24(c,start,end,mutation?MAX_LAG+1:need(origin),48);
+            int fit=support.cut(1,3),cut=support.cut(2,3);
+            var trial=new LinkedHashMap<String,Object>();trials.add(trial);stats.put(KEY,trials);
+            String[] sources=mutation?new String[]{parent.policyHash()}:new String[]{parent.policyHash(),other.policyHash()};
+            trial.put("availability",support.audit());
+            trial.put("domain",BoardBlendR24.OP);trial.put("scope","H_TRAIN");
+            trial.put("family","I11");trial.put("generation",generation);trial.put("units",cost);
+            trial.put("formal",false);trial.put("independent",false);trial.put("positions",1023);
+            trial.put("parents",Arrays.asList(sources));trial.put("cuts",Arrays.asList(start,fit,cut,end));
+            trial.put("state","RESERVED");
+            Node program=origin;
+            if(mutation){
+                // Keep one complete forecaster. Modify the other in its
+                // original vocabulary, following an observed TRAIN edge.
+                var links=relationships(start,fit);
+                if(links.isEmpty()){trial.put("state","NO_LINK_SUPPORT");return null;}
+                program=null;
+                int index=Math.floorMod(generation+trials.size(),2);
+                Node old=BoardBlendR24.arm(origin,index),keep=BoardBlendR24.arm(origin,1-index);
+                int seed=rng.nextInt(links.size());
+                for(int j=0;j<links.size()&&program==null;j++){
+                    int edge=links.get((j+seed)%links.size()).signed();
+                    int[] v=old.ints.clone();int axis=j%2;v[axis]=grow(v[axis],edge);
+                    Node update=leaf(old.op,v);
+                    if(!valid(update)||underlying(update).equals(underlying(keep))||update.equals(old))continue;
+                    Node revised=BoardBlendR24.contested(origin)?BoardBlendR24.contest(keep,update):BoardBlendR24.join(keep,update,true);
+                    if(!used.contains(revised.toString()))program=revised;
+                }
+                if(program==null){trial.put("state","NO_DISTINCT_PROPOSAL");return null;}
+                trial.put("retained",keep.toString());trial.put("edited",old.toString());
+            }
+            var stream=new BoardFieldR24.Stream(program,c.data);
+            int[] count=new int[2];
+            double[] losses=new double[8];
+            int[] picked=new int[8],differences=new int[2],gains=new int[2];
+            for(int t=0;t<end;t++){
+                if((t&15)==0)CooperativeContinuationR26.poll();
+                var ticket=stream.advance(c.labels,t,t+1<end);
+                if(ticket==null||t<fit||!allowed(t,t<cut?cut:end))continue;
+                int part=t<cut?0:1;
+                for(int i=0;i<K*K;i++){
+                    double y=c.labels[t][i/K]-1==i%K?1.:0.;
+                    double a=stream.fusion.a.p[i]-y,b=stream.fusion.b.p[i]-y;
+                    double rival=(a+b)*.5,blend=stream.p[i]-y;
+                    losses[4*part]+=a*a/(2*K);losses[4*part+1]+=b*b/(2*K);
+                    losses[4*part+2]+=rival*rival/(2*K);losses[4*part+3]+=blend*blend/(2*K);
+                }
+                if(ticket.contest!=null){
+                    var z=ticket.contest;
+                    int ref=z.picks[3],k=z.picks[z.expert];
+                    if(ref>=0&&k>=0){
+                        picked[4*part+z.expert]++;
+                        if(k!=ref||z.sets[z.expert*K+k]!=z.sets[3*K+ref]){
+                            differences[part]++;
+                            gains[part]+=z.result(z.expert,k,c.labels[t])-z.result(3,ref,c.labels[t]);
+                        }
+                    }
+                }
+                count[part]++;
+            }
+            if(BoardBlendR24.contested(program)){
+                var choiceCounts=new ArrayList<Integer>();
+                for(int x:picked)choiceCounts.add(x);
+                trial.put("choiceCountsABFitEqual",choiceCounts);
+                trial.put("differentForecasts",Arrays.asList(differences[0],differences[1]));
+                trial.put("pairedHitDifference",Arrays.asList(gains[0],gains[1]));
+            }
+            trial.put("armA",BoardBlendR24.arm(program,0).toString());
+            trial.put("armB",BoardBlendR24.arm(program,1).toString());
+            trial.put("n",Arrays.asList(count[0],count[1]));
+            var scores=new ArrayList<Double>();
+            for(double x:losses)scores.add(x);
+            trial.put("brierTotals_ABEqualMix",scores);
+            if(count[0]<24||count[1]<24){trial.put("state","INSUFFICIENT_PAIRED_TRAIN");return null;}
+            String why=explain(program)+" · 两段逐期检验 "+count[0]+" / "+count[1]+" 期，双亲与等权对照单列";
+            var p=policy(program,IdeaFamilyR27.meta("I11",mutation?CHANGE:COMBINE,generation,rng.state,why,sources));
+            issued.put(program,trial);used.add(program.toString());trial.put("program",program.toString());
+            trial.put("state","PROPOSED");return p;
+        }
+    }
+    final Set<String> diagnosed=new HashSet<>();
+    PolicySpecR27 repair(StatsR27.SplitMix rng,PolicySpecR27 parent){
+        if(!root(parent)||!contract(parent)||parent.meta==null||parent.meta.generation>=generation)return null;
+        int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
+        if(n<300||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
+        String id=parent.policyHash();
+        if(BoardBlendR24.blend(parent.ast))return combine(rng,parent,null);
+        if(diagnosed.add(id)){
+            String law=BoardPreferenceR24.base(parent.ast);
+            long units=(structured(law)?24576L:7168L)*n;
+            if(budget.quoteR24(units,units,false)){
+                var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
+                        (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());
+                if(!grant.acquired())throw new MemoryBudgetR31.CapacityWait(grant.reason);
+                try(var lease=grant.lease){
+                    if(budget.reserveComparisonR24("I10",units)){
+                        var trial=new LinkedHashMap<String,Object>();trials.add(trial);stats.put(KEY,trials);
+                        trial.put("family","I10");trial.put("generation",generation);trial.put("units",units);
+                        trial.put("scope","H_TRAIN");trial.put("formal",false);trial.put("independent",false);
+                        trial.put("positions",1023);trial.put("domain",law);trial.put("parents",Collections.singletonList(id));
+                        var support=new BoardCalendarR24(c,start,end,need(parent.ast),24);
+                        trial.put("availability",support.audit());
+                        trial.put("state","RESERVED");int fit=support.cut(1,4),split=support.cut(2,3);
+                        trial.put("cuts",Arrays.asList(start,fit,split,end));
+                        var program=PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);
+                        if(!program.equals(parent.ast)&&used.add(program.toString())){
+                            String why=explain(program)+" · 比较父策略原选位与另九位的可挽回失误和原有命中";
+                            var p=policy(program,IdeaFamilyR27.meta("I10","REPAIR",generation,rng.state,why,id));
+                            trial.put("state","PROPOSED");trial.put("program",program.toString());
+                            issued.put(program,trial);return p;
+                        }
+                        trial.put("state","NO_DISTINCT_REPAIR");
+                    }
+                }
+            }
+        }
+        // No verified readout change. Search another set of position-to-
+        // digit correspondences, retaining its own price and family.
+        return create(rng,parent,null);
+    }
+    PolicySpecR27 induce(StatsR27.SplitMix rng,String law){
+        if(!BoardSequenceR24.supports(law))throw new IllegalArgumentException("SEQUENCE_FAMILY");
+        return create(rng,null,null,law);
     }
     PolicySpecR27 join(List<PolicySpecR27> archive,StatsR27.SplitMix rng){
         if(archive.size()<2)return null;
         int start=rng.nextInt(archive.size());PolicySpecR27 left=null;
         for(int i=0;i<archive.size();i++){
             PolicySpecR27 p=archive.get((start+i)%archive.size());
-            if(!root(p)||p.meta==null||p.meta.generation>=generation)continue;
+            if(!root(p)||p.meta==null||p.meta.generation>=generation||BoardBlendR24.blend(p.ast))continue;
             if(left==null)left=p;
-            else if(!left.policyHash().equals(p.policyHash()))return create(rng,left,p);
+            else if(!underlying(left.ast).equals(underlying(p.ast))){
+                Node combined=BoardBlendR24.contest(left.ast,p.ast);
+                if(!used.contains(combined.toString()))return combine(rng,left,p);
+            }
         }
         return null;
     }

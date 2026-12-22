@@ -55,6 +55,11 @@ final class ResearchProgressR24 {
                         .append("，保留 ").append(a[2]).append("，淘汰 ").append(a[3]);
             }
             if(!modelSummary.isEmpty())s.append("\n").append(modelSummary);
+            if(!samples.isEmpty()){
+                int joint=0;
+                for(var row:samples)if(row.position==0)joint++;
+                s.append("\n本次展示 ").append(samples.size()).append(" 条训练记录 · 十位联选 ").append(joint).append(" 条");
+            }
             if(observers>=0)s.append("\n逐期观察名单 ").append(observers).append(" 个");
             if(!home&&!evolutionPaused&&phase==5&&observers==0)s.append("\n正在核对各公式的对照结果，完成后分配首批观察名额。");
             if(!home&&!evolutionPaused&&phase==6&&observers>0)s.append("\n观察需等待新开奖。对照检验与独立未来成绩分开记录。");

@@ -82,6 +82,75 @@ public final class ReviewedMainlineR24Test {
         assertEquals(now.indexOf(added),now.lastIndexOf(added));
         return now.replace(added,"position!=c.spec.position").getBytes(UTF_8);
     }
+    private static String revert369(String body,String added,String previous){
+        int i=body.indexOf(added);
+        assertTrue(i>=0&&i==body.lastIndexOf(added));
+        return body.substring(0,i)+previous+body.substring(i+added.length());
+    }
+    private static byte[] before369(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardProgramR24".equals(name)){
+            body=revert369(body,"    static String explain(Node n){\n        if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);","    static String explain(Node n){");
+            body=revert369(body,"    static String relation(Node n,boolean broad){\n        if(BoardBlendR24.blend(n))return BoardBlendR24.shape(n,broad);","    static String relation(Node n,boolean broad){");
+            body=revert369(body,"    static int need(Node n){\n        if(BoardBlendR24.blend(n))return Math.max(need(BoardBlendR24.arm(n,0)),need(BoardBlendR24.arm(n,1)));\n        return Math.max(depth(n.ints[0]),depth(n.ints[1]));\n    }","    static int need(Node n){return Math.max(depth(n.ints[0]),depth(n.ints[1]));}");
+            body=revert369(body,"        if(BoardBlendR24.blend(n))return BoardBlendR24.legal(n);\n        if(BoardPreferenceR24.OP.equals(n.op)){\n            if(n.ints.length!=3","        if(BoardPreferenceR24.OP.equals(n.op)){\n            if(n.ints.length!=3");
+            body=revert369(body,"||structured(op)||BoardPreferenceR24.OP.equals(op)||BoardBlendR24.OP.equals(op);","||structured(op)||BoardPreferenceR24.OP.equals(op);");
+            body=revert369(body,"        if(BoardBlendR24.OP.equals(op))return \"I11\";\n        if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);","        if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);");
+            body=revert369(body,"        String law=BoardSequenceR24.supports(n.op)?BoardSequenceR24.label(n.op):TRANSPORT.equals(n.op)?","        String law=TRANSPORT.equals(n.op)?");
+            body=revert369(body,"        if(BoardSequenceR24.supports(n.op))return a!=b;\n        if(POOL.equals(n.op))return a!=0&&a!=b;","        if(POOL.equals(n.op))return a!=0&&a!=b;");
+            body=revert369(body,"boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op);}","boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op);}");
+            body=revert369(body,"        if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);\n        return EXCHANGE.equals(op)?\"I08\"","        return EXCHANGE.equals(op)?\"I08\"");
+            body=revert369(body,"TRANSPORT,RELATION,POOL,EXCHANGE,COMPATIBLE,\n            BoardSequenceR24.LINK,BoardSequenceR24.PATH,BoardSequenceR24.SWITCH};","TRANSPORT,RELATION,POOL,EXCHANGE,COMPATIBLE};");
+            body=revert369(body,"    static String explain(Node n){\n        if(BoardPreferenceR24.OP.equals(n.op))\n            return explain(underlying(n))+\" · 配对选位 \"+BoardPreferenceR24.formula(n.ints[2]);","    static String explain(Node n){");
+            body=revert369(body,"    static String relation(Node n,boolean broad){\n        if(BoardPreferenceR24.OP.equals(n.op)){\n            // Different lag values alone are never new mechanisms.\n            String law=relation(underlying(n),broad);\n            return broad?law:law+\"/PAIRED(\"+BoardPreferenceR24.formula(n.ints[2])+\")\";\n        }","    static String relation(Node n,boolean broad){");
+            body=revert369(body,"    static Node underlying(Node n){\n        return BoardPreferenceR24.OP.equals(n.op)?leaf(BoardPreferenceR24.base(n),n.ints[0],n.ints[1]):n;\n    }\n    static int depth(int w){","    static int depth(int w){");
+            body=revert369(body,"if(n==null||!kind(n.op)||n.kids.length!=0||n.param!=0)return false;\n        if(BoardPreferenceR24.OP.equals(n.op)){\n            if(n.ints.length!=3||!BoardPreferenceR24.validGene(n.ints[2]))return false;\n            return valid(underlying(n));\n        }\n        if(n.ints.length!=2)return false;","if(n==null||!kind(n.op)||n.kids.length!=0||n.ints.length!=2||n.param!=0)return false;");
+            body=revert369(body,"||structured(op)||BoardPreferenceR24.OP.equals(op);","||structured(op);");
+        }
+        if("BoardFieldR24".equals(name)){
+            body=revert369(body,"            if(fusion!=null)fusion.tick();","            if(fusion!=null){for(var f:fusion.fits)f.clock();}");
+            body=revert369(body,"        BoardPreferenceR24.Receipt duel;\n        BoardContestR24.Snapshot contest;","        BoardPreferenceR24.Receipt duel;");
+            body=revert369(body,"                bytes(node,f.data,end),","                bytes(f.data,end),");
+            body=revert369(body,"    static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){\n        return (BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);\n    }\n    static long bytes(ReplayDatasetR27 data,int end){","    static long bytes(ReplayDatasetR27 data,int end){");
+            body=revert369(body,"            Ticket q;\n            if(fusion!=null){\n                q=reusable.isEmpty()?new Ticket():reusable.removeLast();\n                if(!fusion.forecast(this,q,labels,t,collect)){reusable.addLast(q);return null;}\n                if(receipts>=24)chosen=best(rank);\n            }else{\n                int need=need(node);\n                if(visible(d,t,need)<need)return null;\n                q=reusable.isEmpty()?new Ticket():reusable.removeLast();\n                coordinate(q,t);\n                if(receipts>=24)chosen=forecast(q);\n            }","            int need=need(node);\n            if(visible(d,t,need)<need)return null;\n            Ticket q=reusable.isEmpty()?new Ticket():reusable.removeLast();\n            coordinate(q,t);\n            if(receipts>=24)chosen=forecast(q);");
+            body=revert369(body,"            if(!d.legacyIdentityR31&&cutoff<=0){\n                if(fusion!=null)fusion.skip(this,labels,t);\n                return null;\n            }\n            if(fusion!=null){for(var f:fusion.fits)f.clock();}\n            else for(View b:bank)b.tick();","            if(!d.legacyIdentityR31&&cutoff<=0)return null;\n            for(View b:bank)b.tick();");
+            body=revert369(body,"            if(fusion!=null){\n                fusion.learn(q,y,t);++receipts;LearningStepsR24.observed(t);return;\n            }\n            if(preference!=null)preference.settle(q,y,t);","            if(preference!=null)preference.settle(q,y,t);");
+            body=revert369(body,"            receipts=prior=0;\n            if(BoardBlendR24.blend(node)){\n                if(fusion==null)fusion=new BoardBlendR24(node,d);\n                else fusion.reset();\n            }","            receipts=prior=0;");
+            body=revert369(body,"        BoardPreferenceR24 preference;\n        BoardBlendR24 fusion;","        BoardPreferenceR24 preference;");
+            body=revert369(body,"(280L<<10)+end+24576L*(peak+3)","(216L<<10)+end+24576L*(peak+3)");
+            body=revert369(body,"            if(alignment instanceof BoardSequenceR24)\n                ((BoardSequenceR24)alignment).context(q,d.draws[t-1],alpha);\n            Arrays.fill(q.masks,0);q.energy=0.;","            Arrays.fill(q.masks,0);q.energy=0.;");
+            body=revert369(body,"            String law=BoardPreferenceR24.base(node);\n            alignment=BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));","            alignment=BoardAlignmentR24.create(underlying(node));");
+            body=revert369(body,"        double energy,retention;","        double energy;");
+            body=revert369(body,"(216L<<10)+end+24576L*(peak+3)","(192L<<10)+end+22528L*(peak+3)");
+            body=revert369(body,"            if(preference!=null)preference.predict(q,p,alpha,rank);\n            return best(rank);","            return best(rank);");
+            body=revert369(body,"if(preference!=null)preference.settle(q,y,t);\n            if(alignment!=null)alignment.learn(q,y);","if(alignment!=null)alignment.learn(q,y);");
+            body=revert369(body,"alignment=BoardAlignmentR24.create(underlying(node));\n            preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;","alignment=BoardAlignmentR24.create(node);");
+            body=revert369(body,"node=n;String law=BoardPreferenceR24.base(n);\n            relation=RELATION.equals(law);pool=POOL.equals(law);d=data;","node=n;relation=RELATION.equals(n.op);pool=POOL.equals(n.op);d=data;");
+            body=revert369(body,"        BoardAlignmentR24 alignment;\n        BoardPreferenceR24 preference;","        BoardAlignmentR24 alignment;");
+            body=revert369(body,"        double[] hidden;\n        BoardPreferenceR24.Receipt duel;","        double[] hidden;");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void tenPositionPredictionAndPairedControlsRemainPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardProgramR24","7d14c71067dae52a69737d7e1478079d294fb5f90d0f1c7678f3cb807e3394a1"},
+                {"BoardFieldR24","d4b63442458e221497cdcbd2d9aa2b0cb1cc0c11b5d42eac9862606226d1ceaa"},
+                {"BoardBlendR24","2b282f89746ab2591c124f6596692cb0cadbc041c36f32f78d110a407398afcc"},
+                {"BoardContestR24","fb93e300503672d6141bf098a1abfb7e12c034941b9c4f40cf1483d8edd07c92"},
+                {"BoardCalendarR24","eaa7289372ed6ea866c731b205818cd461b5d2ad3e25b5a0e7038ea92d79b4a5"},
+                {"BoardPreferenceR24","5975b8fa636757e17cc3a1ef8c4e7f47d96630ef8ba06042bf39a5b01fc1dc54"},
+                {"BoardSequenceR24","66d6fda908fbeee227b8a50d86696cfc0b2439158e2eb8478f42173d02487d8f"},
+                {"PreferenceDiscoveryR24","3eae84f172e9454ed44a564edb19b6e3493b50ddfa6441f627ca918974a65bf5"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
     @Test public void fullBoardOriginalAndArchivedSelectionRemainPinned() throws Exception {
         Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
         String[][] deps={
@@ -93,6 +162,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before369(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));

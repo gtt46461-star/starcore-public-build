@@ -58,16 +58,23 @@ public final class BoardGrowthR24Test {
         }
         var stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(before)).get("genStats");
         var list=(List<?>)stats.get(BoardGrowthR24.KEY);
-        assertNotNull(list);assertEquals(1,list.size());
-        var row=(Map<?,?>)list.get(0);assertEquals(1023L,row.get("positions"));
-        assertEquals("H_TRAIN",row.get("scope"));String id=(String)row.get("policy");assertNotNull(id);
+        assertNotNull(list);assertEquals(4,list.size());
+        Set<String> ids=new HashSet<>(),families=new HashSet<>();
+        for(Object value:list){
+            var row=(Map<?,?>)value;assertEquals(1023L,row.get("positions"));
+            assertEquals("H_TRAIN",row.get("scope"));String id=(String)row.get("policy");assertNotNull(id);
+            assertTrue(ids.add(id));assertTrue(families.add((String)row.get("family")));
+        }
+        assertEquals(Set.of("I03","I04","I06","I07"),families);
         try(var f=new FeatureCacheR27(d);var loop=EvolutionLoopR27.restore(before,cfg,f,sink,()->0L)){
             loop.step();loop.step();loop.step();assertEquals(6,loop.step);
             stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(loop.snapshot())).get("genStats");
             var outcomes=(Map<?,?>)stats.get("boardSelectionR24");
-            String state=(String)outcomes.get(id);assertNotNull(state);
-            assertTrue(state,state.startsWith("RETIRED/")||state.equals("SURVIVED_SELECT"));
-            assertTrue(sink.events.contains("P|"+id+"|BORN"));
+            for(String id:ids){
+                String state=(String)outcomes.get(id);assertNotNull(id,state);
+                assertTrue(state,state.startsWith("RETIRED/")||state.equals("SURVIVED_SELECT"));
+                assertTrue(sink.events.contains("P|"+id+"|BORN"));
+            }
             loop.runGeneration();
             String current=loop.snapshot();
             try(var clone=new FeatureCacheR27(d);var resumed=EvolutionLoopR27.restore(current,cfg,clone,sink,()->0L)){

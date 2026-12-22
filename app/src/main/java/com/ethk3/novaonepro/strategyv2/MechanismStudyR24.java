@@ -56,7 +56,7 @@ final class MechanismStudyR24 {
             if("DISTINCT".equals(reason))groups.add(group);
             signatures.add(v.ok?v.signature:null);
             row.put("statusR24",reason);
-            row.put("details","位置 "+p.position+" · "+key.relation+" · TRAIN "+f.get("fromOrdinal")+"…"+
+            row.put("details",(p.position==0?"十位联选":"位置 "+p.position)+" · "+key.relation+" · TRAIN "+f.get("fromOrdinal")+"…"+
                     f.get("throughOrdinal")+" · 签名支持 "+(v.ok?Integer.toString(support):"不可用")+
                     " / "+(end-from)+" · "+reason+edges+"。探针仅比较行为。");
             points(f).add(row);
@@ -70,7 +70,7 @@ final class MechanismStudyR24 {
                 "AND length(CAST(spec_json AS BLOB))<=262144",new String[]{hash,dataset})){
             require(q.moveToFirst(),"MISSING_PROGRAM");
             PolicySpecR27 p=ActChangeR24.lockedPolicy(hash,q.getString(0));
-            require(ResearchStudyTaskR30R1.supported(p)&&!q.moveToNext(),"UNSUPPORTED_OR_AMBIGUOUS_PROGRAM");
+            require(BoardMatrixR24.accepts("OBSERVATORY:R08",p)&&!q.moveToNext(),"UNSUPPORTED_OR_AMBIGUOUS_PROGRAM");
             return p;
         }
     }
@@ -171,6 +171,16 @@ final class MechanismStudyR24 {
         String[] ops={"sub","mul","max","min","add"};
         for(int j=0;j<eligible.size();j++){
             PolicySpecR27 p=eligible.get((j+ctx.generation)%eligible.size());
+            if(BoardProgramR24.root(p)){
+                if(ctx.board==null)continue;
+                var extended=ctx.board.create(r,p,null);
+                if(extended==null||!BoardMatrixR24.legal(extended))continue;
+                var child=extended.withMeta(IdeaFamilyR27.meta(GENERATOR,OP,ctx.generation,extended.meta.seed,
+                        "训练探针异构，开发期双向互补，重新学习十位对应关系，独立验收",p.policyHash()));
+                var mechanism=new FormulaMechanismR24(child);
+                if(mechanism.substantive&&existing.add(mechanism.strategy))children.add(child);
+                continue;
+            }
             if(p.ast.depth()+1>ctx.maxDepth)continue;
             for(int attempt=0;attempt<12;attempt++){
                 CooperativeContinuationR26.poll();

@@ -82,7 +82,8 @@ final class FormulaWindowR24 {
     }
     /** A historical slice never passes through live settlement. Show its
      * measured issue IDs, preserving gaps and no-actions across page turns. */
-    String replay(FormulaCurveR24 source,String earlier){
+    String replay(FormulaCurveR24 source,String earlier){return replay(source,earlier,null);}
+    String replay(FormulaCurveR24 source,String earlier,com.ethk3.novaonepro.strategyv2.BoardTimelineR24 sites){
         if(domain!=Domain.SELECT||scheduled!=0||source==null||!source.complete())
             throw new IllegalArgumentException("NO_SELECT_TAPE");
         int end=source.before(earlier),start=Math.max(0,end-LIMIT);
@@ -95,7 +96,8 @@ final class FormulaWindowR24 {
             if(code==FormulaCurveR24.GAP){invalid++;continue;}
             if(code==FormulaCurveR24.PASS){pass++;continue;}
             boolean hit=code==FormulaCurveR24.HIT;
-            payment(source.issue(i),hit,hit?WIN:MISS,hit?"历史筛选 · 命中":"历史筛选 · 未中");
+            payment(source.issue(i),hit,hit?WIN:MISS,sites!=null?"历史筛选 · "+sites.detail(i):
+                    hit?"历史筛选 · 命中":"历史筛选 · 未中");
         }
         return start==0?"":first;
     }
