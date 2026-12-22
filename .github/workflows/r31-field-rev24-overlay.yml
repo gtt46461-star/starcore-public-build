@@ -95,8 +95,15 @@ jobs:
           test -e /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm || sudo chown "$(id -u)" /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64' > "$RUNNER_TEMP/sdk.log"
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n upgrade34 -k 'system-images;android-34;default;x86_64' --device pixel_5
-          echo 'disk.dataPartition.size=6144M' >> "$HOME/.android/avd/upgrade34.avd/config.ini"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n upgrade34 -p "$ANDROID_AVD_HOME/upgrade34.avd" -k 'system-images;android-34;default;x86_64' --device pixel_5
+          test -s "$ANDROID_AVD_HOME/upgrade34.ini"
+          cfg="$ANDROID_AVD_HOME/upgrade34.avd/config.ini"
+          test -s "$cfg"
+          sed -i '/^disk.dataPartition.size=/d' "$cfg"
+          echo 'disk.dataPartition.size=6144M' >> "$cfg"
           test -z "$(git -C app-source status --porcelain)"
       - uses: actions/cache/restore@v4
         id: original
