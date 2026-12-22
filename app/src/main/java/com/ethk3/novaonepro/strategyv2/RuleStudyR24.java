@@ -221,6 +221,7 @@ final class RuleStudyR24 {
             plan.put("timingRepair",f.get("seal"));plan.put("effects",f.get("effects"));
             int requested=CalendarSplitR24.request(f);
             if(requested!=0){
+                if(ActionSetR24.RELATION.equals(f.get("role")))plan.put("role",ActionSetR24.RELATION);
                 plan.put(CalendarSplitR24.CAUSE,requested);
                 plan.put(CalendarSplitR24.REVIEW,f.get(CalendarSplitR24.REVIEW));
             }

@@ -1041,11 +1041,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c2eb6d77ad130289a32a1c240235cc2ea5257fea4897588c2bf1918b12d16f95",
+      "after_sha256": "0cc0d93448a0034ed9fc310c4ac417f8bc45bc5ee958fc462adc3c8e74f0aedc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -1059,6 +1059,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "2746a12b4f705da176ffa93b12df4e2110511165d173da5e13d508c14d1f57d7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/FormulaReadR24.java",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "69ad68422cb0b607297328a9c5969ad8df808136ea6eff0c937c03455a9ba927",
       "before_role": "",
       "before_sha256": "",
@@ -1068,11 +1077,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "70342b34b99ba5ba78d4054e2ba781dcf2e669d19a23dbe228ca07562b5a2dc7",
+      "after_sha256": "f1dc6cdf84974974fd3d68748eb52d1dfd4b177688dad2f15572c40561418b64",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Publish selected observers before control replay, share exact chronological matrix fits and verify visible training curves",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -2373,11 +2382,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d829f1f7cd90191e4302993215963313fa98935e94720f20e318ec899f0f8fcc",
+      "after_sha256": "1e11a333cd1af311d8a17981647bfaf422b6cbc3bf0dc137960e1bce06afb6f0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
-      "rationale": "REV24 W10 Publish selected observers before control replay, share exact chronological matrix fits and verify visible training curves",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -4470,11 +4479,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7918dba0c691af7aae5f561f1239d9bdb504f8322a2b51b85b8042538cc144e5",
+      "after_sha256": "db9689d3f0c5f75b41fda54f9af894178fdd37b6a07580430f8c1d6ac82fc87b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionBasisR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -4497,11 +4506,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dc0d6ce2678521e88dfc73fe334232603f7d56b4d7e49892f32b18b11caf2b04",
+      "after_sha256": "62ccf1accd17e199a212d43aeabfb2185be346f89db78c100179832a238ab35a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionRepairR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -4515,20 +4524,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f88c00d43ef6aa56c8360ea28174ffae57c60fa39eb1d33cae0c3eb04e144ca9",
+      "after_sha256": "8bf48ca8e68500316fb5e74ddbce3f9e69b8dc7753f381293741f49d306e7a00",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionSetR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6cfddfcd09113566954cdd5b26c95d1695a9c4400c8022ad49a4f7110ad6c6c6",
+      "after_sha256": "5f3add04a03b4e2cd281d9596fd4b60c9c93d96e6b8c2d801f5731c58e3575c1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -5136,11 +5145,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "69fb33afb95c07df856941797c94d0297d83d7d099466bc79c000246d3b7a501",
+      "after_sha256": "74022373538b8c115c387a1be6511777073c75a385690ae0278d526905a282da",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalendarSplitR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -6216,11 +6225,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "874d1142a00918af9f99849ecafcdd0511491a37999658c42afb83afe55f1920",
+      "after_sha256": "0466ba04002ba0ea5b75fbb08081064562963af9358d5f15d3ede171545385ec",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryTurnR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -6954,11 +6963,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "046788adf5e9c889061c970fd3d2e582d1043b2d5421742b4303cd450a2ef0b1",
+      "after_sha256": "046fd5684837dde9642ae4890646b758f623e30455b5acf23c614fa7a5cb0079",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ForecastWindowR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -6981,11 +6990,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e01af41aca41416284ea7b02e1825994fcd237f14d6be976033d56de45dfb4d6",
+      "after_sha256": "968897cce6dbe64c50bcd82ff04c970bad6c87e4c7bab230ed1287c1dc3c8d46",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -7008,11 +7017,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "34e00c9633dbc7d16ab08eb243b4dcb4884a3df8813da145066805227f9b5abc",
+      "after_sha256": "78c56b29dc481540b5a33d4757e1cf54b1ba232488579f8d48c1edc2d35bdbd9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -8547,11 +8556,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1af72f62dd81393ebc627401ec064a3dcc93849534800bfd8204438f39217bf5",
+      "after_sha256": "38bfb1bca7d40984261961512e33e76d35403aca4c63bfa5b5cd1c07cbdf1d6d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -9006,11 +9015,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "997cc9d3452e7e3700589edecb6b48debb415267f44ef3bea45508becbf1d1ef",
+      "after_sha256": "4e5db44c7c134aad144822cdc590f494d719608353a45c41e2ca158ca57b81ba",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -9177,11 +9186,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7ec42b690cd17e47205416a814573afc8cbeaac26ec62971eab7deb6ac050c1d",
+      "after_sha256": "2c16571dc58cc412e8930684225f4f789571cb063fec62cec8ea45150ffba1a3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairDesignR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -9420,11 +9429,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62ccb678ca4f3aa3287d3b87082b2683ac1b48022f3ee3344b2208fb047d89ed",
+      "after_sha256": "b007716ac5878e332499bd60f6dab35120c4d2d05806ce2f0c1be9897dbe2e68",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -10167,6 +10176,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "63cadc8a52be52142c7545345a4db8e314a26b95a9b8f469fa760713f77fa717",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationalKernelR24.java",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "92422f2456a185c55a220b8bdfa77dec5215a4dd582cf5d2e6ab813f96a3232c",
       "before_role": "",
       "before_sha256": "",
@@ -10788,11 +10806,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "270a5af5f1f8cc33a1838b3748025dcc9351e3888d6fa1fce6a3a923dfd704cd",
+      "after_sha256": "f6126a54995fe9ecd79b08952cd083226365aa8852edb0205df187dc94a85071",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -11022,11 +11040,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2966a9035aaaa1d99bacf941466eb2283a15ce2c2ef8eeed5d322909fc6696f",
+      "after_sha256": "5ed181debd58a4726ab90f8eeed9e88c76c2dcbed5a6c1c9ec16388cc84857b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
       "reviewer": "Codex REV24"
     },
     {
@@ -12686,7 +12704,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "b380b3c827f576b971b570a4b1652a4af9aa5bd02463fda588d0636833efd76a",
+  "current_controlled_roles_sha256": "d622ce6fb11686f4079bae5b277137a4229c7c7eddc42432633beee425154fc6",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19792,11 +19810,23 @@
       "rationale": "REV24 W10 Publish selected observers before control replay, share exact chronological matrix fits and verify visible training curves",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/FormulaReadR24.java",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RelationalKernelR24.java",
+      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "852084145f9fd4a753550552781b292ac7efffe917188da77b665e01d62823d9",
+  "reviewed_input_provenance_sha256": "83e3476c055684240c1a72cf0aadfbf3abe520a4b34929a7719652bad73a74f6",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

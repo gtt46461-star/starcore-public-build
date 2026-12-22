@@ -348,7 +348,7 @@ final class ResearchSheetR24 {
                     var method=PairDesignR24.validate(other,role,BOUND);
                     var sources=ActionStudyR24.parents(other,role,BOUND,true);
                     String label=ActionSetR24.PARTITION.equals(role)?"共同与分歧":
-                            ActionSetR24.RESPONSE.equals(role)?"多期误差回归":ActionSetR24.INNOVATION.equals(role)?"跨期误差":"单号换位";
+                            ActionSetR24.RELATION.equals(role)?"双段关系核":ActionSetR24.ASSIGN.equals(role)?"联合指派":ActionSetR24.RESPONSE.equals(role)?"多期误差回归":ActionSetR24.INNOVATION.equals(role)?"跨期误差":"单号换位";
                     out.append("\n").append(label).append(" · 第 ").append(sources[0].position)
                             .append(" 位 · 前后段共同可评 ").append(PairDesignR24.size(method.early))
                             .append(" / ").append(PairDesignR24.size(method.late))
@@ -362,7 +362,7 @@ final class ResearchSheetR24 {
             if(raw==null){check(v==null);continue;}
             var plan=row(raw);frame(plan,gen,source,"EXPOSED_ACTION_COMPARISON");
             check(ActionSetR24.ABI.equals(plan.get("abi"))&&role.equals(plan.get("role")));
-            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.ASSIGN.equals(role)?"\n十位置联合指派":ActionSetR24.RESPONSE.equals(role)?"\n十位置多期误差回归":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
+            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.RELATION.equals(role)?"\n双段位置关系核":ActionSetR24.ASSIGN.equals(role)?"\n十位置联合指派":ActionSetR24.RESPONSE.equals(role)?"\n十位置多期误差回归":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
             out.append(" · 第 ").append(count(plan,"target",10)).append(" 位");
             int n=ActionStudyR24.controls(role).length+2;
             if("PROPOSED".equals(plan.get("state"))){
@@ -383,6 +383,41 @@ final class ResearchSheetR24 {
                 int changed=count(f,"changed",issued),wins=count(f,"wins",issued),losses=count(f,"losses",issued-wins);
                 check(wins+losses<=trained&&count(f,"same",issued)+changed==issued);
                 count(f,"rescued",wins);count(f,"discarded",losses);
+                if(ActionSetR24.RELATION.equals(role)){
+                    var metric=row(f.get("relationKernel"));
+                    check(RelationalKernelR24.ABI.equals(metric.get("abi")));
+                    int scored=count(metric,"scored",trained);
+                    int positive=count(metric,"conditional",issued),pooled=count(metric,"pooled",issued);
+                    int moves=count(metric,"switches",Math.max(0,issued-1));
+                    int reorders=count(metric,"reordered",issued);
+                    check(positive+pooled==issued&&scored>=wins+losses);
+                    count(metric,"moved",trained*RelationalKernelR24.H);
+                    count(metric,"expired",BOUND);
+                    var windows=list(metric.get("windows"),RelationalKernelR24.H);
+                    var directions=list(metric.get("axes"),3);
+                    double loss=finite(metric.get("loss")),ref=finite(metric.get("marginalLoss"));
+                    double cross=finite(metric.get("crossMass"));
+                    double limit=scored*StrictMath.log(32010.)+1.e-7;
+                    check(cross>=0.&&cross<=positive+1.e-7&&loss>=0&&ref>=0&&loss<=limit&&ref<=limit);
+                    int used=0;
+                    out.append("\n主导窗口（期数 / 次数）");
+                    for(int j=0;j<RelationalKernelR24.H;j++){
+                        long leads=ResearchSignalR24.number(windows.get(j));
+                        check(leads>=0&&leads<=issued-used);used+=leads;
+                        if(leads>0)out.append(" · ").append(RelationalKernelR24.width(j)).append(" / ").append(leads);
+                    }
+                    check(used==issued);used=0;
+                    out.append("\n前后段共同支持 ").append(positive).append(" 次 · 合并估计 ").append(pooled)
+                            .append(" 次 · 窗口切换 ").append(moves).append(" 次");
+                    for(int j=0;j<3;j++){
+                        long count=ResearchSignalR24.number(directions.get(j));
+                        check(count>=0&&count<=positive-used);used+=count;
+                        if(count>0)out.append("\n").append(RelationalKernelR24.axis(j)).append("主导 ").append(count).append(" 次");
+                    }
+                    check(used==positive);
+                    out.append("\n与同窗合并分布相比，前三变化 ").append(reorders).append(" 次");
+                    if(scored>0)out.append(String.format(Locale.ROOT,"\n已比较 %d 期 · 平均对数损失 %.4f（同窗合并 %.4f）",scored,loss/scored,ref/scored));
+                }else check(!f.containsKey("relationKernel"));
                 if(ActionSetR24.ASSIGN.equals(role)){
                     var a=row(f.get("assignment"));check(AssignmentR24.ABI.equals(a.get("abi")));
                     int seen=count(a,"framed",issued),scored=count(a,"compared",trained);

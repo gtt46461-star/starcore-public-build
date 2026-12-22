@@ -57,8 +57,9 @@ final class ActionRepairR24 {
         var e=new LinkedHashMap<String,Object>();
         if(verdict.containsKey("attribution")){
             check(CalendarSplitR24.KEY.equals(verdict.get("attribution")));
-            var rows=CalendarSplitR24.nominate(arms);
-            int direction=CalendarSplitR24.direction(rows);
+            String role=(String)plan.get("role");
+            var rows=CalendarSplitR24.nominate(arms,role);
+            int direction=CalendarSplitR24.direction(rows,role);
             if(direction==0)return null;
             e.put(CalendarSplitR24.REVIEW,rows);e.put(CalendarSplitR24.CAUSE,direction);
         }else{
@@ -124,7 +125,8 @@ final class ActionRepairR24 {
             for(var cut:controls(p.ast.op)){
                 boolean skipTree=innovation&&!InnovationTransportR24.usesTree(cut.mode);
                 boolean skipResponse=response&&(cut.mode==ActionSetR24.Cut.CLASS_ONLY||cut.original);
-                q.add(1,(per-(skipTree?InnovationTransportR24.TREE_WORK:0)-(skipResponse?ResponseFieldR24.WORK:0))*s);
+                long removed=cut.assignment?RelationalKernelR24.WORK-AssignmentR24.WORK:0;
+                q.add(1,(per-(skipTree?InnovationTransportR24.TREE_WORK:0)-(skipResponse?ResponseFieldR24.WORK:0)-removed)*s);
             }
             q.add(1,ChronologyControlR24.units(c.split.selectSize()));
         }
@@ -164,7 +166,7 @@ final class ActionRepairR24 {
         var out=new LinkedHashMap<String,Object>();
         out.put("scope","REPEAT_ACTION_CONTROLS");out.put("formal",false);out.put("policy",proposed.policyHash());
         out.put("source",ticket.get("seal"));out.put("passed",false);
-        if(ActionSetR24.RESPONSE.equals(proposed.ast.op))out.put("role",proposed.ast.op);
+        if(ActionSetR24.RESPONSE.equals(proposed.ast.op)||ActionSetR24.RELATION.equals(proposed.ast.op))out.put("role",proposed.ast.op);
         var work=panelPasses(c,proposed,parents);
         out.put("units",work.total);out.put("peakUnits",work.peak);out.put("operations",work.operations);
         if(paid==null||!work.book(paid,reopen,previous)){

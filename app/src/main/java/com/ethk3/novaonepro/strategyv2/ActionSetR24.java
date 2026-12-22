@@ -10,13 +10,13 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  */
 final class ActionSetR24 {
     static final String COVER="set_cover",EXCHANGE="set_exchange",INNOVATION=InnovationTransportR24.OP,
-            ASSIGN=AssignmentR24.OP,RESPONSE=ResponseFieldR24.OP,PARTITION=ContrastPartitionR24.OP,ABI="R24_ACTION_SET_2";
+            RELATION=RelationalKernelR24.OP,ASSIGN=AssignmentR24.OP,RESPONSE=ResponseFieldR24.OP,PARTITION=ContrastPartitionR24.OP,ABI="R24_ACTION_SET_2";
     static final int K=10,D=8,P=8+36+120,WAIT=128,WORK=24576,BYTES=384*1024;
-    static boolean kind(String op){return COVER.equals(op)||EXCHANGE.equals(op)||transported(op)||PARTITION.equals(op)||ASSIGN.equals(op);}
+    static boolean kind(String op){return COVER.equals(op)||EXCHANGE.equals(op)||transported(op)||PARTITION.equals(op)||ASSIGN.equals(op)||RELATION.equals(op);}
     static boolean transported(String op){return INNOVATION.equals(op)||RESPONSE.equals(op);}
-    static int units(String op){return ASSIGN.equals(op)?AssignmentR24.WORK:transported(op)?InnovationTransportR24.WORK_UNITS+(RESPONSE.equals(op)?ResponseFieldR24.WORK:0):PARTITION.equals(op)?ContrastPartitionR24.WORK_UNITS:WORK;}
+    static int units(String op){return RELATION.equals(op)?RelationalKernelR24.WORK:ASSIGN.equals(op)?AssignmentR24.WORK:transported(op)?InnovationTransportR24.WORK_UNITS+(RESPONSE.equals(op)?ResponseFieldR24.WORK:0):PARTITION.equals(op)?ContrastPartitionR24.WORK_UNITS:WORK;}
     static int bytes(String op){return bytes(op,10000);}
-    static int bytes(String op,int end){return ASSIGN.equals(op)?AssignmentR24.BYTES:transported(op)?InnovationTransportR24.BYTES+(RESPONSE.equals(op)?ResponseFieldR24.extra(end):0):PARTITION.equals(op)?ContrastPartitionR24.BYTES:BYTES;}
+    static int bytes(String op,int end){return RELATION.equals(op)?RelationalKernelR24.BYTES:ASSIGN.equals(op)?AssignmentR24.BYTES:transported(op)?InnovationTransportR24.BYTES+(RESPONSE.equals(op)?ResponseFieldR24.extra(end):0):PARTITION.equals(op)?ContrastPartitionR24.BYTES:BYTES;}
     static boolean present(Node n){
         if(kind(n.op))return true;
         for(Node k:n.kids)if(present(k))return true;
@@ -66,6 +66,7 @@ final class ActionSetR24 {
         ForecastWindowR24.Frame decision();
     }
     static final class Audit {
+        RelationalKernelR24.Log kernel;
         AssignmentR24.Log assignment;
         ResponseFieldR24.Log response;
         int issued,learned,late,expired,resets,missing,changed,stable,wins,losses,added,lost,shortLead;
@@ -342,6 +343,10 @@ final class ActionSetR24 {
         if(error!=null)throw new IllegalArgumentException(error);
         if(end<0||end>d.size()||!pos(tp)||out.length<K*end)throw new IllegalArgumentException("R24_ACTION_SCOPE");
         Arrays.fill(out,Double.NaN);
+        if(RELATION.equals(n.op)){
+            RelationalKernelR24.run(n,d,tp,a,b,labels,end,out,cut,audit,capture);
+            return;
+        }
         if(ASSIGN.equals(n.op)){
             AssignmentR24.run(n,d,tp,a,b,labels,end,out,cut,audit,capture);
             return;
@@ -369,7 +374,7 @@ final class ActionSetR24 {
         var state=f.memoryBudgetR31().tryAcquire(n.op,kind,bytes(n.op,end)+(transported(n.op)?12L*end:0L),()->Thread.currentThread().isInterrupted());
         if(!state.acquired())throw new MemoryBudgetR31.CapacityWait(state.reason);
         try(MemoryBudgetR31.Lease lease=state.lease){
-            var capture=critical&&!freeze&&(RESPONSE.equals(n.op)||ASSIGN.equals(n.op))?new ForecastWindowR24.Capture():null;
+            var capture=critical&&!freeze&&(RESPONSE.equals(n.op)||ASSIGN.equals(n.op)||RELATION.equals(n.op))?new ForecastWindowR24.Capture():null;
             fill(n,f.data,tp,a,b,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null,capture);
             return capture==null?null:capture.frame;
         }

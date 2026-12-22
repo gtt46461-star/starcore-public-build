@@ -118,38 +118,50 @@ final class CalendarSplitR24 {
                 z.timeA()/10.,z.timeB()/10.));
     }
     static final String REVIEW="rejectedSchedules";
-    private static String arm(int i){
-        return i<2?(i==0?"LEFT":"RIGHT"):ActionStudyR24.controls(ActionSetR24.RESPONSE)[i-2].name();
+    private static String arm(int i,String role){
+        return i<2?(i==0?"LEFT":"RIGHT"):ActionStudyR24.controls(role)[i-2].name();
+    }
+    // Old untagged schedule panels used either the common arms or
+    // the response-only extension. Never infer a new family from a length.
+    private static String legacyRole(int n){
+        return n==2+ActionStudyR24.CONTROLS.length?ActionSetR24.COVER:ActionSetR24.RESPONSE;
     }
     static List<Object> nominate(List<?> controls){
+        return nominate(controls,legacyRole(controls.size()));
+    }
+    static List<Object> nominate(List<?> controls,String role){
         int n=controls.size();
-        check(n==2+ActionStudyR24.CONTROLS.length||n==2+ActionStudyR24.controls(ActionSetR24.RESPONSE).length);
+        check(ActionStudyR24.ROLES.contains(role)&&n==2+ActionStudyR24.controls(role).length);
         var pending=new ArrayList<Object>();
         for(int i=0;i<n;i++){
             var item=object(controls.get(i));
-            check(arm(i).equals(item.get("arm")));
+            check(arm(i,role).equals(item.get("arm")));
             var x=object(item.get("exchanges"));
             var split=read(x.get(KEY));split.verify(x,object(item.get("paired")));
-            pending.add(Arrays.asList(arm(i),split.record()));
+            pending.add(Arrays.asList(arm(i,role),split.record()));
         }
         return pending;
     }
     static int direction(Object evidence){
         check(evidence instanceof List);
+        return direction(evidence,legacyRole(((List<?>)evidence).size()));
+    }
+    static int direction(Object evidence,String role){
+        check(evidence instanceof List&&ActionStudyR24.ROLES.contains(role));
         int n=((List<?>)evidence).size();
-        check(n==2+ActionStudyR24.CONTROLS.length||n==2+ActionStudyR24.controls(ActionSetR24.RESPONSE).length);
+        check(n==2+ActionStudyR24.controls(role).length);
         var cells=list(evidence,n);int supported=0;
         for(int i=0;i<n;i++){
             var item=list(cells.get(i),2);
-            check(arm(i).equals(item.get(0)));
+            check(arm(i,role).equals(item.get(0)));
             supported|=read(item.get(1)).direction();
         }
         return supported;
     }
     static int request(Map<?,?> proof){
         if(!proof.containsKey(REVIEW)){check(!proof.containsKey(CAUSE));return 0;}
-        if(proof.containsKey("role"))list(proof.get(REVIEW),2+ActionStudyR24.controls((String)proof.get("role")).length);
-        int scope=direction(proof.get(REVIEW));
+        int scope=proof.containsKey("role")?direction(proof.get(REVIEW),(String)proof.get("role"))
+                :direction(proof.get(REVIEW));
         check(scope>0&&scope==value(proof.get(CAUSE)));
         return scope;
     }
@@ -177,6 +189,7 @@ final class CalendarSplitR24 {
             case "OTHER_LOSS":return "替代损失";
             case "LONG_ONLY":return "仅长期";
             case "SHORT_ONLY":return "仅近期";
+            case "POOLED_ASSIGNMENT":return "联合指派基准";
             case "TWO_ERRORS":return "仅最近两份误差";
             default:throw new IllegalStateException("R24_UNKNOWN_MATCHED_CONTROL");
         }

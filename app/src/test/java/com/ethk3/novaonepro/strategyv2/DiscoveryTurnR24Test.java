@@ -54,6 +54,24 @@ public class DiscoveryTurnR24Test {
             assertThrows(RuntimeException.class,()->carry(restored,DATA,BUILD,2));
         }
     }
+    @Test public void assignmentTurnCarriesTheNamedRoleAfterAddingNewActions(){
+        assertNotEquals(dictionary,assignmentDictionary);
+        for(int first=0;first<assignmentTasks.size();first++){
+            var m=all(first);m.put(KEY,Map.of("dictionary",assignmentDictionary));
+            var t=new Turn(m,null,1,DATA,BUILD,true,1);
+            for(int i=0;i<t.queue.size();i++){
+                var role=t.queue.get(i);
+                int grant=grant(role,t.free,t.queue.size()-1-i);
+                t.note(role,grant,grant,0,0);
+            }
+            m.put(KEY,t.record());
+            var restored=restore(m);
+            int next=carry(restored,DATA,BUILD,2);
+            assertEquals(assignmentTasks.get(t.next()).title(),tasks.get(next).title());
+            ((Map<String,Object>)restored.get(KEY)).put("dictionary",dictionary);
+            assertThrows(RuntimeException.class,()->carry(restored,DATA,BUILD,2));
+        }
+    }
     @Test public void oneFreePlaceEvenEveryThirdGenerationStillGetsToEachRole(){
         var seen=new LinkedHashSet<String>();
         assertTrue(tasks.size()>12);

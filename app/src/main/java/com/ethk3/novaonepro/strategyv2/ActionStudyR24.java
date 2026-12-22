@@ -16,7 +16,7 @@ import static com.ethk3.novaonepro.strategyv2.EvolutionLoopR27.Pending;
  */
 final class ActionStudyR24 {
     static final String KEY="setFitR24_",PAIR="setResultR24_",NEXT="setSearchR24",PREVIOUS="priorSetSearchR24";
-    static final List<String> ROLES=Collections.unmodifiableList(Arrays.asList(COVER,EXCHANGE,INNOVATION,PARTITION,RESPONSE,ASSIGN));
+    static final List<String> ROLES=Collections.unmodifiableList(Arrays.asList(COVER,EXCHANGE,INNOVATION,PARTITION,RESPONSE,ASSIGN,RELATION));
     static final Cut[] CONTROLS={Cut.NO_LEFT,Cut.NO_RIGHT,Cut.NO_ORBIT,Cut.LINEAR,Cut.QUADRATIC,
             Cut.CLASS_ONLY,Cut.OTHER_LOSS,Cut.LONG_ONLY,Cut.SHORT_ONLY};
     // The previous transport is a distinct formula. It is not a new
@@ -24,24 +24,32 @@ final class ActionStudyR24 {
     static final class Control {
         final Cut mode;
         final boolean original;
-        Control(Cut m,boolean original){this.mode=m;this.original=original;}
-        String name(){return original?"TWO_ERRORS":mode.name();}
+        final boolean assignment;
+        Control(Cut m,boolean original){this(m,original,false);}
+        Control(Cut m,boolean original,boolean assignment){this.mode=m;this.original=original;this.assignment=assignment;}
+        String name(){return assignment?"POOLED_ASSIGNMENT":original?"TWO_ERRORS":mode.name();}
         PolicyAstR27.Node model(PolicyAstR27.Node input){
+            if(assignment){
+                check(RELATION.equals(input.op)&&mode==Cut.FULL);
+                return PolicyAstR27.op(ASSIGN,input.kids);
+            }
             if(!original)return input;
             check(RESPONSE.equals(input.op)&&mode==Cut.FULL);
             return PolicyAstR27.op(INNOVATION,input.kids);
         }
     }
     private static final Control[] BASE=new Control[CONTROLS.length],EXTENDED=new Control[CONTROLS.length+1];
+    private static final Control[] KERNEL_ARMS=new Control[CONTROLS.length+1];
     static {
-        for(int i=0;i<CONTROLS.length;i++)BASE[i]=EXTENDED[i]=new Control(CONTROLS[i],false);
+        for(int i=0;i<CONTROLS.length;i++)BASE[i]=KERNEL_ARMS[i]=EXTENDED[i]=new Control(CONTROLS[i],false);
+        KERNEL_ARMS[CONTROLS.length]=new Control(Cut.FULL,false,true);
         EXTENDED[CONTROLS.length]=new Control(Cut.FULL,true);
     }
-    static Control[] controls(String role){return RESPONSE.equals(role)?EXTENDED:BASE;}
+    static Control[] controls(String role){return RELATION.equals(role)?KERNEL_ARMS:RESPONSE.equals(role)?EXTENDED:BASE;}
     private static final int MEMORY=32;
     static String operator(String kind){check(kind(kind));return "R24_"+kind.toUpperCase(Locale.ROOT);}
     static boolean tracks(PolicySpecR27 p){
-        return p!=null&&p.meta!=null&&(operator(COVER).equals(p.meta.operator)||operator(EXCHANGE).equals(p.meta.operator)||operator(INNOVATION).equals(p.meta.operator)||operator(RESPONSE).equals(p.meta.operator)||operator(ASSIGN).equals(p.meta.operator)||operator(PARTITION).equals(p.meta.operator));
+        return p!=null&&p.meta!=null&&(operator(COVER).equals(p.meta.operator)||operator(EXCHANGE).equals(p.meta.operator)||operator(INNOVATION).equals(p.meta.operator)||operator(RESPONSE).equals(p.meta.operator)||operator(ASSIGN).equals(p.meta.operator)||operator(RELATION).equals(p.meta.operator)||operator(PARTITION).equals(p.meta.operator));
     }
     static boolean validSource(PolicySpecR27 p){
         return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&!present(p.ast)&&!BranchUpdateR24.present(p.ast)
@@ -247,20 +255,26 @@ final class ActionStudyR24 {
     // Price every independent assignment pass before beginning the job.
     // The full bill is paid atomically even when its sum exceeds one pass.
     static RuleStudyR24.Passes assignmentPasses(EvalContextR27 c,PolicySpecR27[] p){
+        return metricPasses(c,p,ASSIGN);
+    }
+    static RuleStudyR24.Passes metricPasses(EvalContextR27 c,PolicySpecR27[] p,String role){
+        check(ASSIGN.equals(role)||RELATION.equals(role));
         var bill=new RuleStudyR24.Passes();
         int train=c.split.trainTo,select=c.split.selectTo;
         int[] cuts=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,train);
         long parents=CreationBudgetR31.costUnits(p[0],1)+CreationBudgetR31.costUnits(p[1],1)+2048;
         if(cuts!=null)bill.add(3,(ActionBasisR24.WORK+(long)ActionBasisR24.LAG_WORK)*
                 ActionBasisR24.quote(c.data,cuts[0],cuts[1])+parents*cuts[1]);
-        long per=units(ASSIGN)+1536L;
+        long per=units(role)+1536L;
         bill.add(7,per*train);bill.add(4,parents*train);
-        bill.add(1+2*CONTROLS.length,per*select);bill.add(3,parents*select);
+        bill.add(1+2*CONTROLS.length,per*select);
+        if(RELATION.equals(role))bill.add(2,(units(ASSIGN)+1536L)*select);
+        bill.add(3,parents*select);
         bill.add(1,8192L*select);bill.add(2,ChronologyControlR24.units(c.split.selectSize()));
         return bill;
     }
     static long cost(EvalContextR27 c,PolicySpecR27[] p,String role){
-        if(ASSIGN.equals(role))return assignmentPasses(c,p).total;
+        if(ASSIGN.equals(role)||RELATION.equals(role))return metricPasses(c,p,role).total;
         if(RESPONSE.equals(role))return responsePasses(c,p).total;
         // Two parent score streams are shared across counterfactuals only
         // within one pass. Reserve initial search, cold admission, cold
@@ -288,7 +302,7 @@ final class ActionStudyR24 {
     static MemoryBudgetR31.Lease lease(EvalContextR27 c,int n){return lease(c,n,null);}
     static MemoryBudgetR31.Lease lease(EvalContextR27 c,int n,String role){
         var r=c.cache.memoryBudgetR31().tryAcquire("action-set",MemoryBudgetR31.Kind.RESEARCH,
-                (ASSIGN.equals(role)?AssignmentR24.BYTES:InnovationTransportR24.BYTES+(RESPONSE.equals(role)?ResponseFieldR24.extra(n):0L))+(512L<<10)+1344L*n,()->Thread.currentThread().isInterrupted());
+                (RELATION.equals(role)?RelationalKernelR24.BYTES:ASSIGN.equals(role)?AssignmentR24.BYTES:InnovationTransportR24.BYTES+(RESPONSE.equals(role)?ResponseFieldR24.extra(n):0L))+(512L<<10)+1344L*n,()->Thread.currentThread().isInterrupted());
         if(!r.acquired())throw new MemoryBudgetR31.CapacityWait(r.reason);
         return r.lease;
     }
@@ -310,6 +324,7 @@ final class ActionStudyR24 {
         return new PolicySpecR27(model,p[0].position,PolicySpecR27.Rule.SCORE_QUANTILE,0,OpportunityClockR24.RATE,
                 1,false,0,0,IdeaFamilyR27.meta("I13",operator(role),gen,((long)gen<<32)|path,
                 COVER.equals(role)?"以整列环向交互估计全部三号组合的覆盖误差":
+                RELATION.equals(role)?"在每个时间窗的前后两段核对双父排序、位置路径与联合效应，用一致方向学习条件概率":
                 ASSIGN.equals(role)?"从完整排列学习位置迁移和双父排序指派，按已结单期损失切换路径与窗口":
                 PARTITION.equals(role)?"根据十位置路径和已揭晓的误差，在共同与分歧号码内递归学习条件赔率":
                 RESPONSE.equals(role)?"在七种长度的十位置误差矩阵上学习跨期回归和变化方向，比较长期记忆与近期更新":
@@ -333,7 +348,7 @@ final class ActionStudyR24 {
         plan.put("abi",ABI);plan.put("role",role);plan.put("generation",gen);plan.put("source",note.get("seal"));
         plan.put("dataset",c.data.datasetHash);plan.put("scope","EXPOSED_ACTION_COMPARISON");plan.put("formal",false);plan.put("target",p[0].position);
         plan.put("left",p[0].policyHash());plan.put("right",p[1].policyHash());
-        var bill=RESPONSE.equals(role)?responsePasses(c,p):ASSIGN.equals(role)?assignmentPasses(c,p):null;
+        var bill=RESPONSE.equals(role)?responsePasses(c,p):(ASSIGN.equals(role)||RELATION.equals(role))?metricPasses(c,p,role):null;
         long units=bill!=null?bill.total:cost(c,p,role);plan.put("units",units);
         if(bill!=null){plan.put("operations",bill.operations);plan.put("peakUnits",bill.peak);}
         if(bill!=null?!bill.book(paid,cold,0):cold?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
@@ -365,6 +380,10 @@ final class ActionStudyR24 {
                 Trace full=trial(c,s,v[4],a,b,Cut.FULL,audit,raw,null);
                 Trace basic=trial(c,s,v[4],a,b,Cut.CLASS_ONLY,null,raw,null);
                 var readout=evidence(audit);plan.put("forward",readout);
+                if(RELATION.equals(role)){
+                    check(audit.kernel!=null);
+                    readout.put("relationKernel",audit.kernel.summary());
+                }
                 if(ASSIGN.equals(role)){
                     check(audit.assignment!=null);
                     readout.put("assignment",audit.assignment.summary());

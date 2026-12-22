@@ -35,7 +35,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private TextView detail,headline,recipe,identifiers;
     private Button sourceButton;
     private ResearchProgressR24.Snapshot progress;
-    private boolean showTasks;
+    private boolean showTasks,recent=true,boundRecent;
     private TextView stale;
     private boolean viewingDetails(){
         if(showTasks||discoveryRead!=null||stabilityRead!=null||
@@ -108,6 +108,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(state==null&&getIntent()!=null&&getIntent().getBooleanExtra("openTrainingR24",false))domain=Domain.SELECT;
         if(state!=null){
             domain=Domain.valueOf(state.getString("domain",domain.name()));money=state.getBoolean("money",true);
+            recent=state.getBoolean("executionOrder",true);
+            boundRecent=state.getBoolean("executionBoundary",false);
             only=state.getString("only","");after=state.getString("after","");earlier=state.getString("earlier","");
             listSelection=state.getInt("listSelection",0);selected=state.getInt("selected",0);ceiling=state.getLong("ceiling",-1);
             pages=state.getStringArrayList("pages");windows=state.getStringArrayList("windows");
@@ -139,6 +141,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     @Override protected void onSaveInstanceState(Bundle state){
         super.onSaveInstanceState(state);
         state.putString("domain",domain.name());state.putBoolean("money",money);
+        state.putBoolean("executionOrder",recent);
+        state.putBoolean("executionBoundary",boundRecent);
         state.putString("only",only);state.putString("after",after);state.putString("earlier",earlier);
         state.putInt("listSelection",listSelection);state.putLong("ceiling",ceiling);state.putInt("selected",selected);
         state.putStringArrayList("pages",new ArrayList<>(pages));state.putStringArrayList("windows",new ArrayList<>(windows));
@@ -173,7 +177,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             String text;
             try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,request);
                 SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
-                text=ChartPageReadR34.read(request,ui,10000,signal->origin.read(db,signal));
+                text=ChartPageReadR34.read(request,ui,10000,signal->FormulaReadR24.snapshot(db,signal,()->origin.read(db,signal)));
             }catch(OperationCanceledException stopped){
                 text="计算图读取超时。可收起后重试。";
             }catch(java.io.IOException|RuntimeException unavailable){
@@ -214,7 +218,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 String text;
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,request);
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
-                    text=ChartPageReadR34.read(request,ui,10000,signal->DiscoverySummaryR24.recent(db,signal));
+                    text=ChartPageReadR34.read(request,ui,10000,signal->FormulaReadR24.snapshot(db,signal,()->DiscoverySummaryR24.recent(db,signal)));
                 }catch(OperationCanceledException stopped){
                     text="读取超时，可收起后重试。";
                 }catch(java.io.IOException|RuntimeException unavailable){
@@ -258,7 +262,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,signal);
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
                     ready=ChartPageReadR34.read(signal,ui,15000,request->
-                            new FormulaAccountsR24(db,request).stability(anchor,maximum,cut));
+                            FormulaReadR24.snapshot(db,request,()->
+                                    new FormulaAccountsR24(db,request).stability(anchor,maximum,cut)));
                 }catch(java.io.IOException|RuntimeException changed){
                     // Never mix a stale prefix with a corrected or incomplete page.
                 }
@@ -325,6 +330,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final Domain scope=domain;
         final String position=after,chosen=only,cut=earlier;
         final long max=quiet?-1:ceiling;
+        final boolean newest=scope==Domain.SELECT&&(max<0?recent:boundRecent);
         if(!quiet){
             identifiers=null;sourceButton=null;
             stale.setVisibility(View.GONE);page=null;progress=null;body.removeAllViews();choices.clear();domains.removeAllViews();
@@ -337,14 +343,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 if(!file.isFile()){error(ticket,"数据库尚未建立");return;}
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,request);
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
-                    FormulaAccountsR24.Page result=ChartPageReadR34.read(request,ui,15000,item->{
-                        FormulaAccountsR24 reader=new FormulaAccountsR24(db,item);
-                        try{return reader.load(scope,max,position,chosen,cut);}
-                        catch(IllegalStateException drift){
-                            if(!"ACCOUNT_SOURCE_CHANGED".equals(drift.getMessage()))throw drift;
-                            item.throwIfCanceled();return reader.load(scope,max,position,chosen,cut);
-                        }
-                    });
+                    FormulaAccountsR24.Page result=ChartPageReadR34.read(request,ui,15000,item->
+                            FormulaReadR24.snapshot(db,item,()->new FormulaAccountsR24(db,item)
+                                    .load(scope,max,position,chosen,cut,newest)));
                     final ResearchProgressR24.Snapshot update=chosen.isEmpty()?
                             ResearchRunCardR24.read(getApplicationContext(),db,request,ui):null;
                     ui.post(()->{if(ticket==epoch&&!isFinishing()){
@@ -358,7 +359,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                             selected=0;
                             for(int i=0;i<result.items.size();i++)if(result.items.get(i).id.equals(id)){selected=i;break;}
                         }
-                        progress=update;page=result;ceiling=result.ceiling;render();
+                        progress=update;page=result;ceiling=result.ceiling;boundRecent=result.recent;render();
                         if(quiet)scroll.post(()->{
                             if(ticket==epoch)scroll.scrollTo(0,offset);
                         });
@@ -387,6 +388,11 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             if(automatic)ui.postDelayed(refreshSummary,15000);
         });
     }
+    private void openRecent(com.ethk3.novaonepro.strategyv2.TrainingReadR24.Row trained){
+        domain=Domain.SELECT;recent=true;boundRecent=true;showTasks=false;
+        pages.clear();windows.clear();after=earlier="";only=trained.policy;
+        listSelection=0;ceiling=-1;selected=-1;load();
+    }
     private void training(boolean expanded){
         final ResearchProgressR24.Snapshot snap=progress;
         if(snap==null)return;
@@ -403,7 +409,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             finish();
         });
         if(domain!=Domain.SELECT)button(row(card),"查看历史训练与已生成公式",false,()->reset(Domain.SELECT));
-        if(expanded||domain==Domain.SELECT)ResearchRunCardR24.preview(card,snap,expanded?4:3);
+        if(expanded||domain==Domain.SELECT)ResearchRunCardR24.preview(card,snap,expanded?4:3,this::openRecent);
         TextView trace=line(card,snap.details(),13,MUTED);
         trace.setTextIsSelectable(true);trace.setTag("formula_tasks_r24");
         trace.setVisibility(showTasks?View.VISIBLE:View.GONE);
@@ -423,12 +429,20 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(page==null)return;
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
+        if(domain==Domain.SELECT&&!curve&&page.hasExecutions){
+            var filters=row(body);
+            button(filters,"最近训练",page.recent,()->{recent=true;reset(Domain.SELECT);})
+                    .setTag("formula_recent_r24");
+            button(filters,"全部公式",!page.recent,()->{recent=false;reset(Domain.SELECT);})
+                    .setTag("formula_all_r24");
+        }
         LinearLayout metric=row(body);
         button(metric,"命中率",!money,()->{money=false;render();});
         button(metric,domain.unit,money,()->{money=true;render();});
         String basis=domain==Domain.REAL?"仅计已核实的正式结算。待结和缺证记录单列。":
                 domain==Domain.FROZEN?"冻结模型逐期核对开奖。已结预测按单注回算，不计入正式收益。":
                 domain==Domain.OBSERVE?"仅计算逐期冻结后按自身规则出手的影子记录，无正式收益。":
+                page.recent&&!curve?"按执行记录从新到旧排列，含已淘汰公式。历史回算不计入未来成绩。":
                 "按各自的历史筛选区间回算，含已淘汰公式。无未来成绩。";
         if(page.historicalOnly)basis="历史合同记录 · 缺少当时权限或证书原件，暂不计入本版正式账";
         line(body,basis,13,MUTED);
@@ -445,7 +459,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             navigation(curve);return;
         }
         String title=curve?"页内累计 · "+page.items.get(0).label():
-                "第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 个候选";
+                "第 "+(pages.size()+1)+" 页 · "+page.items.size()+(page.recent?" 条训练记录":" 个候选");
         line(body,title,17,INK).setTypeface(Typeface.DEFAULT_BOLD);
         String window=domain==Domain.SELECT?(curve?"历史逐期 · 每页最多 60 期 · 按出手顺序累计":"各自历史区间 · 不跨数据集汇总 · 点选公式查看明细"):
                 domain==Domain.FROZEN?(curve?"按已结预测顺序累计 · 每页最多 60 次机会":"每个版本最多 60 次机会 · 点选看明细"):
@@ -515,7 +529,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             });
         }
         highlight(selected);
-        line(body,"按候选标识分页。不同页和不同角色的成绩不合计。只有新开奖能增加未来证据，历史高分不能保证后续表现。",12,MUTED);
+        line(body,(page.recent?"按执行记录分页。":"按候选标识分页。")+
+                "不同页和不同来源的成绩不合计。只有新开奖能增加未来证据。",12,MUTED);
     }
     private void navigation(boolean curve){
         LinearLayout nav=row(body);

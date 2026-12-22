@@ -15,12 +15,15 @@ public final class CurveSourceR24 {
     public final ReplayScoreR27 aggregate;
     private final StoreR27.EvolutionSink writer;
     public CurveSourceR24(SQLiteDatabase db,boolean score)throws Exception{
+        this(db,score,1,.35);
+    }
+    public CurveSourceR24(SQLiteDatabase db,boolean score,int position,double rate)throws Exception{
         FormulaCatalogR24.install(db);
         data=ReplayDatasetR27.synthetic(4200,75112,new int[]{2451,2582,2790,2828});
         split=SplitR27.of(data,null);
         var source=SymbolicInductionR24.executable(op("add",op("zscore",leaf("slot_word",1,11)),
-                op("zscore",leaf("slot_cycle",1,9))),1,3,42,"TEST_ONLY");
-        policy=source.withSelector(1,PolicySpecR27.Rule.QUANTILE,0,.35,source.meta);
+                op("zscore",leaf("slot_cycle",1,9))),position,3,42,"TEST_ONLY");
+        policy=source.withSelector(position,PolicySpecR27.Rule.QUANTILE,0,rate,source.meta);
         writer=new StoreR27.EvolutionSink("TEST_ONLY","");
         try(var cache=new FeatureCacheR27(data);var context=new EvalContextR27(cache,split,null)){
             trace=FormulaExecutionR24.evaluate(context,policy).trace;

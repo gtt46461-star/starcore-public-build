@@ -120,6 +120,23 @@ public final class CalendarSplitR24Test {
             assertThrows(IllegalStateException.class,()->RuleStudyR24.carry(stats,c,2,BUILD));
         }
     }
+    @Test public void equalSizedExtendedPanelsCannotSwapTheirLastControl(){
+        var m=sample(ADD,ADD);
+        var controls=new ArrayList<Object>();
+        controls.add(arm(m,"LEFT","a"));controls.add(arm(m,"RIGHT","b"));
+        String role=ActionSetR24.RELATION;
+        for(var cut:ActionStudyR24.controls(role))controls.add(arm(m,cut.name(),null));
+        var rows=nominate(controls,role);
+        var request=new HashMap<String,Object>();request.put(REVIEW,rows);request.put(CAUSE,ADD);
+        assertThrows(IllegalStateException.class,()->CalendarSplitR24.request(request));
+        request.put("role",role);
+        assertEquals(ADD,CalendarSplitR24.request(request));
+        assertTrue(CalendarSplitR24.directions(request).contains("联合指派基准"));
+        request.put("role",ActionSetR24.RESPONSE);
+        assertThrows(IllegalStateException.class,()->CalendarSplitR24.request(request));
+        assertThrows(IllegalStateException.class,()->nominate(controls,ActionSetR24.RESPONSE));
+    }
+
     @Test public void editedCalendarOrReorderedControlIsRejectedEvenAfterRoundTrip(){
         var m=sample(ADD,ADD);
         var rec=reopened(arm(m,"LEFT","a"));

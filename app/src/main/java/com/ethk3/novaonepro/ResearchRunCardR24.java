@@ -110,7 +110,8 @@ final class ResearchRunCardR24 {
             canvas.drawCircle(w-pad,y(cents[cents.length-1],h,pad),dp(this,3),paint);
         }
     }
-    private static void formula(LinearLayout card,TrainingReadR24.Row r,int index){
+    private static void formula(LinearLayout card,TrainingReadR24.Row r,int index,
+            java.util.function.Consumer<TrainingReadR24.Row> onOpen){
         String path=r.actionsInOrder();
         if(!path.isEmpty()){
             Trail trail=new Trail(card.getContext(),path);
@@ -123,6 +124,12 @@ final class ResearchRunCardR24 {
         String shortName=r.algorithm.length()>14?r.algorithm.substring(0,14)+"…":r.algorithm;
         String title="展开公式 · "+shortName;
         open.setText(title);open.setTag("training_formula_"+index);action(card,open,false);
+        Button jump=onOpen!=null&&!path.isEmpty()?new Button(card.getContext()):null;
+        if(jump!=null){
+            jump.setText("查看逐期曲线与分窗胜率");jump.setTag("training_open_"+index);action(card,jump,false);
+            jump.setOnClickListener(v->onOpen.accept(r));
+            jump.setVisibility(android.view.View.GONE);
+        }
         TextView detail=line(card,"",13,INK);detail.setTag("training_expression_"+index);
         detail.setTextIsSelectable(true);detail.setVisibility(android.view.View.GONE);
         open.setOnClickListener(v->{
@@ -130,10 +137,15 @@ final class ResearchRunCardR24 {
             open.setText(expand?"收起公式":title);
             detail.setText(expand?r.algorithm+"\n\n出手条件 · "+r.selection+"\n"+r.origin+
                     "\n\n计算表达式\n"+r.expression+"\n公式编号 "+r.policy:"");
+            if(jump!=null)jump.setVisibility(expand?android.view.View.VISIBLE:android.view.View.GONE);
             detail.setVisibility(expand?android.view.View.VISIBLE:android.view.View.GONE);
         });
     }
     static void preview(LinearLayout card,ResearchProgressR24.Snapshot s,int count){
+        preview(card,s,count,null);
+    }
+    static void preview(LinearLayout card,ResearchProgressR24.Snapshot s,int count,
+            java.util.function.Consumer<TrainingReadR24.Row> onOpen){
         if(s.samples.isEmpty())return;
         int shown=Math.min(count,s.samples.size());
         boolean interim=s.samples.get(0).first.isEmpty();
@@ -160,7 +172,7 @@ final class ResearchRunCardR24 {
             line(card,performance(r),14,INK);
             line(card,(interim?"":r.first+" – "+r.last+"\n")+"训练窗口 "+r.train+" 期 · 拟合样本 "+r.fit+
                     " · 更新 "+r.changed+" · 评估 "+r.scored+(r.skips>0?" · 跳过 "+r.skips:""),12,MUTED);
-            formula(card,r,i);
+            formula(card,r,i,interim?null:onOpen);
         }
     }
     static String summary(ResearchProgressR24.Snapshot s){

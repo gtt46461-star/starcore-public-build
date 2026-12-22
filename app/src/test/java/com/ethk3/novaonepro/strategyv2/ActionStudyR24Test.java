@@ -167,7 +167,20 @@ public class ActionStudyR24Test {
                 var m=read(s,PAIR+p.spec.ast.op);
                 var arms=(List<?>)m.get("controls");
                 boolean response=ActionSetR24.RESPONSE.equals(p.spec.ast.op);
-                assertEquals(response?12:11,arms.size());
+                boolean kernel=ActionSetR24.RELATION.equals(p.spec.ast.op);
+                assertEquals(response||kernel?12:11,arms.size());
+                if(kernel){
+                    assertEquals("POOLED_ASSIGNMENT",((Map<?,?>)arms.get(11)).get("arm"));
+                    assertTrue(report.contains("双段位置关系核")&&report.contains("同窗合并"));
+                    assertTrue(report.contains("前后段共同支持")&&report.contains("12 项对照"));
+                    for(String name:new String[]{"scored","windows","axes","conditional","loss","crossMass","moved"}){
+                        var invalid=reopened(s);
+                        var forward=read(read(invalid,KEY+ActionSetR24.RELATION),"forward");
+                        read(forward,"relationKernel").put(name,Integer.MAX_VALUE);
+                        ResearchSheetR24.seal(invalid);
+                        assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(invalid,1,data.datasetHash));
+                    }
+                }
                 if(response){
                     assertEquals("TWO_ERRORS",((Map<?,?>)arms.get(11)).get("arm"));
                     assertTrue(report.contains("多期误差回归")&&report.contains("12 项对照"));

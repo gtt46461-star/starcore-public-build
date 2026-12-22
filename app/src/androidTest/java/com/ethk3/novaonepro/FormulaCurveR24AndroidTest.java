@@ -23,6 +23,62 @@ public final class FormulaCurveR24AndroidTest {
         try(Cursor c=db.rawQuery("SELECT count(*) FROM "+table,null)){assertTrue(c.moveToFirst());return c.getLong(0);}
     }
 
+    @Test public void newestExecutedFirstWithFrozenPagesAndVerifiedDetail()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            replay(db);
+            var all=reader(db).load(SELECT,-1,"","","",true);
+            assertFalse(all.recent);assertFalse(all.hasExecutions);
+            var ids=new ArrayList<String>();
+            CurveSourceR24 newest=null;
+            for(int i=0;i<12;i++){
+                var s=new CurveSourceR24(db,i%2==0,i%10+1,i<10?.35:.40);
+                newest=s;ids.add(0,s.policy.policyHash());
+            }
+            assertEquals(12,new HashSet<>(ids).size());
+            long base=writes(db);
+            var first=reader(db).load(SELECT,-1,"","","",true);
+            assertTrue(first.recent);assertTrue(first.hasExecutions);
+            assertEquals(10,first.items.size());assertFalse(first.next.isEmpty());
+            for(int i=0;i<10;i++){
+                var item=first.items.get(i);
+                assertEquals(ids.get(i),item.id);assertTrue(item.hasCurve());
+            }
+            var row=TrainingReadR24.recent(db,null).get(0);
+            assertEquals(ids.get(0),row.policy);
+            var detail=reader(db).load(SELECT,first.ceiling,"",row.policy,"",true).items.get(0);
+            assertEquals(60,detail.window.scheduled);
+            int shown=0;
+            for(int i=newest.split.selectTo-60;i<newest.split.selectTo;i++){
+                if(newest.trace.skipped[i]||!newest.trace.act[i])continue;
+                assertEquals(newest.data.issues[i],detail.window.series.get(shown++).key);
+            }
+            assertTrue(shown>0&&shown<60);
+            assertEquals(shown,detail.window.series.size());
+            assertEquals(row.actions,reader(db).stability(detail,first.ceiling,"").all().acts);
+            assertEquals(base,writes(db));
+            var newRun=new CurveSourceR24(db,false,4,.42);
+            long base2=writes(db);
+            var next=reader(db).load(SELECT,first.ceiling,first.next,"","",true);
+            assertEquals(2,next.items.size());assertEquals("",next.next);
+            assertEquals(ids.get(10),next.items.get(0).id);assertEquals(ids.get(11),next.items.get(1).id);
+            assertEquals(ids.get(0),reader(db).load(SELECT,first.ceiling,"","","",true).items.get(0).id);
+            assertEquals(newRun.policy.policyHash(),reader(db).load(SELECT,-1,"","","",true).items.get(0).id);
+            assertThrows(IllegalArgumentException.class,()->reader(db).load(SELECT,first.ceiling,"e0","","",true));
+            assertThrows(IllegalArgumentException.class,()->reader(db).load(SELECT,first.ceiling,"e99999","","",true));
+            assertThrows(IllegalArgumentException.class,()->reader(db).load(REAL,-1,"","","",true));
+            assertEquals(base2,writes(db));
+            db.execSQL("UPDATE r27_policy SET birth_generation=birth_generation+1 WHERE policy_hash=?",
+                    new Object[]{newRun.policy.policyHash()});
+            db.execSQL("UPDATE r27_policy SET dataset_hash=? WHERE policy_hash=?",new Object[]{sha("another"),ids.get(0)});
+            db.execSQL("UPDATE r27_policy SET state='REJECTED' WHERE policy_hash=?",new Object[]{ids.get(1)});
+            var accepted=reader(db).load(SELECT,-1,"","","",true);
+            assertEquals(ids.get(2),accepted.items.get(0).id);
+            assertEquals(10,accepted.items.size());assertTrue(accepted.next.isEmpty());
+            assertThrows(IllegalStateException.class,()->reader(db).load(SELECT,first.ceiling,"",ids.get(0),"",true));
+            assertFalse(reader(db).load(SELECT,-1,"","","").recent);
+        }
+    }
+
     @Test public void progressCardUsesOnlyVerifiedCurveFromSameExecution()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             replay(db);new CurveSourceR24(db,true);

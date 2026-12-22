@@ -64,6 +64,7 @@ public final class FormulaAccountsR24 {
         final FormulaWindowR24 window;
         final FormulaDescriptionR24 formula;
         FormulaCurveR24 training;
+        boolean executionOrder;
         final Map<String,FrozenFormulaR24.Origin> origins=new HashMap<>();
         boolean hasCurve(){return training!=null&&training.complete();}
         String note="",dataset="",earlier="";
@@ -94,7 +95,7 @@ public final class FormulaAccountsR24 {
         final List<Item> items=new ArrayList<>();
         long ceiling;
         ExposureReportR24 exposure;
-        boolean historicalOnly;
+        boolean historicalOnly,hasExecutions,recent;
         String next="",status="";
     }
     private Cursor read(String sql,String...params){
@@ -111,6 +112,10 @@ public final class FormulaAccountsR24 {
     /** Stable keyset and a fixed birth boundary. A new refresh deliberately
      * captures new formulas. olderThan selects another disjoint issue window. */
     Page load(Domain domain,long ceiling,String after,String only,String olderThan){
+        return load(domain,ceiling,after,only,olderThan,false);
+    }
+    Page load(Domain domain,long ceiling,String after,String only,String olderThan,boolean byExecution){
+        if(byExecution&&domain!=Domain.SELECT)throw new IllegalArgumentException("ACCOUNT_TRAINING_DOMAIN");
         cancel.throwIfCanceled();
         Page page=new Page();
         if(domain==Domain.FROZEN)return FrozenAccountR24.load(db,cancel,ceiling,after,only,olderThan);
@@ -129,6 +134,21 @@ public final class FormulaAccountsR24 {
             page.historicalOnly=!table(ExactOriginR24.TABLE)&&!table(CertificateOriginR24.TABLE);
             if(!page.historicalOnly)page.exposure=ExposureReportR24.view(db,capturedAt,cancel);
         }
+        boolean executions=domain==Domain.SELECT&&table(FormulaCurveR24.OWNER);
+        boolean curves=executions&&table(FormulaCurveR24.SERIES);
+        boolean intervals=executions&&table(FormulaCurveR24.INTERVAL);
+        if(curves!=intervals)throw new IllegalStateException("ACCOUNT_PARTIAL_CURVE_SCHEMA");
+        long through=executions?scalar("SELECT coalesce(max(rowid),0) FROM "+FormulaCurveR24.OWNER):0;
+        page.hasExecutions=through>0;
+        if(byExecution&&page.hasExecutions){
+            page.recent=true;
+            page.ceiling=ceiling<0?through:ceiling;
+            executionPage(page,after,only,olderThan,curves);
+            if(scalar("PRAGMA data_version")!=version)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+            if(page.items.isEmpty())page.status="已执行公式与当前版本无法对应，可查看全部公式";
+            return page;
+        }
+        if(byExecution&&ceiling>=0)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
         page.ceiling=ceiling<0?scalar("SELECT coalesce(max(rowid),0) FROM "+owner):ceiling;
         String key=domain==Domain.REAL?"candidate_id":"policy_hash";
         String query="SELECT DISTINCT "+key+" FROM "+owner+" WHERE rowid<=? AND "+key
@@ -142,10 +162,6 @@ public final class FormulaAccountsR24 {
                 ids.add(value);
             }
         }
-        boolean executions=domain==Domain.SELECT&&table(FormulaCurveR24.OWNER);
-        boolean curves=executions&&table(FormulaCurveR24.SERIES);
-        boolean intervals=executions&&table(FormulaCurveR24.INTERVAL);
-        if(curves!=intervals)throw new IllegalStateException("ACCOUNT_PARTIAL_CURVE_SCHEMA");
         for(String id:ids){
             Item x=domain==Domain.SELECT?historical(id,executions,curves,!only.isEmpty(),olderThan):
                     domain==Domain.OBSERVE?observer(id,olderThan):
@@ -156,6 +172,44 @@ public final class FormulaAccountsR24 {
         if(page.items.isEmpty())page.status=domain.empty;
         return page;
     }
+    // Use the immutable execution sequence, never hits or an alphabetical
+    // policy id, for the training list. The joined owner must still name
+    // exactly this dataset and generation. Unscored births, old imports
+    // and rejected records remain accessible in the original catalogue.
+    private void executionPage(Page page,String after,String only,String earlier,boolean curves){
+        boolean detail=!only.isEmpty();
+        long bound=page.ceiling;
+        if(!after.isEmpty()&&!detail){
+            if(!after.matches("e[1-9][0-9]{0,18}"))throw new IllegalArgumentException("ACCOUNT_EXECUTION_CURSOR");
+            long before=Long.parseLong(after.substring(1));
+            if(before>bound)throw new IllegalArgumentException("ACCOUNT_EXECUTION_RANGE");
+            bound=before-1;
+        }
+        String sql="SELECT e.rowid,e.policy FROM "+FormulaCurveR24.OWNER+" e CROSS JOIN r27_policy p "+
+                "ON p.policy_hash=e.policy AND p.dataset_hash=e.dataset AND p.birth_generation=e.generation "+
+                "WHERE e.rowid<=? AND p.state<>'REJECTED' "+(detail?"AND e.policy=? ":"")+
+                "ORDER BY e.rowid DESC LIMIT "+(detail?2:PAGE+1);
+        String max=Long.toString(bound);
+        var ids=new ArrayList<String>();
+        long last=0;
+        try(var c=read(sql,detail?new String[]{max,only}:new String[]{max})){
+            while(c.moveToNext()){
+                long seq=c.getLong(0);
+                String id=c.getString(1);
+                if(seq<=0||seq>bound||last!=0&&seq>=last||!sha(id)||ids.contains(id))
+                    throw new IllegalStateException("ACCOUNT_EXECUTION_ID");
+                if(ids.size()==PAGE){page.next="e"+last;break;}
+                ids.add(id);last=seq;
+            }
+        }
+        if(detail&&ids.size()!=1)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
+        for(String id:ids){
+            Item item=historical(id,true,curves,detail,earlier);
+            item.executionOrder=true;
+            page.items.add(item);
+        }
+    }
+
     // A comparison never reuses a summary: verify the visible page against
     // the current raw source first. A source change retires the whole read.
     FormulaStabilityR24 stability(Item anchor,long ceiling,String earlier){
@@ -163,7 +217,7 @@ public final class FormulaAccountsR24 {
             throw new IllegalArgumentException("ACCOUNT_STABILITY_SCOPE");
         long version=scalar("PRAGMA data_version");
         Domain d=anchor.window.domain;
-        Page start=load(d,ceiling,"",anchor.id,earlier);
+        Page start=load(d,ceiling,"",anchor.id,earlier,anchor.executionOrder);
         if(start.ceiling!=ceiling||start.items.size()!=1)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
         Item head=start.items.get(0);
         samePage(anchor,head);
