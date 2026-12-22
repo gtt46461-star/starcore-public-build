@@ -133,7 +133,7 @@ final class ActionBasisR24 {
     }
     private boolean read(PolicySpecR27[] parents,String role,ScoreInputR31 a,ScoreInputR31 b){
         var clock=new Clock(data);
-        transfer=transported(role)||PARTITION.equals(role);
+        transfer=transported(role)||PARTITION.equals(role)||ASSIGN.equals(role);
         Row[] prior=transfer?new Row[WAIT]:null;
         int[] linked=new int[2];
         var nuisance=new Projection();

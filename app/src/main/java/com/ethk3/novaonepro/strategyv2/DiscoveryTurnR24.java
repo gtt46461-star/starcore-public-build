@@ -16,7 +16,7 @@ import static com.ethk3.novaonepro.strategyv2.TripleRuleR24.require;
 final class DiscoveryTurnR24 {
     static final String PREVIOUS="discoveryFirstR24",KEY="discoveryTurnsR24",ABI="R24_DISCOVERY_TURN_1";
     enum Stream {
-        ACTION("actionSlotsR24",Arrays.asList(ActionSetR24.INNOVATION,ActionSetR24.PARTITION,ActionSetR24.RESPONSE)),
+        ACTION("actionSlotsR24",Arrays.asList(ActionSetR24.INNOVATION,ActionSetR24.PARTITION,ActionSetR24.RESPONSE,ActionSetR24.ASSIGN)),
         SURFACE("surfaceSlotsR24",SurfaceDesignR24.LAWS),
         FACTOR("factorSlotsR24",FactorLawR24.PROGRAMS),
         ALLOCATION("allocationSlotsR24",AllocationPolicyR24.LAWS),
@@ -48,8 +48,8 @@ final class DiscoveryTurnR24 {
         String title(){return stream.name()+"/"+role;}
     }
     static final List<Task> tasks;
-    static final String dictionary,previousDictionary;
-    static final List<Task> previousTasks;
+    static final String dictionary,previousDictionary,regressionDictionary;
+    static final List<Task> previousTasks,regressionTasks;
     static{
         var list=new ArrayList<Task>();
         var names=new LinkedHashSet<String>();
@@ -61,12 +61,18 @@ final class DiscoveryTurnR24 {
         tasks=Collections.unmodifiableList(list);
         dictionary=digest(new ArrayList<>(names));
         var old=new ArrayList<Task>();var titles=new ArrayList<String>();
-        for(Task t:list)if(!(t.stream==Stream.ACTION&&ActionSetR24.RESPONSE.equals(t.role))){
+        var regression=new ArrayList<Task>();var regTitles=new ArrayList<String>();
+        for(Task t:list){
+            if(t.stream==Stream.ACTION&&ActionSetR24.ASSIGN.equals(t.role))continue;
+            regression.add(new Task(t.stream,t.role,regression.size()));regTitles.add(t.title());
+            if(t.stream==Stream.ACTION&&ActionSetR24.RESPONSE.equals(t.role))continue;
             old.add(new Task(t.stream,t.role,old.size()));titles.add(t.title());
         }
+        regressionTasks=Collections.unmodifiableList(regression);regressionDictionary=digest(regTitles);
         previousTasks=Collections.unmodifiableList(old);previousDictionary=digest(titles);
     }
     private static List<Task> catalogue(Map<String,Object> stats){
+        if(stats.containsKey(KEY)&&regressionDictionary.equals(row(stats.get(KEY)).get("dictionary")))return regressionTasks;
         if(stats.containsKey(KEY)&&previousDictionary.equals(row(stats.get(KEY)).get("dictionary")))return previousTasks;
         return tasks;
     }
@@ -132,7 +138,7 @@ final class DiscoveryTurnR24 {
         }
         Map<String,Object> record(){
             var m=new LinkedHashMap<String,Object>();
-            m.put("version",ABI);m.put("dictionary",registry==tasks?dictionary:previousDictionary);
+            m.put("version",ABI);m.put("dictionary",registry==tasks?dictionary:registry==regressionTasks?regressionDictionary:previousDictionary);
             m.put("generation",generation);m.put("dataset",dataset);m.put("build",build);
             m.put("formal",false);m.put("independent",false);m.put("flexible",flexible);
             m.put("inputs",Arrays.asList(Stream.SURFACE.open(stats,flexible),Stream.FLOW.open(stats,flexible),
@@ -191,8 +197,9 @@ final class DiscoveryTurnR24 {
         if(!dataset.equals(m.get("dataset"))||!build.equals(m.get("build"))
                 ||number(m.get("generation"))!=g-1)return null;
         int position=reopen(stats,dataset,build,g-1);
-        if(catalogue(stats)==previousTasks){
-            String name=previousTasks.get(position).title();
+        var old=catalogue(stats);
+        if(old!=tasks){
+            String name=old.get(position).title();
             for(Task t:tasks)if(t.title().equals(name))return t.id;
             throw new IllegalArgumentException("R24_UNKNOWN_TASK");
         }
@@ -236,7 +243,7 @@ final class DiscoveryTurnR24 {
     }
     private static String display(Task t){
         switch(t.stream){
-            case ACTION:return ActionSetR24.RESPONSE.equals(t.role)?"多期误差回归":ActionSetR24.INNOVATION.equals(t.role)?"集合增量":"集合分区";
+            case ACTION:return ActionSetR24.ASSIGN.equals(t.role)?"联合指派":ActionSetR24.RESPONSE.equals(t.role)?"多期误差回归":ActionSetR24.INNOVATION.equals(t.role)?"集合增量":"集合分区";
             case SURFACE:return RankSurfaceR24.JOINT.equals(t.role)?"联合响应":
                     RankSurfaceR24.AREA.equals(t.role)?"路径面积":"多维张量";
             case FACTOR:return FactorLawR24.RANK.equals(t.role)?"分支排名":

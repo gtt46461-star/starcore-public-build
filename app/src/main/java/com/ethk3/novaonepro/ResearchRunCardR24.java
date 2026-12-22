@@ -70,6 +70,70 @@ final class ResearchRunCardR24 {
         long net=r.hits*FormulaWindowR24.WIN+(r.actions-r.hits)*FormulaWindowR24.MISS;
         return r.hits+" / "+r.actions+" 命中    "+format(false,(double)r.hits/r.actions)+"    净额 "+format(true,net);
     }
+    /** Only draws outcomes retained in chronological order by the evaluator.
+     * The left endpoint is zero for this tail, independent of the full total. */
+    static final class Trail extends android.view.View {
+        final long[] cents;
+        final long bottom,top;
+        final android.graphics.Paint paint=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        Trail(Context ctx,String trace){
+            super(ctx);
+            if(trace.isEmpty()||trace.length()>60)throw new IllegalArgumentException("trace length");
+            cents=new long[trace.length()+1];
+            long min=0,max=0;
+            for(int i=0;i<trace.length();i++){
+                char flag=trace.charAt(i);
+                if(flag!='1'&&flag!='0')throw new IllegalArgumentException("trace value");
+                long money=cents[i]+(flag=='1'?FormulaWindowR24.WIN:FormulaWindowR24.MISS);
+                cents[i+1]=money;min=Math.min(min,money);max=Math.max(max,money);
+            }
+            top=max;bottom=min;paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            setContentDescription(title()+"。最低 "+format(true,min)+"，最高 "+format(true,max));
+        }
+        String title(){return "历史末 "+(cents.length-1)+" 次 · 从零回算 "+format(true,cents[cents.length-1]);}
+        private float y(long money,float h,float pad){
+            return pad+(h-2*pad)*(top-money)/Math.max(1,top-bottom);
+        }
+        @Override protected void onDraw(android.graphics.Canvas canvas){
+            super.onDraw(canvas);
+            float w=getWidth(),h=getHeight(),pad=dp(this,6);
+            if(w<=pad*2||h<=pad*2)return;
+            float step=(w-2*pad)/(cents.length-1);
+            float zero=y(0,h,pad);
+            paint.setStrokeWidth(dp(this,1));paint.setColor(MUTED);
+            canvas.drawLine(pad,zero,w-pad,zero,paint);
+            paint.setStrokeWidth(dp(this,2));
+            for(int j=1;j<cents.length;j++){
+                paint.setColor(cents[j]>cents[j-1]?AQUA:ROSE);
+                canvas.drawLine(pad+(j-1)*step,y(cents[j-1],h,pad),pad+j*step,y(cents[j],h,pad),paint);
+            }
+            canvas.drawCircle(w-pad,y(cents[cents.length-1],h,pad),dp(this,3),paint);
+        }
+    }
+    private static void formula(LinearLayout card,TrainingReadR24.Row r,int index){
+        String path=r.actionsInOrder();
+        if(!path.isEmpty()){
+            Trail trail=new Trail(card.getContext(),path);
+            line(card,trail.title(),13,INK);
+            trail.setTag("training_tail_"+index);
+            card.addView(trail,new LinearLayout.LayoutParams(-1,dp(card,76)));
+        }else if(!r.first.isEmpty()&&r.actions>0){
+            line(card,"此回执只保留汇总，未绘制逐次曲线。",12,MUTED);
+        }
+        Button open=new Button(card.getContext());
+        String shortName=r.algorithm.length()>14?r.algorithm.substring(0,14)+"…":r.algorithm;
+        String title="展开公式 · "+shortName;
+        open.setText(title);open.setTag("training_formula_"+index);action(card,open,false);
+        TextView detail=line(card,"",13,INK);detail.setTag("training_expression_"+index);
+        detail.setTextIsSelectable(true);detail.setVisibility(android.view.View.GONE);
+        open.setOnClickListener(v->{
+            boolean expand=detail.getVisibility()!=android.view.View.VISIBLE;
+            open.setText(expand?"收起公式":title);
+            detail.setText(expand?r.algorithm+"\n\n出手条件 · "+r.selection+"\n"+r.origin+
+                    "\n\n计算表达式\n"+r.expression+"\n公式编号 "+r.policy:"");
+            detail.setVisibility(expand?android.view.View.VISIBLE:android.view.View.GONE);
+        });
+    }
     static void preview(LinearLayout card,ResearchProgressR24.Snapshot s,int count){
         if(s.samples.isEmpty())return;
         int shown=Math.min(count,s.samples.size());
@@ -77,7 +141,8 @@ final class ResearchRunCardR24 {
         String heading=interim?"本批阶段评分 · 历史筛选":"近期训练结果 · 历史筛选";
         line(card,heading,15,AQUA).setTag("training_banner_r24");
         line(card,(interim?"固定计算图，尚未完成整批。":"已保存的执行记录。")+
-                "按写入顺序展示 "+shown+" 条，横条为命中率，净额按单注回算。均不计入逐期和正式账。",12,MUTED);
+                "按写入顺序展示 "+shown+" 条。横条为命中率，净额按单注回算，均不计入逐期和正式账。"+
+                (interim?"曲线从左到右，绿为命中，红为未中，灰线为零。":""),12,MUTED);
         for(int i=0;i<shown;i++){
             TrainingReadR24.Row r=s.samples.get(i);
             TextView headingRow=line(card,name(r),14,INK);
@@ -96,6 +161,7 @@ final class ResearchRunCardR24 {
             line(card,performance(r),14,INK);
             line(card,(interim?"":r.first+" – "+r.last+"\n")+"训练窗口 "+r.train+" 期 · 拟合样本 "+r.fit+
                     " · 更新 "+r.changed+" · 评估 "+r.scored+(r.skips>0?" · 跳过 "+r.skips:""),12,MUTED);
+            formula(card,r,i);
         }
     }
     static String summary(ResearchProgressR24.Snapshot s){

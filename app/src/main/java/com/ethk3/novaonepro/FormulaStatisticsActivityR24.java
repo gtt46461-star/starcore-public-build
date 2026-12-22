@@ -35,9 +35,23 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private TextView detail,headline,recipe;
     private ResearchProgressR24.Snapshot progress;
     private boolean showTasks;
-    private final Runnable refreshSummary=()->{
-        if(!isFinishing()&&only.isEmpty()&&after.isEmpty()&&page!=null){
-            load(true);
+    private TextView stale;
+    private boolean viewingDetails(){
+        if(showTasks||discoveryRead!=null||stabilityRead!=null)return true;
+        for(int i=0;i<4;i++){
+            View open=body.findViewWithTag("training_expression_"+i);
+            if(open!=null&&open.getVisibility()==View.VISIBLE)return true;
+        }
+        return false;
+    }
+    private final Runnable refreshSummary=new Runnable(){
+        @Override public void run(){
+            if(isFinishing()||isDestroyed()||!only.isEmpty()||!after.isEmpty())return;
+            if(page!=null&&viewingDetails()){
+                ui.postDelayed(this,5000);
+                return;
+            }
+            load(page!=null);
         }
     };
     private LinearLayout recipeRow;
@@ -113,6 +127,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             });
         });
         root.addView(domains,new LinearLayout.LayoutParams(-1,-2));
+        stale=line(root,"",13,ROSE);
+        stale.setBackground(background(CARD));stale.setTag("formula_stale_r24");
+        stale.setVisibility(View.GONE);
+        stale.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         scroll=new ScrollView(this);body=stack(LinearLayout.VERTICAL);scroll.addView(body);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
     }
@@ -132,7 +150,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         else super.onBackPressed();
     }
     private void reset(Domain target){
-        domain=target;only=after=earlier="";pages.clear();windows.clear();
+        domain=target;showTasks=false;only=after=earlier="";pages.clear();windows.clear();
         ceiling=-1;selected=0;load();
     }
     private void dismissRecipe(){
@@ -306,7 +324,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final String position=after,chosen=only,cut=earlier;
         final long max=quiet?-1:ceiling;
         if(!quiet){
-            page=null;body.removeAllViews();choices.clear();domains.removeAllViews();
+            stale.setVisibility(View.GONE);page=null;progress=null;body.removeAllViews();choices.clear();domains.removeAllViews();
             domains(domains.getWidth()>0?domains.getWidth():dp(getResources().getConfiguration().screenWidthDp-20));
             line(body,"正在核对原始记录…",15,MUTED);
         }
@@ -327,6 +345,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     final ResearchProgressR24.Snapshot update=chosen.isEmpty()?
                             ResearchRunCardR24.read(getApplicationContext(),db,request,ui):null;
                     ui.post(()->{if(ticket==epoch&&!isFinishing()){
+                        if(quiet&&page!=null&&viewingDetails()){
+                            ui.removeCallbacks(refreshSummary);ui.postDelayed(refreshSummary,5000);return;
+                        }
+                        stale.setVisibility(View.GONE);
                         int offset=scroll.getScrollY();
                         if(quiet&&page!=null&&selected>=0&&selected<page.items.size()){
                             String id=page.items.get(selected).id;
@@ -347,7 +369,20 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         });
     }
     private void error(int ticket,String why){
-        ui.post(()->{if(ticket==epoch&&!isFinishing()){body.removeAllViews();line(body,why,16,ROSE);}});
+        ui.post(()->{
+            if(ticket!=epoch||isFinishing()||isDestroyed())return;
+            boolean automatic=only.isEmpty()&&after.isEmpty();
+            if(page==null){
+                body.removeAllViews();
+                line(body,why,16,ROSE);
+                button(row(body),"立即重试",false,()->load()).setTag("formula_retry_r24");
+            }
+            stale.setText((page==null?"暂未读到数据":"更新失败，保留上次核实内容")+
+                    (automatic?" · 15 秒后重试":" · 可手动刷新"));
+            stale.setVisibility(View.VISIBLE);
+            ui.removeCallbacks(refreshSummary);
+            if(automatic)ui.postDelayed(refreshSummary,15000);
+        });
     }
     private void training(boolean expanded){
         final ResearchProgressR24.Snapshot snap=progress;
@@ -375,7 +410,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             trace.setVisibility(showTasks?View.VISIBLE:View.GONE);
             toggle.setText(showTasks?"收起任务明细":"查看任务明细与最近 12 代");
         });
-        if(expanded&&after.isEmpty())line(card,"本页等待样本期间，每 15 秒读取已保存进度。",12,MUTED);
+        if(after.isEmpty())line(card,(expanded?"每 15 秒读取已保存进度。":"")+"展开详情时暂停自动刷新，收起后恢复。",12,MUTED);
     }
     private void render(){
         ui.removeCallbacks(refreshSummary);

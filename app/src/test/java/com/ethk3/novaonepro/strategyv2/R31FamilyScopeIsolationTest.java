@@ -17,7 +17,7 @@ public final class R31FamilyScopeIsolationTest {
     @Test public void internalFamilyOutputNeverEntersRawMapAndUnchangedLengthPreservesBackingAndState()throws Exception{
         MemoryBudgetR31 memory=memory(new AtomicBoolean());SharedFeatureStoreR31 store=new SharedFeatureStoreR31(memory,272+80*250);ReplayDatasetR27 data=ReplayDatasetR27.synthetic(250,3194,null);
         try(FeatureCacheR27 cache=new FeatureCacheR27(data,8,memory,store);FeatureCacheR27 independent=new FeatureCacheR27(data,8,memory,new SharedFeatureStoreR31(memory,2000000))){
-            double[] matrix=null;byte[] before=null;
+            float[] matrix=null;byte[] before=null;
             for(int position=1;position<=10;position++){
                 try(PolicyAstR27.ScopedScoresR31 scope=PolicyAstR27.evalScopedR31(PolicyAstR27.leaf("family",8),cache,position)){
                     double[] expected=independent.leaf("family",position,8,0);for(int i=0;i<expected.length;i++)assertEquals(Double.doubleToLongBits(expected[i]),Double.doubleToLongBits(scope.at(i)));
@@ -35,7 +35,7 @@ public final class R31FamilyScopeIsolationTest {
     @Test public void deniedDeepForkLeavesParentStateIntactAndChildUninitialized()throws Exception{
         AtomicBoolean pressure=new AtomicBoolean();MemoryBudgetR31 memory=memory(pressure);SharedFeatureStoreR31 store=new SharedFeatureStoreR31(memory,2000000);ReplayDatasetR27 data=ReplayDatasetR27.synthetic(250,3195,null);
         try(FeatureCacheR27 parent=new FeatureCacheR27(data,8,memory,store);FeatureCacheR27 child=new FeatureCacheR27(data,8,memory,store)){
-            parent.leaf("family",1,8,0);FeatureCacheR27.FamilyStream original=stream(parent,8);byte[] before=state(original);double[] values=original.values;pressure.set(true);
+            parent.leaf("family",1,8,0);FeatureCacheR27.FamilyStream original=stream(parent,8);byte[] before=state(original);float[] values=original.values;pressure.set(true);
             try{child.extendFrom(parent);fail("real unit admission denial must propagate");}catch(MemoryBudgetR31.CapacityWait expected){assertTrue(expected.getMessage().startsWith("RESOURCE_WAIT:MEMORY_"));}
             assertSame(original,stream(parent,8));assertSame(values,original.values);assertArrayEquals(before,state(original));assertTrue(((Map<?,?>)field(child,"streams")).isEmpty());
         }finally{store.close();}

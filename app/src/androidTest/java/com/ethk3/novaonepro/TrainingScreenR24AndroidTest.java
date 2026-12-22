@@ -27,6 +27,27 @@ public final class TrainingScreenR24AndroidTest {
                 ProgressBar bar=root(a).findViewWithTag("training_rate_"+index);
                 assertNotNull(bar);assertTrue(bar.getMax()>0&&bar.getMax()<=240);
                 assertTrue(bar.getProgress()<=bar.getMax());assertTrue(bar.getContentDescription().toString().contains("历史命中率"));
+                android.widget.Button open=root(a).findViewWithTag("training_formula_"+index);
+                TextView detail=root(a).findViewWithTag("training_expression_"+index);
+                assertNotNull(open);assertNotNull(detail);
+                assertEquals(android.view.View.GONE,detail.getVisibility());
+                assertTrue(open.performClick());
+                String recipe=detail.getText().toString();
+                assertEquals(android.view.View.VISIBLE,detail.getVisibility());
+                assertTrue(recipe,recipe.contains("出手条件")&&recipe.contains("计算表达式")&&recipe.contains("公式编号"));
+                assertTrue(recipe,recipe.contains("思路族")||recipe.contains("基础特征"));
+                assertFalse(recipe,recipe.contains("PolicyAstR27$Node@"));
+                ResearchRunCardR24.Trail trail=root(a).findViewWithTag("training_tail_"+index);
+                assertNotNull(trail);assertEquals(Math.min(60,bar.getMax())+1,trail.cents.length);
+                assertEquals(0L,trail.cents[0]);
+                int hits=0;
+                for(int m=1;m<trail.cents.length;m++){
+                    long outcome=trail.cents[m]-trail.cents[m-1];
+                    if(outcome==FormulaWindowR24.WIN)hits++;else assertEquals(FormulaWindowR24.MISS,outcome);
+                }
+                assertTrue(hits<=bar.getProgress());
+                assertTrue(bar.getProgress()-hits<=Math.max(0,bar.getMax()-60));
+                assertTrue(open.performClick());assertEquals(android.view.View.GONE,detail.getVisibility());
             }
             assertNull(root(a).findViewWithTag("formula_plot_r24"));
         });

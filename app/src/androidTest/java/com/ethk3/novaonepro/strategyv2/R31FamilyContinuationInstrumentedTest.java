@@ -109,10 +109,10 @@ public final class R31FamilyContinuationInstrumentedTest {
         return result;
     }
 
-    private static double[] pending(FeatureCacheR27.FamilyStream stream) throws Exception {
+    private static float[] pending(FeatureCacheR27.FamilyStream stream) throws Exception {
         Field field = FeatureCacheR27.FamilyStream.class.getDeclaredField("pendingValuesR31");
         field.setAccessible(true);
-        return (double[]) field.get(stream);
+        return (float[]) field.get(stream);
     }
 
     private static byte[] codec(FeatureCacheR27.FamilyStream stream) throws Exception {
@@ -121,6 +121,16 @@ public final class R31FamilyContinuationInstrumentedTest {
             stream.model.write(output);
             output.flush();
             return bytes.toByteArray();
+        }
+    }
+
+    private static void bits(String label, float[] expected, float[] actual) {
+        assertEquals(label + " length", expected.length, actual.length);
+        for(int i=0;i<expected.length;i++) {
+            assertEquals(label + " raw float bits at cell " + i,
+                    Float.floatToRawIntBits(expected[i]),Float.floatToRawIntBits(actual[i]));
+            assertEquals(label + " widened double at cell " + i,
+                    Double.doubleToRawLongBits(expected[i]),Double.doubleToRawLongBits(actual[i]));
         }
     }
 
@@ -312,7 +322,7 @@ public final class R31FamilyContinuationInstrumentedTest {
         final int fed;
         final long lastOrdinal;
         final int[] lastDraw;
-        final double[] privateRows;
+        final float[] privateRows;
         ParentState(FeatureCacheR27.FamilyStream stream) throws Exception {
             identity = stream;
             model = codec(stream);

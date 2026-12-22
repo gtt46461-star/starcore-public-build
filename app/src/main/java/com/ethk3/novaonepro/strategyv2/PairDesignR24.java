@@ -59,6 +59,9 @@ final class PairDesignR24 {
         // A temporal field needs both distinguishable simultaneous
         // assignments and movement between previous and current contrasts.
         if(RESPONSE.equals(role))return StrictMath.sqrt(StrictMath.cbrt(joint(s))*StrictMath.sqrt(lag(s)));
+        // A joint assignment needs independent rank variation in both
+        // halves and temporal movement, even if parent hits were identical.
+        if(ASSIGN.equals(role))return Math.min(StrictMath.cbrt(joint(s)),StrictMath.sqrt(lag(s)));
         if(EXCHANGE.equals(role))return s[2];
         check(COVER.equals(role));return size(s)-s[3];
     }

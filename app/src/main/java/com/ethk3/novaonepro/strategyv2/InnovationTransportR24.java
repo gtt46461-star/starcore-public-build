@@ -394,7 +394,7 @@ final class InnovationTransportR24 {
     /** Same transition on the cold route and the optional, one-use
      * prefix. Capacity reserves the new draw and prediction placeholder.
      * No label is read until it is due on the actual scoring clock. */
-    static final class Cursor {
+    static final class Cursor implements ActionSetR24.ReplayCursor {
         private final Node n;
         private final int target,capacity;
         private final InnovationTransportR24 m;
@@ -414,11 +414,11 @@ final class InnovationTransportR24 {
                 m.intervention=new TransportDecisionR24(audit);
             }
         }
-        void resume(ReplayDatasetR27 next,int done){
+        @Override public void resume(ReplayDatasetR27 next,int done){
             if(next.size()!=capacity)throw new IllegalArgumentException("R24_TRANSPORT_SCOPE");
             clock=clock.continuePath(next,done);
         }
-        void step(int t,int[][] labels,ScoreInputR31 left,ScoreInputR31 right,double[] out){
+        @Override public void step(int t,int[][] labels,ScoreInputR31 left,ScoreInputR31 right,double[] out){
             if(t>=capacity)throw new IllegalArgumentException("R24_TRANSPORT_LENGTH");
             boolean reset=clock.advance(t);
             if(reset)m.reset();
@@ -430,7 +430,7 @@ final class InnovationTransportR24 {
             // A valid update ticket may still have a third-place tie.
             issued=observed&&Double.isFinite(out[t*K]);
         }
-        ForecastWindowR24.Frame decision(){
+        @Override public ForecastWindowR24.Frame decision(){
             return issued&&m.response!=null?m.response.decision(clock):null;
         }
     }

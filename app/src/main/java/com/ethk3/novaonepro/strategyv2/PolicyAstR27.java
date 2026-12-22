@@ -54,7 +54,7 @@ public final class PolicyAstR27 {
         ARITY.put(FactorLawR24.RANK,2);ARITY.put(FactorLawR24.PATH,2);ARITY.put(FactorLawR24.TRIPLE,3);
         ARITY.put(RankSurfaceR24.JOINT,2);ARITY.put(RankSurfaceR24.AREA,2);ARITY.put(RankSurfaceR24.TENSOR,3);
         ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
-        ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);ARITY.put(ActionSetR24.RESPONSE,4);
+        ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);ARITY.put(ActionSetR24.RESPONSE,4);ARITY.put(ActionSetR24.ASSIGN,4);
         ARITY.put(RankTransportR24.TENSOR,9);ARITY.put(RankTransportR24.WALK,9);
         ARITY.put(FlowPolicyR24.TREE,6);ARITY.put(FlowPolicyR24.PROJECTION,6);
         ARITY.put(ClockExchangeR24.NAME,4);
@@ -203,7 +203,7 @@ public final class PolicyAstR27 {
             return k[0];
         }
         switch (n.op) {
-            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
                 String problem=ActionSetR24.validate(n);
                 if(problem!=null)throw new IllegalArgumentException(problem);
                 if(k[0]==Type.CONST||k[1]==Type.CONST)throw new IllegalArgumentException("TYPE:ACTION_CONSTANT");
@@ -315,7 +315,7 @@ public final class PolicyAstR27 {
                 if (invalid != null) return invalid;
                 break;
             }
-            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
                 String problem=ActionSetR24.validate(n);
                 if(problem!=null)return problem;
                 break;
@@ -564,7 +564,7 @@ public final class PolicyAstR27 {
                 result = f.scratchPoolR31().borrow(critical);
                 double[] scores = result.values;
                 switch (n.op) {
-                    case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
+                    case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
                         result.window=ActionSetR24.evaluate(n,f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
                         break;
                     case RankTableR24.OP:
@@ -894,8 +894,8 @@ public final class PolicyAstR27 {
             case "gap": return "第" + n.ints[0] + "位遗漏";
             case "gaprank": return "第" + n.ints[0] + "位遗漏排名";
             case "meangap": return "第" + n.ints[0] + "位近" + n.ints[1] + "期平均间隔";
-            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
-                return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
+                return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.ASSIGN.equals(n.op)?"十位置联合指派与窗口切换":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
                         +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，"
                         +OrbitSpectrumR24.explain(leaf(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,2),ActionSetR24.address(n,3)))+"）";
             case RankTableR24.OP: return "联合排序后验（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按已结误差加权）";

@@ -46,4 +46,46 @@ public final class ArchivePointsR24AndroidTest {
             catch(IllegalStateException stopped){assertEquals("RESEARCH_ORIGINAL_COMMIT",stopped.getMessage());}
         }
     }
+
+    private static SQLiteDatabase splitRecord() {
+        SQLiteDatabase db=SQLiteDatabase.create(null);
+        db.execSQL("CREATE TABLE r30r1_analysis_run(run_id TEXT PRIMARY KEY,source_commit TEXT,status TEXT,summary_json TEXT)");
+        StringBuilder source=new StringBuilder();
+        for(int i=0;i<ArchiveStreamR24.PAGE-1;i++)source.append('x');
+        source.append("中🙂").append("结算");
+        db.execSQL("INSERT INTO r30r1_analysis_run VALUES('multi',?,'COMMITTED',?)",new Object[]{SOURCE,source.toString()});
+        return db;
+    }
+
+    @Test public void byteOffsetsPreserveMultibyteBoundaryAndHonorCancellation() throws Exception {
+        android.os.CancellationSignal signal=new android.os.CancellationSignal();
+        try(SQLiteDatabase db=splitRecord();
+            ArchiveStreamR24 stream=new ArchiveStreamR24(db,"multi",SOURCE,signal);
+            java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+            byte[] chunk=new byte[4099];
+            for(int n;(n=stream.read(chunk,1,4098))!=-1;)out.write(chunk,1,n);
+            String full=out.toString("UTF-8");
+            assertEquals("中🙂结算",full.substring(ArchiveStreamR24.PAGE-1));
+            assertEquals(-1,stream.read());
+            try(ArchiveStreamR24 other=new ArchiveStreamR24(db,"multi",SOURCE,signal)){
+                assertEquals('x',other.read());
+                signal.cancel();
+                try{other.read();fail("cancelled read");}
+                catch(android.os.OperationCanceledException expected){}
+            }
+        }
+    }
+
+    @Test public void revisionSwitchEvenAtSameLengthCannotJoinPages() throws Exception {
+        try(SQLiteDatabase db=splitRecord();
+            ArchiveStreamR24 stream=new ArchiveStreamR24(db,"multi",SOURCE,null)){
+            assertEquals(ArchiveStreamR24.PAGE,stream.read(new byte[ArchiveStreamR24.PAGE]));
+            db.execSQL("UPDATE r30r1_analysis_run SET summary_json=replace(summary_json,'结算','过期')");
+            try{stream.read();fail("replaced row");}
+            catch(java.io.IOException changed){assertEquals("RESEARCH_RECORD_CHANGED",changed.getMessage());}
+            db.execSQL("UPDATE r30r1_analysis_run SET status='PENDING'");
+            try(ArchiveStreamR24 other=new ArchiveStreamR24(db,"multi",SOURCE,null)){fail("uncommitted");}
+            catch(java.io.IOException missing){assertEquals("MISSING_ORIGINAL_RESEARCH_SUMMARY",missing.getMessage());}
+        }
+    }
 }

@@ -176,9 +176,19 @@ public final class ResearchOriginalR335 {
         try(SQLiteStatement statement=db.compileStatement(sql)) {
             statement.bindString(1,run);statement.bindString(2,commit);
             ParcelFileDescriptor descriptor=statement.simpleQueryForBlobFileDescriptor();
-            if(descriptor==null) throw new IllegalStateException("MISSING_ORIGINAL_RESEARCH_SUMMARY");
+            if(descriptor==null) throw new IOException("RESEARCH_DESCRIPTOR_UNAVAILABLE");
             return decode(new ParcelFileDescriptor.AutoCloseInputStream(descriptor),commit,cancel,current,display);
-        } catch(IOException failure) {throw new IllegalStateException("RESEARCH_ORIGINAL_READ_FAILED",failure);}
+        } catch(IOException | android.database.sqlite.SQLiteBlobTooBigException | UnsupportedOperationException failure) {
+            // Some SQLite bridges return closed or unusable file descriptors. Restart
+            // at byte zero with a fresh hash. Never continue a partial frame.
+            if(cancel!=null)cancel.throwIfCanceled();
+            try {
+                return decode(new ArchiveStreamR24(db,run,commit,cancel),commit,cancel,current,display);
+            } catch(IOException invalid) {
+                invalid.addSuppressed(failure);
+                throw new IllegalStateException("RESEARCH_ORIGINAL_READ_FAILED",invalid);
+            }
+        }
     }
     private static ResearchOriginalR335 decode(InputStream stream,String commit,CancellationSignal cancel,boolean current,boolean display) throws IOException {
             MessageDigest full=digest();

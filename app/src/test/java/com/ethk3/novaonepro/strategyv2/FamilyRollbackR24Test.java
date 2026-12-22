@@ -40,7 +40,7 @@ public final class FamilyRollbackR24Test {
             finally{ExecutionBudgetR26.leave();}
             assertTrue(stream.fed>0&&stream.fed<d.size()-1);
             assertEquals(0,stream.values.length);
-            double[] resumed=stream.advance(d);
+            float[] resumed=stream.advance(d);
             FamilyF12KernelR26 reference=new FamilyF12KernelR26();
             float[] state=new float[3];float[][] pred=new float[10][10];
             for(int t=0;t<d.size();t++){

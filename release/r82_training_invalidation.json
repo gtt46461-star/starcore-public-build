@@ -1068,11 +1068,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8ecdf79ad25162f05d880ce42838362879732cbaabe629aacc9d2e9ffc106876",
+      "after_sha256": "559e31010f05adb6e81ad30d2aa7df61824c9e93ace25a48bda80dd323f8185e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -2373,11 +2373,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "443a37e83adc07ff852e7a940d56e07637267cc3e65885b0d531aa81ad4e6bc8",
+      "after_sha256": "d00e45a3cc7876aeefbda606a656a60f632fa2a324dc2f156b53256feaf5b19c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
-      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -4470,11 +4470,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "09f61a761601269b3488d2333418954d44248404751de55de719e690b9414a7e",
+      "after_sha256": "7918dba0c691af7aae5f561f1239d9bdb504f8322a2b51b85b8042538cc144e5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionBasisR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -4515,20 +4515,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad774d79ccdcc5db148708166c19d425bc8d616c30eb5237a6e389dffd8b9703",
+      "after_sha256": "f88c00d43ef6aa56c8360ea28174ffae57c60fa39eb1d33cae0c3eb04e144ca9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionSetR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75e14d1ec5a33a7593f116af55f16f8bce4468bf485d4526f756e36525e27504",
+      "after_sha256": "6cfddfcd09113566954cdd5b26c95d1695a9c4400c8022ad49a4f7110ad6c6c6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -4650,6 +4650,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "698a37780d0616f283a2be9e491ca272609428a8345eaa2ef80eef0fce7b56ef",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ArchiveStreamR24.java",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f6a1f16110b44da58298745f81548ec212c9e6698a92644080fa34dd45d181f3",
       "before_role": "",
       "before_sha256": "",
@@ -4718,6 +4727,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssignmentMapR24.java",
       "rationale": "REV24 W10 Induce directed and undirected motion programs, pay delayed feedback and replay held ranks and parent controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5f9e04f70f99ec8c52f20b2074a6b9a2f9d8982834ab03343778a3e3693b757f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssignmentR24.java",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -6198,11 +6216,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6a82b735b4f4db468deddc55940945ca97867eb82b460a300b1aeb45c05a227c",
+      "after_sha256": "874d1142a00918af9f99849ecafcdd0511491a37999658c42afb83afe55f1920",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryTurnR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -6801,11 +6819,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "12a15d739f7b0ec69d7e43b07b270d1e201d62e04f4d0e3e449af9959750a555",
+      "after_sha256": "ff526298db3deddd0081277f4097b9711d77a915aa8383c3e9f53a53717f95d2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W10 W10 precompute shifted assignment windows with cancellable parent scoring and exact live checks",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -6936,11 +6954,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aa9e177e9ad2ae858480f9659a32bc48459447a3df3b86f2c861cbee30270257",
+      "after_sha256": "046788adf5e9c889061c970fd3d2e582d1043b2d5421742b4303cd450a2ef0b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ForecastWindowR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -6963,11 +6981,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc8651a11f909b1108304d386b444e789a37de973b02b80c5252e49fa76870cc",
+      "after_sha256": "e01af41aca41416284ea7b02e1825994fcd237f14d6be976033d56de45dfb4d6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -6990,11 +7008,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "60db9c0b39921dcd9d11bbf92474621d486a08fc29697d33065681f28bf51ce6",
+      "after_sha256": "34e00c9633dbc7d16ab08eb243b4dcb4884a3df8813da145066805227f9b5abc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -7575,11 +7593,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c3d2186b6269f0ec4e9b0aad1591293e9e6c23c19f5520a5a1b6f7fb50df2c0",
+      "after_sha256": "8ef29b493bba1ab459db6ae92caa06b9f24e863d31fa271a9733c0551bbf6a4c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InnovationTransportR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -8520,11 +8538,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "71310ee3269f5c8a3788998aae2f7ab26a07419cd3597ed518fdb71b8f6a4dc1",
+      "after_sha256": "1af72f62dd81393ebc627401ec064a3dcc93849534800bfd8204438f39217bf5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -8979,11 +8997,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "85ac43206057bcde830e23e1bde1807bb80d58a3a4d51cbcb85b36b6a3158bb6",
+      "after_sha256": "997cc9d3452e7e3700589edecb6b48debb415267f44ef3bea45508becbf1d1ef",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -9150,11 +9168,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "008a27b6ec07878a50c6624ec48b874ddfcfed2bebe43ba5fb53dfa30630c232",
+      "after_sha256": "7ec42b690cd17e47205416a814573afc8cbeaac26ec62971eab7deb6ac050c1d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairDesignR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -9393,11 +9411,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "341aeea429b2b8fb13454b90cf67cea90ed2b214c9c8020e25286d7d28f7a62f",
+      "after_sha256": "62ccb678ca4f3aa3287d3b87082b2683ac1b48022f3ee3344b2208fb047d89ed",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -10689,11 +10707,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "deee22695b65e0695a9df52a207c16d9238c8e6df9794bdbb5f99ab0caa81e4f",
+      "after_sha256": "fbffe16afb11092335e6e135f59ec21ae0b4b9f6cb94efdcb595e8a4acb251f1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -10761,11 +10779,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6c343710c0982ca95070d73a54f12c0bd14dd8297d103cd0dd9e12d600f901b6",
+      "after_sha256": "270a5af5f1f8cc33a1838b3748025dcc9351e3888d6fa1fce6a3a923dfd704cd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -12075,11 +12093,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d41cbeb5f2b6043ffe9832f9950a93d909736dbcf881abbec24b62a2c651713f",
+      "after_sha256": "cc4ebdeff21ec9ee1cf6b3a5c9eb9293241491a7cfab7bcd4231114dd3b35f7c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingReadR24.java",
-      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
       "reviewer": "Codex REV24"
     },
     {
@@ -12659,7 +12677,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "870e506f5e14c8988d1cc3580824b78f833cfc6441de1271a7271df44b559a04",
+  "current_controlled_roles_sha256": "ad9740c747073e3e44c10d1299fb92ec46343f998547578906f29cde47597f06",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19747,11 +19765,23 @@
       "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ArchiveStreamR24.java",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AssignmentR24.java",
+      "rationale": "REV24 W10 Learn joint permutation forecasts across issue windows, reduce retained model storage and show training formulas with verified traces",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "e1cd3144d446c076d1abc42623e64dbd8e8f79a701a70d98212595905eebee0e",
+  "reviewed_input_provenance_sha256": "cb2a6972a4716f63da7a2b50c5b246ce741854962cc8b09b6a7aafa149d6ca2d",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

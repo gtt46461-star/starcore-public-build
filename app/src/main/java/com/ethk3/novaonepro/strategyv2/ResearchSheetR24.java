@@ -362,7 +362,7 @@ final class ResearchSheetR24 {
             if(raw==null){check(v==null);continue;}
             var plan=row(raw);frame(plan,gen,source,"EXPOSED_ACTION_COMPARISON");
             check(ActionSetR24.ABI.equals(plan.get("abi"))&&role.equals(plan.get("role")));
-            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.RESPONSE.equals(role)?"\n十位置多期误差回归":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
+            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.ASSIGN.equals(role)?"\n十位置联合指派":ActionSetR24.RESPONSE.equals(role)?"\n十位置多期误差回归":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
             out.append(" · 第 ").append(count(plan,"target",10)).append(" 位");
             int n=ActionStudyR24.controls(role).length+2;
             if("PROPOSED".equals(plan.get("state"))){
@@ -383,6 +383,35 @@ final class ResearchSheetR24 {
                 int changed=count(f,"changed",issued),wins=count(f,"wins",issued),losses=count(f,"losses",issued-wins);
                 check(wins+losses<=trained&&count(f,"same",issued)+changed==issued);
                 count(f,"rescued",wins);count(f,"discarded",losses);
+                if(ActionSetR24.ASSIGN.equals(role)){
+                    var a=row(f.get("assignment"));check(AssignmentR24.ABI.equals(a.get("abi")));
+                    int seen=count(a,"framed",issued),scored=count(a,"compared",trained);
+                    check(seen==issued&&scored>=wins+losses);
+                    int moves=count(a,"changed",Math.max(0,issued-1)),renew=count(a,"renewals",scored);
+                    double loss=finite(a.get("loss")),base=finite(a.get("nullLoss"));
+                    check(loss>=0&&loss<=scored*StrictMath.log(10010.)+1.e-8
+                            &&Math.abs(base-scored*StrictMath.log(10.))<=1.e-7);
+                    var windows=list(a.get("windows"),AssignmentR24.H);
+                    var axes=list(a.get("coordinates"),AssignmentR24.AXES);
+                    int sum=0;
+                    out.append("\n主导窗口（期数 / 次数）");
+                    for(int j=0;j<AssignmentR24.H;j++){
+                        long leads=ResearchSignalR24.number(windows.get(j));
+                        check(leads>=0&&leads<=issued-sum);sum+=leads;
+                        if(leads>0)out.append(" · ").append(AssignmentR24.span(j)).append(" / ").append(leads);
+                    }
+                    check(sum==issued);sum=0;
+                    out.append("\n主导映射");
+                    for(int j=0;j<AssignmentR24.AXES;j++){
+                        long leaders=ResearchSignalR24.number(axes.get(j));
+                        check(leaders>=0&&leaders<=issued-sum);sum+=leaders;
+                        if(leaders>0)out.append(" · ").append(AssignmentR24.route(j)).append(" ").append(leaders);
+                    }
+                    check(sum==issued);
+                    out.append("\n单期损失已比较 ").append(scored).append(" 期 · 主项切换 ").append(moves)
+                            .append(" 次 · 权重重置 ").append(renew).append(" 次");
+                    if(scored>0)out.append(String.format(Locale.ROOT," · 平均对数损失 %.4f（等概率 %.4f）",loss/scored,base/scored));
+                }else check(!f.containsKey("assignment"));
                 if(ActionSetR24.PARTITION.equals(role)){
                     check(ContrastPartitionR24.ABI.equals(f.get("partition")));
                     int grown=count(f,"partitionGrowth",trained*6),pruned=count(f,"partitionPruned",grown);

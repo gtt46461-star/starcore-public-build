@@ -33,14 +33,14 @@ final class MatrixWarmR24 implements AutoCloseable {
                 &&isolated(node.kids[0]);
     }
     private static boolean transport(Node node){
-        return ActionSetR24.transported(node.op)&&ActionSetR24.validate(node)==null&&isolated(node);
+        return (ActionSetR24.transported(node.op)||AssignmentR24.OP.equals(node.op))&&ActionSetR24.validate(node)==null&&isolated(node);
     }
     /** The two parents may be independently patched even when the draw
      * prefix is unchanged. Never commit a speculative parent or use a
      * digest in place of equality. Only the trained prefix is compared. */
     static final class TransportDraft implements AutoCloseable {
         final PolicyAstR27.ScopedScoresR31 left,right;
-        final InnovationTransportR24.Cursor cursor;
+        final ActionSetR24.ReplayCursor cursor;
         static double[] copy(Node n,FeatureCacheR27 f,int position){
             try(var stream=PolicyAstR27.evalScopedR31(n,f,position)){
                 var frozen=new double[f.data.size()*K];
@@ -60,7 +60,9 @@ final class MatrixWarmR24 implements AutoCloseable {
                     return new double[][]{a,b};
                 }
             });
-            cursor=new InnovationTransportR24.Cursor(r.node,prefix,r.position,prefix.size()+2,
+            cursor=AssignmentR24.OP.equals(r.node.op)
+                    ?new AssignmentR24.Cursor(r.node,prefix,r.position,prefix.size()+2,ActionSetR24.Cut.FULL,null)
+                    :new InnovationTransportR24.Cursor(r.node,prefix,r.position,prefix.size()+2,
                     ActionSetR24.Cut.FULL,null,true);
             left=PolicyAstR27.ScopedScoresR31.legacy(pair[0]);
             right=PolicyAstR27.ScopedScoresR31.legacy(pair[1]);

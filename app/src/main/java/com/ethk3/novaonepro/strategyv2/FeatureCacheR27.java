@@ -664,7 +664,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
         if(st==null){FamilyStream created=new FamilyStream(index,memory);synchronized(this){if(closedR31){created.closeForkOwnerR31();throw new java.util.concurrent.CancellationException("R31_FEATURE_CACHE_CLOSED");}st=streams.get(index);if(st==null){st=created;streams.put(index,st);}else created.closeForkOwnerR31();}}
         st.beginUseR31();
         try{
-        double[] all;
+        float[] all;
         try { synchronized (st) { all = st.advance(data); } }
         catch (IllegalStateException prefixChanged) {
             // R30-B03-04: rows [0,fed) changed under a reused stream: rebuild the whole stream from this dataset and record it.
@@ -678,7 +678,10 @@ public final class FeatureCacheR27 implements AutoCloseable {
         int n = t(); double[] v = target==null?new double[n * 10]:target;
         for(int t=0;t<n;t++){
             if((t&31)==0)CooperativeContinuationR26.poll();
-            System.arraycopy(all,t*100+(tp-1)*10,v,t*10,10);
+            int offset=t*100+(tp-1)*10;
+            // The model emits floats. Widen each selected cell at the scoring
+            // boundary, exactly as before, without retaining 100 doubles per row.
+            for(int k=0;k<10;k++)v[t*10+k]=all[offset+k];
         }
         return v;
         }finally{st.endUseR31();}
@@ -720,14 +723,14 @@ public final class FeatureCacheR27 implements AutoCloseable {
     // Reuse the measured constructor envelopes for detached SELECT replays.
     static long memberConstructorR24(int index){return FamilyStream.constructorBoundR31(index);}
     static final class FamilyStream {
-        final int index;final OnlineModelsSU2.Model model;int fed;double[] values=new double[0];long lastFedOrdinal=Long.MIN_VALUE;
+        final int index;final OnlineModelsSU2.Model model;int fed;float[] values=new float[0];long lastFedOrdinal=Long.MIN_VALUE;
         final float[][] p=new float[10][10];final float[] st;int[] lastFedDraw;
         private final java.util.concurrent.atomic.AtomicInteger activeUsesR31=new java.util.concurrent.atomic.AtomicInteger();
         private volatile boolean closingR31;
         private final FamilyOwnerR31 ownerR31;private final long constructorBoundR31;
         private final WeakReference<FamilyStream> ownerReferenceR31;
         // The pending matrix is private and survives cancellation. Only complete matrices are published as values.
-        private double[] pendingValuesR31;private int pendingNextRowR31,pendingKnownRowsR31;
+        private float[] pendingValuesR31;private int pendingNextRowR31,pendingKnownRowsR31;
         private ReplayDatasetR27 pendingDataR31;private long pendingPrefixHashR31;
         private FamilyF12KernelR26.UndoR24 sparseR24;
         private FamilyF12KernelR26.UndoR24 checkpointR24(){
@@ -770,7 +773,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
         void beginUseR31(){if(closingR31)throw new java.util.concurrent.CancellationException("R31_FAMILY_OWNER_CLOSED");activeUsesR31.incrementAndGet();if(closingR31){endUseR31();throw new java.util.concurrent.CancellationException("R31_FAMILY_OWNER_CLOSED");}}
         void endUseR31(){int remaining=activeUsesR31.decrementAndGet();if(remaining<0)throw new IllegalStateException("R31_FAMILY_OWNER_REFERENCE_COUNT");if(remaining==0&&closingR31)releaseOwnerR31();}
         void closeForkOwnerR31(){closingR31=true;if(activeUsesR31.get()==0)releaseOwnerR31();}
-        private void releaseOwnerR31(){synchronized(FAMILY_FORK_LEASES_R31){FAMILY_FORK_LEASES_R31.remove(ownerReferenceR31);}synchronized(this){values=new double[0];pendingValuesR31=null;pendingDataR31=null;rowCheckpointR31=null;sparseR24=null;ownerR31.close();}}
+        private void releaseOwnerR31(){synchronized(FAMILY_FORK_LEASES_R31){FAMILY_FORK_LEASES_R31.remove(ownerReferenceR31);}synchronized(this){values=new float[0];pendingValuesR31=null;pendingDataR31=null;rowCheckpointR31=null;sparseR24=null;ownerR31.close();}}
         private static final class CountOutputR31 extends java.io.OutputStream {
             long bytes,until=4096;
             void progress(int n){
@@ -794,10 +797,10 @@ public final class FeatureCacheR27 implements AutoCloseable {
                 if(type.getName().startsWith("java.")||type.getName().startsWith("android."))throw new IllegalStateException("R31_FAMILY_MODEL_SHAPE_UNSUPPORTED:"+type.getName());bytes+=64;for(Class<?> owner=type;owner!=null&&owner!=Object.class;owner=owner.getSuperclass())for(java.lang.reflect.Field field:owner.getDeclaredFields())if(!java.lang.reflect.Modifier.isStatic(field.getModifiers())){bytes+=8;if(!field.getType().isPrimitive()){field.setAccessible(true);Object value=field.get(object);if(value!=null)pending.add(value);}}
             }return bytes;}catch(IllegalAccessException inaccessible){throw new IllegalStateException("R31_FAMILY_MODEL_SHAPE_INACCESSIBLE",inaccessible);}
         }
-        private static final class MatrixR31 {final double[] values;final MemoryBudgetR31.Lease lease;MatrixR31(double[] values,MemoryBudgetR31.Lease lease){this.values=values;this.lease=lease;}}
-        private MatrixR31 copyMatrixR31(double[] source,int length,String phase){
-            MemoryBudgetR31.Lease lease=acquireR31(ownerR31.memory,"family-matrix-"+phase+":F"+index,128L+8L*length);boolean adopted=false;
-            try{double[] copy=Arrays.copyOf(source,length);lease.allocatedPrimitiveArrayR31(copy);lease.closeWhenPrivateBackingCollectedR31(copy);adopted=true;return new MatrixR31(copy,lease);}finally{if(!adopted)lease.close();}
+        private static final class MatrixR31 {final float[] values;final MemoryBudgetR31.Lease lease;MatrixR31(float[] values,MemoryBudgetR31.Lease lease){this.values=values;this.lease=lease;}}
+        private MatrixR31 copyMatrixR31(float[] source,int length,String phase){
+            MemoryBudgetR31.Lease lease=acquireR31(ownerR31.memory,"family-matrix-"+phase+":F"+index,128L+(long)Float.BYTES*length);boolean adopted=false;
+            try{float[] copy=Arrays.copyOf(source,length);lease.allocatedPrimitiveArrayR31(copy);lease.closeWhenPrivateBackingCollectedR31(copy);adopted=true;return new MatrixR31(copy,lease);}finally{if(!adopted)lease.close();}
         }
         FamilyStream forkR31(MemoryBudgetR31 memory){
             beginUseR31();FamilyStream copy=null;boolean adopted=false;
@@ -854,7 +857,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
         }
         int checkedFed;long checkedHash;ReplayDatasetR27 verifiedData;
         /** Completed row progress and its private output survive cancellation. A model call either commits one row or restores its pre-row codec. */
-        double[] advance(ReplayDatasetR27 d){
+        float[] advance(ReplayDatasetR27 d){
             int n=d.size();
             if(fed>0&&(n<fed||d.ordinals[fed-1]!=lastFedOrdinal||!Arrays.equals(d.draws[fed-1],lastFedDraw)))throw new IllegalStateException("R27_FAMILY_STREAM_PREFIX_CHANGED");
             if(checkedFed>0&&d!=verifiedData){if(n<checkedFed||prefixHashR30(d,checkedFed)!=checkedHash)throw new IllegalStateException("R30_FAMILY_PREFIX_HASH_CHANGED");verifiedData=d;}
@@ -879,7 +882,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
                         savePredictionR24();
                     }
                     try{
-                        if(t>=pendingKnownRowsR31){if(t==0)Arrays.fill(pendingValuesR31,0,100,Double.NaN);else{if(!d.causal.consecutive(t,1)&&model instanceof TemporalModelR26)((TemporalModelR26)model).resetTemporalContext();model.predict(p,st);for(int q=0;q<10;q++)for(int k=0;k<10;k++){double x=p[q][k];pendingValuesR31[t*100+q*10+k]=Double.isFinite(x)?x:Double.NaN;}}}
+                        if(t>=pendingKnownRowsR31){if(t==0)Arrays.fill(pendingValuesR31,0,100,Float.NaN);else{if(!d.causal.consecutive(t,1)&&model instanceof TemporalModelR26)((TemporalModelR26)model).resetTemporalContext();model.predict(p,st);for(int q=0;q<10;q++)for(int k=0;k<10;k++){float x=p[q][k];pendingValuesR31[t*100+q*10+k]=Float.isFinite(x)?x:Float.NaN;}}}
                         if(t<n-1){if(d.causal.feedsNext(t)){if(index==23){try(com.ethk3.novaonepro.LegacyTeacherOwnerR26.RowFrameScopeR31 scope=com.ethk3.novaonepro.LegacyTeacherOwnerR26.rowFrameR31(d.issues[t],d.draws[t])){model.update(d.draws[t]);}}else model.update(d.draws[t]);}long nextHash=appendHashR24(pendingPrefixHashR31,d,t);
                             int[] last=d.draws[t].clone();
                             fed=t+1;lastFedOrdinal=d.ordinals[t];lastFedDraw=last;pendingPrefixHashR31=nextHash;}

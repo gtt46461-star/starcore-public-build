@@ -20,21 +20,58 @@ public final class TrainingReadR24 {
         public final String policy,idea,operator;
         public final int position,fit,changed,scored,actions,hits,skips,train;
         public final String first,last;
+        public final String algorithm,expression,selection,origin;
+        private final String actionsInOrder;
+        public String actionsInOrder(){return actionsInOrder;}
+        private static String rule(PolicySpecR27 spec){
+            if(spec.program!=null)return spec.program.describe();
+            switch(spec.rule){
+                case ALWAYS:return "有有效预测时按固定规则参与评估";
+                case MARGIN:return "前三概率之和减去 30% 至少为 "+spec.threshold;
+                case SCORE_QUANTILE:return "按开奖前评分分位选择，目标比例 "+spec.rate;
+                case QUANTILE:return "按历史前三概率分位选择，目标比例 "+spec.rate;
+                case RANDOM:return "随机对照，参与比例 "+spec.rate;
+                default:return spec.rule.name();
+            }
+        }
+        private static String lineage(PolicySpecR27 spec){
+            var family=new FormulaMechanismR24(spec);
+            var b=new StringBuilder(family.substantive?
+                    "思路族 "+family.idea.substring(0,10)+" · 策略族 "+family.strategy.substring(0,10):
+                    "基础特征或对照 · 不计为独立思路族");
+            if(spec.meta!=null){
+                b.append("\n登记来源 · 第 ").append(spec.meta.generation).append(" 代");
+                if(spec.meta.operator!=null)b.append(" · ").append(spec.meta.operator);
+                for(String parent:spec.meta.parents)if(parent!=null&&parent.matches("[0-9a-f]{64}"))
+                    b.append("\n父公式 ").append(parent,0,12);
+            }
+            return b.toString();
+        }
         Row(PolicySpecR27 spec,FormulaExecutionR24.Record r){
+            algorithm=PolicyAstR27.describe(spec.ast);expression=spec.ast.toString();
+            selection=rule(spec);origin=lineage(spec);
+            actionsInOrder=""; // A digest alone cannot supply a chronological trail.
             position=spec.position;policy=r.policy;first=r.first;last=r.last;
             idea=spec.meta==null?"":spec.meta.idea;operator=spec.meta==null?"":spec.meta.operator;
             train=r.train;fit=r.fit;changed=r.changed;scored=r.scored;actions=r.acts;hits=r.hits;skips=-1;
         }
         Row(PolicySpecR27 spec,ReplayEvaluatorR27.Trace trace,int selectFrom){
+            algorithm=PolicyAstR27.describe(spec.ast);expression=spec.ast.toString();
+            selection=rule(spec);origin=lineage(spec);
             first=last="";
             policy=spec.policyHash();
             idea=spec.meta==null?"":spec.meta.idea;operator=spec.meta==null?"":spec.meta.operator;
             position=spec.position;
+            StringBuilder path=new StringBuilder();
             int count=0,acted=0,won=0;
             for(int i=selectFrom;i<trace.to;i++)if(!trace.skipped[i]){
                 count++;
-                if(trace.act[i]){acted++;won+=trace.hit[i];}
+                if(trace.act[i]){
+                    demand(trace.hit[i]==0||trace.hit[i]==1);
+                    path.append(trace.hit[i]==1?'1':'0');acted++;won+=trace.hit[i];
+                }
             }
+            actionsInOrder=path.substring(Math.max(0,path.length()-60));
             train=selectFrom-trace.from;fit=trace.fittedSamplesR24;changed=trace.changedTrainingStepsR24;
             scored=count;actions=acted;hits=won;skips=trace.to-selectFrom-count;
             demand(fit>=0&&changed>=0&&fit<=train&&changed<=train&&actions>=hits&&won>=0);

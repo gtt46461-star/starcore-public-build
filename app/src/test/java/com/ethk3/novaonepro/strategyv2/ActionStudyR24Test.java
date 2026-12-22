@@ -128,6 +128,14 @@ public class ActionStudyR24Test {
             assertTrue(report.contains("与父式甲同日比")&&report.contains("仅换第三名")&&report.contains("11 项对照"));
             assertTrue(report.contains("十位置误差传递")&&report.contains("仅更新长期"));
             assertTrue(report.contains("共同与分歧号码的条件分解")&&report.contains("已揭晓期数"));
+            assertTrue(report.contains("十位置联合指派")&&report.contains("主导映射")&&report.contains("单期损失"));
+            for(String field:new String[]{"windows","coordinates","compared","changed","framed","renewals","nullLoss"}){
+                var invalid=reopened(s);
+                var receipt=read(read(invalid,KEY+ActionSetR24.ASSIGN),"forward");
+                read(receipt,"assignment").put(field,Integer.MAX_VALUE);
+                ResearchSheetR24.seal(invalid);
+                assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(invalid,1,data.datasetHash));
+            }
             for(String field:new String[]{"partitionStale","partitionPaired","partitionPruned","partitionNested","partitionTied","partitionResolved"}){
                 var changed=reopened(s);
                 read(read(changed,KEY+ActionSetR24.PARTITION),"forward").put(field,Integer.MAX_VALUE);

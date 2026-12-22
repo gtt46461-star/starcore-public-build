@@ -16,18 +16,38 @@ public final class R31FamilyAdmissionTest {
   Probe probe=new Probe();MemoryBudgetR31 memory=new MemoryBudgetR31(probe,new MemoryBudgetR31.Config());Method shape=FeatureCacheR27.FamilyStream.class.getDeclaredMethod("modelShapeR31",Object.class);shape.setAccessible(true);
   for(String id:FamilyRegistryR26.EXECUTABLE){if(id.equals("F23"))continue;FeatureCacheR27.FamilyStream s=new FeatureCacheR27.FamilyStream(Integer.parseInt(id.substring(1)),memory);try{MemoryBudgetR31.Lease lease=(MemoryBudgetR31.Lease)field(field(s,"ownerR31"),"model");long actual=((Number)shape.invoke(null,s.model)).longValue();assertEquals(MemoryBudgetR31.Kind.MODEL,lease.kind);assertTrue(id,lease.bytes()>=actual+2048);if(id.compareTo("F03")>=0&&id.compareTo("F07")<=0)assertTrue(actual>=2129920);}finally{s.closeForkOwnerR31();}assertEquals(id,0,n(memory.snapshot(),"activeLeaseCount"));}
  }
- @Test public void matrixRefusalKeepsAValidEmptyModelThenRecoversWithoutReset()throws Exception{
+ @Test public void nativeFloatMatrixFitsFormerlyRejectedWorkload()throws Exception{
   Probe probe=new Probe();probe.max=4000000;probe.used=700000;MemoryBudgetR31 memory=new MemoryBudgetR31(probe,new MemoryBudgetR31.Config());SharedFeatureStoreR31 store=new SharedFeatureStoreR31(memory,100000);try(FeatureCacheR27 c=new FeatureCacheR27(ReplayDatasetR27.synthetic(2000,3211,null),8,memory,store)){
    // The controlled heap must include this exact constructed model before it can cover its
    // primitive payload. Count the actual F12 arrays independently of budget materialization.
    FeatureCacheR27.FamilyStream constructed=new FeatureCacheR27.FamilyStream(12,memory);double[][][] counts=(double[][][])field(constructed.model,"count");long[] support=(long[])field(constructed.model,"support");long modelPayload=8L*support.length;for(double[][] block:counts)for(double[] row:block)modelPayload+=8L*row.length;
    @SuppressWarnings("unchecked")Map<Integer,FeatureCacheR27.FamilyStream> owned=(Map<Integer,FeatureCacheR27.FamilyStream>)field(c,"streams");owned.put(12,constructed);probe.used=700000+modelPayload;
-   try{c.family(1,12);fail();}catch(MemoryBudgetR31.CapacityWait expected){assertEquals(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY,expected.reason);}FeatureCacheR27.FamilyStream s=stream(c,12);assertNotNull(s);assertEquals(0,s.fed);assertEquals(0,s.values.length);byte[] before=state(s);probe.used=1000+modelPayload;double[] actual=c.family(1,12);assertSame(s,stream(c,12));assertEquals(20000,actual.length);assertFalse(Arrays.equals(before,state(s)));assertEquals(1999,s.fed);
+   // The old double-matrix case failed at this exact pressure. Now it must fit,
+   // with the original prediction for every row and no second model instance.
+   double[] actual=c.family(1,12);
+   assertSame(constructed,stream(c,12));
+   assertEquals(20000,actual.length);
+   assertEquals(1999,constructed.fed);
+   MemoryBudgetR31.Lease stored=(MemoryBudgetR31.Lease)field(field(constructed,"ownerR31"),"currentMatrix");
+   assertEquals(128L+2000*100*Float.BYTES,stored.bytes());
+   try(FeatureCacheR27 expected=new FeatureCacheR27(c.data)){
+    assertArrayEquals(expected.family(1,12),actual,0);
+   }
+  }finally{store.close();}
+ }
+ @Test public void matrixRefusalKeepsAValidEmptyModelThenRecoversWithoutReset()throws Exception{
+  Probe probe=new Probe();probe.max=4000000;probe.used=700000;MemoryBudgetR31 memory=new MemoryBudgetR31(probe,new MemoryBudgetR31.Config());SharedFeatureStoreR31 store=new SharedFeatureStoreR31(memory,100000);try(FeatureCacheR27 c=new FeatureCacheR27(ReplayDatasetR27.synthetic(4000,3211,null),8,memory,store)){
+   // Same 1,600,000-byte payload as 2,000 double rows. This is now 4,000 native float rows.
+   // The controlled heap must include this exact constructed model before it can cover its
+   // primitive payload. Count the actual F12 arrays independently of budget materialization.
+   FeatureCacheR27.FamilyStream constructed=new FeatureCacheR27.FamilyStream(12,memory);double[][][] counts=(double[][][])field(constructed.model,"count");long[] support=(long[])field(constructed.model,"support");long modelPayload=8L*support.length;for(double[][] block:counts)for(double[] row:block)modelPayload+=8L*row.length;
+   @SuppressWarnings("unchecked")Map<Integer,FeatureCacheR27.FamilyStream> owned=(Map<Integer,FeatureCacheR27.FamilyStream>)field(c,"streams");owned.put(12,constructed);probe.used=700000+modelPayload;
+   try{c.family(1,12);fail();}catch(MemoryBudgetR31.CapacityWait expected){assertEquals(MemoryBudgetR31.WaitReason.DECLARED_CAPACITY,expected.reason);}FeatureCacheR27.FamilyStream s=stream(c,12);assertNotNull(s);assertEquals(0,s.fed);assertEquals(0,s.values.length);byte[] before=state(s);probe.used=1000+modelPayload;double[] actual=c.family(1,12);assertSame(s,stream(c,12));assertEquals(40000,actual.length);assertFalse(Arrays.equals(before,state(s)));assertEquals(3999,s.fed);
   }finally{store.close();}
  }
  @Test public void oldAndNewMatricesKeepSeparateDeclarationsWhileOldBackingIsStillReachable()throws Exception{
   Probe probe=new Probe();MemoryBudgetR31 memory=new MemoryBudgetR31(probe,new MemoryBudgetR31.Config());FeatureCacheR27.FamilyStream s=new FeatureCacheR27.FamilyStream(12,memory);ReplayDatasetR27 data=ReplayDatasetR27.synthetic(3,3212,null);List<ReplayDatasetR27.Row> prefix=new ArrayList<>();for(int i=0;i<2;i++)prefix.add(new ReplayDatasetR27.Row(data.issues[i],data.ordinals[i],data.draws[i]));
-  s.beginUseR31();try{s.advance(ReplayDatasetR27.of(prefix));double[] old=s.values;MemoryBudgetR31.Lease oldLease=(MemoryBudgetR31.Lease)field(field(s,"ownerR31"),"currentMatrix");s.advance(data);MemoryBudgetR31.Lease current=(MemoryBudgetR31.Lease)field(field(s,"ownerR31"),"currentMatrix");assertNotSame(old,s.values);assertNotSame(oldLease,current);assertFalse(oldLease.isClosed());assertFalse(current.isClosed());assertTrue(n(memory.snapshot(),"declaredJavaWorkingBytes")>=oldLease.bytes()+current.bytes());s.closeForkOwnerR31();assertFalse("active use keeps current matrix until actual finally",current.isClosed());assertFalse(oldLease.isClosed());java.lang.ref.Reference.reachabilityFence(old);}finally{s.endUseR31();}assertEquals(0,s.values.length);
+  s.beginUseR31();try{s.advance(ReplayDatasetR27.of(prefix));float[] old=s.values;MemoryBudgetR31.Lease oldLease=(MemoryBudgetR31.Lease)field(field(s,"ownerR31"),"currentMatrix");s.advance(data);MemoryBudgetR31.Lease current=(MemoryBudgetR31.Lease)field(field(s,"ownerR31"),"currentMatrix");assertNotSame(old,s.values);assertNotSame(oldLease,current);assertFalse(oldLease.isClosed());assertFalse(current.isClosed());assertTrue(n(memory.snapshot(),"declaredJavaWorkingBytes")>=oldLease.bytes()+current.bytes());s.closeForkOwnerR31();assertFalse("active use keeps current matrix until actual finally",current.isClosed());assertFalse(oldLease.isClosed());java.lang.ref.Reference.reachabilityFence(old);}finally{s.endUseR31();}assertEquals(0,s.values.length);
  }
  static final class BlockUpdate implements TemporalModelR26 {
   final OnlineModelsSU2.Model actual;final CountDownLatch entered=new CountDownLatch(1),release=new CountDownLatch(1);boolean blocked;

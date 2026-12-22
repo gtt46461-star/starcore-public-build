@@ -5,10 +5,11 @@ package com.ethk3.novaonepro.strategyv2;
 public final class FormulaDescriptionR24 {
     public final String policy,idea,strategy,expression,recipe,mechanism,operator,origin;
     public final int position;
-    public final boolean substantive,learnedPermutation,pathWindow,responseWindow;
+    public final boolean substantive,learnedPermutation,pathWindow,responseWindow,assignmentWindow;
     private FormulaDescriptionR24(PolicySpecR27 p) {
         policy=p.policyHash();
         position=p.position;pathWindow=ForecastWindowR24.tracked(p.ast);
+        assignmentWindow=ActionSetR24.ASSIGN.equals(p.ast.op);
         responseWindow=ActionSetR24.RESPONSE.equals(p.ast.op);
         FormulaMechanismR24 m=new FormulaMechanismR24(p);
         substantive=m.substantive;
