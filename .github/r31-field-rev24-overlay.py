@@ -94,7 +94,15 @@ def identity(version,digest):
 def control(case,name):
     command=instrument_command(ui.DEVICE,'VivoReportOverlayTest#'+case,'R344-preservation-'+uuid.uuid4().hex,real=True)
     raw=subprocess.check_output(command,timeout=360)
-    (BOOK/(name+'.log')).write_bytes(raw);verify_native_log(raw)
+    (BOOK/(name+'.log')).write_bytes(raw)
+    try:
+        verify_native_log(raw)
+    except Exception:
+        errors=ui.adb('logcat','-b','crash','-d',timeout=90).encode()
+        # Public failure classes & app source file positions only.
+        desc=sorted(set(re.findall(rb'(?:[a-zA-Z0-9_$.]+(?:Exception|Error)\b|[a-zA-Z0-9_$]+\.java:[0-9]+|INSTRUMENTATION_(?:FAILED|CODE: -?[0-9]+)|Process crashed)',raw+b'\n'+errors)))
+        print('EMULATOR_READBACK_FAILED',name,[d.decode()for d in desc[:42]],flush=True)
+        raise
 
 def baseline(db,uid):
     directory='/data/user/0/'+PACKAGE+'/databases'
@@ -137,13 +145,15 @@ def campaign():
     db=template
     expected=fixture(db)
     require('Success' in ui.adb('install',str(old),timeout=240),'PRISTINE_294')
-    require('Success' in ui.adb('install','-t',str(ROOT/'overlay-tests.apk'),timeout=150),'TEST_APK')
+    require('Success' in ui.adb('install','-t',str(ROOT/'control294/tests.apk'),timeout=150),'BASELINE_TEST_APK')
     a=save('old-installed',identity(577311294,OLD))
     baseline(db,a['uid'])
     before=rows.capture(adb,ui.DEVICE,ROOT/'before',PACKAGE,DB)
     first=check_rows(before,expected,'before')
     milestone('cover-install')
     require('Success' in ui.adb('install','-r',str(new),timeout=150),'NONEMPTY_DIRECT_UPGRADE')
+    milestone('verify-original-marker')
+    require('Success' in ui.adb('install','-r','-t',str(ROOT/'overlay-tests.apk'),timeout=150),'CURRENT_TEST_APK')
     control('overlayReadsThePreviousWrite','new-open')
     b=save('installed',identity(577311354,APK))
     require(a['uid']==b['uid'],'UID_CHANGED')
