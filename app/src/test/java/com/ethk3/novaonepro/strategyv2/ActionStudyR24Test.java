@@ -169,6 +169,19 @@ public class ActionStudyR24Test {
                 boolean response=ActionSetR24.RESPONSE.equals(p.spec.ast.op);
                 boolean kernel=ActionSetR24.RELATION.equals(p.spec.ast.op);
                 assertEquals(response||kernel?12:11,arms.size());
+                if(ActionSetR24.PAIRED.equals(p.spec.ast.op)){
+                    assertTrue(report.contains("双轨排序贡献学习")&&report.contains("主窗口首选"));
+                    assertEquals("LINEAR_ONLY",((Map<?,?>)arms.get(5)).get("arm"));
+                    assertEquals("UNRESTRICTED_ONLY",((Map<?,?>)arms.get(6)).get("arm"));
+                    assertEquals("FIXED_POOL",((Map<?,?>)arms.get(7)).get("arm"));
+                    for(String name:new String[]{"matched","lead","windows","structures","poolLoss","logLoss","switched"}){
+                        var invalid=reopened(s);
+                        var forward=read(read(invalid,KEY+ActionSetR24.PAIRED),"forward");
+                        read(forward,"pairedTransport").put(name,Integer.MAX_VALUE);
+                        ResearchSheetR24.seal(invalid);
+                        assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(invalid,1,data.datasetHash));
+                    }
+                }
                 if(kernel){
                     assertEquals("POOLED_ASSIGNMENT",((Map<?,?>)arms.get(11)).get("arm"));
                     assertTrue(report.contains("双段位置关系核")&&report.contains("同窗合并"));

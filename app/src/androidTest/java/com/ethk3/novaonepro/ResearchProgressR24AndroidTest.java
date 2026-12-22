@@ -124,6 +124,13 @@ public final class ResearchProgressR24AndroidTest {
     }
 
     @Test public void chooseAnAvailableDenominatorWithoutRankingWinsOrHidingPasses(){
+        var state=new ResearchProgressR24.Snapshot();
+        state.generation=3;state.phase=6;
+        assertTrue(state.jump().contains("步骤 6/9"));
+        state.home=true;state.service="后台开关已关闭";
+        assertTrue(state.jump().contains("已关闭"));assertFalse(state.jump().contains("6/9"));
+        state.paused.add("研究分析");assertTrue(state.jump().contains("已隔离"));
+        state.problem="未知";assertTrue(state.jump().contains("读取不完整"));
         assertEquals("第 3 代 · 已淘汰",FormulaStatisticsActivityR24.statusLabel("第 3 代 · RETIRED"));
         assertEquals("保留研究",FormulaStatisticsActivityR24.statusLabel("ACTIVE"));
         assertEquals("INACTIVE",FormulaStatisticsActivityR24.statusLabel("INACTIVE"));

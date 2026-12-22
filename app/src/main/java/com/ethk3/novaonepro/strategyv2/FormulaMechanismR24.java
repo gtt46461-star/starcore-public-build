@@ -135,10 +135,10 @@ final class FormulaMechanismR24 {
                         +"("+describe(n.kids[0],broad)+","+describe(n.kids[1],broad)+")";
             case ArrivalPathR24.PATH:return "MARGINAL_TRANSITION("+describe(n.kids[0],broad)+")";
             case ArrivalPathR24.WINDOW:return describe(n.kids[0],broad);
-            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.RELATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.PAIRED:case ActionSetR24.RELATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
                 String a=describe(n.kids[0],broad),v=describe(n.kids[1],broad);
                 String pair=a.compareTo(v)<0?a+","+v:v+","+a;
-                String target=ActionSetR24.COVER.equals(n.op)?"TOPSET_COVERAGE":ActionSetR24.ASSIGN.equals(n.op)?"BIRKHOFF_ASSIGNMENT":ActionSetR24.RELATION.equals(n.op)?"CROSS_INTERVAL_KERNEL":ActionSetR24.RESPONSE.equals(n.op)?"RESIDUAL_REGRESSION":ActionSetR24.INNOVATION.equals(n.op)?"INNOVATION_TRANSPORT":ActionSetR24.PARTITION.equals(n.op)?"RECURSIVE_CONDITIONAL_ODDS":"BOUNDARY_EXCHANGE";
+                String target=ActionSetR24.COVER.equals(n.op)?"TOPSET_COVERAGE":ActionSetR24.ASSIGN.equals(n.op)?"BIRKHOFF_ASSIGNMENT":ActionSetR24.PAIRED.equals(n.op)?"CONDITIONAL_RANK_PROJECTION":ActionSetR24.RELATION.equals(n.op)?"CROSS_INTERVAL_KERNEL":ActionSetR24.RESPONSE.equals(n.op)?"RESIDUAL_REGRESSION":ActionSetR24.INNOVATION.equals(n.op)?"INNOVATION_TRANSPORT":ActionSetR24.PARTITION.equals(n.op)?"RECURSIVE_CONDITIONAL_ODDS":"BOUNDARY_EXCHANGE";
                 return target+"("+pair+(broad?"":","+OrbitSpectrumR24.shape(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,3)))+")";
             }
             case FlowPolicyR24.TREE:return "POSITION_FLOW_CONDITIONAL_TREE("+describe(n.kids[0],broad)+")";

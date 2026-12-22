@@ -34,6 +34,13 @@ final class ResearchProgressR24 {
             if(evolutionPaused)return "上次保存于第 "+generation+" 代 · 第 "+phase+" 步";
             return "第 "+generation+" 代 · "+(phase>=0&&phase<STAGES.length?STAGES[phase]:"阶段 "+phase);
         }
+        String jump(){
+            if(!problem.isEmpty())return "进度读取不完整  ·  查看原因";
+            if(!paused.isEmpty())return "任务已隔离  ·  查看原因";
+            if(home)return service+"  ·  查看进度";
+            if(generation<0||phase<1||phase>=STAGES.length)return "查看创造与训练进度";
+            return "第 "+generation+" 代  ·  "+STAGES[phase]+"  ·  步骤 "+phase+"/9";
+        }
         String top(){
             StringBuilder s=new StringBuilder(service);
             if(!issue.isEmpty())s.append("  ·  最新 ").append(issue);
@@ -49,8 +56,8 @@ final class ResearchProgressR24 {
             }
             if(!modelSummary.isEmpty())s.append("\n").append(modelSummary);
             if(observers>=0)s.append("\n逐期观察名单 ").append(observers).append(" 个");
-            if(!evolutionPaused&&phase==5&&observers==0)s.append("\n正在核对各公式的对照结果，完成后分配首批观察名额。");
-            if(!evolutionPaused&&phase==6&&observers>0)s.append("\n观察需等待新开奖。对照检验与独立未来成绩分开记录。");
+            if(!home&&!evolutionPaused&&phase==5&&observers==0)s.append("\n正在核对各公式的对照结果，完成后分配首批观察名额。");
+            if(!home&&!evolutionPaused&&phase==6&&observers>0)s.append("\n观察需等待新开奖。对照检验与独立未来成绩分开记录。");
             if(!explanation.isEmpty())s.append("\n").append(explanation);
             if(!problem.isEmpty())s.append("\n").append(problem);
             return s.toString();

@@ -166,7 +166,7 @@ final class ActionRepairR24 {
         var out=new LinkedHashMap<String,Object>();
         out.put("scope","REPEAT_ACTION_CONTROLS");out.put("formal",false);out.put("policy",proposed.policyHash());
         out.put("source",ticket.get("seal"));out.put("passed",false);
-        if(ActionSetR24.RESPONSE.equals(proposed.ast.op)||ActionSetR24.RELATION.equals(proposed.ast.op))out.put("role",proposed.ast.op);
+        if(ActionSetR24.RESPONSE.equals(proposed.ast.op)||ActionSetR24.PAIRED.equals(proposed.ast.op)||ActionSetR24.RELATION.equals(proposed.ast.op))out.put("role",proposed.ast.op);
         var work=panelPasses(c,proposed,parents);
         out.put("units",work.total);out.put("peakUnits",work.peak);out.put("operations",work.operations);
         if(paid==null||!work.book(paid,reopen,previous)){
@@ -179,7 +179,8 @@ final class ActionRepairR24 {
             var b=c.borrowScoresR24(parents[1],v[4])){
             var raw=new double[10*v[4]];
             var full=trial(c,proposed,v[4],a,b,ActionSetR24.Cut.FULL,null,raw,null);
-            var base=trial(c,proposed,v[4],a,b,ActionSetR24.Cut.CLASS_ONLY,null,raw,null);
+            var base=trial(c,proposed,v[4],a,b,ActionSetR24.PAIRED.equals(proposed.ast.op)?
+                    ActionSetR24.Cut.QUADRATIC:ActionSetR24.Cut.CLASS_ONLY,null,raw,null);
             for(int k=1;k<4;k++){
                 var fold=ArrivalFitnessR24.range(c,base,full,v[k],v[k+1],v[k+1]);
                 held.add(fold.summary());better&=fold.stronger();

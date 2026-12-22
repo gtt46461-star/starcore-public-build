@@ -61,6 +61,12 @@ final class PairDesignR24 {
         if(RESPONSE.equals(role))return StrictMath.sqrt(StrictMath.cbrt(joint(s))*StrictMath.sqrt(lag(s)));
         // A joint assignment needs independent rank variation in both
         // halves and temporal movement, even if parent hits were identical.
+        if(PAIRED.equals(role)){
+            // The matched score test uses both exclusive ranks and a transported
+            // parent contrast. Reject inputs without disagreement or lag variation.
+            double exclusive=size(s)-s[3],path=StrictMath.sqrt(lag(s));
+            return exclusive>0.&&path>0.?StrictMath.sqrt(exclusive*path):0.;
+        }
         if(RELATION.equals(role)){
             // The two parent orders and a transported contrast must move.
             double ranks=StrictMath.cbrt(joint(s)),path=StrictMath.sqrt(lag(s));

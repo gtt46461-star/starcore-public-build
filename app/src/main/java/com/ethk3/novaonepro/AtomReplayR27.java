@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import com.ethk3.novaonepro.strategyv2.ReplayDatasetR27;
+import com.ethk3.novaonepro.strategyv2.CooperativeContinuationR26;
 import com.ethk3.novaonepro.strategyv2.ModelSurfaceProviderR30;
 import com.ethk3.novaonepro.strategyv2.StatsR27;
 import java.util.ArrayList;
@@ -66,22 +67,31 @@ public final class AtomReplayR27 {
         if (from < 0 || to < from || to > d.size()) throw new IllegalArgumentException("R30_ATOM_REPLAY_RANGE");
         int positions = ten ? 10 : 1;
         Frame f = new Frame(from, to, positions);
+        // A chunk is private until every row is complete. Never include the
+        // target or later draws in the materializer's view, even transiently.
+        List<Models.Draw> h=new ArrayList<>(HISTORY);
+        int start=Math.max(0,from-HISTORY);
+        if(from<to)for(int s=start;s<from;s++)h.add(draw(d,s));
         for (int t = from; t < to; t++) {
+            CooperativeContinuationR26.poll();
+            if(t!=from){
+                if(h.size()==HISTORY)h.remove(0);
+                h.add(draw(d,t-1));
+            }
             for (int p = 0; p < positions; p++) { int i = (t-from)*positions+p; f.periodRow[i] = t; f.position[i] = ten ? p+1 : (int)Math.floorMod(d.ordinals[t],10L)+1; }
             int lo = Math.max(0, t - HISTORY);
             if (t - lo < MIN_ROWS) continue;
-            List<Models.Draw> h = new ArrayList<>(t - lo);
-            for (int s = lo; s < t; s++) h.add(draw(d, s));
-            HistoricalStrategyInventionR908.Profile profile = HistoricalStrategyInventionR908.Profile.from(h);
-            if (!profile.ready) continue;
+            if(h.size()!=t-lo)throw new IllegalStateException("R24_ATOM_PREFIX");
             String historyHash = StatsR27.sha256(d.issues[lo] + "|" + d.issues[t - 1] + "|" + (t - lo));
+            GenesisAtomicWorldR920.Replay replay=new GenesisAtomicWorldR920.Replay(h,historyHash);
             for (int p = 0; p < positions; p++) {
-            int i = (t-from)*positions+p, pos = f.position[i];
-            int[] k3 = top3(d, lo, t, pos);
-            V51Models.PositionAction action = new V51Models.PositionAction(pos, k3[0], k3[1], k3[2], 0, 0.3, 0, 0, 0, 0, 0, new double[0], "R27_REPLAY_ROTATING_TOP3_120", 1, "");
-            AtomCaptureR932.Values v = GenesisAtomicWorldR920.materializeObserved(profile, action, h.size(), historyHash, 0L);
-            f.values[i] = v.values.clone(); f.present[i] = v.present.clone(); f.position[i] = pos; f.k3[i] = k3;
-            int y = d.draws[t][pos - 1]; f.actual[i] = y; f.hit[i] = y == k3[0] || y == k3[1] || y == k3[2] ? 1 : 0;
+                if((p&3)==0)CooperativeContinuationR26.poll();
+                int i = (t-from)*positions+p, pos = f.position[i];
+                int[] k3 = top3(d, lo, t, pos);
+                V51Models.PositionAction action = new V51Models.PositionAction(pos, k3[0], k3[1], k3[2], 0, 0.3, 0, 0, 0, 0, 0, new double[0], "R27_REPLAY_ROTATING_TOP3_120", 1, "");
+                AtomCaptureR932.Values v = replay.at(action);
+                f.values[i] = v.values.clone(); f.present[i] = v.present.clone(); f.position[i] = pos; f.k3[i] = k3;
+                int y = d.draws[t][pos - 1]; f.actual[i] = y; f.hit[i] = y == k3[0] || y == k3[1] || y == k3[2] ? 1 : 0;
             }
         }
         return f;

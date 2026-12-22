@@ -34,7 +34,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private ScrollView scroll;
     private FormulaAccountsR24.Page page;
     private TextView detail,headline,recipe,identifiers;
-    private Button sourceButton;
+    private Button sourceButton,entryDetail;
     private ResearchProgressR24.Snapshot progress;
     private boolean showTasks,recent=true,boundRecent;
     private TextView stale;
@@ -286,7 +286,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaStabilityR24.Block total=data.all();
         line(panel,data.domain.label+"    截至 "+total.last,15,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
         line(panel,"已核对 "+total.span+" 条，最多取本页末期及之前的 1,440 条。按同一标识的记录顺序分段，"
-                +"待结、未出号和缺期不计入命中率分母。",12,MUTED);
+                +"待结、未出号和无有效预测的记录不计入命中率。",12,MUTED);
         line(panel,"范围内    "+total.ratio()+"    "+data.domain.unit+" "+
                 FormulaStabilityR24.Block.amount(total.net),14,INK);
         LinearLayout bar=row(panel);
@@ -405,7 +405,22 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         card.setPadding(dp(6),dp(6),dp(6),dp(8));
         LinearLayout.LayoutParams space=new LinearLayout.LayoutParams(-1,-2);
         space.setMargins(0,dp(8),0,dp(6));body.addView(card,space);
-        line(card,"创造与训练进度",16,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+        card.setTag("formula_training_card_r24");
+        boolean step=snap.generation>=0&&snap.phase>=1&&snap.phase<ResearchProgressR24.STAGES.length;
+        line(card,step?"创造与训练进度  ·  步骤 "+snap.phase+"/9":"创造与训练进度",16,AQUA)
+                .setTypeface(Typeface.DEFAULT_BOLD);
+        if(step){
+            LinearLayout steps=row(card);
+            steps.setTag("formula_steps_r24");
+            steps.setContentDescription("最近保存的训练步骤 "+snap.phase+"，共 9 步。"+snap.stage());
+            boolean stopped=snap.home||snap.evolutionPaused||!snap.problem.isEmpty();
+            for(int i=1;i<ResearchProgressR24.STAGES.length;i++){
+                View bar=new View(this);
+                bar.setBackground(background(i==snap.phase?(stopped?ROSE:AQUA):0xff324c62));
+                LinearLayout.LayoutParams part=new LinearLayout.LayoutParams(0,dp(6),1);
+                part.setMargins(dp(2),0,dp(2),dp(6));steps.addView(bar,part);
+            }
+        }
         line(card,snap.top(),14,INK).setTag("formula_progress_r24");
         if(snap.home)button(row(card),"回首页查看后台服务",false,()->{
             startActivity(new android.content.Intent(this,MainActivity.class).addFlags(
@@ -424,6 +439,19 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             toggle.setText(showTasks?"收起任务明细":"查看任务明细与最近 12 代");
         });
         if(after.isEmpty())line(card,(expanded?"每 15 秒读取已保存进度。":"")+"展开详情时暂停自动刷新，收起后恢复。",12,MUTED);
+    }
+    private void trainingJump(){
+        if(progress==null||!only.isEmpty()||page==null||page.items.isEmpty())return;
+        Button hint=button(row(body),progress.jump()+"  ›",false,v->{
+            View target=body.findViewWithTag("formula_training_card_r24");
+            if(target!=null)scroll.smoothScrollTo(0,target.getTop());
+        });
+        hint.setTag("formula_training_jump_r24");
+        hint.setContentDescription(progress.jump()+"。跳转到创造与训练进度");
+        hint.setTextColor(!progress.paused.isEmpty()||!progress.problem.isEmpty()?ROSE:AQUA);
+        hint.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+        hint.setPadding(dp(11),dp(4),dp(8),dp(4));hint.setMinHeight(dp(44));
+        hint.setBackground(background(CARD));
     }
     static String statusLabel(String raw){
         if(raw==null)return "";
@@ -478,6 +506,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(page==null)return;
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
+        entryDetail=null;
+        trainingJump();
         if(domain==Domain.SELECT&&!curve&&page.hasExecutions){
             var filters=row(body);
             button(filters,"最近训练",page.recent,()->{recent=true;reset(Domain.SELECT);})
@@ -605,7 +635,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }else{
             if(!pages.isEmpty())button(nav,"上一页",false,this::previous);
             if(!page.items.isEmpty()&&(domain!=Domain.SELECT||page.items.stream().anyMatch(FormulaAccountsR24.Item::hasCurve)))
-                button(nav,"逐笔明细",false,()->{
+                entryDetail=button(nav,"逐笔明细",false,()->{
+                if(selected<0||selected>=page.items.size()||domain==Domain.SELECT&&!page.items.get(selected).hasCurve())return;
                 listSelection=selected;only=page.items.get(selected).id;earlier="";windows.clear();selected=-1;load();
             });
             if(!page.next.isEmpty())button(nav,"下一页",false,()->{
@@ -638,6 +669,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaAccountsR24.Item entry=page.items.get(curve?0:index);
         FormulaWindowR24 w=entry.window;
         StringBuilder b=new StringBuilder();
+        if(entryDetail!=null){
+            boolean show=domain!=Domain.SELECT||entry.hasCurve();
+            entryDetail.setEnabled(show);
+            entryDetail.setAlpha(show?1f:.55f);
+            entryDetail.setText(show?"逐笔明细":"无逐笔记录");
+        }
         FormulaWindowR24.Step point=curve&&index>=0?w.series.get(index):null;
         summary(entry,point);
         if(recipeRow!=null){
@@ -661,7 +698,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             if(w.acts>0)b.append("\n命中 ").append(w.hits).append(" / ").append(w.acts).append("  ·  ").append(rate(w))
                     .append("  ·  ").append(domain.unit).append(" ").append(net(w));
             b.append("\n记录 ").append(w.scheduled).append(domain==Domain.FROZEN?"  ·  未冻结 ":"  ·  未出手 ").append(w.pass)
-                    .append("  ·  待结 ").append(w.pending).append(domain==Domain.SELECT?"  ·  缺期 ":"  ·  未核实 ").append(w.invalid);
+                    .append("  ·  待结 ").append(w.pending).append(domain==Domain.SELECT?"  ·  无有效预测 ":"  ·  未核实 ").append(w.invalid);
+            if(domain==Domain.SELECT&&w.invalid>0)b.append("\n无有效预测的期数不计入出手或胜率。");
             if(w.acts>0){
                 b.append("\n最长连续未中 ").append(w.maxLosing);
                 if(domain!=Domain.SELECT||curve)b.append("  ·  页内最大回撤 ").append(String.format(Locale.ROOT,"%.2f",w.maxDrawdown/100d));

@@ -33,7 +33,7 @@ final class MatrixWarmR24 implements AutoCloseable {
                 &&isolated(node.kids[0]);
     }
     private static boolean transport(Node node){
-        return (ActionSetR24.transported(node.op)||AssignmentR24.OP.equals(node.op)||RelationalKernelR24.OP.equals(node.op))&&ActionSetR24.validate(node)==null&&isolated(node);
+        return (ActionSetR24.transported(node.op)||AssignmentR24.OP.equals(node.op)||RelationalKernelR24.OP.equals(node.op)||PairedTransportR24.OP.equals(node.op))&&ActionSetR24.validate(node)==null&&isolated(node);
     }
     /** The two parents may be independently patched even when the draw
      * prefix is unchanged. Never commit a speculative parent or use a
@@ -60,7 +60,9 @@ final class MatrixWarmR24 implements AutoCloseable {
                     return new double[][]{a,b};
                 }
             });
-            cursor=RelationalKernelR24.OP.equals(r.node.op)
+            cursor=PairedTransportR24.OP.equals(r.node.op)
+                    ?new PairedTransportR24.Cursor(r.node,prefix,r.position,prefix.size()+2,ActionSetR24.Cut.FULL,null)
+                    :RelationalKernelR24.OP.equals(r.node.op)
                     ?new RelationalKernelR24.Cursor(r.node,prefix,r.position,prefix.size()+2,ActionSetR24.Cut.FULL,null)
                     :AssignmentR24.OP.equals(r.node.op)
                     ?new AssignmentR24.Cursor(r.node,prefix,r.position,prefix.size()+2,ActionSetR24.Cut.FULL,null)

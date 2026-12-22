@@ -37,7 +37,29 @@ public final class GenesisAtomicWorldR920 {
             V51Models.PositionAction action,int historyRows,String historyHash,long elapsedMs) {
         if (profile == null || !profile.ready || action == null)
             throw new IllegalArgumentException("R920_ATOMIC_WORLD_INPUT");
-        Stats s = stats(profile);
+        return observe(stats(profile),action,historyRows,historyHash,elapsedMs);
+    }
+
+    /** One issuer-local history shared by all queried positions. The replay
+     * owns the bounded rows and never publishes them through the global cache.
+     * Profile's unrelated legacy learner matrices are not inputs to R920. */
+    static final class Replay {
+        private final Stats stats;
+        private final String hash;
+        Replay(List<Models.Draw> prior,String hash){
+            if(prior.size()<AtomReplayR27.MIN_ROWS||prior.size()>AtomReplayR27.HISTORY)
+                throw new IllegalArgumentException("R24_ATOM_PRIOR_ROWS");
+            this.stats=new Stats(prior);
+            this.hash=hash;
+        }
+        AtomCaptureR932.Values at(V51Models.PositionAction action){
+            if(action==null)throw new IllegalArgumentException("R920_ATOMIC_WORLD_INPUT");
+            return observe(stats,action,stats.n,hash,0L);
+        }
+    }
+
+    private static AtomCaptureR932.Values observe(Stats s,V51Models.PositionAction action,
+                                                  int historyRows,String historyHash,long elapsedMs){
         EventStats e = EventStats.of(s, action);
         AtomCaptureR932.Values observed=new AtomCaptureR932.Values(GenesisSchemaRegistryR915.atomCount(),s.latestIssue);
         double[] out = observed.values;
@@ -522,21 +544,31 @@ public final class GenesisAtomicWorldR920 {
         }
 
         private void buildIntervals(List<Models.Draw> rows) {
-            for (int p = 1; p <= 10; p++) for (int number = 1; number <= 10; number++) {
-                int last = -1, intervals = 0;
-                double sum = 0.0d, sumSq = 0.0d;
-                for (int i = 0; i < n; i++) if (rows.get(i).getNumberAtPosition(p) == number) {
-                    if (last >= 0) {
-                        double one = i - last;
-                        sum += one; sumSq += one * one; intervals++;
+            // Visit each position once per draw. For each position/number
+            // pair the interval additions are still in chronological order.
+            int[] last=new int[100],intervals=new int[100];
+            double[] sum=new double[100],sumSq=new double[100];
+            java.util.Arrays.fill(last,-1);
+            for(int i=0;i<n;i++){
+                Models.Draw row=rows.get(i);
+                for(int p=0;p<10;p++){
+                    int number=row.getNumberAtPosition(p+1)-1;
+                    if(number<0||number>=10)continue;
+                    int at=10*p+number;
+                    if(last[at]>=0){
+                        double one=i-last[at];
+                        sum[at]+=one;sumSq[at]+=one*one;intervals[at]++;
                     }
-                    last = i;
+                    last[at]=i;
                 }
-                gap[p - 1][number - 1] = last < 0 ? Math.min(480, n) : n - 1 - last;
-                double mean = intervals == 0 ? Math.max(1.0d, n) : sum / intervals;
-                meanInterval[p - 1][number - 1] = mean;
-                double variance = intervals == 0 ? 0.0d : Math.max(0.0d, sumSq / intervals - mean * mean);
-                intervalCv[p - 1][number - 1] = Math.sqrt(variance) / Math.max(1.0d, mean);
+            }
+            for(int at=0;at<100;at++){
+                int p=at/10,number=at%10,k=intervals[at];
+                gap[p][number]=last[at]<0?Math.min(480,n):n-1-last[at];
+                double mean=k==0?Math.max(1.0d,n):sum[at]/k;
+                meanInterval[p][number]=mean;
+                double variance=k==0?0.0d:Math.max(0.0d,sumSq[at]/k-mean*mean);
+                intervalCv[p][number]=Math.sqrt(variance)/Math.max(1.0d,mean);
             }
         }
 
@@ -562,10 +594,20 @@ public final class GenesisAtomicWorldR920 {
                 total[number][from] = 2.5d;
                 for (int to = 0; to < 10; to++) count[number][from][to] = 0.25d;
             }
-            for (int i = 1; i < n; i++) for (int number = 1; number <= 10; number++) {
-                int from = findPosition(rows.get(i - 1), number) - 1;
-                int to = findPosition(rows.get(i), number) - 1;
-                if (from >= 0 && to >= 0) { count[number - 1][from][to]++; total[number - 1][from]++; }
+            int[] previous=new int[10],positions=new int[10];
+            java.util.Arrays.fill(previous,-1);
+            for(int i=0;i<n;i++){
+                Models.Draw row=rows.get(i);
+                java.util.Arrays.fill(positions,-1);
+                if(row!=null)for(int p=0;p<10;p++){
+                    int number=row.getNumberAtPosition(p+1)-1;
+                    if(number>=0&&number<10&&positions[number]<0)positions[number]=p;
+                }
+                for(int number=0;number<10;number++){
+                    int from=previous[number],to=positions[number];
+                    if(from>=0&&to>=0){count[number][from][to]++;total[number][from]++;}
+                }
+                int[] swap=previous;previous=positions;positions=swap;
             }
             for (int number = 0; number < 10; number++) for (int from = 0; from < 10; from++)
                 for (int to = 0; to < 10; to++) migration[number][from][to] = count[number][from][to] / total[number][from];

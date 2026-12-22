@@ -183,6 +183,9 @@ final class CalendarSplitR24 {
             case "NO_LEFT":return "去甲";
             case "NO_RIGHT":return "去乙";
             case "NO_ORBIT":return "去轨道";
+            case "LINEAR_ONLY":return "仅线性传递";
+            case "UNRESTRICTED_ONLY":return "仅完整传递";
+            case "FIXED_POOL":return "固定等权";
             case "LINEAR":return "线性";
             case "QUADRATIC":return "二次";
             case "CLASS_ONLY":return "仅分类";

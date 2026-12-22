@@ -72,6 +72,7 @@ public final class AtomWorldR27 {
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = source.computedAt;
         Map<Integer, String> states = new LinkedHashMap<>();
         for (int a : el) {
+            CooperativeContinuationR26.poll();
             AtomScoreR27.Score s = AtomScoreR27.score(a, frameValues, framePresent, frameHit, sp.selectFrom,sp.selectTo);
             states.put(a, s.state);
             contribution(b,GenesisSchemaRegistryR915.atoms().get(a).id,d.datasetHash,sp.selectFrom,sp.selectTo,s.contribution(),now);
@@ -97,10 +98,11 @@ public final class AtomWorldR27 {
     private static String atomInputHashR31(ReplayDatasetR27 d,SplitR27 split,double[][] values,boolean[][] present,int[] hit,int[] eligible,long revision)throws Exception {
         java.security.MessageDigest sha=java.security.MessageDigest.getInstance("SHA-256");
         java.io.OutputStream sink=new java.io.OutputStream(){public void write(int value){}public void write(byte[] data,int off,int length){}};
-        try(java.io.DataOutputStream out=new java.io.DataOutputStream(new java.security.DigestOutputStream(sink,sha))) {
+        try(java.io.DataOutputStream out=new java.io.DataOutputStream(new java.io.BufferedOutputStream(new java.security.DigestOutputStream(sink,sha),16384))) {
             out.writeUTF("R31_ATOM_EXACT_PREFIX_V1");out.writeUTF(d.datasetHash);out.writeLong(revision);out.writeInt(split.selectFrom);out.writeInt(split.selectTo);
             for(int t=0;t<Math.min(values.length,split.selectTo);t++) {
                 if(Thread.currentThread().isInterrupted())throw new InterruptedException("R31_ATOM_INPUT_CANCELLED");
+                if((t&7)==0)CooperativeContinuationR26.poll();
                 out.writeBoolean(values[t]!=null);if(values[t]==null)continue;
                 out.writeInt(hit[t]);for(int atom:eligible){out.writeInt(atom);out.writeBoolean(present[t][atom]);out.writeDouble(values[t][atom]);}
             }

@@ -20,6 +20,9 @@ public final class TrainingScreenR24AndroidTest {
         empty(screen,"暂无样本");
         screen.onActivity(a->{
             TextView status=root(a).findViewWithTag("formula_progress_r24");
+            android.widget.LinearLayout strip=root(a).findViewWithTag("formula_steps_r24");
+            assertNotNull(strip);assertEquals(9,strip.getChildCount());
+            assertTrue(strip.getContentDescription().toString().contains("训练与历史评分"));
             assertNotNull(status);assertTrue(status.getText().toString(),status.getText().toString().contains("800 期"));
             TextView scope=root(a).findViewWithTag("training_banner_r24");
             assertNotNull(scope);assertTrue(scope.getText().toString().contains("历史筛选"));
@@ -73,6 +76,12 @@ public final class TrainingScreenR24AndroidTest {
                 if(!arrived.get())android.os.SystemClock.sleep(75);
             }
             assertTrue("history list",arrived.get());
+            screen.onActivity(a->{
+                android.widget.Button jump=root(a).findViewWithTag("formula_training_jump_r24");
+                assertNotNull(jump);assertTrue(jump.performClick());
+                assertNotNull(root(a).findViewWithTag("formula_training_card_r24"));
+                assertNotNull(root(a).findViewWithTag("formula_tasks_r24"));
+            });
             click(screen,"逐期观察");snapshot(screen);
         }
     }

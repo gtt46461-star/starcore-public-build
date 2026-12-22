@@ -32,25 +32,30 @@ public final class ForecastWindowR24AndroidTest {
         return new FreezeReturnR24.Edge("OFFLINE_WINDOW_ONLY",now,now-1);
     }
     @Test public void realPredictionOriginalSurvivesRollbackDuplicateAndCacheDamage()throws Exception{
-        verifyWindow(false);
+        verifyWindow(null);
     }
     @Test public void rankResponseNeedsOriginalDeadlineAndFullProbabilityBinding()throws Exception{
-        verifyWindow(true);
+        verifyWindow(ActionSetR24.RESPONSE);
     }
-    private void verifyWindow(boolean regression)throws Exception{
-        String label=regression?"多期误差回归":"矩阵权重";
+    @Test public void pairedProjectionWindowHasOwnCommittedForecastAndCannotReplaceItsOriginal()throws Exception{
+        verifyWindow(ActionSetR24.PAIRED);
+    }
+    private void verifyWindow(String op)throws Exception{
+        boolean paired=ActionSetR24.PAIRED.equals(op);
+        String label=paired?"双轨排序":op==null?"矩阵权重":"多期误差回归";
         var file=ResearchDutyR24AndroidTest.file();
         long target=ordinal(901);String issue=issue(901);
         var s=new LiveShadowsR27.Shadow();s.id=ID;
-        s.spec=regression?new PolicySpecR27(ActionSetR24.compose(ActionSetR24.RESPONSE,
+        s.spec=op!=null?new PolicySpecR27(ActionSetR24.compose(op,
                 PolicyAstR27.leaf("crosscond",3),PolicyAstR27.leaf("knn",2,5),
                 OrbitFitR24.key(OrbitSpectrumR24.pair(1,2),PermutationWordR24.append(1,3))),1,
                 PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
-                IdeaFamilyR27.meta("I13",ActionStudyR24.operator(ActionSetR24.RESPONSE),1,1,"controlled")):new PolicySpecR27(PolicyAstR27.leaf(OrthogonalPathR24.VOTE_ORDER,1,2),4,
+                IdeaFamilyR27.meta("I13",ActionStudyR24.operator(op),1,1,"controlled")):new PolicySpecR27(PolicyAstR27.leaf(OrthogonalPathR24.VOTE_ORDER,1,2),4,
                 PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
                 new PolicySpecR27.Meta("I05",PathInductionR24.OP,Collections.emptyList(),0,3,"controlled"));
         var f=FormulaDescriptionR24.read(s.spec.policyHash(),s.spec.fullJson());
-        assertTrue(f.pathWindow);assertEquals(regression,f.responseWindow);
+        assertTrue(f.pathWindow);assertEquals(ActionSetR24.RESPONSE.equals(op),f.responseWindow);
+        assertEquals(paired,f.pairedWindow);
         var windows=new ForecastWindowR24.Capture();
         double[] forecast;
         try(var c=new FeatureCacheR27(data(target,System.currentTimeMillis()))){
@@ -78,7 +83,7 @@ public final class ForecastWindowR24AndroidTest {
                 commit(db,returned.get(0),true);
                 var proof=FreezeReturnR24.one(db,s.id,target);assertNull(proof.predraw(),proof.predraw());
                 visible=ForecastWindowR24.note(db,null,s.id,f,issue);
-                assertTrue(visible,visible.contains(label)&&visible.contains("100期"));
+                assertTrue(visible,visible.contains(label)&&visible.contains(paired?"100 期":"100期"));
                 assertEquals(1,count(db,"SELECT count(*) FROM r27_chart_cache WHERE panel_id LIKE 'r24-path-window/%'"));
                 assertEquals(Integer.valueOf(-1),b.before.call(db));
             }

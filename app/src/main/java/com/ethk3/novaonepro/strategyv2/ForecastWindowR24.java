@@ -19,9 +19,12 @@ import static com.ethk3.novaonepro.strategyv2.PathStudyR24.number;
 public final class ForecastWindowR24 {
     static final String PREFIX="r24-path-window/";
     static final int HISTORY=120;
-    private static final int RESIDUAL=-2,ASSIGNMENT=-3,RELATION=-4;
+    private static final int RESIDUAL=-2,ASSIGNMENT=-3,RELATION=-4,PAIRED=-5;
     static boolean tracked(PolicyAstR27.Node node){
-        return node!=null&&(RelationalKernelR24.OP.equals(node.op)||AssignmentR24.OP.equals(node.op)||ActionSetR24.RESPONSE.equals(node.op)||OrthogonalPathR24.legal(node));
+        return node!=null&&(PairedTransportR24.OP.equals(node.op)||RelationalKernelR24.OP.equals(node.op)||AssignmentR24.OP.equals(node.op)||ActionSetR24.RESPONSE.equals(node.op)||OrthogonalPathR24.legal(node));
+    }
+    private static boolean paired(Object label){
+        return (label instanceof Integer||label instanceof Long)&&((Number)label).longValue()==PAIRED;
     }
     private static boolean kernel(Object label){
         return (label instanceof Integer||label instanceof Long)&&((Number)label).longValue()==RELATION;
@@ -77,6 +80,12 @@ public final class ForecastWindowR24 {
             var d=clock.d;
             target=d.ordinals[length];source=d.ordinals[clock.source];dataset=d.datasetHash;
             fits.addAll(rows);response=Arrays.asList(leading,axis+1,mass,updates,comparisons,terms);
+        }
+        Frame(OrbitSpectrumR24.Clock clock,List<Object> rows,int leading,int updates,int comparisons,int lane,boolean changed){
+            applied=PAIRED;length=clock.t;
+            var d=clock.d;
+            target=d.ordinals[length];source=d.ordinals[clock.source];dataset=d.datasetHash;
+            fits.addAll(rows);response=Arrays.asList(leading,updates,comparisons,lane+1,changed?1:0);
         }
         List<Object> facts(){return Arrays.asList(target,source,length,dataset,fits,response,applied);}
     }
@@ -158,6 +167,53 @@ public final class ForecastWindowR24 {
         return s.append("\n累计学习 ").append(updates).append(" 期 · 已比较 ").append(scored)
                 .append(" 期 · 权重只反映各窗口的贡献").toString();
     }
+    private static String pairedNote(List<?> rows,List<?> info,int length,String issue,long source){
+        need(info.size()==5&&!rows.isEmpty()&&rows.size()<=PairedTransportR24.H);
+        int lane=number(info.get(3))-1,changed=number(info.get(4));
+        need(lane>=-1&&lane<RankExchangeR24.TYPES&&changed>=0&&changed<=1);
+        int[] up=new int[PairedTransportR24.H],down=up.clone();
+        double[] weights=new double[PairedTransportR24.H];
+        int best=number(info.get(0)),updates=number(info.get(1)),scored=number(info.get(2));
+        need(10<=updates&&updates<=length&&scored>=0&&scored<=updates);
+        var text=new StringBuilder("第 ").append(issue).append(" 期预测 · 最新可见 ")
+                .append(TargetIssueResolver.fromSequenceOrdinalSU1(source))
+                .append("\n双轨排序 · 交互贡献分解 · 主导窗口 ").append(best).append(" 期");
+        double total=0.,peak=0.,leader=0.;
+        int last=0,prior=0;
+        for(Object raw:rows){
+            var row=list(raw,7);
+            int span=number(row.get(0)),n=number(row.get(1)),axes=number(row.get(2)),term=number(row.get(3))-1;
+            double share=finite(row.get(4));
+            need(span>last&&AssignmentR24.spanKnown(span)&&span<=length&&share>0.&&share<=1.+1.e-12);
+            need(n>=10&&2*n>=span&&n>=prior&&n<=span&&n<=updates);
+            int h=0;
+            while(h<PairedTransportR24.H&&PairedTransportR24.span(h)!=span)h++;
+            need(h<PairedTransportR24.H);
+            up[h]=number(row.get(5));down[h]=number(row.get(6));weights[h]=share;
+            need(up[h]>=0&&up[h]<=n&&down[h]>=0&&down[h]<=n-up[h]);
+            need(lane>=0||up[h]+down[h]==0);
+            for(int j=0;j<h;j++)need(up[j]<=up[h]&&down[j]<=down[h]);
+            need(axes>=0&&axes<(1<<ContrastBasisR24.N)&&term>=-1&&term<ContrastBasisR24.N);
+            need(term<0?axes==0:(axes&(1<<term))!=0);
+            last=span;prior=n;total+=share;peak=Math.max(peak,share);
+            if(span==best)leader=share;
+            text.append(String.format(Locale.ROOT,"\n%d 期 · 配对 %d 期 · 权重 %.1f%%",span,n,100.*share));
+            if(lane>=0)text.append("\n同类换位多中 ").append(up[h]).append(" 次 · 少中 ").append(down[h]).append(" 次");
+            if(axes==0)text.append(" · 比较两模型均值");
+            else{
+                text.append("\n主要贡献 · ").append(ContrastBasisR24.term(term));
+                for(int i=0;i<ContrastBasisR24.N;i++)
+                    if(i!=term&&(axes&1<<i)!=0)text.append("、").append(ContrastBasisR24.term(i));
+            }
+        }
+        need(leader>0.&&leader==peak&&Math.abs(total-1.)<1.e-9);
+        need((changed==1)==(lane>=0&&RankExchangeR24.admit(weights,up,down)));
+        text.append("\n保留原式的出手时机。");
+        if(lane>=0)text.append("提议").append(RankExchangeR24.name(lane)).append(changed==1?"，已换位。":"，依据不足，沿用原排序。");
+        else text.append("未提出可区分的换位，沿用原排序。");
+        return text.append("\n已学习 ").append(updates).append(" 期 · 逐期比较 ").append(scored)
+                .append(" 期 · 权重表示预测贡献，不能作为命中率。").toString();
+    }
     private static String kernelNote(List<?> rows,List<?> info,int length,String issue,long source){
         need(info.size()==6&&!rows.isEmpty()&&rows.size()<=RelationalKernelR24.H);
         int best=number(info.get(0)),axis=number(info.get(1))-1;
@@ -198,6 +254,7 @@ public final class ForecastWindowR24 {
                 data.get(3) instanceof String&&((String)data.get(3)).matches("[0-9a-f]{64}"));
         need(data.get(4) instanceof List&&data.get(5) instanceof List);
         List<?> fitting=(List<?>)data.get(4),pair=(List<?>)data.get(5);
+        if(paired(data.get(6)))return pairedNote(fitting,pair,length,issue,source);
         if(kernel(data.get(6)))return kernelNote(fitting,pair,length,issue,source);
         if(assignment(data.get(6)))return assignmentNote(fitting,pair,length,issue,source);
         if(regression(data.get(6)))return regressionNote(fitting,pair,length,issue,source);
@@ -250,6 +307,7 @@ public final class ForecastWindowR24 {
             var packed=list(JsonR27.parse(row.getString(0)),2);
             String expected=bind(packed.get(0),id,formula.policy,target,issue,f.pos,f.raw,f.a,f.b,f.c,f.act,f.deadline);
             if(!expected.equals(packed.get(1))||
+                    paired(list(packed.get(0),7).get(6))!=formula.pairedWindow||
                     kernel(list(packed.get(0),7).get(6))!=formula.kernelWindow||
                     assignment(list(packed.get(0),7).get(6))!=formula.assignmentWindow||
                     regression(list(packed.get(0),7).get(6))!=formula.responseWindow)return missing;

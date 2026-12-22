@@ -9481,6 +9481,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSampleIndexR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ContrastBasisR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedTransportR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankExchangeR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

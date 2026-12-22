@@ -98,6 +98,49 @@ final class ResearchSheetR24 {
                 " · 训练留段未通过":" · 对照或稳定性未通过");
     }
 
+    static void pairedReadout(StringBuilder out,Map<String,Object> v,int issued,int scored){
+        check(PairedTransportR24.ABI.equals(v.get("abi"))&&count(v,"matched",issued)==scored);
+        int base=count(v,"baseOnly",issued);
+        int aligned=count(v,"actionable",issued-base);
+        check(aligned+base==issued&&scored<=aligned);
+        int active=count(v,"learned",aligned),proposals=count(v,"proposed",aligned);
+        int changed=count(v,"reordered",proposals);
+        int up=count(v,"exchangeGains",Math.min(scored,changed));
+        int down=count(v,"exchangeLosses",Math.min(scored,changed)-up);
+        int moves=count(v,"switched",Math.max(0,issued-1));
+        int kinds=count(v,"structures",Math.min(active*PairedTransportR24.H,(1<<ContrastBasisR24.N)-1));
+        check((active>0)==(kinds>0));
+        int full=count(v,"fullOnlyHit",scored),linear=count(v,"linearOnlyHit",scored-full);
+        var windows=list(v.get("windows"),PairedTransportR24.H);
+        var terms=list(v.get("lead"),ContrastBasisR24.N);
+        out.append("\n训练内比较 · 已揭晓 ").append(scored).append(" 期 · 仅完整模型命中 ").append(full)
+                .append(" · 仅线性命中 ").append(linear);
+        out.append("\n暂沿用原式 ").append(base).append(" 期 · 可比较 ").append(aligned)
+                .append(" 期 · 提议换位 ").append(proposals).append(" 次");
+        out.append("\n实际换位 ").append(changed).append(" 次 · 换位多中 ").append(up)
+                .append(" 次 · 少中 ").append(down).append(" 次");
+        out.append("\n拟合修正 ").append(active).append(" 次")
+                .append(" 次 · 用过 ").append(kinds).append(" 种特征组合");
+        int seen=0;
+        out.append("\n窗口切换 ").append(moves).append(" 次");
+        for(int i=0;i<PairedTransportR24.H;i++){
+            long k=ResearchSignalR24.number(windows.get(i));
+            check(k>=0&&k<=issued-seen);seen+=k;
+            if(k>0)out.append(" · ").append(PairedTransportR24.span(i)).append(" 期主导 ").append(k).append(" 次");
+        }
+        check(seen==aligned);seen=0;
+        for(int i=0;i<ContrastBasisR24.N;i++){
+            long k=ResearchSignalR24.number(terms.get(i));
+            check(k>=0&&k<=active-seen);seen+=k;
+            if(k>0)out.append("\n主窗口首选 ").append(ContrastBasisR24.term(i)).append(" ").append(k).append(" 次");
+        }
+        double loss=finite(v.get("logLoss")),ref=finite(v.get("poolLoss"));
+        double a=finite(v.get("fullLoss")),b=finite(v.get("linearLoss"));
+        for(double value:new double[]{loss,ref,a,b})check(value>=0&&value<=scored*StrictMath.log(1.e12)+1.e-7);
+        if(scored>0)out.append(String.format(Locale.ROOT,
+                "\n平均对数损失（越低越好）\n修正 %.4f · 等权 %.4f · 完整 %.4f · 线性 %.4f",
+                loss/scored,ref/scored,a/scored,b/scored));
+    }
     private static void cycles(StringBuilder text,Map<String,Object> r,int opened,int n,int settled,int target){
         check(CycleLawR24.ABI.equals(r.get("abi"))&&Boolean.FALSE.equals(r.get("formal")));
         check(opened==count(r,"opened",BOUND));
@@ -348,7 +391,7 @@ final class ResearchSheetR24 {
                     var method=PairDesignR24.validate(other,role,BOUND);
                     var sources=ActionStudyR24.parents(other,role,BOUND,true);
                     String label=ActionSetR24.PARTITION.equals(role)?"共同与分歧":
-                            ActionSetR24.RELATION.equals(role)?"双段关系核":ActionSetR24.ASSIGN.equals(role)?"联合指派":ActionSetR24.RESPONSE.equals(role)?"多期误差回归":ActionSetR24.INNOVATION.equals(role)?"跨期误差":"单号换位";
+                            ActionSetR24.PAIRED.equals(role)?"双轨排序":ActionSetR24.RELATION.equals(role)?"双段关系核":ActionSetR24.ASSIGN.equals(role)?"联合指派":ActionSetR24.RESPONSE.equals(role)?"多期误差回归":ActionSetR24.INNOVATION.equals(role)?"跨期误差":"单号换位";
                     out.append("\n").append(label).append(" · 第 ").append(sources[0].position)
                             .append(" 位 · 前后段共同可评 ").append(PairDesignR24.size(method.early))
                             .append(" / ").append(PairDesignR24.size(method.late))
@@ -362,7 +405,7 @@ final class ResearchSheetR24 {
             if(raw==null){check(v==null);continue;}
             var plan=row(raw);frame(plan,gen,source,"EXPOSED_ACTION_COMPARISON");
             check(ActionSetR24.ABI.equals(plan.get("abi"))&&role.equals(plan.get("role")));
-            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.RELATION.equals(role)?"\n双段位置关系核":ActionSetR24.ASSIGN.equals(role)?"\n十位置联合指派":ActionSetR24.RESPONSE.equals(role)?"\n十位置多期误差回归":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
+            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.PAIRED.equals(role)?"\n双轨排序贡献学习":ActionSetR24.RELATION.equals(role)?"\n双段位置关系核":ActionSetR24.ASSIGN.equals(role)?"\n十位置联合指派":ActionSetR24.RESPONSE.equals(role)?"\n十位置多期误差回归":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
             out.append(" · 第 ").append(count(plan,"target",10)).append(" 位");
             int n=ActionStudyR24.controls(role).length+2;
             if("PROPOSED".equals(plan.get("state"))){
@@ -383,6 +426,9 @@ final class ResearchSheetR24 {
                 int changed=count(f,"changed",issued),wins=count(f,"wins",issued),losses=count(f,"losses",issued-wins);
                 check(wins+losses<=trained&&count(f,"same",issued)+changed==issued);
                 count(f,"rescued",wins);count(f,"discarded",losses);
+                if(ActionSetR24.PAIRED.equals(role)){
+                    pairedReadout(out,row(f.get("pairedTransport")),issued,wins+losses);
+                }else check(!f.containsKey("pairedTransport"));
                 if(ActionSetR24.RELATION.equals(role)){
                     var metric=row(f.get("relationKernel"));
                     check(RelationalKernelR24.ABI.equals(metric.get("abi")));

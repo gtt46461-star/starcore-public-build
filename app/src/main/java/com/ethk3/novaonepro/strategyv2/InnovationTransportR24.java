@@ -29,6 +29,9 @@ final class InnovationTransportR24 {
     private final double[] forecast=new double[K],priorTilt=new double[K];
     private final Cut mode;
     private final Audit audit;
+    // The restricted linear arm may independently withhold a parent or
+    // orbit. Its approximation order must not change with the ablation.
+    private Cut withheld=Cut.FULL;
     private final OrbitSpectrumR24.Frame frame=new OrbitSpectrumR24.Frame();
     private final int[] permutation=new int[K],inverse=new int[K],pending=new int[WAIT];
     private final double[] logits=new double[K],center=new double[D],expected=new double[D];
@@ -321,9 +324,9 @@ final class InnovationTransportR24 {
         Receipt f=tickets[t%WAIT];f.partial=partial;
         Arrays.fill(f.x,0.);
         if(!ReplayEvaluatorR27.logitsR24(n.kids[0],left,t,logits))return false;
-        f.a=mode==Cut.NO_LEFT?0:ranks(logits,f.x,0);
+        f.a=mode==Cut.NO_LEFT||withheld==Cut.NO_LEFT?0:ranks(logits,f.x,0);
         if(!ReplayEvaluatorR27.logitsR24(n.kids[1],right,t,logits))return false;
-        f.b=mode==Cut.NO_RIGHT?0:ranks(logits,f.x,2);
+        f.b=mode==Cut.NO_RIGHT||withheld==Cut.NO_RIGHT?0:ranks(logits,f.x,2);
         if(partial){
             // Both parent score streams are ready, but a permutation in
             // the path is not. Freeze the rank/membership projection only.
@@ -332,7 +335,7 @@ final class InnovationTransportR24 {
             permanent.predict(f.x,f.state,f.slow,null,null);
             f.index=t;pending[size++]=t;return false;
         }
-        if(mode!=Cut.NO_ORBIT){
+        if(mode!=Cut.NO_ORBIT&&withheld!=Cut.NO_ORBIT){
             frame.apply(word,permutation);
             transport(f.x,c.d.draws[c.source],permutation,inverse);
         }
@@ -413,6 +416,13 @@ final class InnovationTransportR24 {
                 m.tree=new TransportTreeR24(pair,word,end,audit);
                 m.intervention=new TransportDecisionR24(audit);
             }
+        }
+        static Cursor restricted(Node n,ReplayDatasetR27 data,int position,int end,Cut withheld){
+            if(withheld!=Cut.NO_LEFT&&withheld!=Cut.NO_RIGHT&&withheld!=Cut.NO_ORBIT&&withheld!=Cut.FULL)
+                throw new IllegalArgumentException("R24_LINEAR_CONTROL");
+            Cursor c=new Cursor(n,data,position,end,Cut.LINEAR,null,true);
+            c.m.withheld=withheld;
+            return c;
         }
         @Override public void resume(ReplayDatasetR27 next,int done){
             if(next.size()!=capacity)throw new IllegalArgumentException("R24_TRANSPORT_SCOPE");
