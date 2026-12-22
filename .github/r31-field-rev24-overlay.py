@@ -158,7 +158,20 @@ def previous_overlay(before,expected,first,new):
     uid=identity(577311354,sha)['uid']
     directory='/data/user/0/'+PACKAGE+'/databases'
     shell('am','force-stop',PACKAGE);shell('mkdir','-p',directory)
-    ui.adb('push',str(before),directory+'/'+DB,timeout=180)
+    # The 294 marker and its identity may live in the committed WAL.
+    # Copy a transactionally consistent snapshot, not the bare main file.
+    staged=ROOT/'prior-source.db'
+    with sqlite3.connect(before.resolve().as_uri()+'?mode=ro',uri=True) as original, sqlite3.connect(staged) as clone:
+        original.backup(clone)
+        clone.commit()
+        require(clone.execute('PRAGMA journal_mode=DELETE').fetchone()[0].lower()=='delete','PRIOR_UNPACK')
+    require(not Path(str(staged)+'-wal').exists(),'PRIOR_WAL')
+    require(check_rows(staged,expected,'prior-source')==first,'PRIOR_SEED_ROWS')
+    with sqlite3.connect(staged.resolve().as_uri()+'?mode=ro',uri=True) as closed:
+        require(closed.execute("SELECT state_value FROM app_state WHERE state_key='field294-overlay-readback'").fetchone()==('before-install',),'PRIOR_SEED_MARKER')
+    require(rows.verify(before,staged)['databaseIdentity'],'PRIOR_SEED_IDENTITY')
+    ui.adb('push',str(staged),directory+'/'+DB,timeout=180)
+    require(shell('sha256sum',directory+'/'+DB).split()[0]==digest(staged),'PRIOR_PUSH')
     shell('chown','-R',str(uid)+':'+str(uid),directory)
     shell('restorecon','-RF',directory)
     def ordinary(label,version,stamp,hash256):
