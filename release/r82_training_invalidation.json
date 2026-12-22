@@ -2400,11 +2400,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c2ebe19a7863af2ecc0685fde48dad0942f475c5a7d8c75a59260ccde3110f5b",
+      "after_sha256": "65c1fb73ad60958d070c5994da6bccc757277942aa7898e7424f30114896d111",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5109,6 +5109,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "99b467bd3727113bbf54e5c4615e3d2d86553aad4b0095f98657da70da4d0481",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardArchiveR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f2dc598a951994d05f1fcdb4473c740f4507adc7c4b19af21102609be9866e12",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAssignmentR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "39b01e49d36396a41029c97817be4ef6d6906b5e1994f8d2036c2f677aaaba12",
       "before_role": "",
       "before_sha256": "",
@@ -5118,11 +5136,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "677a17e331d8b324acdf696a0f1ec5b68b36a79838c3f49c8c3934f386739539",
+      "after_sha256": "41ba68db405bddb75bae86c11410ab31835750719256469833a7bb4157e9bfda",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardBlendR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5190,20 +5208,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a08dbbe5a85b5f8a60b0e60cb878c7b471cb5af59fe9d92707d85b0c9a2aa957",
+      "after_sha256": "f2e058ff630c5933a853943b7dbcb9d18b384dde9d9a47aab2e4155795974b2b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fdb9a236d983748d6712a23af48ebca5a423737f193c97a7ab11b00bfd4f64b5",
+      "after_sha256": "101fa5d5b7c2b1dff476aefac8fa36ecb97e5e25b0c7c04a13f40259a2f16cef",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5217,6 +5235,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "1ece2b5e5bcbf9cd5f2f285c54479385555e3726b9f2d40a3c9ad402a4ac998e",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardNeuralR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f7511d76c1b16283618e0c092566a8156bb8e245e087fd3615b0f0583209cf69",
       "before_role": "",
       "before_sha256": "",
@@ -5226,47 +5253,47 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fb8d2e05cb21756c055a0d88e12cf8a374f520572ba3cfd1bae432bac08436da",
+      "after_sha256": "333231f307eb64a1f9382a9ac6fb5af1c597f6186fe0457fbb009b939392b155",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eb813986fabe3291f8c7f315c765a83c2a564dac56e3a287b975a8facd7476d0",
+      "after_sha256": "5b5a9e4a27ed126a7aee2d6c50731cafcb4393d2ec68a21ddb7ebb3f41cefde3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOriginalR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3905c43ca7da61ceb67629f35597689c63cfe600858af5918ef6bea33b893355",
+      "after_sha256": "eba225a6b646398495800f4dbd548ceb6479dc7ecd52a7e1870bbfd385ad5fe8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPairR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "84f02912e1a303b829631744fb3d47387d9de07a552a8c9a2bed8b699c12a1c3",
+      "after_sha256": "a6b305544b9a6dc7e76d092debbc8508b9aac8a51845a05147c01d469abd62c5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b373eeff92a9f888e47c830d11415905207064b29487d81c39064baffd08e1f",
+      "after_sha256": "6d24ddc07d6f9f0ff171b6cf7432935dd7c2f7b1a23fa344bda8fa29e8609ed4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5280,11 +5307,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "88f5701bb0bde4fa50b17dd724e31f3362458894737c515d9ac68472eb8a285c",
+      "after_sha256": "0c84462e713d36d1c01d3b4bfb0420072c20ecfd533fa2e3dd6fc105373c5727",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "6eb719ae3ec7e60c7f477cf4d57eff12bbdefc6728fd39f02920e6a937f65b86",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPublicationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5964,11 +6000,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee2a6ca2cf1d0f6fe2c2c56b112cf24f44102dad19ad4578e81d326a11c82abe",
+      "after_sha256": "e268eb2d7f2a306fd6d8fd01900985ce77cd6d4218f15995ba4b4cf3c57384fa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CircuitPolicyR24.java",
-      "rationale": "REV24 W10 Learn compositional exchange and rotation responses with paired change detection and independent replay",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6756,20 +6792,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "081dce0987abd056b95eb349a7aae149d87cd3c9ff65e3fd7b5aa77dcc2a842e",
+      "after_sha256": "d21682b8bf56319e59f6e935cc40382a6b8a855b4ae138e227b0d9fa8eb73bb5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b1bcc2d98d3d7c11ee2741ebcb1331b42e000e9d48da82bb1bc9e8190c116522",
+      "after_sha256": "c152fc7d2990c572105fb7d93857c96da3bcd7dc03ef293d579cb50abeafcc60",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7206,11 +7242,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "44613f6161f52e8d1cdb4e494d3b713665535fa4132ee67ac9b26df83d4db3f6",
+      "after_sha256": "177aa0e04761a2d74d503c322c0332c57ff6cff296202ed916f8e7589b620245",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FeatureCacheR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn on delayed evidence, veto fragile challengers and compare structural formulas (overlay 364)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7368,11 +7404,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c47aa58aab2f79af48b457438406d4afdc3cb7a1a1006d075587b9c94201a0b6",
+      "after_sha256": "b3e8bd56fc8a4259561a408649e5de763b476da5d72c9ddcf0a1b91a7aae15e6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7881,12 +7917,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7896c354362e6fca670e6b6aff8746194d6ccdadb727a5e86a351b0e7cd89e42",
+      "after_sha256": "1f385c3c2bd7a0770678a7040ccdd733c3ae69a90c4134f76a22a73f366ad662",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI08NeuralRepresentationR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -8493,11 +8529,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "18c21a2ff8578dd9cbf08a3e3977f0914f4318580e44ab01eddcc5b1b8bb0c29",
+      "after_sha256": "f7fc4b39590875a9a0c81f303fa9119e923af7716f4a0b100ab58f6758076a90",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8817,11 +8853,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "642cf363c7835da3750737098f414118d10f7741cea204b4964826574546ed47",
+      "after_sha256": "c1659df2256b2b4ee0533ee9f04fdd7c0ba4d6cc42d479deca0f3075bc1114f0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8961,11 +8997,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "08763c4c4a2da7a5be57ec7c78ea40c2791f4aef314149254661a5529f12fc7c",
+      "after_sha256": "48ca218466e26e5e77dfead39c8d5156b322aa2adc7a333aea3a54a2ac478191",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9222,20 +9258,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40020a1d49bb5dd58c8576adcde5691fa8a6913174b195a980e55239f986345c",
+      "after_sha256": "c18f5824b9afc4e3e6d328e3cd0a7cd6d651d18d1c5dc67acab3320c1ccda348",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceProviderR30.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a18de64e687f1a3f4464ef017f11639eb404c150bbebec3034826027efdf2f49",
+      "after_sha256": "d7c9ad8fcd03dfbdc45fea0010e5b0ba75a7a7cabca7601a4dd6a7b847e6f043",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceStoreR30.java",
-      "rationale": "REV24 W09 Bind dual observers to the sealed selection cuts and original AtomNet publication on registration freeze and paired settlement",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9303,11 +9339,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5bd403b8c64944a061488595abfc1433a6d8feeb07c4aa2488f49fb7a2c743c8",
+      "after_sha256": "82154159ddc4b962587f0dbd3bd1a15d25945d5875bfab0bdabb3151e9f5022a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NeuralReadR24.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9870,11 +9906,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a65a230aef094d4e40a6f02338bf62092ae8d013c4d3aeb458869b4225920695",
+      "after_sha256": "d2d68aab3d0314d888dd0510e0e9b2f964c13e96184421d684caa074505c658c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9933,11 +9969,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec653ab3181165381a2d092a67c57aa1218c508470ba329c103b5215a5ba22b1",
+      "after_sha256": "55d0c51a1be446c035eb0c5873783ec079fe2c76aab5a9280404788a2b933c26",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9978,11 +10014,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "97000763b35079352ff6a57d7289bf19c4c6d5966f3a0cc7faad46265764fa3b",
+      "after_sha256": "603a092ad9e0e41328b7ecd48a13fda8548d114242a6f401878d25a08eafa2f5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PreferenceDiscoveryR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12705,11 +12741,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1000aaaa0a14f58408228a7f215bcb7427135d64c35dc86586f2bdc416d58082",
+      "after_sha256": "c06887104c6290007d8cc94476c4957be6d69981521e56143b4047e97e6200c9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrajectoryTreeR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13244,7 +13280,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "891ed2197ef6f9fa925eeba83fbb3b81acb5de3e17f215f068e7bf7aeddff1b2",
+  "current_controlled_roles_sha256": "da74cc996431ef273b2b66508b75dc3d80292e133826b66a79a2893a4c65374b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20716,11 +20752,35 @@
       "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardArchiveR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAssignmentR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardNeuralR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPublicationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c9358f838cad67b62deb6c0cb04dd8fc6deb017195dd55de6e533b41e695cfc2",
+  "reviewed_input_provenance_sha256": "00b8e0ec1fe674fd62043ec319cd01429b3e92246083017a7fb272a0e1ede250",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

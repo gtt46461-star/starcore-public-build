@@ -10,10 +10,10 @@ final class BoardProcessNoteR24 {
     private BoardProcessNoteR24(){}
     static final String KEY="jointMethods372",ABI="R24_JOINT_PROCESS_RECEIPT_1";
     static void measured(Map<String,Object> trial,BoardGrowthR24.Proposal selected){
-        if(selected.stream.alignment instanceof BoardOrderR24){
-            var model=(BoardOrderR24)selected.stream.alignment;
+        if(selected.stream.alignment instanceof BoardAssignmentR24){
+            var model=(BoardAssignmentR24)selected.stream.alignment;
             trial.put("assignmentFit",model.updates);
-            trial.put("assignmentBasis",BoardOrderR24.ABI);
+            trial.put("assignmentBasis",model instanceof BoardNeuralR24?BoardNeuralR24.ABI:BoardOrderR24.ABI);
             trial.put("jointCells",model.learned);
             return;
         }
@@ -40,7 +40,7 @@ final class BoardProcessNoteR24 {
                 if(!BoardProgramR24.root(c.spec)||PolicyContractR30.controlOnly(c.spec))continue;
                 int[] a=reached.computeIfAbsent(kind(c.spec),unused->new int[7]);
                 a[0]++;if(pool==result.survivors)a[1]++;
-                if(c.trace!=null&&c.trace.order!=null&&BoardOrderR24.OP.equals(kind(c.spec)))
+                if(c.trace!=null&&c.trace.order!=null&&BoardAssignmentR24.kind(kind(c.spec)))
                     order.collect(c.trace.order);
                 if(c.trace!=null&&c.trace.routing!=null&&BoardRoutingR24.member(c.spec.ast)
                         &&!BoardBlendR24.blend(c.spec.ast)){
@@ -58,7 +58,7 @@ final class BoardProcessNoteR24 {
             Map<String,Object> m=row(o);
             if(!"PROPOSED".equals(m.get("state"))||m.get("policy")==null||!"H_TRAIN".equals(m.get("scope")))continue;
             String op=String.valueOf(m.get("domain"));
-            if((!supports(op)&&!BoardOrderR24.OP.equals(op))||!m.containsKey("assignmentFit"))continue;
+            if((!supports(op)&&!BoardAssignmentR24.kind(op))||!m.containsKey("assignmentFit"))continue;
             int[] a=reached.computeIfAbsent(op,unused->new int[7]);
             a[2]++;a[3]+=value(m,"assignmentFit");a[4]+=value(m,"expanded");
             a[5]+=value(m,"replaced");a[6]+=value(m,"separated");
@@ -103,10 +103,10 @@ final class BoardProcessNoteR24 {
         var methods=row(m.get("outcomes"));
         int screened=0,survived=0,ordered=0;
         StringBuilder lines=new StringBuilder();
-        check(methods.size()<=BoardProgramR24.OPS.length+1);
+        check(methods.size()<=BoardProgramR24.OPS.length+2);
         for(var entry:methods.entrySet()){
             String op=entry.getKey();
-            check(BoardBlendR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
+            check(BoardBlendR24.OP.equals(op)||BoardNeuralR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
             var a=list(entry.getValue(),7);check(a.size()==7);
             int n=val(a,0,100000),kept=val(a,1,n),proposals=val(a,2,100000);
             screened+=n;survived+=kept;
@@ -114,10 +114,10 @@ final class BoardProcessNoteR24 {
             int partitions=val(a,6,proposals*BoardBranchesR24.NODES*LEVELS);
             check(PRODUCT.equals(op)||expanded==0);
             check(BRANCH.equals(op)||partitions==0);
-            if(BoardOrderR24.OP.equals(op)){
+            if(BoardAssignmentR24.kind(op)){
                 check(fit<=10000L*proposals&&fit>=48L*proposals);
-                ordered=n;
-                lines.append("\n行列联合分配 · 送筛 ").append(n).append(" · 通过 ").append(kept);
+                ordered+=n;
+                lines.append(BoardNeuralR24.OP.equals(op)?"\nAtomNet 十位联选 · 送筛 ":"\n行列联合分配 · 送筛 ").append(n).append(" · 通过 ").append(kept);
                 if(proposals>0)lines.append("\n形成本轮提案 ").append(proposals).append(" 条 · 累计拟合 ").append(fit).append(" 期次");
                 continue;
             }

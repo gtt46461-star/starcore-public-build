@@ -134,10 +134,15 @@ final class TrajectoryTreeR24 {
     private TrajectoryTreeR24(Node n,ReplayDatasetR27 rows,int target,int[][] labels,Cut cut,Audit audit){
         this.d=rows;this.labels=labels;this.tp=target-1;this.cut=cut;this.audit=audit;
         anchor=n.kids[0].ints[0]-1;word=n.kids[0].ints[1];
+        CooperativeContinuationR26.poll();
         bank=new Bank(audit);offset=OFFSET.equals(n.op);
         growth=cut==Cut.SOURCE_ONLY||cut==Cut.NO_RECURSION||cut==Cut.NO_FEEDBACK||cut==Cut.FROZEN?
                 null:new ResidualPathsR24[MAX_LAG];
-        if(growth!=null)Arrays.setAll(growth,i->new ResidualPathsR24(i+1,anchor,word,offset,audit==null?null:audit.growth));
+        if(growth!=null)for(int i=0;i<growth.length;i++){
+            CooperativeContinuationR26.poll();
+            growth[i]=new ResidualPathsR24(i+1,anchor,word,offset,audit==null?null:audit.growth);
+        }
+        CooperativeContinuationR26.poll();
         Arrays.setAll(tickets,i->new Frozen());Arrays.fill(weights,1./E);
     }
     private boolean known(int row,long at){
@@ -273,6 +278,7 @@ final class TrajectoryTreeR24 {
     private void release(int t,long before){
         int keep=0;
         for(int j=0;j<size;j++){
+            if((j&7)==7)CooperativeContinuationR26.poll();
             int r=queue[j];
             Frozen f=tickets[r%WAIT];
             if(f.time!=r||r>=t||t-r>WAIT)throw new IllegalStateException("R24_TRAIL_TICKET");
@@ -286,7 +292,7 @@ final class TrajectoryTreeR24 {
         Arrays.fill(out,Double.NaN);
         long last=-1;
         for(int t=0;t<end;t++){
-            if((t&7)==0)CooperativeContinuationR26.poll();
+            if((t&1)==0)CooperativeContinuationR26.poll();
             long at=d.causal.before(t);
             if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(last<=0||at<=last))){
                 if(audit!=null){audit.gaps++;audit.expired+=size;}

@@ -72,12 +72,18 @@ final class BoardGrowthR24 {
         final double[] gain=new double[2];
         final int[] count=new int[2];
         int train;
-        Proposal(Node law,ReplayDatasetR27 d){n=law;stream=new BoardFieldR24.Stream(n,d);}
+        Proposal(Node law,ReplayDatasetR27 d){this(law,d,null);}
+        Proposal(Node law,ReplayDatasetR27 d,FeatureCacheR27 cache){n=law;stream=new BoardFieldR24.Stream(n,d,cache);}
         void observe(int t,int[] labels,int part){
             stream.coordinate(ticket,t);
             if(stream.alignment!=null){
                 if(part<0)for(var b:stream.bank)b.tick();
                 stream.forecast(ticket);
+                if(n.modelPositions!=0&&ticket.masks[0]==0){
+                    if(part<0)for(int h=0;h<stream.bank.length;h++)
+                        stream.bank[h].add(ticket,labels,0,false,false,h*K*K);
+                    return;
+                }
                 if(part<0){
                     stream.alignment.learn(ticket,labels);
                     for(int h=0;h<stream.bank.length;h++)stream.bank[h].add(ticket,labels,0,false,false,h*K*K);
@@ -113,7 +119,7 @@ final class BoardGrowthR24 {
                 ||other!=null&&n.equals(underlying(other.ast)))return;
         if(other!=null&&BoardBlendR24.reductions(n,parent.ast,other.ast)==null)return;
         for(var q:list)if(n.equals(q.n))return;
-        list.add(new Proposal(n,c.data));
+        list.add(new Proposal(n,c.data,c.cache));
     }
     PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other){
         if(parent!=null&&BoardBlendR24.blend(parent.ast))return other==null?combine(rng,parent,null):null;
@@ -133,7 +139,7 @@ final class BoardGrowthR24 {
                 parent!=null&&(!root(parent)||parent.meta==null||parent.meta.generation>=generation)
                 ||other!=null&&(parent==null||!root(other)||other.meta==null||other.meta.generation>=generation||
                         parent.policyHash().equals(other.policyHash())))return null;
-        long units=(law==null?16384L:BoardOrderR24.OP.equals(law)||BoardProcessR24.supports(law)||BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
+        long units=(law==null?16384L:BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)||BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
         if(!budget.quoteR24(units,units,false))return null;
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());
@@ -179,7 +185,7 @@ final class BoardGrowthR24 {
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
                 int w=other==null?x:other.ast.ints[0];
-                if(parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law)||BoardOrderR24.OP.equals(law))){
+                if(parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law)||BoardAssignmentR24.kind(law))){
                     // Include a composed path induced from two distinct
                     // lags in addition to the one-sided transfer candidates.
                     submit(list,law,grow(0,a),grow(0,b),null,null);
@@ -206,7 +212,7 @@ final class BoardGrowthR24 {
             int depth=1;
             for(var q:list)depth=Math.max(depth,need(q.n));
             for(int t=fit;t<end;t++){
-                if((t&7)==0)CooperativeContinuationR26.poll();
+                if((t&1)==0)CooperativeContinuationR26.poll();
                 if(visible(c.data,t,depth)<depth||!allowed(t,t<freeze?freeze:t<late?late:end))continue;
                 if(law!=null&&t<freeze&&!c.data.legacyIdentityR31&&
                         !c.data.recordedDrawKnownByR341(t,c.data.causal.before(t+1)))continue;
@@ -228,7 +234,7 @@ final class BoardGrowthR24 {
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;
             // Pay for one new TRAIN-only contrast path separately. A denied
             // grant keeps the original, already measured assignment law.
-            long readoutCost=(BoardAdaptiveR24.supports(best.n.op)||BoardOrderR24.OP.equals(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
+            long readoutCost=(BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
             if(fromField)trial.put("observationPathWon",best.n.ints[0]==grow(0,a));
             Node program=best.n;
             if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
@@ -301,12 +307,12 @@ final class BoardGrowthR24 {
                 if(program==null){trial.put("state","NO_DISTINCT_PROPOSAL");return null;}
                 trial.put("retained",keep.toString());trial.put("edited",old.toString());
             }
-            var stream=new BoardFieldR24.Stream(program,c.data);
+            var stream=new BoardFieldR24.Stream(program,c.data,c.cache);
             int[] count=new int[2];
             double[] losses=new double[8];
             int[] picked=new int[8],differences=new int[2],gains=new int[2];
             for(int t=0;t<end;t++){
-                if((t&15)==0)CooperativeContinuationR26.poll();
+                if((t&3)==0)CooperativeContinuationR26.poll();
                 var ticket=stream.advance(c.labels,t,t+1<end);
                 if(ticket==null||t<fit||!allowed(t,t<cut?cut:end))continue;
                 int part=t<cut?0:1;
@@ -359,7 +365,7 @@ final class BoardGrowthR24 {
         if(BoardBlendR24.blend(parent.ast))return combine(rng,parent,null);
         if(diagnosed.add(id)){
             String law=BoardPreferenceR24.base(parent.ast);
-            long units=(BoardAdaptiveR24.supports(law)||BoardOrderR24.OP.equals(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
+            long units=(BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                         (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());

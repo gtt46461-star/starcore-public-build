@@ -286,7 +286,7 @@ public final class EvolutionEvaluationR24 {
         if(BoardOrderAuditR24.current(v.trace)){
             require(v.trace.auditFrom==selectFrom&&spec.position==0&&!BoardBlendR24.blend(spec.ast)
                     &&(v.trace.routing==null||BoardRoutingR24.member(spec.ast))
-                    &&(v.trace.order==null||BoardOrderR24.member(spec.ast)),"REPLAY_ROLE");
+                    &&(v.trace.order==null||BoardAssignmentR24.covers(spec.ast)),"REPLAY_ROLE");
         }
         if(old!=null)return v;
         try{add(key,v,encodeReplay(v));}

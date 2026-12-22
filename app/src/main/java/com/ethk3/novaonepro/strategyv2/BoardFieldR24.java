@@ -29,10 +29,14 @@ final class BoardFieldR24 {
     static final class Frame {
         final int index,selected,settled;
         final long ordinal;
+        final long modelVersion;
         final double[] values,merit,mixture;
         final int[] masks;
         Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a){
-            index=t;ordinal=o;selected=chosen;settled=count;
+            this(t,o,chosen,count,p,rank,k,a,-1);
+        }
+        Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a,long session){
+            index=t;ordinal=o;selected=chosen;settled=count;modelVersion=session;
             values=p.clone();merit=rank.clone();mixture=a.clone();masks=k.clone();
         }
     }
@@ -49,6 +53,7 @@ final class BoardFieldR24 {
         BoardRoutingR24.Ballot ballot;
         BoardContestR24.Snapshot contest;
         BoardOrderR24.Receipt order;
+        BoardNeuralR24.Evidence neural;
     }
     static final Comparator<Ticket> ORDER=Comparator.comparingLong((Ticket v)->v.due).thenComparingInt(v->v.issued);
     static final class View {
@@ -170,7 +175,13 @@ final class BoardFieldR24 {
         final PriorityQueue<Ticket> wait=new PriorityQueue<>(ORDER);
         final ArrayDeque<Ticket> reusable=new ArrayDeque<>();
         int receipts,prior;
-        Stream(PolicyAstR27.Node n,ReplayDatasetR27 data){
+        final FeatureCacheR27 input;
+        final long version;
+        Stream(PolicyAstR27.Node n,ReplayDatasetR27 data){this(n,data,null);}
+        Stream(PolicyAstR27.Node n,ReplayDatasetR27 data,FeatureCacheR27 frame){
+            input=n.modelPositions==0?null:frame;
+            if(input!=null&&input.data!=data)throw new IllegalArgumentException("NEURAL_FIELD_HISTORY");
+            version=input==null?-1:input.modelSourceVersion();
             node=n;String law=BoardPreferenceR24.base(n);
             relation=RELATION.equals(law);pool=POOL.equals(law);d=data;
             reset();
@@ -178,11 +189,12 @@ final class BoardFieldR24 {
         void reset(){
             receipts=prior=0;
             if(BoardBlendR24.blend(node)){
-                if(fusion==null)fusion=new BoardBlendR24(node,d);
+                if(fusion==null)fusion=new BoardBlendR24(node,d,input);
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
-            alignment=BoardOrderR24.OP.equals(law)?new BoardOrderR24():
+            alignment=BoardNeuralR24.OP.equals(law)?new BoardNeuralR24():
+                    BoardOrderR24.OP.equals(law)?new BoardOrderR24():
                     BoardProcessR24.supports(law)?new BoardProcessR24(law):
                     BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
                     BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
@@ -223,7 +235,7 @@ final class BoardFieldR24 {
             if(preference!=null)preference.settle(q,y,t);
             if(alignment instanceof BoardProcessR24)((BoardProcessR24)alignment).reveal(q,y,t);
             else if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);
-            else if(alignment instanceof BoardOrderR24)((BoardOrderR24)alignment).reveal(q,y,t);
+            else if(alignment instanceof BoardAssignmentR24)((BoardAssignmentR24)alignment).reveal(q,y,t);
             else if(alignment!=null)alignment.learn(q,y);
             double max=-Double.MAX_VALUE;
             for(int h=0;h<bank.length;h++){
@@ -242,6 +254,14 @@ final class BoardFieldR24 {
         // residual and disagreement between short and slow models. This is
         // a relative ranking, not a calibrated probability of future profit.
         int forecast(Ticket q){
+            if(alignment instanceof BoardNeuralR24){
+                if(!current()||!((BoardNeuralR24)alignment).load(input,q.issued)||!current()){
+                    // The geometry may learn the arriving permutation. A
+                    // missing publication has no neural sample or action.
+                    Arrays.fill(p,Double.NaN);Arrays.fill(rank,Double.NaN);
+                    return -1;
+                }
+            }
             Arrays.fill(p,0.);
             for(int h=0;h<bank.length;h++){
                 bank[h].distribution(q,relation,pool,h*CELL);
@@ -253,7 +273,7 @@ final class BoardFieldR24 {
             boolean local=alignment instanceof BoardAdaptiveR24;
             // Applying the scalar calibration again would change the
             // marginals of the declared assignment distribution.
-            boolean ordered=alignment instanceof BoardOrderR24;
+            boolean ordered=alignment instanceof BoardAssignmentR24;
             boolean calibrated=local||ordered;
             double slope=calibrated?1.:0.;
             if(!calibrated)for(int h=0;h<bank.length;h++)slope+=alpha[h]*bank[h].retention();
@@ -283,7 +303,7 @@ final class BoardFieldR24 {
                     rank[i]=q.order.unadjusted[i]+s.adjusted[i];
                 }else rank[i]=m+Math.min(0.,reliability)-risk;
             }
-            if(ordered)((BoardOrderR24)alignment).choice.compare(q.order,rank);
+            if(ordered)((BoardAssignmentR24)alignment).choice.compare(q.order,rank);
             if(preference!=null)preference.predict(q,p,alpha,rank);
             if(ordered)for(int i=0;i<K;i++)rank[i]=Math.max(-2.,rank[i]);
             return best(rank);
@@ -292,6 +312,9 @@ final class BoardFieldR24 {
          * can project a complete ten-row diagnostic even on an exact rank tie. */
         long lastCutoff=-1;
         int next,chosen=-1,consumed;
+        boolean current(){
+            return node.modelPositions==0||input!=null&&input.data==d&&input.modelSourceVersion()==version;
+        }
         Ticket advance(int[][] labels,int t,boolean collect){
             if(t!=next++)throw new IllegalStateException("R24_BOARD_ORDER");
             chosen=-1;
@@ -305,6 +328,9 @@ final class BoardFieldR24 {
             if(fusion!=null)fusion.tick();
             else for(View b:bank)b.tick();
             while(!wait.isEmpty()&&(d.legacyIdentityR31||wait.peek().due<=cutoff)){
+                // Releasing delayed publications can train many complete
+                // boards in one origin. Yield before removing the next.
+                if(wait.size()>1)CooperativeContinuationR26.poll();
                 Ticket q=wait.remove();
                 if(q.issued>=t)throw new IllegalStateException("R24_BOARD_EARLY");
                 learn(q,labels[q.issued],t);
@@ -327,7 +353,7 @@ final class BoardFieldR24 {
             }else{
                 q.due=d.legacyIdentityR31?t:d.knownAtR31[t];wait.add(q);
             }
-            return receipts>=24?q:null;
+            return receipts>=24&&(node.modelPositions==0||q.masks[0]!=0)?q:null;
         }
         void emit(Tape tape,int[][] labels,int t,double[] out,boolean collect,boolean capture){
             var q=advance(labels,t,collect);
@@ -348,7 +374,7 @@ final class BoardFieldR24 {
             System.arraycopy(p,chosen*K,out,t*K,K);
             if(capture){
                 double[] shown=alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
-                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown);
+                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version);
             }
         }
         Tape run(int[][] labels,int end,double[] out,boolean frozen){
@@ -364,7 +390,7 @@ final class BoardFieldR24 {
     }
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
         long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);
-        if(BoardOrderR24.member(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
+        if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
         if(!BoardRoutingR24.member(n))return base;
         // Two competing parents may own disjoint histories. The per-ticket
         // reserve already includes the stored keys, positions and centering.
@@ -398,7 +424,10 @@ final class BoardFieldR24 {
                 bytes(node,f.data,end),()->Thread.currentThread().isInterrupted());
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         try(var lease=req.lease){
-            return new Stream(node,f.data).run(labels,end,out,frozen);
+            var stream=new Stream(node,f.data,f);
+            Tape result=stream.run(labels,end,out,frozen);
+            if(!stream.current())throw new ModelSurfaceProviderR30.Blocked("PUBLICATION_CHANGED_DURING_BOARD");
+            return result;
         }
     }
 }

@@ -105,10 +105,17 @@ public final class FeatureCacheR27 implements AutoCloseable {
         reapReleasedArraysR31();Map<String,Object> out=new LinkedHashMap<>();out.put("registeredCachesTrimmed",trimmed);out.put("scoreContextsTrimmed",scoreContexts);out.put("unusedOriginalTeacherOwnerAbsentAfterTrim",teacherReleased);out.put("actualHeapReleasedBytes",null);
         out.put("evidence",reuse?"PUBLIC_CACHE_REFERENCES_REMOVED; PRIVATE_BACKING_RETAINED_FOR_BOUNDED_REUSE; NOT_HEAP_FREE":"UNPINNED_CACHE_REFERENCES_REMOVED; RAW_ARRAY_LEASES_WAIT_FOR_OBSERVED_GC");return out;
     }
-    @Override public synchronized void close(){closedR31=true;clearRawR31();if(scratchPoolR31!=null)scratchPoolR31.close();for(FamilyStream stream:streams.values())stream.closeForkOwnerR31();streams.clear();modelHistoryHashes.clear();overrides.clear();reapReleasedArraysR31();}
+    @Override public synchronized void close(){closedR31=true;clearRawR31();if(scratchPoolR31!=null)scratchPoolR31.close();for(FamilyStream stream:streams.values())stream.closeForkOwnerR31();streams.clear();synchronized(modelHistoryHashes){modelHistoryHashes.clear();}overrides.clear();reapReleasedArraysR31();}
     private volatile ModelSurfaceProviderR30.Source modelSurfaces=ModelSurfaceProviderR30.NONE;
     private volatile long modelSourceVersion;
-    private final Map<Integer,String> modelHistoryHashes=new LinkedHashMap<Integer,String>(128,.75f,true){protected boolean removeEldestEntry(Map.Entry<Integer,String> e){return size()>128;}};
+    // Stable hashes belong to this immutable dataset, independently of
+    // which model publication is bound. A 128-row LRU forced each repeated
+    // forward scan to reserialize every 480-draw history window.
+    private final Map<Integer,String> modelHistoryHashes=new java.util.HashMap<>();
+    ModelSurfaceProviderR30.Surface boardSurfaceR24(int row,int position){
+        var src=modelSurfaces;
+        return checkedSurface(src instanceof BoardArchiveR24.Bound?((BoardArchiveR24.Bound)src).joint:src,row,position);
+    }
     public void bindModelSurfaces(ModelSurfaceProviderR30.Source source){synchronized(this){modelSurfaces=source==null?ModelSurfaceProviderR30.NONE:source;modelSourceVersion++;cache.keySet().removeIf(k->k.startsWith("model_surface|"));rawBytes=0;for(double[] value:cache.values())rawBytes+=arrayBytesR31(value);}}
     public long modelSourceVersion(){return modelSourceVersion;}
     public ModelSurfaceProviderR30.Surface modelSurface(int row,int position){return checkedSurface(modelSurfaces,row,position);}

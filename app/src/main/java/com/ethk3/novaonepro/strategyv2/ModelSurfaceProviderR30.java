@@ -60,6 +60,7 @@ public final class ModelSurfaceProviderR30 {
             probabilityHash=StatsR27.sha256(Storeless.bytes(p));validate(this);
         }
         public double[] probabilities(){return p.clone();}
+        void copyProbabilities(double[] dst,int offset){System.arraycopy(p,0,dst,offset,p.length);}
     }
     public static final class Blocked extends IllegalStateException { public Blocked(String reason){super("R30_MODEL_BLOCKED:"+reason);} }
     public static Surface predict(Pit pit,FrozenModelRef model){
@@ -80,8 +81,9 @@ public final class ModelSurfaceProviderR30 {
     static Surface archived(String model,String history,double[] probabilities,long target,long through,long available,long featureThrough,long featureAt,int pos,long prepared,long frozen,long deadline){
         return new Surface(model,history,probabilities,null,target,through,available,featureThrough,featureAt,pos,prepared,frozen,deadline);
     }
+    private static final java.util.regex.Pattern HASH=java.util.regex.Pattern.compile("[0-9a-f]{64}");
     static void validate(Surface s){
-        if(s.modelHash==null||!s.modelHash.matches("[0-9a-f]{64}")||s.historyHash==null||s.historyHash.isEmpty()||s.modelAvailableAt<=0||s.featureAvailableAt<=0)throw new Blocked("MISSING_PROVENANCE");
+        if(s.modelHash==null||!HASH.matcher(s.modelHash).matches()||s.historyHash==null||s.historyHash.isEmpty()||s.modelAvailableAt<=0||s.featureAvailableAt<=0)throw new Blocked("MISSING_PROVENANCE");
         PitGuardR30.Freeze f=new PitGuardR30.Freeze();f.targetOrdinal=s.targetOrdinal;f.trainedThroughOrdinal=s.trainedThroughOrdinal;f.featureThroughOrdinal=s.featureThroughOrdinal;
         f.position=s.position;f.probabilities=s.p;f.modelAvailableAt=s.modelAvailableAt;f.featureAvailableAt=s.featureAvailableAt;f.preparedAt=s.preparedAt;f.frozenAt=s.frozenAt;f.deadlineAt=s.deadlineAt;
         if(s.p.length==10){int[] order=new int[10];ReplayEvaluatorR27.top3(s.p,order);f.k3=new int[]{order[0]+1,order[1]+1,order[2]+1};}
@@ -93,11 +95,33 @@ public final class ModelSurfaceProviderR30 {
     public static String historyHash(ReplayDatasetR27 d,int first,int targetRow){
         if(first<0||first>targetRow||targetRow>d.size()||targetRow-first>HISTORY_ROWS)
             throw new IllegalArgumentException("R24_HISTORY_SUFFIX");
-        StringBuilder b=new StringBuilder("R30_MODEL_HISTORY_480_V1");
+        java.security.MessageDigest hash;
+        try{hash=java.security.MessageDigest.getInstance("SHA-256");}
+        catch(java.security.NoSuchAlgorithmException missing){throw new IllegalStateException("R27_SHA256",missing);}
+        // Keep the V1 bytes exact, including UTF-8 and decimal conversion.
+        // Bound temporary text to a few rows, even for a 480-row window.
+        var text=new StringBuilder(640);
+        text.append("R30_MODEL_HISTORY_480_V1");
+        byte[] bytes=new byte[640];
         for(int t=first;t<targetRow;t++){
-            b.append('|').append(d.issues[t]).append(':').append(d.ordinals[t]);for(int n:d.draws[t])b.append(':').append(n);
+            text.append('|').append(d.issues[t]).append(':').append(d.ordinals[t]);
+            for(int n:d.draws[t])text.append(':').append(n);
+            if(text.length()>=512){feed(hash,bytes,text);text.setLength(0);}
         }
-        return StatsR27.sha256(b.toString());
+        feed(hash,bytes,text);
+        text.setLength(0);
+        for(byte x:hash.digest())
+            text.append(Character.forDigit((x>>4)&15,16)).append(Character.forDigit(x&15,16));
+        return text.toString();
+    }
+    private static void feed(java.security.MessageDigest hash,byte[] bytes,StringBuilder text){
+        int n=text.length();
+        if(n<=bytes.length){
+            int j=0;
+            for(;j<n&&text.charAt(j)<128;j++)bytes[j]=(byte)text.charAt(j);
+            if(j==n){hash.update(bytes,0,n);return;}
+        }
+        hash.update(text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
     public interface Source { Surface at(int row,int position); String reason(int row,int position); }
     public static final Source NONE=new Source(){public Surface at(int r,int p){return null;}public String reason(int r,int p){return "NO_ARCHIVED_OR_FROZEN_MODEL";}};

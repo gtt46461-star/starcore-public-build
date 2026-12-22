@@ -310,6 +310,7 @@ final class CircuitPolicyR24 {
         audit.begin(t);
         int keep=0;
         for(int i=0;i<count;i++){
+            if((i&3)==3)CooperativeContinuationR26.poll();
             int index=pending[i];var q=tickets[index];
             need(q.row<t&&t-q.row<=WAIT);
             if(c.time.visible(q.row))settle(q,t,labels[q.row]);
@@ -332,7 +333,7 @@ final class CircuitPolicyR24 {
         var reader=new CircuitPolicyR24(s,tp,mode,audit);
         Clock clock=new Clock(d);
         for(int t=0;t<end;t++){
-            if((t&15)==0)CooperativeContinuationR26.poll();
+            if((t&1)==0)CooperativeContinuationR26.poll();
             boolean reset=clock.advance(t);reader.step(clock,reset,labels,out);
         }
         reader.audit.finish(reader.count,reader.trial);

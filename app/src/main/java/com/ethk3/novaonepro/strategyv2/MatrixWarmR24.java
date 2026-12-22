@@ -232,7 +232,7 @@ final class MatrixWarmR24 implements AutoCloseable {
         return spec.position+"|"+spec.ast.toString();
     }
     PolicyAstR27.ScopedScoresR31 input(PolicySpecR27 p,FeatureCacheR27 cache){
-        if(cache!=frame||scope==null||(!(BoardProgramR24.root(p)&&BoardProgramR24.contract(p))&&!destination(p.ast)&&!transport(p.ast)&&!OrthogonalPathR24.legal(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
+        if(p.ast.modelPositions!=0||cache!=frame||scope==null||(!(BoardProgramR24.root(p)&&BoardProgramR24.contract(p))&&!destination(p.ast)&&!transport(p.ast)&&!OrthogonalPathR24.legal(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
                 ||!cache.data.causal.placeholder(cache.data.size()-1))
             return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
         ReplayEvaluatorR27.checkEvolutionRangeR30(cache.data.size());

@@ -74,6 +74,7 @@ public final class PolicySpecR27 {
             m.put("positions",1023L);
             m.put("forecastWarmup",24L);
             if(BoardRoutingR24.member(ast))m.put("positionChoice","PAIRED_ROLE_ROUTING_1");
+            if(BoardNeuralR24.member(ast))m.put("jointAtomNet",BoardNeuralR24.ABI);
             if(BoardOrderR24.member(ast))m.put("jointRanks",BoardOrderR24.ABI);
         }
         return m;
@@ -81,7 +82,7 @@ public final class PolicySpecR27 {
     private boolean adaptiveFieldR24(){
         // New opcodes alone carry the richer schema. Previously frozen
         // formulas must continue to resolve to their original hashes.
-        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast)||BoardOrderR24.member(ast));
+        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast)||BoardAssignmentR24.covers(ast));
     }
 
     public Map<String, Object> executable() {
@@ -94,7 +95,7 @@ public final class PolicySpecR27 {
         Map<String, Object> up = new LinkedHashMap<>(); up.put("lr", lr); up.put("forget", forget); up.put("rule",SetIntersectionPolicyR30.exact(this)?"NO_UPDATE_FIXED_CONDITIONAL_SET_V1":"PER_NUMBER_BIAS_SGD_V1"); root.put("updater", up);
         if(adaptiveFieldR24()){
             readout.put("surface","ALL_TEN_DELAYED_ASSIGNMENT_K3_V1");
-            up.put("rule",BoardOrderR24.member(ast)?"DELAYED_RANK_MATCHING_GRADIENT_1":"ENDPOINT_RIDGE_WITH_SITE_MIXTURE_V1");
+            up.put("rule",BoardNeuralR24.member(ast)?"DELAYED_NEURAL_ASSIGNMENT_PATH_1":BoardOrderR24.member(ast)?"DELAYED_RANK_MATCHING_GRADIENT_1":"ENDPOINT_RIDGE_WITH_SITE_MIXTURE_V1");
         }
         return root;
     }

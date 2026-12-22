@@ -21,7 +21,11 @@ public final class ModelSurfaceStoreR30 {
     static final class Prepared {
         final Map<Long,ModelSurfaceProviderR30.Surface> rows=new HashMap<>();final Map<Long,String> blocked=new HashMap<>();
         final Map<String,ModelSurfaceProviderR30.FrozenModelRef> models=new HashMap<>();
-        void bind(FeatureCacheR27 cache){cache.bindModelSurfaces(ModelSurfaceProviderR30.source(rows,blocked));}
+        BoardArchiveR24.Archive archive=new BoardArchiveR24.Archive();
+        int beforeRow=Integer.MAX_VALUE;
+        void bind(FeatureCacheR27 cache){
+            cache.bindModelSurfaces(archive.bind(ModelSurfaceProviderR30.source(rows,blocked),beforeRow));
+        }
 
         // Store every available live position once for the batch. A stored surface
         // has no consumer until an actual AST access is tied to a frozen decision.
@@ -41,35 +45,23 @@ public final class ModelSurfaceStoreR30 {
         }
     }
     static Prepared archived(SQLiteDatabase ro,ReplayDatasetR27 data){
-        Prepared p=new Prepared();if(data.size()==0)return p;
-        Map<String,ModelSurfaceProviderR30.FrozenModelRef> verifiedModels=new LinkedHashMap<String,ModelSurfaceProviderR30.FrozenModelRef>(16,.75f,true){protected boolean removeEldestEntry(Map.Entry<String,ModelSurfaceProviderR30.FrozenModelRef> e){return size()>16;}};
-        Map<Long,Integer> indices=new HashMap<>();Map<Integer,String> hashes=new HashMap<>();for(int i=0;i<data.size();i++){if((i&63)==0)ExecutionBudgetR26.poll();indices.put(data.ordinals[i],i);}
-        try(Cursor c=ro.rawQuery("SELECT s.target_ordinal,s.position,s.model_hash,s.history_hash,s.probabilities,s.probability_hash,s.trained_through_ordinal,s.model_available_at,s.feature_through_ordinal,s.feature_available_at,s.prepared_at,s.frozen_at,s.deadline_at,a.feature_abi,a.weights,a.trained_through_ordinal,a.available_at FROM r30_model_surface s JOIN r30_model_artifact a ON a.model_hash=s.model_hash WHERE s.target_ordinal>=? AND s.target_ordinal<=? ORDER BY s.frozen_at ASC",new String[]{Long.toString(data.ordinals[0]),Long.toString(data.ordinals[data.size()-1])})){
-            while(c.moveToNext()){
-                Integer row=indices.get(c.getLong(0));if(row==null)continue;int position=c.getInt(1);long key=ModelSurfaceProviderR30.key(row,position);if(p.rows.containsKey(key))continue;
-                String hash=hashes.get(row);if(hash==null){hash=ModelSurfaceProviderR30.historyHash(data,row);hashes.put(row,hash);}
-                if(!hash.equals(c.getString(3))){p.blocked.put(key,"ARCHIVED_HISTORY_MISMATCH");continue;}
-                try{
-                    if(!AtomNetSessionR30.ABI.equals(c.getString(13)))throw new ModelSurfaceProviderR30.Blocked("ARCHIVED_FEATURE_ABI");
-                    ModelSurfaceProviderR30.FrozenModelRef original=verifiedModels.get(c.getString(2));if(original==null){original=ModelSurfaceProviderR30.FrozenModelRef.archived(ro,c.getString(2),c.getBlob(14),c.getLong(15),c.getLong(16));verifiedModels.put(original.modelHash,original);}
-                    if(original.trainedThroughOrdinal!=c.getLong(6)||original.availableAt!=c.getLong(7))throw new ModelSurfaceProviderR30.Blocked("ARCHIVED_ARTIFACT_BOUNDARY_MISMATCH");
-                    ModelSurfaceProviderR30.Surface s=ModelSurfaceProviderR30.archived(c.getString(2),hash,StoreR27.unpack(c.getBlob(4)),c.getLong(0),c.getLong(6),c.getLong(7),c.getLong(8),c.getLong(9),position,c.getLong(10),c.getLong(11),c.getLong(12));
-                    if(!s.probabilityHash.equals(c.getString(5)))throw new ModelSurfaceProviderR30.Blocked("ARCHIVED_PROBABILITY_HASH");
-                    p.rows.put(key,s);
-                }catch(RuntimeException invalid){if(invalid instanceof BudgetTokenSU1.Yield||invalid instanceof java.util.concurrent.CancellationException)throw invalid;p.blocked.put(key,(FailureDispositionR31.classify(invalid).disposition==FailureDispositionR31.Disposition.DEPENDENCY?"UNAVAILABLE_ARCHIVED_SURFACE:":"INVALID_ARCHIVED_SURFACE:")+invalid.getMessage());}
-            }
-        }catch(RuntimeException missingSchema){if(missingSchema instanceof BudgetTokenSU1.Yield||missingSchema instanceof java.util.concurrent.CancellationException)throw missingSchema;p.blocked.put(-1L,"MODEL_SCHEMA_UNAVAILABLE");}
-        return p;
+        return BoardArchiveR24.load(ro,data);
     }
     public static void bindHistorical(SQLiteDatabase ro,FeatureCacheR27 cache){archived(ro,cache.data).bind(cache);}
     static Prepared prepareLive(Prepared original,FeatureCacheR27 cache,long deadline,
             ModelSurfaceProviderR30.FrozenModelRef ref,boolean fixed){
         Prepared p=new Prepared();
         int row=cache.data.size()-1;
+        int copied=0;
         if(ref!=null)for(Map.Entry<Long,ModelSurfaceProviderR30.Surface> entry:original.rows.entrySet()){
+            if((copied++&63)==0)ExecutionBudgetR26.poll();
             ModelSurfaceProviderR30.Surface surface=entry.getValue();
             if(surface.targetOrdinal!=cache.data.ordinals[row]&&(!fixed||ref!=null&&ref.modelHash.equals(surface.modelHash)))
                 p.rows.put(entry.getKey(),surface);
+        }
+        if(ref!=null){
+            if(fixed)original.archive.restore(p.rows,ref.modelHash,cache.data.ordinals[row]);
+            else {p.archive=original.archive;p.beforeRow=row;}
         }
         p.blocked.putAll(original.blocked);
         long observedAt=System.currentTimeMillis();

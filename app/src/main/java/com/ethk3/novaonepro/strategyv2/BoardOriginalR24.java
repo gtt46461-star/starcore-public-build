@@ -110,6 +110,8 @@ public final class BoardOriginalR24 {
             var f=new RankedResultR24(q);
             if(f.act!=1||f.pos!=pos||f.ordinal!=target||!policy.equals(f.policy)||
                     q.getLong(16)!=revision||q.getLong(17)!=schema||decode(q,f,spec.policyHash())==null)return false;
+            if(BoardNeuralR24.member(spec.ast)&&!BoardPublicationR24.complete(db,policy,target,f.freeze,f.deadline))
+                return false;
             var a=new LinkedHashMap<String,Object>();
             a.put("source",q.getString(15));a.put("edges",hex(q.getBlob(19)));a.put("binding",q.getString(20));
             proof.put(ARCHIVE,a);

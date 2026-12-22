@@ -20,12 +20,13 @@ final class BoardProgramR24 {
     static String family(String op){
         if(BoardBlendR24.OP.equals(op))return "I11";
         if(BoardOrderR24.OP.equals(op))return "I05";
+        if(BoardNeuralR24.OP.equals(op))return "I08";
         if(BoardProcessR24.supports(op))return BoardProcessR24.source(op);
         if(BoardAdaptiveR24.supports(op))return BoardAdaptiveR24.source(op);
         if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);
         return EXCHANGE.equals(op)?"I08":COMPATIBLE.equals(op)?"I05":"I04";
     }
-    static boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op)||BoardProcessR24.supports(op)||BoardOrderR24.OP.equals(op);}
+    static boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op)||BoardProcessR24.supports(op)||BoardAssignmentR24.kind(op);}
     static final int MAX_LAG=31;
     static boolean kind(String op){
         return TRANSPORT.equals(op)||RELATION.equals(op)||POOL.equals(op)||structured(op)||BoardPreferenceR24.OP.equals(op)||BoardBlendR24.OP.equals(op);
@@ -136,7 +137,8 @@ final class BoardProgramR24 {
         if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
         if(BoardPreferenceR24.OP.equals(n.op))
             return explain(underlying(n))+" · 配对选位 "+BoardPreferenceR24.formula(n.ints[2]);
-        String law=BoardOrderR24.OP.equals(n.op)?"行列联合次序分配":
+        String law=BoardNeuralR24.OP.equals(n.op)?"神经网络与跨期路径联合分配":
+                BoardOrderR24.OP.equals(n.op)?"行列联合次序分配":
                 BoardProcessR24.supports(n.op)?BoardProcessR24.label(n.op):
                 BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):
                 BoardSequenceR24.supports(n.op)?BoardSequenceR24.label(n.op):TRANSPORT.equals(n.op)?"双轴迁移":RELATION.equals(n.op)?"环路条件迁移":

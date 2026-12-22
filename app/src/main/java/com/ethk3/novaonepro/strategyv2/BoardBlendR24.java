@@ -19,9 +19,9 @@ final class BoardBlendR24 {
     static Node arm(Node n,int index){
         if(index<0||index>1||!blend(n)||n.ints.length!=WIDTH)throw new IllegalArgumentException("FIELD_ARM");
         int j=1+4*index,code=n.ints[j],a=n.ints[j+1],b=n.ints[j+2],gene=n.ints[j+3];
-        if(code<0||code>=OPS.length||gene<0||gene>0&&(!BoardPreferenceR24.validGene(gene-1)||BoardPreferenceR24.law(gene-1)!=code))
+        if(!BoardPreferenceR24.registered(code)||gene<0||gene>0&&(!BoardPreferenceR24.validGene(gene-1)||BoardPreferenceR24.law(gene-1)!=code))
             throw new IllegalArgumentException("FIELD_PARENT_CODE");
-        return gene==0?leaf(OPS[code],a,b):leaf(BoardPreferenceR24.OP,a,b,gene-1);
+        return gene==0?leaf(BoardPreferenceR24.provider(code),a,b):leaf(BoardPreferenceR24.OP,a,b,gene-1);
     }
     static boolean legal(Node n){
         if(!blend(n)||n.ints.length!=WIDTH||n.ints[0]<0||n.ints[0]>2)return false;
@@ -138,9 +138,10 @@ final class BoardBlendR24 {
     final Fit[] fits=new Fit[SPANS.length];
     final boolean fixed,adaptive;
     BoardContestR24 contest;
-    BoardBlendR24(Node n,ReplayDatasetR27 d){
+    BoardBlendR24(Node n,ReplayDatasetR27 d){this(n,d,null);}
+    BoardBlendR24(Node n,ReplayDatasetR27 d,FeatureCacheR27 input){
         if(!legal(n))throw new IllegalArgumentException("INVALID_FIELD_BLEND");
-        fixed=fixed(n);adaptive=contested(n);a=new Stream(arm(n,0),d);b=new Stream(arm(n,1),d);
+        fixed=fixed(n);adaptive=contested(n);a=new Stream(arm(n,0),d,input);b=new Stream(arm(n,1),d,input);
         reset();
     }
     void reset(){

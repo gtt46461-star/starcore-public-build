@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro.strategyv2;
 
 import android.database.sqlite.SQLiteDatabase;
+import com.ethk3.novaonepro.AtomReplayR27;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import static com.ethk3.novaonepro.strategyv2.RankedResultR24AndroidTest.*;
 import static com.ethk3.novaonepro.strategyv2.ForecastWindowR24AndroidTest.edge;
@@ -174,6 +175,55 @@ public final class BoardOriginalR24AndroidTest {
                 archive.put("edges",edges.substring(0,edges.length()-1)+(edges.endsWith("0")?"1":"0"));
                 assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,4,5));
             }finally{SQLiteDatabase.deleteDatabase(file);}
+        }
+    }
+    @Test public void tenNeuralCallsAndOnlyOneFrozenPositionMustSurviveTogether() throws Exception {
+        try(var db=SQLiteDatabase.create(null)){
+            RetainedSettlementR24AndroidTest.setup(db,true);
+            for(String sql:ModelSurfaceStoreR30.DDL)db.execSQL(sql);
+            long now=System.currentTimeMillis(),target=ordinal(T),deadline=now+120000;
+            var history=ForecastWindowR24AndroidTest.data(target,now);
+            int last=history.size()-1;
+            var s=new LiveShadowsR27.Shadow();s.id=ID;s.tau=1.;
+            s.spec=BoardProgramR24.policy(PolicyAstR27.leaf(BoardNeuralR24.OP,0,0),
+                    IdeaFamilyR27.meta("I08","GENERATE",1,511,"fixture"));
+            db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at,base_policy)"+
+                    " VALUES(?,?,1.0,?,0,'OBSERVE','fixture',1,1,?)",new Object[]{ID,s.spec.fullJson(),new byte[80],s.spec.policyHash()});
+            try(var cache=new FeatureCacheR27(history)){
+                var input=AtomReplayR27.buildAsOf(history,last,now);
+                assertNotNull(input);
+                var a=input.frame;
+                int width=10+AtomReplayR27.features(a.values[0],a.present[0],true).length;
+                var ref=new ModelSurfaceProviderR30.FrozenModelRef(new AtomNetR27(width,7).encode(),target-1,now-10);
+                var prepared=ModelSurfaceStoreR30.prepareLive(new ModelSurfaceStoreR30.Prepared(),cache,deadline,ref,false);
+                assertEquals(10,prepared.rows.size());
+                var box=new BoardFieldR24.Frame[1];
+                double[] x=ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,null,null,box);
+                assertTrue(Double.isFinite(x[0]));var b=box[0];assertNotNull(b);
+                assertTrue(BoardPublicationR24.aligned(cache,prepared,target,last,b.modelVersion));
+                int pos=b.selected;
+                var batch=new ResearchWriteQueueR27.Batch();
+                // Force only the eligibility of this isolated proof fixture.
+                // No deployment, provider, or external order exists.
+                LiveShadowsR27.addOriginalR24(batch,s,target,issue(T),deadline,true,Arrays.copyOf(x,10),
+                        1+(int)x[10],1+(int)x[11],1+(int)x[12],1,"FROZEN",null,b,history.datasetHash,4,5);
+                ModelSurfaceStoreR30.calls(batch,ID,s.spec,target,cache,prepared,true,null);
+                commit(db,batch,false);
+                assertEquals(0,count(db,COUNT));
+                assertEquals(0,count(db,"SELECT count(*) FROM r30_model_call"));
+                commit(db,batch,true);
+                assertEquals(1,count(db,COUNT));
+                assertEquals(1,count(db,"SELECT count(*) FROM r27_live_frozen"));
+                assertEquals(10,count(db,"SELECT count(DISTINCT position) FROM r30_model_call WHERE status='MATCHED' AND required_count=10"));
+                var proof=new LinkedHashMap<String,Object>();
+                assertTrue(BoardOriginalR24.bindChoice(db,s.spec,ID,target,pos,4,5,proof));
+                assertFalse(BoardOriginalR24.bindChoice(db,s.spec,ID,target,pos%10+1,4,5,new LinkedHashMap<>()));
+                prepared.bind(cache);
+                assertFalse(BoardPublicationR24.aligned(cache,prepared,target,last,b.modelVersion));
+                // Removing an unselected input must also revoke proof.
+                db.execSQL("DELETE FROM r30_model_call WHERE position=?",new Object[]{pos%10+1});
+                assertFalse(BoardOriginalR24.bindChoice(db,s.spec,ID,target,pos,4,5,new LinkedHashMap<>()));
+            }
         }
     }
     @Test public void noRetrofitOrReplacementFromAnIdenticalForecast()throws Exception{

@@ -11,7 +11,7 @@ import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.*;
  * The target is the single observed permutation. All 100 marginals enter
  * its gradient. Action outcomes are still recorded for one chosen row only.
  */
-final class BoardOrderR24 extends BoardAlignmentR24 {
+final class BoardOrderR24 extends BoardAssignmentR24 {
     static final String OP="field_order",ABI="JOINT_RANK_PERMANENT_1";
     static final int H=4,STEPS=2*H-1,DIFF=2*K-1;
     static final int SIZE=H*CELL+(H-1)*DIFF*DIFF;
@@ -96,17 +96,12 @@ final class BoardOrderR24 extends BoardAlignmentR24 {
         }
         a.issued=q.issued;
     }
-    final Partition z=new Partition();
-    final BoardCalibrationR24 calibration=new BoardCalibrationR24();
-    final BoardCorrectionR24 choice=new BoardCorrectionR24();
-    final double[] potential=new double[CELL];
     // Each level has a separate ageing clock. Changes between two
     // levels use the longer span. Entries age lazily, including when
     // the same structural key returns after a long absence.
     final double[] score=new double[SIZE],energy=new double[SIZE],step=new double[SIZE];
     final int[] at=new int[SIZE],seen=new int[SIZE],touched=new int[STEPS*CELL];
     final double[] logKeep=new double[STEPS];
-    int updates,learned,through=-1;
     BoardOrderR24(){
         for(int k=0;k<STEPS;k++)logKeep[k]=StrictMath.log(.5)/SPANS[k<H?k:k-H+1];
     }
@@ -136,20 +131,12 @@ final class BoardOrderR24 extends BoardAlignmentR24 {
             // evidence is scaled once across the seven structural axes.
             potential[e]=StrictMath.exp(Math.max(-4.,Math.min(4.,u/STEPS)));
         }
-        double normal=z.solve(potential,p);
-        System.arraycopy(p,0,a.forecast,0,CELL);
-        calibration.project(q.issued,a.calibration,normal,potential,p);
-        calibration.propose(a.calibration);
+        project(a,p);
     }
-    @Override void learn(Ticket q,int[] y){reveal(q,y,q.issued+1);}
-    void reveal(Ticket q,int[] y,int t){
+    @Override void reveal(Ticket q,int[] y,int t){
         if(q.masks[0]==0)return;
         Receipt a=q.order;
-        if(a==null||a.issued!=q.issued||t<=q.issued||t<through)
-            throw new IllegalStateException("ORDER_RECEIPT");
-        through=t;
-        calibration.reveal(q,a.calibration,y,t);
-        choice.settle(q,y,t);
+        accept(q,a,y,t);
         // Sum the exact log-likelihood residuals BEFORE squaring. A
         // repeated rank bin gets a single correlated gradient per draw.
         // In particular a constant feature on every edge gets zero.

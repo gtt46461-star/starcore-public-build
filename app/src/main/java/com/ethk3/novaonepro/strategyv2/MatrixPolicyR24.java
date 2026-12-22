@@ -170,8 +170,11 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         if(label||available(i,t))catchUp(i,t);
         // Keep a training-only row on ONE wait list. A late release wakes
         // only those rows actually missing that operand. No suffix scans.
-        int row=waiting[i];waiting[i]=-1;
+        int row=waiting[i],resumed=0;waiting[i]=-1;
         while(row>=0){
+            // The delayed queue is linked in arrival order, so its row
+            // numbers need not ever fall on an ordinal modulo boundary.
+            if((++resumed&3)==0)CooperativeContinuationR26.poll();
             int r=row;row=next[r];catchUp(r,t);
         }
     }
@@ -345,7 +348,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     void page(int from,int to,double[] output){
         require(from==a.rows&&to>from&&to-from<=PAGE);
         for(int t=from;t<to;t++){
-            if((t&15)==0)CooperativeContinuationR26.poll();
+            if((t&1)==0)CooperativeContinuationR26.poll();
             step(t,output);
         }
     }

@@ -21,9 +21,15 @@ final class BoardPreferenceR24 {
     // different factor axes, 11..12 the type of interaction on those axes.
     // Bits above 12 extend the immutable law table. Legacy codes retain
     // their exact values, even in blend parents and replay documents.
+    static boolean registered(int law){
+        return law>=0&&(law<OPS.length||law==BoardNeuralR24.CODE);
+    }
+    static String provider(int law){
+        return law==BoardNeuralR24.CODE?BoardNeuralR24.OP:OPS[law];
+    }
     static int code(int law,int left,int right,int interaction){
         if(interaction<2&&left>right){int z=left;left=right;right=z;}
-        if(law<0||law>=OPS.length||left<0||left>=INPUTS||right<0||right>=INPUTS||
+        if(!registered(law)||left<0||left>=INPUTS||right<0||right>=INPUTS||
                 left==right||interaction<0||interaction>=COMPOSE.length)throw new IllegalArgumentException("PAIR_GENE");
         return (law&7)|((law>>>3)<<13)|(left<<3)|(right<<7)|(interaction<<11);
     }
@@ -33,16 +39,17 @@ final class BoardPreferenceR24 {
     static int law(int gene){return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}
     static boolean validGene(int gene){
         int a=left(gene),b=right(gene),f=mode(gene);
-        return gene>=0&&law(gene)<OPS.length&&f<COMPOSE.length&&a<INPUTS&&b<INPUTS&&a!=b&&(f>=2||a<b);
+        return gene>=0&&registered(law(gene))&&f<COMPOSE.length&&a<INPUTS&&b<INPUTS&&a!=b&&(f>=2||a<b);
     }
     static int index(String op){
+        if(BoardNeuralR24.OP.equals(op))return BoardNeuralR24.CODE;
         for(int i=0;i<OPS.length;i++)if(OPS[i].equals(op))return i;
         throw new IllegalArgumentException("ASSIGNMENT_LAW");
     }
     static String base(PolicyAstR27.Node node){
         if(!OP.equals(node.op))return node.op;
         if(node.ints.length!=3||!validGene(node.ints[2]))throw new IllegalArgumentException("PAIR_PROGRAM");
-        return OPS[law(node.ints[2])];
+        return provider(law(node.ints[2]));
     }
     static String formula(int gene){
         return (BoardRoutingR24.enabled(gene)?"动态次序竞选 · ":"")+COMPOSE[mode(gene)]+"("+FACTORS[left(gene)]+"，"+FACTORS[right(gene)]+")";

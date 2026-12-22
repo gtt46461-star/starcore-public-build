@@ -25,12 +25,14 @@ final class ResearchProgressR24 {
         boolean home;
         final List<String> paused=new ArrayList<>();
         boolean evolutionPaused;
+        String computationWait="";
         final List<String> stopped=new ArrayList<>();
-        boolean impaired(){return !paused.isEmpty()||!stopped.isEmpty();}
+        boolean impaired(){return !paused.isEmpty()||!stopped.isEmpty()||!computationWait.isEmpty();}
         String alert(){
             String wait=paused.isEmpty()?"":String.join("、",paused)+"已隔离，等待自动复核";
             String stop=stopped.isEmpty()?"":String.join("、",stopped)+"已停止，需要修复";
-            return stop+(stop.isEmpty()||wait.isEmpty()?"":"。")+wait;
+            String status=stop+(stop.isEmpty()||wait.isEmpty()?"":"。")+wait;
+            return status+(status.isEmpty()||computationWait.isEmpty()?"":"。")+computationWait;
         }
         List<TrainingReadR24.Row> samples=Collections.emptyList();
         final List<String> tasks=new ArrayList<>();
@@ -44,6 +46,7 @@ final class ResearchProgressR24 {
             if(!problem.isEmpty())return "进度读取不完整  ·  查看原因";
             if(!stopped.isEmpty())return "任务待修复  ·  查看原因";
             if(!paused.isEmpty())return "任务已隔离  ·  查看原因";
+            if(!computationWait.isEmpty())return "演化等待恢复  ·  查看原因";
             if(home)return service+"  ·  查看进度";
             if(generation<0||phase<1||phase>=STAGES.length)return "查看创造与训练进度";
             return "第 "+generation+" 代  ·  "+STAGES[phase]+"  ·  步骤 "+phase+"/9";
@@ -52,6 +55,7 @@ final class ResearchProgressR24 {
             StringBuilder s=new StringBuilder(service);
             if(!issue.isEmpty())s.append("  ·  最新 ").append(issue);
             s.append("\n").append(stage());
+            if(!computationWait.isEmpty())s.append("\n").append(computationWait);
             if(rows>=0)s.append("  ·  ").append(rows).append(" 期");
             if(!through.isEmpty())s.append("，截至 ").append(through);
             if(probes>=0&&phase==3)s.append("\n本批已保存 ").append(probes).append(" 份出生校验");
@@ -241,12 +245,32 @@ final class ResearchProgressR24 {
                     "\n完成 "+epoch+" 轮筛选 · 在线更新 "+online+" 个位置。重复训练按次累计，均不计入正式结算。";
         }
     }
+    // Recognise only scheduler-owned resource states. The diagnostic
+    // suffix can contain arbitrary text and never reaches the display.
+    private static String computeWait(String state,String reason){
+        if(!"BLOCKED".equals(state)||reason==null)return "";
+        String tag="DEPENDENCY:category=DEPENDENCY;cause=";
+        if(reason.startsWith(tag+"IllegalStateException:R26_UNSLICED_COMPUTATION_CAPACITY;"))
+            return "本轮计算超时，等待从已保存的步骤重试";
+        if(reason.startsWith(tag+"CapacityUnavailable:R31_COMPUTE_CAPACITY_WAIT;"))
+            return "计算资源暂被占用，等待调度";
+        return "";
+    }
     private void tasks(Snapshot v){
         if(!table("r26_task"))return;
         for(int i=0;i<TASKS.length;i++){
             try(var c=read("SELECT status,substr(blocked_reason,1,160),steps,last_progress FROM r26_task WHERE task_id=?",TASKS[i])){
                 if(!c.moveToFirst())continue;
                 String state=token(c.getString(0)),code=token(c.getString(1));
+                if(i==1){
+                    v.computationWait=computeWait(state,c.getString(1));
+                    if(!v.computationWait.isEmpty()){
+                        v.evolutionPaused=true;
+                        v.tasks.add(NAMES[i]+"  "+v.computationWait+" · 已保存 "+c.getLong(2)+" 步"+
+                                (c.getLong(3)>0?" · "+time(c.getLong(3)):""));
+                        continue;
+                    }
+                }
                 boolean stopped="NEEDS_FIX".equals(state);
                 if(stopped||"QUARANTINED".equals(state)){
                     (stopped?v.stopped:v.paused).add(NAMES[i]);

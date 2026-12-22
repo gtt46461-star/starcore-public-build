@@ -270,6 +270,11 @@ public final class LiveShadowsR27 {
                 double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices,windows,board);
                 if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);
+                if(ok&&board!=null&&BoardNeuralR24.member(s.spec.ast)&&
+                        (board[0]==null||!BoardPublicationR24.aligned(cache,modelPrepared,target,
+                                board[0].index,board[0].modelVersion))){
+                    recordSourceWait(w,todo,target,"TEN_POSITIONS_REQUIRE_ONE_PUBLICATION");return 0;
+                }
                 double[] p = new double[10]; if (ok) System.arraycopy(out, 0, p, 0, 10);
                 int n1 = ok ? (int) out[10] + 1 : 0, n2 = ok ? (int) out[11] + 1 : 0, n3 = ok ? (int) out[12] + 1 : 0, act = ok && out[13] == 1 ? 1 : 0;
                 if (ok) { // R30-B03-01: a freeze that fails the PIT guard is not written; the violation is.

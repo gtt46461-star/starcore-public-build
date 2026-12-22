@@ -115,6 +115,8 @@ final class NeuralReadR24 {
             require((Long)owner.get("availableAt")<=freeze&&(Long)owner.get("throughOrdinal")<ordinal,"WEIGHT_CLOCK");
             if(owner.get("publishedAt")!=null)require((Long)owner.get("publishedAt")<=freeze,"PUBLISHED_TOO_LATE");
             surfaces(db,r,ordinal,freeze,model,position,probability);
+            if(c.getInt(10)==10)
+                require(BoardPublicationR24.complete(db,policy,ordinal,freeze,c.getLong(16)),"TEN_CALLS_NOT_COHERENT");
             r.put("readBack",true);
             int hit=c.getInt(17);long settled=c.getLong(18);
             if((hit==0||hit==1)&&settled>=freeze){r.put("shadowHit",hit);r.put("shadowSettledAt",settled);}

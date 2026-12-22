@@ -67,7 +67,7 @@ final class BoardPairR24 implements AutoCloseable {
         lease=claim.lease;
         boolean ok=false;
         try{
-            stream=new BoardFieldR24.Stream(r.parent.ast,c.data);
+            stream=new BoardFieldR24.Stream(r.parent.ast,c.data,c.cache);
             tape=new BoardFieldR24.Tape(to);
             selector=new ReplayEvaluatorR27.SelectorStateR31(r.parent);
             if(BoardTimingR24.uses(r.parent))selector.joint=new BoardTimingR24(r.parent.program.joint,c.data,c.labels,tape);
@@ -75,7 +75,8 @@ final class BoardPairR24 implements AutoCloseable {
         }finally{if(!ok)lease.close();}
     }
     private boolean matches(PairedReplayRunnerR30R1 r,EvalContextR27 c){
-        return r.from==from&&r.to==to&&id.equals(r.parent.policyHash())&&stream.d==c.data&&!lease.isClosed();
+        return r.from==from&&r.to==to&&id.equals(r.parent.policyHash())&&stream.d==c.data&&stream.current()&&
+                (stream.input==null||stream.input==c.cache)&&!lease.isClosed();
     }
     private int compute(PairedReplayRunnerR30R1 r,EvalContextR27 c,int t){
         var d=c.data;

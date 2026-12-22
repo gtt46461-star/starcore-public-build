@@ -75,7 +75,7 @@ final class PreferenceDiscoveryR24 {
         int preserved=0,rescued=0,ties=0;
         if(repair)info.put("target","INCUMBENT_VS_NINE");
         var design=new Design();
-        var stream=new BoardFieldR24.Stream(original,d);
+        var stream=new BoardFieldR24.Stream(original,d,c.cache);
         var b=new Basis();double[] y=new double[K],term=new double[K];
         int a=-1,r=-1,f=-1,after=0;
         double[] crosses=new double[4],norm=new double[4];

@@ -195,6 +195,33 @@ public final class ResearchProgressR24AndroidTest {
         }
     }
 
+    @Test public void activeProcessCannotMaskAnInterruptedGeneration(){
+        try(var db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r26_task(task_id TEXT PRIMARY KEY,status TEXT,blocked_reason TEXT,steps INTEGER,last_progress INTEGER)");
+            String base="DEPENDENCY:category=DEPENDENCY;cause=";
+            String suffix=";fingerprint=private:untrusted";
+            db.execSQL("INSERT INTO r26_task VALUES('r27-evolution','BLOCKED',?,28,139)",
+                    new Object[]{base+"IllegalStateException:R26_UNSLICED_COMPUTATION_CAPACITY"+suffix});
+            var s=ResearchProgressR24.load(db,null,true,true,"");
+            s.generation=3;s.phase=2;
+            assertTrue(s.evolutionPaused);assertTrue(s.impaired());
+            assertTrue(s.jump().contains("等待恢复"));assertTrue(s.alert().contains("计算超时"));
+            assertTrue(s.stage().contains("上次保存于第 3 代"));
+            assertFalse((s.top()+s.details()).contains("private"));
+            assertFalse(s.top().contains("构造与变异"));
+            assertTrue(ResearchRunCardR24.summary(s).contains("计算超时"));
+            db.execSQL("UPDATE r26_task SET blocked_reason=?",new Object[]{
+                    base+"CapacityUnavailable:R31_COMPUTE_CAPACITY_WAIT"+suffix});
+            var w=ResearchProgressR24.load(db,null,true,true,"");
+            assertTrue(w.impaired());assertTrue(w.alert().contains("等待调度"));
+            assertFalse(w.alert().contains("计算超时"));
+            db.execSQL("UPDATE r26_task SET status='YIELDED'");
+            assertFalse(ResearchProgressR24.load(db,null,true,true,"").impaired());
+            db.execSQL("UPDATE r26_task SET status='BLOCKED',blocked_reason='NO_NEW_EVENT'");
+            assertFalse(ResearchProgressR24.load(db,null,true,true,"").impaired());
+        }
+    }
+
     @Test public void chooseAnAvailableDenominatorWithoutRankingWinsOrHidingPasses(){
         var state=new ResearchProgressR24.Snapshot();
         state.generation=3;state.phase=6;

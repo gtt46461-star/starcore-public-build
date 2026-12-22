@@ -24,6 +24,7 @@ public final class PolicyAstR27 {
         for(String name:MatrixProgramR24.OPS)ARITY.put(name,2);
         for(String name:MatrixProgramR24.LAWS)ARITY.put(name,1);
         for(String name:BoardProgramR24.OPS)LEAVES.put(name,new Object[]{2,Type.PROB});
+        LEAVES.put(BoardNeuralR24.OP,new Object[]{2,Type.PROB});
         LEAVES.put(BoardPreferenceR24.OP,new Object[]{3,Type.PROB});
         LEAVES.put(BoardBlendR24.OP,new Object[]{BoardBlendR24.WIDTH,Type.PROB});
         Object[][] leaves = {
@@ -73,7 +74,7 @@ public final class PolicyAstR27 {
 
     public static final class Node {
         public final String op; public final int[] ints; public final double param; public final Node[] kids; public final int modelPositions;
-        public Node(String op, int[] ints, double param, Node... kids) { this.op = op; this.ints = ints == null ? new int[0] : ints.clone(); this.param = param; this.kids = kids == null ? new Node[0] : kids.clone(); int mask=op.equals("model_surface")&&this.ints.length==1&&pos(this.ints[0])?1<<(this.ints[0]-1):0;for(Node k:this.kids)mask|=k.modelPositions;modelPositions=mask; }
+        public Node(String op, int[] ints, double param, Node... kids) { this.op = op; this.ints = ints == null ? new int[0] : ints.clone(); this.param = param; this.kids = kids == null ? new Node[0] : kids.clone(); int mask=BoardNeuralR24.encoded(op,this.ints)?BoardNeuralR24.ALL:op.equals("model_surface")&&this.ints.length==1&&pos(this.ints[0])?1<<(this.ints[0]-1):0;for(Node k:this.kids)mask|=k.modelPositions;modelPositions=mask; }
         public boolean leaf() { return LEAVES.containsKey(op) || op.equals("c"); }
         public int size() { int s = 1; for (Node k : kids) s += k.size(); return s; }
         public int depth() { int d = 0; for (Node k : kids) d = Math.max(d, k.depth()); return d + 1; }
@@ -943,7 +944,7 @@ public final class PolicyAstR27 {
                 return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.PAIRED.equals(n.op)?"双轨排序贡献学习":ActionSetR24.RELATION.equals(n.op)?"双段位置关系核学习":ActionSetR24.ASSIGN.equals(n.op)?"十位置联合指派与窗口切换":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
                         +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，"
                         +OrbitSpectrumR24.explain(leaf(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,2),ActionSetR24.address(n,3)))+"）";
-            case BoardOrderR24.OP:
+            case BoardOrderR24.OP:case BoardNeuralR24.OP:
             case BoardProcessR24.PRODUCT:case BoardProcessR24.BRANCH:
             case BoardAdaptiveR24.LOCAL:case BoardAdaptiveR24.ORBIT:case BoardAdaptiveR24.GRAPH:
             case BoardSequenceR24.LINK:case BoardSequenceR24.PATH:case BoardSequenceR24.SWITCH:
