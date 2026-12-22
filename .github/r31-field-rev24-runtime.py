@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='1c16fe7a313fc0eecd607061d92b3b588b45d327'
-VERSION="R34.2-B12-2026-12-22-577311357"
-APK='63f265cdc8779b17fc623cdaf3091940b27876c97af5fbcde20d554c5365fb16'
+SOURCE='d31b7d5aefea1258b05a7d06e7d2fde2df897ba4'
+VERSION="R34.2-B12-2026-12-22-577311358"
+APK='0fc473119021280a25e4cc1702060f80948496585e01e8a3cbeec3fbd684f28c'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -153,7 +153,7 @@ def snapshot(index,closing=False):
         if 'r26_task'in names:
             out['claim']=allrows("select fence,status,steps,last_cpu_ms,last_progress from r26_task where task_id='r27-evolution'")
         if 'r24_formula_execution'in names:out['receipts']=allrows("select count(*) from r24_formula_execution")[0][0]
-        print('EVO_DB',index,{k:out[k]for k in ('evo','programs','partial','claim','receipts','study','r27_live_shadow','r27_generation','r27_replay_score')if k in out},flush=True)
+        print('EVO_DB',index,{k:out[k]for k in ('evo','programs','roster','frozen','partial','claim','receipts','study','r27_live_shadow','r27_generation','r27_replay_score')if k in out},flush=True)
         if closing:out['check']=allrows('PRAGMA quick_check')
     save('record-'+str(index),out)
     print('RUN_STATE',index,{k:v for k,v in out.items() if k not in ('schemaNames','panels','tasks')},flush=True)
@@ -212,7 +212,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','历史','已登记','计划','使用','生成')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -228,7 +228,7 @@ def examine(tag):
     if menu('历史筛选'):capture(tag+'-history')
     if menu('逐期观察'):
         capture(tag+'-observe')
-        for i in range(3):
+        for i in range(4):
             if menu('展开公式'):
                 time.sleep(2)
                 shell('input','swipe','395','1200','395','680','525')
@@ -243,7 +243,14 @@ def examine(tag):
     time.sleep(4)
     require(menu('研究工作台'),'STUDY_LINK')
     capture(tag+'-study')
-    if menu('创造与融合'):capture(tag+'-create')
+    if menu('创造与融合'):
+        capture(tag+'-create')
+        if tag!='early':
+            for j in range(3):
+                shell('input','swipe','510','1280','510','460','500')
+                time.sleep(1)
+                capture(tag+'-create-'+str(j+1))
+                if any('R09 ' in n.get('text','') for n in visual_state()):break
     shell('input','keyevent','KEYCODE_BACK')
     time.sleep(2)
     shell('input','keyevent','KEYCODE_BACK')
@@ -269,7 +276,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311357,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311358,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -279,7 +286,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311357,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311358,APK)['uid']==uid,'COVER_IDENTITY')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
         # Keep only app stack locations and fixed exception/status codes.
@@ -295,7 +302,7 @@ def run():
                 print('VISUAL_INCOMPLETE',type(userview).__name__,str(userview)[:36] if isinstance(userview,RuntimeError) else '',flush=True)
     after=snapshot(99,True)
     require(after['draws']==5000 and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311357,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311358,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
