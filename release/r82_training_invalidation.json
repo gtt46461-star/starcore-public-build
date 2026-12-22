@@ -303,11 +303,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "875e087c716fc2adb8b42f7cf7fee7e196b84fdcbba2233b7638b69256729e05",
+      "after_sha256": "1a61418fafc69e31b7c557a2abc7c0d80f48d154de4b84f1f07f01fe39f0c437",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BoardGridR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1104,11 +1104,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f24f2dcb08a86c2af418995b1b5737ddbf9afc8e43630b8d822ea95c5a857bd7",
+      "after_sha256": "22c7964bdca99f180c64ef5e6f5203831c4f73cf8ab3c5cc517c7ef8c54357c2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5127,6 +5127,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "89725204ffb25eab099621248e02ebcc6519f3dcc2006f7048ff9dcf1c7e5871",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardBranchesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "eaa7289372ed6ea866c731b205818cd461b5d2ad3e25b5a0e7038ea92d79b4a5",
       "before_role": "",
       "before_sha256": "",
@@ -5145,11 +5154,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fd522e7df47a54d9eaf698aca0c6ea9c5beb960c570845753a06c5d599ff3c8f",
+      "after_sha256": "9e94fe7cdf9156edd8087386863c6b45ba1684f78c0be29aaf42e47a3b855272",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFeedReaderR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5163,20 +5172,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dfbe9187ef2db327feeaa77232059c5eb006aa140d4b3778c7125208897c7c17",
+      "after_sha256": "3c82c29185fe9b8743006371333b961ee656ce4a69966460af79d770f87c5c0d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d3e13c817fe52f2be8351b51e605724b7177716a43ab8fae951fecda3af7e03",
+      "after_sha256": "62a762f92274b414b1093b4b27a8f37eb0a98f911f9006f8a061b13fd5e0d82d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5217,20 +5226,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75ebc626be1c28e4681f1a04aee280be0091545d0b4b228a3461bdfd706f84f7",
+      "after_sha256": "7767c6a40d9fefa2a881d86952ab8baa927f7ce2328a3d7d7c885fb7d2e4e9b1",
       "before_role": "",
       "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "616246f43b589169deafc3204af69f18c698cb6edfc5453d36d51f00637c35fa",
+      "after_sha256": "1dfc18422317d37e91976189a3dbf4178acd9dcab15ee5c63493f14cd89df879",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d4533e19e6c56b01e9f01b8a82c91480da35daac1b12eec4f380fa209fa8415c",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "39eeebd1fff72561844c9dd511853190dda334e46fd9dfaa9d0fae857378ee0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardReceiptR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5267,6 +5294,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
       "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a3a590b69167e7d1134400acbaa7156060e462a31ff4b5a090a5ef1c5e5c69e4",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardWordsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6495,11 +6531,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "317b9be8bc479b55e584ed55c76cb29fb6d85dbb3c5c340c349ac57d58b15cd3",
+      "after_sha256": "c8ccec66a6debd1b19e6879c1b08bf5d1b535f14dc9cb5239df354c6b9834d65",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6684,11 +6720,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1655c9aa2ebb13cd6fc0041f529932da9cb87aecf77af9e6171cf23d6c18a9bb",
+      "after_sha256": "9ae2cd9198c28eebfc297e18d65a26ce85edab563e1b9c0a4890f47deab2776f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7287,11 +7323,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5398db34cf760ad00bf40f44ec5b4a8b8bf6788994ad54e606c93bd9df83a663",
+      "after_sha256": "c6955b6bd2379050bc408bbd47bbbcf3051aa274b5665adfb83c6e0a702649c1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9276,6 +9312,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "590590518b15d4eebb9d73d9631c9693de48a654609226f034b41f6876b29232",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObservationScopeR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "e46756b4aec4dd707a0b01faab53feef6c35e7c22e1d9e41543a8d1619d27764",
       "before_role": "",
       "before_sha256": "",
@@ -9294,11 +9339,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "75e72026c3ec52c2c29eb07423c854e6fd96299818834f45097cc0844046bcb4",
+      "after_sha256": "96808426d8e01666fd1905530e618af207ffa45abdd198016caa2ebd26e0256a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverResidualR24.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9780,11 +9825,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "40f98f1b7c3273d2f0c1159636a7606181b6403a24c54e597a40393e913e63cc",
+      "after_sha256": "829b83b8cbd5e3178db4cd30342e5bb48d0837c045cc08cafff0c4f13582fe0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9843,11 +9888,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "32327483bef7e5127560b495ad42dd768dcd6e0bc7683931f7abc7c8d71d82ff",
+      "after_sha256": "1ac1194775aa22396bd48750285a7ad4389186b2b22d4c2cd18d6aab808e85b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11085,11 +11130,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "90726b68f1ebd914192d466a4f426a1c8f1754c2e47ea884fc043448b60fd841",
+      "after_sha256": "65a5dfbc9f609a8645c7de2aaace487ec1336cc0de8e53224e8d3369a62f0186",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchIntakeR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11193,11 +11238,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "855feec58dfab15c3f51969ce78ea6b3873694e1898dd97a3e2be83e98eceacd",
+      "after_sha256": "2bb1e59d5e723ff3f18edb82558f615a26998cfa532d4c11bf109b2b68575800",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13145,7 +13190,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7e2e7f7ba76efcf7d32e371b473fff950de625e4b9e25b1d7d99ae5f8f6ac28b",
+  "current_controlled_roles_sha256": "f1e226d3cf91dc372261fa86fe178f1c8c199a30a578d24a8c3dd9ea1e7eed4d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20551,11 +20596,41 @@
       "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardBranchesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardWordsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObservationScopeR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "87ad894ca4f0a7d454c1c13da9a128b86c484d43f05f1db459d517ca2b6bfc37",
+  "reviewed_input_provenance_sha256": "1956520c85b5e53ba4164697b9b5068083c0a993d979beb9da65300e09c9973f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

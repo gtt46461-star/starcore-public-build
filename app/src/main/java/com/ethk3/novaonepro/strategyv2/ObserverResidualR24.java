@@ -56,9 +56,7 @@ final class ObserverResidualR24 {
     private static final String OWNER=
             "SELECT s.spec_json,s.temperature FROM r27_live_shadow s WHERE s.policy_hash=? AND s.base_policy=?"
             +" AND s.global_index=0 AND length(s.spec_json) BETWEEN 1 AND 16384 AND s.semantic_abi=''"
-            +" AND ((s.status='OBSERVE_REPAIR1' AND s.reason GLOB 'EXPLORATION_H_SELECT_G[0-9]*')"
-            +" OR (s.status='OBSERVE_REPAIR1_RETIRED' AND s.reason GLOB 'LEFT_EXPLORATION_G[0-9]*'))"
-            +" AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash=s.policy_hash)";
+            +ObservationScopeR24.ONLY;
     private static final String ORIGINAL=
             "SELECT target_ordinal,target_issue,position,frozen_at,deadline_at,settled_at,hit,n1,n2,n3,"
             +" CASE WHEN typeof(probabilities)='blob' AND length(probabilities)=80 THEN probabilities ELSE NULL END FROM r27_live_frozen"

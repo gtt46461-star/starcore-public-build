@@ -469,9 +469,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     String field=i!=1?null:
                             "I01".equals(id)?BoardAdaptiveR24.LOCAL:
                             "I02".equals(id)?BoardAdaptiveR24.ORBIT:
-                            "I09".equals(id)?BoardAdaptiveR24.GRAPH:
+                            "I06".equals(id)?BoardProcessR24.BRANCH:
+                            "I09".equals(id)?(ordinary==2&&(generation&1)==1?BoardProcessR24.PRODUCT:BoardAdaptiveR24.GRAPH):
                             "I08".equals(id)?BoardProgramR24.EXCHANGE:
                             "I05".equals(id)?BoardProgramR24.COMPATIBLE:null;
+                    // Keep the native symbolic proposal. Alternate the two
+                    // independent joint laws if only one seat remains.
+                    if(i==2&&"I09".equals(id))field=BoardProcessR24.PRODUCT;
                     PolicySpecR27 created=field==null?null:ic.board.create(rng,null,null,field);
                     if(i==1&&"I13".equals(id))created=BoardActionStudyR24.propose(ic.board,population);
                     if(created==null)created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);
@@ -1537,6 +1541,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         }
         SuccessiveHalvingR27.Result r = SuccessiveHalvingR27.run(cands, ctx.split,ctx.data);
         CouplingGrowthR24.selected(genStats,pending,r);
+        BoardProcessNoteR24.record(genStats,generation,ctx.data.datasetHash,r);
         Map<String, Integer> famSurv = new HashMap<>();
         for (SuccessiveHalvingR27.Candidate c : r.retired) {
             CooperativeContinuationR26.poll();

@@ -32,7 +32,7 @@ final class BoardGridR24 extends View {
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
     void show(BoardReceiptR24 receipt){
-        data=receipt;row=data.position-1;col=-1;refresh();
+        data=receipt;row=data.position-1;col=-1;reveal=false;refresh();
     }
     private boolean reveal;
     void reveal(boolean visible){reveal=visible;if(data!=null)refresh();}
@@ -43,7 +43,8 @@ final class BoardGridR24 extends View {
         if(reveal&&data.settled)message+="\n本位开出 "+data.opened(row)+(data.included(row,data.opened(row)-1)?" · 候选内":" · 候选外");
         label.accept(message);
         setContentDescription(data.issue+" 期，竖轴位置，横轴号码。原选第 "+data.position+" 位，"+
-                data.state()+"。"+message+"。双击查看下一位置。");
+                (reveal||!data.settled?data.state():(data.acted?"当期发出信号":"原定跳过"))+
+                "。"+message+"。双击查看下一位置。");
         invalidate();
     }
     @Override public boolean performClick(){

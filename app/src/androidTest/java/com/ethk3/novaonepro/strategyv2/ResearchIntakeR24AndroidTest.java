@@ -51,6 +51,7 @@ public class ResearchIntakeR24AndroidTest {
                 ids[1]=owner(db,PolicySpecR27.Rule.MARGIN,op("zscore",leaf("trans1")));
                 ids[2]=owner(db,PolicySpecR27.Rule.QUANTILE,op(TrajectoryTreeR24.ENCOUNTER,leaf("slot_word",7,25)));
                 ids[3]=owner(db,PolicySpecR27.Rule.ALWAYS,leaf("trans1"));
+                db.execSQL("UPDATE r27_live_shadow SET reason='INITIAL_H_SELECT_G0' WHERE policy_hash=?",new Object[]{ids[1]});
                 for(int i=0;i<n;i++){
                     int t=stop-n+i;
                     seed(db,ids[i%4],d,t,i%4==2?0:1);

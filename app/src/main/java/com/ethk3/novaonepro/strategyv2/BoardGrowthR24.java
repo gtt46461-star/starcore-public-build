@@ -133,7 +133,7 @@ final class BoardGrowthR24 {
                 parent!=null&&(!root(parent)||parent.meta==null||parent.meta.generation>=generation)
                 ||other!=null&&(parent==null||!root(other)||other.meta==null||other.meta.generation>=generation||
                         parent.policyHash().equals(other.policyHash())))return null;
-        long units=(law==null?16384L:BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
+        long units=(law==null?16384L:BoardProcessR24.supports(law)||BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
         if(!budget.quoteR24(units,units,false))return null;
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());
@@ -179,7 +179,7 @@ final class BoardGrowthR24 {
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
                 int w=other==null?x:other.ast.ints[0];
-                if(parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law))){
+                if(parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law))){
                     // Include a composed path induced from two distinct
                     // lags in addition to the one-sided transfer candidates.
                     submit(list,law,grow(0,a),grow(0,b),null,null);
@@ -228,7 +228,7 @@ final class BoardGrowthR24 {
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;
             // Pay for one new TRAIN-only contrast path separately. A denied
             // grant keeps the original, already measured assignment law.
-            long readoutCost=(BoardAdaptiveR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
+            long readoutCost=(BoardAdaptiveR24.supports(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
             if(fromField)trial.put("observationPathWon",best.n.ints[0]==grow(0,a));
             Node program=best.n;
             if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
@@ -244,6 +244,7 @@ final class BoardGrowthR24 {
             var proposed=policy(program,IdeaFamilyR27.meta(family,kind,generation,rng.state,why,sources));
             trial.put("state","PROPOSED");trial.put("parents",Arrays.asList(sources));
             trial.put("program",program.toString());
+            BoardProcessNoteR24.measured(trial,best);
             issued.put(program,trial);used.add(best.n.toString());used.add(program.toString());laws.add(best.n.op);
             return proposed;
         }
@@ -358,7 +359,7 @@ final class BoardGrowthR24 {
         if(BoardBlendR24.blend(parent.ast))return combine(rng,parent,null);
         if(diagnosed.add(id)){
             String law=BoardPreferenceR24.base(parent.ast);
-            long units=(BoardAdaptiveR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
+            long units=(BoardAdaptiveR24.supports(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                         (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());

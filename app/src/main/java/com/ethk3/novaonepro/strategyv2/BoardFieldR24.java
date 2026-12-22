@@ -178,7 +178,8 @@ final class BoardFieldR24 {
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
-            alignment=BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
+            alignment=BoardProcessR24.supports(law)?new BoardProcessR24(law):
+                    BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
                     BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
             preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;
             for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
@@ -202,6 +203,8 @@ final class BoardFieldR24 {
                 while(j!=i&&degree<K){degree++;j=scratch[w[j]];}
                 q.context[i]=degree==1?0:degree==2?1:degree<=4?2:3;
             }
+            if(alignment instanceof BoardProcessR24)
+                ((BoardProcessR24)alignment).context(q,d.draws[t-1]);
             if(alignment instanceof BoardSequenceR24)
                 ((BoardSequenceR24)alignment).context(q,d.draws[t-1],alpha);
             if(alignment instanceof BoardAdaptiveR24)
@@ -213,7 +216,8 @@ final class BoardFieldR24 {
                 fusion.learn(q,y,t);++receipts;LearningStepsR24.observed(t);return;
             }
             if(preference!=null)preference.settle(q,y,t);
-            if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);
+            if(alignment instanceof BoardProcessR24)((BoardProcessR24)alignment).reveal(q,y,t);
+            else if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);
             else if(alignment!=null)alignment.learn(q,y);
             double max=-Double.MAX_VALUE;
             for(int h=0;h<bank.length;h++){
@@ -318,7 +322,10 @@ final class BoardFieldR24 {
             if(prior!=0&&prior!=physical)tape.switches++;
             prior=physical;
             System.arraycopy(p,chosen*K,out,t*K,K);
-            if(capture)tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,alpha);
+            if(capture){
+                double[] shown=alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
+                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown);
+            }
         }
         Tape run(int[][] labels,int end,double[] out,boolean frozen){
             Tape tape=new Tape(end);tape.holdLearning=frozen;

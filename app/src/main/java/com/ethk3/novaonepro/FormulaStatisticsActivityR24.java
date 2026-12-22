@@ -167,7 +167,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         else super.onBackPressed();
     }
     private void reset(Domain target){
-        if(domain!=target)fieldOnly=false;
+        reset(target,fieldOnly&&domain==target);
+    }
+    private void reset(Domain target,boolean wantJoint){
+        fieldOnly=wantJoint&&(target==Domain.SELECT||target==Domain.OBSERVE);
         domain=target;showTasks=false;explicitSelection=false;only=after=earlier="";pages.clear();windows.clear();
         ceiling=-1;selected=-1;load();
     }
@@ -606,10 +609,33 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(!stageFirst)trainingJump();
         if(!curve&&(domain==Domain.SELECT||domain==Domain.OBSERVE)){
             var sites=row(body);
-            button(sites,"全部位置模式",!fieldOnly,()->{if(fieldOnly){fieldOnly=false;reset(domain);}})
+            button(sites,"全部模式",!fieldOnly,()->{if(fieldOnly){fieldOnly=false;reset(domain);}})
                     .setTag("formula_every_site_r24");
             button(sites,"十位联选",fieldOnly,()->{if(!fieldOnly){fieldOnly=true;reset(domain);}})
                     .setTag("formula_field_only_r24");
+            if(fieldOnly){
+                int controls=0,other=0,models=0;
+                for(var item:page.items){
+                    if(item.control())controls++;
+                    else if(item.reference())other++;
+                    else if(item.structured())models++;
+                }
+                if(!page.items.isEmpty()){
+                    int incomplete=page.items.size()-controls-other-models;
+                    String summary="本页联选候选 "+models+" 条    对照 "+controls+" 条";
+                    if(other>0)summary+="    参考 "+other+" 条";
+                    if(incomplete>0)summary+="    未核实 "+incomplete+" 条";
+                    line(body,summary,13,AQUA).setTag("formula_field_roles_r24");
+                    if(models==0)line(body,"本页没有已核实的联选候选。对照与参考单列，不能代替候选成绩。",13,MUTED);
+                }
+                if(domain==Domain.OBSERVE){
+                    button(row(body),"查看联选训练记录",false,()->{recent=true;reset(Domain.SELECT,true);})
+                            .setTag("formula_joint_training_r24");
+                }else{
+                    button(row(body),"查看联选逐期记录",false,()->reset(Domain.OBSERVE,true))
+                            .setTag("formula_joint_observe_r24");
+                }
+            }
         }
         if(domain==Domain.SELECT&&!curve&&page.hasExecutions){
             var filters=row(body);
@@ -766,7 +792,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final Button overlay;
         final TextView comparison;
         boolean opened;
-        final TextView issue,result;
+        final TextView issue,result,scales;
         final Button prior,next;
         int index;
         ObservationPanel(FormulaAccountsR24.Item item){
@@ -782,6 +808,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             next=button(bar,"较新一期",false,()->show(index-1));
             prior.setTag("formula_board_earlier_r24");next.setTag("formula_board_newer_r24");
             result=line(card,"",14,INK);
+            scales=line(card,"",13,AQUA);scales.setTag("formula_board_weights_r24");
             overlay=button(row(card),"核对十位开奖",false,()->{opened=!opened;review();});
             overlay.setTag("formula_board_reveal_r24");
             comparison=line(card,"",13,INK);comparison.setTag("formula_board_match_r24");
@@ -800,17 +827,19 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
         void show(int i){
             if(i<0||i>=data.size())return;
-            index=i;
+            index=i;opened=false;
             var frame=data.get(i);
             issue.setText(frame.issue+" 期  ·  本页 "+(data.size()-i)+" / "+data.size());
-            result.setText("原选第 "+frame.position+" 位    "+frame.members(frame.position-1)+
-                    "\n"+frame.state()+"    已用 "+frame.feedback+" 期反馈");
+            scales.setText(frame.weights());
             prior.setEnabled(i+1<data.size());prior.setAlpha(prior.isEnabled()?1f:.45f);
             next.setEnabled(i>0);next.setAlpha(next.isEnabled()?1f:.45f);
             grid.show(frame);review();
         }
         void review(){
             var frame=data.get(index);
+            String step=opened||!frame.settled?frame.state():(frame.acted?"当期发出信号":"原定跳过");
+            result.setText("原选第 "+frame.position+" 位    "+frame.members(frame.position-1)+
+                    "\n"+step+"    已用 "+frame.feedback+" 期反馈");
             overlay.setEnabled(frame.settled);overlay.setAlpha(frame.settled?1f:.45f);
             overlay.setText(!frame.settled?"等待开奖":opened?"隐藏开奖标记":"核对十位开奖");
             grid.reveal(opened&&frame.settled);

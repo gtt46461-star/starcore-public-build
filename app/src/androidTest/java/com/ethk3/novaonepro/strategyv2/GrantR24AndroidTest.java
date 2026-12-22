@@ -188,6 +188,16 @@ public class GrantR24AndroidTest {
             apply(db,plan(db,b));GrantR24 g=GrantR24.admitted(db,b,SESSION,TASK);
             EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();cfg.births=8;cfg.minPerFamily=0;cfg.i00PerGeneration=0;
             cfg.expertShare=0;cfg.crossoverShare=0;cfg.fusionShare=0;
+            // A random history may still yield a research survivor. Check
+            // every granted identity against the in-memory selection, and
+            // include a separately identifiable positive/negative control.
+            Set<String> winners=new TreeSet<>();
+            var controlled=new PolicySpecR27(PolicyAstR27.op("zscore",PolicyAstR27.leaf("cross",2,1)),1,
+                    planted?PolicySpecR27.Rule.SCORE_QUANTILE:PolicySpecR27.Rule.ALWAYS,0,.35,1,true,.01,0,
+                    IdeaFamilyR27.meta("I09","CONTROLLED_SIGNAL",8,123,
+                            planted?"planted positive only":"must fail maximum action rate"));
+            var randomControl=new PolicySpecR27(controlled.ast,1,PolicySpecR27.Rule.RANDOM,0,.35,1,true,.01,0,
+                    IdeaFamilyR27.meta("I09","CONTROLLED_SIGNAL",8,123,"planted positive only"));
             try(FeatureCacheR27 cache=new FeatureCacheR27(data);
                 EvolutionLoopR27 loop=new EvolutionLoopR27(cfg,cache,new StoreR27.EvolutionSink(RuntimeR27.LOOP,""),System::currentTimeMillis)){
                 loop.step();loop.generation=8;
@@ -202,10 +212,13 @@ public class GrantR24AndroidTest {
                         loop.setSink(current);
                         if(step==3)loop.revalidateResearchAdmissions(db);
                         loop.step();
-                        if(planted&&step==2){
-                            loop.addPendingForTest(new PolicySpecR27(PolicyAstR27.op("zscore",PolicyAstR27.leaf("cross",2,1)),1,
-                                    PolicySpecR27.Rule.RANDOM,0,.35,1,true,.01,0,
-                                    IdeaFamilyR27.meta("I09","CONTROLLED_SIGNAL",8,123,"planted positive only")));
+                        if(step==2){
+                            loop.addPendingForTest(randomControl);
+                            loop.addPendingForTest(controlled);
+                        }
+                        if(step==5){
+                            for(var survivor:loop.population)assertTrue(winners.add(survivor.hash()));
+                            assertEquals(winners.toString(),planted,winners.contains(controlled.policyHash()));
                         }
                         if(step==3)loop.commitResearchAdmissions(current.batch,System.currentTimeMillis());
                         if(step==4)loop.commitActualTrainingR24(current.batch);
@@ -239,7 +252,32 @@ public class GrantR24AndroidTest {
             GrantWindowR24 observed=GrantWindowR24.read(db,g,true);
             assertEquals(observed.data.toString(),born,observed.children.size());
             assertEquals(observed.data.toString(),born,observed.trained);
-            assertEquals(observed.data.toString(),planted?1:0,observed.accepted);
+            assertFalse(observed.children.contains(randomControl.policyHash()));
+            try(Cursor q=db.rawQuery("SELECT state,state_reason FROM r27_policy WHERE policy_hash=?",
+                    new String[]{randomControl.policyHash()})){
+                assertTrue(q.moveToFirst());
+                assertEquals("REJECTED",q.getString(0));
+                assertTrue(q.getString(1).contains("R30_CONTRACT:CONTROL_ONLY"));
+            }
+            assertTrue(observed.children.contains(controlled.policyHash()));
+            var credited=new TreeSet<String>();
+            try(Cursor q=db.rawQuery("SELECT b.child,e.research_accepted,p.state,p.state_reason FROM "+GrantR24.CHILD+" b "
+                    +"JOIN r26_evolution e ON e.attempt_id='R27:'||?||':BORN:'||b.child AND e.policy_hash=b.child "
+                    +"JOIN r27_policy p ON p.policy_hash=b.child AND p.dataset_hash=b.dataset",
+                    new String[]{RuntimeR27.LOOP})){
+                assertEquals(born,q.getCount());
+                while(q.moveToNext()){
+                    String key=q.getString(0);
+                    assertEquals(key,winners.contains(key)?1:0,q.getInt(1));
+                    if(q.getInt(1)==1)assertTrue(credited.add(key));
+                    if(!planted&&controlled.policyHash().equals(key)){
+                        assertEquals("RETIRED",q.getString(2));
+                        assertEquals("R0:ACT_RATE_GT_60PCT",q.getString(3));
+                    }
+                }
+            }
+            assertEquals(winners,credited);
+            assertEquals(observed.data.toString(),winners.size(),observed.accepted);
             assertEquals(observed.data.toString(),born,observed.aged);
             assertEquals(60000000L,observed.cpu);
             assertEquals("COMPLETE",observed.data.get("status"));

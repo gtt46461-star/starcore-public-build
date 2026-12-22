@@ -15,14 +15,16 @@ final class BoardProgramR24 {
     static final String EXCHANGE="field_exchange",COMPATIBLE="field_compatible";
     static final String[] OPS={TRANSPORT,RELATION,POOL,EXCHANGE,COMPATIBLE,
             BoardSequenceR24.LINK,BoardSequenceR24.PATH,BoardSequenceR24.SWITCH,
-            BoardAdaptiveR24.LOCAL,BoardAdaptiveR24.ORBIT,BoardAdaptiveR24.GRAPH};
+            BoardAdaptiveR24.LOCAL,BoardAdaptiveR24.ORBIT,BoardAdaptiveR24.GRAPH,
+            BoardProcessR24.PRODUCT,BoardProcessR24.BRANCH};
     static String family(String op){
         if(BoardBlendR24.OP.equals(op))return "I11";
+        if(BoardProcessR24.supports(op))return BoardProcessR24.source(op);
         if(BoardAdaptiveR24.supports(op))return BoardAdaptiveR24.source(op);
         if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);
         return EXCHANGE.equals(op)?"I08":COMPATIBLE.equals(op)?"I05":"I04";
     }
-    static boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op);}
+    static boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op)||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op)||BoardProcessR24.supports(op);}
     static final int MAX_LAG=31;
     static boolean kind(String op){
         return TRANSPORT.equals(op)||RELATION.equals(op)||POOL.equals(op)||structured(op)||BoardPreferenceR24.OP.equals(op)||BoardBlendR24.OP.equals(op);
@@ -78,7 +80,7 @@ final class BoardProgramR24 {
         if(n.ints.length!=2)return false;
         int a=n.ints[0],b=n.ints[1];
         if(!word(a)||!word(b))return false;
-        if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op))return a!=b;
+        if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op))return a!=b;
         if(POOL.equals(n.op))return a!=0&&a!=b;
         return !RELATION.equals(n.op)||a!=0||b!=0;
     }
@@ -133,7 +135,8 @@ final class BoardProgramR24 {
         if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
         if(BoardPreferenceR24.OP.equals(n.op))
             return explain(underlying(n))+" · 配对选位 "+BoardPreferenceR24.formula(n.ints[2]);
-        String law=BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):
+        String law=BoardProcessR24.supports(n.op)?BoardProcessR24.label(n.op):
+                BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):
                 BoardSequenceR24.supports(n.op)?BoardSequenceR24.label(n.op):TRANSPORT.equals(n.op)?"双轴迁移":RELATION.equals(n.op)?"环路条件迁移":
                 EXCHANGE.equals(n.op)?"置换对比网络":COMPATIBLE.equals(n.op)?"双边分配协同":"双路径联合匹配";
         return "十位联选 · "+law+" · "+shape(n.ints[0],true)+" / "+shape(n.ints[1],true);

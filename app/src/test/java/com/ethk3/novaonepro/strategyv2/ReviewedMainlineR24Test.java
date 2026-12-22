@@ -183,6 +183,77 @@ public final class ReviewedMainlineR24Test {
         }
         return body.getBytes(UTF_8);
     }
+    private static byte[] before372(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardProgramR24".equals(name)){
+            body=revert369(body,"        String law=BoardProcessR24.supports(n.op)?BoardProcessR24.label(n.op):\n                BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):","        String law=BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):");
+            body=revert369(body,"if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op))return a!=b;","if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op))return a!=b;");
+            body=revert369(body,"||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op)||BoardProcessR24.supports(op);","||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op);");
+            body=revert369(body,"        if(BoardProcessR24.supports(op))return BoardProcessR24.source(op);\n        if(BoardAdaptiveR24.supports(op))return BoardAdaptiveR24.source(op);","        if(BoardAdaptiveR24.supports(op))return BoardAdaptiveR24.source(op);");
+            body=revert369(body,"            BoardAdaptiveR24.LOCAL,BoardAdaptiveR24.ORBIT,BoardAdaptiveR24.GRAPH,\n            BoardProcessR24.PRODUCT,BoardProcessR24.BRANCH};","            BoardAdaptiveR24.LOCAL,BoardAdaptiveR24.ORBIT,BoardAdaptiveR24.GRAPH};");
+        }
+        if("BoardFieldR24".equals(name)){
+            body=revert369(body,"if(capture){\n                double[] shown=alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;\n                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown);\n            }","if(capture)tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,alpha);");
+            body=revert369(body,"            if(alignment instanceof BoardProcessR24)((BoardProcessR24)alignment).reveal(q,y,t);\n            else if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);","            if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);");
+            body=revert369(body,"            if(alignment instanceof BoardProcessR24)\n                ((BoardProcessR24)alignment).context(q,d.draws[t-1]);\n            if(alignment instanceof BoardSequenceR24)\n","            if(alignment instanceof BoardSequenceR24)\n");
+            body=revert369(body,"            alignment=BoardProcessR24.supports(law)?new BoardProcessR24(law):\n                    BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):","            alignment=BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):");
+        }
+        if("BoardReceiptR24".equals(name)){
+            body=revert369(body,"    public String weights(){\n        var text=new StringBuilder(\"当期学习权重\");\n        for(int h=0;h<scale.length;h++){\n            double pct=100.*scale[h];\n            text.append(h%2==0?'\\n':\"      \").append(BoardFieldR24.SPANS[h]).append(\" 期    \")\n                    .append(pct<.05?\"<0.05%\":String.format(Locale.ROOT,\"%.1f%%\",pct));\n        }\n        return text.toString();\n    }\n    public double probability(int row,int value)","    public double probability(int row,int value)");
+            body=revert369(body,"scale=board.mixture.clone();values=board.values.clone();","values=board.values.clone();");
+            body=revert369(body,"private final double[] values,score,scale;","private final double[] values,score;");
+        }
+        if("BoardGrowthR24".equals(name)){
+            body=revert369(body,"            trial.put(\"program\",program.toString());\n            BoardProcessNoteR24.measured(trial,best);\n            issued.put(program,trial);","            trial.put(\"program\",program.toString());\n            issued.put(program,trial);");
+            body=revert369(body,"long units=(BoardAdaptiveR24.supports(law)||BoardProcessR24.supports(law)?32768L:","long units=(BoardAdaptiveR24.supports(law)?32768L:");
+            body=revert369(body,"long readoutCost=(BoardAdaptiveR24.supports(best.n.op)||BoardProcessR24.supports(best.n.op)?","long readoutCost=(BoardAdaptiveR24.supports(best.n.op)?");
+            body=revert369(body,"parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law))","parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law))");
+            body=revert369(body,"long units=(law==null?16384L:BoardProcessR24.supports(law)||BoardAdaptiveR24.supports(law)?98304L:49152L)*n;","long units=(law==null?16384L:BoardAdaptiveR24.supports(law)?98304L:49152L)*n;");
+        }
+        if("PolicyAstR27".equals(name)){
+            body=revert369(body,"            case BoardProcessR24.PRODUCT:case BoardProcessR24.BRANCH:\n            case BoardAdaptiveR24.LOCAL:case BoardAdaptiveR24.ORBIT:case BoardAdaptiveR24.GRAPH:","            case BoardAdaptiveR24.LOCAL:case BoardAdaptiveR24.ORBIT:case BoardAdaptiveR24.GRAPH:");
+        }
+        if("PolicySpecR27".equals(name)){
+            body=revert369(body,"&&(BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast));","&&BoardAdaptiveR24.member(ast);");
+        }
+        if("BoardFeedReaderR24".equals(name)){
+            body=revert369(body,"            ObservationScopeR24.ONLY+","            \" AND ((s.status='OBSERVE_REPAIR1' AND s.reason GLOB 'EXPLORATION_H_SELECT_G[0-9]*')\"+\n            \" OR (s.status='OBSERVE_REPAIR1_RETIRED' AND s.reason GLOB 'LEFT_EXPLORATION_G[0-9]*'))\"+\n            \" AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.policy_hash,s.base_policy))\"+");
+        }
+        if("ResearchIntakeR24".equals(name)){
+            body=revert369(body,"            +ObservationScopeR24.ONLY","            +\" AND ((s.status='OBSERVE_REPAIR1' AND s.reason GLOB 'EXPLORATION_H_SELECT_G[0-9]*')\"\n            +\" OR (s.status='OBSERVE_REPAIR1_RETIRED' AND s.reason GLOB 'LEFT_EXPLORATION_G[0-9]*'))\"\n            +\" AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN(s.policy_hash,s.base_policy))\"");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void adaptiveAssignmentsAndObservationRolesRemainPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardProgramR24","d4533e19e6c56b01e9f01b8a82c91480da35daac1b12eec4f380fa209fa8415c"},
+                {"BoardFieldR24","3c82c29185fe9b8743006371333b961ee656ce4a69966460af79d770f87c5c0d"},
+                {"BoardReceiptR24","39eeebd1fff72561844c9dd511853190dda334e46fd9dfaa9d0fae857378ee0a"},
+                {"BoardGrowthR24","62a762f92274b414b1093b4b27a8f37eb0a98f911f9006f8a061b13fd5e0d82d"},
+                {"PolicyAstR27","829b83b8cbd5e3178db4cd30342e5bb48d0837c045cc08cafff0c4f13582fe0a"},
+                {"PolicySpecR27","1ac1194775aa22396bd48750285a7ad4389186b2b22d4c2cd18d6aab808e85b1"},
+                {"BoardFeedReaderR24","9e94fe7cdf9156edd8087386863c6b45ba1684f78c0be29aaf42e47a3b855272"},
+                {"ResearchIntakeR24","65a5dfbc9f609a8645c7de2aaace487ec1336cc0de8e53224e8d3369a62f0186"},
+                {"ObservationScopeR24","590590518b15d4eebb9d73d9631c9693de48a654609226f034b41f6876b29232"},
+                {"ObserverResidualR24","96808426d8e01666fd1905530e618af207ffa45abdd198016caa2ebd26e0256a"},
+                {"BoardProcessR24","1dfc18422317d37e91976189a3dbf4178acd9dcab15ee5c63493f14cd89df879"},
+                {"BoardProcessNoteR24","7767c6a40d9fefa2a881d86952ab8baa927f7ce2328a3d7d7c885fb7d2e4e9b1"},
+                {"BoardWordsR24","a3a590b69167e7d1134400acbaa7156060e462a31ff4b5a090a5ef1c5e5c69e4"},
+                {"BoardBranchesR24","89725204ffb25eab099621248e02ebcc6519f3dcc2006f7048ff9dcf1c7e5871"},
+                {"DiscoveryPagesR24","c8ccec66a6debd1b19e6879c1b08bf5d1b535f14dc9cb5239df354c6b9834d65"},
+                {"ResearchSheetR24","2bb1e59d5e723ff3f18edb82558f615a26998cfa532d4c11bf109b2b68575800"},
+                {"EvolutionLoopR27","9ae2cd9198c28eebfc297e18d65a26ce85edab563e1b9c0a4890f47deab2776f"},
+                {"FormulaDescriptionR24","c6955b6bd2379050bc408bbd47bbbcf3051aa274b5665adfb83c6e0a702649c1"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
     @Test public void selectorPairAndOutOfSampleGatesRemainPinned() throws Exception {
         Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
         String[][] reviewed={
@@ -205,6 +276,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before372(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -230,6 +302,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before372(x[0],source);
             source=before371(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -251,6 +324,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before372(x[0],source);
             source=before371(x[0],source);
             source=before370(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -270,6 +344,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before372(x[0],source);
             source=before371(x[0],source);
             source=before370(x[0],source);
             source=before369(x[0],source);

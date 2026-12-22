@@ -79,7 +79,7 @@ public final class PolicySpecR27 {
     private boolean adaptiveFieldR24(){
         // New opcodes alone carry the richer schema. Previously frozen
         // formulas must continue to resolve to their original hashes.
-        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&BoardAdaptiveR24.member(ast);
+        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast));
     }
 
     public Map<String, Object> executable() {

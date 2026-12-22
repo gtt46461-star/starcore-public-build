@@ -39,7 +39,8 @@ public final class FormulaDescriptionR24 {
         if(BoardBlendR24.contested(root))return "每期比较两位父公式、分布融合和等权对照。按已揭晓的三个号码命中差与十位整体表现择优，近期出现反向证据时回退。每期最多保留一个位置。";
         if(BoardBlendR24.blend(root))return BoardBlendR24.fixed(root)?"两个十位模型各占一半，仅供配对对照。":
                 "两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。";
-        if(BoardProgramR24.kind(root.op))return BoardSequenceR24.explanation(BoardPreferenceR24.base(root))+
+        if(BoardProgramR24.kind(root.op))return BoardProcessR24.detail(BoardPreferenceR24.base(root))+
+                BoardSequenceR24.explanation(BoardPreferenceR24.base(root))+
                 BoardAdaptiveR24.detail(BoardPreferenceR24.base(root))+
                 (BoardAdaptiveR24.supports(BoardPreferenceR24.base(root))?
                         "每位分别根据已揭晓的误差调整快慢模型占比，证据少时共享整体估计。":"")+

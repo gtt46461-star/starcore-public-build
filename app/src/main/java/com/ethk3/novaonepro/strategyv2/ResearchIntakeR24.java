@@ -20,9 +20,7 @@ final class ResearchIntakeR24 {
             +" WHERE f.target_ordinal BETWEEN ? AND ? AND f.position=? AND length(f.policy_hash)=64"
             +" AND f.status='FROZEN' AND f.settled_at>0 AND f.settled_at<?"
             +" AND s.global_index=0 AND s.semantic_abi='' AND length(s.spec_json) BETWEEN 1 AND 16384"
-            +" AND ((s.status='OBSERVE_REPAIR1' AND s.reason GLOB 'EXPLORATION_H_SELECT_G[0-9]*')"
-            +" OR (s.status='OBSERVE_REPAIR1_RETIRED' AND s.reason GLOB 'LEFT_EXPLORATION_G[0-9]*'))"
-            +" AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN(s.policy_hash,s.base_policy))"
+            +ObservationScopeR24.ONLY
             +" AND NOT "+RankedResultR24.DENIED
             +" GROUP BY f.target_ordinal ORDER BY f.target_ordinal LIMIT "+LIMIT+")"
             +" SELECT f.target_ordinal,f.policy_hash,f.target_issue,f.position,f.n1,f.n2,f.n3,f.act,"

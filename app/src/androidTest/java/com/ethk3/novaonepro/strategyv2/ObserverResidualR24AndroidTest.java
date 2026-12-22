@@ -50,6 +50,7 @@ public class ObserverResidualR24AndroidTest {
                 db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,"
                                 +"promoted_at,updated_at,base_policy) VALUES(?,?,1,?,0,?,'EXPLORATION_H_SELECT_G1',1,1,?)",
                         new Object[]{id,p.fullJson(),StoreR27.pack(new double[10]),RuntimeR27.OBSERVE,key});
+                db.execSQL("UPDATE r27_live_shadow SET reason='INITIAL_H_SELECT_G0'");
                 for(int i=end-47;i<=end;i++)seed(db,d,id,i,d.knownAtR31[i]+2,false);
                 seed(db,d,id,end-48,deadline,true);
                 seed(db,d,id,end+1,d.knownAtR31[end+1]+2,true);
@@ -64,6 +65,9 @@ public class ObserverResidualR24AndroidTest {
                 ResearchWriteQueueR27.Batch valid=new ResearchWriteQueueR27.Batch();
                 observed.guard(valid);apply(db,valid);
                 db.execSQL("INSERT INTO r27_eprocess VALUES(?,1,.01,0,0,0,0,0,0,0,-1,'PENDING',.15,1)",new Object[]{id});
+                assertEquals("NO_RESEARCH_ONLY_OWNER",ObserverResidualR24.read(db,c,key,1,null).audit.get("state"));
+                db.execSQL("DELETE FROM r27_eprocess");
+                db.execSQL("INSERT INTO r27_eprocess VALUES(?,1,.01,0,0,0,0,0,0,0,-1,'PENDING',.15,1)",new Object[]{key});
                 assertEquals("NO_RESEARCH_ONLY_OWNER",ObserverResidualR24.read(db,c,key,1,null).audit.get("state"));
                 db.execSQL("DELETE FROM r27_eprocess");
                 db.execSQL("UPDATE r27_live_frozen SET hit=1 WHERE target_ordinal=?",new Object[]{d.ordinals[end]});

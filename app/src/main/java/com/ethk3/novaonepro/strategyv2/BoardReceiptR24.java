@@ -8,15 +8,24 @@ public final class BoardReceiptR24 {
     public final String issue;
     public final int position,feedback,actual;
     public final boolean acted,settled,hit;
-    private final double[] values,score;
+    private final double[] values,score,scale;
     private final int[] selected,permutation;
     BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact){
         issue=fact.issue;position=board.selected;feedback=board.settled;
-        values=board.values.clone();score=board.merit.clone();selected=board.masks.clone();
+        scale=board.mixture.clone();values=board.values.clone();score=board.merit.clone();selected=board.masks.clone();
         acted=fact.acted;settled="VERIFIED".equals(fact.status);
         permutation=fact.opened();
         if(settled&&(permutation==null||permutation[position-1]!=fact.actual))throw new IllegalArgumentException("R24_FIELD_OPEN");
         actual=settled?fact.actual:0;hit=settled&&acted&&fact.hit==1;
+    }
+    public String weights(){
+        var text=new StringBuilder("当期学习权重");
+        for(int h=0;h<scale.length;h++){
+            double pct=100.*scale[h];
+            text.append(h%2==0?'\n':"      ").append(BoardFieldR24.SPANS[h]).append(" 期    ")
+                    .append(pct<.05?"<0.05%":String.format(Locale.ROOT,"%.1f%%",pct));
+        }
+        return text.toString();
     }
     public double probability(int row,int value){return values[row*10+value];}
     public boolean included(int row,int value){return (selected[row]&(1<<value))!=0;}

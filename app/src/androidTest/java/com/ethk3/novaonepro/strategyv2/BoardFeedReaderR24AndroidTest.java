@@ -184,6 +184,36 @@ public final class BoardFeedReaderR24AndroidTest {
         assertEquals(run.get(0).get("firstBlock"),run.get(1).get("firstBlock"));
         assertNotEquals(run.get(0).get("residual"),run.get(1).get("residual"));
     }
+    @Test public void firstPublicationKeepsItsIdentityWithoutReopeningConfirmedOrControlRows()throws Exception{
+        var p=BoardMatrixR24AndroidTest.program(BoardProgramR24.TRANSPORT,0);
+        try(var db=SQLiteDatabase.create(null)){
+            setup(db,true);
+            String id=enroll(db,p);
+            String query="r27_live_shadow s WHERE s.global_index=0 AND s.semantic_abi=''"+ObservationScopeR24.ONLY;
+            String change="UPDATE r27_live_shadow SET reason=?,status=?";
+            for(String x:new String[]{"INITIAL_H_SELECT_G0","INITIAL_H_SELECT_G17","EXPLORATION_H_SELECT_G9"}){
+                db.execSQL(change,new Object[]{x,RuntimeR27.OBSERVE});
+                assertEquals(x,"1",AtomLedgerR24AndroidTest.count(db,query));
+            }
+            for(String x:new String[]{"INITIAL_H_SELECT_G","INITIAL_H_SELECT_G01","INITIAL_H_SELECT_G-1",
+                    "EXPLORATION_H_SELECT_G9copy","LEFT_EXPLORATION_G2","INITIAL_H_SELECT_G2147483648",
+                    "INITIAL_H_SELECT_G8.0","INITIAL_H_SELECT_G2 ","CONFIRMATION_QUEUE_PROTECTED"}){
+                db.execSQL(change,new Object[]{x,RuntimeR27.OBSERVE});
+                assertEquals(x,"0",AtomLedgerR24AndroidTest.count(db,query));
+            }
+            for(String status:new String[]{"CONTROL_I00","CONTROL_NULL","ACTIVE",RuntimeR27.OBSERVE_RETIRED}){
+                db.execSQL(change,new Object[]{"INITIAL_H_SELECT_G0",status});
+                assertEquals(status,"0",AtomLedgerR24AndroidTest.count(db,query));
+            }
+            db.execSQL(change,new Object[]{"LEFT_EXPLORATION_G12",RuntimeR27.OBSERVE_RETIRED});
+            assertEquals("1",AtomLedgerR24AndroidTest.count(db,query));
+            for(String protectedName:new String[]{id,p.policyHash()}){
+                db.execSQL("INSERT INTO r27_eprocess VALUES(?,42,.01,0,0,0,0,0,0,0,-1,'PENDING',.15,1)",new Object[]{protectedName});
+                assertEquals("0",AtomLedgerR24AndroidTest.count(db,query));
+                db.execSQL("DELETE FROM r27_eprocess WHERE policy_hash=?",new Object[]{protectedName});
+            }
+        }
+    }
     @Test public void jointFeedbackIsReadOnceAndCanOnlyNominateAPathBeforeFitting()throws Exception{
         var file=ResearchDutyR24AndroidTest.file();
         var d=data(false);
@@ -192,6 +222,8 @@ public final class BoardFeedReaderR24AndroidTest {
         try{
             try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 setup(db,true);db.execSQL(LiveShadowsR27.PIT_DDL_R30);enroll(db,p);enroll(db,other);
+                db.execSQL("UPDATE r27_live_shadow SET reason='INITIAL_H_SELECT_G0' WHERE policy_hash=?",
+                        new Object[]{RuntimeR27.observerId(p.policyHash())});
                 for(int i=44;i<104;i++){
                     submit(db,d,p,i,true);
                     if((i&3)==0)submit(db,d,other,i,false);
