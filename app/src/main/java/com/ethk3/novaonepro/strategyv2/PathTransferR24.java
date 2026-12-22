@@ -166,9 +166,9 @@ final class PathTransferR24 {
         for(int r=0;r<ROUTES;r++)w[r]=(1.-share)*w[r]/sum+share/ROUTES;
         return 1.+q.combined[h*K+observed];
     }
-    void account(Forecast q,int observed,double focused){
+    void account(Forecast q,int observed,double focused,double[] original){
         if(q.selected<0)return;
         log.settled++;
-        log.relative+=StrictMath.log1p(q.aggregate[observed])-StrictMath.log1p(q.scalar*focused);
+        log.relative+=StrictMath.log1p(original[observed])-StrictMath.log1p(q.scalar*focused);
     }
 }

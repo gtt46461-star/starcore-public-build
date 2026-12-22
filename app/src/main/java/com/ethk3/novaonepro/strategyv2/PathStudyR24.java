@@ -19,6 +19,10 @@ final class PathStudyR24 {
             PathMarketR24.Cut.NO_COMPETITION,PathMarketR24.Cut.ON_TIME};
     static final PathMarketR24.Cut[] TRANSFER_ARMS={PathMarketR24.Cut.SHORT,PathMarketR24.Cut.LONG,
             PathMarketR24.Cut.NO_COMPETITION,PathMarketR24.Cut.ON_TIME,PathMarketR24.Cut.SCALAR};
+    static final PathMarketR24.Cut[] CONTEST_ARMS={PathMarketR24.Cut.SHORT,PathMarketR24.Cut.LONG,
+            PathMarketR24.Cut.NO_COMPETITION,PathMarketR24.Cut.ON_TIME,PathMarketR24.Cut.SCALAR,
+            PathMarketR24.Cut.TRANSFER,PathMarketR24.Cut.UNCONDITIONAL,
+            PathMarketR24.Cut.DIRECT,PathMarketR24.Cut.RANK_ONLY};
     static boolean keep(String key){return PLAN.equals(key)||RESULT.equals(key);}
     static boolean tracks(PolicySpecR27 s){return s!=null&&s.meta!=null&&OP.equals(s.meta.operator);}
     static void need(boolean ok){if(!ok)throw new IllegalStateException("R24_PATH_ORIGINAL");}
@@ -78,8 +82,11 @@ final class PathStudyR24 {
         boolean kept=Boolean.TRUE.equals(x.get("extend"));
         String direction="NONE";
         if(!kept&&routed(s.ast.op)){
-            var pair=PathPairR24.read(row(x.get("pairedTenths")).get("SCALAR"));
+            String control=contested(law)?"TRANSFER":"SCALAR";
+            var pair=PathPairR24.read(row(x.get("pairedTenths")).get(control));
             direction=pair.diagnosis();
+            if(contested(law)&&pair.a.changed+pair.b.changed==0)
+                direction=PathPairR24.read(row(x.get("pairedTenths")).get("SCALAR")).diagnosis();
         }
         return new Parent(s.ast.ints[0],s.ast.ints[1],s.policyHash(),kept,direction);
     }
@@ -93,15 +100,15 @@ final class PathStudyR24 {
     }
     static boolean cost(CreationBudgetR31 paid,int end,int count,boolean cold){
         final long induction=(PathArchiveR24.MAX+(long)end)*20480L;
-        final long per=(PathMarketR24.ROUTED_WORK+ChoiceGeometryR24.MAX_WORK+4096L)*end;
+        final long per=(PathMarketR24.ROUTED_WORK+WindowContestR24.WORK+WindowAdmissionR24.WORK+ChoiceGeometryR24.MAX_WORK+4096L)*end;
         final long clock=PathRevisionR24.clockWork(end);
         // Include cold admission and the independent control replay in
         // the reservation. Primary exposure is paid by the normal owner.
-        long total=count*(2*induction+2*(TRANSFER_ARMS.length+2)*per+4*clock);
+        long total=count*(2*induction+2*(CONTEST_ARMS.length+2)*per+4*clock);
         if(!paid.quoteR24(total,Math.max(clock,Math.max(induction,per)),cold))return false;
         if(!cold)for(int i=0;i<2*count;i++){
             need(paid.reserveComparisonR24(OP,induction));
-            for(int a=0;a<TRANSFER_ARMS.length+2;a++)need(paid.reserveComparisonR24(OP,per));
+            for(int a=0;a<CONTEST_ARMS.length+2;a++)need(paid.reserveComparisonR24(OP,per));
             need(paid.reserveComparisonR24(OP,clock));need(paid.reserveComparisonR24(OP,clock));
         }
         return true;
@@ -143,18 +150,16 @@ final class PathStudyR24 {
             plan.put("feedback",prior==null?null:digest(prior));
             for(int k=0;k<capacity;k++){
                 int i=(Math.floorMod(gen,TYPES.length)+k)%TYPES.length;
-                String law=ROUTED[i];
+                String law=CONTEST[i];
                 var parent=parent(prior,law,gen,c,build);
-                var sibling=parent(prior,ROUTED[(i+1)%ROUTED.length],gen,c,build);
+                var sibling=parent(prior,CONTEST[(i+1)%CONTEST.length],gen,c,build);
                 var chosen=induce(law,i,gen,older,train,cutoff,parent,sibling);
                 if(chosen==null)continue;
                 var s=chosen.emit(gen);
                 var record=new LinkedHashMap<String,Object>();
                 String diagnosis=parent==null?"NONE":parent.diagnosis;
                 record.put(PathRevisionR24.KEY,diagnosis);
-                if("TIMING".equals(diagnosis))s=PathRevisionR24.clock(c,s,record);
-                need(BirthGateR27.candidateContract(s).ok);
-                record.put("policy",s.policyHash());record.put("formula",s.fullJson());record.put("origin",chosen.origin);
+                record.put("origin",chosen.origin);
                 record.put("bands",chosen.check.rows());record.put("early",chosen.check.before);
                 record.put("late",chosen.check.after);
                 if(chosen.challenge!=null){
@@ -165,6 +170,16 @@ final class PathStudyR24 {
                 need(children.put(law,record)==null);
                 proposals.add(s);
             }
+        }
+        // A path draft holds its words and training coordinates only.
+        // Close both raw archives before leasing a conditional scorer.
+        for(int i=0;i<proposals.size();i++){
+            var s=proposals.get(i);
+            var record=row(children.get(s.ast.op));
+            if("TIMING".equals(record.get(PathRevisionR24.KEY)))s=PathRevisionR24.clock(c,s,record);
+            need(BirthGateR27.candidateContract(s).ok);
+            record.put("policy",s.policyHash());record.put("formula",s.fullJson());
+            proposals.set(i,s);
         }
         plan.put("children",children);seal(plan);stats.put(PLAN,plan);
         return proposals;
@@ -222,7 +237,12 @@ final class PathStudyR24 {
             boolean competitive=PathRevisionR24.confirm(c,s,ref,m);
             boolean matrix=routed(s.ast.op);
             if(matrix)m.put("channels",log.spatial.record());
-            for(var arm:matrix?TRANSFER_ARMS:ARMS){
+            boolean conditional=contested(s.ast.op);
+            if(conditional){
+                m.put("windowResponse",log.contest.record());
+                m.put("windowAdmission",log.adoption.record());
+            }
+            for(var arm:conditional?CONTEST_ARMS:matrix?TRANSFER_ARMS:ARMS){
                 ReplayEvaluatorR27.Trace other=control(c,s,arm,null);
                 PathPairR24.mask(c.data,from,to,other);
                 var detail=new PolicyContrastR24(other,c);
@@ -231,7 +251,18 @@ final class PathStudyR24 {
                 var diff=new PathPairR24(ref,other,from,to);
                 boolean parent=arm==PathMarketR24.Cut.SCALAR;
                 payoffs.put(arm.name(),diff.record());
-                if(!diff.passes(pair,parent))competitive=false;
+                // Full rank/timing and split economics must also beat the
+                // exact transported parent. No certificate follows from a
+                // favourable overall rate or a different set of action days.
+                if(!diff.passes(pair,parent||arm==PathMarketR24.Cut.TRANSFER))competitive=false;
+                if(arm==PathMarketR24.Cut.TRANSFER){
+                    m.put("windowChanges",diff.picks());
+                    if(s.rule==PolicySpecR27.Rule.SCORE_QUANTILE)
+                        for(int i=from;i<to;i++)need(ref.skipped[i]==other.skipped[i]&&
+                                ref.act[i]==other.act[i]&&Double.compare(ref.pHit[i],other.pHit[i])==0);
+                    if(log.contest.ready==0||log.adoption.applied==0||
+                            full.available!=detail.available||full.logLoss>=detail.logLoss)competitive=false;
+                }
                 if(parent)m.put("changedPicks",diff.picks());
                 if(pair.valid>=240&&pair.distinct>0&&pair.gain<0)competitive=false;
             }

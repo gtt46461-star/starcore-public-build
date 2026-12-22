@@ -373,7 +373,9 @@ if __name__ == "__main__":
     from verify_plan_binding import write_json
     parser = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--inspection", action="store_true")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--inspection", action="store_true")
+    variants.add_argument("--overlay-verification", action="store_true")
     parser.add_argument("--inspection-art", action="store_true")
     args, original_args = parser.parse_known_args()
     require(not args.inspection_art or args.inspection,"ART_REQUIRES_ISOLATED_BUILD")
@@ -386,6 +388,9 @@ if __name__ == "__main__":
         doc["inspectionOnly"] = {"wave":(root/"release/repair_wave.txt").read_text().strip(),
                                  **identity(doc["fieldRepair211"]), "publishable":False,
                                  "debuggable":not args.inspection_art}
+    elif args.overlay_verification:
+        from overlay_identity24 import checked
+        doc = checked(doc, root, os.environ)
     else:
         doc = bind_wave(root, doc)
     if args.out:

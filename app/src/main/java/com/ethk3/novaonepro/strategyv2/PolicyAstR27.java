@@ -32,6 +32,7 @@ public final class PolicyAstR27 {
             {LagWordR24.SYMMETRIC,2,Type.PROB},{LagWordR24.ALTERNATING,2,Type.PROB},
             {TripleRuleR24.SLOT,2,Type.PROB},{TripleRuleR24.TURN,2,Type.PROB},
             {RelationCircuitR24.SWAP,2,Type.PROB},{RelationCircuitR24.CYCLE,2,Type.PROB},
+            {OrthogonalPathR24.VOTE_ORDER,2,Type.PROB},{OrthogonalPathR24.VOTE_REWIRE,2,Type.PROB},{OrthogonalPathR24.VOTE_ORBIT,2,Type.PROB},
             {OrthogonalPathR24.ROW_ORDER,2,Type.PROB},{OrthogonalPathR24.ROW_REWIRE,2,Type.PROB},{OrthogonalPathR24.ROW_ORBIT,2,Type.PROB},
             {OrthogonalPathR24.ORDER,2,Type.PROB},{OrthogonalPathR24.REWIRE,2,Type.PROB},{OrthogonalPathR24.ORBIT,2,Type.PROB},
             {MotionWordR24.OUTER,2,Type.PROB},{MotionWordR24.INNER,2,Type.PROB},
@@ -340,6 +341,7 @@ public final class PolicyAstR27 {
                 if(!TripleRuleR24.valid(n))return "RANGE:"+n.op;
                 break;
             case OrthogonalPathR24.ORDER:case OrthogonalPathR24.REWIRE:case OrthogonalPathR24.ORBIT:
+            case OrthogonalPathR24.VOTE_ORDER:case OrthogonalPathR24.VOTE_REWIRE:case OrthogonalPathR24.VOTE_ORBIT:
             case OrthogonalPathR24.ROW_ORDER:case OrthogonalPathR24.ROW_REWIRE:case OrthogonalPathR24.ROW_ORBIT:
                 if(!OrthogonalPathR24.legal(n))return "RANGE:"+n.op;
                 break;
@@ -382,6 +384,7 @@ public final class PolicyAstR27 {
     /** Private evaluation values never escape as a mutable array. Only public compatibility copies do. */
     static final class ScopedScoresR31 implements AutoCloseable,ScoreInputR31 {
         private double[] values;private SharedFeatureStoreR31.Reader shared;private ScratchPoolR31 pool;private ScratchBlockR31 block;private boolean closed;
+        ForecastWindowR24.Frame window;
         private ScopedScoresR31(double[] legacy){values=legacy;}
         private ScopedScoresR31(SharedFeatureStoreR31.Reader reader){shared=reader;}
         private ScopedScoresR31(ScratchPoolR31 pool,ScratchBlockR31 block){this.pool=pool;this.block=block;values=block.values;}
@@ -399,6 +402,7 @@ public final class PolicyAstR27 {
             open();
             if(pool==null||block==null||shared!=null)throw new IllegalStateException("R24_REQUIRES_PRIVATE_SCRATCH");
             draft.complete(data,values,parent);
+            if(draft.paths!=null)window=draft.paths.forecast();
         }
         double[] copyForPublicCaller(){open();double[] copy=new double[shared==null?values.length:shared.length()];if(shared==null)System.arraycopy(values,0,copy,0,copy.length);else shared.copyTo(copy,0);return copy;}
         static ScopedScoresR31 legacy(double[] values){return new ScopedScoresR31(values);}
@@ -487,7 +491,7 @@ public final class PolicyAstR27 {
                 }
                 if(OrthogonalPathR24.accepts(n.op)){
                     result=f.scratchPoolR31().borrow(critical);
-                    PathMarketR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
+                    result.window=PathMarketR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
                     complete=true;return result;
                 }
                 if(MotionWordR24.kind(n.op)){
@@ -931,6 +935,7 @@ public final class PolicyAstR27 {
             case TripleRuleR24.SLOT:case TripleRuleR24.TURN:return TripleRuleR24.describe(n);
             case RelationCircuitR24.SWAP:case RelationCircuitR24.CYCLE:return RelationCircuitR24.describe(n);
             case OrthogonalPathR24.ORDER:case OrthogonalPathR24.REWIRE:case OrthogonalPathR24.ORBIT:
+            case OrthogonalPathR24.VOTE_ORDER:case OrthogonalPathR24.VOTE_REWIRE:case OrthogonalPathR24.VOTE_ORBIT:
             case OrthogonalPathR24.ROW_ORDER:case OrthogonalPathR24.ROW_REWIRE:case OrthogonalPathR24.ROW_ORBIT:return OrthogonalPathR24.describe(n);
             case MotionWordR24.INNER:case MotionWordR24.OUTER:return MotionWordR24.describe(n);
             case "slot_word": case "slot_cycle": return PermutationWordR24.explain(n.op,n.ints[0],n.ints[1]);

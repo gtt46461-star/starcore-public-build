@@ -68,7 +68,7 @@ final class PathRevisionR24 {
         return recent?push(p,retained):push(push(p,retained),p^64);
     }
     static long clockWork(int end){
-        return (PathMarketR24.ROUTED_WORK+ChoiceGeometryR24.MAX_WORK+InvariantRuleR24.WORK+4096L)*end;
+        return (PathMarketR24.ROUTED_WORK+WindowContestR24.WORK+WindowAdmissionR24.WORK+ChoiceGeometryR24.MAX_WORK+InvariantRuleR24.WORK+4096L)*end;
     }
     static PolicySpecR27 parentClock(PolicySpecR27 s){
         return new PolicySpecR27(s.ast,s.position,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,
@@ -86,7 +86,10 @@ final class PathRevisionR24 {
         need(v[4]==c.split.trainTo&&v[0]>=c.split.trainFrom);
         record.put("cuts",Arrays.asList(v[0],v[1],v[2],v[3],v[4]));
         record.put("continuous",v[5]);
-        try(var held=lease(c,(768L<<10)+InvariantRuleR24.BYTES+1920L*v[4]+SetMotionR24.bytes(v[4]))){
+        // Fit sees only the formation prefix. The later evaluation owns
+        // a different trace, after training rows and tree search are gone.
+        PolicySpecR27 trial;
+        try(var held=lease(c,(768L<<10)+InvariantRuleR24.BYTES+1920L*v[1]+SetMotionR24.bytes(v[1]))){
             var fit=ReplayEvaluatorR27.ruleTrainR24(base,c,base.temperature,v[1]);
             var rows=RuleInductionR24.examples(c.data,fit,v[0],v[1]);
             var logic=InvariantRuleR24.learn(rows,0,record);
@@ -97,15 +100,18 @@ final class PathRevisionR24 {
             var m=base.meta;
             var meta=new PolicySpecR27.Meta(m.idea,m.operator,m.parents,m.generation,m.seed,
                     m.reason+" · 由训练前段推导出手条件，后三段分别复核");
-            var trial=base.withProgram(logic,selected/(double)rows.size(),meta);
+            trial=base.withProgram(logic,selected/(double)rows.size(),meta);
             if(!BirthGateR27.candidateContract(trial).ok){record.put("state","INVALID");return base;}
+        }
+        // Materialize the score buffer BEFORE allocating fold scratch.
+        // The scorer closes its matrix state before this lease starts.
+        try(var replay=new ReplayEvaluatorR27.RulePassR24(c,base,base.temperature,true);
+                var held=lease(c,(768L<<10)+1920L*v[4]+SetMotionR24.bytes(v[4]))){
             var folds=new ArrayList<Object>();boolean qualifies=true;
-            try(var replay=new ReplayEvaluatorR27.RulePassR24(c,base,base.temperature,true)){
-                var reference=replay.apply(base);var child=replay.apply(trial);
-                for(int i=1;i<4;i++){
-                    var f=new RuleInductionR24.Fold(c.data,reference,child,v[i],v[i+1]);
-                    qualifies&=supported(f);folds.add(f.report());
-                }
+            var reference=replay.apply(base);var child=replay.apply(trial);
+            for(int i=1;i<4;i++){
+                var f=new RuleInductionR24.Fold(c.data,reference,child,v[i],v[i+1]);
+                qualifies&=supported(f);folds.add(f.report());
             }
             record.put("folds",folds);
             record.put("state",qualifies?"REBUILT":"DID_NOT_REPLICATE");

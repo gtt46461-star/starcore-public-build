@@ -14,11 +14,14 @@ final class OrthogonalPathR24 {
     static final String[] TYPES={ORDER,REWIRE,ORBIT};
     static final String ROW_ORDER="transport_bracket",ROW_REWIRE="transport_conjugacy",ROW_ORBIT="transport_quotient";
     static final String[] ROUTED={ROW_ORDER,ROW_REWIRE,ROW_ORBIT};
-    static boolean routed(String name){return ROW_ORDER.equals(name)||ROW_REWIRE.equals(name)||ROW_ORBIT.equals(name);}
+    static final String VOTE_ORDER="contest_bracket",VOTE_REWIRE="contest_conjugacy",VOTE_ORBIT="contest_quotient";
+    static final String[] CONTEST={VOTE_ORDER,VOTE_REWIRE,VOTE_ORBIT};
+    static boolean contested(String name){return VOTE_ORDER.equals(name)||VOTE_REWIRE.equals(name)||VOTE_ORBIT.equals(name);}
+    static boolean routed(String name){return contested(name)||ROW_ORDER.equals(name)||ROW_REWIRE.equals(name)||ROW_ORBIT.equals(name);}
     static String contrast(String law){
-        if(ROW_ORDER.equals(law))return ORDER;
-        if(ROW_REWIRE.equals(law))return REWIRE;
-        if(ROW_ORBIT.equals(law))return ORBIT;
+        if(ROW_ORDER.equals(law)||VOTE_ORDER.equals(law))return ORDER;
+        if(ROW_REWIRE.equals(law)||VOTE_REWIRE.equals(law))return REWIRE;
+        if(ROW_ORBIT.equals(law)||VOTE_ORBIT.equals(law))return ORBIT;
         return law;
     }
     static boolean accepts(String name){return ORDER.equals(name)||REWIRE.equals(name)||ORBIT.equals(name)||routed(name);}
@@ -46,13 +49,13 @@ final class OrthogonalPathR24 {
     }
     static String describe(Node n){
         String law=contrast(n.op);
-        return (routed(n.op)?"双向矩阵回归 · ":"")+(ORDER.equals(law)?"次序差":REWIRE.equals(law)?"路径共轭":"交换环商空间")+"（"+
+        return (contested(n.op)?"跨窗口分歧学习 · ":"")+(routed(n.op)?"双向矩阵回归 · ":"")+(ORDER.equals(law)?"次序差":REWIRE.equals(law)?"路径共轭":"交换环商空间")+"（"+
                 text(n.ints[0],n.ints[1],false)+"）";
     }
     static String family(Node n){
         String law=contrast(n.op);
         return (ORDER.equals(law)?"COMPOSITION_BRACKET":REWIRE.equals(law)?"CONJUGATE_DIFFERENCE":
-                "COMMUTATOR_ORBIT_PROJECTION")+"("+(routed(n.op)?"LEFT_RIGHT_TRANSFER,":"")+text(n.ints[0],n.ints[1],true)+")";
+                "COMMUTATOR_ORBIT_PROJECTION")+"("+(contested(n.op)?"EXCLUSIVE_RESPONSE,":"")+(routed(n.op)?"LEFT_RIGHT_TRANSFER,":"")+text(n.ints[0],n.ints[1],true)+")";
     }
     static final class Field {
         final double[] value=new double[CELLS];

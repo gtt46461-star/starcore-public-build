@@ -6,11 +6,11 @@
   "controlled_changes": [
     {
       "after_role": "BUILD_CONTRACT",
-      "after_sha256": "a585aed28cf8e88bee8e4077311f67838e1f1c32edd5d511bb78791a6c2ec462",
+      "after_sha256": "be2232721ff73a018b95e92c29ba3fa8c2ec652f69b4cd15764494b4058c03c5",
       "before_role": "BUILD_CONTRACT",
       "before_sha256": "944d1d5d69f441246328258271546dfce78fa6f2ad91c2ba71717b95db886cc2",
       "path": "app/build.gradle",
-      "rationale": "REV24 W10 Separate private WAL setup from migration locks, protect offline swaps and reject stale compiled release labels",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -1032,11 +1032,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec215bd9da3908b6aca755e8fb4185dbe7b4570cb8c196db1f471f10577ba7ae",
+      "after_sha256": "c2eb6d77ad130289a32a1c240235cc2ea5257fea4897588c2bf1918b12d16f95",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 Learn adaptive joint rank tables and K3 exchanges from causal training evidence, with time-bound selectors, recovery, ablation and cross-page returns",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -4956,11 +4956,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "72f99c18bc3a038ba81303cfe1aa86c54a08042512f44c02420327694f0c2765",
+      "after_sha256": "b3ec3ccf38e808a87341b2f5e875c0047ebab147436dc011d73dae46f4275957",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -6900,6 +6900,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "67f7049a6ad1a3490e1cae96dab15b2134b4d93f7f774fc3e32eea3b02d4b6e7",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ForecastWindowR24.java",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "cd0a07b2d81c49a38b8dec16209a2f6b49d268f2f497509ad49f7d38be46ff76",
       "before_role": "",
       "before_sha256": "",
@@ -6918,11 +6927,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c48a6ff80a9d9742f62d058e863e1866af3c76322fa74da0a82e788269c06563",
+      "after_sha256": "c9fd0098bff1f7e28b91008154eed0d5265505733b948221f653db6bf7ebf373",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -8025,11 +8034,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bd7c7128ff63bd247c63ddfeaa6469fa16643c86575cd08aa4367866dc06a800",
+      "after_sha256": "cb07a8dbd9baec7738c73a6f6c33fb8e5803abd4d4c2d4156db5c90d2d3e766c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 W10 rank eligible replacements on shared pre-draw regimes with correction and deadline guards",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9087,11 +9096,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d5d1a3c9a45f3bebb3dd4672af1e34a6aaaaaa31fe0469a8aa4aa6196275471f",
+      "after_sha256": "842007a9a8aed05db12475c4eba9b64765dc6fe3d1132b4b3049f0b17691f2f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrthogonalPathR24.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9213,11 +9222,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73d580883593a61321d1207a9dd15e9986cd5f34391d400010c975d0729bcfa4",
+      "after_sha256": "26ac9f50a183367e636cebac89632be0abab01c227b1bd44dab37ff5192f08a4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathMarketR24.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9231,38 +9240,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d70fac4897a88ab712040ade3a939d7b7965cc54f06fa986a024ec3c0e2b3a8e",
+      "after_sha256": "0f2e49e344ee94d833b733dc1635b38a825897523d1d4d45a89b14cb9c263a0e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathReceiptR24.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "59de5c414696faa6dc235fa5508485d8276543074fc3a2af852fd91cf0f1579f",
+      "after_sha256": "03f3947e0f826ab950d376f9641c69bc5b44f5d5929530aced204b967f7dd526",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathRevisionR24.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b78f707f71521ba96c5ac520cd6930a1a3b34b65fa0e59acb749f74b317a2bc3",
+      "after_sha256": "e6af7b7a4577a8ed4cde04fcf421f33eef562a44714ebd44650e7469e1749dd7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathStudyR24.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7a2e80546fd17f5112f1b03df7af5a8fc6142fa9332f1439048458d74503a916",
+      "after_sha256": "34d4fc134ef107cffced3991a29d5d1fc27e802e30b6252b96568a7fa318e45f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PathTransferR24.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -9339,11 +9348,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8d4127a61ae6b19ad88bfc08eb5e558af60cf56512ac641e2017c6c22a3fa4cf",
+      "after_sha256": "11cbf393803a6fd0d8bb4d77780b3866dfa8863834d2974fa8a136b352725e1e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -10230,11 +10239,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d8de4b9a790c48a62a680f65639dfa360da2c4156360bffd59a9799939dbfae7",
+      "after_sha256": "8a21c6227a5e389f4df8ecb08d5265cfd89d0a210565b3237b8e779a00d065c5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -12291,11 +12300,29 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "651addbb07b56a7d3ca3ab7dcf2d98ba8a49c16610bccbc29fff0732bad1f76f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowAdmissionR24.java",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "6c10d3df819fb368ba12c13119b3b7618b6e6419782b745acb0342799be32650",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowAuthorityR24.java",
       "rationale": "REV24 W08 Bind structure support to eligible SELECT calendar keys and seal live forecasts before scoring each reopened target",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1fbadcd17ab793ab04b09a426b27a4857a5995db98994ba13f727704b58e0922",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowContestR24.java",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24"
     },
     {
@@ -12569,7 +12596,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f92525416f323f8b00530a71ae0cf167462779eda289b3f068238c49518a8da3",
+  "current_controlled_roles_sha256": "42d9013f0cde36f55f24dc84e5516a2e688febbed129e26cfbf5145a575c4d13",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19597,11 +19624,29 @@
       "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ForecastWindowR24.java",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowAdmissionR24.java",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/WindowContestR24.java",
+      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "56e765806169c8450218eb0010650985bf359093e326c2f435bf8a11baef508f",
+  "reviewed_input_provenance_sha256": "226138825c7ec439ff224cf96ddd5b3d3de945bb8f2ad263e061eacddc3cde1a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

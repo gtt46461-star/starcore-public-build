@@ -14,6 +14,26 @@ public final class MatrixWarmR24Test {
         var p=RetiredQuestionR24Test.base(1.);
         return p.withAst(PolicyAstR27.op(RankDestinationR24.OP,p.ast),p.meta);
     }
+    @Test public void correctedOrDelayedDisagreementNeverReusesTheWrongWindow(){
+        int n=RuntimeR27.DATASET_ROWS;
+        var rows=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);
+        int pending=n-3;
+        var d=subset(rows,0,n,pending,-1);
+        for(int correction:new int[]{-1,743}){
+            var next=subset(rows,1,n+1,pending,correction);
+            var p=OrthogonalPathR24Test.policy(OrthogonalPathR24.VOTE_ORBIT,1,2);
+            try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(next))){
+                owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+                assertEquals(389,owner.stage(389,()->false));
+                assertEquals(n-1-389,owner.stage(Long.MAX_VALUE,()->false));
+                owner.bind(next,after,"abi|1");
+                equal(p,after,owner);
+                assertEquals(correction<0?n-1:0,stat(owner,"consumedRows"));
+                assertEquals(correction<0?0:1,stat(owner,"invalidated"));
+                assertEquals(0,stat(owner,"deferred"));
+            }
+        }
+    }
     @Test public void conditionalMatricesResumeOnEveryPendingLabelAndRejectStaleDraws(){
         int n=RuntimeR27.DATASET_ROWS;
         var all=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);

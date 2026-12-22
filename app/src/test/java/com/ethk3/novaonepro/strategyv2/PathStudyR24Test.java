@@ -53,7 +53,11 @@ public final class PathStudyR24Test {
             var reloaded=row(JsonR27.parse(JsonR27.write(disk)));
             for(var p:pending){
                 var x=row(row(row(reloaded.get(RESULT)).get("children")).get(p.spec.ast.op));
-                assertEquals(5,row(x.get("controls")).size());
+                assertEquals(9,row(x.get("controls")).size());
+                assertTrue(row(x.get("controls")).keySet().containsAll(Arrays.asList("SCALAR","TRANSFER","UNCONDITIONAL",
+                        "LONG","SHORT","NO_COMPETITION","ON_TIME","RANK_ONLY","DIRECT")));
+                assertTrue(contested(p.spec.ast.op));
+                assertNotNull(x.get("windowResponse"));assertNotNull(x.get("windowChanges"));
                 assertTrue(routed(p.spec.ast.op));
                 assertNotNull(x.get("channels"));assertNotNull(x.get("changedPicks"));
                 assertTrue(row(x.get("summary")).containsKey("rate"));
@@ -66,7 +70,7 @@ public final class PathStudyR24Test {
             String json=JsonR27.write(reloaded);
             String rendered=DiscoverySummaryR24.describe(0,d.datasetHash,json);
             assertTrue(rendered,rendered.contains("末 8000 个期号")&&rendered.contains("位置路径组合")&&
-                    rendered.contains("筛选段命中")&&rendered.contains("主导期数"));
+                    rendered.contains("筛选段命中")&&rendered.contains("主导期数")&&rendered.contains("窗口分歧"));
             var large=new LinkedHashMap<>(reloaded);
             large.put("unprojectedRunDetails","完整".repeat(DiscoverySummaryR24.BYTE_CAP/5));
             byte[] bytes=JsonR27.write(large).getBytes(java.nio.charset.StandardCharsets.UTF_8);

@@ -16,12 +16,15 @@ final class PathMarketR24 {
     static final long WORK=24576;
     static final int ROUTED_BYTES=3584*1024;
     static final long ROUTED_WORK=49152;
-    static long storage(Node n){return OrthogonalPathR24.routed(n.op)?ROUTED_BYTES:BYTES;}
-    static long cost(Node n){return OrthogonalPathR24.routed(n.op)?ROUTED_WORK:WORK;}
-    enum Cut {FULL,FROZEN,SHORT,LONG,NO_COMPETITION,ON_TIME,SCALAR}
+    static long storage(Node n){return OrthogonalPathR24.contested(n.op)?ROUTED_BYTES+WindowContestR24.EXTRA+WindowAdmissionR24.EXTRA:OrthogonalPathR24.routed(n.op)?ROUTED_BYTES:BYTES;}
+    static long cost(Node n){return OrthogonalPathR24.contested(n.op)?ROUTED_WORK+WindowContestR24.WORK+WindowAdmissionR24.WORK:OrthogonalPathR24.routed(n.op)?ROUTED_WORK:WORK;}
+    enum Cut {FULL,FROZEN,SHORT,LONG,NO_COMPETITION,ON_TIME,SCALAR,TRANSFER,UNCONDITIONAL,DIRECT,RANK_ONLY}
     static final class Log {
         int trained,delayed,expired,ready,nonzero,switches,unsupported,missing;
         int last=-1;
+        ForecastWindowR24.Frame decision;
+        final WindowAdmissionR24.Log adoption=new WindowAdmissionR24.Log();
+        final WindowContestR24.Log contest=new WindowContestR24.Log();
         final PathTransferR24.Log spatial=new PathTransferR24.Log();
         double relative;
         final int[] lead=new int[H],active=new int[H];
@@ -35,13 +38,24 @@ final class PathMarketR24 {
         final double[] field=new double[CELLS],stamp=new double[H];
         final int[] origin=new int[K];
         final PathTransferR24.Forecast spatial;
-        Ticket(boolean routed){spatial=routed?new PathTransferR24.Forecast():null;}
+        final WindowContestR24.Forecast contest;
+        final WindowAdmissionR24.Ticket advice;
+        double[] output(){
+            return advice==null?spatial.aggregate:advice.use?advice.offer:contest.base;
+        }
+        Ticket(boolean routed,boolean matched,boolean gated){
+            advice=gated?new WindowAdmissionR24.Ticket():null;
+            spatial=routed?new PathTransferR24.Forecast():null;
+            contest=matched?new WindowContestR24.Forecast():null;
+        }
         double mixed,information;
         int row;
     }
     private final int target;
     private final Node op;
     private final PathTransferR24 spatial;
+    private final WindowContestR24 contest;
+    private final WindowAdmissionR24 admission;
     private final Log audit;
     private final Cut cut;
     private final Frame path=new Frame();
@@ -58,7 +72,10 @@ final class PathMarketR24 {
         op=n;target=pos-1;cut=mode;audit=log;
         gradient=new double[rows];info=new double[rows];
         spatial=OrthogonalPathR24.routed(op.op)&&mode!=Cut.SCALAR?new PathTransferR24(target,rows,log.spatial):null;
-        for(int i=0;i<WAIT;i++)issued[i]=new Ticket(spatial!=null);
+        contest=spatial!=null&&OrthogonalPathR24.contested(op.op)&&mode!=Cut.TRANSFER?
+                new WindowContestR24(rows,log.contest,mode!=Cut.UNCONDITIONAL):null;
+        admission=contest!=null&&mode!=Cut.DIRECT?new WindowAdmissionR24(rows,n,pos,log.adoption):null;
+        for(int i=0;i<WAIT;i++)issued[i]=new Ticket(spatial!=null,contest!=null,admission!=null);
         Arrays.fill(wealth,1./H);
     }
     private void settle(Ticket f,int[] result,int now){
@@ -75,8 +92,10 @@ final class PathMarketR24 {
         double focus=f.field[target*K+observed];
         if(spatial!=null){
             spatial.remember(t,f.field,f.origin,result);
-            spatial.account(f.spatial,observed,focus);
-            if(f.spatial.selected>=0)loss=K*StrictMath.log1p(f.spatial.aggregate[observed]);
+            if(contest!=null)contest.remember(t,f.contest,observed,f.spatial.aggregate);
+            if(admission!=null)admission.remember(t,f.advice,observed,f.contest.base);
+            spatial.account(f.spatial,observed,focus,contest==null?f.spatial.aggregate:f.contest.base);
+            if(f.spatial.selected>=0)loss=K*StrictMath.log1p(f.output()[observed]);
         }
         gradient[t]=score;
         info[t]=f.information;
@@ -84,6 +103,8 @@ final class PathMarketR24 {
         for(int h=0;h<H;h++){
             if(t>=start[h]){
                 if(spatial!=null)spatial.change(t,h,1);
+                if(contest!=null)contest.change(t,h,1);
+                if(admission!=null)admission.change(t,h,1);
                 count[h]++;
                 sum[h]+=score;exposure[h]+=info[t];
             }
@@ -120,6 +141,8 @@ final class PathMarketR24 {
                 if((low&255)==0)CooperativeContinuationR26.poll();
                 if(info[low]>0.){
                     if(spatial!=null)spatial.change(low,h,-1);
+                    if(contest!=null)contest.change(low,h,-1);
+                    if(admission!=null)admission.change(low,h,-1);
                     count[h]--;sum[h]-=gradient[low];exposure[h]-=info[low];
                 }
                 low++;
@@ -139,6 +162,8 @@ final class PathMarketR24 {
         ticket.information=field.energy/K;
         Arrays.fill(ticket.stamp,Double.NaN);
         if(spatial!=null)ticket.spatial.begin();
+        if(contest!=null)ticket.contest.begin();
+        if(admission!=null)ticket.advice.begin();
         double sumWeight=0.,prediction=0.,leader=-1.;
         int selected=-1;
         for(int h=0;h<H;h++){
@@ -160,13 +185,19 @@ final class PathMarketR24 {
         audit.last=selected;audit.lead[selected]++;audit.ready++;
         ticket.mixed=prediction/sumWeight;
         if(spatial!=null)spatial.finish(ticket.spatial,sumWeight,ticket.mixed,ticket.field);
+        if(contest!=null)contest.post(ticket.contest,ticket.spatial,ticket.stamp,t);
+        if(admission!=null)admission.post(ticket.advice,ticket.contest.base,ticket.spatial.aggregate,
+                clock.d.ordinals[t],t,cut==Cut.RANK_ONLY);
         boolean varied=false;
         for(int j=0;j<K;j++){
             double offset=spatial==null?ticket.mixed*ticket.field[target*K+ticket.origin[j]]:
-                    ticket.spatial.aggregate[ticket.origin[j]];
+                    ticket.output()[ticket.origin[j]];
             if(Math.abs(offset)>1.e-10)varied=true;
             out[t*K+j]=(1.+offset)/K;
         }
+        if(varied&&cut==Cut.FULL&&t==clock.d.size()-1&&clock.d.causal.placeholder(t))
+            audit.decision=new ForecastWindowR24.Frame(clock,count,ticket.stamp,wealth,sumWeight,
+                    contest==null?null:audit.contest,admission==null?null:ticket.advice,audit.adoption.age);
         if(varied)audit.nonzero++;
         else Arrays.fill(out,t*K,t*K+K,Double.NaN);
     }
@@ -174,6 +205,7 @@ final class PathMarketR24 {
         int t=clock.t,keep=0;
         if(reset){audit.expired+=waiting;waiting=0;}
         slide(clock.d,t);
+        if(admission!=null)admission.begin(clock.d,t);
         for(int i=0;i<waiting;i++){
             int slot=open[i];
             var f=issued[slot];check(f.row<t&&t-f.row<=WAIT);
@@ -193,6 +225,7 @@ final class PathMarketR24 {
             market=new PathMarketR24(node,pos,data.size()+2,Cut.FULL,new Log());
             clock=new OrbitSpectrumR24.Clock(data);
         }
+        ForecastWindowR24.Frame forecast(){return market.audit.decision;}
         void resume(ReplayDatasetR27 live,int done){clock=clock.continuePath(live,done);}
         void advance(int t,double[] out){
             market.next(clock,clock.advance(t),clock.d.draws,out);
@@ -209,13 +242,15 @@ final class PathMarketR24 {
             model.next(clock,clock.advance(t),labels,out);
         }
     }
-    static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
+    static ForecastWindowR24.Frame evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze){
         var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
         var state=f.memoryBudgetR31().tryAcquire(n.op,kind,storage(n),()->Thread.currentThread().isInterrupted());
         if(!state.acquired())throw new MemoryBudgetR31.CapacityWait(state.reason);
         try(MemoryBudgetR31.Lease lease=state.lease){
-            fill(n,f.data,tp,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);
+            Log log=new Log();
+            fill(n,f.data,tp,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,log);
+            return log.decision;
         }
     }
 }

@@ -400,12 +400,20 @@ public final class ReplayEvaluatorR27 {
     }
     static double[] predictNext(PolicySpecR27 spec,FeatureCacheR27 withPlaceholder,double temperature,
                                 MatrixWarmR24 prepared) {
+        return predictNext(spec,withPlaceholder,temperature,prepared,null);
+    }
+    static double[] predictNext(PolicySpecR27 spec,FeatureCacheR27 withPlaceholder,double temperature,
+                                MatrixWarmR24 prepared,ForecastWindowR24.Capture explanation) {
         int last = withPlaceholder.data.size() - 1;
         checkEvolutionRangeR30(last+1);
         int[][] labels = withPlaceholder.data.draws;
         Trace tr;try(PolicyAstR27.ScopedScoresR31 scores=prepared==null
                 ?PolicyAstR27.evalRealtimeScopedR31(spec.ast,withPlaceholder,spec.position)
-                :prepared.input(spec,withPlaceholder)){tr=runInputR31(spec,scores,withPlaceholder.data,labels,temperature,last,last+1,false);}
+                :prepared.input(spec,withPlaceholder)){
+            tr=runInputR31(spec,scores,withPlaceholder.data,labels,temperature,last,last+1,false);
+            if(explanation!=null&&!tr.skipped[last]&&OrthogonalPathR24.legal(spec.ast))
+                explanation.receive(scores.window);
+        }
         double[] out = new double[14];
         if (tr.skipped[last]) { Arrays.fill(out, Double.NaN); return out; }
         System.arraycopy(tr.lastProbs, 0, out, 0, 10);

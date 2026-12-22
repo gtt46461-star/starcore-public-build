@@ -25,6 +25,70 @@ final class PathReceiptR24 {
         }
         need(counts.n()<=limit);return counts;
     }
+    static int index(Object x){
+        double z=finite(x);need(z>=-1&&z==(int)z);return (int)z;
+    }
+    static void contest(StringBuilder out,Map<String,Object> m,int end,int issued,int settled){
+        var r=list(m.get("windowResponse"),22);
+        int used=number(r.get(1)),changed=number(r.get(2)),unique=number(r.get(4));
+        int several=number(r.get(5)),local=number(r.get(6)),idle=number(r.get(7));
+        need(issued==number(r.get(0))&&settled==number(r.get(3))&&used+idle==issued&&changed<=used
+                &&unique<=settled&&several<=unique&&local<=used&&issued<=end);
+        double gain=finite(r.get(8));
+        var ages=list(r.get(9),MARKS.length);var support=list(r.get(10),MARKS.length);
+        var involved=list(r.get(11),MARKS.length);
+        int memo=0,appear=0;
+        for(int h=0;h<MARKS.length;h++){
+            int forecasts=number(support.get(h)),votes=number(involved.get(h)),answers=number(ages.get(h));
+            need(votes<=forecasts&&forecasts<=issued&&votes<=used&&answers<=used);
+            if(MARKS[h]>=end)need(forecasts==0&&answers==0);
+            memo+=answers;appear+=votes;
+        }
+        need(memo==used&&appear==2*used);
+        int row=index(r.get(12)),a=index(r.get(13)),b=index(r.get(14)),h=index(r.get(15));
+        int n=number(r.get(16)),win=number(r.get(17)),shape=number(r.get(18)),active=number(r.get(19));
+        double estimate=finite(r.get(20)),original=finite(r.get(21));
+        need((issued==0)==(row<0)&&row<end&&active<=WindowContestR24.N);
+        out.append("\n  窗口分歧　可比较 ").append(used).append(" 期，原始修正改变前三集合 ").append(changed)
+                .append(" 期，缺少可比反馈 ").append(idle).append(" 期");
+        out.append("\n  已知结果中有一侧单独命中 ").append(unique).append(" 期，其中多组同时符合 ")
+                .append(several).append(" 期，每期只计一次");
+        if(active==0)need(a==-1&&b==-1&&h==-1&&n==0&&win==0&&shape==0&&estimate==0.&&original==0.);
+        else{
+            need(a>=0&&a<b&&b<MARKS.length&&h>=0&&h<MARKS.length&&win<=n&&n>0&&n<=MARKS[h]
+                    &&shape<WindowContestR24.STATES&&original>0.&&original<1.&&row>=MARKS[h]&&row>=MARKS[b]);
+            need(Math.abs(estimate-(win+.5)/(n+1.))<1.e-12&&number(ages.get(h))>0
+                    &&number(involved.get(a))>0&&number(involved.get(b))>0);
+            out.append("\n  末条可用历史预测　权重最高的比较为 ").append(MARKS[a]).append(" 期与 ")
+                    .append(MARKS[b]).append(" 期，参考最近 ").append(MARKS[h]).append(" 期已知结果")
+                    .append(shape==0?"（跨结构）":"（相同矩阵方向）")
+                    .append("，分歧命中中前者占 ").append(win).append('/').append(n).append("，非整体胜率");
+        }
+        var decision=list(m.get("windowAdmission"),11);
+        int proposed=number(decision.get(0)),applied=number(decision.get(1)),seen=number(decision.get(2));
+        int plus=number(decision.get(3)),minus=number(decision.get(4)),adopted=number(decision.get(5));
+        int good=number(decision.get(6)),bad=number(decision.get(7));
+        int timed=number(decision.get(8)),scheduled=number(decision.get(9));
+        var credit=list(decision.get(10),MARKS.length);long total=0;
+        for(int i=0;i<MARKS.length;i++){
+            int times=number(credit.get(i));total+=times;
+            need(times==0||i>0&&MARKS[i]<end);
+        }
+        need(total==applied&&applied<=proposed&&proposed<=used&&adopted<=applied&&adopted<=seen&&seen<=proposed
+                &&seen<=settled&&good+0L+bad<=adopted&&plus+0L+minus<=seen&&good<=plus&&bad<=minus
+                &&timed<=scheduled&&scheduled<=proposed&&timed<=plus+minus&&seen-adopted>=plus-good+minus-bad);
+        out.append("\n  训练及筛选　换号建议 ").append(proposed).append(" 期，采用 ").append(applied)
+                .append(" 期，其中已知结果 ").append(adopted).append(" 期，改中 ").append(good).append(" 期，改错 ")
+                .append(bad).append(" 期，含未出手期");
+        var comparison=PathPairR24.read(row(m.get("pairedTenths")).get("TRANSFER"));
+        need(digest(comparison.picks()).equals(digest(m.get("windowChanges"))));
+        var counts=comparison.picks();
+        out.append("\n  对双向矩阵原式　共同出号 ").append(counts.get(0)).append(" 期，改号 ")
+                .append(counts.get(1)).append(" 期，改中 ").append(counts.get(2)).append(" 期，改错 ")
+                .append(counts.get(3)).append(" 期");
+        out.append(String.format(Locale.ROOT,"，筛选盈亏差 %+.1f，原始修正训练及筛选对数评分差 %+.4f",
+                comparison.gain()/10.,gain));
+    }
     static void append(StringBuilder out,Map<String,Object> full,int gen,String source){
         if(!full.containsKey(PLAN)){need(!full.containsKey(RESULT));return;}
         var p=verify(row(full.get(PLAN)),gen,source);
@@ -54,7 +118,8 @@ final class PathReceiptR24 {
         }else out.append("，未使用更早的独立历史段。");
         if(claims.isEmpty())out.append("\n没有得到可复算的路径组合。");
         boolean matrix=!claims.isEmpty()&&routed(claims.keySet().iterator().next());
-        String[] laws=matrix?ROUTED:TYPES;
+        boolean conditional=matrix&&contested(claims.keySet().iterator().next());
+        String[] laws=conditional?CONTEST:matrix?ROUTED:TYPES;
         need(Arrays.asList(laws).containsAll(claims.keySet()));
         for(String law:laws){
             if(!claims.containsKey(law))continue;
@@ -86,7 +151,7 @@ final class PathReceiptR24 {
             var measure=row(actual.get("summary"));var proof=row(actual.get("band"));var log=list(actual.get("training"),10);
             var windows=list(log.get(9),MARKS.length);
             var arms=row(actual.get("controls"));
-            var expected=matrix?TRANSFER_ARMS:ARMS;
+            var expected=conditional?CONTEST_ARMS:matrix?TRANSFER_ARMS:ARMS;
             need(arms.size()==expected.length);
             int a=number(measure.get("actions")),h=number(measure.get("hits"));
             int missing=number(measure.get("unscored")),held=number(measure.get("holds"));
@@ -122,6 +187,7 @@ final class PathReceiptR24 {
                 need(number(groups.get(0))+number(groups.get(1))+number(groups.get(2))==count&&
                         count==number(log.get(3))&&changes<=count&&due<=count);
                 finite(fields.get(3));
+                if(conditional)contest(out,actual,number(select.get(1)),count,due);
                 out.append("\n  主导次数　原路径 ").append(number(groups.get(0))).append("，去向 ").append(number(groups.get(1)))
                     .append("，来源 ").append(number(groups.get(2))).append("，收到反馈 ").append(due).append(" 期");
                 var marks=list(actual.get("changedPicks"),4);

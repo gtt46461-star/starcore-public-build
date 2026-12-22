@@ -2,6 +2,7 @@ package com.ethk3.novaonepro;
 
 import android.database.Cursor;
 import com.ethk3.novaonepro.strategyv2.RankedResultR24;
+import com.ethk3.novaonepro.strategyv2.ForecastWindowR24;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
 
@@ -298,6 +299,11 @@ public final class FormulaAccountsR24 {
             w.settle(r.issue,r.hit==1,null,"位 "+r.position+" · "+r.n1+" / "+r.n2+" / "+r.n3
                     +" · 开 "+r.actual+" · "+(r.hit==1?"中":"未中")+" · 结算凭据 "+r.rankReceipt);
         }
+        if(!rows.isEmpty()&&item.formula.pathWindow){
+            RankedResultR24.Observation r=rows.peekLast();
+            if(r.position==item.formula.position&&("PENDING".equals(r.status)||"VERIFIED".equals(r.status)))
+                item.note=ForecastWindowR24.note(db,cancel,id,item.formula,r.issue);
+        }
         if(more)item.earlier=w.first;
         return item;
     }
@@ -332,6 +338,10 @@ public final class FormulaAccountsR24 {
             if(exposure!=null&&!exposure.bound(row.issue,row.proof))item.window.reject(row.issue);
             else row.apply(item,sources.get(row.issue));
         }
+        if(item.formula!=null&&item.formula.pathWindow&&MainlineFreezeProofR31.candidate(id)
+                &&!item.window.series.isEmpty()&&table("r27_chart_cache"))
+            item.note=ForecastWindowR24.note(db,cancel,id.substring(MainlineFreezeProofR31.PREFIX.length()),
+                    item.formula,item.window.series.get(item.window.series.size()-1).key);
         if(more)item.earlier=item.window.first;
         return item;
     }

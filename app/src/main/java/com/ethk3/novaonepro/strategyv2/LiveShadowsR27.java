@@ -37,6 +37,15 @@ public final class LiveShadowsR27 {
     /** R29 r29_policy_defaults.freeze_margin_ms: a FUTURE freeze must be committed at least 5 s before the draw. */
     public static final long FREEZE_MARGIN_MS = 5000;
 
+    static void addOriginalR24(ResearchWriteQueueR27.Batch b,Shadow s,long target,String targetIssue,long deadline,
+            boolean ok,double[] p,int n1,int n2,int n3,int act,String status,ForecastWindowR24.Capture windows){
+        byte[] original=ok?ProbabilityOriginalR24.encode(p):new byte[ProbabilityOriginalR24.BYTES];
+        b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,?,?,?,?,?,CAST(strftime('%s','now') AS INTEGER)*1000+CAST(substr(strftime('%f','now'),4,3) AS INTEGER),?)",
+                s.id, target, targetIssue, s.spec.position,
+                original,n1,n2,n3,act,status,deadline);
+        if(ok&&windows!=null)ForecastWindowR24.append(b,windows,s.id,s.spec.policyHash(),target,
+                targetIssue,s.spec.position,original,n1,n2,n3,act,deadline);
+    }
     static final class Shadow { String id, status,semanticAbi; PolicySpecR27 spec; double tau; }
     static List<Shadow> shadows(SQLiteDatabase db, String statuses) {
         List<Shadow> out = new ArrayList<>();
@@ -245,7 +254,8 @@ public final class LiveShadowsR27 {
                     }else modelPrepared.bind(cache);
                 }
                 // Paired CPU comparisons must include both full costs.
-                double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices);
+                var windows=OrthogonalPathR24.legal(s.spec.ast)?new ForecastWindowR24.Capture():null;
+                double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices,windows);
                 if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);
                 double[] p = new double[10]; if (ok) System.arraycopy(out, 0, p, 0, 10);
@@ -264,10 +274,7 @@ public final class LiveShadowsR27 {
                     Object support=SetIntersectionPolicyR30.support(s.spec,cache,cache.data.size()-1).get("status");
                     if("ABSTAIN_INTERSECTION_LT3".equals(support)||"ABSTAIN_CONDITION".equals(support))status="ABSTAIN_SET_SUPPORT";
                 }
-                b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,?,?,?,?,?,CAST(strftime('%s','now') AS INTEGER)*1000+CAST(substr(strftime('%f','now'),4,3) AS INTEGER),?)",
-                        s.id, target, targetIssue, s.spec.position,
-                        ok?ProbabilityOriginalR24.encode(p):new byte[ProbabilityOriginalR24.BYTES],
-                        n1, n2, n3, act, status, deadline);
+                addOriginalR24(b,s,target,targetIssue,deadline,ok,p,n1,n2,n3,act,status,windows);
                 ModelSurfaceStoreR30.calls(b,s.id,s.spec,target,cache,modelPrepared,ok,"POLICY_PREDICTION_UNAVAILABLE");
                 if (ok||"ABSTAIN_SET_SUPPORT".equals(status)) frozen++;
                 acted += act;

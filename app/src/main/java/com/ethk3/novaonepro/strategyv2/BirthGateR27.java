@@ -124,7 +124,10 @@ public final class BirthGateR27 {
                 if(OpportunityClockR24.OP.equals(n.op))state+=OpportunityClockR24.BYTES;
             }else if (n.op.equals("family")) state += 64L << 10; else if(PermutationWordR24.supports(n.op))state+=512; else if(RegimeSwitchR24.OP.equals(n.op))state+=RegimeSwitchR24.STATE_BYTES; else if(PermutationLearnerR24.supports(n.op))state+=32768; else if (n.op.equals("ema") || BranchUpdateR24.kind(n.op)) state += 80;
         state+=transientPeak;
-        if (state > MAX_STATE_BYTES) return reject(Reason.COST, "stateBytes=" + state);
+        // The additional, fully reserved response ring is exclusive to
+        // a stand-alone contest. No unrelated graph receives this space.
+        long capacity=MAX_STATE_BYTES+(OrthogonalPathR24.contested(ast.op)?WindowContestR24.EXTRA+WindowAdmissionR24.EXTRA:0);
+        if (state > capacity) return reject(Reason.COST, "stateBytes=" + state);
         return null;
     }
 

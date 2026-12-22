@@ -58,11 +58,25 @@ if (!releaseApiKey.isEmpty() && !(releaseApiKey ==~ /[A-Za-z0-9]{8,128}/)) {
 // Inspection packages use a distinct application id, without release credentials or a W receipt.
 def repairWaveR24 = providers.fileContents(rootProject.layout.projectDirectory.file('release/repair_wave.txt')).asText.get().trim()
 if (!(repairWaveR24 ==~ /W(?:0[1-9]|10)/)) throw new GradleException('R24_REPAIR_WAVE_INVALID')
+// Upgrade checks deliberately share the installed database and signer. They
+// neither select a repair wave for release nor mint a predecessor receipt.
+def overlayR24 = providers.gradleProperty("r24Overlay").orNull == "true"
 def inspectionR24 = providers.gradleProperty("r24Inspection").orNull == "true"
 // Android ART may refuse compilation of debuggable packages. This comparison
 // uses the same isolated id, credentials prohibition and production deadline.
 def inspectionArtR24 = providers.gradleProperty("r24InspectionArt").orNull == "true"
 if (inspectionArtR24 && !inspectionR24) throw new GradleException('R24_ART_REQUIRES_INSPECTION')
+if (overlayR24) {
+    def tasks = gradle.startParameter.taskNames
+    if (inspectionR24 || r312Development || tasks.isEmpty() ||
+            !tasks.every { it ==~ /(?::app:)?assembleOverlay(?:AndroidTest)?/ } ||
+            !tasks.any { it.tokenize(':').last() == 'assembleOverlay' } ||
+            System.getenv("STARCORE_W_BINDING") || System.getenv("PARENT_LOCK_SUM") || System.getenv("W"))
+        throw new GradleException('R24_OVERLAY_SEPARATE_BUILD_REQUIRED')
+    if (!System.getenv('R13_SIGNING_P12') || !releaseApiKey ||
+            System.getenv('R13_EXPECTED_CERT_SHA256') != 'd8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7')
+        throw new GradleException('R24_OVERLAY_ORIGINAL_SIGNER_REQUIRED')
+}
 if (inspectionR24) {
     if (!gradle.startParameter.taskNames.every { it in ['--tests','*R24Test'] || it ==~ /(?::app:)?(?:assembleInspection(?:AndroidTest)?|testInspectionUnitTest|compileInspectionJavaWithJavac)/ } ||
         releaseApiKey || System.getenv("R13_SIGNING_P12")) throw new GradleException('R24_INSPECTION_TASKS_ONLY')
@@ -155,6 +169,17 @@ android {
         buildTypes.debug.signingConfig signingConfigs.r13Independent
         buildTypes.release.signingConfig signingConfigs.r13Independent
     }
+    if (overlayR24) {
+        buildTypes {
+            overlay {
+                initWith release
+                debuggable false
+                signingConfig signingConfigs.r13Independent
+                matchingFallbacks = ['release']
+            }
+        }
+        testBuildType 'overlay'
+    }
     if (requiredIdentity('applicationId') == 'com.starcore.research.r13' &&
         gradle.startParameter.taskNames.any { it.tokenize(':').last() ==~ /(?:assemble|package)Debug(?:AndroidTest)?/ } && !r13SigningFile) {
         throw new GradleException('R13_FIXED_SIGNING_KEY_REQUIRED')
@@ -192,7 +217,10 @@ gradle.taskGraph.whenReady { graph ->
         }
         if (!forbidden.isEmpty()) throw new GradleException('R312_DEVELOPMENT_FORBIDS_RELEASE_SIGNING_APK|' + forbidden*.path.join(','))
     }
-    if (graph.allTasks.any { it.project == project && it.name ==~ /(?:assemble|bundle|package)Release(?:Bundle)?/ }) {
+    if (overlayR24 && graph.allTasks.any { it.project == project &&
+            it.name ==~ /(?:assemble|bundle|package|sign)(?:Debug|Release|Inspection).*/ })
+        throw new GradleException('R24_OVERLAY_GRAPH_MIXED')
+    if (overlayR24 || graph.allTasks.any { it.project == project && it.name ==~ /(?:assemble|bundle|package)Release(?:Bundle)?/ }) {
         if (r31BuildIdentity.source_dirty) throw new GradleException('R31_DIRTY_SOURCE_NOT_PUBLISHABLE')
         if (!(releaseApiKey ==~ /[A-Za-z0-9]{8,128}/)) {
             throw new GradleException('R995_RELEASE_DEFAULT_API_KEY_REQUIRED')
@@ -279,7 +307,7 @@ tasks.withType(JavaCompile).configureEach {
 // Fail the packaging task itself if D8 reuses even one stale class. This also
 // covers a direct packageRelease, independent of the final delivery verifier.
 def versionAuditR24 = rootProject.file('tools/r344/verify_dex_version24.py')
-tasks.matching { it.name in ['packageInspection','packageDebug','packageRelease'] }.configureEach { packaging ->
+tasks.matching { it.name in ['packageInspection','packageDebug','packageRelease','packageOverlay'] }.configureEach { packaging ->
     def variant = packaging.name.substring('package'.length()).toLowerCase(Locale.ROOT)
     def directory = layout.buildDirectory.dir("outputs/apk/" + variant)
     inputs.files(versionAuditR24, releaseManifestFile)
@@ -293,7 +321,7 @@ tasks.matching { it.name in ['packageInspection','packageDebug','packageRelease'
 }
 android.sourceSets.androidTest.java.srcDir(layout.buildDirectory.dir('generated/source/androidTestParity'))
 // Both lint models and lint analysis read this generated source directory directly.
-tasks.matching { it.name in ['compileDebugAndroidTestJavaWithJavac','compileReleaseAndroidTestJavaWithJavac','compileInspectionAndroidTestJavaWithJavac'] || (it.name.contains('AndroidTest') && (it.name.startsWith('lint') || it.name.endsWith('LintModel'))) }.configureEach {
+tasks.matching { it.name in ['compileDebugAndroidTestJavaWithJavac','compileReleaseAndroidTestJavaWithJavac','compileInspectionAndroidTestJavaWithJavac','compileOverlayAndroidTestJavaWithJavac'] || (it.name.contains('AndroidTest') && (it.name.startsWith('lint') || it.name.endsWith('LintModel'))) }.configureEach {
     dependsOn prepareRawUpstreamAndroidTestHarness
 }
 
@@ -472,12 +500,20 @@ def r334IdentityArgs = ['python3', '-B', rootProject.file('tools/r344/build_iden
                        '--repo', rootProject.projectDir.absolutePath, '--plan', r334PlanRoot]
 def r342PlanRoot = providers.environmentVariable('STARCORE_R342_PLAN_ROOT').orNull
 if (r342PlanRoot) r334IdentityArgs += ['--r342-plan', r342PlanRoot]
-if (requestedRelease) r334IdentityArgs += ['--require-clean']
+if (requestedRelease || overlayR24) r334IdentityArgs += ['--require-clean']
+if (overlayR24) r334IdentityArgs += ['--overlay-verification']
 if (inspectionR24) r334IdentityArgs += ['--inspection']
 if (inspectionArtR24) r334IdentityArgs += ['--inspection-art']
 def waveInputsR24 = { task ->
     task.inputs.file(rootProject.file('release/repair_wave.txt'))
     task.inputs.file(rootProject.file('tools/r344/wave_identity24.py'))
+    task.inputs.property('overlayR24', overlayR24)
+    if (overlayR24) {
+        task.inputs.file(rootProject.file('tools/r344/overlay_identity24.py'))
+        ['R24_OVERLAY_SOURCE','R24_OVERLAY_TREE','R24_OVERLAY_PLAN','R24_OVERLAY_MANIFEST'].each { key ->
+            task.inputs.property(key, providers.environmentVariable(key).orElse(''))
+        }
+    }
     task.inputs.property('inspectionR24', inspectionR24)
     task.inputs.property('inspectionArtR24', inspectionArtR24)
     ['W','APP_COMMIT','APP_TREE','PLAN_COMMIT','PLAN_SUM','CONTRACT_SUM','PARENT_LOCK_SUM',
