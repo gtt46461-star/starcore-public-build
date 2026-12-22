@@ -121,13 +121,13 @@ def control(case,name):
         diagnostic(raw+b'\n'+errors)
         raise
 
-def baseline(db,uid):
+def baseline(db,uid,tag='old-open'):
     directory='/data/user/0/'+PACKAGE+'/databases'
     shell('am','force-stop',PACKAGE);shell('mkdir','-p',directory)
     ui.adb('push',str(db),directory+'/'+DB,timeout=180)
     shell('chown','-R',str(uid)+':'+str(uid),directory)
     shell('restorecon','-RF',directory)
-    control('previousVersionOpensThePreservedHistory','old-open')
+    control('previousVersionOpensThePreservedHistory',tag)
     require(identity(577311294,OLD)['uid']==uid,'BASELINE_UID')
 
 def check_rows(file,expected,tag):
@@ -154,26 +154,20 @@ def previous_overlay(before,expected,first,new):
     milestone('isolated-reinstall-previous-verification-build')
     require('Success' in ui.adb('uninstall',PACKAGE+'.test',timeout=150),'CLEAR_DISPOSABLE_TEST')
     require('Success' in ui.adb('uninstall',PACKAGE,timeout=150),'CLEAR_DISPOSABLE_FIXTURE')
-    require('Success' in ui.adb('install',str(old),timeout=180),'PRIOR_VERIFICATION_INSTALL')
-    uid=identity(577311354,sha)['uid']
-    directory='/data/user/0/'+PACKAGE+'/databases'
-    shell('am','force-stop',PACKAGE);shell('mkdir','-p',directory)
-    # The 294 marker and its identity may live in the committed WAL.
-    # Copy a transactionally consistent snapshot, not the bare main file.
-    staged=ROOT/'prior-source.db'
-    with sqlite3.connect(before.resolve().as_uri()+'?mode=ro',uri=True) as original, sqlite3.connect(staged) as clone:
-        original.backup(clone)
-        clone.commit()
-        require(clone.execute('PRAGMA journal_mode=DELETE').fetchone()[0].lower()=='delete','PRIOR_UNPACK')
-    require(not Path(str(staged)+'-wal').exists(),'PRIOR_WAL')
-    require(check_rows(staged,expected,'prior-source')==first,'PRIOR_SEED_ROWS')
-    with sqlite3.connect(staged.resolve().as_uri()+'?mode=ro',uri=True) as closed:
-        require(closed.execute("SELECT state_value FROM app_state WHERE state_key='field294-overlay-readback'").fetchone()==('before-install',),'PRIOR_SEED_MARKER')
-    require(rows.verify(before,staged)['databaseIdentity'],'PRIOR_SEED_IDENTITY')
-    ui.adb('push',str(staged),directory+'/'+DB,timeout=180)
-    require(shell('sha256sum',directory+'/'+DB).split()[0]==digest(staged),'PRIOR_PUSH')
-    shell('chown','-R',str(uid)+':'+str(uid),directory)
-    shell('restorecon','-RF',directory)
+    origin=ROOT/'previous294.apk'
+    require(digest(origin)==OLD,'BASELINE_DIGEST')
+    require('Success' in ui.adb('install',str(origin),timeout=240),'PRISTINE_RELAY')
+    require('Success' in ui.adb('install','-t',str(ROOT/'control294/tests.apk'),timeout=150),'RELAY_TEST_APK')
+    uid=identity(577311294,OLD)['uid']
+    # An independent 294 instance has a new database identity assigned
+    # by the app. Preserve that identity across both actual upgrades.
+    baseline(ROOT/'field.db',uid,'relay-old-open')
+    prior=rows.capture(adb,ui.DEVICE,ROOT/'relay-294',PACKAGE,DB)
+    require(check_rows(prior,expected,'prior-source')==first,'PRIOR_SEED_ROWS')
+    with sqlite3.connect(prior.resolve().as_uri()+'?mode=ro',uri=True) as db:
+        require(db.execute("SELECT state_value FROM app_state WHERE state_key='field294-overlay-readback'").fetchone()==('before-install',),'PRIOR_SEED_MARKER')
+        require(db.execute("SELECT state_value FROM app_state WHERE state_key='r817_runtime_epoch_version'").fetchone()[0].endswith('577311294'),'PRIOR_SEED_VERSION')
+    require('Success' in ui.adb('install','-r',str(old),timeout=180),'PRIOR_VERIFICATION_INSTALL')
     def ordinary(label,version,stamp,hash256):
         milestone('previous-verification-'+label)
         shell('am','force-stop',PACKAGE)
@@ -181,7 +175,7 @@ def previous_overlay(before,expected,first,new):
         run=shell('am','start','-W','-n',ui.ACTIVITY)
         require('Status: ok' in run and 'Error:' not in run,'PREVIOUS_UI')
         elapsed=re.search(r'TotalTime: (\d+)',run)
-        time.sleep(23)
+        time.sleep(35)
         require(identity(version,hash256)['uid']==uid,'PREVIOUS_UID')
         require(shell('pidof',PACKAGE).isdigit() and PACKAGE in shell('dumpsys','window','windows'),'PREVIOUS_WINDOW')
         require('Process: '+PACKAGE not in ui.adb('logcat','-b','crash','-d',timeout=90),'PREVIOUS_CRASH')
@@ -190,7 +184,7 @@ def previous_overlay(before,expected,first,new):
         require(check_rows(path,expected,label)==first,'PREVIOUS_ROWS')
         return path,int(elapsed[1]) if elapsed else None
     prev,t1=ordinary('prior-open',577311354,'R34.2-B12-2026-12-22-577311354',sha)
-    require(rows.verify(before,prev)['databaseIdentity'],'PRIOR_MARKER')
+    require(rows.verify(prior,prev)['databaseIdentity'],'PRIOR_MARKER')
     require('Success' in ui.adb('install','-r',str(new),timeout=180),'PRIOR_OVERLAY_COVER')
     next_db,t2=ordinary('prior-upgrade',577311355,VERSION,APK)
     verified=rows.verify(prev,next_db)
