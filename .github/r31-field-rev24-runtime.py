@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='2b91a9536cee052cf556fef24cc5fb70ae6b5852'
-VERSION="R34.2-B12-2026-12-22-577311354"
-APK='e1e4f077a796a01a82de47e79f14baf630c6d617894389683151e46ace86830f'
+SOURCE='0d40b3d5348fdee82417d97f502f279df466ceb4'
+VERSION="R34.2-B12-2026-12-22-577311356"
+APK='d5398b3a60780f9dcad7f57c879150bf1aaca1d33e9d01b0ea912a10ff17c48a'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -132,7 +132,7 @@ def snapshot(index,closing=False):
         names=set(s[0]for s in db.execute("select name from sqlite_master where type='table'"))
         def allrows(sql):return db.execute(sql).fetchall()
         out={}
-        for name in ('draws','trades','r26_task','r27_dataset','r27_replay_dataset','r27_policy','r27_replay_score','r27_live_shadow','r27_live_frozen','r27_generation','r27_evolution_cursor','r27_chart_cache','r30r1_chart_cache','r30r1_research_measure','r30r1_analysis_run','r27_atom','r27_model_state','r27_expert_proposal','r27_cursor','r27_replay_receipt','r24_seed_path','r24_lab_issue','r24_lab_candidate','r24_lab_receipt'):
+        for name in ('draws','trades','r26_task','r27_dataset','r27_replay_dataset','r27_policy','r27_replay_score','r27_live_shadow','r27_live_frozen','r27_generation','r27_evolution_cursor','r27_chart_cache','r30r1_chart_cache','r30r1_research_measure','r30r1_analysis_run','r27_atom','r27_model_state','r27_expert_proposal','r27_cursor','r27_replay_receipt','r24_seed_path','r24_lab_issue','r24_lab_candidate','r24_lab_receipt','r27_atomnet_epoch','r27_atom_score','r27_molecule','r27_lineage','r27_opportunity','r27_task_error','r24_atom_feedback','r24_atom_predraw','r24_rank_validation','r24_evolution_calculation','r24_formula_execution','r29_atomnet_forecast','r29_model_checkpoint'):
             if name in names:out[name]=allrows('select count(*) from '+name)[0][0]
         require(out.get('trades',-1)==0,'NO_TRADES')
         if 'r26_task'in names:
@@ -140,6 +140,8 @@ def snapshot(index,closing=False):
             out['all']=allrows('select status,count(*),sum(steps) from r26_task group by status')
         if 'r27_evolution_cursor'in names:out['evo']=allrows('select generation,step,length(snapshot) from r27_evolution_cursor')
         if 'r27_chart_cache'in names:out['panels']=allrows('select panel_id,count(*),max(updated_at) from r27_chart_cache group by panel_id order by panel_id limit 38')
+        if 'r27_live_shadow'in names:out['roster']=allrows("select status,count(*),min(through_ordinal),max(through_ordinal) from r27_live_shadow group by status")
+        if 'r27_live_frozen'in names:out['frozen']=allrows("select status,count(*),sum(act),max(target_ordinal) from r27_live_frozen group by status")
         out['runtime']=allrows("select state_value from app_state where state_key='r817_runtime_epoch_version'")
         out['schemaNames']=sorted(n for n in names if any(x in n for x in ('r27_','r24_','startup','stall','fault','error','hold','phase','r341_','pending','block','ready'))) if index==0 or closing else []
         if 'r24_evolution_calculation'in names:
@@ -178,6 +180,64 @@ def trace():
     except (subprocess.SubprocessError,RuntimeError,ValueError):
         print('TRACE_UNAVAILABLE',flush=True)
 
+def visual_state():
+    dump='/data/local/tmp/starcore-ui.xml'
+    for t in range(3):
+        shell('uiautomator','dump','--compressed',dump)
+        raw=shell('cat',dump)
+        if '<hierarchy' in raw:
+            nodes=[node for node in ET.fromstring(raw).iter("node") if node.get('package')==PACKAGE]
+            if nodes:return nodes
+        time.sleep(2)
+    raise RuntimeError('NO_APP_LAYOUT')
+def menu(prefix):
+    for node in visual_state():
+        if node.get('enabled')!='true' or node.get('clickable')!='true':continue
+        if not (node.get('text','').startswith(prefix) or node.get('content-desc','').startswith(prefix)):continue
+        x,y,a,b=map(int,re.findall(r'\d+',node.get('bounds')))
+        if a>x and b>y:
+            shell('input','tap',str((x+a)//2),str((y+b)//2))
+            return True
+    return False
+def capture(tag):
+    # Only our chart activities on the isolated offline fixture. Never capture setup,
+    # external apps, personal notifications, account or device settings.
+    time.sleep(6)
+    nodes=visual_state()
+    where=shell('dumpsys','window','windows')
+    active=[line for line in where.splitlines() if 'mCurrentFocus=' in line]
+    if not active:active=[line for line in shell('dumpsys','window').splitlines() if 'mCurrentFocus=' in line]
+    names=('ChartsActivityR83','FormulaStatisticsActivityR24','ResearchWorkbenchActivityR30R1')
+    activity=next((z for z in names if any(PACKAGE+'/' in line and z in line for line in active)),None)
+    if activity is None:
+        print('SCREEN_SKIP',tag,flush=True);return
+    words='\n'.join(n.get('text','')[:720]for n in nodes)
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','历史','已登记','计划','使用','生成')}
+    save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
+    shot='/data/local/tmp/starcore-offline-'+tag+'.png'
+    shell('screencap','-p',shot)
+    target=BOOK/('offline-'+tag+'.png')
+    ui.adb('pull',shot,str(target),timeout=60)
+    require(target.is_file()and target.read_bytes()[:8]==b'\x89PNG\r\n\x1a\n','SCREENSHOT')
+    print('SCREEN',tag,activity,sorted([k for k,v in flags.items() if v]),flush=True)
+def examine(tag):
+    require(tap('btn_open_charts'),'CHART_LINK')
+    capture(tag+'-home')
+    require(menu('公式统计'),'FORMULA_LINK')
+    capture(tag+'-initial')
+    if menu('历史筛选'):capture(tag+'-history')
+    if menu('逐期观察'):capture(tag+'-observe')
+    if menu('模型观察'):capture(tag+'-model')
+    if menu('正式出手'):capture(tag+'-formal')
+    shell('input','keyevent','KEYCODE_BACK')
+    time.sleep(4)
+    require(menu('研究工作台'),'STUDY_LINK')
+    capture(tag+'-study')
+    if menu('创造与融合'):capture(tag+'-create')
+    shell('input','keyevent','KEYCODE_BACK')
+    time.sleep(2)
+    shell('input','keyevent','KEYCODE_BACK')
+
 def run():
     require(ui.DEVICE=='emulator-5554' and shell('getprop','ro.kernel.qemu')=='1' and shell('getprop','ro.build.version.sdk')=='34','DISPOSABLE_ONLY')
     ui.adb('root');ui.adb('wait-for-device')
@@ -199,7 +259,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311354,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311356,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -209,7 +269,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311354,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311356,APK)['uid']==uid,'COVER_IDENTITY')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
         # Keep only app stack locations and fixed exception/status codes.
@@ -219,9 +279,13 @@ def run():
         if t>=115:trace()
         try:snapshot(i)
         except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True)
+        if t in (825,1290):
+            try:examine('early' if t==825 else 'late')
+            except Exception as userview:
+                print('VISUAL_INCOMPLETE',type(userview).__name__,str(userview)[:36] if isinstance(userview,RuntimeError) else '',flush=True)
     after=snapshot(99,True)
     require(after['draws']==5000 and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311354,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311356,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
