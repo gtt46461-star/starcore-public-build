@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='438b6c1b75145c7c1f59a331014d08390cdc2b19'
-VERSION="R34.2-B12-2026-12-22-577311362"
-APK='ece10915b721c51dda3f567158f20567becdc46a3868248d619699a4165805bc'
+SOURCE='7c8ea6c26b379d34ee29f77e2a8bcfeb41387446'
+VERSION="R34.2-B12-2026-12-22-577311364"
+APK='b746909fdd4db3667e0628badaf25b1b9eb7c82c0ba54abe1e66ebfb9b0496b0'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -308,6 +308,16 @@ def snapshot(index,closing=False):
                     if closing:raise
         count_group("r24_formula_execution","SELECT generation,count(*),sum(CASE WHEN fit_n>0 OR changed_n>0 THEN 1 ELSE 0 END),sum(CASE WHEN select_n>0 THEN 1 ELSE 0 END),sum(changed_n),min(train_from),max(train_to),min(select_from),max(select_to) FROM r24_formula_execution GROUP BY generation ORDER BY generation DESC LIMIT 40")
         count_group("r27_generation","SELECT generation,loop,births,rejected,no_op,duplicates,survivors,retired,verified FROM r27_generation ORDER BY generation DESC LIMIT 48")
+        # Only telemetry of executed programs. Never promote or replay them from a probe.
+        def components(alias):
+            cases=[('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
+            return "CASE "+" ".join("WHEN instr("+alias+".spec_json,'("+test+"')>0 THEN '"+label+"'" for test,label in cases)+" ELSE 'OTHER_OR_UNRESOLVED' END"
+        if 'r27_policy' in names and 'r24_formula_execution' in names:
+            category=components('p')
+            census['executionKinds']=allrows("SELECT e.generation,"+category+",count(*),sum(e.changed_n),sum(e.select_n),sum(e.acts),sum(e.hits) FROM r24_formula_execution e JOIN r27_policy p ON p.policy_hash=e.policy AND p.dataset_hash=e.dataset GROUP BY 1,2 ORDER BY 1 DESC,2 LIMIT 128")
+        if 'r27_live_shadow' in names and 'r27_live_frozen' in names:
+            category=components('s')
+            census['observedKinds']=allrows("SELECT "+category+",s.status,f.status,count(distinct f.policy_hash),count(*),sum(f.act),sum(case when f.act=1 and f.hit=1 and f.settled_at>0 then 1 else 0 end),sum(case when f.act=1 and f.hit in (0,1) and f.settled_at>0 then 1 else 0 end) FROM r27_live_frozen f JOIN r27_live_shadow s ON s.policy_hash=f.policy_hash GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 128")
         count_group("r27_policy","SELECT birth_generation,count(*),count(distinct idea_family) FROM r27_policy GROUP BY birth_generation ORDER BY birth_generation DESC LIMIT 40")
         count_group("r30_frozen_confirm","SELECT state,registration_state,verified,count(*) FROM r30_frozen_confirm GROUP BY state,registration_state,verified")
         count_group("r30r1_analysis_run","SELECT status,count(*) FROM r30r1_analysis_run GROUP BY status")
@@ -481,7 +491,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311362,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311364,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -497,7 +507,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311362,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311364,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -516,7 +526,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311362,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311364,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
