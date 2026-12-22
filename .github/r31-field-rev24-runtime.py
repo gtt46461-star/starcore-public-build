@@ -142,6 +142,16 @@ def snapshot(index,closing=False):
         if 'r27_chart_cache'in names:out['panels']=allrows('select panel_id,count(*),max(updated_at) from r27_chart_cache group by panel_id order by panel_id limit 38')
         out['runtime']=allrows("select state_value from app_state where state_key='r817_runtime_epoch_version'")
         out['schemaNames']=sorted(n for n in names if any(x in n for x in ('r27_','r24_','startup','stall','fault','error','hold','phase','r341_','pending','block','ready'))) if index==0 or closing else []
+        if 'r24_evolution_calculation'in names:
+            out['partial']=allrows('select phase,count(*),count(distinct scope),sum(length(value)),max(completed)-min(completed),max(completed) from r24_evolution_calculation group by phase')
+        if 'r27_policy'in names:
+            out['programs']=allrows('select state,count(*) from r27_policy group by state')
+        if 'r30r1_chart_cache'in names:
+            out['study']=allrows("select view_id,count(*),max(length(payload_json)) from r30r1_chart_cache where view_id in('R07','R08','R09') group by view_id")
+        if 'r26_task'in names:
+            out['claim']=allrows("select fence,status,steps,last_cpu_ms,last_progress from r26_task where task_id='r27-evolution'")
+        if 'r24_formula_execution'in names:out['receipts']=allrows("select count(*) from r24_formula_execution")[0][0]
+        print('EVO_DB',index,{k:out[k]for k in ('evo','programs','partial','claim','receipts','study','r27_live_shadow','r27_generation','r27_replay_score')if k in out},flush=True)
         if closing:out['check']=allrows('PRAGMA quick_check')
     save('record-'+str(index),out)
     print('RUN_STATE',index,{k:v for k,v in out.items() if k not in ('schemaNames','panels','tasks')},flush=True)
@@ -149,6 +159,24 @@ def snapshot(index,closing=False):
     for f in target.iterdir():
         if f.name in [DB,DB+'-wal',DB+'-shm'] and f.is_file() and not f.is_symlink():f.unlink()
     return out
+
+def trace():
+    # Diagnostic locations only, from this freshly installed offline
+    # application running on the disposable emulator.
+    pid=shell('pidof',PACKAGE).strip()
+    if not pid.isdigit() or shell('getprop','ro.kernel.qemu').strip()!='1':return
+    try:
+        mem=ui.adb('shell','dumpsys','meminfo',pid,timeout=20)
+        print('HEAP',re.findall(r'(?:Dalvik Heap|Native Heap|TOTAL PSS:)[\d ]{4,65}',mem)[:5],flush=True)
+        dump=ui.adb('shell','debuggerd','-j',pid,timeout=45)
+        stacks=[]
+        for part in re.split('(?m)^"',dump):
+            keys=re.findall(r'at com\.ethk3\.novaonepro\.(?:strategyv2\.)?([A-Za-z0-9_.$]+)\([\w.]+:(\d+)\)',part)
+            if keys and re.search(r'EvolutionLoopR27|RuntimeR27.Evolution|EvolutionEvaluationR24|ReplayEvaluatorR27|RuntimeR27.Evo|EvolutionPublicationStoreR31|R27.*(?:Evo|evo)',part):
+                stacks.append(['%s:%s'%t for t in keys[:22]])
+        print('EVO_STACK',len(dump),stacks[:3],flush=True)
+    except (subprocess.SubprocessError,RuntimeError,ValueError):
+        print('TRACE_UNAVAILABLE',flush=True)
 
 def run():
     require(ui.DEVICE=='emulator-5554' and shell('getprop','ro.kernel.qemu')=='1' and shell('getprop','ro.build.version.sdk')=='34','DISPOSABLE_ONLY')
@@ -179,7 +207,7 @@ def run():
     require(tap('btn_start'),'NO_START_BUTTON')
     mark=time.monotonic()
     print('CLICKED_START', flush=True)
-    for i,t in enumerate((15,65,150,300,510,780)):
+    for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510)):
         time.sleep(max(0,mark+t-time.monotonic()))
         require(identity(577311354,APK)['uid']==uid,'COVER_IDENTITY')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
@@ -188,9 +216,10 @@ def run():
         stack=sorted(set(re.findall(r'(?:[a-zA-Z0-9_.$]+(?:Error|Exception)\b|\b\w+\.java:\d+|\b(?:R2[467]|R3[014])_[A-Z][A-Z0-9_]{4,90})',log)))
         save('stack-'+str(i),stack[:350])
         print('STACK_CODES',stack[:38],flush=True)
+        if t>=115:trace()
         try:snapshot(i)
         except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True)
-    after=snapshot(9,True)
+    after=snapshot(99,True)
     require(after['draws']==5000 and after['check']==[('ok',)],'HISTORY')
     save('summary',dict(source=SOURCE,code=577311354,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
