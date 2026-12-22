@@ -3,8 +3,8 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='9cb73fcdf5fbcae43c737d71aa6a2aa2cdb2255c'
-VERSION="R34.2-B12-2026-12-22-577311382"
+SOURCE='5445b5be77a167fd8a9a5d584f9c7c74c4b3d22f'
+VERSION="R34.2-B12-2026-12-22-577311383"
 APK=os.environ['OVERLAY_HASH']
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
@@ -146,11 +146,11 @@ def previous_overlay(before,expected,first,new):
     # disposable offline emulator. The primary 294 proof is already closed.
     require(re.fullmatch('emulator-[0-9]+',ui.DEVICE) and shell('getprop','ro.kernel.qemu')=='1'
             and shell('getprop','ro.build.version.sdk')=='34','PREVIOUS_EMULATOR')
-    old=ROOT/'prior-verified'/'STARCORE-577311381-overlay-dae5a6f51656.apk'
-    sha='b124a03d2f05adb17a1fa34508592810b8657a18b0a81e43b7c0d778063289b8'
+    old=ROOT/'prior-verified'/'STARCORE-577311382-overlay-9cb73fcdf5fb.apk'
+    sha='6ae450e1ef97d2afb4b171db86af7bdc15d723e87a3c26ae494d12f58a8be5c3'
     require(digest(old)==sha and digest(new)==APK,'PREVIOUS_DIGEST')
     require(shell('settings','get','global','airplane_mode_on').strip()=='1','OFFLINE_RELAY')
-    milestone('fresh-disposable-294-to-381-to-current')
+    milestone('fresh-disposable-294-to-382-to-current')
     origin=ROOT/'previous294.apk'
     require(digest(origin)==OLD,'BASELINE_DIGEST')
     require('Success' in ui.adb('install',str(origin),timeout=240),'PRISTINE_RELAY')
@@ -180,14 +180,14 @@ def previous_overlay(before,expected,first,new):
         verify_marker(path,stamp,label)
         require(check_rows(path,expected,label)==first,'PREVIOUS_ROWS')
         return path,int(elapsed[1]) if elapsed else None
-    prev,t1=ordinary('prior-open',577311381,'R34.2-B12-2026-12-22-577311381',sha)
+    prev,t1=ordinary('prior-open',577311382,'R34.2-B12-2026-12-22-577311382',sha)
     require(rows.verify(prior,prev)['databaseIdentity'],'PRIOR_MARKER')
     require('Success' in ui.adb('install','-r',str(new),timeout=180),'PRIOR_OVERLAY_COVER')
-    next_db,t2=ordinary('prior-upgrade',577311382,VERSION,APK)
+    next_db,t2=ordinary('prior-upgrade',577311383,VERSION,APK)
     verified=rows.verify(prev,next_db)
     require(verified['databaseIdentity'] and verified['tables']['draws']['originalRows']==len(expected)
             and verified['tables']['draws']['missingRows']==0,'PRIOR_PRESERVATION')
-    return dict(previousVersion=577311381,previousSha256=sha,nextVersion=577311382,nextSha256=APK,
+    return dict(previousVersion=577311382,previousSha256=sha,nextVersion=577311383,nextSha256=APK,
                 uidPreserved=True,databaseIdPreserved=True,rows=len(expected),drawDigest=first,trades=0,
                 ordinaryLaunchMs=[t1,t2],adbInstallReplace=True,offlineEmulator=True)
 
@@ -235,7 +235,7 @@ def campaign():
     # Same archived instrumentation and method for every read of the 294 marker.
     milestone('ordinary-open-proven-now-read-original-marker')
     control('overlayReadsThePreviousWrite','new-open')
-    b=save('installed',identity(577311382,APK))
+    b=save('installed',identity(577311383,APK))
     require(a['uid']==b['uid'],'UID_CHANGED')
     after=rows.capture(adb,ui.DEVICE,ROOT/'after',PACKAGE,DB)
     require(first==check_rows(after,expected,'after'),'BASELINE_CHANGED')
@@ -258,7 +258,7 @@ def campaign():
         require('mResumedActivity' in shell('dumpsys','activity','activities') or
                 PACKAGE in shell('dumpsys','window','windows'),'NO_UI')
         require(PACKAGE in shell('dumpsys','window','windows'),'PACKAGE_UI')
-        status=identity(577311382,APK)
+        status=identity(577311383,APK)
         require(status['uid']==a['uid'],'RESTART_UID')
         control('overlayReadsThePreviousWrite','after-'+str(k))
         current=rows.capture(adb,ui.DEVICE,ROOT/('restart-'+str(k)),PACKAGE,DB)
@@ -268,7 +268,7 @@ def campaign():
     errors=ui.adb('logcat','-b','crash','-d',timeout=90)
     require('Process: '+PACKAGE not in errors,'APP_CRASH')
     final=dict(scope='OFFLINE_API_34_SYNTHETIC_DATABASE_REAL_APKS', source=SOURCE, apkSha256=APK,
-          versionCode=577311382, originalApk=OLD, originalVersion=577311294, uidPreserved=True,
+          versionCode=577311383, originalApk=OLD, originalVersion=577311294, uidPreserved=True,
           databaseIdPreserved=True, originalHistorySha256=first, launchMs=timings, integrity='ok',
           tables=proof['tables'], runtimeVersionBeforeTest=VERSION, unassistedFirstOpen=True, probe='W01_294_FIXED', installedByteMatch=True, trades=0, online=False, independentFuture=False,
           formalSettlement=None, deviceVerified=False, publishedWave=None)
