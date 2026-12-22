@@ -167,7 +167,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         else super.onBackPressed();
     }
     private void reset(Domain target){
-        reset(target,fieldOnly&&domain==target);
+        reset(target,fieldOnly);
     }
     private void reset(Domain target,boolean wantJoint){
         fieldOnly=wantJoint&&(target==Domain.SELECT||target==Domain.OBSERVE);
@@ -813,6 +813,38 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             trail.setTag("formula_board_trail_r24");
             card.addView(trail,new LinearLayout.LayoutParams(-1,dp(168)));
             line(card,"每列一条开奖前原件，纵轴为位置。青块为信号，短横为跳过。点选列查看当时的十位矩阵，记录间可能缺期。",12,MUTED);
+            var positions=com.ethk3.novaonepro.strategyv2.BoardReceiptR24.positions(data);
+            line(card,positions.summary(),13,INK).setTag("formula_live_position_count_r24");
+            var compare=row(card);
+            var bySite=button(compare,"各位置命中率",false,()->{});
+            bySite.setTag("formula_live_position_toggle_r24");
+            Button change=button(compare,"前后段对照",false,()->{});
+            change.setTag("formula_site_change_r24");
+            var area=stack(LinearLayout.VERTICAL);
+            card.addView(area,new LinearLayout.LayoutParams(-1,-2));
+            line(area,"逐期观察 · 蓝条为已结信号，绿条为命中。右侧为命中 / 已结和命中率。仅原选位置计入。",12,MUTED);
+            var outcomes=new BoardDistributionR24(FormulaStatisticsActivityR24.this,positions);
+            outcomes.setTag("formula_live_position_plot_r24");
+            area.addView(outcomes,new LinearLayout.LayoutParams(-1,dp(252)));
+            area.setVisibility(View.GONE);
+            var drift=line(card,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.contrast(data)+
+                    "\n\n本页已核实期次按时间分两段。每段只比较发出信号当期的原选位置和十位平均。未选位置不计盈亏。",14,INK);
+            drift.setTag("formula_site_contrast_r24");
+            drift.setVisibility(View.GONE);
+            bySite.setOnClickListener(v->{
+                boolean open=area.getVisibility()!=View.VISIBLE;
+                area.setVisibility(open?View.VISIBLE:View.GONE);
+                bySite.setText(open?"收起位置图":"各位置命中率");
+                drift.setVisibility(View.GONE);
+                change.setText("前后段对照");
+            });
+            change.setOnClickListener(v->{
+                boolean open=drift.getVisibility()!=View.VISIBLE;
+                drift.setVisibility(open?View.VISIBLE:View.GONE);
+                change.setText(open?"收起对照":"前后段对照");
+                area.setVisibility(View.GONE);
+                bySite.setText("各位置命中率");
+            });
             issue=line(card,"",15,INK);
             issue.setTag("formula_board_issue_r24");
             var bar=row(card);
@@ -835,17 +867,6 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             line(card,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.account(data),14,INK)
                     .setTag("formula_board_breakdown_r24");
             line(card,"点数为相邻两行的命中率差。十位均值和原选均含跳过期，仅用于研究，同一期最多结算一次。",12,MUTED);
-            Button change=button(row(card),"比较前后段的选位表现",false,()->{});
-            change.setTag("formula_site_change_r24");
-            var drift=line(card,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.contrast(data)+
-                    "\n\n本页已核实期次按时间分两段。每段只比较发出信号当期的原选位置和十位平均。未选位置不计盈亏。",14,INK);
-            drift.setTag("formula_site_contrast_r24");
-            drift.setVisibility(View.GONE);
-            change.setOnClickListener(v->{
-                boolean open=drift.getVisibility()!=View.VISIBLE;
-                drift.setVisibility(open?View.VISIBLE:View.GONE);
-                change.setText(open?"收起前后段对照":"比较前后段的选位表现");
-            });
             show(0);
         }
         void show(int i){

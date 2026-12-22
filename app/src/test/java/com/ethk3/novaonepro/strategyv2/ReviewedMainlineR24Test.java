@@ -250,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);
@@ -324,6 +325,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);
@@ -426,6 +428,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);
@@ -582,6 +585,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);
@@ -683,6 +687,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -711,6 +716,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -788,6 +794,54 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before379(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardGrowthR24".equals(name)){
+            body=revert369(body,"                        trial.put(\"cuts\",Arrays.asList(start,fit,split,end));\n                        var candidate=PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);\n                        var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,\"I10\",\n                                split,support.cut(5,6),trial);\n                        if(!program.equals(parent.ast)&&used.add(program.toString())){\n","                        trial.put(\"cuts\",Arrays.asList(start,fit,split,end));\n                        var program=PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);\n                        if(!program.equals(parent.ast)&&used.add(program.toString())){\n");
+            body=revert369(body,"                trial.put(\"readoutUnits\",readoutCost);\n                var candidate=PreferenceDiscoveryR24.attach(c,best.n,start,fit,freeze,end,trial);\n                program=BoardActionPairR24.challenge(this,best.n,candidate,null,family,freeze,late,trial);\n            }else trial.put(\"preferenceR24\",\"WAIT_BUDGET\");\n","                trial.put(\"readoutUnits\",readoutCost);\n                program=PreferenceDiscoveryR24.attach(c,best.n,start,fit,freeze,end,trial);\n            }else trial.put(\"preferenceR24\",\"WAIT_BUDGET\");\n");
+        }
+        if("BoardProcessNoteR24".equals(name)){
+            body=revert369(body,"        BoardOrderAuditR24.describe(out,m,ordered);\n        BoardActionPairR24.append(out,m);\n        if(m.containsKey(\"siteContest\")){\n","        BoardOrderAuditR24.describe(out,m,ordered);\n        if(m.containsKey(\"siteContest\")){\n");
+            body=revert369(body,"        }\n        var note=new LinkedHashMap<String,Object>();\n        BoardActionPairR24.publish(note,studies);\n        if(note.isEmpty()&&reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;\n        note.put(\"abi\",ABI);note.put(\"generation\",gen);note.put(\"dataset\",dataset);\n","        }\n        if(reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;\n        var note=new LinkedHashMap<String,Object>();\n        note.put(\"abi\",ABI);note.put(\"generation\",gen);note.put(\"dataset\",dataset);\n");
+        }
+        if("BoardReceiptR24".equals(name)){
+            body=revert369(body,"    }\n    /** One verified original per issue, in the immutable order returned by\n     * the ledger. Signals without a result and deliberate abstentions never\n     * enter a hit-rate denominator. Other nine rows are diagnostics only. */\n    public static final class Positions {\n        public final int distinct,changes,signals,hits,waiting,abstained;\n        private final int[] count=new int[10],active=new int[10],won=new int[10],pending=new int[10];\n        private Positions(java.util.List<BoardReceiptR24> list){\n            int n=0,prior=0,switched=0,total=0,wins=0,open=0,skip=0;\n            var seen=new java.util.HashSet<Long>();\n            for(var b:list){\n                int i=b.position-1;\n                if(i<0||i>=10||!seen.add(b.ordinal))\n                    throw new IllegalArgumentException(\"R24_BOARD_DUPLICATE_OR_SITE\");\n                if(count[i]++==0)n++;\n                if(prior!=0&&prior!=b.position)switched++;\n                prior=b.position;\n                if(!b.acted){skip++;continue;}\n                if(!b.settled){pending[i]++;open++;continue;}\n                active[i]++;total++;\n                if(b.hit){won[i]++;wins++;}\n            }\n            distinct=n;changes=switched;signals=total;hits=wins;waiting=open;abstained=skip;\n        }\n        public int forecasts(int row){return count[row];}\n        public int actions(int row){return active[row];}\n        public int wins(int row){return won[row];}\n        public int waiting(int row){return pending[row];}\n        public String summary(){\n            return \"本页原选覆盖 \"+distinct+\"/10 位    相邻记录换位 \"+changes+\" 次\"+\n                    \"\\n已结信号 \"+signals+\"    命中 \"+hits+\"    待结 \"+waiting+\"    跳过 \"+abstained;\n        }\n    }\n    public static Positions positions(java.util.List<BoardReceiptR24> list){return new Positions(list);}\n    private static final class Half {\n","    }\n    private static final class Half {\n");
+        }
+        if("DiscoveryPagesR24".equals(name)){
+            body=revert369(body,"    static boolean keep(String key){\n        if(BoardNominationR24.KEY.equals(key)||BoardTimingR24.KEY.equals(key)||BoardProcessNoteR24.KEY.equals(key))return true;\n        if(PathStudyR24.keep(key)||RankDestinationNoteR24.KEY.equals(key)||DiscoveryTurnR24.KEY.equals(key)||StableSelectionR24.KEY.equals(key)||ActionDriftLedgerR24.KEY.equals(key))return true;\n","    static boolean keep(String key){\n        if(BoardTimingR24.KEY.equals(key)||BoardProcessNoteR24.KEY.equals(key))return true;\n        if(PathStudyR24.keep(key)||RankDestinationNoteR24.KEY.equals(key)||DiscoveryTurnR24.KEY.equals(key)||StableSelectionR24.KEY.equals(key)||ActionDriftLedgerR24.KEY.equals(key))return true;\n");
+        }
+        if("EvolutionLoopR27".equals(name)){
+            body=revert369(body,"        h.put(\"status\",pendingConfirmation == null ? \"INSUFFICIENT\" : \"FROZEN_PENDING_EXTERNAL\");\n        h.put(\"reason\",champion == null ? \"NO_CHAMPION\" : !offered ? \"NO_ALL_POSITION_NOMINATION\" :\n                pendingConfirmation == null ? \"HOLDOUT_UNAVAILABLE\" : \"AWAITING_INDEPENDENT_CONFIRMATION\");\n        if (pendingConfirmation != null) h.put(\"taskKey\",pendingConfirmation.key);\n","        h.put(\"status\",pendingConfirmation == null ? \"INSUFFICIENT\" : \"FROZEN_PENDING_EXTERNAL\");\n        h.put(\"reason\",champion == null ? \"NO_CHAMPION\" : pendingConfirmation == null ? \"HOLDOUT_UNAVAILABLE\" : \"AWAITING_INDEPENDENT_CONFIRMATION\");\n        if (pendingConfirmation != null) h.put(\"taskKey\",pendingConfirmation.key);\n");
+            body=revert369(body,"    void stepHoldout() {\n        // A separate, already-owned comparison can still be replayed with\n        // its original scalar contract. Every running generation reaches\n        // this point at step six with a closed selection and a nomination.\n        boolean cohort=step==6||genStats.containsKey(StableSelectionR24.KEY)||genStats.containsKey(BoardNominationR24.KEY);\n        boolean offered=!cohort||BoardNominationR24.ready(this,genStats);\n        completeControlsR24();\n        pendingConfirmation=offered?FrozenConfirmationR30.freeze(this,clock.now()):null;\n        if (pendingConfirmation != null) creation.record(familyR31(champion), \"confirmQueued\", 1);\n","    void stepHoldout() {\n        completeControlsR24();\n        pendingConfirmation = FrozenConfirmationR30.freeze(this,clock.now());\n        if (pendingConfirmation != null) creation.record(familyR31(champion), \"confirmQueued\", 1);\n");
+            body=revert369(body,"        StableSelectionR24.record(genStats,population,r,generation,ctx.data.datasetHash);\n        // Retain the complete stability table (including scalar controls)\n        // for research. Only a whole-board program may start a new challenge.\n        Member best=new BoardNominationR24.Decision(this).record(genStats);\n        if(best!=null&&(champion==null||!best.hash().equals(champion.policyHash()))){\n            previousChampion=champion;previousTau=championTau;\n            champion=best.spec;championTau=best.tau;\n        }\n        // The exploration restart counter still measures the original\n","        StableSelectionR24.record(genStats,population,r,generation,ctx.data.datasetHash);\n        if (!population.isEmpty()) { Member best = population.get(0); if (champion == null || !best.hash().equals(champion.policyHash())) { previousChampion = champion; previousTau = championTau; champion = best.spec; championTau = best.tau; } }\n        // The exploration restart counter still measures the original\n");
+        }
+        if("ResearchSheetR24".equals(name)){
+            body=revert369(body,"        StableSelectionR24.append(text,r,gen,source);\n        BoardNominationR24.append(text,r,gen,source);\n        ActionDriftLedgerR24.append(text,r,gen,source);\n","        StableSelectionR24.append(text,r,gen,source);\n        ActionDriftLedgerR24.append(text,r,gen,source);\n");
+            body=revert369(body,"    private static boolean any(Map<String,Object> m){\n        if(m.containsKey(BoardNominationR24.KEY)||m.containsKey(BoardTimingR24.KEY)||m.containsKey(BoardProcessNoteR24.KEY))return true;\n        if(m.containsKey(PathStudyR24.PLAN)||m.containsKey(PathStudyR24.RESULT)||m.containsKey(RankDestinationNoteR24.KEY)||m.containsKey(DiscoveryTurnR24.KEY)||m.containsKey(StableSelectionR24.KEY)||m.containsKey(ActionDriftLedgerR24.KEY))return true;\n","    private static boolean any(Map<String,Object> m){\n        if(m.containsKey(BoardTimingR24.KEY)||m.containsKey(BoardProcessNoteR24.KEY))return true;\n        if(m.containsKey(PathStudyR24.PLAN)||m.containsKey(PathStudyR24.RESULT)||m.containsKey(RankDestinationNoteR24.KEY)||m.containsKey(DiscoveryTurnR24.KEY)||m.containsKey(StableSelectionR24.KEY)||m.containsKey(ActionDriftLedgerR24.KEY))return true;\n");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointArchiveGeneration379IsPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardActionPairR24","e4869b4b1858eb9a47036198f165be80a1f2beab26c2379a69dd5145ae117683"},
+                {"BoardGrowthR24","cbe8c1aba47935025be5b8c57d440e39ca071d3442d9b2bc5020ba7f2123f959"},
+                {"BoardNominationR24","300ec1443f48bb1f2931d29e4673079742e36d2d261bdadec1861bf49c20beb5"},
+                {"BoardProcessNoteR24","84041157950bb64beef8f1a216906b5075bf1ce675ccc472c505c80f5bb2d699"},
+                {"BoardReceiptR24","72dde914a5bd4d492a4492a9f85d045fc69a127b06db0dfa321b42702bea7be7"},
+                {"DiscoveryPagesR24","d7dfc9fde332611601af3355936ee7175e41341d7fdd95ab460772aceccbf000"},
+                {"EvolutionLoopR27","d59ed0fd659ebd09a2f3ee72968ad603ab4bb3cc455aaf004b0ff3d40bc215f8"},
+                {"ResearchSheetR24","85b4f0fe0930bc1d6caa6f37b536217c53f80c7bc7f2c4608f0d74b76f962a31"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -816,6 +870,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);
@@ -848,6 +903,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);
@@ -876,6 +932,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);
@@ -902,6 +959,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before379(x[0],source);
             source=before378(x[0],source);
             source=before377(x[0],source);
             source=before376(x[0],source);

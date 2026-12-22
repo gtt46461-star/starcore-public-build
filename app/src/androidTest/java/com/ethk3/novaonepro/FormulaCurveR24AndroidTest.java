@@ -43,7 +43,7 @@ public final class FormulaCurveR24AndroidTest {
             }
         }
         try(var db=SQLiteDatabase.create(null)){
-            String id=BoardFeedReaderR24AndroidTest.sampleChart(db);
+            String id=BoardFeedReaderR24AndroidTest.chartWithPending(db);
             for(int i=0;i<13;i++){
                 var s=new IdeaI04CrossPositionR27().generate(new StatsR27.SplitMix(i+91),new IdeaFamilyR27.Context());
                 s=s.withSelector(s.position,PolicySpecR27.Rule.MARGIN,.003*(1+i),1,s.meta);
@@ -55,7 +55,14 @@ public final class FormulaCurveR24AndroidTest {
             var page=r.load(OBSERVE,-1,"","","",false,true);
             assertEquals(page.status,1,page.items.size());assertEquals(id,page.items.get(0).id);
             var detail=r.load(OBSERVE,page.ceiling,"",id,"",false,true).items.get(0);
-            assertEquals(detail.note,4,detail.boards.size());assertEquals(base,writes(db));
+            assertEquals(detail.note,6,detail.boards.size());assertEquals(base,writes(db));
+            var sites=BoardReceiptR24.positions(detail.boards);
+            assertEquals(1,sites.waiting);assertEquals(1,sites.waiting(9));assertEquals(0,sites.waiting(8));
+            assertEquals(0,sites.actions(9));assertEquals(0,sites.actions(8));
+            assertEquals(6,sites.distinct);assertEquals(5,sites.changes);
+            assertEquals(2,sites.signals);assertEquals(3,sites.abstained);
+            assertEquals(detail.window.acts,sites.signals);assertEquals(detail.window.pending,sites.waiting);
+            assertEquals(detail.window.pass,sites.abstained);assertEquals(detail.window.hits,sites.hits);
         }
     }
 

@@ -294,11 +294,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5965c5251bf8f7211a2bacbb98547cba81e80b7cc9283a2eb16e7c5f864b9591",
+      "after_sha256": "08a10c67c5a4c25531d166070b2c6872a455d71742e73ae3a8baede0d1abfad3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BoardDistributionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1077,11 +1077,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d2bb53f7f8af0252236a299aa57051d240f6412f1e461d5d7c3399854929023",
+      "after_sha256": "293fba10ea9963a8f4d4af19fd053b941d975ef8446c1bb44c57c732bc437c48",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1113,11 +1113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1448b721a10ff43c2a059f65c1edd0041ae69946062e76abade10745d9fc9ef3",
+      "after_sha256": "56619965d159747828783db1c4e566454fc87f6439418cf7753a2497c99f2461",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5091,6 +5091,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e4869b4b1858eb9a47036198f165be80a1f2beab26c2379a69dd5145ae117683",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionPairR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "a0b4ea7b62a29d8f725280169337b484bcdd1bba25e8770b6166011cd38a27c5",
       "before_role": "",
       "before_sha256": "",
@@ -5244,11 +5253,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "decd6c7b59b7f49cab6ccf1a70a5ac412d65b0804576fed06738ff0e52c79d65",
+      "after_sha256": "cbe8c1aba47935025be5b8c57d440e39ca071d3442d9b2bc5020ba7f2123f959",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5276,6 +5285,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardNeuralR24.java",
       "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "300ec1443f48bb1f2931d29e4673079742e36d2d261bdadec1861bf49c20beb5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardNominationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5334,11 +5352,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "90457f373c2a925428587af583d58be39d993b09da285589a102c6c37560803d",
+      "after_sha256": "84041157950bb64beef8f1a216906b5075bf1ce675ccc472c505c80f5bb2d699",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5370,11 +5388,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6ff66598e304c138639dbaa8de750317b2f4081190939227125ccecec382ec1",
+      "after_sha256": "72dde914a5bd4d492a4492a9f85d045fc69a127b06db0dfa321b42702bea7be7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardReceiptR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6657,11 +6675,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "c8ccec66a6debd1b19e6879c1b08bf5d1b535f14dc9cb5239df354c6b9834d65",
+      "after_sha256": "d7dfc9fde332611601af3355936ee7175e41341d7fdd95ab460772aceccbf000",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6846,11 +6864,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "93ab29d2f3ac1322d829286193aa3ef577d0f080184dc4b6b3254de1123bb2de",
+      "after_sha256": "d59ed0fd659ebd09a2f3ee72968ad603ab4bb3cc455aaf004b0ff3d40bc215f8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11364,11 +11382,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2bb1e59d5e723ff3f18edb82558f615a26998cfa532d4c11bf109b2b68575800",
+      "after_sha256": "85b4f0fe0930bc1d6caa6f37b536217c53f80c7bc7f2c4608f0d74b76f962a31",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13325,7 +13343,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "2dbf4178ae40fc011277fa229c12e46b55f2d5e1f103195d51a6c33d4f0cc4b7",
+  "current_controlled_roles_sha256": "b5429c39fee05774e504bd970ef5c0545c0bdd67ddcd3b443249729aa7225154",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20851,11 +20869,23 @@
       "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionPairR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardNominationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0ca1e6374870ffa3ce6f89e470b6493fb1b91ec90b185fecbda0ea86f6e6288b",
+  "reviewed_input_provenance_sha256": "9d85b2b8cdd08e925b6814f79e44a8f2dda8b159e3bd7f7506d2bdd135d5cc8b",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

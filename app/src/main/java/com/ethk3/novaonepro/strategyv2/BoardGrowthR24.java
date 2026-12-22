@@ -253,7 +253,8 @@ final class BoardGrowthR24 {
             Node program=best.n;
             if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
                 trial.put("readoutUnits",readoutCost);
-                program=PreferenceDiscoveryR24.attach(c,best.n,start,fit,freeze,end,trial);
+                var candidate=PreferenceDiscoveryR24.attach(c,best.n,start,fit,freeze,end,trial);
+                program=BoardActionPairR24.challenge(this,best.n,candidate,null,family,freeze,late,trial);
             }else trial.put("preferenceR24","WAIT_BUDGET");
             if(used.contains(program.toString())||parent!=null&&program.equals(parent.ast)||
                     other!=null&&program.equals(other.ast)){
@@ -394,7 +395,9 @@ final class BoardGrowthR24 {
                         trial.put("availability",support.audit());
                         trial.put("state","RESERVED");int fit=support.cut(1,4),split=support.cut(2,3);
                         trial.put("cuts",Arrays.asList(start,fit,split,end));
-                        var program=PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);
+                        var candidate=PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);
+                        var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,"I10",
+                                split,support.cut(5,6),trial);
                         if(!program.equals(parent.ast)&&used.add(program.toString())){
                             String why=explain(program)+" · 比较父策略原选位与另九位的可挽回失误和原有命中";
                             var p=policy(program,IdeaFamilyR27.meta("I10","REPAIR",generation,rng.state,why,id));

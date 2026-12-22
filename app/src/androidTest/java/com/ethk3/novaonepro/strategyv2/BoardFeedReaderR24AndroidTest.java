@@ -36,6 +36,9 @@ public final class BoardFeedReaderR24AndroidTest {
         return id;
     }
     static void submit(SQLiteDatabase db,ReplayDatasetR27 d,PolicySpecR27 p,int t,boolean save)throws Exception{
+        submit(db,d,p,t,save,true);
+    }
+    static void submit(SQLiteDatabase db,ReplayDatasetR27 d,PolicySpecR27 p,int t,boolean save,boolean settled)throws Exception{
         long target=d.ordinals[t],open=d.openTimeR31[t],at=open-10000;
         int pos=1+t%10;
         int[] masks=new int[10];Arrays.fill(masks,7);
@@ -56,6 +59,7 @@ public final class BoardFeedReaderR24AndroidTest {
                 new FreezeReturnR24.Edge("FIXTURE",at-10,40));
         commit(db,q,true);
         commit(db,receipt.returned(new FreezeReturnR24.Edge("FIXTURE",at+10,60)).get(0),true);
+        if(!settled)return;
         if(save){
             var draw=new Models.Draw();draw.issue=issue(t);draw.openTime=open;draw.numbers=d.draws[t].clone();
             tx(db,()->RollingFixtureR24.save(db,draw));
@@ -75,6 +79,13 @@ public final class BoardFeedReaderR24AndroidTest {
         setup(db,true);db.execSQL(LiveShadowsR27.PIT_DDL_R30);
         String id=enroll(db,p);
         for(int i=44;i<48;i++)submit(db,d,p,i,true);
+        return id;
+    }
+    public static String chartWithPending(SQLiteDatabase db)throws Exception{
+        String id=sampleChart(db);
+        var p=BoardMatrixR24AndroidTest.program(BoardAdaptiveR24.LOCAL,1);
+        var d=data(false);
+        for(int t=48;t<50;t++)submit(db,d,p,t,false,false);
         return id;
     }
     @Test public void selectorComparisonCommitsOnceUnderItsOwnPhysicalTargets()throws Exception{
@@ -154,6 +165,16 @@ public final class BoardFeedReaderR24AndroidTest {
                 }
                 assertTrue(account.contains("原选位置 "+correct+"/"+count));
                 assertTrue(account.contains("按规则出手 "+hits+"/"+active));
+                var byPosition=BoardReceiptR24.positions(result);
+                assertEquals(count,byPosition.distinct);assertEquals(count-1,byPosition.changes);
+                assertEquals(count-active,byPosition.abstained);
+                assertEquals(active,byPosition.signals);assertEquals(hits,byPosition.hits);assertEquals(0,byPosition.waiting);
+                for(var r:result){
+                    int j=r.position-1;assertEquals(1,byPosition.forecasts(j));
+                    assertEquals(r.acted?1:0,byPosition.actions(j));assertEquals(r.hit?1:0,byPosition.wins(j));
+                }
+                var duplicated=new ArrayList<>(result);duplicated.add(result.get(0));
+                assertThrows(IllegalArgumentException.class,()->BoardReceiptR24.positions(duplicated));
                 if(count==4){
                     db.execSQL("DROP TRIGGER r24_board_predraw_no_update");
                     db.execSQL("UPDATE r24_board_predraw SET binding='invalid' WHERE target_ordinal=?",new Object[]{ORD+44});

@@ -234,6 +234,16 @@ public class BranchScheduleR24Test {
                         assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
                         assertTrue(grant.get("preferenceR24") instanceof Map);
                         extra+=readout;
+                        if(grant.get(BoardActionPairR24.KEY) instanceof Map){
+                            var pair=(Map<?,?>)grant.get(BoardActionPairR24.KEY);
+                            if(pair.containsKey("units")){
+                                long validation=(2L*(32768+1)+64)*split.trainSize();
+                                assertEquals(validation,pair.get("units"));
+                                assertEquals("H_TRAIN",pair.get("scope"));
+                                assertNotEquals(pair.get("original"),pair.get("derived"));
+                                extra+=validation;
+                            }else assertEquals("WAIT_BUDGET",pair.get("state"));
+                        }
                     }
                 }
                 assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12"),channels);

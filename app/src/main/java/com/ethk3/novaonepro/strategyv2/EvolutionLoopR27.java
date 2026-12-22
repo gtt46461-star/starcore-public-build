@@ -1663,7 +1663,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         TripleLineageR24.nominate(genStats,ctx,generation,sourceCommit);
         MatrixLineageR24.nominate(genStats,ctx,generation,sourceCommit);
         StableSelectionR24.record(genStats,population,r,generation,ctx.data.datasetHash);
-        if (!population.isEmpty()) { Member best = population.get(0); if (champion == null || !best.hash().equals(champion.policyHash())) { previousChampion = champion; previousTau = championTau; champion = best.spec; championTau = best.tau; } }
+        // Retain the complete stability table (including scalar controls)
+        // for research. Only a whole-board program may start a new challenge.
+        Member best=new BoardNominationR24.Decision(this).record(genStats);
+        if(best!=null&&(champion==null||!best.hash().equals(champion.policyHash()))){
+            previousChampion=champion;previousTau=championTau;
+            champion=best.spec;championTau=best.tau;
+        }
         // The exploration restart counter still measures the original
         // utility objective, independent of which formula led on stability.
         double bestUtility=Double.NEGATIVE_INFINITY;
@@ -1751,13 +1757,19 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     /** Freeze comparison inputs only. Runtime executes confirmation between calls to step(), outside evolution. */
     void stepHoldout() {
+        // A separate, already-owned comparison can still be replayed with
+        // its original scalar contract. Every running generation reaches
+        // this point at step six with a closed selection and a nomination.
+        boolean cohort=step==6||genStats.containsKey(StableSelectionR24.KEY)||genStats.containsKey(BoardNominationR24.KEY);
+        boolean offered=!cohort||BoardNominationR24.ready(this,genStats);
         completeControlsR24();
-        pendingConfirmation = FrozenConfirmationR30.freeze(this,clock.now());
+        pendingConfirmation=offered?FrozenConfirmationR30.freeze(this,clock.now()):null;
         if (pendingConfirmation != null) creation.record(familyR31(champion), "confirmQueued", 1);
         Map<String,Object> h = new LinkedHashMap<>();
         h.put("verified",false); h.put("holdoutBlock",ctx.split.holdoutBlock);
         h.put("status",pendingConfirmation == null ? "INSUFFICIENT" : "FROZEN_PENDING_EXTERNAL");
-        h.put("reason",champion == null ? "NO_CHAMPION" : pendingConfirmation == null ? "HOLDOUT_UNAVAILABLE" : "AWAITING_INDEPENDENT_CONFIRMATION");
+        h.put("reason",champion == null ? "NO_CHAMPION" : !offered ? "NO_ALL_POSITION_NOMINATION" :
+                pendingConfirmation == null ? "HOLDOUT_UNAVAILABLE" : "AWAITING_INDEPENDENT_CONFIRMATION");
         if (pendingConfirmation != null) h.put("taskKey",pendingConfirmation.key);
         genStats.put("holdout",h);
     }

@@ -65,6 +65,39 @@ public final class BoardReceiptR24 {
         return summary+String.format(Locale.ROOT,
                 "\n按规则出手 %d/%d    %.2f%%    %+.2f 点",hits,acts,100.*hits/acts,100.*hits/acts-raw);
     }
+    /** One verified original per issue, in the immutable order returned by
+     * the ledger. Signals without a result and deliberate abstentions never
+     * enter a hit-rate denominator. Other nine rows are diagnostics only. */
+    public static final class Positions {
+        public final int distinct,changes,signals,hits,waiting,abstained;
+        private final int[] count=new int[10],active=new int[10],won=new int[10],pending=new int[10];
+        private Positions(java.util.List<BoardReceiptR24> list){
+            int n=0,prior=0,switched=0,total=0,wins=0,open=0,skip=0;
+            var seen=new java.util.HashSet<Long>();
+            for(var b:list){
+                int i=b.position-1;
+                if(i<0||i>=10||!seen.add(b.ordinal))
+                    throw new IllegalArgumentException("R24_BOARD_DUPLICATE_OR_SITE");
+                if(count[i]++==0)n++;
+                if(prior!=0&&prior!=b.position)switched++;
+                prior=b.position;
+                if(!b.acted){skip++;continue;}
+                if(!b.settled){pending[i]++;open++;continue;}
+                active[i]++;total++;
+                if(b.hit){won[i]++;wins++;}
+            }
+            distinct=n;changes=switched;signals=total;hits=wins;waiting=open;abstained=skip;
+        }
+        public int forecasts(int row){return count[row];}
+        public int actions(int row){return active[row];}
+        public int wins(int row){return won[row];}
+        public int waiting(int row){return pending[row];}
+        public String summary(){
+            return "本页原选覆盖 "+distinct+"/10 位    相邻记录换位 "+changes+" 次"+
+                    "\n已结信号 "+signals+"    命中 "+hits+"    待结 "+waiting+"    跳过 "+abstained;
+        }
+    }
+    public static Positions positions(java.util.List<BoardReceiptR24> list){return new Positions(list);}
     private static final class Half {
         int issues,signals,hits,covered;
         void add(BoardReceiptR24 b){

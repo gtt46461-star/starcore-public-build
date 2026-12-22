@@ -380,7 +380,13 @@ public final class FormulaAccountsR24 {
                 detail?item.boards:null):null;
         for(RankedResultR24.Observation r:rows){
             if(choices!=null?!choices.accepts(r):r.position!=item.formula.position){w.reject(r.issue);continue;}
-            if("PENDING".equals(r.status)){w.waitFor(r.issue);continue;}
+            if("PENDING".equals(r.status)){
+                // The pre-draw board has already irrevocably skipped this
+                // opportunity. It is waiting for a label, never a result.
+                if(choices!=null&&!r.acted)w.abstain(r.issue);
+                else w.waitFor(r.issue);
+                continue;
+            }
             if("ABSTAIN".equals(r.status)){w.abstain(r.issue);continue;}
             if(!"VERIFIED".equals(r.status)){w.reject(r.issue);continue;}
             if(!r.acted){w.abstain(r.issue);continue;}

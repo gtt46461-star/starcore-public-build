@@ -28,6 +28,36 @@ public class FormulaPlotR24AndroidTest {
             try{assertTrue(v.onTouchEvent(e));}finally{e.recycle();}
         }
     }
+    @Test public void allSitesAppearWithoutTurningPendingOrSkippedRowsIntoLosses()throws Exception{
+        com.ethk3.novaonepro.strategyv2.BoardReceiptR24.Positions sites;
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            String id=com.ethk3.novaonepro.strategyv2.BoardFeedReaderR24AndroidTest.chartWithPending(db);
+            var r=reader(db);var page=r.load(OBSERVE,-1,"","","",false,true);
+            var item=r.load(OBSERVE,page.ceiling,"",id,"",false,true).items.get(0);
+            sites=com.ethk3.novaonepro.strategyv2.BoardReceiptR24.positions(item.boards);
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            Context app=ApplicationProvider.getApplicationContext();
+            var view=new BoardDistributionR24(app,sites);
+            String label=view.getContentDescription().toString();
+            for(int i=1;i<=10;i++)assertTrue(label,label.contains("第 "+i+" 位，选位 "+(i<5?0:1)+" 次"));
+            assertTrue(label,label.contains("待结 1 次"));
+            assertTrue(label,label.contains("第 10 位，选位 1 次，已结信号 0 次"));
+            float d=app.getResources().getDisplayMetrics().density;
+            int w=Math.round(d*258),h=Math.round(d*252);
+            view.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));
+            view.layout(0,0,w,h);
+            Bitmap image=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            try{
+                view.draw(new Canvas(image));
+                for(int j=0;j<10;j++){
+                    int color=image.getPixel(w/4,(int)((j+.5)*h/10));
+                    assertEquals(sites.actions(j)>0,color==0xff5485b8||color==0xff54dbc5);
+                }
+            }finally{image.recycle();}
+        });
+    }
     @Test public void allSixtyOriginalsRemainSelectableInOrderAlongTheTenPositions(){
         InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
             Context app=ApplicationProvider.getApplicationContext();

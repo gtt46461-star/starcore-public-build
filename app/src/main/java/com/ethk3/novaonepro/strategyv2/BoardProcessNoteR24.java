@@ -65,8 +65,9 @@ final class BoardProcessNoteR24 {
             a[2]++;a[3]+=value(m,"assignmentFit");a[4]+=value(m,"expanded");
             a[5]+=value(m,"replaced");a[6]+=value(m,"separated");
         }
-        if(reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;
         var note=new LinkedHashMap<String,Object>();
+        BoardActionPairR24.publish(note,studies);
+        if(note.isEmpty()&&reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;
         note.put("abi",ABI);note.put("generation",gen);note.put("dataset",dataset);
         note.put("scope","H_TRAIN_AND_SELECT");note.put("positions",1023);
         note.put("formal",false);note.put("independent",false);
@@ -135,6 +136,7 @@ final class BoardProcessNoteR24 {
         out.append("\n十位联选 · 历史送筛 ").append(screened).append(" 条 · 通过三轮 ").append(survived)
                 .append(" 条").append(lines);
         BoardOrderAuditR24.describe(out,m,ordered);
+        BoardActionPairR24.append(out,m);
         if(m.containsKey("siteContest")){
             var a=list(m.get("siteContest"),8);check(a.size()==8);
             int n=val(a,0,screened),kept=val(a,1,Math.min(n,survived));
