@@ -35,7 +35,7 @@ def catalog():
     owned = []
     special = {}
     independent = []
-    for path in sorted(ROOT.rglob('*R24*Test.java')):
+    for path in sorted(ROOT.rglob('*R24*Test.java'))+[ROOT/'strategyv2'/'R344SettlementProjectionTest.java']:
         name = path.relative_to(ROOT).with_suffix('').as_posix().replace('/', '.')
         code = path.read_text(encoding='utf-8')
         methods = sorted(re.findall(r'@(?:org.junit.)?Test\b(?:\([^)]*\))?\s*(?:@SuppressWarnings\("[^"]+"\)\s*)?public\s+(?:final\s+)?void\s+(\w+)\s*\(', code))
@@ -50,10 +50,10 @@ def catalog():
             independent.append(dict(name=name, methods=methods, source=sha256(path.read_bytes()).hexdigest()))
     require(set(owned) == set(OWNER) and set(special) == set(SPECIAL) and len(independent) >= 190, 'SOURCE_INVENTORY')
     # Disperse same-package slow cases, keep class bundles intact and stable.
-    independent.sort(key=lambda r: sha256(r['name'].encode()).digest())
+    independent.sort(key=lambda r: (r['name']=='strategyv2.R344SettlementProjectionTest', sha256(r['name'].encode()).digest()))
     return independent, special
 
-NATIVE = {'AfterWriterR24AndroidTest','strategyv2.StructureCalendarR24AndroidTest', 'strategyv2.OnlineStructureR24AndroidTest',
+NATIVE = {'strategyv2.R344SettlementProjectionTest','AfterWriterR24AndroidTest','strategyv2.StructureCalendarR24AndroidTest', 'strategyv2.OnlineStructureR24AndroidTest',
           'strategyv2.RegisteredLiveR24AndroidTest', 'strategyv2.ObserverAllocationR24AndroidTest',
           'strategyv2.LateRejectionR24AndroidTest'}
 
@@ -165,7 +165,7 @@ def run(idx):
         require(b'Success' in adb('install','-t','--no-streaming',str(path)), 'INSTALL')
     appdigest = installed(PKG, apk)
     testdigest = installed(PKG+'.test', test)
-    require('versionCode=577311375 ' in check_shell('dumpsys','package',PKG), 'VERSION')
+    require('versionCode=577311378 ' in check_shell('dumpsys','package',PKG), 'VERSION')
     evidence = dict(scope='W10_EMULATOR_INSPECTION_ONLY', source=identity['source_commit'], tree=identity['source_tree'],
                     installed=appdigest, tests=testdigest, shard=idx, shards=SHARDS, run=os.environ['GITHUB_RUN_ID'],
                     attempt=os.environ['GITHUB_RUN_ATTEMPT'], registered=rows, separate=special, fixtures=OWNER, results=[],
