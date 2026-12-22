@@ -1,0 +1,201 @@
+name: STARCORE private Android overlay verification with original signer
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/r31-field-rev24-overlay.json, .github/r31-field-rev24-overlay.py, .github/workflows/r31-field-rev24-overlay.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: starcore-r31-field-rev24-overlay
+  cancel-in-progress: false
+jobs:
+  build-and-test:
+    if: github.repository == 'gtt46461-star/starcore-public-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: dispatch
+          persist-credentials: false
+      - name: Require the exact owner-authorized upgrade verification inputs
+        id: source
+        run: |
+          set -euo pipefail
+          source=$(jq -er .source dispatch/.github/r31-field-rev24-overlay.json)
+          [[ "$source" == "2b91a9536cee052cf556fef24cc5fb70ae6b5852" ]]
+          jq -e --argjson expected '{"schema":"STARCORE_ORIGINAL_SIGNER_OVERLAY_CHECK_1","source":"2b91a9536cee052cf556fef24cc5fb70ae6b5852","tree":"99c23ee9a93416152d58375b97c4029eef6a426b","versionCode":577311354,"versionName":"R34.2-B12-2026-12-22-577311354","manifest":"31d95dfabd8c3f9411a7552f94436a36751fb4f85e43c9a52750ee8b74dfd1bf","plan":"932a83f347b49353f8639c205fcf583885ea9213","cert":"d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7","publishedWave":null,"publishable":false}' '. == $expected' dispatch/.github/r31-field-rev24-overlay.json >/dev/null
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          git init -q app-source
+          git -C app-source remote add origin "$repo"
+          git -C app-source fetch -q --no-tags origin construction/r344-repair-20261128
+          git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD
+          git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
+          git -C app-source checkout -q --detach "$source"
+          git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$source"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "99c23ee9a93416152d58375b97c4029eef6a426b"
+          test -z "$(git -C app-source status --porcelain)"
+          test "$(cat app-source/release/repair_wave.txt)" = W10
+          git init -q plan-repo
+          git -C plan-repo remote add origin "$repo"
+          git -C plan-repo sparse-checkout init --cone
+          git -C plan-repo sparse-checkout set construction/plans/STARCORE_R34_4_FIELD294_REV{10..24}
+          git -C plan-repo fetch -q --filter=blob:none --depth=1 --no-tags origin 932a83f347b49353f8639c205fcf583885ea9213
+          git -C plan-repo checkout -q --detach 932a83f347b49353f8639c205fcf583885ea9213
+          test -z "$(git -C plan-repo status --porcelain)"
+          previous=c8d179800de9de678ed52ef229d32fbc160cdc6b
+          policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
+          git -C app-source fetch -q --no-tags origin "$previous" "$policy"
+          git -C app-source show "$previous:construction/execution/R344_REV4/EXECUTION_LEDGER.json" > "$RUNNER_TEMP/accepted-ledger.json"
+          plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+          mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
+          git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
+          version=$(jq -er .versionCode app-source/release/release_manifest.json)
+          test "$version" = 577311354
+          test "$(jq -er .versionName app-source/release/release_manifest.json)" = 'R34.2-B12-2026-12-22-577311354'
+          printf 'R344_PLAN=%s\nR344_LEDGER=%s\nSOURCE=%s\nVERSION=%s\n' "$RUNNER_TEMP/rev4/$plan" "$RUNNER_TEMP/accepted-ledger.json" "$source" "$version" >> "$GITHUB_ENV"
+          echo "31d95dfabd8c3f9411a7552f94436a36751fb4f85e43c9a52750ee8b74dfd1bf  app-source/release/release_manifest.json" | sha256sum -c -
+          test -z "$(git -C app-source status --porcelain)"
+          mkdir "$RUNNER_TEMP/delivery"
+          printf '%s\n' "R24_OVERLAY_SOURCE=2b91a9536cee052cf556fef24cc5fb70ae6b5852" "R24_OVERLAY_TREE=99c23ee9a93416152d58375b97c4029eef6a426b" "R24_OVERLAY_PLAN=932a83f347b49353f8639c205fcf583885ea9213" "R24_OVERLAY_MANIFEST=31d95dfabd8c3f9411a7552f94436a36751fb4f85e43c9a52750ee8b74dfd1bf" "R13_EXPECTED_CERT_SHA256=d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure the public Central replica for this runner
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp dispatch/.github/field-maven-central.gradle "$HOME/.gradle/init.d/field-maven-central.gradle"
+      - name: Restore accepted build inputs
+        run: |
+          set -euo pipefail
+          bash app-source/tools/r342/ci_plan_inputs.sh
+          python3 -m pip install numpy==2.3.5 'cryptography>=41,<51' PyYAML==6.0.2
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - name: Check sealed plans, reject mixed receipts, stage emulator and original APK
+        run: |
+          set -euo pipefail
+          test -z "${STARCORE_W_BINDING:-}${PARENT_LOCK_SUM:-}${W:-}"
+          parent=plan-repo/construction/plans/STARCORE_R34_4_FIELD294_REV
+          echo "16f8ee759565eccebbb9d38876e68d09abad339330c7b379dd7cce5a6e39e4d6  ${parent}24/SHA256SUMS" | sha256sum -c -
+          echo "0cbc3c40486fe62eaee7b86bbc0de3b50fb0b4f005d70f705471080c69444df6  ${parent}16/audit/contracts16.json" | sha256sum -c -
+          (cd "${parent}24" && sha256sum -c --status SHA256SUMS)
+          python3 -B app-source/tools/r344/test_overlay_identity24.py
+          python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip" > "$RUNNER_TEMP/template.log"
+          (cd app-source && python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/fixture.json")
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/field-startup-577311294-8999f58fab1e/STARCORE-577311294-8999f58fab1e-release.apk" -o "$RUNNER_TEMP/previous294.apk"
+          echo "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be  $RUNNER_TEMP/previous294.apk" | sha256sum -c -
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/previous294.apk" > "$RUNNER_TEMP/old-cert"
+          grep -Fq "certificate SHA-256 digest: $R13_EXPECTED_CERT_SHA256" "$RUNNER_TEMP/old-cert"
+          test -e /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm || sudo chown "$(id -u)" /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64' > "$RUNNER_TEMP/sdk.log"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n upgrade34 -k 'system-images;android-34;default;x86_64' --device pixel_5
+          echo 'disk.dataPartition.size=6144M' >> "$HOME/.android/avd/upgrade34.avd/config.ini"
+          test -z "$(git -C app-source status --porcelain)"
+      - uses: actions/cache/restore@v4
+        id: original
+        with:
+          path: ~/.starcore/r27-ci-temp-key
+          key: starcore-r27-ci-temp-signing-v1
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: r31-report-032-signed-build
+          run-id: 43556844131
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/original032
+      - name: Initialize original signer
+        working-directory: app-source
+        env:
+          DUOQU_API_KEY: ${{ secrets.DUOQU_API_KEY }}
+        run: |
+          set -euo pipefail
+          test "${{ steps.original.outputs.cache-hit }}" = true
+          git diff --quiet bb7b49bbcc9266bad548ec37e71403256fc06a4d HEAD -- tools/r3251/prepare_existing_signer.py
+          python3 -B tools/r3251/prepare_existing_signer.py
+      - name: Compile only the private upgrade variant and read the original certificate
+        working-directory: app-source
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          d="$RUNNER_TEMP/delivery"
+          if ! ./gradlew --no-daemon --max-workers=3 --no-build-cache -Pr24Overlay=true -Pr30Instrumentation=true :app:assembleOverlay :app:assembleOverlayAndroidTest > "$RUNNER_TEMP/overlay-build.log" 2>&1; then
+            grep -E '^((Execution failed for task|FAILURE:|BUILD FAILED|> Task :app:[A-Za-z0-9]+ FAILED)|[^[:space:]]+\.java:[0-9]+: error:|[[:space:]]*(R24_|R31_|CP12_|R344_|FIELD211_|ValueError:|Traceback |File "[^"]+\.py",|> Could not |A problem occurred|Build file ))' "$RUNNER_TEMP/overlay-build.log" | head -28 | cut -b1-155 || :
+            exit 1
+          fi
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$R24_OVERLAY_TREE"
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          apk=$(find app/build/outputs/apk/overlay -type f -name '*.apk')
+          testfile=$(find app/build/outputs/apk/androidTest/overlay -type f -name '*.apk')
+          test -s "$apk" && test -s "$testfile"
+          for input in "$apk" "$testfile"; do
+            "$bt/apksigner" verify --verbose --print-certs "$input" > "$RUNNER_TEMP/signature-check"
+            grep -Fxq "Signer #1 certificate SHA-256 digest: $R13_EXPECTED_CERT_SHA256" "$RUNNER_TEMP/signature-check"
+            test "$(grep -c 'certificate SHA-256 digest:' "$RUNNER_TEMP/signature-check")" -eq 1
+          done
+          "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep -Fq "package: name='com.starcore.research.r13' versionCode='$VERSION' versionName='R34.2-B12-2026-12-22-577311354'" "$RUNNER_TEMP/badging"
+          grep -Fq '覆盖验证' "$RUNNER_TEMP/badging"
+          if grep -E '^application-debuggable|^application-testOnly' "$RUNNER_TEMP/badging"; then exit 1; fi
+          unzip -p "$apk" assets/diagnostics/build-identity-r334.json > "$RUNNER_TEMP/apk-identity.json"
+          jq -e --slurpfile expected ../dispatch/.github/r31-field-rev24-overlay.json '
+            . as $actual | $expected[0] as $e |
+            (.source_commit==$e.source and .source_tree==$e.tree and .source_dirty==false and
+             (has("inspectionOnly")|not) and (has("repairWaveR344")|not) and
+             .postDeliveryRepair.versionCode==577311293 and .fieldRepair211.repairBatch=="B11" and
+             .fieldRepair211.transportStage=="B12") and (.overlayVerification |
+              .schema==$e.schema and .buildType=="overlay" and .applicationId=="com.starcore.research.r13"
+              and .databaseName=="binance_k3_nova_one_pro_v57.db" and .publishable==false and .debuggable==false
+              and .publishedWave==null and .predecessorLock==null and .sourceCommit==$e.source
+              and .sourceTree==$e.tree and .versionCode==$e.versionCode and .versionName==$e.versionName
+              and .expectedCertificateSha256==$e.cert and .releaseManifestSha256==$e.manifest and .plan==$e.plan)' "$RUNNER_TEMP/apk-identity.json" >/dev/null
+          file="STARCORE-${VERSION}-overlay-${SOURCE:0:12}.apk"
+          cp "$apk" "$d/$file"
+          cp "$testfile" "$RUNNER_TEMP/overlay-tests.apk"
+          h=$(sha256sum "$apk" | cut -c1-64)
+          echo "OVERLAY_HASH=$h" >> "$GITHUB_ENV"
+          jq --arg h "$h" --arg test "$(sha256sum "$testfile"|cut -c1-64)" --arg run "$GITHUB_RUN_ID" --arg ctl "$GITHUB_SHA" '.overlayVerification + {apkSha256:$h, testApkSha256:$test, workflowRun:$run, controller:$ctl, sourceCleanAfterBuild:true}' "$RUNNER_TEMP/apk-identity.json" > "$d/verification.json"
+          echo "OVERLAY $VERSION $h"
+      - name: Prove original APK installation, nonempty upgrade and two cold starts on isolated API 34
+        run: |
+          set -euo pipefail
+          unset DUOQU_API_KEY R13_SIGNING_P12 R13_SIGNING_PASSWORD R13_SIGNING_ALIAS R13_SIGNING_KEY_PASSWORD
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_SERIAL=emulator-5554
+          adb start-server
+          emulator -avd upgrade34 -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 2560 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          emu=$!
+          trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+          for j in {1..180}; do
+            kill -0 "$emu" || { grep -Ei 'error|fatal' "$RUNNER_TEMP/emu.log" |tail -4 |cut -c1-160 || :;exit 1; }
+            boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if test "$boot" = 1; then break; fi
+            sleep 2
+          done
+          test "$boot" = 1
+          adb shell input keyevent 82
+          python3 -B dispatch/.github/r31-field-rev24-overlay.py
+          cd "$RUNNER_TEMP/delivery"
+          jq -e --arg h "$OVERLAY_HASH" '.apkSha256==$h and .uidPreserved and .databaseIdPreserved and .installedByteMatch and .tables.draws.originalRows==5000 and .tables.draws.missingRows==0 and .trades==0 and .independentFuture==false and .publishedWave==null' upgrade.json
+          sha256sum *.apk verification.json upgrade.json > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Keep verified overlay and public checks only, never the test APK, private reports or signing inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: starcore-577311354-original-overlay-verification
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/delivery/*.apk
+            ${{ runner.temp }}/delivery/verification.json
+            ${{ runner.temp }}/delivery/upgrade.json
+            ${{ runner.temp }}/delivery/SHA256SUMS
