@@ -4443,11 +4443,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1051b741d62a0d6ea91a92718a06d5735c6772d51ed9cafc41d7ad6aa52046bd",
+      "after_sha256": "09f61a761601269b3488d2333418954d44248404751de55de719e690b9414a7e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionBasisR24.java",
-      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -4461,20 +4461,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dd19365eafbc2e45462d1a14cb7d327570269a3baeed396b8be975d2d654e1a5",
+      "after_sha256": "be5d3d5ff7e66aa5b907e4e500917906f964e7d8e0ba200906e5d60a5292f2e8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionDriftR24.java",
-      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "37605d68c08c1a1ebe7c44773bb04aede2ce0b6a627aa0c45a0f36f76b54cfc9",
+      "after_sha256": "dc0d6ce2678521e88dfc73fe334232603f7d56b4d7e49892f32b18b11caf2b04",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionRepairR24.java",
-      "rationale": "REV24 W10 Learn within intact historical fragments and price recovered exchanges on held-out successive outcomes",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -4488,20 +4488,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1c276be24efda8cc666023c350faf987545058aa69055dc5ed52d7a8c4662c4f",
+      "after_sha256": "ad774d79ccdcc5db148708166c19d425bc8d616c30eb5237a6e389dffd8b9703",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionSetR24.java",
-      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "25ad3e79956fd3fec8551d98978abcbf5a4228007228b0334471e0953ad2a1de",
+      "after_sha256": "75e14d1ec5a33a7593f116af55f16f8bce4468bf485d4526f756e36525e27504",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
-      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -5088,6 +5088,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BudgetTokenSU1.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "69fb33afb95c07df856941797c94d0297d83d7d099466bc79c000246d3b7a501",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalendarSplitR24.java",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5748,11 +5757,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "aac402f1929454152e130ab02f065951dde0bed3f36b465b4d70f1eed878c9c4",
+      "after_sha256": "5190cfc71a38041586034ea5759262e456052972e53676cacd07f6674a0f7e4c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfidenceRepairR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -6162,11 +6171,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "63c3f4739638eaabcbdd5c640587c3d6a8ee712d52747b29364673c203c94e6f",
+      "after_sha256": "6a82b735b4f4db468deddc55940945ca97867eb82b460a300b1aeb45c05a227c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryTurnR24.java",
-      "rationale": "REV24 W10 Protect candidate replay before spending on fresh searches and rotate scarce discovery opportunities across eligible research streams",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -6324,11 +6333,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "51ee9dd52d41344a7e3fdc0d0764bdfde85cb5adae35f89244cb907c0029abcb",
+      "after_sha256": "ca5c5d3ee325ddaf87202e27701fc6e467a6257da7bfc18b6415296a6576ecdb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -6900,11 +6909,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "67f7049a6ad1a3490e1cae96dab15b2134b4d93f7f774fc3e32eea3b02d4b6e7",
+      "after_sha256": "aa9e177e9ad2ae858480f9659a32bc48459447a3df3b86f2c861cbee30270257",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ForecastWindowR24.java",
-      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -6927,11 +6936,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c9fd0098bff1f7e28b91008154eed0d5265505733b948221f653db6bf7ebf373",
+      "after_sha256": "fc8651a11f909b1108304d386b444e789a37de973b02b80c5252e49fa76870cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -6954,11 +6963,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "51cc2ba797c2585a303e78c9bec1ef9564c7efe81236d9fd69280fbe99f56c78",
+      "after_sha256": "60db9c0b39921dcd9d11bbf92474621d486a08fc29697d33065681f28bf51ce6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -7539,11 +7548,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6abf8d843f4a5da12a1cff1c719ad40800e3bc5993b0ecc55135304697d0c161",
+      "after_sha256": "3c3d2186b6269f0ec4e9b0aad1591293e9e6c23c19f5520a5a1b6f7fb50df2c0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/InnovationTransportR24.java",
-      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -8034,11 +8043,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cb07a8dbd9baec7738c73a6f6c33fb8e5803abd4d4c2d4156db5c90d2d3e766c",
+      "after_sha256": "9d81cc3af71cb7a6e8b3a5424215ce605d44628675c70785c6939463d691bd1c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -8169,11 +8178,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "df21955f7cbd6af8b19c1974f3dabd7cd288f02d6a345e378e7ef4e866b0826b",
+      "after_sha256": "f9e4b0402c28b31875c9053a74978a179a4679247ee9fd46ad8fc00ce957a662",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MaskRepairR24.java",
-      "rationale": "REV24 W10 Train local issuance corrections and choose diverse evolutionary parents from causal paired assignment exposure",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -8484,11 +8493,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2a777524aa9447adb00f1517c722d6f8523bb55e50312635b5572d05612222e2",
+      "after_sha256": "71310ee3269f5c8a3788998aae2f7ab26a07419cd3597ed518fdb71b8f6a4dc1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 W10 re-learn conditional assignment ranks and clocks with paired cash-flow tests and exact live continuations",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -8943,11 +8952,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "159a5f57bff0ada086c130b2f3fd46eb8133af1c5e74856f100e947bf309454f",
+      "after_sha256": "85ac43206057bcde830e23e1bde1807bb80d58a3a4d51cbcb85b36b6a3158bb6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -9087,6 +9096,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "21ad84363178ca913acd99bcd5e92335909030a5b6274bccf834e01f02b41e15",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrdinalDriftR24.java",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d1f5d45849dfb3738899928c44a033cf7419f3eb092e6ce755dc544816eb3490",
       "before_role": "",
       "before_sha256": "",
@@ -9105,11 +9123,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2e8487e49428d92d0965e0132f010a3cbbef9ae74f92968df4ba0aece7d2084e",
+      "after_sha256": "008a27b6ec07878a50c6624ec48b874ddfcfed2bebe43ba5fb53dfa30630c232",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairDesignR24.java",
-      "rationale": "REV24 W10 Learn conditional K3 interactions and lagged innovation transport with replayable design, feedback and controls",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -9348,11 +9366,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "11cbf393803a6fd0d8bb4d77780b3866dfa8863834d2974fa8a136b352725e1e",
+      "after_sha256": "341aeea429b2b8fb13454b90cf67cea90ed2b214c9c8020e25286d7d28f7a62f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -10239,11 +10257,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8a21c6227a5e389f4df8ecb08d5265cfd89d0a210565b3237b8e779a00d065c5",
+      "after_sha256": "b06b3e65b78a3f1725b223b6fc58418ee66a6b5f0727998c7fab79c3161c080d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -10716,11 +10734,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9a6118776942b29357029f5edd89d6c811ffcc2bb2fa7c18cee12a1fd7455d93",
+      "after_sha256": "6c343710c0982ca95070d73a54f12c0bd14dd8297d103cd0dd9e12d600f901b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -10851,6 +10869,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "54ca8be8d6b02869ebd842a0e0bec7cfb12e6c8dcf44ef1f978ffd3305a261ca",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResponseFieldR24.java",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "62edfea37a91af916c34c7024ac5e82b087ba9709909e2e0b94c05bc399197fb",
       "before_role": "",
       "before_sha256": "",
@@ -10941,11 +10968,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eaabb3796ee73c07e8d64892cf331e39af7c339fe1e4ed0a68c9aa1ab7ad8011",
+      "after_sha256": "f2966a9035aaaa1d99bacf941466eb2283a15ce2c2ef8eeed5d322909fc6696f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 Separate timing credit by direction and learn conditional multi-horizon rules from recorded rank and selection drift",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -11373,11 +11400,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36884716b8dc4cf739b2079be67c4f55f28f72b11c86649b7031ae8324e27930",
+      "after_sha256": "cd9fce78719e99d0734dd69a42be2087144dc7fc5bdc910d5325ab91c3f400d9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StableSelectionR24.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -11724,11 +11751,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "21691628c7a8fd19afdc42c1e0f519291d54e838b697f5a5247d7f5b0f2bd326",
+      "after_sha256": "e2f0817b2ddc3320a86af79742935de8b06fba4dacd403875bf1410352b99e20",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessiveHalvingR27.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -11769,11 +11796,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "95964aa87541e8ceb099906d8e0cac028ae99afb461402a2d8516c09af59d8c0",
+      "after_sha256": "c58f2f93b7d7793467407084662715b2c1d2d74a2bfea2982af7a61eea0134ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceStudyR24.java",
-      "rationale": "REV24 W10 Protect candidate replay before spending on fresh searches and rotate scarce discovery opportunities across eligible research streams",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24"
     },
     {
@@ -12596,7 +12623,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "42d9013f0cde36f55f24dc84e5516a2e688febbed129e26cfbf5145a575c4d13",
+  "current_controlled_roles_sha256": "a8c902d91929929327c398e5e171c1ada985a852bb6d007539419c0d1069f9cc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19642,11 +19669,29 @@
       "rationale": "REV24 W10 Align adaptive multi-window exchanges with frozen forecasts, release cold-training memory and isolate original-signer upgrade checks",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalendarSplitR24.java",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrdinalDriftR24.java",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResponseFieldR24.java",
+      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "226138825c7ec439ff224cf96ddd5b3d3de945bb8f2ad263e061eacddc3cde1a",
+  "reviewed_input_provenance_sha256": "d61d46e9e5f4d376158e0b0e4d07e79556577dbb4972e10ba01b76f4091a9448",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

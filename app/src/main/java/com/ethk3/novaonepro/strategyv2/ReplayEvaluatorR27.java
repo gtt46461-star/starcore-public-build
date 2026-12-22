@@ -411,7 +411,7 @@ public final class ReplayEvaluatorR27 {
                 ?PolicyAstR27.evalRealtimeScopedR31(spec.ast,withPlaceholder,spec.position)
                 :prepared.input(spec,withPlaceholder)){
             tr=runInputR31(spec,scores,withPlaceholder.data,labels,temperature,last,last+1,false);
-            if(explanation!=null&&!tr.skipped[last]&&OrthogonalPathR24.legal(spec.ast))
+            if(explanation!=null&&!tr.skipped[last]&&ForecastWindowR24.tracked(spec.ast))
                 explanation.receive(scores.window);
         }
         double[] out = new double[14];

@@ -19,8 +19,10 @@ final class StableSelectionR24 {
         final boolean structural;
         final double u,lower,brierGap,worst,guarded;
         private final int[] counts;
+        final OrdinalDriftR24 elapsed;
         private Profile(boolean structural,int rows,int acts,int hits,int streak,double u,double lower,
-                        double brierGap,double worst,int[] pairs){
+                        double brierGap,double worst,int[] pairs,OrdinalDriftR24 elapsed){
+            this.elapsed=elapsed;
             this.structural=structural;this.rows=rows;this.acts=acts;this.hits=hits;this.streak=streak;
             this.u=u;this.lower=lower;this.brierGap=brierGap;this.worst=worst;
             counts=pairs;
@@ -51,15 +53,23 @@ final class StableSelectionR24 {
             // Exploratory cohorts can have a positive lower bound long
             // before the first complete pair. They must not displace
             // proven signals on the strength of an incomplete split.
-            level=sound&&structural&&tier>=MIN?2:0;
+            if(elapsed!=null)check(elapsed.acts==acts&&elapsed.hits==hits&&tier>=MIN
+                    &&Arrays.stream(elapsed.rows).sum()==rows);
+            level=sound&&structural&&tier>=MIN&&elapsed==null?2:0;
         }
         List<Object> values(){
             List<Integer> list=new ArrayList<>(counts.length);
             for(int x:counts)list.add(x);
-            return Arrays.asList(rows,acts,hits,streak,u,lower,brierGap,worst,list,tier,level,structural);
+            List<Object> data=Arrays.asList(rows,acts,hits,streak,u,lower,brierGap,worst,list,tier,level,structural);
+            if(elapsed==null)return data;
+            var extra=new ArrayList<>(data);extra.add(elapsed.values());return extra;
         }
     }
     static Profile assess(PolicySpecR27 spec,ReplayEvaluatorR27.Trace r,int from,int to,ReplayScoreR27 score,double reference){
+        return assess(spec,r,from,to,score,reference,null);
+    }
+    static Profile assess(PolicySpecR27 spec,ReplayEvaluatorR27.Trace r,int from,int to,
+                          ReplayScoreR27 score,double reference,ReplayDatasetR27 data){
         int n=score.nAct;
         if(n==0)return null;
         check(from>=r.from&&to<=r.to&&from<=to&&score.nSched==to-from&&n<=score.nSched);
@@ -79,9 +89,15 @@ final class StableSelectionR24 {
             if(k<WIDTH)break;
         }
         double lcb=Double.isFinite(score.pairedULcb)?score.pairedULcb:-1.;
-        return new Profile(FormulaMechanismR24.structural(spec),score.nSched,n,score.hits,score.maxLosingStreak,score.pairedUMean,
+        Profile initial=new Profile(FormulaMechanismR24.structural(spec),score.nSched,n,score.hits,score.maxLosingStreak,score.pairedUMean,
                 lcb,score.brier-reference,Double.isFinite(score.worstBlockHr)?score.worstBlockHr:-1.,
-                Arrays.copyOf(pairs,count));
+                Arrays.copyOf(pairs,count),null);
+        // A second calendar can remove the stability preference, never confer it.
+        if(initial.level!=2||data==null)return initial;
+        var elapsed=OrdinalDriftR24.inspect(data,from,to,r,n,score.hits);
+        if(elapsed==null)return initial;
+        return new Profile(initial.structural,initial.rows,n,initial.hits,initial.streak,initial.u,initial.lower,
+                initial.brierGap,initial.worst,initial.counts,elapsed);
     }
     static int level(Profile x){return x==null?0:x.level;}
     static int raw(double a,String idA,double b,String idB){
@@ -138,7 +154,7 @@ final class StableSelectionR24 {
             }
             else if(p==null||p.acts<2*WIDTH)shortRuns++;
             else if(p.level==2)stable++;
-            else if(p.spread>=300)drift++;
+            else if(p.elapsed!=null||p.spread>=300)drift++;
             else weak++;
         }
         report.put("counts",Arrays.asList(members.size(),stable,shortRuns,drift,weak,controls,controlTier));
@@ -152,7 +168,7 @@ final class StableSelectionR24 {
     private static int count(List<?> l,int i){return MatrixReceiptR24.n(l,i);}
     private static Profile decode(Object raw){
         if(raw==null)return null;
-        var data=list(raw,12);
+        var data=list(raw,raw instanceof List&&((List<?>)raw).size()==13?13:12);
         int rows=count(data,0),n=count(data,1),hits=count(data,2),streak=count(data,3);
         check(rows>0&&n>0&&n<=rows&&hits<=n&&streak<=n-hits
                 &&(streak==0)==(n==hits)&&n-hits<=(long)(hits+1)*streak);
@@ -170,7 +186,8 @@ final class StableSelectionR24 {
         int[] values=new int[length];for(int i=0;i<length;i++)values[i]=count(array,i);
         for(int i=2;i<length;i+=2)check(values[i+1]==values[i-2]+values[i-1]);
         check(data.get(11) instanceof Boolean);
-        var p=new Profile((Boolean)data.get(11),rows,n,hits,streak,u,lb,gap,worst,values);
+        var p=new Profile((Boolean)data.get(11),rows,n,hits,streak,u,lb,gap,worst,values,
+                data.size()==13?OrdinalDriftR24.read(data.get(12)):null);
         check(p.tier==count(data,9)&&p.level==count(data,10));return p;
     }
     private static void line(StringBuilder text,String title,String id,Profile p){
@@ -181,13 +198,15 @@ final class StableSelectionR24 {
                 p.hits,p.acts,100.*p.hits/p.acts,100.*p.acts/p.rows,p.streak));
         if(p.acts<2*WIDTH)text.append(" · 不足 250 次");
         else{
-            text.append(p.tier>=MIN?" · 分段胜率符合历史目标":" · 分段胜率未达目标");
+            if(p.elapsed!=null)text.append(" · 等量出手通过，按开奖时间失稳，取消稳定优先级");
+            else text.append(p.tier>=MIN?" · 分段胜率符合历史目标":" · 分段胜率未达目标");
             if(!p.structural)text.append("，不计入结构达标数");
-            else if(p.tier>=MIN&&p.level!=2)text.append("，覆盖或质量未通过");
+            else if(p.elapsed==null&&p.tier>=MIN&&p.level!=2)text.append("，覆盖或质量未通过");
             for(int i=0,k=WIDTH;i<p.counts.length;i+=2,k*=2){
                 int a=p.counts[i],b=p.counts[i+1];
                 text.append(String.format(Locale.ROOT,"\n每段 %d 次 · %d → %d 次命中（%+.2f 个百分点）",k,a,b,100.*(b-a)/k));
             }
+            if(p.elapsed!=null)p.elapsed.describe(text);
         }
     }
     static void append(StringBuilder text,Map<String,Object> stats,int gen,String data){

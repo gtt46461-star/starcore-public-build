@@ -10,6 +10,79 @@ import static com.ethk3.novaonepro.strategyv2.TriplePolicyR24Test.changes;
 /** The actual scorer, real rolling length and gate inputs. Artificial
  * response laws here test invariants, never independent performance. */
 public final class MatrixWarmR24Test {
+    static PolicySpecR27 transport(String op){
+        return new PolicySpecR27(ActionSetR24Test.model(op),1,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
+                IdeaFamilyR27.meta("I13",ActionStudyR24.operator(op),1,1,"controlled"));
+    }
+    @Test public void positionResidualsKeepDelayedTicketsAfterEvictionAndReportTheSameWindow(){
+        int n=RuntimeR27.DATASET_ROWS;
+        var data=changes(n+1,0,n/2,-1,6789);
+        for(int late:new int[]{n-3,-1})for(String op:List.of(ActionSetR24.INNOVATION,ActionSetR24.RESPONSE)){
+            var d=subset(data,0,n,late,-1);var e=subset(data,1,n+1,late,-1);
+            var p=transport(op);
+            try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+                owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+                assertEquals(565,owner.stage(565,()->false));
+                assertEquals(n-1-565,owner.stage(Long.MAX_VALUE,()->false));
+                owner.bind(e,after,"abi|1");
+                var cold=new ForecastWindowR24.Capture();var warm=new ForecastWindowR24.Capture();
+                long start=System.nanoTime();
+                var a=ReplayEvaluatorR27.predictNext(p,after,1.,null,cold);
+                long second=System.nanoTime();
+                var b=ReplayEvaluatorR27.predictNext(p,after,1.,owner,warm);
+                long finish=System.nanoTime();
+                assertEquals(14,a.length);assertEquals(14,b.length);
+                for(int i=0;i<a.length;i++)assertEquals("field "+i,Double.doubleToLongBits(a[i]),Double.doubleToLongBits(b[i]));
+                assertEquals(n-1,stat(owner,"consumedRows"));
+                // With the delayed disclosure the third-place tie is real.
+                // Neither route can assign the tied seat or publish a window.
+                if(late>=0){
+                    for(double v:a)assertTrue(Double.isNaN(v));
+                    assertNull(cold.frame);assertNull(warm.frame);continue;
+                }
+                assertTrue(Double.isFinite(a[0]));
+                if(ActionSetR24.RESPONSE.equals(op)){
+                    assertNotNull(cold.frame);assertNotNull(warm.frame);
+                    assertEquals(JsonR27.write(cold.frame.facts()),JsonR27.write(warm.frame.facts()));
+                }else{assertNull(cold.frame);assertNull(warm.frame);}
+                System.out.println("WARM HOST_SYNTHETIC "+op+" rows="+n+" coldNanos="+(second-start)
+                        +" warmNanos="+(finish-second)+" carried="+stat(owner,"lastReused"));
+            }
+        }
+    }
+    @Test public void eitherChangedParentInvalidatesTheEntireResponseState(){
+        var e=changes(613,0,311,-1,901);var d=subset(e,0,612,-1,-1);var p=transport(ActionSetR24.RESPONSE);
+        for(int i=0;i<2;i++){
+            var leaf=p.ast.kids[i];
+            try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+                owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+                assertEquals(555,owner.stage(555,()->false));
+                var original=after.leaf(leaf.op,p.position,leaf.ints[0],leaf.ints.length>1?leaf.ints[1]:0).clone();
+                original[4009]=29.;
+                after.override(leaf.op,(f,tp,a,b)->original.clone());
+                owner.bind(e,after,"abi|1");
+                equal(p,after,owner);
+                assertEquals(1,stat(owner,"invalidated"));
+                assertEquals(0,stat(owner,"resumed"));assertEquals(0,stat(owner,"consumedRows"));
+            }
+        }
+    }
+    @Test public void abortedParentNeverPublishesAPartialFitButACompletedPrefixCanResume(){
+        var e=changes(1029,0,512,-1,697);var d=subset(e,0,1028,-1,-1);
+        var p=transport(ActionSetR24.RESPONSE);
+        try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+            owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+            int[] calls={0};
+            assertEquals(0,owner.stage(922,()->++calls[0]>3));
+            assertEquals(1,stat(owner,"deferred"));
+            CooperativeContinuationR26.poll();
+            assertEquals(913,owner.stage(913,()->false));
+            owner.bind(e,after,"abi|1");
+            equal(p,after,owner);
+            assertEquals(1,stat(owner,"resumed"));assertEquals(913,stat(owner,"lastReused"));
+            equal(p,after,owner);assertEquals(0,stat(owner,"lastReused"));
+        }
+    }
     static PolicySpecR27 destination(){
         var p=RetiredQuestionR24Test.base(1.);
         return p.withAst(PolicyAstR27.op(RankDestinationR24.OP,p.ast),p.meta);

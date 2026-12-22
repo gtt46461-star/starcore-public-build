@@ -114,7 +114,7 @@ final class ConfidenceRepairR24 {
         check(evidence(record)&&hash(record.summary()).equals(hash(ticket.get("comparison")))
                 &&evaluated.tau==((Number)ticket.get("tau")).doubleValue());
         var candidate=new SuccessiveHalvingR27.Candidate(p,evaluated.trace,evaluated.tau);
-        var test=SuccessiveHalvingR27.run(Collections.singletonList(candidate),c.split);
+        var test=SuccessiveHalvingR27.run(Collections.singletonList(candidate),c.split,c.data);
         check(test.retired.size()==1&&CAUSE.equals(candidate.retiredReason)&&"R1".equals(candidate.retiredRound));
         return evaluated.trace;
     }

@@ -59,7 +59,7 @@ public class ActionStudyR24Test {
             assertThrows(IllegalStateException.class,()->carry(s,c,1,BUILD));
         }
     }
-    @Test public void allQuestionsSpendBeforeTrainingAndHaveTheirOwnElevenOpponents(){
+    @Test public void allQuestionsPayAndKeepEveryOpponentIncludingThePriorRegressionControl(){
         var data=OrbitMemoryR24Test.planted(5000);
         try(var f=new FeatureCacheR27(data);var c=new EvalContextR27(f,SplitR27.of(data,null),null)){
             var initial=initial(c,leaf("knn",2,5),1);
@@ -157,7 +157,13 @@ public class ActionStudyR24Test {
             assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(broken,1,data.datasetHash));
             for(var p:pending){
                 var m=read(s,PAIR+p.spec.ast.op);
-                assertEquals(11,((List<?>)m.get("controls")).size());
+                var arms=(List<?>)m.get("controls");
+                boolean response=ActionSetR24.RESPONSE.equals(p.spec.ast.op);
+                assertEquals(response?12:11,arms.size());
+                if(response){
+                    assertEquals("TWO_ERRORS",((Map<?,?>)arms.get(11)).get("arm"));
+                    assertTrue(report.contains("多期误差回归")&&report.contains("12 项对照"));
+                }
                 assertEquals(false,m.get("formal"));
                 assertNotNull(inspect(reopened(s),p,c,1,6,paid));
                 var other=reopened(s);read(other,PAIR+p.spec.ast.op).put("passed",true);

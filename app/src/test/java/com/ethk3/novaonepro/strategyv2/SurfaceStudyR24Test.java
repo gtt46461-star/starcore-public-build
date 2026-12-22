@@ -125,4 +125,35 @@ public class SurfaceStudyR24Test {
             }
         }
     }
+    @Test public void counterfactualTapeIsPaidOnlyWhereItIsAllocated(){
+        for(int n:new int[]{1,2950,4179,10000}){
+            for(boolean program:new boolean[]{false,true}){
+                long charged=RankChoiceR24.BYTES+RankTapeR24.MODES.size()*80L*n;
+                assertEquals(charged,peak(n,program,true)-peak(n,program,false));
+                assertTrue(peak(n,program,false)>1480L*n);
+            }
+        }
+        assertEquals(10414576L,peak(2950,true,true));
+        assertEquals(8834736L,peak(2950,true,false));
+        assertThrows(IllegalStateException.class,()->peak(10001,true,true));
+    }
+    @Test public void scoringUsesFreshStateDespiteSharedArithmeticalStorage(){
+        var data=ReplayDatasetR27.synthetic(3200,411,null);
+        try(var f=new FeatureCacheR27(data);var c=new EvalContextR27(f,SplitR27.of(data,null),null)){
+            var prior=carry(nominated(c,1,leaf("fdecay",4,128)),c,1,BUILD);
+            var law=RankSurfaceR24.JOINT;
+            var p=decode(select(ResearchSignalR24.object(prior),c,1,law)).child(law,1);
+            int n=c.split.selectTo;var w=new Scratch(n);
+            var first=w.score(c,p,n,RankSurfaceR24.Cut.FULL,null,null);
+            for(var cut:List.of(RankSurfaceR24.Cut.FROZEN,RankSurfaceR24.Cut.LAG_ONLY,RankSurfaceR24.Cut.FULL)){
+                var actual=w.score(c,p,n,cut,null,null);
+                var clean=arm(c,p,n,cut,null,null);
+                assertArrayEquals(clean.k3,actual.k3);assertArrayEquals(clean.pHit,actual.pHit,0.);
+                assertArrayEquals(clean.pActual,actual.pActual,0.);
+                assertArrayEquals(clean.act,actual.act);assertArrayEquals(clean.skipped,actual.skipped);
+            }
+            assertArrayEquals(arm(c,p,n,RankSurfaceR24.Cut.FULL,null,null).k3,first.k3);
+            assertThrows(IllegalStateException.class,()->w.score(c,p,n-1,RankSurfaceR24.Cut.FULL,null,null));
+        }
+    }
 }

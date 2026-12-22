@@ -96,15 +96,18 @@ final class MaskRepairR24 {
             counts[k][offset]++;counts[k][offset+1]+=r.hit;
         }
         ledger.put("unknown",unknown);
-        return decide(ledger,ops,counts,rows.size());
+        return decide(ledger,ops,counts,rows.size(),CalendarSplitR24.request(plan));
     }
-    private static RuleProgramR24 decide(Map<String,Object> ledger,int[] ops,int[][] rows,int total){
+    private static RuleProgramR24 decide(Map<String,Object> ledger,int[] ops,int[][] rows,int total,int scope){
         int[] actions=new int[rows.length];
         double price=StrictMath.log(2.*rows.length);
         int open=0,close=0,kept=0,early=0,late=0;
         for(int k=0;k<rows.length;k++){
             int[] r=rows[k];
-            int change=actions[k]=instruction(r,price);
+            int change=instruction(r,price);
+            if(scope!=0&&(change==TAKE&&(scope&CalendarSplitR24.ADD)==0||
+                    change==WAIT&&(scope&CalendarSplitR24.DROP)==0))change=ORIGINAL;
+            actions[k]=change;
             early+=r[0]+r[4];late+=r[2]+r[6];
             if(change==ORIGINAL)kept+=r[2]+r[6];
             if(change==TAKE)open+=r[2];
@@ -203,7 +206,7 @@ final class MaskRepairR24 {
         }
         check(available+count(m,"unknown",total)==total);
         var calculated=new LinkedHashMap<String,Object>();
-        var program=decide(calculated,ops,counts,total);
+        var program=decide(calculated,ops,counts,total,CalendarSplitR24.request(plan));
         for(String field:calculated.keySet())same(m.get(field),calculated.get(field));
         if(program==null){
             check(!m.containsKey("program"));return prefix+"未通过分段复核，整树条件另验";

@@ -275,7 +275,7 @@ final class ResearchSheetR24 {
         InvariantRuleR24.describe(out,plan);
         if(plan.containsKey("unrestricted"))SetRegimeR24.describe(out,row(plan.get("unrestricted")));
         if(plan.containsKey("timingRepair")){
-            out.append(" · 追查原式时机损失");
+            out.append(" · 追查原式时机损失").append(CalendarSplitR24.directions(plan));
             for(Object o:list(plan.get("effects"),2)){
                 var pair=list(o,2);long rank=ResearchSignalR24.number(pair.get(0));
                 double time=finite(pair.get(1));
@@ -293,7 +293,7 @@ final class ResearchSheetR24 {
                     if("BUDGET_WAIT".equals(panel.get("state"))){
                         check(Boolean.FALSE.equals(panel.get("passed")));out.append(" · 等待原排序对照预算");
                     }else{
-                        list(panel.get("controls"),ActionStudyR24.CONTROLS.length+2);
+                        list(panel.get("controls"),ActionStudyR24.controls((String)panel.get("role")).length+2);
                         out.append(Boolean.TRUE.equals(panel.get("passed"))?" · 原排序复核通过":" · 原排序复核未通过");
                     }
                 }
@@ -348,7 +348,7 @@ final class ResearchSheetR24 {
                     var method=PairDesignR24.validate(other,role,BOUND);
                     var sources=ActionStudyR24.parents(other,role,BOUND,true);
                     String label=ActionSetR24.PARTITION.equals(role)?"共同与分歧":
-                            ActionSetR24.INNOVATION.equals(role)?"跨期误差":"单号换位";
+                            ActionSetR24.RESPONSE.equals(role)?"多期误差回归":ActionSetR24.INNOVATION.equals(role)?"跨期误差":"单号换位";
                     out.append("\n").append(label).append(" · 第 ").append(sources[0].position)
                             .append(" 位 · 前后段共同可评 ").append(PairDesignR24.size(method.early))
                             .append(" / ").append(PairDesignR24.size(method.late))
@@ -362,9 +362,9 @@ final class ResearchSheetR24 {
             if(raw==null){check(v==null);continue;}
             var plan=row(raw);frame(plan,gen,source,"EXPOSED_ACTION_COMPARISON");
             check(ActionSetR24.ABI.equals(plan.get("abi"))&&role.equals(plan.get("role")));
-            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
+            out.append(ActionSetR24.COVER.equals(role)?"\n三号组合覆盖":ActionSetR24.RESPONSE.equals(role)?"\n十位置多期误差回归":ActionSetR24.INNOVATION.equals(role)?"\n十位置误差传递":ActionSetR24.PARTITION.equals(role)?"\n共同与分歧号码的条件分解":"\n入选边界换位");
             out.append(" · 第 ").append(count(plan,"target",10)).append(" 位");
-            int n=ActionStudyR24.CONTROLS.length+2;
+            int n=ActionStudyR24.controls(role).length+2;
             if("PROPOSED".equals(plan.get("state"))){
                 int path=count(plan,"path",Integer.MAX_VALUE);
                 var basis=row(plan.get("basis"));
@@ -422,7 +422,10 @@ final class ResearchSheetR24 {
                             .append("，深入细分 ").append(nested).append("，已移除 ").append(pruned)
                             .append("，局部重学 ").append(resets).append("，迟到仅更新长期 ").append(retired);
                 }
-                if(ActionSetR24.INNOVATION.equals(role)){
+                if(ActionSetR24.transported(role)){
+                    if(ActionSetR24.RESPONSE.equals(role)){
+                        ResponseFieldR24.describe(out,f.get("scaleRegression"),issued,trained);
+                    }
                     check(InnovationTransportR24.ABI.equals(f.get("transition")));
                     var matched=list(basis.get("laggedSamples"),2);
                     var samples=list(basis.get("samples"),2);
@@ -496,7 +499,7 @@ final class ResearchSheetR24 {
             int k=0;
             for(Object item:controls){
                 var m=row(item);
-                String arm=k==0?"LEFT":k==1?"RIGHT":ActionStudyR24.CONTROLS[k-2].name();
+                String arm=k==0?"LEFT":k==1?"RIGHT":ActionStudyR24.controls(role)[k-2].name();
                 check(arm.equals(m.get("arm"))&&m.get("gain") instanceof Boolean);
                 var control=new Score(m.get("control"),full.n);var x=row(m.get("exchanges"));
                 int both=count(x,"compared",Math.min(control.valid,full.acts)),different=count(x,"changed",both);
@@ -515,13 +518,24 @@ final class ResearchSheetR24 {
                 check(common+opened==both&&common+opened+held<=valid&&common+held<=control.acts);
                 if(valid!=0)check(Math.abs(rank+time-valid*finite(paired.get("meanUtilityDifference")))<1.e-8);
                 if(Boolean.TRUE.equals(result.get("passed")))check(Boolean.TRUE.equals(m.get("gain"))&&added>lost);
+                boolean aligned=CalendarSplitR24.KEY.equals(result.get("attribution"));
+                check(aligned==x.containsKey(CalendarSplitR24.KEY)&&
+                        (aligned||!result.containsKey("attribution")));
+                if(aligned){
+                    var split=CalendarSplitR24.read(x.get(CalendarSplitR24.KEY));
+                    split.verify(x,paired);
+                    out.append(k==0?"\n与父式甲同日比":k==1?"\n与父式乙同日比":
+                            "\n结构对照 · "+CalendarSplitR24.label(arm));
+                    split.describe(out);
+                }
                 if(k<2){
                     check(plan.get(k==0?"left":"right").equals(m.get("id")));
-                    out.append(k==0?"\n与父式甲同日比":"\n与父式乙同日比").append(" · 可比 ").append(both)
+                    if(!aligned)out.append(k==0?"\n与父式甲同日比":"\n与父式乙同日比");
+                    out.append("\n按新式出手期 · 可比 ").append(both)
                             .append(" 次 · 新增命中 ").append(added).append(" · 丢失命中 ").append(lost)
                             .append(" · 仅换第三名 ").append(swaps).append(" 次（得 ").append(gain)
                             .append("，失 ").append(miss).append("）");
-                    out.append(String.format(Locale.ROOT,"\n同日换号净命中 %+d · 时机差 %+.2f（按 30%% 基准折算）",rank,time));
+                    out.append(String.format(Locale.ROOT,"\n按新式出手期换号净命中 %+d · 固定对照号码的时机差 %+.2f（按 30%% 基准折算）",rank,time));
                 }else check(m.get("id")==null);
                 k++;
             }

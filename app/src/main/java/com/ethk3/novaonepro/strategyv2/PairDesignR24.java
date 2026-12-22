@@ -56,6 +56,9 @@ final class PairDesignR24 {
         if(size(s)<ActionBasisR24.MIN)return 0;
         if(PARTITION.equals(role))return StrictMath.cbrt(joint(s));
         if(INNOVATION.equals(role))return StrictMath.sqrt(lag(s));
+        // A temporal field needs both distinguishable simultaneous
+        // assignments and movement between previous and current contrasts.
+        if(RESPONSE.equals(role))return StrictMath.sqrt(StrictMath.cbrt(joint(s))*StrictMath.sqrt(lag(s)));
         if(EXCHANGE.equals(role))return s[2];
         check(COVER.equals(role));return size(s)-s[3];
     }

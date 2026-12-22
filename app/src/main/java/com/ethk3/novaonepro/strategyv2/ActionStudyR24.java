@@ -16,13 +16,32 @@ import static com.ethk3.novaonepro.strategyv2.EvolutionLoopR27.Pending;
  */
 final class ActionStudyR24 {
     static final String KEY="setFitR24_",PAIR="setResultR24_",NEXT="setSearchR24",PREVIOUS="priorSetSearchR24";
-    static final List<String> ROLES=Collections.unmodifiableList(Arrays.asList(COVER,EXCHANGE,INNOVATION,PARTITION));
+    static final List<String> ROLES=Collections.unmodifiableList(Arrays.asList(COVER,EXCHANGE,INNOVATION,PARTITION,RESPONSE));
     static final Cut[] CONTROLS={Cut.NO_LEFT,Cut.NO_RIGHT,Cut.NO_ORBIT,Cut.LINEAR,Cut.QUADRATIC,
             Cut.CLASS_ONLY,Cut.OTHER_LOSS,Cut.LONG_ONLY,Cut.SHORT_ONLY};
+    // The previous transport is a distinct formula. It is not a new
+    // ablation of the cover, exchange, partition or original transport.
+    static final class Control {
+        final Cut mode;
+        final boolean original;
+        Control(Cut m,boolean original){this.mode=m;this.original=original;}
+        String name(){return original?"TWO_ERRORS":mode.name();}
+        PolicyAstR27.Node model(PolicyAstR27.Node input){
+            if(!original)return input;
+            check(RESPONSE.equals(input.op)&&mode==Cut.FULL);
+            return PolicyAstR27.op(INNOVATION,input.kids);
+        }
+    }
+    private static final Control[] BASE=new Control[CONTROLS.length],EXTENDED=new Control[CONTROLS.length+1];
+    static {
+        for(int i=0;i<CONTROLS.length;i++)BASE[i]=EXTENDED[i]=new Control(CONTROLS[i],false);
+        EXTENDED[CONTROLS.length]=new Control(Cut.FULL,true);
+    }
+    static Control[] controls(String role){return RESPONSE.equals(role)?EXTENDED:BASE;}
     private static final int MEMORY=32;
     static String operator(String kind){check(kind(kind));return "R24_"+kind.toUpperCase(Locale.ROOT);}
     static boolean tracks(PolicySpecR27 p){
-        return p!=null&&p.meta!=null&&(operator(COVER).equals(p.meta.operator)||operator(EXCHANGE).equals(p.meta.operator)||operator(INNOVATION).equals(p.meta.operator)||operator(PARTITION).equals(p.meta.operator));
+        return p!=null&&p.meta!=null&&(operator(COVER).equals(p.meta.operator)||operator(EXCHANGE).equals(p.meta.operator)||operator(INNOVATION).equals(p.meta.operator)||operator(RESPONSE).equals(p.meta.operator)||operator(PARTITION).equals(p.meta.operator));
     }
     static boolean validSource(PolicySpecR27 p){
         return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&!present(p.ast)&&!BranchUpdateR24.present(p.ast)
@@ -206,7 +225,27 @@ final class ActionStudyR24 {
         return note;
     }
     static long cost(EvalContextR27 c,PolicySpecR27[] p){return cost(c,p,COVER);}
+    static RuleStudyR24.Passes responsePasses(EvalContextR27 c,PolicySpecR27[] p){
+        var bill=new RuleStudyR24.Passes();
+        int t=c.split.trainTo,s=c.split.selectTo;
+        int[] v=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,t);
+        long donors=CreationBudgetR31.costUnits(p[0],1)+CreationBudgetR31.costUnits(p[1],1)+2048;
+        long step=units(RESPONSE)+1536L;
+        if(v!=null)bill.add(3,(ActionBasisR24.WORK+(long)ActionBasisR24.LAG_WORK)*
+                ActionBasisR24.quote(c.data,v[0],v[1])+donors*v[1]);
+        bill.add(5,step*t);bill.add(2,(step-InnovationTransportR24.TREE_WORK-ResponseFieldR24.WORK)*t);
+        bill.add(4,donors*t);bill.add(1,step*s);bill.add(3,donors*s);bill.add(1,8192L*s);
+        for(var cut:controls(RESPONSE)){
+            long price=step;
+            if(!InnovationTransportR24.usesTree(cut.mode))price-=InnovationTransportR24.TREE_WORK;
+            if(cut.mode==Cut.CLASS_ONLY||cut.original)price-=ResponseFieldR24.WORK;
+            bill.add(2,price*s);
+        }
+        bill.add(2,ChronologyControlR24.units(c.split.selectSize()));
+        return bill;
+    }
     static long cost(EvalContextR27 c,PolicySpecR27[] p,String role){
+        if(RESPONSE.equals(role))return responsePasses(c,p).total;
         // Two parent score streams are shared across counterfactuals only
         // within one pass. Reserve initial search, cold admission, cold
         // positive verdict, two full panels, and a fresh production trace.
@@ -230,16 +269,21 @@ final class ActionStudyR24 {
                 +(panels+3*parents+8192)*c.split.selectTo
                 +2L*ChronologyControlR24.units(c.split.selectSize());
     }
-    static MemoryBudgetR31.Lease lease(EvalContextR27 c,int n){
+    static MemoryBudgetR31.Lease lease(EvalContextR27 c,int n){return lease(c,n,null);}
+    static MemoryBudgetR31.Lease lease(EvalContextR27 c,int n,String role){
         var r=c.cache.memoryBudgetR31().tryAcquire("action-set",MemoryBudgetR31.Kind.RESEARCH,
-                InnovationTransportR24.BYTES+(512L<<10)+1344L*n,()->Thread.currentThread().isInterrupted());
+                InnovationTransportR24.BYTES+(RESPONSE.equals(role)?ResponseFieldR24.extra(n):0L)+(512L<<10)+1344L*n,()->Thread.currentThread().isInterrupted());
         if(!r.acquired())throw new MemoryBudgetR31.CapacityWait(r.reason);
         return r.lease;
     }
     static Trace trial(EvalContextR27 c,PolicySpecR27 s,int end,PolicyAstR27.ScoreInputR31 a,
                                PolicyAstR27.ScoreInputR31 b,Cut mode,Audit audit,double[] out,byte[] third){
+        return trial(c,s,end,a,b,new Control(mode,false),audit,out,third);
+    }
+    static Trace trial(EvalContextR27 c,PolicySpecR27 s,int end,PolicyAstR27.ScoreInputR31 a,
+                       PolicyAstR27.ScoreInputR31 b,Control arm,Audit audit,double[] out,byte[] third){
         check(end<=c.split.selectTo&&end>=c.split.trainTo&&c.labels==c.data.draws);
-        fill(s.ast,c.data,s.position,a,b,c.labels,end,out,mode,audit);
+        fill(arm.model(s.ast),c.data,s.position,a,b,c.labels,end,out,arm.mode,audit);
         try(var in=PolicyAstR27.ScopedScoresR31.legacy(out)){
             if(third!=null)return ReplayEvaluatorR27.rankedControlR24(s,in,c.data,c.labels,1,c.split.trainFrom,end,third);
             return ReplayEvaluatorR27.runScopedR31(s,in,c.data,c.labels,1,c.split.trainFrom,end);
@@ -251,6 +295,7 @@ final class ActionStudyR24 {
                 1,false,0,0,IdeaFamilyR27.meta("I13",operator(role),gen,((long)gen<<32)|path,
                 COVER.equals(role)?"以整列环向交互估计全部三号组合的覆盖误差":
                 PARTITION.equals(role)?"根据十位置路径和已揭晓的误差，在共同与分歧号码内递归学习条件赔率":
+                RESPONSE.equals(role)?"在七种长度的十位置误差矩阵上学习跨期回归和变化方向，比较长期记忆与近期更新":
                 INNOVATION.equals(role)?"从十位置误差和可见历史学习条件树，独立检验换号和增减出号":
                 "根据跨期有向环与两条排序的分歧学习入选边界换位",
                 p[0].policyHash(),p[1].policyHash()));
@@ -271,11 +316,13 @@ final class ActionStudyR24 {
         plan.put("abi",ABI);plan.put("role",role);plan.put("generation",gen);plan.put("source",note.get("seal"));
         plan.put("dataset",c.data.datasetHash);plan.put("scope","EXPOSED_ACTION_COMPARISON");plan.put("formal",false);plan.put("target",p[0].position);
         plan.put("left",p[0].policyHash());plan.put("right",p[1].policyHash());
-        long units=cost(c,p,role);plan.put("units",units);
-        if(cold?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
+        var bill=RESPONSE.equals(role)?responsePasses(c,p):null;
+        long units=bill!=null?bill.total:cost(c,p,role);plan.put("units",units);
+        if(bill!=null){plan.put("operations",bill.operations);plan.put("peakUnits",bill.peak);}
+        if(bill!=null?!bill.book(paid,cold,0):cold?paid.spentThisGeneration()<units:!paid.reserveComparisonR24("I13",units)){
             plan.put("state","BUDGET_WAIT");return null;
         }
-        try(var ticket=lease(c,c.split.trainTo)){
+        try(var ticket=lease(c,c.split.trainTo,role)){
             int[] v=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
             if(v==null){plan.put("state","NO_VISIBLE_PREFIX");return null;}
             var excluded=new TreeSet<Integer>();int removed=0,kept=0;
@@ -316,8 +363,11 @@ final class ActionStudyR24 {
                     readout.put("partitionOverlap",audit.partOverlap);
                     readout.put("partitionCommonHits",audit.partCommonHits);
                 }
-                if(INNOVATION.equals(role)){
+                if(transported(role)){
                     readout.put("transition",InnovationTransportR24.ABI);
+                    if(RESPONSE.equals(role)){
+                        check(audit.response!=null);readout.put("scaleRegression",audit.response.values());
+                    }
                     readout.put("restarts",audit.renewals);readout.put("priorEpoch",audit.stale);
                     readout.put("oriented",audit.oriented);
                     readout.put("reversals",audit.reversals);readout.put("linked",audit.linked);
@@ -371,10 +421,13 @@ final class ActionStudyR24 {
     static Map<String,Object> exchanges(EvalContextR27 c,Trace trial,Trace alt,byte[] ranks){
         check(ranks.length==c.split.selectTo);
         int opened=0,openedHits=0,held=0,heldHits=0;
+        var matched=new CalendarSplitR24();
+        int mid=c.split.selectFrom+(c.split.selectSize()+1)/2;
         int considered=0,wins=0,lost=0,changed=0,one=0,rescued=0,dropped=0,third=0,thirdWon=0,thirdLost=0;
         for(int i=c.split.selectFrom;i<c.split.selectTo;i++){
             if(trial.skipped[i]||alt.skipped[i])continue;
             check(ranks[i]>=0&&ranks[i]<10&&(mask(alt,i)&(1<<ranks[i]))!=0);
+            (i<mid?matched.early:matched.late).add(trial.act[i],alt.act[i],trial.hit[i],alt.hit[i]);
             if(trial.act[i]&&!alt.act[i]){opened++;openedHits+=alt.hit[i];}
             if(!trial.act[i]&&alt.act[i]){held++;heldHits+=alt.hit[i];}
             if(!trial.act[i])continue;
@@ -397,6 +450,7 @@ final class ActionStudyR24 {
         m.put("opened",opened);m.put("openedHits",openedHits);m.put("held",held);m.put("heldHits",heldHits);
         m.put("timeGain",openedHits-heldHits-StatsR27.BASE*(opened-held));
         m.put("rankGain",wins-lost);
+        m.put(CalendarSplitR24.KEY,matched.record());
         m.put("third",third);m.put("thirdWon",thirdWon);m.put("thirdLost",thirdLost);
         return m;
     }
@@ -405,6 +459,7 @@ final class ActionStudyR24 {
         var quality=new PolicyContrastR24(ref,c);
         var pair=new PolicyContrastR24.Pair(trial,ref,c);
         var seat=exchanges(c,trial,ref,ranks);
+        CalendarSplitR24.read(seat.get(CalendarSplitR24.KEY)).verify(seat,pair.summary());
         check(Math.abs(JsonR27.num(seat.get("timeGain"))+JsonR27.num(seat.get("rankGain"))-pair.gain)<1.e-8);
         boolean gain=PermutationSearchR24.advantage(full,quality,pair)&&full.longestLoss<=quality.longestLoss
                 &&full.hits*(long)quality.actions>quality.hits*(long)full.actions
@@ -439,7 +494,7 @@ final class ActionStudyR24 {
                 &&100L*full.hits>=35L*full.actions&&100L*full.actions>=15L*full.opportunities
                 &&full.longestLoss<=CertificateGateR27.MAX_LOSS_STREAK;
         var arms=new ArrayList<Object>();int end=c.split.selectTo;
-        try(var ticket=lease(c,end);var a=c.borrowScoresR24(p[0],end);var b=c.borrowScoresR24(p[1],end)){
+        try(var ticket=lease(c,end,s.ast.op);var a=c.borrowScoresR24(p[0],end);var b=c.borrowScoresR24(p[1],end)){
             double[] raw=new double[10*end];byte[] ranks=new byte[end];
             for(int j=0;j<2;j++){
                 var scores=j==0?a:b;
@@ -447,13 +502,13 @@ final class ActionStudyR24 {
                 var ref=ReplayEvaluatorR27.rankedControlR24(p[j],scores,c.data,c.labels,tau,c.split.trainFrom,end,ranks);
                 good&=contrast(c,t,full,ref,j==0?"LEFT":"RIGHT",p[j].policyHash(),arms,ranks);
             }
-            for(Cut cut:CONTROLS){
+            for(var cut:controls(s.ast.op)){
                 CooperativeContinuationR26.poll();
                 var ref=trial(c,s,end,a,b,cut,null,raw,ranks);
                 good&=contrast(c,t,full,ref,cut.name(),null,arms,ranks);
             }
         }
-        out.put("controls",arms);
+        out.put("controls",arms);out.put("attribution",CalendarSplitR24.KEY);
         var calendar=ChronologyControlR24.run(c,t,(gen+1L)*(1+arms.size()+ActionBasisR24.QUESTIONS));
         out.put("calendar",calendar.audit);good&=calendar.passed();
         out.put("state",good?"DEVELOPMENT_GAIN":"NO_RELIABLE_GAIN");out.put("passed",good);

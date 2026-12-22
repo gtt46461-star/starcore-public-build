@@ -16,7 +16,7 @@ import static com.ethk3.novaonepro.strategyv2.TripleRuleR24.require;
 final class DiscoveryTurnR24 {
     static final String PREVIOUS="discoveryFirstR24",KEY="discoveryTurnsR24",ABI="R24_DISCOVERY_TURN_1";
     enum Stream {
-        ACTION("actionSlotsR24",Arrays.asList(ActionSetR24.INNOVATION,ActionSetR24.PARTITION)),
+        ACTION("actionSlotsR24",Arrays.asList(ActionSetR24.INNOVATION,ActionSetR24.PARTITION,ActionSetR24.RESPONSE)),
         SURFACE("surfaceSlotsR24",SurfaceDesignR24.LAWS),
         FACTOR("factorSlotsR24",FactorLawR24.PROGRAMS),
         ALLOCATION("allocationSlotsR24",AllocationPolicyR24.LAWS),
@@ -48,7 +48,8 @@ final class DiscoveryTurnR24 {
         String title(){return stream.name()+"/"+role;}
     }
     static final List<Task> tasks;
-    static final String dictionary;
+    static final String dictionary,previousDictionary;
+    static final List<Task> previousTasks;
     static{
         var list=new ArrayList<Task>();
         var names=new LinkedHashSet<String>();
@@ -59,8 +60,18 @@ final class DiscoveryTurnR24 {
         }
         tasks=Collections.unmodifiableList(list);
         dictionary=digest(new ArrayList<>(names));
+        var old=new ArrayList<Task>();var titles=new ArrayList<String>();
+        for(Task t:list)if(!(t.stream==Stream.ACTION&&ActionSetR24.RESPONSE.equals(t.role))){
+            old.add(new Task(t.stream,t.role,old.size()));titles.add(t.title());
+        }
+        previousTasks=Collections.unmodifiableList(old);previousDictionary=digest(titles);
+    }
+    private static List<Task> catalogue(Map<String,Object> stats){
+        if(stats.containsKey(KEY)&&previousDictionary.equals(row(stats.get(KEY)).get("dictionary")))return previousTasks;
+        return tasks;
     }
     static List<Task> order(int first,Map<String,Object> stats,boolean flexible){
+        List<Task> tasks=catalogue(stats);
         require(first>=0&&first<tasks.size());
         var queue=new ArrayList<Task>();
         for(int i=0;i<tasks.size();i++){
@@ -85,7 +96,7 @@ final class DiscoveryTurnR24 {
         final int generation,initial,first;
         final String dataset,build;
         final boolean flexible;
-        final List<Task> queue;
+        final List<Task> queue,registry;
         final List<Object> records=new ArrayList<>();
         int free,waiting=-1,deferred=-1;
         long cost,waits;
@@ -95,7 +106,7 @@ final class DiscoveryTurnR24 {
             this.dataset=dataset;this.build=build;this.flexible=flexible;
             first=start(stats);initial=free=available;
             require(available>=0&&(budget==null||!stats.containsKey(KEY)));
-            queue=order(first,stats,flexible);
+            registry=catalogue(stats);queue=order(first,stats,flexible);
         }
         void note(Task t,int allowed,int submitted,long spent,long denied){
             require(allowed>=0&&allowed<=free&&submitted>=0&&submitted<=allowed&&spent>=0&&denied>=0);
@@ -115,13 +126,13 @@ final class DiscoveryTurnR24 {
             // operation was deferred. An empty offer needs no reservation.
             if(deferred>=0){
                 for(int i=1;i<queue.size();i++)if(queue.get(i).id==deferred)return deferred;
-                return (queue.get(0).id+1)%tasks.size();
+                return (queue.get(0).id+1)%registry.size();
             }
             return waiting>=0?waiting:0;
         }
         Map<String,Object> record(){
             var m=new LinkedHashMap<String,Object>();
-            m.put("version",ABI);m.put("dictionary",dictionary);
+            m.put("version",ABI);m.put("dictionary",registry==tasks?dictionary:previousDictionary);
             m.put("generation",generation);m.put("dataset",dataset);m.put("build",build);
             m.put("formal",false);m.put("independent",false);m.put("flexible",flexible);
             m.put("inputs",Arrays.asList(Stream.SURFACE.open(stats,flexible),Stream.FLOW.open(stats,flexible),
@@ -179,7 +190,13 @@ final class DiscoveryTurnR24 {
         var m=row(stats.get(KEY));
         if(!dataset.equals(m.get("dataset"))||!build.equals(m.get("build"))
                 ||number(m.get("generation"))!=g-1)return null;
-        return reopen(stats,dataset,build,g-1);
+        int position=reopen(stats,dataset,build,g-1);
+        if(catalogue(stats)==previousTasks){
+            String name=previousTasks.get(position).title();
+            for(Task t:tasks)if(t.title().equals(name))return t.id;
+            throw new IllegalArgumentException("R24_UNKNOWN_TASK");
+        }
+        return position;
     }
     static void submit(EvalContextR27 context,int g,int depth,int total,boolean flexible,
                        CreationBudgetR31 budget,Map<String,Object> stats,String build,List<PolicySpecR27> births){
@@ -219,7 +236,7 @@ final class DiscoveryTurnR24 {
     }
     private static String display(Task t){
         switch(t.stream){
-            case ACTION:return ActionSetR24.INNOVATION.equals(t.role)?"集合增量":"集合分区";
+            case ACTION:return ActionSetR24.RESPONSE.equals(t.role)?"多期误差回归":ActionSetR24.INNOVATION.equals(t.role)?"集合增量":"集合分区";
             case SURFACE:return RankSurfaceR24.JOINT.equals(t.role)?"联合响应":
                     RankSurfaceR24.AREA.equals(t.role)?"路径面积":"多维张量";
             case FACTOR:return FactorLawR24.RANK.equals(t.role)?"分支排名":
@@ -250,6 +267,7 @@ final class DiscoveryTurnR24 {
         if(Boolean.TRUE.equals(tags.get(1)))projection.put(FlowStudyR24.PREVIOUS,true);
         if(Boolean.TRUE.equals(tags.get(2)))projection.put(OrderDiscoveryR24.PREVIOUS,true);
         int next=reopen(projection,source,(String)m.get("build"),g);
+        var tasks=catalogue(projection);
         text.append("\n\n研究轮转 · 可用名额 ").append(m.get("initial"))
                 .append("，提交候选 ").append(m.get("submitted")).append(" 个");
         for(Object item:(List<?>)m.get("queue")){

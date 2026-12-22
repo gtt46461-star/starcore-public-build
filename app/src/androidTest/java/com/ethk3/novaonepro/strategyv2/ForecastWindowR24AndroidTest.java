@@ -32,13 +32,25 @@ public final class ForecastWindowR24AndroidTest {
         return new FreezeReturnR24.Edge("OFFLINE_WINDOW_ONLY",now,now-1);
     }
     @Test public void realPredictionOriginalSurvivesRollbackDuplicateAndCacheDamage()throws Exception{
+        verifyWindow(false);
+    }
+    @Test public void rankResponseNeedsOriginalDeadlineAndFullProbabilityBinding()throws Exception{
+        verifyWindow(true);
+    }
+    private void verifyWindow(boolean regression)throws Exception{
+        String label=regression?"多期误差回归":"矩阵权重";
         var file=ResearchDutyR24AndroidTest.file();
         long target=ordinal(901);String issue=issue(901);
         var s=new LiveShadowsR27.Shadow();s.id=ID;
-        s.spec=new PolicySpecR27(PolicyAstR27.leaf(OrthogonalPathR24.VOTE_ORDER,1,2),4,
+        s.spec=regression?new PolicySpecR27(ActionSetR24.compose(ActionSetR24.RESPONSE,
+                PolicyAstR27.leaf("crosscond",3),PolicyAstR27.leaf("knn",2,5),
+                OrbitFitR24.key(OrbitSpectrumR24.pair(1,2),PermutationWordR24.append(1,3))),1,
+                PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
+                IdeaFamilyR27.meta("I13",ActionStudyR24.operator(ActionSetR24.RESPONSE),1,1,"controlled")):new PolicySpecR27(PolicyAstR27.leaf(OrthogonalPathR24.VOTE_ORDER,1,2),4,
                 PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
                 new PolicySpecR27.Meta("I05",PathInductionR24.OP,Collections.emptyList(),0,3,"controlled"));
         var f=FormulaDescriptionR24.read(s.spec.policyHash(),s.spec.fullJson());
+        assertTrue(f.pathWindow);assertEquals(regression,f.responseWindow);
         var windows=new ForecastWindowR24.Capture();
         double[] forecast;
         try(var c=new FeatureCacheR27(data(target,System.currentTimeMillis()))){
@@ -62,19 +74,19 @@ public final class ForecastWindowR24AndroidTest {
                 var original=new FreezeReturnR24.Attempt(b,Collections.singletonList(new FreezeReturnR24.Key(s.id,target)),edge());
                 commit(db,b,true);
                 var returned=original.returned(edge());assertEquals(1,returned.size());
-                assertFalse(ForecastWindowR24.note(db,null,s.id,f,issue).contains("矩阵权重"));
+                assertFalse(ForecastWindowR24.note(db,null,s.id,f,issue).contains(label));
                 commit(db,returned.get(0),true);
                 var proof=FreezeReturnR24.one(db,s.id,target);assertNull(proof.predraw(),proof.predraw());
                 visible=ForecastWindowR24.note(db,null,s.id,f,issue);
-                assertTrue(visible,visible.contains("矩阵权重")&&visible.contains("100期"));
+                assertTrue(visible,visible.contains(label)&&visible.contains("100期"));
                 assertEquals(1,count(db,"SELECT count(*) FROM r27_chart_cache WHERE panel_id LIKE 'r24-path-window/%'"));
                 assertEquals(Integer.valueOf(-1),b.before.call(db));
             }
             try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
                 assertEquals(visible,ForecastWindowR24.note(db,null,s.id,f,issue));
-                assertFalse(ForecastWindowR24.note(db,null,s.id,f,issue(901+ForecastWindowR24.HISTORY)).contains("矩阵权重"));
+                assertFalse(ForecastWindowR24.note(db,null,s.id,f,issue(901+ForecastWindowR24.HISTORY)).contains(label));
                 db.execSQL("UPDATE r27_chart_cache SET payload_json='[]' WHERE panel_id LIKE 'r24-path-window/%'");
-                assertFalse(ForecastWindowR24.note(db,null,s.id,f,issue).contains("矩阵权重"));
+                assertFalse(ForecastWindowR24.note(db,null,s.id,f,issue).contains(label));
                 var obj=FreezeReturnR24.one(db,s.id,target);
                 assertNull(obj.predraw());assertEquals(-1,obj.f.hit);
                 assertArrayEquals(Arrays.copyOf(forecast,10),ProbabilityOriginalR24.decode(obj.f.raw,null,1.e-8),0.);

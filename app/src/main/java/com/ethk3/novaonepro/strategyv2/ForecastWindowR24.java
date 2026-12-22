@@ -19,6 +19,13 @@ import static com.ethk3.novaonepro.strategyv2.PathStudyR24.number;
 public final class ForecastWindowR24 {
     static final String PREFIX="r24-path-window/";
     static final int HISTORY=120;
+    private static final int RESIDUAL=-2;
+    static boolean tracked(PolicyAstR27.Node node){
+        return node!=null&&(ActionSetR24.RESPONSE.equals(node.op)||OrthogonalPathR24.legal(node));
+    }
+    private static boolean regression(Object label){
+        return (label instanceof Integer||label instanceof Long)&&((Number)label).longValue()==RESIDUAL;
+    }
     static String slot(long ordinal){return Long.toString(Math.floorMod(ordinal,(long)HISTORY));}
     static final class Capture {
         Frame frame;
@@ -44,6 +51,13 @@ public final class ForecastWindowR24 {
             response=log==null||log.last!=t||log.consulted==0?Collections.emptyList():
                     Arrays.asList(MARKS[log.first],MARKS[log.second],MARKS[log.memory],
                             log.seen,log.side,log.code,log.consulted);
+        }
+        Frame(OrbitSpectrumR24.Clock clock,List<Object> rows,int leading,int updates,double fast,int age){
+            applied=RESIDUAL;
+            length=clock.t;var d=clock.d;
+            target=d.ordinals[length];source=d.ordinals[clock.source];dataset=d.datasetHash;
+            fits.addAll(rows);
+            response=Arrays.asList(leading,updates,fast,age);
         }
         List<Object> facts(){return Arrays.asList(target,source,length,dataset,fits,response,applied);}
     }
@@ -74,6 +88,31 @@ public final class ForecastWindowR24 {
         int n=number(input);
         need(Arrays.binarySearch(MARKS,n)>=0);return n;
     }
+    private static String regressionNote(List<?> rows,List<?> info,int length,String issue,long source){
+        need(info.size()==4&&!rows.isEmpty()&&rows.size()<=ResponseFieldR24.H);
+        int lead=number(info.get(0)),updates=number(info.get(1)),age=number(info.get(3));
+        double fast=finite(info.get(2));
+        need(age<=length&&age>10&&updates>0&&updates<=age-10&&fast>=0.&&fast<=1.);
+        StringBuilder s=new StringBuilder("第 ").append(issue).append(" 期预测 · 最新可见 ")
+                .append(TargetIssueResolver.fromSequenceOrdinalSU1(source))
+                .append("\n开奖前多期误差回归 · 最大单项贡献来自 ").append(lead).append("期")
+                .append("\n连续区间 ").append(age).append(" 期，已更新 ").append(updates)
+                .append(String.format(Locale.ROOT," 次（含部分特征），近期模型权重 %.1f%%。",100.*fast))
+                .append("\n后半段/前半段已知样本、路径完整样本、水平与方向系数");
+        boolean found=false;int last=0;
+        for(Object row:rows){
+            var r=list(row,7);
+            int h=number(r.get(0)),a=number(r.get(1)),b=number(r.get(2)),u=number(r.get(3)),v=number(r.get(4));
+            double x=finite(r.get(5)),y=finite(r.get(6));
+            need(ResponseFieldR24.span(h)&&h>last&&h<=age&&a<=h/2&&b<=h/2&&4*a>=h&&4*b>=h&&u<=a&&v<=b);
+            if(h==lead){need(x!=0.||y!=0.);found=true;}
+            last=h;
+            s.append(String.format(Locale.ROOT,"\n%d期 · %d/%d · %d/%d · %+.4g，%+.4g",h,a,b,u,v,x,y));
+            if(4*u<h||4*v<h)s.append("（仅用排名与入选信息）");
+        }
+        need(found);
+        return s.append("\n系数表示对误差的修正方向和强度，不能作为中奖概率。").toString();
+    }
     static String describe(Object doc,long target,String issue){
         var data=list(doc,7);
         need(data.get(0) instanceof Long&&((Long)data.get(0))==target&&data.get(1) instanceof Long);
@@ -83,6 +122,7 @@ public final class ForecastWindowR24 {
                 data.get(3) instanceof String&&((String)data.get(3)).matches("[0-9a-f]{64}"));
         need(data.get(4) instanceof List&&data.get(5) instanceof List);
         List<?> fitting=(List<?>)data.get(4),pair=(List<?>)data.get(5);
+        if(regression(data.get(6)))return regressionNote(fitting,pair,length,issue,source);
         need(!fitting.isEmpty()&&fitting.size()<=MARKS.length);
         StringBuilder s=new StringBuilder("第 ").append(issue).append(" 期预测 · 最新可见 ")
                 .append(TargetIssueResolver.fromSequenceOrdinalSU1(source)).append("\n窗口长度、有效样本、矩阵权重");
@@ -131,7 +171,8 @@ public final class ForecastWindowR24 {
             if(!issue.equals(f.issue)||f.freeze!=row.getLong(1)||f.pos!=formula.position)return missing;
             var packed=list(JsonR27.parse(row.getString(0)),2);
             String expected=bind(packed.get(0),id,formula.policy,target,issue,f.pos,f.raw,f.a,f.b,f.c,f.act,f.deadline);
-            if(!expected.equals(packed.get(1)))return missing;
+            if(!expected.equals(packed.get(1))||
+                    regression(list(packed.get(0),7).get(6))!=formula.responseWindow)return missing;
             return describe(packed.get(0),target,issue);
         }catch(RuntimeException broken){
             if(cancel!=null)cancel.throwIfCanceled();

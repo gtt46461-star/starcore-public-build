@@ -36,9 +36,22 @@ final class SurfaceStudyR24 {
         return false;
     }
     static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end){return lease(c,end,false);}
+    // Do not reserve six counterfactual score matrices during TRAIN.
+    // Only the SELECT comparison installs RankTape, and neither assignment
+    // nor Hankel comparisons use that tape. Keep the ordinary surface,
+    // tensor, paths, transient traces and formula replay margin throughout.
+    static long peak(int end,boolean program,boolean tape){
+        check(end>0&&end<=10000);
+        long common=BYTES+TENSOR_BYTES+(program?FactorRulesR24.BYTES:0L)
+                +3L*ArrivalPathR24.BYTES+(512L<<10)+1480L*end;
+        return tape?common+RankChoiceR24.BYTES+RankTapeR24.MODES.size()*80L*end:common;
+    }
     static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end,boolean program){
+        return lease(c,end,program,false);
+    }
+    private static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end,boolean program,boolean tape){
         var req=c.cache.memoryBudgetR31().tryAcquire("rank-comparison",MemoryBudgetR31.Kind.RESEARCH,
-                BYTES+TENSOR_BYTES+(program?FactorRulesR24.BYTES:0)+3L*ArrivalPathR24.BYTES+(512L<<10)+RankChoiceR24.BYTES+1960L*end,()->Thread.currentThread().isInterrupted());
+                peak(end,program,tape),()->Thread.currentThread().isInterrupted());
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         return req.lease;
     }
@@ -165,14 +178,28 @@ final class SurfaceStudyR24 {
         for(long n:quotes)check(paid.reserveComparisonR24("I13",n));
         return true;
     }
-    static Trace arm(EvalContextR27 c,PolicySpecR27 s,int end,Cut cut,Audit a,byte[] rank){
-        check(end<=c.split.selectTo&&c.labels==c.data.draws);
-        double[] raw=new double[end*10];
-        run(s.ast,c.data,s.position,c.labels,end,raw,new double[raw.length],new double[raw.length],cut,a);
-        try(var in=PolicyAstR27.ScopedScoresR31.legacy(raw)){
-            if(rank!=null)return ReplayEvaluatorR27.rankedControlR24(s,in,c.data,c.labels,1,c.split.trainFrom,end,rank);
-            return ReplayEvaluatorR27.runScopedR31(s,in,c.data,c.labels,1,c.split.trainFrom,end);
+    // All arms use the same dimensions and run serially under one lease.
+    // A Trace owns its decisions. It never exposes these borrowed inputs.
+    static final class Scratch {
+        private final double[] raw,left,right;
+        Scratch(int end){
+            check(end>0&&end<=10000);
+            raw=new double[end*10];left=new double[raw.length];right=new double[raw.length];
         }
+        Trace score(EvalContextR27 c,PolicySpecR27 s,int end,Cut cut,Audit a,byte[] rank){
+            check(end<=c.split.selectTo&&c.labels==c.data.draws&&end*10==raw.length);
+            // Match a newly allocated array even for a path that writes
+            // only a suffix or a disabled negative control.
+            Arrays.fill(raw,0.);Arrays.fill(left,0.);Arrays.fill(right,0.);
+            run(s.ast,c.data,s.position,c.labels,end,raw,left,right,cut,a);
+            try(var in=PolicyAstR27.ScopedScoresR31.legacy(raw)){
+                if(rank!=null)return ReplayEvaluatorR27.rankedControlR24(s,in,c.data,c.labels,1,c.split.trainFrom,end,rank);
+                return ReplayEvaluatorR27.runScopedR31(s,in,c.data,c.labels,1,c.split.trainFrom,end);
+            }
+        }
+    }
+    static Trace arm(EvalContextR27 c,PolicySpecR27 s,int end,Cut cut,Audit a,byte[] rank){
+        return new Scratch(end).score(c,s,end,cut,a,rank);
     }
     static Trace parent(EvalContextR27 c,PolicySpecR27 s,int fit,int end,byte[] rank){
         check(fit<=c.split.trainTo&&fit<=end&&end<=c.split.selectTo&&c.labels==c.data.draws);
@@ -256,7 +283,8 @@ final class SurfaceStudyR24 {
         check(cuts!=null);
         plan.put("bounds",Arrays.asList(cuts[0],cuts[1],cuts[2],cuts[3],cuts[4]));
         try(var lease=lease(c,cuts[4],temporal||allocation||FactorLawR24.program(role))){
-            double[] a=new double[cuts[1]*10],b=new double[cuts[1]*10];
+            var scratch=new Scratch(cuts[4]);
+            double[] a=scratch.left,b=scratch.right;
             fields(c,pair,cuts[1],a,b);
             var design=probe(c,pair,cuts[0],cuts[1],role,a,b,third(c,pair,cuts[1]));
             check(hash(design.record()).equals(hash(choice.get("matrix"))));
@@ -267,21 +295,21 @@ final class SurfaceStudyR24 {
                 var earned=AllocationPilotR24.screen(c,pair,cuts[0],cuts[1])[AllocationPilotR24.index(role)].proof();
                 check(hash(earned).equals(hash(choice.get(AllocationPilotR24.FIELD))));
             }
-            var report=new Audit();var child=arm(c,s,cuts[4],Cut.FULL,report,null);
+            var report=new Audit();var child=scratch.score(c,s,cuts[4],Cut.FULL,report,null);
             if(temporal)check(report.temporal.retained(object(plan.get(HankelScreenR24.PAPER))));
             var comparators=new ArrayList<Object>();plan.put("train",comparators);
             boolean good=true;
             if(temporal){
                 for(Cut cut:HankelReviewR24.TRAIN){
                     CooperativeContinuationR26.poll();
-                    good&=assess(c,child,arm(c,s,cuts[4],cut,null,null),cuts,cut.name(),comparators);
+                    good&=assess(c,child,scratch.score(c,s,cuts[4],cut,null,null),cuts,cut.name(),comparators);
                 }
             }else{
                 Cut first=allocation?Cut.NO_WORD:Cut.LAG_ONLY;
-                good=assess(c,child,arm(c,s,cuts[4],first,null,null),cuts,first.name(),comparators);
-                if(allocation)good&=assess(c,child,arm(c,s,cuts[4],Cut.OLD_SURFACE,null,null),cuts,Cut.OLD_SURFACE.name(),comparators);
+                good=assess(c,child,scratch.score(c,s,cuts[4],first,null,null),cuts,first.name(),comparators);
+                if(allocation)good&=assess(c,child,scratch.score(c,s,cuts[4],Cut.OLD_SURFACE,null,null),cuts,Cut.OLD_SURFACE.name(),comparators);
                 if(FactorLawR24.program(role))
-                    good&=assess(c,child,arm(c,s,cuts[4],Cut.NO_RULES,null,null),cuts,Cut.NO_RULES.name(),comparators);
+                    good&=assess(c,child,scratch.score(c,s,cuts[4],Cut.NO_RULES,null,null),cuts,Cut.NO_RULES.name(),comparators);
             }
             for(var p:pair.parents())good&=assess(c,child,parent(c,p,cuts[1],cuts[4],null),cuts,p.policyHash(),comparators);
             plan.put("learning",detail(report));plan.put("trainGain",good);
@@ -378,9 +406,10 @@ final class SurfaceStudyR24 {
         HankelBookR24 book;
         FactorSheetR24 factors;
         AllocationPolicyR24.Audit assignment;
-        try(var lease=lease(c,end,program||allocation||temporal)){
+        try(var lease=lease(c,end,program||allocation||temporal,!allocation&&!temporal)){
+            var scratch=new Scratch(end);
             Audit a=new Audit();if(!allocation&&!temporal)a.tape=new RankTapeR24(end);
-            var duplicate=arm(c,s,end,Cut.FULL,a,null);
+            var duplicate=scratch.score(c,s,end,Cut.FULL,a,null);
             check(same(c,t,duplicate));report.put("learning",detail(a));
             assignment=a.assignment;check(allocation==(assignment!=null));
             book=a.temporal;check(temporal==(book!=null));
@@ -407,7 +436,7 @@ final class SurfaceStudyR24 {
                         try(var in=PolicyAstR27.ScopedScoresR31.legacy(a.tape.stream(cut))){
                             ref=ReplayEvaluatorR27.rankedControlR24(s,in,c.data,c.labels,1,c.split.trainFrom,end,ranks);
                         }
-                    }else ref=arm(c,s,end,cut,null,ranks);
+                    }else ref=scratch.score(c,s,end,cut,null,ranks);
                     pass&=contrast(c,t,full,ref,ranks,cut.name(),cut,a,arms);
                 }
             }

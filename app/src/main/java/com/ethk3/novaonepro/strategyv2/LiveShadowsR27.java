@@ -254,7 +254,7 @@ public final class LiveShadowsR27 {
                     }else modelPrepared.bind(cache);
                 }
                 // Paired CPU comparisons must include both full costs.
-                var windows=OrthogonalPathR24.legal(s.spec.ast)?new ForecastWindowR24.Capture():null;
+                var windows=ForecastWindowR24.tracked(s.spec.ast)?new ForecastWindowR24.Capture():null;
                 double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices,windows);
                 if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);

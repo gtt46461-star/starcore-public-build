@@ -54,7 +54,7 @@ public final class PolicyAstR27 {
         ARITY.put(FactorLawR24.RANK,2);ARITY.put(FactorLawR24.PATH,2);ARITY.put(FactorLawR24.TRIPLE,3);
         ARITY.put(RankSurfaceR24.JOINT,2);ARITY.put(RankSurfaceR24.AREA,2);ARITY.put(RankSurfaceR24.TENSOR,3);
         ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
-        ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);
+        ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);ARITY.put(ActionSetR24.RESPONSE,4);
         ARITY.put(RankTransportR24.TENSOR,9);ARITY.put(RankTransportR24.WALK,9);
         ARITY.put(FlowPolicyR24.TREE,6);ARITY.put(FlowPolicyR24.PROJECTION,6);
         ARITY.put(ClockExchangeR24.NAME,4);
@@ -203,7 +203,7 @@ public final class PolicyAstR27 {
             return k[0];
         }
         switch (n.op) {
-            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.PARTITION:{
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
                 String problem=ActionSetR24.validate(n);
                 if(problem!=null)throw new IllegalArgumentException(problem);
                 if(k[0]==Type.CONST||k[1]==Type.CONST)throw new IllegalArgumentException("TYPE:ACTION_CONSTANT");
@@ -315,7 +315,7 @@ public final class PolicyAstR27 {
                 if (invalid != null) return invalid;
                 break;
             }
-            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.PARTITION:{
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:{
                 String problem=ActionSetR24.validate(n);
                 if(problem!=null)return problem;
                 break;
@@ -403,6 +403,20 @@ public final class PolicyAstR27 {
             if(pool==null||block==null||shared!=null)throw new IllegalStateException("R24_REQUIRES_PRIVATE_SCRATCH");
             draft.complete(data,values,parent);
             if(draft.paths!=null)window=draft.paths.forecast();
+        }
+        void resumeTransportR24(MatrixWarmR24.Draft draft,ReplayDatasetR27 data,ScoreInputR31 a,ScoreInputR31 b){
+            open();
+            if(pool==null||block==null||shared!=null||draft.joint==null||draft.done<=0
+                    ||data.size()*10>values.length)throw new IllegalStateException("R24_TRANSPORT_RESUME");
+            var cursor=draft.joint.cursor;
+            cursor.resume(data,draft.done);
+            System.arraycopy(draft.values,0,values,0,draft.done*10);
+            Arrays.fill(values,draft.done*10,values.length,Double.NaN);
+            for(int t=draft.done;t<data.size();t++){
+                if((t&7)==0)CooperativeContinuationR26.poll();
+                cursor.step(t,data.draws,a,b,values);
+            }
+            window=cursor.decision();
         }
         double[] copyForPublicCaller(){open();double[] copy=new double[shared==null?values.length:shared.length()];if(shared==null)System.arraycopy(values,0,copy,0,copy.length);else shared.copyTo(copy,0);return copy;}
         static ScopedScoresR31 legacy(double[] values){return new ScopedScoresR31(values);}
@@ -550,8 +564,8 @@ public final class PolicyAstR27 {
                 result = f.scratchPoolR31().borrow(critical);
                 double[] scores = result.values;
                 switch (n.op) {
-                    case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.PARTITION:
-                        ActionSetR24.evaluate(n,f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
+                    case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
+                        result.window=ActionSetR24.evaluate(n,f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
                         break;
                     case RankTableR24.OP:
                         RankTableR24.evaluate(f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
@@ -880,8 +894,8 @@ public final class PolicyAstR27 {
             case "gap": return "第" + n.ints[0] + "位遗漏";
             case "gaprank": return "第" + n.ints[0] + "位遗漏排名";
             case "meangap": return "第" + n.ints[0] + "位近" + n.ints[1] + "期平均间隔";
-            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.PARTITION:
-                return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
+            case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
+                return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
                         +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，"
                         +OrbitSpectrumR24.explain(leaf(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,2),ActionSetR24.address(n,3)))+"）";
             case RankTableR24.OP: return "联合排序后验（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按已结误差加权）";

@@ -24,6 +24,7 @@ final class InnovationTransportR24 {
                 &&mode!=Cut.LINEAR&&mode!=Cut.QUADRATIC&&mode!=Cut.LONG_ONLY;
     }
     private TransportTreeR24 tree;
+    private ResponseFieldR24 response;
     private TransportDecisionR24 intervention;
     private final double[] forecast=new double[K],priorTilt=new double[K];
     private final Cut mode;
@@ -40,7 +41,7 @@ final class InnovationTransportR24 {
 
     static final class Receipt {
         int index,mask,a,b,epoch;
-        boolean recent,hasPrevious;
+        boolean recent,hasPrevious,partial;
         int dominant=-1,links,beforeTilt,beforeTree;
         final double[] shift=new double[K];
         double offset;
@@ -236,6 +237,7 @@ final class InnovationTransportR24 {
         double[] q=f.issued();
         innovation(f.x,q,draw,target,scratch,center,expected);
         remember(f.index,scratch);
+        if(response!=null)response.receive(f.index,scratch);
         int y=draw[target]-1,delay=t-1-f.index;
         boolean alt=mode==Cut.OTHER_LOSS;
         if(intervention!=null)intervention.receive(f.edits,f.mask,y);
@@ -300,27 +302,44 @@ final class InnovationTransportR24 {
             int t=pending[j];Receipt f=tickets[t%WAIT];
             if(t>=c.t||f.index!=t||c.t-t>WAIT)throw new IllegalStateException("R24_INNOVATION_TICKET");
             if(c.visible(t)){
-                if(mode!=Cut.FROZEN)receive(f,labels[t],target,c.t);
+                if(f.partial){
+                    // Auxiliary residuals are not full formula outcomes.
+                    // Neither bank, the intervention nor the win accounting
+                    // may treat them as an issued prediction.
+                    innovation(f.x,f.slow,labels[t],target,scratch,center,expected);
+                    response.receive(f.index,scratch);
+                }else if(mode!=Cut.FROZEN)receive(f,labels[t],target,c.t);
             }else if(c.t-t<WAIT)pending[keep++]=t;
-            else if(audit!=null)audit.expired++;
+            else if(audit!=null&&!f.partial)audit.expired++;
         }
         size=keep;
     }
     private boolean issue(Node n,OrbitSpectrumR24.Clock c,ScoreInputR31 left,ScoreInputR31 right,double[] out,int target){
         int t=c.t,word=address(n,3);
-        if(!frame.read(c,address(n,2),word))return false;
-        Receipt f=tickets[t%WAIT];
+        boolean partial=!frame.read(c,address(n,2),word);
+        if(partial&&(response==null||c.source<0))return false;
+        Receipt f=tickets[t%WAIT];f.partial=partial;
         Arrays.fill(f.x,0.);
         if(!ReplayEvaluatorR27.logitsR24(n.kids[0],left,t,logits))return false;
         f.a=mode==Cut.NO_LEFT?0:ranks(logits,f.x,0);
         if(!ReplayEvaluatorR27.logitsR24(n.kids[1],right,t,logits))return false;
         f.b=mode==Cut.NO_RIGHT?0:ranks(logits,f.x,2);
+        if(partial){
+            // Both parent score streams are ready, but a permutation in
+            // the path is not. Freeze the rank/membership projection only.
+            // Never publish a top three, action or hit on this route.
+            response.issue(f.state,true);
+            permanent.predict(f.x,f.state,f.slow,null,null);
+            f.index=t;pending[size++]=t;return false;
+        }
         if(mode!=Cut.NO_ORBIT){
             frame.apply(word,permutation);
             transport(f.x,c.d.draws[c.source],permutation,inverse);
         }
-        context(t,f.state);
-        f.hasPrevious=latest>=0&&mode!=Cut.CLASS_ONLY;
+        if(response==null){
+            context(t,f.state);
+            f.hasPrevious=latest>=0&&mode!=Cut.CLASS_ONLY;
+        }else f.hasPrevious=response.issue(f.state);
         edge.forecast(f);
         permanent.predict(f.x,f.state,f.slow,null,null);
         boolean routed=tree!=null&&tree.predict(c,target,forecast);
@@ -360,19 +379,59 @@ final class InnovationTransportR24 {
     // live entry point and all existing operators keep their own modes.
     static void run(Node n,ReplayDatasetR27 d,int tp,ScoreInputR31 left,ScoreInputR31 right,
                     int[][] labels,int end,double[] out,Cut mode,Audit audit,boolean history){
-        InnovationTransportR24 m=new InnovationTransportR24(mode,audit);
-        int pair=address(n,2),word=address(n,3);
-        if(history&&usesTree(mode)&&TransportTreeR24.depth(pair,word)<=ObservedBlocksR24.MAX){
-            m.tree=new TransportTreeR24(pair,word,end,audit);
-            m.intervention=new TransportDecisionR24(audit);
-        }
-        OrbitSpectrumR24.Clock clock=new OrbitSpectrumR24.Clock(d);
+        run(n,d,tp,left,right,labels,end,out,mode,audit,history,null);
+    }
+    static void run(Node n,ReplayDatasetR27 d,int tp,ScoreInputR31 left,ScoreInputR31 right,
+                    int[][] labels,int end,double[] out,Cut mode,Audit audit,boolean history,
+                    ForecastWindowR24.Capture capture){
+        var replay=new Cursor(n,d,tp,end,mode,audit,history);
         for(int t=0;t<end;t++){
             if((t&7)==0)CooperativeContinuationR26.poll();
-            if(clock.advance(t))m.reset();
-            m.settle(clock,labels,tp-1);
+            replay.step(t,labels,left,right,out);
+        }
+        if(capture!=null&&end!=0)capture.receive(replay.decision());
+    }
+    /** Same transition on the cold route and the optional, one-use
+     * prefix. Capacity reserves the new draw and prediction placeholder.
+     * No label is read until it is due on the actual scoring clock. */
+    static final class Cursor {
+        private final Node n;
+        private final int target,capacity;
+        private final InnovationTransportR24 m;
+        private OrbitSpectrumR24.Clock clock;
+        private boolean issued;
+        Cursor(Node node,ReplayDatasetR27 d,int tp,int end,Cut mode,Audit audit,boolean history){
+            n=node;target=tp-1;capacity=end;
+            clock=new OrbitSpectrumR24.Clock(d);
+            m=new InnovationTransportR24(mode,audit);
+            if(RESPONSE.equals(n.op)&&mode!=Cut.CLASS_ONLY&&mode!=Cut.FROZEN){
+                if(audit!=null)audit.response=new ResponseFieldR24.Log();
+                m.response=new ResponseFieldR24(end,mode,audit==null?null:audit.response);
+            }
+            int pair=address(n,2),word=address(n,3);
+            if(history&&usesTree(mode)&&TransportTreeR24.depth(pair,word)<=ObservedBlocksR24.MAX){
+                m.tree=new TransportTreeR24(pair,word,end,audit);
+                m.intervention=new TransportDecisionR24(audit);
+            }
+        }
+        void resume(ReplayDatasetR27 next,int done){
+            if(next.size()!=capacity)throw new IllegalArgumentException("R24_TRANSPORT_SCOPE");
+            clock=clock.continuePath(next,done);
+        }
+        void step(int t,int[][] labels,ScoreInputR31 left,ScoreInputR31 right,double[] out){
+            if(t>=capacity)throw new IllegalArgumentException("R24_TRANSPORT_LENGTH");
+            boolean reset=clock.advance(t);
+            if(reset)m.reset();
+            if(m.response!=null)m.response.advance(t,reset);
+            m.settle(clock,labels,target);
             if(m.tree!=null)m.tree.advance(clock,labels);
-            if(!m.issue(n,clock,left,right,out,tp-1)&&audit!=null)audit.missing++;
+            boolean observed=m.issue(n,clock,left,right,out,target);
+            if(!observed&&m.audit!=null)m.audit.missing++;
+            // A valid update ticket may still have a third-place tie.
+            issued=observed&&Double.isFinite(out[t*K]);
+        }
+        ForecastWindowR24.Frame decision(){
+            return issued&&m.response!=null?m.response.decision(clock):null;
         }
     }
 }

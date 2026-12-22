@@ -219,6 +219,11 @@ final class RuleStudyR24 {
         if(ticket.containsKey(ActionRepairR24.FAILURE)){
             var f=object(ticket.get(ActionRepairR24.FAILURE));
             plan.put("timingRepair",f.get("seal"));plan.put("effects",f.get("effects"));
+            int requested=CalendarSplitR24.request(f);
+            if(requested!=0){
+                plan.put(CalendarSplitR24.CAUSE,requested);
+                plan.put(CalendarSplitR24.REVIEW,f.get(CalendarSplitR24.REVIEW));
+            }
         }
         plan.put("family",ticket.get("strategy"));plan.put("previousRule",parent.rule.name());
         var scheduled=operations(c,parent,ticket.containsKey(ActionRepairR24.FAILURE));
@@ -278,7 +283,9 @@ final class RuleStudyR24 {
                 plan.put("available",examples.size());
                 plan.put("comparisons",number(free.get("comparisons")));
                 var correction=MaskRepairR24.learn(examples,avoid,plan);
-                if(correction!=null)logic=correction;
+                // A directional question cannot silently revert to an
+                // unrestricted selector if its local effect had no support.
+                if(correction!=null||plan.containsKey(CalendarSplitR24.CAUSE))logic=correction;
                 if(logic!=null){plan.put("code",logic.code());plan.put("depth",logic.depth());}
             }
             if(logic==null){plan.put("state","NO_SUPPORTED_CONDITION");return null;}

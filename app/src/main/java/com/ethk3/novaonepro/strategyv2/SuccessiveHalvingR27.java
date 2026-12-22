@@ -21,6 +21,9 @@ public final class SuccessiveHalvingR27 {
         public final List<Candidate> survivors = new ArrayList<>(), retired = new ArrayList<>(); public final int[] roundIn = new int[3]; }
 
     public static Result run(List<Candidate> in, SplitR27 split) {
+        return run(in,split,null);
+    }
+    static Result run(List<Candidate> in, SplitR27 split,ReplayDatasetR27 data) {
         Result res = new Result(); List<Candidate> alive = new ArrayList<>(in);
         int[] windows = {500, 1500, Integer.MAX_VALUE};
         for (int round = 0; round < 3; round++) {
@@ -42,7 +45,7 @@ public final class SuccessiveHalvingR27 {
                 else if (round >= 2 && Double.isFinite(s.worstBlockHr) && s.worstBlockHr < WORST_BLOCK_MIN) reason = "WORST_720_BLOCK_HR_LT_22PCT";
                 if (reason != null) { c.retiredRound = "R" + round; c.retiredReason = reason; res.retired.add(c); }
                 else {
-                    var profile=StableSelectionR24.assess(c.spec,c.trace,from,to,s,reference);
+                    var profile=StableSelectionR24.assess(c.spec,c.trace,from,to,s,reference,data);
                     profiles.add(profile);
                     if(StableSelectionR24.level(profile)==2)audit.stable++;
                     u[ok.size()] = s.pairedUMean;

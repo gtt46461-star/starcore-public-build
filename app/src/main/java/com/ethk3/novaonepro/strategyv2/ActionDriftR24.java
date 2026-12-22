@@ -43,6 +43,13 @@ final class ActionDriftR24 {
     final Block older,recent;
     final double change,rank,timing;
     final boolean selection;
+    final OrdinalDriftR24 elapsed;
+    private ActionDriftR24(OrdinalDriftR24 o){
+        elapsed=o;actions=o.acts;hits=o.hits;width=0;
+        older=o.part[2];recent=o.part[3];
+        change=recent.selected()-older.selected();rank=recent.all()-older.all();timing=change-rank;
+        selection="TIMING".equals(o.kind);
+    }
     ActionDriftR24(int n,int wins,int k,Block a,Block b){
         check((k==WIDTH||k==2*WIDTH||k==4*WIDTH||k==8*WIDTH)&&2*k<=n&&n<=10000
                 &&wins<=n&&tier(wins,n)>=MIN&&a.end<=b.begin);
@@ -50,7 +57,7 @@ final class ActionDriftR24 {
         check(a.correct+b.correct<=wins&&2*k-a.correct-b.correct<=n-wins
                 &&a.issued+b.issued-2*k<=10000-n);
         check(failed(a,b,k));
-        actions=n;hits=wins;width=k;older=a;recent=b;
+        elapsed=null;actions=n;hits=wins;width=k;older=a;recent=b;
         change=b.selected()-a.selected();rank=b.all()-a.all();timing=change-rank;
         // The component in the direction of the drop that accounts for
         // more than half of it. A tie cannot justify special treatment.
@@ -58,16 +65,19 @@ final class ActionDriftR24 {
                 &&a.issued>k&&b.issued>k;
     }
     boolean ordering(){
+        if(elapsed!=null)return "RANK".equals(elapsed.kind);
         return change*rank>0&&Math.abs(rank)>Math.abs(timing);
     }
     static boolean failed(Block a,Block b,int k){
         return tier(Math.min(a.correct,b.correct),k)<MIN||spread(a.correct,b.correct,k)==0;
     }
     List<Object> values(){
+        if(elapsed!=null)return elapsed.values();
         return Arrays.asList(actions,hits,width,older.values(),recent.values(),
                 selection?"TIMING":ordering()?"RANK":"UNRESOLVED");
     }
     static ActionDriftR24 read(Object v){
+        if(v instanceof List&&((List<?>)v).size()==7)return new ActionDriftR24(OrdinalDriftR24.read(v));
         var z=list(v,6);int k=MatrixReceiptR24.n(z,2);
         var d=new ActionDriftR24(MatrixReceiptR24.n(z,0),MatrixReceiptR24.n(z,1),k,
                 Block.read(z.get(3),k),Block.read(z.get(4),k));
@@ -96,18 +106,21 @@ final class ActionDriftR24 {
             Block a=pairs[2*j],b=pairs[2*j+1];
             if(failed(a,b,k))return new ActionDriftR24(n,h,k,a,b);
         }
-        return null;
+        var calendar=OrdinalDriftR24.inspect(c,r,n,h);
+        return calendar==null?null:new ActionDriftR24(calendar);
     }
     static void verify(Object raw,EvalContextR27 c,ReplayEvaluatorR27.Trace t){
         var d=observe(c,t);check(d!=null);same(raw,d.values());
     }
     static void describe(StringBuilder out,Object raw){
         var d=read(raw);
-        out.append(String.format(Locale.ROOT,
+        if(d.elapsed!=null)d.elapsed.describe(out);
+        else out.append(String.format(Locale.ROOT,
                 "\n历史分段诊断 · 总命中 %d/%d，每段 %d 次出号，命中 %d → %d，变化 %+.2f 个百分点",
                 d.hits,d.actions,d.width,d.older.correct,d.recent.correct,100.*d.change));
         out.append(String.format(Locale.ROOT,
-                "\n区间内所有可评三号 %d/%d → %d/%d，变化 %+.2f 个百分点，时机差变化 %+.2f 个百分点",
+                (d.elapsed==null?"\n区间内":"\n末两段")+
+                "所有可评三号 %d/%d → %d/%d，变化 %+.2f 个百分点，时机差变化 %+.2f 个百分点",
                 d.older.hits,d.older.issued,d.recent.hits,d.recent.issued,100.*d.rank,100.*d.timing));
         out.append(d.selection?" · 优先研究时机":d.ordering()?" · 优先研究排序":" · 暂不归类");
         out.append("，未作独立验证");

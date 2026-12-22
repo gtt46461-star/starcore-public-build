@@ -1491,7 +1491,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             if (p.trace == null) { if (Double.isNaN(p.tau)) p.tau = ctx.temperature(p.spec); p.trace = ctx.selectTrace(p.spec, p.tau); }
             cands.add(new SuccessiveHalvingR27.Candidate(p.spec, p.trace, p.tau)); byHash.put(p.spec.policyHash(), p);
         }
-        SuccessiveHalvingR27.Result r = SuccessiveHalvingR27.run(cands, ctx.split);
+        SuccessiveHalvingR27.Result r = SuccessiveHalvingR27.run(cands, ctx.split,ctx.data);
         Map<String, Integer> famSurv = new HashMap<>();
         for (SuccessiveHalvingR27.Candidate c : r.retired) {
             CooperativeContinuationR26.poll();
@@ -1723,7 +1723,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         m.selectActionsR24=ObserverTrajectoryR24.signature(m,ctx);
         ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, m.trace, ctx.split.selectFrom, ctx.split.selectTo);
         m.stabilityR24=StableSelectionR24.assess(m.spec,m.trace,ctx.split.selectFrom,ctx.split.selectTo,s,
-                ReplayScoreR27.constantBrier(m.trace,ctx.split.selectFrom,ctx.split.selectTo));
+                ReplayScoreR27.constantBrier(m.trace,ctx.split.selectFrom,ctx.split.selectTo),ctx.data);
         m.u = s.pairedUMean; m.lcb = s.pairedULcb; m.hr = s.hitRate(); m.actRate = s.actRate(); m.brier = s.brier;
         m.cell = cellOf(m);
     }

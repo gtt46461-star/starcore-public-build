@@ -39,7 +39,7 @@ final class ActionRepairR24 {
     private static Map<String,Object> event(Map<?,?> verdict,Map<?,?> plan){
         check(validSourcePlan(plan)&&"NO_RELIABLE_GAIN".equals(verdict.get("state"))&&Boolean.FALSE.equals(verdict.get("passed"))
                 &&Boolean.FALSE.equals(verdict.get("formal"))&&hash(plan).equals(verdict.get("plan")));
-        var arms=(List<?>)verdict.get("controls");check(arms.size()==CONTROLS.length+2);
+        var arms=(List<?>)verdict.get("controls");check(arms.size()==controls((String)plan.get("role")).length+2);
         var effects=new ArrayList<Object>();boolean loss=false;
         for(int i=0;i<2;i++){
             var item=object(arms.get(i));var counts=object(item.get("exchanges"));
@@ -54,8 +54,22 @@ final class ActionRepairR24 {
             effects.add(Arrays.asList(rank,time));
             if(rank>0&&time<0)loss=true;
         }
-        if(!loss)return null;
         var e=new LinkedHashMap<String,Object>();
+        if(verdict.containsKey("attribution")){
+            check(CalendarSplitR24.KEY.equals(verdict.get("attribution")));
+            var rows=CalendarSplitR24.nominate(arms);
+            int direction=CalendarSplitR24.direction(rows);
+            if(direction==0)return null;
+            e.put(CalendarSplitR24.REVIEW,rows);e.put(CalendarSplitR24.CAUSE,direction);
+        }else{
+            // Never reinterpret an old generation as a two-schedule result.
+            // A mixed or partially upgraded panel must not take this branch.
+            for(Object arm:arms){
+                var a=object(arm);
+                check(!a.containsKey("exchanges")||!object(a.get("exchanges")).containsKey(CalendarSplitR24.KEY));
+            }
+            if(!loss)return null;
+        }
         e.put("abi",ABI);e.put("generation",plan.get("generation"));e.put("role",plan.get("role"));
         e.put("formula",verdict.get("executable"));e.put("hash",plan.get("child"));
         e.put("primary",verdict.get("primary"));e.put("secondary",verdict.get("secondary"));
@@ -73,6 +87,7 @@ final class ActionRepairR24 {
                 &&p.policyHash().equals(e.get("hash"))&&p.fullJson().equals(e.get("formula"))&&tracks(p)
                 &&number(e.get("generation"))==p.meta.generation&&p.ast.op.equals(e.get("role"))
                 &&e.get("execution") instanceof String&&((String)e.get("execution")).matches("[0-9a-f]{64}"));
+        CalendarSplitR24.request(e);
         var a=PolicySpecR27.parse((String)e.get("primary"));var b=PolicySpecR27.parse((String)e.get("secondary"));
         var parents=new PolicySpecR27[]{a,b};
         check(validSource(a)&&validSource(b)&&a.position==b.position&&ActionBasisR24.supported(ActionSetR24.path(p.ast))
@@ -99,15 +114,17 @@ final class ActionRepairR24 {
         if(p.program.anchored())per+=2L*ReplayEvaluatorR27.QUANTILE_WINDOW;
         var q=new RuleStudyR24.Passes();
         int t=c.split.trainTo,s=c.split.selectTo;
-        boolean innovation=ActionSetR24.INNOVATION.equals(p.ast.op);
+        boolean innovation=ActionSetR24.transported(p.ast.op);
+        boolean response=ActionSetR24.RESPONSE.equals(p.ast.op);
         for(int pass=0;pass<2;pass++){
             q.add(1,raw*t);
             q.add(1,per*t);
-            q.add(1,(per-(innovation?InnovationTransportR24.TREE_WORK:0))*t);
+            q.add(1,(per-(innovation?InnovationTransportR24.TREE_WORK:0)-(response?ResponseFieldR24.WORK:0))*t);
             q.add(1,(raw+8192)*s);
-            for(var cut:CONTROLS){
-                boolean skipTree=innovation&&!InnovationTransportR24.usesTree(cut);
-                q.add(1,(per-(skipTree?InnovationTransportR24.TREE_WORK:0))*s);
+            for(var cut:controls(p.ast.op)){
+                boolean skipTree=innovation&&!InnovationTransportR24.usesTree(cut.mode);
+                boolean skipResponse=response&&(cut.mode==ActionSetR24.Cut.CLASS_ONLY||cut.original);
+                q.add(1,(per-(skipTree?InnovationTransportR24.TREE_WORK:0)-(skipResponse?ResponseFieldR24.WORK:0))*s);
             }
             q.add(1,ChronologyControlR24.units(c.split.selectSize()));
         }
@@ -122,7 +139,7 @@ final class ActionRepairR24 {
         long units=number(panel.get("units"));check(units>0);
         // Receipts predating operation accounting have only a total.
         if(!panel.containsKey("operations")&&!panel.containsKey("peakUnits"))return;
-        int count=5+CONTROLS.length;
+        int count=5+controls((String)panel.get("role")).length;
         var entries=InductionReadbackR24.list(panel.get("operations"),2*count);
         long total=0,peak=0;
         for(int i=0;i<count;i++){
@@ -147,6 +164,7 @@ final class ActionRepairR24 {
         var out=new LinkedHashMap<String,Object>();
         out.put("scope","REPEAT_ACTION_CONTROLS");out.put("formal",false);out.put("policy",proposed.policyHash());
         out.put("source",ticket.get("seal"));out.put("passed",false);
+        if(ActionSetR24.RESPONSE.equals(proposed.ast.op))out.put("role",proposed.ast.op);
         var work=panelPasses(c,proposed,parents);
         out.put("units",work.total);out.put("peakUnits",work.peak);out.put("operations",work.operations);
         if(paid==null||!work.book(paid,reopen,previous)){
@@ -155,7 +173,7 @@ final class ActionRepairR24 {
         int[] v=ArrivalStudyR24.cuts(c.data,c.split.trainFrom,c.split.trainTo);
         check(v!=null);boolean better=true;
         var held=new ArrayList<Object>();
-        try(var ticketLease=lease(c,v[4]);var a=c.borrowScoresR24(parents[0],v[4]);
+        try(var ticketLease=lease(c,v[4],proposed.ast.op);var a=c.borrowScoresR24(parents[0],v[4]);
             var b=c.borrowScoresR24(parents[1],v[4])){
             var raw=new double[10*v[4]];
             var full=trial(c,proposed,v[4],a,b,ActionSetR24.Cut.FULL,null,raw,null);

@@ -194,4 +194,39 @@ public final class StableSelectionR24Test {
         ResearchSheetR24.seal(copy);
         assertThrows(IllegalStateException.class,()->ResearchSheetR24.read(copy,0,d.datasetHash));
     }
+    @Test public void twoRepeatedSwingsRemoveTheStabilityPreferenceBeforeHalving(){
+        var d=ReplayDatasetR27.synthetic(5000,4116,null);var s=SplitR27.of(d,null);
+        int to=s.selectTo,from=to-500;
+        var volatileRank=tape(d.size(),to,50,50,2);
+        var measured=tape(d.size(),to,46,46,3);
+        var t=volatileRank.trace;
+        for(int k=0;k<250;k++){
+            int j=k%125,row=from+2*k;
+            int count=j<63?63:62,hit=j<63?18:32,inside=j<63?j:j-63;
+            t.hit[row]=(byte)(((inside+1)*hit/count)-(inside*hit/count));
+            t.u[row]=t.hit[row]-.30;
+        }
+        var legacy=grade(volatileRank,from,to);
+        assertEquals(2,legacy.level);assertEquals(0,legacy.spread);assertEquals(100,legacy.hits);
+        var sa=ReplayScoreR27.of(SplitR27.SELECT,t,from,to);
+        var p=assess(volatileRank.spec,t,from,to,sa,ReplayScoreR27.constantBrier(t,from,to),d);
+        assertNotNull(p.elapsed);assertEquals(0,p.level);
+        assertEquals(100,p.hits);assertEquals(250,p.acts);
+        var preferred=member(measured,from,to);
+        var naive=member(volatileRank,from,to);naive.stabilityR24=p;
+        assertTrue(preferred.u<naive.u);assertTrue(order(preferred,naive)<0);
+        for(int i=0;i<=1;i++){
+            var rows=i==0?List.of(volatileRank,measured):List.of(measured,volatileRank);
+            var result=SuccessiveHalvingR27.run(rows,s,d);
+            assertSame(measured,result.survivors.get(0));
+            assertEquals(1,result.selectionR24.shifted());assertEquals(1,result.selectionR24.rounds[0].stable);
+            var report=new LinkedHashMap<String,Object>();record(report,List.of(naive,preferred),result,1,d.datasetHash);
+            var text=new StringBuilder();append(text,report,1,d.datasetHash);
+            assertTrue(text.toString().contains("取消稳定优先级"));
+            assertTrue(text.toString().contains("波动过大 1"));
+        }
+        // The same exposed prefix remains unchanged if later outcomes are overwritten.
+        Arrays.fill(t.hit,to,d.size(),(byte)1);
+        assertSame(measured,SuccessiveHalvingR27.run(List.of(volatileRank,measured),s,d).survivors.get(0));
+    }
 }

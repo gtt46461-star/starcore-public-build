@@ -37,6 +37,38 @@ public final class ForecastWindowR24Test {
             assertThrows(IllegalStateException.class,()->describe(f.facts(),f.target+1,"stale"));
         }
     }
+    @Test public void regressionSnapshotIsIdenticalAcrossPathsAndRejectsFalseSupport(){
+        int n=1071;
+        var rows=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);
+        var d=subset(rows,0,n,-1,-1);
+        var p=new PolicySpecR27(ActionSetR24.compose(ActionSetR24.RESPONSE,
+                PolicyAstR27.leaf("crosscond",3),PolicyAstR27.leaf("knn",2,5),
+                OrbitFitR24.key(OrbitSpectrumR24.pair(1,2),PermutationWordR24.append(1,3))),1,
+                PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
+                IdeaFamilyR27.meta("I13",ActionStudyR24.operator(ActionSetR24.RESPONSE),1,1,"controlled"));
+        var f=FormulaDescriptionR24.read(p.policyHash(),p.fullJson());
+        assertTrue(f.responseWindow&&f.pathWindow);
+        try(var cache=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d))){
+            cache.bind(d,before,"operator|1");
+            var cold=new Capture();var warm=new Capture();
+            var a=ReplayEvaluatorR27.predictNext(p,before,1.,null,cold);
+            var b=ReplayEvaluatorR27.predictNext(p,before,1.,cache,warm);
+            assertTrue(Double.isFinite(a[0]));assertArrayEquals(a,b,0.);
+            assertNotNull(cold.frame);assertNotNull(warm.frame);
+            var frame=cold.frame;assertEquals(n,frame.length);
+            String raw=JsonR27.write(frame.facts());
+            assertEquals(raw,JsonR27.write(warm.frame.facts()));
+            String label=describe(JsonR27.parse(raw),frame.target,"pending");
+            assertTrue(label,label.contains("1000期")&&label.contains("误差回归")&&!label.contains("2000期"));
+            for(Object bad:List.of(List.of(10,5,5,6,0,1.,2.),List.of(10,2,5,0,0,1.,2.),
+                        List.of(100,50,50,5,5,Double.NaN,0.),List.of(2000,900,800,400,600,.1,.1))){
+                var data=frame.facts();data.set(4,List.of(bad));
+                assertThrows(IllegalStateException.class,()->describe(data,frame.target,"wrong"));
+            }
+            var data=frame.facts();data.set(5,List.of(1000,1,1.01,1071));
+            assertThrows(IllegalStateException.class,()->describe(data,frame.target,"wrong"));
+        }
+    }
     @Test public void incompleteOrChangedClaimCannotDisplayAnUnfittedAge(){
         String digest=StatsR27.sha256("only a fixture");
         long next=com.ethk3.novaonepro.TargetIssueResolver.sequenceOrdinalSU1("202611240101");

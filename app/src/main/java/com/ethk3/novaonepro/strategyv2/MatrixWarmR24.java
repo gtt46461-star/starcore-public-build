@@ -32,7 +32,51 @@ final class MatrixWarmR24 implements AutoCloseable {
         return ClockExchangeR24.joint(node.op)&&node.kids.length==(ClockExchangeR24.kind(node.op)?4:1)
                 &&isolated(node.kids[0]);
     }
+    private static boolean transport(Node node){
+        return ActionSetR24.transported(node.op)&&ActionSetR24.validate(node)==null&&isolated(node);
+    }
+    /** The two parents may be independently patched even when the draw
+     * prefix is unchanged. Never commit a speculative parent or use a
+     * digest in place of equality. Only the trained prefix is compared. */
+    static final class TransportDraft implements AutoCloseable {
+        final PolicyAstR27.ScopedScoresR31 left,right;
+        final InnovationTransportR24.Cursor cursor;
+        static double[] copy(Node n,FeatureCacheR27 f,int position){
+            try(var stream=PolicyAstR27.evalScopedR31(n,f,position)){
+                var frozen=new double[f.data.size()*K];
+                for(int i=0;i<frozen.length;i++){
+                    if((i&1023)==0)CooperativeContinuationR26.poll();
+                    frozen[i]=stream.at(i);
+                }
+                return frozen;
+            }
+        }
+        TransportDraft(Request r,ReplayDatasetR27 prefix,FeatureCacheR27 frame,BooleanSupplier stop){
+            var pair=CooperativeContinuationR26.inSpareTimeR24(stop,()->{
+                try(var f=frame.shiftedWindowR24(prefix)){
+                    double[] a=copy(r.node.kids[0],f,r.position);
+                    double[] b=copy(r.node.kids[1],f,r.position);
+                    CooperativeContinuationR26.poll();
+                    return new double[][]{a,b};
+                }
+            });
+            cursor=new InnovationTransportR24.Cursor(r.node,prefix,r.position,prefix.size()+2,
+                    ActionSetR24.Cut.FULL,null,true);
+            left=PolicyAstR27.ScopedScoresR31.legacy(pair[0]);
+            right=PolicyAstR27.ScopedScoresR31.legacy(pair[1]);
+        }
+        boolean matches(PolicyAstR27.ScoreInputR31 a,PolicyAstR27.ScoreInputR31 b,int done){
+            for(int i=0;i<done*K;i++){
+                if((i&1023)==0)CooperativeContinuationR26.poll();
+                if(Double.doubleToLongBits(left.at(i))!=Double.doubleToLongBits(a.at(i))
+                        ||Double.doubleToLongBits(right.at(i))!=Double.doubleToLongBits(b.at(i)))return false;
+            }
+            return true;
+        }
+        @Override public void close(){left.close();right.close();}
+    }
     static final class Draft implements AutoCloseable {
+        final TransportDraft joint;
         final MatrixPolicyR24 model;
         final RankDestinationR24 rank;
         final PathMarketR24.Prefix paths;
@@ -47,7 +91,8 @@ final class MatrixWarmR24 implements AutoCloseable {
             lease=allocation;formula=r.node.toString();position=r.position;
             values=new double[(d.size()+2)*K];Arrays.fill(values,Double.NaN);
             paths=OrthogonalPathR24.legal(r.node)?new PathMarketR24.Prefix(r.node,position,d):null;
-            if(paths!=null){
+            joint=transport(r.node)?new TransportDraft(r,d,frame,stop):null;
+            if(paths!=null||joint!=null){
                 model=null;rank=null;base=null;
             }else if(destination(r.node)){
                 model=null;
@@ -66,7 +111,8 @@ final class MatrixWarmR24 implements AutoCloseable {
             }
         }
         void advance(ReplayDatasetR27 d){
-            if(paths!=null)paths.advance(done,values);
+            if(joint!=null)joint.cursor.step(done,d.draws,joint.left,joint.right,values);
+            else if(paths!=null)paths.advance(done,values);
             else if(rank==null)model.step(done,values);
             else rank.step(d,base,d.draws,done,values);
             done++;
@@ -97,6 +143,7 @@ final class MatrixWarmR24 implements AutoCloseable {
             if(model!=null)model.finish();
         }
         @Override public void close(){
+            if(joint!=null)joint.close();
             if(base!=null)base.close();
             lease.close();
         }
@@ -167,7 +214,7 @@ final class MatrixWarmR24 implements AutoCloseable {
         return spec.position+"|"+spec.ast.toString();
     }
     PolicyAstR27.ScopedScoresR31 input(PolicySpecR27 p,FeatureCacheR27 cache){
-        if(cache!=frame||scope==null||(!destination(p.ast)&&!OrthogonalPathR24.legal(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
+        if(cache!=frame||scope==null||(!destination(p.ast)&&!transport(p.ast)&&!OrthogonalPathR24.legal(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
                 ||!cache.data.causal.placeholder(cache.data.size()-1))
             return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
         ReplayEvaluatorR27.checkEvolutionRangeR30(cache.data.size());
@@ -177,6 +224,24 @@ final class MatrixWarmR24 implements AutoCloseable {
         if(found==null||found.done==0){
             if(found!=null)found.close();
             misses++;lastSaved=0;
+            return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
+        }
+        if(found.joint!=null){
+            try(Draft loan=found;
+                var a=PolicyAstR27.evalRealtimeScopedR31(p.ast.kids[0],cache,p.position);
+                var b=PolicyAstR27.evalRealtimeScopedR31(p.ast.kids[1],cache,p.position)){
+                require(loan.position==p.position&&loan.formula.equals(p.ast.toString()));
+                if(loan.joint.matches(a,b,loan.done)){
+                    var scores=cache.scratchPoolR31().borrow(true);
+                    boolean complete=false;
+                    try{
+                        scores.resumeTransportR24(loan,cache.data,a,b);
+                        reused+=loan.done;lastSaved=loan.done;resumed++;
+                        complete=true;return scores;
+                    }finally{if(!complete)scores.close();}
+                }
+                invalidated++;misses++;lastSaved=0;
+            }finally{if(ready.isEmpty())releaseInput();}
             return PolicyAstR27.evalRealtimeScopedR31(p.ast,cache,p.position);
         }
         try(Draft loan=found;
@@ -227,7 +292,8 @@ final class MatrixWarmR24 implements AutoCloseable {
             if(draft!=null&&draft.done==n)continue;
             if(done>=maxRows||stop.getAsBoolean())break;
             Node root=entry.getValue().node;
-            long bytes=(destination(root)?RankDestinationR24.bytes(root)+160L*(n+2):
+            long bytes=(transport(root)?ActionSetR24.bytes(root.op,n+2)+252L*(n+2):
+                    destination(root)?RankDestinationR24.bytes(root)+160L*(n+2):
                     (OrthogonalPathR24.legal(root)?PathMarketR24.storage(root):MatrixPolicyR24.BYTES)
                             +80L*(n+2))+(512L<<10);
             if(draft==null){

@@ -10,11 +10,13 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
  */
 final class ActionSetR24 {
     static final String COVER="set_cover",EXCHANGE="set_exchange",INNOVATION=InnovationTransportR24.OP,
-            PARTITION=ContrastPartitionR24.OP,ABI="R24_ACTION_SET_2";
+            RESPONSE=ResponseFieldR24.OP,PARTITION=ContrastPartitionR24.OP,ABI="R24_ACTION_SET_2";
     static final int K=10,D=8,P=8+36+120,WAIT=128,WORK=24576,BYTES=384*1024;
-    static boolean kind(String op){return COVER.equals(op)||EXCHANGE.equals(op)||INNOVATION.equals(op)||PARTITION.equals(op);}
-    static int units(String op){return INNOVATION.equals(op)?InnovationTransportR24.WORK_UNITS:PARTITION.equals(op)?ContrastPartitionR24.WORK_UNITS:WORK;}
-    static int bytes(String op){return INNOVATION.equals(op)?InnovationTransportR24.BYTES:PARTITION.equals(op)?ContrastPartitionR24.BYTES:BYTES;}
+    static boolean kind(String op){return COVER.equals(op)||EXCHANGE.equals(op)||transported(op)||PARTITION.equals(op);}
+    static boolean transported(String op){return INNOVATION.equals(op)||RESPONSE.equals(op);}
+    static int units(String op){return transported(op)?InnovationTransportR24.WORK_UNITS+(RESPONSE.equals(op)?ResponseFieldR24.WORK:0):PARTITION.equals(op)?ContrastPartitionR24.WORK_UNITS:WORK;}
+    static int bytes(String op){return bytes(op,10000);}
+    static int bytes(String op,int end){return transported(op)?InnovationTransportR24.BYTES+(RESPONSE.equals(op)?ResponseFieldR24.extra(end):0):PARTITION.equals(op)?ContrastPartitionR24.BYTES:BYTES;}
     static boolean present(Node n){
         if(kind(n.op))return true;
         for(Node k:n.kids)if(present(k))return true;
@@ -59,6 +61,7 @@ final class ActionSetR24 {
     }
     enum Cut {FULL,NO_LEFT,NO_RIGHT,NO_ORBIT,LINEAR,QUADRATIC,CLASS_ONLY,OTHER_LOSS,LONG_ONLY,SHORT_ONLY,FROZEN}
     static final class Audit {
+        ResponseFieldR24.Log response;
         int issued,learned,late,expired,resets,missing,changed,stable,wins,losses,added,lost,shortLead;
         double logLoss,actionLoss,excess;
         int renewals,stale,oriented,reversals,linked,positions;
@@ -325,6 +328,10 @@ final class ActionSetR24 {
     }
     static void fill(Node n,ReplayDatasetR27 d,int tp,ScoreInputR31 a,ScoreInputR31 b,int[][] labels,int end,
                      double[] out,Cut cut,Audit audit){
+        fill(n,d,tp,a,b,labels,end,out,cut,audit,null);
+    }
+    private static void fill(Node n,ReplayDatasetR27 d,int tp,ScoreInputR31 a,ScoreInputR31 b,int[][] labels,int end,
+                     double[] out,Cut cut,Audit audit,ForecastWindowR24.Capture capture){
         String error=validate(n);
         if(error!=null)throw new IllegalArgumentException(error);
         if(end<0||end>d.size()||!pos(tp)||out.length<K*end)throw new IllegalArgumentException("R24_ACTION_SCOPE");
@@ -333,8 +340,8 @@ final class ActionSetR24 {
             ContrastPartitionR24.run(n,d,tp,a,b,labels,end,out,cut,audit);
             return;
         }
-        if(INNOVATION.equals(n.op)){
-            InnovationTransportR24.run(n,d,tp,a,b,labels,end,out,cut,audit);
+        if(transported(n.op)){
+            InnovationTransportR24.run(n,d,tp,a,b,labels,end,out,cut,audit,true,capture);
             return;
         }
         ActionSetR24 m=new ActionSetR24(n.op,cut,audit);
@@ -346,13 +353,15 @@ final class ActionSetR24 {
             if(!m.issue(n,clock,a,b,out)&&audit!=null)audit.missing++;
         }
     }
-    static void evaluate(Node n,FeatureCacheR27 f,int tp,ScoreInputR31 a,ScoreInputR31 b,int[][] labels,int end,
+    static ForecastWindowR24.Frame evaluate(Node n,FeatureCacheR27 f,int tp,ScoreInputR31 a,ScoreInputR31 b,int[][] labels,int end,
                          double[] out,boolean critical,boolean freeze){
         var kind=critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL;
-        var state=f.memoryBudgetR31().tryAcquire(n.op,kind,bytes(n.op)+(INNOVATION.equals(n.op)?12L*end:0L),()->Thread.currentThread().isInterrupted());
+        var state=f.memoryBudgetR31().tryAcquire(n.op,kind,bytes(n.op,end)+(transported(n.op)?12L*end:0L),()->Thread.currentThread().isInterrupted());
         if(!state.acquired())throw new MemoryBudgetR31.CapacityWait(state.reason);
         try(MemoryBudgetR31.Lease lease=state.lease){
-            fill(n,f.data,tp,a,b,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null);
+            var capture=critical&&!freeze&&RESPONSE.equals(n.op)?new ForecastWindowR24.Capture():null;
+            fill(n,f.data,tp,a,b,labels,end,out,freeze?Cut.FROZEN:Cut.FULL,null,capture);
+            return capture==null?null:capture.frame;
         }
     }
 }
