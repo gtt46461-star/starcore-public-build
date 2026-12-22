@@ -534,14 +534,20 @@ public final class ResearchPoolR27 implements AutoCloseable {
     }
     private final java.util.concurrent.atomic.AtomicLong lastPackR24=new java.util.concurrent.atomic.AtomicLong();
     private volatile String packetStatusR24="AWAITING_CHECK";
+    // A cooperative pause can outlast the sampling interval. Keep other workers
+    // free to run their own duties while this worker waits for the one writer.
+    private final java.util.concurrent.atomic.AtomicBoolean packingR24=new java.util.concurrent.atomic.AtomicBoolean();
     private void archiveR24(Worker worker,long now)throws InterruptedException{
         long previous=lastPackR24.get();
-        if(previous!=0&&now-previous<5000||!lastPackR24.compareAndSet(previous,now))return;
-        GrantPacketR24.Pending packet=GrantPacketR24.next(worker.ro);
-        if(packet!=null){
-            CooperativeContinuationR26.poll();
-            RuntimeR27.submit(worker,"RESOURCE_PACKET_R24",packet.batch,false,packet.receipt);
-        }
+        if(previous!=0&&now-previous<5000||!packingR24.compareAndSet(false,true))return;
+        try{
+            if(!lastPackR24.compareAndSet(previous,now))return;
+            GrantPacketR24.Pending packet=GrantPacketR24.next(worker.ro);
+            if(packet!=null){
+                CooperativeContinuationR26.poll();
+                RuntimeR27.submit(worker,"RESOURCE_PACKET_R24",packet.batch,false,packet.receipt);
+            }
+        }finally{packingR24.set(false);}
     }
     void refreshResourceBudgetR24(Worker worker)throws InterruptedException{
         long now=SystemClock.elapsedRealtime(),before=lastResourceRead.get();

@@ -1041,20 +1041,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0cc0d93448a0034ed9fc310c4ac417f8bc45bc5ee958fc462adc3c8e74f0aedc",
+      "after_sha256": "2dacbb4a1c05f45193765c89227bbe0dc67d12772f36f16edfe2d8b86a46191b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 Learn time-separated relational kernels, pin chart snapshots and open verified executions by recency",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c204607f2c1e402e53a4ab46ee42cc6b90fe77631ebe95a54bf7154548441c84",
+      "after_sha256": "18bde758d1f41e47d6a2091b40c2819acec0d984e7dfa7f655dfe865a2a8ee1c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaPlotR24.java",
-      "rationale": "REV24 W08 Bind separate formula statistics to selection scores frozen observations and reconciled authorized receipts",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -1077,11 +1077,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4cbe99670611f5f5382cc6b8f5c229fb51e2e568fc626bfbe525e7d1406d0905",
+      "after_sha256": "4ac0bbebc45fe486fd14e8c4129e1cb8a8a81f47127d0cd4dbb1aafbb40e39ca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -2364,11 +2364,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3eab790e86159510b4ff74d4baedc6027d152f7be6a9b42abf5cb5ce6153ffef",
+      "after_sha256": "79d2d7ab9f2fc99858b96568144882949d0c11697cd354b880daedb601068131",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -4821,11 +4821,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a39fc20747fd68bd09b0a68c62c5fabb2dcf845cf293040eaa22286d190f71d2",
+      "after_sha256": "a9e17fed65c73e811242cee3f068f2f489f775eac8a7e771665f843ba0802756",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -4839,29 +4839,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2eded170a408ea88f6d5ef27d49c398a17cee0ae24a274b316f8326a774f287",
+      "after_sha256": "b9457c5f2d578ec34868c11bbf178e402d0cbeea8e41bc012b9a819b2db13d3e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSampleArchiveR324.java",
-      "rationale": "Continue reading validated hot inputs when a redundant preserved segment is damaged while keeping uniquely archived or conflicting inputs fail-closed.",
-      "reviewer": "R34.1 B07 original optimizer and feedback path review"
-    },
-    {
-      "after_role": "NUMERIC",
-      "after_sha256": "efc36b1a6dfaf904b6928c25c20ac39f0b2350975d6ac3d6729c34c231f1c585",
-      "before_role": "",
-      "before_sha256": "",
-      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1ffa9b2dc93df6ba2399b4aeb54ecc4d03d99576014b8a5e61d8d595e811c146",
+      "after_sha256": "212578fd7e4fd38850dbf64d456d0783c86a4ec11f19507d28d5f52e3dbef3a5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSessionR30.java",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "1880735cf85f618bd48fcce0e1e07456cf4ad47e5ea45e7b1cc4569e211eb0ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java",
-      "rationale": "REV24 W07 Bind a ten class purpose to fresh causal learners, replay selected Adam and classify paired position and group controls by actual draw",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -4898,6 +4898,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomReliabilityR24.java",
       "rationale": "REV24 W06 Persist the original predraw tensor and source time, settle the distinct neural outputs, and resume the oldest registered obligation",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "db66a3aec69b51e1e7014726e62f6fdfda1a1b6068b193b9228c9cf0f16ccda8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSampleIndexR24.java",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -7206,11 +7215,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "adb1f5e266fa2a60cb09a7d0cc6086602bb27f4f70d21813b0f6650a79bcd69e",
+      "after_sha256": "760370373c129ad54cb7fb33d09a1a89a79367e53b912bc7fd10a35cb460741a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/GrantPacketR24.java",
-      "rationale": "REV24 W08 Reopen bounded SHA snapshots and audit reserved exploration service against measured child cohorts",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -8106,11 +8115,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9d81cc3af71cb7a6e8b3a5424215ce605d44628675c70785c6939463d691bd1c",
+      "after_sha256": "852e3c9564d49cd3d682a73e31913d1296ecdc5f4ab18712d4e88cd37c34b455",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -9960,11 +9969,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c91c6786c1c0ac0a992a286f5cc5f8477cff6e720dabe5e19d0745a3fea50575",
+      "after_sha256": "bf1c269fa885c888c89eb4af809626cd49c0d3eb0f9a4889ebbbd16aa4d14729",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankTapeR24.java",
-      "rationale": "REV24 W10 Derive conditional surfaces, oriented paths and third-order interactions from observed donors with delayed settlement and independent replay",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -10770,11 +10779,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b18d46393900ac3c324f89d6a7349b75f5c0ec39cdab41cda13c4b3d0b6f7189",
+      "after_sha256": "2f5bba66950fdf55d35b3feb9ea459f92a2115a8b1a024c0da2978b7eff34f3a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "REV24 W08 Bind research pagination to ordered originals and verify CPU counters grants and per slice timing",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -11130,11 +11139,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "966a6a0ae73af73a44a3cad3b80455150b7defef007bd07ea13fcbf79cab98b7",
+      "after_sha256": "5f9770a97d15d0bed7ccca04e06e0901024c099ddfc5f9afc61c505771576150",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -11499,11 +11508,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd9fce78719e99d0734dd69a42be2087144dc7fc5bdc910d5325ab91c3f400d9",
+      "after_sha256": "eda5e9a0c5ace91d959c232970a8e29ae00c88f3f026dc9f59a277a112b67ea3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StableSelectionR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -11859,11 +11868,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e2f0817b2ddc3320a86af79742935de8b06fba4dacd403875bf1410352b99e20",
+      "after_sha256": "8a267d49a52dbac1008199f7dc44a42eed073b0eb55b692155926b37be3b745c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SuccessiveHalvingR27.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -11904,11 +11913,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c58f2f93b7d7793467407084662715b2c1d2d74a2bfea2982af7a61eea0134ae",
+      "after_sha256": "13debedd216f6cb4e4e1275cb7bb7bbf3c9e800417aa8a41c54e2893337cdfbd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceStudyR24.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
       "reviewer": "Codex REV24"
     },
     {
@@ -12740,7 +12749,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "0738f6aed9530dde3ee1c1079baa70c27deca12efc6d625a9d06e65560cc6806",
+  "current_controlled_roles_sha256": "c59088aa732e5f9662bdf47a2ab33e7de2c49b74c33925bc30e7942eb0e91032",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19882,11 +19891,17 @@
       "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomSampleIndexR24.java",
+      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "aaed27c3e2c54644868d08d7aeb156dc566f2801c64616c8903c26da3fa3251f",
+  "reviewed_input_provenance_sha256": "4302d291ea5032dd752becc1f5732f2ba11c9e7cab8ffede5d88eb22350ae0f1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

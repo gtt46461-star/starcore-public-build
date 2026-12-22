@@ -49,9 +49,15 @@ final class SurfaceStudyR24 {
     static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end,boolean program){
         return lease(c,end,program,false);
     }
+    static long comparisonPeak(int end,boolean program,boolean tape){
+        if(!program||!tape)return peak(end,program,tape);
+        long bytes=peak(end,program,false);
+        for(Cut cut:RankTapeR24.MODES)if(FactorLawR24.shared(cut,true))bytes+=80L*end;
+        return bytes;
+    }
     private static MemoryBudgetR31.Lease lease(EvalContextR27 c,int end,boolean program,boolean tape){
         var req=c.cache.memoryBudgetR31().tryAcquire("rank-comparison",MemoryBudgetR31.Kind.RESEARCH,
-                peak(end,program,tape),()->Thread.currentThread().isInterrupted());
+                comparisonPeak(end,program,tape),()->Thread.currentThread().isInterrupted());
         if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
         return req.lease;
     }
@@ -408,7 +414,7 @@ final class SurfaceStudyR24 {
         AllocationPolicyR24.Audit assignment;
         try(var lease=lease(c,end,program||allocation||temporal,!allocation&&!temporal)){
             var scratch=new Scratch(end);
-            Audit a=new Audit();if(!allocation&&!temporal)a.tape=new RankTapeR24(end);
+            Audit a=new Audit();if(!allocation&&!temporal)a.tape=new RankTapeR24(end,program);
             var duplicate=scratch.score(c,s,end,Cut.FULL,a,null);
             check(same(c,t,duplicate));report.put("learning",detail(a));
             assignment=a.assignment;check(allocation==(assignment!=null));

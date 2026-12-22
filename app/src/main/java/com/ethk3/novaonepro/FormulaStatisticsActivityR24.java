@@ -24,6 +24,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private CancellationSignal cancel;
     private Future<?> work;
     private int epoch,selected=-1,listSelection;
+    private boolean explicitSelection;
     private long ceiling=-1;
     private Domain domain=Domain.OBSERVE;
     private boolean money=true;
@@ -111,6 +112,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             recent=state.getBoolean("executionOrder",true);
             boundRecent=state.getBoolean("executionBoundary",false);
             only=state.getString("only","");after=state.getString("after","");earlier=state.getString("earlier","");
+            explicitSelection=state.getBoolean("explicitSelection",false);
             listSelection=state.getInt("listSelection",0);selected=state.getInt("selected",-1);ceiling=state.getLong("ceiling",-1);
             pages=state.getStringArrayList("pages");windows=state.getStringArrayList("windows");
             if(pages==null)pages=new ArrayList<>();if(windows==null)windows=new ArrayList<>();
@@ -144,6 +146,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         state.putBoolean("executionOrder",recent);
         state.putBoolean("executionBoundary",boundRecent);
         state.putString("only",only);state.putString("after",after);state.putString("earlier",earlier);
+        state.putBoolean("explicitSelection",explicitSelection);
         state.putInt("listSelection",listSelection);state.putLong("ceiling",ceiling);state.putInt("selected",selected);
         state.putStringArrayList("pages",new ArrayList<>(pages));state.putStringArrayList("windows",new ArrayList<>(windows));
     }
@@ -156,7 +159,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         else super.onBackPressed();
     }
     private void reset(Domain target){
-        domain=target;showTasks=false;only=after=earlier="";pages.clear();windows.clear();
+        domain=target;showTasks=false;explicitSelection=false;only=after=earlier="";pages.clear();windows.clear();
         ceiling=-1;selected=-1;load();
     }
     private void dismissRecipe(){
@@ -318,7 +321,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(work!=null)work.cancel(true);
     }
     private void previous(){
-        after=pages.remove(pages.size()-1);selected=-1;load();
+        after=pages.remove(pages.size()-1);explicitSelection=false;selected=-1;load();
     }
     private void load(){load(false);}
     private void load(boolean quiet){
@@ -354,6 +357,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                         }
                         stale.setVisibility(View.GONE);
                         int offset=scroll.getScrollY();
+                        if(quiet&&!explicitSelection)selected=-1;
                         if(quiet&&page!=null&&selected>=0&&selected<page.items.size()){
                             String id=page.items.get(selected).id;
                             selected=-1;
@@ -391,7 +395,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private void openRecent(com.ethk3.novaonepro.strategyv2.TrainingReadR24.Row trained){
         domain=Domain.SELECT;recent=true;boundRecent=true;showTasks=false;
         pages.clear();windows.clear();after=earlier="";only=trained.policy;
-        listSelection=0;ceiling=-1;selected=-1;load();
+        explicitSelection=false;listSelection=0;ceiling=-1;selected=-1;load();
     }
     private void training(boolean expanded){
         final ResearchProgressR24.Snapshot snap=progress;
@@ -432,6 +436,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             case "BORN":title="通过出生校验";break;
             case "OBSERVE":title="逐期观察";break;
             case "OBSERVE_REPAIR1":title="候补观察";break;
+            case "ACTIVE_REPAIR1":title="保留研究";break;
+            case "CONTROL_I00":title="随机基线对照";break;
+            case "CONTROL_NULL":title="打乱标签对照";break;
             case "DEFERRED_CREATION_BUDGET":title="等待训练资源";break;
             case "REJECTED":title="未通过校验";break;
             case "DUPLICATE_BEHAVIOR":title="行为重复";break;
@@ -455,7 +462,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     // opening a list choose the first observed denominator, not the best P&L.
     static int initialSelection(FormulaAccountsR24.Page result,int prior){
         if(prior>=0&&prior<result.items.size())return prior;
+        for(int i=0;i<result.items.size();i++){
+            var item=result.items.get(i);
+            if(!item.control()&&item.window.acts>0)return i;
+        }
         for(int i=0;i<result.items.size();i++)if(result.items.get(i).window.acts>0)return i;
+        for(int i=0;i<result.items.size();i++)if(!result.items.get(i).control())return i;
         return result.items.isEmpty()?-1:0;
     }
     private void render(){
@@ -502,6 +514,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+(page.recent?" 条训练记录":" 个候选");
         if(!curve){
             long measured=page.items.stream().filter(x->x.window.acts>0).count();
+            long controls=page.items.stream().filter(FormulaAccountsR24.Item::control).count();
+            if(controls>0)title="第 "+(pages.size()+1)+" 页 · 公式 "+(page.items.size()-controls)+" · 对照 "+controls;
             title+=" · "+measured+" 项有样本";
         }
         line(body,title,16,INK).setTypeface(Typeface.DEFAULT_BOLD);
@@ -509,6 +523,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 domain==Domain.FROZEN?(curve?"按已结预测顺序累计 · 每页最多 60 次机会":"每个版本最多 60 次机会 · 点选看明细"):
                 curve?"按出手顺序累计，点选看期号与结果":"每项最近 60 条以内 · 点选看范围和分母";
         line(body,window,12,MUTED);
+        if(page.items.stream().anyMatch(FormulaAccountsR24.Item::control))
+            line(body,"紫色为对照，单独计数。点选查看该项的命中与净值。",13,0xffcebafa);
         if(!curve)selected=initialSelection(page,selected);
         int count=curve?page.items.get(0).window.series.size():page.items.size();
         if(curve&&(selected<0||selected>=count))selected=count-1;
@@ -516,7 +532,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(count>0){
             headline=line(body,"",15,INK);headline.setTag("formula_headline_r24");
             headline.setTypeface(Typeface.DEFAULT_BOLD);
-            FormulaPlotR24 plot=new FormulaPlotR24(this,page,money,curve,selected,this::highlight);
+            FormulaPlotR24 plot=new FormulaPlotR24(this,page,money,curve,selected,i->{explicitSelection=true;highlight(i);});
             plot.setTag("formula_plot_r24");body.addView(plot,new LinearLayout.LayoutParams(-1,dp(206)));
             if(!money)line(body,(curve?"":"白线为单项 95% Wilson 区间。")+"金色虚线为单注保本命中率 "+
                     format(false,AppConfig.BREAK_EVEN_PROBABILITY)+"。仅作描述，不决定资格。",12,MUTED);
@@ -562,7 +578,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             option.setTag("formula_row_"+i);
             option.setFocusable(true);option.setMinHeight(dp(52));choices.add(option);
             option.setOnClickListener(v->{
-                selected=pos;
+                explicitSelection=true;selected=pos;
                 if(domain==Domain.SELECT&&!item.hasCurve()){
                     FormulaPlotR24 plot=body.findViewWithTag("formula_plot_r24");
                     if(plot!=null)plot.choose(pos);
@@ -593,7 +609,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 listSelection=selected;only=page.items.get(selected).id;earlier="";windows.clear();selected=-1;load();
             });
             if(!page.next.isEmpty())button(nav,"下一页",false,()->{
-                pages.add(after);after=page.next;selected=-1;load();
+                pages.add(after);after=page.next;explicitSelection=false;selected=-1;load();
             });
         }
         if(domain==Domain.SELECT&&!curve)discoverySection();
@@ -601,7 +617,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private static String rate(FormulaWindowR24 w){return w.acts==0?"暂无样本":format(false,w.rate());}
     private static String net(FormulaWindowR24 w){return w.acts==0?"未计净额":format(true,w.cents);}
     private static String cut(String key){return key.substring(0,Math.min(key.length(),12));}
-    private void summary(FormulaWindowR24 w,FormulaWindowR24.Step point){
+    private void summary(FormulaAccountsR24.Item entry,FormulaWindowR24.Step point){
+        FormulaWindowR24 w=entry.window;
         if(headline==null)return;
         long acts=point!=null?point.n:w.acts;
         if(acts==0){
@@ -611,7 +628,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         long hits=point!=null?point.hits:w.hits;
         long value=point!=null?point.cents:w.cents;
         String label=domain==Domain.REAL?"正式净额":domain==Domain.OBSERVE?"影子净值":"单注回算";
-        String prefix=point==null?"命中 ":"截至该笔 ";
+        String prefix=(entry.control()?"对照 · ":"")+(point==null?"命中 ":"截至该笔 ");
         headline.setText(prefix+hits+"/"+acts+" · "+format(false,hits/(double)acts)+" · "+label+" "+format(true,value));
     }
     private void highlight(int index){
@@ -622,7 +639,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaWindowR24 w=entry.window;
         StringBuilder b=new StringBuilder();
         FormulaWindowR24.Step point=curve&&index>=0?w.series.get(index):null;
-        summary(w,point);
+        summary(entry,point);
         if(recipeRow!=null){
             dismissRecipe();
             FrozenFormulaR24.Origin origin=point==null?null:entry.origins.get(point.key);

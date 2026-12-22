@@ -78,6 +78,9 @@ public final class FormulaAccountsR24 {
             }
             formula=parsed;
         }
+        boolean control(){
+            return window.domain==Domain.OBSERVE&&status!=null&&status.startsWith("CONTROL_");
+        }
         String label(){
             String prefix=formula==null?"":formula.origin;
             if(prefix==null||prefix.isEmpty())prefix=domainName(id);

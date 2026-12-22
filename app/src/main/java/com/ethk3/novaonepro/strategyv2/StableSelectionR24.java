@@ -99,11 +99,48 @@ final class StableSelectionR24 {
         return new Profile(initial.structural,initial.rows,n,initial.hits,initial.streak,initial.u,initial.lower,
                 initial.brierGap,initial.worst,initial.counts,elapsed);
     }
+    /**
+     * A 500-draw round often has fewer than 250 actions. Give an additional
+     * development priority only when the SAME executable trace has a complete
+     * passing SELECT profile and its earlier disjoint calendar agrees with the
+     * current round. A complete current pair still comes first. No extension
+     * into TRAIN, calibration, confirmation, or any later outcome is allowed.
+     */
+    static Profile continuity(SuccessiveHalvingR27.Candidate c,Profile recent,
+                              SplitR27 split,int from,ReplayDatasetR27 data){
+        if(recent==null||!recent.structural||recent.level!=0||recent.acts>=2*WIDTH||
+                from<=split.selectFrom||split.selectFrom<c.trace.from||split.selectTo>c.trace.to||
+                recent.rows!=split.selectTo-from||recent.rows<500||
+                !supported(recent.rows,recent.acts,recent.hits,recent.u,recent.brierGap,recent.worst))return null;
+        if(from-split.selectFrom<WIDTH)return null;
+        var early=ReplayScoreR27.of(SplitR27.SELECT,c.trace,split.selectFrom,from);
+        if(early.nAct<WIDTH||early.nAct+recent.acts<2*WIDTH||
+                !supported(early.nSched,early.nAct,early.hits,early.pairedUMean,
+                        early.brier-ReplayScoreR27.constantBrier(c.trace,split.selectFrom,from),
+                        Double.isFinite(early.worstBlockHr)?early.worstBlockHr:-1.))return null;
+        long delta=Math.abs((long)early.hits*recent.acts-(long)recent.hits*early.nAct);
+        if(100L*delta>=3L*early.nAct*recent.acts)return null;
+        var all=ReplayScoreR27.of(SplitR27.SELECT,c.trace,split.selectFrom,split.selectTo);
+        check(all.nAct==early.nAct+recent.acts&&all.hits==early.hits+recent.hits);
+        var full=assess(c.spec,c.trace,split.selectFrom,split.selectTo,all,
+                ReplayScoreR27.constantBrier(c.trace,split.selectFrom,split.selectTo),data);
+        return level(full)==2?full:null;
+    }
+    private static boolean supported(int rows,int n,int hits,double utility,double gap,double worst){
+        return n>0&&100L*n>=15L*rows&&n<=rows*SuccessiveHalvingR27.MAX_ACT&&
+                100L*hits>=MIN*(long)n&&utility>0.&&gap<=SuccessiveHalvingR27.BRIER_SLACK&&
+                (worst<0.||worst>=SuccessiveHalvingR27.WORST_BLOCK_MIN);
+    }
+    static int screen(Profile a,Profile allA,double u,String idA,Profile b,Profile allB,double v,String idB){
+        if(level(a)>0||level(b)>0||allA==null&&allB==null)return compare(a,u,idA,b,v,idB);
+        if(allA==null||allB==null)return allA==null?1:-1;
+        return compare(allA,u,idA,allB,v,idB);
+    }
     static int level(Profile x){return x==null?0:x.level;}
     static int raw(double a,String idA,double b,String idB){
         return a!=b?Double.compare(b,a):idA.compareTo(idB);
     }
-    // One total order for halving, survivor selection and observer seating.
+    // Base ordering for halving, survivor selection and observer seating.
     // A short run never outranks a qualifying pair. When unsupported,
     // retain the original order including its deterministic identity tie.
     static int compare(Profile a,double u,String idA,Profile b,double v,String idB){
@@ -123,8 +160,11 @@ final class StableSelectionR24 {
         return compare(a.stabilityR24,a.u,a.hash(),b.stabilityR24,b.u,b.hash());
     }
     static final class Round {
-        int entered,passed,kept,stable,changed;
-        List<Integer> values(){return Arrays.asList(entered,passed,kept,stable,changed);}
+        int entered,passed,kept,stable,changed,consistent,consistentKept;
+        List<Integer> values(){
+            return consistent>0?Arrays.asList(entered,passed,kept,stable,changed,consistent,consistentKept)
+                    :Arrays.asList(entered,passed,kept,stable,changed);
+        }
     }
     static final class Log {
         final Round[] rounds={new Round(),new Round(),new Round()};
@@ -219,15 +259,19 @@ final class StableSelectionR24 {
         text.append("\n历史筛选 · 相邻等量出号，独立未来成绩另计");
         int turn=0;
         for(var raw:list(record.get("rounds"),3)){
-            var r=list(raw,5);
+            var r=list(raw,raw instanceof List&&((List<?>)raw).size()==7?7:5);
             int start=count(r,0),admitted=count(r,1),kept=count(r,2),stable=count(r,3),changed=count(r,4);
             check((previous==-1||previous==start)&&admitted<=start&&kept==(admitted+1)/2
                     &&stable<=admitted&&changed<=Math.min(kept,admitted-kept));
+            int both=r.size()==7?count(r,5):0,keptBoth=r.size()==7?count(r,6):0;
+            check(r.size()==5||both>0&&both<=admitted-stable&&keptBoth==Math.min(both,Math.max(0,kept-stable)));
             previous=kept;
             if(start==0)continue;
             text.append("\n第 ").append(++turn).append(" 轮 · 进入 ").append(start)
                     .append("，通过基础检查 ").append(admitted).append("，分段及质量达标 ").append(stable)
                     .append("，保留 ").append(kept).append("，与仅按收益相比更换 ").append(changed);
+            if(both>0)text.append("\n其中短窗不足 250 次、完整筛选达标且前后段一致 ")
+                    .append(both).append("，保留 ").append(keptBoth);
         }
         var c=list(record.get("counts"),7);int all=count(c,0),qualified=count(c,1);
         int controls=count(c,5),above=count(c,6);

@@ -84,6 +84,7 @@ public final class RuntimeR27 implements AutoCloseable {
         atomPublicationR30=new AtomPublicationR30(state,recovered);
         atomSessionR30=state;
     }
+    final AtomSampleIndexR24 atomSampleOffsetsR24=new AtomSampleIndexR24();
     volatile AtomNetSessionR30 atomSessionR30; AtomInputPlanR23 atomPlanR24; long atomUnitsR30;
 
     private static volatile RuntimeR27 active;
@@ -180,7 +181,7 @@ public final class RuntimeR27 implements AutoCloseable {
                 // atomStates/derived are committed publications, and remain available to their consumers.
                 break;
             case "r27-atomnet":
-                atomSessionR30=null;atomPlanR24=null;atomUnitsR30=0;
+                atomSessionR30=null;atomPlanR24=null;atomUnitsR30=0;atomSampleOffsetsR24.clear();
                 atomNet=null;atomFtrl=null;atomNetDataset="";atomTrainedThrough="";
                 // atomPublicationR30 remains the last immutable committed prediction reference.
                 break;

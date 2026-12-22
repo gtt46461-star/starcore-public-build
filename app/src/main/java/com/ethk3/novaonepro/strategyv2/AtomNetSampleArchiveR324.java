@@ -51,11 +51,63 @@ public final class AtomNetSampleArchiveR324 {
             for(Row row:segment.rows){out.writeInt(row.index);out.writeUTF(row.issue);out.writeInt(row.position);out.writeInt(row.features.length);out.write(row.features);out.writeInt(row.hit);out.writeInt(row.number);out.writeUTF(row.hash);}}
         if(bytes.size()>MAX_BYTES)throw new IOException("R324_SAMPLE_ARCHIVE_SIZE");return bytes.toByteArray();
     }
-    static Segment decode(byte[] bytes)throws IOException {
+    private static Row readRow(DataInputStream in)throws IOException {
+        int index=in.readInt();String issue=in.readUTF();
+        int position=in.readInt(),size=in.readInt();
+        if(size<8||size>MAX_FEATURE_BYTES||size%8!=0)throw new IOException("R324_SAMPLE_ARCHIVE_FEATURE_SIZE");
+        byte[] features=new byte[size];in.readFully(features);
+        return new Row(index,issue,position,features,in.readInt(),in.readInt(),in.readUTF());
+    }
+    static Segment decode(byte[] bytes)throws IOException {return decode(bytes,null);}
+    private static Segment decode(byte[] bytes,int[] starts)throws IOException {
         if(bytes==null||bytes.length<1||bytes.length>MAX_BYTES)throw new IOException("R324_SAMPLE_ARCHIVE_SIZE");
         try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes))){if(in.readInt()!=MAGIC)throw new IOException("R324_SAMPLE_ARCHIVE_VERSION");String id=in.readUTF(),dataset=in.readUTF(),operator=in.readUTF(),digest=in.readUTF(),state=in.readUTF();int first=in.readInt(),count=in.readInt();if(count<1||count>MAX_ROWS)throw new IOException("R324_SAMPLE_ARCHIVE_COUNT");List<Row> rows=new ArrayList<>();
-            for(int i=0;i<count;i++){int index=in.readInt();String issue=in.readUTF();int position=in.readInt(),size=in.readInt();if(size<8||size>MAX_FEATURE_BYTES||size%8!=0)throw new IOException("R324_SAMPLE_ARCHIVE_FEATURE_SIZE");byte[] features=new byte[size];in.readFully(features);rows.add(new Row(index,issue,position,features,in.readInt(),in.readInt(),in.readUTF()));}
+            for(int i=0;i<count;i++){
+                if(starts!=null)starts[i]=bytes.length-in.available();
+                rows.add(readRow(in));
+            }
             if(in.read()!=-1)throw new IOException("R324_SAMPLE_ARCHIVE_TRAILING_BYTES");Segment result=new Segment(id,dataset,operator,digest,state,first,rows);result.validate();return result;}
+    }
+    /**
+     * Mini-batches usually want just one of the 120 rows in a segment.
+     * Reopen and hash every matching source on every read, including when
+     * a hot copy exists. Only identical previously validated bytes may
+     * reuse the offsets. Publication metadata is never taken from the index.
+     */
+    static List<Row> requested(byte[] bytes,String hash,String id,String dataset,String operator,
+            String digest,String state,int first,int count,Set<Integer> requested,AtomSampleIndexR24 index)throws IOException {
+        if(bytes==null||bytes.length<1||bytes.length>MAX_BYTES||!StatsR27.sha256(bytes).equals(hash))
+            throw new IOException("R324_SAMPLE_ARCHIVE_CHECKSUM_OR_BOUND");
+        int[] starts=index==null?null:index.find(hash,count);
+        List<Row> selected=new ArrayList<>();
+        if(starts==null){
+            starts=index==null?null:new int[MAX_ROWS];
+            Segment all=decode(bytes,starts);
+            if(!all.publication.equals(id)||!all.dataset.equals(dataset)||!all.operator.equals(operator)||
+                    !all.digest.equals(digest)||!all.state.equals(state)||all.first!=first||all.rows.size()!=count)
+                throw new IOException("R324_SAMPLE_ARCHIVE_PUBLICATION_BINDING");
+            if(index!=null)index.remember(hash,starts);
+            for(Row row:all.rows)if(requested.contains(row.index))selected.add(row);
+            return selected;
+        }
+        try(DataInputStream header=new DataInputStream(new ByteArrayInputStream(bytes))){
+            if(header.readInt()!=MAGIC||!header.readUTF().equals(id)||!header.readUTF().equals(dataset)||
+                    !header.readUTF().equals(operator)||!header.readUTF().equals(digest)||!header.readUTF().equals(state)||
+                    header.readInt()!=first||header.readInt()!=count||starts[0]!=bytes.length-header.available())
+                throw new IOException("R324_SAMPLE_ARCHIVE_PUBLICATION_BINDING");
+        }
+        for(int i=0;i<count;i++){
+            int from=starts[i],to=i+1<count?starts[i+1]:bytes.length;
+            if(from<1||to<=from||to>bytes.length)throw new IOException("R324_SAMPLE_ARCHIVE_OFFSET");
+            if(!requested.contains(first+i))continue;
+            try(DataInputStream in=new DataInputStream(new ByteArrayInputStream(bytes,from,to-from))){
+                Row row=readRow(in);
+                if(row.index!=first+i||in.read()!=-1)throw new IOException("R324_SAMPLE_ARCHIVE_CONTIGUITY");
+                row.validate(dataset);
+                selected.add(row);
+            }
+        }
+        return selected;
     }
     /** R32.5: archiving has its own pool task and durable per-object retry.
      * A damaged old publication never blocks restoring/training the live learner.
@@ -171,6 +223,9 @@ public final class AtomNetSampleArchiveR324 {
         read(db,dataset,requested,Collections.emptySet(),consumer);
     }
     static void read(SQLiteDatabase db,String dataset,Set<Integer> requested,Set<Integer> verifiedHot,Consumer consumer){
+        read(db,dataset,requested,verifiedHot,null,consumer);
+    }
+    static void read(SQLiteDatabase db,String dataset,Set<Integer> requested,Set<Integer> verifiedHot,AtomSampleIndexR24 indexTable,Consumer consumer){
         if(requested.isEmpty())return;requireReady(db);int low=Collections.min(requested),high=Collections.max(requested),segments=0;
         try(Cursor c=db.rawQuery("SELECT a.publication_id,a.archive_ref,a.payload_hash,a.row_count,a.first_sample,a.sample_digest,p.state_hash,p.operator_version,p.sample_bytes FROM r324_atomnet_sample_archive a JOIN r31_atomnet_publication p ON p.publication_id=a.publication_id WHERE p.dataset_hash=? AND p.status='PUBLISHED' AND a.first_sample<=? AND a.first_sample+a.row_count>CAST(? AS INTEGER) ORDER BY a.first_sample,a.publication_id",new String[]{dataset,Integer.toString(high),Integer.toString(low)})){
             while(c.moveToNext()){
@@ -182,23 +237,21 @@ public final class AtomNetSampleArchiveR324 {
                 }
                 if(!needed)continue;
                 if(++segments>128)throw new IllegalStateException("R324_SAMPLE_ARCHIVE_OVERLAPPING_SOURCE_BOUND");
-                Segment segment;
+                List<Row> rows;
                 try {
                     long reserved=c.getLong(8);
                     if(reserved<1||reserved>MAX_BYTES)throw new IOException("R324_SAMPLE_ARCHIVE_RESERVATION");
                     try(MemoryBudgetR31.Lease memory=CheckpointArtifactsR26.readReservationR31("sample-archive-read",4L*reserved+65536)){
                         byte[] bytes=CheckpointArtifactsR26.resolveSerializedR31(db,c.getBlob(1));
-                        if(bytes==null||bytes.length>reserved+65536||!StatsR27.sha256(bytes).equals(c.getString(2)))
-                            throw new IOException("R324_SAMPLE_ARCHIVE_CHECKSUM_OR_BOUND");
-                        segment=decode(bytes);
+                        if(bytes==null||bytes.length>reserved+65536)throw new IOException("R324_SAMPLE_ARCHIVE_CHECKSUM_OR_BOUND");
+                        rows=requested(bytes,c.getString(2),c.getString(0),dataset,c.getString(7),
+                                c.getString(5),c.getString(6),first,count,requested,indexTable);
                     }
-                    if(!segment.publication.equals(c.getString(0))||!segment.dataset.equals(dataset)||!segment.state.equals(c.getString(6))||!segment.operator.equals(c.getString(7))||segment.first!=first||segment.rows.size()!=count||!segment.digest.equals(c.getString(5)))
-                        throw new IOException("R324_SAMPLE_ARCHIVE_PUBLICATION_BINDING");
                 }catch(IOException|CheckpointArtifactsR26.ArtifactReadR31 unavailable){
                     if(!covered)throw unavailable;
                     continue;
                 }
-                for(Row row:segment.rows)if(requested.contains(row.index))consumer.accept(row);
+                for(Row row:rows)consumer.accept(row);
             }
         }catch(IOException invalid){throw new IllegalStateException("R324_SAMPLE_ARCHIVE_READ_FAILED",invalid);}
     }

@@ -21,6 +21,7 @@ final class ResearchProgressR24 {
         String cursor="",issue="",through="",dataset="",service="",explanation="",problem="",owner="";
         int generation=-1,phase=-1,rows=-1,probes=-1,replays=-1,observers=-1;
         long updated;
+        String modelSummary="",modelDetail="";
         boolean home;
         final List<String> paused=new ArrayList<>();
         boolean evolutionPaused;
@@ -46,6 +47,7 @@ final class ResearchProgressR24 {
                 s.append("\n最近记录第 ").append(a[0]).append(" 代，生成 ").append(a[1])
                         .append("，保留 ").append(a[2]).append("，淘汰 ").append(a[3]);
             }
+            if(!modelSummary.isEmpty())s.append("\n").append(modelSummary);
             if(observers>=0)s.append("\n逐期观察名单 ").append(observers).append(" 个");
             if(!evolutionPaused&&phase==5&&observers==0)s.append("\n正在核对各公式的对照结果，完成后分配首批观察名额。");
             if(!evolutionPaused&&phase==6&&observers>0)s.append("\n观察需等待新开奖。对照检验与独立未来成绩分开记录。");
@@ -58,6 +60,7 @@ final class ResearchProgressR24 {
             if(!owner.isEmpty())b.append("启动记录  ").append(owner).append('\n');
             if(updated>0)b.append("训练游标保存于 ").append(time(updated)).append('\n');
             if(!dataset.isEmpty())b.append("数据批号 ").append(dataset,0,Math.min(12,dataset.length())).append('\n');
+            if(!modelDetail.isEmpty())b.append(modelDetail).append('\n');
             for(String line:tasks)b.append(line).append('\n');
             if(tasks.isEmpty())b.append("尚未读取到研究任务登记。\n");
             if(!history.isEmpty()){
@@ -151,6 +154,74 @@ final class ResearchProgressR24 {
             }
         }
     }
+    // Same publication as the durable checkpoint, no model deserialization, no
+    // optimizer scans. Missing legacy projections do not imply zero examples.
+    private void model(Snapshot v){
+        if(!table("r33_atomnet_progress_head"))return;
+        if(!table("r29_model_checkpoint")||!table("r31_atomnet_publication")||
+                !table("r24_atom_input_plan")||!table("r24_atom_input")){
+            v.modelSummary="网络训练 · 等待可核对的输入计划";return;
+        }
+        String sql="SELECT h.effective_phase,h.materialized_samples,h.materialization_required_samples,"+
+                "h.pretrain_samples,h.online_position_updates,h.epoch,h.phase_offset,h.next_position,h.published_at,"+
+                "a.train_rows,a.select_rows,a.short_or_late,c.owner,p.publication_id,i.issue,i.depth,h.numerical_abi "+
+                "FROM r33_atomnet_progress_head h "+
+                "LEFT JOIN r29_model_checkpoint c ON c.owner=h.owner AND c.dataset_hash=h.dataset_hash AND c.state_hash=h.state_hash "+
+                "LEFT JOIN r31_atomnet_publication p ON p.publication_id=h.publication_id AND p.owner=h.owner "+
+                "AND p.status='PUBLISHED' AND p.dataset_hash=h.dataset_hash AND p.state_hash=h.state_hash "+
+                "AND p.materialized_samples=h.materialized_samples "+
+                "LEFT JOIN r24_atom_input_plan a ON a.namespace=h.dataset_hash "+
+                "LEFT JOIN r24_atom_input i ON i.namespace=a.namespace AND i.dense=h.materialized_samples/10-1 "+
+                "WHERE h.owner=? LIMIT 1";
+        try(var c=read(sql,com.ethk3.novaonepro.strategyv2.AtomNetSessionR30.OWNER)){
+            if(!c.moveToFirst()){v.modelSummary="网络训练 · 等待首份已保存进度";return;}
+            v.modelSummary="网络训练 · 进度与当前存档未能核对";
+            for(int i=0;i<=13;i++)if(c.isNull(i))return;
+            if(!ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256.equals(c.getString(16)))return;
+            String phase=c.getString(0);
+            long made=c.getLong(1),need=c.getLong(2),trained=c.getLong(3),online=c.getLong(4),
+                    epoch=c.getLong(5),offset=c.getLong(6),next=c.getLong(7),at=c.getLong(8),
+                    train=c.getLong(9),select=c.getLong(10),excluded=c.getLong(11);
+            if(train<1||train>Integer.MAX_VALUE/10||select<1||select>Integer.MAX_VALUE/10||
+                    excluded<0||need!=10*(train+select)||made<0||made>need||made%10!=0||
+                    trained<0||online<0||online%10+1!=next||epoch<0||epoch>Integer.MAX_VALUE||
+                    offset<0||at<=0||"MATERIALIZE".equals(phase)!=(made<need))return;
+            String step;
+            long target=0;
+            switch(phase){
+                case "MATERIALIZE":
+                    if(trained!=0||online!=0||epoch!=0||offset!=0)return;
+                    step="构建输入 "+made/10+" / "+need/10+" 期";break;
+                case "TRAIN":step="第 "+(epoch+1)+" 轮训练";target=train*10;break;
+                case "EVAL_TRAIN":step="第 "+(epoch+1)+" 轮训练集复核";target=train*10;break;
+                case "EVAL_SELECT":step="第 "+(epoch+1)+" 轮筛选集复核";target=select*10;break;
+                case "EVAL_DEVELOPMENT_VALIDATION":step="开发验证";target=select*10;break;
+                case "EVAL_ONLINE_DEVELOPMENT_VALIDATION":step="在线更新后复核";target=select*10;break;
+                case "FILL":step="准备在线训练样本";break;
+                case "ONLINE":step="在线学习 · 已更新 "+online+" 个位置";break;
+                default:return;
+            }
+            if(target>0){
+                if(offset>=target)return;
+                step+=" "+offset+" / "+target;
+            }else if(offset!=0)return;
+            long active="TRAIN".equals(phase)?offset:
+                    ("EVAL_TRAIN".equals(phase)||"EVAL_SELECT".equals(phase))?train*10:0;
+            if(trained!=epoch*train*10+active||online>0&&!"ONLINE".equals(phase)&&
+                    !"EVAL_ONLINE_DEVELOPMENT_VALIDATION".equals(phase))return;
+            String source="";
+            if(made>0){
+                String issue=c.getString(14);long depth=c.getLong(15);
+                if(issue==null||!issue.matches("[0-9]{1,32}")||depth<AtomReplayR27.MIN_ROWS||depth>AtomReplayR27.HISTORY)return;
+                source="\n最近输入 "+issue+" 期 · 使用此前 "+depth+" 期";
+            }
+            v.modelSummary="网络训练 · "+step;
+            v.modelDetail="网络进度保存于 "+time(at)+"\n输入计划 · 训练 "+train+" 期，筛选 "+select+
+                    " 期，历史不足或延迟 "+excluded+" 期"+source+
+                    "\n已存 "+made+" 个位置样本 · 预训练累计 "+trained+" 样本次"+
+                    "\n完成 "+epoch+" 轮筛选 · 在线更新 "+online+" 个位置。重复训练按次累计，均不计入正式结算。";
+        }
+    }
     private void tasks(Snapshot v){
         if(!table("r26_task"))return;
         for(int i=0;i<TASKS.length;i++){
@@ -205,6 +276,7 @@ final class ResearchProgressR24 {
             }
             part="调度";r.tasks(v);
             part="公式训练";r.samples(v);
+            part="网络训练";r.model(v);
             if(v.explanation.isEmpty()&&v.observers==0&&!v.evolutionPaused){
                 v.explanation=v.issue.isEmpty()?"需要先取得有效开奖。":v.generation<0?"等待首批历史数据准备和训练进度写入。":
                         v.phase==5?"":"还没有逐期观察公式，可展开下方任务查看各阶段。";

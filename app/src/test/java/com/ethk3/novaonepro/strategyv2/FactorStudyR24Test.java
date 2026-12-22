@@ -21,6 +21,34 @@ public final class FactorStudyR24Test {
         RankSurfaceR24.run(n,d,1,d.draws,end,actual,new double[actual.length],new double[actual.length],cut,audit);
         return actual;
     }
+    @Test public void compactFactorStreamsMatchFullCaptureAndKeepIndependentControls(){
+        int n=961;
+        var d=RankSurfaceR24Test.data(n,-1,471,7,-1,false);
+        for(String kind:FactorLawR24.PROGRAMS){
+            var m=model(kind);
+            var a=new Audit();a.tape=new RankTapeR24(n);
+            var b=new Audit();b.tape=new RankTapeR24(n,true);
+            assertArrayEquals(replay(m,d,n,Cut.FULL,a),replay(m,d,n,Cut.FULL,b),0.);
+            int shared=0,independent=0;
+            for(Cut cut:RankTapeR24.MODES){
+                if(FactorLawR24.shared(cut,true)){
+                    assertArrayEquals(a.tape.stream(cut),b.tape.stream(cut),0.);
+                    assertArrayEquals(replay(m,d,n,cut,null),b.tape.stream(cut),0.);shared++;
+                }else{
+                    assertTrue(controls(kind).contains(cut));
+                    assertThrows(IllegalStateException.class,()->b.tape.stream(cut));
+                    assertEquals(n*10,replay(m,d,n,cut,null).length);independent++;
+                }
+            }
+            assertEquals(4,shared);assertEquals(2,independent);
+        }
+        for(int end:new int[]{1,961,5000,10000}){
+            assertEquals(peak(end,true,false)+4L*80*end,comparisonPeak(end,true,true));
+            assertEquals(peak(end,false,true),comparisonPeak(end,false,true));
+            assertEquals(peak(end,true,false),comparisonPeak(end,true,false));
+            assertEquals(RankChoiceR24.BYTES+2L*80*end,peak(end,true,true)-comparisonPeak(end,true,true));
+        }
+    }
     @Test public void failureRedirectsTheNextSharedNominationOnly(){
         var failed=Collections.singletonList(Arrays.asList(FactorLawR24.TRIPLE,"a","x",false));
         assertEquals(1,price(failed,JOINT,"a","x"));

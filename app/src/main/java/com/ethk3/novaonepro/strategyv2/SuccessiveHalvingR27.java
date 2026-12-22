@@ -30,6 +30,7 @@ public final class SuccessiveHalvingR27 {
             res.roundIn[round] = alive.size();
             var audit=res.selectionR24.rounds[round];audit.entered=alive.size();
             var profiles=new ArrayList<StableSelectionR24.Profile>();
+            var complete=new ArrayList<StableSelectionR24.Profile>();
             int from = Math.max(split.selectFrom, split.selectTo - windows[round]), to = split.selectTo;
             List<Candidate> ok = new ArrayList<>(); final List<String> hashes = new ArrayList<>();
             final double[] u = new double[alive.size()];
@@ -47,6 +48,9 @@ public final class SuccessiveHalvingR27 {
                 else {
                     var profile=StableSelectionR24.assess(c.spec,c.trace,from,to,s,reference,data);
                     profiles.add(profile);
+                    var longer=StableSelectionR24.continuity(c,profile,split,from,data);
+                    complete.add(longer);
+                    if(longer!=null)audit.consistent++;
                     if(StableSelectionR24.level(profile)==2)audit.stable++;
                     u[ok.size()] = s.pairedUMean;
                     hashes.add(c.spec.policyHash());
@@ -57,8 +61,8 @@ public final class SuccessiveHalvingR27 {
             List<Integer> order = new ArrayList<>(); for (int i = 0; i < sorted.size(); i++) order.add(i);
             var referenceOrder=new ArrayList<>(order);
             referenceOrder.sort((i,j)->StableSelectionR24.raw(u[i],hashes.get(i),u[j],hashes.get(j)));
-            order.sort((i,j)->StableSelectionR24.compare(profiles.get(i),u[i],hashes.get(i),
-                    profiles.get(j),u[j],hashes.get(j)));
+            order.sort((i,j)->StableSelectionR24.screen(profiles.get(i),complete.get(i),u[i],hashes.get(i),
+                    profiles.get(j),complete.get(j),u[j],hashes.get(j)));
             int keep = (sorted.size() + 1) / 2;
             audit.passed=sorted.size();audit.kept=keep;
             boolean[] base=new boolean[order.size()];
@@ -68,6 +72,7 @@ public final class SuccessiveHalvingR27 {
                 Candidate c = sorted.get(order.get(k));
                 if(k<keep){
                     if(!base[order.get(k)])audit.changed++;
+                    if(complete.get(order.get(k))!=null)audit.consistentKept++;
                     alive.add(c);
                 }else{
                     c.retiredRound="R"+round;

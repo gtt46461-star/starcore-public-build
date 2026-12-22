@@ -92,8 +92,11 @@ public final class AtomNetRuntimeR30 {
                 next.cachePeriod++;if((System.nanoTime()-begin)/1_000_000L>=100)break;
             }
             next.materializedSamples+=n;next.materializeMs+=(System.nanoTime()-begin)/1_000_000L;
-        }else if(!next.ready()) n=next.work(AtomNetStoreR30.samples(w.ro,next,plan));
-        else{
+        }else if(!next.ready()){
+            long began=System.nanoTime();
+            n=next.researchSliceR24(AtomNetStoreR30.samples(w.ro,next,plan,rt.atomSampleOffsetsR24),
+                    ()->w.cancelled()||System.nanoTime()-began>=80_000_000L);
+        }else{
             final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
             String owed=OnlineResearchWindowR30R1.firstOwed(w.ro,next.datasetHash,next.completeIssue,next.partialIssue);
             if(owed==null)return ResearchPoolR27.Outcome.idle("WAIT_NEXT_REGISTERED_WINDOW",next.trainer.onlineSteps,-1);
@@ -192,7 +195,7 @@ public final class AtomNetRuntimeR30 {
         String expected=StatsR27.sha256(prior.encode());
         ResearchWriteQueueR27.Batch b=AtomInputStoreR24.invalidate(prior,expected,replacement.data.datasetHash,revision);
         RuntimeR27.submit(w,"ATOMNET_R24_INVALIDATED_PIN",b);
-        rt.atomPublicationR30=null;rt.atomSessionR30=null;rt.atomPlanR24=null;
+        rt.atomPublicationR30=null;rt.atomSessionR30=null;rt.atomPlanR24=null;rt.atomSampleOffsetsR24.clear();
         return ResearchPoolR27.Outcome.progress(1,0);
     }
     public static void appendOptimizer(ResearchWriteQueueR27.Batch b,AtomNetSessionR30 next,AtomNetPublicationR31.Prepared publication,

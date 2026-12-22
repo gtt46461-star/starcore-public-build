@@ -146,6 +146,74 @@ public final class StableSelectionR24Test {
         var variable=member(tape(500,500,100,62,4),0,500);
         assertTrue(variable.u>parent.u&&order(parent,variable)<0);
     }
+    private static Candidate calendar(ReplayDatasetR27 d,SplitR27 split,int early,int oldWins,int recent,int newWins,int tag){
+        int end=split.selectTo,cut=end-500;
+        Candidate c=tape(d.size(),end,0,0,tag);
+        var t=c.trace;
+        Arrays.fill(t.act,false);Arrays.fill(t.u,0.);
+        for(int half=0;half<2;half++){
+            int from=half==0?split.selectFrom:cut;
+            int width=half==0?cut-from:500;
+            int n=half==0?early:recent,wins=half==0?oldWins:newWins;
+            for(int k=0;k<n;k++){
+                int i=from+width*k/n;
+                t.act[i]=true;t.hit[i]=(byte)((k+1)*wins/n-k*wins/n);t.u[i]=t.hit[i]-.30;
+            }
+        }
+        return c;
+    }
+    private static Profile cross(Candidate c,SplitR27 s,ReplayDatasetR27 d){
+        int from=s.selectTo-500;
+        return continuity(c,grade(c,from,s.selectTo),s,from,d);
+    }
+    @Test public void completeCalendarRescuesOnlyAConsistentDevelopmentTrack(){
+        var d=ReplayDatasetR27.synthetic(5000,71314,null);
+        var s=SplitR27.of(d,null);
+        var sound=calendar(d,s,200,72,100,36,2);
+        var burst=calendar(d,s,200,54,100,48,3);
+        var pair=tape(d.size(),s.selectTo,46,45,4);
+        assertEquals(0,level(grade(sound,s.selectTo-500,s.selectTo)));
+        assertEquals(2,level(cross(sound,s,d)));
+        assertNull(cross(burst,s,d));
+        assertNull(cross(pair,s,d));
+        for(int reverse=0;reverse<2;reverse++){
+            var result=SuccessiveHalvingR27.run(reverse==1?List.of(sound,burst):List.of(burst,sound),s,d);
+            assertEquals(1,result.survivors.size());assertSame(sound,result.survivors.get(0));
+            Round r=result.selectionR24.rounds[0];
+            assertEquals(1,r.changed);assertEquals(1,r.consistent);assertEquals(1,r.consistentKept);
+            assertEquals(0,r.stable);
+            var facts=new LinkedHashMap<String,Object>();
+            StableSelectionR24.record(facts,List.of(member(sound,s.selectFrom,s.selectTo)),result,0,d.datasetHash);
+            var text=new StringBuilder();append(text,facts,0,d.datasetHash);
+            assertTrue(text.toString().contains("前后段一致 1，保留 1"));
+            var report=(Map<String,Object>)facts.get(KEY);
+            var rounds=(List<List<Integer>>)report.get("rounds");
+            rounds.get(0).set(6,0);
+            assertThrows(IllegalStateException.class,()->append(new StringBuilder(),facts,0,d.datasetHash));
+            for(int i=s.selectTo;i<d.size();i++){
+                sound.trace.hit[i]=1;sound.trace.act[i]=true;sound.trace.u[i]=10.;
+                burst.trace.hit[i]=0;burst.trace.u[i]=-5.;
+            }
+        }
+        var result=SuccessiveHalvingR27.run(List.of(sound,pair),s,d);
+        assertSame(pair,result.survivors.get(0));assertEquals(0,result.selectionR24.rounds[0].consistentKept);
+    }
+    @Test public void crossWindowRequiresBothSegmentsAndStrictSpreadAndStructuralMechanism(){
+        var d=ReplayDatasetR27.synthetic(5000,74437,null);
+        var s=SplitR27.of(d,null);
+        assertNull(cross(calendar(d,s,149,54,100,36,2),s,d));
+        assertNull(cross(calendar(d,s,200,72,100,39,2),s,d));
+        assertNotNull(cross(calendar(d,s,200,72,100,38,2),s,d));
+        assertNull(cross(calendar(d,s,200,69,100,36,2),s,d));
+        assertNull(cross(calendar(d,s,200,72,100,34,2),s,d));
+        assertNull(cross(calendar(d,s,200,72,50,18,2),s,d));
+        var ok=calendar(d,s,200,72,100,36,2);
+        var gap=new PolicySpecR27(leaf("gap",2),2,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,
+                IdeaFamilyR27.meta("I02","TEST",0,3,"gap"));
+        assertNull(cross(new Candidate(gap,ok.trace,1.),s,d));
+        Arrays.fill(ok.trace.pHit,s.selectFrom,s.selectTo-500,.95);
+        assertNull(cross(ok,s,d));
+    }
     @Test public void controlsRemainAuditableButCannotCollectStructuralCredit(){
         var d=ReplayDatasetR27.synthetic(5000,99671,null);
         var s=SplitR27.of(d,null);

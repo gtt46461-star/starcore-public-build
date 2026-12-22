@@ -89,8 +89,28 @@ public final class AtomNetSessionR30 {
         for(int i=order.length-1;i>0;i--) {int j=rng.nextInt(i+1),v=order[i];order[i]=order[j];order[j]=v;}
         return order;
     }
+    /**
+     * A writer turn may contain several evaluation-only pages from the same
+     * split. Never combine optimizer steps, label feedback, replay fill, phase
+     * transitions, or evaluation receipts. Every individual fetch still obeys
+     * both the 64-row read limit and the independent control inference bound.
+     */
+    int researchSliceR24(Samples samples,java.util.function.BooleanSupplier yield){
+        if(needsValidationRoleMigration||!phase.startsWith("EVAL_"))return work(samples);
+        String startPhase=phase;
+        int examined=0;
+        do{
+            int n=work(samples,120-examined);
+            if(n<=0||n>120-examined)throw new IllegalStateException("R24_ATOM_EVAL_PAGE_BOUND");
+            examined+=n;
+            if(examined==120||!phase.equals(startPhase)||yield.getAsBoolean())break;
+            CooperativeContinuationR26.poll();
+        }while(true);
+        return examined;
+    }
     /** @return actual samples consumed; bounded by the original batch budget. */
-    public int work(Samples samples) {
+    public int work(Samples samples) {return work(samples,64);}
+    private int work(Samples samples,int remaining) {
         if(denseR24()&&cachePeriod!=cacheEndR24())throw new IllegalStateException("R24_INCOMPLETE_FEATURE_SET");
         if(ranking!=null)ranking.receipt=null;
         receipts.clear(); long start=System.nanoTime(); int n=0;
@@ -119,7 +139,7 @@ public final class AtomNetSessionR30 {
             int count="EVAL_TRAIN".equals(phase)?trainCount:selectCount;
             if(phase.contains("DEVELOPMENT_VALIDATION")){from=trainCount;count=selectCount;}
             boolean controls=ranking!=null&&RankSelectionR24.CONTROL_PHASE.equals(phase);
-            n=Math.min(controls?64/RankControlsR24.VARIANTS:64,count-offset);int[] indices=new int[n];for(int k=0;k<n;k++)indices[k]=from+offset+k;samples.prefetch(indices);
+            n=Math.min(remaining,Math.min(controls?64/RankControlsR24.VARIANTS:64,count-offset));int[] indices=new int[n];for(int k=0;k<n;k++)indices[k]=from+offset+k;samples.prefetch(indices);
             for(int k=0;k<n;k++) {
                 AtomNetTrainerR27.Sample s=samples.get(from+offset+k);
                 AtomNetR27.Out output=trainer.net.rawR24(s.x);

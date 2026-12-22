@@ -119,25 +119,70 @@ final class GrantPacketR24 {
             throw new IllegalArgumentException("R24_LATE_EXECUTION_IN_SEALED_RANGE");
         }
     }
+    // Two workers may stage the same first execution before either publishes.
+    // A previously sealed common prefix wins. Never consume the other worker's tail.
     static final class Pending{
         final String receipt;
         final ResearchWriteQueueR27.Batch batch=new ResearchWriteQueueR27.Batch();
-        Pending(GrantR24 g,List<Row> rows){
-            List<List<Object>> data=new ArrayList<>();
+        private static final String ID="grant_id=? AND first_fence=? AND first_seq=?";
+        Pending(GrantR24 g,List<Row> source){
+            List<Row> rows=Collections.unmodifiableList(new ArrayList<>(source));
+            List<List<Object>> data=new ArrayList<>(rows.size());
             List<Object> keys=new ArrayList<>();keys.add(g.id);
             for(Row r:rows){data.add(r.values());keys.add(r.digest);}
             byte[] packed=encode(data);receipt=seal(g,packed);
             Row f=rows.get(0),l=rows.get(rows.size()-1);
-            batch.add("INSERT INTO "+PAGE+"(grant_id,first_fence,first_seq,last_fence,last_seq,n,proof,original) VALUES(?,?,?,?,?,?,?,?)",
-                    g.id,f.fence,f.seq,l.fence,l.seq,rows.size(),receipt,packed);
-            batch.add("DELETE FROM "+EXEC+" WHERE grant_id=? AND proof IN ("+
-                    String.join(",",Collections.nCopies(rows.size(),"?"))+")",keys.toArray());
-            batch.guardAfter(db->{
-                try(Cursor q=db.rawQuery("SELECT changes()",null)){
-                    require(q.moveToFirst()&&q.getLong(0)==rows.size(),"PAGE_CAS");
+            String[] id={Long.toString(g.id),Long.toString(f.fence),Long.toString(f.seq)};
+            // This check executes with the writer lock. The prepared compression
+            // and execution proofs remain outside the normal write transaction.
+            batch.guardBefore(db->{
+                if(alreadySealed(db,g,id,rows,packed))return 0;
+                try(Cursor q=db.rawQuery("SELECT fence,seq,proof FROM "+EXEC+
+                        " WHERE grant_id=? ORDER BY fence,seq LIMIT "+rows.size(),new String[]{id[0]})){
+                    for(Row r:rows)require(q.moveToNext()&&q.getLong(0)==r.fence&&q.getLong(1)==r.seq&&
+                            r.digest.equals(q.getString(2)),"PAGE_CAS");
                 }
                 return 0;
             });
+            batch.add("INSERT INTO "+PAGE+"(grant_id,first_fence,first_seq,last_fence,last_seq,n,proof,original) "+
+                    "SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM "+PAGE+" WHERE "+ID+")",
+                    g.id,f.fence,f.seq,l.fence,l.seq,rows.size(),receipt,packed,g.id,f.fence,f.seq);
+            keys.add(g.id);keys.add(f.fence);keys.add(f.seq);keys.add(receipt);
+            batch.add("DELETE FROM "+EXEC+" WHERE grant_id=? AND proof IN ("+
+                    String.join(",",Collections.nCopies(rows.size(),"?"))+") AND EXISTS(SELECT 1 FROM "+
+                    PAGE+" WHERE "+ID+" AND proof=?)",keys.toArray());
+            batch.guardAfter(db->{
+                long removed;
+                try(Cursor q=db.rawQuery("SELECT changes()",null)){
+                    require(q.moveToFirst(),"PAGE_CAS");
+                    removed=q.getLong(0);
+                }
+                require(removed==rows.size()||removed==0&&alreadySealed(db,g,id,rows,packed),"PAGE_CAS");
+                return 0;
+            });
+        }
+
+        private boolean alreadySealed(SQLiteDatabase db,GrantR24 g,String[] id,List<Row> rows,byte[] packed){
+            long fence,seq;
+            try(Cursor c=db.rawQuery("SELECT "+PACKED+" FROM "+PAGE+" WHERE "+ID,id)){
+                if(!c.moveToFirst())return false;
+                fence=c.getLong(2);seq=c.getLong(3);
+                if(receipt.equals(c.getString(5))){
+                    Row end=rows.get(rows.size()-1);
+                    require(c.getLong(4)==rows.size()&&fence==end.fence&&seq==end.seq&&
+                            Arrays.equals(packed,c.getBlob(6)),"PACKET_DIGEST");
+                }else{
+                    List<Row> other=open(c,g);
+                    for(int i=0;i<Math.min(rows.size(),other.size());i++)
+                        require(rows.get(i).digest.equals(other.get(i).digest),"SEALED_EXECUTION_CONFLICT");
+                }
+            }
+            try(Cursor q=db.rawQuery("SELECT fence,seq FROM "+EXEC+" WHERE grant_id=? ORDER BY fence,seq LIMIT 1",
+                    new String[]{id[0]})){
+                require(!q.moveToFirst()||q.getLong(0)>fence||q.getLong(0)==fence&&q.getLong(1)>seq,
+                        "SEALED_EXECUTION_OVERLAP");
+            }
+            return true;
         }
     }
     static Pending next(SQLiteDatabase db){

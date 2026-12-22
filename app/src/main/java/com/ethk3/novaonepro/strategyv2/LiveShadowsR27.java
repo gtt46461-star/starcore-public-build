@@ -395,6 +395,45 @@ public final class LiveShadowsR27 {
     }
 
     // ---------------------------------------------------------------- certificates and mainline choice
+    private static final String ELIGIBLE_STATES_R24="('ACTIVE','ACTIVE_REPAIR1')";
+    static boolean emptyFieldR24(SQLiteDatabase db){
+        try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_shadow WHERE status IN "+ELIGIBLE_STATES_R24+" LIMIT 1",null)){
+            return !c.moveToFirst();
+        }
+    }
+
+    static String projectionR24(StablePoolR24.Decision decision,String nearest,long count,Long distinct,long at){
+        Map<String,Object> saved=new LinkedHashMap<>();
+        saved.put("qualified",count);saved.put("choice",decision.choice==null?MainlineChoiceStoreR31.FALLBACK:decision.choice);
+        saved.put("nearest",nearest);saved.put("at",at);saved.put(StablePoolR24.KEY,decision.record);
+        saved.put("distinctExecutablePolicyTexts",distinct);
+        saved.put("qualifiedScope","COMMITTED_ACTIVE_V1_EXPERIMENTS_NOT_FAMILIES_OR_REAL");
+        return JsonR27.write(saved);
+    }
+
+    // With zero certificate subjects, repeated worker polls used to rewrite the
+    // same fallback until the next draw. Never apply this to an active field.
+    // A cache projection can suppress redundant bookkeeping only when the typed
+    // owner already holds the identical empty decision. It cannot issue a choice.
+    static boolean emptyAlreadyReportedR24(SQLiteDatabase db,long target,long revision,String contract){
+        if(target<=0||revision<0||!MainlineChoiceStoreR31.ready(db)||
+                !"TYPED_READ".equals(MainlineChoiceStoreR31.authorityMode(db)))return false;
+        var c=MainlineChoiceStoreR31.current(db);
+        if(c==null||!"FALLBACK".equals(c.status)||!c.fallback()||!c.experimentId.isEmpty()||
+                !c.certificateDigest.isEmpty()||!c.modelStateHash.isEmpty()||c.sourceRevision!=revision||
+                c.effectiveFromOrdinal!=target||!contract.equals(c.gateContract)||
+                !MainlineChoiceStoreR31.choiceId("","",target,c.selectionFence).equals(c.choiceId))return false;
+        long at;String previous;
+        try(Cursor q=db.rawQuery("SELECT updated_at,CASE WHEN length(payload_json)<=16384 THEN payload_json END "+
+                "FROM r27_chart_cache WHERE panel_id='mainline' AND key='choice'",null)){
+            if(!q.moveToFirst()||q.isNull(1))return false;
+            at=q.getLong(0);previous=q.getString(1);
+        }
+        if(at<=0||!emptyFieldR24(db))return false;
+        var empty=new StablePoolR24(target-1,null).decide(java.util.Collections.emptyList());
+        return projectionR24(empty,"",0,0L,at).equals(previous);
+    }
+
     static long certify(RuntimeR27 rt, ResearchPoolR27.Worker w,long latestOrd,long deadline) throws Exception {
         final long target=latestOrd+1;
         if(DecisionClockR24.locked(w.ro,target))return 0;
@@ -404,7 +443,13 @@ public final class LiveShadowsR27 {
         RuntimeCoordinatorR26.Claim certifierR31=RuntimeCoordinatorR26.currentClaimR30();final long selectionFenceR31=certifierR31==null?0:certifierR31.fence;
         Map<String,String> executableByExperiment=new LinkedHashMap<>();
         final var pool=new StablePoolR24(latestOrd,null);
-        for (Shadow s : shadows(w.ro, "('ACTIVE','ACTIVE_REPAIR1')")) {
+        final String gateContract=CertificateGateR27.GATE_VERSION+"|"+CertificateGateR27.contract().get("contractHash");
+        List<Shadow> subjects=shadows(w.ro,ELIGIBLE_STATES_R24);
+        if(subjects.isEmpty()){
+            if(emptyAlreadyReportedR24(w.ro,target,sourceRevision,gateContract))return 0;
+            b.guardBefore(db->emptyFieldR24(db)?0:-1);
+        }
+        for(Shadow s:subjects) {
             SequentialQualificationR27.State st = StoreR27.readEprocess(w.ro, s.id); if (st == null) continue;
             final Map<String,Object> qualificationBinding=MainlineFreezeProofR31.qualificationBinding(w.ro,s.id);
             final Map<String,Object> calibrationBinding=MainlineFreezeProofR31.calibrationBinding(w.ro,s.id);
@@ -495,38 +540,37 @@ public final class LiveShadowsR27 {
         final var context=active.size()>1?matchStructure(w.ro,w::cancelled,latestOrd,deadline,sourceRevision,sourceSchema):null;
         if(context!=null)b.guardBefore(db->sourceSchema==SchemaR27.liveSourceSchemaVersion(db)&&
                 ResearchSourceJournalR31.readySchemaR31(db)&&SchemaR27.liveSourceTriggersValid(db)&&context.revision==SchemaR27.liveSourceRevision(db)?0:-1);
-        String choice = pool.decide(active,null,context).choice;
         nearest.sort((x, y) -> (Integer) x[1] != (Integer) y[1] ? (Integer) x[1] - (Integer) y[1] : Double.compare((Double) y[3], (Double) x[3]));
         StringBuilder near = new StringBuilder();
         for (int i = 0; i < Math.min(3, nearest.size()); i++) near.append(i == 0 ? "" : "；").append(((String) nearest.get(i)[0]).substring(0, 10)).append(" 差：").append(nearest.get(i)[2]);
-        Map<String, Object> m = new LinkedHashMap<>(); m.put("qualified", (long) active.size()); m.put("choice", choice == null ? "PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE" : choice); m.put("nearest", near.toString()); m.put("at", now);
+        final String nearestText=near.toString();
         // Source correction can commit after the read-side evaluation. Decide the cached count/choice from
         // certificates that actually survived this same write transaction with their exact reviewed proofs.
         b.after=db->{
             long committedAt=System.currentTimeMillis();List<CertificateGateR27.Evidence> committed=new ArrayList<>();
-            if(MainlineChoiceStoreR31.ready(db))MainlineChoiceStoreR31.reconcileRevocationR31(db,sourceRevision,committedAt);
+            boolean typed=MainlineChoiceStoreR31.ready(db);
+            if(typed)MainlineChoiceStoreR31.reconcileRevocationR31(db,sourceRevision,committedAt);
             for(CertificateGateR27.Evidence e:active)try(Cursor c=db.rawQuery("SELECT evidence_digest FROM r27_certificate WHERE policy_hash=? AND status='ACTIVE' AND gate_version=? AND issued_at<=? AND expires_at>?",new String[]{e.policyHash,CertificateGateR27.GATE_VERSION,String.valueOf(committedAt),String.valueOf(committedAt)})){
                 if(c.moveToFirst()&&pool.matches(e,c.getString(0))&&!CertificateRevocationR30.blockedPolicy(db,"R27",e.policyHash))committed.add(e);
             }
             String prior=committed.isEmpty()?null:StablePoolR24.previousSelection(db,latestOrd,sourceRevision,committedAt);
             var decision=pool.decide(committed,prior,committed.size()>1?context:null);
-            String actual=decision.choice;Map<String,Object> saved=new LinkedHashMap<>(m);
-            saved.put(StablePoolR24.KEY,decision.record);
-            saved.put("qualified",(long)committed.size());saved.put("choice",actual==null?"PRODUCTION_FALLBACK|NO_VALID_CERTIFICATE":actual);saved.put("at",committedAt);
+            String actual=decision.choice;
             java.util.Set<String> distinct=new java.util.HashSet<>();
             for(CertificateGateR27.Evidence e:committed)distinct.add(executableByExperiment.get(e.policyHash));
-            saved.put("distinctExecutablePolicyTexts",distinct.contains(null)?null:Long.valueOf(distinct.size()));
-            saved.put("qualifiedScope","COMMITTED_ACTIVE_V1_EXPERIMENTS_NOT_FAMILIES_OR_REAL");
-            db.execSQL("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('mainline','choice',?,?)",new Object[]{JsonR27.write(saved),committedAt});
+            String saved=projectionR24(decision,nearestText,committed.size(),
+                    distinct.contains(null)?null:Long.valueOf(distinct.size()),committedAt);
+            db.execSQL("INSERT OR REPLACE INTO r27_chart_cache(panel_id,key,payload_json,updated_at) VALUES('mainline','choice',?,?)",
+                    new Object[]{saved,committedAt});
             // R31-B10-C01: the same transaction is the only writer of the typed authority; a failure rolls both back.
-            if(MainlineChoiceStoreR31.ready(db)){
+            if(typed){
                 String digest="",modelState="";
                 if(actual!=null)try(Cursor c=db.rawQuery("SELECT evidence_digest,gates_json FROM r27_certificate WHERE policy_hash=?",new String[]{actual})){if(c.moveToFirst()){
                     digest=c.getString(0);Object raw=((Map<?,?>)JsonR27.parse(c.getString(1))).get("modelStateBindingR31");
                     if(!(raw instanceof Map)||!MainlineModelBindingR31.stillCommitted(db,(Map<String,Object>)raw))throw new IllegalStateException("R31_MAINLINE_MODEL_RECEIPT_CHANGED");
                     modelState=String.valueOf(((Map<?,?>)raw).get("bindingSha256"));
                 }}
-                var original=MainlineChoiceStoreR31.appendChoice(db,actual,actual,CertificateGateR27.GATE_VERSION+"|"+CertificateGateR27.contract().get("contractHash"),digest,modelState,sourceRevision,latestOrd+1,selectionFenceR31,committedAt);
+                var original=MainlineChoiceStoreR31.appendChoice(db,actual,actual,gateContract,digest,modelState,sourceRevision,latestOrd+1,selectionFenceR31,committedAt);
                 // The existing certificate owner performs the migration only after
                 // this same atomic dual write compares equal. Fallback stays legal.
                 if(decide){

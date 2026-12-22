@@ -12,6 +12,51 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public final class ResearchProgressR24AndroidTest {
+    @Test public void modelProgressOnlyFromSameCommittedPlanAndCheckpoint(){
+        try(var db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r33_atomnet_progress_head(owner TEXT PRIMARY KEY,publication_id,dataset_hash,state_hash,"+
+                    "effective_phase,materialized_samples,materialization_required_samples,pretrain_samples,online_position_updates,"+
+                    "epoch,phase_offset,next_position,published_at,numerical_abi)");
+            db.execSQL("CREATE TABLE r29_model_checkpoint(owner TEXT PRIMARY KEY,dataset_hash,state_hash)");
+            db.execSQL("CREATE TABLE r31_atomnet_publication(publication_id TEXT PRIMARY KEY,owner,status,dataset_hash,state_hash,materialized_samples)");
+            db.execSQL("CREATE TABLE r24_atom_input_plan(namespace TEXT PRIMARY KEY,train_rows,select_rows,short_or_late)");
+            db.execSQL("CREATE TABLE r24_atom_input(namespace,dense,issue,depth,PRIMARY KEY(namespace,dense))");
+            String owner=com.ethk3.novaonepro.strategyv2.AtomNetSessionR30.OWNER;
+            var stop=new CancellationSignal();
+            assertTrue(ResearchProgressR24.load(db,stop,true,true,"").top().contains("等待首份"));
+            db.execSQL("INSERT INTO r33_atomnet_progress_head VALUES(?,'p','d','s','MATERIALIZE',120,1000,0,0,0,0,1,1900000000000,?)",
+                    new Object[]{owner,ResearchSemanticsGeneratedR967.TRAINING_RULE_SHA256});
+            db.execSQL("INSERT INTO r29_model_checkpoint VALUES(?,'d','s')",new Object[]{owner});
+            db.execSQL("INSERT INTO r31_atomnet_publication VALUES('p',?,'PREPARED','d','s',120)",new Object[]{owner});
+            db.execSQL("INSERT INTO r24_atom_input_plan VALUES('d',80,20,5)");
+            db.execSQL("INSERT INTO r24_atom_input VALUES('d',11,'202610122001',35),('d',99,'202610122089',123)");
+            assertTrue(ResearchProgressR24.load(db,stop,true,true,"").top().contains("未能核对"));
+            db.execSQL("UPDATE r31_atomnet_publication SET status='PUBLISHED'");
+            var v=ResearchProgressR24.load(db,stop,true,true,"");
+            assertTrue(v.problem,v.problem.isEmpty());assertTrue(v.top(),v.top().contains("12 / 100 期"));
+            assertTrue(v.details().contains("使用此前 35 期"));assertTrue(v.details().contains("预训练累计 0 样本次"));
+            db.execSQL("UPDATE r31_atomnet_publication SET materialized_samples=1000");
+            db.execSQL("UPDATE r33_atomnet_progress_head SET effective_phase='TRAIN',materialized_samples=1000,"+
+                    "pretrain_samples=864,epoch=1,phase_offset=64");
+            v=ResearchProgressR24.load(db,stop,true,true,"");
+            assertTrue(v.top(),v.top().contains("第 2 轮训练 64 / 800"));
+            assertTrue(v.details().contains("使用此前 123 期"));assertTrue(v.details().contains("预训练累计 864 样本次"));
+            db.execSQL("UPDATE r33_atomnet_progress_head SET effective_phase='EVAL_SELECT',pretrain_samples=1600");
+            assertTrue(ResearchProgressR24.load(db,stop,true,true,"").top().contains("筛选集复核 64 / 200"));
+            db.execSQL("UPDATE r33_atomnet_progress_head SET effective_phase='ONLINE',epoch=2,phase_offset=0,"+
+                    "online_position_updates=23,next_position=4");
+            v=ResearchProgressR24.load(db,stop,true,true,"");
+            assertTrue(v.top(),v.top().contains("已更新 23 个位置"));
+            assertTrue(v.details().contains("完成 2 轮筛选"));
+            db.execSQL("UPDATE r33_atomnet_progress_head SET next_position=5");
+            assertTrue(ResearchProgressR24.load(db,stop,true,true,"").top().contains("未能核对"));
+            db.execSQL("UPDATE r33_atomnet_progress_head SET next_position=4");
+            db.execSQL("UPDATE r29_model_checkpoint SET state_hash='old'");
+            v=ResearchProgressR24.load(db,stop,true,true,"");
+            assertFalse(v.top().contains("更新 23"));assertTrue(v.modelDetail.isEmpty());
+            assertTrue(v.top().contains("未能核对"));
+        }
+    }
     @Test public void readsSubmittedPagesWhileFinalScoresAreStillAbsent()throws Exception{
         try(var db=SQLiteDatabase.create(null)){
             EvolutionEvaluationR24AndroidTest.trainingFixture(db);
@@ -93,6 +138,20 @@ public final class ResearchProgressR24AndroidTest {
         assertEquals(0,FormulaStatisticsActivityR24.initialSelection(page,0));
         assertEquals(2,FormulaStatisticsActivityR24.initialSelection(page,2));
         assertEquals("noAct",page.items.get(0).id);
+        var view=new FormulaAccountsR24.Page();
+        var random=new FormulaAccountsR24.Item(FormulaWindowR24.Domain.OBSERVE,"random","r",null,"CONTROL_I00");
+        var shuffled=new FormulaAccountsR24.Item(FormulaWindowR24.Domain.OBSERVE,"shuffle","s",null,"CONTROL_NULL");
+        var waiting=new FormulaAccountsR24.Item(FormulaWindowR24.Domain.OBSERVE,"formula","f",null,"OBSERVE_REPAIR1");
+        view.items.add(random);view.items.add(shuffled);view.items.add(waiting);
+        assertEquals(2,FormulaStatisticsActivityR24.initialSelection(view,-1));
+        random.window.acts=random.window.hits=4;
+        assertEquals(0,FormulaStatisticsActivityR24.initialSelection(view,-1));
+        waiting.window.acts=4;
+        assertEquals(2,FormulaStatisticsActivityR24.initialSelection(view,-1));
+        assertEquals(1,FormulaStatisticsActivityR24.initialSelection(view,1));
+        assertEquals("随机基线对照",FormulaStatisticsActivityR24.statusLabel(random.status));
+        assertEquals("打乱标签对照",FormulaStatisticsActivityR24.statusLabel(shuffled.status));
+        assertFalse(waiting.control());assertTrue(random.control());assertTrue(shuffled.control());
         assertEquals("miss",page.items.get(1).id);
     }
 }

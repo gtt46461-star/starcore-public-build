@@ -53,6 +53,9 @@ public final class AtomNetStoreR30 {
         return samples(ro,session,p);
     }
     static AtomNetSessionR30.Samples samples(SQLiteDatabase ro,AtomNetSessionR30 session,AtomInputPlanR23 plan){
+        return samples(ro,session,plan,null);
+    }
+    static AtomNetSessionR30.Samples samples(SQLiteDatabase ro,AtomNetSessionR30 session,AtomInputPlanR23 plan,AtomSampleIndexR24 offsets){
         if(session.denseR24())session.requirePlanR24(plan);
         return new AtomNetSessionR30.Samples(){
             Map<Integer,String> expected;
@@ -74,7 +77,7 @@ public final class AtomNetStoreR30 {
                         if(!c.isNull(6))verified.add(index);
                     }
                 }
-                if(publishedSource)AtomNetSampleArchiveR324.read(ro,session.datasetHash,unique,verified,row->put(row.index,decode(row.index,row.issue,row.position,row.features,row.hit,row.number,row.hash)));
+                if(publishedSource)AtomNetSampleArchiveR324.read(ro,session.datasetHash,unique,verified,offsets,row->put(row.index,decode(row.index,row.issue,row.position,row.features,row.hit,row.number,row.hash)));
                 if(prepared.size()!=unique.size())throw new IllegalStateException("R30_TRAIN_SAMPLE_MISSING_IN_PREFETCH");
             }
             void put(int index,AtomNetTrainerR27.Sample decoded){AtomNetTrainerR27.Sample old=prepared.putIfAbsent(index,decoded);if(old!=null&&(!old.issue.equals(decoded.issue)||old.y!=decoded.y||old.cls!=decoded.cls||!Arrays.equals(old.x,decoded.x)))throw new IllegalStateException("R31_ATOM_SAMPLE_PUBLICATION_CONFLICT");}

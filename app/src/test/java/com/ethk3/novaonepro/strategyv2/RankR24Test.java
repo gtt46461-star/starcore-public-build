@@ -51,6 +51,62 @@ public final class RankR24Test {
             return new AtomNetTrainerR27.Sample(q.x,q.y,q.cls,AtomNetSessionR30.eventKey(issue,pos));
         }
     }
+    @Test public void evaluationPagesNeverCrossReceiptsOrCombineGradients()throws Exception{
+        Data d=new Data(78);
+        AtomNetSessionR30 a=restart(d.initial),b=restart(a);
+        List<Integer> reference=new ArrayList<>(),actual=new ArrayList<>();
+        AtomNetSessionR30.Samples rows=new AtomNetSessionR30.Samples(){
+            public AtomNetTrainerR27.Sample get(int i){actual.add(i);return d.rows.get(i);}
+            public void prefetch(int[] ids){
+                assertTrue(ids.length>0&&ids.length<=64);
+                for(int i:ids)assertTrue(i>=0&&i<d.rows.size());
+            }
+        };
+        int singles=0,turns=0,windows=0;
+        while(!a.ready()){
+            String from=a.phase;
+            assertEquals(from,b.phase);
+            int round=a.epoch;
+            if(from.startsWith("EVAL_")){
+                var slow=restart(b);
+                assertEquals(firstPage(a),slow.researchSliceR24(d.rows::get,()->true));
+                windows++;
+            }
+            reference.clear();actual.clear();
+            do{
+                a.work(i->{reference.add(i);return d.rows.get(i);});
+                singles++;
+                assertTrue(singles<3000);
+            }while(from.startsWith("EVAL_")&&a.phase.equals(from)&&a.epoch==round);
+            do{
+                long gradients=b.pretrainSamples;
+                int old=b.offset;
+                int n=b.researchSliceR24(rows,()->false);turns++;
+                assertTrue(n>0&&n<=120);
+                if(from.startsWith("EVAL_")){
+                    assertEquals(gradients,b.pretrainSamples);
+                    if(from.equals(b.phase)){assertEquals(120,n);assertEquals(old+n,b.offset);}
+                    else assertEquals(0,b.offset);
+                }else{
+                    assertTrue(n<=64);
+                    assertEquals(from.equals("TRAIN")?n:0,b.pretrainSamples-gradients);
+                }
+                if(from.startsWith("EVAL_"))b=restart(b);
+            }while(from.startsWith("EVAL_")&&b.phase.equals(from)&&b.epoch==round);
+            assertEquals(reference,actual);
+            long actualUnits=b.units;
+            b.units=a.units;
+            AtomInputR24Test.same(a,b);
+            b.units=actualUnits;
+        }
+        assertTrue(windows>=3&&turns<singles);
+        assertTrue(b.consumableR31());
+        System.out.println("R24_ATOM_EVAL original="+singles+" combined="+turns+" phases="+windows+" synthetic");
+    }
+    private static int firstPage(AtomNetSessionR30 a){
+        int pending=("EVAL_TRAIN".equals(a.phase)?a.trainCount:a.selectCount)-a.offset;
+        return Math.min(pending,RankSelectionR24.CONTROL_PHASE.equals(a.phase)?64/RankControlsR24.VARIANTS:64);
+    }
     @Test public void originalInputThroughAdamSelectFallbackAndPublication()throws Exception{
         Data d=new Data(78);
         AtomNetSessionR30 a=restart(d.initial),b=restart(a);
