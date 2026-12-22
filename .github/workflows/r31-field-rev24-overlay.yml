@@ -25,8 +25,8 @@ jobs:
         run: |
           set -euo pipefail
           source=$(jq -er .source dispatch/.github/r31-field-rev24-overlay.json)
-          [[ "$source" == "15a331162086e6727c7778717f9051dbaf64fb79" ]]
-          jq -e --argjson expected '{"schema":"STARCORE_ORIGINAL_SIGNER_OVERLAY_CHECK_1","source":"15a331162086e6727c7778717f9051dbaf64fb79","tree":"b05749babff2434029eb4c964a1efdeb56bdb6c4","versionCode":577311373,"versionName":"R34.2-B12-2026-12-22-577311373","manifest":"ac856d9981b2e67d8baba4e00ed761e3f82e8047ca006600a3be7ac3408e932d","plan":"932a83f347b49353f8639c205fcf583885ea9213","cert":"d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7","publishedWave":null,"publishable":false}' '. == $expected' dispatch/.github/r31-field-rev24-overlay.json >/dev/null
+          [[ "$source" == "88a4225951e2f8ae9d0bbeb64bd7f044a5dfb05b" ]]
+          jq -e --argjson expected '{"schema":"STARCORE_ORIGINAL_SIGNER_OVERLAY_CHECK_1","source":"88a4225951e2f8ae9d0bbeb64bd7f044a5dfb05b","tree":"513d877185bd98c7cdf268f42867f7389f78d92d","versionCode":577311374,"versionName":"R34.2-B12-2026-12-22-577311374","manifest":"1a257c7ce3bd017f2b1fff60949dc81ada27013c7ca11a494afa90b9ad2691e3","plan":"932a83f347b49353f8639c205fcf583885ea9213","cert":"d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7","publishedWave":null,"publishable":false}' '. == $expected' dispatch/.github/r31-field-rev24-overlay.json >/dev/null
           repo="https://github.com/$GITHUB_REPOSITORY.git"
           git init -q app-source
           git -C app-source remote add origin "$repo"
@@ -35,7 +35,7 @@ jobs:
           git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
           git -C app-source checkout -q --detach "$source"
           git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$source"
-          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "b05749babff2434029eb4c964a1efdeb56bdb6c4"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "513d877185bd98c7cdf268f42867f7389f78d92d"
           test -z "$(git -C app-source status --porcelain)"
           test "$(cat app-source/release/repair_wave.txt)" = W10
           git init -q plan-repo
@@ -53,13 +53,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
           git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
           version=$(jq -er .versionCode app-source/release/release_manifest.json)
-          test "$version" = 577311373
-          test "$(jq -er .versionName app-source/release/release_manifest.json)" = 'R34.2-B12-2026-12-22-577311373'
+          test "$version" = 577311374
+          test "$(jq -er .versionName app-source/release/release_manifest.json)" = 'R34.2-B12-2026-12-22-577311374'
           printf 'R344_PLAN=%s\nR344_LEDGER=%s\nSOURCE=%s\nVERSION=%s\n' "$RUNNER_TEMP/rev4/$plan" "$RUNNER_TEMP/accepted-ledger.json" "$source" "$version" >> "$GITHUB_ENV"
-          echo "ac856d9981b2e67d8baba4e00ed761e3f82e8047ca006600a3be7ac3408e932d  app-source/release/release_manifest.json" | sha256sum -c -
+          echo "1a257c7ce3bd017f2b1fff60949dc81ada27013c7ca11a494afa90b9ad2691e3  app-source/release/release_manifest.json" | sha256sum -c -
           test -z "$(git -C app-source status --porcelain)"
           mkdir "$RUNNER_TEMP/delivery"
-          printf '%s\n' "R24_OVERLAY_SOURCE=15a331162086e6727c7778717f9051dbaf64fb79" "R24_OVERLAY_TREE=b05749babff2434029eb4c964a1efdeb56bdb6c4" "R24_OVERLAY_PLAN=932a83f347b49353f8639c205fcf583885ea9213" "R24_OVERLAY_MANIFEST=ac856d9981b2e67d8baba4e00ed761e3f82e8047ca006600a3be7ac3408e932d" "R13_EXPECTED_CERT_SHA256=d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7" >> "$GITHUB_ENV"
+          printf '%s\n' "R24_OVERLAY_SOURCE=88a4225951e2f8ae9d0bbeb64bd7f044a5dfb05b" "R24_OVERLAY_TREE=513d877185bd98c7cdf268f42867f7389f78d92d" "R24_OVERLAY_PLAN=932a83f347b49353f8639c205fcf583885ea9213" "R24_OVERLAY_MANIFEST=1a257c7ce3bd017f2b1fff60949dc81ada27013c7ca11a494afa90b9ad2691e3" "R13_EXPECTED_CERT_SHA256=d8d8cee7f406267b2bf18fc9aef0c6ab760423cf205ccd6613dd44085bcc74e7" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -79,8 +79,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
       - uses: actions/download-artifact@v4
         with:
-          name: starcore-577311372-original-overlay-verification
-          run-id: 51113727928
+          name: starcore-577311373-original-overlay-verification
+          run-id: 51121881502
           path: ${{ runner.temp }}/prior-verified
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
@@ -164,7 +164,7 @@ jobs:
             test "$(grep -c 'certificate SHA-256 digest:' "$RUNNER_TEMP/signature-check")" -eq 1
           done
           "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
-          grep -Fq "package: name='com.starcore.research.r13' versionCode='$VERSION' versionName='R34.2-B12-2026-12-22-577311373'" "$RUNNER_TEMP/badging"
+          grep -Fq "package: name='com.starcore.research.r13' versionCode='$VERSION' versionName='R34.2-B12-2026-12-22-577311374'" "$RUNNER_TEMP/badging"
           grep -Fq '覆盖验证' "$RUNNER_TEMP/badging"
           if grep -E '^application-debuggable|^application-testOnly' "$RUNNER_TEMP/badging"; then exit 1; fi
           unzip -p "$apk" assets/diagnostics/build-identity-r334.json > "$RUNNER_TEMP/apk-identity.json"
@@ -258,7 +258,7 @@ jobs:
       - name: Keep verified overlay and public checks only, never the test APK, private reports or signing inputs
         uses: actions/upload-artifact@v4
         with:
-          name: starcore-577311373-original-overlay-verification
+          name: starcore-577311374-original-overlay-verification
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
