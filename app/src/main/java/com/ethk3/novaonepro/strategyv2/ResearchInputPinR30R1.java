@@ -82,15 +82,23 @@ public final class ResearchInputPinR30R1 {
         LoadState state=pinSourceState(db,hash,false);
         return state==LoadState.SOURCE_INVALIDATED || state==LoadState.ORIGINAL_PROOF_UNAVAILABLE;
     }
-    private static boolean verifyOriginalRecovery(SQLiteDatabase db,String run,String contract) {
+    static boolean verifyOriginalRecovery(SQLiteDatabase db,String run,String contract) {
         if(PinSnapshotProofR31.known(db,run,contract))return true;
-        if(db.inTransaction())throw new com.ethk3.novaonepro.DatabaseCoordinator.SchemaPendingR31("RESEARCH_INPUT_PIN","PIN_ORIGINAL_RECOVERY_VERIFY");
-        try(Cursor q=db.rawQuery("SELECT dataset_hash,source_revision,summary_json,contract_hash,recorded_at FROM r30r1_analysis_run WHERE run_id=? AND status=?",new String[]{run,STATUS})) {
-            if(!q.moveToFirst()||!contract.equals(q.getString(3)))return false;
-            decode(q.getString(0),q.getLong(1),q.getString(2),contract,q.getLong(4));
-            PinSnapshotProofR31.verified(db,run,contract);
-            return true;
+        if(db.inTransaction())throw ColdPinR24.pending(db,run,contract);
+        long schema=SchemaR27.liveSourceSchemaVersion(db);
+        if(schema<0)return false;
+        String hash,bytes;long revision,at;
+        try(Cursor q=db.rawQuery("SELECT dataset_hash,source_revision,"
+                +"CASE WHEN length(summary_json)<=1048576 THEN summary_json END,contract_hash,recorded_at "
+                +"FROM r30r1_analysis_run WHERE run_id=? AND status=?",new String[]{run,STATUS})) {
+            if(!q.moveToFirst()||contract==null||!contract.equals(q.getString(3)))return false;
+            hash=q.getString(0);revision=q.getLong(1);bytes=q.getString(2);at=q.getLong(4);
         }
+        if(!id(hash,revision).equals(run))return false;
+        decode(hash,revision,bytes,contract,at);
+        if(schema!=SchemaR27.liveSourceSchemaVersion(db))return false;
+        PinSnapshotProofR31.verified(db,run,contract,schema);
+        return true;
     }
     private static boolean originalRecoveryValid(SQLiteDatabase db,String run,String contract) {
         try{return verifyOriginalRecovery(db,run,contract);}

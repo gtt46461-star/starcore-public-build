@@ -200,6 +200,7 @@ public final class ResearchWriteQueueR27 {
         // deadline or entering a critical section. The existing writer
         // limits and exactly-once receipt still cover the entire attempt.
         if(!freezeWrite&&CooperativeContinuationR26.installed())CooperativeContinuationR26.poll();
+        long attemptStarted=System.nanoTime();
         try (DatabaseCoordinator.ReplayDatasetTurnR344 turn=phase==null?null:
                 DatabaseCoordinator.prepareReplayDatasetR344(phase,batch.identityR31)) {
             return submitAttemptR31(cancelled,freezeWrite,"HISTORY_IMPORT_R31".equals(operation),turn,()->{
@@ -219,6 +220,12 @@ public final class ResearchWriteQueueR27 {
                     return 0;
                 },0);
             });
+        }catch(DatabaseCoordinator.WriteRejectedR31 rejected){
+            if(phase!=null&&!freezeWrite&&ColdPinR24.prepare(rejected,cancelled)){
+                stat((System.nanoTime()-attemptStarted)/1_000_000L,true);
+                return false;
+            }
+            throw rejected;
         }
     }
     /** Bounded view scheduling metadata shares the existing deadline and cancellation gate. */
@@ -256,7 +263,15 @@ public final class ResearchWriteQueueR27 {
         try(DatabaseCoordinator.WriterDeadlineScopeCP3 deadline=store==null?null:DatabaseCoordinator.withWriterDeadlineCP3(TimeSourceR811.monoNowMs()+remaining)) {
             java.util.function.BooleanSupplier previous=SUBMIT_CANCELLED_R31.get();SUBMIT_CANCELLED_R31.set(cancelled);
             try{write.run();}finally{if(previous==null)SUBMIT_CANCELLED_R31.remove();else SUBMIT_CANCELLED_R31.set(previous);}
-        }catch(IllegalStateException failure){if(!writerBusy(failure))throw failure;stat((System.nanoTime()-start)/1_000_000L,true);return false;}
+        }catch(IllegalStateException failure){
+            // A prepared service turn must close before the potentially
+            // cooperative decode. Its outer submit() handles that case.
+            boolean warmed=turn==null&&!freezeWrite&&failure instanceof DatabaseCoordinator.WriteRejectedR31
+                    &&ColdPinR24.prepare((DatabaseCoordinator.WriteRejectedR31)failure,cancelled);
+            if(!warmed&&!writerBusy(failure))throw failure;
+            stat((System.nanoTime()-start)/1_000_000L,true);
+            return false;
+        }
         // Successful transaction/hold time belongs to the coordinator ledger, not the gate-wait counter.
         stat(waited,false);return true;
     }

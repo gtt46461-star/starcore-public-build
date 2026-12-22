@@ -5775,6 +5775,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "481d7a6db54a943a9fe20cd555fa785805c7a6a9ef0c76a8284e7001088ef539",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdPinR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: restore exact original proof on cold writers after verified rollback (overlay 366)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d0eda18195c5973e5190d5faff15b5f07bae25271ad728e7afcf8fc35bb45c63",
       "before_role": "",
       "before_sha256": "",
@@ -9519,12 +9528,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "32c01cecfb675bbded4a4db802e7b670cd2a55e9236289a0fd703ad19a3a42a8",
+      "after_sha256": "7187a3f8206d9613d6ac891f86121b13f1e63b01a5cda44701997c655f8cdff2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PinSnapshotProofR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24: restore exact original proof on cold writers after verified rollback (overlay 366)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -10815,11 +10824,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9e3d6a05be4dabb776ee5e04bbc93b7946f0b0ccd3cfd82f8d96682f38f4d5ae",
+      "after_sha256": "9a69e03282c473ece87c9a695eb1b7dc65cfe66c8500083752461058c8a4d6c1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchInputPinR30R1.java",
-      "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "rationale": "REV24 W10 R34.4 rev24: restore exact original proof on cold writers after verified rollback (overlay 366)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11013,11 +11022,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cdf08c694e05ff0e2e1717b71fdb79ec80adf31406a697efb0415ff3c450d87b",
+      "after_sha256": "e28ba42b0a689faac8600eb6a5d72e71e8d740abb04b23ccb6d1158a0a04e41a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchWriteQueueR27.java",
-      "rationale": "REV24 W09 Track capability use from original committed training and frozen matrix receipts with scoped version history",
+      "rationale": "REV24 W10 R34.4 rev24: restore exact original proof on cold writers after verified rollback (overlay 366)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12884,7 +12893,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "3a9ac83fbd39507dd3d4b12450ccbd00d9361ada9fcd49c2a961a0550abba1cc",
+  "current_controlled_roles_sha256": "aac2f2826529c20598e59f5edec1c07d822bfc01082b7e80ecadd291580a9455",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20116,11 +20125,17 @@
       "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ColdPinR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: restore exact original proof on cold writers after verified rollback (overlay 366)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "617e4fb2d77e2ad17bde71edd9cc698ec5f0ed3f005f58943efced3af6c0d85f",
+  "reviewed_input_provenance_sha256": "6478e73c8364c1bc0fe63e6b6bdbe53c51c79d3d09dd88dd01f530a8eedb19f1",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"
