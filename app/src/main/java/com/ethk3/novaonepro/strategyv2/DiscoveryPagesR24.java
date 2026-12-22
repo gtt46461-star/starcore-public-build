@@ -53,6 +53,7 @@ final class DiscoveryPagesR24 {
         }
     }
     static boolean keep(String key){
+        if(BoardTimingR24.KEY.equals(key))return true;
         if(PathStudyR24.keep(key)||RankDestinationNoteR24.KEY.equals(key)||DiscoveryTurnR24.KEY.equals(key)||StableSelectionR24.KEY.equals(key)||ActionDriftLedgerR24.KEY.equals(key))return true;
         if(MatrixReceiptR24.keep(key)||TripleReceiptR24.keep(key)||LagReceiptR24.keep(key)||OrderReceiptR24.keep(key)||CircuitReceiptR24.keep(key)||MotionReceiptR24.keep(key)||SurfaceReceiptR24.keep(key))return true;
         if(ProposalDiversityR24.KEY.equals(key)||ResearchSheetR24.KEY.equals(key)||"generation".equals(key)||"datasetHash".equals(key)||InductionLedgerR24.KEY.equals(key)

@@ -763,6 +763,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private final class ObservationPanel {
         final List<com.ethk3.novaonepro.strategyv2.BoardReceiptR24> data;
         final BoardGridR24 grid;
+        final Button overlay;
+        final TextView comparison;
+        boolean opened;
         final TextView issue,result;
         final Button prior,next;
         int index;
@@ -779,13 +782,20 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             next=button(bar,"较新一期",false,()->show(index-1));
             prior.setTag("formula_board_earlier_r24");next.setTag("formula_board_newer_r24");
             result=line(card,"",14,INK);
+            overlay=button(row(card),"核对十位开奖",false,()->{opened=!opened;review();});
+            overlay.setTag("formula_board_reveal_r24");
+            comparison=line(card,"",13,INK);comparison.setTag("formula_board_match_r24");
             line(card,"竖排为位置，横排为号码。青色为当期原选，蓝色为其他位置的三个候选。",12,MUTED);
             var details=new TextView(FormulaStatisticsActivityR24.this);
             grid=new BoardGridR24(FormulaStatisticsActivityR24.this,details::setText);
             grid.setTag("formula_board_grid_r24");card.addView(grid,new LinearLayout.LayoutParams(-1,dp(260)));
             details.setTextColor(INK);details.setTextSize(14);details.setTag("formula_board_cell_r24");
             details.setMinLines(3);card.addView(details,new LinearLayout.LayoutParams(-1,-2));
-            line(card,"点选方格查看当时的概率。金框只用于查看，其他位置不参与结算。",12,MUTED);
+            line(card,"点选查看当期概率。金框表示正在查看的位置，圆圈表示已核实的开奖号。",12,MUTED);
+            line(card,"本页选位与出手对照",15,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+            line(card,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.account(data),14,INK)
+                    .setTag("formula_board_breakdown_r24");
+            line(card,"点数为相邻两行的命中率差。十位均值和原选均含跳过期，仅用于研究，同一期最多结算一次。",12,MUTED);
             show(0);
         }
         void show(int i){
@@ -797,7 +807,15 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     "\n"+frame.state()+"    已用 "+frame.feedback+" 期反馈");
             prior.setEnabled(i+1<data.size());prior.setAlpha(prior.isEnabled()?1f:.45f);
             next.setEnabled(i>0);next.setAlpha(next.isEnabled()?1f:.45f);
-            grid.show(frame);
+            grid.show(frame);review();
+        }
+        void review(){
+            var frame=data.get(index);
+            overlay.setEnabled(frame.settled);overlay.setAlpha(frame.settled?1f:.45f);
+            overlay.setText(!frame.settled?"等待开奖":opened?"隐藏开奖标记":"核对十位开奖");
+            grid.reveal(opened&&frame.settled);
+            comparison.setVisibility(opened&&frame.settled?View.VISIBLE:View.GONE);
+            comparison.setText(opened&&frame.settled?frame.comparison():"");
         }
         void select(String key){
             for(int i=0;i<data.size();i++)if(data.get(i).issue.equals(key)){show(i);return;}

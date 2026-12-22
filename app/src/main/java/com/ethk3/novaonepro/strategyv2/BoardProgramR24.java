@@ -38,9 +38,10 @@ final class BoardProgramR24 {
     }
     static boolean contract(PolicySpecR27 p){
         if(p==null||p.ast==null)return false;
-        if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast);
-        return p.position==DOMAIN&&valid(p.ast)&&p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&
-                p.program==null&&p.temperature==1&&!p.fitTemperature&&p.lr==0&&p.forget==0
+        if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast)&&!BoardTimingR24.uses(p);
+        boolean known=p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&p.program==null||
+                p.rule==PolicySpecR27.Rule.CONDITIONAL&&BoardTimingR24.uses(p);
+        return p.position==DOMAIN&&valid(p.ast)&&known&&p.temperature==1&&!p.fitTemperature&&p.lr==0&&p.forget==0
                 &&p.threshold==0&&p.rate==.30;
     }
     static PolicySpecR27 policy(Node node,PolicySpecR27.Meta meta){

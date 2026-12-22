@@ -9,6 +9,13 @@ public final class ResearchAdviceR30R1 {
         analysisContractHash=e.analysisContractHash;evidenceKey=c.key("PAIRED_COMPONENT_ADVICE_V1|"+analysisContractHash);parentPolicy=c.policyHash;componentPath=component;this.action=action;this.reason=reason;
         proposalId=ResearchContractR30R1.hash(evidenceKey+'|'+component+'|'+action.name());
     }
+    static ResearchAdviceR30R1 field(ResearchContractR30R1 c,ResearchGainR30R1.Estimate e,long target,long preparedAt){
+        var measured=component(c,"selector",e,target,preparedAt);
+        // Preserve the measured failure for research. Removing this selector
+        // would create an unconditional control outside the field contract.
+        return measured.action==Action.PRUNE_COMPONENT?new ResearchAdviceR30R1(c,"selector",e,
+                Action.NONE,"FIELD_SELECTOR_REDIRECTION_REQUIRED_CONTROL_ONLY"):measured;
+    }
     public static ResearchAdviceR30R1 component(ResearchContractR30R1 c,String component,ResearchGainR30R1.Estimate e,long target,long preparedAt){
         boolean selector="selector".equals(component);
         if(e.loss!=(selector?ResearchGainR30R1.Loss.OPPORTUNITY_K3_UTILITY_LOSS:ResearchGainR30R1.Loss.MULTICLASS_BRIER_HALF))throw new IllegalArgumentException("COMPONENT_ADVICE_REQUIRES_SAME_TARGET_NORMALIZED_TEN_CLASS_LOSS");

@@ -303,11 +303,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "869aef5cc235619154877b71db611302d8772b52058875943fbb54afb57f271a",
+      "after_sha256": "875e087c716fc2adb8b42f7cf7fee7e196b84fdcbba2233b7638b69256729e05",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BoardGridR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1104,11 +1104,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc477027206a97301823f1d1bd6436eecc38c44d8d69d588d4482c8ab065aff2",
+      "after_sha256": "f24f2dcb08a86c2af418995b1b5737ddbf9afc8e43630b8d822ea95c5a857bd7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5073,6 +5073,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3031e7fcb5ae1f690683f2eb70f2c2d012b5ff6ee580c6be32677e475c01895a",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionNoteR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "428303b8ea868871e440af75d9f3a071775251de888286aa8cf9fb81a891ad35",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d55c88cc9cd6f1985069f770f064117c071ef3ef6f40532a604ba4e0a8f7ff55",
       "before_role": "",
       "before_sha256": "",
@@ -5145,11 +5163,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a984d45d050032df029474d875fbdfa0ebf4a5c82c0348c3a615bd452fc24434",
+      "after_sha256": "dfbe9187ef2db327feeaa77232059c5eb006aa140d4b3778c7125208897c7c17",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5181,6 +5199,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3905c43ca7da61ceb67629f35597689c63cfe600858af5918ef6bea33b893355",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPairR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f6ba4c11f0eaaefb96b446a3d386fa8f41d05d48fc92b9541ece36e55733f83c",
       "before_role": "",
       "before_sha256": "",
@@ -5190,20 +5217,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "13d1f2fce28d3654a7b419c31fb262de53f3f096862948cef03f530debe9c347",
+      "after_sha256": "75ebc626be1c28e4681f1a04aee280be0091545d0b4b228a3461bdfd706f84f7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5f297697267e13668cb80622024904efef318be85f15d23085a96e31fd8201b6",
+      "after_sha256": "616246f43b589169deafc3204af69f18c698cb6edfc5453d36d51f00637c35fa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardReceiptR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a2afe8ebafccdca4ae6b1263896554078c3003ba939cd6792e2d8540b1125e50",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRowsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5222,6 +5258,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimelineR24.java",
       "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "678bd67a1d12c5d8a34a1048c3643367f6d8c73e0055e39f865ac7833a7742cc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6450,11 +6495,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "f6b374aedf953077ca52770b1e3f6d1b5fc1d38a6966a67ee3469f717b435185",
+      "after_sha256": "317b9be8bc479b55e584ed55c76cb29fb6d85dbb3c5c340c349ac57d58b15cd3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6549,11 +6594,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9b3bca139b7ae4cf53d7a87d46b7f3ed8e951c8311ea6b258a3d4939604fcad",
+      "after_sha256": "486a745ff5a49610e3f93e2865c97979dddf58aa874dd80d9f00c5cc303a55e5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvalContextR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6639,11 +6684,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e5f7ac0b8cc9600801d0176748842d9b96b70d2a8ae915de9494a16f269a590",
+      "after_sha256": "1655c9aa2ebb13cd6fc0041f529932da9cb87aecf77af9e6171cf23d6c18a9bb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9375,11 +9420,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "892e64cf0c276565744acefe31d0be4b5eda1f741ff604f2c909cff7dbe6ec37",
+      "after_sha256": "30aa4543a70713602465144b9c0d76dd4ff1b711c98a0f3848b359f782dba549",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrderClockR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9555,11 +9600,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b46d1d65a65a2211673357109d5bc45668b844111443661c46cb41ba88bae2f",
+      "after_sha256": "e76923116e6c2036217aa651598c707b3227334e120f284bb51e2ecb55e50a90",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PairedReplayRunnerR30R1.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10284,11 +10329,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6c2fcddef310b1bf3da20bdc361224f7ae88d0423f88c541f95a9482a2a64862",
+      "after_sha256": "4182b9fea1af6690c10f541ca04ecdb7ce4a196a0115e2c0c626e9b32731a1ac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankedResultR24.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10671,11 +10716,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "37a3cc17a8717acb525d890b441c7f8d0ce49f457396c1c19374308fa10c9fe5",
+      "after_sha256": "bf90bea02c394c91c64b735512f683e526a1f9dde2bf0251f4f3f993b95e2f94",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10851,12 +10896,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b3bf9f5df958e65eb0953421b163059dfe127c2c033af260e16fc69ded7e49bb",
+      "after_sha256": "55a13985ad61abb0aecf2f0f4d8ba324003dcbfe9999fefd9d44fa80cc217bb2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchAdviceR30R1.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -11148,11 +11193,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "941c4a7bfbd60989e08f148c2b58a3ce3c9b0de3ed22ad8653d0d08f0fc3c860",
+      "after_sha256": "855feec58dfab15c3f51969ce78ea6b3873694e1898dd97a3e2be83e98eceacd",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11373,11 +11418,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1a27f2629d5ae437dc7e50dd6b051836a58b0935bddad8d1c9649595da122d4b",
+      "after_sha256": "c63798f569b743523a163b1e70017d5dd52a386964627894439526890165bb37",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleProgramR24.java",
-      "rationale": "REV24 W10 Learn signed set movements over disjoint intervals and require on-time exchange evidence before replacing a ranked triple",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12282,11 +12327,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b84f271575cf72d6ec6333aa5f18623e042eaa37c6b55cc7bf290910a84c37c",
+      "after_sha256": "c3ec141a35b1802e814392b9fc7ce38ed68ff6e067a00c567a64dcccebad8a1d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SwitchGraphR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13100,7 +13145,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "ce609625a874854baf81cd0753f3f331fd99e91e1200f8b575176b80093e9aeb",
+  "current_controlled_roles_sha256": "7e2e7f7ba76efcf7d32e371b473fff950de625e4b9e25b1d7d99ae5f8f6ac28b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20476,11 +20521,41 @@
       "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionNoteR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPairR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRowsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTimingR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "c7bad130d9dcdb6d1a610830acfe359eff9bc20ac7422c28dd0bf774e7761cfa",
+  "reviewed_input_provenance_sha256": "87ad894ca4f0a7d454c1c13da9a128b86c484d43f05f1db459d517ca2b6bfc37",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -39,6 +39,7 @@ final class RuleProgramR24 {
     private static final int WIDE=1<<26;
     private final int[] ops,skip;
     private final int depth,inputs;
+    final BoardTimingR24.Form joint;
     private final String canonical;
     private final boolean raw,anchored;
     boolean anchored(){return anchored;}
@@ -47,6 +48,7 @@ final class RuleProgramR24 {
     boolean usesTriples(){return inputs>ChoiceGeometryR24.FIRST;}
     boolean usesSetMotion(){return inputs>SetMotionR24.FIRST;}
     int setCost(){
+        if(joint!=null)return BoardTimingR24.COST;
         return usesSetMotion()?ChoiceGeometryR24.MAX_WORK:usesTriples()?ChoiceGeometryR24.PRIOR_WORK:0;
     }
     static int compare(int kind,int a,int b,int c){
@@ -81,6 +83,11 @@ final class RuleProgramR24 {
     RuleProgramR24(int... tree){
         require(tree!=null&&tree.length>=3&&tree.length<=MAX_NODES);
         ops=tree.clone();skip=new int[ops.length];
+        joint=ops[0]==BoardTimingR24.TAG?new BoardTimingR24.Form(ops):null;
+        if(joint!=null){
+            depth=1;inputs=0;raw=false;anchored=false;
+            canonical=JsonR27.write(code());return;
+        }
         int[] cursor=new int[1],path=new int[MAX_DEPTH];
         depth=check(cursor,0,path);
         require(cursor[0]==ops.length);
@@ -135,6 +142,7 @@ final class RuleProgramR24 {
         return choose(x,false);
     }
     boolean choose(double[] x,boolean before){
+        if(joint!=null)throw new IllegalStateException("R24_JOINT_CONTEXT_REQUIRED");
         int i=0;
         while(ops[i]>0){
             if(!supported(ops[i],x))return false;
@@ -160,7 +168,7 @@ final class RuleProgramR24 {
         }
         return "若"+q+"（"+describe(i+1)+"），否则（"+describe(skip[i])+"）";
     }
-    String describe(){return describe(0);}
+    String describe(){return joint==null?describe(0):joint.label();}
     static boolean uses(PolicySpecR27 s){return s.rule==PolicySpecR27.Rule.CONDITIONAL;}
     static boolean timed(PolicySpecR27 s){return ScoreCalendarR24.uses(s)||uses(s);}
     static boolean ring(PolicySpecR27 s){return ScoreCalendarR24.quantile(s)||uses(s);}

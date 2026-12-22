@@ -20,7 +20,7 @@ final class OrderClockR24 {
             case QUANTILE:return new int[]{QUANTILE};
             case MARGIN:return new int[]{MARGIN};
             case CONDITIONAL:
-                need(donor.program!=null&&!donor.program.usesTriples());
+                need(donor.program!=null&&donor.program.joint==null&&!donor.program.usesTriples());
                 int[] code=new int[1+donor.program.size()];
                 code[0]=CONDITIONAL;
                 int i=1;
@@ -48,7 +48,7 @@ final class OrderClockR24 {
             case MARGIN:rule=Rule.MARGIN;break;
             case CONDITIONAL:
                 tree=new RuleProgramR24(Arrays.copyOfRange(n.ints,1,n.ints.length));
-                need(!tree.usesTriples());
+                need(tree.joint==null&&!tree.usesTriples());
                 rule=Rule.CONDITIONAL;break;
             default:throw new IllegalArgumentException("R24_ORDER_CLOCK_TAG");
         }

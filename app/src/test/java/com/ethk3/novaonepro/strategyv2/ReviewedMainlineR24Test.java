@@ -163,6 +163,54 @@ public final class ReviewedMainlineR24Test {
         }
         return body.getBytes(UTF_8);
     }
+    private static byte[] before371(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardProgramR24".equals(name)){
+            body=revert369(body,"boolean known=p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&p.program==null||\n                p.rule==PolicySpecR27.Rule.CONDITIONAL&&BoardTimingR24.uses(p);\n        return p.position==DOMAIN&&valid(p.ast)&&known&&p.temperature","return p.position==DOMAIN&&valid(p.ast)&&p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&\n                p.program==null&&p.temperature");
+            body=revert369(body,"if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast)&&!BoardTimingR24.uses(p);","if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast);");
+        }
+        if("BoardFieldR24".equals(name)){
+            body=revert369(body,"(304L<<10)+21L*(end+2)+24576L*(peak+3)","(280L<<10)+end+24576L*(peak+3)");
+            body=revert369(body,"            Tape tape=new Tape(end);tape.holdLearning=frozen;","            Tape tape=new Tape(end);");
+            body=revert369(body,"            tape.rows.capture(t,p,q.masks);\n            tape.position[t]=(byte)physical;tape.scored++;","            tape.position[t]=(byte)physical;tape.scored++;");
+            body=revert369(body,"Tape(int n){position=new byte[n];rows=new BoardRowsR24(n);}","Tape(int n){position=new byte[n];}");
+            body=revert369(body,"        final BoardRowsR24 rows;\n        boolean holdLearning;\n        Frame last;","        Frame last;");
+        }
+        if("BoardReceiptR24".equals(name)){
+            body=revert369(body,"    public int opened(int row){return permutation==null?0:permutation[row];}\n    public String comparison(){\n        if(!settled)return \"开奖后核对原选与其余位置\";\n        int n=0;\n        for(int i=0;i<10;i++)if(included(i,opened(i)-1))n++;\n        return \"十位中有 \"+n+\" 位的候选包含对应开奖号\";\n    }\n    /** Every issue has equal weight. Non-actions contribute to the diagnostic\n     * denominators only. No alternative action, trade or monetary amount. */\n    public static String account(java.util.List<BoardReceiptR24> list){\n        int n=0,all=0,chosen=0,acts=0,hits=0;\n        for(var b:list){\n            if(!b.settled)continue;\n            n++;\n            for(int i=0;i<10;i++)if(b.included(i,b.opened(i)-1))all++;\n            if(b.included(b.position-1,b.actual-1))chosen++;\n            if(b.acted){acts++;if(b.hit)hits++;}\n        }\n        if(n==0)return \"本页尚无核实开奖的联选原件\";\n        double baseline=10.*all/n,raw=100.*chosen/n;\n        String summary=String.format(Locale.ROOT,\n                \"已核实 %d 期    十位平均 %.2f%%\\n原选位置 %d/%d    %.2f%%    %+.2f 点\",\n                n,baseline,chosen,n,raw,raw-baseline);\n        if(acts==0)return summary+\"\\n全部跳过，暂无出手样本\";\n        return summary+String.format(Locale.ROOT,\n                \"\\n按规则出手 %d/%d    %.2f%%    %+.2f 点\",hits,acts,100.*hits/acts,100.*hits/acts-raw);\n    }\n    public String state(){","    public String state(){");
+            body=revert369(body,"        permutation=fact.opened();\n        if(settled&&(permutation==null||permutation[position-1]!=fact.actual))throw new IllegalArgumentException(\"R24_FIELD_OPEN\");\n        actual=settled?fact.actual:0;","        actual=settled?fact.actual:0;");
+            body=revert369(body,"    private final int[] selected,permutation;","    private final int[] selected;");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void selectorPairAndOutOfSampleGatesRemainPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardProgramR24","75ebc626be1c28e4681f1a04aee280be0091545d0b4b228a3461bdfd706f84f7"},
+                {"BoardFieldR24","dfbe9187ef2db327feeaa77232059c5eb006aa140d4b3778c7125208897c7c17"},
+                {"BoardReceiptR24","616246f43b589169deafc3204af69f18c698cb6edfc5453d36d51f00637c35fa"},
+                {"BoardRowsR24","a2afe8ebafccdca4ae6b1263896554078c3003ba939cd6792e2d8540b1125e50"},
+                {"BoardTimingR24","678bd67a1d12c5d8a34a1048c3643367f6d8c73e0055e39f865ac7833a7742cc"},
+                {"BoardActionStudyR24","428303b8ea868871e440af75d9f3a071775251de888286aa8cf9fb81a891ad35"},
+                {"BoardActionNoteR24","3031e7fcb5ae1f690683f2eb70f2c2d012b5ff6ee580c6be32677e475c01895a"},
+                {"BoardPairR24","3905c43ca7da61ceb67629f35597689c63cfe600858af5918ef6bea33b893355"},
+                {"PairedReplayRunnerR30R1","e76923116e6c2036217aa651598c707b3227334e120f284bb51e2ecb55e50a90"},
+                {"EvalContextR27","486a745ff5a49610e3f93e2865c97979dddf58aa874dd80d9f00c5cc303a55e5"},
+                {"ReplayEvaluatorR27","bf90bea02c394c91c64b735512f683e526a1f9dde2bf0251f4f3f993b95e2f94"},
+                {"RuleProgramR24","c63798f569b743523a163b1e70017d5dd52a386964627894439526890165bb37"},
+                {"ResearchAdviceR30R1","55a13985ad61abb0aecf2f0f4d8ba324003dcbfe9999fefd9d44fa80cc217bb2"},
+                {"SwitchGraphR24","c3ec141a35b1802e814392b9fc7ce38ed68ff6e067a00c567a64dcccebad8a1d"},
+                {"OrderClockR24","30aa4543a70713602465144b9c0d76dd4ff1b711c98a0f3848b359f782dba549"},
+                {"RankedResultR24","4182b9fea1af6690c10f541ca04ecdb7ce4a196a0115e2c0c626e9b32731a1ac"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
     @Test public void jointFeedbackAndFieldSelectorRemainPinned() throws Exception {
         Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
         String[][] reviewed={
@@ -182,6 +230,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before371(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -202,6 +251,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before371(x[0],source);
             source=before370(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -220,6 +270,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before371(x[0],source);
             source=before370(x[0],source);
             source=before369(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));

@@ -473,6 +473,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                             "I08".equals(id)?BoardProgramR24.EXCHANGE:
                             "I05".equals(id)?BoardProgramR24.COMPATIBLE:null;
                     PolicySpecR27 created=field==null?null:ic.board.create(rng,null,null,field);
+                    if(i==1&&"I13".equals(id))created=BoardActionStudyR24.propose(ic.board,population);
                     if(created==null)created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);
                     if(ic.sampling!=null)ic.sampling.finish(created);
                     births.add(created);

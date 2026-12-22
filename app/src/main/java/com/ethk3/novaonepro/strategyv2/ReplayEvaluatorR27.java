@@ -208,12 +208,18 @@ public final class ReplayEvaluatorR27 {
         final PolicySpecR27 spec;final double[] ring=new double[QUANTILE_WINDOW];int filled,head;
         final ScoreCalendarR24 calendar;
         final RuleProgramR24.Frame frame;
+        BoardTimingR24 joint;
+        final ScoreCalendarR24 origin;
+        final double[] baseline;
         SelectorStateR31(PolicySpecR27 spec){
             this.spec=spec;
             calendar=RuleProgramR24.timed(spec)?new ScoreCalendarR24():null;
-            frame=RuleProgramR24.uses(spec)?new RuleProgramR24.Frame(spec.program.inputs()):null;
+            origin=BoardTimingR24.uses(spec)?new ScoreCalendarR24():null;
+            baseline=origin==null?null:new double[QUANTILE_WINDOW];
+            frame=origin==null&&RuleProgramR24.uses(spec)?new RuleProgramR24.Frame(spec.program.inputs()):null;
         }
         void beginRow(ReplayDatasetR27 d,int row){
+            if(joint!=null)joint.advance(row);
             if(frame!=null&&spec.program.needsDraws())frame.bind(d,row);
             if(!d.causal.reset(row))return;
             // Only the independent mass history can cross a label delay.
@@ -221,6 +227,7 @@ public final class ReplayEvaluatorR27 {
             if(calendar!=null&&d.consecutive(row,1))return;
             filled=head=0;
             if(calendar!=null){calendar.clear();Arrays.fill(ring,0);}
+            if(origin!=null){origin.clear();Arrays.fill(baseline,0);}
         }
         void beforeResume(ReplayDatasetR27 d,int cursor){
             if(calendar!=null)calendar.beforeResume(head,filled,d,cursor);
@@ -232,6 +239,18 @@ public final class ReplayEvaluatorR27 {
                 case ALWAYS:act=true;break;
                 case RANDOM:long gate=spec.ast.toString().hashCode()*0x9E3779B97F4A7C15L;act=unit(gate^(ordinal*0xBF58476D1CE4E5B9L))<spec.rate;break;
                 case CONDITIONAL:
+                    if(origin!=null){
+                        if(joint==null||joint.last<0||joint.d.ordinals[joint.last]!=ordinal)
+                            throw new IllegalStateException("R24_JOINT_CLOCK_REQUIRED");
+                        double priority=joint.utility(joint.last,mass);
+                        double raw=Math.min(1.,mass);
+                        boolean reference=origin.decide(ordinal,raw,baseline,head,filled,spec.rate);
+                        baseline[head]=raw;
+                        boolean ranked=calendar.decide(ordinal,priority,ring,head,filled,spec.rate);
+                        act=joint.accept(ranked,reference);
+                        mass=priority;
+                        break;
+                    }
                     mass=Math.min(1,mass);
                     // Compute both decisions from exactly the same prior ring.
                     // evaluate advances the clock, preview must precede it.
@@ -251,8 +270,11 @@ public final class ReplayEvaluatorR27 {
             if(RuleProgramR24.ring(spec)){ring[head]=mass;head=(head+1)%QUANTILE_WINDOW;filled=Math.min(QUANTILE_WINDOW,filled+1);}
             return act;
         }
-        Map<String,Object> snapshot(){Map<String,Object> m=new LinkedHashMap<>();m.put("policy",spec.policyHash());m.put("filled",filled);m.put("head",head);m.put("ring",ring.clone());if(calendar!=null)calendar.write(m);return m;}
+        Map<String,Object> snapshot(){
+            if(origin!=null)throw new IllegalStateException("R24_JOINT_FULL_PREFIX_REQUIRED");
+            Map<String,Object> m=new LinkedHashMap<>();m.put("policy",spec.policyHash());m.put("filled",filled);m.put("head",head);m.put("ring",ring.clone());if(calendar!=null)calendar.write(m);return m;}
         void restore(Map<?,?> m){
+            if(origin!=null)throw new IllegalStateException("R24_JOINT_FULL_PREFIX_REQUIRED");
             if(m==null||!spec.policyHash().equals(m.get("policy"))||!(m.get("filled") instanceof Number)||!(m.get("head") instanceof Number)||!(m.get("ring") instanceof List))throw new IllegalArgumentException("PAIRED_SELECTOR_STATE_IDENTITY");
             int f=((Number)m.get("filled")).intValue(),h=((Number)m.get("head")).intValue();List<?> values=(List<?>)m.get("ring");
             if(f<0||f>QUANTILE_WINDOW||h<0||h>=QUANTILE_WINDOW||values.size()!=QUANTILE_WINDOW||(f<QUANTILE_WINDOW&&h!=f))throw new IllegalArgumentException("PAIRED_SELECTOR_STATE_CURSOR");
@@ -309,6 +331,11 @@ public final class ReplayEvaluatorR27 {
             return runInputR31(rule,input,context.data,context.labels,tau,s.trainFrom,
                     train?s.trainTo:s.selectTo,train,s.trainTo,train);
         }
+        BoardFieldR24.Tape fieldRows(){
+            if(closed||!train||!BoardProgramR24.root(parent)||input.board==null)
+                throw new IllegalArgumentException("BOARD_RULE_PANEL");
+            return input.board;
+        }
         int uses(){return uses;}
         public void close(){if(!closed){closed=true;input.close();}}
     }
@@ -355,6 +382,7 @@ public final class ReplayEvaluatorR27 {
         if(trainingEnd>=0)tr.changedTrainingStepsR24=0;
         double[] z = new double[10], p = new double[10]; int[] order = new int[10],sortedK3=new int[3],guardK3=new int[3];
         SelectorStateR31 selector=new SelectorStateR31(spec);
+        if(selector.origin!=null)selector.joint=new BoardTimingR24(spec.program.joint,data,labels,field);
         for (int t = 0; t < to; t++) {
             if((t&31)==0)CooperativeContinuationR26.poll();
             selector.beginRow(data,t);

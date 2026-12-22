@@ -34,10 +34,13 @@ final class BoardGridR24 extends View {
     void show(BoardReceiptR24 receipt){
         data=receipt;row=data.position-1;col=-1;refresh();
     }
+    private boolean reveal;
+    void reveal(boolean visible){reveal=visible;if(data!=null)refresh();}
     private void refresh(){
         var message=data.describe(row);
         if(col>=0)message+=String.format(Locale.ROOT,"\n号码 %d    %.2f%%    %s",col+1,
                 100.*data.probability(row,col),data.included(row,col)?"在三号中":"未入三号");
+        if(reveal&&data.settled)message+="\n本位开出 "+data.opened(row)+(data.included(row,data.opened(row)-1)?" · 候选内":" · 候选外");
         label.accept(message);
         setContentDescription(data.issue+" 期，竖轴位置，横轴号码。原选第 "+data.position+" 位，"+
                 data.state()+"。"+message+"。双击查看下一位置。");
@@ -90,7 +93,17 @@ final class BoardGridR24 extends View {
                 boolean in=data.included(i,j);
                 pen.setColor(in?(kept?AQUA:BLUE):Color.rgb(28,46+tone/2,67+tone));
                 c.drawRoundRect(left+gap,top+gap,left+w-gap,top+h-gap,2*gap,2*gap,pen);
-                if(in){pen.setColor(0xff071a2c);c.drawText(String.valueOf(j+1),left+.5f*w,top+.5f*h+lift,pen);}
+                boolean opened=reveal&&data.settled&&data.opened(i)==j+1;
+                if(in||opened){
+                    pen.setColor(in?0xff071a2c:Color.WHITE);
+                    c.drawText(String.valueOf(j+1),left+.5f*w,top+.5f*h+lift,pen);
+                }
+                if(opened){
+                    pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(1,1.45f*gap));
+                    pen.setColor(in?0xff071a2c:Color.WHITE);
+                    c.drawCircle(left+.5f*w,top+.5f*h,.40f*Math.min(w,h),pen);
+                    pen.setStyle(Paint.Style.FILL);
+                }
             }
         }
         pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(1,1.5f*gap));pen.setColor(AQUA);

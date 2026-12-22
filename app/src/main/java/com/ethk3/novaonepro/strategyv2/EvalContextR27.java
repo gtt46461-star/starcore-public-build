@@ -13,6 +13,7 @@ public final class EvalContextR27 implements AutoCloseable {
     private final long scoreByteCapacityR31;
     private long scoreMemoBytesR31,scoreBytesDroppedR31,scoreComputationsR31,scoreHitsR31;
     private volatile boolean closedR31;
+    final BoardPairR24.Memo boardPair=new BoardPairR24.Memo();
     private final Map<String, FailureProfileR30> failureMemo = new LinkedHashMap<String, FailureProfileR30>(64, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<String, FailureProfileR30> e) { return size() > 96; }
     };
@@ -25,7 +26,7 @@ public final class EvalContextR27 implements AutoCloseable {
 
     public double[] scores(PolicySpecR27 s) {
         // Unlike stationary scores, these depend on labels and on the permitted endpoint.
-        if (BranchUpdateR24.present(s.ast)||PermutationLearnerR24.present(s.ast)) {
+        if (BoardProgramR24.root(s)||BranchUpdateR24.present(s.ast)||PermutationLearnerR24.present(s.ast)) {
             try (PolicyAstR27.ScopedScoresR31 input = borrowScoresR24(s, split.selectTo)) {
                 return input.copyForPublicCaller();
             }
@@ -43,6 +44,11 @@ public final class EvalContextR27 implements AutoCloseable {
         return borrowScoresR24(spec, split.selectTo);
     }
     PolicyAstR27.ScopedScoresR31 borrowScoresR24(PolicySpecR27 spec, int to) {
+        if(BoardProgramR24.root(spec)){
+            if(closedR31)throw new IllegalStateException("R31_EVAL_CONTEXT_CLOSED");
+            // Naked probabilities lose the physical row, issue and joint geometry.
+            return PolicyAstR27.evalLabeledR24(spec.ast,cache,spec.position,labels,to);
+        }
         String key=data.datasetHash+"|"+spec.ast.toString()+"@"+spec.position+(spec.ast.modelPositions!=0?"|MODEL_SOURCE_"+cache.modelSourceVersion():"");
         synchronized(scoreMemo){if(closedR31)throw new IllegalStateException("R31_EVAL_CONTEXT_CLOSED");double[] cached=scoreMemo.get(key);if(cached!=null&&!LearningStepsR24.measuring()){scoreHitsR31++;return PolicyAstR27.ScopedScoresR31.legacy(cached);}}
         return PolicyAstR27.evalLabeledR24(spec.ast, cache, spec.position, labels, to);
@@ -60,14 +66,15 @@ public final class EvalContextR27 implements AutoCloseable {
     public boolean holdsScoresR31(PolicySpecR27 spec){synchronized(scoreMemo){return scoreMemo.containsKey(scoreKeyR31(spec));}}
     /** R31-B07-C03: releases a retired policy's memoized score backing and failure profile; returns the released bytes. */
     public long releaseRetiredR31(PolicySpecR27 spec){
+        if(BoardProgramR24.root(spec))boardPair.trim();
         long released=0;
         synchronized(scoreMemo){double[] array=scoreMemo.remove(scoreKeyR31(spec));if(array!=null){int refs=scoreReferencesR31.get(array);released=128;if(refs==1){scoreReferencesR31.remove(array);released+=16L+8L*array.length;}else scoreReferencesR31.put(array,refs-1);scoreMemoBytesR31-=released;scoreBytesDroppedR31+=released;}}
         synchronized(failureMemo){failureMemo.remove(spec.policyHash());}
         return released;
     }
-    public void trimUnusedScoresR31(){synchronized(scoreMemo){trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}}
+    public void trimUnusedScoresR31(){boardPair.trim();synchronized(scoreMemo){trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}}
     static int trimRegisteredScoresR31(MemoryBudgetR31 memory){java.util.List<EvalContextR27> contexts;synchronized(REGISTERED_R31){contexts=new java.util.ArrayList<>(REGISTERED_R31.keySet());}int trimmed=0;for(EvalContextR27 context:contexts)if(context.cache.memoryBudgetR31()==memory){context.trimUnusedScoresR31();trimmed++;}return trimmed;}
-    @Override public void close(){synchronized(scoreMemo){closedR31=true;trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}REGISTERED_R31.remove(this);}
+    @Override public void close(){boardPair.close();synchronized(scoreMemo){closedR31=true;trimScoresR31(0);}synchronized(failureMemo){failureMemo.clear();}REGISTERED_R31.remove(this);}
     public double temperature(PolicySpecR27 s) { try(PolicyAstR27.ScopedScoresR31 scores=borrowScoresR24(s, split.trainTo)){return ReplayEvaluatorR27.fitTemperatureScopedR31(s,scores,labels,split.trainFrom,split.trainTo,data);} }
 
     public FailureProfileR30 failureProfile(PolicySpecR27 s) {

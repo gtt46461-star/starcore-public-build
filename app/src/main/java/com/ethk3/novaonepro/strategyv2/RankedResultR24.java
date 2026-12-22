@@ -146,6 +146,8 @@ public final class RankedResultR24 {
         public final int position,n1,n2,n3,hit,actual;
         public final String issue,status,rankReceipt;
         public final boolean acted;
+        private final int[] permutation;
+        int[] opened(){return permutation==null?null:permutation.clone();}
         Observation(RankedResultR24 r,String rawStatus){
             position=r.pos;n1=r.a;n2=r.b;n3=r.c;hit=r.hit;issue=r.issue;
             actual=r.actual;acted=r.act==1;rankReceipt=r.seal;
@@ -154,6 +156,7 @@ public final class RankedResultR24 {
                     &&TargetIssueResolver.isValid(issue)&&TargetIssueResolver.sequenceOrdinalSU1(issue)==r.ordinal
                     &&"INVALID_FREEZE".equals(r.reason);
             status=skip?"ABSTAIN":r.reason;
+            permutation="VERIFIED".equals(status)&&r.source!=null?r.source.draw.numbers.clone():null;
         }
     }
     public static Deque<Observation> observations(SQLiteDatabase db,String policy,long before,int count,

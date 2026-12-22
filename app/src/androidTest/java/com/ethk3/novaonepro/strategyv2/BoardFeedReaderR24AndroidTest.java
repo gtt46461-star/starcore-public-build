@@ -77,9 +77,56 @@ public final class BoardFeedReaderR24AndroidTest {
         for(int i=44;i<48;i++)submit(db,d,p,i,true);
         return id;
     }
+    @Test public void selectorComparisonCommitsOnceUnderItsOwnPhysicalTargets()throws Exception{
+        var file=ResearchDutyR24AndroidTest.file();
+        ReplayDatasetR27 d;
+        var base=BoardMatrixR24AndroidTest.program(BoardProgramR24.TRANSPORT,0);
+        var p=base.withProgram(BoardTimingR24.rule(BoardTimingR24.CHANGE,0,2),.30,
+                new PolicySpecR27.Meta("I13",BoardTimingR24.OP,Collections.singletonList(base.policyHash()),1,1,"TEST"));
+        String saved;
+        try{
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                d=PinColdR24AndroidTest.create(db,1600,false,true);
+                FailureEditR24AndroidTest.ResearchEvolutionStoreFixture.schema(db);
+                for(String sql:SchemaR27.DDL)db.execSQL(sql);
+                db.execSQL("INSERT INTO r27_policy VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        new Object[]{p.policyHash(),p.fullJson(),p.meta.idea,1,"",d.datasetHash,"ACTIVE","TEST",1,1});
+                try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+                    long revision=ResearchInputPinR30R1.revision(db,d.datasetHash);
+                    var owner=new ResearchContractR30R1(d.datasetHash,p.policyHash(),
+                            FrozenConfirmationR30.currentSemantics(),BuildConfig.SOURCE_COMMIT_R26,StatsR27.sha256("BOARD_TEST"),
+                            ResearchContractR30R1.Role.SELECT,d.ordinals[c.split.selectFrom],d.ordinals[c.split.selectTo-1],2,revision);
+                    var pair=new PairedReplayRunnerR30R1(owner,p,"selector",c,1.,2,64);
+                    while(!pair.complete())pair.advance(c,127);
+                    saved=pair.snapshot();
+                    assertTrue(pair.gain().estimate().evaluatedIssues>0);
+                    var b=ResearchStoreR30R1.paired(pair,System.currentTimeMillis());
+                    AtomLedgerR24AndroidTest.apply(db,b);
+                    AtomLedgerR24AndroidTest.apply(db,b);
+                }
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null);
+                var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+                assertEquals("1",AtomLedgerR24AndroidTest.count(db,"r30r1_research_measure WHERE kind='ATOM_PAIRED_GAIN'"));
+                assertEquals("0",AtomLedgerR24AndroidTest.count(db,"r30r1_proposal WHERE kind='PRUNE_COMPONENT'"));
+                assertEquals("1",AtomLedgerR24AndroidTest.count(db,"r30r1_research_measure WHERE kind='MATRIX_COUNTERFACTUAL'"));
+                assertEquals("1",AtomLedgerR24AndroidTest.count(db,"research_matrix_snapshot_r930 WHERE kind='COUNTERFACTUAL'"));
+                try(var rows=db.rawQuery("SELECT r.summary_json FROM r30r1_analysis_run r "
+                        +"JOIN r30r1_research_measure m ON m.run_id=r.run_id AND m.kind='ATOM_PAIRED_GAIN' "
+                        +"WHERE r.policy_hash=?",new String[]{p.policyHash()})){
+                    assertTrue(rows.moveToFirst());
+                    var stored=(String)((Map<?,?>)JsonR27.parse(rows.getString(0))).get("checkpoint");
+                    assertEquals(saved,stored);
+                    assertEquals(saved,PairedReplayRunnerR30R1.restore(stored,c).snapshot());
+                    assertFalse(rows.moveToNext());
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     @Test public void fourSealedBoardsAndThreeAfterCorruption()throws Exception{
         try(var db=SQLiteDatabase.create(null)){
             String id=sampleChart(db);
+            var expected=data(false);
             var description=BoardMatrixR24AndroidTest.program(BoardAdaptiveR24.LOCAL,1);
             var formula=FormulaDescriptionR24.read(description.policyHash(),description.fullJson());
             for(int count=4;count>2;count--){
@@ -93,9 +140,20 @@ public final class BoardFeedReaderR24AndroidTest {
                     var frame=result.get(j);assertEquals(issue(47-j),frame.issue);
                     assertEquals(8-j,frame.position);assertEquals(1-j%2,frame.acted?1:0);
                     assertTrue(frame.settled);assertEquals("1 / 2 / 3",frame.members(frame.position-1));
+                    for(int site=0;site<10;site++)assertEquals(expected.draws[47-j][site],frame.opened(site));
+                    assertEquals("十位中有 3 位的候选包含对应开奖号",frame.comparison());
                     assertEquals(.17,frame.probability(9,0),0.);
                     assertTrue(frame.included(7,2));assertFalse(frame.included(6,3));
                 }
+                String account=BoardReceiptR24.account(result);
+                assertTrue(account,account.contains("已核实 "+count+" 期    十位平均 30.00%"));
+                int correct=0,active=0,hits=0;
+                for(var receipt:result){
+                    if(receipt.actual<=3)correct++;
+                    if(receipt.acted){active++;if(receipt.actual<=3)hits++;}
+                }
+                assertTrue(account.contains("原选位置 "+correct+"/"+count));
+                assertTrue(account.contains("按规则出手 "+hits+"/"+active));
                 if(count==4){
                     db.execSQL("DROP TRIGGER r24_board_predraw_no_update");
                     db.execSQL("UPDATE r24_board_predraw SET binding='invalid' WHERE target_ordinal=?",new Object[]{ORD+44});

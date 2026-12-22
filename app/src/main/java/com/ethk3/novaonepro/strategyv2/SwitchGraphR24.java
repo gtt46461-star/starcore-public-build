@@ -12,6 +12,9 @@ final class SwitchGraphR24 {
     static final int MAX_INPUTS=18, MAX_JOINS=9, MAX_TRIALS=MAX_INPUTS+MAX_JOINS;
     private static final int MIN_EXCLUSIVE=12;
     static boolean open(Node n){
+        // This branch subsequently indexes a constant label column. Joint
+        // owners have their own switch law and field-conditioned action study.
+        if(BoardProgramR24.present(n))return false;
         for(Node part:nodes(n)){
             switch(part.op){
                 case BranchUpdateR24.STATE:case "adapt":case "family":case "model_surface":

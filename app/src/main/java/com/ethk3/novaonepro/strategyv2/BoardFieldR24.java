@@ -17,9 +17,11 @@ final class BoardFieldR24 {
     // rows only for the current head, never 100 doubles times the history.
     static final class Tape {
         final byte[] position;
+        final BoardRowsR24 rows;
+        boolean holdLearning;
         Frame last;
         int observations,scored,switches;
-        Tape(int n){position=new byte[n];}
+        Tape(int n){position=new byte[n];rows=new BoardRowsR24(n);}
         int at(int i){return i>=0&&i<position.length?position[i]:0;}
     }
     static final class Frame {
@@ -311,6 +313,7 @@ final class BoardFieldR24 {
             var q=advance(labels,t,collect);
             if(q==null||chosen<0)return;
             int physical=chosen+1;
+            tape.rows.capture(t,p,q.masks);
             tape.position[t]=(byte)physical;tape.scored++;
             if(prior!=0&&prior!=physical)tape.switches++;
             prior=physical;
@@ -318,7 +321,7 @@ final class BoardFieldR24 {
             if(capture)tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,alpha);
         }
         Tape run(int[][] labels,int end,double[] out,boolean frozen){
-            Tape tape=new Tape(end);
+            Tape tape=new Tape(end);tape.holdLearning=frozen;
             Arrays.fill(out,Double.NaN);
             for(int t=0;t<end;t++){
                 if((t&7)==0)CooperativeContinuationR26.poll();
@@ -348,7 +351,7 @@ final class BoardFieldR24 {
                 peak=Math.max(peak,delayed.size());
             }
         }
-        return (280L<<10)+end+24576L*(peak+3);
+        return (304L<<10)+21L*(end+2)+24576L*(peak+3);
     }
     static Tape evaluate(PolicyAstR27.Node node,FeatureCacheR27 f,int target,int[][] labels,
                          int end,double[] out,boolean critical,boolean frozen){
