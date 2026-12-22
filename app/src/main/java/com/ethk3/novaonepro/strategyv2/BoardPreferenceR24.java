@@ -30,7 +30,7 @@ final class BoardPreferenceR24 {
     static int left(int gene){return (gene>>>3)&15;}
     static int right(int gene){return (gene>>>7)&15;}
     static int mode(int gene){return (gene>>>11)&3;}
-    static int law(int gene){return (gene&7)|((gene>>>13)<<3);}
+    static int law(int gene){return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}
     static boolean validGene(int gene){
         int a=left(gene),b=right(gene),f=mode(gene);
         return gene>=0&&law(gene)<OPS.length&&f<COMPOSE.length&&a<INPUTS&&b<INPUTS&&a!=b&&(f>=2||a<b);
@@ -45,7 +45,7 @@ final class BoardPreferenceR24 {
         return OPS[law(node.ints[2])];
     }
     static String formula(int gene){
-        return COMPOSE[mode(gene)]+"("+FACTORS[left(gene)]+"，"+FACTORS[right(gene)]+")";
+        return (BoardRoutingR24.enabled(gene)?"动态次序竞选 · ":"")+COMPOSE[mode(gene)]+"("+FACTORS[left(gene)]+"，"+FACTORS[right(gene)]+")";
     }
     static final class Receipt {
         // These are predictions, never retrospective ranks. Tickets are
@@ -206,11 +206,13 @@ final class BoardPreferenceR24 {
     final Basis basis=new Basis();
     final Fit[] models=new Fit[LEVELS];
     final int gene;
+    final BoardRoutingR24.Learner route;
     final double[] candidate=new double[K],response=new double[K],gain=new double[K],mix=new double[LEVELS];
     int receipts;
     BoardPreferenceR24(int gene){
         if(!validGene(gene))throw new IllegalArgumentException("PAIR_PROGRAM");
         this.gene=gene;
+        route=BoardRoutingR24.enabled(gene)?new BoardRoutingR24.Learner():null;
         for(int i=0;i<models.length;i++)models[i]=new Fit(SPANS[i]);
     }
     void predict(Ticket q,double[] p,double[] alpha,double[] rank){
@@ -246,10 +248,12 @@ final class BoardPreferenceR24 {
         double max=0.;
         for(double v:gain)max=Math.max(max,v);
         for(int i=0;i<K;i++)rank[i]+=(gain[i]-max)*.5;
+        if(route!=null)route.predict(q,basis.v,r.x,rank);
     }
     void settle(Ticket q,int[] label,int t){
         if(q.masks[0]==0||q.duel==null)return;
         if(t<=q.issued)throw new IllegalStateException("PAIR_PREMATURE_RESULT");
+        if(route!=null)route.settle(q,label,t);
         int hits=0;
         for(int i=0;i<K;i++)if((q.masks[i]&(1<<(label[i]-1)))!=0)hits|=1<<i;
         double mean=Integer.bitCount(hits)/(double)K;

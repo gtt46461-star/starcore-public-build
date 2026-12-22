@@ -26,11 +26,20 @@ final class BoardProcessNoteR24 {
     }
     static void record(Map<String,Object> stats,int gen,String dataset,SuccessiveHalvingR27.Result result){
         Map<String,int[]> reached=new TreeMap<>();
+        int[] roles=new int[8];
         for(var pool:Arrays.asList(result.survivors,result.retired)){
             for(var c:pool){
                 if(!BoardProgramR24.root(c.spec)||PolicyContractR30.controlOnly(c.spec))continue;
                 int[] a=reached.computeIfAbsent(kind(c.spec),unused->new int[7]);
                 a[0]++;if(pool==result.survivors)a[1]++;
+                if(c.trace!=null&&c.trace.routing!=null&&BoardRoutingR24.member(c.spec.ast)
+                        &&!BoardBlendR24.blend(c.spec.ast)){
+                    var q=c.trace.routing;
+                    roles[0]++;if(pool==result.survivors)roles[1]++;
+                    roles[2]+=q.eligible;roles[3]+=q.changed;
+                    roles[4]+=q.signals;roles[5]+=q.redirected;
+                    roles[6]+=q.saved;roles[7]+=q.lost;
+                }
             }
         }
         Object studies=stats.get(BoardGrowthR24.KEY);
@@ -56,6 +65,11 @@ final class BoardProcessNoteR24 {
             byLaw.put(e.getKey(),a);
         }
         note.put("outcomes",byLaw);
+        if(roles[0]>0){
+            var summary=new ArrayList<Integer>();
+            for(int n:roles)summary.add(n);
+            note.put("siteContest",summary);
+        }
         Object input=stats.get(BoardFeedbackR24.KEY);
         if(input instanceof Map){
             var r=row(input);
@@ -97,6 +111,19 @@ final class BoardProcessNoteR24 {
         }
         out.append("\n十位联选 · 历史送筛 ").append(screened).append(" 条 · 通过三轮 ").append(survived)
                 .append(" 条").append(lines);
+        if(m.containsKey("siteContest")){
+            var a=list(m.get("siteContest"),8);check(a.size()==8);
+            int n=val(a,0,screened),kept=val(a,1,Math.min(n,survived));
+            int rows=val(a,2,Integer.MAX_VALUE),switched=val(a,3,rows);
+            int signals=val(a,4,rows),changed=val(a,5,Math.min(signals,switched));
+            int plus=val(a,6,changed),minus=val(a,7,changed-plus);
+            check(n>0&&rows<=10000L*n&&switched-changed<=rows-signals&&n-kept<=screened-survived);
+            out.append("\n动态选位 · 历史送筛 ").append(n).append(" 条 · 通过 ").append(kept)
+                    .append(" 条\n评分 ").append(rows).append(" 次 · 与原选不同 ").append(switched)
+                    .append(" 次\n原定信号对照 · 本规则发出 ").append(signals).append(" 次信号，其中换位 ")
+                    .append(changed).append(" 次 · 挽回 ").append(plus).append(" 次 · 丢失 ").append(minus)
+                    .append(" 次\n只在新规则发信号的期次比较，不改变原结算。");
+        }
         if(m.containsKey("observed")){
             var a=list(m.get("observed"),5);check(a.size()==5);
             int available=val(a,1,BoardFeedbackR24.LIMIT),used=val(a,2,available),eligible=val(a,3,used);

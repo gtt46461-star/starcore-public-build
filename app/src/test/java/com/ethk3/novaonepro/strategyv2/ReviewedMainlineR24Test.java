@@ -248,6 +248,75 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before373(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before373(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("ReplayEvaluatorR27".equals(name)){
+            body=revert369(body,"                tr.u[t] = act ? (h ? 1 : 0) - StatsR27.BASE : 0;\n                if(tr.routing!=null)tr.routing.count(field,t,labels[t],pos,h,act);","                tr.u[t] = act ? (h ? 1 : 0) - StatsR27.BASE : 0;");
+            body=revert369(body,"        if(field!=null&&field.originalSite!=null&&!BoardBlendR24.blend(spec.ast)&&BoardRoutingR24.member(spec.ast))\n            tr.routing=new BoardRoutingR24.Impact();\n        if(trainingEnd>=0)tr.changedTrainingStepsR24=0;","        if(trainingEnd>=0)tr.changedTrainingStepsR24=0;");
+            body=revert369(body,"        final byte[] physical;\n        BoardRoutingR24.Impact routing;","        final byte[] physical;");
+        }
+        if("BoardPreferenceR24".equals(name)){
+            body=revert369(body,"        if(route!=null)route.settle(q,label,t);\n        int hits=0;","        int hits=0;");
+            body=revert369(body,"        for(int i=0;i<K;i++)rank[i]+=(gain[i]-max)*.5;\n        if(route!=null)route.predict(q,basis.v,r.x,rank);","        for(int i=0;i<K;i++)rank[i]+=(gain[i]-max)*.5;");
+            body=revert369(body,"        this.gene=gene;\n        route=BoardRoutingR24.enabled(gene)?new BoardRoutingR24.Learner():null;","        this.gene=gene;");
+            body=revert369(body,"    final int gene;\n    final BoardRoutingR24.Learner route;","    final int gene;");
+            body=revert369(body,"return (BoardRoutingR24.enabled(gene)?\"动态次序竞选 · \":\"\")+COMPOSE[mode(gene)]+","return COMPOSE[mode(gene)]+");
+            body=revert369(body,"static int law(int gene){return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}","static int law(int gene){return (gene&7)|((gene>>>13)<<3);}");
+        }
+        if("BoardFieldR24".equals(name)){
+            body=revert369(body,"            tape.position[t]=(byte)physical;tape.scored++;\n            if(preference!=null&&preference.route!=null&&q.ballot!=null){\n                if(tape.originalSite==null)tape.originalSite=new byte[tape.position.length];\n                tape.originalSite[t]=(byte)(q.ballot.pick[BoardRoutingR24.ANCHOR]+1);\n            }","            tape.position[t]=(byte)physical;tape.scored++;");
+            body=revert369(body,"        final byte[] position;\n        byte[] originalSite;","        final byte[] position;");
+            body=revert369(body,"long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);\n        if(!BoardRoutingR24.member(n))return base;\n        // Two competing parents may own disjoint histories. The per-ticket\n        // reserve already includes the stored keys, positions and centering.\n        return base+(BoardBlendR24.blend(n)?2L:1L)*(48L<<10);","return (BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);");
+            body=revert369(body,"        BoardPreferenceR24.Receipt duel;\n        BoardRoutingR24.Ballot ballot;","        BoardPreferenceR24.Receipt duel;");
+        }
+        if("BoardProcessNoteR24".equals(name)){
+            body=revert369(body,"        if(m.containsKey(\"siteContest\")){\n            var a=list(m.get(\"siteContest\"),8);check(a.size()==8);\n            int n=val(a,0,screened),kept=val(a,1,Math.min(n,survived));\n            int rows=val(a,2,Integer.MAX_VALUE),switched=val(a,3,rows);\n            int signals=val(a,4,rows),changed=val(a,5,Math.min(signals,switched));\n            int plus=val(a,6,changed),minus=val(a,7,changed-plus);\n            check(n>0&&rows<=10000L*n&&switched-changed<=rows-signals&&n-kept<=screened-survived);\n            out.append(\"\\n动态选位 · 历史送筛 \").append(n).append(\" 条 · 通过 \").append(kept)\n                    .append(\" 条\\n评分 \").append(rows).append(\" 次 · 与原选不同 \").append(switched)\n                    .append(\" 次\\n原定信号对照 · 本规则发出 \").append(signals).append(\" 次信号，其中换位 \")\n                    .append(changed).append(\" 次 · 挽回 \").append(plus).append(\" 次 · 丢失 \").append(minus)\n                    .append(\" 次\\n只在新规则发信号的期次比较，不改变原结算。\");\n        }\n        if(m.containsKey(\"observed\")){","        if(m.containsKey(\"observed\")){");
+            body=revert369(body,"        note.put(\"outcomes\",byLaw);\n        if(roles[0]>0){\n            var summary=new ArrayList<Integer>();\n            for(int n:roles)summary.add(n);\n            note.put(\"siteContest\",summary);\n        }","        note.put(\"outcomes\",byLaw);");
+            body=revert369(body,"                a[0]++;if(pool==result.survivors)a[1]++;\n                if(c.trace!=null&&c.trace.routing!=null&&BoardRoutingR24.member(c.spec.ast)\n                        &&!BoardBlendR24.blend(c.spec.ast)){\n                    var q=c.trace.routing;\n                    roles[0]++;if(pool==result.survivors)roles[1]++;\n                    roles[2]+=q.eligible;roles[3]+=q.changed;\n                    roles[4]+=q.signals;roles[5]+=q.redirected;\n                    roles[6]+=q.saved;roles[7]+=q.lost;\n                }","                a[0]++;if(pool==result.survivors)a[1]++;");
+            body=revert369(body,"        Map<String,int[]> reached=new TreeMap<>();\n        int[] roles=new int[8];","        Map<String,int[]> reached=new TreeMap<>();");
+        }
+        if("BoardReceiptR24".equals(name)){
+            body=revert369(body,"    private static final class Half {\n        int issues,signals,hits,covered;\n        void add(BoardReceiptR24 b){\n            issues++;\n            if(!b.acted)return;\n            signals++;if(b.hit)hits++;\n            for(int i=0;i<10;i++)if(b.included(i,b.opened(i)-1))covered++;\n        }\n        double rate(){return 100.*hits/signals;}\n        double board(){return 10.*covered/signals;}\n        String describe(String title){\n            String text=title+\" \"+issues+\" 期\";\n            if(signals==0)return text+\"    无已结信号\";\n            return text+String.format(Locale.ROOT,\"    %d/%d    %.2f%%\\n十位平均 %.2f%%    选位差 %+.2f 点\",\n                    hits,signals,rate(),board(),rate()-board());\n        }\n    }\n    /** Fixed calendar split on verified issues, then measure the entire\n     * field only on the exact signal dates in each half. No future edit,\n     * replacement exposure, pending draw or estimated outcome. */\n    public static String contrast(java.util.List<BoardReceiptR24> list){\n        var ordered=new java.util.ArrayList<BoardReceiptR24>();\n        for(var b:list)if(b.settled)ordered.add(b);\n        ordered.sort(java.util.Comparator.comparingLong(b->b.ordinal));\n        var early=new Half();var late=new Half();\n        if(ordered.size()<2)return \"至少需要两期已核实的十位原件\";\n        for(int i=0;i<ordered.size();i++){\n            var x=ordered.get(i);\n            if(i!=0&&x.ordinal==ordered.get(i-1).ordinal)return \"期次重复，暂不比较\";\n            (i<ordered.size()/2?early:late).add(x);\n        }\n        String text=early.describe(\"前段\")+\"\\n\\n\"+late.describe(\"后段\");\n        if(early.signals==0||late.signals==0)return text+\"\\n\\n一段无信号，暂无差值\";\n        double hit=late.rate()-early.rate(),field=late.board()-early.board();\n        return text+String.format(Locale.ROOT,\n                \"\\n\\n原选命中率变化 %+.2f 点\\n同期十位平均变化 %+.2f 点\\n选位差变化 %+.2f 点\",hit,field,hit-field);\n    }\n    public String state(){","    public String state(){");
+            body=revert369(body,"        ordinal=board.ordinal;issue=fact.issue;position=","        issue=fact.issue;position=");
+            body=revert369(body,"    public final String issue;\n    private final long ordinal;","    public final String issue;");
+        }
+        if("PolicySpecR27".equals(name)){
+            body=revert369(body,"BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast)","BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)");
+            body=revert369(body,"            m.put(\"forecastWarmup\",24L);\n            if(BoardRoutingR24.member(ast))m.put(\"positionChoice\",\"PAIRED_ROLE_ROUTING_1\");","            m.put(\"forecastWarmup\",24L);");
+        }
+        if("PreferenceDiscoveryR24".equals(name)){
+            body=revert369(body,"        // The interaction and the right to use it were decided on\n        // disjoint TRAIN intervals. Only newly created formulas are\n        // equipped with the causal role contest. Old genes are immutable.\n        int gene=code(index(source),a,r,f)|BoardRoutingR24.MARK;\n        info.put(\"gene\",gene);info.put(\"roleContest\",\"PAIRED_ROLE_ROUTING_1\");","        int gene=code(index(source),a,r,f);");
+        }
+        if("FormulaDescriptionR24".equals(name)){
+            body=revert369(body,"if(BoardProgramR24.kind(root.op))return (BoardRoutingR24.member(root)?\n                \"逐期比较十位的相对次序、联合次序和整盘结构变化。对照原选位，只有两种选择命中结果不同时才调整优先级。\":\"\")+\n                BoardProcessR24.detail(BoardPreferenceR24.base(root))+","if(BoardProgramR24.kind(root.op))return BoardProcessR24.detail(BoardPreferenceR24.base(root))+");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void verifiedDuelAndGuardedRecoveryRemainPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"ReplayEvaluatorR27","3aaad42ff4704a599caa55ca06bf185285525ad184aa22a1927705509882faf1"},
+                {"BoardPreferenceR24","84f02912e1a303b829631744fb3d47387d9de07a552a8c9a2bed8b699c12a1c3"},
+                {"BoardFieldR24","58276eb34083bc20ce4e39bab0744fbd627d298e9e8e040ba15e3eebc8ab448a"},
+                {"BoardProcessNoteR24","30d85896bbbb293d004f1a09dc82be12fe3302ac50e7ab0b799d17deebce4651"},
+                {"BoardReceiptR24","a6ff66598e304c138639dbaa8de750317b2f4081190939227125ccecec382ec1"},
+                {"PolicySpecR27","462e4096636d60905a73a06efaac6b3c68ab3cb803aff922bcac8bd81cd8fa6c"},
+                {"PreferenceDiscoveryR24","97000763b35079352ff6a57d7289bf19c4c6d5966f3a0cc7faad46265764fa3b"},
+                {"FormulaDescriptionR24","55132e9bf117f3a4bf814512beaef09347fc11cd17fcbab876ceee773ee35e5c"},
+                {"ResearchPoolR27","963dccedf75646428145453cd51f3e608770ff2fe79842b1ad3553ea06fbb429"},
+                {"LineageProgramsR24","4c5cc12359eb41b1828aae2400d24031300ef718563098d636abc83b07305d67"},
+                {"BoardRoutingR24","8dd2d781e4899b2a1e1fcd77b704d4a79bf00f14bcd799aa5c0c3191678f2108"},
+                {"StudyRecoveryR24","3dd46d53ed274ea41bc75632198d0ce2da4248982ffa2547beb98e8ca8ad034f"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -276,6 +345,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before373(x[0],source);
             source=before372(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -302,6 +372,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before373(x[0],source);
             source=before372(x[0],source);
             source=before371(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -324,6 +395,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before373(x[0],source);
             source=before372(x[0],source);
             source=before371(x[0],source);
             source=before370(x[0],source);
@@ -344,6 +416,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before373(x[0],source);
             source=before372(x[0],source);
             source=before371(x[0],source);
             source=before370(x[0],source);

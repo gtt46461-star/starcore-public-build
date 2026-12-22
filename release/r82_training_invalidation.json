@@ -1095,20 +1095,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "69ad68422cb0b607297328a9c5969ad8df808136ea6eff0c937c03455a9ba927",
+      "after_sha256": "7ba0a0342f8d090a95fe5cf3ae854bc864296009133ed8e2e2ba86d942383e86",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStabilityR24.java",
-      "rationale": "REV24 W10 Publish selected observers before control replay, share exact chronological matrix fits and verify visible training curves",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "22c7964bdca99f180c64ef5e6f5203831c4f73cf8ab3c5cc517c7ef8c54357c2",
+      "after_sha256": "eeb53ad392c568603a2dc2c2decbaae1f545741d5301fee88f2316c3f0fde197",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2400,11 +2400,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "878359450c43309e50ad6e1b02dc8a9dff39ec8e3e7e1f2237798e1824656adb",
+      "after_sha256": "c2ebe19a7863af2ecc0685fde48dad0942f475c5a7d8c75a59260ccde3110f5b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2418,11 +2418,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d167993cfb5c7498135d54798e2b1f0203dac1a41ad2e7e2b787b784cde760c7",
+      "after_sha256": "3357a47ad6c2c1f437f491ac7b094354cc77008e902157cfd9a9c220df86f590",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5172,11 +5172,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c82c29185fe9b8743006371333b961ee656ce4a69966460af79d770f87c5c0d",
+      "after_sha256": "58276eb34083bc20ce4e39bab0744fbd627d298e9e8e040ba15e3eebc8ab448a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5217,20 +5217,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f6ba4c11f0eaaefb96b446a3d386fa8f41d05d48fc92b9541ece36e55733f83c",
+      "after_sha256": "84f02912e1a303b829631744fb3d47387d9de07a552a8c9a2bed8b699c12a1c3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7767c6a40d9fefa2a881d86952ab8baa927f7ce2328a3d7d7c885fb7d2e4e9b1",
+      "after_sha256": "30d85896bbbb293d004f1a09dc82be12fe3302ac50e7ab0b799d17deebce4651",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5253,11 +5253,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "39eeebd1fff72561844c9dd511853190dda334e46fd9dfaa9d0fae857378ee0a",
+      "after_sha256": "a6ff66598e304c138639dbaa8de750317b2f4081190939227125ccecec382ec1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardReceiptR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "8dd2d781e4899b2a1e1fcd77b704d4a79bf00f14bcd799aa5c0c3191678f2108",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRoutingR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7323,11 +7332,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c6955b6bd2379050bc408bbd47bbbcf3051aa274b5665adfb83c6e0a702649c1",
+      "after_sha256": "55132e9bf117f3a4bf814512beaef09347fc11cd17fcbab876ceee773ee35e5c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8385,11 +8394,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2ba4e64d48bb8c0c0d9c175776d5ed6aadb100d2ee8847dd7b3413437c675c3c",
+      "after_sha256": "4c5cc12359eb41b1828aae2400d24031300ef718563098d636abc83b07305d67",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageProgramsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9888,11 +9897,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1ac1194775aa22396bd48750285a7ad4389186b2b22d4c2cd18d6aab808e85b1",
+      "after_sha256": "462e4096636d60905a73a06efaac6b3c68ab3cb803aff922bcac8bd81cd8fa6c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9933,11 +9942,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3eae84f172e9454ed44a564edb19b6e3493b50ddfa6441f627ca918974a65bf5",
+      "after_sha256": "97000763b35079352ff6a57d7289bf19c4c6d5966f3a0cc7faad46265764fa3b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PreferenceDiscoveryR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10761,11 +10770,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bf90bea02c394c91c64b735512f683e526a1f9dde2bf0251f4f3f993b95e2f94",
+      "after_sha256": "3aaad42ff4704a599caa55ca06bf185285525ad184aa22a1927705509882faf1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn and validate ten-site action rules, repair moving-position research and show original outcomes (overlay 371)",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11175,11 +11184,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f5bba66950fdf55d35b3feb9ea459f92a2115a8b1a024c0da2978b7eff34f3a",
+      "after_sha256": "963dccedf75646428145453cd51f3e608770ff2fe79842b1ad3553ea06fbb429",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchPoolR27.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12192,6 +12201,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3dd46d53ed274ea41bc75632198d0ce2da4248982ffa2547beb98e8ca8ad034f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyRecoveryR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "0794d553539e639a61f521da909d48b45177cc98b5463bacaf6de2876b5c329f",
       "before_role": "",
       "before_sha256": "",
@@ -13190,7 +13208,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f1e226d3cf91dc372261fa86fe178f1c8c199a30a578d24a8c3dd9ea1e7eed4d",
+  "current_controlled_roles_sha256": "607e1c24f50638a6ecaa3e2eb3fd96e7cae829291ec2a191fae8377cba05d159",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20626,11 +20644,23 @@
       "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRoutingR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyRecoveryR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1956520c85b5e53ba4164697b9b5068083c0a993d979beb9da65300e09c9973f",
+  "reviewed_input_provenance_sha256": "611dfb80be0b0938ae4a95c3957b9dc178ad35258d634f148c46a149d50778e9",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

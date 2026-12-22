@@ -6,12 +6,13 @@ import java.util.Locale;
  * timestamp and selected probability checks. No inference here. */
 public final class BoardReceiptR24 {
     public final String issue;
+    private final long ordinal;
     public final int position,feedback,actual;
     public final boolean acted,settled,hit;
     private final double[] values,score,scale;
     private final int[] selected,permutation;
     BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact){
-        issue=fact.issue;position=board.selected;feedback=board.settled;
+        ordinal=board.ordinal;issue=fact.issue;position=board.selected;feedback=board.settled;
         scale=board.mixture.clone();values=board.values.clone();score=board.merit.clone();selected=board.masks.clone();
         acted=fact.acted;settled="VERIFIED".equals(fact.status);
         permutation=fact.opened();
@@ -63,6 +64,43 @@ public final class BoardReceiptR24 {
         if(acts==0)return summary+"\n全部跳过，暂无出手样本";
         return summary+String.format(Locale.ROOT,
                 "\n按规则出手 %d/%d    %.2f%%    %+.2f 点",hits,acts,100.*hits/acts,100.*hits/acts-raw);
+    }
+    private static final class Half {
+        int issues,signals,hits,covered;
+        void add(BoardReceiptR24 b){
+            issues++;
+            if(!b.acted)return;
+            signals++;if(b.hit)hits++;
+            for(int i=0;i<10;i++)if(b.included(i,b.opened(i)-1))covered++;
+        }
+        double rate(){return 100.*hits/signals;}
+        double board(){return 10.*covered/signals;}
+        String describe(String title){
+            String text=title+" "+issues+" 期";
+            if(signals==0)return text+"    无已结信号";
+            return text+String.format(Locale.ROOT,"    %d/%d    %.2f%%\n十位平均 %.2f%%    选位差 %+.2f 点",
+                    hits,signals,rate(),board(),rate()-board());
+        }
+    }
+    /** Fixed calendar split on verified issues, then measure the entire
+     * field only on the exact signal dates in each half. No future edit,
+     * replacement exposure, pending draw or estimated outcome. */
+    public static String contrast(java.util.List<BoardReceiptR24> list){
+        var ordered=new java.util.ArrayList<BoardReceiptR24>();
+        for(var b:list)if(b.settled)ordered.add(b);
+        ordered.sort(java.util.Comparator.comparingLong(b->b.ordinal));
+        var early=new Half();var late=new Half();
+        if(ordered.size()<2)return "至少需要两期已核实的十位原件";
+        for(int i=0;i<ordered.size();i++){
+            var x=ordered.get(i);
+            if(i!=0&&x.ordinal==ordered.get(i-1).ordinal)return "期次重复，暂不比较";
+            (i<ordered.size()/2?early:late).add(x);
+        }
+        String text=early.describe("前段")+"\n\n"+late.describe("后段");
+        if(early.signals==0||late.signals==0)return text+"\n\n一段无信号，暂无差值";
+        double hit=late.rate()-early.rate(),field=late.board()-early.board();
+        return text+String.format(Locale.ROOT,
+                "\n\n原选命中率变化 %+.2f 点\n同期十位平均变化 %+.2f 点\n选位差变化 %+.2f 点",hit,field,hit-field);
     }
     public String state(){
         if(!settled)return acted?"已冻结 · 待结算":"已跳过 · 待开奖";

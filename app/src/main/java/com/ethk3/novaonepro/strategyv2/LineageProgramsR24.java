@@ -108,7 +108,12 @@ final class LineageProgramsR24 {
             if(BoardBlendR24.blend(originals.get(0).ast))throw new IllegalArgumentException("FIELD_PARENT_DROPPED");
             drop("UNDO_EDIT",originals.get(0).ast);
         }else if(!"GENERATE".equals(s.meta.operator))throw new IllegalArgumentException("FIELD_MISSING_ORIGIN");
-        if(BoardPreferenceR24.OP.equals(s.ast.op))drop("REMOVE_READOUT",BoardProgramR24.underlying(s.ast));
+        if(BoardPreferenceR24.OP.equals(s.ast.op)){
+            drop("REMOVE_READOUT",BoardProgramR24.underlying(s.ast));
+            if(BoardRoutingR24.member(s.ast))
+                drop("REMOVE_ROLE_CONTEST",leaf(BoardPreferenceR24.OP,s.ast.ints[0],s.ast.ints[1],
+                        BoardRoutingR24.original(s.ast.ints[2])));
+        }
     }
     private static double[] weights(Node sum,List<PolicySpecR27> parents){
         int n=parents.size();

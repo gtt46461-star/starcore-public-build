@@ -17,6 +17,7 @@ final class BoardFieldR24 {
     // rows only for the current head, never 100 doubles times the history.
     static final class Tape {
         final byte[] position;
+        byte[] originalSite;
         final BoardRowsR24 rows;
         boolean holdLearning;
         Frame last;
@@ -44,6 +45,7 @@ final class BoardFieldR24 {
         double energy,retention;
         double[] hidden;
         BoardPreferenceR24.Receipt duel;
+        BoardRoutingR24.Ballot ballot;
         BoardContestR24.Snapshot contest;
     }
     static final Comparator<Ticket> ORDER=Comparator.comparingLong((Ticket v)->v.due).thenComparingInt(v->v.issued);
@@ -319,6 +321,10 @@ final class BoardFieldR24 {
             int physical=chosen+1;
             tape.rows.capture(t,p,q.masks);
             tape.position[t]=(byte)physical;tape.scored++;
+            if(preference!=null&&preference.route!=null&&q.ballot!=null){
+                if(tape.originalSite==null)tape.originalSite=new byte[tape.position.length];
+                tape.originalSite[t]=(byte)(q.ballot.pick[BoardRoutingR24.ANCHOR]+1);
+            }
             if(prior!=0&&prior!=physical)tape.switches++;
             prior=physical;
             System.arraycopy(p,chosen*K,out,t*K,K);
@@ -339,7 +345,11 @@ final class BoardFieldR24 {
         }
     }
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
-        return (BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);
+        long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end);
+        if(!BoardRoutingR24.member(n))return base;
+        // Two competing parents may own disjoint histories. The per-ticket
+        // reserve already includes the stored keys, positions and centering.
+        return base+(BoardBlendR24.blend(n)?2L:1L)*(48L<<10);
     }
     static long bytes(ReplayDatasetR27 data,int end){
         // Only one prediction can be formed before the next visible

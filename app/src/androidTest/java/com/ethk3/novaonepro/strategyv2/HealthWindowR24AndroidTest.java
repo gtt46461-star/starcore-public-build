@@ -35,4 +35,69 @@ public final class HealthWindowR24AndroidTest {
             assertFalse(HealthWindowR24.read(db,"not-registered",new CancellationSignal()).axes.get(1).canDraw());
         }
     }
+    private static SQLiteDatabase legacyFault(String id){
+        var db=SQLiteDatabase.create(null);
+        for(String sql:RuntimeSchemaR26.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r26_task("))db.execSQL(sql);
+        for(var col:SchemaR27.COLUMNS)if(col[0].equals("r26_task"))SchemaR27.column(db,col[0],col[1],col[2]);
+        for(String sql:SchemaR27.R31_DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r31_task_control("))db.execSQL(sql);
+        for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_task_error("))db.execSQL(sql);
+        boolean study=id.equals("r27-study-r1");
+        String first=study?"PairedReplayRunnerR30R1":"FusionStudyR30R1";
+        String second=study?first:"EvolutionLoopR27",p="com.ethk3.novaonepro.strategyv2.";
+        Throwable fault=new ArrayIndexOutOfBoundsException("length=10; index=-1");
+        fault.setStackTrace(new StackTraceElement[]{
+                new StackTraceElement(p+first,study?"arm":"gain",first+".java",study?33:152),
+                new StackTraceElement(p+second,study?"advance":"stepHalving",second+".java",study?46:1563)});
+        var record=RuntimeFaultEvidenceR31.capture(fault,"TASK");
+        db.execSQL("INSERT INTO r26_task(task_id,mechanism,lane,status,wait_kind,blocked_reason,fence,owner,cursor,steps) "+
+                "VALUES(?,?,'R27','NEEDS_FIX','NEEDS_FIX',?,5,'old',42,175)",
+                new Object[]{id,id,"FAULT:"+record.category+":"+record.fingerprint});
+        db.execSQL("INSERT INTO r31_task_control(task_id,fingerprint,level,fault_rounds,quarantine_deadline_elapsed_ms) "+
+                "VALUES(?,?,6,6,440000)",new Object[]{id,record.fingerprint});
+        db.execSQL("INSERT INTO r27_task_error(task_id,error_class,message,stack,recorded_at) VALUES(?,?,?,?,?)",
+                new Object[]{id,fault.getClass().getName(),fault.getMessage(),record.stack,12200L});
+        return db;
+    }
+    @Test public void fixedVersionAuthorizesOnlyQuarantineAfterTheTwoOriginalBoardFaults(){
+        for(String task:new String[]{"r27-study-r1","r27-evolution"})try(var db=legacyFault(task)){
+            db.beginTransaction();
+            try{
+                assertEquals(1,StudyRecoveryR24.register(db,12201,15000));
+                assertEquals(0,StudyRecoveryR24.register(db,12201,15000));
+            }finally{db.endTransaction();}
+            assertEquals(1,StudyRecoveryR24.register(db,12201,15000)); // rollback retained the terminal state
+            assertEquals(0,StudyRecoveryR24.register(db,13300,15000));
+            try(var c=db.rawQuery("SELECT status,wait_kind,wait_detail,fence,cursor,steps,owner,level,fault_rounds,"+
+                    "quarantine_deadline_elapsed_ms,half_open_owner,(SELECT COUNT(*) FROM r27_task_error) "+
+                    "FROM r26_task JOIN r31_task_control USING(task_id)",null)){
+                assertTrue(c.moveToFirst());assertEquals("QUARANTINED",c.getString(0));
+                assertEquals("QUARANTINED",c.getString(1));assertEquals(StudyRecoveryR24.DETAIL,c.getString(2));
+                assertEquals(5,c.getInt(3));assertEquals(42,c.getInt(4));assertEquals(175,c.getInt(5));
+                assertEquals("old",c.getString(6));assertEquals(6,c.getInt(7));assertEquals(6,c.getInt(8));
+                assertEquals(440000,c.getInt(9));assertNull(c.getString(10));assertEquals(1,c.getInt(11));
+            }
+        }
+    }
+    @Test public void noRecoveryOfCurrentFaultsOrUnrelatedOrAmbiguousOwners(){
+        try(var db=legacyFault("r27-live")){assertEquals(0,StudyRecoveryR24.register(db,12201,15000));}
+        for(String sql:new String[]{
+                "UPDATE r26_task SET lease_until=9","UPDATE r26_task SET status='RUNNING'",
+                "UPDATE r26_task SET wait_kind='DISABLED_BY_USER'",
+                "UPDATE r26_task SET blocked_reason='FAULT:INTEGRITY:other'",
+                "UPDATE r31_task_control SET fault_rounds=2","UPDATE r31_task_control SET half_open_owner='now'",
+                "UPDATE r31_task_control SET fingerprint='wrong'",
+                "UPDATE r27_task_error SET stack=replace(stack,'java:33','java:37')",
+                "UPDATE r27_task_error SET error_class='java.lang.IllegalArgumentException'",
+                "UPDATE r27_task_error SET message='other'",
+                "INSERT INTO r27_task_error(task_id,error_class,message,stack,recorded_at) VALUES('r27-study-r1','x','y','z',12300)",
+                "DELETE FROM r27_task_error"}){
+            try(var db=legacyFault("r27-study-r1")){
+                assertEquals(0,StudyRecoveryR24.register(db,12200,15000));
+                assertEquals(0,StudyRecoveryR24.register(db,0,15000));
+                assertEquals(0,StudyRecoveryR24.register(db,17000,15000));
+                db.execSQL(sql);
+                assertEquals(sql,0,StudyRecoveryR24.register(db,13000,15000));
+            }
+        }
+    }
 }

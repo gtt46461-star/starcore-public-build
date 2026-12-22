@@ -25,7 +25,13 @@ final class ResearchProgressR24 {
         boolean home;
         final List<String> paused=new ArrayList<>();
         boolean evolutionPaused;
-        String alert(){return paused.isEmpty()?"":String.join("、",paused)+"已隔离，等待自动复核";}
+        final List<String> stopped=new ArrayList<>();
+        boolean impaired(){return !paused.isEmpty()||!stopped.isEmpty();}
+        String alert(){
+            String wait=paused.isEmpty()?"":String.join("、",paused)+"已隔离，等待自动复核";
+            String stop=stopped.isEmpty()?"":String.join("、",stopped)+"已停止，需要修复";
+            return stop+(stop.isEmpty()||wait.isEmpty()?"":"。")+wait;
+        }
         List<TrainingReadR24.Row> samples=Collections.emptyList();
         final List<String> tasks=new ArrayList<>();
         final List<int[]> history=new ArrayList<>();
@@ -36,6 +42,7 @@ final class ResearchProgressR24 {
         }
         String jump(){
             if(!problem.isEmpty())return "进度读取不完整  ·  查看原因";
+            if(!stopped.isEmpty())return "任务待修复  ·  查看原因";
             if(!paused.isEmpty())return "任务已隔离  ·  查看原因";
             if(home)return service+"  ·  查看进度";
             if(generation<0||phase<1||phase>=STAGES.length)return "查看创造与训练进度";
@@ -240,8 +247,9 @@ final class ResearchProgressR24 {
             try(var c=read("SELECT status,substr(blocked_reason,1,160),steps,last_progress FROM r26_task WHERE task_id=?",TASKS[i])){
                 if(!c.moveToFirst())continue;
                 String state=token(c.getString(0)),code=token(c.getString(1));
-                if("QUARANTINED".equals(state)){
-                    v.paused.add(NAMES[i]);
+                boolean stopped="NEEDS_FIX".equals(state);
+                if(stopped||"QUARANTINED".equals(state)){
+                    (stopped?v.stopped:v.paused).add(NAMES[i]);
                     if(i==1)v.evolutionPaused=true;
                     // A fingerprint can contain arbitrary lower-case text. Never show
                     // unparsed diagnostics, commands or the raw exception on this page.
@@ -250,7 +258,7 @@ final class ResearchProgressR24 {
                     String cause="INTEGRITY".equals(category)?"数据完整性校验失败":
                             "DB_CORRUPT".equals(category)?"存储校验失败":
                             "DISK_FULL".equals(category)?"空间不足":"执行异常";
-                    v.tasks.add(NAMES[i]+"  已隔离 · "+cause+" · 已保存 "+c.getLong(2)+" 步"+
+                    v.tasks.add(NAMES[i]+(stopped?"  已停止，待修复 · ":"  已隔离 · ")+cause+" · 已保存 "+c.getLong(2)+" 步"+
                             (c.getLong(3)>0?" · "+time(c.getLong(3)):""));
                     continue;
                 }

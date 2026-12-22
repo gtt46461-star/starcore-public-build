@@ -174,6 +174,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 && ("LOCK_BUSY".equals(failure.category)||"TEMP_TIMEOUT".equals(failure.category));
     }
     public void start() {
+        final long installedR24=StudyRecoveryR24.updated(store.contextForR26());
         // No worker or read connection exists before the registration commits.
         // An interrupted wait can safely retry the same idempotent transaction.
         while(!closed&&!Thread.currentThread().isInterrupted()){
@@ -181,6 +182,7 @@ public final class ResearchPoolR27 implements AutoCloseable {
                 store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(RuntimeCoordinatorR26.controlContextR31("R31_REGISTER_RESEARCH_TASKS"),db->{
                     long now=System.currentTimeMillis();
                     for(Task task:tasks)db.execSQL("INSERT OR IGNORE INTO r26_task(task_id,lane,mechanism,status,registered_at) VALUES(?,'R27',?,'READY',?)",new Object[]{task.id(),task.id(),now});
+                    StudyRecoveryR24.register(db,installedR24,now);
                     return 0;
                 });
                 break;

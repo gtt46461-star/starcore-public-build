@@ -177,6 +177,17 @@ public final class ResearchProgressR24AndroidTest {
             assertTrue(stalled.details().contains("完整性校验失败"));
             assertFalse(stalled.details().contains("private"));
             assertFalse(stalled.details().contains("internal-data"));
+            db.execSQL("UPDATE r26_task SET status='NEEDS_FIX' WHERE task_id='r27-evolution'");
+            var both=ResearchProgressR24.load(db,null,true,true,"");
+            assertTrue(both.impaired());assertTrue(both.evolutionPaused);
+            assertTrue(both.alert(),both.alert().contains("创造与进化已停止，需要修复"));
+            assertTrue(both.alert().contains("研究分析已隔离，等待自动复核"));
+            assertTrue(both.jump().contains("待修复"));
+            assertFalse(both.details().contains("internal-data"));
+            db.execSQL("UPDATE r26_task SET status='READY',blocked_reason='' WHERE task_id='r27-study-r1'");
+            var terminal=ResearchProgressR24.load(db,null,true,true,"");
+            assertTrue(ResearchRunCardR24.summary(terminal).contains("已停止，需要修复"));
+            assertFalse(terminal.alert().contains("等待自动复核"));
             db.execSQL("UPDATE r26_task SET status='READY',blocked_reason=''");
             var recovered=ResearchProgressR24.load(db,null,true,true,"");
             assertEquals("",recovered.alert());

@@ -213,7 +213,7 @@ final class ResearchRunCardR24 {
         }
     }
     static String summary(ResearchProgressR24.Snapshot s){
-        if(!s.paused.isEmpty())return s.alert()+"\n"+s.stage();
+        if(s.impaired())return s.alert()+"\n"+s.stage();
         return s.service+" · "+s.stage()+(s.phase==4&&s.replays>=0?" · 已存 "+s.replays+" 份评分":"");
     }
 }

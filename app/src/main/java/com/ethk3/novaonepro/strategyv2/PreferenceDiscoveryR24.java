@@ -141,7 +141,11 @@ final class PreferenceDiscoveryR24 {
         }
         info.put("vetoN",after);info.put("vetoGain",held);
         if(after<24||!(held>0.)){info.put("state","VETO_RETAIN_NATIVE");return original;}
-        int gene=code(index(source),a,r,f);
+        // The interaction and the right to use it were decided on
+        // disjoint TRAIN intervals. Only newly created formulas are
+        // equipped with the causal role contest. Old genes are immutable.
+        int gene=code(index(source),a,r,f)|BoardRoutingR24.MARK;
+        info.put("gene",gene);info.put("roleContest","PAIRED_ROLE_ROUTING_1");
         info.put("state","DERIVED");info.put("formula",formula(gene));
         return leaf(OP,original.ints[0],original.ints[1],gene);
     }

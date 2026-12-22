@@ -77,6 +77,20 @@ public final class FormulaStabilityR24Test {
         assertThrows(IllegalArgumentException.class,()->other.accept(new FormulaWindowR24(OBSERVE,"asset")));
         assertThrows(IllegalArgumentException.class,()->other.earlier(721));
     }
+    @Test public void calendarProfilePreservesOddBoundariesAndDoesNotClassifyNoExposure(){
+        var d=new FormulaStabilityR24(REAL,"asset");
+        d.accept(page(4,7,1));d.accept(page(1,3,2));
+        String p=d.calendarProfile();
+        assertTrue(p,p.contains("前 3 条    2/3")&&p.contains("后 4 条    1/4"));
+        assertTrue(p,p.contains("相差 41.67 个百分点")&&p.contains("超出 3 点"));
+        assertFalse(p.contains("历史筛选"));
+        var no=new FormulaStabilityR24(OBSERVE,"asset");
+        var w=new FormulaWindowR24(OBSERVE,"asset");
+        w.waitFor(key(1));w.abstain(key(2));w.reject(key(3));
+        no.accept(w);
+        String msg=no.calendarProfile();
+        assertFalse(msg.contains("相差"));assertTrue(msg.contains("没有已结样本"));
+    }
     @Test public void crossChecksActualPerPageTotalsAndRejectsSummaries(){
         var real=new FormulaStabilityR24(REAL,"asset");
         var w=page(101,160,23);w.cents++;

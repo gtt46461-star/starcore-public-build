@@ -301,6 +301,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 +"待结、未出号和无有效预测的记录不计入命中率。",12,MUTED);
         line(panel,"范围内    "+total.ratio()+"    "+data.domain.unit+" "+
                 FormulaStabilityR24.Block.amount(total.net),14,INK);
+        line(panel,data.calendarProfile(),14,INK).setTag("formula_calendar_profile_r24");
+        line(panel,"前后段按记录数平分。差值描述这段记录，不判定长期稳定或晋级。",12,MUTED);
         LinearLayout bar=row(panel);
         TextView info=line(panel,"",14,INK);
         info.setTextIsSelectable(true);info.setTag("formula_stability_detail_r24");
@@ -469,7 +471,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         });
         hint.setTag("formula_training_jump_r24");
         hint.setContentDescription(progress.jump()+"。跳转到创造与训练进度");
-        hint.setTextColor(!progress.paused.isEmpty()||!progress.problem.isEmpty()?ROSE:AQUA);
+        hint.setTextColor(progress.impaired()||!progress.problem.isEmpty()?ROSE:AQUA);
         hint.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
         hint.setPadding(dp(11),dp(4),dp(8),dp(4));hint.setMinHeight(dp(44));
         hint.setBackground(background(CARD));
@@ -670,7 +672,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(domain==Domain.REAL&&!"release".equals(BuildConfig.BUILD_TYPE))
             line(body,"当前是验证构建，不能登记正式部署。保留原有已核实结算。",13,ROSE)
                     .setTag("formula_deployment_scope_r24");
-        if(!curve&&progress!=null&&!progress.paused.isEmpty())
+        if(!curve&&progress!=null&&progress.impaired())
             line(body,progress.alert()+"。已保存的记录仍可查看。",14,ROSE)
                     .setTag("formula_quarantine_r24");
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
@@ -756,7 +758,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             boolean waiting=page.items.stream().noneMatch(x->x.window.acts>0);
             if(!stageFirst)training(waiting);
             if(after.isEmpty()&&(waiting||domain==Domain.OBSERVE||domain==Domain.FROZEN||domain==Domain.REAL
-                    ||progress!=null&&(!progress.paused.isEmpty()||progress.phase>=2&&progress.phase<=5)))
+                    ||progress!=null&&(progress.impaired()||progress.phase>=2&&progress.phase<=5)))
                 ui.postDelayed(refreshSummary,waiting?15000:30000);
         }
         if(!curve)for(int i=0;i<page.items.size();i++){
@@ -823,6 +825,17 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             line(card,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.account(data),14,INK)
                     .setTag("formula_board_breakdown_r24");
             line(card,"点数为相邻两行的命中率差。十位均值和原选均含跳过期，仅用于研究，同一期最多结算一次。",12,MUTED);
+            Button change=button(row(card),"比较前后段的选位表现",false,()->{});
+            change.setTag("formula_site_change_r24");
+            var drift=line(card,com.ethk3.novaonepro.strategyv2.BoardReceiptR24.contrast(data)+
+                    "\n\n本页已核实期次按时间分两段。每段只比较发出信号当期的原选位置和十位平均。未选位置不计盈亏。",14,INK);
+            drift.setTag("formula_site_contrast_r24");
+            drift.setVisibility(View.GONE);
+            change.setOnClickListener(v->{
+                boolean open=drift.getVisibility()!=View.VISIBLE;
+                drift.setVisibility(open?View.VISIBLE:View.GONE);
+                change.setText(open?"收起前后段对照":"比较前后段的选位表现");
+            });
             show(0);
         }
         void show(int i){
@@ -966,6 +979,11 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .append("  ·  ").append(domain.unit).append(" ").append(net(w));
             b.append("\n记录 ").append(w.scheduled).append(domain==Domain.FROZEN?"  ·  未冻结 ":"  ·  未出手 ").append(w.pass)
                     .append("  ·  待结 ").append(w.pending).append(domain==Domain.SELECT?"  ·  无有效预测 ":"  ·  未核实 ").append(w.invalid);
+            if(domain==Domain.SELECT){
+                b.append("\n出号覆盖    ").append(w.acts).append(" / ").append(w.scheduled)
+                        .append("    ").append(format(false,w.acts/(double)w.scheduled));
+                if(!curve&&100L*w.acts<15L*w.scheduled)b.append("    低于 15%");
+            }
             if(domain==Domain.SELECT&&w.invalid>0)b.append("\n无有效预测的期数不计入出手或胜率。");
             if(w.acts>0){
                 b.append("\n最长连续未中 ").append(w.maxLosing);

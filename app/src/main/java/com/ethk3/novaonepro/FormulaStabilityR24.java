@@ -116,6 +116,23 @@ final class FormulaStabilityR24 {
         return WINDOWS[0];
     }
     static int[] options(){return WINDOWS.clone();}
+    String calendarProfile(){
+        if(size<1)return "暂无可核对的记录";
+        Block t=all();
+        String coverage=domain==Domain.SELECT?"历史出号覆盖":"已结信号占记录比例";
+        String out=String.format(Locale.ROOT,"%s  %d / %d    %.2f%%",coverage,t.acts,size,100.*t.acts/size);
+        if(domain==Domain.SELECT&&100L*t.acts<15L*size)out+="\n此范围低于 15% 的历史筛选覆盖要求";
+        if(size<2)return out;
+        int split=(size+1)/2;
+        Block a=block(split,size),b=block(0,split);
+        out+="\n前 "+a.span+" 条    "+a.ratio()+"\n后 "+b.span+" 条    "+b.ratio();
+        if(a.acts==0||b.acts==0)return out+"\n至少一段没有已结样本";
+        long diff=Math.abs((long)b.hits*a.acts-(long)a.hits*b.acts);
+        double points=100.*diff/(a.acts*(double)b.acts);
+        out+=String.format(Locale.ROOT,"\n两段相差 %.2f 个百分点",points);
+        if(100L*diff>3L*a.acts*b.acts)out+="    超出 3 点";
+        return out;
+    }
     String rateEnvelope(){
         var e=new com.ethk3.novaonepro.strategyv2.WinEnvelopeR24();
         for(int i=size-1;i>=0;i--){

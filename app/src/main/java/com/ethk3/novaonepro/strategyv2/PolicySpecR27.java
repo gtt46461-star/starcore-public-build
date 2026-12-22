@@ -73,13 +73,14 @@ public final class PolicySpecR27 {
             m.put("requiredSuffix",(long)BoardProgramR24.need(ast));
             m.put("positions",1023L);
             m.put("forecastWarmup",24L);
+            if(BoardRoutingR24.member(ast))m.put("positionChoice","PAIRED_ROLE_ROUTING_1");
         }
         return m;
     }
     private boolean adaptiveFieldR24(){
         // New opcodes alone carry the richer schema. Previously frozen
         // formulas must continue to resolve to their original hashes.
-        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast));
+        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast));
     }
 
     public Map<String, Object> executable() {
