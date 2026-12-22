@@ -149,11 +149,8 @@ def previous_overlay(before,expected,first,new):
     old=ROOT/'prior-verified'/'STARCORE-577311354-overlay-2b91a9536cee.apk'
     sha='e1e4f077a796a01a82de47e79f14baf630c6d617894389683151e46ace86830f'
     require(digest(old)==sha and digest(new)==APK,'PREVIOUS_DIGEST')
-    require(identity(577311355,APK)['airplaneMode'],'CURRENT_VERIFIED')
-    require('/data/app/' in shell('pm','path',PACKAGE+'.test'),'PREVIOUS_TEST_OWNER')
-    milestone('isolated-reinstall-previous-verification-build')
-    require('Success' in ui.adb('uninstall',PACKAGE+'.test',timeout=150),'CLEAR_DISPOSABLE_TEST')
-    require('Success' in ui.adb('uninstall',PACKAGE,timeout=150),'CLEAR_DISPOSABLE_FIXTURE')
+    require(shell('settings','get','global','airplane_mode_on').strip()=='1','OFFLINE_RELAY')
+    milestone('fresh-disposable-294-to-354-to-current')
     origin=ROOT/'previous294.apk'
     require(digest(origin)==OLD,'BASELINE_DIGEST')
     require('Success' in ui.adb('install',str(origin),timeout=240),'PRISTINE_RELAY')
@@ -275,14 +272,30 @@ def campaign():
           databaseIdPreserved=True, originalHistorySha256=first, launchMs=timings, integrity='ok',
           tables=proof['tables'], runtimeVersionBeforeTest=VERSION, unassistedFirstOpen=True, probe='W01_294_FIXED', installedByteMatch=True, trades=0, online=False, independentFuture=False,
           formalSettlement=None, deviceVerified=False, publishedWave=None)
-    final['previousOverlay']=previous_overlay(before,expected,first,new)
+    require(len(sys.argv)==1,'DIRECT_ONLY')
     (ROOT/'delivery'/'upgrade.json').write_text(json.dumps(final,indent=2)+'\n')
     milestone("two-starts-and-readback-complete")
 
 if __name__=='__main__':
-    BOOK.mkdir(mode=0o700)
+    BOOK.mkdir(mode=0o700,exist_ok=len(sys.argv)==2)
     try:
-        campaign()
+        if sys.argv[1:]==['relay']:
+            import report_ui_driver as ui
+            require(ui.DEVICE=='emulator-5554' and shell('getprop','ro.kernel.qemu')=='1','DISPOSABLE_ONLY')
+            ui.adb('root');ui.adb('wait-for-device')
+            shell('cmd','connectivity','airplane-mode','enable');shell('svc','wifi','disable');shell('svc','data','disable')
+            shell('wm','size','480x850');shell('wm','density','195')
+            shell('settings','put','system','screen_off_timeout','7200000');shell('svc','power','stayon','true')
+            final=json.loads((ROOT/'delivery'/'upgrade.json').read_text())
+            with sqlite3.connect((ROOT/'field.db').resolve().as_uri()+'?mode=ro',uri=True) as db:
+                expected=list(db.execute('SELECT issue,open_time,draw_hash_v2 FROM draws ORDER BY issue'))
+            require(len(expected)==5000 and final['apkSha256']==APK and final['source']==SOURCE,'PRIMARY_EVIDENCE')
+            new,=(ROOT/'delivery').glob('*.apk')
+            final['previousOverlay']=previous_overlay(None,expected,final['originalHistorySha256'],new)
+            (ROOT/'delivery'/'upgrade.json').write_text(json.dumps(final,indent=2)+'\n')
+            milestone('previous-upgrade-verified')
+        else:
+            campaign()
     except BaseException as problem:
         frames=traceback.extract_tb(problem.__traceback__)
         code=str(problem) if isinstance(problem,ValueError) and re.fullmatch('[A-Z_0-9:-]{1,100}',str(problem)) else 'PRIVATE_DETAILS_OMITTED'

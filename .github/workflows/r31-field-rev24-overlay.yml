@@ -216,6 +216,32 @@ jobs:
           done
           grep -q RUNNING_UNLOCKED "$RUNNER_TEMP/users"
           python3 -B dispatch/.github/r31-field-rev24-overlay.py
+          adb emu kill >/dev/null
+          wait "$emu" || true
+          echo 'Fresh disposable AVD for original → delivered APK → current'
+          emulator -wipe-data -avd upgrade34 -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 2560 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          emu=$!
+          trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+          for j in {1..180}; do
+            kill -0 "$emu" || { grep -Ei 'error|fatal' "$RUNNER_TEMP/emu.log" |tail -4 |cut -c1-160 || :;exit 1; }
+            boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if test "$boot" = 1; then break; fi
+            sleep 2
+          done
+          test "$boot" = 1
+          adb shell input keyevent 82
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell getprop ro.build.version.sdk | grep -q 34
+          adb shell pm path android |grep -q package:
+          for tick in {1..60}; do
+            adb shell dumpsys user > "$RUNNER_TEMP/users"
+            if grep -q RUNNING_UNLOCKED "$RUNNER_TEMP/users"; then break; fi
+            sleep 1
+          done
+          grep -q RUNNING_UNLOCKED "$RUNNER_TEMP/users"
+          python3 -B dispatch/.github/r31-field-rev24-overlay.py relay
           cd "$RUNNER_TEMP/delivery"
           jq -e --arg h "$OVERLAY_HASH" '.apkSha256==$h and .uidPreserved and .databaseIdPreserved and .installedByteMatch and .tables.draws.originalRows==5000 and .tables.draws.missingRows==0 and .trades==0 and .independentFuture==false and .publishedWave==null' upgrade.json
           sha256sum *.apk verification.json upgrade.json > SHA256SUMS
