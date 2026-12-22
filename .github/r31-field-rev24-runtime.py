@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='28d7fc5449306f2667ad776a5525ff5325499dcc'
-VERSION="R34.2-B12-2026-12-22-577311366"
-APK='8bbcdb6d0236bb756d8e7d3921dd321da577b288c89a78d46aeb390b94cdb0ea'
+SOURCE='dc05358184e80057d3ef3a1c575178cdddee275a'
+VERSION="R34.2-B12-2026-12-22-577311368"
+APK='5c4e53a251fee65fa95978fff3b7587c04af0b063df4fadb9d7e1b17a5e169a4'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -45,9 +45,9 @@ def label_at(t):
     return number_for(datetime.datetime.fromtimestamp(t/1000,ZONE))
 
 def sql_on_fixture(statement):
-    raw=shell('sqlite3 '+shlex.quote(path)+' '+shlex.quote('PRAGMA busy_timeout=5000; '+statement))
+    raw=shell('sqlite3 -bail '+shlex.quote(path)+' '+shlex.quote('PRAGMA busy_timeout=20000; '+statement))
     parts=raw.splitlines()
-    require(parts and parts[0].strip()=='5000','SQLITE_ENGINE')
+    require(parts and parts[0].strip()=='20000','SQLITE_ENGINE')
     return parts[1:]
 
 TICKS=[]
@@ -86,7 +86,16 @@ def reveal(issue,opened):
         " AND (SELECT min(open_time) FROM draws)="+str(opened)+"-60000*(SELECT count(*) FROM draws)"+
         " AND (SELECT max(issue) FROM draws)='"+previous+"' AND NOT EXISTS(SELECT 1 FROM trades);"+
         " SELECT changes(); COMMIT;")
-    result=sql_on_fixture(cmd)
+    # Tracing the JVM can briefly stall adb or SQLite on an overloaded AVD.
+    # Refuse to retry after an ambiguous write or a changed input head.
+    try:
+        result=sql_on_fixture(cmd)
+    except (RuntimeError,subprocess.TimeoutExpired) as original:
+        prior=sql_on_fixture("SELECT max(issue),count(CASE WHEN source_line='"+FEED+"' THEN 1 END) FROM draws")
+        if prior!=[previous+"|"+str(len(TICKS))]:raise ValueError("TICK_COMMIT_UNKNOWN") from original
+        require(ms()-opened<360000,'OFFLINE_CLOCK')
+        print("CLOCK_BUSY_UNCHANGED_RETRY",issue,flush=True)
+        result=sql_on_fixture(cmd)
     require(len(result)>=2 and result[-1]=='1','DRAW_NOT_APPENDED')
     total,actions=map(int,result[0].split('|'))
     require(len(result)==2+2*total,'PREEXISTING_RESULT')
@@ -310,7 +319,7 @@ def snapshot(index,closing=False):
         count_group("r27_generation","SELECT generation,loop,births,rejected,no_op,duplicates,survivors,retired,verified FROM r27_generation ORDER BY generation DESC LIMIT 48")
         # Only telemetry of executed programs. Never promote or replay them from a probe.
         def components(alias):
-            cases=[('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
+            cases=[('field_transport','BOARD_TRANSFER'),('field_pool','BOARD_POOL'),('field_exchange','BOARD_EXCHANGE'),('field_relation','BOARD_CYCLE'),('field_compatible','BOARD_GRAPH'),('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
             return "CASE "+" ".join("WHEN instr("+alias+".spec_json,'("+test+"')>0 THEN '"+label+"'" for test,label in cases)+" ELSE 'OTHER_OR_UNRESOLVED' END"
         if 'r27_policy' in names and 'r24_formula_execution' in names:
             category=components('p')
@@ -320,6 +329,9 @@ def snapshot(index,closing=False):
             census['birthKinds']=allrows("SELECT p.birth_generation,"+category+",p.state,COUNT(*) FROM r27_policy p GROUP BY 1,2,3 ORDER BY 1 DESC,2,3 LIMIT 128")
         if 'r31_runtime_fault' in names:
             census['recovery']=allrows("SELECT task_id,category,count(*) FROM r31_runtime_fault WHERE instr(cause_chain_json,'PIN_ORIGINAL_RECOVERY_VERIFY')>0 OR instr(stack,'ColdPinR24')>0 GROUP BY 1,2 ORDER BY 1,2 LIMIT 128")
+        if 'r24_board_predraw' in names and 'r27_live_frozen' in names:
+            census['tenPositions']=allrows("SELECT f.policy_hash,f.position,COUNT(*),SUM(f.act),SUM(CASE WHEN f.act=1 AND f.hit>=0 THEN 1 ELSE 0 END),SUM(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),SUM(CASE WHEN length(b.board)<>960 OR b.frozen_at<>f.frozen_at THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) GROUP BY f.policy_hash,f.position ORDER BY f.policy_hash,f.position LIMIT 320")
+            census['boardGaps']=allrows("SELECT COUNT(*) FROM r27_live_frozen f JOIN r27_live_shadow s USING(policy_hash) LEFT JOIN r24_board_predraw b ON f.policy_hash=b.policy_hash AND b.target_ordinal=f.target_ordinal WHERE f.status='FROZEN' AND instr(s.spec_json,'(field_')>0 AND b.board IS NULL")
         if 'r27_live_shadow' in names and 'r27_live_frozen' in names:
             category=components('s')
             census['observedKinds']=allrows("SELECT "+category+",s.status,f.status,count(distinct f.policy_hash),count(*),sum(f.act),sum(case when f.act=1 and f.hit=1 and f.settled_at>0 then 1 else 0 end),sum(case when f.act=1 and f.hit in (0,1) and f.settled_at>0 then 1 else 0 end) FROM r27_live_frozen f JOIN r27_live_shadow s ON s.policy_hash=f.policy_hash GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 128")
@@ -388,7 +400,7 @@ def trace():
             keys=re.findall(r'at com\.ethk3\.novaonepro\.(?:strategyv2\.)?([A-Za-z0-9_.$]+)\([\w.]+:(\d+)\)',part)
             if keys and re.search(r'EvolutionLoopR27|RuntimeR27.Evolution|EvolutionEvaluationR24|ReplayEvaluatorR27|RuntimeR27.Evo|EvolutionPublicationStoreR31|R27.*(?:Evo|evo)',part):
                 stacks.append(['%s:%s'%t for t in keys[:22]])
-            elif keys and re.search(r'PinSnapshotProofR31|ResearchInputPinR30R1|ColdPinR24|AtomWorldR27|AtomNetRuntimeR30|AtomReplayR27|AtomSampleIndexR24|LiveShadowsR27|StudyRuntime|StudyScheduler|StudyPipeline|AtomNetTrainer|AtomResearch|GrantPacketR24',part):
+            elif keys and re.search(r'PinSnapshotProofR31|ResearchInputPinR30R1|ColdPinR24|BoardFieldR24|BoardAlignmentR24|BoardAtomsR24|ResearchContextR30R1|AtomWorldR27|AtomNetRuntimeR30|AtomReplayR27|AtomSampleIndexR24|LiveShadowsR27|StudyRuntime|StudyScheduler|StudyPipeline|AtomNetTrainer|AtomResearch|GrantPacketR24',part):
                 extra.append(['%s:%s'%t for t in keys[:18]])
         print('OTHER_STACK',len(extra),extra[:7],flush=True)
         print('EVO_STACK',len(dump),stacks[:3],flush=True)
@@ -496,7 +508,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311366,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311368,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -512,7 +524,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311366,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311368,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -531,7 +543,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311366,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311368,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
