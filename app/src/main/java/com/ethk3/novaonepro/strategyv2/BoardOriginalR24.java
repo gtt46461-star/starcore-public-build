@@ -121,14 +121,22 @@ public final class BoardOriginalR24 {
     static boolean archived(Map<String,Object> proof,PolicySpecR27 spec,String policy,long target,String issue,int pos,
                              byte[] raw,int a,int b,int c,long deadline,long revision,long schema){
         if(spec.position!=0)return spec.position==pos&&!BoardProgramR24.root(spec)&&!proof.containsKey(ARCHIVE);
-        if(!BoardProgramR24.contract(spec)||!(proof.get(ARCHIVE) instanceof Map))return false;
+        return original(proof,spec,policy,target,issue,pos,raw,a,b,c,deadline,revision,schema)!=null;
+    }
+    /** Reconstruct all ten rows from the certificate's existing bytes, with
+     * exactly the same ownership and clock checks as the settlement reader. */
+    static BoardFieldR24.Frame original(Map<String,Object> proof,PolicySpecR27 spec,String policy,
+            long target,String issue,int pos,byte[] raw,int a,int b,int c,long deadline,long revision,long schema){
+        if(!BoardProgramR24.contract(spec)||!(proof.get(ARCHIVE) instanceof Map))return null;
         Map<?,?> m=(Map<?,?>)proof.get(ARCHIVE);
-        if(m.size()!=3||!(m.get("source") instanceof String)||!(m.get("edges") instanceof String))return false;
+        if(m.size()!=3||!(m.get("source") instanceof String)||!(m.get("edges") instanceof String))return null;
         String source=(String)m.get("source"),encoded=(String)m.get("edges");
-        if(source.length()!=64||encoded.length()!=2*BYTES||schema<0||revision<0)return false;
+        if(source.length()!=64||encoded.length()!=2*BYTES||schema<0||revision<0)return null;
         byte[] data=LeagueOriginR24.bytes(encoded,BYTES);
-        return hex(data).equals(encoded)&&unpack(data,target,pos,raw,a,b,c,1)!=null&&
-                bind(policy,target,issue,pos,raw,a,b,c,1,deadline,spec.policyHash(),source,revision,schema,data).equals(m.get("binding"));
+        if(!hex(data).equals(encoded)||
+                !bind(policy,target,issue,pos,raw,a,b,c,1,deadline,spec.policyHash(),source,revision,schema,data).equals(m.get("binding")))
+            return null;
+        return unpack(data,target,pos,raw,a,b,c,1);
     }
     // A paired-control or portfolio page must validate all sites in one range
     // scan. The ordinal alone is insufficient in case of a superseded owner.

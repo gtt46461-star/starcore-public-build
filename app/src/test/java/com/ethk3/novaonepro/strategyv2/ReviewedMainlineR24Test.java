@@ -75,6 +75,8 @@ public final class ReviewedMainlineR24Test {
     // The board proof only replaces the old fixed-site predicate. Verify the
     // entire new file first, then reconstruct it and verify the original H15 pin.
     private static byte[] boardReceipt368(byte[] source){
+        assertEquals("9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049",StatsR27.sha256(source));
+        source=before377("MainlineFreezeProofR31",source);
         assertEquals("0dc00c40a5ec204c0be4789e8d4008500aac2622d8d77587c20bc1b6f3d70346",StatsR27.sha256(source));
         String now=new String(source,UTF_8);
         String added="!BoardOriginalR24.bindChoice(db,c.spec,policy,target,position,c.choice.sourceRevision,schema,p)";
@@ -248,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             source=before375(x[0],source);
             source=before374(x[0],source);
@@ -320,6 +323,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             source=before375(x[0],source);
             source=before374(x[0],source);
@@ -420,6 +424,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             source=before375(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -574,6 +579,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -673,6 +679,33 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before377(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardOriginalR24".equals(name)){
+            body=revert369(body,"        if(spec.position!=0)return spec.position==pos&&!BoardProgramR24.root(spec)&&!proof.containsKey(ARCHIVE);\n        return original(proof,spec,policy,target,issue,pos,raw,a,b,c,deadline,revision,schema)!=null;\n    }\n    /** Reconstruct all ten rows from the certificate's existing bytes, with\n     * exactly the same ownership and clock checks as the settlement reader. */\n    static BoardFieldR24.Frame original(Map<String,Object> proof,PolicySpecR27 spec,String policy,\n            long target,String issue,int pos,byte[] raw,int a,int b,int c,long deadline,long revision,long schema){\n        if(!BoardProgramR24.contract(spec)||!(proof.get(ARCHIVE) instanceof Map))return null;\n        Map<?,?> m=(Map<?,?>)proof.get(ARCHIVE);\n        if(m.size()!=3||!(m.get(\"source\") instanceof String)||!(m.get(\"edges\") instanceof String))return null;\n        String source=(String)m.get(\"source\"),encoded=(String)m.get(\"edges\");\n        if(source.length()!=64||encoded.length()!=2*BYTES||schema<0||revision<0)return null;\n        byte[] data=LeagueOriginR24.bytes(encoded,BYTES);\n        if(!hex(data).equals(encoded)||\n                !bind(policy,target,issue,pos,raw,a,b,c,1,deadline,spec.policyHash(),source,revision,schema,data).equals(m.get(\"binding\")))\n            return null;\n        return unpack(data,target,pos,raw,a,b,c,1);\n    }\n","        if(spec.position!=0)return spec.position==pos&&!BoardProgramR24.root(spec)&&!proof.containsKey(ARCHIVE);\n        if(!BoardProgramR24.contract(spec)||!(proof.get(ARCHIVE) instanceof Map))return false;\n        Map<?,?> m=(Map<?,?>)proof.get(ARCHIVE);\n        if(m.size()!=3||!(m.get(\"source\") instanceof String)||!(m.get(\"edges\") instanceof String))return false;\n        String source=(String)m.get(\"source\"),encoded=(String)m.get(\"edges\");\n        if(source.length()!=64||encoded.length()!=2*BYTES||schema<0||revision<0)return false;\n        byte[] data=LeagueOriginR24.bytes(encoded,BYTES);\n        return hex(data).equals(encoded)&&unpack(data,target,pos,raw,a,b,c,1)!=null&&\n                bind(policy,target,issue,pos,raw,a,b,c,1,deadline,spec.policyHash(),source,revision,schema,data).equals(m.get(\"binding\"));\n    }\n");
+        }
+        if("MainlineFreezeProofR31".equals(name)){
+            body=revert369(body,"        public final long targetOrdinal,deadlineAt,frozenAt,sourceRevision,sourceSchema,selectionFence;public final int position,n1,n2,n3;public final double selectedHitP;private final double[] probabilities;\n        final BoardActionSurfaceR24 surface;\n        Authority(Certificate c,Map<String,Object> p,String json,String hash,double[] probabilities){\n            policy=c.choice.policyHash;candidate=PREFIX+policy;choiceId=c.choice.choiceId;certificate=c.choice.certificateDigest;modelStateHash=c.choice.modelStateHash;modelHash=originalModel(c.model,modelStateHash);calibrationHash=text(c.calibration,\"calibrationSha256\");semanticAbi=c.semanticAbi;target=text(p,\"targetIssue\");targetOrdinal=number(p,\"targetOrdinal\");deadlineAt=number(p,\"deadlineAt\");frozenAt=number(p,\"frozenAt\");sourceRevision=c.choice.sourceRevision;sourceSchema=number(p,\"sourceSchema\");selectionFence=c.choice.selectionFence;position=Math.toIntExact(number(p,\"position\"));n1=Math.toIntExact(number(p,\"n1\"));n2=Math.toIntExact(number(p,\"n2\"));n3=Math.toIntExact(number(p,\"n3\"));selectedHitP=decimal(p,\"selectedHitP\");freezeHash=text(p,\"freezeHash\");recipe=json;proofHash=hash;this.probabilities=probabilities.clone();\n            surface=BoardActionSurfaceR24.read(p,c.spec,policy,targetOrdinal,target,position,this.probabilities,\n                    n1,n2,n3,deadlineAt,sourceRevision,sourceSchema);\n        }\n","        public final long targetOrdinal,deadlineAt,frozenAt,sourceRevision,sourceSchema,selectionFence;public final int position,n1,n2,n3;public final double selectedHitP;private final double[] probabilities;\n        Authority(Certificate c,Map<String,Object> p,String json,String hash,double[] probabilities){\n            policy=c.choice.policyHash;candidate=PREFIX+policy;choiceId=c.choice.choiceId;certificate=c.choice.certificateDigest;modelStateHash=c.choice.modelStateHash;modelHash=originalModel(c.model,modelStateHash);calibrationHash=text(c.calibration,\"calibrationSha256\");semanticAbi=c.semanticAbi;target=text(p,\"targetIssue\");targetOrdinal=number(p,\"targetOrdinal\");deadlineAt=number(p,\"deadlineAt\");frozenAt=number(p,\"frozenAt\");sourceRevision=c.choice.sourceRevision;sourceSchema=number(p,\"sourceSchema\");selectionFence=c.choice.selectionFence;position=Math.toIntExact(number(p,\"position\"));n1=Math.toIntExact(number(p,\"n1\"));n2=Math.toIntExact(number(p,\"n2\"));n3=Math.toIntExact(number(p,\"n3\"));selectedHitP=decimal(p,\"selectedHitP\");freezeHash=text(p,\"freezeHash\");recipe=json;proofHash=hash;this.probabilities=probabilities.clone();\n        }\n");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void frozenActionSpaceRetainsEverySiteAndExactSelection() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardActionSurfaceR24","17693509eb1ec38b8592ae21b8549e3285f48ee2b927e0b05096e69de4301f99"},
+                {"BoardOriginalR24","fc3e618034d447123c641c22d9a0b608f4f631d04692492338c2a647e05e6745"},
+                {"MainlineAdapterR31","c7f3bd48fd25affd1259bb3a03b37a80fb721bd865d17cfbd7eb0f6212f3d936"},
+                {"MainlineFreezeProofR31","9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -701,6 +734,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             source=before375(x[0],source);
             source=before374(x[0],source);
@@ -731,6 +765,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             source=before375(x[0],source);
             source=before374(x[0],source);
@@ -757,6 +792,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             source=before375(x[0],source);
             source=before374(x[0],source);
@@ -781,6 +817,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before377(x[0],source);
             source=before376(x[0],source);
             source=before375(x[0],source);
             source=before374(x[0],source);

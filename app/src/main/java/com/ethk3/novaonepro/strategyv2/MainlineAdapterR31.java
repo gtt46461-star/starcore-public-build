@@ -3,9 +3,9 @@ package com.ethk3.novaonepro.strategyv2;
 import com.ethk3.novaonepro.*;
 import java.util.*;
 
-/** Adapts only the immutable R27 ACT that was actually frozen. The original
- * policy readout declares the other positions uniform; they convey no additional
- * certificate quality. This never predicts again or chooses a replacement K3. */
+/** Adapts only the immutable R27 ACT. A joint policy supplies all ten
+ * original rows for the diagnostic action space. No other row acquires
+ * certificate quality, a new prediction or permission to replace rank one. */
 public final class MainlineAdapterR31 {
     private MainlineAdapterR31() {}
     public static final class Prepared {
@@ -20,11 +20,11 @@ public final class MainlineAdapterR31 {
         return rank(proof,actions);
     }
     static Prepared rank(MainlineFreezeProofR31.Authority proof,V51Models.PositionAction[] actions){
-        K3ActionSpaceEngine.validateOrThrow(actions);double[] p=proof.probabilities();double[] mass=new double[actions.length];Integer[] order=new Integer[actions.length];int head=-1;
-        int selected=K3ActionSpaceEngine.globalOrdinal(proof.position,proof.n1,proof.n2,proof.n3);
-        for(int i=0;i<actions.length;i++){V51Models.PositionAction a=actions[i];order[i]=i;mass[i]=a.position==proof.position?p[a.n1-1]+p[a.n2-1]+p[a.n3-1]:.30d;if(K3ActionSpaceEngine.globalOrdinal(a.position,a.n1,a.n2,a.n3)==selected)head=i;}
-        if(head<0)throw new IllegalStateException("R31_R27_FROZEN_HEAD_ABSENT");final int chosen=head;
-        Arrays.sort(order,(a,b)->{if(a==chosen)return b==chosen?0:-1;if(b==chosen)return 1;int cmp=Double.compare(mass[b],mass[a]);return cmp!=0?cmp:Integer.compare(K3ActionSpaceEngine.globalOrdinal(actions[a].position,actions[a].n1,actions[a].n2,actions[a].n3),K3ActionSpaceEngine.globalOrdinal(actions[b].position,actions[b].n1,actions[b].n2,actions[b].n3));});
+        if(actions==null||actions.length!=K3ActionSpaceEngine.TOTAL_ACTIONS)
+            throw new IllegalArgumentException("R24_INCOMPLETE_K3_ACTION_SPACE");
+        double[] mass=new double[actions.length];
+        Integer[] order=new Integer[actions.length];
+        final int chosen=proof.surface.project(actions,mass,order);
         V51Models.PositionAction[] out=new V51Models.PositionAction[actions.length];
         for(int rank=0;rank<order.length;rank++){int index=order[rank];V51Models.PositionAction a=actions[index];double margin=rank+1<order.length?Math.max(0,mass[index]-mass[order[rank+1]]):0;
             out[index]=new V51Models.PositionAction(a.position,a.n1,a.n2,a.n3,a.n4,mass[index],mass[index],margin,a.thirdMargin,a.entropy,a.stability,a.metaFeatures,a.fingerprint,rank+1,V51ChecksumEngine.sha256("R31_R27_EXACT|"+proof.proofHash+'|'+a.checksum+'|'+index+'|'+rank+'|'+Double.toHexString(mass[index])));

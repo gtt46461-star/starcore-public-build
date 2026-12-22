@@ -5100,6 +5100,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "17693509eb1ec38b8592ae21b8549e3285f48ee2b927e0b05096e69de4301f99",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionSurfaceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: carry every frozen row through all 1200 diagnostic actions without changing the unique authorized K3 (overlay 377)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d55c88cc9cd6f1985069f770f064117c071ef3ef6f40532a604ba4e0a8f7ff55",
       "before_role": "",
       "before_sha256": "",
@@ -5289,11 +5298,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b5a9e4a27ed126a7aee2d6c50731cafcb4393d2ec68a21ddb7ebb3f41cefde3",
+      "after_sha256": "fc3e618034d447123c641c22d9a0b608f4f631d04692492338c2a647e05e6745",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOriginalR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24: carry every frozen row through all 1200 diagnostic actions without changing the unique authorized K3 (overlay 377)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8601,11 +8610,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "11492534d5a4e3c67193aa68283cbcf0aab1e30bb294fe391570298580e39247",
+      "after_sha256": "c7f3bd48fd25affd1259bb3a03b37a80fb721bd865d17cfbd7eb0f6212f3d936",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineAdapterR31.java",
-      "rationale": "REV24 W09 Verify each decision boundary once, preserve retry bytes and compare frozen development models deterministically",
+      "rationale": "REV24 W10 R34.4 rev24: carry every frozen row through all 1200 diagnostic actions without changing the unique authorized K3 (overlay 377)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8655,11 +8664,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0dc00c40a5ec204c0be4789e8d4008500aac2622d8d77587c20bc1b6f3d70346",
+      "after_sha256": "9537622f1e54249243fe8515faaf75bb17f5620e38effb4e8f10ab8aeabd3049",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: carry every frozen row through all 1200 diagnostic actions without changing the unique authorized K3 (overlay 377)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13307,7 +13316,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "dc9b8ddeb465ba7949f922fe22d66e97b3a6ab4e063509e5cc6b0861053ab844",
+  "current_controlled_roles_sha256": "d3038f31b7d1f0b6b62e40a3c5f47a9db560731e67ef6acb817d4683a60c189b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20821,11 +20830,17 @@
       "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionSurfaceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: carry every frozen row through all 1200 diagnostic actions without changing the unique authorized K3 (overlay 377)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "49dd0850adcbad4e400785af0b0c3cdba65411fb586d1802408ed415a0a1742c",
+  "reviewed_input_provenance_sha256": "9ca358a92e50131bde0da6db11e002adf2590eaa2f997866de15314e905dad94",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

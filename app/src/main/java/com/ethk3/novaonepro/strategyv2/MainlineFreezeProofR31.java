@@ -204,8 +204,11 @@ public final class MainlineFreezeProofR31 {
     public static final class Authority {
         public final String candidate,policy,choiceId,certificate,modelStateHash,modelHash,calibrationHash,semanticAbi,target,freezeHash,recipe,proofHash;
         public final long targetOrdinal,deadlineAt,frozenAt,sourceRevision,sourceSchema,selectionFence;public final int position,n1,n2,n3;public final double selectedHitP;private final double[] probabilities;
+        final BoardActionSurfaceR24 surface;
         Authority(Certificate c,Map<String,Object> p,String json,String hash,double[] probabilities){
             policy=c.choice.policyHash;candidate=PREFIX+policy;choiceId=c.choice.choiceId;certificate=c.choice.certificateDigest;modelStateHash=c.choice.modelStateHash;modelHash=originalModel(c.model,modelStateHash);calibrationHash=text(c.calibration,"calibrationSha256");semanticAbi=c.semanticAbi;target=text(p,"targetIssue");targetOrdinal=number(p,"targetOrdinal");deadlineAt=number(p,"deadlineAt");frozenAt=number(p,"frozenAt");sourceRevision=c.choice.sourceRevision;sourceSchema=number(p,"sourceSchema");selectionFence=c.choice.selectionFence;position=Math.toIntExact(number(p,"position"));n1=Math.toIntExact(number(p,"n1"));n2=Math.toIntExact(number(p,"n2"));n3=Math.toIntExact(number(p,"n3"));selectedHitP=decimal(p,"selectedHitP");freezeHash=text(p,"freezeHash");recipe=json;proofHash=hash;this.probabilities=probabilities.clone();
+            surface=BoardActionSurfaceR24.read(p,c.spec,policy,targetOrdinal,target,position,this.probabilities,
+                    n1,n2,n3,deadlineAt,sourceRevision,sourceSchema);
         }
         public double[] probabilities(){return probabilities.clone();}
     }

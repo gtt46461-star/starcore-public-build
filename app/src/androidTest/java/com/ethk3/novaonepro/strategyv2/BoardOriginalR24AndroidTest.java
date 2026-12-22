@@ -170,9 +170,24 @@ public final class BoardOriginalR24AndroidTest {
                 assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),wrong,bytes,x.a,x.b,x.c,x.end,4,5));
                 assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,5,5));
                 assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,4,6));
+                var surface=BoardActionSurfaceR24.read(proof,x.s.spec,ID,x.target,issue(T),pos,x.p,x.a,x.b,x.c,x.end,4,5);
+                assertTrue(surface.joint());
+                int selected=0;
+                for(var id:com.ethk3.novaonepro.K3ActionSpaceEngine.enumerateIdentityUniverse()){
+                    int other=1;while(other==id.n1||other==id.n2||other==id.n3)other++;
+                    var row=new com.ethk3.novaonepro.V51Models.PositionAction(id.position,id.n1,id.n2,id.n3,
+                            other,.30,.30,0.,0.,0.,0.,new double[0],"fixture",id.globalOrdinal+1,"test");
+                    int base=10*(id.position-1);
+                    assertEquals(x.frame.values[base+id.n1-1]+x.frame.values[base+id.n2-1]+x.frame.values[base+id.n3-1],
+                            surface.mass(row),0.);
+                    if(surface.selected(row)){assertEquals(pos,id.position);selected++;}
+                }
+                assertEquals(1,selected);
                 var archive=(Map<String,Object>)proof.get("predrawBoardR24");
                 String edges=(String)archive.get("edges");
                 archive.put("edges",edges.substring(0,edges.length()-1)+(edges.endsWith("0")?"1":"0"));
+                assertThrows(IllegalArgumentException.class,()->BoardActionSurfaceR24.read(proof,x.s.spec,ID,x.target,
+                        issue(T),pos,x.p,x.a,x.b,x.c,x.end,4,5));
                 assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,4,5));
             }finally{SQLiteDatabase.deleteDatabase(file);}
         }
