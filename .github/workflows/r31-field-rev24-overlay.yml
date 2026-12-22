@@ -219,8 +219,17 @@ jobs:
           adb emu kill >/dev/null
           wait "$emu" || true
           echo 'Fresh disposable AVD for original → delivered APK → current'
-          emulator -wipe-data -avd upgrade34 -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 2560 > "$RUNNER_TEMP/emu.log" 2>&1 &
-          emu=$!
+          for round in 1 2 3; do
+            test -e /dev/kvm || { sleep 3; continue; }
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm || sudo chown "$(id -u)" /dev/kvm
+            emulator -accel-check | grep -i 'KVM' || true
+            emulator -wipe-data -avd upgrade34 -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 2560 > "$RUNNER_TEMP/emu.log" 2>&1 &
+            emu=$!
+            sleep 5
+            if kill -0 "$emu" 2>/dev/null; then break; fi
+            grep -Ei "KVM|error|fatal|accel" "$RUNNER_TEMP/emu.log" |tail -6|cut -c1-150 || :
+            sleep 10
+          done
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
           for j in {1..180}; do
             kill -0 "$emu" || { grep -Ei 'error|fatal' "$RUNNER_TEMP/emu.log" |tail -4 |cut -c1-160 || :;exit 1; }
