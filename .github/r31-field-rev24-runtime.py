@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='76a8099623a9361e1ea1597190f1aa3f63eac2a5'
-VERSION="R34.2-B12-2026-12-22-577311372"
-APK='2f8d1ad5cfd7ddb87d32684af5b6caba1bc9f6dc2f1830557813a92130e390c6'
+SOURCE='15a331162086e6727c7778717f9051dbaf64fb79'
+VERSION="R34.2-B12-2026-12-22-577311373"
+APK='97df892b8fb38817b996da655495583fe2919b5d724d31c4d9a8c06832397d07'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -335,12 +335,13 @@ def snapshot(index,closing=False):
             census['rosterKinds']=allrows("SELECT "+category+","+tag+",s.status,count(*) FROM r27_live_shadow s GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
         if 'r24_board_predraw' in names and 'r27_eprocess' in names and 'r27_live_shadow' in names:
             census['learningBoards']=allrows("SELECT "+category+","+tag+",s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
+            census['routeBoards']=allrows("SELECT "+category+",instr(s.spec_json,'PAIRED_ROLE_ROUTING_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
         if 'r30r1_research_measure' in names:
             census['trackedPair']=allrows("SELECT kind,count(*),sum(evaluated_calendar_issues) FROM r30r1_research_measure WHERE kind IN ('ATOM_PAIRED_GAIN','MATRIX_COUNTERFACTUAL') GROUP BY 1 ORDER BY 1")
         if 'r27_policy' in names:
             census['adaptiveActions']=allrows("""SELECT p.birth_generation,p.state,COUNT(*) FROM r27_policy p WHERE instr(p.spec_json,'"conditionalRuleR24":[-24,')>0 GROUP BY 1,2 ORDER BY 1,2 LIMIT 24""")
         if 'r27_generation' in names:
-            census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
+            census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
         if 'r24_field_domain' in names:
@@ -524,7 +525,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311372,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311373,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -540,7 +541,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311372,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311373,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -559,7 +560,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311372,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311373,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
