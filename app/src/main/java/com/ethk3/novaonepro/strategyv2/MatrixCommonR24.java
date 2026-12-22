@@ -1,0 +1,145 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import static com.ethk3.novaonepro.strategyv2.MatrixProgramR24.*;
+import static com.ethk3.novaonepro.strategyv2.MatrixPolicyR24.*;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
+
+/**
+ * A single SELECT comparison has many different decision rules but a
+ * common lifetime learner per horizon. Preserve just its exact causal
+ * call sequence in the lifetime of compare(). Never share a detector,
+ * vote, local learner, confidence, action, outcome, or attribution.
+ *
+ * A different expression, label view, position, import schedule, segment,
+ * event order, or input invalidates reuse. The replay cursor cannot seek
+ * to a later event. No static state, serialization or live evaluator.
+ */
+final class MatrixCommonR24 implements AutoCloseable {
+    private static final int CLEAR=0,PREDICT=1,TRAIN=2,STEP=N+K;
+    private final Node root;
+    private final ReplayDatasetR27 data;
+    private final int position,limit;
+    private final MemoryBudgetR31.Lease lease;
+    private final int[] events;
+    private final double[] values;
+    private boolean writing,active,sealed,closed;
+    private int seq,used,recorded,length,pass;
+
+    // Each issue can originate one forecast (including import-only
+    // reconstruction) and one training label. A discontinuity can clear
+    // each of the H horizons once per clock step.
+    static long bytes(int end){
+        check(end>0&&end<=10000);
+        return 8192L+4L*(H+2)*end+16L*STEP*end;
+    }
+
+    static MatrixCommonR24 open(MemoryBudgetR31 budget,Node root,ReplayDatasetR27 data,int position,int end){
+        long bytes=bytes(end);
+        // Protect the peak for a fresh policy pass and the control traces.
+        // Falling back to fully independent models changes no cut or cost gate.
+        if(!budget.researchRoomR24(2*bytes+BYTES+80L*end+(8L<<20)))return null;
+        var request=budget.tryAcquire("MATRIX_LIFETIME_SELECT",MemoryBudgetR31.Kind.MODEL,
+                bytes,()->Thread.currentThread().isInterrupted());
+        if(!request.acquired())return null;
+        try{return new MatrixCommonR24(root,data,position,end,request.lease);}
+        catch(RuntimeException|Error failure){request.lease.close();throw failure;}
+    }
+    private MatrixCommonR24(Node root,ReplayDatasetR27 data,int position,int end,MemoryBudgetR31.Lease lease){
+        check(valid(root)&&position>=1&&position<=K&&end<=data.size());
+        this.lease=lease;this.root=root;this.data=data;this.position=position;limit=end;
+        events=new int[(H+2)*end];
+        values=new double[2*STEP*end];
+        lease.allocatedOwnedPrimitiveGraphR31(this,java.util.Arrays.asList(events,values));
+    }
+    static boolean eligible(Cut cut){
+        switch(cut){
+            case FULL: case NO_CHANGE: case NO_SCALE: case NO_STRUCTURE: case NO_SHOCK:
+            case NO_SHORT: case NO_MIDDLE: case NO_LONG: case NO_EXTENDED: case NO_RECALL:
+            case ONE_CONTEXT: case NO_CROSS_RANK: case NO_CROSS_CONFIDENCE: case NO_EXCHANGE_PROOF:
+            case NO_FRAGMENT: case NO_PAST_SEGMENTS: case NO_WINDOW_PROOF: case NO_RECENT_DEFENSE:
+            case NO_EXCHANGE_CONTEXT: case NO_TIMING_CREDIT: case NO_DIRECTION_PROOF:
+                return true;
+            default:return false;
+        }
+    }
+    void begin(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,Cut cut,int omit){
+        check(!closed&&!active&&n==root&&data==d&&tp==position&&end==limit
+                &&labels==data.draws&&omit==-1&&eligible(cut)&&((cut==Cut.FULL)!=sealed));
+        writing=!sealed;active=true;pass++;seq=used=0;
+    }
+    void end(){
+        check(active&&!closed);
+        if(writing){
+            recorded=seq;length=used;sealed=true;
+        }else check(seq==recorded&&used==length);
+        active=false;
+    }
+    @Override public void close(){
+        closed=true;lease.close();
+    }
+    private static void check(boolean valid){
+        if(!valid)throw new IllegalStateException("R24_MATRIX_COMMON_ORDER");
+    }
+    private void event(int time,int h,int op){
+        int tag=(time*H+h)*3+op;
+        check(active&&!closed&&time>=0&&time<=limit&&h>=0&&h<H);
+        if(writing){check(seq<events.length);events[seq]=tag;}
+        else check(seq<recorded&&events[seq]==tag);
+        seq++;
+    }
+    private int input(double[] x,int at){
+        int offset=used;used+=STEP;
+        if(writing){
+            check(used<=values.length);System.arraycopy(x,at,values,offset,N);
+        }else{
+            check(used<=length);
+            for(int j=0;j<N;j++)
+                check(Double.doubleToRawLongBits(x[at+j])==Double.doubleToRawLongBits(values[offset+j]));
+        }
+        return offset+N;
+    }
+
+    MatrixModelR24 bind(int h,Audit audit){
+        check(active&&!closed);
+        return new Lifetime(h,audit);
+    }
+
+    private final class Lifetime extends MatrixModelR24 {
+        final int horizon;
+        final Audit clock;
+        final MatrixModelR24 source;
+        final int passStart;
+        Lifetime(int h,Audit audit){
+            super(position-1);
+            horizon=h;clock=audit;
+            source=writing?MatrixModelR24.build(root.op,target):null;
+            passStart=pass;
+        }
+        private void accept(int op){
+            check(passStart==pass);event(clock.rows,horizon,op);
+        }
+        @Override void clear(){
+            accept(CLEAR);
+            if(writing)source.clear();
+            count=0;
+        }
+        @Override void predict(double[] x,int at,double[] p,int start){
+            accept(PREDICT);
+            int offset=input(x,at);
+            if(writing){
+                source.predict(x,at,p,start);
+                System.arraycopy(p,start,values,offset,K);
+            }else System.arraycopy(values,offset,p,start,K);
+        }
+        @Override void train(double[] x,int at,int[] y){
+            accept(TRAIN);
+            int offset=input(x,at);
+            if(writing){
+                for(int j=0;j<K;j++)values[offset+j]=y[j];
+                source.train(x,at,y);
+                check(source.count==count+1);
+            }else for(int j=0;j<K;j++)check(values[offset+j]==y[j]);
+            count++;
+        }
+    }
+}

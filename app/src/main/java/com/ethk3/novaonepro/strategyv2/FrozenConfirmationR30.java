@@ -70,6 +70,7 @@ public final class FrozenConfirmationR30 {
     }
 
     public static Task freeze(EvolutionLoopR27 loop, long at) {
+        if(loop.controlDueR24())throw new IllegalStateException("R24_CONTROL_BEFORE_CONFIRMATION");
         SplitR27 sp = loop.context().split;
         if (loop.champion == null || !sp.holdoutAvailable) return null;
         String baseDataset = loop.context().data.datasetHash;

@@ -62,8 +62,8 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         final SetReliabilityR24 calibration=new SetReliabilityR24(false);
         final RankDuelR24 duel;
         int born=-1;
-        Fit(String op,int position,int limit){
-            model=MatrixModelR24.build(op,position);
+        Fit(MatrixModelR24 learner,int limit){
+            model=learner;
             duel=limit==0?null:new RankDuelR24(limit);
         }
         void begin(int t){
@@ -90,14 +90,14 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     final byte[] slot;
     int choice,epoch,serial,last=-1,previous=-1,batch;
     MatrixPolicyR24(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,Cut mode,int drop,Audit log){
-        this(n,d,tp,labels,end,mode,drop,log,false);
+        this(n,d,tp,labels,end,mode,drop,log,false,null);
     }
     static MatrixPolicyR24 prefix(Node n,ReplayDatasetR27 d,int tp){
         require(d.size()>=10&&!d.legacyIdentityR31&&d.rejectedRows==0&&!d.causal.placeholder(d.size()-1));
-        return new MatrixPolicyR24(n,d,tp,d.draws,d.size()+2,Cut.FULL,-1,null,true);
+        return new MatrixPolicyR24(n,d,tp,d.draws,d.size()+2,Cut.FULL,-1,null,true,null);
     }
     private MatrixPolicyR24(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,
-                            Cut mode,int drop,Audit log,boolean stage){
+                            Cut mode,int drop,Audit log,boolean stage,MatrixCommonR24 common){
         require(valid(n)&&end<=10000&&mode!=null);
         a=log==null?new Audit():log;cut=mode;omit=drop;
         expr=new MatrixExpressionR24(n.kids[0]);require(drop>=-1&&drop<expr.root);
@@ -108,7 +108,10 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         detector=adaptive?new MatrixBreakR24(end,tp-1,0xfe,true):null;
         for(int h=0;h<H;h++){
             var family=fits[h]=new Fit[h==0&&adaptive?M:1];
-            for(int m=0;m<family.length;m++)family[m]=new Fit(n.op,tp-1,family.length>1?end:0);
+            for(int m=0;m<family.length;m++){
+                MatrixModelR24 learner=m==0&&common!=null?common.bind(h,a):MatrixModelR24.build(n.op,tp-1);
+                family[m]=new Fit(learner,family.length>1?end:0);
+            }
             family[0].born=0;
         }
         width=Math.min(end,W);
@@ -347,12 +350,18 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     }
     static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,
                      Cut cut,int omit,Audit log){
+        fill(n,d,tp,labels,end,out,cut,omit,log,null);
+    }
+    static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,
+                     Cut cut,int omit,Audit log,MatrixCommonR24 common){
         require(end>=0&&end<=d.size()&&end*K<=out.length&&ReplayEvaluatorR27.allowedRowsR24(end)==end);
         Arrays.fill(out,Double.NaN);
-        var reader=new MatrixPolicyR24(n,d,tp,labels,end,cut,omit,log);
+        if(common!=null)common.begin(n,d,tp,labels,end,cut,omit);
+        var reader=new MatrixPolicyR24(n,d,tp,labels,end,cut,omit,log,false,common);
         for(int from=0;from<end;from=through(from,end))
             reader.page(from,through(from,end),out);
         reader.finish();
+        if(common!=null)common.end();
     }
     void finish(){
         for(int v:id)if(v>=0)a.open++;

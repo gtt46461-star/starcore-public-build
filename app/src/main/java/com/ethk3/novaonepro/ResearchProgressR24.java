@@ -13,7 +13,7 @@ import com.ethk3.novaonepro.strategyv2.TrainingReadR24;
  * Nothing here is fed to a decision, a model, or a settlement. */
 final class ResearchProgressR24 {
     static final String[] STAGES={"准备","准备数据","构造与变异","出生校验","训练与历史评分",
-            "筛选与淘汰","留出检验","保存整代","资格审查","更新观察名单"};
+            "筛选与淘汰","负对照与留出检验","保存整代","资格审查","更新观察名单"};
     static final String[] TASKS={"r27-replay-dataset","r27-evolution","r27-live","r27-study-r1",
             "r27-matrices-r1","r27-chart-cache","r27-atoms","r27-atomnet","r27-calibration"};
     static final String[] NAMES={"历史数据","创造与进化","逐期预测及结算","研究分析","矩阵","趋势图","原子","网络训练","校准"};
@@ -43,6 +43,8 @@ final class ResearchProgressR24 {
                         .append("，保留 ").append(a[2]).append("，淘汰 ").append(a[3]);
             }
             if(observers>=0)s.append("\n逐期观察名单 ").append(observers).append(" 个");
+            if(phase==5&&observers==0)s.append("\n正在核对各公式的对照结果，完成后分配首批观察名额。");
+            if(phase==6&&observers>0)s.append("\n观察需等待新开奖。对照检验与独立未来成绩分开记录。");
             if(!explanation.isEmpty())s.append("\n").append(explanation);
             if(!problem.isEmpty())s.append("\n").append(problem);
             return s.toString();
@@ -187,7 +189,7 @@ final class ResearchProgressR24 {
             part="公式训练";r.samples(v);
             if(v.explanation.isEmpty()&&v.observers==0){
                 v.explanation=v.issue.isEmpty()?"需要先取得有效开奖。":v.generation<0?"等待首批历史数据准备和训练进度写入。":
-                        "还没有逐期观察公式，可展开下方任务查看各阶段。";
+                        v.phase==5?"":"还没有逐期观察公式，可展开下方任务查看各阶段。";
             }
         }catch(OperationCanceledException cancelled){throw cancelled;}
         catch(RuntimeException err){v.problem=part+"进度读取失败 · "+err.getClass().getSimpleName();}

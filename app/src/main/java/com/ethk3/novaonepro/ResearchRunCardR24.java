@@ -117,9 +117,8 @@ final class ResearchRunCardR24 {
             line(card,trail.title(),13,INK);
             trail.setTag("training_tail_"+index);
             card.addView(trail,new LinearLayout.LayoutParams(-1,dp(card,76)));
-        }else if(!r.first.isEmpty()&&r.actions>0){
-            line(card,"此回执只保留汇总，未绘制逐次曲线。",12,MUTED);
         }
+        line(card,r.stability,13,path.isEmpty()?MUTED:INK).setTag("training_stability_"+index);
         Button open=new Button(card.getContext());
         String shortName=r.algorithm.length()>14?r.algorithm.substring(0,14)+"…":r.algorithm;
         String title="展开公式 · "+shortName;
@@ -142,7 +141,7 @@ final class ResearchRunCardR24 {
         line(card,heading,15,AQUA).setTag("training_banner_r24");
         line(card,(interim?"固定计算图，尚未完成整批。":"已保存的执行记录。")+
                 "按写入顺序展示 "+shown+" 条。横条为命中率，净额按单注回算，均不计入逐期和正式账。"+
-                (interim?"曲线从左到右，绿为命中，红为未中，灰线为零。":""),12,MUTED);
+                "曲线从左到右，绿为命中，红为未中，灰线为零。",12,MUTED);
         for(int i=0;i<shown;i++){
             TrainingReadR24.Row r=s.samples.get(i);
             TextView headingRow=line(card,name(r),14,INK);

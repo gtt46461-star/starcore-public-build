@@ -75,11 +75,14 @@ final class MatrixStudyR24 {
         return true;
     }
     static Trace cut(EvalContextR27 c,PolicySpecR27 p,int end,Cut mode,int drop,Audit a){
+        return cut(c,p,end,mode,drop,a,null);
+    }
+    private static Trace cut(EvalContextR27 c,PolicySpecR27 p,int end,Cut mode,int drop,Audit a,MatrixCommonR24 common){
         require(c.data.draws==c.labels&&end>=c.split.trainTo&&end<=c.split.selectTo&&valid(p.ast)
                 &&p.temperature==1.&&!p.fitTemperature);
         try(var resource=lease(c,BYTES+80L*end)){
             double[] scores=new double[K*end];
-            fill(p.ast,c.data,p.position,c.labels,end,scores,mode,drop,a);
+            fill(p.ast,c.data,p.position,c.labels,end,scores,mode,drop,a,common);
             try(var reader=PolicyAstR27.ScopedScoresR31.legacy(scores)){
                 return ReplayEvaluatorR27.runScopedR31(p,reader,c.data,c.labels,1.,c.split.trainFrom,end);
             }
@@ -205,9 +208,10 @@ final class MatrixStudyR24 {
         var d=new Direction(origin(stats,c,build,g),i,g);
         var review=header(c,build,g);
         review.put("plan",digest(r));review.put("executed",actual!=null);review.put("scope","EXPOSED_SELECT");
-        try(var resource=lease(c,(1L<<20)+900L*c.data.size())){
+        try(var resource=lease(c,(1L<<20)+900L*c.data.size());
+            var common=MatrixCommonR24.open(c.cache.memoryBudgetR31(),p.ast,c.data,p.position,end)){
             var audit=new Audit();
-            var main=cut(c,p,end,Cut.FULL,-1,audit);
+            var main=cut(c,p,end,Cut.FULL,-1,audit,common);
             if(actual!=null)same(actual,main,start,end);
             SelectorTransferR24.capture(stats,review,c,p,actual,main);
             var test=new CircuitControlsR24(c,main,actual!=null&&Boolean.TRUE.equals(row(r.get("bank")).get("confirmed"))
@@ -232,7 +236,7 @@ final class MatrixStudyR24 {
             review.put("transfer",joint);review.put("weak",weak);review.put("lossCost",lost);
             for(Cut cut:Cut.values())if(cut!=Cut.FULL){
                 CooperativeContinuationR26.poll();
-                var alt=cut(c,p,end,cut,-1,null);
+                var alt=cut(c,p,end,cut,-1,null,MatrixCommonR24.eligible(cut)?common:null);
                 var paid=test.add(cut.name(),alt,false);
                 if(cut==Cut.FROZEN)require(paid.outcomes.ref==0&&paid.outcomes.available==0);
             }

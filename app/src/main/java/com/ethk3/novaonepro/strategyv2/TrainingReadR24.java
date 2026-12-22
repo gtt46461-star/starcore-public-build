@@ -20,7 +20,7 @@ public final class TrainingReadR24 {
         public final String policy,idea,operator;
         public final int position,fit,changed,scored,actions,hits,skips,train;
         public final String first,last;
-        public final String algorithm,expression,selection,origin;
+        public final String algorithm,expression,selection,origin,stability;
         private final String actionsInOrder;
         public String actionsInOrder(){return actionsInOrder;}
         private static String rule(PolicySpecR27 spec){
@@ -47,10 +47,24 @@ public final class TrainingReadR24 {
             }
             return b.toString();
         }
-        Row(PolicySpecR27 spec,FormulaExecutionR24.Record r){
+        Row(PolicySpecR27 spec,FormulaExecutionR24.Record r,FormulaCurveR24 series,boolean damaged){
             algorithm=PolicyAstR27.describe(spec.ast);expression=spec.ast.toString();
             selection=rule(spec);origin=lineage(spec);
-            actionsInOrder=""; // A digest alone cannot supply a chronological trail.
+            if(series!=null&&series.complete()){
+                demand(r.proof.equals(series.execution)&&r.acts==series.acts&&r.hits==series.hits);
+                var path=new StringBuilder(60);
+                for(int i=series.n-1;i>=0&&path.length()<60;i--){
+                    int state=series.state(i);
+                    if(state==FormulaCurveR24.HIT||state==FormulaCurveR24.MISS)
+                        path.append(state==FormulaCurveR24.HIT?'1':'0');
+                }
+                demand(path.length()==Math.min(60,r.acts));
+                actionsInOrder=path.reverse().toString();
+                stability=series.stability;
+            }else{
+                actionsInOrder="";
+                stability=damaged?"逐期明细校验不通过，仅展示原始训练汇总":"没有逐期明细，无法核对分窗表现";
+            }
             position=spec.position;policy=r.policy;first=r.first;last=r.last;
             idea=spec.meta==null?"":spec.meta.idea;operator=spec.meta==null?"":spec.meta.operator;
             train=r.train;fit=r.fit;changed=r.changed;scored=r.scored;actions=r.acts;hits=r.hits;skips=-1;
@@ -72,6 +86,9 @@ public final class TrainingReadR24 {
                 }
             }
             actionsInOrder=path.substring(Math.max(0,path.length()-60));
+            var pane=new WinEnvelopeR24();
+            for(int i=0;i<path.length();i++)pane.add(path.charAt(i)=='1');
+            stability=pane.progress(acted,won);
             train=selectFrom-trace.from;fit=trace.fittedSamplesR24;changed=trace.changedTrainingStepsR24;
             scored=count;actions=acted;hits=won;skips=trace.to-selectFrom-count;
             demand(fit>=0&&changed>=0&&fit<=train&&changed<=train&&actions>=hits&&won>=0);
@@ -100,6 +117,11 @@ public final class TrainingReadR24 {
      * are the actual execution receipts, including eventual retirements. */
     public static List<Row> recent(SQLiteDatabase db,CancellationSignal stop){
         List<Row> result=new ArrayList<>();
+        boolean series;
+        try(Cursor available=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN (?,?)",
+                new String[]{FormulaCurveR24.SERIES,FormulaCurveR24.INTERVAL},stop)){
+            series=available.moveToFirst()&&available.getInt(0)==2;
+        }
         String sql="SELECT e."+FormulaExecutionR24.COLUMNS.replace(",",",e.")+
                 ",CASE WHEN length(CAST(p.spec_json AS BLOB))<=262144 THEN p.spec_json END "+
                 "FROM (SELECT rowid AS seq,* FROM r24_formula_execution ORDER BY rowid DESC LIMIT 8) e "+
@@ -112,7 +134,17 @@ public final class TrainingReadR24 {
                 demand(!c.isNull(16));
                 var s=PolicySpecR27.parse(c.getString(16));
                 demand(r.policy.equals(s.policyHash()));
-                result.add(new Row(s,r));
+                FormulaCurveR24 curve=null;
+                boolean damaged=false;
+                if(series)try{
+                    curve=FormulaCurveR24.reopen(db,stop,r.policy,r.dataset,r.generation,true);
+                    demand(curve!=null&&r.proof.equals(curve.execution));
+                }catch(IllegalArgumentException invalid){
+                    // Keep the independently checked receipt, mark the
+                    // separately stored time series explicitly unavailable.
+                    damaged=true;
+                }
+                result.add(new Row(s,r,curve,damaged));
             }
         }
         return Collections.unmodifiableList(result);

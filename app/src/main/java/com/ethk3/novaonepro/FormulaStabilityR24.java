@@ -122,7 +122,8 @@ final class FormulaStabilityR24 {
             if(values[i]==FormulaCurveR24.HIT)e.add(true);
             if(values[i]==FormulaCurveR24.MISS)e.add(false);
         }
-        return e.description();
+        Block total=all();
+        return "当前范围 · "+e.progress(total.acts,total.hits)+"\n"+e.description();
     }
     String contrast(int span){
         Block b=recent(span),a=earlier(span);

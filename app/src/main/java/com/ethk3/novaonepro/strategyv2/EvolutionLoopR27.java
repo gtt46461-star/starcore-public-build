@@ -294,7 +294,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         return typedTicketR24.isEmpty()?null:
                 new TypedDeliveryR24(db,typedTicketR24,ctx.data.datasetHash,generation,pending);
     }
-    void restartInvalidDevelopmentInput(){induction.invalidate();permutation.discardUnfinished();typedTicketR24=typedDraftR24="";typedDeliveryR24=null;pending.clear();directedResearch=Collections.emptyList();pendingConfirmation=null;confirmationDispatched=false;step=1;generation++;}
+    void restartInvalidDevelopmentInput(){reservedSequenceR24=admittedControlR24=null;genStats.remove(CONTROL_R24);induction.invalidate();permutation.discardUnfinished();typedTicketR24=typedDraftR24="";typedDeliveryR24=null;pending.clear();directedResearch=Collections.emptyList();pendingConfirmation=null;confirmationDispatched=false;step=1;generation++;}
     public EvalContextR27 context() { return ctx; }
     // Package-private hooks for HOST tests (H05/H12).
     void gateRegister(String hash, int[] sig) { gate.register(hash, sig); }
@@ -1599,11 +1599,59 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         for(Member m:population)bestUtility=Math.max(bestUtility,m.u);
         if (!population.isEmpty() && bestUtility > bestSelectSeen + 1e-12) { bestSelectSeen = bestUtility; generationsWithoutSelectImprovement = 0; }
         else generationsWithoutSelectImprovement++;
-        // Negative control generation and the I00 random-baseline champion for this generation.
-        CooperativeContinuationR26.poll();
-        if (cfg.nullControl) nullEvolution.generation(ctx.cache, ctx.split, FAMILIES, Math.max(4, (int) Math.round(cfg.births * cfg.nullShare)), rng, generation, 26);
-        if (cfg.nullControl) genStats.put("nullPipelineR30",nullEvolution.json());
+        scheduleControlsR24();
+    }
+
+    // One draw from the main generator names the shuffled sequence. Reserve
+    // it before I00 as before. The independent nine-step run cannot influence
+    // SELECT. Save SELECT and its ticket together, then execute the whole
+    // control before freezing ANY confirmation. Legacy step-six snapshots
+    // already contain their completed pipeline and need no ticket.
+    static final String CONTROL_R24="reservedSequenceR24";
+    private String reservedSequenceR24,admittedControlR24;
+    boolean controlDueR24(){return reservedSequenceR24!=null;}
+    private int controlsR24(){return Math.max(4,(int)Math.round(cfg.births*cfg.nullShare));}
+    private String controlSealR24(String state){
+        return StatsR27.sha256(JsonR27.write(Arrays.asList("R24_CONTROL_TICKET_1",generation,
+                ctx.data.datasetHash,ctx.data.provenanceHashR31,ctx.split.trainFrom,ctx.split.selectTo,
+                cfg.births,Double.toHexString(cfg.nullShare),cfg.i00PerGeneration,controlsR24(),state,
+                StatsR27.sha256(admittedControlR24),
+                Long.toString(rng.state),champion==null?"":champion.policyHash(),
+                i00Champion==null?"":i00Champion.policyHash(),Long.toString(nullEvolution.lastSeed))));
+    }
+    private void verifyControlR24(){
+        if(!controlDueR24()){
+            if(admittedControlR24!=null||genStats.containsKey(CONTROL_R24))throw new IllegalStateException("R24_MISSING_CONTROL_TICKET");
+            return;
+        }
+        if(step!=6||admittedControlR24==null||!cfg.nullControl||pendingConfirmation!=null||confirmationDispatched
+                ||genStats.containsKey("nullPipelineR30")
+                ||!controlSealR24(reservedSequenceR24).equals(genStats.get(CONTROL_R24))
+                ||!Long.toString(Long.parseLong(reservedSequenceR24)).equals(reservedSequenceR24))
+            throw new IllegalStateException("R24_CONTROL_TICKET_MISMATCH");
+    }
+    private void scheduleControlsR24(){
+        if(controlDueR24()||genStats.containsKey(CONTROL_R24))throw new IllegalStateException("R24_DUPLICATE_CONTROL");
+        if(!cfg.nullControl){i00Generation();return;}
+        long start=rng.state;
+        long seed=rng.nextLong();
+        String admission=nullEvolution.prepareR24(ctx.cache,ctx.split,controlsR24(),seed,26);
         i00Generation();
+        admittedControlR24=admission;
+        reservedSequenceR24=Long.toString(start);
+        genStats.put(CONTROL_R24,controlSealR24(reservedSequenceR24));
+    }
+    private void completeControlsR24(){
+        verifyControlR24();
+        if(!controlDueR24())return;
+        long start=Long.parseLong(reservedSequenceR24);
+        long seed=new StatsR27.SplitMix(start).nextLong();
+        nullEvolution.resumeR24(ctx.cache,ctx.split,controlsR24(),seed,26,admittedControlR24);
+        if(nullEvolution.lastSeed!=seed)throw new IllegalStateException("R24_CONTROL_RANDOM_STREAM_CHANGED");
+        Map<String,Object> report=nullEvolution.json();
+        genStats.remove(CONTROL_R24);
+        genStats.put("nullPipelineR30",report);
+        reservedSequenceR24=admittedControlR24=null;
     }
 
     public long retiredReleasedBytesR31; public int retiredReleasedR31;
@@ -1632,6 +1680,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
 
     /** Freeze comparison inputs only. Runtime executes confirmation between calls to step(), outside evolution. */
     void stepHoldout() {
+        completeControlsR24();
         pendingConfirmation = FrozenConfirmationR30.freeze(this,clock.now());
         if (pendingConfirmation != null) creation.record(familyR31(champion), "confirmQueued", 1);
         Map<String,Object> h = new LinkedHashMap<>();
@@ -1840,6 +1889,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String, Object> cl = new LinkedHashMap<>(); for (Map.Entry<Long, Set<String>> e : ledger.controlSnapshot().entrySet()) cl.put(Long.toString(e.getKey()), new ArrayList<Object>(e.getValue())); s.put("controlLedger", cl);
         if (onlineBranch != null) s.put(BranchScheduleR24.ONLINE, onlineBranch.snapshot());
         if (staticBranch != null) s.put(BranchScheduleR24.STATIC, staticBranch.snapshot());
+        if(controlDueR24()){
+            s.put(CONTROL_R24,reservedSequenceR24);
+            s.put("admittedControlR24",admittedControlR24);
+        }
         s.put("genStats", genStats); s.put("startedAt", startedAt);
         s.put("creationBudgetR31", creation.json());
         if(typedRuleScanR17!=null)s.put("typedRuleScanR17",typedRuleScanR17);
@@ -1965,6 +2018,12 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         l.staticBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.STATIC),BranchScheduleR24.STATIC);
         l.genStats.putAll((Map<String, Object>) s.get("genStats")); l.startedAt = ((Number) s.get("startedAt")).longValue();
         if (s.get("creationBudgetR31") != null) l.creation = CreationBudgetR31.restore(s.get("creationBudgetR31"));
+        if(s.containsKey(CONTROL_R24)){
+            if(!(s.get(CONTROL_R24) instanceof String))throw new IllegalStateException("R24_INVALID_CONTROL_TICKET");
+            l.reservedSequenceR24=(String)s.get(CONTROL_R24);
+        }
+        if(s.containsKey("admittedControlR24"))l.admittedControlR24=(String)s.get("admittedControlR24");
+        l.verifyControlR24();
         restoredR31=true;return l;
         }finally{if(!restoredR31)l.close();}
     }

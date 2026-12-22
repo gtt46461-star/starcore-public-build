@@ -68,7 +68,12 @@ public final class ResearchChartViewR82 extends View {
  private int columns(){return panel.matrixColumns.isEmpty()?Math.min(10,Math.max(1,panel.points.size())):panel.matrixColumns.size();}
  private int desiredHeight(){
   if("GRAPH".equals(panel.kind))return 340;
-  if("HEATMAP".equals(panel.kind))return Math.max(270,84+29*((panel.points.size()+columns()-1)/columns()));
+  if("HEATMAP".equals(panel.kind)){
+   int rows=Math.max(1,(panel.points.size()+columns()-1)/columns());
+   // Reserve the actual rounded grid pitch even at fractional densities.
+   int cells=(int)Math.ceil(rows*dp(28)/density);
+   return 84+cells;
+  }
   return 270+17*(legendRows()-1);
  }
  public HeatGridR24 heatGrid(){return grid;}
@@ -191,10 +196,16 @@ public final class ResearchChartViewR82 extends View {
     c.drawRect(x,y,x+g.side,y+g.side,pen);
     if(finite(v)){
      marks.box(index,0,x,y,x+g.side,y+g.side);drawnDataElements++;
+     if(values.length==1){
+      String label="本格数值  "+Double.toString(v);
+      pen.setTextSize(dp(13));
+      float tx=x+g.side+dp(12);
+      if(tx+pen.measureText(label)<=getWidth()-dp(6))text(c,label,tx,y+g.side*.67f,green,13);
+     }
     }else text(c,"—",x+dp(7),y+dp(16),muted,10);
    }
   }
-  text(c,"列 "+(g.start+1)+"–"+g.end+" / "+g.columns+"   灰格缺测，点格查看来源",dp(8),
+  text(c,(g.pages>1?"列 "+(g.start+1)+"–"+g.end+" / "+g.columns+"   ":"")+"灰格缺测，点格查看来源",dp(8),
        getHeight()-dp(10),muted,11);
  }
  private boolean originalPathsR24(){

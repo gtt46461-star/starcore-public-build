@@ -27,6 +27,47 @@ public final class ChartViewportR24AndroidTest {
         ChartReadbackR24.record(row,KEY,p,true,ChartVisitsR24.read(c));
         return row;
     }
+    @Test public void oneCellKeepsItsValueWithoutFullHeightAndNarrowGridKeepsPaging(){
+        try(ActivityScenario<ResearchTablesActivityR31> screen=ActivityScenario.launch(ResearchTablesActivityR31.class)){
+            screen.onActivity(activity->{
+                float density=activity.getResources().getDisplayMetrics().density;
+                for(int columns:new int[]{1,20}){
+                    var points=new ArrayList<Point>();var labels=new ArrayList<String>();
+                    for(int i=0;i<columns;i++){
+                        points.add(new Point("数据 "+i,i/10.,Double.NaN,Double.NaN,1,"来源",Double.NaN,
+                                Double.NaN,new double[]{i}));
+                        labels.add("列 "+i);
+                    }
+                    Panel plain=new Panel("research-workbench","矩阵","HEATMAP","test","1","fixture","READY",
+                            points,null,null,Collections.emptyList());
+                    var mounted=(LinearLayout)ChartMountR24.create(activity,
+                            new Panel(plain,Collections.singletonList("行一"),labels));
+                    int width=Math.round(302*density);
+                    mounted.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+                    mounted.layout(0,0,width,mounted.getMeasuredHeight());
+                    var plot=(com.ethk3.novaonepro.r952.ResearchChartViewR82)mounted.getChildAt(0);
+                    assertTrue(plot.getHeight()<=Math.ceil(120*density));
+                    var bitmap=android.graphics.Bitmap.createBitmap(width,plot.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);
+                    try{
+                        plot.draw(new android.graphics.Canvas(bitmap));
+                        assertTrue(plot.drawnDataElements()>0);
+                        LinearLayout bar=mounted.findViewWithTag("research_heat_controls_r24");
+                        assertEquals(View.VISIBLE,bar.getChildAt(1).getVisibility());
+                        if(columns==1){
+                            assertEquals(1,plot.drawnDataElements());
+                            assertEquals(View.GONE,bar.getChildAt(0).getVisibility());
+                            assertEquals(View.GONE,bar.getChildAt(2).getVisibility());
+                        }else{
+                            assertTrue(plot.heatPages()>1);assertTrue(bar.getChildAt(2).performClick());
+                            assertEquals(1,plot.heatPage());
+                            assertTrue(bar.getChildAt(0).performClick());assertEquals(0,plot.heatPage());
+                        }
+                    }finally{bitmap.recycle();}
+                }
+            });
+        }
+    }
     @Test public void zeroBecomesVisibleOnlyAfterScroll() {
         Context app=ApplicationProvider.getApplicationContext();
         assertTrue(app.getNoBackupFilesDir().getPath().contains("r30-instrumentation"));

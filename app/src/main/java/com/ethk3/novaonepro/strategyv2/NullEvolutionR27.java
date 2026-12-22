@@ -23,23 +23,73 @@ public final class NullEvolutionR27 {
 
     public PolicySpecR27 generation(FeatureCacheR27 cache, SplitR27 split, IdeaFamilyR27[] families, int n, StatsR27.SplitMix rng, int gen, int popCap) {
         if (families != EvolutionLoopR27.FAMILIES) throw new IllegalArgumentException("R30_CONTROL_REQUIRES_MAIN_FAMILY_REGISTRY");
-        lastSeed = rng.nextLong();
-        ReplayDatasetR27 permuted = ReplayEvaluatorR27.shuffledDataset(cache.data,split.trainFrom,split.selectTo,lastSeed);
+        long seed=rng.nextLong();
+        return candidate(cache,split,n,seed,popCap,false).champion;
+    }
+
+    private static EvolutionLoopR27.Config config(int n,int cap,long seed){
+        EvolutionLoopR27.Config cfg=new EvolutionLoopR27.Config();
+        cfg.births=Math.max(1,n);cfg.minPerFamily=0;cfg.nullControl=false;
+        cfg.i00PerGeneration=0;cfg.populationCap=cap;cfg.seed=seed;
+        cfg.expertShare=n<10?0:0.10;
+        return cfg;
+    }
+
+    // Keep a control's time-sensitive admission decisions with the same
+    // checkpoint as its parent SELECT. A restart must not enter the same
+    // proposal twice under two different device loads. Its private sink has
+    // no access to the parent's observation, selection or publication path.
+    String prepareR24(FeatureCacheR27 cache,SplitR27 split,int n,long seed,int cap){
+        return candidate(cache,split,n,seed,cap,true).snapshot();
+    }
+    private NullEvolutionR27 candidate(FeatureCacheR27 cache,SplitR27 split,int n,long seed,int cap,boolean pause){
+        NullEvolutionR27 draft=new NullEvolutionR27();
+        draft.receipts.putAll(receipts);draft.births=births;draft.lastSeed=seed;
+        var permuted=ReplayEvaluatorR27.shuffledDataset(cache.data,split.trainFrom,split.selectTo,seed);
         CooperativeContinuationR26.poll();
-        EvolutionLoopR27.Config cfg = new EvolutionLoopR27.Config(); cfg.births = Math.max(1,n); cfg.minPerFamily = 0;
-        cfg.nullControl = false; cfg.i00PerGeneration = 0; cfg.populationCap = popCap; cfg.seed = lastSeed;
-        cfg.expertShare = n < 10 ? 0 : 0.10;
-        ControlSink sink = new ControlSink();
+        var cfg=config(n,cap,seed);
+        var sink=draft.new ControlSink();
         try(FeatureCacheR27 controlCache=new FeatureCacheR27(permuted);
             EvolutionLoopR27 loop=fullSnapshot==null?new EvolutionLoopR27(cfg,controlCache,sink,()->0L):
                     EvolutionLoopR27.restore(fullSnapshot,cfg,controlCache,sink,()->0L)) {
-        List<PolicySpecR27> seeds = new ArrayList<>(seedAssets);
-        if (fullSnapshot == null) {
-            for (SuccessiveHalvingR27.Candidate c : population) seeds.add(c.spec);
-            if (champion != null) { seeds.add(champion); loop.champion = champion; loop.championTau = loop.context().temperature(champion); }
+            if(loop.step!=1)throw new IllegalStateException("R24_CONTROL_HEAD");
+            List<PolicySpecR27> seeds=new ArrayList<>(seedAssets);
+            if(fullSnapshot==null){
+                for(var c:population)seeds.add(c.spec);
+                if(champion!=null){seeds.add(champion);loop.champion=champion;loop.championTau=loop.context().temperature(champion);}
+            }
+            loop.legacySeeds=seeds;
+            if(pause){
+                for(int step=1;step<=3;step++){CooperativeContinuationR26.poll();loop.step();}
+                if(loop.step!=4)throw new IllegalStateException("R24_CONTROL_ADMISSION");
+                draft.fullSnapshot=loop.snapshot();
+                return draft;
+            }
+            draft.finishR24(loop);
+            adoptR24(draft);return this;
         }
-        loop.legacySeeds = seeds;
-        loop.runGeneration(); // same mutation/crossover/fusion, contract, dedup, halving, archive and all nine steps
+    }
+    void resumeR24(FeatureCacheR27 cache,SplitR27 split,int n,long seed,int cap,String snapshot){
+        NullEvolutionR27 draft=new NullEvolutionR27();
+        draft.restoreFull(snapshot);draft.lastSeed=seed;
+        var permuted=ReplayEvaluatorR27.shuffledDataset(cache.data,split.trainFrom,split.selectTo,seed);
+        CooperativeContinuationR26.poll();
+        try(FeatureCacheR27 controlCache=new FeatureCacheR27(permuted);
+            var loop=EvolutionLoopR27.restore(draft.fullSnapshot,config(n,cap,seed),controlCache,draft.new ControlSink(),()->0L)){
+            if(loop.step!=4||loop.cfg.nullControl||loop.pendingConfirmation!=null)
+                throw new IllegalStateException("R24_CONTROL_PREPARED_STATE");
+            draft.finishR24(loop);
+        }
+        adoptR24(draft);
+    }
+    private void adoptR24(NullEvolutionR27 draft){
+        population.clear();population.addAll(draft.population);
+        champion=draft.champion;championTau=draft.championTau;births=draft.births;
+        survivors=draft.survivors;lastSeed=draft.lastSeed;fullSnapshot=draft.fullSnapshot;
+        receipts.clear();receipts.putAll(draft.receipts);lastGeneration=draft.lastGeneration;
+    }
+    private void finishR24(EvolutionLoopR27 loop){
+        loop.runGeneration();
         fullSnapshot = loop.snapshot(); champion = loop.champion;
         championTau = champion == null ? 1 : loop.context().temperature(champion);
         population.clear();
@@ -48,8 +98,7 @@ public final class NullEvolutionR27 {
             SuccessiveHalvingR27.Candidate c = new SuccessiveHalvingR27.Candidate(member.spec,trace,member.tau);
             c.select = ReplayScoreR27.of(SplitR27.SELECT,trace,loop.context().split.selectFrom,loop.context().split.selectTo); population.add(c);
         }
-        survivors = population.size(); return champion;
-        }
+        survivors = population.size();
     }
     public Map<String,Object> json() {
         Map<String,Object> m = new LinkedHashMap<>(); m.put("mode","SYNTHETIC_SHUFFLED_TRAIN_SELECT_SEQUENCE");

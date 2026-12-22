@@ -340,6 +340,11 @@ public final class MemoryBudgetR31 {
     // Cache sizing uses only the current process heap limit. A diagnostic
     // report (including owner rankings) is not part of memory admission.
     synchronized long heapLimitR24(){return observed.maxHeapBytes;}
+    /** A negative answer can skip an optional optimization. A positive
+     * answer is never admission. tryAcquire still samples the real heap. */
+    synchronized boolean researchRoomR24(long bytes){
+        return bytes>0&&observed!=null&&!softPressure&&!emergency&&bytes<=availableJavaBytes(Kind.RESEARCH,false);
+    }
     private List<Lease> largestOwners(){
         List<Lease> top=new ArrayList<>(32);
         for(Lease l:leases){

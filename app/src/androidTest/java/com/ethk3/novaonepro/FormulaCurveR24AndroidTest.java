@@ -23,6 +23,36 @@ public final class FormulaCurveR24AndroidTest {
         try(Cursor c=db.rawQuery("SELECT count(*) FROM "+table,null)){assertTrue(c.moveToFirst());return c.getLong(0);}
     }
 
+    @Test public void progressCardUsesOnlyVerifiedCurveFromSameExecution()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            replay(db);new CurveSourceR24(db,true);
+            var valid=account(db);
+            assertTrue(valid.hasCurve());
+            var snapshot=com.ethk3.novaonepro.strategyv2.TrainingReadR24.recent(db,null);
+            assertEquals(1,snapshot.size());var receipt=snapshot.get(0);
+            var curve=valid.training;
+            assertEquals(curve.stability,receipt.stability);
+            assertEquals(curve.acts,receipt.actions);
+            StringBuilder tape=new StringBuilder();
+            for(int i=0;i<curve.n;i++){
+                int value=curve.state(i);
+                if(value==com.ethk3.novaonepro.strategyv2.FormulaCurveR24.HIT)tape.append('1');
+                if(value==com.ethk3.novaonepro.strategyv2.FormulaCurveR24.MISS)tape.append('0');
+            }
+            assertTrue(tape.length()>0);
+            assertEquals(tape.substring(Math.max(0,tape.length()-60)),receipt.actionsInOrder());
+            db.beginTransaction();
+            try{
+                db.execSQL("DROP TRIGGER r24_formula_curve_seal");
+                db.execSQL("INSERT OR REPLACE INTO r24_formula_curve SELECT execution,scope,n,zeroblob(length(outcomes)),proof FROM r24_formula_curve");
+                var damaged=com.ethk3.novaonepro.strategyv2.TrainingReadR24.recent(db,null).get(0);
+                assertEquals("",damaged.actionsInOrder());
+                assertTrue(damaged.stability.contains("校验不通过"));
+                assertEquals(receipt.hits,damaged.hits);
+            }finally{db.endTransaction();}
+            assertEquals(receipt.actionsInOrder(),com.ethk3.novaonepro.strategyv2.TrainingReadR24.recent(db,null).get(0).actionsInOrder());
+        }
+    }
     @Test public void earlyRetirementKeepsEveryHistoricalDecisionAcrossRestartAndRetries()throws Exception{
         File f=File.createTempFile("select-R24-",".db",ApplicationProvider.getApplicationContext().getCacheDir());
         try{

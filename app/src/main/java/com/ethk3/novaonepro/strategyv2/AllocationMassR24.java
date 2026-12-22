@@ -17,11 +17,11 @@ final class AllocationMassR24 {
      * and the original ascending order of removed columns, including
      * the last bit of each floating-point sum. */
     private static final class Schedule {
-        static final int[] arc=new int[N*(SIZE/2)-N];
+        static final int[] arc=new int[N*(SIZE/2)];
         static final int[] end=new int[SIZE];
         static {
             int j=0;
-            for(int used=1;used<ALL;used++){
+            for(int used=1;used<=ALL;used++){
                 int row=N*(Integer.bitCount(used)-1);
                 for(int bits=used;bits!=0;bits&=bits-1){
                     int flag=bits&-bits;
@@ -94,25 +94,31 @@ final class AllocationMassR24 {
         }
         if(separate)return scale;
         prefix[0]=1.;
-        for(int used=1;used<SIZE;used++){
-            int offset=(Integer.bitCount(used)-1)*N;
-            double total=0;
-            for(int bits=used;bits!=0;bits&=bits-1){
-                int mask=bits&-bits,j=Integer.numberOfTrailingZeros(mask);
-                total+=prefix[used^mask]*weight[offset+j];
-            }
+        // Use the same complete schedule in both directions. Only
+        // the traversal order of masks reverses. Within each mask
+        // additions still follow ascending column order.
+        int[] arcs=Schedule.arc,ends=Schedule.end;
+        int index=0;
+        for(int used=1;used<=ALL;used++){
+            int stop=ends[used];
+            double total=0.;
+            do{
+                int arc=arcs[index++];
+                total+=prefix[arc>>>7]*weight[arc&127];
+            }while(index<stop);
             prefix[used]=total;
         }
         Arrays.fill(p,0.);
         Arrays.fill(suffix,0.);
         suffix[ALL]=1./prefix[ALL];
         for(int used=ALL;used>0;used--){
-            int offset=(Integer.bitCount(used)-1)*N;
-            for(int bits=used;bits!=0;bits&=bits-1){
-                int mask=bits&-bits,j=offset+Integer.numberOfTrailingZeros(mask);
-                double d=suffix[used]*weight[j];
-                suffix[used^mask]+=d;
-                p[j]+=d*prefix[used^mask];
+            double adjoint=suffix[used];
+            int stop=ends[used];
+            for(int q=ends[used-1];q<stop;q++){
+                int arc=arcs[q],cell=arc&127,parent=arc>>>7;
+                double d=adjoint*weight[cell];
+                suffix[parent]+=d;
+                p[cell]+=d*prefix[parent];
             }
         }
         if(!(Math.abs(suffix[0]-1.)<1.e-10))throw new IllegalStateException("R24_ASSIGNMENT_MASS");

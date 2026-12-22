@@ -32,12 +32,14 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private LinearLayout body,domains;
     private ScrollView scroll;
     private FormulaAccountsR24.Page page;
-    private TextView detail,headline,recipe;
+    private TextView detail,headline,recipe,identifiers;
+    private Button sourceButton;
     private ResearchProgressR24.Snapshot progress;
     private boolean showTasks;
     private TextView stale;
     private boolean viewingDetails(){
-        if(showTasks||discoveryRead!=null||stabilityRead!=null)return true;
+        if(showTasks||discoveryRead!=null||stabilityRead!=null||
+                identifiers!=null&&identifiers.getVisibility()==View.VISIBLE)return true;
         for(int i=0;i<4;i++){
             View open=body.findViewWithTag("training_expression_"+i);
             if(open!=null&&open.getVisibility()==View.VISIBLE)return true;
@@ -324,6 +326,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final String position=after,chosen=only,cut=earlier;
         final long max=quiet?-1:ceiling;
         if(!quiet){
+            identifiers=null;sourceButton=null;
             stale.setVisibility(View.GONE);page=null;progress=null;body.removeAllViews();choices.clear();domains.removeAllViews();
             domains(domains.getWidth()>0?domains.getWidth():dp(getResources().getConfiguration().screenWidthDp-20));
             line(body,"正在核对原始记录…",15,MUTED);
@@ -418,7 +421,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         cancelDiscovery();
         dismissRecipe();recipe=null;recipeRow=null;recipeButton=null;
         if(page==null)return;
-        body.removeAllViews();choices.clear();scroll.scrollTo(0,0);
+        body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
         LinearLayout metric=row(body);
         button(metric,"命中率",!money,()->{money=false;render();});
@@ -429,6 +432,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 "按各自的历史筛选区间回算，含已淘汰公式。无未来成绩。";
         if(page.historicalOnly)basis="历史合同记录 · 缺少当时权限或证书原件，暂不计入本版正式账";
         line(body,basis,13,MUTED);
+        if(domain==Domain.REAL&&!"release".equals(BuildConfig.BUILD_TYPE))
+            line(body,"当前是验证构建，不能登记正式部署。保留原有已核实结算。",13,ROSE)
+                    .setTag("formula_deployment_scope_r24");
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
         if(page.items.isEmpty()){
             String why=domain.empty.equals(page.status)?"暂无样本 · "+domain.empty:
@@ -471,6 +477,15 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         detail=line(body,"",14,INK);detail.setTag("formula_selected_r24");
         detail.setPadding(dp(12),dp(10),dp(12),dp(10));detail.setBackground(background(CARD));
         detail.setTextIsSelectable(true);
+        sourceButton=button(row(body),"展开表达式与记录编号",false,()->{
+            boolean expand=identifiers.getVisibility()!=View.VISIBLE;
+            identifiers.setVisibility(expand?View.VISIBLE:View.GONE);
+            sourceButton.setText(expand?"收起原始字段":"展开表达式与记录编号");
+        });
+        sourceButton.setTag("formula_source_toggle_r24");
+        identifiers=line(body,"",13,MUTED);
+        identifiers.setTag("formula_identifiers_r24");identifiers.setTextIsSelectable(true);
+        identifiers.setBackground(background(CARD));identifiers.setVisibility(View.GONE);
         navigation(curve);
         if(!curve){
             boolean waiting=page.items.stream().noneMatch(x->x.window.acts>0);
@@ -578,6 +593,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
         if(entry.training!=null){
             var r=entry.training;
+            if(!curve)b.append("\n历史分窗 · ").append(r.stability).append("\n仅作历史比较，不代表逐期资格。");
             b.append("\n训练区间 ").append(r.start).append(" 至 ").append(r.cut)
                     .append("\n训练记录 ").append(r.train).append("  ·  温度拟合样本 ").append(r.fit)
                     .append("  ·  更新步数 ").append(r.changed)
@@ -594,14 +610,20 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             if(entry.formula.substantive)b.append("\n思路族 ").append(cut(entry.formula.idea))
                     .append("  ·  策略族 ").append(cut(entry.formula.strategy));
             else b.append("\n描述特征或对照 · 不新增家族");
+            String algorithm=entry.formula.recipe;
+            if(algorithm.length()>112)algorithm=algorithm.substring(0,112)+"…";
             b.append("\n位置 ").append(entry.formula.position).append("  ·  ").append(entry.formula.operator)
-                    .append("\n").append(entry.formula.recipe).append("\n").append(entry.formula.expression);
+                    .append("\n").append(algorithm);
         }
         if(point!=null&&point.detail!=null&&!point.detail.isEmpty())b.append("\n\n本笔记录\n").append(point.detail);
         if(w.acts>0&&domain==Domain.FROZEN&&!entry.note.isEmpty())b.append("\n\n").append(entry.note);
-        b.append("\n候选 ").append(entry.id);
+        detail.setText(b.toString());
+        b.setLength(0);
+        if(entry.formula!=null)b.append(entry.formula.recipe).append("\n计算表达式\n")
+                .append(entry.formula.expression).append("\n\n");
+        b.append("候选 ").append(entry.id);
         if(!entry.policy.equals(entry.id))b.append("\n公式 ").append(entry.policy);
         if(entry.dataset!=null&&!entry.dataset.isEmpty())b.append("\n数据集 ").append(entry.dataset);
-        detail.setText(b.toString());
+        identifiers.setText(b.toString());
     }
 }

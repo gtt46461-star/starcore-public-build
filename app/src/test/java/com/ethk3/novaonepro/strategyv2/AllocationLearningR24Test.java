@@ -111,4 +111,48 @@ public final class AllocationLearningR24Test {
             }
         }
     }
+
+    // Reference differentiation computes each edge from the mask itself,
+    // independent of the packed schedule and its indexing convention.
+    static double reference(double[] x,double[] p){
+        int size=1<<N;
+        double[] f=new double[size],a=new double[size],w=new double[CELLS];
+        double shift=0.;
+        for(int off=0;off<CELLS;off+=N){
+            double peak=x[off];
+            for(int j=0;j<N;j++)peak=Math.max(peak,x[off+j]);
+            shift+=peak;
+            for(int j=0;j<N;j++)w[off+j]=StrictMath.exp(x[off+j]-peak);
+        }
+        f[0]=1.;
+        for(int m=1;m<size;m++){
+            int off=N*(Integer.bitCount(m)-1);
+            for(int j=0;j<N;j++)if((m&(1<<j))!=0)f[m]+=f[m^(1<<j)]*w[off+j];
+        }
+        a[size-1]=1./f[size-1];
+        for(int m=size-1;m>0;m--){
+            int off=N*(Integer.bitCount(m)-1);
+            for(int j=0;j<N;j++)if((m&(1<<j))!=0){
+                int prev=m^(1<<j);
+                double d=a[m]*w[off+j];
+                a[prev]+=d;p[off+j]+=d*f[prev];
+            }
+        }
+        return shift+StrictMath.log(f[size-1]);
+    }
+
+    @Test public void normalizationAndAllMarginalsKeepTheirBitsAcrossTargetChanges(){
+        var model=new AllocationMassR24();
+        var r=new Random(3945721);
+        double[] score=new double[CELLS],p=new double[CELLS],row=new double[N];
+        for(int trial=0;trial<76;trial++){
+            if(trial>0)for(int j=0;j<CELLS;j++)
+                score[j]=trial%3==0?(j%11==0?32.:0.):(trial%2==1?32.:.001)*r.nextDouble();
+            model.single(score,row,trial%N,false);
+            double[] expected=new double[CELLS];
+            assertEquals(Double.doubleToLongBits(reference(score,expected)),
+                    Double.doubleToLongBits(model.infer(score,p,false)));
+            for(int i=0;i<CELLS;i++)assertEquals(Double.doubleToLongBits(expected[i]),Double.doubleToLongBits(p[i]));
+        }
+    }
 }

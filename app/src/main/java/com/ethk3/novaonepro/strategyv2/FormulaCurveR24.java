@@ -140,6 +140,7 @@ public final class FormulaCurveR24 {
 
     public final int train,fit,changed,scored,acts,hits,n,worst;
     public final String start,cut,first,last,execution;
+    public final String stability;
     private final String[] issues;
     private final Outcomes outcomes;
     private FormulaCurveR24(FormulaExecutionR24.Record ref,String[] issues,Outcomes outcomes){
@@ -147,6 +148,15 @@ public final class FormulaCurveR24 {
         start=ref.start;cut=ref.cut;first=ref.first;last=ref.last;execution=ref.proof;
         train=ref.train;fit=ref.fit;changed=ref.changed;scored=ref.scored;acts=ref.acts;hits=ref.hits;
         n=outcomes==null?0:outcomes.n;worst=outcomes==null?-1:outcomes.worst;
+        if(outcomes==null)stability="只有汇总，无法核对分窗表现";
+        else{
+            var pane=new WinEnvelopeR24();
+            for(int i=0;i<n;i++){
+                int result=state(i);
+                if(result==HIT||result==MISS)pane.add(result==HIT);
+            }
+            stability=pane.progress(acts,hits);
+        }
     }
     public boolean complete(){return outcomes!=null;}
     public String issue(int index){return issues[index];}
@@ -194,7 +204,7 @@ public final class FormulaCurveR24 {
             check(scope(dataset,raw).equals(scope)&&digest(ref.proof,scope,count,bits).equals(c.getString(3)));
             Outcomes result=new Outcomes(count,bits);
             result.checkAgainst(ref);
-            cancel.throwIfCanceled();
+            if(cancel!=null)cancel.throwIfCanceled();
             String[] issues=keys(raw,count,ref.first,ref.last);
             check(!c.moveToNext());
             return new FormulaCurveR24(ref,issues,result);

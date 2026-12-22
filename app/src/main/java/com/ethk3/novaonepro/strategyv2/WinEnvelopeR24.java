@@ -74,6 +74,23 @@ public final class WinEnvelopeR24 {
         m.put("pairs",rows);m.put("sustainedTier",out.passed()?minimum:0);
         m.put("state",out.reason);return out;
     }
+    /** Same integer tests as the operating envelope, scoped to the supplied
+     * series. This text is not a certificate and carries no action authority. */
+    public String progress(long acts,long hits){
+        var result=review(acts,hits);
+        if(size<2*WIDTH)return "分窗样本 "+acts+" / "+(2*WIDTH)+"，还需 "+(2*WIDTH-acts)+" 次有效出号";
+        String reason;
+        switch(result.reason){
+            case "OVERALL_BELOW_35":reason="总体不足 35%";break;
+            case "WINDOW_BELOW_35":reason="有一段不足 35%";break;
+            case "SPREAD_AT_LEAST_3":reason="波动达到或超过 3 个百分点";break;
+            case "WITHIN_BAND":reason="各段达到 "+result.facts.get("sustainedTier")+"% 档，波动小于 3 个百分点";break;
+            default:throw new IllegalStateException("R24_ACTION_BAND_LABEL");
+        }
+        int prior=count(WIDTH,WIDTH),recent=count(0,WIDTH);
+        return reason+String.format(Locale.ROOT,"\n相邻两段各 %d 次    %.2f%% → %.2f%%    %+.2f 个百分点",
+                WIDTH,100.*prior/WIDTH,100.*recent/WIDTH,100.*(recent-prior)/WIDTH);
+    }
     /** Read-only chart text, subject to that chart's evidence limit. */
     public String description(){
         if(size<2*WIDTH)return "已核出号 "+size+" 次，比较相邻两段至少需 250 次";
