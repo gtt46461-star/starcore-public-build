@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='010a1361ecf0a9add761739f7da1f7931e302efe'
-VERSION="R34.2-B12-2026-12-22-577311359"
-APK='d9bb999810ae9dcc345b6f7a9b01d01ac699ac7b66c8b9b4ae6a7bd46b9c381a'
+SOURCE='f1cb81a2bc1b1a72a4c7a494d1bc785750d35eb6'
+VERSION="R34.2-B12-2026-12-22-577311360"
+APK='4242356027bd6837f328f794c1e56d00c52ff2db3aa6d53551ffc2afc5326dac'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -52,6 +52,18 @@ def sql_on_fixture(statement):
 
 TICKS=[]
 END=threading.Event()
+def evidence_sql(issue):
+    # Only for the test database. Freeze the precise set and its probability bytes
+    # before inserting the corresponding input. Neither result nor action can be
+    # substituted by a different row that happens to have the same aggregate hit.
+    require(re.fullmatch('[0-9]{12}',issue),'BAD_KEY')
+    return ("SELECT hex(policy_hash),target_ordinal,position,n1,n2,n3,act,frozen_at,deadline_at,hex(probabilities) "
+            "FROM r27_live_frozen WHERE status='FROZEN' AND target_issue='"+issue+"' ORDER BY policy_hash,target_ordinal;")
+
+def commitment(rows):
+    joined='\n'.join(rows).encode()
+    return hashlib.sha256(joined).hexdigest()
+
 def reveal(issue,opened):
     require(ui.DEVICE=='emulator-5554' and re.fullmatch('[0-9]{12}',issue) and issue==label_at(opened),'FIXTURE_TICK')
     previous=label_at(opened-60000)
@@ -63,7 +75,9 @@ def reveal(issue,opened):
     # Count visible predraw commitments inside the same transaction BEFORE appending this draw.
     pre="SELECT count(*),coalesce(sum(act),0) FROM r27_live_frozen WHERE status='FROZEN' AND hit=-1 AND target_issue='"+issue+"' AND frozen_at<deadline_at AND deadline_at="+str(opened)+";"
     raw=json.dumps(dict(engineering=True,issue=issue,numbers=numbers),separators=(',',':'))
-    cmd=("BEGIN IMMEDIATE; "+pre+
+    cmd=("BEGIN IMMEDIATE; "+pre+evidence_sql(issue)+
+        "SELECT hex(f.policy_hash),hex(s.status) FROM r27_live_frozen f LEFT JOIN r27_live_shadow s ON f.policy_hash=s.policy_hash "+
+        "WHERE f.status='FROZEN' AND f.target_issue='"+issue+"' ORDER BY f.policy_hash,f.target_ordinal;"+
         "INSERT INTO draws(issue,open_time,fetch_time,source_line,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,raw_json,dirty,first_seen_at,draw_hash_version,draw_hash_v2) SELECT "+
         "'"+issue+"',"+str(opened)+","+now+",'"+FEED+"',"+','.join(map(str,numbers))+",'"+raw+"',0,"+now+",2,'"+h+"' "+
         "WHERE "+now+">="+str(opened)+" AND (SELECT count(*) FROM draws) BETWEEN 5000 AND "+str(5000+len(TICKS))+
@@ -73,9 +87,13 @@ def reveal(issue,opened):
         " AND (SELECT max(issue) FROM draws)='"+previous+"' AND NOT EXISTS(SELECT 1 FROM trades);"+
         " SELECT changes(); COMMIT;")
     result=sql_on_fixture(cmd)
-    require(len(result)==2 and result[-1]=='1','DRAW_NOT_APPENDED')
+    require(len(result)>=2 and result[-1]=='1','DRAW_NOT_APPENDED')
     total,actions=map(int,result[0].split('|'))
-    record=dict(issue=issue,at=opened,beforeReveal=total,active=actions,drawHash=h)
+    require(len(result)==2+2*total,'PREEXISTING_RESULT')
+    frozen=commitment(result[1:1+total])
+    roles={bytes.fromhex(a).decode():bytes.fromhex(b).decode()for a,b in (line.split('|') for line in result[1+total:-1])}
+    require(len(roles)==total,'ROLE_DUPLICATE')
+    record=dict(issue=issue,at=opened,beforeReveal=total,active=actions,drawHash=h,frozen=frozen,roles=roles)
     TICKS.append(record)
     save('tick-'+issue,record)
     print('CLOCK_TICK',issue,len(TICKS),total,actions,flush=True)
@@ -102,18 +120,41 @@ def verify_ticks(db):
         require(kind==(FEED if i>=len(window)-len(TICKS) else 'ISOLATED_ENGINEERING_OVERLAY'),'RETAINED_ORIGIN')
     entries=db.execute("SELECT issue,open_time,first_seen_at,draw_hash_v2,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws WHERE source_line=? ORDER BY issue",(FEED,)).fetchall()
     require(len(entries)==len(TICKS),'HISTORY_TICK_COUNT')
-    counts={'decided':0,'pass':0,'pending':0,'resolved':0,'acted':0,'hits':0,'beforeReveal':0}
+    counts={'marginFailures':0,'decided':0,'pass':0,'pending':0,'resolved':0,'acted':0,'hits':0,'beforeReveal':0}
     unique=set()
+    outcomes=[]
+    categories={}
+    def append(key,hit,act):
+        item=categories.setdefault(key,dict(decided=0,skipped=0,pending=0,acted=0,hits=0,maxRun=0,run=0))
+        item['decided']+=1
+        item['skipped']+=int(act==0)
+        item['pending']+=int(hit==-1)
+        if hit!=-1 and act:
+            item['acted']+=1
+            item['hits']+=hit
+            item['run']=0 if hit else item['run']+1
+            item['maxRun']=max(item['maxRun'],item['run'])
     for entry,ref in zip(entries,TICKS):
         issue,opened,seen,h,*digits=entry
         require(issue==ref['issue'] and h==ref['drawHash'] and opened==ref['at'] and seen>=opened,'HISTORY_CHANGED')
         rows=db.execute("SELECT policy_hash,target_ordinal,position,n1,n2,n3,act,frozen_at,deadline_at,hit,settled_at FROM r27_live_frozen WHERE status='FROZEN' AND target_issue=?",(issue,)).fetchall()
         require(len(rows)==ref['beforeReveal'] and sum(r[6] for r in rows)==ref['active'],'PREDRAW_CHANGED')
+        actual=commitment(['|'.join(map(str,row))for row in db.execute(evidence_sql(issue))])
+        require(actual==ref['frozen'],'PREDRAW_REPLACED')
+        require(len(set(digits))==10 and min(digits)==1 and max(digits)==10 and
+                hashlib.sha256(('R815_DRAW_V2|'+issue+'|'+'|'.join(map(str,digits))).encode()).hexdigest()==h,'TICK_BODY')
         counts['beforeReveal']+=ref['beforeReveal']
         for policy,seq,pos,a,b,c,act,locked,deadline,hit,settled in rows:
             require((policy,seq) not in unique and 1<=pos<=10 and len({a,b,c})==3 and min(a,b,c)>0 and max(a,b,c)<=10,'FROZEN_KEY')
             unique.add((policy,seq))
             require(act in (0,1) and locked<deadline==opened<=seen,'PREDRAW_ORDER')
+            role=ref['roles'][policy]
+            group=('CONTROL' if role in ('CONTROL_I00','CONTROL_NULL') else 'GENERATED'
+                  if role in ('ACTIVE','ACTIVE_REPAIR1','OBSERVE','OBSERVE_REPAIR1') else 'OTHER')
+            append(group,hit,act)
+            append(group+'|'+policy,hit,act)
+            outcomes.append([issue,policy,role,pos,a,b,c,act,opened-locked,hit,settled-seen if settled else None])
+            counts['marginFailures']+=int(locked>=deadline-5000)
             counts['decided']+=1
             counts['pass']+=int(act==0)
             if hit==-1:
@@ -130,7 +171,7 @@ def verify_ticks(db):
         counts['verdicts']=db.execute("SELECT reason,count(*) FROM r29_freeze_verdict_r24 GROUP BY reason").fetchall()
     if 'r29_freeze_return_r24' in tables:
         counts['stamps']=db.execute("SELECT count(*) FROM r29_freeze_return_r24").fetchone()[0]
-    return dict(testOnly=True,independent=False,real=False,count=len(entries),retained=len(window),retired=5000+len(entries)-len(window),**counts)
+    return dict(testOnly=True,preDrawIdentityChecked=True,perPolicy=categories,outcomes=outcomes,independent=False,real=False,count=len(entries),retained=len(window),retired=5000+len(entries)-len(window),**counts)
 
 def fixture(file):
     """Fill only the new disposable fixture before the first installation."""
@@ -252,6 +293,29 @@ def snapshot(index,closing=False):
             out['claim']=allrows("select fence,status,steps,last_cpu_ms,last_progress from r26_task where task_id='r27-evolution'")
         if 'r24_formula_execution'in names:out['receipts']=allrows("select count(*) from r24_formula_execution")[0][0]
         print('EVO_DB',index,{k:out[k]for k in ('evo','programs','roster','frozen','partial','claim','receipts','study','r27_live_shadow','r27_generation','r27_replay_score')if k in out},flush=True)
+        census={}
+        def count_group(table,sql):
+            if table in names:
+                try:census[table]=allrows(sql)
+                except sqlite3.DatabaseError as e:
+                    census[table]=dict(error=type(e).__name__)
+                    if closing:raise
+        count_group("r24_formula_execution","SELECT generation,count(*),sum(CASE WHEN fit_n>0 OR changed_n>0 THEN 1 ELSE 0 END),sum(CASE WHEN select_n>0 THEN 1 ELSE 0 END),sum(changed_n),min(train_from),max(train_to),min(select_from),max(select_to) FROM r24_formula_execution GROUP BY generation ORDER BY generation DESC LIMIT 40")
+        count_group("r27_generation","SELECT generation,loop,births,rejected,no_op,duplicates,survivors,retired,verified FROM r27_generation ORDER BY generation DESC LIMIT 48")
+        count_group("r27_policy","SELECT birth_generation,count(*),count(distinct idea_family) FROM r27_policy GROUP BY birth_generation ORDER BY birth_generation DESC LIMIT 40")
+        count_group("r30_frozen_confirm","SELECT state,registration_state,verified,count(*) FROM r30_frozen_confirm GROUP BY state,registration_state,verified")
+        count_group("r30r1_analysis_run","SELECT status,count(*) FROM r30r1_analysis_run GROUP BY status")
+        count_group("r31_improvement_operator_attempt","SELECT operation,attempt_state,count(*),max(slice_start) FROM r31_improvement_operator_attempt GROUP BY operation,attempt_state")
+        count_group("r27_atom_score","SELECT state,derived,count(*),max(n_select),max(n_holdout) FROM r27_atom_score GROUP BY state,derived")
+        count_group("r27_atomnet_epoch","SELECT split,count(*),max(epoch) FROM r27_atomnet_epoch GROUP BY split")
+        count_group("r24_atom_feedback","SELECT role,count(*),sum(selected),max(calibration_n) FROM r24_atom_feedback GROUP BY role")
+        count_group("r31_mainline_choice","SELECT status,count(*),max(effective_from_ordinal) FROM r31_mainline_choice GROUP BY status")
+        count_group("r27_certificate","SELECT status,count(*) FROM r27_certificate GROUP BY status")
+        count_group("r24_grant_packet","SELECT count(*),sum(n) FROM r24_grant_packet")
+        count_group("r34_atomnet_optimizer_step","SELECT role,count(*),max(adam_step),sum(sample_count) FROM r34_atomnet_optimizer_step GROUP BY role")
+        count_group("r31_atomnet_publication","SELECT status,count(*),max(materialized_samples),count(model_hash) FROM r31_atomnet_publication GROUP BY status")
+        count_group("r24_atom_input_plan","SELECT train_rows,select_rows,short_or_late FROM r24_atom_input_plan ORDER BY as_of DESC LIMIT 2")
+        out["countsByRole"]=census
         if 'r27_task_error' in names:
             # Only this synthetic case. No SQL, free-form messages, paths,
             # credentials, bind values or application database are exported.
@@ -401,7 +465,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311359,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311360,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -417,7 +481,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311359,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311360,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -436,7 +500,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=40,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311359,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311360,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
