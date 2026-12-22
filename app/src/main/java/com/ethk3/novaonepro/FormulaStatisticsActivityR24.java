@@ -36,7 +36,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private TextView detail,headline,recipe,identifiers;
     private Button sourceButton,entryDetail;
     private ResearchProgressR24.Snapshot progress;
-    private boolean showTasks,recent=true,boundRecent;
+    private boolean showTasks,recent=true,boundRecent,fieldOnly;
     private TextView stale;
     private boolean viewingDetails(){
         if(showTasks||comparison!=null&&comparison.getVisibility()==View.VISIBLE||discoveryRead!=null||stabilityRead!=null||
@@ -112,6 +112,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(state!=null){
             domain=Domain.valueOf(state.getString("domain",domain.name()));money=state.getBoolean("money",true);
             recent=state.getBoolean("executionOrder",true);
+            fieldOnly=state.getBoolean("fieldOnly",false)&&(domain==Domain.SELECT||domain==Domain.OBSERVE);
             boundRecent=state.getBoolean("executionBoundary",false);
             only=state.getString("only","");after=state.getString("after","");earlier=state.getString("earlier","");
             explicitSelection=state.getBoolean("explicitSelection",false);
@@ -146,6 +147,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         super.onSaveInstanceState(state);
         state.putString("domain",domain.name());state.putBoolean("money",money);
         state.putBoolean("executionOrder",recent);
+        state.putBoolean("fieldOnly",fieldOnly);
         state.putBoolean("executionBoundary",boundRecent);
         state.putString("only",only);state.putString("after",after);state.putString("earlier",earlier);
         state.putBoolean("explicitSelection",explicitSelection);
@@ -165,6 +167,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         else super.onBackPressed();
     }
     private void reset(Domain target){
+        if(domain!=target)fieldOnly=false;
         domain=target;showTasks=false;explicitSelection=false;only=after=earlier="";pages.clear();windows.clear();
         ceiling=-1;selected=-1;load();
     }
@@ -337,6 +340,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         cancel=request;
         final File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
         final Domain scope=domain;
+        final boolean joint=fieldOnly;
         final String position=after,chosen=only,cut=earlier;
         final long max=quiet?-1:ceiling;
         final boolean newest=scope==Domain.SELECT&&(max<0?recent:boundRecent);
@@ -354,7 +358,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
                     FormulaAccountsR24.Page result=ChartPageReadR34.read(request,ui,15000,item->
                             FormulaReadR24.snapshot(db,item,()->new FormulaAccountsR24(db,item)
-                                    .load(scope,max,position,chosen,cut,newest)));
+                                    .load(scope,max,position,chosen,cut,newest,joint)));
                     final ResearchProgressR24.Snapshot update=chosen.isEmpty()?
                             ResearchRunCardR24.read(getApplicationContext(),db,request,ui):null;
                     ui.post(()->{if(ticket==epoch&&!isFinishing()){
@@ -399,7 +403,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         });
     }
     private void openRecent(com.ethk3.novaonepro.strategyv2.TrainingReadR24.Row trained){
-        domain=Domain.SELECT;recent=true;boundRecent=true;showTasks=false;
+        domain=Domain.SELECT;recent=true;boundRecent=true;showTasks=false;fieldOnly=false;
         pages.clear();windows.clear();after=earlier="";only=trained.policy;
         explicitSelection=false;listSelection=0;ceiling=-1;selected=-1;load();
     }
@@ -597,14 +601,21 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(page==null)return;
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
-        comparison=null;entryDetail=null;
-        boolean stageFirst=trainingFirst(domain,!curve&&after.isEmpty(),page,progress);
+        comparison=null;entryDetail=null;observation=null;
+        boolean stageFirst=!fieldOnly&&trainingFirst(domain,!curve&&after.isEmpty(),page,progress);
         if(!stageFirst)trainingJump();
+        if(!curve&&(domain==Domain.SELECT||domain==Domain.OBSERVE)){
+            var sites=row(body);
+            button(sites,"全部位置模式",!fieldOnly,()->{if(fieldOnly){fieldOnly=false;reset(domain);}})
+                    .setTag("formula_every_site_r24");
+            button(sites,"十位联选",fieldOnly,()->{if(!fieldOnly){fieldOnly=true;reset(domain);}})
+                    .setTag("formula_field_only_r24");
+        }
         if(domain==Domain.SELECT&&!curve&&page.hasExecutions){
             var filters=row(body);
             button(filters,"最近训练",page.recent,()->{recent=true;reset(Domain.SELECT);})
                     .setTag("formula_recent_r24");
-            button(filters,"全部公式",!page.recent,()->{recent=false;reset(Domain.SELECT);})
+            button(filters,fieldOnly?"联选目录":"全部公式",!page.recent,()->{recent=false;reset(Domain.SELECT);})
                     .setTag("formula_all_r24");
         }
         if(stageFirst){
@@ -627,6 +638,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 domain==Domain.OBSERVE?"仅计算逐期冻结后按自身规则出手的影子记录，无正式收益。":
                 page.recent&&!curve?"按执行记录从新到旧排列，含已淘汰公式。历史回算不计入未来成绩。":
                 "按各自的历史筛选区间回算，含已淘汰公式。无未来成绩。";
+        if(fieldOnly)line(body,"十位同时评分 · 每期最多选一位，未出手单列",13,AQUA);
         if(page.historicalOnly)basis="历史合同记录 · 缺少当时权限或证书原件，暂不计入本版正式账";
         line(body,basis,13,MUTED);
         if(domain==Domain.REAL&&!"release".equals(BuildConfig.BUILD_TYPE))
@@ -645,6 +657,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                         "逐期观察暂无样本 · 等待已冻结的信号结算";
                 if(domain==Domain.REAL)why="正式出手暂无样本 · 训练和观察记录单独显示";
             }
+            if(fieldOnly&&domain.empty.equals(page.status))why=domain==Domain.OBSERVE?
+                    "逐期名单中尚无十位联选公式。切换到历史训练可查看已生成的候选。":
+                    page.recent?"暂无已执行的联选公式。可查看联选目录中的候选。":"当前批次尚无十位联选公式。";
             line(body,why,16,INK).setTag("formula_empty_r24");
             boolean first=!curve&&after.isEmpty();
             if(first){training(true);ui.postDelayed(refreshSummary,15000);}
@@ -686,6 +701,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             else if(domain!=Domain.REAL)line(body,"固定口径为每次命中 +"+AppConfig.WIN_PNL_K3+
                     "，未中 "+AppConfig.MISS_PNL_K3+"。历史与观察均为回算。",12,MUTED);
         }
+        if(curve&&domain==Domain.OBSERVE&&page.items.size()==1&&!page.items.get(0).boards.isEmpty())
+            observation=new ObservationPanel(page.items.get(0));
         if(curve&&page.items.size()==1&&page.items.get(0).window.scheduled>0)
             stabilityPanel(page.items.get(0));
         if(curve&&domain==Domain.SELECT&&page.items.size()==1)boardPanel(page.items.get(0));
@@ -741,6 +758,52 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         line(body,(page.recent?"按执行记录分页。":"按候选标识分页。")+
                 "不同页和不同来源的成绩不合计。只有新开奖能增加未来证据。",12,MUTED);
     }
+    /** Only verified frames on this page can be displayed. Arrows do not
+     * re-run the model and never select a different position for settlement. */
+    private final class ObservationPanel {
+        final List<com.ethk3.novaonepro.strategyv2.BoardReceiptR24> data;
+        final BoardGridR24 grid;
+        final TextView issue,result;
+        final Button prior,next;
+        int index;
+        ObservationPanel(FormulaAccountsR24.Item item){
+            data=item.boards;
+            var card=stack(LinearLayout.VERTICAL);
+            card.setBackground(background(CARD));card.setPadding(dp(10),dp(10),dp(10),dp(10));
+            card.setTag("formula_board_review_r24");
+            body.addView(card,new LinearLayout.LayoutParams(-1,-2));
+            line(card,"十位联选 · 开奖前原件",16,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+            issue=line(card,"",15,INK);
+            var bar=row(card);
+            prior=button(bar,"较早一期",false,()->show(index+1));
+            next=button(bar,"较新一期",false,()->show(index-1));
+            prior.setTag("formula_board_earlier_r24");next.setTag("formula_board_newer_r24");
+            result=line(card,"",14,INK);
+            line(card,"竖排为位置，横排为号码。青色为当期原选，蓝色为其他位置的三个候选。",12,MUTED);
+            var details=new TextView(FormulaStatisticsActivityR24.this);
+            grid=new BoardGridR24(FormulaStatisticsActivityR24.this,details::setText);
+            grid.setTag("formula_board_grid_r24");card.addView(grid,new LinearLayout.LayoutParams(-1,dp(260)));
+            details.setTextColor(INK);details.setTextSize(14);details.setTag("formula_board_cell_r24");
+            details.setMinLines(3);card.addView(details,new LinearLayout.LayoutParams(-1,-2));
+            line(card,"点选方格查看当时的概率。金框只用于查看，其他位置不参与结算。",12,MUTED);
+            show(0);
+        }
+        void show(int i){
+            if(i<0||i>=data.size())return;
+            index=i;
+            var frame=data.get(i);
+            issue.setText(frame.issue+" 期  ·  本页 "+(data.size()-i)+" / "+data.size());
+            result.setText("原选第 "+frame.position+" 位    "+frame.members(frame.position-1)+
+                    "\n"+frame.state()+"    已用 "+frame.feedback+" 期反馈");
+            prior.setEnabled(i+1<data.size());prior.setAlpha(prior.isEnabled()?1f:.45f);
+            next.setEnabled(i>0);next.setAlpha(next.isEnabled()?1f:.45f);
+            grid.show(frame);
+        }
+        void select(String key){
+            for(int i=0;i<data.size();i++)if(data.get(i).issue.equals(key)){show(i);return;}
+        }
+    }
+    private ObservationPanel observation;
     private void boardPanel(FormulaAccountsR24.Item item){
         var sites=item.sites;var tape=item.training;
         if(sites==null||tape==null||!tape.complete())return;
@@ -832,6 +895,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
         FormulaWindowR24.Step point=curve&&index>=0?w.series.get(index):null;
         summary(entry,point);
+        if(observation!=null&&point!=null&&explicitSelection)observation.select(point.key);
         if(recipeRow!=null){
             dismissRecipe();
             FrozenFormulaR24.Origin origin=point==null?null:entry.origins.get(point.key);

@@ -131,6 +131,63 @@ public final class ReviewedMainlineR24Test {
         }
         return body.getBytes(UTF_8);
     }
+    private static byte[] before370(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardProgramR24".equals(name)){
+            body=revert369(body,"String law=BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):\n                BoardSequenceR24.supports(n.op)?","String law=BoardSequenceR24.supports(n.op)?");
+            body=revert369(body,"if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op))return a!=b;","if(BoardSequenceR24.supports(n.op))return a!=b;");
+            body=revert369(body,"||BoardSequenceR24.supports(op)||BoardAdaptiveR24.supports(op);}","||BoardSequenceR24.supports(op);}");
+            body=revert369(body,"if(BoardAdaptiveR24.supports(op))return BoardAdaptiveR24.source(op);\n        if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);","if(BoardSequenceR24.supports(op))return BoardSequenceR24.source(op);");
+            body=revert369(body,"BoardSequenceR24.PATH,BoardSequenceR24.SWITCH,\n            BoardAdaptiveR24.LOCAL,BoardAdaptiveR24.ORBIT,BoardAdaptiveR24.GRAPH};","BoardSequenceR24.PATH,BoardSequenceR24.SWITCH};");
+        }
+        if("BoardFieldR24".equals(name)){
+            body=revert369(body,"double risk=local?BoardAdaptiveR24.disagreement(q,i,mask):StrictMath.sqrt(dispersion);\n                rank[i]=m+Math.min(0.,reliability)-risk;","rank[i]=m+Math.min(0.,reliability)-StrictMath.sqrt(dispersion);");
+            body=revert369(body,"// Local fits have already projected both endpoint responses. A\n            // second scalar multiplier would erase their signed contrasts.\n            boolean local=alignment instanceof BoardAdaptiveR24;\n            double slope=local?1.:0.;\n            if(!local)for(int h=0;h<bank.length;h++)slope+=alpha[h]*bank[h].retention();","double slope=0.;\n            for(int h=0;h<bank.length;h++)slope+=alpha[h]*bank[h].retention();");
+            body=revert369(body,"if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);\n            else if(alignment!=null)alignment.learn(q,y);","if(alignment!=null)alignment.learn(q,y);");
+            body=revert369(body,"((BoardSequenceR24)alignment).context(q,d.draws[t-1],alpha);\n            if(alignment instanceof BoardAdaptiveR24)\n                ((BoardAdaptiveR24)alignment).context(q,d.draws[t-1]);","((BoardSequenceR24)alignment).context(q,d.draws[t-1],alpha);");
+            body=revert369(body,"alignment=BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):\n                    BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));","alignment=BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));");
+        }
+        if("BoardBlendR24".equals(name)){
+            body=revert369(body,"BoardPreferenceR24.law(gene-1)!=code","((gene-1)&7)!=code");
+        }
+        if("BoardPreferenceR24".equals(name)){
+            body=revert369(body,"OPS[law(node.ints[2])]","OPS[node.ints[2]&7]");
+            body=revert369(body,"gene>=0&&law(gene)<OPS.length","gene>=0&&(gene&7)<OPS.length");
+            body=revert369(body,"static int mode(int gene){return (gene>>>11)&3;}\n    static int law(int gene){return (gene&7)|((gene>>>13)<<3);}","static int mode(int gene){return gene>>>11;}");
+            body=revert369(body,"return (law&7)|((law>>>3)<<13)|(left<<3)|(right<<7)|(interaction<<11);","return law|(left<<3)|(right<<7)|(interaction<<11);");
+            body=revert369(body,"// different factor axes, 11..12 the type of interaction on those axes.\n    // Bits above 12 extend the immutable law table. Legacy codes retain\n    // their exact values, even in blend parents and replay documents.","// different factor axes, 11..12 the type of interaction on those axes.");
+        }
+        if("BoardOriginalR24".equals(name)){
+            body=revert369(body,"                if(receipts!=null)receipts.add(new BoardReceiptR24(frame,item));\n                if(page.last==null){page.last=frame;page.latest=f.issue;}","                if(page.last==null){page.last=frame;page.latest=f.issue;}");
+            body=revert369(body,"    public static Page page(SQLiteDatabase db,CancellationSignal cancel,String id,FormulaDescriptionR24 owner,\n                            Deque<RankedResultR24.Observation> rows,long before){\n        return page(db,cancel,id,owner,rows,before,null);\n    }\n    public static Page page(SQLiteDatabase db,CancellationSignal cancel,String id,FormulaDescriptionR24 owner,\n                            Deque<RankedResultR24.Observation> rows,long before,List<BoardReceiptR24> receipts){","    public static Page page(SQLiteDatabase db,CancellationSignal cancel,String id,FormulaDescriptionR24 owner,\n                            Deque<RankedResultR24.Observation> rows,long before){");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointFeedbackAndFieldSelectorRemainPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardProgramR24","13d1f2fce28d3654a7b419c31fb262de53f3f096862948cef03f530debe9c347"},
+                {"BoardFieldR24","a984d45d050032df029474d875fbdfa0ebf4a5c82c0348c3a615bd452fc24434"},
+                {"BoardBlendR24","677a17e331d8b324acdf696a0f1ec5b68b36a79838c3f49c8c3934f386739539"},
+                {"BoardPreferenceR24","f6ba4c11f0eaaefb96b446a3d386fa8f41d05d48fc92b9541ece36e55733f83c"},
+                {"BoardOriginalR24","eb813986fabe3291f8c7f315c765a83c2a564dac56e3a287b975a8facd7476d0"},
+                {"BoardAdaptiveR24","d55c88cc9cd6f1985069f770f064117c071ef3ef6f40532a604ba4e0a8f7ff55"},
+                {"BoardFeedbackR24","c688a10ce0a6a9a7a6fee046f2db906b4866982f7a678aedcfa911502dde9277"},
+                {"BoardFeedReaderR24","fd522e7df47a54d9eaf698aca0c6ea9c5beb960c570845753a06c5d599ff3c8f"},
+                {"BoardReceiptR24","5f297697267e13668cb80622024904efef318be85f15d23085a96e31fd8201b6"},
+                {"BoardGrowthR24","6d3e13c817fe52f2be8351b51e605724b7177716a43ab8fae951fecda3af7e03"},
+                {"ResearchIntakeR24","90726b68f1ebd914192d466a4f426a1c8f1754c2e47ea884fc043448b60fd841"},
+                {"PolicySpecR27","32327483bef7e5127560b495ad42dd768dcd6e0bc7683931f7abc7c8d71d82ff"},
+                {"PolicyAstR27","40f98f1b7c3273d2f0c1159636a7606181b6403a24c54e597a40393e913e63cc"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
     @Test public void tenPositionPredictionAndPairedControlsRemainPinned() throws Exception {
         Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
         String[][] reviewed={
@@ -145,6 +202,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before370(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -162,6 +220,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before370(x[0],source);
             source=before369(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;

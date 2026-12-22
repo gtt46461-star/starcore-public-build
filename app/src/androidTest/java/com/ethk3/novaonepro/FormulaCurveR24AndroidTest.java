@@ -23,6 +23,42 @@ public final class FormulaCurveR24AndroidTest {
         try(Cursor c=db.rawQuery("SELECT count(*) FROM "+table,null)){assertTrue(c.moveToFirst());return c.getLong(0);}
     }
 
+    @Test public void jointSelectorIsAppliedBeforeThePageBoundaryAndNeverToMoney()throws Exception{
+        try(var db=SQLiteDatabase.create(null)){
+            replay(db);
+            var r=reader(db);
+            var board=new CurveSourceR24(db,true,0,.3);
+            for(int i=0;i<11;i++)new CurveSourceR24(db,i%2==0,i%10+1,i<10?.35:.40);
+            String target=board.policy.policyHash();
+            for(var row:r.load(SELECT,-1,"","","",true).items)assertNotEquals(target,row.id);
+            assertThrows(IllegalArgumentException.class,()->r.load(REAL,-1,"","","",false,true));
+            assertThrows(IllegalArgumentException.class,()->r.load(FROZEN,-1,"","","",false,true));
+            for(boolean recent:new boolean[]{false,true}){
+                var page=r.load(SELECT,-1,"","","",recent,true);
+                assertEquals(1,page.items.size());assertTrue(page.next.isEmpty());
+                assertEquals(target,page.items.get(0).id);assertTrue(page.items.get(0).hasCurve());
+                assertTrue(page.items.get(0).formula.board);
+                var item=r.load(SELECT,page.ceiling,"",target,"",recent,true).items.get(0);
+                assertEquals(page.items.get(0).sites.summary(),item.sites.summary());
+            }
+        }
+        try(var db=SQLiteDatabase.create(null)){
+            String id=BoardFeedReaderR24AndroidTest.sampleChart(db);
+            for(int i=0;i<13;i++){
+                var s=new IdeaI04CrossPositionR27().generate(new StatsR27.SplitMix(i+91),new IdeaFamilyR27.Context());
+                s=s.withSelector(s.position,PolicySpecR27.Rule.MARGIN,.003*(1+i),1,s.meta);
+                db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,"+
+                        "reason,promoted_at,updated_at,base_policy) VALUES(?,?,1,?,0,?,'',1,1,?)",
+                        new Object[]{RuntimeR27.observerId(s.policyHash()),s.fullJson(),new byte[80],RuntimeR27.OBSERVE,s.policyHash()});
+            }
+            var r=reader(db);long base=writes(db);
+            var page=r.load(OBSERVE,-1,"","","",false,true);
+            assertEquals(page.status,1,page.items.size());assertEquals(id,page.items.get(0).id);
+            var detail=r.load(OBSERVE,page.ceiling,"",id,"",false,true).items.get(0);
+            assertEquals(detail.note,4,detail.boards.size());assertEquals(base,writes(db));
+        }
+    }
+
     @Test public void tenPositionOriginalSurvivesPublicationAndReadOnlyPaging()throws Exception{
         File f=File.createTempFile("board-sites-R24-",".db",ApplicationProvider.getApplicationContext().getCacheDir());
         try{

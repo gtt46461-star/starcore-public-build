@@ -371,6 +371,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Object setPrior=ActionStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object rulePrior=RuleStudyR24.carry(genStats,ctx,generation,sourceCommit);
         Object experienceClock=ResearchSignalR24.readClock(genStats);
+        Object boardClock=BoardFeedbackR24.carry(genStats);
         Object bondPrior=BondStudyR24.carry(genStats,ctx,generation);
         Object boundaryPrior=BoundaryStudyR24.carry(genStats,ctx,generation);
         Object readoutPrior=ConfidenceRepairR24.carry(genStats,ctx,generation,sourceCommit);
@@ -395,6 +396,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         if(trailPrior!=null)genStats.put(TrajectoryStudyR24.PREVIOUS,trailPrior);
         if(rulePrior!=null)genStats.put(RuleStudyR24.PREVIOUS,rulePrior);
         if(experienceClock!=null)genStats.put(ResearchSignalR24.MEMORY,experienceClock);
+        if(boardClock!=null)genStats.put(BoardFeedbackR24.MEMORY,boardClock);
         if(readoutPrior!=null)genStats.put(ConfidenceRepairR24.PREVIOUS,readoutPrior);
         if(pathPrior!=null)genStats.put(PathStudyR24.PREVIOUS,pathPrior);
         if(motionOrigin!=null)genStats.put(MotionLineageR24.PREVIOUS,motionOrigin);
@@ -443,6 +445,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 minTotal+bonusPool,cfg.minPerFamily,cfg.creationPressure,false);
         MechanismStudyR24 plans=researchContext==null?new MechanismStudyR24():researchContext.mechanismsR24;
         ic.board=new BoardGrowthR24(ctx,creation,generation,genStats);
+        if(experienceR24!=null)ic.board.field=experienceR24.field;
         plans.prepare(ic,rng.state);
         Map<String,Integer> allocation=creation.reserveMechanisms(neutral,minTotal+bonusPool,cfg.minPerFamily,
                 cfg.creationPressure,plans.children.size());
@@ -463,7 +466,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     // Keep the first native proposal including any published
                     // network. A second ordinary slot may learn a global
                     // matching law, never displacing a commissioned study.
-                    String field=i!=1?null:"I08".equals(id)?BoardProgramR24.EXCHANGE:
+                    String field=i!=1?null:
+                            "I01".equals(id)?BoardAdaptiveR24.LOCAL:
+                            "I02".equals(id)?BoardAdaptiveR24.ORBIT:
+                            "I09".equals(id)?BoardAdaptiveR24.GRAPH:
+                            "I08".equals(id)?BoardProgramR24.EXCHANGE:
                             "I05".equals(id)?BoardProgramR24.COMPATIBLE:null;
                     PolicySpecR27 created=field==null?null:ic.board.create(rng,null,null,field);
                     if(created==null)created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);
@@ -2068,7 +2075,9 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         l.permutation = PermutationSearchR24.restore(s.get(PermutationSearchR24.KEY));
         l.onlineBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.ONLINE),BranchScheduleR24.ONLINE);
         l.staticBranch = BranchScheduleR24.restore(s.get(BranchScheduleR24.STATIC),BranchScheduleR24.STATIC);
-        l.genStats.putAll((Map<String, Object>) s.get("genStats")); l.startedAt = ((Number) s.get("startedAt")).longValue();
+        l.genStats.putAll((Map<String, Object>) s.get("genStats"));
+        BoardFeedbackR24.carry(l.genStats);
+        l.startedAt = ((Number) s.get("startedAt")).longValue();
         if (s.get("creationBudgetR31") != null) l.creation = CreationBudgetR31.restore(s.get("creationBudgetR31"));
         if(s.containsKey(CONTROL_R24)){
             if(!(s.get(CONTROL_R24) instanceof String))throw new IllegalStateException("R24_INVALID_CONTROL_TICKET");

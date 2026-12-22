@@ -19,7 +19,7 @@ final class BoardBlendR24 {
     static Node arm(Node n,int index){
         if(index<0||index>1||!blend(n)||n.ints.length!=WIDTH)throw new IllegalArgumentException("FIELD_ARM");
         int j=1+4*index,code=n.ints[j],a=n.ints[j+1],b=n.ints[j+2],gene=n.ints[j+3];
-        if(code<0||code>=OPS.length||gene<0||gene>0&&(!BoardPreferenceR24.validGene(gene-1)||((gene-1)&7)!=code))
+        if(code<0||code>=OPS.length||gene<0||gene>0&&(!BoardPreferenceR24.validGene(gene-1)||BoardPreferenceR24.law(gene-1)!=code))
             throw new IllegalArgumentException("FIELD_PARENT_CODE");
         return gene==0?leaf(OPS[code],a,b):leaf(BoardPreferenceR24.OP,a,b,gene-1);
     }

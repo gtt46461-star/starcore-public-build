@@ -66,6 +66,7 @@ public final class FormulaAccountsR24 {
         final FormulaDescriptionR24 formula;
         FormulaCurveR24 training;
         com.ethk3.novaonepro.strategyv2.BoardTimelineR24 sites;
+        final List<com.ethk3.novaonepro.strategyv2.BoardReceiptR24> boards=new ArrayList<>();
         boolean executionOrder;
         final Map<String,FrozenFormulaR24.Origin> origins=new HashMap<>();
         boolean hasCurve(){return training!=null&&training.complete();}
@@ -131,6 +132,17 @@ public final class FormulaAccountsR24 {
         return load(domain,ceiling,after,only,olderThan,false);
     }
     Page load(Domain domain,long ceiling,String after,String only,String olderThan,boolean byExecution){
+        return load(domain,ceiling,after,only,olderThan,byExecution,false);
+    }
+    // Apply the catalogue selector BEFORE the keyset limit. Only the canonical
+    // ten-position selector has this marker. Parsing and proof checks still run
+    // on every returned row. A matching marker never supplies a hit or a site.
+    private static String fieldFilter(String alias,boolean enabled){
+        return enabled?" AND instr("+spec(alias)+",'\"position\":0,')>0 ":"";
+    }
+    Page load(Domain domain,long ceiling,String after,String only,String olderThan,boolean byExecution,boolean field){
+        if(field&&domain!=Domain.SELECT&&domain!=Domain.OBSERVE)
+            throw new IllegalArgumentException("ACCOUNT_SELECTOR_SCOPE");
         if(byExecution&&domain!=Domain.SELECT)throw new IllegalArgumentException("ACCOUNT_TRAINING_DOMAIN");
         cancel.throwIfCanceled();
         Page page=new Page();
@@ -159,16 +171,16 @@ public final class FormulaAccountsR24 {
         if(byExecution&&page.hasExecutions){
             page.recent=true;
             page.ceiling=ceiling<0?through:ceiling;
-            executionPage(page,after,only,olderThan,curves);
+            executionPage(page,after,only,olderThan,curves,field);
             if(scalar("PRAGMA data_version")!=version)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
-            if(page.items.isEmpty())page.status="已执行公式与当前版本无法对应，可查看全部公式";
+            if(page.items.isEmpty())page.status=field?domain.empty:"已执行公式与当前版本无法对应，可查看全部公式";
             return page;
         }
         if(byExecution&&ceiling>=0)throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
         page.ceiling=ceiling<0?scalar("SELECT coalesce(max(rowid),0) FROM "+owner):ceiling;
         String key=domain==Domain.REAL?"candidate_id":"policy_hash";
         String query="SELECT DISTINCT "+key+" FROM "+owner+" WHERE rowid<=? AND "+key
-                +(only.isEmpty()?">?":"=?")+" ORDER BY "+key+" LIMIT "+(PAGE+1);
+                +(only.isEmpty()?">?":"=?")+fieldFilter("",field)+" ORDER BY "+key+" LIMIT "+(PAGE+1);
         List<String> ids=new ArrayList<>();
         try(Cursor c=read(query,Long.toString(page.ceiling),only.isEmpty()?after:only)){
             while(c.moveToNext()){
@@ -180,7 +192,7 @@ public final class FormulaAccountsR24 {
         }
         for(String id:ids){
             Item x=domain==Domain.SELECT?historical(id,executions,curves,!only.isEmpty(),olderThan):
-                    domain==Domain.OBSERVE?observer(id,olderThan):
+                    domain==Domain.OBSERVE?observer(id,olderThan,!only.isEmpty()):
                     formal(id,page.ceiling,olderThan,page.exposure);
             page.items.add(x);
         }
@@ -192,7 +204,7 @@ public final class FormulaAccountsR24 {
     // policy id, for the training list. The joined owner must still name
     // exactly this dataset and generation. Unscored births, old imports
     // and rejected records remain accessible in the original catalogue.
-    private void executionPage(Page page,String after,String only,String earlier,boolean curves){
+    private void executionPage(Page page,String after,String only,String earlier,boolean curves,boolean field){
         boolean detail=!only.isEmpty();
         long bound=page.ceiling;
         if(!after.isEmpty()&&!detail){
@@ -203,7 +215,7 @@ public final class FormulaAccountsR24 {
         }
         String sql="SELECT e.rowid,e.policy FROM "+FormulaCurveR24.OWNER+" e CROSS JOIN r27_policy p "+
                 "ON p.policy_hash=e.policy AND p.dataset_hash=e.dataset AND p.birth_generation=e.generation "+
-                "WHERE e.rowid<=? AND p.state<>'REJECTED' "+(detail?"AND e.policy=? ":"")+
+                "WHERE e.rowid<=? AND p.state<>'REJECTED' "+fieldFilter("p.",field)+(detail?"AND e.policy=? ":"")+
                 "ORDER BY e.rowid DESC LIMIT "+(detail?2:PAGE+1);
         String max=Long.toString(bound);
         var ids=new ArrayList<String>();
@@ -252,7 +264,7 @@ public final class FormulaAccountsR24 {
                 if(!page.earlier.equals(page.window.first)||page.window.scheduled!=FormulaWindowR24.LIMIT)
                     throw new IllegalStateException("ACCOUNT_SOURCE_CHANGED");
                 String key=page.earlier;
-                if(d==Domain.OBSERVE)page=observer(head.id,key);
+                if(d==Domain.OBSERVE)page=observer(head.id,key,false);
                 else if(d==Domain.REAL)page=formal(head.id,ceiling,key,start.exposure);
                 else{
                     Page old=FrozenAccountR24.load(db,cancel,ceiling,"",head.id,key);
@@ -350,7 +362,7 @@ public final class FormulaAccountsR24 {
     private static void recordBoundary(Deque<?> rows){
         if(rows.size()>FormulaWindowR24.LIMIT)rows.removeFirst();
     }
-    private Item observer(String id,String earlier){
+    private Item observer(String id,String earlier,boolean detail){
         Item item;
         try(Cursor c=read("SELECT coalesce(nullif(base_policy,''),policy_hash),"+spec("")+
                 ",status FROM r27_live_shadow WHERE policy_hash=?",id)){
@@ -364,7 +376,8 @@ public final class FormulaAccountsR24 {
         boolean more=rows.size()>FormulaWindowR24.LIMIT;
         recordBoundary(rows);
         FormulaWindowR24 w=item.window;
-        BoardOriginalR24.Page choices=item.formula.board?BoardOriginalR24.page(db,cancel,id,item.formula,rows,before):null;
+        BoardOriginalR24.Page choices=item.formula.board?BoardOriginalR24.page(db,cancel,id,item.formula,rows,before,
+                detail?item.boards:null):null;
         for(RankedResultR24.Observation r:rows){
             if(choices!=null?!choices.accepts(r):r.position!=item.formula.position){w.reject(r.issue);continue;}
             if("PENDING".equals(r.status)){w.waitFor(r.issue);continue;}
@@ -374,7 +387,8 @@ public final class FormulaAccountsR24 {
             w.settle(r.issue,r.hit==1,null,"位 "+r.position+" · "+r.n1+" / "+r.n2+" / "+r.n3
                     +" · 开 "+r.actual+" · "+(r.hit==1?"中":"未中")+" · 结算凭据 "+r.rankReceipt);
         }
-        if(choices!=null)item.note=choices.detail();
+        if(choices!=null)item.note=!detail||item.boards.isEmpty()?choices.detail():
+                "本页可核对 "+item.boards.size()+" 期十位原件，只有当期所选位置参与观察记账。";
         else if(!rows.isEmpty()&&item.formula.pathWindow){
             RankedResultR24.Observation r=rows.peekLast();
             if(r.position==item.formula.position&&("PENDING".equals(r.status)||"VERIFIED".equals(r.status)))

@@ -31,10 +31,17 @@ final class ResearchIntakeR24 {
             +" s.base_policy,s.spec_json,s.temperature FROM chosen c"
             +" JOIN r27_live_frozen f ON f.policy_hash=c.id AND f.target_ordinal=c.t"
             +" JOIN r27_live_shadow s ON s.policy_hash=c.id ORDER BY c.t";
+    // The trajectory model fits a declared physical site. A whole-board
+    // original has its own reader, clock and one-vote-per-issue contract.
+    static final String SITE_ONLY=SQL.replace(" GROUP BY f.target_ordinal",
+            " AND instr(s.spec_json,'\"position\":0,')=0"+
+            " AND NOT EXISTS(SELECT 1 FROM "+BoardOriginalR24.TABLE+
+            " b WHERE b.policy_hash=f.policy_hash AND b.target_ordinal=f.target_ordinal) GROUP BY f.target_ordinal");
+    final BoardFeedReaderR24 field;
     private final SQLiteDatabase db;
     private String[] args;
     private String digest;
-    ResearchIntakeR24(SQLiteDatabase db){this.db=db;}
+    ResearchIntakeR24(SQLiteDatabase db){this.db=db;field=new BoardFeedReaderR24(db);}
     static boolean supported(SQLiteDatabase db){
         return RankedResultR24.has(db,"r30_pit_violation")&&RankedResultR24.has(db,"r27_live_shadow")
                 &&RankedResultR24.has(db,"r27_live_frozen")&&RankedResultR24.has(db,"r27_eprocess");
@@ -75,7 +82,7 @@ final class ResearchIntakeR24 {
         if(!supported(db))return null;
         StringBuilder out=new StringBuilder(ABI);
         Map<String,PolicySpecR27> owners=new HashMap<>();
-        try(Cursor r=db.rawQuery(SQL,args)){
+        try(Cursor r=db.rawQuery(RankedResultR24.has(db,BoardOriginalR24.TABLE)?SITE_ONLY:SQL,args)){
             while(r.moveToNext()){
                 if(sink!=null){
                     CooperativeContinuationR26.poll();
@@ -109,6 +116,7 @@ final class ResearchIntakeR24 {
         return proposal;
     }
     void guard(ResearchWriteQueueR27.Batch batch){
+        field.guard(batch);
         if(digest==null)return;
         final String[] exact=args.clone();final String observed=digest;
         batch.guardBefore(write->{

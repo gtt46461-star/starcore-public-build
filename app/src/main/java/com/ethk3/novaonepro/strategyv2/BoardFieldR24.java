@@ -176,7 +176,8 @@ final class BoardFieldR24 {
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
-            alignment=BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
+            alignment=BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
+                    BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
             preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;
             for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
             Arrays.fill(alpha,1./bank.length);
@@ -201,6 +202,8 @@ final class BoardFieldR24 {
             }
             if(alignment instanceof BoardSequenceR24)
                 ((BoardSequenceR24)alignment).context(q,d.draws[t-1],alpha);
+            if(alignment instanceof BoardAdaptiveR24)
+                ((BoardAdaptiveR24)alignment).context(q,d.draws[t-1]);
             Arrays.fill(q.masks,0);q.energy=0.;
         }
         void learn(Ticket q,int[] y,int t){
@@ -208,7 +211,8 @@ final class BoardFieldR24 {
                 fusion.learn(q,y,t);++receipts;LearningStepsR24.observed(t);return;
             }
             if(preference!=null)preference.settle(q,y,t);
-            if(alignment!=null)alignment.learn(q,y);
+            if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);
+            else if(alignment!=null)alignment.learn(q,y);
             double max=-Double.MAX_VALUE;
             for(int h=0;h<bank.length;h++){
                 double score=bank[h].add(q,y,t-q.issued-1,relation,pool,h*CELL);
@@ -232,8 +236,11 @@ final class BoardFieldR24 {
                 for(int k=0;k<CELL;k++)p[k]+=alpha[h]*q.predictions[h*CELL+k];
             }
             if(alignment!=null)alignment.score(q,p);
-            double slope=0.;
-            for(int h=0;h<bank.length;h++)slope+=alpha[h]*bank[h].retention();
+            // Local fits have already projected both endpoint responses. A
+            // second scalar multiplier would erase their signed contrasts.
+            boolean local=alignment instanceof BoardAdaptiveR24;
+            double slope=local?1.:0.;
+            if(!local)for(int h=0;h<bank.length;h++)slope+=alpha[h]*bank[h].retention();
             for(int k=0;k<CELL;k++){
                 double delta=q.delta[k]=p[k]-1./K;
                 q.energy+=delta*delta;
@@ -253,7 +260,8 @@ final class BoardFieldR24 {
                     dispersion+=alpha[h]*delta*delta;
                     reliability+=alpha[h]*(b.good[i]-b.expected[i])*b.clock/(b.trials[i]*b.clock+32.);
                 }
-                rank[i]=m+Math.min(0.,reliability)-StrictMath.sqrt(dispersion);
+                double risk=local?BoardAdaptiveR24.disagreement(q,i,mask):StrictMath.sqrt(dispersion);
+                rank[i]=m+Math.min(0.,reliability)-risk;
             }
             if(preference!=null)preference.predict(q,p,alpha,rank);
             return best(rank);

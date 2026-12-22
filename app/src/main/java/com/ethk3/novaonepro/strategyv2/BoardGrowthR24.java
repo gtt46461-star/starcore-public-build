@@ -17,6 +17,7 @@ final class BoardGrowthR24 {
     final CreationBudgetR31 budget;
     final Map<String,Object> stats;
     final int generation;
+    BoardFeedReaderR24 field;
     final List<Map<String,Object>> trials=new ArrayList<>();
     final Set<String> used=new HashSet<>(),laws=new HashSet<>();
     final IdentityHashMap<Node,Map<String,Object>> issued=new IdentityHashMap<>();
@@ -132,7 +133,7 @@ final class BoardGrowthR24 {
                 parent!=null&&(!root(parent)||parent.meta==null||parent.meta.generation>=generation)
                 ||other!=null&&(parent==null||!root(other)||other.meta==null||other.meta.generation>=generation||
                         parent.policyHash().equals(other.policyHash())))return null;
-        long units=(law==null?16384L:49152L)*n;
+        long units=(law==null?16384L:BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
         if(!budget.quoteR24(units,units,false))return null;
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());
@@ -155,13 +156,30 @@ final class BoardGrowthR24 {
             if(links.size()<2){trial.put("state","NO_LINK_SUPPORT");return null;}
             int first=Math.floorMod(generation+slot,links.size());
             int a=links.get(first).signed(),b=links.get((first+1)%links.size()).signed();
+            // A feedback question may enter one already paid comparison.
+            // Its original votes end before the fitting interval. It must
+            // still outperform both alternative paths on separate segments.
+            boolean fromField=false;
+            if(field!=null&&generation>0&&parent==null&&BoardAdaptiveR24.LOCAL.equals(law)&&
+                    !stats.containsKey(BoardFeedbackR24.KEY)&&c.labels==c.data.draws&&
+                    !c.data.legacyIdentityR31&&budget.quoteR24(BoardFeedbackR24.WORK,BoardFeedbackR24.WORK,false)&&
+                    field.ready()&&budget.reserveComparisonR24(family,BoardFeedbackR24.WORK)){
+                trial.put("observationUnits",BoardFeedbackR24.WORK);
+                int cue=field.collect(c,generation,fit,stats);
+                if(cue!=0){
+                    // Keep the unconditional field and a separately
+                    // discovered path as controls for this proposal.
+                    if(cue==b)b=a;
+                    a=cue;fromField=true;trial.put("observationPath",cue);
+                }
+            }
             int u=extend(0,a);
             int x=parent==null?0:parent.ast.ints[0],y=parent==null?0:parent.ast.ints[1];
             List<Proposal> list=new ArrayList<>();
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
                 int w=other==null?x:other.ast.ints[0];
-                if(parent==null&&BoardSequenceR24.supports(law)){
+                if(parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law))){
                     // Include a composed path induced from two distinct
                     // lags in addition to the one-sided transfer candidates.
                     submit(list,law,grow(0,a),grow(0,b),null,null);
@@ -210,7 +228,8 @@ final class BoardGrowthR24 {
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;
             // Pay for one new TRAIN-only contrast path separately. A denied
             // grant keeps the original, already measured assignment law.
-            long readoutCost=(structured(best.n.op)?24576L:7168L)*n;
+            long readoutCost=(BoardAdaptiveR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
+            if(fromField)trial.put("observationPathWon",best.n.ints[0]==grow(0,a));
             Node program=best.n;
             if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
                 trial.put("readoutUnits",readoutCost);
@@ -339,7 +358,7 @@ final class BoardGrowthR24 {
         if(BoardBlendR24.blend(parent.ast))return combine(rng,parent,null);
         if(diagnosed.add(id)){
             String law=BoardPreferenceR24.base(parent.ast);
-            long units=(structured(law)?24576L:7168L)*n;
+            long units=(BoardAdaptiveR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                         (768L<<10)+BoardFieldR24.bytes(c.data,end),()->Thread.currentThread().isInterrupted());

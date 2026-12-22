@@ -19,18 +19,21 @@ final class BoardPreferenceR24 {
     // A structural feature program, never a temperature or fitted threshold.
     // Bits 0..2 select a registered assignment law, 3..6 and 7..10 two
     // different factor axes, 11..12 the type of interaction on those axes.
+    // Bits above 12 extend the immutable law table. Legacy codes retain
+    // their exact values, even in blend parents and replay documents.
     static int code(int law,int left,int right,int interaction){
         if(interaction<2&&left>right){int z=left;left=right;right=z;}
         if(law<0||law>=OPS.length||left<0||left>=INPUTS||right<0||right>=INPUTS||
                 left==right||interaction<0||interaction>=COMPOSE.length)throw new IllegalArgumentException("PAIR_GENE");
-        return law|(left<<3)|(right<<7)|(interaction<<11);
+        return (law&7)|((law>>>3)<<13)|(left<<3)|(right<<7)|(interaction<<11);
     }
     static int left(int gene){return (gene>>>3)&15;}
     static int right(int gene){return (gene>>>7)&15;}
-    static int mode(int gene){return gene>>>11;}
+    static int mode(int gene){return (gene>>>11)&3;}
+    static int law(int gene){return (gene&7)|((gene>>>13)<<3);}
     static boolean validGene(int gene){
         int a=left(gene),b=right(gene),f=mode(gene);
-        return gene>=0&&(gene&7)<OPS.length&&f<COMPOSE.length&&a<INPUTS&&b<INPUTS&&a!=b&&(f>=2||a<b);
+        return gene>=0&&law(gene)<OPS.length&&f<COMPOSE.length&&a<INPUTS&&b<INPUTS&&a!=b&&(f>=2||a<b);
     }
     static int index(String op){
         for(int i=0;i<OPS.length;i++)if(OPS[i].equals(op))return i;
@@ -39,7 +42,7 @@ final class BoardPreferenceR24 {
     static String base(PolicyAstR27.Node node){
         if(!OP.equals(node.op))return node.op;
         if(node.ints.length!=3||!validGene(node.ints[2]))throw new IllegalArgumentException("PAIR_PROGRAM");
-        return OPS[node.ints[2]&7];
+        return OPS[law(node.ints[2])];
     }
     static String formula(int gene){
         return COMPOSE[mode(gene)]+"("+FACTORS[left(gene)]+"，"+FACTORS[right(gene)]+")";

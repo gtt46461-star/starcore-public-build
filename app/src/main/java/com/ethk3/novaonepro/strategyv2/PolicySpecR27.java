@@ -65,7 +65,21 @@ public final class PolicySpecR27 {
         }
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("leaves", new ArrayList<Object>(leaves)); m.put("windows", new ArrayList<Object>(windows)); m.put("missing",SetIntersectionPolicyR30.exact(this)?"ABSTAIN_SET_SUPPORT_OR_HISTORY_GAP":"SKIPPED_GAP");
+        if(adaptiveFieldR24()){
+            ArrayList<Long> scales=new ArrayList<>();
+            for(int h:BoardFieldR24.SPANS)scales.add((long)h);
+            m.put("windows",scales);
+            m.put("windowBasis","EXPONENTIAL_HALF_LIVES");
+            m.put("requiredSuffix",(long)BoardProgramR24.need(ast));
+            m.put("positions",1023L);
+            m.put("forecastWarmup",24L);
+        }
         return m;
+    }
+    private boolean adaptiveFieldR24(){
+        // New opcodes alone carry the richer schema. Previously frozen
+        // formulas must continue to resolve to their original hashes.
+        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&BoardAdaptiveR24.member(ast);
     }
 
     public Map<String, Object> executable() {
@@ -76,6 +90,10 @@ public final class PolicySpecR27 {
         Map<String, Object> readout = new LinkedHashMap<>(); readout.put("temperature", temperature); readout.put("fitTemperature", fitTemperature); readout.put("surface",SetIntersectionPolicyR30.exact(this)?"TARGET_POSITION_HARD_INTERSECTION_K3_V1":ReplayEvaluatorR27.nativeProbabilityR24(ast)?"TARGET_POSITION_LOG_POSTERIOR_R24":"TARGET_POSITION_SOFTMAX_OTHERS_UNIFORM"); root.put("readout", readout);
         Map<String, Object> sel = new LinkedHashMap<>(); sel.put("position", (long) position); sel.put("rule", rule.name()); sel.put("threshold", threshold); sel.put("rate", rate); sel.put("k", 3L); if(program!=null)sel.put(RuleProgramR24.KEY,program.code()); root.put("selector", sel);
         Map<String, Object> up = new LinkedHashMap<>(); up.put("lr", lr); up.put("forget", forget); up.put("rule",SetIntersectionPolicyR30.exact(this)?"NO_UPDATE_FIXED_CONDITIONAL_SET_V1":"PER_NUMBER_BIAS_SGD_V1"); root.put("updater", up);
+        if(adaptiveFieldR24()){
+            readout.put("surface","ALL_TEN_DELAYED_ASSIGNMENT_K3_V1");
+            up.put("rule","ENDPOINT_RIDGE_WITH_SITE_MIXTURE_V1");
+        }
         return root;
     }
 

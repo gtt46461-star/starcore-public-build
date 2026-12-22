@@ -943,6 +943,7 @@ public final class PolicyAstR27 {
                 return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.PAIRED.equals(n.op)?"双轨排序贡献学习":ActionSetR24.RELATION.equals(n.op)?"双段位置关系核学习":ActionSetR24.ASSIGN.equals(n.op)?"十位置联合指派与窗口切换":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
                         +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，"
                         +OrbitSpectrumR24.explain(leaf(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,2),ActionSetR24.address(n,3)))+"）";
+            case BoardAdaptiveR24.LOCAL:case BoardAdaptiveR24.ORBIT:case BoardAdaptiveR24.GRAPH:
             case BoardSequenceR24.LINK:case BoardSequenceR24.PATH:case BoardSequenceR24.SWITCH:
             case BoardBlendR24.OP:
             case BoardProgramR24.TRANSPORT:case BoardProgramR24.POOL:case BoardProgramR24.RELATION:

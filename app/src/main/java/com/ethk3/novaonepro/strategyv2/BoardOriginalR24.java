@@ -238,6 +238,10 @@ public final class BoardOriginalR24 {
     }
     public static Page page(SQLiteDatabase db,CancellationSignal cancel,String id,FormulaDescriptionR24 owner,
                             Deque<RankedResultR24.Observation> rows,long before){
+        return page(db,cancel,id,owner,rows,before,null);
+    }
+    public static Page page(SQLiteDatabase db,CancellationSignal cancel,String id,FormulaDescriptionR24 owner,
+                            Deque<RankedResultR24.Observation> rows,long before,List<BoardReceiptR24> receipts){
         Page page=new Page();
         if(!owner.board||rows.isEmpty()||!RankedResultR24.has(db,TABLE))return page;
         Map<String,RankedResultR24.Observation> wanted=new HashMap<>();
@@ -254,6 +258,7 @@ public final class BoardOriginalR24 {
                 if(frame==null)continue;
                 page.valid.put(f.issue,f);
                 if(!page.accepts(item)){page.valid.remove(f.issue);continue;}
+                if(receipts!=null)receipts.add(new BoardReceiptR24(frame,item));
                 if(page.last==null){page.last=frame;page.latest=f.issue;}
                 if(prior!=0&&prior!=frame.selected)page.changes++;
                 prior=frame.selected;

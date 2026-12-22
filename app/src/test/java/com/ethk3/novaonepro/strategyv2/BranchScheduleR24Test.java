@@ -209,19 +209,20 @@ public class BranchScheduleR24Test {
                     assertEquals(Boolean.FALSE,grant.get("independent"));
                     boolean shared=family.equals("I04");
                     assertEquals(shared,"GENERAL".equals(grant.get("domain")));
-                    long design=(shared?16384L:49152L)*split.trainSize();
+                    boolean local=Set.of("I01","I02","I09").contains(family);
+                    long design=(shared?16384L:local?98304L:49152L)*split.trainSize();
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
                     extra+=design;
                     if(grant.containsKey("readoutUnits")){
-                        long readout=(shared?7168L:24576L)*split.trainSize();
+                        long readout=(shared?7168L:local?32768L:24576L)*split.trainSize();
                         assertEquals(readout,grant.get("readoutUnits"));
                         assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
                         assertTrue(grant.get("preferenceR24") instanceof Map);
                         extra+=readout;
                     }
                 }
-                assertEquals(Set.of("I03","I04","I05","I06","I07","I08"),channels);
+                assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09"),channels);
                 assertEquals(original+induction+interaction+pairwise+motionCost+expected+extra,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->

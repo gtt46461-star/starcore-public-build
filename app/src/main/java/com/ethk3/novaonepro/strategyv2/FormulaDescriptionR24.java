@@ -40,6 +40,9 @@ public final class FormulaDescriptionR24 {
         if(BoardBlendR24.blend(root))return BoardBlendR24.fixed(root)?"两个十位模型各占一半，仅供配对对照。":
                 "两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。";
         if(BoardProgramR24.kind(root.op))return BoardSequenceR24.explanation(BoardPreferenceR24.base(root))+
+                BoardAdaptiveR24.detail(BoardPreferenceR24.base(root))+
+                (BoardAdaptiveR24.supports(BoardPreferenceR24.base(root))?
+                        "每位分别根据已揭晓的误差调整快慢模型占比，证据少时共享整体估计。":"")+
                 (BoardPreferenceR24.OP.equals(root.op)?"每期比较十位候选的相对命中差，按已揭晓的反馈学习选位。未选九位不计出手。":"")+
                 (BoardProgramR24.EXCHANGE.equals(BoardPreferenceR24.base(root))?"两层隐藏网络学习实际排列与 45 种两两换位的差异。":
                 BoardProgramR24.COMPATIBLE.equals(BoardPreferenceR24.base(root))?"比较两项分配在历史中的共同出现与独立预期，排除重复占位。":"")+
