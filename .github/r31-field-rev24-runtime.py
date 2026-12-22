@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='d6276fd8f1fc3f6a791449d17ed1765b82d43a8e'
-VERSION="R34.2-B12-2026-12-22-577311378"
-APK='cccb5df7f116ce22f94e91be23eda7a6e35c9420b14a01a2719721c9065619f0'
+SOURCE='87d2418b7cbd3447f996055e22de6604b419586d'
+VERSION="R34.2-B12-2026-12-22-577311379"
+APK='4d1c06daa211ae4685d946e2603a66ad91d6108a4fff09d0a478109ab250b4dc'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -474,7 +474,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -490,19 +490,29 @@ def examine(tag):
     if menu('历史筛选'):capture(tag+'-history')
     if menu('逐期观察'):
         capture(tag+'-observe')
-        for i in range(4):
-            if menu('展开公式'):
-                time.sleep(2)
-                shell('input','swipe','395','1200','395','680','525')
+        if tag!='early' and menu('十位联选'):
+            capture(tag+'-joint')
+            def seek(prefix,attempts):
+                for step in range(attempts):
+                    if menu(prefix):return True
+                    if not any('公式统计' in n.get('text','') for n in visual_state()):return False
+                    shell('input','swipe','395','1220','395','716','530')
+                    time.sleep(1.7)
+                return False
+            if seek('逐笔明细',4):
+                time.sleep(4)
                 capture(tag+'-formula')
-                if menu('查看逐期曲线'):
-                    capture(tag+'-actions')
+                if seek('各位置命中率',5):
+                    time.sleep(2)
+                    shell('input','swipe','395','1200','395','745','555')
+                    capture(tag+'-positions')
+                    if seek('核对十位开奖',3):
+                        time.sleep(2)
+                        shell('input','swipe','395','1250','395','810','570')
+                        capture(tag+'-matrix')
+                if any('公式统计' in n.get('text','') for n in visual_state()):
                     shell('input','keyevent','KEYCODE_BACK')
                     time.sleep(3)
-                break
-            if any('公式统计' in n.get('text','') for n in visual_state()):
-                shell('input','swipe','395','1200','395','780','450')
-                time.sleep(1.5)
     if menu('模型观察'):capture(tag+'-model')
     if menu('正式出手'):capture(tag+'-formal')
     shell('input','keyevent','KEYCODE_BACK')
@@ -543,7 +553,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311378,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311379,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -559,7 +569,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311378,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311379,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -578,7 +588,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311378,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311379,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
