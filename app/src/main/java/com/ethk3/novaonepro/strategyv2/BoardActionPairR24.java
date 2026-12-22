@@ -17,7 +17,15 @@ final class BoardActionPairR24 {
     static final int MIN=WinEnvelopeR24.MIN;
     private BoardActionPairR24(){}
 
+    static final String MATCHED="sameDateChoiceR24";
     static final class Window {
+        final int[] reasons=new int[5];
+        List<Integer> decisions(){return Arrays.asList(reasons[0],reasons[1],reasons[2],reasons[3],reasons[4]);}
+        void unpack(Object raw){
+            var source=list(raw,5);int total=0;
+            for(int i=0;i<5;i++){reasons[i]=val(source,i,both-total);total+=reasons[i];}
+            check(total==both&&reasons[4]==switched);
+        }
         int rows,missing,both,switched,rescued,lost,added,addedHits,removed,removedHits;
         int nativeHits,childHits,unmatched;
         void add(boolean original,boolean child,boolean different,int a,int b){
@@ -85,6 +93,12 @@ final class BoardActionPairR24 {
                 100L*Math.abs(early.childHits*b-late.childHits*a)<3L*a*b;
     }
 
+    static boolean identical(Window w){
+        return w.unmatched==0&&w.added==0&&w.removed==0&&w.childHits-w.nativeHits==w.rescued-w.lost;
+    }
+    static boolean sameDate(Window a,Window b){
+        return identical(a)&&identical(b)&&retain(a,b,true);
+    }
     static Window compare(BoardGrowthR24 g,ReplayEvaluatorR27.Trace parent,ReplayEvaluatorR27.Trace child,int start,int limit){
         var c=g.c;
         if(start<c.split.trainFrom||start>=limit||limit>c.split.trainTo||
@@ -109,6 +123,11 @@ final class BoardActionPairR24 {
                     throw new IllegalStateException("R24_READOUT_CHANGED_MASS");
             }
             w.add(parent.act[t],child.act[t],i!=j,parent.hit[t],child.hit[t]);
+            if(parent.act[t]&&child.act[t]&&child.switchReasons!=null){
+                int code=child.switchReasons[t];
+                if(code<1||code>5||(code==5)!=(i!=j))throw new IllegalArgumentException("R24_MATCHED_REASON");
+                w.reasons[code-1]++;
+            }
         }
         return w;
     }
@@ -134,6 +153,12 @@ final class BoardActionPairR24 {
         long work=bill(old,next,end-c.split.trainFrom);
         var paired=new LinkedHashMap<String,Object>();trial.put(KEY,paired);
         paired.put("scope","H_TRAIN");paired.put("abi",ABI);
+        boolean matched=BoardMatchedR24.root(chosen);
+        if(matched){
+            if(!BoardMatchedR24.supported(old)||!BoardMatchedR24.restore(chosen).equals(old.ast))
+                throw new IllegalArgumentException("R24_MATCHED_PAIR_IDENTITY");
+            paired.put("sameDate",BoardMatchedR24.ABI);
+        }
         boolean signal=BoardSignalR24.member(chosen);
         if(signal)paired.put("signalRepair",BoardSignalR24.ABI);
         paired.put("original",old.policyHash());paired.put("derived",next.policyHash());
@@ -157,7 +182,10 @@ final class BoardActionPairR24 {
             var left=compare(g,a,b,start,mid);
             var right=compare(g,a,b,mid,end);
             paired.put("before",left.values());paired.put("after",right.values());
-            boolean ok=retain(left,right,signal);
+            if(matched){
+                paired.put("earlyDecision",left.decisions());paired.put("lateDecision",right.decisions());
+            }
+            boolean ok=matched?sameDate(left,right):retain(left,right,signal);
             paired.put("state",ok?APPLIED:VETO);
             return ok?chosen:original;
         }
@@ -168,6 +196,7 @@ final class BoardActionPairR24 {
         // Per-experiment statistics stay in the generation receipt. Do not
         // merge adjacent opportunities into an apparent portfolio win rate.
         int tested=0,accepted=0,wait=0,rescued=0,lost=0,added=0,removed=0,skipped=0,switched=0;
+        int[] reasons=new int[5];int locked=0;
         for(Object raw:(List<?>)trials){
             if(!(raw instanceof Map)||!((Map<?,?>)raw).containsKey(KEY))continue;
             var trial=row(raw);var p=row(trial.get(KEY));
@@ -184,13 +213,20 @@ final class BoardActionPairR24 {
             check(from<mid&&mid<end&&mid-from==a.rows+a.missing&&end-mid==b.rows+b.missing);
             boolean signal=p.containsKey("signalRepair");
             check(!signal||BoardSignalR24.ABI.equals(p.get("signalRepair")));
-            check(retain(a,b,signal)==APPLIED.equals(state));
+            boolean matched=p.containsKey("sameDate");
+            check(!matched||!signal&&BoardMatchedR24.ABI.equals(p.get("sameDate")));
+            if(matched){
+                a.unpack(p.get("earlyDecision"));b.unpack(p.get("lateDecision"));locked++;
+                for(int j=0;j<5;j++)reasons[j]+=a.reasons[j]+b.reasons[j];
+            }else check(!p.containsKey("earlyDecision")&&!p.containsKey("lateDecision"));
+            check((matched?sameDate(a,b):retain(a,b,signal))==APPLIED.equals(state));
             tested++;if(APPLIED.equals(state))accepted++;
             for(Window w:Arrays.asList(a,b)){
                 switched+=w.switched;rescued+=w.rescued;lost+=w.lost;
                 added+=w.added;removed+=w.removed;skipped+=w.missing;
             }
         }
+        if(locked>0)summary.put(MATCHED,Arrays.asList(BoardMatchedR24.ABI,locked,reasons[0],reasons[1],reasons[2],reasons[3],reasons[4]));
         if(tested+wait>0)summary.put(KEY,Arrays.asList(ABI,tested,accepted,wait,switched,rescued,lost,added,removed,skipped));
     }
     static void append(StringBuilder text,Map<String,Object> summary){
@@ -207,6 +243,17 @@ final class BoardActionPairR24 {
                 .append(" · 丢失 ").append(minus)
                 .append("\n新增出号 ").append(add).append(" 次 · 放弃 ").append(remove)
                 .append(" 次 · 不可比 ").append(gaps).append(" 次");
+        if(summary.containsKey(MATCHED)){
+            var q=list(summary.get(MATCHED),7);check(BoardMatchedR24.ABI.equals(q.get(0)));
+            int programs=val(q,1,n),total=0;int[] reasons=new int[5];
+            check(programs>0);
+            for(int i=0;i<5;i++){reasons[i]=val(q,2+i,10000*programs-total);total+=reasons[i];}
+            check(reasons[4]<=switched);
+            text.append("\n同日换位对照 · ").append(programs).append(" 条 · 同时出号 ").append(total)
+                    .append(" 次\n只有原位过线 ").append(reasons[0]).append(" · 仍在积累 ").append(reasons[1])
+                    .append("\n支持原位 ").append(reasons[2]).append(" · 证据不足 ").append(reasons[3])
+                    .append(" · 实际改选 ").append(reasons[4]);
+        }
         if(deferred>0)text.append("\n未执行对照 ").append(deferred).append(" 条 · 沿用原选位");
     }
 }

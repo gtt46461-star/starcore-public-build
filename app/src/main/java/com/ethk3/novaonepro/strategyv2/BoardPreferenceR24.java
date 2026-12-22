@@ -38,8 +38,11 @@ final class BoardPreferenceR24 {
     static int left(int gene){return (gene>>>3)&15;}
     static int right(int gene){return (gene>>>7)&15;}
     static int mode(int gene){return (gene>>>11)&3;}
-    static int law(int gene){return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}
+    static int law(int gene){
+        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.plain(gene)?gene&255:law(gene&BoardMatchedR24.RAW);
+        return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}
     static boolean validGene(int gene){
+        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.valid(gene);
         int a=left(gene),b=right(gene),f=mode(gene);
         return gene>=0&&registered(law(gene))&&f<COMPOSE.length&&a<INPUTS&&b<INPUTS&&a!=b&&(f>=2||a<b);
     }
@@ -56,6 +59,7 @@ final class BoardPreferenceR24 {
         return provider(law(node.ints[2]));
     }
     static String formula(int gene){
+        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.formula(gene);
         return (BoardSignalR24.tagged(gene)?"同日条件选位 · ":BoardRoutingR24.enabled(gene)?"动态次序竞选 · ":"")+COMPOSE[mode(gene)]+"("+FACTORS[left(gene)]+"，"+FACTORS[right(gene)]+")";
     }
     static final class Receipt {

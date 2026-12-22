@@ -18,6 +18,8 @@ final class BoardFieldR24 {
     static final class Tape {
         final byte[] position;
         byte[] originalSite;
+        double[] parentScore;
+        byte[] reasons;
         BoardOrderAuditR24.Sketch order;
         final BoardRowsR24 rows;
         boolean holdLearning;
@@ -176,6 +178,7 @@ final class BoardFieldR24 {
         final boolean relation,pool;
         BoardAlignmentR24 alignment;
         BoardPreferenceR24 preference;
+        BoardMatchedR24 match;
         BoardBlendR24 fusion;
         ReplayDatasetR27 d;
         final View[] bank=new View[SPANS.length];
@@ -209,7 +212,9 @@ final class BoardFieldR24 {
                     BoardProcessR24.supports(law)?new BoardProcessR24(law):
                     BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
                     BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
-            preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;
+            match=BoardMatchedR24.root(node)?new BoardMatchedR24():null;
+            var source=match==null?node:BoardMatchedR24.restore(node);
+            preference=BoardPreferenceR24.OP.equals(source.op)?new BoardPreferenceR24(source.ints[2]):null;
             for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
             Arrays.fill(alpha,1./bank.length);
             for(Ticket q:wait){
@@ -251,6 +256,7 @@ final class BoardFieldR24 {
             if(fusion!=null){
                 fusion.learn(q,y,t);++receipts;LearningStepsR24.observed(t);return;
             }
+            if(match!=null)match.settle(q,y,t);
             if(preference!=null)preference.settle(q,y,t);
             if(alignment instanceof BoardProcessR24)((BoardProcessR24)alignment).reveal(q,y,t);
             else if(alignment instanceof BoardAdaptiveR24)((BoardAdaptiveR24)alignment).reveal(q,y,t);
@@ -325,6 +331,7 @@ final class BoardFieldR24 {
             if(ordered)((BoardAssignmentR24)alignment).choice.compare(q.order,rank);
             if(preference!=null)preference.predict(q,p,alpha,rank,d.ordinals[q.issued]);
             if(ordered)for(int i=0;i<K;i++)rank[i]=Math.max(-2.,rank[i]);
+            if(match!=null)match.predict(q,p,rank,d.ordinals[q.issued]);
             return best(rank);
         }
         /** Advance only on arrivals known strictly before the target. The caller
@@ -386,7 +393,15 @@ final class BoardFieldR24 {
                 tape.order.put(q);
             }
             tape.position[t]=(byte)physical;tape.scored++;
-            if(preference!=null&&(q.signal!=null||preference.route!=null&&q.ballot!=null)){
+            if(match!=null){
+                if(tape.parentScore==null){
+                    tape.parentScore=new double[tape.position.length];
+                    tape.reasons=new byte[tape.position.length];
+                }
+                tape.reasons[t]=q.signal.reason;
+                tape.parentScore[t]=q.signal.originalMass;
+            }
+            if(q.signal!=null||preference!=null&&preference.route!=null&&q.ballot!=null){
                 if(tape.originalSite==null)tape.originalSite=new byte[tape.position.length];
                 int origin=q.signal==null?q.ballot.pick[BoardRoutingR24.ANCHOR]:q.signal.anchor;
                 tape.originalSite[t]=(byte)(origin+1);
@@ -415,6 +430,7 @@ final class BoardFieldR24 {
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
         long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end,BoardMotifR24.member(n));
         if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
+        if(BoardMatchedR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*((48L<<10)+10L*(end+2));
         if(BoardSignalR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*(24L<<10);
         if(!BoardRoutingR24.member(n))return base;
         // Two competing parents may own disjoint histories. The per-ticket

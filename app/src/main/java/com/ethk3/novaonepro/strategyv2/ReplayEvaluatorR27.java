@@ -36,6 +36,7 @@ public final class ReplayEvaluatorR27 {
         public final double[][] probabilityRows;
         final byte[] physical;
         BoardRoutingR24.Impact routing;
+        byte[] switchReasons;
         BoardOrderAuditR24 order;
         int auditFrom;
         /** Domain 0 is never an array index or an action. */
@@ -385,6 +386,8 @@ public final class ReplayEvaluatorR27 {
         if(field!=null&&field.originalSite!=null&&!BoardBlendR24.blend(spec.ast)&&BoardRoutingR24.member(spec.ast))
             tr.routing=new BoardRoutingR24.Impact();
         if(field!=null&&field.order!=null)tr.order=new BoardOrderAuditR24();
+        if(field!=null&&field.reasons!=null&&BoardMatchedR24.root(spec.ast))
+            tr.switchReasons=Arrays.copyOf(field.reasons,to);
         // The serving trace includes the fitting prefix for stateful
         // training. Comparisons in a SELECT report start only after it.
         tr.auditFrom=Math.max(from,trainingEnd);
@@ -421,7 +424,10 @@ public final class ReplayEvaluatorR27 {
                     Arrays.sort(guardK3);
                     if(!pitReplaySampleR30(spec,data,t,guardK3,p,pos))continue;
                 }
-                selected=selector.step(data.ordinals[t],p[order[0]]+p[order[1]]+p[order[2]],p);
+                double k3mass=p[order[0]]+p[order[1]]+p[order[2]];
+                selected=BoardMatchedR24.root(spec.ast)?
+                        BoardMatchedR24.choose(selector,data.ordinals[t],p,k3mass,field.parentScore[t]):
+                        selector.step(data.ordinals[t],k3mass,p);
             }
             if(!label){
                 if(average&&t>=from)tr.probabilityRows[t]=p.clone();

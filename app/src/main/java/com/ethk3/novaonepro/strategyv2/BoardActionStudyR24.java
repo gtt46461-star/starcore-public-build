@@ -110,7 +110,7 @@ final class BoardActionStudyR24 {
         int start=g.generation%owners.size();
         for(int k=0;k<owners.size();k++){
             PolicySpecR27 p=owners.get((start+k)%owners.size()).spec;
-            if(p==null||p.meta==null||p.meta.generation>=g.generation||!BoardProgramR24.root(p)||
+            if(p==null||p.meta==null||p.meta.generation>=g.generation||!BoardProgramR24.root(p)||BoardMatchedR24.root(p.ast)||
                     !BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p))continue;
             return train(g,p);
         }
@@ -119,7 +119,7 @@ final class BoardActionStudyR24 {
     static PolicySpecR27 train(BoardGrowthR24 g,PolicySpecR27 p){
         var c=g.c;var d=c.data;
         int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
-        if(n<600||c.labels!=d.draws||ReplayEvaluatorR27.allowedRowsR24(end)!=end||
+        if(n<600||c.labels!=d.draws||ReplayEvaluatorR27.allowedRowsR24(end)!=end||p==null||BoardMatchedR24.root(p.ast)||
                 !BoardProgramR24.root(p)||!BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p)||
                 p.meta==null||p.meta.generation>=g.generation||g.stats.containsKey(KEY))return null;
         long base=CreationBudgetR31.costUnits(p,n);

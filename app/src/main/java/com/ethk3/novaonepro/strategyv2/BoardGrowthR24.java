@@ -284,7 +284,8 @@ final class BoardGrowthR24 {
         if(!mutation&&used.contains(origin.toString()))return null;
         // One forecast for each parent and one for the conditional mix,
         // including the immutable equal-weight rival in the same pass.
-        long cost=(3L*BoardFieldR24.WORK+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0))*n;
+        long cost=(3L*BoardFieldR24.WORK+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+
+                (BoardMatchedR24.member(origin)?32768L:0))*n;
         if(!budget.quoteR24(cost,cost,false))return null;
         var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 BoardFieldR24.bytes(origin,c.data,end)+(512L<<10),()->Thread.currentThread().isInterrupted());
@@ -382,6 +383,11 @@ final class BoardGrowthR24 {
             String law=BoardPreferenceR24.base(parent.ast);
             long units=(BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
             units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;
+            boolean matched=BoardMatchedR24.supported(parent);
+            // The matched trial plans the calendar here and charges both
+            // forecast streams exactly once in BoardActionPairR24.
+            if(matched)units=128L*n;
+            else if(BoardMatchedR24.root(parent.ast))units+=16384L*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                         (768L<<10)+BoardFieldR24.bytes(parent.ast,c.data,end),()->Thread.currentThread().isInterrupted());
@@ -396,7 +402,9 @@ final class BoardGrowthR24 {
                         trial.put("availability",support.audit());
                         trial.put("state","RESERVED");int fit=support.cut(1,4),split=support.cut(2,3);
                         trial.put("cuts",Arrays.asList(start,fit,split,end));
-                        var candidate=PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);
+                        if(matched)trial.put("readout",BoardMatchedR24.ABI);
+                        var candidate=matched?BoardMatchedR24.offer(parent):
+                                PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);
                         var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,"I10",
                                 split,support.cut(5,6),trial);
                         if(!program.equals(parent.ast)&&used.add(program.toString())){

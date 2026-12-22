@@ -250,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -328,6 +329,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -434,6 +436,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -594,6 +597,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -699,6 +703,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -731,6 +736,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -812,6 +818,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -863,6 +870,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -920,6 +928,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -953,6 +962,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -1037,6 +1047,110 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before383(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardActionPairR24".equals(name)){
+            body=revert369(body,"                .append(\" 次 · 不可比 \").append(gaps).append(\" 次\");\n        if(summary.containsKey(MATCHED)){\n            var q=list(summary.get(MATCHED),7);check(BoardMatchedR24.ABI.equals(q.get(0)));\n            int programs=val(q,1,n),total=0;int[] reasons=new int[5];\n            check(programs>0);\n            for(int i=0;i<5;i++){reasons[i]=val(q,2+i,10000*programs-total);total+=reasons[i];}\n            check(reasons[4]<=switched);\n            text.append(\"\\n同日换位对照 · \").append(programs).append(\" 条 · 同时出号 \").append(total)\n                    .append(\" 次\\n只有原位过线 \").append(reasons[0]).append(\" · 仍在积累 \").append(reasons[1])\n                    .append(\"\\n支持原位 \").append(reasons[2]).append(\" · 证据不足 \").append(reasons[3])\n                    .append(\" · 实际改选 \").append(reasons[4]);\n        }\n        if(deferred>0)text.append(\"\\n未执行对照 \").append(deferred).append(\" 条 · 沿用原选位\");\n","                .append(\" 次 · 不可比 \").append(gaps).append(\" 次\");\n        if(deferred>0)text.append(\"\\n未执行对照 \").append(deferred).append(\" 条 · 沿用原选位\");\n");
+            body=revert369(body,"        }\n        if(locked>0)summary.put(MATCHED,Arrays.asList(BoardMatchedR24.ABI,locked,reasons[0],reasons[1],reasons[2],reasons[3],reasons[4]));\n        if(tested+wait>0)summary.put(KEY,Arrays.asList(ABI,tested,accepted,wait,switched,rescued,lost,added,removed,skipped));\n","        }\n        if(tested+wait>0)summary.put(KEY,Arrays.asList(ABI,tested,accepted,wait,switched,rescued,lost,added,removed,skipped));\n");
+            body=revert369(body,"            check(!signal||BoardSignalR24.ABI.equals(p.get(\"signalRepair\")));\n            boolean matched=p.containsKey(\"sameDate\");\n            check(!matched||!signal&&BoardMatchedR24.ABI.equals(p.get(\"sameDate\")));\n            if(matched){\n                a.unpack(p.get(\"earlyDecision\"));b.unpack(p.get(\"lateDecision\"));locked++;\n                for(int j=0;j<5;j++)reasons[j]+=a.reasons[j]+b.reasons[j];\n            }else check(!p.containsKey(\"earlyDecision\")&&!p.containsKey(\"lateDecision\"));\n            check((matched?sameDate(a,b):retain(a,b,signal))==APPLIED.equals(state));\n            tested++;if(APPLIED.equals(state))accepted++;\n","            check(!signal||BoardSignalR24.ABI.equals(p.get(\"signalRepair\")));\n            check(retain(a,b,signal)==APPLIED.equals(state));\n            tested++;if(APPLIED.equals(state))accepted++;\n");
+            body=revert369(body,"        int tested=0,accepted=0,wait=0,rescued=0,lost=0,added=0,removed=0,skipped=0,switched=0;\n        int[] reasons=new int[5];int locked=0;\n        for(Object raw:(List<?>)trials){\n","        int tested=0,accepted=0,wait=0,rescued=0,lost=0,added=0,removed=0,skipped=0,switched=0;\n        for(Object raw:(List<?>)trials){\n");
+            body=revert369(body,"            paired.put(\"before\",left.values());paired.put(\"after\",right.values());\n            if(matched){\n                paired.put(\"earlyDecision\",left.decisions());paired.put(\"lateDecision\",right.decisions());\n            }\n            boolean ok=matched?sameDate(left,right):retain(left,right,signal);\n            paired.put(\"state\",ok?APPLIED:VETO);\n","            paired.put(\"before\",left.values());paired.put(\"after\",right.values());\n            boolean ok=retain(left,right,signal);\n            paired.put(\"state\",ok?APPLIED:VETO);\n");
+            body=revert369(body,"        paired.put(\"scope\",\"H_TRAIN\");paired.put(\"abi\",ABI);\n        boolean matched=BoardMatchedR24.root(chosen);\n        if(matched){\n            if(!BoardMatchedR24.supported(old)||!BoardMatchedR24.restore(chosen).equals(old.ast))\n                throw new IllegalArgumentException(\"R24_MATCHED_PAIR_IDENTITY\");\n            paired.put(\"sameDate\",BoardMatchedR24.ABI);\n        }\n        boolean signal=BoardSignalR24.member(chosen);\n","        paired.put(\"scope\",\"H_TRAIN\");paired.put(\"abi\",ABI);\n        boolean signal=BoardSignalR24.member(chosen);\n");
+            body=revert369(body,"            w.add(parent.act[t],child.act[t],i!=j,parent.hit[t],child.hit[t]);\n            if(parent.act[t]&&child.act[t]&&child.switchReasons!=null){\n                int code=child.switchReasons[t];\n                if(code<1||code>5||(code==5)!=(i!=j))throw new IllegalArgumentException(\"R24_MATCHED_REASON\");\n                w.reasons[code-1]++;\n            }\n        }\n","            w.add(parent.act[t],child.act[t],i!=j,parent.hit[t],child.hit[t]);\n        }\n");
+            body=revert369(body,"\n    static boolean identical(Window w){\n        return w.unmatched==0&&w.added==0&&w.removed==0&&w.childHits-w.nativeHits==w.rescued-w.lost;\n    }\n    static boolean sameDate(Window a,Window b){\n        return identical(a)&&identical(b)&&retain(a,b,true);\n    }\n    static Window compare(BoardGrowthR24 g,ReplayEvaluatorR27.Trace parent,ReplayEvaluatorR27.Trace child,int start,int limit){\n","\n    static Window compare(BoardGrowthR24 g,ReplayEvaluatorR27.Trace parent,ReplayEvaluatorR27.Trace child,int start,int limit){\n");
+            body=revert369(body,"\n    static final String MATCHED=\"sameDateChoiceR24\";\n    static final class Window {\n        final int[] reasons=new int[5];\n        List<Integer> decisions(){return Arrays.asList(reasons[0],reasons[1],reasons[2],reasons[3],reasons[4]);}\n        void unpack(Object raw){\n            var source=list(raw,5);int total=0;\n            for(int i=0;i<5;i++){reasons[i]=val(source,i,both-total);total+=reasons[i];}\n            check(total==both&&reasons[4]==switched);\n        }\n        int rows,missing,both,switched,rescued,lost,added,addedHits,removed,removedHits;\n","\n    static final class Window {\n        int rows,missing,both,switched,rescued,lost,added,addedHits,removed,removedHits;\n");
+        }
+        if("BoardActionStudyR24".equals(name)){
+            body=revert369(body,"        int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;\n        if(n<600||c.labels!=d.draws||ReplayEvaluatorR27.allowedRowsR24(end)!=end||p==null||BoardMatchedR24.root(p.ast)||\n                !BoardProgramR24.root(p)||!BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p)||\n","        int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;\n        if(n<600||c.labels!=d.draws||ReplayEvaluatorR27.allowedRowsR24(end)!=end||\n                !BoardProgramR24.root(p)||!BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p)||\n");
+            body=revert369(body,"            PolicySpecR27 p=owners.get((start+k)%owners.size()).spec;\n            if(p==null||p.meta==null||p.meta.generation>=g.generation||!BoardProgramR24.root(p)||BoardMatchedR24.root(p.ast)||\n                    !BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p))continue;\n","            PolicySpecR27 p=owners.get((start+k)%owners.size()).spec;\n            if(p==null||p.meta==null||p.meta.generation>=g.generation||!BoardProgramR24.root(p)||\n                    !BoardProgramR24.contract(p)||PolicyContractR30.controlOnly(p))continue;\n");
+        }
+        if("BoardFieldR24".equals(name)){
+            body=revert369(body,"        if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);\n        if(BoardMatchedR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*((48L<<10)+10L*(end+2));\n        if(BoardSignalR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*(24L<<10);\n","        if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);\n        if(BoardSignalR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*(24L<<10);\n");
+            body=revert369(body,"            tape.position[t]=(byte)physical;tape.scored++;\n            if(match!=null){\n                if(tape.parentScore==null){\n                    tape.parentScore=new double[tape.position.length];\n                    tape.reasons=new byte[tape.position.length];\n                }\n                tape.reasons[t]=q.signal.reason;\n                tape.parentScore[t]=q.signal.originalMass;\n            }\n            if(q.signal!=null||preference!=null&&preference.route!=null&&q.ballot!=null){\n                if(tape.originalSite==null)tape.originalSite=new byte[tape.position.length];\n","            tape.position[t]=(byte)physical;tape.scored++;\n            if(preference!=null&&(q.signal!=null||preference.route!=null&&q.ballot!=null)){\n                if(tape.originalSite==null)tape.originalSite=new byte[tape.position.length];\n");
+            body=revert369(body,"            if(ordered)for(int i=0;i<K;i++)rank[i]=Math.max(-2.,rank[i]);\n            if(match!=null)match.predict(q,p,rank,d.ordinals[q.issued]);\n            return best(rank);\n","            if(ordered)for(int i=0;i<K;i++)rank[i]=Math.max(-2.,rank[i]);\n            return best(rank);\n");
+            body=revert369(body,"            }\n            if(match!=null)match.settle(q,y,t);\n            if(preference!=null)preference.settle(q,y,t);\n","            }\n            if(preference!=null)preference.settle(q,y,t);\n");
+            body=revert369(body,"                    BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));\n            match=BoardMatchedR24.root(node)?new BoardMatchedR24():null;\n            var source=match==null?node:BoardMatchedR24.restore(node);\n            preference=BoardPreferenceR24.OP.equals(source.op)?new BoardPreferenceR24(source.ints[2]):null;\n            for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);\n","                    BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));\n            preference=BoardPreferenceR24.OP.equals(node.op)?new BoardPreferenceR24(node.ints[2]):null;\n            for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);\n");
+            body=revert369(body,"        BoardPreferenceR24 preference;\n        BoardMatchedR24 match;\n        BoardBlendR24 fusion;\n","        BoardPreferenceR24 preference;\n        BoardBlendR24 fusion;\n");
+            body=revert369(body,"        byte[] originalSite;\n        double[] parentScore;\n        byte[] reasons;\n        BoardOrderAuditR24.Sketch order;\n","        byte[] originalSite;\n        BoardOrderAuditR24.Sketch order;\n");
+        }
+        if("BoardGrowthR24".equals(name)){
+            body=revert369(body,"                        trial.put(\"cuts\",Arrays.asList(start,fit,split,end));\n                        if(matched)trial.put(\"readout\",BoardMatchedR24.ABI);\n                        var candidate=matched?BoardMatchedR24.offer(parent):\n                                PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);\n                        var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,\"I10\",\n","                        trial.put(\"cuts\",Arrays.asList(start,fit,split,end));\n                        var candidate=PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);\n                        var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,\"I10\",\n");
+            body=revert369(body,"            units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;\n            boolean matched=BoardMatchedR24.supported(parent);\n            // The matched trial plans the calendar here and charges both\n            // forecast streams exactly once in BoardActionPairR24.\n            if(matched)units=128L*n;\n            else if(BoardMatchedR24.root(parent.ast))units+=16384L*n;\n            if(budget.quoteR24(units,units,false)){\n","            units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;\n            if(budget.quoteR24(units,units,false)){\n");
+            body=revert369(body,"        // including the immutable equal-weight rival in the same pass.\n        long cost=(3L*BoardFieldR24.WORK+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+\n                (BoardMatchedR24.member(origin)?32768L:0))*n;\n        if(!budget.quoteR24(cost,cost,false))return null;\n","        // including the immutable equal-weight rival in the same pass.\n        long cost=(3L*BoardFieldR24.WORK+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0))*n;\n        if(!budget.quoteR24(cost,cost,false))return null;\n");
+        }
+        if("BoardPairR24".equals(name)){
+            body=revert369(body,"        double mass=probabilities[order[0]]+probabilities[order[1]]+probabilities[order[2]];\n        boolean act=BoardMatchedR24.root(r.parent.ast)?\n                BoardMatchedR24.choose(selector,d.ordinals[t],probabilities,mass,q.signal.originalMass):\n                selector.step(d.ordinals[t],mass,probabilities);\n        if(!d.causal.label(t)||d.causal.placeholder(t)||\n","        double mass=probabilities[order[0]]+probabilities[order[1]]+probabilities[order[2]];\n        boolean act=selector.step(d.ordinals[t],mass,probabilities);\n        if(!d.causal.label(t)||d.causal.placeholder(t)||\n");
+        }
+        if("BoardPreferenceR24".equals(name)){
+            body=revert369(body,"    static String formula(int gene){\n        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.formula(gene);\n        return (BoardSignalR24.tagged(gene)?\"同日条件选位 · \":BoardRoutingR24.enabled(gene)?\"动态次序竞选 · \":\"\")+COMPOSE[mode(gene)]+\"(\"+FACTORS[left(gene)]+\"，\"+FACTORS[right(gene)]+\")\";\n","    static String formula(int gene){\n        return (BoardSignalR24.tagged(gene)?\"同日条件选位 · \":BoardRoutingR24.enabled(gene)?\"动态次序竞选 · \":\"\")+COMPOSE[mode(gene)]+\"(\"+FACTORS[left(gene)]+\"，\"+FACTORS[right(gene)]+\")\";\n");
+            body=revert369(body,"    static int mode(int gene){return (gene>>>11)&3;}\n    static int law(int gene){\n        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.plain(gene)?gene&255:law(gene&BoardMatchedR24.RAW);\n        return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}\n    static boolean validGene(int gene){\n        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.valid(gene);\n        int a=left(gene),b=right(gene),f=mode(gene);\n","    static int mode(int gene){return (gene>>>11)&3;}\n    static int law(int gene){return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}\n    static boolean validGene(int gene){\n        int a=left(gene),b=right(gene),f=mode(gene);\n");
+        }
+        if("BoardProgramR24".equals(name)){
+            body=revert369(body,"        if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast)&&!BoardTimingR24.uses(p);\n        if(BoardMatchedR24.root(p.ast)&&p.rule!=PolicySpecR27.Rule.SCORE_QUANTILE)return false;\n        boolean known=p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&p.program==null||\n","        if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast)&&!BoardTimingR24.uses(p);\n        boolean known=p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&p.program==null||\n");
+        }
+        if("BoardRoutingR24".equals(name)){
+            body=revert369(body,"        if(BoardBlendR24.blend(n))return member(BoardBlendR24.arm(n,0))||member(BoardBlendR24.arm(n,1));\n        return n!=null&&BoardPreferenceR24.OP.equals(n.op)&&n.ints.length==3&&(enabled(n.ints[2])||BoardMatchedR24.root(n))&&BoardPreferenceR24.validGene(n.ints[2]);\n    }\n","        if(BoardBlendR24.blend(n))return member(BoardBlendR24.arm(n,0))||member(BoardBlendR24.arm(n,1));\n        return n!=null&&BoardPreferenceR24.OP.equals(n.op)&&n.ints.length==3&&enabled(n.ints[2])&&BoardPreferenceR24.validGene(n.ints[2]);\n    }\n");
+        }
+        if("BoardSignalR24".equals(name)){
+            body=revert369(body,"        if(s.reference){\n            for(int h=0;h<H;h++)scales[h].update(t,s.design==null?q.duel.x:s.design,s,h,hits,conditional);\n            if(s.design==null||Integer.bitCount(s.eligible)>=2)signals++;\n        }\n","        if(s.reference){\n            for(int h=0;h<H;h++)scales[h].update(t,q.duel.x,s,h,hits,conditional);\n            signals++;\n        }\n");
+            body=revert369(body,"        }\n        s.submitted=matched?s.reference:submitted.take(ordinal,masses[s.chosen]);\n        if(s.chosen!=s.anchor&&(!s.reference||!s.submitted||((s.eligible>>>s.chosen)&1)==0))\n","        }\n        s.submitted=submitted.take(ordinal,masses[s.chosen]);\n        if(s.chosen!=s.anchor&&(!s.reference||!s.submitted||((s.eligible>>>s.chosen)&1)==0))\n");
+            body=revert369(body,"                    if(best(rank)!=pick)throw new IllegalStateException(\"R24_SIGNAL_TIE\");\n                    s.chosen=pick;s.reason=5;switches++;\n                }\n","                    if(best(rank)!=pick)throw new IllegalStateException(\"R24_SIGNAL_TIE\");\n                    s.chosen=pick;switches++;\n                }\n");
+            body=revert369(body,"            }\n            s.reason=(byte)(Integer.bitCount(s.eligible)<2?1:signals<24?2:pick==s.anchor?3:4);\n            if(pick>=0&&pick!=s.anchor&&fast&&slow&&signals>=24&&rank[pick]>-2.+1.e-10){\n","            }\n            if(pick>=0&&pick!=s.anchor&&fast&&slow&&signals>=24&&rank[pick]>-2.+1.e-10){\n");
+            body=revert369(body,"        double first=masses[s.anchor]=original.mass(p,s.anchor);\n        s.originalMass=first;\n        s.reference=original.preview(ordinal,first);\n        var comparison=matched?original:submitted;\n        if(s.reference&&comparison.preview(ordinal,first)){\n            for(int i=0;i<K;i++){\n                if(i!=s.anchor)masses[i]=original.mass(p,i);\n                if(comparison.preview(ordinal,masses[i]))s.eligible|=1<<i;\n            }\n        }\n        original.take(ordinal,first);\n        Arrays.fill(vote,0.);\n        if(s.reference){\n            // Predict from the whole field. On matched trials score only\n            // alternatives that qualify against the same calendar.\n            for(int h=0;h<H;h++){\n","        double first=masses[s.anchor]=original.mass(p,s.anchor);\n        s.reference=original.take(ordinal,first);\n        if(s.reference&&submitted.preview(ordinal,first)){\n            for(int i=0;i<K;i++){\n                if(i!=s.anchor)masses[i]=original.mass(p,i);\n                if(submitted.preview(ordinal,masses[i]))s.eligible|=1<<i;\n            }\n        }\n        Arrays.fill(vote,0.);\n        if(s.reference){\n            // Keep the full ten-row likelihood even when there is no\n            // alternate admissible action on this particular date.\n            for(int h=0;h<H;h++){\n");
+            body=revert369(body,"        if(s.time>=0)throw new IllegalStateException(\"R24_SIGNAL_REUSE\");\n        s.time=q.issued;s.reference=false;s.submitted=false;s.eligible=0;s.reason=0;\n        s.anchor=s.chosen=best(rank);s.alternative=-1;\n","        if(s.time>=0)throw new IllegalStateException(\"R24_SIGNAL_REUSE\");\n        s.time=q.issued;s.reference=false;s.submitted=false;s.eligible=0;\n        s.anchor=s.chosen=best(rank);s.alternative=-1;\n");
+            body=revert369(body,"    void predict(Ticket q,long ordinal,double[] p,double[] x,double[] rank){\n        predict(q,ordinal,p,x,rank,false);\n    }\n    void predict(Ticket q,long ordinal,double[] p,double[] x,double[] rank,boolean matched){\n        if(q.signal==null)q.signal=new Stamp();\n","    void predict(Ticket q,long ordinal,double[] p,double[] x,double[] rank){\n        if(q.signal==null)q.signal=new Stamp();\n");
+            body=revert369(body,"            }\n            int scope=s.design!=null?s.eligible:(1<<K)-1;\n            hits&=scope;\n            if(hits==0||hits==scope)return;\n            evidence+=f*model.score(s.logits,h*K,hits,scope);mass+=f;\n            for(int j=0;j<WIDTH;j++){\n","            }\n            if(hits==0||hits==(1<<K)-1)return;\n            evidence+=f*model.score(s.logits,h*K,hits);mass+=f;\n            for(int j=0;j<WIDTH;j++){\n");
+            body=revert369(body,"                if(!Double.isFinite(v)||Math.abs(v)>8.)throw new IllegalArgumentException(\"R24_SIGNAL_LOGIT\");\n                double e=exp[i]=((scope>>>i)&1)==0?0.:StrictMath.exp(v);\n                if(((hits>>>i)&1)!=0)win+=v;\n","                if(!Double.isFinite(v)||Math.abs(v)>8.)throw new IllegalArgumentException(\"R24_SIGNAL_LOGIT\");\n                double e=exp[i]=StrictMath.exp(v);\n                if(((hits>>>i)&1)!=0)win+=v;\n");
+            body=revert369(body,"        double score(double[] z,int off,int hits){\n            return score(z,off,hits,(1<<K)-1);\n        }\n        double score(double[] z,int off,int hits,int scope){\n            if(hits<0||hits>=(1<<K)||scope<0||scope>=(1<<K))throw new IllegalArgumentException(\"R24_SIGNAL_SET\");\n            // The scope is sealed before the draw. A structurally useful\n            // row may contextualize a decision without being selectable.\n            hits&=scope;\n            int k=Integer.bitCount(hits),n=Integer.bitCount(scope);\n            if(k==0||k==n){\n                for(int i=0;i<K;i++)marginal[i]=(hits>>>i)&1;\n                return 0.;\n            }\n            double win=0.,uniform=1.;\n            for(int i=1;i<=k;i++)uniform*=((double)(n+1-i))/i;\n            left[0]=1.;\n","        double score(double[] z,int off,int hits){\n            if(hits<0||hits>=(1<<K))throw new IllegalArgumentException(\"R24_SIGNAL_SET\");\n            int k=Integer.bitCount(hits);\n            if(k==0||k==K){Arrays.fill(marginal,k==0?0.:1.);return 0.;}\n            double win=0.,uniform=1.;\n            for(int i=1;i<=k;i++)uniform*=((double)(D-i))/i;\n            left[0]=1.;\n");
+            body=revert369(body,"        boolean reference,submitted;\n        double[] design;\n        double originalMass;\n        byte reason;\n    }\n","        boolean reference,submitted;\n    }\n");
+        }
+        if("CreationBudgetR31".equals(name)){
+            body=revert369(body,"                if(BoardProgramR24.kind(node.op))size+=(BoardBlendR24.blend(node)?3L:1L)*BoardFieldR24.WORK;\n                if(BoardMatchedR24.member(node))size+=(BoardBlendR24.blend(node)?2L:1L)*(BoardSignalR24.WORK+4096L);\n                if(BoardSignalR24.member(node))size+=(BoardBlendR24.blend(node)?2L:1L)*BoardSignalR24.WORK;\n","                if(BoardProgramR24.kind(node.op))size+=(BoardBlendR24.blend(node)?3L:1L)*BoardFieldR24.WORK;\n                if(BoardSignalR24.member(node))size+=(BoardBlendR24.blend(node)?2L:1L)*BoardSignalR24.WORK;\n");
+        }
+        if("FormulaDescriptionR24".equals(name)){
+            body=revert369(body,"                \"两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。\";\n        if(BoardProgramR24.kind(root.op))return (BoardMatchedR24.root(root)?\n                \"沿用父公式的信号日期。比较十位之间相互占用候选号码的概率和经第三位传递的影响。只有同时过线且长短期都支持，才在当期换位。\":BoardSignalR24.member(root)?\n                \"同日条件选位。先看原选位能否产生信号，再比较同时过线的位置。开奖后按十位中实际命中的位置组合学习。短期和长期都支持才换位。\":BoardRoutingR24.member(root)?\n","                \"两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。\";\n        if(BoardProgramR24.kind(root.op))return (BoardSignalR24.member(root)?\n                \"同日条件选位。先看原选位能否产生信号，再比较同时过线的位置。开奖后按十位中实际命中的位置组合学习。短期和长期都支持才换位。\":BoardRoutingR24.member(root)?\n");
+        }
+        if("LineageProgramsR24".equals(name)){
+            body=revert369(body,"            drop(\"REMOVE_READOUT\",BoardProgramR24.underlying(s.ast));\n            if(BoardMatchedR24.root(s.ast))drop(\"REMOVE_ROLE_CONTEST\",BoardMatchedR24.restore(s.ast));\n            else if(BoardRoutingR24.member(s.ast))\n                drop(\"REMOVE_ROLE_CONTEST\",leaf(BoardPreferenceR24.OP,s.ast.ints[0],s.ast.ints[1],\n","            drop(\"REMOVE_READOUT\",BoardProgramR24.underlying(s.ast));\n            if(BoardRoutingR24.member(s.ast))\n                drop(\"REMOVE_ROLE_CONTEST\",leaf(BoardPreferenceR24.OP,s.ast.ints[0],s.ast.ints[1],\n");
+        }
+        if("PolicySpecR27".equals(name)){
+            body=revert369(body,"            m.put(\"forecastWarmup\",24L);\n            if(BoardRoutingR24.member(ast))m.put(\"positionChoice\",BoardMatchedR24.member(ast)?BoardMatchedR24.ABI:BoardSignalR24.member(ast)?BoardSignalR24.ABI:\"PAIRED_ROLE_ROUTING_1\");\n            if(BoardNeuralR24.member(ast))m.put(\"jointAtomNet\",BoardNeuralR24.ABI);\n","            m.put(\"forecastWarmup\",24L);\n            if(BoardRoutingR24.member(ast))m.put(\"positionChoice\",BoardSignalR24.member(ast)?BoardSignalR24.ABI:\"PAIRED_ROLE_ROUTING_1\");\n            if(BoardNeuralR24.member(ast))m.put(\"jointAtomNet\",BoardNeuralR24.ABI);\n");
+        }
+        if("ReplayEvaluatorR27".equals(name)){
+            body=revert369(body,"                }\n                double k3mass=p[order[0]]+p[order[1]]+p[order[2]];\n                selected=BoardMatchedR24.root(spec.ast)?\n                        BoardMatchedR24.choose(selector,data.ordinals[t],p,k3mass,field.parentScore[t]):\n                        selector.step(data.ordinals[t],k3mass,p);\n            }\n","                }\n                selected=selector.step(data.ordinals[t],p[order[0]]+p[order[1]]+p[order[2]],p);\n            }\n");
+            body=revert369(body,"        if(field!=null&&field.order!=null)tr.order=new BoardOrderAuditR24();\n        if(field!=null&&field.reasons!=null&&BoardMatchedR24.root(spec.ast))\n            tr.switchReasons=Arrays.copyOf(field.reasons,to);\n        // The serving trace includes the fitting prefix for stateful\n","        if(field!=null&&field.order!=null)tr.order=new BoardOrderAuditR24();\n        // The serving trace includes the fitting prefix for stateful\n");
+            body=revert369(body,"        BoardRoutingR24.Impact routing;\n        byte[] switchReasons;\n        BoardOrderAuditR24 order;\n","        BoardRoutingR24.Impact routing;\n        BoardOrderAuditR24 order;\n");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointArchiveGeneration383IsPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardActionPairR24","b792cbc10af24222c5cf52fa27cb04a3f01d5f637bb4ce840a62f4eb62cb86ad"},
+                {"BoardActionStudyR24","01c973b432d1c1f07374bb8fdc98d8cdb2d485e352d66c4d43eeedbf2f64162a"},
+                {"BoardFieldR24","ff0c09202e01b111120fc65677b9f5c685e3eb2bf241f601d492271dd08e5ea3"},
+                {"BoardGrowthR24","e2a19c6cee48c3e8e74331b9cdf6ccdde5c53db77d1c55d564de26737b6b57b2"},
+                {"BoardMatchedR24","c35816bc016cacf08a21e79c43c653aef34e5d4efae0e4b81b56fbd073080918"},
+                {"BoardPairR24","53ed1c991db9ad0aacc5b2556d64490f2c150df0aa793579d2ad26374d7aa41a"},
+                {"BoardPreferenceR24","82816c3116bcb95dae5f0bd8a6beedd401b3f2f761571460e036561e5652f159"},
+                {"BoardProgramR24","3f2d214ea9dd45b679f33474af3f8cd879981b2f98ae62bcb752140714657c63"},
+                {"BoardRoutingR24","f4e69e590beaf9f2f49669b09205f64ed0f2f36bd4fd46043923cba369bd7196"},
+                {"BoardSignalR24","04810cb7e26f1e7e68bd635c2c43c208aa4debc28e1509397a9e32343066a3a7"},
+                {"CreationBudgetR31","3e02900d998ba72e52c82e33d6a7991d86ef11f176a3561553f5ef88dd1aa476"},
+                {"FormulaDescriptionR24","b9a2e2e8a93b68805edbdbc0c8fd600ab42002be8130e3e731552a648d73fb22"},
+                {"LineageProgramsR24","af10623e719f7caff2346d7c0524158e970f655db9711586162e57ab1de22672"},
+                {"PolicySpecR27","3c6e2d6f55bf25b867eba75d362c995b3629995ed25b5a024121f1b1d33e032b"},
+                {"ReplayEvaluatorR27","6b23fc1b78903a3e6cb9ffae6326f50c98667cbd30576dec9013118c40d35490"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -1065,6 +1179,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -1101,6 +1216,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -1133,6 +1249,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);
@@ -1163,6 +1280,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before383(x[0],source);
             source=before382(x[0],source);
             source=before381(x[0],source);
             source=before380(x[0],source);

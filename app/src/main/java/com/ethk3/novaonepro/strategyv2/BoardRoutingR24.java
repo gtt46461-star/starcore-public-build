@@ -23,7 +23,7 @@ final class BoardRoutingR24 {
 
     static boolean member(PolicyAstR27.Node n){
         if(BoardBlendR24.blend(n))return member(BoardBlendR24.arm(n,0))||member(BoardBlendR24.arm(n,1));
-        return n!=null&&BoardPreferenceR24.OP.equals(n.op)&&n.ints.length==3&&enabled(n.ints[2])&&BoardPreferenceR24.validGene(n.ints[2]);
+        return n!=null&&BoardPreferenceR24.OP.equals(n.op)&&n.ints.length==3&&(enabled(n.ints[2])||BoardMatchedR24.root(n))&&BoardPreferenceR24.validGene(n.ints[2]);
     }
     static final int H=4,ARMS=3;
     static final int JOINT=K,CONTEXT=JOINT+K*K,STATES=CONTEXT+4*K*K;

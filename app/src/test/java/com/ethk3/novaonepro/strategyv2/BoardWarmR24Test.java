@@ -37,6 +37,33 @@ public final class BoardWarmR24Test {
             }
         }
     }
+    @Test public void lockedCalendarAndComparisonSurviveShiftedFiveThousandRows(){
+        int n=RuntimeR27.DATASET_ROWS;
+        var all=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);
+        var d=subset(all,0,n,n-5,-1);
+        int mode=0;String law=BoardMatchedR24.ABI;
+        var e=subset(all,1,n+1,n-5,-1);
+        var p=BoardMatchedR24Test.matched(BoardRoutingR24Test.spec(BoardRoutingR24Test.GENE|BoardRoutingR24.MARK));
+            try(var owner=new MatrixWarmR24();var before=new FeatureCacheR27(slot(d));var after=new FeatureCacheR27(slot(e))){
+                owner.bind(d,before,"abi|1");ReplayEvaluatorR27.predictNext(p,before,1.,owner);
+                assertEquals(0,owner.stage(800,()->true));
+                int saved=mode==1?821:n-1;
+                assertEquals(saved,owner.stage(saved,()->false));
+                owner.bind(e,after,"abi|1");
+                BoardFieldR24.Frame[] hot={null},cold={null};
+                long start=System.nanoTime();
+                var a=ReplayEvaluatorR27.predictNext(p,after,1.,owner,null,hot);
+                long h=System.nanoTime();var b=ReplayEvaluatorR27.predictNext(p,after,1.,null,null,cold);
+                long c=System.nanoTime();
+                assertArrayEquals(law,b,a,0.);assertEquals(15,a.length);assertNotNull(hot[0]);
+                assertArrayEquals(BoardOriginalR24.pack(cold[0]),BoardOriginalR24.pack(hot[0]));
+                assertNotNull(hot[0].reference);assertNotNull(cold[0].reference);
+                assertEquals(hot[0].reference.seal("S"),cold[0].reference.seal("S"));
+                assertEquals(mode==2?0:saved,stat(owner,"consumedRows"));
+                assertEquals(mode==2?1:0,stat(owner,"invalidated"));
+                System.out.println("WARM "+law+" reused="+stat(owner,"consumedRows")+" hotNs="+(h-start)+" coldNs="+(c-h));
+            }
+    }
     @Test public void delayRestoresOnlyWhenVisibleAndTrueGapBlocks(){
         var d=CausalRowsR24Test.dataset(620,300,440,620);
         assertEquals(0,visible(d,300,30));

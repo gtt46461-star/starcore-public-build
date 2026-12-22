@@ -66,6 +66,44 @@ public final class BoardOriginalR24AndroidTest {
         assertEquals(1,rows.size());assertTrue(page.accepts(rows.peekFirst()));
         assertEquals(1,out.size());return out.get(0);
     }
+    @Test public void exactIncumbentClockAndTenRowsSurviveIndependentDatabases()throws Exception{
+        int gene=BoardPreferenceR24.code(0,1,4,1)|BoardRoutingR24.MARK;
+        var p=BoardProgramR24.policy(PolicyAstR27.leaf(BoardPreferenceR24.OP,1,2,gene),
+                IdeaFamilyR27.meta("I04","GENERATE",1,501,"test"));
+        var s=BoardProgramR24.policy(BoardMatchedR24.offer(p),
+                IdeaFamilyR27.meta("I10","REPAIR",2,503,"test",p.policyHash()));
+        var file=ResearchDutyR24AndroidTest.file();
+        var other=ResearchDutyR24AndroidTest.file();
+        try{
+            Original x,old;
+            try(var db=SQLiteDatabase.openOrCreateDatabase(other,null)){
+                old=new Original(db,p);
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                x=new Original(db,s);
+                assertEquals(old.frame.selected,x.frame.reference.prior);
+                assertEquals(BoardReferenceR24.SIGNAL,x.frame.reference.kind);
+                assertEquals(old.act,x.act);
+                assertArrayEquals(old.frame.masks,x.frame.masks);
+                assertArrayEquals(old.frame.values,x.frame.values,0.);
+                var q=withPrior(x);
+                var proof=new FreezeReturnR24.Attempt(q,Collections.singletonList(new FreezeReturnR24.Key(ID,x.target)),edge());
+                commit(db,q,true);
+                commit(db,proof.returned(edge()).get(0),true);
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                assertEquals(1,count(db,COUNT));
+                assertEquals(1,count(db,"SELECT count(*) FROM r27_live_frozen"));
+                assertEquals(old.frame.selected,count(db,"SELECT prior FROM r24_board_reference"));
+                assertEquals(x.frame.selected,count(db,"SELECT position FROM r27_live_frozen"));
+                assertTrue(BoardOriginalR24.matches(db,s,ID,x.target,x.frame.selected));
+                assertTrue(restored(db,x).prior().contains("同日比较"));
+            }
+        }finally{
+            SQLiteDatabase.deleteDatabase(file);
+            SQLiteDatabase.deleteDatabase(other);
+        }
+    }
     @Test public void sameDateAlternativeBoundBeforeRevealDoesNotReplaceAction()throws Exception{
         int gene=BoardPreferenceR24.code(0,1,4,1)|BoardRoutingR24.MARK|BoardSignalR24.MARK;
         var policy=BoardProgramR24.policy(PolicyAstR27.leaf(BoardPreferenceR24.OP,1,2,gene),

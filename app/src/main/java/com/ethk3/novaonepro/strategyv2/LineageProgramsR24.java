@@ -110,7 +110,8 @@ final class LineageProgramsR24 {
         }else if(!"GENERATE".equals(s.meta.operator))throw new IllegalArgumentException("FIELD_MISSING_ORIGIN");
         if(BoardPreferenceR24.OP.equals(s.ast.op)){
             drop("REMOVE_READOUT",BoardProgramR24.underlying(s.ast));
-            if(BoardRoutingR24.member(s.ast))
+            if(BoardMatchedR24.root(s.ast))drop("REMOVE_ROLE_CONTEST",BoardMatchedR24.restore(s.ast));
+            else if(BoardRoutingR24.member(s.ast))
                 drop("REMOVE_ROLE_CONTEST",leaf(BoardPreferenceR24.OP,s.ast.ints[0],s.ast.ints[1],
                         BoardRoutingR24.original(s.ast.ints[2])));
         }

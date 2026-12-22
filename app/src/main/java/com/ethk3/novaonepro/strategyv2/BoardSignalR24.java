@@ -54,6 +54,9 @@ final class BoardSignalR24 {
         final int[] picks=new int[H];
         int time=-1,anchor,alternative,chosen,eligible;
         boolean reference,submitted;
+        double[] design;
+        double originalMass;
+        byte reason;
     }
 
     /** Coefficient of u^k in product_j (1+u*exp(z_j)). Reverse the triangular
@@ -65,16 +68,25 @@ final class BoardSignalR24 {
         final double[] left=new double[D*D],reverse=new double[D],exp=new double[K];
         final double[] marginal=new double[K];
         double score(double[] z,int off,int hits){
-            if(hits<0||hits>=(1<<K))throw new IllegalArgumentException("R24_SIGNAL_SET");
-            int k=Integer.bitCount(hits);
-            if(k==0||k==K){Arrays.fill(marginal,k==0?0.:1.);return 0.;}
+            return score(z,off,hits,(1<<K)-1);
+        }
+        double score(double[] z,int off,int hits,int scope){
+            if(hits<0||hits>=(1<<K)||scope<0||scope>=(1<<K))throw new IllegalArgumentException("R24_SIGNAL_SET");
+            // The scope is sealed before the draw. A structurally useful
+            // row may contextualize a decision without being selectable.
+            hits&=scope;
+            int k=Integer.bitCount(hits),n=Integer.bitCount(scope);
+            if(k==0||k==n){
+                for(int i=0;i<K;i++)marginal[i]=(hits>>>i)&1;
+                return 0.;
+            }
             double win=0.,uniform=1.;
-            for(int i=1;i<=k;i++)uniform*=((double)(D-i))/i;
+            for(int i=1;i<=k;i++)uniform*=((double)(n+1-i))/i;
             left[0]=1.;
             for(int i=0;i<K;i++){
                 double v=z[off+i];
                 if(!Double.isFinite(v)||Math.abs(v)>8.)throw new IllegalArgumentException("R24_SIGNAL_LOGIT");
-                double e=exp[i]=StrictMath.exp(v);
+                double e=exp[i]=((scope>>>i)&1)==0?0.:StrictMath.exp(v);
                 if(((hits>>>i)&1)!=0)win+=v;
                 int r=D*i;
                 left[r+D]=1.;
@@ -131,8 +143,10 @@ final class BoardSignalR24 {
                 if(delta>0)positive+=f;
                 if(delta<0)negative+=f;
             }
-            if(hits==0||hits==(1<<K)-1)return;
-            evidence+=f*model.score(s.logits,h*K,hits);mass+=f;
+            int scope=s.design!=null?s.eligible:(1<<K)-1;
+            hits&=scope;
+            if(hits==0||hits==scope)return;
+            evidence+=f*model.score(s.logits,h*K,hits,scope);mass+=f;
             for(int j=0;j<WIDTH;j++){
                 double g=0.;
                 for(int k=0;k<K;k++)g+=x[j*K+k]*(((hits>>>k)&1)-model.marginal[k]);
@@ -156,25 +170,31 @@ final class BoardSignalR24 {
         for(int j=0;j<H;j++)scales[j]=new Scale(SPANS[j]);
     }
     void predict(Ticket q,long ordinal,double[] p,double[] x,double[] rank){
+        predict(q,ordinal,p,x,rank,false);
+    }
+    void predict(Ticket q,long ordinal,double[] p,double[] x,double[] rank,boolean matched){
         if(q.signal==null)q.signal=new Stamp();
         Stamp s=q.signal;
         if(s.time>=0)throw new IllegalStateException("R24_SIGNAL_REUSE");
-        s.time=q.issued;s.reference=false;s.submitted=false;s.eligible=0;
+        s.time=q.issued;s.reference=false;s.submitted=false;s.eligible=0;s.reason=0;
         s.anchor=s.chosen=best(rank);s.alternative=-1;
         Arrays.fill(s.picks,-1);
         if(s.anchor<0)return;
         double first=masses[s.anchor]=original.mass(p,s.anchor);
-        s.reference=original.take(ordinal,first);
-        if(s.reference&&submitted.preview(ordinal,first)){
+        s.originalMass=first;
+        s.reference=original.preview(ordinal,first);
+        var comparison=matched?original:submitted;
+        if(s.reference&&comparison.preview(ordinal,first)){
             for(int i=0;i<K;i++){
                 if(i!=s.anchor)masses[i]=original.mass(p,i);
-                if(submitted.preview(ordinal,masses[i]))s.eligible|=1<<i;
+                if(comparison.preview(ordinal,masses[i]))s.eligible|=1<<i;
             }
         }
+        original.take(ordinal,first);
         Arrays.fill(vote,0.);
         if(s.reference){
-            // Keep the full ten-row likelihood even when there is no
-            // alternate admissible action on this particular date.
+            // Predict from the whole field. On matched trials score only
+            // alternatives that qualify against the same calendar.
             for(int h=0;h<H;h++){
                 int i=scales[h].issue(q.issued,x,s,h,utility);
                 if(i>=0)vote[i]+=scales[h].support();
@@ -184,6 +204,7 @@ final class BoardSignalR24 {
             for(int h=0;h<H;h++)if(pick>=0&&s.picks[h]==pick&&scales[h].support()>0.){
                 if(h<2)fast=true;else slow=true;
             }
+            s.reason=(byte)(Integer.bitCount(s.eligible)<2?1:signals<24?2:pick==s.anchor?3:4);
             if(pick>=0&&pick!=s.anchor&&fast&&slow&&signals>=24&&rank[pick]>-2.+1.e-10){
                 // Exit on short-term reversal, including when long horizons
                 // have a much larger total of previous positive outcomes.
@@ -192,11 +213,11 @@ final class BoardSignalR24 {
                     double debit=rank[s.anchor]-rank[pick]+vote[pick]/K;
                     for(int i=0;i<K;i++)if(i!=pick)rank[i]=Math.max(-2.,rank[i]-debit);
                     if(best(rank)!=pick)throw new IllegalStateException("R24_SIGNAL_TIE");
-                    s.chosen=pick;switches++;
+                    s.chosen=pick;s.reason=5;switches++;
                 }
             }
         }
-        s.submitted=submitted.take(ordinal,masses[s.chosen]);
+        s.submitted=matched?s.reference:submitted.take(ordinal,masses[s.chosen]);
         if(s.chosen!=s.anchor&&(!s.reference||!s.submitted||((s.eligible>>>s.chosen)&1)==0))
             throw new IllegalStateException("R24_SIGNAL_CLOCK_MISMATCH");
     }
@@ -204,8 +225,8 @@ final class BoardSignalR24 {
         var s=q.signal;
         if(s==null||s.time!=q.issued||t<=s.time)throw new IllegalStateException("R24_SIGNAL_RECEIPT");
         if(s.reference){
-            for(int h=0;h<H;h++)scales[h].update(t,q.duel.x,s,h,hits,conditional);
-            signals++;
+            for(int h=0;h<H;h++)scales[h].update(t,s.design==null?q.duel.x:s.design,s,h,hits,conditional);
+            if(s.design==null||Integer.bitCount(s.eligible)>=2)signals++;
         }
         s.time=-1;settled++;
     }

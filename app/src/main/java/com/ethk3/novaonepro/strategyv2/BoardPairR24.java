@@ -93,7 +93,9 @@ final class BoardPairR24 implements AutoCloseable {
         // Preserve the evaluator's summation order even for a near tie.
         int[] order=new int[10];ReplayEvaluatorR27.top3(probabilities,order);
         double mass=probabilities[order[0]]+probabilities[order[1]]+probabilities[order[2]];
-        boolean act=selector.step(d.ordinals[t],mass,probabilities);
+        boolean act=BoardMatchedR24.root(r.parent.ast)?
+                BoardMatchedR24.choose(selector,d.ordinals[t],probabilities,mass,q.signal.originalMass):
+                selector.step(d.ordinals[t],mass,probabilities);
         if(!d.causal.label(t)||d.causal.placeholder(t)||
                 !ReplayEvaluatorR27.pitReplaySampleR30(r.without,d,t,selected,probabilities,pos))return 0;
         return mask|(pos<<10)|(act?TAKE:0);

@@ -5100,20 +5100,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d46637423136c958668d93b81bfb6b5fbf30530e46d5bd5227661d461a0ec474",
+      "after_sha256": "b792cbc10af24222c5cf52fa27cb04a3f01d5f637bb4ce840a62f4eb62cb86ad",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionPairR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad0c1ab2887331e04aa7c1df738405a78c43440a6965914791a66a00c9529296",
+      "after_sha256": "01c973b432d1c1f07374bb8fdc98d8cdb2d485e352d66c4d43eeedbf2f64162a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionStudyR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5262,20 +5262,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "09c512708ac6a922beebfb3147df5e234c36037b25e02adfb32ef1b638699e8a",
+      "after_sha256": "ff0c09202e01b111120fc65677b9f5c685e3eb2bf241f601d492271dd08e5ea3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6706670ffd65437a436ae308f066ed7a3b749eadd4c034ee87227afe89846f0b",
+      "after_sha256": "e2a19c6cee48c3e8e74331b9cdf6ccdde5c53db77d1c55d564de26737b6b57b2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5285,6 +5285,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardIngredientsR24.java",
       "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "c35816bc016cacf08a21e79c43c653aef34e5d4efae0e4b81b56fbd073080918",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatchedR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5370,20 +5379,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eba225a6b646398495800f4dbd548ceb6479dc7ecd52a7e1870bbfd385ad5fe8",
+      "after_sha256": "53ed1c991db9ad0aacc5b2556d64490f2c150df0aa793579d2ad26374d7aa41a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPairR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6ed63d7973d36d36a9eaa6b8f5e12d9202475a2a8537c35334dfe709efdab521",
+      "after_sha256": "82816c3116bcb95dae5f0bd8a6beedd401b3f2f761571460e036561e5652f159",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5406,11 +5415,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f8ba8167dd8a890e7401e703cfea344d323f099bda20670866543cd2f3b0dbbb",
+      "after_sha256": "3f2d214ea9dd45b679f33474af3f8cd879981b2f98ae62bcb752140714657c63",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5451,11 +5460,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9876e29aa79781489ce00bf2fb184fe58b603a5d303012891bad6ba0f0ec1c8",
+      "after_sha256": "f4e69e590beaf9f2f49669b09205f64ed0f2f36bd4fd46043923cba369bd7196",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardRoutingR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5478,11 +5487,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "320129f16c19d2c39d1254966a4895be3b239db345813e524120462089a5a33a",
+      "after_sha256": "04810cb7e26f1e7e68bd635c2c43c208aa4debc28e1509397a9e32343066a3a7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSignalR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6468,11 +6477,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "92fef1b2f9c6495574dcc7eca99ae0d8cd82ced9613be7bf126ceb5139f6d3a4",
+      "after_sha256": "3e02900d998ba72e52c82e33d6a7991d86ef11f176a3561553f5ef88dd1aa476",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7530,11 +7539,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a6b0fed1bfaaf1655c633897b9ff68daa6980ae78dd5aed302673210a5601156",
+      "after_sha256": "b9a2e2e8a93b68805edbdbc0c8fd600ab42002be8130e3e731552a648d73fb22",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8592,11 +8601,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c5cc12359eb41b1828aae2400d24031300ef718563098d636abc83b07305d67",
+      "after_sha256": "af10623e719f7caff2346d7c0524158e970f655db9711586162e57ab1de22672",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageProgramsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10095,11 +10104,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "44a6b18da08b0f86389ab40e81911bed2795874ba521b7853e93c53d813dc555",
+      "after_sha256": "3c6e2d6f55bf25b867eba75d362c995b3629995ed25b5a024121f1b1d33e032b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10968,11 +10977,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b83ef8ab077de225f1fae8d1f96996c2e17a4e6ab7ce6f3ef5b9a0f7afe9545",
+      "after_sha256": "6b23fc1b78903a3e6cb9ffae6326f50c98667cbd30576dec9013118c40d35490",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13406,7 +13415,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d62b90e18d8f6a53a2d85d40bc8cdf2a11a0f31a2a1c3961715c5fbb1ce21225",
+  "current_controlled_roles_sha256": "1b8703d35064c91177bde1d1bcca07c00534552000ebeed4bf3b5f411d5d6825",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20986,11 +20995,17 @@
       "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatchedR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "30cad1170a10d2d187f6a4b57e66cc0270b0c774a1ca19cc6d5f35231f5fd2d1",
+  "reviewed_input_provenance_sha256": "8de6bf82f18da927f18d144c823b3526567456eb32ab84cea6f06f8b784daf5f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -44,6 +44,7 @@ final class BoardProgramR24 {
     static boolean contract(PolicySpecR27 p){
         if(p==null||p.ast==null)return false;
         if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast)&&!BoardTimingR24.uses(p);
+        if(BoardMatchedR24.root(p.ast)&&p.rule!=PolicySpecR27.Rule.SCORE_QUANTILE)return false;
         boolean known=p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&p.program==null||
                 p.rule==PolicySpecR27.Rule.CONDITIONAL&&BoardTimingR24.uses(p);
         return p.position==DOMAIN&&valid(p.ast)&&known&&p.temperature==1&&!p.fitTemperature&&p.lr==0&&p.forget==0
