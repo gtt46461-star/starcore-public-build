@@ -1,0 +1,196 @@
+package com.ethk3.novaonepro;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.CancellationSignal;
+import android.os.OperationCanceledException;
+import com.ethk3.novaonepro.strategyv2.RuntimeR27;
+import java.util.*;
+import com.ethk3.novaonepro.strategyv2.TrainingReadR24;
+
+/** Read-only drilldown. A running process, a policy birth, an evaluated
+ * policy and a posted forecast have distinct owners and denominators.
+ * Nothing here is fed to a decision, a model, or a settlement. */
+final class ResearchProgressR24 {
+    static final String[] STAGES={"准备","准备数据","构造与变异","出生校验","训练与历史评分",
+            "筛选与淘汰","留出检验","保存整代","资格审查","更新观察名单"};
+    static final String[] TASKS={"r27-replay-dataset","r27-evolution","r27-live","r27-study-r1",
+            "r27-matrices-r1","r27-chart-cache","r27-atoms","r27-atomnet","r27-calibration"};
+    static final String[] NAMES={"历史数据","创造与进化","逐期预测及结算","研究分析","矩阵","趋势图","原子","网络训练","校准"};
+    static final class Snapshot {
+        String cursor="",issue="",through="",dataset="",service="",explanation="",problem="",owner="";
+        int generation=-1,phase=-1,rows=-1,probes=-1,replays=-1,observers=-1;
+        long updated;
+        boolean home;
+        List<TrainingReadR24.Row> samples=Collections.emptyList();
+        final List<String> tasks=new ArrayList<>();
+        final List<int[]> history=new ArrayList<>();
+        String stage(){
+            if(generation<0)return "尚未读到训练进度";
+            return "第 "+generation+" 代 · "+(phase>=0&&phase<STAGES.length?STAGES[phase]:"阶段 "+phase);
+        }
+        String top(){
+            StringBuilder s=new StringBuilder(service);
+            if(!issue.isEmpty())s.append("  ·  最新 ").append(issue);
+            s.append("\n").append(stage());
+            if(rows>=0)s.append("  ·  ").append(rows).append(" 期");
+            if(!through.isEmpty())s.append("，截至 ").append(through);
+            if(probes>=0&&phase==3)s.append("\n本批已保存 ").append(probes).append(" 份出生校验");
+            if(replays>=0&&phase==4)s.append("\n本批已保存 ").append(replays).append(" 份历史评分");
+            if(!history.isEmpty()){
+                var a=history.get(0);
+                s.append("\n最近完成第 ").append(a[0]).append(" 代，生成 ").append(a[1])
+                        .append("，保留 ").append(a[2]).append("，淘汰 ").append(a[3]);
+            }
+            if(observers>=0)s.append("\n逐期观察名单 ").append(observers).append(" 个");
+            if(!explanation.isEmpty())s.append("\n").append(explanation);
+            if(!problem.isEmpty())s.append("\n").append(problem);
+            return s.toString();
+        }
+        String details(){
+            var b=new StringBuilder();
+            if(!owner.isEmpty())b.append("启动记录  ").append(owner).append('\n');
+            if(updated>0)b.append("训练游标保存于 ").append(time(updated)).append('\n');
+            if(!dataset.isEmpty())b.append("数据批号 ").append(dataset,0,Math.min(12,dataset.length())).append('\n');
+            for(String line:tasks)b.append(line).append('\n');
+            if(tasks.isEmpty())b.append("尚未读取到研究任务登记。\n");
+            if(!history.isEmpty()){
+                b.append("近 ").append(history.size()).append(" 代 · 生成 / 保留 / 淘汰 / 重复\n");
+                for(var r:history)b.append("第 ").append(r[0]).append(" 代   ").append(r[1]).append(" / ")
+                        .append(r[2]).append(" / ").append(r[3]).append(" / ").append(r[4]).append('\n');
+            }
+            return b.append("进度来自任务、训练和观察记录，包含升级前保留的数据。评分不计入正式胜率。").toString();
+        }
+    }
+    static String time(long t){return String.format(Locale.ROOT,"%1$tm-%1$td %1$tT",new Date(t));}
+    static String reason(String v){
+        if(v==null||v.isEmpty())return "";
+        if(v.contains("WAITING_NEW_RESEARCH_SOURCE_PAGE"))return "等待下一批研究数据";
+        if(v.contains("WAITING_LEGAL_ADDITIVE_RESEARCH_PARENT"))return "等待可用于研究的父代或新数据";
+        if(v.contains("NO_NEW_EVENT"))return "等待新事件";
+        if(v.contains("WAITING_DRAWS"))return "还没有可用开奖";
+        if(v.contains("SCHEMA"))return "等待数据库准备";
+        if(v.contains("WAIT_FIRST_PUBLICATION"))return "等待首批数据发布";
+        if(v.contains("CORRECTED_"))return "等待更正数据";
+        if(v.contains("MEMORY")||v.contains("CAPACITY"))return "等待计算资源";
+        if(v.contains("WRITER")||v.contains("BUSY"))return "等待写入";
+        if(v.contains("DEADLINE")||v.contains("PREDRAW"))return "优先处理开奖";
+        return "";
+    }
+    static String token(String raw){
+        if(raw==null)return "";
+        String s=raw.trim();
+        int suffix=s.indexOf(";cursor=");
+        if(suffix>0)s=s.substring(0,suffix);
+        if(!s.matches("[A-Z0-9_:.()\\[\\] /,;|=+-]{1,160}"))return "";
+        return s.substring(0,Math.min(80,s.length()));
+    }
+    private final SQLiteDatabase db;
+    private final CancellationSignal stop;
+    private ResearchProgressR24(SQLiteDatabase db,CancellationSignal stop){this.db=db;this.stop=stop;}
+    private Cursor read(String sql,String... args){
+        if(stop!=null)stop.throwIfCanceled();
+        return db.rawQuery(sql,args,stop);
+    }
+    private boolean table(String name){
+        try(var c=read("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",name)){return c.moveToFirst();}
+    }
+    private void cursor(Snapshot v){
+        if(!table("r27_evolution_cursor"))return;
+        boolean compact;
+        try(var c=read("SELECT generation,step,dataset_hash,updated_at,length(CAST(snapshot AS BLOB)) FROM r27_evolution_cursor WHERE loop=?",RuntimeR27.LOOP)){
+            if(!c.moveToFirst())return;
+            v.generation=c.getInt(0);v.phase=c.getInt(1);v.dataset=c.getString(2);
+            v.updated=c.getLong(3);compact=c.getLong(4)<=4096;
+        }
+        if(table("r27_replay_dataset"))try(var c=read("SELECT rows,to_issue FROM r27_replay_dataset WHERE dataset_hash=?",v.dataset)){
+            if(c.moveToFirst()){v.rows=c.getInt(0);v.through=c.getString(1);}
+        }
+        if(!compact||v.phase<3||v.phase>4||!table("r24_evolution_calculation"))return;
+        var owner=com.ethk3.novaonepro.strategyv2.EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
+        if(!owner.exists||owner.generation!=v.generation||owner.step!=v.phase||owner.updatedAt!=v.updated
+                ||!owner.dataset.equals(v.dataset))return;
+        v.cursor=owner.hash();
+        try(var c=read("SELECT count(DISTINCT program),max(completed) FROM r24_evolution_calculation "+
+                "WHERE dataset=? AND phase=? AND owner_cursor=?",v.dataset,Integer.toString(v.phase),owner.hash())){
+            if(c.moveToFirst()){
+                if(v.phase==3)v.probes=c.getInt(0);else v.replays=c.getInt(0);
+                v.updated=Math.max(v.updated,c.getLong(1));
+            }
+        }
+    }
+    private void samples(Snapshot v){
+        if(!table("r27_policy"))return;
+        if(v.phase==4&&v.replays>0&&table("r27_replay_dataset")){
+            var owner=com.ethk3.novaonepro.strategyv2.EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
+            if(owner.exists&&owner.generation==v.generation&&owner.step==v.phase&&v.dataset.equals(owner.dataset)
+                    &&v.cursor.equals(owner.hash()))
+                v.samples=TrainingReadR24.read(db,stop,owner);
+        }
+        if(v.samples.isEmpty()&&table("r24_formula_execution"))
+            v.samples=TrainingReadR24.recent(db,stop);
+    }
+    private void history(Snapshot v){
+        if(!table("r27_generation"))return;
+        try(var c=read("SELECT generation,births,survivors,retired,duplicates FROM r27_generation "+
+                "WHERE loop=? ORDER BY generation DESC LIMIT 12",RuntimeR27.LOOP)){
+            while(c.moveToNext()){
+                var a=new int[5];
+                for(int i=0;i<a.length;i++){
+                    if(c.isNull(i)||c.getLong(i)<0||c.getLong(i)>Integer.MAX_VALUE)
+                        throw new IllegalStateException("R24_BAD_GENERATION_COUNTS");
+                    a[i]=c.getInt(i);
+                }
+                v.history.add(a);
+            }
+        }
+    }
+    private void tasks(Snapshot v){
+        if(!table("r26_task"))return;
+        for(int i=0;i<TASKS.length;i++){
+            try(var c=read("SELECT status,substr(blocked_reason,1,160),steps,last_progress FROM r26_task WHERE task_id=?",TASKS[i])){
+                if(!c.moveToFirst())continue;
+                String state=token(c.getString(0)),code=token(c.getString(1));
+                String why=i==2&&code.contains("NO_NEW_EVENT")?"等待新开奖":reason(code);
+                long count=c.getLong(2),at=c.getLong(3);
+                if(!code.isEmpty()&&!code.equals(state))state+=" · "+(why.isEmpty()?code:why+" ("+code+")");
+                v.tasks.add(NAMES[i]+"  "+count+" 步"+(at>0?" · "+time(at):"")+"  "+state);
+                if(v.explanation.isEmpty()&&(i==0&&v.generation<0||i==1||i==2&&v.observers>0)
+                        &&!code.isEmpty()&&!code.contains("NO_NEW_EVENT")&&!"READY".equals(c.getString(0)))
+                    v.explanation=NAMES[i]+" · "+(why.isEmpty()?code:why);
+            }
+        }
+    }
+    static Snapshot current(android.content.Context context,SQLiteDatabase db,CancellationSignal stop){
+        ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(context);
+        return load(db,stop,heartbeat.isUserEnabled(),RuntimeR27.active()!=null,heartbeat.getResearchStaleReason());
+    }
+    static Snapshot load(SQLiteDatabase db,CancellationSignal stop,boolean enabled,boolean started,String state){
+        var v=new Snapshot();
+        var r=new ResearchProgressR24(db,stop);
+        v.home=!enabled||!started;v.owner=token(state);
+        v.service=!enabled?"后台开关已关闭":started?"研究进程已启动":"研究进程尚未就绪";
+        if(!enabled)v.explanation="需要运行时，请在首页手动启动后台服务。";
+        else if(!started)v.explanation=v.owner.isEmpty()?"请检查首页的后台服务状态。":"启动状态 · "+v.owner;
+        String part="开奖";
+        try{
+            if(r.table("draws"))try(var c=r.read("SELECT issue FROM draws WHERE dirty=0 ORDER BY issue DESC LIMIT 1")){
+                if(c.moveToFirst())v.issue=c.getString(0);
+            }
+            part="训练";r.cursor(v);
+            part="代际";r.history(v);
+            part="逐期";
+            if(r.table("r27_live_shadow"))try(var c=r.read("SELECT count(*) FROM r27_live_shadow WHERE status IN ('OBSERVE','OBSERVE_REPAIR1')")){
+                if(c.moveToFirst())v.observers=c.getInt(0);
+            }
+            part="调度";r.tasks(v);
+            part="公式训练";r.samples(v);
+            if(v.explanation.isEmpty()&&v.observers==0){
+                v.explanation=v.issue.isEmpty()?"需要先取得有效开奖。":v.generation<0?"等待首批历史数据准备和训练进度写入。":
+                        "还没有逐期观察公式，可展开下方任务查看各阶段。";
+            }
+        }catch(OperationCanceledException cancelled){throw cancelled;}
+        catch(RuntimeException err){v.problem=part+"进度读取失败 · "+err.getClass().getSimpleName();}
+        return v;
+    }
+}

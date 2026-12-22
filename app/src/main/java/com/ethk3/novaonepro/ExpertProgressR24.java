@@ -1,0 +1,49 @@
+package com.ethk3.novaonepro;
+
+import android.database.sqlite.SQLiteDatabase;
+import android.os.*;
+import com.ethk3.novaonepro.strategyv2.OriginalResearchR24;
+import java.util.*;
+
+/** Side-by-side readout for R09. A written prescription, a proved
+ * program and a measured parent/child effect are independent events. */
+final class ExpertProgressR24 {
+    private ExpertProgressR24(){}
+    static String load(SQLiteDatabase db,CancellationSignal stop,Handler ui){
+        try{
+            return ChartPageReadR34.read(stop,ui,2400,item->{
+                try{return original(db,item);}
+                catch(OriginalResearchR24.Changed changed){
+                    item.throwIfCanceled();return original(db,item);
+                }
+            });
+        }catch(OperationCanceledException e){
+            stop.throwIfCanceled();
+            return "原始处方读取超时，请点本组重读。";
+        }catch(RuntimeException e){
+            return "原始处方暂不可核对 · "+e.getClass().getSimpleName();
+        }
+    }
+    static String original(SQLiteDatabase db,CancellationSignal stop){
+        if(stop!=null)stop.throwIfCanceled();
+        var page=new OriginalResearchR24.Reader(db,"R09","",8).read(0);
+        if(stop!=null)stop.throwIfCanceled();
+        Object raw=page.get("sourceRecords");
+        if(!(raw instanceof List))throw new IllegalStateException("R24_PRESCRIPTIONS");
+        var records=(List<?>)raw;
+        int pair=0,scored=0,waiting=0,historic=0,noCode=0;
+        for(Object v:records){
+            Map<?,?> record=(Map<?,?>)v;
+            String state=(String)record.get("audit");
+            if("ORIGINAL_PAIR".equals(state))pair++;
+            else if("HISTORICAL_PAIR_WITHOUT_GATE_PROOF".equals(state))historic++;
+            else if("NO_PROGRAM".equals(state))noCode++;
+            else waiting++;
+            if("DEVELOPMENT_SCORE_RECORDED".equals(record.get("training")))scored++;
+        }
+        if(records.isEmpty())return "原始处方表已读取，尚无提案。等待创造与进化任务提交。";
+        return "原始处方共 "+page.get("totalRows")+" 份 · 最近 "+records.size()+" 份\n"+
+                "可核对配对 "+pair+" · 旧配对缺证 "+historic+" · 无程序 "+noCode+" · 其余 "+waiting+
+                "\n其中有历史筛选评分 "+scored+" 份。独立读取原表，不计作已证实的增益。";
+    }
+}

@@ -20,7 +20,17 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
     private OriginalResearchDialogR24 originals;
     private ResearchArchiveR24 archive;
     private ResearchCardsR24 page;
+    private String expert="";
+    private ResearchProgressR24.Snapshot progress;
     private int loadedGroup=-1;
+    private final Button[] sections=new Button[3];
+    private void selectSection(){
+        for(int i=0;i<sections.length;i++){
+            ResearchRunCardR24.button(sections[i],group==i);
+            int gap=ResearchRunCardR24.dp(sections[i],3);
+            sections[i].setPadding(gap,gap,gap,gap);
+        }
+    }
     private long verifiedAt;
     private boolean active;
     private final Runnable refresh=()->{if(active)readPage(true);};
@@ -40,14 +50,16 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         String[] names={"结构与归因","创造与融合","质量与应用"};
         for(int i=0;i<names.length;i++){
             final int id=i;
-            tools.command(tabs,names[i],1,v->{
+            sections[i]=tools.command(tabs,names[i],1,v->{
                 if(group!=id)content.removeAllViews();
-                group=id;
+                group=id;selectSection();
                 load();
             });
         }
         status=text("等待读取已提交分析……",13);
+        selectSection();
         tools.status(status);
+        status.setOnClickListener(v->ResearchRunCardR24.open(this));
         content=new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         tools.attach(root,content);
@@ -59,7 +71,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
     @Override protected void onDestroy(){cancel();worker.shutdownNow();ui.removeCallbacksAndMessages(null);super.onDestroy();}
     @Override protected void onSaveInstanceState(Bundle out){out.putInt("group",group);super.onSaveInstanceState(out);}
     static String stateText(String state){if("HISTORICAL_WINDOW".equals(state))return "当前等待，以下为同版本历史帧";if("HISTORICAL_ABI".equals(state))return "历史版本 · 已核对保留的展示字段";if(state==null)return "状态未取得";if("READ_TIMEOUT".equals(state))return "本图读取超时，可重新选择本组重试。";if(state.startsWith("READ_ERROR"))return "读取失败，原数据保留";if(state.startsWith("WAITING"))return "等待已提交的分析产物";if(state.startsWith("BLOCKED"))return "所需源数据或依赖尚未满足";if(state.startsWith("INSUFFICIENT"))return "样本或分析证据不足";if(state.startsWith("MEASURED")||state.equals("COMMITTED"))return "已有分析记录，效果仍需独立验证";return "分析状态："+state+"；有效性另行验证";}
-    private void showDetails(Panel panel){if(details!=null)details.dismiss();ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(Color.rgb(11,23,39));TextView note=text(panel.status+"\n"+panel.note,13);note.setTextIsSelectable(true);scroll.addView(note);details=new android.app.AlertDialog.Builder(this).setTitle(panel.title).setView(scroll).setPositiveButton("关闭",null).create();details.show();}
+    private void showDetails(Panel panel){if(details!=null)details.dismiss();ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(Color.rgb(11,23,39));TextView note=text(panel.source+"\n"+panel.status+" · "+panel.reasonCode+"\n"+panel.note,13);note.setTextIsSelectable(true);scroll.addView(note);details=new android.app.AlertDialog.Builder(this).setTitle(panel.title).setView(scroll).setPositiveButton("关闭",null).create();details.show();}
     private void cancel(){
         epoch++;
         ui.removeCallbacks(refresh);
@@ -95,20 +107,26 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
                 File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
                 if(!file.isFile())throw new IllegalStateException("数据库尚未建立");
                 ResearchCardsR24 next;
+                ResearchProgressR24.Snapshot currentRun;
+                String expertPage;
                 try(SourceReadLeaseR82 lease=SourceReadLeaseR82.acquire(getApplicationContext(),file,signal);
                     SQLiteDatabase db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
                     next=new ResearchCardsR24(db,selectedGroup,ui,signal,previous,force);
+                    currentRun=ResearchRunCardR24.read(getApplicationContext(),db,signal,ui);
+                    expertPage=selectedGroup==1?ExpertProgressR24.load(db,signal,ui):"";
                 }
                 signal.throwIfCanceled();
                 ui.post(()->{
                     if(!current(request,selectedGroup))return;
+                    if(previous!=null&&!Objects.equals(expert,expertPage))previous.displays.remove("R09");
+                    expert=expertPage;progress=currentRun;
                     bind(previous,next);
                     if(force)verifiedAt=SystemClock.elapsedRealtime();
                     page=next;
                     String state=next.changed?"部分来源已更新，正在重新核对":
                             next.independent?"各图独立读取，整组时点暂未核实":
                                     "本组 6 图 · 数据标记 "+next.stamp.digest.substring(0,12);
-                    status.setText(state+" · 点选本组可刷新");
+                    status.setText(state+" · 点此看公式训练\n"+ResearchRunCardR24.summary(progress));
                     ui.postDelayed(refresh,next.changed&&(previous==null||!previous.changed)?1200:15_000);
                 });
             }catch(RuntimeException|java.io.IOException failure){
@@ -147,26 +165,42 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setTag(id);
+        ResearchRunCardR24.inset(card);
         TextView heading=text(panel.title,17);
         ChartHeadingR17.attach(heading,id,panel);
         card.addView(heading);
-        card.addView(text(stateText(panel.status) + (panel.reasonCode.isEmpty()?"":" · "+panel.reasonCode) + "\n" + panel.window, 12));
+        String caption=stateText(panel.status);
+        card.addView(text(caption+(panel.window==null||panel.window.isEmpty()?"":"\n"+panel.window),13));
         ResearchChartViewR82.Observer observer=frame->{
             if(active&&page!=null&&Objects.equals(signature,page.displays.get(id))&&observations!=null)
                 observations.observe(id,signature,frame);
         };
         if(panel.lag!=null)card.addView(new LagGraphR24(this,panel,observer));
         else if(panel.canDraw())card.addView(ChartMountR24.create(this,panel,observer));
-        if(!panel.canDraw())card.addView(text("暂无可绘数据 · "+panel.source+"\n"+
-                panel.note.split("\\n",2)[0]+"\n点击分组重读，或展开下方来源。",13));
+        if(!panel.canDraw()){
+            String tip=panel.status.startsWith("HISTORICAL")?"当前没有新图，旧记录保留在历史页。":
+                    panel.status.startsWith("READ_")?"可点当前分组重试，详情见来源。":
+                    "数据写入后将自动刷新。";
+            card.addView(text(tip,13));
+        }
+        if("R09".equals(id)&&!expert.isEmpty()){
+            TextView extra=text(expert,13);extra.setTag("expert_ledger_r24");
+            extra.setTextColor(FormulaPlotR24.AQUA);card.addView(extra);
+        }
+        if(!panel.canDraw()&&("R07".equals(id)||"R08".equals(id)||"R09".equals(id))){
+            String waiting="R07".equals(id)?"需要分子与对照在同一批历史目标上的配对结果。":
+                    "R08".equals(id)?"需要多个机制在同一批目标上的预测行为记录。":
+                    "需要可执行子代与父代对同一目标的比较。";
+            card.addView(text(waiting+" 可点顶部查看实际训练进度。",13));
+        }
         Button source = new Button(this);
         source.setText("查看来源与分析口径");
         source.setOnClickListener(v -> showDetails(panel));
-        card.addView(source);
+        ResearchRunCardR24.action(card,source,false);
         if(panel.intersection!=null){
             Button compare=new Button(this);compare.setText("核对双路、交集及每期出手");
             compare.setOnClickListener(v->{if(details!=null)details.dismiss();details=IntersectionDialogR24.show(this,panel.intersection);});
-            card.addView(compare);
+            ResearchRunCardR24.action(card,compare,false);
         }
         if(OriginalResearchR24.supports(id)||"R02".equals(id)){
             Button rows=new Button(this);rows.setText("R02".equals(id)?"查看在线冻结与实际误差":"逐页核对原始记录");
@@ -176,7 +210,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
                     originals=new OriginalResearchDialogR24(this,spec);originals.show();break;
                 }
             });
-            card.addView(rows);
+            ResearchRunCardR24.action(card,rows,false);
         }
         Button prior=new Button(this);
         prior.setText("浏览已保存的研究帧");
@@ -188,7 +222,7 @@ public final class ResearchWorkbenchActivityR30R1 extends Activity {
                 break;
             }
         });
-        card.addView(prior);
+        ResearchRunCardR24.action(card,prior,false);
         return card;
     }
 }

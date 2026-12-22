@@ -474,11 +474,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "4d7c2d0091e8aa6356b74e3b497d494d1c52cdfc72f61d6dfe93aa72db987b80",
+      "after_sha256": "aff11bd5ee331858ec7e675dd598d24f6e838cb7a6b2adf8a19dd56070e8afae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ChartsActivityR83.java",
-      "rationale": "REV24 W10 Wake ready training queues from one consistent read, reuse exact storage digests, enable explicit chart position browsing and verify restart, transaction, and induction receipts",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -861,6 +861,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "b0dd96685163c370840a7f8bd8b54084ad79528d74f4e67899af2be7bee470bc",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExpertProgressR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "dec3f10c521a8eb7fa82909743cdef754ef359ecc957c10765b7f4f1e611ea06",
       "before_role": "",
       "before_sha256": "",
@@ -1059,11 +1068,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1a0c77cce0e38ce0e7e95a1a730ed1942a78b983745afe7715d39269977c1040",
+      "after_sha256": "8ecdf79ad25162f05d880ce42838362879732cbaabe629aacc9d2e9ffc106876",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 Resume exact matrix training on live windows, verify grouped research receipts and distinguish period from action stability",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -2346,12 +2355,30 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "71d64795102518f5f4ee414fe2e2526001002655af76c57daa76c17c1e4276cb",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "52574aae9f80e2f0dafc9cc9858b6bc84835d6e404b809de80b0444109db69af",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchResultMetricsR81.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "443a37e83adc07ff852e7a940d56e07637267cc3e65885b0d531aa81ad4e6bc8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -2427,11 +2454,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c0de5703472f60457889fb427a52663c81df5d82808fbb9eb2d16a2a29295590",
+      "after_sha256": "cd14c8319c4f6ddae1fa274fe43214466e097428421a678cf15dec91237b0c47",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchWorkbenchActivityR30R1.java",
-      "rationale": "REV24 W10 Validate task and SU1 journal definitions before issuing only missing DDL, preserve CP4 guards, reserve the chart viewport and explain the frozen executable graph",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -6324,20 +6351,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f9456ef958b6f0b91d972cb0020c19ed8c95266d569548079ad5d565e7c9e82a",
+      "after_sha256": "59aebc54670405c29d86398f041fea55c17562c8ecffcb14325dd65d469683b2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W09 Rebuild eight asset rosters and bind selection reasons, issuance version, model reuse and journal to target",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ca5c5d3ee325ddaf87202e27701fc6e467a6257da7bfc18b6415296a6576ecdb",
+      "after_sha256": "1697596f399cd1f1d02bd91c87d99f147a8d5b2b4f90460f2e89db100a60a6a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -8880,11 +8907,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "86da9620da1eecfd92ca045bd1f13f888cb85d06b4105b7d498d9a744b7ece99",
+      "after_sha256": "00296e132a7fefdf4628edd206c375a50e38ed2159bdb3ce8bafcd74f9b90d32",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverPublicationStoreR31.java",
-      "rationale": "REV24 W10 Learn conditional action timing from causal multi-scale receipts and protect supported, stable structural challengers",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -10563,11 +10590,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1b9730eecedfb419d295b0978002dc55083aead33360178daff9dbaa7e7e90c2",
+      "after_sha256": "15e9e95b0916527678f76a1e8fd177f5b2488a1e5130c7e79888c370c0caf83c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchFrameBoundR30R1.java",
-      "rationale": "REV24 W08 Slice nested control cursor encoding and expose per series evidence while isolating draw inputs",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -10662,11 +10689,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "69e0d6e14d7b408afb5882edf917a243e9d59799c7ce83a00d9d3c6589e116eb",
+      "after_sha256": "deee22695b65e0695a9df52a207c16d9238c8e6df9794bdbb5f99ab0caa81e4f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchOriginalR335.java",
-      "rationale": "REV24 W08 Bind retained chart counts and visible marks to verified renderings and page the original heat grid",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -11031,11 +11058,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "66ceef1acc0429dff937a0428302e199732da3b573dae7c276f63e42bb734ebb",
+      "after_sha256": "966a6a0ae73af73a44a3cad3b80455150b7defef007bd07ea13fcbf79cab98b7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
       "reviewer": "Codex REV24"
     },
     {
@@ -12048,6 +12075,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "d41cbeb5f2b6043ffe9832f9950a93d909736dbcf881abbec24b62a2c651713f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingReadR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d24c0da1a68bd37b075679951dd4b9feb07b1217733c1e86e9abefbec6c3dfe1",
       "before_role": "",
       "before_sha256": "",
@@ -12623,7 +12659,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "a8c902d91929929327c398e5e171c1ada985a852bb6d007539419c0d1069f9cc",
+  "current_controlled_roles_sha256": "870e506f5e14c8988d1cc3580824b78f833cfc6441de1271a7271df44b559a04",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -19687,11 +19723,35 @@
       "rationale": "REV24 W10 Learn multiscale residual fields from visible feedback, prioritize stable policies and resume exact dual-parent predictions",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExpertProgressR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingReadR24.java",
+      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d61d46e9e5f4d376158e0b0e4d07e79556577dbb4972e10ba01b76f4091a9448",
+  "reviewed_input_provenance_sha256": "e1cd3144d446c076d1abc42623e64dbd8e8f79a701a70d98212595905eebee0e",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

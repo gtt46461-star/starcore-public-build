@@ -9425,6 +9425,22 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResponseFieldR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ExpertProgressR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingReadR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

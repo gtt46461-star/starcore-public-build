@@ -187,4 +187,142 @@ public final class EvolutionEvaluationR24AndroidTest {
             }
         }
     }
+    static void publishPage(SQLiteDatabase db,ResearchWriteQueueR27.Batch batch){
+        try{apply(db,batch);}
+        catch(RuntimeException failure){throw failure;}
+        catch(Exception failure){throw new AssertionError(failure);}
+    }
+    @Test public void streamingOneForkMatchesGateAndNeverPublishesPartialAdmissions()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            ReplayDatasetR27 d=schema(db);
+            try(FeatureCacheR27 cache=new FeatureCacheR27(d);
+                EvolutionLoopR27 reference=loop(cache);EvolutionLoopR27 stage=loop(cache)){
+                StoreR27.EvolutionSink expected=new StoreR27.EvolutionSink(LOOP,"history");
+                StoreR27.EvolutionSink actual=new StoreR27.EvolutionSink(LOOP,"history");
+                reference.setSink(expected);reference.step();
+                stage.setSink(actual);
+                stage.evaluations=page(db,stage.context());
+                Set<String> ids=new HashSet<>();
+                stage.evaluations.stream((batch,id)->{
+                    assertTrue(ids.add(id));
+                    assertEquals("3",value(db,"SELECT step FROM r27_evolution_cursor"));
+                    assertTrue(lineage(actual).isEmpty());
+                    publishPage(db,batch);
+                });
+                stage.step();assertEquals(4,stage.step);
+                assertEquals(3,ids.size());
+                assertEquals("6",value(db,"SELECT count(*) FROM "+TABLE));
+                assertEquals(reference.snapshot(),stage.snapshot());
+                assertEquals(lineage(expected),lineage(actual));
+            }
+        }
+    }
+    @Test public void streamingSelectKeepsOnlyAcknowledgedWorkAfterCrashAndRejectsStaleOwner()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            ReplayDatasetR27 d=schema(db);
+            db.execSQL("UPDATE r27_evolution_cursor SET step=4");
+            try(FeatureCacheR27 cache=new FeatureCacheR27(d);EvolutionLoopR27 l=loop(cache)){
+                EvalContextR27 ctx=l.context();
+                var stream=page(db,ctx);
+                int[] writes={0};
+                stream.stream((batch,id)->{
+                    if(++writes[0]==2)throw new IllegalStateException("STOP_BEFORE_COMMIT");
+                    publishPage(db,batch);
+                });
+                byte[][] expected=new byte[6][];
+                try{
+                    for(int k=1;k<=5;k++){
+                        PolicySpecR27 p=program(k);
+                        expected[k]=encodeReplay(stream.replay(p,()->actual(ctx,p)));
+                    }
+                    fail();
+                }catch(IllegalStateException stopped){assertEquals("STOP_BEFORE_COMMIT",stopped.getMessage());}
+                var cold=page(db,ctx);
+                assertEquals(2,cold.covered());
+                cold.stream((batch,id)->publishPage(db,batch));
+                for(int k=1;k<=4;k++){
+                    PolicySpecR27 p=program(k);
+                    int pos=k;
+                    var r=cold.replay(p,()->{assertTrue(pos>2);return actual(ctx,p);});
+                    assertArrayEquals(expected[k],encodeReplay(r));
+                }
+                db.execSQL("UPDATE r27_evolution_cursor SET updated_at=updated_at+1");
+                try{cold.replay(program(5),()->actual(ctx,program(5)));fail();}
+                catch(IllegalStateException changed){assertTrue(changed.getMessage().contains("STALE_CURSOR"));}
+                assertEquals("2",value(db,"SELECT count(*) FROM "+TABLE));
+                assertEquals(0,page(db,ctx).covered());
+            }
+        }
+    }
+    public static void trainingFixture(SQLiteDatabase db)throws Exception{
+        ReplayDatasetR27 data=schema(db);
+        for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_policy(")
+                ||sql.startsWith("CREATE TABLE IF NOT EXISTS r27_live_shadow("))db.execSQL(sql);
+        FormulaExecutionR24.install(db);
+        db.execSQL("UPDATE r27_evolution_cursor SET loop=?,step=4,snapshot=?",
+                new Object[]{RuntimeR27.LOOP,EvolutionPublicationStoreR31.SNAPSHOT_PREFIX+StatsR27.sha256("boundary")});
+        try(FeatureCacheR27 cache=new FeatureCacheR27(data);EvolutionLoopR27 l=loop(cache)){
+            var ctx=l.context();
+            var eval=new EvolutionEvaluationR24(db,new Memory(),CursorState.capture(db,RuntimeR27.LOOP),
+                    ResearchInputPinR30R1.revision(db,data.datasetHash),ctx,2,Long.MAX_VALUE);
+            var b=new ResearchWriteQueueR27.Batch();
+            for(int i=1;i<=3;i++){
+                var p=program(i);
+                db.execSQL("INSERT INTO r27_policy VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{p.policyHash(),
+                        p.fullJson(),p.meta.idea,0,data.issues[0],data.datasetHash,"BORN","probe",100+i,100+i});
+                if(i==3){
+                    var r=FormulaExecutionR24.evaluate(ctx,p);
+                    FormulaExecutionR24.measure(ctx,p,0,r.trace).append(b);
+                }else eval.replay(p,()->FormulaExecutionR24.evaluate(ctx,p));
+            }
+            apply(db,eval.prepare());apply(db,b);
+        }
+    }
+    @Test public void verifiedCurrentSelectionNeverCountsHeldOutOrSupersededRows()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            trainingFixture(db);
+            CursorState owner=CursorState.capture(db,RuntimeR27.LOOP);
+            var rows=TrainingReadR24.read(db,null,owner);
+            assertEquals(2,rows.size());
+            for(var r:rows){
+                assertEquals(program(r.position).policyHash(),r.policy);
+                assertEquals(560,r.train);assertEquals(240,r.scored+r.skips);
+                assertEquals(r.scored,r.actions);assertTrue(r.actions>=r.hits);assertTrue(r.first.isEmpty());
+            }
+            var closed=TrainingReadR24.recent(db,null);
+            assertEquals(1,closed.size());
+            assertEquals(program(3).policyHash(),closed.get(0).policy);
+            assertFalse(closed.get(0).first.isEmpty());
+            db.execSQL("UPDATE r27_evolution_cursor SET updated_at=updated_at+1");
+            assertTrue(TrainingReadR24.read(db,null,owner).isEmpty());
+            db.execSQL("UPDATE r27_evolution_cursor SET updated_at=updated_at-1");
+            db.execSQL("CREATE TEMP TABLE damaged AS SELECT * FROM "+TABLE);
+            db.execSQL("DELETE FROM "+TABLE);
+            db.execSQL("INSERT INTO "+TABLE+" SELECT scope,program,phase,owner_cursor,dataset,revision,X'00',"+
+                    "proof,completed FROM damaged");
+            try{TrainingReadR24.read(db,null,owner);fail();}
+            catch(IllegalStateException invalid){assertTrue(invalid.getMessage().contains("UNVERIFIED"));}
+            db.execSQL("UPDATE r27_policy SET state='REJECTED'");
+            assertTrue(TrainingReadR24.recent(db,null).isEmpty());
+        }
+    }
+    @Test public void firstRosterRequiresCommittedDevelopmentAndCannotReplaceActiveObservation()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            trainingFixture(db);
+            var current=CursorState.capture(db,RuntimeR27.LOOP);
+            assertFalse(ObserverPublicationStoreR31.firstObservation(db,current,0,4,current.dataset,123));
+            db.execSQL("UPDATE r27_evolution_cursor SET step=6");
+            current=CursorState.capture(db,RuntimeR27.LOOP);
+            assertFalse(ObserverPublicationStoreR31.firstObservation(db,current,0,6,current.dataset,124));
+            assertFalse(ObserverPublicationStoreR31.firstObservation(db,current,1,6,current.dataset,123));
+            assertFalse(ObserverPublicationStoreR31.firstObservation(db,current,0,6,"other",123));
+            assertTrue(ObserverPublicationStoreR31.firstObservation(db,current,0,6,current.dataset,123));
+            db.execSQL("INSERT INTO r27_live_shadow(policy_hash,spec_json,temperature,bias,global_index,status,reason,promoted_at,updated_at)"+
+                    " VALUES('kept','{}',1,X'00',0,'OBSERVE_REPAIR1','fixture',0,0)");
+            assertFalse(ObserverPublicationStoreR31.firstObservation(db,current,0,6,current.dataset,123));
+            db.execSQL("UPDATE r27_live_shadow SET status='OBSERVE'");
+            assertFalse(ObserverPublicationStoreR31.firstObservation(db,current,0,6,current.dataset,123));
+            assertEquals("1",value(db,"SELECT count(*) FROM r27_live_shadow"));
+        }
+    }
 }

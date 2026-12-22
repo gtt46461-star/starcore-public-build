@@ -58,7 +58,8 @@ public final class EvolutionEvaluationR24 {
     private final Memory memory;
     private final String expected,scope,dataset,loop;
     private final CursorState preparedOn;
-    private final long revision,until;
+    private final long revision;
+    private long until;
     private final int phase,limit;
     private final Map<String,String> committed=new HashMap<>();
     private final Map<String,Entry> pending=new LinkedHashMap<>();
@@ -207,9 +208,35 @@ public final class EvolutionEvaluationR24 {
             return restored;
         }catch(IOException invalid){throw new IllegalStateException("R24_CALCULATION_DECODE",invalid);}
     }
+    interface PageWriter {
+        void publish(ResearchWriteQueueR27.Batch batch,String identity) throws InterruptedException;
+    }
+    private PageWriter writer;
+    void stream(PageWriter receiver){
+        require(writer==null&&pending.isEmpty(),"STREAM_ALREADY_OPEN");
+        writer=Objects.requireNonNull(receiver);
+    }
+    // Keep a single private generation fork across page commits. The
+    // writer still checks the complete original cursor and input revision
+    // for every page. Only numerical receipts survive a cancellation.
+    private void publishOrPause(){
+        if(writer==null)throw new Pause();
+        CooperativeContinuationR26.poll();
+        try{writer.publish(prepare(),identity());}
+        catch(InterruptedException interrupted){
+            Thread.currentThread().interrupt();
+            throw new java.util.concurrent.CancellationException("R24_PAGE_INTERRUPTED");
+        }
+        accepted();
+        for(Entry entry:pending.values())committed.put(entry.policy,entry.proof);
+        pending.clear();
+        bytes=0;
+        until=CooperativeContinuationR26.computeClockR24()+TIME_NS;
+        CooperativeContinuationR26.poll();
+    }
     private void checkCapacity(){
-        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?204+30*(to-from):8192)>WRITE_PAGE||CooperativeContinuationR26.computeClockR24()>=until))
-            throw new Pause();
+        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?204+30*(to-from):8192)>WRITE_PAGE
+                ||CooperativeContinuationR26.computeClockR24()>=until))publishOrPause();
     }
     private void add(String key,Object value,byte[] encoded){
         require(encoded.length<=MAX_BYTES,"SIZE");
@@ -252,7 +279,7 @@ public final class EvolutionEvaluationR24 {
         return hash(spec.policyHash(),configuration,spec.ast.modelPositions==0?"FIXED":memory.modelSession);
     }
     void reservePublicationTime(){
-        if(!pending.isEmpty()&&CooperativeContinuationR26.computeClockR24()>=until)throw new Pause();
+        if(!pending.isEmpty()&&CooperativeContinuationR26.computeClockR24()>=until)publishOrPause();
     }
     int prepared(){return pending.size();}
     int covered(){return committed.size()+prepared();}

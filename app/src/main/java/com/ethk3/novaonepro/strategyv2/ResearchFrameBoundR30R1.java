@@ -15,13 +15,17 @@ public final class ResearchFrameBoundR30R1 {
      ||key.equals(LagResearchR24.DATA)||key.equals(LagResearchR24.DIGEST);
  }
  static String clip(String s,int max){if(s.length()<=max)return s;int n=max;if(n>0&&Character.isHighSurrogate(s.charAt(n-1)))n--;return s.substring(0,n)+"…[显示省略，完整原件见同run research_measure]";}
- public static Map<String,Object> project(Map<String,Object> original){return project(original,false);}
- @SuppressWarnings("unchecked") static Map<String,Object> project(Map<String,Object> original,boolean legacy){
-  boolean parents=!legacy&&"R12".equals(original.get("viewId"));
+ static List<String> pointFields(boolean legacy,boolean parents){
   List<String> fields=new ArrayList<>(Arrays.asList("label","value","lower","upper","n","details","open","expected","stack"));
   if(!legacy)Collections.addAll(fields,"supported","binaryBrier","hitCount","seriesCountsR24","blockStartR24","blockEndR24");
   if(parents)Collections.addAll(fields,"parentA","parentB","position","bothMiss","eitherMiss","leftOnlyHit","rightOnlyHit",
           "commonFailureRate","bothActFailed","rescuedByLeft","rescuedByRight","missingCalendarIssues");
+  return fields;
+ }
+ public static Map<String,Object> project(Map<String,Object> original){return project(original,false);}
+ @SuppressWarnings("unchecked") static Map<String,Object> project(Map<String,Object> original,boolean legacy){
+  boolean parents=!legacy&&"R12".equals(original.get("viewId"));
+  List<String> fields=pointFields(legacy,parents);
   for(int detailLimit:new int[]{256,128,64,32}){
    Map<String,Object> f=new LinkedHashMap<>();for(String key:HEADER){Object v=original.get(key);if(original.containsKey(key))f.put(key,v instanceof String?clip((String)v,512):v);}
    for(String key:Arrays.asList("matrixRows","matrixColumns","series"))if(original.get(key) instanceof List){List<Object> names=new ArrayList<>();if(((List<?>)original.get(key)).size()>120)throw new IllegalStateException("RESEARCH_FRAME_AXIS_PAGINATION_REQUIRED");for(Object v:(List<?>)original.get(key))names.add(clip(String.valueOf(v),parents&&"matrixColumns".equals(key)?192:64));f.put(key,names);}

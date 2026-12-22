@@ -35,6 +35,24 @@ public final class ObserverPublicationStoreR31 {
         StaleOwner(){super("R31_OBSERVER_STALE_OWNER");}
         @Override public String failureCategory(){return "STALE_OWNER";}
     }
+    /** An empty roster can begin collecting ordinary observer evidence as
+     * soon as the development survivors are durably selected. No holdout
+     * scores, confirmation state, experiment number or formal action is
+     * created here. Never displace a running roster mid-generation. */
+    static boolean firstObservation(SQLiteDatabase db,EvolutionLoopR27 loop,
+            EvolutionPublicationStoreR31.CursorState owner){
+        return !loop.population.isEmpty()&&firstObservation(db,owner,loop.generation,loop.step,
+                loop.context().data.datasetHash,loop.rng.state);
+    }
+    static boolean firstObservation(SQLiteDatabase db,EvolutionPublicationStoreR31.CursorState owner,
+            int generation,int step,String dataset,long rng){
+        if(step!=6||owner==null||!owner.exists||!RuntimeR27.LOOP.equals(owner.loop)||owner.step!=step
+                ||owner.generation!=generation||owner.rng!=rng||!owner.dataset.equals(dataset)
+                ||!owner.snapshot.startsWith(EvolutionPublicationStoreR31.SNAPSHOT_PREFIX))return false;
+        try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_shadow WHERE status IN ('OBSERVE','OBSERVE_REPAIR1') LIMIT 1",null)){
+            return !c.moveToFirst();
+        }
+    }
     private static final class Ranked {
         final String id,base,json,track;final double tau,u;
         final StableSelectionR24.Profile stability;
@@ -50,7 +68,7 @@ public final class ObserverPublicationStoreR31 {
             if(loop.population.size()>MAX_ROSTER_ROWS)throw new Dependency("R31_OBSERVER_POPULATION_CAPACITY_DEBT");
             memory=admit("observer-frozen-input:"+claim.owner,claim.fence,16384L+2048L*loop.population.size(),cancel);
             try{
-                generation=loop.generation-1;completedGeneration=loop.generation;completedStep=loop.step;
+                generation=loop.step==6?loop.generation:loop.generation-1;completedGeneration=loop.generation;completedStep=loop.step;
                 dataset=loop.context().data.datasetHash;rng=loop.rng.state;
                 List<Ranked> copy=new ArrayList<>();long retained=16384;
                 for(EvolutionLoopR27.Member member:loop.population){check(cancel);Ranked row=new Ranked(member);retained+=4*(utf8(row.json)+utf8(row.id)+utf8(row.base)+(row.track==null?0:64)+192);if(retained>MAX_FROZEN_BYTES)throw new Dependency("R31_OBSERVER_FROZEN_INPUT_BYTES_DEBT");grow(memory,retained);copy.add(row);}
@@ -132,10 +150,14 @@ public final class ObserverPublicationStoreR31 {
                 final String shadowSql="SELECT policy_hash,status,512+coalesce(length(CAST(spec_json AS BLOB)),0)+coalesce(length(bias),0)+coalesce(length(reason),0)+coalesce(length(base_policy),0)+coalesce(length(semantic_abi),0) FROM r27_live_shadow s WHERE status IN ('OBSERVE','OBSERVE_REPAIR1') OR (status IN ('OBSERVE_RETIRED','OBSERVE_REPAIR1_RETIRED') AND EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash=s.policy_hash AND "+ELIGIBLE+")) OR policy_hash IN ("+in+") OR status='OBSERVE_PAIR_R31' ORDER BY policy_hash LIMIT "+(MAX_ROSTER_ROWS+1);
                 final String[] shadowArgs=keepIds.isEmpty()?null:keepIds.toArray(new String[0]);
                 final List<String[]> shadows=rows(read,shadowSql,shadowArgs,memory,cancel);
+                if(input.completedStep==6)for(String[] row:shadows){
+                    if("OBSERVE".equals(row[1])||RuntimeR27.OBSERVE.equals(row[1]))throw new RosterChanged();
+                }
                 Map<String,String> status=new LinkedHashMap<>();int retire=0,protect=0;long canonicalBytes=0;
                 for(String[] row:shadows){status.put(row[0],row[1]);boolean active="OBSERVE".equals(row[1])||RuntimeR27.OBSERVE.equals(row[1]);boolean retired="OBSERVE_RETIRED".equals(row[1])||RuntimeR27.OBSERVE_RETIRED.equals(row[1]);if(active&&!keepIds.contains(row[0])&&!confirmation.containsKey(row[0]))retire++;if(retired&&confirmation.containsKey(row[0]))protect++;canonicalBytes=Math.addExact(canonicalBytes,Long.parseLong(row[2]));}
                 // Original fullJson/pack and rank work occur here, before entering the sole writer.
-                final long preparedAt=System.currentTimeMillis();final String reason="EXPLORATION_H_SELECT_G"+input.generation;
+                final long preparedAt=System.currentTimeMillis();final String reason=
+                        (input.completedStep==6?"INITIAL_H_SELECT_G":"EXPLORATION_H_SELECT_G")+input.generation;
                 ResearchWriteQueueR27.Batch prepared=new ResearchWriteQueueR27.Batch();
                 if(retire>0){List<Object> args=new ArrayList<>();args.add("LEFT_EXPLORATION_G"+input.generation);args.add(preparedAt);args.addAll(keepIds);
                     prepared.add("UPDATE r27_live_shadow SET status=CASE status WHEN 'OBSERVE' THEN 'OBSERVE_RETIRED' ELSE 'OBSERVE_REPAIR1_RETIRED' END,reason=?,updated_at=? WHERE status IN ('OBSERVE','OBSERVE_REPAIR1') AND policy_hash NOT IN ("+in+") AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash=r27_live_shadow.policy_hash AND "+ELIGIBLE+")",args.toArray());}

@@ -1,0 +1,127 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.CancellationSignal;
+import java.io.IOException;
+import java.util.*;
+import java.util.regex.*;
+import static com.ethk3.novaonepro.strategyv2.EvolutionPublicationStoreR31.CursorState;
+import static com.ethk3.novaonepro.strategyv2.ResearchDutyR24.hash;
+
+/** An independent display of in-progress SELECT receipts. Only a fully
+ * decoded, digest-matched, fixed program from the same cursor is shown.
+ * No score is written, relabelled as final, or offered to a decision. */
+public final class TrainingReadR24 {
+    private TrainingReadR24(){}
+    private static final Pattern RANGE=Pattern.compile(
+            "train=\\[(\\d+),(\\d+)\\) select=\\[(\\d+),(\\d+)\\) holdout=\\[(\\d+),(\\d+)\\) .*");
+    public static final class Row {
+        public final String policy,idea,operator;
+        public final int position,fit,changed,scored,actions,hits,skips,train;
+        public final String first,last;
+        Row(PolicySpecR27 spec,FormulaExecutionR24.Record r){
+            position=spec.position;policy=r.policy;first=r.first;last=r.last;
+            idea=spec.meta==null?"":spec.meta.idea;operator=spec.meta==null?"":spec.meta.operator;
+            train=r.train;fit=r.fit;changed=r.changed;scored=r.scored;actions=r.acts;hits=r.hits;skips=-1;
+        }
+        Row(PolicySpecR27 spec,ReplayEvaluatorR27.Trace trace,int selectFrom){
+            first=last="";
+            policy=spec.policyHash();
+            idea=spec.meta==null?"":spec.meta.idea;operator=spec.meta==null?"":spec.meta.operator;
+            position=spec.position;
+            int count=0,acted=0,won=0;
+            for(int i=selectFrom;i<trace.to;i++)if(!trace.skipped[i]){
+                count++;
+                if(trace.act[i]){acted++;won+=trace.hit[i];}
+            }
+            train=selectFrom-trace.from;fit=trace.fittedSamplesR24;changed=trace.changedTrainingStepsR24;
+            scored=count;actions=acted;hits=won;skips=trace.to-selectFrom-count;
+            demand(fit>=0&&changed>=0&&fit<=train&&changed<=train&&actions>=hits&&won>=0);
+        }
+    }
+    private static void demand(boolean ok){if(!ok)throw new IllegalStateException("R24_UNVERIFIED_TRAINING_PAGE");}
+    static int[] range(String value,int size){
+        Matcher spans=RANGE.matcher(value==null?"":value);
+        demand(spans.matches()&&size>0&&size<=EvolutionEvaluationR24.MAX_ROWS);
+        int[] bounds=new int[6];
+        for(int i=0;i<6;i++)bounds[i]=Integer.parseInt(spans.group(i+1));
+        demand(bounds[0]<bounds[1]&&bounds[1]==bounds[2]&&bounds[2]<bounds[3]
+                &&bounds[3]<=bounds[4]&&bounds[4]<=bounds[5]&&bounds[5]<=size);
+        return bounds;
+    }
+    static Row decode(String scope,String key,String proof,byte[] raw,PolicySpecR27 spec,int[] b,int size){
+        demand(spec.ast.modelPositions==0&&key.equals(hash(spec.policyHash(),SplitR27.SELECT,"FIXED"))
+                &&raw!=null&&raw.length>0&&raw.length<=EvolutionEvaluationR24.MAX_BYTES
+                &&hash(scope,key,HashingSU1.bytes(raw)).equals(proof));
+        try{
+            var replay=EvolutionEvaluationR24.decodeReplay(raw,size,b[0],b[3],spec.position);
+            return new Row(spec,replay.trace,b[2]);
+        }catch(IOException corrupt){throw new IllegalStateException("R24_TRAINING_PREVIEW",corrupt);}
+    }
+    /** Recent history in commit order, with no sorting on results. These
+     * are the actual execution receipts, including eventual retirements. */
+    public static List<Row> recent(SQLiteDatabase db,CancellationSignal stop){
+        List<Row> result=new ArrayList<>();
+        String sql="SELECT e."+FormulaExecutionR24.COLUMNS.replace(",",",e.")+
+                ",CASE WHEN length(CAST(p.spec_json AS BLOB))<=262144 THEN p.spec_json END "+
+                "FROM (SELECT rowid AS seq,* FROM r24_formula_execution ORDER BY rowid DESC LIMIT 8) e "+
+                "JOIN r27_policy p ON p.policy_hash=e.policy AND p.birth_generation=e.generation "+
+                "AND p.dataset_hash=e.dataset AND p.state<>'REJECTED' ORDER BY e.seq DESC";
+        try(Cursor c=db.rawQuery(sql,null,stop)){
+            while(c.moveToNext()){
+                if(stop!=null)stop.throwIfCanceled();
+                var r=FormulaExecutionR24.Record.read(c);
+                demand(!c.isNull(16));
+                var s=PolicySpecR27.parse(c.getString(16));
+                demand(r.policy.equals(s.policyHash()));
+                result.add(new Row(s,r));
+            }
+        }
+        return Collections.unmodifiableList(result);
+    }
+    public static List<Row> read(SQLiteDatabase db,CancellationSignal stop,CursorState owner){
+        if(!owner.exists||owner.step!=4||!RuntimeR27.LOOP.equals(owner.loop))return Collections.emptyList();
+        String dataset=owner.dataset;
+        if(ResearchInputPinR30R1.invalid(db,dataset))return Collections.emptyList();
+        String revision=Long.toString(ResearchInputPinR30R1.revision(db,dataset));
+        int size;int[] b;
+        try(Cursor c=db.rawQuery("SELECT rows,substr(split,1,512) FROM r27_replay_dataset WHERE dataset_hash=?",
+                new String[]{dataset},stop)){
+            if(!c.moveToFirst())return Collections.emptyList();
+            size=c.getInt(0);b=range(c.getString(1),size);
+        }
+        Map<String,String> lookup=new HashMap<>();
+        // Limit the display's scan, never the learner or the original ledger.
+        try(Cursor c=db.rawQuery("SELECT policy_hash FROM r27_policy WHERE rowid>coalesce((SELECT max(rowid) FROM r27_policy),0)-512 "+
+                "AND dataset_hash=? AND birth_generation=? AND state='BORN' ORDER BY rowid DESC",
+                new String[]{dataset,Long.toString(owner.generation)},stop)){
+            while(c.moveToNext()){
+                if(stop!=null)stop.throwIfCanceled();
+                String id=c.getString(0);
+                if(id!=null&&id.length()==64)lookup.put(hash(id,SplitR27.SELECT,"FIXED"),id);
+            }
+        }
+        if(lookup.isEmpty())return Collections.emptyList();
+        List<Row> out=new ArrayList<>();
+        Set<String> visited=new HashSet<>();
+        try(Cursor c=db.rawQuery("SELECT rowid,scope,program,proof FROM r24_evolution_calculation "+
+                "WHERE dataset=? AND phase=4 AND owner_cursor=? AND revision=? ORDER BY completed DESC,rowid DESC LIMIT 512",
+                new String[]{dataset,owner.hash(),revision},stop)){
+            while(out.size()<8&&c.moveToNext()){
+                if(stop!=null)stop.throwIfCanceled();
+                String key=c.getString(2),id=lookup.get(key);
+                if(id==null||!visited.add(id))continue;
+                try(Cursor q=db.rawQuery("SELECT e.value,p.spec_json FROM r24_evolution_calculation e JOIN r27_policy p "+
+                        "ON p.policy_hash=? AND p.dataset_hash=e.dataset AND p.state='BORN' AND p.birth_generation=? "+
+                        "WHERE e.rowid=? AND e.proof=? AND length(e.value)<=524288 AND length(CAST(p.spec_json AS BLOB))<=262144",
+                        new String[]{id,Long.toString(owner.generation),c.getString(0),c.getString(3)},stop)){
+                    demand(q.moveToFirst());
+                    out.add(decode(c.getString(1),key,c.getString(3),q.getBlob(0),PolicySpecR27.parse(q.getString(1)),b,size));
+                }
+            }
+        }
+        if(!owner.currentR24(db))return Collections.emptyList();
+        return Collections.unmodifiableList(out);
+    }
+}

@@ -118,7 +118,7 @@ public final class ProviderJourneyR24AndroidTest {
         Context app=inst.getTargetContext().getApplicationContext();
         assertEquals("com.starcore.research.r13.inspection",app.getPackageName());
         assertEquals(1,Settings.Global.getInt(app.getContentResolver(),Settings.Global.AIRPLANE_MODE_ON,0));
-        assertEquals(577311355L,app.getPackageManager().getPackageInfo(app.getPackageName(),0).getLongVersionCode());
+        assertEquals(577311356L,app.getPackageManager().getPackageInfo(app.getPackageName(),0).getLongVersionCode());
         String source=args.getString("r24Source","");
         assertTrue(source.matches("[0-9a-f]{40}"));
         File apk=new File(app.getApplicationInfo().sourceDir);

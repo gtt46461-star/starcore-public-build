@@ -33,6 +33,13 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private ScrollView scroll;
     private FormulaAccountsR24.Page page;
     private TextView detail,headline,recipe;
+    private ResearchProgressR24.Snapshot progress;
+    private boolean showTasks;
+    private final Runnable refreshSummary=()->{
+        if(!isFinishing()&&only.isEmpty()&&after.isEmpty()&&page!=null){
+            load(true);
+        }
+    };
     private LinearLayout recipeRow;
     private Button recipeButton;
     private CancellationSignal recipeRead;
@@ -53,10 +60,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         return button(container,label,active,v->listener.run());
     }
     private Button button(LinearLayout container,String label,boolean active,View.OnClickListener listener){
-        Button b=new Button(this);b.setText(label);b.setTextColor(active?0xff052e39:INK);
-        b.setTextSize(14);b.setAllCaps(false);b.setPadding(dp(3),dp(4),dp(3),dp(4));b.setMinWidth(0);
-        b.setMinimumWidth(0);b.setMinimumHeight(dp(48));b.setGravity(Gravity.CENTER);
-        b.setBackground(background(active?AQUA:0xff20374d));b.setSelected(active);
+        Button b=new Button(this);b.setText(label);ResearchRunCardR24.button(b,active);
+        b.setPadding(dp(3),dp(5),dp(3),dp(5));
         b.setOnClickListener(listener);
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);
         p.setMargins(dp(3),dp(3),dp(3),dp(3));container.addView(b,p);return b;
@@ -84,6 +89,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         if(state==null&&getIntent()!=null&&getIntent().getBooleanExtra("openFormalAccount",false))domain=Domain.REAL;
+        if(state==null&&getIntent()!=null&&getIntent().getBooleanExtra("openTrainingR24",false))domain=Domain.SELECT;
         if(state!=null){
             domain=Domain.valueOf(state.getString("domain",domain.name()));money=state.getBoolean("money",true);
             only=state.getString("only","");after=state.getString("after","");earlier=state.getString("earlier","");
@@ -278,6 +284,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         line(panel,"35%、40%、50% 是描述分档。历史、观察与正式账分开，分档不授予出手资格。",12,MUTED);
     }
     private void retire(){
+        ui.removeCallbacks(refreshSummary);
         cancelStability();
         cancelDiscovery();
         dismissRecipe();
@@ -288,7 +295,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private void previous(){
         after=pages.remove(pages.size()-1);selected=0;load();
     }
-    private void load(){
+    private void load(){load(false);}
+    private void load(boolean quiet){
         retire();
         final int ticket=epoch;
         final CancellationSignal request=new CancellationSignal();
@@ -296,10 +304,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
         final Domain scope=domain;
         final String position=after,chosen=only,cut=earlier;
-        final long max=ceiling;
-        page=null;body.removeAllViews();choices.clear();domains.removeAllViews();
-        domains(domains.getWidth()>0?domains.getWidth():dp(getResources().getConfiguration().screenWidthDp-20));
-        line(body,"正在核对原始记录…",15,MUTED);
+        final long max=quiet?-1:ceiling;
+        if(!quiet){
+            page=null;body.removeAllViews();choices.clear();domains.removeAllViews();
+            domains(domains.getWidth()>0?domains.getWidth():dp(getResources().getConfiguration().screenWidthDp-20));
+            line(body,"正在核对原始记录…",15,MUTED);
+        }
         work=reads.submit(()->{
             try{
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
@@ -314,8 +324,19 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                             item.throwIfCanceled();return reader.load(scope,max,position,chosen,cut);
                         }
                     });
+                    final ResearchProgressR24.Snapshot update=chosen.isEmpty()?
+                            ResearchRunCardR24.read(getApplicationContext(),db,request,ui):null;
                     ui.post(()->{if(ticket==epoch&&!isFinishing()){
-                        page=result;ceiling=result.ceiling;render();
+                        int offset=scroll.getScrollY();
+                        if(quiet&&page!=null&&selected>=0&&selected<page.items.size()){
+                            String id=page.items.get(selected).id;
+                            selected=0;
+                            for(int i=0;i<result.items.size();i++)if(result.items.get(i).id.equals(id)){selected=i;break;}
+                        }
+                        progress=update;page=result;ceiling=result.ceiling;render();
+                        if(quiet)scroll.post(()->{
+                            if(ticket==epoch)scroll.scrollTo(0,offset);
+                        });
                     }});
                 }
             }catch(OperationCanceledException stop){error(ticket,"读取超时，请刷新");}
@@ -328,7 +349,36 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private void error(int ticket,String why){
         ui.post(()->{if(ticket==epoch&&!isFinishing()){body.removeAllViews();line(body,why,16,ROSE);}});
     }
+    private void training(boolean expanded){
+        final ResearchProgressR24.Snapshot snap=progress;
+        if(snap==null)return;
+        LinearLayout card=stack(LinearLayout.VERTICAL);
+        card.setBackground(background(CARD));
+        card.setPadding(dp(6),dp(6),dp(6),dp(8));
+        LinearLayout.LayoutParams space=new LinearLayout.LayoutParams(-1,-2);
+        space.setMargins(0,dp(8),0,dp(6));body.addView(card,space);
+        line(card,"创造与训练进度",16,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
+        line(card,snap.top(),14,INK).setTag("formula_progress_r24");
+        if(snap.home)button(row(card),"回首页查看后台服务",false,()->{
+            startActivity(new android.content.Intent(this,MainActivity.class).addFlags(
+                    android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP|android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
+        });
+        if(domain!=Domain.SELECT)button(row(card),"查看历史训练与已生成公式",false,()->reset(Domain.SELECT));
+        if(expanded||domain==Domain.SELECT)ResearchRunCardR24.preview(card,snap,expanded?4:3);
+        TextView trace=line(card,snap.details(),13,MUTED);
+        trace.setTextIsSelectable(true);trace.setTag("formula_tasks_r24");
+        trace.setVisibility(showTasks?View.VISIBLE:View.GONE);
+        Button toggle=button(row(card),showTasks?"收起任务明细":"查看任务明细与最近 12 代",false,()->{});
+        toggle.setOnClickListener(v->{
+            showTasks=!showTasks;
+            trace.setVisibility(showTasks?View.VISIBLE:View.GONE);
+            toggle.setText(showTasks?"收起任务明细":"查看任务明细与最近 12 代");
+        });
+        if(expanded&&after.isEmpty())line(card,"本页等待样本期间，每 15 秒读取已保存进度。",12,MUTED);
+    }
     private void render(){
+        ui.removeCallbacks(refreshSummary);
         cancelStability();
         cancelDiscovery();
         dismissRecipe();recipe=null;recipeRow=null;recipeButton=null;
@@ -348,7 +398,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(page.items.isEmpty()){
             String why=domain.empty.equals(page.status)?"暂无样本 · "+domain.empty:
                     "来源不完整，无法核实统计结果\n"+page.status;
-            line(body,why,16,INK).setTag("formula_empty_r24");navigation(curve);return;
+            line(body,why,16,INK).setTag("formula_empty_r24");
+            boolean first=!curve&&after.isEmpty();
+            if(first){training(true);ui.postDelayed(refreshSummary,15000);}
+            navigation(curve);return;
         }
         String title=curve?"页内累计 · "+page.items.get(0).label():
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+" 个候选";
@@ -384,6 +437,13 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         detail.setPadding(dp(12),dp(10),dp(12),dp(10));detail.setBackground(background(CARD));
         detail.setTextIsSelectable(true);
         navigation(curve);
+        if(!curve){
+            boolean waiting=page.items.stream().noneMatch(x->x.window.acts>0);
+            training(waiting);
+            if(after.isEmpty()&&(waiting||domain==Domain.OBSERVE||domain==Domain.FROZEN||domain==Domain.REAL
+                    ||progress!=null&&progress.phase>=2&&progress.phase<=5))
+                ui.postDelayed(refreshSummary,waiting?15000:30000);
+        }
         if(!curve)for(int i=0;i<page.items.size();i++){
             FormulaAccountsR24.Item item=page.items.get(i);
             FormulaWindowR24 w=item.window;

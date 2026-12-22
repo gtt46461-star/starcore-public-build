@@ -60,6 +60,47 @@ public final class ResearchOriginalR335 {
         for(byte b:data) s.append(Character.forDigit((b&255) >> 4,16)).append(Character.forDigit(b&15,16));
         return s.toString();
     }
+    // The source digest still covers every field, including large nested
+    // policy documents. Keep only fields consumed by the display projector.
+    // Its longest string input is clipped at 256 UTF-16 code units. Keeping
+    // a longer prefix preserves the exact truncation and clipping count.
+    private static List<Object> displayPoints(JsonReader in,Writer out,CancellationSignal cancel,Selected scratch)
+            throws IOException{
+        Set<String> display=new HashSet<>(ResearchFrameBoundR30R1.pointFields(false,true));
+        List<Object> values=new ArrayList<>();
+        in.beginArray();out.write('[');
+        while(in.hasNext()){
+            if(cancel!=null)cancel.throwIfCanceled();
+            if(values.size()>=120)throw new IOException("RESEARCH_FRAME_POINT_PAGINATION_REQUIRED");
+            if(!values.isEmpty())out.write(',');
+            in.beginObject();out.write('{');
+            String previous=null;
+            Map<String,Object> point=new LinkedHashMap<>();
+            while(in.hasNext()){
+                String key=in.nextName();
+                if(previous!=null){
+                    if(previous.compareTo(key)>=0)throw new IOException("UNORDERED_OR_DUPLICATE_FRAME_KEY");
+                    out.write(',');
+                }
+                previous=key;
+                out.write(JsonR27.write(key));out.write(':');
+                if(!display.contains(key)){canonical(in,out,cancel);continue;}
+                if(in.peek()==JsonToken.STRING){
+                    String raw=in.nextString();
+                    out.write(JsonR27.write(raw));
+                    point.put(key,raw.length()>512?raw.substring(0,512):raw);
+                }else{
+                    scratch.value.setLength(0);
+                    canonical(in,scratch,cancel);
+                    String raw=scratch.value.toString();
+                    out.write(raw);point.put(key,JsonR27.parse(raw));
+                }
+            }
+            in.endObject();out.write('}');values.add(point);
+        }
+        in.endArray();out.write(']');
+        return values;
+    }
     private static void canonical(JsonReader in, Writer out, CancellationSignal cancel) throws IOException {
         canonical(in,out,cancel,null,null);
     }
@@ -75,7 +116,9 @@ public final class ResearchOriginalR335 {
                         out.write(',');
                     }
                     out.write(JsonR27.write(key)); out.write(':');
-                    if(selected!=null&&ResearchFrameBoundR30R1.neededForDisplayR24(key)){
+                    if(selected!=null&&"points".equals(key)&&in.peek()==JsonToken.BEGIN_ARRAY){
+                        original.displayR24.put(key,displayPoints(in,out,cancel,selected));
+                    }else if(selected!=null&&ResearchFrameBoundR30R1.neededForDisplayR24(key)){
                         selected.value.setLength(0);
                         canonical(in,selected,cancel);
                         String raw=selected.value.toString();

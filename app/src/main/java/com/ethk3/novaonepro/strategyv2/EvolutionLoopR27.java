@@ -1272,7 +1272,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     private void replayAdmittedR31(List<Pending> born, long t0) {
         // A parent continuation already owns its compute permit. The configured serial mode stays on that
         // research parent; executor saturation never falls back onto an arbitrary caller/realtime thread.
-        if (executor == null || (serialWhile != null && serialWhile.getAsBoolean())) {
+        if (evaluations != null || executor == null || (serialWhile != null && serialWhile.getAsBoolean())) {
             for (Pending p : born) { ExecutionBudgetR26.poll(); replayOne(p); }
         } else {
             java.util.ArrayDeque<java.util.concurrent.Future<ReplayResultR31>> inFlight = new java.util.ArrayDeque<>();

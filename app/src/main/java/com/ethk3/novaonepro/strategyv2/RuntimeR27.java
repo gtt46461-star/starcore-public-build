@@ -547,8 +547,12 @@ public final class RuntimeR27 implements AutoCloseable {
             }
             // Recover observer consumption after a committed generation; never rerun the committed step9.
             // A current in-memory loop already acknowledged its refresh and needs no duplicate ACK.
-            if(restoredObserverBoundaryR31&&committed.step==1&&committed.generation>0&&expectedEvolutionCursor.exists
+            // On cold start also consume a committed SELECT boundary before
+            // spending another claim on holdout. Resume uses the same fence,
+            // writer, seat allocation and observer identities as step nine.
+            if((restoredObserverBoundaryR31&&committed.step==1&&committed.generation>0&&expectedEvolutionCursor.exists
                     &&expectedEvolutionCursor.snapshot.startsWith(EvolutionPublicationStoreR31.SNAPSHOT_PREFIX)
+                    ||ObserverPublicationStoreR31.firstObservation(w.ro,committed,expectedEvolutionCursor))
                     &&!ResearchInputPinR30R1.invalid(w.ro,committed.context().data.datasetHash)){
                 boolean refreshed=false;
                 try{refreshObservers(w,committed);refreshed=true;}
@@ -617,6 +621,10 @@ public final class RuntimeR27 implements AutoCloseable {
                 CooperativeContinuationR26.poll();
             }
             EvolutionEvaluationR24 calculations=EvolutionEvaluationR24.open(w.ro,calculationsR24,expectedEvolutionCursor,loop.context());
+            // Persist bounded numerical pages under the current fence without
+            // discarding and rebuilding the same generation prefix each time.
+            if(calculations!=null)calculations.stream((page,identity)->
+                    submit(w,"EVOLUTION_CALCULATION_"+stepBefore,page,false,identity));
             loop.evaluations=calculations;
             try{loop.step();if(calculations!=null)calculations.reservePublicationTime();}
             catch(EvolutionEvaluationR24.Pause boundary){
@@ -941,6 +949,8 @@ public final class RuntimeR27 implements AutoCloseable {
         try(ObserverPublicationStoreR31.FrozenInput input=ObserverPublicationStoreR31.freeze(loop,claim,w::cancelled)){
             for(;;){
                 if(w.cancelled())throw new InterruptedException("R27_CANCELLED");
+                if(input.completedStep==6&&!ObserverPublicationStoreR31.firstObservation(w.ro,loop,
+                        EvolutionPublicationStoreR31.CursorState.capture(w.ro,LOOP)))return;
                 try(ObserverPublicationStoreR31.Prepared prepared=ObserverPublicationStoreR31.prepare(w.ro,input,RuntimeCoordinatorR26.currentClaimR30(),w::cancelled)){
                     try{submit(w,"OBSERVERS",prepared.batch,false,prepared.inputSnapshot);return;}
                     catch(RuntimeException changed){

@@ -34,6 +34,40 @@ public final class ChartsActivityR83 extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private LinearLayout charts;
     private TextView status;
+    private ResearchProgressR24.Snapshot run;
+    private boolean dataOnly;
+    private final Map<String,Boolean> visibleGraphs=new LinkedHashMap<>();
+    private void controls(LinearLayout card){
+        if(run!=null){
+            TextView heading=text("公式创造与训练",17,FormulaPlotR24.AQUA);
+            heading.setTypeface(Typeface.DEFAULT_BOLD);
+            card.addView(heading);
+            TextView progress=text(run.top(),14,ink);
+            progress.setTag("charts_progress_r24");card.addView(progress);
+            ResearchRunCardR24.preview(card,run,2);
+        }
+        LinearLayout controls=new LinearLayout(this);
+        Button open=new Button(this);
+        open.setText("查看训练明细");
+        open.setOnClickListener(v->ResearchRunCardR24.open(this));
+        ResearchRunCardR24.action(controls,open,true);
+        Button filter=new Button(this);
+        filter.setText(dataOnly?"显示全部图表":"只看有数据的图");
+        filter.setOnClickListener(v->{
+            dataOnly=!dataOnly;
+            filter.setText(dataOnly?"显示全部图表":"只看有数据的图");
+            ResearchRunCardR24.button(filter,dataOnly);
+            for(int j=0;j<charts.getChildCount();j++)filter(charts.getChildAt(j));
+        });
+        ResearchRunCardR24.action(controls,filter,true);
+        ResearchRunCardR24.button(filter,dataOnly);
+        card.addView(controls);
+    }
+    private void filter(android.view.View card){
+        String id=String.valueOf(card.getTag());
+        boolean hide=dataOnly&&Boolean.FALSE.equals(visibleGraphs.get(id))&&!"status".equals(id);
+        card.setVisibility(hide?android.view.View.GONE:android.view.View.VISIBLE);
+    }
     private int drawablePanels;
     private TextView actionStatus;
     private Future<?> future;
@@ -42,7 +76,7 @@ public final class ChartsActivityR83 extends Activity {
     private volatile Thread historyImportThreadR31;
     private CancellationSignal pending;
     private GenerationDialogR24 history;
-    private android.app.AlertDialog coverage;
+    private android.app.AlertDialog coverage,chartGuide;
     private long generation;
     private ChartVisitsR24.Page observations;
     private final int ink = Color.rgb(229, 239, 250), muted = Color.rgb(165, 184, 205);
@@ -171,6 +205,7 @@ public final class ChartsActivityR83 extends Activity {
     protected void onStop() {
         generation++;
         if(chooser!=null){chooser.dismiss();chooser=null;}
+        if(chartGuide!=null){chartGuide.dismiss();chartGuide=null;}
         if(history!=null){history.close();history=null;}
         if(coverage!=null){coverage.dismiss();coverage=null;}
         if(observations!=null)observations.retire();
@@ -211,6 +246,7 @@ public final class ChartsActivityR83 extends Activity {
                 try (SourceReadLeaseR82 lease = SourceReadLeaseR82.acquire(getApplicationContext(), file, cancel);
                      SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY)) {
                     ChartsRepositoryR27.Page page = new ChartsRepositoryR27.Page(db,browse);
+                    ResearchProgressR24.Snapshot observed=ResearchRunCardR24.read(getApplicationContext(),db,cancel,ui);
                     int count = 0;
                     int timeouts = 0;
                     for (String id : ids) {
@@ -227,7 +263,7 @@ public final class ChartsActivityR83 extends Activity {
                             if (epoch != generation || isFinishing()) return;
                             if (n == 1) {
                                 charts.removeAllViews();
-                                drawablePanels = 0;
+                                drawablePanels = 0;run=observed;visibleGraphs.clear();
                             }
                             try {
                                 addPanel(id,panel,session,signature,pageInfo,-1);
@@ -268,6 +304,7 @@ public final class ChartsActivityR83 extends Activity {
             bg.setColor(Color.rgb(19, 34, 53));
             bg.setCornerRadius(dp(12));
             card.setBackground(bg);
+            if("status".equals(id))controls(card);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
             params.bottomMargin = dp(10);
             TextView head = text(panel.title, 16, ink);
@@ -275,22 +312,41 @@ public final class ChartsActivityR83 extends Activity {
             ChartHeadingR17.attach(head, id, panel);
             card.addView(head);
             String scope=pageInfo.containsKey("browsePosition")?"手选浏览第"+pageInfo.get("browsePosition")+"位 · ":"";
-            card.addView(text(scope + panel.window + (panel.reasonCode.isEmpty()?"":"｜"+statusText(panel.status)+" · "+panel.reasonCode), 12, muted));
+            card.addView(text(scope + panel.window + (panel.reasonCode.isEmpty()?"":" · "+statusText(panel.status)), 13, muted));
             if (panel.canDraw()) card.addView(ChartMountR24.create(this, panel,frame->session.observe(id,signature,frame)));
-            else if (!"status".equals(id)) card.addView(text("暂无可绘数据 · " + statusText(panel.status)
-                    + "\n来源 " + panel.source + " · 来源更新后点刷新图表重读。", 12, muted));
-            card.addView(text("怎么看：" + panel.note, 12, muted));
+            else if (!"status".equals(id)){
+                String why=id.startsWith("p01_")?"等待训练、留出或逐期结算结果。":
+                        id.startsWith("p02_")||id.startsWith("p03_")?"等待整代结果写入，可在顶部查看训练进度。":
+                        "数据更新后可点刷新图表重读。";
+                card.addView(text("暂无可绘数据 · "+why,13,muted));
+            }
+            if("status".equals(id))card.addView(text(panel.note,13,muted));
+            else if("HISTORICAL_FRAME".equals(panel.status)&&panel.note!=null){
+                int cut=panel.note.lastIndexOf("历史缓存截至 ");
+                if(cut>=0)card.addView(text(panel.note.substring(cut),12,muted));
+            }
+            TextView info=text("图表说明与数据来源  ›",13,Color.rgb(108,226,211));
+            info.setMinHeight(dp(48));info.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            info.setFocusable(true);
+            info.setOnClickListener(v->{
+                if(chartGuide!=null)chartGuide.dismiss();
+                chartGuide=new android.app.AlertDialog.Builder(this)
+                    .setTitle(panel.title)
+                    .setMessage(panel.note+"\n\n"+panel.source+"\n"+panel.status+"  "+panel.reasonCode)
+                    .setPositiveButton("关闭",null).show();
+            });
+            card.addView(info);
             if("r83_algorithm_all".equals(id)||"r83_best_curve".equals(id)){
                 Button formal=new Button(this);
                 formal.setText("单独核查正式出手与结算原件");
                 formal.setOnClickListener(v->startActivity(new android.content.Intent(this,FormulaStatisticsActivityR24.class)
                         .putExtra("openFormalAccount",true)));
-                card.addView(formal);
+                ResearchRunCardR24.action(card,formal,false);
             }
             if("p16_capability_coverage_r30".equals(id)){
                 Button records=new Button(this);records.setText("查看每个家族、专家、模型与矩阵的运行记录");
                 records.setOnClickListener(v->openCoverageR24());
-                card.addView(records);
+                ResearchRunCardR24.action(card,records,false);
             }
             for(GenerationDialogR24.Source source:GenerationDialogR24.Source.actions(id)){
                 Button originals=new Button(this);originals.setText(source.button);
@@ -298,7 +354,7 @@ public final class ChartsActivityR83 extends Activity {
                     if(history!=null)history.close();
                     history=new GenerationDialogR24(this,ui,worker,source);
                 });
-                card.addView(originals);
+                ResearchRunCardR24.action(card,originals,false);
             }
             int count=pageInfo.get("pageCount") instanceof Number?((Number)pageInfo.get("pageCount")).intValue():1;
             int index=pageInfo.get("pageIndex") instanceof Number?((Number)pageInfo.get("pageIndex")).intValue():0;
@@ -313,14 +369,15 @@ public final class ChartsActivityR83 extends Activity {
                         arrow.setText(step<0?"上一页":"下一页");
                         arrow.setEnabled(index+step>=0&&index+step<count);
                         arrow.setOnClickListener(v->turnPage(card,id,session,index+step,anchor,panel.canDraw()));
-                        actions.addView(arrow,new LinearLayout.LayoutParams(0,-2,1));
+                        ResearchRunCardR24.action(actions,arrow,true);
                     }
                 }
                 Button refresh=new Button(this);
                 refresh.setText(error?"重试本图":"重读首页");
                 refresh.setOnClickListener(v->turnPage(card,id,session,0,null,panel.canDraw()));
-                actions.addView(refresh,new LinearLayout.LayoutParams(0,-2,1));
+                ResearchRunCardR24.action(actions,refresh,true);
             }
+            visibleGraphs.put(id,panel.canDraw());filter(card);
             if(position<0)charts.addView(card,params);
             else{
                 charts.removeViewAt(position);
@@ -465,7 +522,9 @@ public final class ChartsActivityR83 extends Activity {
         if (status.equals("EMPTY_ALLOWED_ZERO")) return "已核对历史表为空，当前正式资格未知";
         if (status.startsWith("EMPTY")) return "暂无数据，随运行自动积累";
         if (status.equals("READ_ERROR")) return "读取失败";
-        if (status.equals("INSUFFICIENT")) return "样本不足（INSUFFICIENT），不画假线";
+        if (status.equals("INSUFFICIENT")) return "当前样本不足";
+        if (status.equals("HISTORICAL_FRAME")) return "上次保存的历史数据";
+        if (status.equals("WAITING_ANALYSIS")) return "等待分析结果";
         return status;
     }
 }
