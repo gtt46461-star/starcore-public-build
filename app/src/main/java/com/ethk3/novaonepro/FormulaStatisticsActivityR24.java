@@ -857,7 +857,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final BoardGridR24 grid;
         final BoardTrailR24 trail;
         final Button overlay;
-        final TextView comparison;
+        final TextView comparison,lead;
+        final LinearLayout ranking;
         boolean opened;
         final TextView issue,result,scales;
         final Button prior,next;
@@ -916,7 +917,21 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             prior.setTag("formula_board_earlier_r24");next.setTag("formula_board_newer_r24");
             result=line(card,"",14,INK);
             scales=line(card,"",13,AQUA);scales.setTag("formula_board_weights_r24");
-            overlay=button(row(card),"核对十位开奖",false,()->{opened=!opened;review();});
+            lead=line(card,"",13,INK);lead.setTag("formula_board_lead_r24");
+            var tools=row(card);
+            Button sort=button(tools,"十位排序",false,()->{});
+            sort.setTag("formula_board_order_r24");
+            overlay=button(tools,"核对十位开奖",false,()->{opened=!opened;review();});
+            ranking=stack(LinearLayout.VERTICAL);
+            ranking.setTag("formula_board_rankings_r24");
+            card.addView(ranking,new LinearLayout.LayoutParams(-1,-2));
+            ranking.setVisibility(View.GONE);
+            sort.setOnClickListener(v->{
+                boolean expand=ranking.getVisibility()!=View.VISIBLE;
+                ranking.setVisibility(expand?View.VISIBLE:View.GONE);
+                sort.setText(expand?"收起排序":"十位排序");
+                if(expand)rank(card);
+            });
             overlay.setTag("formula_board_reveal_r24");
             comparison=line(card,"",13,INK);comparison.setTag("formula_board_match_r24");
             line(card,"竖排为位置，横排为号码。青色为当期原选，蓝色为其他位置的三个候选。",12,MUTED);
@@ -936,6 +951,24 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 focusPositions(card,compare);
             }
         }
+        private void rank(LinearLayout card){
+            if(ranking.getVisibility()!=View.VISIBLE)return;
+            ranking.removeAllViews();
+            var frame=data.get(index);
+            line(ranking,"开奖前原件 · 评分从高到低，分数不代表胜率。点选一行查看对应矩阵。",12,MUTED);
+            int slot=0;
+            for(int row:frame.ranking()){
+                var t=line(ranking,frame.rankingLine(row),14,row+1==frame.position?AQUA:INK);
+                t.setMinHeight(dp(48));t.setGravity(Gravity.CENTER_VERTICAL);
+                t.setTag("formula_board_place_r24_"+(++slot));
+                t.setOnClickListener(v->{
+                    if(data.get(index)!=frame||card.getParent()!=body)return;
+                    grid.locate(row);
+                    scroll.smoothScrollTo(0,Math.max(0,card.getTop()+grid.getTop()-dp(8)));
+                });
+                t.setFocusable(true);
+            }
+        }
         void show(int i){
             if(i<0||i>=data.size())return;
             index=i;opened=false;trail.track(i);
@@ -944,7 +977,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             scales.setText(frame.weights());
             prior.setEnabled(i+1<data.size());prior.setAlpha(prior.isEnabled()?1f:.45f);
             next.setEnabled(i>0);next.setAlpha(next.isEnabled()?1f:.45f);
+            lead.setText(frame.margin());
             grid.show(frame);review();
+            rank((LinearLayout)ranking.getParent());
         }
         void review(){
             var frame=data.get(index);

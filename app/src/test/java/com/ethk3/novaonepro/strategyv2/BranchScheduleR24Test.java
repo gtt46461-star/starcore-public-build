@@ -195,9 +195,31 @@ public class BranchScheduleR24Test {
                     assertTrue(List.of("I01","I02").contains(source.get("family")));
                     assertEquals(1,((Number)source.get("generation")).intValue());
                     assertEquals("H_TRAIN",source.get("scope"));
-                    assertEquals(axes,((Number)source.get("units")).longValue());
-                    assertTrue(axes>0&&axes<=cfg.creationSliceUnits);
-                    extra+=axes;
+                    long axesPrice=axes;
+                    if(FieldAxesR24.ABI.equals(source.get("probe"))){
+                        axesPrice=65536L*fit+4194304L;
+                        assertEquals(1023L,source.get("positions"));assertEquals(0L,source.get("target"));
+                        assertEquals(Boolean.FALSE,source.get("formal"));
+                        assertEquals(Boolean.FALSE,source.get("independent"));
+                        if(source.get(FieldDuelR24.KEY) instanceof Map){
+                            var duel=(Map<?,?>)source.get(FieldDuelR24.KEY);
+                            assertEquals(FieldDuelR24.ABI,duel.get("abi"));
+                            assertEquals("H_TRAIN",duel.get("scope"));
+                            assertNotEquals(duel.get("prior"),duel.get("proposal"));
+                            if(duel.containsKey("units")){
+                                long compare=(2L*(32768+1)+64)*split.trainSize();
+                                assertEquals(compare,duel.get("units"));extra+=compare;
+                                var firstBlock=BoardActionPairR24.Window.read(duel.get("early"));
+                                var secondBlock=BoardActionPairR24.Window.read(duel.get("late"));
+                                boolean joint=FieldDuelR24.accept(firstBlock,secondBlock);
+                                assertEquals(joint?"JOINT_BOTH_BLOCKS":"KEEP_PRIOR",duel.get("state"));
+                                assertEquals(duel.get(joint?"proposal":"prior"),source.get("policy"));
+                            }else assertEquals("WAIT_BUDGET",duel.get("state"));
+                        }
+                    }
+                    assertEquals(axesPrice,((Number)source.get("units")).longValue());
+                    assertTrue(axesPrice>0&&axesPrice<=cfg.creationSliceUnits);
+                    extra+=axesPrice;
                 }
                 // Every admitted whole-board proposal and optional preference
                 // pass has an independent price, including a rejected design.
@@ -272,10 +294,14 @@ public class BranchScheduleR24Test {
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                 } else {
-                    // Additional board competition changes the cut in this fixture.
+                    // With the whole-board replacements in this fixed seed's
+                    // population, the fusion reaches the final round and loses.
+                    // Its only persisted result must be the full SELECT trace.
                     assertEquals("RETIRED",selected.get("selection"));
-                    assertEquals("R1:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
-                    assertEquals(Integer.valueOf(1),rec.lostRound.get(child+"@1"));
+                    assertEquals("R2:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
+                    assertEquals(Integer.valueOf(2),rec.lostRound.get(child+"@1"));
+                    assertEquals(List.of("S|"+child+"|"+SplitR27.SELECT),rec.events.stream()
+                            .filter(x->x.startsWith("S|"+child+"|")).toList());
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     // Include all final-round losses. Only a fully evaluated
                     // comparison is persisted, exactly once. No holdout credit.

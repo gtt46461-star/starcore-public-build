@@ -34,6 +34,10 @@ final class BoardGridR24 extends View {
     void show(BoardReceiptR24 receipt){
         data=receipt;row=data.position-1;col=-1;reveal=false;refresh();
     }
+    void locate(int site){
+        if(data==null||site<0||site>=10)return;
+        row=site;col=-1;refresh();
+    }
     private boolean reveal;
     void reveal(boolean visible){reveal=visible;if(data!=null)refresh();}
     private void refresh(){

@@ -303,11 +303,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1a61418fafc69e31b7c557a2abc7c0d80f48d154de4b84f1f07f01fe39f0c437",
+      "after_sha256": "3aa3b236bf10aed37845da7bf378143aad9a0dd70a880d3ae2679391e7b2be57",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BoardGridR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1113,11 +1113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5cf7e8597ac87a283a6bc78b7bef009f9533a6adfbc40d46fa4739dd00d1b1aa",
+      "after_sha256": "2f8e1eb60765f49c2b640b2ed5d3aedfffeff425c7b001473425580f24440f1a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5289,11 +5289,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "19027be1328f517604c21d1ae7687d03d4fc5b4afa79e4dc0aafb4f2a3115131",
+      "after_sha256": "ee9ca97f032254e3bbf78d74a1fe23b0b2081773db523cee90d9b179bdb1cd59",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5451,11 +5451,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4239a4d223417b7b1e4867c81ffda38df90f140ce080e5fdc2794f2d67dbcf6e",
+      "after_sha256": "e03d47143d273dceb133c69c8b37ae017de446cbf1a420bab117d687b5741736",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardReceiptR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6495,11 +6495,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f19dfd3d128ce9db559b0e92616a15f93c1a5c2f7c3d476784e3ccf2b6dbed13",
+      "after_sha256": "57d3451dae1263a848a3d5fe5eba9b3085bedbe6ef3ac81459cfd17f158c36d7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6963,11 +6963,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d59ed0fd659ebd09a2f3ee72968ad603ab4bb3cc455aaf004b0ff3d40bc215f8",
+      "after_sha256": "7ccdd0ee993c1290afaae88844f4198429a7d6c956c3035a5d8c13b29e940738",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7418,6 +7418,24 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FetchBackoffR30.java",
       "rationale": "REV24 W10 Share the HTTP slot between current and recovery requests, preserve poll backoff, isolate owner generation and evidence, and distinguish a normal preopening replay from a true overdue draw. Keep consumer qualification and accounting unchanged.",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d3421c36d87566243745ecef38d8969e4e76d5b98d3bb1b44f84b917ce3e9198",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FieldAxesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "beeafc3b45f0a659bdf28a02ab393301875bf3c7949e767eaf5f89348b6a55f0",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FieldDuelR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7998,11 +8016,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c60a2e6a33640ddc6d44a3b36590096b3e681173a73417e3711d1c454e5f9a70",
+      "after_sha256": "97e9a88118e00164fc513e60950360f51651efcc94a64ea040a847fdb3485dae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8016,38 +8034,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a0fc71d0f17ed4015ee8ebacc236e171f56b60e80ac24ca1d491ed673f82500d",
+      "after_sha256": "ec7385eee469ff17e7146190a7750ee3be65a463a3181327bc0dba1b055b9f9a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI01FrequencyReversionR27.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9424076b3301b597ed2daceaf9d25617655f173ff6e2b690f35288e20bd322f5",
+      "after_sha256": "b86d4a73d04f85e5ca1b8036b3addfd8e046ce82aa37f68ce2862e3f451e9bc1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI02GapCycleR27.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ceea5e99bbaa3c64309339fcddc1f83af53567fd3233a7a79937bd762ba63773",
+      "after_sha256": "cbaddedad5a9584e762bfa639894bcba8dc89d45ff28d098a62c0596483a7ccf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI03TransitionChainR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "131090debd9cb5e1d714a7d4d045d05c976c80d8708f94a03addb865bbeb500f",
+      "after_sha256": "c5f86731a388ae4f500fef8bbae0c8ff6331c77ef12aad6d43670b6dfc876f9b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI04CrossPositionR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8061,38 +8079,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ab622b6529f06917c91477b538d042c95cd2807cfdebfaa8e44ae34975831c0",
+      "after_sha256": "9d3e69648bb103374d653c19f0c683a179468f3aac1300777b109b130c30c4ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI06RegimeSwitchR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "eb03a558ccdaa2eea028c5c7036e14bad38fb709c4957025485a6f23b17025e6",
+      "after_sha256": "47159c947b96af4ad289f86f2e3e21a029b34e1570321cd9e1c5cc0b60e4052d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI07FragmentRetrievalR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "175b1cacd416f581050c234ea542fe55919a9f6ae3111395aed73f2c520a6328",
+      "after_sha256": "49ac232cc2bd18655bc87b9ec508e9e63b04ec89199bda80b6ebd7e4da108ffe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI08NeuralRepresentationR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2bfa49a4950ebbc589bb565d6b788dcd49d8a257577bddc8c66bed489e33007a",
+      "after_sha256": "b6083d81afd2c5a7738e64f914ae535486a133ec23299ff9a533c7d58570b2db",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI09SymbolicFormulaR27.java",
-      "rationale": "REV24 W08 Enforce paired advantages before deploying composed molecular programs and bound checkpoint writers",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8115,11 +8133,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f08c191c99611371ca54d41467e0df7911cc438e6c8764ef49fbe6d86a490261",
+      "after_sha256": "7d3e51664b4210063b3b0d5fd1faefed7b93e770ec290c93cd6f4e1a7541689e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI12LegacyAssetR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13442,7 +13460,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "d27fbe000d17774c3bd8194667b05d6e33d7919678bac0d75aedcfb436f9734b",
+  "current_controlled_roles_sha256": "68c1e33854e9a84e53650627564fd1b28cd329e261e4bcfd1b36c369d43440da",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21046,11 +21064,23 @@
       "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FieldAxesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FieldDuelR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "2baaf91b0acad7a1994e86030b9dadecba6aa2e5b2192c8db86cf3162a35259f",
+  "reviewed_input_provenance_sha256": "f52ff7dfc70b14abad61cd951d29de32310702da513aa53801adce2857ea73ba",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

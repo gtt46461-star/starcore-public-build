@@ -97,6 +97,18 @@ public final class BoardOriginalR24AndroidTest {
                     assertEquals(3,total);
                     assertEquals(0,b.opened(i));
                 }
+                int[] ranking=b.ranking();
+                assertEquals(b.position-1,ranking[0]);int mask=0;
+                for(int j=0;j<10;j++){
+                    int row=ranking[j];mask|=1<<row;
+                    if(j>0)assertTrue(x.frame.merit[ranking[j-1]]>=x.frame.merit[row]);
+                    assertEquals(j==0,b.rankingLine(row).contains("原选"));
+                    assertTrue(b.rankingLine(row).contains(b.members(row)));
+                    assertFalse(b.rankingLine(row).contains("开出"));
+                }
+                assertEquals(1023,mask);ranking[0]=-1;
+                assertEquals(b.position-1,b.ranking()[0]);
+                assertTrue(b.margin().contains("领先次高"));
             }
         }finally{SQLiteDatabase.deleteDatabase(file);}
     }

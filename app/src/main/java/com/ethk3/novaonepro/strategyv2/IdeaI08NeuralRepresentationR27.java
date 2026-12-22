@@ -16,12 +16,20 @@ public final class IdeaI08NeuralRepresentationR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "让网络/家族模型自己学特征"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        int tp = IdeaFamilyR27.Grow.pos(r);
-        if(BoardNeuralR24.available(ctx)&&r.chance(.5)){
-            if(ctx.board!=null){
+        if(ctx!=null&&ctx.board!=null){
+            // Keep an actual archived network when its early training and
+            // both disjoint validation intervals can be replayed. One
+            // publication, a partial field and a future model cannot do so.
+            // The native contrast network has its own evidence and inputs.
+            if(BoardNeuralR24.available(ctx)){
                 var trained=ctx.board.create(r,null,null,BoardNeuralR24.OP);
                 if(trained!=null)return trained;
             }
+            return ctx.board.create(r,null,null,BoardContrastR24.OP);
+        }
+        // Standalone legacy comparisons do not own the board training ledger.
+        int tp = IdeaFamilyR27.Grow.pos(r);
+        if(BoardNeuralR24.available(ctx)&&r.chance(.5)){
             // One canonical seed, never ten differently labelled copies.
             // It still has to pass exactly the same replay and birth gate.
             return BoardProgramR24.policy(PolicyAstR27.leaf(BoardNeuralR24.OP,0,0),

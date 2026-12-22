@@ -10,10 +10,7 @@ public final class IdeaI04CrossPositionR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "其他位置对本位置的滞后影响"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        if(ctx!=null&&ctx.board!=null){
-            var joint=ctx.board.create(r,null,null);
-            if(joint!=null)return joint;
-        }
+        if(ctx!=null&&ctx.board!=null)return ctx.board.create(r,null,null);
         int tp = IdeaFamilyR27.Grow.pos(r);if(ctx!=null&&ctx.research!=null)tp=ctx.research.position(r,tp);
         int[] guided=ctx!=null&&ctx.research!=null?ctx.research.cross(r,tp):null;
         if(guided!=null)return IdeaFamilyR27.Grow.spec(PolicyAstR27.op("zscore",PolicyAstR27.leaf("cross",guided[0],guided[1])),tp,r,IdeaFamilyR27.meta(id(),"RESEARCH_CROSS",gen(ctx),r.state,"Original SELECT directed lag research hypothesis, no natural-quality claim"));

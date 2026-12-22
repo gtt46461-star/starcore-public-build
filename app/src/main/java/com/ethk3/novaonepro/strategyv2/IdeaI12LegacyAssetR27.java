@@ -16,7 +16,9 @@ public final class IdeaI12LegacyAssetR27 implements IdeaFamilyR27 {
     }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        if (ctx != null && !ctx.legacySeeds.isEmpty() && r.chance(0.5)) {
+        if(ctx!=null&&ctx.board!=null&&(ctx.legacySeeds.isEmpty()||!ctx.compareOriginalR24))
+            return ctx.board.create(r,null,null,BoardMotifR24.OP);
+        if (ctx != null && !ctx.legacySeeds.isEmpty() && (ctx.board!=null||r.chance(0.5))) {
             PolicySpecR27 s = ctx.legacySeeds.get(r.nextInt(ctx.legacySeeds.size()));
             return s.withMeta(IdeaFamilyR27.meta(id(), "LEGACY_SEED", gen(ctx), r.state, "旧资产种子再拟合：" + (s.meta == null ? "" : s.meta.reason), s.policyHash()));
         }

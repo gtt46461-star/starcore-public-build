@@ -58,12 +58,28 @@ public final class BoardGrowthR24Test {
         }
         var stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(before)).get("genStats");
         var list=(List<?>)stats.get(BoardGrowthR24.KEY);
-        assertNotNull(list);assertEquals(6,list.size());
+        assertNotNull(list);
+        assertEquals(10,list.stream().filter(x->((Map<?,?>)x).get("policy")!=null).count());
         Set<String> ids=new HashSet<>(),families=new HashSet<>();
         for(Object value:list){
             var row=(Map<?,?>)value;assertEquals(1023L,row.get("positions"));
-            assertEquals("H_TRAIN",row.get("scope"));String id=(String)row.get("policy");assertNotNull(id);
+            assertEquals("H_TRAIN",row.get("scope"));String id=(String)row.get("policy");
+            if(id==null){
+                assertEquals("ADDITIONAL_ONLY",row.get("pathRole"));
+                assertTrue(Set.of("I01","I02").contains(row.get("family")));continue;
+            }
             assertTrue(ids.add(id));assertTrue(families.add((String)row.get("family")));
+            if("I01".equals(row.get("family"))||"I02".equals(row.get("family"))){
+                var records=(List<?>)stats.get(CouplingGrowthR24.KEY);
+                assertEquals(2,records.size());
+                var study=(Map<?,?>)records.get("I01".equals(row.get("family"))?0:1);
+                assertEquals(id,study.get("policy"));assertEquals(1023L,study.get("positions"));
+                assertEquals(0L,study.get("target"));assertEquals(FieldAxesR24.ABI,study.get("probe"));
+                assertEquals(row.get("domain"),study.get("domain"));
+                if(row.containsKey("pairedPaths"))assertEquals(study.get("arguments"),row.get("pairedPaths"));
+            }
+            if("I08".equals(row.get("family")))assertEquals(BoardContrastR24.OP,row.get("domain"));
+            if("I09".equals(row.get("family")))assertEquals(BoardProcessR24.PRODUCT,row.get("domain"));
             if("I05".equals(row.get("family"))){
                 assertEquals(BoardCohortR24.OP,row.get("domain"));
                 assertEquals(BoardCohortR24.ABI,row.get("assignmentBasis"));
@@ -78,7 +94,7 @@ public final class BoardGrowthR24Test {
                 assertEquals(false,row.get("formal"));assertEquals(false,row.get("independent"));
             }
         }
-        assertEquals(Set.of("I03","I04","I05","I06","I07","I12"),families);
+        assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12"),families);
         try(var f=new FeatureCacheR27(d);var loop=EvolutionLoopR27.restore(before,cfg,f,sink,()->0L)){
             loop.step();loop.step();loop.step();assertEquals(6,loop.step);
             stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(loop.snapshot())).get("genStats");

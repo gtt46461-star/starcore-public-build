@@ -266,6 +266,59 @@ final class CouplingGrowthR24 {
             return p;
         }
     }
+    private final Map<String,PolicySpecR27> second=new HashMap<>();
+    PolicySpecR27 additional(String family){
+        return second.remove(family);
+    }
+    // One joint axes study per family and generation. A further proposal
+    // may use a different lag supplied by the generic whole-field discovery.
+    PolicySpecR27 joint(BoardGrowthR24 board,String family,StatsR27.SplitMix r){
+        if(board.c!=c||board.budget!=budget||board.stats!=stats||board.generation!=generation||
+                !("I01".equals(family)||"I02".equals(family)))throw new IllegalArgumentException("FIELD_AXES_BINDING");
+        boolean flow="I02".equals(family);
+        String law=flow?BoardAdaptiveR24.ORBIT:BoardAdaptiveR24.LOCAL;
+        int end=c.split.trainTo;
+        if(end-c.split.trainFrom<300||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
+        for(var t:trials)if(FieldAxesR24.ABI.equals(t.get("probe"))&&family.equals(t.get("family")))
+            return board.create(r,null,null,law);
+        // Preserve the original whole-board generator, including its
+        // observation feedback. Its fitted programme is the incumbent.
+        var prior=board.create(r,null,null,law);
+        // This price covers the two prefix tensors plus their held-apart
+        // contraction. The later growth, readout and contest are separate.
+        long units=65536L*end+FieldAxesR24.FIXED;
+        if(!budget.quoteR24(units,units,false))return prior;
+        var request=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
+                FieldAxesR24.FIXED+32L*end,()->Thread.currentThread().isInterrupted());
+        if(!request.acquired())throw new MemoryBudgetR31.CapacityWait(request.reason);
+        var rec=new LinkedHashMap<String,Object>();
+        FieldAxesR24.Selection axes;
+        try(var lease=request.lease){
+            if(!budget.reserveComparisonR24(family,units))return prior;
+            trials.add(rec);stats.put(KEY,trials);
+            rec.put("generation",generation);rec.put("family",family);
+            rec.put("domain",law);rec.put("target",0);rec.put("units",units);
+            rec.put("scope","H_TRAIN");rec.put("formal",false);rec.put("independent",false);
+            axes=FieldAxesR24.learn(board,flow,rec);
+        }
+        var candidate=axes==null?null:board.coupled(r,law,axes);
+        if(prior==null&&candidate==null)return stop(rec,"NO_JOINT_PROGRAM");
+        PolicySpecR27 p=prior==null?candidate:prior;
+        if(prior!=null&&candidate!=null){
+            boolean won=FieldDuelR24.first(board,prior,candidate,rec);
+            p=won?candidate:prior;
+            var other=won?prior:candidate;
+            if(second.put(family,other)!=null)throw new IllegalStateException("FIELD_DUEL_DUPLICATE");
+            board.issued.get(other.ast).put("pathRole","ADDITIONAL_ONLY");
+            rec.put("additional",other.policyHash());
+        }
+        board.issued.get(p.ast).put("pathRole","FIRST");
+        rec.put("first",p.policyHash());
+        rec.put("keptPair",axes!=null&&p.ast.ints[0]==BoardProgramR24.extend(0,axes.row)
+                &&p.ast.ints[1]==BoardProgramR24.extend(0,axes.column));
+        rec.put("state","PROPOSED");submitted.put(p.ast,rec);
+        return p;
+    }
     void bind(List<PolicySpecR27> births){
         subsets.bind(births);
         for(PolicySpecR27 p:births)if(p!=null){

@@ -66,6 +66,27 @@ public final class FormulaPositionScreenR24AndroidTest {
             screen.onActivity(a->{
                 assertFalse(root(a).findViewWithTag("formula_live_position_plot_r24").isShown());
                 assertTrue(root(a).findViewWithTag("formula_site_contrast_r24").isShown());
+                View order=root(a).findViewWithTag("formula_board_order_r24");
+                assertNotNull(order);assertTrue(order.performClick());
+                View rows=root(a).findViewWithTag("formula_board_rankings_r24");
+                assertTrue(rows.isShown());
+                TextView top=rows.findViewWithTag("formula_board_place_r24_1");
+                TextView tail=rows.findViewWithTag("formula_board_place_r24_10");
+                TextView lead=root(a).findViewWithTag("formula_board_lead_r24");
+                assertTrue(lead.getText().toString().contains("领先次高"));
+                assertTrue(top.getText().toString().contains("原选"));
+                assertFalse(tail.getText().toString().contains("原选"));
+                assertTrue(tail.performClick());
+                TextView cell=root(a).findViewWithTag("formula_board_cell_r24");
+                assertTrue(cell.getText().toString().contains("未选"));
+                assertFalse(cell.getText().toString().contains("本位开出"));
+                assertTrue(root(a).findViewWithTag("formula_board_earlier_r24").performClick());
+                assertTrue(rows.isShown());
+                TextView moved=rows.findViewWithTag("formula_board_place_r24_1");
+                assertNotSame(top,moved);
+                assertTrue(moved.getText().toString().contains("原选"));
+                assertTrue(cell.getText().toString().contains("已选"));
+                assertTrue(order.performClick());assertFalse(rows.isShown());
             });
             click(screen,"回列表");loaded(screen,"十位联选");
             screen.onActivity(a->assertTrue(find(root(a),"位置图").isEnabled()));

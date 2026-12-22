@@ -137,13 +137,18 @@ final class BoardGrowthR24 {
         return candidate!=null||other==null?candidate:combine(rng,parent,other);
     }
     PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law){
-        return create(rng,parent,other,law,0);
+        return create(rng,parent,other,law,0,null);
     }
     PolicySpecR27 cohort(StatsR27.SplitMix rng,int cue){
         if(Math.abs((long)cue)>MAX_LAG)throw new IllegalArgumentException("COHORT_ARGUMENT");
-        return create(rng,null,null,BoardCohortR24.OP,cue);
+        return create(rng,null,null,BoardCohortR24.OP,cue,null);
     }
-    private PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law,int cohortCue){
+    PolicySpecR27 coupled(StatsR27.SplitMix rng,String law,FieldAxesR24.Selection pair){
+        if(!BoardAdaptiveR24.LOCAL.equals(law)&&!BoardAdaptiveR24.ORBIT.equals(law))
+            throw new IllegalArgumentException("FIELD_AXES_LAW");
+        return create(rng,null,null,law,0,pair);
+    }
+    private PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law,int cohortCue,FieldAxesR24.Selection pair){
         if(parent!=null&&BoardBlendR24.blend(parent.ast)||other!=null&&BoardBlendR24.blend(other.ast))return null;
         if(law!=null&&!structured(law))throw new IllegalArgumentException("R24_BOARD_PROVIDER");
         String family=family(law);
@@ -182,11 +187,15 @@ final class BoardGrowthR24 {
                 if(b==cohortCue)b=a;
                 a=cohortCue;trial.put("subsetLag",cohortCue);
             }
+            if(pair!=null){
+                a=pair.row;b=pair.column;
+                trial.put("pairedPaths",Arrays.asList(a,b));
+            }
             // A feedback question may enter one already paid comparison.
             // Its original votes end before the fitting interval. It must
             // still outperform both alternative paths on separate segments.
             boolean fromField=false;
-            if(field!=null&&generation>0&&parent==null&&BoardAdaptiveR24.LOCAL.equals(law)&&
+            if(pair==null&&field!=null&&generation>0&&parent==null&&BoardAdaptiveR24.LOCAL.equals(law)&&
                     !stats.containsKey(BoardFeedbackR24.KEY)&&c.labels==c.data.draws&&
                     !c.data.legacyIdentityR31&&budget.quoteR24(BoardFeedbackR24.WORK,BoardFeedbackR24.WORK,false)&&
                     field.ready()&&budget.reserveComparisonR24(family,BoardFeedbackR24.WORK)){
@@ -205,7 +214,7 @@ final class BoardGrowthR24 {
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
                 int w=other==null?x:other.ast.ints[0];
-                if(parent==null&&(BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law)||BoardAssignmentR24.kind(law))){
+                if(parent==null&&(pair!=null||BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law)||BoardAssignmentR24.kind(law))){
                     // Include a composed path induced from two distinct
                     // lags in addition to the one-sided transfer candidates.
                     submit(list,law,grow(0,a),grow(0,b),null,null);

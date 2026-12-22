@@ -10,10 +10,7 @@ public final class IdeaI07FragmentRetrievalR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "历史上类似局面之后发生什么"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        if(ctx!=null&&ctx.board!=null){
-            var joint=ctx.board.induce(r,BoardSequenceR24.PATH);
-            if(joint!=null)return joint;
-        }
+        if(ctx!=null&&ctx.board!=null)return ctx.board.induce(r,BoardSequenceR24.PATH);
         int tp = IdeaFamilyR27.Grow.pos(r);
         PolicyAstR27.Node ast = r.chance(0.6) ? PolicyAstR27.op("zscore", IdeaFamilyR27.Grow.leaf("knn", tp, r))
                 : PolicyAstR27.op("add", PolicyAstR27.op("zscore", IdeaFamilyR27.Grow.leaf("knn", tp, r)), PolicyAstR27.op("zscore", IdeaFamilyR27.Grow.leaf("knn", tp, r)));

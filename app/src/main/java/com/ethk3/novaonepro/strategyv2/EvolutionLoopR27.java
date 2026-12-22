@@ -480,16 +480,27 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                             "I06".equals(id)?BoardProcessR24.BRANCH:
                             "I09".equals(id)?(ordinary==2&&(generation&1)==1?BoardProcessR24.PRODUCT:BoardAdaptiveR24.GRAPH):
                             null;
-                    if("I08".equals(id))field=IdeaI08NeuralRepresentationR27.jointSlot(i,ordinary,generation);
+                    if("I08".equals(id)){
+                        field=IdeaI08NeuralRepresentationR27.jointSlot(i,ordinary,generation);
+                        if(i==1&&ic.board.laws.contains(BoardContrastR24.OP))field=BoardProgramR24.EXCHANGE;
+                    }
                     if("I05".equals(id))field=IdeaI05PermutationConsistencyR27.jointSlot(i,ordinary,generation);
                     if("I12".equals(id)&&IdeaI12LegacyAssetR27.jointSlot(i,ordinary,!ic.legacySeeds.isEmpty()))
                         field=BoardMotifR24.OP;
                     // Keep the native symbolic proposal. Alternate the two
                     // independent joint laws if only one seat remains.
                     if(i==2&&"I09".equals(id))field=BoardProcessR24.PRODUCT;
-                    PolicySpecR27 created=field==null?null:ic.board.create(rng,null,null,field);
+                    PolicySpecR27 created=i==1?ic.couplings.additional(id):null;
+                    if(created==null&&field!=null)created=ic.board.create(rng,null,null,field);
                     if(i==1&&"I13".equals(id))created=BoardActionStudyR24.propose(ic.board,population);
-                    if(created==null)created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);
+                    if(created==null&&field==null){
+                        // The only slot of the legacy family is always a
+                        // trainable ten-site descendant. The exact imported
+                        // comparison may coexist when a second slot exists.
+                        ic.compareOriginalR24="I12".equals(id)&&i==0&&ordinary>1;
+                        try{created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);}
+                        finally{ic.compareOriginalR24=false;}
+                    }
                     if(ic.sampling!=null)ic.sampling.finish(created);
                     births.add(created);
                 }

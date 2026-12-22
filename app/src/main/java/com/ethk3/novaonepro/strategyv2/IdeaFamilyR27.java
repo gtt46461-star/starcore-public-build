@@ -17,10 +17,15 @@ public interface IdeaFamilyR27 {
     default PolicySpecR27 propose(StatsR27.SplitMix rng, Context ctx) {
         if(ctx!=null&&ctx.research!=null)ctx.research.begin();
         PolicySpecR27 spec = generate(rng, ctx);
-        // An unfunded or unsupported whole-board subset has no executable.
+        // An unfunded or unsupported whole-board proposal has no executable.
         // Keep its slot and rejection reason for the ordinary birth gate.
         // No annotation, replacement formula or null-policy registration.
-        if(spec==null&&ctx!=null&&ctx.board!=null&&this instanceof IdeaI05PermutationConsistencyR27)return null;
+        if(spec==null&&ctx!=null&&ctx.board!=null&&(this instanceof IdeaI01FrequencyReversionR27
+                ||this instanceof IdeaI02GapCycleR27||this instanceof IdeaI03TransitionChainR27
+                ||this instanceof IdeaI04CrossPositionR27||this instanceof IdeaI05PermutationConsistencyR27
+                ||this instanceof IdeaI06RegimeSwitchR27||this instanceof IdeaI07FragmentRetrievalR27
+                ||this instanceof IdeaI08NeuralRepresentationR27||this instanceof IdeaI09SymbolicFormulaR27
+                ||this instanceof IdeaI12LegacyAssetR27))return null;
         // Register the correct clock at birth only. An existing parent,
         // a directed repair and an imported receipt keep their own rule.
         if(spec!=null&&spec.meta!=null&&spec.rule==PolicySpecR27.Rule.QUANTILE
@@ -70,6 +75,7 @@ public interface IdeaFamilyR27 {
         public EvalContextR27 evaluation;
         CouplingGrowthR24 couplings;
         BoardGrowthR24 board;
+        boolean compareOriginalR24;
         public ResearchContextR30R1 research;
     }
 

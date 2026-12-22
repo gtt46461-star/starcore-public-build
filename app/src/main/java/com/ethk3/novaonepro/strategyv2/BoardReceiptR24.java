@@ -24,6 +24,40 @@ public final class BoardReceiptR24 {
         if(settled&&(permutation==null||permutation[position-1]!=fact.actual))throw new IllegalArgumentException("R24_FIELD_OPEN");
         actual=settled?fact.actual:0;hit=settled&&acted&&fact.hit==1;
     }
+    /** Compare only the scores in the sealed predraw original. Never use a
+     * revealed outcome, a current model or a freshly recomputed alternative.
+     * Equal non-leading scores are shown in physical order for readability. */
+    public int[] ranking(){
+        int[] order=new int[10];
+        for(int i=0;i<10;i++){
+            int j=i;
+            while(j>0&&score[order[j-1]]<score[i]){
+                order[j]=order[j-1];j--;
+            }
+            order[j]=i;
+        }
+        return order;
+    }
+    private double total(int row){return BoardFieldR24.mass(values,10*row,selected[row]);}
+    public String margin(){
+        int[] order=ranking();
+        int winner=order[0],second=order[1];
+        if(winner!=position-1||!Double.isFinite(score[winner])||!(score[winner]-score[second]>1e-12))
+            return "无法核实原选评分";
+        double diff=score[winner]-score[second];
+        String delta=diff<.0001?"不足 0.0001":String.format(Locale.ROOT,"%.4f",diff);
+        int top=0;
+        for(int i=1;i<10;i++)if(total(i)>total(top))top=i;
+        String why=total(top)-total(winner)>1e-12?
+                "有其他位置的三号概率和更高":"三号概率和也居首";
+        return "十位已评分 · 领先次高 "+delta+"\n"+why+"，按最终评分选位";
+    }
+    public String rankingLine(int row){
+        boolean restricted=reference!=null&&reference.kind==BoardReferenceR24.SIGNAL;
+        String note=restricted?((reference.admissible&(1<<row))!=0?" · 过线":" · 未过线"):"";
+        return String.format(Locale.ROOT,"第 %d 位    %s%s%s\n评分 %+.5f    三号概率和 %.2f%%",
+                row+1,members(row),row+1==position?" · 原选":"",note,score[row],100.*total(row));
+    }
     public String weights(){
         var text=new StringBuilder("当期学习权重");
         for(int h=0;h<scale.length;h++){
