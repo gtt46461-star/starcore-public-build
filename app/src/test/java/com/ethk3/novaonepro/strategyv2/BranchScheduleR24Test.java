@@ -209,7 +209,15 @@ public class BranchScheduleR24Test {
                     assertEquals(Boolean.FALSE,grant.get("independent"));
                     boolean shared=family.equals("I04");
                     assertEquals(shared,"GENERAL".equals(grant.get("domain")));
-                    boolean local=Set.of("I01","I02","I09").contains(family);
+                    String domain=(String)grant.get("domain");
+                    assertEquals(family,shared?"I04":BoardProgramR24.family(domain));
+                    // I06 contains both a transition model and a paid
+                    // branching search. I05 likewise has two separate costs.
+                    // Check the published opcode; never infer cost from debit.
+                    boolean local=Set.of("field_local","field_monodromy","field_contraction",
+                            "field_partition","field_composition","field_order").contains(domain);
+                    assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment",
+                            "field_compatible","field_exchange").contains(domain));
                     long design=(shared?16384L:local?98304L:49152L)*split.trainSize();
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
@@ -248,15 +256,29 @@ public class BranchScheduleR24Test {
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                 } else {
-                    // The 56-slot cohort now contains six whole-field
-                    // providers. The branch must pay the actual paired
-                    // elimination price against that expanded roster.
+                    // The cohort now includes the joint partition provider.
+                    // This child passes both short screens, then loses the
+                    // paired comparison on the complete selection period.
                     assertEquals("RETIRED",selected.get("selection"));
-                    assertEquals("R1:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
+                    assertEquals("R2:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
-                    assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
+                    // Complete SELECT is persisted even for a final-round
+                    // loss. No early score, holdout, or survivor credit.
+                    assertEquals(1L,rec.events.stream().filter(x->x.startsWith("S|"+child+"|")).count());
+                    assertTrue(rec.events.contains("S|"+child+"|"+SplitR27.SELECT));
+                    assertFalse(rec.events.contains("P|"+child+"|ACTIVE"));
                     var halving=(Map<?,?>)((Map<?,?>)read(loop).get("genStats")).get(StableSelectionR24.KEY);
-                    assertEquals(3,((List<?>)halving.get("rounds")).size());
+                    var rounds=(List<?>)halving.get("rounds");
+                    assertEquals(3,rounds.size());
+                    int survivingCount=-1;
+                    for(Object raw:rounds){
+                        var roundData=(List<?>)raw;
+                        if(survivingCount>=0)assertEquals(survivingCount,((Number)roundData.get(0)).intValue());
+                        int passed=((Number)roundData.get(1)).intValue();
+                        survivingCount=((Number)roundData.get(2)).intValue();
+                        assertEquals((passed+1)/2,survivingCount);
+                    }
+                    assertTrue(survivingCount>0);
                     assertFalse(((List<?>)halving.get("selected")).contains(child));
                 }
                 loop.step();

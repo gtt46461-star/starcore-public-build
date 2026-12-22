@@ -10,6 +10,13 @@ final class BoardProcessNoteR24 {
     private BoardProcessNoteR24(){}
     static final String KEY="jointMethods372",ABI="R24_JOINT_PROCESS_RECEIPT_1";
     static void measured(Map<String,Object> trial,BoardGrowthR24.Proposal selected){
+        if(selected.stream.alignment instanceof BoardOrderR24){
+            var model=(BoardOrderR24)selected.stream.alignment;
+            trial.put("assignmentFit",model.updates);
+            trial.put("assignmentBasis",BoardOrderR24.ABI);
+            trial.put("jointCells",model.learned);
+            return;
+        }
         if(!(selected.stream.alignment instanceof BoardProcessR24))return;
         var learner=(BoardProcessR24)selected.stream.alignment;
         trial.put("assignmentFit",learner.updates);
@@ -27,11 +34,14 @@ final class BoardProcessNoteR24 {
     static void record(Map<String,Object> stats,int gen,String dataset,SuccessiveHalvingR27.Result result){
         Map<String,int[]> reached=new TreeMap<>();
         int[] roles=new int[8];
+        var order=new BoardOrderAuditR24();
         for(var pool:Arrays.asList(result.survivors,result.retired)){
             for(var c:pool){
                 if(!BoardProgramR24.root(c.spec)||PolicyContractR30.controlOnly(c.spec))continue;
                 int[] a=reached.computeIfAbsent(kind(c.spec),unused->new int[7]);
                 a[0]++;if(pool==result.survivors)a[1]++;
+                if(c.trace!=null&&c.trace.order!=null&&BoardOrderR24.OP.equals(kind(c.spec)))
+                    order.collect(c.trace.order);
                 if(c.trace!=null&&c.trace.routing!=null&&BoardRoutingR24.member(c.spec.ast)
                         &&!BoardBlendR24.blend(c.spec.ast)){
                     var q=c.trace.routing;
@@ -48,7 +58,7 @@ final class BoardProcessNoteR24 {
             Map<String,Object> m=row(o);
             if(!"PROPOSED".equals(m.get("state"))||m.get("policy")==null||!"H_TRAIN".equals(m.get("scope")))continue;
             String op=String.valueOf(m.get("domain"));
-            if(!supports(op)||!m.containsKey("assignmentFit"))continue;
+            if((!supports(op)&&!BoardOrderR24.OP.equals(op))||!m.containsKey("assignmentFit"))continue;
             int[] a=reached.computeIfAbsent(op,unused->new int[7]);
             a[2]++;a[3]+=value(m,"assignmentFit");a[4]+=value(m,"expanded");
             a[5]+=value(m,"replaced");a[6]+=value(m,"separated");
@@ -65,10 +75,12 @@ final class BoardProcessNoteR24 {
             byLaw.put(e.getKey(),a);
         }
         note.put("outcomes",byLaw);
+        order.publish(note);
         if(roles[0]>0){
             var summary=new ArrayList<Integer>();
             for(int n:roles)summary.add(n);
             note.put("siteContest",summary);
+            note.put("siteContestScope","H_SELECT");
         }
         Object input=stats.get(BoardFeedbackR24.KEY);
         if(input instanceof Map){
@@ -89,7 +101,7 @@ final class BoardProcessNoteR24 {
                 &&count(m,"generation",Integer.MAX_VALUE)==gen&&count(m,"positions",1023)==1023
                 &&Boolean.FALSE.equals(m.get("independent"))&&Boolean.FALSE.equals(m.get("formal")));
         var methods=row(m.get("outcomes"));
-        int screened=0,survived=0;
+        int screened=0,survived=0,ordered=0;
         StringBuilder lines=new StringBuilder();
         check(methods.size()<=BoardProgramR24.OPS.length+1);
         for(var entry:methods.entrySet()){
@@ -102,6 +114,13 @@ final class BoardProcessNoteR24 {
             int partitions=val(a,6,proposals*BoardBranchesR24.NODES*LEVELS);
             check(PRODUCT.equals(op)||expanded==0);
             check(BRANCH.equals(op)||partitions==0);
+            if(BoardOrderR24.OP.equals(op)){
+                check(fit<=10000L*proposals&&fit>=48L*proposals);
+                ordered=n;
+                lines.append("\n行列联合分配 · 送筛 ").append(n).append(" · 通过 ").append(kept);
+                if(proposals>0)lines.append("\n形成本轮提案 ").append(proposals).append(" 条 · 累计拟合 ").append(fit).append(" 期次");
+                continue;
+            }
             if(!supports(op)){check(proposals==0&&fit==0);continue;}
             lines.append("\n").append(label(op)).append(" · 送筛 ").append(n).append(" · 通过 ").append(kept);
             if(proposals==0)continue;
@@ -111,6 +130,7 @@ final class BoardProcessNoteR24 {
         }
         out.append("\n十位联选 · 历史送筛 ").append(screened).append(" 条 · 通过三轮 ").append(survived)
                 .append(" 条").append(lines);
+        BoardOrderAuditR24.describe(out,m,ordered);
         if(m.containsKey("siteContest")){
             var a=list(m.get("siteContest"),8);check(a.size()==8);
             int n=val(a,0,screened),kept=val(a,1,Math.min(n,survived));
@@ -118,8 +138,10 @@ final class BoardProcessNoteR24 {
             int signals=val(a,4,rows),changed=val(a,5,Math.min(signals,switched));
             int plus=val(a,6,changed),minus=val(a,7,changed-plus);
             check(n>0&&rows<=10000L*n&&switched-changed<=rows-signals&&n-kept<=screened-survived);
+            boolean segmented=m.containsKey("siteContestScope");
+            if(segmented)check("H_SELECT".equals(m.get("siteContestScope")));
             out.append("\n动态选位 · 历史送筛 ").append(n).append(" 条 · 通过 ").append(kept)
-                    .append(" 条\n评分 ").append(rows).append(" 次 · 与原选不同 ").append(switched)
+                    .append(segmented?" 条\n筛选段评分 ":" 条\n旧版训练及筛选合计评分 ").append(rows).append(" 次 · 与原选不同 ").append(switched)
                     .append(" 次\n原定信号对照 · 本规则发出 ").append(signals).append(" 次信号，其中换位 ")
                     .append(changed).append(" 次 · 挽回 ").append(plus).append(" 次 · 丢失 ").append(minus)
                     .append(" 次\n只在新规则发信号的期次比较，不改变原结算。");

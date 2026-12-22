@@ -41,6 +41,8 @@ public final class FormulaDescriptionR24 {
                 "两个模型独立学习十位分配，根据先前预测的误差和分歧逐期更新融合比例。合成后统一选一位，和双亲及等权对照比较。";
         if(BoardProgramR24.kind(root.op))return (BoardRoutingR24.member(root)?
                 "逐期比较十位的相对次序、联合次序和整盘结构变化。对照原选位，只有两种选择命中结果不同时才调整优先级。":"")+
+                (BoardOrderR24.OP.equals(BoardPreferenceR24.base(root))?
+                        "比较号码在本位的次序、各位置对同一号码的竞争，以及四个时间尺度间的变化。联合计算十个号码不重复的分配，揭晓后按整盘误差学习。先核对整盘分配能否优于等可能对照，逐期比较换位建议与原选，历史结果支持换位且近期没有转差时才采纳。":"")+
                 BoardProcessR24.detail(BoardPreferenceR24.base(root))+
                 BoardSequenceR24.explanation(BoardPreferenceR24.base(root))+
                 BoardAdaptiveR24.detail(BoardPreferenceR24.base(root))+

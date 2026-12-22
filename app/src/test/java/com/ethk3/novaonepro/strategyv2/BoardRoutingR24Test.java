@@ -143,9 +143,12 @@ public final class BoardRoutingR24Test {
             var r=c.selectTrace(p,1.);
             assertNull(a.routing);assertNotNull(r.routing);
             var q=r.routing;
+            assertEquals(c.split.selectFrom,r.auditFrom);
+            assertTrue(r.auditFrom>r.from);
             int[] counters=new int[6];
             for(int i=r.from;i<r.to;i++){
                 assertEquals(a.skipped[i],r.skipped[i]);if(r.skipped[i])continue;
+                if(i<c.split.selectFrom)continue;
                 counters[0]++;if(a.at(i)!=r.at(i))counters[1]++;
                 if(!r.act[i])continue;
                 counters[2]++;
@@ -154,7 +157,7 @@ public final class BoardRoutingR24Test {
                 if(a.hit[i]==0&&r.hit[i]==1)counters[4]++;
                 if(a.hit[i]==1&&r.hit[i]==0)counters[5]++;
             }
-            assertTrue(counters[0]>0);
+            assertTrue(counters[0]>0&&counters[0]<=c.split.selectSize());
             assertArrayEquals(counters,new int[]{q.eligible,q.changed,q.signals,q.redirected,q.saved,q.lost});
             var pool=new ArrayList<SuccessiveHalvingR27.Candidate>();
             pool.add(new SuccessiveHalvingR27.Candidate(p,r,1.));

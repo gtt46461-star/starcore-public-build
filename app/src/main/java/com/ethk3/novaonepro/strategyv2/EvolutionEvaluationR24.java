@@ -64,14 +64,14 @@ public final class EvolutionEvaluationR24 {
     private final Map<String,String> committed=new HashMap<>();
     private final Map<String,Entry> pending=new LinkedHashMap<>();
     private int bytes;
-    private final int size,from,to;
+    private final int size,from,to,selectFrom;
     EvolutionEvaluationR24(SQLiteDatabase db,Memory memory,CursorState cursor,long revision,
                            EvalContextR27 ctx,int limit,long until){
         this.db=db;this.memory=memory;this.revision=revision;this.limit=limit;this.until=until;
         preparedOn=cursor;phase=Math.toIntExact(cursor.step);expected=cursor.hash();dataset=cursor.dataset;loop=cursor.loop;
         require(cursor.exists&&dataset.equals(ctx.data.datasetHash)&&revision>=0&&(phase==3||phase==4)
                 &&ctx.labels==ctx.data.draws&&limit>0&&limit<=PAGE,"INPUT");
-        size=ctx.data.size();from=ctx.split.trainFrom;to=ctx.split.selectTo;
+        size=ctx.data.size();from=ctx.split.trainFrom;to=ctx.split.selectTo;selectFrom=ctx.split.selectFrom;
         scope=hash(STEP,BuildConfig.SOURCE_COMMIT_R26,expected,dataset,revision,phase,size,from,to,
                 ctx.data.provenanceHashR31,ctx.cache.modelSourceVersion());
         CooperativeContinuationR26.poll();
@@ -146,7 +146,7 @@ public final class EvolutionEvaluationR24 {
         require(t.probabilityRows==null&&t.to<=MAX_ROWS,"REPLAY_SIZE");
         ByteArrayOutputStream b=new ByteArrayOutputStream();
         try(DataOutputStream d=new DataOutputStream(b)){
-            d.writeInt(t.position==0?0x52325233:0x52325232);d.writeDouble(r.tau);d.writeLong(r.millis);
+            d.writeInt(BoardOrderAuditR24.current(t)?BoardOrderAuditR24.CODE:t.position==0?0x52325233:0x52325232);d.writeDouble(r.tau);d.writeLong(r.millis);
             d.writeInt(t.fittedSamplesR24);d.writeInt(t.changedTrainingStepsR24);
             d.writeInt(t.from);d.writeInt(t.to);d.writeInt(t.position);d.writeInt(t.act.length);
             for(int i=t.from;i<t.to;i++){
@@ -159,13 +159,14 @@ public final class EvolutionEvaluationR24 {
             }
             for(double v:t.bias)d.writeDouble(v);
             for(double v:t.lastProbs)d.writeDouble(v);
+            if(BoardOrderAuditR24.current(t))BoardOrderAuditR24.write(d,t);
         }
         return b.toByteArray();
     }
     static EvolutionLoopR27.ReplayResultR31 decodeReplay(byte[] bytes,int size,int from,int to,int pos)throws IOException{
         try(DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes))){
             int version=d.readInt();
-            require(pos==0?version==0x52325233:version==0x52325231||version==0x52325232,"REPLAY_ABI");
+            require(pos==0?version==0x52325233||version==BoardOrderAuditR24.CODE:version==0x52325231||version==0x52325232,"REPLAY_ABI");
             double tau=d.readDouble();long ms=d.readLong();
             int fitted=version!=0x52325231?d.readInt():-1,changed=version!=0x52325231?d.readInt():-1;
             require(fitted>=-1&&changed>=-1&&fitted<=to-from&&changed<=to-from,"REPLAY_FIT");
@@ -191,6 +192,7 @@ public final class EvolutionEvaluationR24 {
             }
             for(int i=0;i<10;i++){t.bias[i]=d.readDouble();require(Double.isFinite(t.bias[i]),"BIAS");}
             for(int i=0;i<10;i++){t.lastProbs[i]=d.readDouble();require(Double.isFinite(t.lastProbs[i]),"LAST");}
+            if(version==BoardOrderAuditR24.CODE)BoardOrderAuditR24.read(d,t);
             require(d.read()==-1,"REPLAY_TAIL");
             t.fittedSamplesR24=fitted;t.changedTrainingStepsR24=changed;
             return new EvolutionLoopR27.ReplayResultR31(tau,t,ms);
@@ -247,8 +249,8 @@ public final class EvolutionEvaluationR24 {
         until=CooperativeContinuationR26.computeClockR24()+TIME_NS;
         CooperativeContinuationR26.poll();
     }
-    private void checkCapacity(){
-        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?204+30*(to-from):8192)>WRITE_PAGE
+    private void checkCapacity(int position){
+        if(!pending.isEmpty()&&(pending.size()>=limit||bytes+(phase==4?(position==0?329+31*(to-from):204+30*(to-from)):8192)>WRITE_PAGE
                 ||CooperativeContinuationR26.computeClockR24()>=until))publishOrPause();
     }
     private void add(String key,Object value,byte[] encoded){
@@ -268,7 +270,7 @@ public final class EvolutionEvaluationR24 {
         String key=key(spec,configuration);
         Entry old=read(key,spec.position);
         if(old!=null)return (BirthGateR27.Verdict)old.value;
-        checkCapacity();
+        checkCapacity(spec.position);
         BirthGateR27.Verdict verdict=gate.check(spec);
         try{add(key,verdict,encodeGate(verdict,spec.position==0));}
         catch(IOException bad){throw new IllegalStateException("R24_GATE_PACK",bad);}
@@ -279,9 +281,14 @@ public final class EvolutionEvaluationR24 {
         ReplayEvaluatorR27.checkEvolutionRangeR30(to);
         String key=key(spec,SplitR27.SELECT);
         Entry old=read(key,spec.position);
-        if(old!=null)return (EvolutionLoopR27.ReplayResultR31)old.value;
-        checkCapacity();
-        EvolutionLoopR27.ReplayResultR31 v=compute.get();
+        if(old==null)checkCapacity(spec.position);
+        EvolutionLoopR27.ReplayResultR31 v=old==null?compute.get():(EvolutionLoopR27.ReplayResultR31)old.value;
+        if(BoardOrderAuditR24.current(v.trace)){
+            require(v.trace.auditFrom==selectFrom&&spec.position==0&&!BoardBlendR24.blend(spec.ast)
+                    &&(v.trace.routing==null||BoardRoutingR24.member(spec.ast))
+                    &&(v.trace.order==null||BoardOrderR24.member(spec.ast)),"REPLAY_ROLE");
+        }
+        if(old!=null)return v;
         try{add(key,v,encodeReplay(v));}
         catch(IOException bad){throw new IllegalStateException("R24_REPLAY_PACK",bad);}
         return v;

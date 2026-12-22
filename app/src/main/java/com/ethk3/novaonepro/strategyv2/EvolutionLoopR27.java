@@ -472,7 +472,8 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                             "I06".equals(id)?BoardProcessR24.BRANCH:
                             "I09".equals(id)?(ordinary==2&&(generation&1)==1?BoardProcessR24.PRODUCT:BoardAdaptiveR24.GRAPH):
                             "I08".equals(id)?BoardProgramR24.EXCHANGE:
-                            "I05".equals(id)?BoardProgramR24.COMPATIBLE:null;
+                            null;
+                    if("I05".equals(id))field=IdeaI05PermutationConsistencyR27.jointSlot(i,ordinary,generation);
                     // Keep the native symbolic proposal. Alternate the two
                     // independent joint laws if only one seat remains.
                     if(i==2&&"I09".equals(id))field=BoardProcessR24.PRODUCT;

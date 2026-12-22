@@ -5145,11 +5145,29 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "02f7e937bad1ffe573859c2eb4004d139d9fe0a80051cba4129a2c92006be11f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCalibrationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "fb93e300503672d6141bf098a1abfb7e12c034941b9c4f40cf1483d8edd07c92",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardContestR24.java",
       "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "5562dd4ed13117e8f4dcc07f57393542ac04219f039a52e9447edca41c8916f8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCorrectionR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5172,20 +5190,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "58276eb34083bc20ce4e39bab0744fbd627d298e9e8e040ba15e3eebc8ab448a",
+      "after_sha256": "a08dbbe5a85b5f8a60b0e60cb878c7b471cb5af59fe9d92707d85b0c9a2aa957",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62a762f92274b414b1093b4b27a8f37eb0a98f911f9006f8a061b13fd5e0d82d",
+      "after_sha256": "fdb9a236d983748d6712a23af48ebca5a423737f193c97a7ab11b00bfd4f64b5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5195,6 +5213,24 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatrixR24.java",
       "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f7511d76c1b16283618e0c092566a8156bb8e245e087fd3615b0f0583209cf69",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderAuditR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "fb8d2e05cb21756c055a0d88e12cf8a374f520572ba3cfd1bae432bac08436da",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5226,11 +5262,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "30d85896bbbb293d004f1a09dc82be12fe3302ac50e7ab0b799d17deebce4651",
+      "after_sha256": "1b373eeff92a9f888e47c830d11415905207064b29487d81c39064baffd08e1f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5244,11 +5280,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d4533e19e6c56b01e9f01b8a82c91480da35daac1b12eec4f380fa209fa8415c",
+      "after_sha256": "88f5701bb0bde4fa50b17dd724e31f3362458894737c515d9ac68472eb8a285c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6720,20 +6756,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4f34a7528bc439cc6c18140a2081362131d302e454dcef79f5670a2347029cee",
+      "after_sha256": "081dce0987abd056b95eb349a7aae149d87cd3c9ff65e3fd7b5aa77dcc2a842e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9ae2cd9198c28eebfc297e18d65a26ce85edab563e1b9c0a4890f47deab2776f",
+      "after_sha256": "b1bcc2d98d3d7c11ee2741ebcb1331b42e000e9d48da82bb1bc9e8190c116522",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7332,11 +7368,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "55132e9bf117f3a4bf814512beaef09347fc11cd17fcbab876ceee773ee35e5c",
+      "after_sha256": "c47aa58aab2f79af48b457438406d4afdc3cb7a1a1006d075587b9c94201a0b6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7818,11 +7854,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c307091218ef8c777f84c77a865f63f92432ae7b713774405e987ab8baac3695",
+      "after_sha256": "13e30895842338db7a91fa9ccc58f42bf48e8b8f81a131f7a03f5407d8f54425",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI05PermutationConsistencyR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9834,11 +9870,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "829b83b8cbd5e3178db4cd30342e5bb48d0837c045cc08cafff0c4f13582fe0a",
+      "after_sha256": "a65a230aef094d4e40a6f02338bf62092ae8d013c4d3aeb458869b4225920695",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn permutation compositions and regime branches over ten sites, include initial observer feedback and expose per-draw weights (overlay 372)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9897,11 +9933,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "462e4096636d60905a73a06efaac6b3c68ab3cb803aff922bcac8bd81cd8fa6c",
+      "after_sha256": "ec653ab3181165381a2d092a67c57aa1218c508470ba329c103b5215a5ba22b1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10770,11 +10806,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3aaad42ff4704a599caa55ca06bf185285525ad184aa22a1927705509882faf1",
+      "after_sha256": "5b83ef8ab077de225f1fae8d1f96996c2e17a4e6ab7ce6f3ef5b9a0f7afe9545",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13208,7 +13244,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "607e1c24f50638a6ecaa3e2eb3fd96e7cae829291ec2a191fae8377cba05d159",
+  "current_controlled_roles_sha256": "891ed2197ef6f9fa925eeba83fbb3b81acb5de3e17f215f068e7bf7aeddff1b2",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20656,11 +20692,35 @@
       "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCalibrationR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCorrectionR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderAuditR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOrderR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "611dfb80be0b0938ae4a95c3957b9dc178ad35258d634f148c46a149d50778e9",
+  "reviewed_input_provenance_sha256": "c9358f838cad67b62deb6c0cb04dd8fc6deb017195dd55de6e533b41e695cfc2",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

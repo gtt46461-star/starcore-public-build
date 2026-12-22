@@ -187,6 +187,47 @@ public final class EvolutionEvaluationR24AndroidTest {
             }
         }
     }
+    @Test public void jointScoresAndRoleVotesSurviveColdDatabaseReadback()throws Exception{
+        File file=ResearchDutyR24AndroidTest.file();
+        try{
+            ReplayDatasetR27 data;
+            int gene=BoardPreferenceR24.code(BoardPreferenceR24.index(BoardOrderR24.OP),1,3,0)|BoardRoutingR24.MARK;
+            var spec=BoardProgramR24.policy(PolicyAstR27.leaf(BoardPreferenceR24.OP,1,2,gene),
+                    IdeaFamilyR27.meta("I05","GENERATE",0,41,"offline joint study"));
+            byte[] saved;
+            long[] measurements;
+            int eligible;
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                data=schema(db);
+                db.execSQL("UPDATE r27_evolution_cursor SET step=4");
+                try(var cache=new FeatureCacheR27(data);var ctx=new EvalContextR27(cache,SplitR27.of(data,null),null)){
+                    var writer=page(db,ctx);
+                    var original=writer.replay(spec,()->actual(ctx,spec));
+                    saved=encodeReplay(original);
+                    measurements=original.trace.order.values.clone();
+                    eligible=original.trace.routing.eligible;
+                    assertEquals(eligible,measurements[0]);assertTrue(eligible>0);
+                    apply(db,writer.prepare());
+                }
+            }
+            try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(file,null);
+                var cache=new FeatureCacheR27(data);var ctx=new EvalContextR27(cache,SplitR27.of(data,null),null)){
+                var restored=page(db,ctx).replay(spec,()->{throw new AssertionError("unexpected rerun");});
+                assertArrayEquals(saved,encodeReplay(restored));
+                assertArrayEquals(measurements,restored.trace.order.values);
+                assertEquals(eligible,restored.trace.routing.eligible);
+                assertEquals(ctx.split.selectFrom,restored.trace.auditFrom);
+                assertTrue(eligible<=ctx.split.selectSize());
+                byte[] damaged=saved.clone();
+                // The last twelve longs describe the accepted SELECT rows.
+                java.nio.ByteBuffer.wrap(damaged).putLong(damaged.length-12*8,eligible+1L);
+                try{decodeReplay(damaged,data.size(),ctx.split.trainFrom,ctx.split.selectTo,0);fail();}
+                catch(IllegalStateException mismatch){assertTrue(mismatch.getMessage().contains("JOINT_REPLAY_NOTE"));}
+                try{decodeReplay(saved,data.size(),ctx.split.trainFrom,ctx.split.selectTo,1);fail();}
+                catch(IllegalStateException mismatch){assertTrue(mismatch.getMessage().contains("REPLAY_ABI"));}
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     static void publishPage(SQLiteDatabase db,ResearchWriteQueueR27.Batch batch){
         try{apply(db,batch);}
         catch(RuntimeException failure){throw failure;}

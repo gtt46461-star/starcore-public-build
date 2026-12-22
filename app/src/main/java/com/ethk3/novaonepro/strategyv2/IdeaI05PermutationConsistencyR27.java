@@ -9,6 +9,12 @@ public final class IdeaI05PermutationConsistencyR27 implements IdeaFamilyR27 {
     public String nameZh() { return "排列一致族"; }
     public String coreIdea() { return "一期10个号互斥，联合考虑全排列"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
+    // Preserve one native subset proposal. The additional whole-board
+    // seat is deterministic in real, shuffled and resumed generations.
+    static String jointSlot(int slot,int ordinary,int generation){
+        if(slot==1)return ordinary==2&&(generation&1)==0?BoardOrderR24.OP:BoardProgramR24.COMPATIBLE;
+        return slot==2?BoardOrderR24.OP:null;
+    }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
         int tp = IdeaFamilyR27.Grow.pos(r);
         if(ctx!=null&&ctx.couplings!=null){
@@ -21,6 +27,7 @@ public final class IdeaI05PermutationConsistencyR27 implements IdeaFamilyR27 {
         return IdeaFamilyR27.Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", gen(ctx), r.state, "排列一致：精确排列核家族边际为主，频率修正为辅"));
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(BoardProgramR24.root(p))return ctx==null||ctx.board==null?null:ctx.board.create(r,p,null);
         if(SubsetGrowthR24.belongs(p))return ctx==null||ctx.couplings==null?null:
                 ctx.couplings.subsets.create(p.position,r,p);
         return IdeaFamilyR27.Grow.swapLeaf(p, KINDS, id(), gen(ctx), ctx, r);

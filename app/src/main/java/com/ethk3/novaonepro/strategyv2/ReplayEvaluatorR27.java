@@ -36,6 +36,8 @@ public final class ReplayEvaluatorR27 {
         public final double[][] probabilityRows;
         final byte[] physical;
         BoardRoutingR24.Impact routing;
+        BoardOrderAuditR24 order;
+        int auditFrom;
         /** Domain 0 is never an array index or an action. */
         public int at(int t){
             if(position!=BoardProgramR24.DOMAIN)return position;
@@ -382,6 +384,10 @@ public final class ReplayEvaluatorR27 {
         Trace tr = new Trace(data.size(), from, to, spec.position, temperature,capture);
         if(field!=null&&field.originalSite!=null&&!BoardBlendR24.blend(spec.ast)&&BoardRoutingR24.member(spec.ast))
             tr.routing=new BoardRoutingR24.Impact();
+        if(field!=null&&field.order!=null)tr.order=new BoardOrderAuditR24();
+        // The serving trace includes the fitting prefix for stateful
+        // training. Comparisons in a SELECT report start only after it.
+        tr.auditFrom=Math.max(from,trainingEnd);
         if(trainingEnd>=0)tr.changedTrainingStepsR24=0;
         double[] z = new double[10], p = new double[10]; int[] order = new int[10],sortedK3=new int[3],guardK3=new int[3];
         SelectorStateR31 selector=new SelectorStateR31(spec);
@@ -437,7 +443,8 @@ public final class ReplayEvaluatorR27 {
                 boolean h = y == a || y == b || y == c; tr.hit[t] = (byte) (h ? 1 : 0);
                 tr.pHit[t] = Math.min(1, mass); tr.pActual[t] = p[y];
                 tr.u[t] = act ? (h ? 1 : 0) - StatsR27.BASE : 0;
-                if(tr.routing!=null)tr.routing.count(field,t,labels[t],pos,h,act);
+                if(t>=tr.auditFrom&&tr.routing!=null)tr.routing.count(field,t,labels[t],pos,h,act);
+                if(t>=tr.auditFrom&&tr.order!=null)tr.order.add(field,t,labels[t]);
                 if (t == to - 1) System.arraycopy(p, 0, tr.lastProbs, 0, 10);
                 }
             }
