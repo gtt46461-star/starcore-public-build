@@ -32,6 +32,13 @@ public class ChartTouchR24AndroidTest {
         finally{bitmap.recycle();}
     }
     private static void checkHeat(Context context) throws Exception {
+        double tiny=1.125609806635133E-6;
+        Point single=new Point("全盘",tiny,Double.NaN,Double.NaN,12,"未舍入");
+        ResearchChartViewR82 compact=new ResearchChartViewR82(context,new Panel(
+                "research-workbench","R07","HEATMAP","test","test","","OK",Collections.singletonList(single),null));
+        draw(compact,320);
+        assertEquals(1,compact.drawnDataElements());
+        assertTrue(compact.sampleDescription(0).contains(Double.toString(tiny)));
         List<Point> sample=new ArrayList<>();List<String> names=new ArrayList<>();
         for(int i=0;i<28;i++){
             String full=String.format(Locale.ROOT,"%064x/%064x",12,i+100);
@@ -88,6 +95,14 @@ public class ChartTouchR24AndroidTest {
         v=new ResearchChartViewR82(context,new Panel("test","R16","STACK","test","test","","OK",
                 Collections.singletonList(zero),null,null,Arrays.asList("cpu","missing")));
         draw(v,320);assertEquals(1,v.drawnDataElements());
+    }
+    @Test public void tinyCaptionKeepsTheFullObservationInDetails() {
+        assertEquals("约 0.0000011256",ResearchChartViewR82.cellLabelR24(1.125609806635133E-6));
+        assertEquals("-0.75",ResearchChartViewR82.cellLabelR24(-.75));
+        assertEquals("0",ResearchChartViewR82.cellLabelR24(0.));
+        assertEquals("无有效观测",ResearchChartViewR82.cellLabelR24(Double.NaN));
+        assertTrue(ResearchChartViewR82.cellLabelR24(Double.MAX_VALUE).length()<=16);
+        assertFalse("0".equals(ResearchChartViewR82.cellLabelR24(1.e-24)));
     }
     @Test public void exactMatrixAndSeriesTouches() {
         Instrumentation runner=InstrumentationRegistry.getInstrumentation();

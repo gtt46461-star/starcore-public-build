@@ -1,0 +1,277 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.*;
+import static com.ethk3.novaonepro.strategyv2.InductionReadbackR24.*;
+
+/**
+ * Route the first ordinary repair, fusion and action slots to provenanced
+ * whole-board parents, even when there is no second slot. The input is the
+ * preceding population's TRAIN decisions, not its holdout, SELECT hit tape
+ * or any live control. This is a diagnosis, never a qualification.
+ */
+final class BoardParentsR24 {
+    static final String KEY="boardParentsR24",ABI="TRAIN_EXPOSURE_DRIFT_1";
+    final BoardGrowthR24 growth;
+    final Map<String,Object> entry=new LinkedHashMap<>();
+    PolicySpecR27 repair,selector,left,right;
+    static int[] widths(int n){
+        // Never invent a long horizon from a partial block. Pair the
+        // longest two disjoint samples available in addition to fixed scales.
+        int largest=Math.min(4096,n/2),count=0;
+        int[] result=new int[4];
+        for(int w:new int[]{10,100,1000})if(w<largest)result[count++]=w;
+        if(largest>=10)result[count++]=largest;
+        return Arrays.copyOf(result,count);
+    }
+
+    // A K3 event at position i is represented by the double-centred
+    // outer product (e_i - 1/10) x (membership - 3/10). For a uniform
+    // permutation the normalized inner product is the correlation of two
+    // submitted claims. The denominator is 189, including for self-pairs.
+    static final class Block {
+        final int[] cells=new int[100],sites=new int[10],symbols=new int[10];
+        int valid,n;
+        void put(int claim){
+            if(claim==-1)return;
+            valid++;
+            if(claim==0)return;
+            int site=(claim>>>11)-1,mask=claim&1023;
+            if(site<0||site>=10||(claim&1024)!=0||Integer.bitCount(mask)!=3)
+                throw new IllegalArgumentException("R24_PARENT_CLAIM");
+            sites[site]++;n++;
+            for(int m=mask;m!=0;m&=m-1){
+                int digit=Integer.numberOfTrailingZeros(m);
+                cells[10*site+digit]++;symbols[digit]++;
+            }
+        }
+        long dot(Block other){
+            long v=9L*n*other.n;
+            for(int i=0;i<100;i++)v+=100L*cells[i]*other.cells[i];
+            // The row sum is three times its signal count in each
+            // operand, so centering the row term costs 10 * 3 * 3.
+            for(int i=0;i<10;i++)v-=90L*sites[i]*other.sites[i]+10L*symbols[i]*other.symbols[i];
+            return v;
+        }
+        // A single signal has unit squared length. Remove self-pairs
+        // from the two within-window terms to reduce finite-sample bias.
+        double distance(Block b){
+            if(n<2||b.n<2)return 0.;
+            double aa=(dot(this)-189L*n)/(189.*n*(n-1));
+            double bb=(b.dot(b)-189L*b.n)/(189.*b.n*(b.n-1));
+            return Math.max(0.,aa+bb-2.*dot(b)/(189.*n*b.n));
+        }
+        // Rank like-for-like changes, without allowing a nearly empty
+        // short window to win by scale alone. For two independent samples
+        // of uniform K3 claims the centred vector lives in 9 x 9 dimensions.
+        // Its mean is zero and its second moment is I/81. This reference
+        // variance is a ranking scale, not a p-value or a promotion test.
+        double relativeChange(Block b){
+            double change=distance(b);
+            if(change==0.)return 0.;
+            double reference=2./n/(n-1)+2./b.n/(b.n-1)+4./n/b.n;
+            return 9.*change/Math.sqrt(reference);
+        }
+        double rateChange(Block b){
+            if(valid==0||b.valid==0)return 0.;
+            double p=(n+b.n)/(double)(valid+b.valid);
+            if(p==0.||p==1.)return 0.;
+            double d=n/(double)valid-b.n/(double)b.valid;
+            return d*d/(p*(1.-p)*(1./valid+1./b.valid));
+        }
+    }
+    static final class Window {
+        final int width;
+        final Block prior=new Block(),recent=new Block();
+        Window(int width){this.width=width;}
+        boolean valid(){return prior.valid*2>=width&&recent.valid*2>=width;}
+        List<Object> note(PolicySpecR27 p){
+            return Arrays.asList(p.policyHash(),width,prior.valid,prior.n,recent.valid,recent.n);
+        }
+    }
+    static final class Path {
+        final EvolutionLoopR27.Member m;
+        final int start,end;
+        final Window[] windows;
+        final int[] acts=new int[2];
+        Path(EvolutionLoopR27.Member member,EvalContextR27 c){
+            m=member;start=c.split.trainFrom;end=c.split.trainTo;
+            if(m.kept!=null)m.kept.verify(m,c);
+            else if(m.trace==null||m.trace.position!=0||m.trace.from!=start||m.trace.to!=c.split.selectTo||
+                    Double.compare(m.trace.temperature,m.tau)!=0)
+                throw new IllegalStateException("R24_PARENT_TRACE");
+            int length=end-start;
+            int[] scales=widths(length);
+            windows=new Window[scales.length];
+            for(int i=0;i<scales.length;i++)windows[i]=new Window(scales[i]);
+            for(int t=start;t<end;t++){
+                if((t&127)==0)CooperativeContinuationR26.poll();
+                int value=at(t);
+                if(value>0)acts[t<start+length/2?0:1]++;
+                for(Window w:windows)if(t>=end-2*w.width)
+                    (t<end-w.width?w.prior:w.recent).put(value);
+            }
+        }
+        int at(int t){
+            if(t<start||t>=end)throw new IllegalArgumentException("R24_PARENT_CALENDAR");
+            return claim(m,t);
+        }
+        int support(){return Math.min(acts[0],acts[1]);}
+    }
+    // Reject clones and disjoint-calendar accidents. A mixture is
+    // contestable only on dates when both parents had an action.
+    static final class Pair {
+        final int[] common=new int[2];
+        final long[] cross=new long[2];
+        void put(int i,int x,int y){
+            if(x<=0||y<=0)return;
+            common[i]++;
+            int k=Integer.bitCount(x&y&1023);
+            cross[i]+=(x>>>11)==(y>>>11)?9*(10*k-9):9-10*k;
+        }
+        double residual(){
+            double worst=Double.POSITIVE_INFINITY;
+            for(int i=0;i<2;i++){
+                if(common[i]<24)return 0.;
+                double r=cross[i]/(189.*common[i]);
+                worst=Math.min(worst,common[i]*(1.-r*r));
+            }
+            return worst;
+        }
+        List<Object> note(PolicySpecR27 a,PolicySpecR27 b){
+            return Arrays.asList(a.policyHash(),b.policyHash(),common[0],cross[0],common[1],cross[1]);
+        }
+    }
+    static boolean eligible(EvolutionLoopR27.Member m,int gen){
+        var p=m.spec;
+        return root(p)&&p.meta!=null&&p.meta.generation<gen&&m.tau==1.
+                &&(m.kept!=null||m.trace!=null)&&contract(p)&&!PolicyContractR30.controlOnly(p);
+    }
+
+    private static int claim(EvolutionLoopR27.Member m,int t){
+        int mask=m.kept!=null?m.kept.decision(t):MemberChoicesR24.choice(m.trace,t);
+        if(mask<=0)return mask;
+        int site=m.kept!=null?m.kept.at(t):m.trace.at(t);
+        return mask|(site<<11);
+    }
+    private static boolean blendable(PolicySpecR27 p){
+        // The existing mixture preserves the two scoring programs but
+        // not an externally fitted timing rule. Never erase that rule.
+        return !BoardBlendR24.blend(p.ast)&&!BoardMatchedR24.root(p.ast)&&p.program==null;
+    }
+    BoardParentsR24(BoardGrowthR24 g,List<EvolutionLoopR27.Member> previous){
+        growth=g;
+        var c=g.c;
+        int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
+        if(g.generation<1||n<300||c.labels!=c.data.draws||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return;
+        var candidates=new ArrayList<EvolutionLoopR27.Member>();
+        for(var m:previous)if(eligible(m,g.generation))candidates.add(m);
+        if(candidates.isEmpty())return;
+        long units=128L*n*candidates.size();
+        if(!g.budget.quoteR24(units,units,false)||!g.budget.reserveComparisonR24("I11",units))return;
+        candidates.sort(Comparator.comparing(EvolutionLoopR27.Member::hash));
+        entry.put("abi",ABI);entry.put("dataset",c.data.datasetHash);entry.put("generation",g.generation);
+        entry.put("scope","H_TRAIN");entry.put("formal",false);entry.put("independent",false);
+        entry.put("positions",1023);entry.put("parents",candidates.size());
+        entry.put("from",start);entry.put("to",end);entry.put("units",units);
+        Path anchor=null;double location=0.,pressure=0.;
+        for(var member:candidates){
+            var p=member.spec;
+            var path=new Path(member,c);
+            if(blendable(p)&&path.support()>=24&&(anchor==null||path.support()>anchor.support()))anchor=path;
+            for(var w:path.windows)if(w.valid()){
+                double score=w.prior.relativeChange(w.recent);
+                if(score>location&&blendable(p)){
+                    repair=p;location=score;entry.put("I10",w.note(p));
+                }
+                double rate=w.prior.rateChange(w.recent);
+                if(rate>pressure&&!BoardMatchedR24.root(p.ast)){
+                    selector=p;pressure=rate;entry.put("I13",w.note(p));
+                }
+            }
+        }
+        if(anchor!=null){
+            double diversity=0.;
+            for(var member:candidates){
+                PolicySpecR27 a=anchor.m.spec,b=member.spec;
+                if(!blendable(b)||member==anchor.m||underlying(a.ast).equals(underlying(b.ast))||
+                        BoardPreferenceR24.base(a.ast).equals(BoardPreferenceR24.base(b.ast)))continue;
+                var pair=new Pair();
+                for(int t=start;t<end;t++){
+                    if((t&127)==0)CooperativeContinuationR26.poll();
+                    pair.put(t<start+n/2?0:1,anchor.at(t),claim(member,t));
+                }
+                if(pair.residual()>diversity){
+                    left=a;right=b;diversity=pair.residual();entry.put("I11",pair.note(left,right));
+                }
+            }
+        }
+        g.stats.put(KEY,entry);
+    }
+    boolean supports(String id){return entry.containsKey(id);}
+    PolicySpecR27 propose(String id,StatsR27.SplitMix rng){
+        if(!supports(id)||entry.containsKey(id+"Result"))throw new IllegalStateException("R24_PARENT_ROLE");
+        PolicySpecR27 p;
+        if(id.equals("I10"))p=growth.repair(rng,repair);
+        else if(id.equals("I11"))p=growth.combine(rng,left,right);
+        else if(id.equals("I13"))p=BoardActionStudyR24.train(growth,selector);
+        else throw new IllegalArgumentException("R24_PARENT_ACTION");
+        if(p!=null&&(!root(p)||!contract(p)||p.meta==null||p.meta.parents.isEmpty()))
+            throw new IllegalStateException("R24_PARENT_LOST");
+        entry.put(id+"Result",p==null?"NO_PROPOSAL":p.policyHash());
+        return p;
+    }
+    private static int amount(Object v,int max){
+        check(v instanceof Long||v instanceof Integer);
+        long n=((Number)v).longValue();
+        check(n>=0&&n<=max);
+        return (int)n;
+    }
+    static void append(StringBuilder text,Map<String,Object> source,int gen,String dataset){
+        if(!source.containsKey(KEY))return;
+        check(source.get(KEY) instanceof Map);
+        var m=row(source.get(KEY));
+        check(ABI.equals(m.get("abi"))&&(dataset==null||dataset.equals(m.get("dataset")))&&"H_TRAIN".equals(m.get("scope"))
+                &&Boolean.FALSE.equals(m.get("formal"))&&Boolean.FALSE.equals(m.get("independent"))
+                &&count(m,"generation",Integer.MAX_VALUE)==gen&&count(m,"positions",1023)==1023);
+        int n=count(m,"to",Integer.MAX_VALUE)-count(m,"from",Integer.MAX_VALUE);
+        int parents=count(m,"parents",Integer.MAX_VALUE);
+        check(n>=300&&parents>0&&m.get("units") instanceof Long&&((Number)m.get("units")).longValue()==128L*n*parents);
+        text.append("\n\n十位父公式研究 · 训练段 ").append(n).append(" 期，比较 ").append(parents)
+                .append(" 条公式的选位和信号，未读取命中结果")
+                .append("\n每组用相邻的两个窗口比较，各取 ").append(Arrays.toString(widths(n))).append(" 期");
+        for(String id:new String[]{"I10","I11","I13"})if(m.containsKey(id)){
+            var q=list(m.get(id),6);
+            check(q.size()==6&&q.get(0) instanceof String&&q.get(0).toString().matches("[0-9a-f]{64}"));
+            text.append("\n").append(q.get(0).toString(),0,10);
+            if("I11".equals(id)){
+                check(q.get(1) instanceof String&&q.get(1).toString().matches("[0-9a-f]{64}")&&!q.get(1).equals(q.get(0)));
+                int a=amount(q.get(2),n/2),b=amount(q.get(4),n-n/2);
+                check(a>=24&&b>=24);
+                for(int i=0;i<2;i++){
+                    Object v=q.get(3+2*i);
+                    long bound=189L*(i==0?a:b);
+                    check(v instanceof Long&&((Number)v).longValue()>-bound&&((Number)v).longValue()<bound);
+                }
+                text.append(" × ").append(q.get(1).toString(),0,10)
+                    .append(" · 跨机制融合，两段共同信号 ").append(a).append(" / ").append(b);
+            }else{
+                int w=amount(q.get(1),n/2);
+                check(Arrays.binarySearch(widths(n),w)>=0);
+                text.append("I10".equals(id)?" · 选位与组合变化":" · 信号密度变化").append("，相邻两段各 ").append(w).append(" 期");
+                for(int i=0;i<2;i++){
+                    int valid=amount(q.get(2+2*i),w);
+                    check(2*valid>=w);
+                    text.append(i==0?"，信号 ":" → ").append(amount(q.get(3+2*i),valid)).append('/').append(valid);
+                }
+            }
+            Object result=m.get(id+"Result");
+            if(result==null)text.append(" · 未分配名额");
+            else if("NO_PROPOSAL".equals(result))text.append(" · 未产生新提案");
+            else{
+                check(result instanceof String&&result.toString().matches("[0-9a-f]{64}"));
+                text.append(" · 提案 ").append(result.toString(),0,10).append("，仍须筛选");
+            }
+        }
+    }
+}

@@ -130,6 +130,17 @@ public final class BoardGrowthR24Test {
             String current=loop.snapshot();
             try(var clone=new FeatureCacheR27(d);var resumed=EvolutionLoopR27.restore(current,cfg,clone,sink,()->0L)){
                 resumed.step();resumed.step();assertEquals(3,resumed.step);
+                var resumedStats=(Map<?,?>)((Map<?,?>)JsonR27.parse(resumed.snapshot())).get("genStats");
+                loop.step();loop.step();assertEquals(3,loop.step);
+                var warmStats=(Map<?,?>)((Map<?,?>)JsonR27.parse(loop.snapshot())).get("genStats");
+                assertEquals(JsonR27.write(warmStats.get(BoardParentsR24.KEY)),
+                        JsonR27.write(resumedStats.get(BoardParentsR24.KEY)));
+                if(warmStats.get(BoardParentsR24.KEY) instanceof Map){
+                    var parent=(Map<?,?>)warmStats.get(BoardParentsR24.KEY);
+                    assertEquals(1023L,parent.get("positions"));assertEquals("H_TRAIN",parent.get("scope"));
+                    for(String role:List.of("I10","I11","I13"))if(parent.containsKey(role))
+                        assertNotNull(role,parent.get(role+"Result"));
+                }
             }
         }
     }

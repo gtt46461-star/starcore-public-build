@@ -4182,11 +4182,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "7c9b3be1f15efa29c2db778f36a98f9dc7da74d1f8fbe98541053e367b06ae0d",
+      "after_sha256": "edb168f4447c97e3857a06fc682373b1f14cfca6279a39eafffc4ab40b9d8d12",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/r952/ResearchChartViewR82.java",
-      "rationale": "REV24 W10 Publish selected observers before control replay, share exact chronological matrix fits and verify visible training curves",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4884,11 +4884,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd9c7d331dd5da9ddbfc5f97e85f35008da8907255c646740bf1f0d30a924630",
+      "after_sha256": "350f39b6c744d52b4d2700b80973658459265bd8a8fd9c690b1862f638d57458",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5289,11 +5289,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f50542fe535468348e08a0b113f23c5604ec5f3c0043ad377a61c60f58e10f8d",
+      "after_sha256": "764631f9a456fd47116388185df1a942e485a7a328bf9789033645d9b6d40186",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5402,6 +5402,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPairR24.java",
       "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "3876b4b5908f01ab3862b2e720a32f20d09e87acae5ed96f4d8b48c8b164025b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardParentsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6774,11 +6783,11 @@
     },
     {
       "after_role": "PRESENTATION",
-      "after_sha256": "d7dfc9fde332611601af3355936ee7175e41341d7fdd95ab460772aceccbf000",
+      "after_sha256": "2005de9ba68e5be193dbf43c115e2cff08d7673c6ddc7efa1fd646460c275725",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DiscoveryPagesR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6963,11 +6972,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7ccdd0ee993c1290afaae88844f4198429a7d6c956c3035a5d8c13b29e940738",
+      "after_sha256": "88bd0ccfa4fcf640d819b8a2f236bc7775810aa565f36f61e3a902f9d319057c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11499,11 +11508,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "85b4f0fe0930bc1d6caa6f37b536217c53f80c7bc7f2c4608f0d74b76f962a31",
+      "after_sha256": "178a2ab55dda9b75a5d00de09d2a35b5df71e533f7134cedf570aa1c5bf55490",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSheetR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13460,7 +13469,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "68c1e33854e9a84e53650627564fd1b28cd329e261e4bcfd1b36c369d43440da",
+  "current_controlled_roles_sha256": "c1e78d81aa38336336f75329def65345a5bc234c6d412e7066b8f507b6b04e41",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21076,11 +21085,17 @@
       "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardParentsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "5bd29280060961689465544595fe50a34855fded8b2db987edc0856e4dc71513",
+  "reviewed_input_provenance_sha256": "5b5194b2fff3ef0324a25fd444e8d7c306442b0ea82d74e183c7b54a6ee031f8",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -317,7 +317,7 @@ final class BoardGrowthR24 {
         }
     }
     static final String COMBINE="R24_CONDITIONAL_FIELD_PAIR";
-    private PolicySpecR27 combine(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other){
+    PolicySpecR27 combine(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other){
         if(!root(parent)||parent.meta==null||parent.meta.generation>=generation||!contract(parent)||
                 BoardBlendR24.fixed(parent.ast))return null;
         boolean mutation=other==null;

@@ -461,6 +461,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             researchContext.familyBudgetR335(previous,allocation);
         }
         ic.couplings=new CouplingGrowthR24(ctx,creation,generation,gateMaxDepth,genStats,population);
+        BoardParentsR24 parentsR24=new BoardParentsR24(ic.board,population);
         Map<String,Integer> generatedByFamily=new LinkedHashMap<>();
         for (int f = 1; f < FAMILIES.length; f++) {
             int n = allocation.get(FAMILIES[f].id());
@@ -492,8 +493,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                     if(i==2&&"I09".equals(id))field=BoardProcessR24.PRODUCT;
                     PolicySpecR27 created=i==1?ic.couplings.additional(id):null;
                     if(created==null&&field!=null)created=ic.board.create(rng,null,null,field);
-                    if(i==1&&"I13".equals(id))created=BoardActionStudyR24.propose(ic.board,population);
-                    if(created==null&&field==null){
+                    // Prefer a measured diagnosis even for a single slot.
+                    // A vetoed trial cannot quietly turn into a fixed-site child.
+                    boolean diagnosed=i==0&&parentsR24.supports(id);
+                    if(diagnosed)created=parentsR24.propose(id,rng);
+                    if(i==1&&"I13".equals(id)&&!parentsR24.supports(id))
+                        created=BoardActionStudyR24.propose(ic.board,population);
+                    if(!diagnosed&&created==null&&field==null){
                         // The only slot of the legacy family is always a
                         // trainable ten-site descendant. The exact imported
                         // comparison may coexist when a second slot exists.

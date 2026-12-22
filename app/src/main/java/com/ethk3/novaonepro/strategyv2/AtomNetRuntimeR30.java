@@ -85,6 +85,7 @@ public final class AtomNetRuntimeR30 {
         // feature rows used to delay the first gradient without supplying a consumer.
         // Existing original holdout rows remain intact; new work stops at SELECT.
         int end=next.cacheEndR24();
+        boolean verifiedEvaluation=false;
         if(next.cachePeriod<end){
             long begin=System.nanoTime();
             n=materializeR24(b,plan,next,w::cancelled,CooperativeContinuationR26::computeClockR24,
@@ -93,8 +94,13 @@ public final class AtomNetRuntimeR30 {
             next.materializeMs+=(System.nanoTime()-begin)/1_000_000L;
         }else if(!next.ready()){
             long began=CooperativeContinuationR26.computeClockR24();
-            n=next.researchSliceR24(AtomNetStoreR30.samples(w.ro,next,plan,rt.atomSampleOffsetsR24),
-                    ()->w.cancelled()||CooperativeContinuationR26.computeClockR24()-began>=80_000_000L);
+            var samples=AtomNetStoreR30.samples(w.ro,next,plan,rt.atomSampleOffsetsR24);
+            java.util.function.BooleanSupplier stop=()->w.cancelled()||
+                    CooperativeContinuationR26.computeClockR24()-began>=80_000_000L;
+            if(!next.needsValidationRoleMigration&&next.phase.startsWith("EVAL_")){
+                n=evaluateR24(next,samples,stop);
+                verifiedEvaluation=true;
+            }else n=next.researchSliceR24(samples,stop);
         }else{
             final long sourceRevision=SchemaR27.liveSourceRevision(w.ro);
             String owed=OnlineResearchWindowR30R1.firstOwed(w.ro,next.datasetHash,next.completeIssue,next.partialIssue);
@@ -150,7 +156,7 @@ public final class AtomNetRuntimeR30 {
              onlineWindow=window+"|"+frozen.history+"|"+label.drawHash+"|"+label.settlementHash+"|"+frozen.receipt;
             n=1;
         }
-        AtomNetProgressR33.validate(progressBeforeR33,progressFrameR33(next),n);
+        if(!verifiedEvaluation)AtomNetProgressR33.validate(progressBeforeR33,progressFrameR33(next),n);
         AtomNetProgressR33.validatePlan(saved,next,plan,n);
         try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(w.store(),w.ro,b,next,System.currentTimeMillis(),expectedCheckpointR31)){
             stage(w,publication);publication.verifyPrepared(w.ro);ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);
@@ -161,6 +167,44 @@ public final class AtomNetRuntimeR30 {
         if(forecastModelR32(rt,next)!=null)forecast(rt,w,next,StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64));
         return ResearchPoolR27.Outcome.progress(n,++rt.atomUnitsR30);
         }
+    }
+    /**
+     * Evaluation has no gradient or publication of its own until the end
+     * of one split. Combine consecutive, individually verified evaluation
+     * pages on the private copy only. Keep the existing CPU deadline, the
+     * 64-row prefetch, and the 120-row numerical cursor contract per page.
+     * Stop on the first receipt even if another page could fit. The enclosing
+     * publication is still fenced to the previous durable state hash.
+     */
+    static int evaluateR24(AtomNetSessionR30 s,AtomNetSessionR30.Samples samples,
+                           java.util.function.BooleanSupplier yieldNow){
+        final String phase=s.phase;
+        if(s.needsValidationRoleMigration||!phase.startsWith("EVAL_")||
+                !s.denseR24()||s.cachePeriod!=s.cacheEndR24())
+            throw new IllegalArgumentException("R24_EVAL_BATCH_DOMAIN");
+        int bound=phase.equals("EVAL_TRAIN")?s.trainCount:s.selectCount;
+        int total=0;
+        for(int page=0;page<8;page++){
+            if(page!=0){
+                if(yieldNow.getAsBoolean())break;
+                CooperativeContinuationR26.poll();
+            }
+            var before=progressFrameR33(s);
+            int n=s.researchSliceR24(samples,yieldNow);
+            var after=progressFrameR33(s);
+            AtomNetProgressR33.validate(before,after,n);
+            int cursor=before.offset+n;
+            boolean complete=cursor==bound;
+            if(n<1||cursor>bound||before.trained!=after.trained||before.online!=after.online||
+                    before.materialized!=after.materialized||before.fill!=after.fill||
+                    (complete?after.offset!=0||phase.equals(after.phase)||s.receipts.size()!=1:
+                        cursor!=after.offset||!phase.equals(after.phase)||!s.receipts.isEmpty()||
+                        before.epoch!=after.epoch))
+                throw new IllegalStateException("R24_EVAL_BATCH_BOUNDARY");
+            total+=n;
+            if(complete||n<120)break;
+        }
+        return total;
     }
     /**
      * Work on a detached state and a private unpublished batch only. A parked

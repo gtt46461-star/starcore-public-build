@@ -107,6 +107,50 @@ public final class RankR24Test {
         int pending=("EVAL_TRAIN".equals(a.phase)?a.trainCount:a.selectCount)-a.offset;
         return Math.min(pending,RankSelectionR24.CONTROL_PHASE.equals(a.phase)?64/RankControlsR24.VARIANTS:64);
     }
+    @Test public void contiguousEvaluationCommitsOncePerWindowWithoutCrossingAnEpoch()throws Exception{
+        Data d=new Data(112);
+        AtomNetSessionR30 a=restart(d.initial),b=restart(a);
+        assertThrows(IllegalArgumentException.class,()->AtomNetRuntimeR30.evaluateR24(d.initial,d.rows::get,()->false));
+        int pages=0,windows=0,gradients=0;
+        Set<String> split=new HashSet<>();
+        while(!a.ready()){
+            String from=a.phase;
+            assertEquals(from,b.phase);
+            if(!from.startsWith("EVAL_")){
+                int used=a.researchSliceR24(d.rows::get,()->false);
+                assertEquals(used,b.researchSliceR24(d.rows::get,()->false));
+                if(from.equals("TRAIN"))gradients++;
+            }else{
+                split.add(from);
+                var stopped=restart(a);
+                assertEquals(firstPage(a),AtomNetRuntimeR30.evaluateR24(stopped,d.rows::get,()->true));
+                int old=a.offset,epoch=a.epoch;
+                long trained=b.pretrainSamples;
+                var order=new ArrayList<Integer>();
+                var reference=new ArrayList<Integer>();
+                int count=0;
+                do{
+                    count+=a.researchSliceR24(i->{reference.add(i);return d.rows.get(i);},()->false);
+                    pages++;
+                    if(from.equals(a.phase))a=restart(a);
+                }while(from.equals(a.phase)&&a.epoch==epoch&&count<960);
+                int n=AtomNetRuntimeR30.evaluateR24(b,i->{order.add(i);return d.rows.get(i);},()->false);
+                windows++;
+                assertEquals(reference,order);assertEquals(count,n);
+                assertEquals(trained,b.pretrainSamples);assertTrue(n>0&&n<=960);
+                assertEquals(a.receipts.size(),b.receipts.size());
+                if(!from.equals(b.phase))assertEquals(1,b.receipts.size());
+                else assertEquals(old+n,b.offset);
+            }
+            assertTrue(windows<2000&&gradients<2000);
+            AtomInputR24Test.same(a,b);
+            a=restart(a);b=restart(b);
+        }
+        assertTrue(b.consumableR31());assertTrue(pages>windows&&gradients>0);
+        assertTrue(split.containsAll(Arrays.asList("EVAL_TRAIN","EVAL_SELECT",RankSelectionR24.CONTROL_PHASE)));
+        System.out.println("R24_CONTIGUOUS_TEST evalPages="+pages+" publications="+windows+
+                " trainGradients="+gradients+" samples="+d.rows.size()+" synthetic");
+    }
     @Test public void originalInputThroughAdamSelectFallbackAndPublication()throws Exception{
         Data d=new Data(78);
         AtomNetSessionR30 a=restart(d.initial),b=restart(a);

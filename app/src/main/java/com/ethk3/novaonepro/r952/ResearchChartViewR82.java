@@ -170,6 +170,16 @@ public final class ResearchChartViewR82 extends View {
   }
  }
 
+ // Round only the caption. Selection and accessibility details read
+ // the original point from the immutable panel.
+ public static String cellLabelR24(double v){
+  if(!Double.isFinite(v))return "无有效观测";
+  java.math.BigDecimal exact=java.math.BigDecimal.valueOf(v);
+  java.math.BigDecimal shown=exact.round(new java.math.MathContext(5,java.math.RoundingMode.HALF_EVEN)).stripTrailingZeros();
+  String label=shown.toPlainString();
+  if(label.length()>14)label=shown.toEngineeringString();
+  return (exact.compareTo(shown)==0?"":"约 ")+label;
+ }
  private void heat(Canvas c){
   HeatGridR24 g=gridFor(heatPage);
   if(g.side<=0){text(c,"可用空间不足，请展开查看",dp(8),dp(42),muted,12);return;}
@@ -197,7 +207,7 @@ public final class ResearchChartViewR82 extends View {
     if(finite(v)){
      marks.box(index,0,x,y,x+g.side,y+g.side);drawnDataElements++;
      if(values.length==1){
-      String label="本格数值  "+Double.toString(v);
+      String label="本格数值  "+cellLabelR24(v);
       pen.setTextSize(dp(13));
       float tx=x+g.side+dp(12);
       if(tx+pen.measureText(label)<=getWidth()-dp(6))text(c,label,tx,y+g.side*.67f,green,13);
