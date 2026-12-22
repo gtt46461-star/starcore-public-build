@@ -35,7 +35,7 @@ public final class PolicyContractR30 {
             if (s.ast.size() > 64) v.add("PROGRAM_TOO_LARGE:" + s.ast.size());
             if (s.ast.depth() > 8) v.add("PROGRAM_TOO_DEEP:" + s.ast.depth());
         }
-        if (s.position < 1 || s.position > 10) v.add("SELECTOR_POSITION:" + s.position);
+        if (!BoardProgramR24.contract(s)) v.add("SELECTOR_POSITION:" + s.position);
         if (s.rule == null) v.add("SELECTOR_RULE_NULL");
         else switch (s.rule) {
             case MARGIN: if (!finite(s.threshold) || s.threshold < -0.30 || s.threshold > 0.70) v.add("SELECTOR_MARGIN_THRESHOLD:" + s.threshold); break;

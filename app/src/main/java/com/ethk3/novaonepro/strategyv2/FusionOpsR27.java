@@ -48,7 +48,7 @@ public final class FusionOpsR27 {
         if(research!=null){research.begin();archive=research.fusionParents(archive,r);}
         if (archive.size() < 2) return null;
         PolicySpecR27 first = archive.get(r.nextInt(archive.size()));
-        if(SetIntersectionPolicyR30.exact(first))return null;
+        if(BoardProgramR24.root(first)||SetIntersectionPolicyR30.exact(first))return null;
         FailureProfileR30 profile = ctx.failureProfile(first);
         int tp = first.position; List<PolicySpecR27> members = new ArrayList<>(); members.add(first);
         int want = 2 + r.nextInt(4);

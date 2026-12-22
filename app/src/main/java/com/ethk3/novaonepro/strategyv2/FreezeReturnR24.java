@@ -236,6 +236,17 @@ final class FreezeReturnR24 {
     static Attempt attach(ResearchWriteQueueR27.Batch b,List<LiveShadowsR27.Shadow> roster,long target){
         List<Key> scheduled=new ArrayList<>();
         for(LiveShadowsR27.Shadow row:roster)scheduled.add(new Key(row.id,target));
+        // An all-position policy must publish exactly the unique selected
+        // site and its supporting board in this same writer transaction.
+        for(var s:roster)if(BoardProgramR24.root(s.spec)){
+            final String id=s.id;final PolicySpecR27 spec=s.spec;
+            b.guardAfter(db->{
+                Fact x=one(db,id,target);
+                if(x==null)return -1;
+                if(!x.f.frozen)return x.f.pos==0&&x.f.act==0&&"SKIPPED_GAP".equals(x.status)?0:-1;
+                return BoardOriginalR24.matches(db,spec,id,target,x.f.pos)?0:-1;
+            });
+        }
         return new Attempt(b,scheduled,Edge.now());
     }
     private FreezeReturnR24(){}

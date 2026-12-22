@@ -247,7 +247,7 @@ final class CalibrationVersionR24 {
                 if((t&31)==0)CooperativeContinuationR26.poll();
                 if(data.ordinals[t]>=source.prefix.first)break;
                 if(trace.skipped[t]||!trace.act[t])continue;
-                int pos=owner.spec.position,actual=data.draws[t][pos-1];
+                int pos=trace.at(t),actual=data.draws[t][pos-1];
                 // The replay trace stores zero-based array slots. Draws
                 // and the live freeze protocol store one-based numbers.
                 int a=trace.k3[3*t]+1,b=trace.k3[3*t+1]+1,c=trace.k3[3*t+2]+1;

@@ -1,0 +1,134 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import android.database.sqlite.SQLiteDatabase;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import static com.ethk3.novaonepro.strategyv2.RankedResultR24AndroidTest.*;
+import static com.ethk3.novaonepro.strategyv2.ForecastWindowR24AndroidTest.edge;
+import static org.junit.Assert.*;
+import java.util.*;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+/** Disposable all-position forecast; does not issue a real qualification label. */
+@RunWith(AndroidJUnit4.class)
+public final class BoardOriginalR24AndroidTest {
+    private static final int T=934;
+    private static final String COUNT="SELECT count(*) FROM "+BoardOriginalR24.TABLE;
+    static final class Original {
+        final long target=ordinal(T),end=System.currentTimeMillis()+120000;
+        final LiveShadowsR27.Shadow s=new LiveShadowsR27.Shadow();
+        final BoardFieldR24.Frame frame;
+        final String dataset;
+        final int a,b,c,act;
+        final double[] p;
+        Original(SQLiteDatabase db){
+            fixture(db);s.id=ID;s.tau=1.;
+            s.spec=BoardProgramR24.policy(PolicyAstR27.leaf(BoardProgramR24.RELATION,0,1),
+                    IdeaFamilyR27.meta("I04","GENERATE",1,501,"fixture"));
+            db.execSQL("UPDATE r27_live_shadow SET spec_json=?,base_policy=?,global_index=0,status='OBSERVE' WHERE policy_hash=?",
+                    new Object[]{s.spec.fullJson(),s.spec.policyHash(),s.id});
+            var history=ForecastWindowR24AndroidTest.data(target,System.currentTimeMillis());
+            dataset=history.datasetHash;
+            var box=new BoardFieldR24.Frame[1];
+            try(var cache=new FeatureCacheR27(history)){
+                double[] x=ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,null,null,box);
+                assertTrue(Double.isFinite(x[0]));frame=box[0];assertNotNull(frame);
+                p=Arrays.copyOf(x,10);a=1+(int)x[10];b=1+(int)x[11];c=1+(int)x[12];act=(int)x[13];
+                assertEquals(x[14],frame.selected,0.);
+            }
+        }
+        ResearchWriteQueueR27.Batch batch(){return batch(act);}
+        ResearchWriteQueueR27.Batch batch(int decision){
+            var q=new ResearchWriteQueueR27.Batch();
+            LiveShadowsR27.addOriginalR24(q,s,target,issue(T),end,true,p,a,b,c,decision,"FROZEN",null,frame,dataset,4,5);
+            assertEquals(2,q.ops.size());return q;
+        }
+    }
+    @Test public void selectedPositionAndOtherNineRowsSurviveRestartAndCannotChange()throws Exception{
+        var file=ResearchDutyR24AndroidTest.file();
+        try{
+            Original x;
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                x=new Original(db);
+                var q=x.batch();
+                commit(db,q,false);assertEquals(0,count(db,COUNT));assertEquals(0,count(db,"SELECT count(*) FROM r27_live_frozen"));
+                var proof=new FreezeReturnR24.Attempt(q,Collections.singletonList(new FreezeReturnR24.Key(ID,x.target)),edge());
+                commit(db,q,true);
+                commit(db,proof.returned(edge()).get(0),true);
+                commit(db,x.batch(),true);assertEquals(1,count(db,COUNT));
+                assertEquals(1,count(db,"SELECT count(*) FROM r27_live_frozen"));
+                assertEquals(x.frame.selected,count(db,"SELECT position FROM r27_live_frozen"));
+                assertTrue(BoardOriginalR24.matches(db,x.s.spec,ID,x.target,x.frame.selected));
+                assertFalse(BoardOriginalR24.matches(db,x.s.spec,ID,x.target,x.frame.selected%10+1));
+                assertTrue(new BoardOriginalR24.Owners(db).accepts(FreezeReturnR24.one(db,ID,x.target).f));
+                for(String sql:new String[]{"UPDATE r24_board_predraw SET source_revision=9",
+                        "DELETE FROM r24_board_predraw","INSERT OR REPLACE INTO r24_board_predraw SELECT * FROM r24_board_predraw"}){
+                    try{db.execSQL(sql);fail(sql);}catch(RuntimeException immutable){assertEquals(1,count(db,COUNT));}
+                }
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                var rows=RankedResultR24.observations(db,ID,Long.MAX_VALUE,10,null);
+                assertEquals(1,rows.size());assertEquals("PENDING",rows.peekFirst().status);
+                var formula=FormulaDescriptionR24.read(x.s.spec.policyHash(),x.s.spec.fullJson());
+                var page=BoardOriginalR24.page(db,null,ID,formula,rows,Long.MAX_VALUE);
+                assertTrue(page.accepts(rows.peekFirst()));
+                assertTrue(page.detail(),page.detail().contains("选第 "+x.frame.selected+" 位"));
+                assertTrue(page.detail().contains("4096 期"));
+                // Deliberately damage this disposable DB after restart.
+                db.execSQL("DROP TRIGGER r24_board_predraw_no_update");
+                db.execSQL("UPDATE r24_board_predraw SET board=zeroblob("+BoardOriginalR24.BYTES+")");
+                assertFalse(BoardOriginalR24.matches(db,x.s.spec,ID,x.target,x.frame.selected));
+                assertFalse(new BoardOriginalR24.Owners(db).accepts(FreezeReturnR24.one(db,ID,x.target).f));
+                assertFalse(BoardOriginalR24.page(db,null,ID,formula,rows,Long.MAX_VALUE).accepts(rows.peekFirst()));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+    @Test public void proofRequiresTheSameSiteSourceAndOriginalDecision()throws Exception{
+        for(int decision=0;decision<=1;decision++){
+            var file=ResearchDutyR24AndroidTest.file();
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                Original x=new Original(db);
+                commit(db,x.batch(decision),true);
+                int pos=x.frame.selected,wrong=pos%10+1;
+                assertArrayEquals(new int[]{0,pos,0},BoardOriginalR24.sites(db,x.s.spec,ID,x.target-1,x.target+1));
+                assertArrayEquals(new int[]{0},BoardOriginalR24.sites(db,x.s.spec,"wrong",x.target,x.target));
+                var proof=new LinkedHashMap<String,Object>();
+                assertFalse(BoardOriginalR24.bindChoice(db,x.s.spec,ID,x.target,wrong,4,5,proof));
+                assertFalse(BoardOriginalR24.bindChoice(db,x.s.spec,ID,x.target,pos,5,5,proof));
+                assertFalse(BoardOriginalR24.bindChoice(db,x.s.spec,ID,x.target,pos,4,6,proof));
+                assertTrue(proof.isEmpty());
+                boolean action=BoardOriginalR24.bindChoice(db,x.s.spec,ID,x.target,pos,4,5,proof);
+                assertEquals(decision==1,action);
+                if(!action){assertTrue(proof.isEmpty());continue;}
+                assertFalse(BoardOriginalR24.bindChoice(db,x.s.spec,ID,x.target,pos,4,5,proof));
+                byte[] bytes=StoreR27.pack(x.p);
+                assertTrue(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,4,5));
+                assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),wrong,bytes,x.a,x.b,x.c,x.end,4,5));
+                assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,5,5));
+                assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,4,6));
+                var archive=(Map<String,Object>)proof.get("predrawBoardR24");
+                String edges=(String)archive.get("edges");
+                archive.put("edges",edges.substring(0,edges.length()-1)+(edges.endsWith("0")?"1":"0"));
+                assertFalse(BoardOriginalR24.archived(proof,x.s.spec,ID,x.target,issue(T),pos,bytes,x.a,x.b,x.c,x.end,4,5));
+            }finally{SQLiteDatabase.deleteDatabase(file);}
+        }
+    }
+    @Test public void noRetrofitOrReplacementFromAnIdenticalForecast()throws Exception{
+        var file=ResearchDutyR24AndroidTest.file();
+        try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            Original x=new Original(db);
+            var q=x.batch();var op=q.ops.get(0);
+            db.execSQL(op.sql,op.args); // legacy or incomplete original
+            commit(db,x.batch(),true);
+            assertEquals(0,count(db,COUNT));
+            assertFalse(BoardOriginalR24.matches(db,x.s.spec,ID,x.target,x.frame.selected));
+            assertNull(BoardOriginalR24.unpack(BoardOriginalR24.pack(x.frame),x.target,x.frame.selected%10+1,
+                    StoreR27.pack(x.p),x.a,x.b,x.c,x.act));
+            double[] corrupt=x.p.clone();corrupt[0]+=1e-7;
+            assertNull(BoardOriginalR24.unpack(BoardOriginalR24.pack(x.frame),x.target,x.frame.selected,
+                    StoreR27.pack(corrupt),x.a,x.b,x.c,x.act));
+            x.frame.merit[x.frame.selected%10]=x.frame.merit[x.frame.selected-1];
+            try{x.batch();fail("tied site");}catch(IllegalArgumentException expected){assertEquals(0,count(db,COUNT));}
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
+}

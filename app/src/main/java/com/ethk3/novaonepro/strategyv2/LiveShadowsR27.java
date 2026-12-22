@@ -39,12 +39,23 @@ public final class LiveShadowsR27 {
 
     static void addOriginalR24(ResearchWriteQueueR27.Batch b,Shadow s,long target,String targetIssue,long deadline,
             boolean ok,double[] p,int n1,int n2,int n3,int act,String status,ForecastWindowR24.Capture windows){
+        addOriginalR24(b,s,target,targetIssue,deadline,ok,p,n1,n2,n3,act,status,windows,null,null,-1,-1);
+    }
+    static void addOriginalR24(ResearchWriteQueueR27.Batch b,Shadow s,long target,String targetIssue,long deadline,
+            boolean ok,double[] p,int n1,int n2,int n3,int act,String status,ForecastWindowR24.Capture windows,
+            BoardFieldR24.Frame board,String source,long revision,long schema){
+        boolean dynamic=BoardProgramR24.root(s.spec);
+        if((board!=null)!=(ok&&dynamic)||dynamic&&(!BoardProgramR24.contract(s.spec)||s.tau!=1||windows!=null)||
+                !dynamic&&s.spec.position==0||!ok&&act!=0)throw new IllegalArgumentException("FREEZE_FIELD_DOMAIN");
+        int site=board==null?s.spec.position:board.selected;
         byte[] original=ok?ProbabilityOriginalR24.encode(p):new byte[ProbabilityOriginalR24.BYTES];
         b.add("INSERT OR IGNORE INTO r27_live_frozen(policy_hash,target_ordinal,target_issue,position,probabilities,n1,n2,n3,act,status,frozen_at,deadline_at) VALUES(?,?,?,?,?,?,?,?,?,?,CAST(strftime('%s','now') AS INTEGER)*1000+CAST(substr(strftime('%f','now'),4,3) AS INTEGER),?)",
-                s.id, target, targetIssue, s.spec.position,
+                s.id, target, targetIssue, site,
                 original,n1,n2,n3,act,status,deadline);
+        if(board!=null)BoardOriginalR24.append(b,board,s.id,s.spec.policyHash(),target,targetIssue,site,
+                original,n1,n2,n3,act,deadline,source,revision,schema);
         if(ok&&windows!=null)ForecastWindowR24.append(b,windows,s.id,s.spec.policyHash(),target,
-                targetIssue,s.spec.position,original,n1,n2,n3,act,deadline);
+                targetIssue,site,original,n1,n2,n3,act,deadline);
     }
     static final class Shadow { String id, status,semanticAbi; PolicySpecR27 spec; double tau; }
     static List<Shadow> shadows(SQLiteDatabase db, String statuses) {
@@ -255,7 +266,8 @@ public final class LiveShadowsR27 {
                 }
                 // Paired CPU comparisons must include both full costs.
                 var windows=ForecastWindowR24.tracked(s.spec.ast)?new ForecastWindowR24.Capture():null;
-                double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices,windows);
+                var board=BoardProgramR24.root(s.spec)?new BoardFieldR24.Frame[1]:null;
+                double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices,windows,board);
                 if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);
                 double[] p = new double[10]; if (ok) System.arraycopy(out, 0, p, 0, 10);
@@ -263,7 +275,7 @@ public final class LiveShadowsR27 {
                 if (ok) { // R30-B03-01: a freeze that fails the PIT guard is not written; the violation is.
                     PitGuardR30.Freeze f = new PitGuardR30.Freeze();
                     long prepared = System.currentTimeMillis();
-                    f.targetOrdinal = target; f.trainedThroughOrdinal = latestOrd; f.featureThroughOrdinal = latestOrd; f.position = s.spec.position;
+                    f.targetOrdinal = target; f.trainedThroughOrdinal = latestOrd; f.featureThroughOrdinal = latestOrd; f.position = board==null?s.spec.position:(int)out[14];
                     f.k3 = new int[] {n1, n2, n3}; f.probabilities = p; f.modelAvailableAt = now; f.featureAvailableAt = now;
                     f.preparedAt = prepared; f.frozenAt = prepared; f.deadlineAt = deadline;
                     List<String> violations = PitGuardR30.check(f);
@@ -274,7 +286,8 @@ public final class LiveShadowsR27 {
                     Object support=SetIntersectionPolicyR30.support(s.spec,cache,cache.data.size()-1).get("status");
                     if("ABSTAIN_INTERSECTION_LT3".equals(support)||"ABSTAIN_CONDITION".equals(support))status="ABSTAIN_SET_SUPPORT";
                 }
-                addOriginalR24(b,s,target,targetIssue,deadline,ok,p,n1,n2,n3,act,status,windows);
+                addOriginalR24(b,s,target,targetIssue,deadline,ok,p,n1,n2,n3,act,status,windows,
+                        board==null?null:board[0],cache.data.datasetHash,sourceRevision,sourceSchema);
                 ModelSurfaceStoreR30.calls(b,s.id,s.spec,target,cache,modelPrepared,ok,"POLICY_PREDICTION_UNAVAILABLE");
                 if (ok||"ABSTAIN_SET_SUPPORT".equals(status)) frozen++;
                 acted += act;
@@ -668,13 +681,15 @@ public final class LiveShadowsR27 {
         StringBuilder refs=new StringBuilder("R24_PAID_VALIDATION_1");
         long count=0;
         LiveInputR24 scope=publication?new LiveInputR24(db):null;
+        String registered=position==0?new BoardOriginalR24.Owners(db).base(policy):null;
         List<FreezeReturnR24.Fact> page=new ArrayList<>();
         try(Cursor c=db.rawQuery(sql,args)){
             while(c.moveToNext()){
                 CooperativeContinuationR26.poll();
                 var fact=new FreezeReturnR24.Fact(c);
                 var f=fact.f;
-                boolean matched=LiveInputR24.exact(f.issue,f.ordinal)&&position==f.pos;
+                boolean matched=LiveInputR24.exact(f.issue,f.ordinal)&&(position==0?
+                        registered.length()==64&&BoardOriginalR24.checked(db,policy,f.ordinal,f.pos,registered):position==f.pos);
                 boolean verified=matched&&paid!=null&&paid.matches(fact,c);
                 if(publication&&(!verified||f.ordinal!=through-count))return null;
                 boolean legal=verified&&f.frozen;
@@ -690,7 +705,7 @@ public final class LiveShadowsR27 {
                             .append(':').append(c.getString(39)).append(':').append(c.getString(44)).append(':').append(c.getLong(45));
                 }
                 rows.add(new CalibrationRowsR27.Row(f.issue,"FUTURE",legal?fact.end.wall:0,
-                        legal?fact.verdict.opened:0,score,legal?f.hit:-1,position,legal,matched,f.ordinal,f.act==1));
+                        legal?fact.verdict.opened:0,score,legal?f.hit:-1,f.pos,legal,matched,f.ordinal,f.act==1));
                 count++;
             }
         }

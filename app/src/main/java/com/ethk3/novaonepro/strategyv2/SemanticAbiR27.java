@@ -69,11 +69,12 @@ public final class SemanticAbiR27 {
                 if(RankResponseR24.unit(spec.ast,temperature,bias))System.arraycopy(scores,t*10,p,0,10);
                 else ReplayEvaluatorR27.softmax(z, temperature, bias, p);
                 for (double x : p) row.append(Long.toHexString(Double.doubleToLongBits(x))).append(',');
-                int y = g.draws[t][spec.position - 1] - 1;
+                int y = spec.position==0&&tr.skipped[t]?0:g.draws[t][tr.at(t) - 1] - 1;
                 for (int k = 0; k < 10; k++) bias[k] = bias[k] * (1 - spec.forget) + spec.lr * ((k == y ? 1 : 0) - p[k]);
             } else row.append("NA");
             pr[t] = row.toString().hashCode();
             String sel = tr.skipped[t] ? "SKIP" : (tr.act[t] ? "A" : "H") + tr.k3[t * 3] + tr.k3[t * 3 + 1] + tr.k3[t * 3 + 2];
+            if(!tr.skipped[t]&&spec.position==0)sel=tr.at(t)+"/"+sel;
             sr[t] = sel.hashCode();
             StringBuilder state = new StringBuilder();
             if ((t + 1) % 64 == 0) for (double x : bias) state.append(Long.toHexString(Double.doubleToLongBits(x))).append(',');

@@ -19,7 +19,7 @@ final class LineageProgramsR24 {
         final double tau;
         final String key;
         Program(PolicySpecR27 p,double tau){
-            if(p==null||!Double.isFinite(tau)||tau<=0||p.position<1||p.position>10)
+            if(p==null||!Double.isFinite(tau)||tau<=0||!BoardProgramR24.contract(p)||BoardProgramR24.root(p)&&tau!=1)
                 throw new IllegalArgumentException("MISSING_PROGRAM_OR_WEIGHTS");
             spec=p;this.tau=tau;key=hash("R24_ARM_PROGRAM_1",spec.policyHash(),tau);
         }

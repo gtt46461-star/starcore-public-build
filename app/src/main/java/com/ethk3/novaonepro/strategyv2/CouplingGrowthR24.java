@@ -276,6 +276,7 @@ final class CouplingGrowthR24 {
     static void selected(Map<String,Object> stats,List<EvolutionLoopR27.Pending> pending,
                          SuccessiveHalvingR27.Result r){
         collect(stats,KEY,"couplingSelectionR24",pending,r);
+        collect(stats,BoardGrowthR24.KEY,"boardSelectionR24",pending,r);
         collect(stats,SubsetGrowthR24.KEY,"subsetSelectionR24",pending,r);
     }
     private static void collect(Map<String,Object> stats,String source,String destination,

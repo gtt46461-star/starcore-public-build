@@ -56,6 +56,9 @@ public final class AtomScoreR27 {
             if (t >= trainEnd) { s.lateSelect.add(gain); s.nLateSelect++; }
             counts[bin]++; counts[bin + 5] += y; tn++; th += y;
         }
+        return classify(s);
+    }
+    static Score classify(Score s){
         double ls = s.select.lcb(StatsR27.Z95), us = s.select.ucb(StatsR27.Z95), ll = s.lateSelect.lcb(StatsR27.Z95);
         s.state = s.missingRate() > 0.10 ? MASKED_MISSING : ls > 0 && ll > 0 ? USEFUL : us < 0 ? HARMFUL : NEUTRAL;
         return s;

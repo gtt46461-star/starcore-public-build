@@ -41,7 +41,7 @@ final class OrderWitnessR24 {
             int m=0;
             for(int k=0;k<3;k++)m|=1<<a.k3[j*3+k];
             need((m&~MASK)==0&&Integer.bitCount(m)==3);
-            need(a.hit[j]==((m>>>(c.labels[j][a.position-1]-1))&1));
+            need(a.hit[j]==((m>>>(c.labels[j][a.at(j)-1]-1))&1));
             data[j-from]=(short)(m|(a.act[j]?TAKE:0)|(a.hit[j]==1?HIT:0));
         }
         return data;

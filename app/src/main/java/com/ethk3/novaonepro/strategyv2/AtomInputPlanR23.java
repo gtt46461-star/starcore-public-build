@@ -121,10 +121,15 @@ public final class AtomInputPlanR23 {
             throw new IllegalArgumentException("R23_INPUT_PROVENANCE");
         return frame(dense);
     }
+    private final java.util.concurrent.atomic.AtomicReference<com.ethk3.novaonepro.AtomRollingR24> reader=
+            new java.util.concurrent.atomic.AtomicReference<>();
     AtomReplayR27.VisibleFrame frame(int dense){
         int i=row[dense];
         ReplayDatasetR27 frozen=data;
-        AtomReplayR27.VisibleFrame v=AtomReplayR27.buildAsOf(frozen,i,frozen.openTimeR31[i]-5000L);
+        var loan=reader.getAndSet(null);
+        if(loan==null)loan=new com.ethk3.novaonepro.AtomRollingR24(frozen);
+        AtomReplayR27.VisibleFrame v=loan.read(i,frozen.openTimeR31[i]-5000L);
+        reader.compareAndSet(null,loan);
         if(v==null||v.frame.from!=depth[dense]||v.frame.rows()!=10)
             throw new IllegalStateException("R23_INPUT_CHANGED");
         return v;

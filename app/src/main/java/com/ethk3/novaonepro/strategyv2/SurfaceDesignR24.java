@@ -38,7 +38,7 @@ final class SurfaceDesignR24 {
         }
     }
     static boolean donor(PolicySpecR27 p){
-        return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&p.rule!=PolicySpecR27.Rule.RANDOM
+        return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&p.position!=0&&p.rule!=PolicySpecR27.Rule.RANDOM
                 &&!BranchUpdateR24.present(p.ast)&&!SetIntersectionPolicyR30.exact(p)
                 &&BirthGateR27.candidateContract(p).ok&&RouteGuardR24.reject(p.ast)==null;
     }

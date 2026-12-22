@@ -72,6 +72,33 @@ public final class ReviewedMainlineR24Test {
         return out.toByteArray();
     }
 
+    // The board proof only replaces the old fixed-site predicate. Verify the
+    // entire new file first, then reconstruct it and verify the original H15 pin.
+    private static byte[] boardReceipt368(byte[] source){
+        assertEquals("0dc00c40a5ec204c0be4789e8d4008500aac2622d8d77587c20bc1b6f3d70346",StatsR27.sha256(source));
+        String now=new String(source,UTF_8);
+        String added="!BoardOriginalR24.bindChoice(db,c.spec,policy,target,position,c.choice.sourceRevision,schema,p)";
+        assertTrue(now.contains(added));
+        assertEquals(now.indexOf(added),now.lastIndexOf(added));
+        return now.replace(added,"position!=c.spec.position").getBytes(UTF_8);
+    }
+    @Test public void fullBoardOriginalAndArchivedSelectionRemainPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] deps={
+                {"BoardOriginalR24","dc1d0203830b0a5764b69f86e5dffe05735febdd463df93a85906c450e539aa8"},
+                {"BoardProgramR24","d8df075edfce4fc90ccb16fcb3dc78c7ed9495505256ceeecf3f6f187c6694d9"},
+                {"BoardFieldR24","0d7e96e58dfef7391d716c6768e064e8374febed56bb2412c038e7c6097808bd"},
+                {"BoardAlignmentR24","42bee83984ea73ada254f390e67f44879390df914cced2e1ba65831a2918c553"},
+                {"RegisteredOriginR24","5eff5c73d0e0a49bd2c80e8126d8220da8b45d9fdd6839af297603e673976ccf"}
+        };
+        for(String[] x:deps){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
     @Test public void neitherOutsideBytesNorChangedProofDependenciesAreExempt() throws Exception {
         Map<String,Object> data=read();
         Path root=R27TestSupport.root().toPath();
@@ -79,6 +106,11 @@ public final class ReviewedMainlineR24Test {
         assertEquals(14,deps.size());
         for(Map.Entry<String,String> x:deps.entrySet()){
             byte[] bytes=Files.readAllBytes(root.resolve(x.getKey()));
+            if(x.getKey().equals(ROOT+"strategyv2/MainlineFreezeProofR31.java")){
+                byte[] changed=bytes.clone();changed[changed.length/2]^=1;
+                assertThrows(AssertionError.class,()->boardReceipt368(changed));
+                bytes=boardReceipt368(bytes);
+            }
             if(x.getKey().equals(ROOT+"V51OwnerReceiptR24.java")){
                 byte[] changed=bytes.clone();changed[changed.length/2]^=1;
                 assertThrows(AssertionError.class,()->ownerReceipt320(changed));

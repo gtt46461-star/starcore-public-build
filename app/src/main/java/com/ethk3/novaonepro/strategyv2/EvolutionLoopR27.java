@@ -449,6 +449,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             plans.commission(neutral,allocation,genStats);
             researchContext.familyBudgetR335(previous,allocation);
         }
+        ic.board=new BoardGrowthR24(ctx,creation,generation,genStats);
         ic.couplings=new CouplingGrowthR24(ctx,creation,generation,gateMaxDepth,genStats,population);
         Map<String,Integer> generatedByFamily=new LinkedHashMap<>();
         for (int f = 1; f < FAMILIES.length; f++) {
@@ -458,7 +459,14 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 if(i>=ordinary)births.add(plans.children.get(i-ordinary));
                 else {
                     if(ic.sampling!=null)ic.sampling.begin(FAMILIES[f].id(),births.size());
-                    PolicySpecR27 created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);
+                    String id=FAMILIES[f].id();
+                    // Keep the first native proposal including any published
+                    // network. A second ordinary slot may learn a global
+                    // matching law, never displacing a commissioned study.
+                    String field=i!=1?null:"I08".equals(id)?BoardProgramR24.EXCHANGE:
+                            "I05".equals(id)?BoardProgramR24.COMPATIBLE:null;
+                    PolicySpecR27 created=field==null?null:ic.board.create(rng,null,null,field);
+                    if(created==null)created=researchContext==null?FAMILIES[f].propose(rng,ic):researchContext.proposeFamilyR31(FAMILIES[f],rng,ic);
                     if(ic.sampling!=null)ic.sampling.finish(created);
                     births.add(created);
                 }
@@ -475,6 +483,13 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // before allocating the remaining operators; family minima and this quota may exceed a tiny target.
         int ex = cfg.expertShare > 0 ? Math.max(1, (int) Math.floor(total * cfg.expertShare)) : 0;
         int rest = Math.max(0, total - births.size() - ex);
+        // Small cohorts do not necessarily have family minima. Spend
+        // one available generator proposal on the full permutation if
+        // none was produced. Same path in every run including controls.
+        if(rest>0&&total>=4&&births.stream().noneMatch(BoardProgramR24::root)){
+            var board=ic.board.create(rng,null,null);
+            if(board!=null){births.add(board);rest--;}
+        }
         if(researchContext!=null){
             List<PolicySpecR27> generated=researchContext.freshTransfersR24(
                     researchContext.proposeRuleR342(ctx,generation,rest));
@@ -569,6 +584,11 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             for (int i = 0; i < mut; i++) {
                 Member p = population.get(ProposalDiversityR24.draw(diversity,rng,population.size(),0,-1));
                 IdeaFamilyR27 fam = family(p.island);
+                if(BoardProgramR24.root(p.spec)){
+                    PolicySpecR27 rewrite=ic.board.create(rng,p.spec,null);
+                    if(rewrite!=null)births.add(rewrite);
+                    continue;
+                }
                 PolicySpecR27 c = rng.chance(0.3) && fam != null ? fam.mutate(p.spec, rng, ic) : null;
                 if (c == null) {
                     String operation = picks.pick(rng);
@@ -610,11 +630,24 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 int first=ProposalDiversityR24.draw(diversity,rng,population.size(),1,-1);
                 int other=ProposalDiversityR24.draw(diversity,rng,population.size(),2,first);
                 Member a=population.get(first),b=population.get(other);
+                if(BoardProgramR24.root(a.spec)||BoardProgramR24.root(b.spec)){
+                    if(BoardProgramR24.root(a.spec)&&BoardProgramR24.root(b.spec)){
+                        PolicySpecR27 combined=ic.board.create(rng,a.spec,b.spec);
+                        if(combined!=null)births.add(combined);
+                    }
+                    continue;
+                }
                 PolicySpecR27 c = rng.chance(0.6) ? CrossoverOpsR27.subtree(a.spec, b.spec, rng, generation, ctx) : CrossoverOpsR27.input(a.spec, b.spec, rng, generation, ctx);
                 if (c != null) births.add(c);
             }
         }
-        for (int i = fusionAttempt == null ? 0 : 1; i < fu; i++) { PolicySpecR27 c = FusionOpsR27.fuse(archive.members(), ctx, rng, generation,researchContext); if (c != null) births.add(c); }
+        for (int i = fusionAttempt == null ? 0 : 1; i < fu; i++) {
+            var pool=archive.members();
+            PolicySpecR27 c=pool.stream().filter(BoardProgramR24::root).limit(2).count()==2?
+                    ic.board.join(pool,rng):null;
+            if(c==null)c=FusionOpsR27.fuse(pool,ctx,rng,generation,researchContext);
+            if(c!=null)births.add(c);
+        }
         Map<String,Integer> selectedExperts=new LinkedHashMap<>();
         Map<Integer,String> expertTickets=new LinkedHashMap<>();
         for (int i = 0; i < ex; i++) {
@@ -645,7 +678,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         // Fill any rounding/operator shortfall from generators so every generation has the configured size.
         for (PolicySpecR27 s : births.subList(familyBirths, births.size())) creation.record(familyR31(s), "attempts", 1); // operator/expert/research births
         while (births.size() < total) { IdeaFamilyR27 filler = FAMILIES[1 + rng.nextInt(familyCount)]; births.add(researchContext==null?filler.propose(rng,ic):researchContext.proposeFamilyR31(filler,rng,ic)); creation.record(filler.id(), "attempts", 1); }
-        ic.couplings.bind(births);
+        ic.couplings.bind(births);ic.board.bind(births);
         int birthIndex=0;
         for (PolicySpecR27 s : births) { Pending p = new Pending(); p.spec = s; p.expertTicketR24=expertTickets.get(birthIndex++); p.structural = s != null && (s.meta == null || MutationOpsR27.structural(s.meta.operator)); for(ResearchStoreR30R1.Ready r:directedResearch)if(s==r.child){p.researchProposal=r.proposal;if(r.arm!=null)p.componentPreparationR24=PruneLinkR24.budget(r.arm,creation.sliceCostUnits);break;}pending.add(p); }
         directedResearch=Collections.emptyList();

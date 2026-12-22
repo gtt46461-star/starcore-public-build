@@ -2,6 +2,7 @@ package com.ethk3.novaonepro;
 
 import android.database.Cursor;
 import com.ethk3.novaonepro.strategyv2.RankedResultR24;
+import com.ethk3.novaonepro.strategyv2.BoardOriginalR24;
 import com.ethk3.novaonepro.strategyv2.ForecastWindowR24;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.CancellationSignal;
@@ -359,8 +360,9 @@ public final class FormulaAccountsR24 {
         boolean more=rows.size()>FormulaWindowR24.LIMIT;
         recordBoundary(rows);
         FormulaWindowR24 w=item.window;
+        BoardOriginalR24.Page choices=item.formula.board?BoardOriginalR24.page(db,cancel,id,item.formula,rows,before):null;
         for(RankedResultR24.Observation r:rows){
-            if(r.position!=item.formula.position){w.reject(r.issue);continue;}
+            if(choices!=null?!choices.accepts(r):r.position!=item.formula.position){w.reject(r.issue);continue;}
             if("PENDING".equals(r.status)){w.waitFor(r.issue);continue;}
             if("ABSTAIN".equals(r.status)){w.abstain(r.issue);continue;}
             if(!"VERIFIED".equals(r.status)){w.reject(r.issue);continue;}
@@ -368,7 +370,8 @@ public final class FormulaAccountsR24 {
             w.settle(r.issue,r.hit==1,null,"位 "+r.position+" · "+r.n1+" / "+r.n2+" / "+r.n3
                     +" · 开 "+r.actual+" · "+(r.hit==1?"中":"未中")+" · 结算凭据 "+r.rankReceipt);
         }
-        if(!rows.isEmpty()&&item.formula.pathWindow){
+        if(choices!=null)item.note=choices.detail();
+        else if(!rows.isEmpty()&&item.formula.pathWindow){
             RankedResultR24.Observation r=rows.peekLast();
             if(r.position==item.formula.position&&("PENDING".equals(r.status)||"VERIFIED".equals(r.status)))
                 item.note=ForecastWindowR24.note(db,cancel,id,item.formula,r.issue);

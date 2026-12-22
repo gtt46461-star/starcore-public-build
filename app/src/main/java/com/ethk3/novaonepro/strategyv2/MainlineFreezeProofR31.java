@@ -226,7 +226,7 @@ public final class MainlineFreezeProofR31 {
             }catch(IllegalArgumentException invalid){return null;}
             n1=q.getInt(3);n2=q.getInt(4);n3=q.getInt(5);frozen=q.getLong(8);deadline=q.getLong(9);
         }
-        if(!TargetIssueResolver.isValid(issue)||TargetIssueResolver.sequenceOrdinalSU1(issue)!=target||position!=c.spec.position||probabilities.length!=10||!DecisionGateEngine.b12K3(n1,n2,n3)||frozen<=0||frozen>deadline-LiveShadowsR27.FREEZE_MARGIN_MS||now>=deadline||c.issuedAt>frozen||c.choiceCreatedAt>frozen||number(c.calibration,"updatedAt")>frozen)return null;
+        if(!TargetIssueResolver.isValid(issue)||TargetIssueResolver.sequenceOrdinalSU1(issue)!=target||!BoardOriginalR24.bindChoice(db,c.spec,policy,target,position,c.choice.sourceRevision,schema,p)||probabilities.length!=10||!DecisionGateEngine.b12K3(n1,n2,n3)||frozen<=0||frozen>deadline-LiveShadowsR27.FREEZE_MARGIN_MS||now>=deadline||c.issuedAt>frozen||c.choiceCreatedAt>frozen||number(c.calibration,"updatedAt")>frozen)return null;
         if(c.model.containsKey("publicationId")&&(number(c.model,"publishedAt")>frozen||number(c.model,"modelAvailableAt")>frozen||number(c.model,"trainedThroughOrdinal")>=target))return null;
         String base=TargetIssueResolver.fromSequenceOrdinalSU1(target-1);if(!TargetIssueResolver.exact(base,issue).valid||!LiveShadowsR27.sameDrawHead(db,base,deadline))return null;
         try(Cursor draw=db.rawQuery("SELECT 1 FROM draws WHERE issue=?",new String[]{issue})){if(draw.moveToFirst())return null;}

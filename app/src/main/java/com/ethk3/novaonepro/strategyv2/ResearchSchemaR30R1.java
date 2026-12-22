@@ -21,6 +21,7 @@ public final class ResearchSchemaR30R1 {
       "CREATE TRIGGER IF NOT EXISTS r30r1_consume_immutable BEFORE UPDATE ON r30r1_consume BEGIN SELECT RAISE(ABORT,'RESEARCH_CONSUMPTION_IMMUTABLE'); END",
       // Keep original positional consumers compatible. Append new tables after the legacy block.
       OnlineStructureR24.DDL,OnlineStructureR24.PENDING,
-      ActionScopeR24.DDL,ActionScopeR24.INDEX
+      ActionScopeR24.DDL,ActionScopeR24.INDEX,
+      "CREATE INDEX IF NOT EXISTS r24_run_heads ON r30r1_analysis_run(dataset_hash,source_revision,source_commit,status,role,recorded_at DESC,run_id)"
     };
 }

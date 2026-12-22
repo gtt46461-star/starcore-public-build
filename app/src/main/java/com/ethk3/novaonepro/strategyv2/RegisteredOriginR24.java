@@ -32,7 +32,7 @@ public final class RegisteredOriginR24 {
                 &&t.model.equals(MainlineFreezeProofR31.originalModel(model,modelKey)),"R27_MODEL");
         PolicySpecR27 spec=PolicySpecR27.parse(text(model,"policyText"));
         check(spec.canonical().equals(model.get("policyText"))&&spec.policyHash().equals(model.get("executablePolicyHash"))
-                &&spec.position==t.position,"R27_PROGRAM");
+                &&BoardProgramR24.contract(spec),"R27_PROGRAM");
         check(sealed(cal,"calibrationSha256")&&t.calibration.equals(cal.get("calibrationSha256"))
                 &&integer(cal,"updatedAt")<=t.issued&&Double.compare(evidence.ece,MainlineFreezeProofR31.decimal(cal,"ece"))==0,
                 "R27_CALIBRATION");
@@ -67,6 +67,8 @@ public final class RegisteredOriginR24 {
         for(var row:Arrays.asList(original,p))check(integer(row,"position")==t.position&&integer(row,"n1")==t.n1&&
                 integer(row,"n2")==t.n2&&integer(row,"n3")==t.n3,"R27_FROZEN_K3");
         byte[] bytes=LeagueOriginR24.bytes(text(original,"original"),80);
+        check(BoardOriginalR24.archived(p,spec,policy,t.seq,t.target,t.position,bytes,t.n1,t.n2,t.n3,
+                t.deadline,revision,integer(p,"sourceSchema")),"R27_ORIGINAL_POSITION_SELECTION");
         double[] probabilities=ProbabilityOriginalR24.decode(bytes,text(p,"probabilityHash"),PitGuardR30.PROB_SUM_TOLERANCE);
         double raw=probabilities[t.n1-1]+probabilities[t.n2-1]+probabilities[t.n3-1];
         double selected=CalibrationRowsR27.sigmoid(MainlineFreezeProofR31.decimal(cal,"a")*raw+MainlineFreezeProofR31.decimal(cal,"b"));

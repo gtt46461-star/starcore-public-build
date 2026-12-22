@@ -65,6 +65,7 @@ public interface IdeaFamilyR27 {
         /** Current dataset's role-checked evaluator; selectors and repair profiles use H_TRAIN/H_SELECT only. */
         public EvalContextR27 evaluation;
         CouplingGrowthR24 couplings;
+        BoardGrowthR24 board;
         public ResearchContextR30R1 research;
     }
 

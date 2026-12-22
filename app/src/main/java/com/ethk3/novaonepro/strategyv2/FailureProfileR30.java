@@ -95,7 +95,7 @@ public final class FailureProfileR30 {
         }
     }
     static boolean legal(PolicySpecR27 s) {
-        try { return s != null && PolicyContractR30.violations(s).isEmpty(); }
+        try { return s != null && s.position != 0 && PolicyContractR30.violations(s).isEmpty(); }
         catch (IllegalArgumentException | IndexOutOfBoundsException malformed) { return false; }
     }
 }

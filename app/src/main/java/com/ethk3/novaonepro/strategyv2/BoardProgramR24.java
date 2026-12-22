@@ -1,0 +1,125 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.*;
+
+/**
+ * Both axes of a programme are permutations of the entire field. The integers
+ * encode compositions of observed position maps, not target indices. Zero in
+ * the selector is a domain marker only. Physical actions always use 1..10.
+ */
+final class BoardProgramR24 {
+    private BoardProgramR24(){}
+    static final int K=10, DOMAIN=0;
+    static final String TRANSPORT="field_transport", RELATION="field_relation", POOL="field_pool";
+    static final String EXCHANGE="field_exchange",COMPATIBLE="field_compatible";
+    static final String[] OPS={TRANSPORT,RELATION,POOL,EXCHANGE,COMPATIBLE};
+    static String family(String op){
+        return EXCHANGE.equals(op)?"I08":COMPATIBLE.equals(op)?"I05":"I04";
+    }
+    static boolean structured(String op){return EXCHANGE.equals(op)||COMPATIBLE.equals(op);}
+    static final int MAX_LAG=31;
+    static boolean kind(String op){
+        return TRANSPORT.equals(op)||RELATION.equals(op)||POOL.equals(op)||structured(op);
+    }
+    static boolean root(PolicySpecR27 p){
+        return p!=null&&p.ast!=null&&kind(p.ast.op);
+    }
+    static boolean present(Node n){
+        if(n==null)return false;
+        if(kind(n.op))return true;
+        for(Node child:n.kids)if(present(child))return true;
+        return false;
+    }
+    static boolean contract(PolicySpecR27 p){
+        if(p==null||p.ast==null)return false;
+        if(!root(p))return p.position>=1&&p.position<=K&&!present(p.ast);
+        return p.position==DOMAIN&&valid(p.ast)&&p.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&
+                p.program==null&&p.temperature==1&&!p.fitTemperature&&p.lr==0&&p.forget==0
+                &&p.threshold==0&&p.rate==.30;
+    }
+    static PolicySpecR27 policy(Node node,PolicySpecR27.Meta meta){
+        if(!valid(node))throw new IllegalArgumentException("R24_FIELD_AST");
+        return new PolicySpecR27(node,DOMAIN,PolicySpecR27.Rule.SCORE_QUANTILE,0,.30,1,false,0,0,meta);
+    }
+    // Low-order symbols are applied first. +r maps a current position
+    // back to the same member's position r draws earlier. -r reverses it.
+    static boolean word(int w){
+        if(w<0||w>0x3fffffff)return false;
+        int prior=0;
+        while(w!=0){
+            int q=w&63;
+            if((q&31)==0||(prior^q)==32)return false;
+            prior=q;w>>>=6;
+        }
+        return true;
+    }
+    static int extend(int word,int symbol){
+        if(!word(word)||symbol==0||Math.abs((long)symbol)>MAX_LAG)return -1;
+        int count=0;
+        for(int w=word;w>0;w>>>=6)count++;
+        if(count>=5)return -1;
+        int result=word|((symbol<0?32-symbol:symbol)<<(count*6));
+        return word(result)?result:-1;
+    }
+    static boolean valid(Node n){
+        if(n==null||!kind(n.op)||n.kids.length!=0||n.ints.length!=2||n.param!=0)return false;
+        int a=n.ints[0],b=n.ints[1];
+        if(!word(a)||!word(b))return false;
+        if(POOL.equals(n.op))return a!=0&&a!=b;
+        return !RELATION.equals(n.op)||a!=0||b!=0;
+    }
+    static int depth(int w){
+        int n=1;
+        for(;w>0;w>>>=6)n=Math.max(n,(w&31)+1);
+        return n;
+    }
+    static int symbols(int w){
+        int n=0;for(;w>0;w>>>=6)n++;return n;
+    }
+    // Reconstruct the suffix at THIS cutoff. A delayed receipt may
+    // restore a later context, never one that has already been sealed.
+    static int visible(ReplayDatasetR27 d,int t,int limit){
+        int n=Math.min(t,limit);
+        int i=Math.min(n,d.causal.depth(t));
+        if(i==n||d.legacyIdentityR31)return i;
+        long before=d.causal.before(t);
+        while(i<n&&d.consecutive(t,i+1)&&d.recordedDrawKnownByR341(t-1-i,before))i++;
+        return i;
+    }
+    static int need(Node n){return Math.max(depth(n.ints[0]),depth(n.ints[1]));}
+    // Numeric lags do not manufacture new ideas. The two operation
+    // sequences and their direction of composition do change the law.
+    static String shape(int w,boolean text){
+        if(w==0)return text?"原坐标":"I";
+        StringJoiner s=new StringJoiner(text?" → ":"");
+        for(;w>0;w>>>=6){
+            boolean back=(w&32)==0;
+            s.add(text?(back?"回溯":"正向")+(w&31)+"期":back?"B":"F");
+        }
+        return s.toString();
+    }
+    static String relation(Node n,boolean broad){
+        String a=shape(n.ints[0],false),b=shape(n.ints[1],false);
+        return "TEN_"+n.op.toUpperCase(Locale.ROOT)+"("+a+","+b+
+                (broad?"":n.ints[0]==n.ints[1]?",COUPLED":",SEPARATE")+")";
+    }
+    static String explain(Node n){
+        String law=TRANSPORT.equals(n.op)?"双轴迁移":RELATION.equals(n.op)?"环路条件迁移":
+                EXCHANGE.equals(n.op)?"置换对比网络":COMPATIBLE.equals(n.op)?"双边分配协同":"双路径联合匹配";
+        return "十位联选 · "+law+" · "+shape(n.ints[0],true)+" / "+shape(n.ints[1],true);
+    }
+    static void inverse(int[] map,int[] out){
+        for(int i=0;i<K;i++)out[map[i]]=i;
+    }
+    /** t is exclusive. Always construct maps from the complete permutation. */
+    static void map(ReplayDatasetR27 d,int t,int word,int[] out,int[] scratch){
+        for(int i=0;i<K;i++)out[i]=i;
+        for(int w=word;w>0;w>>>=6){
+            int[] later=d.draws[t-1],earlier=d.draws[t-1-(w&31)];
+            int[] from=(w&32)==0?later:earlier,to=from==later?earlier:later;
+            for(int i=0;i<K;i++)scratch[to[i]-1]=i;
+            for(int i=0;i<K;i++)out[i]=scratch[from[out[i]]-1];
+        }
+    }
+}

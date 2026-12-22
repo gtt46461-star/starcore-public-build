@@ -46,6 +46,7 @@ final class SupportRowsR24 {
         valid=new Original[(int)(through-first+1)];gap=new String[valid.length];Arrays.fill(gap,"MISSING");
         if(prefix==null){Arrays.fill(gap,"PREFIX");return;}
         String id=prefix.experiment;
+        int[] sites=BoardOriginalR24.sites(db,program,id,first,through);
         try(Cursor c=db.rawQuery(SQL,new String[]{id,String.valueOf(first),String.valueOf(through)})){
             int previous=-1;
             while(c.moveToNext()){
@@ -56,7 +57,7 @@ final class SupportRowsR24 {
                     Arrays.fill(gap,"DUPLICATE_OR_WRONG_ORDER");Arrays.fill(valid,null);return;
                 }
                 previous=i;
-                gap[i]=f.f.pos!=program.position?"WRONG_POSITION":problem(c,prefix,f,labels.get(f.f.issue));
+                gap[i]=sites[i]==0||f.f.pos!=sites[i]?"WRONG_POSITION":problem(c,prefix,f,labels.get(f.f.issue));
                 if(gap[i]==null&&!legalHold(program,f))gap[i]="ABSTENTION_NOT_DECLARED";
                 if(gap[i]==null)valid[i]=new Original(c,f);
             }

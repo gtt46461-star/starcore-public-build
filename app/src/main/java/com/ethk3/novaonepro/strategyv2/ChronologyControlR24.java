@@ -109,14 +109,14 @@ final class ChronologyControlR24 {
                 if(digit<0||digit>=10)throw new IllegalStateException("R24_CHRONOLOGY_K3");
                 mask|=1<<digit;
             }
-            int actual=c.labels[i][t.position-1]-1;
+            int actual=c.labels[i][t.at(i)-1]-1;
             if(Integer.bitCount(mask)!=3||((mask>>actual)&1)!=t.hit[i])
                 throw new IllegalStateException("R24_CHRONOLOGY_MISMATCH");
             for(int k=0;k<SHIFTS.length;k++){
                 int j=i+SHIFTS[k];
                 if(j>=t.to||!c.data.causal.label(j)||!c.data.causal.consecutive(j,SHIFTS[k]))continue;
                 paired[k]++;aligned[k]+=t.hit[i];
-                shifted[k]+=(mask>>(c.labels[j][t.position-1]-1))&1;
+                shifted[k]+=(mask>>(c.labels[j][t.at(i)-1]-1))&1;
             }
         }
         List<Object> stages=new ArrayList<>(),comparisons=new ArrayList<>();

@@ -60,7 +60,7 @@ final class ActionStudyR24 {
         return p!=null&&p.meta!=null&&(operator(COVER).equals(p.meta.operator)||operator(EXCHANGE).equals(p.meta.operator)||operator(INNOVATION).equals(p.meta.operator)||operator(RESPONSE).equals(p.meta.operator)||operator(ASSIGN).equals(p.meta.operator)||operator(PAIRED).equals(p.meta.operator)||operator(RELATION).equals(p.meta.operator)||operator(PARTITION).equals(p.meta.operator));
     }
     static boolean validSource(PolicySpecR27 p){
-        return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&!present(p.ast)&&!BranchUpdateR24.present(p.ast)
+        return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&p.position!=0&&!present(p.ast)&&!BranchUpdateR24.present(p.ast)
                 &&!SetIntersectionPolicyR30.exact(p)&&BirthGateR27.candidateContract(p).ok
                 &&new FormulaMechanismR24(p).substantive&&RouteGuardR24.reject(p.ast)==null;
     }

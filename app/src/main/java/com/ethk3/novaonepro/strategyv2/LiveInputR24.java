@@ -55,12 +55,13 @@ final class LiveInputR24 {
         }
         Map<String,OriginalR24> draws=page(db,keys);
         var facts=FreezeReturnR24.facts(db,ids);
+        var owners=new BoardOriginalR24.Owners(db);
         for(int i=0;i<expected.size();i++){
             Object[] row=expected.get(i);
             OriginalR24 d=draws.get(keys.get(i));
             FreezeReturnR24.Fact f=facts.get(ids.get(i).key());
             if(d==null||f==null||f.verdict!=null||d.at((Integer)row[3])!=(Integer)row[9]
-                    ||!d.issue.equals(f.f.issue)||f.f.hit!=(Integer)row[10]||f.f.settled!=0){
+                    ||!d.issue.equals(f.f.issue)||!owners.accepts(f.f)||f.f.hit!=(Integer)row[10]||f.f.settled!=0){
                 if(compare)return false;
                 continue;
             }

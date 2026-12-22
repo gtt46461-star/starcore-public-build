@@ -19,7 +19,7 @@ final class MemberChoicesR24 {
         first=split.trainFrom;select=split.selectFrom;position=m.spec.position;
         temperature=m.tau;dataset=context.data.datasetHash;policy=m.hash();
         if(t==null||t.from!=first||t.to!=split.selectTo||t.to>split.holdoutFrom||
-                position<1||position>10||position!=t.position||!Double.isFinite(temperature)
+                !BoardProgramR24.contract(m.spec)||position!=t.position||!Double.isFinite(temperature)
                 ||Double.compare(temperature,t.temperature)!=0||context.labels!=context.data.draws)
             throw new IllegalArgumentException("R24_KEPT_TRACE_SCOPE");
         rows=new short[t.to-first];
@@ -30,6 +30,7 @@ final class MemberChoicesR24 {
                 if(t.hit[i]!=0&&t.hit[i]!=1)throw new IllegalArgumentException("R24_KEPT_OUTCOME");
                 if(t.hit[i]!=0)code|=WIN;
             }
+            if(code>0&&position==0)code|=t.at(i)<<11;
             rows[i-first]=(short)code;
         }
     }
@@ -57,6 +58,12 @@ final class MemberChoicesR24 {
         int value=rows[i-first];
         return value<0?-1:value&MASK;
     }
+    int at(int i){
+        if(position>0)return position;
+        int value=rows[i-first]>>>11;
+        if(value<1||value>10||decision(i)<=0)throw new IllegalStateException("R24_BOARD_KEPT_POSITION");
+        return value;
+    }
     int result(int i){
         if(i<select||decision(i)<=0)throw new IllegalArgumentException("R24_KEPT_NOT_ACTED");
         return (rows[i-first]&WIN)!=0?1:0;
@@ -74,7 +81,7 @@ final class MemberChoicesR24 {
             if(t<first||t>=select)throw new IllegalArgumentException("R30_PROBE_OUTSIDE_TRACE");
             int code=decision(t);
             if(code>0){
-                act[i]=true;positions[i]=position;
+                act[i]=true;positions[i]=at(t);
                 // R30 encodes numbers 1..10 in bits 1..10.
                 masks[i]=code<<1;
             }

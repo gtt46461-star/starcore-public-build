@@ -204,6 +204,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "4ae54bd3fffbc690c8707141556c7a4a59beb37125b7f78c699e561ec1a2ba5d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/AtomRollingR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "ff76954cce85f0545bb2951de2cd534b3080500aa3930b5b58448af2e16b8bf3",
       "before_role": "",
       "before_sha256": "",
@@ -1041,11 +1050,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1636eb413f8cd128b5d3e0c52b1fb21c27d0d4e25ce5ff41e55139379597e67a",
+      "after_sha256": "622a16ddcb47530f1124e2ea477da0a6774aa54d32d2ff135962228ab7359388",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1077,11 +1086,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b687673ea752715d7e4e3751a0f4825f13f90befe9f316689ed6ca2347dcc333",
+      "after_sha256": "b5417a7232bacaf2260e92dd10f734fcc2bfabb8faa29440605ad0289dbac686",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1194,11 +1203,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b3daf0ff314df762d81b8d6d890b58b1375d59b0f53a9b25dd045f2e085d375b",
+      "after_sha256": "e766fa7d2b4c310a0fdfc60255561ec28f2c7ec23902162edf2c7ad4f18c2f7f",
       "before_role": "NUMERIC",
       "before_sha256": "94a4e708722b8400fb9516d98c93f77751a4a2506b696a6a58c97835dfd3dc6d",
       "path": "app/src/main/java/com/ethk3/novaonepro/GenesisAtomicWorldR920.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4479,11 +4488,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2b4d652c5e8a23ed05046048910db6a188c59703f8544e7b704831041eab9682",
+      "after_sha256": "a7065e28dd3abf04ff15b9df639f283ae9e53627fffe90ff523a01710686c431",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActLedgerR24.java",
-      "rationale": "REV24 W08 Freeze support before selection and preserve single producer receipts with exact historical KNN search",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4542,11 +4551,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fcaa2c7834d081d20c9b1efe9e631bc17d13d74e35b064848c3f09323a93abfb",
+      "after_sha256": "d7c3e570ff885b1eefb36b4323c3e64cac602983746dc187309074b5a150ceff",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ActionStudyR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4776,11 +4785,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c7d566861861bf3331f1e142234c7b6a606e065d49ecde4c93f68924dcec8ee2",
+      "after_sha256": "75d003359d6ebbbcf31e3eb7267fbcbb5f29d291e33dae3ad7c031b266e8912d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomInputPlanR23.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4929,12 +4938,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e301597f7adb5ef2e078f5a7fb03687228743c1a6c92423cd58a4599aeadb2b3",
+      "after_sha256": "90b63757cb42b99df3684020e23032a6c817f2330fd83eb56b7cc2df4e832f73",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomScoreR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -4956,11 +4965,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "53fa5c59c4024e1222651446401fba73638ca1e4c1aa1276c03e3f7d7612c9e0",
+      "after_sha256": "60d8239a1d1ab1a846366b04afce13b026e5d17077ebba10cd871a22403e04ab",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomWorldR27.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5001,11 +5010,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc5555842ef188397795202ae66d0e8b9cd4268636698a92a5df71686cece7ea",
+      "after_sha256": "80cfdb165e70a9c117c107a981950ea39793052cc38cd1451f38e84dce667aad",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BehaviorSignatureR30.java",
-      "rationale": "REV24 W05 Segment streams at unavailable observations, bind legal probe windows, read back pin and cursor, retry only rolled-back cold admission",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5037,11 +5046,65 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ad520324b79e8b8db63a8c452146fab4379649e2a660d7a0873a311687299ead",
+      "after_sha256": "5913e45224fdfb5c9d6e10922c8f1d5a4ef7acbb8ab627e0e8e9e9f5a02dd14f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "42bee83984ea73ada254f390e67f44879390df914cced2e1ba65831a2918c553",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAlignmentR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "39b01e49d36396a41029c97817be4ef6d6906b5e1994f8d2036c2f677aaaba12",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAtomsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "0d7e96e58dfef7391d716c6768e064e8374febed56bb2412c038e7c6097808bd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "89061c9069cf57b80b2b971251c629d6a5f134936c796595419651968685fe9b",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "dc1d0203830b0a5764b69f86e5dffe05735febdd463df93a85906c450e539aa8",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOriginalR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "d8df075edfce4fc90ccb16fcb3dc78c7ed9495505256ceeecf3f6f187c6694d9",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5181,11 +5244,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a13b57d50fbc9af0d1b78900242e1632089c6f3e5ae7d0e3ed997069b144646f",
+      "after_sha256": "8c8bdca76e0d274778b0369590c06805ebdcd4abd0eefa1ff2ee50ea70d5c5d9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationCarryR24.java",
-      "rationale": "REV24 W09 Reopen sealed calibration windows and verify only moving edges against the latest paid live prefix",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5235,11 +5298,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e0e4aef8f67b6adb815a131113bac9310735f7f24df91ebac65e80cec9aae064",
+      "after_sha256": "9d5f78303e948ec269af38757f81efe72adfef6db7836f7a3c8e597a3be7e217",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CalibrationVersionR24.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5586,11 +5649,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "dc8d1b47574a3a5566a78612634242eb2b2488017cd18c25a6e38dacd1a62e04",
+      "after_sha256": "957410df5696aff8ae1e937eae2b6493c91f9763ab72924bc2a8e94184172f94",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChronologyControlR24.java",
-      "rationale": "REV24 W10 Rebuild matched development evidence, control costs, ablation policies and temporal folds from the induction checkpoint. Bind to the live generation and check retained SELECT actions at halving. Preserve prior version readers, fit inputs, budgets and qualification thresholds.",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5874,11 +5937,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e61f5b100d6d7d45851e761c8ad4020959b5d742a83538e03db4bbdaae4a617f",
+      "after_sha256": "303e48ec4f7b7eb6b6c59e2721861d0fe489828cfe5f0ddcdfa1e43f8b4e918f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ConfirmationReadR24.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5991,20 +6054,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c30c0dad1433a9933ae7ad7bed5deaf7dea55c6cb59077d3c26c4aa126f411da",
+      "after_sha256": "f19dfd3d128ce9db559b0e92616a15f93c1a5c2f7c3d476784e3ccf2b6dbed13",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CouplingGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1bde070e47135b3bb0e04d720b12841554e3455785a468822f067a8e29f06d37",
+      "after_sha256": "d70c50069a3f608f830a6286bd72209d7da5bebc16ef2d0d0053a45c6d19d2f3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6351,11 +6414,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0dbe4aeaf45d38c935e05e0b7008854c87ec5eedb5dd84ab94d8e214929214c1",
+      "after_sha256": "ee26e07f9537a02635058b6251cd6400d95b2446932ae5e00a882a411240896f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EpisodeStudyR24.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6369,11 +6432,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4e48dea3ebd0e9185e61eccc3bbd8a0b9165b0c89a22235103266613d5de83ef",
+      "after_sha256": "f9b3bca139b7ae4cf53d7a87d46b7f3ed8e951c8311ea6b258a3d4939604fcad",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvalContextR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6450,20 +6513,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "59aebc54670405c29d86398f041fea55c17562c8ecffcb14325dd65d469683b2",
+      "after_sha256": "4f34a7528bc439cc6c18140a2081362131d302e454dcef79f5670a2347029cee",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionEvaluationR24.java",
-      "rationale": "REV24 W10 Stream committed training pages, seat first observers after selection and expose verified history in live charts",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6aec9955430f78c770a9fdcd94a21dbf25ec2ab16919f133c0e4b9d57614b945",
+      "after_sha256": "b95c24b2d3d3dfd4d4bb1a85abb45e11179471b6fefaf3f16163a3678193ad46",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EvolutionLoopR27.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6747,12 +6810,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4b6c6bf7005572002ab22a1c130f7b54ef225c81f7fe9d89ceea5ce0713953e7",
+      "after_sha256": "c81e83a98e0b94eda6a6240921cf310506cbeb37a5c4ba188dbbf39af643f818",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FailureProfileR30.java",
-      "rationale": "R34-B08 require measured failure support and bind the original SELECT issue range and miss digest to each resulting repair",
-      "reviewer": "R34 B08"
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7044,11 +7107,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "cd0a07b2d81c49a38b8dec16209a2f6b49d268f2f497509ad49f7d38be46ff76",
+      "after_sha256": "9b52a078f73747a83ced8ff5ce9c2609365ce2fb36fe662d116be007387968ed",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaCatalogR24.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7062,38 +7125,38 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "182922f671a3f3d4989d998c9ddabf9bbcf349a8e55cfb50c160a67a6da14d8b",
+      "after_sha256": "b39eceb7ac936c9924aec66441a4b78231bc66ffb3c1a34fc1ef4b383ba96f29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a0e1cde6d0d728f041b2cc17d45f6ee5731186d49b783289a50c754b8a452007",
+      "after_sha256": "6ffc42eb69057fb6c49ed122e01f5885f982943a0d477836dc85de69a6f08ae4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaExecutionR24.java",
-      "rationale": "REV24 W10 Repair live learning from settled rank, motion and gap errors, deduplicate retired actions, and compare independently qualified policies on matched calendars",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3381c5819e792077deca1e37fa0b35828ed0cdae017b7ec57a79a652b77b5edd",
+      "after_sha256": "921ab9cd0371ce7c6ffe9a65e6ca91d9b1bf35b1bfb269b39ef9d211e2113cc4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaIdentityR341.java",
-      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bea0ad963fe98ccdca339e731672c758665f34b0ca315595db5543e34ea1b52b",
+      "after_sha256": "87f0b13b48ed38f483434e3d248c0e7a8b354b484213c3fa21b79ca143c98903",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaMechanismR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7143,11 +7206,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1e8543fb1145bde06c276569b67e8332df158d622635761c2a28eacaadd7469d",
+      "after_sha256": "ebde6b564374129b77331d721485ad4505e14d1ea2e2d421ee0bd37ca919c4fe",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FreezeReturnR24.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7170,11 +7233,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ecc1f9539f97df0d162481376243056cbd6d5f8ce71c141e5f9697c419940213",
+      "after_sha256": "363da7b56ed3c8526a4f36f0ec7736c22498e199d3cf2d12819f230a436c575f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FrozenConfirmationStoreR30.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7215,11 +7278,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "17c3aa60f9044e97df7a790193a32de2fd9e93ce9e72b8127ca1f25d5143ea54",
+      "after_sha256": "9c10edbaf42bc60a428ca1a95f6e74a6b39d0650067980c13585c767fd28d093",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FusionOpsR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7494,11 +7557,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9b7100216e75f6761cd55295b5122dcb6cce9d06e8716061d409727f8a543dcc",
+      "after_sha256": "60e8e40bf026eecb8dedfe7be8fc1a44a2588a1fd29ce1e2c31e7d4e558f8ad3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7539,12 +7602,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "05f635904b81ef4a7a2d1d7638c8f7169e57b98d91a917621c82c7ca753b5e39",
+      "after_sha256": "131090debd9cb5e1d714a7d4d045d05c976c80d8708f94a03addb865bbeb500f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI04CrossPositionR27.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -7638,11 +7701,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0f60b17784a2212403e02c726978126095a4f4ed1b1e9deb8dc2009eebffc641",
+      "after_sha256": "daa32d5a23a1fadb042552536fff07d1174504ade1995483bb99ca385f48f759",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ImprovementStoreR31.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7953,11 +8016,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "33673a68c85a7de1f86c5c7a3de1f19e1a679113606c9b88bf9c9a8f8fecfd26",
+      "after_sha256": "5047ed3d4d1587d6efd4036ebbfbbf098ac35168f42a274b9870cd38915bdaf7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LateSegmentR24.java",
-      "rationale": "REV24 W09 Pin independent control origins before candidate enrollment and replay time bound paid comparisons in checked pages with complete startup fingerprints and indexed evolution updates",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7980,11 +8043,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ed4caab0e438d2a785a894d6d55e5bf3093b39da08156e6c2291c7173822e7f7",
+      "after_sha256": "12d0bb9e2e298fff4de00b7fe4df75f321626e2f3af1f3d84853367952bb59f2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LearningStepsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8115,29 +8178,29 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1eb12008f48d5ec2906e1528fcf94301ff8ee9aa5fd2c403e7368e291a89c62f",
+      "after_sha256": "bce3930299d9220689c18edf7a81e6c8865b694c423feeba1448322be67e1ec4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageObserverR24.java",
-      "rationale": "REV24 W09 Close prospective comparisons at one corrected fixed endpoint and require all original roles again at issuance and formal freeze",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c825f02ab2fda67a3eb2773bca112f81f58dae70098aa6ac4f6dce04a09fdb24",
+      "after_sha256": "c75af5d890116dfc8a55937ed643e9ca21ce337383fc190d66e17a968091ff33",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageProgramsR24.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "596a23b792b7eac5bfafab9ce683d6fb7817cb5c871b679ee0354bb547e7ff29",
+      "after_sha256": "70c4b95d03e144819dc3c486bf0abb5339bf47308f0cd6dd0c2c8eb3bb672e7b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LineageReviewR24.java",
-      "rationale": "REV24 W09 Validate exact original probability bytes and preserve signed ten component hashes across freeze calibration and consumption",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8151,11 +8214,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "bbbef7aa7670cbdba794ff7dd398bc83fc9b0b02cc52d21dacb583f79644a1c6",
+      "after_sha256": "c8f2c509d1d5ddf6e4a95a066ab4c8a8fe83cbff55100cd5d9e4653d393ad906",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveInputR24.java",
-      "rationale": "REV24 W09 Require original commit return and actual draw clocks across prospective labels, partition opportunity rolls by registered roles and share causal matrix fit work",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8187,11 +8250,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "426b0b39a8bfa035d5f9dd11fe43f60d487f0ae4e6e98ef6ae103471b05cfab7",
+      "after_sha256": "18c21a2ff8578dd9cbf08a3e3977f0914f4318580e44ab01eddcc5b1b8bb0c29",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/LiveShadowsR27.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8286,11 +8349,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "229f615359f1d006fa07935373c5644a9eb742dadb8a5f2c02b292f070ee2ad9",
+      "after_sha256": "0dc00c40a5ec204c0be4789e8d4008500aac2622d8d77587c20bc1b6f3d70346",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MainlineFreezeProofR31.java",
-      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8655,11 +8718,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "df42959c03cb95b22daf194ee6643fdac834e57964915777fc8e68848b41bcbe",
+      "after_sha256": "a253ed5ae50d28c75df5eb1d9ab4f5c2d84f3deb73ff0462d4cfc34908b42032",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixWarmR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8691,11 +8754,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1f4d6f5918aea0c8bf8732cbc704511ef262921456d06a0543955b13482574e8",
+      "after_sha256": "5b82c1da08b5261aed975997941c467b9fb1bfd55094f1e5067db70b6999d5e0",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MemberChoicesR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8916,11 +8979,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62abb4ad2e4fa46b2a945b88d8c29c92f441811b19b14c3f6b8ba76ac389ebd4",
+      "after_sha256": "40020a1d49bb5dd58c8576adcde5691fa8a6913174b195a980e55239f986345c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ModelSurfaceProviderR30.java",
-      "rationale": "REV24 W08 Bind model pairs to actual inputs, recompute component effects, verify resource scheduling and yield feature readers by page",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8979,11 +9042,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e4c058a6fea328c7999369d3839ae6f0884251343168c2bfd51d6625366ddbe2",
+      "after_sha256": "f75932547616fef75974698fa4b5757a3a2beb691c2f1632f48da82b9cb44bb6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MutationOpsR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9078,11 +9141,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1db6752a25e2c7bf923776c8882d999e6953e026016899e46db3314d3281e6ef",
+      "after_sha256": "ad195957e9afc7624e727078b8c6173ef0d441923823df6302d6babd73453c5f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObserverTrajectoryR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9132,11 +9195,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "54efde19ee49d61277b670f050f4c5369ceb21d7f92f14b08d7bf0cf44ff3557",
+      "after_sha256": "10a2c4b5fbd1bebf1dded435432f36ad666dada4d5795f93bc84747aaf451449",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9204,11 +9267,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fc35fd73d15732130617376fbaee5d0e2bcaeb3675ab231a380ab8e972fb59f6",
+      "after_sha256": "bbd8ffc1a02a0e0e033797b6841b6c918f8e79307c7b1efdaf9cbe3218bf4a39",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrderDiscoveryR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9258,11 +9321,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8f367c183b780c0e47a0b90712aad0f0068bb125379eb3975cd20a483eb0a076",
+      "after_sha256": "7107b20e47fc0aaf1d08f6b5ea0e1f7b7a5cceece9ca86a672f0d048195ea47e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OrderWitnessR24.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9492,11 +9555,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e0b33d907dfc0b8698b5a5dd4f4246c32bdde61ebc7fce3b80b4e0a429d2edf1",
+      "after_sha256": "98d1a8a96bddb58fe6d41122570b02032e08e10b3d1381abb1f665911cd3b32f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationLearnerR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9555,11 +9618,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "29486a87be08a8c8e0d5f6168f53c2e8329d26cb1e2b1f641fc3c780e17ad578",
+      "after_sha256": "df90a8c261887276fb9ced38f587f24fe43ed387a47431b6861e92af58963f6a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9573,20 +9636,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8f892227e3737b123677b45d2f53be0500d89d151deff95a5be06bb074ff60f2",
+      "after_sha256": "bee64489f2eadf0a5992bb8f3fa9a85204b4845ca1dedaec5c19de535ad059c7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContractR30.java",
-      "rationale": "REV24 W10 W10 preserve parent exposure on position exchange and learn causal horizon weights from complete fragments",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7f7fcc40d10157a7b321328aad12ba2222efd39d3247f7102cacb9f9877c9f6b",
+      "after_sha256": "35c641286ff2e0dfe25a249c044d97491308d5c40c6358d1712641e8d4a4c73b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyContrastR24.java",
-      "rationale": "REV24 W07 Measure permutation baselines against fixed frequency and strict intersection with replay receipts and structural feedback",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9618,11 +9681,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3028ecd4740ace9fd4dc7cf2367e557b6abb949de547498c21ff33c0a187c77c",
+      "after_sha256": "2507ade694d471fa755e7e7a3e3c657211f17b713916d1c0e7673fe275d26b35",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 Learn ordered interactions and multiscale matrix programs with causal settlement, recursive edits and win stability veto",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9735,11 +9798,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "baf7a18941b6e4ca0a153f029a5bc3b9059fc8c93fa1c8b6d840a4ada55fc827",
+      "after_sha256": "e603baa16f984ea49a8f92816460a03a7253214abae76dfde3f9264baf3de151",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ProposalDiversityR24.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10032,11 +10095,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "87db5e671afff38f6266b69f653d6c7c0490fb58bda8bd9a9365f281206a6c8d",
+      "after_sha256": "2b4628c179a761186a00be8331524cf797102cc2bb4d0cc7c064ac798712e911",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RankResponseR24.java",
-      "rationale": "REV24 W10 W10 induce noncommuting path programs from timed archives and settle multi-horizon assignment forecasts",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10203,11 +10266,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2dda095e3792d0564603901ff503623b9ccd8ed1215dff34de853ac5ed4f8635",
+      "after_sha256": "5eff5c73d0e0a49bd2c80e8126d8220da8b45d9fdd6839af297603e673976ccf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RegisteredOriginR24.java",
-      "rationale": "REV24 W09 Verify all four historical protocols from their own original ledger and unify exact owner replay settlement and snapshot audit",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10482,11 +10545,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9b9a4f1b426096e87fd13eab44b14ed1ec24aaad48b86ae43e07650bef3ece39",
+      "after_sha256": "37a3cc17a8717acb525d890b441c7f8d0ce49f457396c1c19374308fa10c9fe5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReplayEvaluatorR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10707,11 +10770,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ec78253781434e0030599a23a695b1db683376251ca089ccb17b53dd9c390806",
+      "after_sha256": "e5732f32d9945fa54e78f981f07bab2e11f8ed726c4cb4977269de865fda6543",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchContextR30R1.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10950,11 +11013,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "86fba5d01afbc4857b7f649d8e8f1e451b7995d0c60b932c6e17692fece9cead",
+      "after_sha256": "7b8cf495103dcaa94a27c4cf9062615b8a29ef0ff742e506a1f2ecbca3571fa6",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchSchemaR30R1.java",
-      "rationale": "REV24 W08 Trace original atom-weighted draws and separate optimizer losses qualification receipts and health units",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11004,11 +11067,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "be47c0dca32be4858db6d3f38ed67ad6612f51c9233b4ae2e07e0d58741591a4",
+      "after_sha256": "fdc555c6d17d2c5642c256f445012d99c5085f7e296ae5d44d6c1a4bf918d662",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ResearchStudyTaskR30R1.java",
-      "rationale": "REV24 W10 W10 R24 360: guard first seals, scope paired checkpoints, reuse exact designs and surface training faults",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11193,11 +11256,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f2559a405f13f77bc30d2c2f3d1f766361dd05d0b19831570d7aceebaea8c299",
+      "after_sha256": "dddfcc0e58f0b5707e0dde46329d704aad47073fe7f3321861cba22368c1daaf",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuleStudyR24.java",
-      "rationale": "REV24 W10 W10 R24 362: learn paired rank exchanges without moving the issue clock and resume bounded atom replay",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11238,12 +11301,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "7bfe024663edfa744913112c671b3af4ae6129b4d07dcc2befef6c463e97eb4e",
+      "after_sha256": "f165b9e7b9a341bac8650484fd9ce381524a5bd8f223191e96b91e017472eefb",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeFaultEvidenceR31.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -11301,11 +11364,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fafdae3d90b476b6e3f35064c1de00ef14c1963101190272e6ed800dbb2415fd",
+      "after_sha256": "d7b30742d5c9831edf9d085256aa3337a3d00939b153e11fab29ebd20a5a360a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SchemaR27.java",
-      "rationale": "REV24 W09 Unify typed preflight and committed audit, seal evidence inputs before use and bound private lease rotation and retained input scans",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -11391,11 +11454,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6c1d39ac77640c85691c6f31ccc2922354bf1e054c155fd377fdb3090e3765e6",
+      "after_sha256": "0efa6537c24938376bd1915dcfb21aa8653a15ed39c36c510472cdac3c3a60ea",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SemanticAbiR27.java",
-      "rationale": "REV24 W10 Learn distinct permutation fields, time-dependent assignment laws and action rules with verified receipt feedback, bounded research readback and guarded settlement",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12048,20 +12111,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8e7cd64bfcbd21231cb6379f4a7d6ca9d3afa841921485fff548469dd9b2115b",
+      "after_sha256": "b0eac99f5f5c15b61b45b3ec685de74368ced1b8e94268d1159e9ec8841547df",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SupportRowsR24.java",
-      "rationale": "REV24 W09 Bind adaptive parents and every component comparison at selection, reserve unique natural windows and meter observer freezes under the existing limit, and page durable holdout restoration",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2928d10ad7b0be4bd89130160c3a91844358129c98242b4bf4ee911d40c70e74",
+      "after_sha256": "6888c3bd7d5a8c455240fd929aeda253bf556b46a3d9a1aede097599e103b105",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SurfaceDesignR24.java",
-      "rationale": "REV24 W10 Learn symmetric and directed assignment responses with chronological trials, bounded shared arrival clocks and independently replayed diversity",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12911,7 +12974,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "fbbd3a32f0fdf7beb226c105773597dfca9bf6f076a562efe22b31b0128554d0",
+  "current_controlled_roles_sha256": "89b26815e988541264adfdf326db50951ae1f3a318277aaa3192957f3d0bd9d9",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -20161,11 +20224,53 @@
       "rationale": "REV24 W10 R34.4 rev24: learn conditional rank mass on uncontested fits and surface paged training evidence (overlay 367)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/AtomRollingR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAlignmentR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAtomsR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardOriginalR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
+      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d29f82ab37704029468df15318b99da86498df12989ec99184719ad79aef30b7",
+  "reviewed_input_provenance_sha256": "f9e4b761939a29d6276e7abc3578ebafc5433958868069eb5a7a89bd7afc5f70",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

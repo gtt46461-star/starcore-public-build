@@ -88,7 +88,7 @@ final class ActLedgerR24 {
                 check(probabilities!=null&&probabilities.length==10,"ACT_MISSING_PROBABILITY");
                 p=tr.pHit[t];
                 check(p>=0&&p<=1&&Math.abs(p-(probabilities[a]+probabilities[b]+probabilities[c]))<1e-10,"ACT_P_HIT");
-                int y=ctx.data.draws[t][owner.position-1]-1;
+                int y=ctx.data.draws[t][tr.at(t)-1]-1;
                 int hit=y==a||y==b||y==c?1:0;
                 check(hit==tr.hit[t],"ACT_OUTCOME");
                 code=100*a+10*b+c+(tr.act[t]?1000:0)+2000*hit;

@@ -5,9 +5,13 @@ package com.ethk3.novaonepro.strategyv2;
 public final class FormulaDescriptionR24 {
     public final String policy,idea,strategy,expression,recipe,mechanism,operator,origin,caption,learning;
     public final int position;
+    public final boolean board;
+    public String site(){return board?"十位联选":"第 "+position+" 位";}
     public final boolean substantive,learnedPermutation,pathWindow,responseWindow,assignmentWindow,kernelWindow,pairedWindow;
     private FormulaDescriptionR24(PolicySpecR27 p) {
         policy=p.policyHash();
+        if(!BoardProgramR24.contract(p))throw new IllegalArgumentException("FORMULA_TARGET");
+        board=BoardProgramR24.root(p);
         position=p.position;pathWindow=ForecastWindowR24.tracked(p.ast);
         pairedWindow=ActionSetR24.PAIRED.equals(p.ast.op);
         kernelWindow=ActionSetR24.RELATION.equals(p.ast.op);
@@ -32,6 +36,11 @@ public final class FormulaDescriptionR24 {
     // Display actual operators and their time scales. A decay constant
     // does not imply that many rows were available on this phone.
     static String windows(PolicyAstR27.Node root){
+        if(BoardProgramR24.kind(root.op))return
+                (BoardProgramR24.EXCHANGE.equals(root.op)?"两层隐藏网络学习实际排列与 45 种两两换位的差异。":
+                BoardProgramR24.COMPATIBLE.equals(root.op)?"比较两项分配在历史中的共同出现与独立预期，排除重复占位。":"")+
+                "逐期更新十个位置与十个号码的关联 · 学习尺度 10、100、1000、4096 期。"+
+                "每期按已到结果更新权重，结合三号合计概率、分歧和过往高估选一位，最高分并列时跳过。";
         boolean matrix=false,credit=false,stream=false,group=SubsetTransportR24.present(root);
         for(var n:PolicyAstR27.nodes(root)){
             stream|=ReceiptStreamR24.kind(n.op);
@@ -70,6 +79,7 @@ public final class FormulaDescriptionR24 {
         return (detail.isEmpty()?"":detail+"\n")+(learning.isEmpty()?"":learning+"\n")+description;
     }
     private static String method(PolicySpecR27 p){
+        if(BoardProgramR24.root(p))return BoardProgramR24.explain(p.ast);
         if(!SubsetTransportR24.kind(p.ast.op))return PolicyAstR27.describe(p.ast);
         return SubsetTransportR24.describe(p.ast,p.position)+"\n"+
                 (SubsetTransportR24.PAIR.equals(p.ast.op)?"从条件关系扣除单位置效应。":"从条件关系扣除单位置和两两效应。")+
@@ -80,6 +90,7 @@ public final class FormulaDescriptionR24 {
         return explain(detail,method(p),learning(p,detail));
     }
     private static String title(PolicySpecR27 p,String link,String text){
+        if(BoardProgramR24.root(p))return BoardProgramR24.explain(p.ast).substring("十位联选 · ".length());
         if(!link.isEmpty()){
             String method=RankPartitionR24.OP.equals(p.ast.op)?"分组校准":SlateCreditR24.OP.equals(p.ast.op)?"分歧学习":
                     "I02".equals(p.meta.idea)?"逐对排序":"十类分布";

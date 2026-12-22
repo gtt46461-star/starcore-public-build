@@ -100,13 +100,13 @@ final class ConfirmationReadR24 {
         if(trace.skipped[t]){require(!trace.act[t],"SKIPPED_ACTION");return 0;}
         int start=t*3,a=trace.k3[start],b=trace.k3[start+1],c=trace.k3[start+2];
         require(a>=0&&a<b&&b<c&&c<10&&Double.isFinite(trace.pHit[t])&&trace.pHit[t]>=0&&trace.pHit[t]<=1.00000001,"K3");
-        int y=data.draws[t][trace.position-1]-1;
+        int y=data.draws[t][trace.at(t)-1]-1;
         require(trace.hit[t]==(y==a||y==b||y==c?1:0),"OUTCOME");
         return trace.act[t]?trace.hit[t]-StatsR27.BASE:0;
     }
     private static Map<String,Object> prediction(ReplayEvaluatorR27.Trace trace,int t,double u){
         Map<String,Object> p=map();
-        p.put("position",trace.position);p.put("skipped",trace.skipped[t]);p.put("act",trace.act[t]);p.put("utility",u);
+        p.put("position",trace.skipped[t]?trace.position:trace.at(t));p.put("skipped",trace.skipped[t]);p.put("act",trace.act[t]);p.put("utility",u);
         if(!trace.skipped[t]){
             p.put("numbers",Arrays.asList(trace.k3[t*3]+1,trace.k3[t*3+1]+1,trace.k3[t*3+2]+1));
             p.put("hit",trace.hit[t]);p.put("pHit",trace.pHit[t]);
@@ -158,7 +158,8 @@ final class ConfirmationReadR24 {
             if(t-task.from<offset||t-task.from>=offset+limit)continue;
             Map<String,Object> item=point(String.valueOf(data.issues[t]),delta,1,"历史确认 · 同期子代效用减亲本效用");
             item.put("ordinal",data.ordinals[t]);item.put("parent",prediction(p,t,pu));item.put("child",prediction(c,t,cu));
-            item.put("parentActual",data.draws[t][p.position-1]);item.put("childActual",data.draws[t][c.position-1]);
+            item.put("parentActual",p.position==0&&p.skipped[t]?null:data.draws[t][p.at(t)-1]);
+            item.put("childActual",c.position==0&&c.skipped[t]?null:data.draws[t][c.at(t)-1]);
             points(f).add(item);
         }
         f.put("taskKey",task.key);f.put("parentHash",task.previous.policyHash);f.put("childHash",task.champion.policyHash);

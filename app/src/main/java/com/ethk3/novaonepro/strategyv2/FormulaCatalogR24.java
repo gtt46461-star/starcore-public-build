@@ -55,7 +55,15 @@ public final class FormulaCatalogR24 {
     }
     static String behavior(String scope,int position,int[] signature){
         if(signature==null||signature.length==0)return "";
-        if(scope==null||scope.isEmpty()||position<1||position>10)
+        if(position==0){
+            int last=-1;
+            for(int k:signature){
+                if(k<1000000||k>=1000000+BirthGateR27.PROBE*10000||k/10000<=last)
+                    throw new IllegalArgumentException("R24_CATALOG_FIELD_ORDER");
+                last=k/10000;
+            }
+        }
+        if(scope==null||scope.isEmpty()||position<0||position>10)
             throw new IllegalArgumentException("R24_CATALOG_PROBE_SCOPE");
         // The original signature encodes actual period and selected digit,
         // unlike ranked probabilities on rows with no action.

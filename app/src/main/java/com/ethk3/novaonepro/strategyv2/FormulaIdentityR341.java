@@ -285,6 +285,10 @@ public final class FormulaIdentityR341 {
                 continue;
             }
             supported++;
+            if(probe.position==0){
+                p.append(probe.at(row)).append(',');
+                d.append(probe.at(row)).append(',');
+            }
             p.append('[');
             double[] values=probe.probabilityRows[row];
             for(int j=0;j<values.length;j++){

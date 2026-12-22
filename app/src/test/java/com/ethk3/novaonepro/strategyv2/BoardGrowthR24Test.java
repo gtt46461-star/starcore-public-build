@@ -1,0 +1,78 @@
+package com.ethk3.novaonepro.strategyv2;
+import static org.junit.Assert.*;
+import java.util.*;
+import org.junit.Test;
+
+public final class BoardGrowthR24Test {
+    @Test public void proposalsLearnOnAllSitesAndPreserveBothParents(){
+        var d=BoardFieldR24Test.moving(1451,560,7,8,4);
+        var r=new StatsR27.SplitMix(134);
+        var stats=new LinkedHashMap<String,Object>();
+        try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+            var ctx=CouplingGrowthR24Test.scope(c,0,stats);
+            ctx.board=new BoardGrowthR24(c,CouplingGrowthR24Test.budget(),0,stats);
+            var family=new IdeaI04CrossPositionR27();
+            var a=family.propose(r,ctx);var b=family.propose(r,ctx);
+            assertTrue(BoardProgramR24.root(a));assertTrue(BoardProgramR24.root(b));
+            assertNotEquals(a.policyHash(),b.policyHash());
+            ctx.board.bind(List.of(a,b));
+            var next=CouplingGrowthR24Test.scope(c,1,new LinkedHashMap<>());
+            next.board=new BoardGrowthR24(c,CouplingGrowthR24Test.budget(),1,new LinkedHashMap<>());
+            assertNull(ctx.board.create(r,a,null));
+            var child=family.mutate(a,r,next);
+            assertEquals(List.of(a.policyHash()),child.meta.parents);
+            assertNotEquals(a.ast,child.ast);
+            var combined=next.board.create(r,a,b);
+            assertNotNull(combined);assertEquals(List.of(a.policyHash(),b.policyHash()),combined.meta.parents);
+            assertNotEquals(a.ast,combined.ast);assertNotEquals(b.ast,combined.ast);
+            for(var spec:List.of(a,b,child,combined)){
+                var result=FormulaExecutionR24.evaluate(c,spec);
+                var measure=FormulaExecutionR24.measure(c,spec,spec.meta.generation,result.trace);
+                assertTrue(measure.trained());assertTrue(measure.used());assertTrue(measure.changed>0);
+            }
+        }
+    }
+    @Test public void newReplayEncodingCannotBorrowAFixedPosition()throws Exception{
+        var d=BoardFieldR24Test.moving(915,398,3,9,4);
+        var p=BoardFieldR24Test.contract(BoardProgramR24.TRANSPORT,0,0);
+        try(var f=new FeatureCacheR27(d)){
+            var tr=ReplayEvaluatorR27.run(p,f,d.draws,1.,0,d.size());
+            var result=new EvolutionLoopR27.ReplayResultR31(1.,tr,12);
+            byte[] data=EvolutionEvaluationR24.encodeReplay(result);
+            assertThrows(IllegalStateException.class,()->EvolutionEvaluationR24.decodeReplay(data,d.size(),0,d.size(),1));
+            var recovered=EvolutionEvaluationR24.decodeReplay(data,d.size(),0,d.size(),0).trace;
+            assertArrayEquals(tr.physical,recovered.physical);
+            assertArrayEquals(tr.hit,recovered.hit);assertArrayEquals(tr.k3,recovered.k3);
+            var gate=new BirthGateR27(f,SplitR27.of(d,null).trainTo).checkCandidate(p);
+            byte[] bytes=EvolutionEvaluationR24.encodeGate(gate,true);
+            assertArrayEquals(gate.signature,EvolutionEvaluationR24.decodeGate(bytes,true).signature);
+            assertThrows(IllegalStateException.class,()->EvolutionEvaluationR24.decodeGate(bytes));
+        }
+    }
+    @Test public void liveGenerationReopensAndBindsItsActualSelection(){
+        var d=BoardFieldR24Test.moving(1360,700,8,1,6);
+        var cfg=new EvolutionLoopR27.Config();cfg.nullControl=false;cfg.births=0;cfg.minPerFamily=1;
+        var sink=new R27BirthGateTest.Recorder();String before;
+        try(var f=new FeatureCacheR27(d);var loop=new EvolutionLoopR27(cfg,f,sink,()->0L)){
+            loop.step();loop.step();before=loop.snapshot();
+        }
+        var stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(before)).get("genStats");
+        var list=(List<?>)stats.get(BoardGrowthR24.KEY);
+        assertNotNull(list);assertEquals(1,list.size());
+        var row=(Map<?,?>)list.get(0);assertEquals(1023L,row.get("positions"));
+        assertEquals("H_TRAIN",row.get("scope"));String id=(String)row.get("policy");assertNotNull(id);
+        try(var f=new FeatureCacheR27(d);var loop=EvolutionLoopR27.restore(before,cfg,f,sink,()->0L)){
+            loop.step();loop.step();loop.step();assertEquals(6,loop.step);
+            stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(loop.snapshot())).get("genStats");
+            var outcomes=(Map<?,?>)stats.get("boardSelectionR24");
+            String state=(String)outcomes.get(id);assertNotNull(state);
+            assertTrue(state,state.startsWith("RETIRED/")||state.equals("SURVIVED_SELECT"));
+            assertTrue(sink.events.contains("P|"+id+"|BORN"));
+            loop.runGeneration();
+            String current=loop.snapshot();
+            try(var clone=new FeatureCacheR27(d);var resumed=EvolutionLoopR27.restore(current,cfg,clone,sink,()->0L)){
+                resumed.step();resumed.step();assertEquals(3,resumed.step);
+            }
+        }
+    }
+}

@@ -43,7 +43,7 @@ final class LateSegmentR24 {
             if(!TargetIssueResolver.isValid(head)||TargetIssueResolver.sequenceOrdinalSU1(head)<ordinal){
                 debt="WAIT_HEAD";return this;
             }
-            int position;
+            PolicySpecR27 spec;
             try(Cursor c=db.rawQuery("SELECT c.consumed_total,c.blocked_reason,c.updated_at,c.cas_retries,"+
                     "s.status,s.spec_json,s.temperature,s.semantic_abi,s.base_policy,s.updated_at,s.reason,"+
                     "s.through_ordinal,s.bias,s.global_index"+DUE+" AND c.experiment_id=? AND c.blocked_ordinal=?",
@@ -51,11 +51,9 @@ final class LateSegmentR24 {
                 if(!c.moveToFirst()||c.getLong(0)!=segment.n||c.getLong(13)!=segment.globalIndex
                         ||c.getLong(2)>at||c.getLong(9)>at)return this;
                 debt="OWNER_CHANGED";role=c.getString(4);base=c.getString(8);
-                PolicySpecR27 spec;
                 try{spec=PolicySpecR27.parse(c.getString(5));}catch(RuntimeException invalid){return this;}
                 if(!spec.policyHash().equals(base)||!spec.fullJson().equals(c.getString(5))
                         ||!Double.isFinite(c.getDouble(6))||c.getDouble(6)<=0||c.getString(7).isEmpty())return this;
-                position=spec.position;
                 cursor=FreezeReturnR24.hash("R24_GAP_CURSOR_1",id,ordinal,c.getLong(0),c.getString(1),c.getLong(2),
                         c.getLong(3),role,c.getString(5),c.getDouble(6),c.getString(7),base,c.getLong(9),
                         c.getString(10),c.getLong(11),StatsR27.sha256(c.getBlob(12)),segment.digest);
@@ -72,7 +70,7 @@ final class LateSegmentR24 {
             var fact=FreezeReturnR24.one(db,id,ordinal);
             if(fact==null||!fact.calendar||fact.first!=segment.first||fact.registered!=segment.registered)return this;
             var f=fact.f;issue=f.issue;freeze=fact.freezeHash;
-            if(!f.wellTyped||!LiveInputR24.exact(issue,ordinal)||f.pos!=position||f.freeze<=segment.registered
+            if(!f.wellTyped||!LiveInputR24.exact(issue,ordinal)||!BoardOriginalR24.matches(db,spec,id,ordinal,f.pos)||f.freeze<=segment.registered
                     ||f.freeze>at||f.deadline<=segment.registered)return this;
             cause=permanent(db,fact,at);
             if(cause==null)return this;

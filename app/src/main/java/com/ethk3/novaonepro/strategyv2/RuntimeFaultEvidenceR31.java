@@ -56,6 +56,18 @@ public final class RuntimeFaultEvidenceR31 {
             StackTraceElement[] frames = current.getStackTrace();
             for (int i = 0; i < Math.min(64, frames.length); i++) appendBounded(stack, "  at " + frames[i] + "\n");
             if (frames.length > 64) appendBounded(stack, "  [frames truncated]\n");
+            // Only the bounded internal stall marker carries the worker's
+            // stack. Unrelated suppressed messages may contain user data.
+            if("R26_UNSLICED_COMPUTATION_CAPACITY".equals(message)){
+                for(Throwable note:current.getSuppressed()){
+                    if(note.getClass()!=Throwable.class||note.getMessage()==null||
+                            !note.getMessage().matches("R24_STALLED_COMPUTATION_DEPTH_[0-9]{1,6}"))continue;
+                    appendBounded(stack,"  "+note.getMessage()+"\n");
+                    StackTraceElement[] worker=note.getStackTrace();
+                    for(int i=0;i<Math.min(24,worker.length);i++)appendBounded(stack,"  at "+worker[i]+"\n");
+                    break;
+                }
+            }
             rootClass = type; rootMessage = message;
             current = current.getCause();
         }
@@ -77,6 +89,9 @@ public final class RuntimeFaultEvidenceR31 {
         if (message.startsWith("R26_STALE_FENCE") || message.startsWith("R30_PREPARED_OWNER_CHANGED")) return "STALE_OWNER";
         if (type.equals("java.lang.InterruptedException") || type.equals("java.util.concurrent.CancellationException")
                 || message.equals("R27_CANCELLED")) return "CANCELLED";
+        if(message.startsWith("R26_UNSLICED_COMPUTATION_CAPACITY")||message.startsWith("R31_COMPUTE_CAPACITY")
+                ||message.startsWith("R31_CONTINUATION_CANCELLING")||message.startsWith("R31_CONTINUATION_SLICE_IN_FLIGHT"))
+            return "DEPENDENCY";
         if (message.contains("MATRIX_NEEDS_STUDENT") || message.contains("MATRIX_ORIGINAL_STUDENT_UNAVAILABLE")
                 || message.contains("MISSING_TEACHER") || message.contains("SCHEMA_PENDING")) return "DEPENDENCY";
         if (type.endsWith("SQLiteException")) return "SQLITE_OTHER";

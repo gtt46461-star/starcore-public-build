@@ -125,7 +125,7 @@ final class LineageReviewR24 {
                         String bad=null;
                         long cpu=c.getLong(40);
                         String cost=costSeal(w,id,f.ordinal,cpu,fact.freezeHash);
-                        if(!f.wellTyped||!id.equals(f.policy)||!LiveInputR24.exact(f.issue,f.ordinal)||f.pos!=spec.position)
+                        if(!f.wellTyped||!id.equals(f.policy)||!LiveInputR24.exact(f.issue,f.ordinal)||!BoardOriginalR24.matches(db,spec,id,f.ordinal,f.pos))
                             bad="IDENTITY";
                         else if(fact.calendar||!"OBSERVER".equals(fact.origin)||fact.registered<w.at||fact.predraw()!=null||
                                 c.getLong(43)!=1||c.getLong(44)!=0||!SupportRowsR24.legalHold(spec,fact))bad="PREDRAW";

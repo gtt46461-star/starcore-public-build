@@ -28,7 +28,7 @@ final class EpisodeStudyR24 {
     private static Map<?,?> row(Object o){check(o instanceof Map);return (Map<?,?>)o;}
     static boolean tracks(PolicySpecR27 s){return s!=null&&s.meta!=null&&OP.equals(s.meta.operator);}
     private static boolean source(PolicySpecR27 s,int depth){
-        return s!=null&&s.meta!=null&&s.ast.modelPositions==0&&s.ast.depth()<depth
+        return s!=null&&s.meta!=null&&s.ast.modelPositions==0&&s.position!=0&&s.ast.depth()<depth
                 &&ScoreCalendarR24.quantile(s)&&!EpisodeRankR24.present(s.ast)
                 &&BirthGateR27.candidateContract(s).ok&&new FormulaMechanismR24(s).substantive;
     }

@@ -83,6 +83,32 @@ public final class ResearchContextR30R1 {
  @SuppressWarnings("unchecked") static ResearchContextR30R1 read(SQLiteDatabase db,EvalContextR27 context,String scanR17){
   return readForCandidates(db,context,scanR17,null,System.currentTimeMillis());
  }
+ static Cursor readHeadsR24(SQLiteDatabase db,String dataset,long revision,ActionScopeR24 scope,long preparedAtR24,boolean moleculeOnly){
+  List<String> args=new ArrayList<>(Arrays.asList(dataset,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26));
+  // Find a head once for each (measure, role), never once per
+  // historic version. Keep all eligibility checks AFTER choosing the
+  // head. A corrupt latest record must not revive an older result.
+  String newest="SELECT nr.run_id FROM r30r1_analysis_run nr "+
+      "CROSS JOIN r30r1_research_measure nm ON nm.run_id=nr.run_id AND nm.measure_key=m.measure_key "+
+      "WHERE nr.dataset_hash=?1 AND nr.source_revision=?2 AND nr.source_commit=?3 AND nr.role=m.role "+
+      "AND nr.status='COMMITTED' AND nr.recorded_at<=? ORDER BY nr.recorded_at DESC,nr.rowid DESC,nr.run_id DESC LIMIT 1";
+  String sql="WITH keys AS (SELECT DISTINCT a.measure_key,s.role FROM r30r1_analysis_run s "+
+      "CROSS JOIN r30r1_research_measure a ON a.run_id=s.run_id "+
+      "WHERE s.dataset_hash=?1 AND s.source_revision=?2 AND s.source_commit=?3 AND s.status='COMMITTED' "+
+      (moleculeOnly?"AND a.measure_key='R07' ":"")+
+      "AND (s.role='SELECT' OR (s.role='TRAIN' AND a.measure_key='R08'))), "+
+      "heads AS (SELECT m.measure_key,m.role,("+scope.selection(args,newest)+") AS chosen "+
+      "FROM keys m LIMIT -1 OFFSET 0) "+
+      "SELECT m.measure_key,length(CAST(m.payload_json AS BLOB)),r.run_id,length(CAST(r.summary_json AS BLOB)),r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash,m.rowid,m.evaluated_calendar_issues "+
+      "FROM heads h CROSS JOIN r30r1_analysis_run r ON r.run_id=h.chosen "+
+      "CROSS JOIN r30r1_research_measure m ON m.run_id=h.chosen AND m.measure_key=h.measure_key "+
+      "WHERE r.role=h.role AND (r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) "+
+      "AND r.status='COMMITTED' AND r.dataset_hash=?1 AND r.source_revision=?2 AND r.source_commit=?3 "+
+      "AND ("+ResearchInputPinR30R1.validRunSql("r")+")"+
+      " AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
+  args.add(Long.toString(preparedAtR24));
+  return db.rawQuery(sql,args.toArray(new String[0]));
+ }
  private final Map<String,Object> selectionR24=new LinkedHashMap<>();
  static ResearchContextR30R1 readForCandidates(SQLiteDatabase db,EvalContextR27 context,String scanR17,List<PolicySpecR27> parents,long preparedAtR24){
   return readForCandidates(db,context,scanR17,parents,preparedAtR24,false);
@@ -94,10 +120,7 @@ public final class ResearchContextR30R1 {
   result.actionOrdinalR335=Math.addExact(context.data.ordinals[context.data.size()-1],1);
   ActionScopeR24 scope=new ActionScopeR24(db,context.data,revision,parents,preparedAtR24);
   result.isolatedSourcesR341.putAll(scope.rejected);result.selectionR24.putAll(scope.audit);
-  List<String> args=new ArrayList<>(Arrays.asList(context.data.datasetHash,Long.toString(revision),BuildConfig.SOURCE_COMMIT_R26));
-  String sql="SELECT m.measure_key,length(CAST(m.payload_json AS BLOB)),r.run_id,length(CAST(r.summary_json AS BLOB)),r.contract_hash,r.recorded_at,r.from_ordinal,r.through_ordinal,r.policy_hash,m.kind,m.from_ordinal,m.to_ordinal,m.parent_hash,m.rowid,m.evaluated_calendar_issues FROM r30r1_research_measure m JOIN r30r1_analysis_run r ON r.run_id=m.run_id WHERE "+(moleculeOnly?"m.measure_key='R07' AND ":"")+"(r.role='SELECT' OR (r.role='TRAIN' AND m.measure_key='R08' AND m.kind='BEHAVIOR_DIVERSITY')) AND r.status='COMMITTED' AND r.dataset_hash=? AND r.source_revision=? AND r.source_commit=? AND ("+ResearchInputPinR30R1.validRunSql("r")+") AND (m.kind IN ('STRUCTURE_STATE','STRUCTURE_FORECAST_ERROR','POSITION_COMPATIBILITY','MOLECULE_SYNERGY','DRIFT_REPLAY_VALUE','OPERATOR_GAIN_COST','SET_INTERSECTION_SUPPORT','FAILURE_PRESCRIPTION','FUSION_COMPLEMENTARITY','CALIBRATION_SUPPORT','EXPERT_EXECUTABLE_CREDIT','RESEARCH_BUDGET','FAILED_MECHANISM_MEMORY','BEHAVIOR_DIVERSITY') OR m.kind LIKE 'MATRIX_%') AND r.run_id=("+scope.selection(args,"SELECT nr.run_id FROM r30r1_research_measure nm JOIN r30r1_analysis_run nr ON nr.run_id=nm.run_id WHERE nm.measure_key=m.measure_key AND nr.dataset_hash=r.dataset_hash AND nr.source_revision=r.source_revision AND nr.source_commit=r.source_commit AND nr.role=r.role AND nr.status='COMMITTED' AND nr.recorded_at<=? ORDER BY nr.recorded_at DESC,nr.rowid DESC,nr.run_id DESC LIMIT 1")+") ORDER BY r.recorded_at DESC,r.run_id LIMIT 64";
-  args.add(Long.toString(preparedAtR24));
-  try(Cursor rows=db.rawQuery(sql,args.toArray(new String[0]))){
+  try(Cursor rows=readHeadsR24(db,context.data.datasetHash,revision,scope,preparedAtR24,moleculeOnly)){
    while(rows.moveToNext()){
     String view=rows.getString(0),run=rows.getString(2);
     if(result.frames.containsKey(view)||ResearchActionPolicyR33.READ_ONLY.contains(view))continue;

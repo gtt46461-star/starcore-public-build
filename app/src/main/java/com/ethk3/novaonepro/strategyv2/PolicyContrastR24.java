@@ -34,11 +34,12 @@ final class PolicyContrastR24 {
                 if(!ctx.data.causal.label(i)||Integer.bitCount(mask)!=3||mask<=0||mask>=1024
                         ||!Double.isFinite(trace.pActual[i])||!Double.isFinite(trace.pHit[i]))
                     throw new IllegalStateException("R24_SELECT_TRACE");
-                boolean match=(mask&(1<<(ctx.labels[i][trace.position-1]-1)))!=0;
+                boolean match=(mask&(1<<(ctx.labels[i][trace.at(i)-1]-1)))!=0;
                 if(match!=(trace.hit[i]==1))throw new IllegalStateException("R24_SELECT_HIT");
                 valid++;
                 ce-=StrictMath.log(Math.max(1e-12,trace.pActual[i]));
                 double error=trace.pHit[i]-trace.hit[i];squared+=error*error;
+                if(trace.position==0)behavior.append(trace.at(i)).append('/');
                 behavior.append(trace.act[i]?mask:-mask).append(',');
                 series++;
                 if(trace.act[i]){
@@ -62,7 +63,7 @@ final class PolicyContrastR24 {
     }
     static void requireSelect(ReplayEvaluatorR27.Trace t,EvalContextR27 ctx){
         if(ctx.data.draws!=ctx.labels||(t.from!=ctx.split.trainFrom&&t.from!=ctx.split.selectFrom)||t.to!=ctx.split.selectTo
-                ||t.position<1||t.position>10||t.to<=ctx.split.selectFrom)throw new IllegalArgumentException("R24_EXPOSED_SELECT_ONLY");
+                ||t.position<0||t.position>10||t.to<=ctx.split.selectFrom)throw new IllegalArgumentException("R24_EXPOSED_SELECT_ONLY");
     }
     Map<String,Object> summary(){
         Map<String,Object> s=new LinkedHashMap<>();

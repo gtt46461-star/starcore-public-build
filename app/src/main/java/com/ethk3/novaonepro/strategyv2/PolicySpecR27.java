@@ -118,6 +118,6 @@ public final class PolicySpecR27 {
 
     public String describeZh() {
         String act = program!=null?program.describe():rule == Rule.ALWAYS ? "每期出手" : rule == Rule.RANDOM ? "随机出手(率" + rate + ")" : rule == Rule.SCORE_QUANTILE ? "最近200期至少50个先前评分，前三概率和位于前" + rate + "才出手" : rule == Rule.QUANTILE ? "置信度处于近200期前" + rate + "时出手" : "前三概率和超出0.30达" + threshold + "才出手";
-        return "第" + position + "位 K3；打分=" + PolicyAstR27.describe(ast) + "；" + act + "；在线学习率" + lr + "，遗忘" + forget;
+        return (BoardProgramR24.root(this)?"十位联选":"第"+position+"位")+" K3；打分=" + PolicyAstR27.describe(ast) + "；" + act + "；在线学习率" + lr + "，遗忘" + forget;
     }
 }

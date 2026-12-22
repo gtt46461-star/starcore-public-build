@@ -68,7 +68,7 @@ final class CalibrationCarryR24 {
                     long frozen=slot<0?0:in.readLong(),open=slot<0?0:in.readLong();
                     double score=in.readDouble();int y=in.readByte(),pos=in.readByte();
                     boolean valid=in.readBoolean(),act=in.readBoolean();
-                    need(position==pos&&ordinal>0&&(slot<0?
+                    need((position==0?pos>=1&&pos<=10:position==pos)&&ordinal>0&&(slot<0?
                             ordinal>previous&&ordinal<first&&valid&&act&&Double.isFinite(score)&&y>=0&&y<=1:
                             ordinal>=first&&ordinal>=lo&&ordinal<=hi),"CALIBRATION_PAGE_BOUNDS");
                     to.add(new Row(TargetIssueResolver.fromSequenceOrdinalSU1(ordinal),slot<0?"REPLAY":"FUTURE",

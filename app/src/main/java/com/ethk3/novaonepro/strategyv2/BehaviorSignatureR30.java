@@ -48,7 +48,7 @@ public final class BehaviorSignatureR30 {
             int t = probes.rows[i];
             if (t < trace.from || t >= trace.to) throw new IllegalArgumentException("R30_PROBE_OUTSIDE_TRACE");
             act[i] = !trace.skipped[t] && trace.act[t];
-            if (act[i]) { positions[i] = trace.position; masks[i] = mask(trace.k3[t*3]+1, trace.k3[t*3+1]+1, trace.k3[t*3+2]+1); }
+            if (act[i]) { positions[i] = trace.at(t); masks[i] = mask(trace.k3[t*3]+1, trace.k3[t*3+1]+1, trace.k3[t*3+2]+1); }
         }
         return signature(probes.hash, act, positions, masks);
     }

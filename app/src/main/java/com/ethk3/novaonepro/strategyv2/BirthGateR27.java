@@ -88,7 +88,7 @@ public final class BirthGateR27 {
         try { PolicyAstR27.type(ast); } catch (IllegalArgumentException e) { return reject(Reason.TYPE, e.getMessage()); }
         String rc = PolicyAstR27.rangeAndCausality(ast);
         if (rc != null) return reject(rc.startsWith("CAUSAL") ? Reason.CAUSAL : Reason.RANGE, rc);
-        if (spec.position < 1 || spec.position > 10 || !(spec.threshold >= 0 && spec.threshold <= MAX_THRESHOLD_R24) || !(spec.rate >= 0 && spec.rate <= 1)
+        if (!BoardProgramR24.contract(spec) || !(spec.threshold >= 0 && spec.threshold <= MAX_THRESHOLD_R24) || !(spec.rate >= 0 && spec.rate <= 1)
                 || !(spec.temperature >= 0.05 && spec.temperature <= 20) || !(spec.lr >= 0 && spec.lr <= 0.5) || !(spec.forget >= 0 && spec.forget <= 0.5))
             return reject(Reason.RANGE, "selector/readout/updater");
         // These four evaluators finish and close their model lease
@@ -101,6 +101,7 @@ public final class BirthGateR27 {
             else if(SwitchTreeR24.OP.equals(n.op))state+=SwitchTreeR24.BYTES;
             else if(ReceiptMatrixR24.supports(n.op))state+=ReceiptMatrixR24.bytes(cache.data.size());
             else if(ReceiptStreamR24.kind(n.op))state+=ReceiptStreamR24.BYTES;
+            else if(BoardProgramR24.kind(n.op))state+=BoardFieldR24.bytes(cache.data,probeTo);
             else if(RankPartitionR24.OP.equals(n.op))state+=RankPartitionR24.bytes(cache.data,n,probeTo);
             else if(SlateCreditR24.OP.equals(n.op))state+=SlateCreditR24.bytes(cache.data.size());
             else if(TrajectoryTreeR24.kind(n.op))state+=TrajectoryTreeR24.BYTES;
@@ -208,7 +209,7 @@ public final class BirthGateR27 {
     /** Sorted (row, K3) codes for acting rows in the probe. */
     int[] signature(ReplayEvaluatorR27.Trace tr) {
         List<Integer> out = new ArrayList<>();
-        for (int t = probeFrom; t < probeTo; t++) { int s = tr.signature(t); if (s >= 0) out.add((t - probeFrom) * 1000 + s); }
+        for (int t = probeFrom; t < probeTo; t++) { int s = tr.signature(t); if (s >= 0) out.add((tr.position==0?1000000:0)+(t - probeFrom) * (tr.position==0?10000:1000) + s); }
         int[] a = new int[out.size()]; for (int i = 0; i < a.length; i++) a[i] = out.get(i); return a;
     }
 

@@ -101,6 +101,7 @@ final class FormulaExecutionR24 {
             if(!trace.skipped[t]){
                 demand(ctx.data.causal.label(t)&&!ctx.data.causal.placeholder(t));
                 demand(trace.hit[t]==0||trace.hit[t]==1);
+                if(trace.position==0)row.put((byte)trace.at(t));
                 demand(Double.isFinite(trace.pHit[t])&&trace.pHit[t]>=0&&trace.pHit[t]<=1);
                 row.put((byte)(trace.act[t]?1:0));row.put(trace.hit[t]);
                 for(int k=0;k<3;k++)row.put((byte)trace.k3[3*t+k]);

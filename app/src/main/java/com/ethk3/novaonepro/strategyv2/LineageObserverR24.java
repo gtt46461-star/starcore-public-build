@@ -124,7 +124,7 @@ final class LineageObserverR24 {
                 var f=FreezeReturnR24.one(db,s.id,target);
                 if(f==null||f.calendar||!"OBSERVER".equals(f.origin)||f.registered<w.at||f.f.freeze<=f.registered
                         ||f.f.settled!=0||f.f.hit!=-1||!f.f.wellTyped||!f.validProbability()||
-                        !LiveInputR24.exact(f.f.issue,target)||f.f.pos!=s.spec.position||
+                        !LiveInputR24.exact(f.f.issue,target)||!BoardOriginalR24.matches(db,s.spec,s.id,target,f.f.pos)||
                         !SupportRowsR24.legalHold(s.spec,f)||!f.f.frozen&&!f.hold())return -1;
                 long cpu=costs.get(s.id);
                 db.execSQL("INSERT INTO "+COST+" VALUES(?,?,?,?,?,?,?)",new Object[]{costId(s.id,target),w.e.task,

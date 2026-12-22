@@ -34,17 +34,31 @@ public final class ReplayEvaluatorR27 {
         public final boolean[] skipped, act; public final byte[] hit; public final int[] k3; public final double[] pHit, pActual, u;
         public final double[] bias = new double[10], lastProbs = new double[10];
         public final double[][] probabilityRows;
+        final byte[] physical;
+        /** Domain 0 is never an array index or an action. */
+        public int at(int t){
+            if(position!=BoardProgramR24.DOMAIN)return position;
+            int p=physical[t];
+            if(p<1||p>10)throw new IllegalStateException("R24_BOARD_UNBOUND_POSITION");
+            return p;
+        }
+        void bind(int t,int p){
+            if(physical==null||p<1||p>10||physical[t]!=0)
+                throw new IllegalArgumentException("R24_BOARD_POSITION");
+            physical[t]=(byte)p;
+        }
         // Only populated by a real development fit and its following replay.
         int fittedSamplesR24=-1,changedTrainingStepsR24=-1;
         Trace(int n,int from,int to,int position,double temperature){this(n,from,to,position,temperature,false);}
         Trace(int n, int from, int to, int position, double temperature,boolean capture) {
+            physical=position==BoardProgramR24.DOMAIN?new byte[n]:null;
             probabilityRows=capture?new double[n][]:null;
             this.from = from; this.to = to; this.position = position; this.temperature = temperature;
             skipped = new boolean[n]; act = new boolean[n]; hit = new byte[n]; k3 = new int[n * 3]; pHit = new double[n]; pActual = new double[n]; u = new double[n];
             Arrays.fill(skipped, true);
         }
         /** Behavior signature row: -1 when not acting, else the encoded sorted K3 (for duplicate/NO_OP checks). */
-        public int signature(int t) { return skipped[t] || !act[t] ? -1 : k3[t * 3] * 100 + k3[t * 3 + 1] * 10 + k3[t * 3 + 2]; }
+        public int signature(int t) { return skipped[t] || !act[t] ? -1 : (position==0?(at(t)-1)*1000:0)+k3[t * 3] * 100 + k3[t * 3 + 1] * 10 + k3[t * 3 + 2]; }
     }
 
     // ---------------------------------------------------------------- R30-B03-01 PIT guard on every replay sample
@@ -59,11 +73,14 @@ public final class ReplayEvaluatorR27 {
 
     /** Returns true when replay sample t may be counted; otherwise the violation is queued and the sample is skipped. */
     static boolean pitReplaySampleR30(PolicySpecR27 spec, ReplayDatasetR27 data, int t, int[] k3, double[] p) {
+        return pitReplaySampleR30(spec,data,t,k3,p,spec.position);
+    }
+    static boolean pitReplaySampleR30(PolicySpecR27 spec,ReplayDatasetR27 data,int t,int[] k3,double[] p,int physical){
         long target = data.ordinals[t], through = target - 1;
         if (target == pitInjectOrdinalR30) through = target;
         PitGuardR30.Freeze f = PIT_FREEZE_R30.get();
         f.replay = true; f.targetOrdinal = target; f.trainedThroughOrdinal = through; f.featureThroughOrdinal = target - 1;
-        f.position = spec.position; f.k3 = k3; f.probabilities = p;
+        f.position = physical; f.k3 = k3; f.probabilities = p;
         // simulated clock: row with ordinal o is drawn at (o+1)·P (positive for ordinal 0); the model trained through
         // ordinal m is available once draw m exists, i.e. at (m+1)·P.
         f.deadlineAt = (target + 1) * REPLAY_PERIOD_MS_R30; f.frozenAt = f.deadlineAt - PitGuardR30.MIN_MARGIN_MS; f.preparedAt = f.frozenAt;
@@ -327,7 +344,14 @@ public final class ReplayEvaluatorR27 {
     private static Trace runInputR31(PolicySpecR27 spec,PolicyAstR27.ScoreInputR31 scores,ReplayDatasetR27 data,
             int[][] labels,double temperature,int from,int to,boolean capture,int trainingEnd,boolean average,byte[] third){
         checkEvolutionRangeR30(to);
-        int tp = spec.position - 1; Trace tr = new Trace(data.size(), from, to, spec.position, temperature,capture);
+        BoardFieldR24.Tape field=scores instanceof PolicyAstR27.ScopedScoresR31?
+                ((PolicyAstR27.ScopedScoresR31)scores).board:null;
+        if(BoardProgramR24.root(spec)||spec.position==0||field!=null){
+            if(!BoardProgramR24.contract(spec)||!BoardProgramR24.root(spec)||field==null||
+                    field.position.length<to||temperature!=1)
+                throw new IllegalArgumentException("R24_FIELD_SCORE_SCOPE");
+        }
+        Trace tr = new Trace(data.size(), from, to, spec.position, temperature,capture);
         if(trainingEnd>=0)tr.changedTrainingStepsR24=0;
         double[] z = new double[10], p = new double[10]; int[] order = new int[10],sortedK3=new int[3],guardK3=new int[3];
         SelectorStateR31 selector=new SelectorStateR31(spec);
@@ -340,13 +364,16 @@ public final class ReplayEvaluatorR27 {
             boolean label=data.causal.label(t);
             if(!label&&selector.calendar==null&&!average)continue;
             if (!logitsR24(spec.ast,scores,t,z)) continue;
+            int pos=field==null?spec.position:field.at(t);
+            if(field!=null)tr.bind(t,pos);
+            int tp=pos-1;
             if(SetIntersectionPolicyR30.exact(spec)||RankResponseR24.unit(spec.ast,temperature,tr.bias))scores.copyRow(t,p);
             else softmax(z, temperature, tr.bias, p);
             if(!label&&average&&selector.calendar==null){
                 top3(p,order);
                 for(int k=0;k<3;k++)guardK3[k]=order[k]+1;
                 Arrays.sort(guardK3);
-                if(t>=from&&pitReplaySampleR30(spec,data,t,guardK3,p))tr.probabilityRows[t]=p.clone();
+                if(t>=from&&pitReplaySampleR30(spec,data,t,guardK3,p,pos))tr.probabilityRows[t]=p.clone();
                 continue;
             }
             boolean selected=false;
@@ -355,7 +382,7 @@ public final class ReplayEvaluatorR27 {
                 if(selector.calendar!=null){
                     for(int k=0;k<3;k++)guardK3[k]=order[k]+1;
                     Arrays.sort(guardK3);
-                    if(!pitReplaySampleR30(spec,data,t,guardK3,p))continue;
+                    if(!pitReplaySampleR30(spec,data,t,guardK3,p,pos))continue;
                 }
                 selected=selector.step(data.ordinals[t],p[order[0]]+p[order[1]]+p[order[2]],p);
             }
@@ -372,7 +399,7 @@ public final class ReplayEvaluatorR27 {
                 int[] s = sortedK3;s[0]=a;s[1]=b;s[2]=c;Arrays.sort(s);
                 // R30-B03-01: a sample failing the PIT guard stays skipped (not counted); the online state still advances.
                 guardK3[0]=s[0]+1;guardK3[1]=s[1]+1;guardK3[2]=s[2]+1;
-                if (selector.calendar!=null||pitReplaySampleR30(spec, data, t, guardK3, p)) {
+                if (selector.calendar!=null||pitReplaySampleR30(spec, data, t, guardK3, p, pos)) {
                 if(tr.probabilityRows!=null)tr.probabilityRows[t]=p.clone();
                 if(third!=null)third[t]=(byte)c;
                 tr.skipped[t] = false; tr.act[t] = act; tr.k3[t * 3] = s[0]; tr.k3[t * 3 + 1] = s[1]; tr.k3[t * 3 + 2] = s[2];
@@ -394,7 +421,7 @@ public final class ReplayEvaluatorR27 {
 
     /** Live prediction for the row after the dataset. The caller appends a placeholder row so that the feature
      * cache has a slot; by the PIT invariant its content cannot influence the result. Returns the 10 probabilities
-     * at the target position in [0..9], then K3 (3 ints as doubles), then act (0/1). */
+     * at the target position in [0..9], then K3 (3 ints as doubles), then act (0/1). Only dynamic programmes append a physical position at index 14. */
     public static double[] predictNext(PolicySpecR27 spec, FeatureCacheR27 withPlaceholder, double temperature) {
         return predictNext(spec,withPlaceholder,temperature,null);
     }
@@ -404,6 +431,10 @@ public final class ReplayEvaluatorR27 {
     }
     static double[] predictNext(PolicySpecR27 spec,FeatureCacheR27 withPlaceholder,double temperature,
                                 MatrixWarmR24 prepared,ForecastWindowR24.Capture explanation) {
+        return predictNext(spec,withPlaceholder,temperature,prepared,explanation,null);
+    }
+    static double[] predictNext(PolicySpecR27 spec,FeatureCacheR27 withPlaceholder,double temperature,
+                                MatrixWarmR24 prepared,ForecastWindowR24.Capture explanation,BoardFieldR24.Frame[] capture){
         int last = withPlaceholder.data.size() - 1;
         checkEvolutionRangeR30(last+1);
         int[][] labels = withPlaceholder.data.draws;
@@ -413,9 +444,14 @@ public final class ReplayEvaluatorR27 {
             tr=runInputR31(spec,scores,withPlaceholder.data,labels,temperature,last,last+1,false);
             if(explanation!=null&&!tr.skipped[last]&&ForecastWindowR24.tracked(spec.ast))
                 explanation.receive(scores.window);
+            if(capture!=null){
+                capture[0]=tr.skipped[last]||scores.board==null?null:scores.board.last;
+                if(capture[0]!=null&&capture[0].selected!=tr.at(last))throw new IllegalStateException("R24_BOARD_FREEZE_HEAD");
+            }
         }
-        double[] out = new double[14];
+        double[] out = new double[spec.position==0?15:14];
         if (tr.skipped[last]) { Arrays.fill(out, Double.NaN); return out; }
+        if(spec.position==0)out[14]=tr.at(last);
         System.arraycopy(tr.lastProbs, 0, out, 0, 10);
         out[10] = tr.k3[last * 3]; out[11] = tr.k3[last * 3 + 1]; out[12] = tr.k3[last * 3 + 2]; out[13] = tr.act[last] ? 1 : 0;
         return out;
@@ -426,7 +462,7 @@ public final class ReplayEvaluatorR27 {
     // 0.10001 versus 0.09999 would turn estimation noise into conviction.
     // A descendant arithmetic operator restores ordinary score semantics.
     static boolean nativeProbabilityR24(PolicyAstR27.Node root){
-        return RankTransportR24.kind(root.op)||MatrixProgramR24.head(root.op)||TripleRuleR24.kind(root.op)||LagWordR24.kind(root.op)||RelationCircuitR24.kind(root.op)||OrthogonalPathR24.accepts(root.op)||MotionWordR24.kind(root.op)||FlowPolicyR24.kind(root.op)||RankSurfaceR24.kind(root.op)||ActionSetR24.kind(root.op)||SubsetTransportR24.kind(root.op)||OrbitSpectrumR24.kind(root.op)||DrawAlgebraR24.kind(root.op)||TrajectoryTreeR24.kind(root.op)||SwitchTreeR24.OP.equals(root.op)||ReceiptMatrixR24.supports(root.op)||ReceiptStreamR24.kind(root.op)||SlateCreditR24.OP.equals(root.op)||RankPartitionR24.OP.equals(root.op)||BoundaryRankR24.kind(root.op)||EpisodeRankR24.kind(root.op)||RankResponseR24.kind(root.op);
+        return BoardProgramR24.kind(root.op)||RankTransportR24.kind(root.op)||MatrixProgramR24.head(root.op)||TripleRuleR24.kind(root.op)||LagWordR24.kind(root.op)||RelationCircuitR24.kind(root.op)||OrthogonalPathR24.accepts(root.op)||MotionWordR24.kind(root.op)||FlowPolicyR24.kind(root.op)||RankSurfaceR24.kind(root.op)||ActionSetR24.kind(root.op)||SubsetTransportR24.kind(root.op)||OrbitSpectrumR24.kind(root.op)||DrawAlgebraR24.kind(root.op)||TrajectoryTreeR24.kind(root.op)||SwitchTreeR24.OP.equals(root.op)||ReceiptMatrixR24.supports(root.op)||ReceiptStreamR24.kind(root.op)||SlateCreditR24.OP.equals(root.op)||RankPartitionR24.OP.equals(root.op)||BoundaryRankR24.kind(root.op)||EpisodeRankR24.kind(root.op)||RankResponseR24.kind(root.op);
     }
     static boolean logitsR24(PolicyAstR27.Node root,PolicyAstR27.ScoreInputR31 s,int t,double[] z){
         if(!nativeProbabilityR24(root))return standardizeScopedR31(s,t,z);

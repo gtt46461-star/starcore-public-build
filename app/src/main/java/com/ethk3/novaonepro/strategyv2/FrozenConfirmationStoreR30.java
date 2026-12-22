@@ -311,6 +311,11 @@ public final class FrozenConfirmationStoreR30 {
         m.put("position",(long)trace.position); m.put("temperature",trace.temperature); List<Object> rows = new ArrayList<>();
         for (int t = task.from; t < task.to; t++) rows.add(Arrays.asList(trace.skipped[t],trace.act[t],(long)trace.hit[t],trace.pHit[t],trace.pActual[t],trace.u[t],
                 (long)trace.k3[t*3],(long)trace.k3[t*3+1],(long)trace.k3[t*3+2]));
+        if(trace.position==0){
+            List<Integer> selected=new ArrayList<>();
+            for(int t=task.from;t<task.to;t++)selected.add(trace.skipped[t]?0:trace.at(t));
+            m.put("positionsR24",selected);
+        }
         m.put("rows",rows); return JsonR27.write(m);
     }
     private static ReplayEvaluatorR27.Trace decode(String text) { return decode(text,-1); }
@@ -320,9 +325,18 @@ public final class FrozenConfirmationStoreR30 {
                 ||JsonR27.num(m.get("to"))>expectedRows))throw new IllegalArgumentException("R11_TRACE_SIZE");
         ReplayEvaluatorR27.Trace trace = new ReplayEvaluatorR27.Trace((int)JsonR27.num(m.get("n")),(int)JsonR27.num(m.get("from")),(int)JsonR27.num(m.get("to")),(int)JsonR27.num(m.get("position")),JsonR27.num(m.get("temperature")));
         List<Object> rows = (List<Object>)m.get("rows");
+        List<?> positions=(List<?>)m.get("positionsR24");
+        if(trace.position==0?(positions==null||positions.size()!=rows.size()):positions!=null)
+            throw new IllegalStateException("R24_CONFIRM_POSITION_COUNT");
         if (rows.size() != trace.to - trace.from) throw new IllegalStateException("R30_CONFIRM_TRACE_ROWS");
         for (int t = trace.from; t < trace.to; t++) {
             List<Object> r = (List<Object>)rows.get(t-trace.from); trace.skipped[t] = Boolean.TRUE.equals(r.get(0)); trace.act[t] = Boolean.TRUE.equals(r.get(1));
+            if(trace.position==0){
+                Object p=positions.get(t-trace.from);
+                if(!(p instanceof Long)||((Long)p)<0||((Long)p)>10||(((Long)p)==0)!=trace.skipped[t])
+                    throw new IllegalStateException("R24_CONFIRM_POSITION");
+                if(!trace.skipped[t])trace.bind(t,Math.toIntExact((Long)p));
+            }
             trace.hit[t] = (byte)JsonR27.num(r.get(2)); trace.pHit[t] = JsonR27.num(r.get(3)); trace.pActual[t] = JsonR27.num(r.get(4)); trace.u[t] = JsonR27.num(r.get(5));
             for (int k = 0; k < 3; k++) trace.k3[t*3+k] = (int)JsonR27.num(r.get(6+k));
         }

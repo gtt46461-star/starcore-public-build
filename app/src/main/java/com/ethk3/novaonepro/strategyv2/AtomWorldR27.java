@@ -16,7 +16,7 @@ public final class AtomWorldR27 {
     static final boolean RAW = true; // 7 group features + 165 raw atoms (docs/06 6.2, configurable)
     private static final Map<RuntimeR27,PublicationR31> PUBLICATIONS_R31=java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final class PublicationR31 {
-        java.lang.ref.WeakReference<double[][]> scoredFrame=new java.lang.ref.WeakReference<>(null);
+        BoardAtomsR24 joint;
         String scoreDataset="",moleculeRun="",ruleDataset="";int moleculeGeneration=-1,ruleGeneration=-1;
     }
     private static PublicationR31 publicationR31(RuntimeR27 rt){synchronized(PUBLICATIONS_R31){PublicationR31 p=PUBLICATIONS_R31.get(rt);if(p==null){p=new PublicationR31();PUBLICATIONS_R31.put(rt,p);}return p;}}
@@ -36,21 +36,30 @@ public final class AtomWorldR27 {
         if(!d.datasetHash.equals(evo.context().data.datasetHash))return ResearchPoolR27.Outcome.idle("DEPENDENCY(ATOM_SOURCE_SNAPSHOT)",0,-1);
         restoreCompleteR31(rt,w);
         SplitR27 sp = evo.context().split;
-        if (!d.datasetHash.equals(rt.frameDataset)) {
-            synchronized (rt) { rt.frameDataset = d.datasetHash; rt.frameCursor = 0; int n = sp.selectTo; rt.frameValues = new double[n][]; rt.framePresent = new boolean[n][]; rt.frameHit = new int[n]; rt.framePos = new int[n]; rt.frameActual = new int[n]; rt.frameIssue = new String[n]; }
-        }
         PublicationR31 publication=publicationR31(rt);
-        if(rt.frameCursor>=rt.frameValues.length&&(publication.scoredFrame.get()!=rt.frameValues||!d.datasetHash.equals(publication.scoreDataset))) {
-            score(rt,w,d,sp);return ResearchPoolR27.Outcome.progress(1,rt.frameCursor);
+        BoardAtomsR24 joint=publication.joint;
+        if(joint==null||!d.datasetHash.equals(rt.frameDataset)||!d.datasetHash.equals(joint.d.datasetHash)
+                ||joint.split.selectTo!=sp.selectTo||joint.split.selectFrom!=sp.selectFrom){
+            joint=new BoardAtomsR24(d,sp);
+            publication.joint=joint;publication.scoreDataset="";
+            synchronized(rt){
+                rt.frameDataset=d.datasetHash;rt.frameCursor=0;
+                // A legacy control is built lazily only if a rollback
+                // consumer is explicitly requested.
+                rt.frameValues=null;rt.framePresent=null;rt.frameHit=null;
+                rt.framePos=null;rt.frameActual=null;rt.frameIssue=null;
+            }
         }
-        if (rt.frameCursor < rt.frameValues.length) {
-            int from = rt.frameCursor, to = Math.min(rt.frameValues.length, from + CHUNK);
-            AtomReplayR27.Frame f = AtomReplayR27.buildLegacy(d, from, to);
-            for (int i = 0; i < f.rows(); i++) { int t = from + i; rt.frameValues[t] = f.values[i]; rt.framePresent[t] = f.present[i]; rt.frameHit[t] = f.hit[i]; rt.framePos[t] = f.position[i]; rt.frameActual[t] = f.actual[i]; rt.frameIssue[t] = d.issues[t]; }
-            rt.frameCursor = to;
-            if (to < rt.frameValues.length) return ResearchPoolR27.Outcome.progress(to - from, to);
-            score(rt, w, d, sp);
-            return ResearchPoolR27.Outcome.progress(to - from, to);
+        if(joint.next<sp.selectTo){
+            int from=joint.next,to=Math.min(sp.selectTo,from+CHUNK);
+            joint.advance(to);
+            if(w.cancelled())throw new InterruptedException("R24_ATOM_BOARD_CANCELLED");
+            rt.frameCursor=to;
+            return ResearchPoolR27.Outcome.progress(to-from,to);
+        }
+        if(!d.datasetHash.equals(publication.scoreDataset)){
+            score(rt,w,d,sp);
+            return ResearchPoolR27.Outcome.progress(1,rt.frameCursor);
         }
         long units = 0;
         if (!d.datasetHash.equals(publication.ruleDataset) || evo.generation != publication.ruleGeneration) {
@@ -65,21 +74,27 @@ public final class AtomWorldR27 {
 
     static void score(RuntimeR27 rt, ResearchPoolR27.Worker w, ReplayDatasetR27 d, SplitR27 sp) throws Exception {
         int[] el = AtomReplayR27.eligible();
-        final double[][] frameValues=rt.frameValues;final boolean[][] framePresent=rt.framePresent;final int[] frameHit=rt.frameHit;
+        var joint=publicationR31(rt).joint;
+        if(joint==null||!d.datasetHash.equals(joint.d.datasetHash)||joint.next!=sp.selectTo)
+            throw AtomPublicationStoreR31.dependency("BOARD_FRAME_NOT_READY");
         long revision=ResearchInputPinR30R1.revision(w.ro,d.datasetHash);
-        String input=atomInputHashR31(d,sp,frameValues,framePresent,frameHit,el,revision);
+        String input=atomInputHashR31(d,sp,joint,el,revision);
         AtomPublicationStoreR31.Input source=AtomPublicationStoreR31.open(w,"SCORES",d.datasetHash,input,-1,revision,d.ordinals[d.size()-1]);
         ResearchWriteQueueR27.Batch b = new ResearchWriteQueueR27.Batch(); long now = source.computedAt;
         Map<Integer, String> states = new LinkedHashMap<>();
         for (int a : el) {
             CooperativeContinuationR26.poll();
-            AtomScoreR27.Score s = AtomScoreR27.score(a, frameValues, framePresent, frameHit, sp.selectFrom,sp.selectTo);
+            AtomScoreR27.Score s=joint.score(a);
             states.put(a, s.state);
             contribution(b,GenesisSchemaRegistryR915.atoms().get(a).id,d.datasetHash,sp.selectFrom,sp.selectTo,s.contribution(),now);
             b.add("INSERT OR REPLACE INTO r27_atom_score(atom_id,atom_index,dataset_hash,n_select,gain_select,lcb_select,ucb_select,n_holdout,gain_holdout,lcb_holdout,missing_rate,state,derived,definition,computed_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,0,'',?)",
                     GenesisSchemaRegistryR915.atoms().get(a).id, a, d.datasetHash, s.nSelect, f(s.select.mean), f(s.select.lcb(StatsR27.Z95)), f(s.select.ucb(StatsR27.Z95)), s.nHoldout, f(s.holdout.mean), f(s.holdout.lcb(StatsR27.Z95)), s.missingRate(), s.state, now);
         }
-        Map<String,Object> census=new LinkedHashMap<>();census.put("catalogNamespace","GENESIS_R915_DIRECTORY");census.put("catalogObjects",GenesisSchemaRegistryR915.atoms().size());census.put("scoredNamespace","R27_EXECUTABLE_BINARY_K3_ATOMS");census.put("scorableObjects",el.length);census.put("committedScoreObjects",states.size());census.put("sampleRole","H_TRAIN_AND_H_SELECT_ONLY");census.put("preparedRows",rt.frameValues.length);census.put("formalRowsRead",0L);census.put("consumerEntry","RuntimeR27.leafWeights -> IdeaFamilyR27.Grow.pick");census.put("consumerEvidence","PUBLISHED_WEIGHT_MAPPING_IS_NOT_A_BORN_LEAF_ADOPTION_RECEIPT");census.put("publishedRun",source.run);census.put("inputHash",input);census.put("sourceRevision",revision);census.put("leafWeightMapping",new java.util.TreeMap<>(AtomScoreR27.leafWeights(states)));census.put("maskedAtomsExcludedFromWeights",true);census.put("effective",null);census.put("scope","CATALOGUE_SCORE_AND_MOLECULE_SETS_HAVE_DISTINCT_IDENTITIES");
+        Map<String,Object> census=new LinkedHashMap<>();census.put("catalogNamespace","GENESIS_R915_DIRECTORY");census.put("catalogObjects",GenesisSchemaRegistryR915.atoms().size());census.put("scoredNamespace","R27_EXECUTABLE_BINARY_K3_ATOMS");census.put("scorableObjects",el.length);census.put("committedScoreObjects",states.size());census.put("sampleRole","H_TRAIN_AND_H_SELECT_ONLY");census.put("preparedRows",joint.next);
+        census.put("scoreMethod",BoardAtomsR24.ABI);census.put("composition","POSITION_COMPETITION_AND_SHARED_INNOVATION");
+        census.put("positionsPerIssue",10);census.put("predictedIssues",joint.submitted);
+        census.put("settledIssues",joint.settled);census.put("jointObservations",10L*joint.settled);
+        census.put("sampleUnit","ONE_MEAN_PAIRED_LOSS_PER_ISSUE");census.put("formalRowsRead",0L);census.put("consumerEntry","RuntimeR27.leafWeights -> IdeaFamilyR27.Grow.pick");census.put("consumerEvidence","PUBLISHED_WEIGHT_MAPPING_IS_NOT_A_BORN_LEAF_ADOPTION_RECEIPT");census.put("publishedRun",source.run);census.put("inputHash",input);census.put("sourceRevision",revision);census.put("leafWeightMapping",new java.util.TreeMap<>(AtomScoreR27.leafWeights(states)));census.put("maskedAtomsExcludedFromWeights",true);census.put("effective",null);census.put("scope","CATALOGUE_SCORE_AND_MOLECULE_SETS_HAVE_DISTINCT_IDENTITIES");
         b.add("INSERT OR REPLACE INTO r27_chart_cache VALUES('atoms','namespace-inventory',?,?)",JsonR27.write(census),now);
         List<AtomPublicationStoreR31.Pair> prepared=new ArrayList<>();long work=0;
         for(int i=0;i<el.length;i++) {
@@ -87,24 +102,25 @@ public final class AtomWorldR27 {
             System.arraycopy(old,0,primary,0,12);primary[12]=0;primary[13]="";primary[14]=old[12];
             prepared.add(new AtomPublicationStoreR31.Pair(i,primary,b.ops.get(i*2).args));work+=((Number)primary[3]).longValue();
         }
-        if(!input.equals(atomInputHashR31(d,sp,frameValues,framePresent,frameHit,el,revision)))throw AtomPublicationStoreR31.dependency("CONSUMED_FRAME_CHANGED_DURING_PREPARATION");
+        if(!input.equals(atomInputHashR31(d,sp,joint,el,revision))||publicationR31(rt).joint!=joint)throw AtomPublicationStoreR31.dependency("CONSUMED_FRAME_CHANGED_DURING_PREPARATION");
         AtomPublicationStoreR31.publish(w,AtomPublicationStoreR31.prepare(source,prepared,work,b.ops.get(b.ops.size()-1)));
         if(w.cancelled())throw new InterruptedException("R31_ATOM_CONSUMER_CANCELLED");
         synchronized (rt.atomStates) {Map<Integer,String> published=AtomPublicationStoreR31.activeStates(w.ro);if(published.size()!=el.length)throw new IllegalStateException("R31_ATOM_COMPLETE_CONSUMER_REQUIRED");if(w.cancelled())throw new InterruptedException("R31_ATOM_CONSUMER_CANCELLED");rt.atomStates.clear();rt.atomStates.putAll(published);}
-        PublicationR31 publication=publicationR31(rt);publication.scoredFrame=new java.lang.ref.WeakReference<>(frameValues);publication.scoreDataset=d.datasetHash;
+        publicationR31(rt).scoreDataset=d.datasetHash;
     }
 
     /** Stream the exact consumed prefix; never materialize a second tensor or read confirmation labels. */
-    private static String atomInputHashR31(ReplayDatasetR27 d,SplitR27 split,double[][] values,boolean[][] present,int[] hit,int[] eligible,long revision)throws Exception {
+    private static String atomInputHashR31(ReplayDatasetR27 d,SplitR27 split,BoardAtomsR24 joint,int[] eligible,long revision)throws Exception {
+        double[][] values=joint.gains;boolean[][] present=joint.available;int[] hit=joint.outcomes;
         java.security.MessageDigest sha=java.security.MessageDigest.getInstance("SHA-256");
         java.io.OutputStream sink=new java.io.OutputStream(){public void write(int value){}public void write(byte[] data,int off,int length){}};
         try(java.io.DataOutputStream out=new java.io.DataOutputStream(new java.io.BufferedOutputStream(new java.security.DigestOutputStream(sink,sha),16384))) {
-            out.writeUTF("R31_ATOM_EXACT_PREFIX_V1");out.writeUTF(d.datasetHash);out.writeLong(revision);out.writeInt(split.selectFrom);out.writeInt(split.selectTo);
+            out.writeUTF(BoardAtomsR24.ABI);out.writeUTF(d.datasetHash);out.writeLong(revision);out.writeInt(split.selectFrom);out.writeInt(split.selectTo);
             for(int t=0;t<Math.min(values.length,split.selectTo);t++) {
                 if(Thread.currentThread().isInterrupted())throw new InterruptedException("R31_ATOM_INPUT_CANCELLED");
                 if((t&7)==0)CooperativeContinuationR26.poll();
                 out.writeBoolean(values[t]!=null);if(values[t]==null)continue;
-                out.writeInt(hit[t]);for(int atom:eligible){out.writeInt(atom);out.writeBoolean(present[t][atom]);out.writeDouble(values[t][atom]);}
+                out.write(joint.inputs[t]);out.writeInt(hit[t]);for(int atom:eligible){out.writeInt(atom);out.writeBoolean(present[t][atom]);out.writeDouble(values[t][atom]);}
             }
         }
         StringBuilder hex=new StringBuilder();for(byte v:sha.digest())hex.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return hex.toString();
@@ -218,6 +234,13 @@ public final class AtomWorldR27 {
     /** Original ABI implementation retained for rollback and legacy evidence. */
     static ResearchPoolR27.Outcome legacyAtomNetStep(RuntimeR27 rt, ResearchPoolR27.Worker w) throws Exception {
         ReplayDatasetR27 d = rt.evoData; EvolutionLoopR27 evo = rt.evo;
+        if(d!=null&&evo!=null&&rt.frameValues==null&&d.datasetHash.equals(rt.frameDataset)&&
+                rt.frameCursor>=evo.context().split.selectTo){
+            AtomReplayR27.Frame rollback=AtomReplayR27.buildLegacy(d,0,evo.context().split.selectTo);
+            rt.framePresent=rollback.present;rt.frameHit=rollback.hit;rt.framePos=rollback.position;
+            rt.frameActual=rollback.actual;rt.frameIssue=java.util.Arrays.copyOf(d.issues,rollback.rows());
+            rt.frameValues=rollback.values;
+        }
         if (d == null || evo == null || rt.frameValues == null || !d.datasetHash.equals(rt.frameDataset) || rt.frameCursor < rt.frameValues.length)
             return ResearchPoolR27.Outcome.idle("DEPENDENCY(r27-atoms:frame " + rt.frameCursor + "/" + (rt.frameValues == null ? 0 : rt.frameValues.length) + ")", rt.frameCursor, rt.frameValues == null ? -1 : rt.frameValues.length);
         if (rt.atomNet == null) {

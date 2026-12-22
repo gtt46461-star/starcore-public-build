@@ -246,7 +246,7 @@ final class RankResponseR24 {
     // quantile clock even if no number changed. Share this rule with the
     // live evaluator, validation, fingerprinting and paired ablations.
     static boolean unit(Node n,double tau,double[] b){
-        if(tau!=1||(!ClockExchangeR24.kind(n.op)&&!RankTransportR24.kind(n.op)&&!MatrixProgramR24.head(n.op)&&!TripleRuleR24.kind(n.op)&&!LagWordR24.kind(n.op)&&!RelationCircuitR24.kind(n.op)&&!OrthogonalPathR24.accepts(n.op)&&!MotionWordR24.kind(n.op)&&!FlowPolicyR24.kind(n.op)&&!kind(n.op)&&!ActionSetR24.kind(n.op)&&!RankSurfaceR24.kind(n.op)))return false;
+        if(tau!=1||(!BoardProgramR24.kind(n.op)&&!ClockExchangeR24.kind(n.op)&&!RankTransportR24.kind(n.op)&&!MatrixProgramR24.head(n.op)&&!TripleRuleR24.kind(n.op)&&!LagWordR24.kind(n.op)&&!RelationCircuitR24.kind(n.op)&&!OrthogonalPathR24.accepts(n.op)&&!MotionWordR24.kind(n.op)&&!FlowPolicyR24.kind(n.op)&&!kind(n.op)&&!ActionSetR24.kind(n.op)&&!RankSurfaceR24.kind(n.op)))return false;
         if(b!=null)for(double value:b)if(value!=0)return false;
         return true;
     }

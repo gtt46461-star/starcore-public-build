@@ -88,8 +88,13 @@ public final class ModelSurfaceProviderR30 {
         List<String> violations=PitGuardR30.check(f);if(!violations.isEmpty())throw new Blocked(String.join(",",violations));
     }
     public static String historyHash(ReplayDatasetR27 d,int targetRow){
+        return historyHash(d,Math.max(0,targetRow-HISTORY_ROWS),targetRow);
+    }
+    public static String historyHash(ReplayDatasetR27 d,int first,int targetRow){
+        if(first<0||first>targetRow||targetRow>d.size()||targetRow-first>HISTORY_ROWS)
+            throw new IllegalArgumentException("R24_HISTORY_SUFFIX");
         StringBuilder b=new StringBuilder("R30_MODEL_HISTORY_480_V1");
-        for(int t=Math.max(0,targetRow-HISTORY_ROWS);t<targetRow;t++){
+        for(int t=first;t<targetRow;t++){
             b.append('|').append(d.issues[t]).append(':').append(d.ordinals[t]);for(int n:d.draws[t])b.append(':').append(n);
         }
         return StatsR27.sha256(b.toString());

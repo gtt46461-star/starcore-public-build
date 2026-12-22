@@ -16,7 +16,7 @@ public final class OperatorGoldenR27 {
         for (String kind : PolicyAstR27.LEAVES.keySet()) {
             if(kind.equals("model_surface")){out.put(kind,ModelSurfaceProviderR30.goldenHash());continue;}
             if (kind.equals("family")) { for (int fam : PolicyAstR27.FAMILY_LEAVES) out.put("family:" + fam, hash(PolicyAstR27.leaf("family", fam), golden, tp)); continue; }
-            out.put(kind, hash(sample(kind), golden, tp));
+            out.put(kind, hash(sample(kind), golden, BoardProgramR24.kind(kind)?BoardProgramR24.DOMAIN:tp));
         }
         for(String name:MatrixProgramR24.OPS)out.put(name,hash(sample(name),golden,tp));
         for(String name:MatrixProgramR24.LAWS)out.put(name,hash(sample(name),golden,tp));
@@ -94,6 +94,7 @@ public final class OperatorGoldenR27 {
     }
 
     static PolicyAstR27.Node sample(String kind) {
+        if(BoardProgramR24.kind(kind))return PolicyAstR27.leaf(kind,1,3);
         if(MatrixProgramR24.kind(kind))return MatrixProgramR24.sample(kind);
         // Use a legal source distinct from the fingerprint target (3).
         // A missing position used to reach the learner as position zero.
@@ -146,6 +147,10 @@ public final class OperatorGoldenR27 {
             java.nio.ByteBuffer word = java.nio.ByteBuffer.allocate(8);
             for (int i = 0; i < golden.data.size() * 10; i++) {
                 word.clear(); word.putLong(Double.doubleToLongBits(scores.at(i))); digest.update(word.array());
+            }
+            if(BoardProgramR24.kind(node.op)){
+                if(scores.board==null)throw new IllegalStateException("R24_BOARD_GOLDEN_MISSING");
+                digest.update(scores.board.position);
             }
             StringBuilder out = new StringBuilder();
             for (byte x : digest.digest()) out.append(Character.forDigit((x >> 4) & 15, 16)).append(Character.forDigit(x & 15, 16));

@@ -5,7 +5,7 @@ import java.util.*;import com.ethk3.novaonepro.BuildConfig;
 public final class ResearchStudyTaskR30R1 {
  private ResearchStudyTaskR30R1(){}public static final String PANEL="research-study-r1";
  /** Probability replay also accepts a simple policy with no removable component. */
- static boolean supported(PolicySpecR27 p){return p!=null&&!SetIntersectionPolicyR30.exact(p);}
+ static boolean supported(PolicySpecR27 p){return p!=null&&p.position!=0&&!SetIntersectionPolicyR30.exact(p);}
  /** R31-B08-C03: one component of a parent and whether a same-semantics paired experiment exists for it. */
  public static final class ComponentR31{
   public final String parentHash,path,kind,status,reason;

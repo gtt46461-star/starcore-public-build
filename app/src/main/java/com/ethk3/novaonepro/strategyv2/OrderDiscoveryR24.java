@@ -24,7 +24,7 @@ final class OrderDiscoveryR24 {
         return c.split.trainTo-Math.min(512,c.split.trainSize()/4);
     }
     static boolean source(PolicySpecR27 p,int depth){
-        if(!clock(p)||p.meta==null||p.ast.modelPositions!=0||p.ast.depth()>=depth
+        if(!clock(p)||p.position==0||p.meta==null||p.ast.modelPositions!=0||p.ast.depth()>=depth
                 ||present(p.ast)||p.ast.constants()>BirthGateR27.MAX_CONSTANTS-7
                 ||!BirthGateR27.candidateContract(p).ok||!new FormulaMechanismR24(p).substantive)
             return false;

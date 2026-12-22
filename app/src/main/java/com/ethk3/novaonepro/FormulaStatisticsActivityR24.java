@@ -542,7 +542,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     static String comparisonLine(FormulaAccountsR24.Item item,int index){
         if(!item.structured())throw new IllegalArgumentException("STRUCTURE_REQUIRED");
         var w=item.window;
-        String name=(index+1)+"  ·  第 "+item.formula.position+" 位  ·  "+item.formula.caption;
+        String name=(index+1)+ "  ·  "+item.formula.site()+"  ·  "+item.formula.caption;
         String result=w.acts==0?"暂无已结样本":w.hits+"/"+w.acts+"  ·  "+rate(w)+"  ·  最长连挂 "+w.maxLosing;
         return name+"\n"+result+(w.pending>0?"  ·  待结 "+w.pending:"");
     }
@@ -764,7 +764,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaWindowR24 w=entry.window;
         if(headline==null)return;
         long acts=point!=null?point.n:w.acts;
-        String name=entry.structured()&&only.isEmpty()?(selected+1)+"  ·  第 "+entry.formula.position+" 位  ·  "+entry.formula.caption+"\n":"";
+        String name=entry.structured()&&only.isEmpty()?(selected+1)+ "  ·  "+entry.formula.site()+"  ·  "+entry.formula.caption+"\n":"";
         if(acts==0){
             headline.setText(name+"暂无样本 · "+domain.unit+"未计入");
             return;
@@ -847,7 +847,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             else b.append("\n描述特征或对照 · 不新增家族");
             String algorithm=entry.formula.learning.isEmpty()?entry.formula.recipe:entry.formula.learning;
             if(entry.formula.learning.isEmpty()&&algorithm.length()>112)algorithm=algorithm.substring(0,112)+"…";
-            b.append("\n位置 ").append(entry.formula.position).append("  ·  ").append(originLabel(entry.formula.operator))
+            b.append("\n").append(entry.formula.site()).append("  ·  ").append(originLabel(entry.formula.operator))
                     .append("\n").append(algorithm);
         }
         if(point!=null&&point.detail!=null&&!point.detail.isEmpty())b.append("\n\n本笔记录\n").append(point.detail);

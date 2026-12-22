@@ -373,13 +373,12 @@ public final class ImprovementStoreR31 {
             if(!c.moveToFirst()||!registrationIsBound(db,c.getString(0),hash))return -1;
             return 0;
         }});
-        final String[] original={row.id,Long.toString(target),TargetIssueResolver.fromSequenceOrdinalSU1(target),
-                Integer.toString(row.spec.position)};
+        final String[] original={row.id,Long.toString(target),TargetIssueResolver.fromSequenceOrdinalSU1(target)};
         b.guardAfter(db->{
-            try(Cursor c=db.rawQuery("SELECT 1 FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?"
-                    +" AND target_issue=? AND position=? AND status IN('FROZEN','ABSTAIN_SET_SUPPORT') AND hit=-1 AND settled_at=0"
+            try(Cursor c=db.rawQuery("SELECT position FROM r27_live_frozen WHERE policy_hash=? AND target_ordinal=?"
+                    +" AND target_issue=? AND status IN('FROZEN','ABSTAIN_SET_SUPPORT') AND hit=-1 AND settled_at=0"
                     +" AND length(probabilities)=80 AND frozen_at>0 AND deadline_at-frozen_at>=5000",original)){
-                return c.moveToFirst()?0:-1;
+                return c.moveToFirst()&&BoardOriginalR24.matches(db,row.spec,row.id,target,c.getInt(0))?0:-1;
             }
         });
     }
@@ -473,7 +472,9 @@ public final class ImprovementStoreR31 {
                 else if(scope.retained&&(!verifiedArmR24(c,2,pProof.get(n),authenticated.get(issue))
                         ||!verifiedArmR24(c,14,cProof.get(n),authenticated.get(issue))))reason="FUTURE_RETURN_OR_LABEL_UNPROVEN";
                 else if(!issue.equals(c.getString(2))||!issue.equals(c.getString(14)))reason="TARGET_IDENTITY_MISMATCH";
-                else if(!validArm(c,2,registered,Math.min(c.getLong(26),c.getLong(27)),parentProgram,scope.retained)
+                else if(!BoardOriginalR24.matches(db,parentProgram,parent,n,c.getInt(3))||
+                        !BoardOriginalR24.matches(db,childProgram,child,n,c.getInt(15))||
+                        !validArm(c,2,registered,Math.min(c.getLong(26),c.getLong(27)),parentProgram,scope.retained)
                         ||!validArm(c,14,registered,Math.min(c.getLong(26),c.getLong(27)),childProgram,scope.retained))reason="NOT_REGISTERED_PREOUTCOME_OR_INVALID_ORIGINAL";
                 else if(c.isNull(12)||c.isNull(24)||c.isNull(13)||c.isNull(25)||c.getInt(12)<0||c.getInt(24)<0)reason="ORIGINAL_NOT_SETTLED";
                 else reason=ChampionPairR24.observationTime(c.getLong(26),c.getLong(27),c.getLong(13),c.getLong(25),asOf);
@@ -527,7 +528,7 @@ public final class ImprovementStoreR31 {
     private static boolean hit(Cursor c,int off,int actual){return actual==c.getInt(off)||actual==c.getInt(off+1)||actual==c.getInt(off+2);}
     static boolean validArm(Cursor c,int off,long registered,long observed,PolicySpecR27 program,boolean retained){
         for(int k=0;k<10;k++)if(c.isNull(off+k))return false;
-        if(program==null||program.position!=c.getInt(off+1)||c.getInt(off+1)<1||c.getInt(off+1)>10||c.getType(off+2)!=Cursor.FIELD_TYPE_BLOB||c.getBlob(off+2).length!=80||c.getLong(off+8)<=registered||c.getLong(off+8)>=observed||c.getLong(off+9)-LiveShadowsR27.FREEZE_MARGIN_MS<c.getLong(off+8)||c.getInt(off+6)<0||c.getInt(off+6)>1)return false;
+        if(program==null||(program.position==0?!BoardProgramR24.contract(program):program.position!=c.getInt(off+1))||c.getInt(off+1)<1||c.getInt(off+1)>10||c.getType(off+2)!=Cursor.FIELD_TYPE_BLOB||c.getBlob(off+2).length!=80||c.getLong(off+8)<=registered||c.getLong(off+8)>=observed||c.getLong(off+9)-LiveShadowsR27.FREEZE_MARGIN_MS<c.getLong(off+8)||c.getInt(off+6)<0||c.getInt(off+6)>1)return false;
         int a=c.getInt(off+3),b=c.getInt(off+4),d=c.getInt(off+5);
         if("ABSTAIN_SET_SUPPORT".equals(c.getString(off+7)))return retained&&SetIntersectionPolicyR30.exact(program)
                 &&c.getLong(off+6)==0&&a==0&&b==0&&d==0&&Arrays.equals(c.getBlob(off+2),new byte[80]);

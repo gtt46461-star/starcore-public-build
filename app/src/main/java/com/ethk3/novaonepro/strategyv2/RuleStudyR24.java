@@ -15,7 +15,7 @@ final class RuleStudyR24 {
     private RuleStudyR24(){}
     static boolean tracks(PolicySpecR27 p){return p!=null&&p.meta!=null&&OP.equals(p.meta.operator);}
     private static boolean allowed(PolicySpecR27 p){
-        return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&!SetIntersectionPolicyR30.exact(p)
+        return p!=null&&p.meta!=null&&p.ast.modelPositions==0&&p.position!=0&&!SetIntersectionPolicyR30.exact(p)
                 &&BirthGateR27.candidateContract(p).ok&&new FormulaMechanismR24(p).substantive
                 &&RouteGuardR24.reject(p.ast)==null;
     }

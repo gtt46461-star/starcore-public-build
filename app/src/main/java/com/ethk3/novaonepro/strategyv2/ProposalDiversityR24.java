@@ -22,20 +22,26 @@ final class ProposalDiversityR24 implements AutoCloseable {
     static final class Exposure {
         final int position,span,words;
         final int[] count=new int[2];
-        private final long[] bits;
+        private final long[] bits,sites;
+        // Physical positions are bit-sliced alongside the active rows.
+        // Fixed portfolios keep their earlier representation and ABI.
         Exposure(int position,int rows){
-            check(position>0&&position<=10&&rows>=2);
+            check(position>=0&&position<=10&&rows>=2);
             this.position=position;span=rows;words=words(rows);
-            bits=new long[2*WIDTH*words];
+            bits=new long[2*WIDTH*words];sites=position==0?new long[8*words]:null;
         }
         private static int words(int rows){return (rows/2+(rows&1)+63)>>>6;}
-        void add(int index,int triple){
+        void add(int index,int triple){add(index,triple,position);}
+        void add(int index,int triple,int physical){
+            check(physical>0&&physical<=10&&(position==0||physical==position));
             check(index>=0&&index<span&&Integer.bitCount(triple)==3&&(triple&~1023)==0);
             int side=index<span/2?0:1;
             int row=index-side*(span/2),offset=(side*words+(row>>>6))*WIDTH;
             long flag=1L<<(row&63);
             check((bits[offset]&flag)==0);
             bits[offset]|=flag;count[side]++;
+            if(sites!=null)for(int j=0;j<4;j++)if((physical&(1<<j))!=0)
+                sites[(offset/WIDTH)*4+j]|=flag;
             for(int w=triple;w!=0;w&=w-1)
                 bits[offset+1+Integer.numberOfTrailingZeros(w)]|=flag;
         }
@@ -49,7 +55,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
                 for(int j=0;j<3;j++){
                     int digit=t.k3[i*3+j];check(digit>=0&&digit<10);set|=1<<digit;
                 }
-                e.add(i-start,set);
+                e.add(i-start,set,t.at(i));
             }
             return e;
         }
@@ -58,26 +64,39 @@ final class ProposalDiversityR24 implements AutoCloseable {
             for(int i=start;i<end;i++){
                 if((i&255)==0)CooperativeContinuationR26.poll();
                 int code=choices.decision(i);
-                if(code>0)e.add(i-start,code);
+                if(code>0)e.add(i-start,code,choices.at(i));
             }
             return e;
         }
-        // same: number of identical triples, regardless of position.
+        long site(int word,int plane){
+            return sites!=null?sites[word*4+plane]:(position&(1<<plane))==0?0L:-1L;
+        }
         void measure(Exposure y,int half,int[] out){
             check(y.span==span&&(half==0||half==1));
-            int common=0,shared=0,same=0;
+            int common=0,shared=0,same=0,cross=0,crossShared=0,crossSame=0;
+            boolean dynamic=position==0||y.position==0;
+            if(dynamic)check(out.length==16);
             for(int k=0;k<words;k++){
                 int begin=WIDTH*(half*words+k);
                 long active=bits[begin]&y.bits[begin];
                 if(active==0)continue;
-                long changed=0;
+                long changed=0,different=0;
+                if(dynamic){
+                    for(int j=0;j<4;j++)different|=site(half*words+k,j)^y.site(half*words+k,j);
+                    different&=active;active&=~different;
+                    cross+=Long.bitCount(different);
+                }
                 common+=Long.bitCount(active);
                 for(int j=1;j<WIDTH;j++){
                     long x=bits[begin+j],b=y.bits[begin+j];
                     changed|=x^b;
-                    shared+=Long.bitCount(x&b);
+                    shared+=Long.bitCount(x&b&active);
+                    crossShared+=Long.bitCount(x&b&different);
                 }
-                same+=Long.bitCount(active&~changed);
+                same+=Long.bitCount(active&~changed);crossSame+=Long.bitCount(different&~changed);
+            }
+            if(out.length==16){
+                out[10+3*half]=cross;out[11+3*half]=crossShared;out[12+3*half]=crossSame;
             }
             int k=half*5;
             out[k]=count[half];out[k+1]=y.count[half];out[k+2]=common;out[k+3]=shared;out[k+4]=same;
@@ -92,12 +111,22 @@ final class ProposalDiversityR24 implements AutoCloseable {
         double r=(10.*common-9.*joint)/(21.*StrictMath.sqrt((double)a*b));
         return same?r:-r/9.;
     }
+    static double coefficient(int[] counts,int half,int a,int b){
+        int offset=half*5;
+        if(a!=0&&b!=0)return cosine(counts,offset,a==b);
+        int i=10+half*3,n=counts[i],shared=counts[i+1],equal=counts[i+2];
+        check(n>=equal&&equal>=0&&shared>=3L*equal&&shared<=2L*n+equal);
+        check(n+counts[offset+2]<=Math.min(counts[offset],counts[offset+1]));
+        // Same-site comparisons and distinct-site comparisons have
+        // different null covariance under a single drawn permutation.
+        double same=cosine(counts,offset,true);
+        return n==0?same:same-(10.*shared-9.*n)/(189.*StrictMath.sqrt((double)counts[offset]*counts[offset+1]));
+    }
     static double overlap(Exposure x,Exposure y,int[] counts){
         x.measure(y,0,counts);x.measure(y,1,counts);
-        boolean same=x.position==y.position;
         // Redundant only if both chronological halves point in the
         // same positive direction. Do not penalize complementarity.
-        return Math.max(0.,cosine(counts,0,same))*Math.max(0.,cosine(counts,5,same));
+        return Math.max(0.,coefficient(counts,0,x.position,y.position))*Math.max(0.,coefficient(counts,1,x.position,y.position));
     }
 
     private final double[] weight;
@@ -114,7 +143,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
         n=rows.length;volume=new ProposalVolumeR24(n);
         volume.register(report);
         weight=new double[n];overlap=new double[n][n];picks=new int[3][n];
-        int[] counts=new int[10],strongest=null;double max=0;int x=-1,y=-1;
+        int[] counts=new int[16],strongest=null;double max=0;int x=-1,y=-1;
         int supported=0,pairs=0;double total=0;
         for(int i=0;i<n;i++){
             CooperativeContinuationR26.poll();
@@ -124,7 +153,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
             for(int j=0;j<i;j++)mass+=overlap[i][j];
             for(int j=i+1;j<n;j++)if(rows[j].both()){
                 double r=overlap(rows[i],rows[j],counts);
-                if(rows[i].position==rows[j].position)volume.pair(i,j,counts);
+                if(rows[i].position==rows[j].position||rows[i].position==0||rows[j].position==0)volume.pair(i,j,counts);
                 if(r>0)pairs++;
                 if(r>max){
                     max=r;strongest=counts.clone();x=i;y=j;
@@ -146,7 +175,8 @@ final class ProposalDiversityR24 implements AutoCloseable {
         if(strongest!=null){
             report.put("maximum",max);report.put("indices",Arrays.asList(x,y));
             report.put("locations",Arrays.asList(rows[x].position,rows[y].position));
-            report.put("counts",strongest);
+            report.put("counts",Arrays.copyOf(strongest,10));
+            if(rows[x].position==0||rows[y].position==0)report.put("distinctSite",Arrays.copyOfRange(strongest,10,16));
         }
     }
     private double mass(int index,int partner){
@@ -201,7 +231,9 @@ final class ProposalDiversityR24 implements AutoCloseable {
         for(var m:parents)if(m.trace==null&&m.kept==null)return null;
         check(c.split.trainTo==c.split.selectFrom&&c.split.selectTo<=c.split.holdoutFrom);
         int words=Exposure.words(length);
-        long perPair=2L*words*WIDTH*9+224;
+        boolean dynamic=false;
+        for(var m:parents)if(m.spec.position==0)dynamic=true;
+        long perPair=2L*words*(WIDTH+(dynamic?4:0))*9+224;
         long units=n*(long)length*24+perPair*n*(n-1L)/2+(192L+8L*n)*slots*n;
         var event=new LinkedHashMap<String,Object>();stats.put(KEY,event);
         event.put("scope",SCOPE);event.put("formal",false);event.put("abi",ABI);
@@ -210,7 +242,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
         if(!paid.reserveComparisonR24("PARENT_SELECTION",units)){
             event.put("state","BUDGET_WAIT");return null;
         }
-        long bytes=(96L<<10)+n*(1200L+16L*words*WIDTH+16L*n)+640L*slots;
+        long bytes=(96L<<10)+n*(1200L+16L*words*(WIDTH+(dynamic?4:0))+16L*n)+640L*slots;
         var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,bytes,
                 ()->Thread.currentThread().isInterrupted());
         if(!grant.acquired())throw new MemoryBudgetR31.CapacityWait(grant.reason);
@@ -278,18 +310,21 @@ final class ProposalDiversityR24 implements AutoCloseable {
         check(i>=0&&i<j&&j<n);
         var p=list(event.get("locations"),2);
         long a=ResearchSignalR24.number(p.get(0)),b=ResearchSignalR24.number(p.get(1));
-        check(a>=1&&a<=10&&b>=1&&b<=10);
-        int[] counts=new int[10];int k=0;
+        boolean mixed=a==0||b==0;
+        check(a>=0&&a<=10&&b>=0&&b<=10&&mixed==event.containsKey("distinctSite"));
+        int[] counts=new int[mixed?16:10];int k=0;
         for(Object v:list(event.get("counts"),10))counts[k++]=Math.toIntExact(ResearchSignalR24.number(v));
+        if(mixed)for(Object v:list(event.get("distinctSite"),6))
+            counts[k++]=Math.toIntExact(ResearchSignalR24.number(v));
         for(int h=0;h<2;h++){
-            long union=(long)counts[5*h]+counts[5*h+1]-counts[5*h+2];
+            long union=(long)counts[5*h]+counts[5*h+1]-counts[5*h+2]-(mixed?counts[10+3*h]:0);
             check(union<=(h==0?len/2:len-len/2));
         }
-        double early=cosine(counts,0,a==b),late=cosine(counts,5,a==b);
+        double early=coefficient(counts,0,(int)a,(int)b),late=coefficient(counts,1,(int)a,(int)b);
         check(early>0&&late>0&&InductionReadbackR24.close(early*late,finite(event.get("maximum"))));
         return prefix+String.format(Locale.ROOT,
-                "\n持续同向重合 %d 对 · 最接近 %s 和 %s（位置 %d、%d）\n共同出手 %d 次，其中同三号 %d 次 · 前后段相关 %.3f、%.3f",
+                "\n持续同向重合 %d 对 · 最接近 %s 和 %s（位置 %s、%s）\n同口径共同出手 %d 次，其中同三号 %d 次 · 前后段相关 %.3f、%.3f",
                 pairs,ids.get(i).toString().substring(0,8),ids.get(j).toString().substring(0,8),
-                a,b,counts[2]+counts[7],counts[4]+counts[9],early,late);
+                a==0?"联选":Long.toString(a),b==0?"联选":Long.toString(b),counts[2]+counts[7],counts[4]+counts[9],early,late);
     }
 }

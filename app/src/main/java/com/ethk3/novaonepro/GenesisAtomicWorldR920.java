@@ -479,40 +479,52 @@ public final class GenesisAtomicWorldR920 {
             latestFetchTime = latest == null ? 0L : latest.fetchTime;
             latestPermutation = latest == null ? "" : latest.numbersText();
 
-            int clean = 0, dirty = 0, late = 0, duplicate = 0, monotonic = 0, sameSource = 0;
-            long latencyTotal = 0L;
-            String priorIssue = "";
-            long priorTime = Long.MIN_VALUE;
-            for (int i = 0; i < n; i++) {
-                Models.Draw d = source.get(i);
-                if (d == null || !d.isValid() || d.dirty != 0) dirty++; else clean++;
-                if (d != null && safe(d.sourceLine).equals(latestSource)) sameSource++;
-                if (d != null && d.fetchTime > 0L && d.openTime > 0L) {
-                    long latency = Math.max(0L, d.fetchTime - d.openTime);
-                    latencyTotal += latency;
-                    if (latency > 120_000L) late++;
+            AtomRollingR24.Rows rolling=source instanceof AtomRollingR24.Rows?(AtomRollingR24.Rows)source:null;
+            int clean;
+            if(rolling!=null){
+                // The rolling reader only admits valid permutations from a
+                // checked, strictly ordered source with empty source lines.
+                clean=n;sourceConsistency=1.;dirtyRate=duplicateRate=0.;
+                lateRate=rolling.late/(double)n;meanLatencyMs=rolling.delay/(double)n;
+                clockMonotonicity=(n-rolling.backwards)/(double)n;contiguous=rolling.run;
+            }else{
+                clean=0;int dirty = 0, late = 0, duplicate = 0, monotonic = 0, sameSource = 0;
+                long latencyTotal = 0L;
+                String priorIssue = "";
+                long priorTime = Long.MIN_VALUE;
+                for (int i = 0; i < n; i++) {
+                    Models.Draw d = source.get(i);
+                    if (d == null || !d.isValid() || d.dirty != 0) dirty++; else clean++;
+                    if (d != null && safe(d.sourceLine).equals(latestSource)) sameSource++;
+                    if (d != null && d.fetchTime > 0L && d.openTime > 0L) {
+                        long latency = Math.max(0L, d.fetchTime - d.openTime);
+                        latencyTotal += latency;
+                        if (latency > 120_000L) late++;
+                    }
+                    String issue = d == null ? "" : safe(d.issue);
+                    if (issue.equals(priorIssue) && issue.length() > 0) duplicate++;
+                    if (d != null && (priorTime == Long.MIN_VALUE || d.openTime >= priorTime)) monotonic++;
+                    priorIssue = issue;
+                    if (d != null) priorTime = d.openTime;
                 }
-                String issue = d == null ? "" : safe(d.issue);
-                if (issue.equals(priorIssue) && issue.length() > 0) duplicate++;
-                if (d != null && (priorTime == Long.MIN_VALUE || d.openTime >= priorTime)) monotonic++;
-                priorIssue = issue;
-                if (d != null) priorTime = d.openTime;
+                sourceConsistency = n == 0 ? 0.0d : sameSource / (double)n;
+                dirtyRate = n == 0 ? 1.0d : dirty / (double)n;
+                lateRate = n == 0 ? 1.0d : late / (double)n;
+                duplicateRate = n == 0 ? 1.0d : duplicate / (double)n;
+                clockMonotonicity = n == 0 ? 0.0d : monotonic / (double)n;
+                meanLatencyMs = n == 0 ? 0.0d : latencyTotal / (double)n;
+                contiguous = contiguousTail(source);
             }
-            sourceConsistency = n == 0 ? 0.0d : sameSource / (double)n;
-            dirtyRate = n == 0 ? 1.0d : dirty / (double)n;
-            lateRate = n == 0 ? 1.0d : late / (double)n;
-            duplicateRate = n == 0 ? 1.0d : duplicate / (double)n;
-            clockMonotonicity = n == 0 ? 0.0d : monotonic / (double)n;
-            meanLatencyMs = n == 0 ? 0.0d : latencyTotal / (double)n;
-            contiguous = contiguousTail(source);
             dataQuality = clamp01(0.30d * (clean / (double)Math.max(1, n))
                     + 0.20d * sourceConsistency + 0.20d * (1.0d - duplicateRate)
                     + 0.15d * clockMonotonicity + 0.15d * clamp01(contiguous / 120.0d));
 
-            buildFrequency(source);
-            buildIntervals(source);
-            buildTransitions(source);
-            buildMigration(source);
+            if(rolling==null){
+                buildFrequency(source);
+                buildIntervals(source);
+                buildTransitions(source);
+                buildMigration(source);
+            }else rolling.export(frequency,gap,meanInterval,intervalCv,transition,migration);
             if (latest != null) for (int number = 1; number <= 10; number++)
                 lastPosition[number - 1] = findPosition(latest, number);
             if (previous != null) for (int number = 1; number <= 10; number++)

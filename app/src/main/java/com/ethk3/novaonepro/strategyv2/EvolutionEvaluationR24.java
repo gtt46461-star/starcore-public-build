@@ -98,10 +98,11 @@ public final class EvolutionEvaluationR24 {
         if(!ok)throw new IllegalStateException("R24_CALCULATION_"+code);
     }
 
-    static byte[] encodeGate(BirthGateR27.Verdict v)throws IOException{
+    static byte[] encodeGate(BirthGateR27.Verdict v)throws IOException{return encodeGate(v,false);}
+    static byte[] encodeGate(BirthGateR27.Verdict v,boolean dynamic)throws IOException{
         ByteArrayOutputStream b=new ByteArrayOutputStream();
         try(DataOutputStream d=new DataOutputStream(b)){
-            d.writeInt(0x52324731);d.writeBoolean(v.ok);d.writeUTF(v.detail==null?"":v.detail);
+            d.writeInt(dynamic?0x52324732:0x52324731);d.writeBoolean(v.ok);d.writeUTF(v.detail==null?"":v.detail);
             if(!v.ok)d.writeUTF(v.reason.name());
             else{
                 d.writeInt(v.signature.length);for(int x:v.signature)d.writeInt(x);
@@ -111,9 +112,11 @@ public final class EvolutionEvaluationR24 {
         }
         return b.toByteArray();
     }
-    static BirthGateR27.Verdict decodeGate(byte[] bytes)throws IOException{
+    static BirthGateR27.Verdict decodeGate(byte[] bytes)throws IOException{return decodeGate(bytes,false);}
+    static BirthGateR27.Verdict decodeGate(byte[] bytes,boolean dynamic)throws IOException{
+        int stride=dynamic?10000:1000;
         try(DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes))){
-            require(d.readInt()==0x52324731,"GATE_ABI");
+            require(d.readInt()==(dynamic?0x52324732:0x52324731),"GATE_ABI");
             boolean ok=d.readBoolean();String detail=d.readUTF();
             if(!ok){
                 BirthGateR27.Reason reason=BirthGateR27.Reason.valueOf(d.readUTF());
@@ -124,7 +127,12 @@ public final class EvolutionEvaluationR24 {
             int[] sig=new int[n];
             for(int i=0;i<n;i++){
                 sig[i]=d.readInt();
-                require(sig[i]>=0&&sig[i]<BirthGateR27.PROBE*1000&&(i==0||sig[i-1]/1000<sig[i]/1000),"GATE_ORDER");
+                int start=dynamic?1000000:0;
+                require(sig[i]>=start&&sig[i]<start+BirthGateR27.PROBE*stride&&(i==0||sig[i-1]/stride<sig[i]/stride),"GATE_ORDER");
+                if(dynamic){
+                    int row=sig[i]%1000;
+                    require(row/100<row/10%10&&row/10%10<row%10,"GATE_FIELD_K3");
+                }
             }
             String probability=d.readUTF(),decision=d.readUTF();int support=d.readInt();
             require(support>=n&&support<=BirthGateR27.PROBE&&ResearchDutyR24.hex(probability)
@@ -138,12 +146,13 @@ public final class EvolutionEvaluationR24 {
         require(t.probabilityRows==null&&t.to<=MAX_ROWS,"REPLAY_SIZE");
         ByteArrayOutputStream b=new ByteArrayOutputStream();
         try(DataOutputStream d=new DataOutputStream(b)){
-            d.writeInt(0x52325232);d.writeDouble(r.tau);d.writeLong(r.millis);
+            d.writeInt(t.position==0?0x52325233:0x52325232);d.writeDouble(r.tau);d.writeLong(r.millis);
             d.writeInt(t.fittedSamplesR24);d.writeInt(t.changedTrainingStepsR24);
             d.writeInt(t.from);d.writeInt(t.to);d.writeInt(t.position);d.writeInt(t.act.length);
             for(int i=t.from;i<t.to;i++){
                 if((i&63)==0)CooperativeContinuationR26.poll();
                 d.writeBoolean(t.skipped[i]);if(t.skipped[i])continue;
+                if(t.position==0)d.writeByte(t.at(i));
                 d.writeBoolean(t.act[i]);d.writeByte(t.hit[i]);
                 for(int k=0;k<3;k++)d.writeByte(t.k3[i*3+k]);
                 d.writeDouble(t.pHit[i]);d.writeDouble(t.pActual[i]);d.writeDouble(t.u[i]);
@@ -156,9 +165,9 @@ public final class EvolutionEvaluationR24 {
     static EvolutionLoopR27.ReplayResultR31 decodeReplay(byte[] bytes,int size,int from,int to,int pos)throws IOException{
         try(DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes))){
             int version=d.readInt();
-            require(version==0x52325231||version==0x52325232,"REPLAY_ABI");
+            require(pos==0?version==0x52325233:version==0x52325231||version==0x52325232,"REPLAY_ABI");
             double tau=d.readDouble();long ms=d.readLong();
-            int fitted=version==0x52325232?d.readInt():-1,changed=version==0x52325232?d.readInt():-1;
+            int fitted=version!=0x52325231?d.readInt():-1,changed=version!=0x52325231?d.readInt():-1;
             require(fitted>=-1&&changed>=-1&&fitted<=to-from&&changed<=to-from,"REPLAY_FIT");
             require(ms>=0&&tau>0&&Double.isFinite(tau)&&from>=0&&size<=MAX_ROWS&&to<=size&&from<to
                     &&d.readInt()==from&&d.readInt()==to&&d.readInt()==pos&&d.readInt()==size,"REPLAY_DOMAIN");
@@ -166,6 +175,10 @@ public final class EvolutionEvaluationR24 {
             for(int i=from;i<to;i++){
                 if((i&63)==0)CooperativeContinuationR26.poll();
                 if(d.readBoolean())continue;
+                if(pos==0){
+                    int selected=d.readUnsignedByte();require(selected>=1&&selected<=10,"BOARD_POSITION");
+                    t.bind(i,selected);
+                }
                 t.skipped[i]=false;t.act[i]=d.readBoolean();t.hit[i]=d.readByte();
                 int last=-1;
                 for(int k=0;k<3;k++){
@@ -202,7 +215,7 @@ public final class EvolutionEvaluationR24 {
         try{
             CooperativeContinuationR26.poll();
             require(proof.equals(hash(scope,key,HashingSU1.bytes(encoded))),"DIGEST");
-            Object v=phase==3?decodeGate(encoded):decodeReplay(encoded,size,from,to,position);
+            Object v=phase==3?decodeGate(encoded,position==0):decodeReplay(encoded,size,from,to,position);
             Entry restored=new Entry(scope,key,encoded,v);
             memory.entries.put(key,restored);
             return restored;
@@ -257,7 +270,7 @@ public final class EvolutionEvaluationR24 {
         if(old!=null)return (BirthGateR27.Verdict)old.value;
         checkCapacity();
         BirthGateR27.Verdict verdict=gate.check(spec);
-        try{add(key,verdict,encodeGate(verdict));}
+        try{add(key,verdict,encodeGate(verdict,spec.position==0));}
         catch(IOException bad){throw new IllegalStateException("R24_GATE_PACK",bad);}
         return verdict;
     }

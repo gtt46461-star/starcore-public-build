@@ -84,4 +84,32 @@ public class ActionScopeR24AndroidTest {
             }
         }
     }
+    @Test public void crowdedHeadsAreUniqueAndCannotFallBackPastRevocation()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            ReplayDatasetR27 d=PinColdR24AndroidTest.create(db,1500,false);
+            FailureEditR24AndroidTest.ResearchEvolutionStoreFixture.schema(db);
+            long rev=ResearchInputPinR30R1.revision(db,d.datasetHash);
+            long t=System.currentTimeMillis();
+            String ch=com.ethk3.novaonepro.BuildConfig.SOURCE_COMMIT_R26;
+            db.execSQL("WITH RECURSIVE gen(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM gen WHERE i<2048) "+
+                    "INSERT INTO r30r1_analysis_run SELECT 'crowd.'||i,?,'P','SELECT',?,?,1,2,'C','COMMITTED','{}',?+i/2 FROM gen",
+                    new Object[]{d.datasetHash,ch,rev,t});
+            db.execSQL("INSERT INTO r30r1_research_measure SELECT run_id,'R09','EXPERT_EXECUTABLE_CREDIT','P','',1,2,2,NULL,NULL,NULL,'{}' "+
+                    "FROM r30r1_analysis_run WHERE run_id LIKE 'crowd.%'");
+            var scope=new ActionScopeR24(db,d,rev,Collections.emptyList(),t+980);
+            long began=System.nanoTime();
+            try(Cursor result=ResearchContextR30R1.readHeadsR24(db,d.datasetHash,rev,scope,t+980,false)){
+                assertTrue(result.moveToFirst());
+                assertEquals("crowd.1961",result.getString(2));assertFalse(result.moveToNext());
+            }
+            System.out.println("R24_RESEARCH_HEADS versions=2048 heads=1 ns="+(System.nanoTime()-began));
+            db.execSQL("INSERT INTO r30r1_research_measure VALUES('crowd.1961','CANCELLED','INPUT_INVALIDATION','P','',1,2,0,NULL,NULL,NULL,'{}')");
+            try(Cursor result=ResearchContextR30R1.readHeadsR24(db,d.datasetHash,rev,scope,t+980,false)){
+                assertFalse(result.moveToFirst());
+            }
+            try(Cursor result=ResearchContextR30R1.readHeadsR24(db,d.datasetHash,rev,scope,t+980,true)){
+                assertFalse(result.moveToFirst());
+            }
+        }
+    }
 }

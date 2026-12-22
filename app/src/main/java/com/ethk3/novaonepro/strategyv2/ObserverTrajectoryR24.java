@@ -17,7 +17,7 @@ final class ObserverTrajectoryR24 {
         SplitR27 s=context.split;
         if(t==null&&member.kept==null||context.labels!=context.data.draws||s.selectFrom>=s.selectTo)return null;
         if(member.kept!=null)member.kept.verify(member,context);
-        else if(t.position!=member.spec.position||t.position<1||t.position>10||t.from!=s.trainFrom
+        else if(t.position!=member.spec.position||!BoardProgramR24.contract(member.spec)||t.from!=s.trainFrom
                 ||t.to!=s.selectTo||s.trainTo!=s.selectFrom||s.selectTo>s.holdoutFrom
                 ||Double.compare(t.temperature,member.tau)!=0||!Double.isFinite(t.temperature))
             throw new IllegalArgumentException("R24_OBSERVER_TRAJECTORY_SCOPE");
@@ -32,6 +32,7 @@ final class ObserverTrajectoryR24 {
         for(int i=s.selectFrom;i<s.selectTo;i++){
             if((i&127)==0)CooperativeContinuationR26.poll();
             int code=member.kept!=null?member.kept.decision(i):MemberChoicesR24.choice(t,i);
+            if(code>0&&member.spec.position==0)code|=(member.kept!=null?member.kept.at(i):t.at(i))<<11;
             if(code>=0){
                 if(!context.data.causal.label(i)||context.data.causal.placeholder(i))
                     throw new IllegalArgumentException("R24_OBSERVER_UNAVAILABLE");

@@ -1,0 +1,325 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.*;
+
+/**
+ * A simultaneous assignment over all ten rows and all ten columns. One
+ * physical reveal supplies one permutation per expert. All counterfactual
+ * rows are training inputs. The exposure ledger consumes a single decision.
+ */
+final class BoardFieldR24 {
+    private BoardFieldR24(){}
+    static final int[] SPANS={10,100,1000,4096};
+    static final int WORK=32768;
+    static final int CELL=K*K;
+    // Per-issue evidence for the reader. A live prediction retains all
+    // rows only for the current head, never 100 doubles times the history.
+    static final class Tape {
+        final byte[] position;
+        Frame last;
+        int observations,scored,switches;
+        Tape(int n){position=new byte[n];}
+        int at(int i){return i>=0&&i<position.length?position[i]:0;}
+    }
+    static final class Frame {
+        final int index,selected,settled;
+        final long ordinal;
+        final double[] values,merit,mixture;
+        final int[] masks;
+        Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a){
+            index=t;ordinal=o;selected=chosen;settled=count;
+            values=p.clone();merit=rank.clone();mixture=a.clone();masks=k.clone();
+        }
+    }
+    // A ticket contains only coordinates, submitted sets and probabilities.
+    // It is sealed during prediction, before any access to that row's label.
+    static final class Ticket {
+        int issued;
+        long due;
+        final int[] row=new int[K],column=new int[K],context=new int[K],masks=new int[K];
+        final double[] mass=new double[K],predictions=new double[SPANS.length*CELL],delta=new double[CELL];
+        double energy;
+        double[] hidden;
+    }
+    static final Comparator<Ticket> ORDER=Comparator.comparingLong((Ticket v)->v.due).thenComparingInt(v->v.issued);
+    static final class View {
+        final double[] first=new double[CELL],second=new double[4*CELL],support=new double[40];
+        final double[] good=new double[K],expected=new double[K],trials=new double[K];
+        final double retain;
+        double n,clock=1.,credit,energy,realized;
+        View(int span){retain=StrictMath.pow(.5,1./span);}
+        void tick(){
+            // Lazy exponential decay. Division by clock at deposit preserves
+            // a unit deposit even when an earlier receipt arrives late.
+            clock*=retain;
+            if(clock<.000001){
+                for(double[] vector:new double[][]{first,second,support,good,expected,trials})
+                    for(int i=0;i<vector.length;i++)vector[i]*=clock;
+                n*=clock;energy*=clock;realized*=clock;clock=1.;
+            }
+        }
+        double add(Ticket q,int[] y,int age,boolean relation,boolean pool,int off){
+            double arrival=age==0?1.:StrictMath.pow(retain,age);
+            double weight=arrival/clock;
+            // Online projection of the complete uncalibrated forecast
+            // against a permutation. One outer product and one response
+            // per draw. Never estimate a slope on the current outcome.
+            if(q.energy>0.){
+                double dot=0.;
+                for(int i=0;i<K;i++)dot+=q.delta[i*K+y[i]-1];
+                energy+=weight*q.energy;realized+=weight*dot;
+            }
+            double truth=0.;
+            for(int i=0;i<K;i++){
+                int value=y[i]-1,row=q.row[i],col=q.column[value];
+                first[row*K+col]+=weight;
+                if(relation){
+                    int at=i+K*q.context[i];
+                    support[at]+=weight;second[at*K+col]+=weight;
+                }
+                if(pool)second[i*K+col]+=weight;
+                if(q.masks[i]==0)continue;
+                double p=q.predictions[off+i*K+value];
+                truth+=StrictMath.log(Math.max(1.e-12,K*p));
+                trials[i]+=weight;expected[i]+=weight*q.mass[i];
+                if((q.masks[i]&(1<<value))!=0)good[i]+=weight;
+            }
+            n+=weight;
+            // One board, one loss. Outcomes within a draw are dependent.
+            return arrival*truth/K;
+        }
+        double retention(){
+            // Ridge shrinkage towards a weak response for sparse histories.
+            // Centering on 1/K preserves both normalised permutation axes.
+            return Math.min(1.,(.1+Math.max(0.,realized*clock))/(1.+energy*clock));
+        }
+        void distribution(Ticket q,boolean relation,boolean pool,int off){
+            double denom=n*clock+20.;
+            for(int i=0;i<K;i++){
+                int row=q.row[i],at=i+K*q.context[i];
+                for(int j=0;j<K;j++){
+                    int col=q.column[j];
+                    double p=(2.+first[row*K+col]*clock)/denom;
+                    if(relation){
+                        // Shrink sparse conditional rows towards the
+                        // transported distribution; project onto both axes.
+                        p=(24.*p+second[at*K+col]*clock)/(24.+support[at]*clock);
+                    }else if(pool){
+                        // Geometric opinion pool of the transformed and
+                        // untransformed destination paths.
+                        p=StrictMath.sqrt(p*(2.+second[i*K+col]*clock)/denom);
+                    }
+                    q.predictions[off+i*K+j]=p;
+                }
+            }
+            if(relation||pool)balance(q.predictions,off);
+        }
+    }
+    static void balance(double[] p,int offset){
+        double[] norm=new double[K];
+        for(int step=0;step<12;step++){
+            Arrays.fill(norm,0.);
+            for(int i=0;i<CELL;i++)norm[i%K]+=p[offset+i];
+            double max=0.;
+            for(int j=0;j<K;j++)max=Math.max(max,Math.abs(norm[j]-1.));
+            for(int i=0;i<K;i++){
+                double total=0.;int start=offset+i*K;
+                for(int j=0;j<K;j++)total+=(p[start+j]/=norm[j]);
+                for(int j=0;j<K;j++)p[start+j]/=total;
+            }
+            if(step>0&&max<1.e-9)break;
+        }
+    }
+    static int top(double[] p,int start){
+        int mask=0;
+        for(int k=0;k<3;k++){
+            int best=-1;
+            for(int j=0;j<K;j++)if((mask&(1<<j))==0&&(best<0||p[start+j]>p[start+best]))best=j;
+            mask|=1<<best;
+        }
+        return mask;
+    }
+    static double mass(double[] p,int start,int mask){
+        double m=0.;for(int j=0;j<K;j++)if((mask&(1<<j))!=0)m+=p[start+j];
+        return m;
+    }
+    static int best(double[] rank){
+        int i=0;for(int j=1;j<K;j++)if(rank[j]>rank[i])i=j;
+        for(int j=0;j<K;j++)if(j!=i&&rank[i]-rank[j]<=1e-12)return -1;
+        return i;
+    }
+    static final class Stream {
+        final PolicyAstR27.Node node;
+        final boolean relation,pool;
+        BoardAlignmentR24 alignment;
+        ReplayDatasetR27 d;
+        final View[] bank=new View[SPANS.length];
+        final double[] alpha=new double[bank.length],p=new double[CELL],rank=new double[K];
+        final int[] w=new int[K],scratch=new int[K];
+        final PriorityQueue<Ticket> wait=new PriorityQueue<>(ORDER);
+        final ArrayDeque<Ticket> reusable=new ArrayDeque<>();
+        int receipts,prior;
+        Stream(PolicyAstR27.Node n,ReplayDatasetR27 data){
+            node=n;relation=RELATION.equals(n.op);pool=POOL.equals(n.op);d=data;
+            reset();
+        }
+        void reset(){
+            receipts=prior=0;
+            alignment=BoardAlignmentR24.create(node);
+            for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
+            Arrays.fill(alpha,1./bank.length);
+            reusable.addAll(wait);wait.clear();
+        }
+        void coordinate(Ticket q,int t){
+            q.issued=t;
+            map(d,t,node.ints[0],q.row,scratch);
+            map(d,t,node.ints[1],w,scratch);
+            for(int i=0;i<K;i++){
+                q.column[d.draws[t-1][i]-1]=w[i];
+                if(relation){
+                    // Length of the cycle in the relative map L^-1 R.
+                    // Compute it in the common coordinate system below.
+                    scratch[q.row[i]]=i;
+                }
+            }
+            if(relation)for(int i=0;i<K;i++){
+                int j=scratch[w[i]],degree=1;
+                while(j!=i&&degree<K){degree++;j=scratch[w[j]];}
+                q.context[i]=degree==1?0:degree==2?1:degree<=4?2:3;
+            }
+            Arrays.fill(q.masks,0);q.energy=0.;
+        }
+        void learn(Ticket q,int[] y,int t){
+            if(alignment!=null)alignment.learn(q,y);
+            double max=-Double.MAX_VALUE;
+            for(int h=0;h<bank.length;h++){
+                double score=bank[h].add(q,y,t-q.issued-1,relation,pool,h*CELL);
+                // Predictive likelihood with a switching prior. A poor
+                // model loses mass but can recover under changed dynamics.
+                alpha[h]=StrictMath.log(alpha[h])+score;
+                max=Math.max(max,alpha[h]);
+            }
+            double total=0.;
+            for(int h=0;h<bank.length;h++)total+=(alpha[h]=StrictMath.exp(alpha[h]-max));
+            for(int h=0;h<bank.length;h++)alpha[h]=.99*alpha[h]/total+.01/bank.length;
+            ++receipts;LearningStepsR24.observed(t);
+        }
+        // Risk-adjust each position with its own previously submitted hit
+        // residual and disagreement between short and slow models. This is
+        // a relative ranking, not a calibrated probability of future profit.
+        int forecast(Ticket q){
+            Arrays.fill(p,0.);
+            for(int h=0;h<bank.length;h++){
+                bank[h].distribution(q,relation,pool,h*CELL);
+                for(int k=0;k<CELL;k++)p[k]+=alpha[h]*q.predictions[h*CELL+k];
+            }
+            if(alignment!=null)alignment.score(q,p);
+            double slope=0.;
+            for(int h=0;h<bank.length;h++)slope+=alpha[h]*bank[h].retention();
+            for(int k=0;k<CELL;k++){
+                double delta=q.delta[k]=p[k]-1./K;
+                q.energy+=delta*delta;
+                p[k]=1./K+slope*delta;
+            }
+            for(int i=0;i<K;i++){
+                int mask=q.masks[i]=top(p,i*K);
+                double m=q.mass[i]=mass(p,i*K,mask),dispersion=0.,reliability=0.,consensus=m;
+                if(alignment!=null){
+                    consensus=0.;
+                    for(int h=0;h<bank.length;h++)
+                        consensus+=alpha[h]*(.3+slope*(mass(q.predictions,h*CELL+i*K,mask)-.3));
+                }
+                for(int h=0;h<bank.length;h++){
+                    double delta=.3+slope*(mass(q.predictions,h*CELL+i*K,mask)-.3)-consensus;
+                    View b=bank[h];
+                    dispersion+=alpha[h]*delta*delta;
+                    reliability+=alpha[h]*(b.good[i]-b.expected[i])*b.clock/(b.trials[i]*b.clock+32.);
+                }
+                rank[i]=m+Math.min(0.,reliability)-StrictMath.sqrt(dispersion);
+            }
+            return best(rank);
+        }
+        /** Advance only on arrivals known strictly before the target. The caller
+         * can project a complete ten-row diagnostic even on an exact rank tie. */
+        long lastCutoff=-1;
+        int next,chosen=-1,consumed;
+        Ticket advance(int[][] labels,int t,boolean collect){
+            if(t!=next++)throw new IllegalStateException("R24_BOARD_ORDER");
+            chosen=-1;
+            long cutoff=d.causal.before(t);
+            if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(lastCutoff<=0||cutoff<=lastCutoff)))reset();
+            lastCutoff=cutoff;
+            if(!d.legacyIdentityR31&&cutoff<=0)return null;
+            for(View b:bank)b.tick();
+            while(!wait.isEmpty()&&(d.legacyIdentityR31||wait.peek().due<=cutoff)){
+                Ticket q=wait.remove();
+                if(q.issued>=t)throw new IllegalStateException("R24_BOARD_EARLY");
+                learn(q,labels[q.issued],t);
+                reusable.addLast(q);consumed++;
+            }
+            int need=need(node);
+            if(visible(d,t,need)<need)return null;
+            Ticket q=reusable.isEmpty()?new Ticket():reusable.removeLast();
+            coordinate(q,t);
+            if(receipts>=24)chosen=forecast(q);
+            if(!collect||d.causal.placeholder(t)||!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(t,Long.MAX_VALUE)){
+                reusable.addLast(q);
+            }else{
+                q.due=d.legacyIdentityR31?t:d.knownAtR31[t];wait.add(q);
+            }
+            return receipts>=24?q:null;
+        }
+        void emit(Tape tape,int[][] labels,int t,double[] out,boolean collect,boolean capture){
+            var q=advance(labels,t,collect);
+            if(q==null||chosen<0)return;
+            int physical=chosen+1;
+            tape.position[t]=(byte)physical;tape.scored++;
+            if(prior!=0&&prior!=physical)tape.switches++;
+            prior=physical;
+            System.arraycopy(p,chosen*K,out,t*K,K);
+            if(capture)tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,alpha);
+        }
+        Tape run(int[][] labels,int end,double[] out,boolean frozen){
+            Tape tape=new Tape(end);
+            Arrays.fill(out,Double.NaN);
+            for(int t=0;t<end;t++){
+                if((t&7)==0)CooperativeContinuationR26.poll();
+                emit(tape,labels,t,out,!frozen&&t+1<end,t==end-1);
+            }
+            tape.observations=consumed;
+            return tape;
+        }
+    }
+    static long bytes(ReplayDatasetR27 data,int end){
+        // Only one prediction can be formed before the next visible
+        // result when lag one is required. Additional outstanding rows
+        // with a late receipt receive a separate conservative charge.
+        // Count concurrent outstanding receipts, not every delay that
+        // ever occurred. Include the currently issuing ticket and the
+        // two rows added after a checked warm prefix.
+        int peak=0;
+        if(!data.legacyIdentityR31){
+            var delayed=new PriorityQueue<Long>();
+            for(int t=0;t<end;t++){
+                long cutoff=data.causal.before(t);
+                while(!delayed.isEmpty()&&delayed.peek()<=cutoff)delayed.remove();
+                if(data.recordedDrawKnownByR341(t,Long.MAX_VALUE))delayed.add(data.knownAtR31[t]);
+                peak=Math.max(peak,delayed.size());
+            }
+        }
+        return (192L<<10)+end+22528L*(peak+3);
+    }
+    static Tape evaluate(PolicyAstR27.Node node,FeatureCacheR27 f,int target,int[][] labels,
+                         int end,double[] out,boolean critical,boolean frozen){
+        if(!valid(node)||target!=DOMAIN||end<0||end>f.data.size()||labels.length<end||
+                out.length!=f.data.size()*K||ReplayEvaluatorR27.allowedRowsR24(end)!=end)
+            throw new IllegalArgumentException("R24_BOARD_INPUT");
+        var req=f.memoryBudgetR31().tryAcquire(node.op,critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL,
+                bytes(f.data,end),()->Thread.currentThread().isInterrupted());
+        if(!req.acquired())throw new MemoryBudgetR31.CapacityWait(req.reason);
+        try(var lease=req.lease){
+            return new Stream(node,f.data).run(labels,end,out,frozen);
+        }
+    }
+}
