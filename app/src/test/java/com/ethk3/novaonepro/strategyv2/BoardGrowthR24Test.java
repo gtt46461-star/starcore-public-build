@@ -4,6 +4,28 @@ import java.util.*;
 import org.junit.Test;
 
 public final class BoardGrowthR24Test {
+    @Test public void sharingIsGenerationScopedAndCannotAdmitUnseenLabels(){
+        var d=BoardFieldR24Test.moving(1451,560,7,8,4);
+        var split=SplitR27.of(d,null);
+        int start=split.trainFrom,limit=start+split.trainSize()/4;
+        int[][] other=d.draws.clone();
+        for(int i=start;i<limit;i++)other[i]=d.draws[start+(i-start+19)%(limit-start)];
+        try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,split,null);var shuffle=new EvalContextR27(f,split,other)){
+            var m=new BoardGrowthR24(c,CouplingGrowthR24Test.budget(),0,new LinkedHashMap<>());
+            var order=m.relationships(start,limit);
+            assertEquals(BoardProgramR24.MAX_LAG,order.size());
+            assertSame(order,m.relationships(start,limit));
+            assertThrows(UnsupportedOperationException.class,()->order.set(0,1));
+            assertThrows(IllegalArgumentException.class,()->m.relationships(start,split.trainTo+1));
+            assertNotSame(order,m.relationships(start+1,limit));
+            assertNotSame(order,m.relationships(start,limit-1));
+            var shuffled=new BoardGrowthR24(shuffle,CouplingGrowthR24Test.budget(),0,new LinkedHashMap<>());
+            assertNotEquals(order,shuffled.relationships(start,limit));
+            var next=new BoardGrowthR24(c,CouplingGrowthR24Test.budget(),1,new LinkedHashMap<>());
+            assertNotSame(order,next.relationships(start,limit));
+            assertEquals(order,next.relationships(start,limit));
+        }
+    }
     @Test public void proposalsLearnOnAllSitesAndPreserveBothParents(){
         var d=BoardFieldR24Test.moving(1451,560,7,8,4);
         var r=new StatsR27.SplitMix(134);

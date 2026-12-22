@@ -55,6 +55,40 @@ public final class TrainingScreenR24AndroidTest {
             assertNull(root(a).findViewWithTag("formula_plot_r24"));
         });
     }
+    @Test public void jointStageProvidesScrollableChoicesWithoutAnyFinalOrFutureReceipt()throws Exception{
+        Context context=ApplicationProvider.getApplicationContext();
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            EvolutionEvaluationR24AndroidTest.boardTrainingFixture(db);
+            var s=ResearchProgressR24.load(db,null,true,true,"",true);
+            assertEquals(s.problem,1,s.samples.size());
+            var sites=s.samples.get(0).sites;
+            assertNotNull(sites);assertEquals(240,sites.n);
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                var box=new android.widget.LinearLayout(context);
+                ResearchRunCardR24.preview(box,s,2);
+                android.view.View toggle=box.findViewWithTag("training_sites_toggle_0");
+                assertNotNull(toggle);assertTrue(toggle.performClick());
+                assertNotNull(box.findViewWithTag("training_sites_rates_0"));
+                BoardTrailR24 chart=box.findViewWithTag("training_sites_curve_0");
+                assertEquals(30,chart.points.length);
+                TextView detail=box.findViewWithTag("training_sites_choice_0");
+                assertTrue(detail.getText().toString().contains(sites.detail(239)));
+                chart.track(4);assertTrue(chart.performClick());
+                assertTrue(detail.getText().toString().contains(sites.detail(235)));
+                android.view.View back=box.findViewWithTag("training_sites_older_0");
+                android.view.View next=box.findViewWithTag("training_sites_newer_0");
+                assertFalse(next.isEnabled());
+                for(int i=1;i<=7;i++)assertTrue(back.performClick());
+                assertFalse(back.isEnabled());assertTrue(next.isEnabled());
+                assertTrue(detail.getText().toString().contains(sites.detail(29)));
+                assertTrue(next.performClick());
+                assertTrue(detail.getText().toString().contains(sites.detail(59)));
+                assertNull(box.findViewWithTag("training_open_0"));
+                assertTrue(toggle.performClick());
+                assertEquals(android.view.View.GONE,box.findViewWithTag("training_sites_panel_0").getVisibility());
+            });
+        }
+    }
     @Test public void emptyObservationShowsRealDevelopmentReceiptsWithoutPromotingThem()throws Exception{
         Context context=ApplicationProvider.getApplicationContext();
         java.io.File path=context.getDatabasePath(AppConfig.DB_NAME);

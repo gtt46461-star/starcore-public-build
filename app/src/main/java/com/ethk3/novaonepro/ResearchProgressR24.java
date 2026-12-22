@@ -151,16 +151,16 @@ final class ResearchProgressR24 {
             }
         }
     }
-    private void samples(Snapshot v){
+    private void samples(Snapshot v,boolean joint){
         if(!table("r27_policy"))return;
         if(v.phase==4&&v.replays>0&&table("r27_replay_dataset")){
             var owner=com.ethk3.novaonepro.strategyv2.EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
             if(owner.exists&&owner.generation==v.generation&&owner.step==v.phase&&v.dataset.equals(owner.dataset)
                     &&v.cursor.equals(owner.hash()))
-                v.samples=TrainingReadR24.read(db,stop,owner);
+                v.samples=TrainingReadR24.read(db,stop,owner,joint);
         }
         if(v.samples.isEmpty()&&table("r24_formula_execution"))
-            v.samples=TrainingReadR24.recent(db,stop);
+            v.samples=TrainingReadR24.recent(db,stop,joint);
     }
     private void history(Snapshot v){
         if(!table("r27_generation"))return;
@@ -297,10 +297,16 @@ final class ResearchProgressR24 {
         }
     }
     static Snapshot current(android.content.Context context,SQLiteDatabase db,CancellationSignal stop){
+        return current(context,db,stop,false);
+    }
+    static Snapshot current(android.content.Context context,SQLiteDatabase db,CancellationSignal stop,boolean joint){
         ServiceHeartbeatStore heartbeat=new ServiceHeartbeatStore(context);
-        return load(db,stop,heartbeat.isUserEnabled(),RuntimeR27.active()!=null,heartbeat.getResearchStaleReason());
+        return load(db,stop,heartbeat.isUserEnabled(),RuntimeR27.active()!=null,heartbeat.getResearchStaleReason(),joint);
     }
     static Snapshot load(SQLiteDatabase db,CancellationSignal stop,boolean enabled,boolean started,String state){
+        return load(db,stop,enabled,started,state,false);
+    }
+    static Snapshot load(SQLiteDatabase db,CancellationSignal stop,boolean enabled,boolean started,String state,boolean joint){
         var v=new Snapshot();
         var r=new ResearchProgressR24(db,stop);
         v.home=!enabled||!started;v.owner=token(state);
@@ -319,7 +325,7 @@ final class ResearchProgressR24 {
                 if(c.moveToFirst())v.observers=c.getInt(0);
             }
             part="调度";r.tasks(v);
-            part="公式训练";r.samples(v);
+            part="公式训练";r.samples(v,joint);
             part="网络训练";r.model(v);
             if(v.explanation.isEmpty()&&v.observers==0&&!v.evolutionPaused){
                 v.explanation=v.issue.isEmpty()?"需要先取得有效开奖。":v.generation<0?"等待首批历史数据准备和训练进度写入。":

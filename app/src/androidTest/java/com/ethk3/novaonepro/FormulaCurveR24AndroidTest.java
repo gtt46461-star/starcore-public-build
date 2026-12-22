@@ -30,6 +30,11 @@ public final class FormulaCurveR24AndroidTest {
             var board=new CurveSourceR24(db,true,0,.3);
             for(int i=0;i<11;i++)new CurveSourceR24(db,i%2==0,i%10+1,i<10?.35:.40);
             String target=board.policy.policyHash();
+            var selected=TrainingReadR24.recent(db,null,true);
+            assertEquals(1,selected.size());
+            assertEquals(target,selected.get(0).policy);
+            assertNotNull(selected.get(0).sites);
+            assertFalse(selected.get(0).first.isEmpty());
             for(var row:r.load(SELECT,-1,"","","",true).items)assertNotEquals(target,row.id);
             assertThrows(IllegalArgumentException.class,()->r.load(REAL,-1,"","","",false,true));
             assertThrows(IllegalArgumentException.class,()->r.load(FROZEN,-1,"","","",false,true));

@@ -122,24 +122,35 @@ public final class TrainingReadR24 {
     /** Recent history in commit order, with no sorting on results. These
      * are the actual execution receipts, including eventual retirements. */
     public static List<Row> recent(SQLiteDatabase db,CancellationSignal stop){
+        return recent(db,stop,false);
+    }
+    // Fast prefilter for the canonical JSON emitted by PolicySpecR27. It
+    // cannot certify a board. Parsing, hash and root checks remain mandatory.
+    private static final String JOINT="instr(p.spec_json,'\"position\":0,')>0";
+    public static List<Row> recent(SQLiteDatabase db,CancellationSignal stop,boolean joint){
         List<Row> result=new ArrayList<>();
         boolean series;
         try(Cursor available=db.rawQuery("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN (?,?)",
                 new String[]{FormulaCurveR24.SERIES,FormulaCurveR24.INTERVAL},stop)){
             series=available.moveToFirst()&&available.getInt(0)==2;
         }
+        // Apply the position filter before the display limit. Other
+        // families may have completed hundreds of evaluations since.
         String sql="SELECT e."+FormulaExecutionR24.COLUMNS.replace(",",",e.")+
                 ",CASE WHEN length(CAST(p.spec_json AS BLOB))<=262144 THEN p.spec_json END "+
-                "FROM (SELECT rowid AS seq,* FROM r24_formula_execution ORDER BY rowid DESC LIMIT 8) e "+
+                 (joint?"FROM r24_formula_execution e ":
+                    "FROM (SELECT rowid AS seq,* FROM r24_formula_execution ORDER BY rowid DESC LIMIT 8) e ")+
                 "JOIN r27_policy p ON p.policy_hash=e.policy AND p.birth_generation=e.generation "+
-                "AND p.dataset_hash=e.dataset AND p.state<>'REJECTED' ORDER BY e.seq DESC";
+                "AND p.dataset_hash=e.dataset AND p.state<>'REJECTED' "+
+                (joint?"WHERE e.rowid>coalesce((SELECT max(rowid) FROM r24_formula_execution),0)-512 "+
+                    "AND "+JOINT+" ORDER BY e.rowid DESC LIMIT 8":"ORDER BY e.seq DESC");
         try(Cursor c=db.rawQuery(sql,null,stop)){
             while(c.moveToNext()){
                 if(stop!=null)stop.throwIfCanceled();
                 var r=FormulaExecutionR24.Record.read(c);
                 demand(!c.isNull(16));
                 var s=PolicySpecR27.parse(c.getString(16));
-                demand(r.policy.equals(s.policyHash()));
+                demand(r.policy.equals(s.policyHash())&&(!joint||BoardProgramR24.root(s)));
                 FormulaCurveR24 curve=null;
                 boolean damaged=false;
                 BoardTimelineR24 sites=null;
@@ -158,6 +169,9 @@ public final class TrainingReadR24 {
         return Collections.unmodifiableList(result);
     }
     public static List<Row> read(SQLiteDatabase db,CancellationSignal stop,CursorState owner){
+        return read(db,stop,owner,false);
+    }
+    public static List<Row> read(SQLiteDatabase db,CancellationSignal stop,CursorState owner,boolean joint){
         if(!owner.exists||owner.step!=4||!RuntimeR27.LOOP.equals(owner.loop))return Collections.emptyList();
         String dataset=owner.dataset;
         if(ResearchInputPinR30R1.invalid(db,dataset))return Collections.emptyList();
@@ -170,8 +184,9 @@ public final class TrainingReadR24 {
         }
         Map<String,String> lookup=new HashMap<>();
         // Limit the display's scan, never the learner or the original ledger.
-        try(Cursor c=db.rawQuery("SELECT policy_hash FROM r27_policy WHERE rowid>coalesce((SELECT max(rowid) FROM r27_policy),0)-512 "+
-                "AND dataset_hash=? AND birth_generation=? AND state='BORN' ORDER BY rowid DESC",
+        try(Cursor c=db.rawQuery("SELECT policy_hash FROM r27_policy p WHERE p.rowid>coalesce((SELECT max(rowid) FROM r27_policy),0)-512 "+
+                "AND dataset_hash=? AND birth_generation=? AND state='BORN' "+
+                (joint?"AND "+JOINT+" ":"")+"ORDER BY p.rowid DESC",
                 new String[]{dataset,Long.toString(owner.generation)},stop)){
             while(c.moveToNext()){
                 if(stop!=null)stop.throwIfCanceled();
@@ -194,7 +209,9 @@ public final class TrainingReadR24 {
                         "WHERE e.rowid=? AND e.proof=? AND length(e.value)<=524288 AND length(CAST(p.spec_json AS BLOB))<=262144",
                         new String[]{id,Long.toString(owner.generation),c.getString(0),c.getString(3)},stop)){
                     demand(q.moveToFirst());
-                    out.add(decode(c.getString(1),key,c.getString(3),q.getBlob(0),PolicySpecR27.parse(q.getString(1)),b,size));
+                    var spec=PolicySpecR27.parse(q.getString(1));
+                    demand(!joint||BoardProgramR24.root(spec));
+                    out.add(decode(c.getString(1),key,c.getString(3),q.getBlob(0),spec,b,size));
                 }
             }
         }

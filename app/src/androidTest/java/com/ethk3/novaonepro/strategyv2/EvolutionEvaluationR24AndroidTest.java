@@ -319,6 +319,50 @@ public final class EvolutionEvaluationR24AndroidTest {
             apply(db,eval.prepare());apply(db,b);
         }
     }
+    // Older joint program followed by ten ordinary programs, all in the
+    // same pinned selection. No final receipt or observation is produced.
+    public static PolicySpecR27 boardTrainingFixture(SQLiteDatabase db)throws Exception{
+        ReplayDatasetR27 data=schema(db);
+        for(String sql:SchemaR27.DDL)if(sql.startsWith("CREATE TABLE IF NOT EXISTS r27_policy(")
+                ||sql.startsWith("CREATE TABLE IF NOT EXISTS r27_live_shadow("))db.execSQL(sql);
+        FormulaExecutionR24.install(db);
+        db.execSQL("UPDATE r27_evolution_cursor SET loop=?,step=4,snapshot=?",
+                new Object[]{RuntimeR27.LOOP,EvolutionPublicationStoreR31.SNAPSHOT_PREFIX+StatsR27.sha256("board-boundary")});
+        var board=BoardProgramR24.policy(
+                PolicyAstR27.leaf(BoardPreferenceR24.OP,1,5,BoardPreferenceR24.code(2,1,5,3)),
+                IdeaFamilyR27.meta("I04","GENERATE",0,42,"TEST_ONLY"));
+        try(FeatureCacheR27 cache=new FeatureCacheR27(data);EvolutionLoopR27 l=loop(cache)){
+            var ctx=l.context();
+            for(int i=0;i<=10;i++){
+                var eval=new EvolutionEvaluationR24(db,new Memory(),CursorState.capture(db,RuntimeR27.LOOP),
+                        ResearchInputPinR30R1.revision(db,data.datasetHash),ctx,2,Long.MAX_VALUE);
+                var p=i==0?board:program(i);
+                db.execSQL("INSERT INTO r27_policy VALUES(?,?,?,?,?,?,?,?,?,?)",new Object[]{p.policyHash(),
+                        p.fullJson(),p.meta.idea,0,data.issues[0],data.datasetHash,"BORN","probe",100+i,100+i});
+                eval.replay(p,()->FormulaExecutionR24.evaluate(ctx,p));
+                apply(db,eval.prepare());
+            }
+        }
+        return board;
+    }
+    @Test public void earlierJointStageSurvivesScalarPagePressureAndExpiresWithOwner()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            var board=boardTrainingFixture(db);
+            CursorState owner=CursorState.capture(db,RuntimeR27.LOOP);
+            var mixed=TrainingReadR24.read(db,null,owner);
+            assertEquals(8,mixed.size());
+            for(var row:mixed)assertNull(row.sites);
+            var joint=TrainingReadR24.read(db,null,owner,true);
+            assertEquals(1,joint.size());
+            var r=joint.get(0);
+            assertTrue(r.first.isEmpty());assertEquals(board.policyHash(),r.policy);
+            assertEquals(240,r.sites.n);assertEquals(r.actions,r.sites.acts);assertEquals(r.hits,r.sites.hits);
+            assertEquals(0,r.position);assertTrue(r.sites.distinct>1);
+            assertTrue(TrainingReadR24.recent(db,null,true).isEmpty());
+            db.execSQL("UPDATE r27_evolution_cursor SET updated_at=updated_at+1");
+            assertTrue(TrainingReadR24.read(db,null,owner,true).isEmpty());
+        }
+    }
     @Test public void verifiedCurrentSelectionNeverCountsHeldOutOrSupersededRows()throws Exception{
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             trainingFixture(db);

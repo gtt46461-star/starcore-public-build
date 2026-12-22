@@ -312,11 +312,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "31262c8b947433411ed12f929c43ff0a498cb206773f6cf504e251b2adb242be",
+      "after_sha256": "fce6ed120efe7e31d06a26c4c983db4fd89bb44e1d6c74ce04adb275b5a842fa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/BoardTrailR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn joint rectangle assignments and K3 action rankings with a selectable ten-site history (overlay 376)",
+      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1113,11 +1113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2f8e1eb60765f49c2b640b2ed5d3aedfffeff425c7b001473425580f24440f1a",
+      "after_sha256": "f6017a8a1de229d11519f15750c905b321371eba54cc22e28cc94cde646f0592",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
+      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2418,11 +2418,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "65c1fb73ad60958d070c5994da6bccc757277942aa7898e7424f30114896d111",
+      "after_sha256": "234e8bcf916c93e5561a9da8f22917f883d0ef3ac1d44548b2cdb5391a5e5616",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2436,11 +2436,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3357a47ad6c2c1f437f491ac7b094354cc77008e902157cfd9a9c220df86f590",
+      "after_sha256": "f130c69db02f28ad01d3559263bb3a399318bc255e77ab6256af2b971492a6ac",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5289,11 +5289,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ee9ca97f032254e3bbf78d74a1fe23b0b2081773db523cee90d9b179bdb1cd59",
+      "after_sha256": "f50542fe535468348e08a0b113f23c5604ec5f3c0043ad377a61c60f58e10f8d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
+      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12876,11 +12876,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2d1defb287f9f1abd4ee5d8fb47281ca866ddb9ac7e999ec6d7b956aea863462",
+      "after_sha256": "0f8bb5d3ff498a5fab65ba3ec1ef4683cbff2c6c11189c7e3f169e097fc8503b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingReadR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
       "reviewer": "Codex REV24"
     },
     {
@@ -21080,7 +21080,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "f52ff7dfc70b14abad61cd951d29de32310702da513aa53801adce2857ea73ba",
+  "reviewed_input_provenance_sha256": "5bd29280060961689465544595fe50a34855fded8b2db987edc0856e4dc71513",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

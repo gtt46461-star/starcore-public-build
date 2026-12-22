@@ -47,7 +47,27 @@ final class BoardGrowthR24 {
         // points is one per issue, not one independent event per edge.
         double score(){return n<16?Double.NEGATIVE_INFINITY:(Math.max(forward,backward)-n)/StrictMath.sqrt(n);}
     }
-    List<Dependency> relationships(int start,int limit){
+    // One instance belongs to one generation, its label permutation and
+    // a pinned input. Share only the *ordering* of fully computed training
+    // relationships. No model, fitted readout or pending outcome is shared.
+    private final Map<Long,List<Integer>> edgeOrders=new HashMap<>();
+    private Cuts cuts;
+    private static final class Cuts {
+        final int fit,freeze,late;
+        final List<Object> audit;
+        Cuts(BoardCalendarR24 calendar){
+            fit=calendar.cut(1,4);freeze=calendar.cut(2,3);late=calendar.cut(5,6);
+            audit=Collections.unmodifiableList(calendar.audit());
+        }
+    }
+    List<Integer> relationships(int start,int limit){
+        if(start<c.split.trainFrom||start>=limit||limit>c.split.trainTo||
+                ReplayEvaluatorR27.allowedRowsR24(limit)!=limit)
+            throw new IllegalArgumentException("R24_RELATION_SCOPE");
+        CooperativeContinuationR26.poll();
+        long key=((long)start<<32)|(limit&0xffffffffL);
+        var prior=edgeOrders.get(key);
+        if(prior!=null)return prior;
         Dependency[] lags=new Dependency[MAX_LAG];
         for(int i=0;i<lags.length;i++)lags[i]=new Dependency(i+1);
         for(int t=start;t<limit;t++){
@@ -62,7 +82,11 @@ final class BoardGrowthR24 {
         var available=new ArrayList<Dependency>();
         for(Dependency edge:lags)if(edge.n>=16)available.add(edge);
         available.sort(Comparator.comparingDouble(Dependency::score).reversed().thenComparingInt(z->z.lag));
-        return available;
+        var order=new ArrayList<Integer>(available.size());
+        for(Dependency edge:available)order.add(edge.signed());
+        var result=Collections.unmodifiableList(order);
+        edgeOrders.put(key,result);
+        return result;
     }
     static final class Proposal {
         final Node n;
@@ -167,8 +191,8 @@ final class BoardGrowthR24 {
         if(!claim.acquired())throw new MemoryBudgetR31.CapacityWait(claim.reason);
         try(var lease=claim.lease){
             if(!budget.reserveComparisonR24(family,units))return null;
-            var support=new BoardCalendarR24(c,start,end,MAX_LAG+1,24);
-            int fit=support.cut(1,4),freeze=support.cut(2,3),late=support.cut(5,6);
+            if(cuts==null)cuts=new Cuts(new BoardCalendarR24(c,start,end,MAX_LAG+1,24));
+            int fit=cuts.fit,freeze=cuts.freeze,late=cuts.late;
             int slot=0;
             for(var prior:trials)if(family.equals(prior.get("family")))slot++;
             var trial=new LinkedHashMap<String,Object>();
@@ -176,13 +200,13 @@ final class BoardGrowthR24 {
             trial.put("scope","H_TRAIN");trial.put("formal",false);trial.put("independent",false);
             trial.put("family",family);trial.put("generation",generation);trial.put("units",units);
             trial.put("positions",1023);trial.put("cuts",Arrays.asList(start,fit,freeze,late,end));
-            trial.put("availability",support.audit());
+            trial.put("availability",cuts.audit);
             trial.put("domain",law==null?"GENERAL":law);
             trial.put("state","RESERVED");
             var links=relationships(start,fit);
             if(links.size()<2){trial.put("state","NO_LINK_SUPPORT");return null;}
             int first=Math.floorMod(generation+slot,links.size());
-            int a=links.get(first).signed(),b=links.get((first+1)%links.size()).signed();
+            int a=links.get(first),b=links.get((first+1)%links.size());
             if(cohortCue!=0){
                 if(b==cohortCue)b=a;
                 a=cohortCue;trial.put("subsetLag",cohortCue);
@@ -335,7 +359,7 @@ final class BoardGrowthR24 {
                 Node old=BoardBlendR24.arm(origin,index),keep=BoardBlendR24.arm(origin,1-index);
                 int seed=rng.nextInt(links.size());
                 for(int j=0;j<links.size()&&program==null;j++){
-                    int edge=links.get((j+seed)%links.size()).signed();
+                    int edge=links.get((j+seed)%links.size());
                     int[] v=old.ints.clone();int axis=j%2;v[axis]=grow(v[axis],edge);
                     Node update=leaf(old.op,v);
                     if(!valid(update)||underlying(update).equals(underlying(keep))||update.equals(old))continue;

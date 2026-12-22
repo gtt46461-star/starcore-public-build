@@ -45,6 +45,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         View newer=body.findViewWithTag("training_newer_r24");
         if(newer!=null&&newer.isEnabled())return true;
         for(int i=0;i<4;i++){
+            View sites=body.findViewWithTag("training_sites_panel_"+i);
+            if(sites!=null&&sites.getVisibility()==View.VISIBLE)return true;
             View open=body.findViewWithTag("training_expression_"+i);
             if(open!=null&&open.getVisibility()==View.VISIBLE)return true;
         }
@@ -368,7 +370,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                             FormulaReadR24.snapshot(db,item,()->new FormulaAccountsR24(db,item)
                                     .load(scope,max,position,chosen,cut,newest,joint)));
                     final ResearchProgressR24.Snapshot update=chosen.isEmpty()?
-                            ResearchRunCardR24.read(getApplicationContext(),db,request,ui):null;
+                            ResearchRunCardR24.read(getApplicationContext(),db,request,ui,joint):null;
                     ui.post(()->{if(ticket==epoch&&!isFinishing()){
                         if(quiet&&page!=null&&viewingDetails()){
                             ui.removeCallbacks(refreshSummary);ui.postDelayed(refreshSummary,5000);return;
@@ -445,7 +447,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP|android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
             finish();
         });
-        if(domain!=Domain.SELECT)button(row(card),"查看历史训练与已生成公式",false,()->reset(Domain.SELECT));
+        if(domain!=Domain.SELECT&&!fieldOnly)button(row(card),"查看历史训练与已生成公式",false,()->reset(Domain.SELECT));
         if(expanded||domain==Domain.SELECT)ResearchRunCardR24.preview(card,snap,expanded?2:3,this::openRecent);
         TextView trace=line(card,snap.details(),13,MUTED);
         trace.setTextIsSelectable(true);trace.setTag("formula_tasks_r24");
@@ -656,7 +658,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
         comparison=null;entryDetail=null;positionsButton=null;observation=null;
-        boolean stageFirst=!fieldOnly&&trainingFirst(domain,!curve&&after.isEmpty(),page,progress);
+        boolean stageFirst=trainingFirst(domain,!curve&&after.isEmpty(),page,progress);
         if(!stageFirst)trainingJump();
         if(!curve&&(domain==Domain.SELECT||domain==Domain.OBSERVE)){
             var sites=row(body);

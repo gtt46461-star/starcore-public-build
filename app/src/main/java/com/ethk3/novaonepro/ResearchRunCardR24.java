@@ -43,8 +43,11 @@ final class ResearchRunCardR24 {
     }
 
     static ResearchProgressR24.Snapshot read(Context ctx,SQLiteDatabase db,CancellationSignal stop,Handler ui){
+        return read(ctx,db,stop,ui,false);
+    }
+    static ResearchProgressR24.Snapshot read(Context ctx,SQLiteDatabase db,CancellationSignal stop,Handler ui,boolean joint){
         try{
-            return ChartPageReadR34.read(stop,ui,4200,s->FormulaReadR24.snapshot(db,s,()->ResearchProgressR24.current(ctx,db,s)));
+            return ChartPageReadR34.read(stop,ui,4200,s->FormulaReadR24.snapshot(db,s,()->ResearchProgressR24.current(ctx,db,s,joint)));
         }catch(RuntimeException failed){
             stop.throwIfCanceled();
             var v=new ResearchProgressR24.Snapshot();
@@ -109,6 +112,69 @@ final class ResearchRunCardR24 {
             }
             canvas.drawCircle(w-pad,y(cents[cents.length-1],h,pad),dp(this,3),paint);
         }
+    }
+    // Show actual pre-reveal choices while development is still in flight.
+    // The SELECT trace contains an ordinal, not an officially frozen issue.
+    // Keep every gap visible and use only one page of UI objects at a time.
+    private static void trainingSites(LinearLayout card,TrainingReadR24.Row r,int index){
+        var data=r.sites;
+        if(data==null)return;
+        var ctx=card.getContext();
+        Button toggle=new Button(ctx);
+        String title=r.first.isEmpty()?"查看阶段选位图":"查看训练选位图";
+        toggle.setText(title);toggle.setTag("training_sites_toggle_"+index);
+        action(card,toggle,false);
+        var panel=new LinearLayout(ctx);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setTag("training_sites_panel_"+index);panel.setVisibility(android.view.View.GONE);
+        card.addView(panel,new LinearLayout.LayoutParams(-1,-2));
+        toggle.setOnClickListener(v->{
+            boolean open=panel.getVisibility()!=android.view.View.VISIBLE;
+            toggle.setText(open?"收起选位图":title);
+            panel.setVisibility(open?android.view.View.VISIBLE:android.view.View.GONE);
+            if(!open||panel.getChildCount()!=0)return;
+            line(panel,"历史筛选 · 纵轴为位置，横轴按时间排列。点选一列看当时的三枚号码。",13,INK);
+            line(panel,"青色命中，红色未中，短横为规则跳过，底部圆点为缺少评分。序号仅在本筛选段内有效。",12,MUTED);
+            TextView legend=line(panel,"",13,AQUA);
+            var dock=new FrameLayout(ctx);panel.addView(dock,new LinearLayout.LayoutParams(-1,dp(card,178)));
+            TextView detail=line(panel,"",14,INK);detail.setTag("training_sites_choice_"+index);
+            var controls=new LinearLayout(ctx);panel.addView(controls,new LinearLayout.LayoutParams(-1,-2));
+            var older=new Button(ctx);var newer=new Button(ctx);
+            older.setText("较早一页");newer.setText("较新一页");
+            older.setTag("training_sites_older_"+index);newer.setTag("training_sites_newer_"+index);
+            action(controls,older,true);action(controls,newer,true);
+            class Browse {
+                static final int STEP=30;
+                int end;
+                void show(int point){
+                    detail.setText("筛选第 "+(point+1)+" 条 · "+data.detail(point));
+                }
+                void page(int stop){
+                    if(stop<1||stop>data.n)return;
+                    end=stop;
+                    int start=Math.max(0,stop-STEP);
+                    older.setEnabled(start>0);newer.setEnabled(stop<data.n);
+                    legend.setText("第 "+(start+1)+" – "+stop+" 条  /  共 "+data.n+" 条");
+                    var samples=new BoardTrailR24.Sample[stop-start];
+                    for(int j=0;j<samples.length;j++)samples[j]=new BoardTrailR24.Sample(data,stop-1-j);
+                    BoardTrailR24 chart=new BoardTrailR24(ctx,samples,i->show(stop-1-i));
+                    chart.setTag("training_sites_curve_"+index);
+                    dock.removeAllViews();dock.addView(chart,new FrameLayout.LayoutParams(-1,-1));
+                    show(stop-1);
+                }
+            }
+            var browse=new Browse();browse.page(data.n);
+            older.setOnClickListener(b->browse.page(browse.end-Browse.STEP));
+            newer.setOnClickListener(b->browse.page(browse.end+Browse.STEP));
+            if(data.n<=Browse.STEP)controls.setVisibility(android.view.View.GONE);
+            line(panel,"全段 · 各位置命中 / 信号与命中率",14,INK);
+            line(panel,"规则跳过 "+(data.scored-data.acts)+" 条，缺少评分 "+(data.n-data.scored)+
+                    " 条。仅按当时选中的位置统计，每期最多一次。",12,MUTED);
+            var rates=new BoardDistributionR24(ctx,data);
+            rates.setTag("training_sites_rates_"+index);
+            panel.addView(rates,new LinearLayout.LayoutParams(-1,dp(card,254)));
+            long cents=FormulaWindowR24.WIN*data.hits+FormulaWindowR24.MISS*(data.acts-data.hits);
+            line(panel,data.acts==0?"没有历史信号可回算":"全段单注回算 "+format(true,cents)+" · 不计入正式盈亏",13,MUTED);
+        });
     }
     private static void formula(LinearLayout card,TrainingReadR24.Row r,int index,
             java.util.function.Consumer<TrainingReadR24.Row> onOpen){
@@ -209,6 +275,7 @@ final class ResearchRunCardR24 {
             if(r.sites!=null)line(card,r.sites.summary(),12,INK).setTag("training_sites_"+(i-from));
             line(card,(r.first.isEmpty()?"":r.first+" – "+r.last+"\n")+"训练窗口 "+r.train+" 期 · 拟合样本 "+r.fit+
                     " · 更新 "+r.changed+" · 评估 "+r.scored+(r.skips>0?" · 跳过 "+r.skips:""),12,MUTED);
+            trainingSites(card,r,i-from);
             formula(card,r,i-from,onOpen);
         }
     }
