@@ -12,14 +12,16 @@ final class ExpertProgressR24 {
     static String load(SQLiteDatabase db,CancellationSignal stop,Handler ui){
         try{
             return ChartPageReadR34.read(stop,ui,2400,item->{
-                try{return original(db,item);}
+                try{return FormulaReadR24.snapshot(db,item,()->original(db,item));}
                 catch(OriginalResearchR24.Changed changed){
-                    item.throwIfCanceled();return original(db,item);
+                    item.throwIfCanceled();return FormulaReadR24.snapshot(db,item,()->original(db,item));
                 }
             });
         }catch(OperationCanceledException e){
             stop.throwIfCanceled();
             return "原始处方读取超时，请点本组重读。";
+        }catch(OriginalResearchR24.Changed changed){
+            return "处方正在更新，请点本组重读。";
         }catch(RuntimeException e){
             return "原始处方暂不可核对 · "+e.getClass().getSimpleName();
         }

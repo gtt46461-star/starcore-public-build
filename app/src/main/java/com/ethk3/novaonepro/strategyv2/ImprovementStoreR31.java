@@ -57,6 +57,8 @@ public final class ImprovementStoreR31 {
                     contract.datasetHash,contract.sourceRevision,contract.policyHash,child,contract.abi,operation)));
         }
 
+        String attemptIdR24(){return attempt;}
+
         public void open(ResearchWriteQueueR27.Batch batch) {
             batch.add("INSERT OR IGNORE INTO r31_improvement_operator_attempt VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     attempt,work,start,operation,owner,thread,contract.policyHash,child,contract.datasetHash,

@@ -62,6 +62,20 @@ public final class FrozenConfirmationStoreR30 {
         return batch;
     }
 
+    // The duplicate BEFORE INSERT watcher runs even for INSERT OR IGNORE.
+    // Omit an existing key from the input relation before SQLite runs triggers.
+    static final String DATASET_R24="INSERT OR IGNORE INTO r30_confirm_dataset(dataset_hash,payload,payload_hash,recorded_at) VALUES(?,?,?,?)";
+    static final String TASK_R24="INSERT OR IGNORE INTO r30_frozen_confirm(task_key,policy_hash,dataset_hash,block_id,generation,packet_json,created_at) VALUES(?,?,?,?,?,?,?)";
+    static final String NEW_DATASET_R24=firstSeal(DATASET_R24,"r30_confirm_dataset","dataset_hash");
+    static final String NEW_TASK_R24=firstSeal(TASK_R24,"r30_frozen_confirm","task_key");
+
+    private static String firstSeal(String values,String table,String key){
+        int at=values.indexOf(" VALUES(");
+        return values.substring(0,at)+" SELECT incoming.* FROM (SELECT ? AS seal_key"+
+                values.substring(at+9,values.length()-1)+") AS incoming WHERE NOT EXISTS(SELECT 1 FROM "+
+                table+" WHERE "+key+"=incoming.seal_key)";
+    }
+
     public static void freeze(ResearchWriteQueueR27.Batch batch, FrozenConfirmationR30.Task task, ReplayDatasetR27 data) {
         freeze(batch,task,data,null);
     }
@@ -70,8 +84,8 @@ public final class FrozenConfirmationStoreR30 {
         if (task == null) return;
         if (!task.datasetHash.equals(data.datasetHash)) throw new IllegalArgumentException("R30_FROZEN_DATASET_MISMATCH");
         byte[] payload = datasetBytes(data);
-        batch.add("INSERT OR IGNORE INTO r30_confirm_dataset(dataset_hash,payload,payload_hash,recorded_at) VALUES(?,?,?,?)",data.datasetHash,payload,hexHash(payload),task.frozenAt);
-        batch.add("INSERT OR IGNORE INTO r30_frozen_confirm(task_key,policy_hash,dataset_hash,block_id,generation,packet_json,created_at) VALUES(?,?,?,?,?,?,?)",
+        batch.add(NEW_DATASET_R24,data.datasetHash,payload,hexHash(payload),task.frozenAt);
+        batch.add(NEW_TASK_R24,
                 task.key,task.champion.policyHash,task.datasetHash,task.block,task.generation,task.json(),task.frozenAt);
         if(PairedEnrollmentR24.exactPacket(task,data))ImprovementStoreR31.appendRegistration(batch,task,model);
         else batch.guardAfter(db->{

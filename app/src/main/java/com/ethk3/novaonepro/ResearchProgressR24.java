@@ -22,11 +22,15 @@ final class ResearchProgressR24 {
         int generation=-1,phase=-1,rows=-1,probes=-1,replays=-1,observers=-1;
         long updated;
         boolean home;
+        final List<String> paused=new ArrayList<>();
+        boolean evolutionPaused;
+        String alert(){return paused.isEmpty()?"":String.join("、",paused)+"已隔离，等待自动复核";}
         List<TrainingReadR24.Row> samples=Collections.emptyList();
         final List<String> tasks=new ArrayList<>();
         final List<int[]> history=new ArrayList<>();
         String stage(){
             if(generation<0)return "尚未读到训练进度";
+            if(evolutionPaused)return "上次保存于第 "+generation+" 代 · 第 "+phase+" 步";
             return "第 "+generation+" 代 · "+(phase>=0&&phase<STAGES.length?STAGES[phase]:"阶段 "+phase);
         }
         String top(){
@@ -39,12 +43,12 @@ final class ResearchProgressR24 {
             if(replays>=0&&phase==4)s.append("\n本批已保存 ").append(replays).append(" 份历史评分");
             if(!history.isEmpty()){
                 var a=history.get(0);
-                s.append("\n最近完成第 ").append(a[0]).append(" 代，生成 ").append(a[1])
+                s.append("\n最近记录第 ").append(a[0]).append(" 代，生成 ").append(a[1])
                         .append("，保留 ").append(a[2]).append("，淘汰 ").append(a[3]);
             }
             if(observers>=0)s.append("\n逐期观察名单 ").append(observers).append(" 个");
-            if(phase==5&&observers==0)s.append("\n正在核对各公式的对照结果，完成后分配首批观察名额。");
-            if(phase==6&&observers>0)s.append("\n观察需等待新开奖。对照检验与独立未来成绩分开记录。");
+            if(!evolutionPaused&&phase==5&&observers==0)s.append("\n正在核对各公式的对照结果，完成后分配首批观察名额。");
+            if(!evolutionPaused&&phase==6&&observers>0)s.append("\n观察需等待新开奖。对照检验与独立未来成绩分开记录。");
             if(!explanation.isEmpty())s.append("\n").append(explanation);
             if(!problem.isEmpty())s.append("\n").append(problem);
             return s.toString();
@@ -153,6 +157,20 @@ final class ResearchProgressR24 {
             try(var c=read("SELECT status,substr(blocked_reason,1,160),steps,last_progress FROM r26_task WHERE task_id=?",TASKS[i])){
                 if(!c.moveToFirst())continue;
                 String state=token(c.getString(0)),code=token(c.getString(1));
+                if("QUARANTINED".equals(state)){
+                    v.paused.add(NAMES[i]);
+                    if(i==1)v.evolutionPaused=true;
+                    // A fingerprint can contain arbitrary lower-case text. Never show
+                    // unparsed diagnostics, commands or the raw exception on this page.
+                    String raw=c.getString(1);
+                    String category=raw==null?"":raw.split(":",3).length==3?raw.split(":",3)[1]:"";
+                    String cause="INTEGRITY".equals(category)?"数据完整性校验失败":
+                            "DB_CORRUPT".equals(category)?"存储校验失败":
+                            "DISK_FULL".equals(category)?"空间不足":"执行异常";
+                    v.tasks.add(NAMES[i]+"  已隔离 · "+cause+" · 已保存 "+c.getLong(2)+" 步"+
+                            (c.getLong(3)>0?" · "+time(c.getLong(3)):""));
+                    continue;
+                }
                 String why=i==2&&code.contains("NO_NEW_EVENT")?"等待新开奖":reason(code);
                 long count=c.getLong(2),at=c.getLong(3);
                 if(!code.isEmpty()&&!code.equals(state))state+=" · "+(why.isEmpty()?code:why+" ("+code+")");
@@ -187,7 +205,7 @@ final class ResearchProgressR24 {
             }
             part="调度";r.tasks(v);
             part="公式训练";r.samples(v);
-            if(v.explanation.isEmpty()&&v.observers==0){
+            if(v.explanation.isEmpty()&&v.observers==0&&!v.evolutionPaused){
                 v.explanation=v.issue.isEmpty()?"需要先取得有效开奖。":v.generation<0?"等待首批历史数据准备和训练进度写入。":
                         v.phase==5?"":"还没有逐期观察公式，可展开下方任务查看各阶段。";
             }

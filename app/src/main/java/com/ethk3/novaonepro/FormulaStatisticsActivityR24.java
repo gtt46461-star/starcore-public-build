@@ -23,7 +23,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private final Handler ui=new Handler(Looper.getMainLooper());
     private CancellationSignal cancel;
     private Future<?> work;
-    private int epoch,selected,listSelection;
+    private int epoch,selected=-1,listSelection;
     private long ceiling=-1;
     private Domain domain=Domain.OBSERVE;
     private boolean money=true;
@@ -111,7 +111,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             recent=state.getBoolean("executionOrder",true);
             boundRecent=state.getBoolean("executionBoundary",false);
             only=state.getString("only","");after=state.getString("after","");earlier=state.getString("earlier","");
-            listSelection=state.getInt("listSelection",0);selected=state.getInt("selected",0);ceiling=state.getLong("ceiling",-1);
+            listSelection=state.getInt("listSelection",0);selected=state.getInt("selected",-1);ceiling=state.getLong("ceiling",-1);
             pages=state.getStringArrayList("pages");windows=state.getStringArrayList("windows");
             if(pages==null)pages=new ArrayList<>();if(windows==null)windows=new ArrayList<>();
         }
@@ -157,7 +157,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     }
     private void reset(Domain target){
         domain=target;showTasks=false;only=after=earlier="";pages.clear();windows.clear();
-        ceiling=-1;selected=0;load();
+        ceiling=-1;selected=-1;load();
     }
     private void dismissRecipe(){
         if(recipeRead!=null){recipeRead.cancel();recipeRead=null;}
@@ -318,7 +318,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(work!=null)work.cancel(true);
     }
     private void previous(){
-        after=pages.remove(pages.size()-1);selected=0;load();
+        after=pages.remove(pages.size()-1);selected=-1;load();
     }
     private void load(){load(false);}
     private void load(boolean quiet){
@@ -356,7 +356,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                         int offset=scroll.getScrollY();
                         if(quiet&&page!=null&&selected>=0&&selected<page.items.size()){
                             String id=page.items.get(selected).id;
-                            selected=0;
+                            selected=-1;
                             for(int i=0;i<result.items.size();i++)if(result.items.get(i).id.equals(id)){selected=i;break;}
                         }
                         progress=update;page=result;ceiling=result.ceiling;boundRecent=result.recent;render();
@@ -421,6 +421,43 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         });
         if(after.isEmpty())line(card,(expanded?"每 15 秒读取已保存进度。":"")+"展开详情时暂停自动刷新，收起后恢复。",12,MUTED);
     }
+    static String statusLabel(String raw){
+        if(raw==null)return "";
+        int split=raw.lastIndexOf(" · ");
+        int boundary=split>=0&&raw.startsWith("第 ")?split+3:0;
+        String title;
+        switch(raw.substring(boundary)){
+            case "RETIRED":title="已淘汰";break;
+            case "ACTIVE":title="保留研究";break;
+            case "BORN":title="通过出生校验";break;
+            case "OBSERVE":title="逐期观察";break;
+            case "OBSERVE_REPAIR1":title="候补观察";break;
+            case "DEFERRED_CREATION_BUDGET":title="等待训练资源";break;
+            case "REJECTED":title="未通过校验";break;
+            case "DUPLICATE_BEHAVIOR":title="行为重复";break;
+            default:return raw;
+        }
+        return raw.substring(0,boundary)+title;
+    }
+    private static String originLabel(String id){
+        if(id==null)return "";
+        switch(id){
+            case "GENERATE":return "初始生成";
+            case "EXPERT_PROPOSAL":return "研究提案";
+            case "X_INPUT":return "输入交叉";
+            case "X_SUBTREE":return "子树交叉";
+            case "F_STACK":return "模型融合";
+            case "M_PRUNE":return "结构剪枝";
+            default:return id;
+        }
+    }
+    // Keep the reader's own choice, including a pass-only formula. On first
+    // opening a list choose the first observed denominator, not the best P&L.
+    static int initialSelection(FormulaAccountsR24.Page result,int prior){
+        if(prior>=0&&prior<result.items.size())return prior;
+        for(int i=0;i<result.items.size();i++)if(result.items.get(i).window.acts>0)return i;
+        return result.items.isEmpty()?-1:0;
+    }
     private void render(){
         ui.removeCallbacks(refreshSummary);
         cancelStability();
@@ -449,6 +486,9 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(domain==Domain.REAL&&!"release".equals(BuildConfig.BUILD_TYPE))
             line(body,"当前是验证构建，不能登记正式部署。保留原有已核实结算。",13,ROSE)
                     .setTag("formula_deployment_scope_r24");
+        if(!curve&&progress!=null&&!progress.paused.isEmpty())
+            line(body,progress.alert()+"。已保存的记录仍可查看。",14,ROSE)
+                    .setTag("formula_quarantine_r24");
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
         if(page.items.isEmpty()){
             String why=domain.empty.equals(page.status)?"暂无样本 · "+domain.empty:
@@ -460,12 +500,16 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         }
         String title=curve?"页内累计 · "+page.items.get(0).label():
                 "第 "+(pages.size()+1)+" 页 · "+page.items.size()+(page.recent?" 条训练记录":" 个候选");
-        line(body,title,17,INK).setTypeface(Typeface.DEFAULT_BOLD);
+        if(!curve){
+            long measured=page.items.stream().filter(x->x.window.acts>0).count();
+            title+=" · "+measured+" 项有样本";
+        }
+        line(body,title,16,INK).setTypeface(Typeface.DEFAULT_BOLD);
         String window=domain==Domain.SELECT?(curve?"历史逐期 · 每页最多 60 期 · 按出手顺序累计":"各自历史区间 · 不跨数据集汇总 · 点选公式查看明细"):
                 domain==Domain.FROZEN?(curve?"按已结预测顺序累计 · 每页最多 60 次机会":"每个版本最多 60 次机会 · 点选看明细"):
                 curve?"按出手顺序累计，点选看期号与结果":"每项最近 60 条以内 · 点选看范围和分母";
         line(body,window,12,MUTED);
-        if(!curve)selected=Math.max(0,Math.min(selected,page.items.size()-1));
+        if(!curve)selected=initialSelection(page,selected);
         int count=curve?page.items.get(0).window.series.size():page.items.size();
         if(curve&&(selected<0||selected>=count))selected=count-1;
         headline=null;
@@ -505,7 +549,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             boolean waiting=page.items.stream().noneMatch(x->x.window.acts>0);
             training(waiting);
             if(after.isEmpty()&&(waiting||domain==Domain.OBSERVE||domain==Domain.FROZEN||domain==Domain.REAL
-                    ||progress!=null&&progress.phase>=2&&progress.phase<=5))
+                    ||progress!=null&&(!progress.paused.isEmpty()||progress.phase>=2&&progress.phase<=5)))
                 ui.postDelayed(refreshSummary,waiting?15000:30000);
         }
         if(!curve)for(int i=0;i<page.items.size();i++){
@@ -514,7 +558,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             final int pos=i;
             TextView option=line(body,(i+1)+"   "+item.label()+"     "+rate(w)+"     "+net(w)+"\n"+
                     w.hits+" / "+w.acts+(domain==Domain.REAL?" 已结出手":domain==Domain.SELECT?" 历史出手":domain==Domain.FROZEN?" 已结预测":" 影子出手")
-                    +"  ·  "+item.status+(item.hasCurve()?"  ›":""),14,INK);
+                    +"  ·  "+statusLabel(item.status)+(item.hasCurve()?"  ›":""),14,INK);
             option.setTag("formula_row_"+i);
             option.setFocusable(true);option.setMinHeight(dp(52));choices.add(option);
             option.setOnClickListener(v->{
@@ -549,7 +593,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 listSelection=selected;only=page.items.get(selected).id;earlier="";windows.clear();selected=-1;load();
             });
             if(!page.next.isEmpty())button(nav,"下一页",false,()->{
-                pages.add(after);after=page.next;selected=0;load();
+                pages.add(after);after=page.next;selected=-1;load();
             });
         }
         if(domain==Domain.SELECT&&!curve)discoverySection();
@@ -591,7 +635,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                     .append("  ·  ").append(format(false,point.hits/(double)point.n))
                     .append("  ·  ").append(format(true,point.cents)).append("\n\n");
         }
-        b.append(curve?"本页合计":entry.label()).append("  ·  ").append(entry.status);
+        b.append(curve?"本页合计":entry.label()).append("  ·  ").append(statusLabel(entry.status));
         if(!w.first.isEmpty())b.append("\n").append(w.first).append(" 至 ").append(w.last);
         if(!entry.note.isEmpty()&&(w.acts==0||domain!=Domain.FROZEN))b.append("\n").append(entry.note);
         if(w.acts==0)b.append("\n暂无样本 · ").append(domain.unit).append("未计入");
@@ -627,7 +671,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             else b.append("\n描述特征或对照 · 不新增家族");
             String algorithm=entry.formula.recipe;
             if(algorithm.length()>112)algorithm=algorithm.substring(0,112)+"…";
-            b.append("\n位置 ").append(entry.formula.position).append("  ·  ").append(entry.formula.operator)
+            b.append("\n位置 ").append(entry.formula.position).append("  ·  ").append(originLabel(entry.formula.operator))
                     .append("\n").append(algorithm);
         }
         if(point!=null&&point.detail!=null&&!point.detail.isEmpty())b.append("\n\n本笔记录\n").append(point.detail);
@@ -636,7 +680,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         b.setLength(0);
         if(entry.formula!=null)b.append(entry.formula.recipe).append("\n计算表达式\n")
                 .append(entry.formula.expression).append("\n\n");
-        b.append("候选 ").append(entry.id);
+        if(entry.formula!=null)b.append("生成方式 ").append(entry.formula.operator).append("\n");
+        b.append("记录状态 ").append(entry.status).append("\n候选 ").append(entry.id);
         if(!entry.policy.equals(entry.id))b.append("\n公式 ").append(entry.policy);
         if(entry.dataset!=null&&!entry.dataset.isEmpty())b.append("\n数据集 ").append(entry.dataset);
         identifiers.setText(b.toString());

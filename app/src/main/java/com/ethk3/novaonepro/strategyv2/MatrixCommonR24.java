@@ -16,6 +16,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
  */
 final class MatrixCommonR24 implements AutoCloseable {
     private static final int CLEAR=0,PREDICT=1,TRAIN=2,STEP=N+K;
+    final MatrixFieldsR24 fields;
     private final Node root;
     private final ReplayDatasetR27 data;
     private final int position,limit;
@@ -38,18 +39,33 @@ final class MatrixCommonR24 implements AutoCloseable {
         // Protect the peak for a fresh policy pass and the control traces.
         // Falling back to fully independent models changes no cut or cost gate.
         if(!budget.researchRoomR24(2*bytes+BYTES+80L*end+(8L<<20)))return null;
+        long extra=MatrixFieldsR24.bytes(end);
+        boolean retain=budget.researchRoomR24(2*(bytes+extra)+BYTES+80L*end+(8L<<20));
         var request=budget.tryAcquire("MATRIX_LIFETIME_SELECT",MemoryBudgetR31.Kind.MODEL,
-                bytes,()->Thread.currentThread().isInterrupted());
+                bytes+(retain?extra:0),()->Thread.currentThread().isInterrupted());
+        if(retain&&!request.acquired()){
+            retain=false;
+            request=budget.tryAcquire("MATRIX_LIFETIME_SELECT",MemoryBudgetR31.Kind.MODEL,
+                    bytes,()->Thread.currentThread().isInterrupted());
+        }
         if(!request.acquired())return null;
-        try{return new MatrixCommonR24(root,data,position,end,request.lease);}
+        try{return new MatrixCommonR24(root,data,position,end,request.lease,retain);}
         catch(RuntimeException|Error failure){request.lease.close();throw failure;}
     }
-    private MatrixCommonR24(Node root,ReplayDatasetR27 data,int position,int end,MemoryBudgetR31.Lease lease){
+    private MatrixCommonR24(Node root,ReplayDatasetR27 data,int position,int end,MemoryBudgetR31.Lease lease,boolean retain){
         check(valid(root)&&position>=1&&position<=K&&end<=data.size());
         this.lease=lease;this.root=root;this.data=data;this.position=position;limit=end;
         events=new int[(H+2)*end];
         values=new double[2*STEP*end];
-        lease.allocatedOwnedPrimitiveGraphR31(this,java.util.Arrays.asList(events,values));
+        var arrays=new java.util.ArrayList<Object>();
+        arrays.add(events);arrays.add(values);
+        fields=retain?new MatrixFieldsR24(data,position,end,arrays):null;
+        lease.allocatedOwnedPrimitiveGraphR31(this,arrays);
+    }
+    void measure(int index,MatrixScalesR24.Scale scale,MatrixScalesR24.Prediction f,
+                 LagWordR24.Coordinates path,int anchor,double[] expression){
+        check(active&&!closed&&fields!=null);
+        fields.measure(writing,index,scale,f,path,anchor,expression);
     }
     static boolean eligible(Cut cut){
         switch(cut){

@@ -31,6 +31,7 @@ final class EvolutionPublicationSqlR31 {
         private final boolean cursorRecoveryRows;
         boolean firstUpdate;long chunkedArguments;
         private final boolean paddedLookup;
+        private final String firstSealWatcher;
         // Stand-alone retention adapters use a shorter point projection. Only
         // the complete publication schema has four padded lookup columns.
         private static boolean publicationLookup(SQLiteDatabase db){
@@ -50,7 +51,12 @@ final class EvolutionPublicationSqlR31 {
         private Shape(SQLiteDatabase read,String sql,List<ResearchWriteQueueR27.Op> rows,Catalog catalog){
             boolean canPause=CooperativeContinuationR26.installed()&&!read.inTransaction();
             if(canPause)CooperativeContinuationR26.poll();
-            this.sql=sql;Matcher insert=Pattern.compile("(?is)^(INSERT(?: OR (?:IGNORE|REPLACE))?) INTO ([a-zA-Z0-9_]+)(?:\\(([^)]*)\\))? VALUES\\((.*)\\)$").matcher(sql);
+            this.sql=sql;
+            boolean dataset=FrozenConfirmationStoreR30.NEW_DATASET_R24.equals(sql);
+            boolean task=FrozenConfirmationStoreR30.NEW_TASK_R24.equals(sql);
+            if(dataset)sql=FrozenConfirmationStoreR30.DATASET_R24;
+            if(task)sql=FrozenConfirmationStoreR30.TASK_R24;
+            Matcher insert=Pattern.compile("(?is)^(INSERT(?: OR (?:IGNORE|REPLACE))?) INTO ([a-zA-Z0-9_]+)(?:\\(([^)]*)\\))? VALUES\\((.*)\\)$").matcher(sql);
             List<String> schema=new ArrayList<>(),pk=new ArrayList<>();
             Matcher update=Pattern.compile("(?is)^UPDATE ([a-zA-Z0-9_]+) SET (.+?) WHERE (.+)$").matcher(sql);
             boolean isInsert=insert.matches();if(!isInsert&&!update.matches())throw unsupported(sql);
@@ -61,6 +67,14 @@ final class EvolutionPublicationSqlR31 {
             schema.addAll(layout.columns);
             pk.addAll(layout.primary);
             primaryKeys=Collections.unmodifiableList(pk);
+            // Only these exact one-row owners can prove their input disjoint from
+            // the BEFORE INSERT duplicate predicate in ControlRegistryR24.
+            if(dataset||task){
+                if(rows.size()!=1||!rows.get(0).sql.equals(this.sql)
+                        ||!pk.equals(Collections.singletonList(dataset?"dataset_hash":"task_key")))
+                    throw unsupported("FIRST_SEAL_SHAPE:"+table);
+                firstSealWatcher=ControlRegistryR24.confirmationInsertWatcher(table);
+            }else firstSealWatcher=null;
             foreignTables.addAll(layout.parents);
             keyArguments=new ArrayList<>();keyLiterals=new ArrayList<>();
             if(canPause)CooperativeContinuationR26.poll();
@@ -134,12 +148,13 @@ final class EvolutionPublicationSqlR31 {
         }
 
         void requireCompatibleTrigger(String definition) {
+            if(firstSealWatcher!=null && definition.equals(firstSealWatcher))return;
             if ((cursorRecoveryRows || TYPED_TRANSFER_SOURCE.equals(sql))
                     && ResearchSourceJournalR31.isOriginalPinCapture(definition)) return;
             String operation = verb.equals("UPDATE") ? "UPDATE" : "INSERT";
             String ddl = definition.toUpperCase(Locale.ROOT);
             if (!ddl.matches("(?s).*\\b(?:BEFORE|AFTER)\\s+" + operation + "\\b.*")
-                    || ddl.contains("BEGIN SELECT RAISE")) return;
+                    || (firstSealWatcher==null && ddl.contains("BEGIN SELECT RAISE"))) return;
 
             // SQLite fires UPDATE OF if a column is named in SET, even when its value
             // stays equal. The compiled UPDATE assigns exactly the original columns.
@@ -168,12 +183,18 @@ final class EvolutionPublicationSqlR31 {
         Object[] lookup(ResearchWriteQueueR27.Op op){Object[] keys=new Object[4];if(verb.equals("UPDATE")){if(primaryKeys.size()>4)throw unsupported("OWNER_POINT_KEY_ARITY");for(int i=0;i<primaryKeys.size();i++)keys[i]=keyArguments.get(i)<0?keyLiterals.get(i):op.args[keyArguments.get(i)];}return keys;}
         void validate(ResearchWriteQueueR27.Op op){
             if(op.args==null||op.args.length!=questionCount(sql)||op.args.length>20)throw unsupported("BIND_SHAPE:"+sql);
+            if(firstSealWatcher!=null && (!(op.args[0] instanceof String)||!((String)op.args[0]).matches("[0-9a-f]{64}")))
+                throw unsupported("FIRST_SEAL_KEY:"+table);
             if(table.equals("r27_policy")&&verb.equals("UPDATE")&&"LIVE".equals(op.args[0]))throw unsupported("LIVE_TRANSITION_NOT_OWNER_EVOLUTION");
             if(firstUpdate&&table.equals("r30r1_proposal")&&"READY".equals(op.args[0]))throw unsupported("NON_TERMINAL_PROPOSAL_UPDATE");
         }
         private String expansion(String text,int[] index){return replace(text,index,chunkedArguments);}
         String compile(String publication,int kind){
             String selected="r31_evolution_op WHERE publication_id='"+publication+"' AND kind="+kind;
+            if(firstSealWatcher!=null){
+                if((chunkedArguments&1L)!=0)throw unsupported("FIRST_SEAL_CHUNKED_KEY:"+table);
+                selected+=" AND NOT EXISTS(SELECT 1 FROM "+table+" WHERE "+primaryKeys.get(0)+"=r31_evolution_op.a0)";
+            }
             if(!verb.equals("UPDATE")){int[] index={0};List<String> projected=new ArrayList<>();for(String value:values)projected.add(expansion(value,index));return verb+" INTO "+table+"("+String.join(",",columns)+") SELECT "+String.join(",",projected)+" FROM "+selected+" ORDER BY op_seq";}
             // Every update accepted by Shape binds its complete owner key. Limit the
             // candidate rows before evaluating correlated predicates. The EXISTS and
@@ -336,16 +357,21 @@ final class EvolutionPublicationSqlR31 {
             Map<String,List<Shape>> byTable = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
             for (Shape shape : shapes)
                 byTable.computeIfAbsent(shape.table, key -> new ArrayList<>()).add(shape);
+            Set<String> required = new HashSet<>();
+            for(Shape shape:shapes)if(shape.firstSealWatcher!=null&&shape.checkedTriggers.contains(shape.firstSealWatcher))
+                required.add(shape.firstSealWatcher);
             String marks = String.join(",", Collections.nCopies(byTable.size(), "?"));
             try (Cursor triggers = db.rawQuery(
                     "SELECT tbl_name,sql FROM main.sqlite_master WHERE type='trigger' AND tbl_name COLLATE NOCASE IN (" + marks + ")",
                     byTable.keySet().toArray(new String[0]))) {
                 while (triggers.moveToNext()) {
                     String definition=triggers.getString(1);
+                    required.remove(definition);
                     for (Shape shape : byTable.get(triggers.getString(0)))
                         if(!shape.checkedTriggers.contains(definition))shape.requireCompatibleTrigger(definition);
                 }
             }
+            if(!required.isEmpty())throw unsupported("FIRST_SEAL_FENCE_REMOVED");
         }
     }
     static String argument(int index){String column="a"+index;long bit=1L<<index;

@@ -118,6 +118,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         forecasts=new double[K*width];finalKeys=new int[width];
         scales=mode==Cut.FROZEN||mode==Cut.NO_WINDOWS?null:
                 new MatrixScalesR24(tp-1,end,mode,a.windows);
+        if(scales!=null)scales.share(common);
         id=new int[width];chosen=new int[width];group=new int[width];version=new int[width];
         conditions=new int[width];factor=new double[width];preTiming=new double[width];born=new int[M*width];key=new int[M*width];
         used=new boolean[end];inputs=new MatrixInputsR24(width,expr.span);

@@ -73,11 +73,14 @@ final class LagStudyR24 {
         return req.lease;
     }
     static Trace cut(EvalContextR27 c,PolicySpecR27 s,int to,Cut mode,Audit a){
+        return cut(c,s,to,mode,a,null);
+    }
+    private static Trace cut(EvalContextR27 c,PolicySpecR27 s,int to,Cut mode,Audit a,LagDesignR24 shared){
         require(c.data.draws==c.labels&&to>=c.split.trainTo&&to<=c.split.selectTo&&valid(s.ast)
                 &&s.temperature==1&&!s.fitTemperature);
         try(var state=lease(c,BYTES+80L*to)){
             var raw=new double[K*to];
-            LagPolicyR24.fill(s.ast,c.data,s.position,c.labels,to,raw,mode,a);
+            LagPolicyR24.fill(s.ast,c.data,s.position,c.labels,to,raw,mode,a,shared);
             try(var in=PolicyAstR27.ScopedScoresR31.legacy(raw)){
                 return ReplayEvaluatorR27.runScopedR31(s,in,c.data,c.labels,1,c.split.trainFrom,to);
             }
@@ -196,9 +199,10 @@ final class LagStudyR24 {
         var d=new Direction(origin(stats,c,gen,build),s.ast.op,gen);
         var review=header(c,build,gen);
         review.put("plan",digest(plan));review.put("executed",actual!=null);review.put("scope","EXPOSED_SELECT");
-        try(var ignored=lease(c,(1024L<<10)+900L*c.data.size())){
+        try(var ignored=lease(c,(1024L<<10)+900L*c.data.size());
+            var shared=LagDesignR24.open(c.cache.memoryBudgetR31(),s.ast,c.data,s.position,end)){
             var audit=new Audit();
-            Trace original=cut(c,s,end,Cut.FULL,audit);
+            Trace original=cut(c,s,end,Cut.FULL,audit,shared);
             if(actual!=null)same(actual,original,start,end);
             SelectorTransferR24.capture(stats,review,c,s,actual,original);
             var study=new CircuitControlsR24(c,original,actual!=null&&Boolean.TRUE.equals(row(plan.get("bank")).get("confirmed"))
@@ -207,7 +211,7 @@ final class LagStudyR24 {
             var effects=new LinkedHashMap<String,Object>();
             for(Cut mode:ARMS){
                 CooperativeContinuationR26.poll();
-                var alt=cut(c,s,end,mode,null);
+                var alt=cut(c,s,end,mode,null,LagDesignR24.compatible(mode)?shared:null);
                 var fee=study.add(mode.name(),alt,required(mode));
                 if(mode==Cut.SINGLE)effects.put("joint",fee.contributes());
                 if(mode==Cut.FROZEN)require(fee.outcomes.ref==0&&fee.outcomes.available==0);

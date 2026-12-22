@@ -44,7 +44,7 @@ final class ResearchRunCardR24 {
 
     static ResearchProgressR24.Snapshot read(Context ctx,SQLiteDatabase db,CancellationSignal stop,Handler ui){
         try{
-            return ChartPageReadR34.read(stop,ui,4200,s->ResearchProgressR24.current(ctx,db,s));
+            return ChartPageReadR34.read(stop,ui,4200,s->FormulaReadR24.snapshot(db,s,()->ResearchProgressR24.current(ctx,db,s)));
         }catch(RuntimeException failed){
             stop.throwIfCanceled();
             var v=new ResearchProgressR24.Snapshot();
@@ -176,6 +176,7 @@ final class ResearchRunCardR24 {
         }
     }
     static String summary(ResearchProgressR24.Snapshot s){
+        if(!s.paused.isEmpty())return s.alert()+"\n"+s.stage();
         return s.service+" · "+s.stage()+(s.phase==4&&s.replays>=0?" · 已存 "+s.replays+" 份评分":"");
     }
 }

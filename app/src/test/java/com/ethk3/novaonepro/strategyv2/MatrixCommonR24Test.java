@@ -35,9 +35,37 @@ public final class MatrixCommonR24Test {
                     comparisons++;
                 }
                 assertEquals(21,comparisons);
+                assertNotNull(tape.fields);assertTrue(tape.fields.writes>0);
+                assertTrue(tape.fields.reads>tape.fields.writes);
             }
             assertEquals(0,budget.explicitOwnerLeaseCountR31());
         }
+    }
+
+    @Test public void disjointFieldsCannotBeExchangedAndAChangedContractionIsRejected(){
+        int n=175;
+        var d=changes(n,0,112,-1,105);
+        var word=new LagWordR24(LagWordR24.edge(0,1));
+        var path=word.new Coordinates(d,n);
+        for(int i=0;i<150;i++)path.release(i);
+        var features=new MatrixFieldsR24(d,10,n,new java.util.ArrayList<>());
+        var a=new MatrixScalesR24.Scale(10,9);
+        var z=new MatrixScalesR24.Scale(90,9);
+        double[] e=new double[100];e[91]=1;
+        features.measure(true,0,a,a.issue,path,149,e);
+        features.measure(true,1,z,z.issue,path,139,e);
+        features.measure(false,0,a,a.history,path,149,e);
+        features.measure(false,1,z,z.history,path,139,e);
+        assertEquals(2,features.reads);assertEquals(2,features.writes);
+        assertArrayEquals(a.issue.x,a.history.x,0.);
+        assertArrayEquals(z.issue.x,z.history.x,0.);
+        assertThrows(IllegalStateException.class,()->features.measure(true,1,z,z.history,path,139,e));
+        assertThrows(IllegalStateException.class,()->features.measure(false,1,a,a.history,path,139,e));
+        assertThrows(IllegalStateException.class,()->features.measure(false,0,a,a.history,path,150,e));
+        e[91]=Math.nextUp(1.);
+        assertThrows(IllegalStateException.class,()->features.measure(false,0,a,a.history,path,149,e));
+        assertThrows(IllegalStateException.class,()->features.measure(false,1,z,z.history,path,139,e));
+        assertEquals(2,features.reads);
     }
 
     @Test public void optionalAllocationRespectsPressureAndDoesNotChangeMandatoryWork(){

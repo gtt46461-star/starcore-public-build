@@ -60,6 +60,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     public static final class Member implements IslandModelR27.Member {
         public PolicySpecR27 spec; public double tau, u, lcb, hr, actRate, brier; public String island; public int[] sig; public int cell;
         transient ReplayEvaluatorR27.Trace trace;
+        transient MemberChoicesR24 kept;
         // H_SELECT only. Recomputed at every cold restore and dataset rebind.
         transient String selectActionsR24;
         transient StableSelectionR24.Profile stabilityR24;
@@ -286,7 +287,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         synchronized(lifecycleR31){if(activeUsesR31!=1)throw new IllegalStateException("R31_EVOLUTION_REBIND_WHILE_BUSY");}
         bind(cache);
         bestSelectSeen = Double.NEGATIVE_INFINITY; generationsWithoutSelectImprovement = 0;
-        for (Member m : population) { m.trace = null; m.tau = ctx.temperature(m.spec); refresh(m); }
+        for (Member m : population) { m.trace = null; m.kept = null; m.tau = ctx.temperature(m.spec); refreshKept(m); }
         }finally{leaveUseR31();}
     }
     /** A corrected development input cannot complete its old generation. No exposure, model, RNG or alpha is reset. */
@@ -1517,7 +1518,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                 p.sig=checked.signature;
             }
             Member m = new Member(); m.spec = c.spec; m.tau = c.temperature; m.trace = c.trace; m.sig = p.sig; m.island = island(c.spec);
-            refresh(m);
+            refreshKept(m);
             creation.record(familyR31(c.spec), "devSurvivor", 1);
             if (c.spec.meta != null && c.spec.meta.parents.size() == 1 && c.spec.meta.operator != null) {
                 // Same SELECT window and same evaluator for parent and child; booked once per experiment key.
@@ -1665,7 +1666,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         String key = m.spec.ast.toString();
         for (Member other : population) if (other.spec.position == m.spec.position && other.spec.ast.toString().equals(key)) return;
         if (champion != null && champion.position == m.spec.position && champion.ast.toString().equals(key)) return;
-        long bytes = ctx.releaseRetiredR31(m.spec); m.trace = null;
+        long bytes = ctx.releaseRetiredR31(m.spec); m.trace = null; m.kept = null;
         if (bytes > 0) { retiredReleasedBytesR31 += bytes; retiredReleasedR31++; }
     }
 
@@ -1757,8 +1758,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         Map<String,String> out = new HashMap<>();
         if (!probes.ready()) return out;
         for (Member member : population) {
-            if (member.trace == null) refresh(member);
-            out.put(member.hash(), BehaviorSignatureR30.fromTrace(probes, member.trace));
+            if(member.kept==null&&member.trace==null)refreshKept(member);
+            if(member.kept!=null)member.kept.verify(member,ctx);
+            out.put(member.hash(),member.kept==null?BehaviorSignatureR30.fromTrace(probes,member.trace):
+                    member.kept.behavior(probes));
         }
         if (includeArchive) for (EliteArchiveR27.Elite elite : archive.snapshot().values()) {
             String hash = elite.spec.policyHash();
@@ -1767,7 +1770,19 @@ public final class EvolutionLoopR27 implements AutoCloseable {
         return out;
     }
 
+    // Only materialized main-population members can release probabilities.
+    // The negative-control sink still consumes full score outputs when it
+    // closes a generation. The independently owned pending traces are
+    // retained throughout admission, paired studies and receipt publication.
+    void refreshKept(Member m){
+        refresh(m);
+        if(!cfg.nullControl||ctx.labels!=ctx.data.draws)return;
+        m.kept=new MemberChoicesR24(m,ctx);
+        m.trace=null;
+    }
+
     void refresh(Member m) {
+        m.kept=null;
         if (m.trace == null) m.trace = ctx.selectTrace(m.spec, m.tau);
         m.selectActionsR24=ObserverTrajectoryR24.signature(m,ctx);
         ReplayScoreR27 s = ReplayScoreR27.of(SplitR27.SELECT, m.trace, ctx.split.selectFrom, ctx.split.selectTo);
@@ -1806,14 +1821,15 @@ public final class EvolutionLoopR27 implements AutoCloseable {
     /** I10 failure cluster: the regime half where the champion's H_SELECT hit rate is lowest. */
     String failureCluster() {
         Member ch = find(champion);
-        if (ch == null || ch.trace == null) return "";
+        if(ch==null||ch.trace==null&&ch.kept==null)return "";
+        if(ch.kept!=null)ch.kept.verify(ch,ctx);
         try(SharedFeatureStoreR31.Reader reader=ctx.cache.acquireLeafR31("regime",0,0,128)){
         double[] reg = reader==null?ctx.cache.leaf("regime", 0, 0, 128):null; int[] acts = new int[2], hits = new int[2];
         for (int t = ctx.split.selectFrom; t < ctx.split.selectTo; t++) {
-            if (ch.trace.skipped[t] || !ch.trace.act[t]) continue;
+            if(ch.kept==null?(ch.trace.skipped[t]||!ch.trace.act[t]):ch.kept.decision(t)<=0)continue;
             double regime=reader==null?reg[t*10]:reader.doubleAt(t*10);
             if(Double.isNaN(regime))continue;
-            int b = regime > 0.1 ? 1 : 0; acts[b]++; hits[b] += ch.trace.hit[t];
+            int b = regime > 0.1 ? 1 : 0; acts[b]++; hits[b] += ch.kept==null?ch.trace.hit[t]:ch.kept.result(t);
         }
         if (acts[0] < 10 || acts[1] < 10) return "";
         return hits[0] / (double) acts[0] <= hits[1] / (double) acts[1] ? "REGIME_LOW" : "REGIME_HIGH";
@@ -1974,10 +1990,10 @@ public final class EvolutionLoopR27 implements AutoCloseable {
             Map<String, Object> x = (Map<String, Object>) o; Member m = new Member(); m.spec = spec(x.get("spec")); m.tau = JsonR27.num(x.get("tau")); m.island = (String) x.get("island");
             // Behavior signatures are not persisted (size); they are recomputed deterministically on restore.
             if(validated==null){BirthGateR27.Verdict v = l.gate.check(m.spec); m.sig = v.ok ? v.signature : new int[0];}
-            else {Member original=null;for(Member candidate:validated.population)if(candidate.hash().equals(m.hash())){original=candidate;break;}if(original==null)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");m.sig=original.sig==null?null:original.sig.clone();m.u=original.u;m.lcb=original.lcb;m.hr=original.hr;m.actRate=original.actRate;m.brier=original.brier;m.cell=original.cell;m.trace=original.trace;m.selectActionsR24=original.selectActionsR24;m.stabilityR24=original.stabilityR24;}
+            else {Member original=null;for(Member candidate:validated.population)if(candidate.hash().equals(m.hash())){original=candidate;break;}if(original==null)throw new IllegalStateException("R30_PRIVATE_FORK_IDENTITY");m.sig=original.sig==null?null:original.sig.clone();m.u=original.u;m.lcb=original.lcb;m.hr=original.hr;m.actRate=original.actRate;m.brier=original.brier;m.cell=original.cell;m.trace=original.trace;m.kept=original.kept;m.selectActionsR24=original.selectActionsR24;m.stabilityR24=original.stabilityR24;}
             l.population.add(m); if(m.sig!=null)l.gate.register(m.spec,m.sig);
         }
-        if(validated==null)for (Member m : l.population) l.refresh(m);
+        if(validated==null)for (Member m : l.population) l.refreshKept(m);
         for (Object o : (List<Object>) s.get("archive")) { Map<String, Object> x = (Map<String, Object>) o; l.archive.put((int) JsonR27.num(x.get("cell")), new EliteArchiveR27.Elite(spec(x.get("spec")), JsonR27.num(x.get("u")), JsonR27.num(x.get("tau")))); }
         if(validated!=null){
             if(!((List<?>)s.get("pending")).isEmpty())throw new IllegalStateException("R30_PRIVATE_FORK_PENDING");

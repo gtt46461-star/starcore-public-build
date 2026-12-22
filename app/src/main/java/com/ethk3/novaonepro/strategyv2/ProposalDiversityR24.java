@@ -53,6 +53,15 @@ final class ProposalDiversityR24 implements AutoCloseable {
             }
             return e;
         }
+        static Exposure read(MemberChoicesR24 choices,int position,int start,int end){
+            var e=new Exposure(position,end-start);
+            for(int i=start;i<end;i++){
+                if((i&255)==0)CooperativeContinuationR26.poll();
+                int code=choices.decision(i);
+                if(code>0)e.add(i-start,code);
+            }
+            return e;
+        }
         // same: number of identical triples, regardless of position.
         void measure(Exposure y,int half,int[] out){
             check(y.span==span&&(half==0||half==1));
@@ -189,7 +198,7 @@ final class ProposalDiversityR24 implements AutoCloseable {
         int n=parents.size(),length=c.split.selectSize();
         if(n<2||slots<=0||length<2)return null;
         // A partially constructed cohort cannot receive a diversity bonus.
-        for(var m:parents)if(m.trace==null)return null;
+        for(var m:parents)if(m.trace==null&&m.kept==null)return null;
         check(c.split.trainTo==c.split.selectFrom&&c.split.selectTo<=c.split.holdoutFrom);
         int words=Exposure.words(length);
         long perPair=2L*words*WIDTH*9+224;
@@ -211,9 +220,14 @@ final class ProposalDiversityR24 implements AutoCloseable {
             var ids=new ArrayList<String>();
             for(int i=0;i<n;i++){
                 var parent=parents.get(i);var trace=parent.trace;
-                check(trace.to==c.split.selectTo&&trace.position==parent.spec.position
-                        &&Double.compare(trace.temperature,parent.tau)==0);
-                all[i]=Exposure.read(trace,c.split.selectFrom,c.split.selectTo);
+                if(parent.kept!=null){
+                    parent.kept.verify(parent,c);
+                    all[i]=Exposure.read(parent.kept,parent.spec.position,c.split.selectFrom,c.split.selectTo);
+                }else{
+                    check(trace.to==c.split.selectTo&&trace.position==parent.spec.position
+                            &&Double.compare(trace.temperature,parent.tau)==0);
+                    all[i]=Exposure.read(trace,c.split.selectFrom,c.split.selectTo);
+                }
                 ids.add(parent.hash());
             }
             event.put("roster",ids);

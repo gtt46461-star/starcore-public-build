@@ -56,4 +56,43 @@ public final class ResearchProgressR24AndroidTest {
             assertTrue(read,read.contains("不计作已证实的增益"));
         }
     }
+
+    @Test public void quarantineIsVisibleEvenWhenTheProcessStillRunsAndNoHashIsExposed(){
+        try(var db=SQLiteDatabase.create(null)){
+            db.execSQL("CREATE TABLE r26_task(task_id TEXT PRIMARY KEY,status TEXT,blocked_reason TEXT,steps INTEGER,last_progress INTEGER)");
+            db.execSQL("INSERT INTO r26_task VALUES('r27-evolution','QUARANTINED','FAULT:FAULT:internal-data',7,10)");
+            db.execSQL("INSERT INTO r26_task VALUES('r27-study-r1','QUARANTINED','FAULT:INTEGRITY:private',4,11)");
+            var stalled=ResearchProgressR24.load(db,null,true,true,"");
+            stalled.generation=0;stalled.phase=5;stalled.observers=0;
+            String brief=ResearchRunCardR24.summary(stalled);
+            assertTrue(brief,brief.contains("创造与进化、研究分析已隔离"));
+            assertTrue(brief,brief.contains("第 5 步"));
+            assertFalse(stalled.top().contains("正在核对"));
+            assertTrue(stalled.details().contains("完整性校验失败"));
+            assertFalse(stalled.details().contains("private"));
+            assertFalse(stalled.details().contains("internal-data"));
+            db.execSQL("UPDATE r26_task SET status='READY',blocked_reason=''");
+            var recovered=ResearchProgressR24.load(db,null,true,true,"");
+            assertEquals("",recovered.alert());
+            assertFalse(recovered.evolutionPaused);
+        }
+    }
+
+    @Test public void chooseAnAvailableDenominatorWithoutRankingWinsOrHidingPasses(){
+        assertEquals("第 3 代 · 已淘汰",FormulaStatisticsActivityR24.statusLabel("第 3 代 · RETIRED"));
+        assertEquals("保留研究",FormulaStatisticsActivityR24.statusLabel("ACTIVE"));
+        assertEquals("INACTIVE",FormulaStatisticsActivityR24.statusLabel("INACTIVE"));
+        var page=new FormulaAccountsR24.Page();
+        assertEquals(-1,FormulaStatisticsActivityR24.initialSelection(page,-1));
+        for(String id:new String[]{"noAct","miss","hit"})
+            page.items.add(new FormulaAccountsR24.Item(FormulaWindowR24.Domain.SELECT,id,id,null,""));
+        assertEquals(0,FormulaStatisticsActivityR24.initialSelection(page,-1));
+        page.items.get(1).window.acts=1;
+        page.items.get(2).window.acts=page.items.get(2).window.hits=1;
+        assertEquals(1,FormulaStatisticsActivityR24.initialSelection(page,-1));
+        assertEquals(0,FormulaStatisticsActivityR24.initialSelection(page,0));
+        assertEquals(2,FormulaStatisticsActivityR24.initialSelection(page,2));
+        assertEquals("noAct",page.items.get(0).id);
+        assertEquals("miss",page.items.get(1).id);
+    }
 }

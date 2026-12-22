@@ -16,6 +16,27 @@ import com.ethk3.novaonepro.strategyv2.CurveSourceR24;
 
 @RunWith(AndroidJUnit4.class)
 public final class FormulaReadR24AndroidTest {
+    @Test public void expertChartKeepsTheCurrentReadAndNextRefreshSeesRemovedRows()throws Exception{
+        Context app=ApplicationProvider.getApplicationContext();
+        File file=File.createTempFile("r24-expert-view-", ".db",app.getCacheDir());
+        try(SQLiteDatabase writer=SQLiteDatabase.openOrCreateDatabase(file,null)){
+            assertTrue(writer.enableWriteAheadLogging());
+            com.ethk3.novaonepro.strategyv2.ExpertPageR24AndroidTest.displayFixture(writer);
+            var stop=new CancellationSignal();
+            try(var db=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                String report=FormulaReadR24.snapshot(db,stop,()->{
+                    String prior=ExpertProgressR24.original(db,stop);
+                    assertTrue(prior,prior.contains("可核对配对 2"));
+                    writer.execSQL("DELETE FROM r27_expert_proposal");
+                    assertEquals(prior,ExpertProgressR24.original(db,stop));
+                    return prior;
+                });
+                assertTrue(report.contains("原始处方共 2 份"));
+                String next=FormulaReadR24.snapshot(db,stop,()->ExpertProgressR24.original(db,stop));
+                assertTrue(next,next.contains("尚无提案"));
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     @Test public void writerContinuesAndNextRefreshSeesOnlyCommittedExecution()throws Exception{
         Context app=ApplicationProvider.getApplicationContext();
         File file=File.createTempFile("r24-formula-", ".db",app.getCacheDir());

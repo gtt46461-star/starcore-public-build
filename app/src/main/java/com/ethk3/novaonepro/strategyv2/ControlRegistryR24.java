@@ -41,22 +41,29 @@ final class ControlRegistryR24 {
     // whose evidence may have changed. Ordinary discovery is append-only.
     private static void watch(SQLiteDatabase db,String table,String primary,String where){
         if(!SchemaR27.tableExists(db,table))return;
+        for(String op:new String[]{"UPDATE","DELETE","INSERT"})
+            db.execSQL(watchDefinition(table,primary,where,op).replace("CREATE TRIGGER ","CREATE TRIGGER IF NOT EXISTS "));
+    }
+    static String confirmationInsertWatcher(String table){
+        if("r30_confirm_dataset".equals(table))return watchDefinition(table,"dataset_hash","dataset=X.dataset_hash","INSERT");
+        if("r30_frozen_confirm".equals(table))return watchDefinition(table,"task_key","id=X.task_key","INSERT");
+        throw new IllegalArgumentException("UNKNOWN_CONFIRMATION_OWNER");
+    }
+    private static String watchDefinition(String table,String primary,String where,String op){
         List<String> key=new ArrayList<>();
         for(String col:primary.split(","))key.add(col+"=NEW."+col);
-        for(String op:new String[]{"UPDATE","DELETE","INSERT"}){
-            boolean insert="INSERT".equals(op);
-            String when=insert?" WHEN EXISTS(SELECT 1 FROM "+table+" WHERE "+String.join(" AND ",key)+")":"";
-            if(op.equals("UPDATE")&&table.equals("r30_frozen_confirm"))
-                when=" WHEN NEW.task_key IS NOT OLD.task_key OR NEW.packet_json IS NOT OLD.packet_json"+
-                     " OR NEW.result_json IS NOT OLD.result_json OR NEW.verified IS NOT OLD.verified OR NEW.state IS NOT OLD.state"+
-                     " OR NEW.completed_at IS NOT OLD.completed_at OR NEW.created_at IS NOT OLD.created_at"+
-                     " OR NEW.dataset_hash IS NOT OLD.dataset_hash OR NEW.block_id IS NOT OLD.block_id OR NEW.policy_hash IS NOT OLD.policy_hash"+
-                     " OR (OLD.registered_at>0 AND (NEW.registration_state IS NOT OLD.registration_state OR "+
-                     "NEW.registration_experiment_id IS NOT OLD.registration_experiment_id OR NEW.registered_at IS NOT OLD.registered_at))";
-            db.execSQL("CREATE TRIGGER IF NOT EXISTS r29_watch_"+table+"_"+op+" BEFORE "+op+" ON "+table+when+
-                    " BEGIN UPDATE "+FENCE+" SET revision=revision+1 WHERE id=1; INSERT OR IGNORE INTO "+BAD+
-                    " SELECT id,'"+table+"_"+op+"' FROM "+ORIGIN+" WHERE "+where.replace("X.",insert?"NEW.":"OLD.")+"; END");
-        }
+        boolean insert="INSERT".equals(op);
+        String when=insert?" WHEN EXISTS(SELECT 1 FROM "+table+" WHERE "+String.join(" AND ",key)+")":"";
+        if(op.equals("UPDATE")&&table.equals("r30_frozen_confirm"))
+            when=" WHEN NEW.task_key IS NOT OLD.task_key OR NEW.packet_json IS NOT OLD.packet_json"+
+                 " OR NEW.result_json IS NOT OLD.result_json OR NEW.verified IS NOT OLD.verified OR NEW.state IS NOT OLD.state"+
+                 " OR NEW.completed_at IS NOT OLD.completed_at OR NEW.created_at IS NOT OLD.created_at"+
+                 " OR NEW.dataset_hash IS NOT OLD.dataset_hash OR NEW.block_id IS NOT OLD.block_id OR NEW.policy_hash IS NOT OLD.policy_hash"+
+                 " OR (OLD.registered_at>0 AND (NEW.registration_state IS NOT OLD.registration_state OR "+
+                 "NEW.registration_experiment_id IS NOT OLD.registration_experiment_id OR NEW.registered_at IS NOT OLD.registered_at))";
+        return "CREATE TRIGGER r29_watch_"+table+"_"+op+" BEFORE "+op+" ON "+table+when+
+                " BEGIN UPDATE "+FENCE+" SET revision=revision+1 WHERE id=1; INSERT OR IGNORE INTO "+BAD+
+                " SELECT id,'"+table+"_"+op+"' FROM "+ORIGIN+" WHERE "+where.replace("X.",insert?"NEW.":"OLD.")+"; END";
     }
     static long revision(SQLiteDatabase db){
         try(Cursor c=db.rawQuery("SELECT revision FROM "+FENCE+" WHERE id=1",null)){

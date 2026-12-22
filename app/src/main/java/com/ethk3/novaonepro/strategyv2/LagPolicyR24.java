@@ -117,13 +117,16 @@ final class LagPolicyR24 implements LagCalendarR24.Listener {
         a.trained++;
         LearningStepsR24.observed(t);
     }
-    void step(int t,double[] out){
+    void step(int t,double[] out){step(t,out,null);}
+    private void step(int t,double[] out,LagDesignR24 shared){
         a.rows++;
         clock.advance(t,this);
         int row=t%width;
         if(id[row]!=-1){require(t-id[row]==WAIT);id[row]=-1;a.expired++;}
+        boolean projected=shared!=null?shared.project(t,clock):
+                clock.anchor>=0&&clock.build(cut==Cut.OPPOSITE,cut==Cut.IMMEDIATE);
         if(clock.anchor<0){a.noAnchor++;return;}
-        if(!clock.build(cut==Cut.OPPOSITE,cut==Cut.IMMEDIATE)){a.noSupport++;return;}
+        if(!projected){a.noSupport++;return;}
         int h=clock.horizon,i=group(h);var b=branches[i];
         if(prev!=clock.anchor)a.distinct++;
         prev=clock.anchor;
@@ -138,7 +141,8 @@ final class LagPolicyR24 implements LagCalendarR24.Listener {
         if((combined&24)!=0)a.interactions++;
         if((combined&6)!=0)a.informative++;
         int start=ROW*row,slot=PAIR*row;
-        clock.freeze(design,start,suppress);
+        if(shared==null)clock.freeze(design,start,suppress);
+        else shared.freeze(t,design,start,suppress);
         id[row]=t;epoch[row]=b.epoch;spread[row]=i;
         persistent.issue(design,start,stored,slot,cut==Cut.NO_FACTOR);
         edge[row]=b.learner.issue(design,start,stored,slot+SNAPSHOT,cut==Cut.NO_FACTOR);
@@ -158,15 +162,21 @@ final class LagPolicyR24 implements LagCalendarR24.Listener {
         System.arraycopy(stored,slot,out,t*K,K);
     }
     static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,Cut cut,Audit audit){
+        fill(n,d,tp,labels,end,out,cut,audit,null);
+    }
+    static void fill(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,double[] out,Cut cut,
+                     Audit audit,LagDesignR24 shared){
         require(end>=0&&end<=d.size()&&end*K<=out.length&&ReplayEvaluatorR27.allowedRowsR24(end)==end);
         Arrays.fill(out,Double.NaN);
+        if(shared!=null)shared.begin(n,d,tp,labels,end,cut);
         var reader=new LagPolicyR24(n,tp,d,labels,end,cut,audit);
         for(int t=0;t<end;t++){
             if((t&7)==0)CooperativeContinuationR26.poll();
-            reader.step(t,out);
+            reader.step(t,out,shared);
         }
         for(int v:reader.id)if(v>=0)reader.a.open++;
         reader.a.finish();
+        if(shared!=null)shared.finish();
     }
     static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze){

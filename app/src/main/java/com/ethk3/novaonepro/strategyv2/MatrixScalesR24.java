@@ -64,6 +64,8 @@ final class MatrixScalesR24 {
         boolean ready;
     }
     static final class Scale {
+        MatrixCommonR24 common;
+        int index;
         final int ticks,position;
         final MatrixWindowR24 motion,paths;
         final double[] scratch=new double[N];
@@ -87,6 +89,10 @@ final class MatrixScalesR24 {
             issue.ready=history.ready=false;odds=1.;localPaid=0;
         }
         void measure(Prediction f,LagWordR24.Coordinates path,int anchor,double[] expression){
+            if(common!=null)common.measure(index,this,f,path,anchor,expression);
+            else compute(f,path,anchor,expression);
+        }
+        void compute(Prediction f,LagWordR24.Coordinates path,int anchor,double[] expression){
             motion.read(path,anchor,scratch);paths.read(path,anchor,scratch);
             // Contract before multiplying the two single-step means.
             // This is exactly X[target,:] times the 100-cell residual.
@@ -174,6 +180,15 @@ final class MatrixScalesR24 {
         timing=mode==MatrixPolicyR24.Cut.NO_TIMING_CREDIT||mode==MatrixPolicyR24.Cut.NO_SCALE?
                 null:new WindowTimingR24(log.schedules,mode!=MatrixPolicyR24.Cut.NO_DIRECTION_PROOF);
         fragments=new FragmentFitR24(pos,end,skip,mode,log.fragments);
+    }
+    void share(MatrixCommonR24 common){
+        if(common==null||common.fields==null)return;
+        for(int j=0;j<MARKS.length;j++){
+            if(scales[j]!=null){scales[j].common=common;scales[j].index=2*j;}
+            if(j>0&&context.earlier[j-1]!=null){
+                Scale old=context.earlier[j-1];old.common=common;old.index=2*j-1;
+            }
+        }
     }
     void clear(){
         pending=-1;
