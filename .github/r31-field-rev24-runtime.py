@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='0d40b3d5348fdee82417d97f502f279df466ceb4'
-VERSION="R34.2-B12-2026-12-22-577311356"
-APK='d5398b3a60780f9dcad7f57c879150bf1aaca1d33e9d01b0ea912a10ff17c48a'
+SOURCE='1c16fe7a313fc0eecd607061d92b3b588b45d327'
+VERSION="R34.2-B12-2026-12-22-577311357"
+APK='63f265cdc8779b17fc623cdaf3091940b27876c97af5fbcde20d554c5365fb16'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -226,7 +226,17 @@ def examine(tag):
     require(menu('公式统计'),'FORMULA_LINK')
     capture(tag+'-initial')
     if menu('历史筛选'):capture(tag+'-history')
-    if menu('逐期观察'):capture(tag+'-observe')
+    if menu('逐期观察'):
+        capture(tag+'-observe')
+        for i in range(3):
+            if menu('展开公式'):
+                time.sleep(2)
+                shell('input','swipe','395','1200','395','680','525')
+                capture(tag+'-formula')
+                break
+            if any('公式统计' in n.get('text','') for n in visual_state()):
+                shell('input','swipe','395','1200','395','780','450')
+                time.sleep(1.5)
     if menu('模型观察'):capture(tag+'-model')
     if menu('正式出手'):capture(tag+'-formal')
     shell('input','keyevent','KEYCODE_BACK')
@@ -259,7 +269,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311356,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311357,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -267,9 +277,9 @@ def run():
     require(tap('btn_start'),'NO_START_BUTTON')
     mark=time.monotonic()
     print('CLICKED_START', flush=True)
-    for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510)):
+    for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311356,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311357,APK)['uid']==uid,'COVER_IDENTITY')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
         # Keep only app stack locations and fixed exception/status codes.
@@ -279,13 +289,13 @@ def run():
         if t>=115:trace()
         try:snapshot(i)
         except (sqlite3.DatabaseError,subprocess.SubprocessError) as busy:print('BUSY_CAPTURE',type(busy).__name__,flush=True)
-        if t in (825,1290):
-            try:examine('early' if t==825 else 'late')
+        if t in (190,1035,2590):
+            try:examine('early' if t==190 else 'mid' if t==1035 else 'late')
             except Exception as userview:
                 print('VISUAL_INCOMPLETE',type(userview).__name__,str(userview)[:36] if isinstance(userview,RuntimeError) else '',flush=True)
     after=snapshot(99,True)
     require(after['draws']==5000 and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311356,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311357,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000',offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
