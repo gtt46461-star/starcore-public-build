@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='87d2418b7cbd3447f996055e22de6604b419586d'
-VERSION="R34.2-B12-2026-12-22-577311379"
-APK='4d1c06daa211ae4685d946e2603a66ad91d6108a4fff09d0a478109ab250b4dc'
+SOURCE='dae5a6f516564275b0784c8444e1ce905cbbef0d'
+VERSION="R34.2-B12-2026-12-22-577311381"
+APK='b124a03d2f05adb17a1fa34508592810b8657a18b0a81e43b7c0d778063289b8'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -337,6 +337,7 @@ def snapshot(index,closing=False):
             census['learningBoards']=allrows("SELECT "+category+","+tag+",s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
             census['routeBoards']=allrows("SELECT "+category+",instr(s.spec_json,'PAIRED_ROLE_ROUTING_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
             census['orderBoards']=allrows("SELECT "+category+",instr(s.spec_json,'JOINT_RANK_PERMANENT_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
+            census['renewalBoards']=allrows("SELECT "+category+",instr(s.spec_json,'[-24,29,')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
             census['motifBoards']=allrows("SELECT "+category+",instr(s.spec_json,'JOINT_PARTITION_SCORE_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
             census['contrastBoards']=allrows("SELECT "+category+",instr(s.spec_json,'JOINT_RECTANGLE_NETWORK_1')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
             census['rankedSignalBoards']=allrows("SELECT "+category+",instr(s.spec_json,'[-24,8,')>0,s.status,count(DISTINCT s.policy_hash),count(*),count(DISTINCT b.target_ordinal),sum(f.act),sum(CASE WHEN f.act=1 AND f.hit=1 THEN 1 ELSE 0 END),sum(CASE WHEN f.settled_at>0 THEN 1 ELSE 0 END) FROM r24_board_predraw b JOIN r27_live_frozen f USING(policy_hash,target_ordinal) JOIN r27_live_shadow s ON s.policy_hash=b.policy_hash WHERE s.global_index=0 AND s.semantic_abi='' AND s.status IN ('OBSERVE_REPAIR1','OBSERVE_REPAIR1_RETIRED') AND f.status='FROZEN' AND NOT EXISTS(SELECT 1 FROM r27_eprocess e WHERE e.policy_hash IN (s.base_policy,s.policy_hash)) GROUP BY 1,2,3 ORDER BY 1,2,3 LIMIT 160")
@@ -353,6 +354,10 @@ def snapshot(index,closing=False):
             census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0,instr(detail_json,'jointCalibration')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
+        if 'r24_molecule_domain' in names:
+            census['wholeMolecules']=allrows("SELECT count(*),count(distinct first_parent),count(distinct second_parent) FROM r24_molecule_domain WHERE view_id='R07' AND position=0")
+        if 'r31_molecule_stage' in names:
+            census['components']=allrows("SELECT generation,state,count(*),sum(instr(reason,'十位训练')>0),count(distinct substr(definition,instr(definition,'@')+1)) FROM r31_molecule_stage GROUP BY generation,state ORDER BY generation DESC LIMIT 20")
         if 'r24_field_domain' in names:
             census['fieldStudies']=allrows("SELECT view_id,COUNT(*) FROM r24_field_domain GROUP BY view_id ORDER BY 1 LIMIT 24")
         if 'r24_board_predraw' in names and 'r27_live_frozen' in names:
@@ -474,7 +479,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','位置图','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -499,12 +504,13 @@ def examine(tag):
                     shell('input','swipe','395','1220','395','716','530')
                     time.sleep(1.7)
                 return False
-            if seek('逐笔明细',4):
+            direct=menu('位置图')
+            if direct or seek('逐笔明细',4):
                 time.sleep(4)
                 capture(tag+'-formula')
-                if seek('各位置命中率',5):
+                if direct or seek('各位置命中率',5):
                     time.sleep(2)
-                    shell('input','swipe','395','1200','395','745','555')
+                    if not direct:shell('input','swipe','395','1200','395','745','555')
                     capture(tag+'-positions')
                     if seek('核对十位开奖',3):
                         time.sleep(2)
@@ -553,7 +559,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311379,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311381,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -569,7 +575,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311379,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311381,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -588,7 +594,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311379,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311381,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
