@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='9443542077373362c5438b57a0851229b4d67489'
-VERSION="R34.2-B12-2026-12-22-577311384"
-APK='32d4a7d7eb8a901b7d94210ae846fe5ef5b7a93b5f2d9458b18e52a0b0eb662f'
+SOURCE='d694399ccdd222179929795e01263bcd3e0cdd41'
+VERSION="R34.2-B12-2026-12-22-577311385"
+APK='66cbbcc39a3ae8a2df8a4225614b385782f698422b96c23931f1ee7e53d4bbc8'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -354,6 +354,7 @@ def snapshot(index,closing=False):
             census['adaptiveActions']=allrows("""SELECT p.birth_generation,p.state,COUNT(*) FROM r27_policy p WHERE instr(p.spec_json,'"conditionalRuleR24":[-24,')>0 GROUP BY 1,2 ORDER BY 1,2 LIMIT 24""")
         if 'r27_generation' in names:
             census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0,instr(detail_json,'jointCalibration')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
+            census['axisDiscovery']=allrows("SELECT generation,instr(detail_json,'DISJOINT_FIELD_TRANSFER_1')>0,instr(detail_json,'CENTERED_TRANSPORT')>0,instr(detail_json,'ANTISYMMETRIC_CURRENT')>0,instr(detail_json,'CROSS_BLOCK_PAIR')>0,instr(detail_json,'pairedPaths')>0,instr(detail_json,'field_contrast')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
         if 'r24_molecule_domain' in names:
@@ -483,7 +484,7 @@ def capture(tag):
     if activity is None:
         print('SCREEN_SKIP',tag,flush=True);return
     words='\n'.join(n.get('text','')[:720]for n in nodes)
-    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','上期及时到达','连续可用期数','断期','上期迟到','位置图','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
+    flags={part:part in words for part in ('创造','训练','已结算','待结','暂无','失败','统计','公式','冻结','运行','逐期','筛选','专家','已读','进化','命中率','出手','研究','创造与融合','净值','十位排序','收起排序','领先次高','按最终评分','三号概率和','上期及时到达','连续可用期数','断期','上期迟到','位置图','逐笔明细','十位联选','相邻记录换位','收起位置图','已结信号','核对十位开奖','隐藏开奖标记','历史','已登记','计划','使用','生成','分子','冗余','R07','R08','R09','展开公式','收起公式','已核出号','百分点','SOURCE_ERROR','OBSERVED_EMPTY','校验失败','连续','提交','当前是验证构建','观察名单','对照检验','历史分窗','最近','净额','回算')}
     save('layout-'+tag,dict(activity=activity,source=SOURCE,keywords=flags,nodes=len(nodes)))
     shot='/data/local/tmp/starcore-offline-'+tag+'.png'
     shell('screencap','-p',shot)
@@ -520,7 +521,15 @@ def examine(tag):
                     time.sleep(2)
                     if not direct:shell('input','swipe','395','1200','395','745','555')
                     capture(tag+'-positions')
-                    if seek('核对十位开奖',3):
+                    if tag=='late' and seek('十位排序',6):
+                        time.sleep(1)
+                        capture(tag+'-order')
+                        if not menu('收起排序'):
+                            shell('input','swipe','395','660','395','960','330')
+                            time.sleep(1)
+                            menu('收起排序')
+                        time.sleep(1)
+                    if seek('核对十位开奖',4):
                         time.sleep(2)
                         shell('input','swipe','395','1250','395','810','570')
                         capture(tag+'-matrix')
@@ -567,7 +576,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311384,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311385,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -583,7 +592,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311384,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311385,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -602,7 +611,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311384,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311385,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
