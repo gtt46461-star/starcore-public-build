@@ -95,6 +95,7 @@ final class BoardGrowthR24 {
                     // the prediction after scoring it, without a fit or
                     // a second charge when the same scratch cell is reused.
                     if(ticket.contrast!=null)ticket.contrast.issued=-1;
+                    if(ticket.cohort!=null)ticket.cohort.issued=-1;
                     if(ticket.motif!=null)ticket.motif.issued=-1;
                 }
                 return;
@@ -136,6 +137,13 @@ final class BoardGrowthR24 {
         return candidate!=null||other==null?candidate:combine(rng,parent,other);
     }
     PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law){
+        return create(rng,parent,other,law,0);
+    }
+    PolicySpecR27 cohort(StatsR27.SplitMix rng,int cue){
+        if(Math.abs((long)cue)>MAX_LAG)throw new IllegalArgumentException("COHORT_ARGUMENT");
+        return create(rng,null,null,BoardCohortR24.OP,cue);
+    }
+    private PolicySpecR27 create(StatsR27.SplitMix rng,PolicySpecR27 parent,PolicySpecR27 other,String law,int cohortCue){
         if(parent!=null&&BoardBlendR24.blend(parent.ast)||other!=null&&BoardBlendR24.blend(other.ast))return null;
         if(law!=null&&!structured(law))throw new IllegalArgumentException("R24_BOARD_PROVIDER");
         String family=family(law);
@@ -147,7 +155,8 @@ final class BoardGrowthR24 {
         long units=(law==null?16384L:BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)||BoardAdaptiveR24.supports(law)?98304L:49152L)*n;
         if(!budget.quoteR24(units,units,false))return null;
         // Up to three simultaneous designs and one independent preference fit.
-        long extra=BoardMotifR24.OP.equals(law)?4L*(BoardMotifR24.EXTRA+BoardMotifR24.TICKET):0L;
+        long extra=BoardCohortR24.OP.equals(law)?4L*(BoardCohortR24.EXTRA+BoardCohortR24.TICKET):
+                BoardMotifR24.OP.equals(law)?4L*(BoardMotifR24.EXTRA+BoardMotifR24.TICKET):0L;
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 (768L<<10)+BoardFieldR24.bytes(c.data,end)+extra,()->Thread.currentThread().isInterrupted());
         if(!claim.acquired())throw new MemoryBudgetR31.CapacityWait(claim.reason);
@@ -169,6 +178,10 @@ final class BoardGrowthR24 {
             if(links.size()<2){trial.put("state","NO_LINK_SUPPORT");return null;}
             int first=Math.floorMod(generation+slot,links.size());
             int a=links.get(first).signed(),b=links.get((first+1)%links.size()).signed();
+            if(cohortCue!=0){
+                if(b==cohortCue)b=a;
+                a=cohortCue;trial.put("subsetLag",cohortCue);
+            }
             // A feedback question may enter one already paid comparison.
             // Its original votes end before the fitting interval. It must
             // still outperform both alternative paths on separate segments.

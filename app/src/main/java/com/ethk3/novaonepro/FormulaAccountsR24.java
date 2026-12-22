@@ -117,6 +117,7 @@ public final class FormulaAccountsR24 {
         final List<Item> items=new ArrayList<>();
         long ceiling;
         ExposureReportR24 exposure;
+        InputReadinessR24 input;
         boolean historicalOnly,hasExecutions,recent;
         String next="",status="";
     }
@@ -151,6 +152,7 @@ public final class FormulaAccountsR24 {
         if(byExecution&&domain!=Domain.SELECT)throw new IllegalArgumentException("ACCOUNT_TRAINING_DOMAIN");
         cancel.throwIfCanceled();
         Page page=new Page();
+        if(domain==Domain.OBSERVE&&only.isEmpty())page.input=InputReadinessR24.read(db,cancel);
         if(domain==Domain.FROZEN)return FrozenAccountR24.load(db,cancel,ceiling,after,only,olderThan);
         String owner=domain==Domain.REAL?"r974_exact_real_receipt":
                 domain==Domain.OBSERVE?"r27_live_shadow":"r27_policy";

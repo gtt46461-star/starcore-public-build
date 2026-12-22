@@ -221,7 +221,7 @@ public class BranchScheduleR24Test {
                     // branching search. I05 likewise has two separate costs.
                     // Check the published opcode; never infer cost from debit.
                     boolean local=Set.of("field_local","field_monodromy","field_contraction",
-                            "field_partition","field_composition","field_order","field_contrast","field_motif","field_atomnet").contains(domain);
+                            "field_partition","field_composition","field_order","field_contrast","field_motif","field_cohort","field_atomnet").contains(domain);
                     assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment",
                             "field_compatible","field_exchange").contains(domain));
                     long design=(shared?16384L:local?98304L:49152L)*split.trainSize();

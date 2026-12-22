@@ -66,6 +66,40 @@ public final class BoardOriginalR24AndroidTest {
         assertEquals(1,rows.size());assertTrue(page.accepts(rows.peekFirst()));
         assertEquals(1,out.size());return out.get(0);
     }
+    @Test public void cohortFormulaStoresAllTenRowsForThePositionScreen()throws Exception{
+        var p=BoardProgramR24.policy(PolicyAstR27.leaf(BoardCohortR24.OP,1,2),
+                IdeaFamilyR27.meta("I05","GENERATE",1,555,"test"));
+        assertEquals(0,p.position);
+        var file=ResearchDutyR24AndroidTest.file();
+        try{
+            Original x;
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                x=new Original(db,p);
+                var q=withPrior(x);
+                var proof=new FreezeReturnR24.Attempt(q,Collections.singletonList(new FreezeReturnR24.Key(ID,x.target)),edge());
+                commit(db,q,true);
+                commit(db,proof.returned(edge()).get(0),true);
+            }
+            try(var db=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                var b=restored(db,x);
+                assertEquals(x.frame.selected,b.position);
+                assertEquals(x.act==1,b.acted);
+                assertFalse(b.settled);
+                assertEquals(1,count(db,"SELECT count(*) FROM r27_live_frozen"));
+                assertTrue(BoardOriginalR24.matches(db,p,ID,x.target,b.position));
+                assertFalse(BoardOriginalR24.matches(db,p,ID,x.target,b.position%10+1));
+                for(int i=0;i<10;i++){
+                    int total=0;
+                    for(int j=0;j<10;j++){
+                        assertEquals(x.frame.values[10*i+j],b.probability(i,j),0.);
+                        if(b.included(i,j))total++;
+                    }
+                    assertEquals(3,total);
+                    assertEquals(0,b.opened(i));
+                }
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     @Test public void exactIncumbentClockAndTenRowsSurviveIndependentDatabases()throws Exception{
         int gene=BoardPreferenceR24.code(0,1,4,1)|BoardRoutingR24.MARK;
         var p=BoardProgramR24.policy(PolicyAstR27.leaf(BoardPreferenceR24.OP,1,2,gene),

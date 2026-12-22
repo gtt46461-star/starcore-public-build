@@ -19,6 +19,7 @@ final class BoardProgramR24 {
             BoardProcessR24.PRODUCT,BoardProcessR24.BRANCH,BoardOrderR24.OP};
     static String family(String op){
         if(BoardBlendR24.OP.equals(op))return "I11";
+        if(BoardCohortR24.OP.equals(op))return "I05";
         if(BoardMotifR24.OP.equals(op))return "I12";
         if(BoardOrderR24.OP.equals(op))return "I05";
         if(BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op))return "I08";
@@ -84,6 +85,7 @@ final class BoardProgramR24 {
         if(n.ints.length!=2)return false;
         int a=n.ints[0],b=n.ints[1];
         if(!word(a)||!word(b))return false;
+        if(BoardCohortR24.OP.equals(n.op))return a!=b;
         if(BoardMotifR24.OP.equals(n.op))return a!=0&&b!=0&&a!=b;
         if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op)||BoardOrderR24.OP.equals(n.op)||BoardContrastR24.OP.equals(n.op))return a!=b;
         if(POOL.equals(n.op))return a!=0&&a!=b;
@@ -140,7 +142,8 @@ final class BoardProgramR24 {
         if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
         if(BoardPreferenceR24.OP.equals(n.op))
             return explain(underlying(n))+" · 配对选位 "+BoardPreferenceR24.formula(n.ints[2]);
-        String law=BoardMotifR24.OP.equals(n.op)?"双路径交汇与分层校正":
+        String law=BoardCohortR24.OP.equals(n.op)?"二元与三元组联合迁移":
+                BoardMotifR24.OP.equals(n.op)?"双路径交汇与分层校正":
                 BoardContrastR24.OP.equals(n.op)?"四尺度矩形竞争网络":
                 BoardNeuralR24.OP.equals(n.op)?"神经网络与跨期路径联合分配":
                 BoardOrderR24.OP.equals(n.op)?"行列联合次序分配":

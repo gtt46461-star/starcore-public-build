@@ -17,6 +17,10 @@ public interface IdeaFamilyR27 {
     default PolicySpecR27 propose(StatsR27.SplitMix rng, Context ctx) {
         if(ctx!=null&&ctx.research!=null)ctx.research.begin();
         PolicySpecR27 spec = generate(rng, ctx);
+        // An unfunded or unsupported whole-board subset has no executable.
+        // Keep its slot and rejection reason for the ordinary birth gate.
+        // No annotation, replacement formula or null-policy registration.
+        if(spec==null&&ctx!=null&&ctx.board!=null&&this instanceof IdeaI05PermutationConsistencyR27)return null;
         // Register the correct clock at birth only. An existing parent,
         // a directed repair and an imported receipt keep their own rule.
         if(spec!=null&&spec.meta!=null&&spec.rule==PolicySpecR27.Rule.QUANTILE

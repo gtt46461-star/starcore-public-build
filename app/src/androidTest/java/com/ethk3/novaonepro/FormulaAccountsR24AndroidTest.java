@@ -133,6 +133,37 @@ public class FormulaAccountsR24AndroidTest {
         }
         return id;
     }
+    @Test public void inputTimesSeparateLateGapsAndDirtyWithoutInventingAnAction(){
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            replay(db);
+            for(int i=1;i<=136;i++){
+                long time=1795710000000L+60000L*i;
+                db.execSQL("INSERT INTO draws VALUES(?,?,?,0,1,2,3,4,5,6,7,8,9,10)",
+                        new Object[]{String.format(Locale.ROOT,"20261127%04d",i),time,time+55000});
+            }
+            var good=reader(db).load(OBSERVE,-1,"","","");
+            assertTrue(good.items.isEmpty());
+            var times=good.input;assertNotNull(times);assertEquals(100,times.size);
+            assertEquals(100,times.totals[0]);assertEquals(100,times.ten);assertEquals(100,times.thirtyTwo);
+            // A receipt at the cutoff is usable, one millisecond later is not.
+            db.execSQL("UPDATE draws SET first_seen_at=first_seen_at+1 WHERE issue='202611270135'");
+            db.execSQL("UPDATE draws SET dirty=1 WHERE issue='202611270124'");
+            db.execSQL("UPDATE draws SET n9=10 WHERE issue='202611270112'");
+            db.execSQL("DELETE FROM draws WHERE issue='202611270104'");
+            var changed=reader(db).load(OBSERVE,-1,"","","");
+            assertTrue(changed.items.isEmpty());
+            times=changed.input;
+            assertEquals(0,times.length[0]);assertEquals(InputReadinessR24.LATE,times.reason[0]);
+            assertArrayEquals(new int[]{96,1,1,2},times.totals);
+            assertTrue(times.thirtyTwo<times.ten&&times.ten<100);
+            assertTrue(times.detail().contains("开奖前 5 秒"));
+            assertNull(reader(db).load(SELECT,-1,"","","").input);
+            db.execSQL("DROP TABLE draws");
+            assertTrue(InputReadinessR24.read(db,new CancellationSignal()).title().contains("无法读取"));
+            var stop=new CancellationSignal();stop.cancel();
+            assertThrows(android.os.OperationCanceledException.class,()->InputReadinessR24.read(db,stop));
+        }
+    }
     @Test public void shadowWindowsRemainDisjointAndCorrectedRowsAreNotCounted(){
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){
             replay(db);

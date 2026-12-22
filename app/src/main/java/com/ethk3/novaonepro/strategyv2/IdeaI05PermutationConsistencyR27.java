@@ -9,13 +9,19 @@ public final class IdeaI05PermutationConsistencyR27 implements IdeaFamilyR27 {
     public String nameZh() { return "排列一致族"; }
     public String coreIdea() { return "一期10个号互斥，联合考虑全排列"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
-    // Preserve one native subset proposal. The additional whole-board
+    // Slot zero goes to the subset learner below. The additional whole-board
     // seat is deterministic in real, shuffled and resumed generations.
     static String jointSlot(int slot,int ordinary,int generation){
         if(slot==1)return ordinary==2&&(generation&1)==0?BoardOrderR24.OP:BoardProgramR24.COMPATIBLE;
         return slot==2?BoardOrderR24.OP:null;
     }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(ctx!=null&&ctx.board!=null){
+            // Never preselect a physical target for a new production subset.
+            // A missing comparison can defer the birth, never qualify a scalar.
+            return ctx.couplings==null?ctx.board.cohort(r,0):ctx.couplings.subsets.joint(ctx.board,r);
+        }
+        // Standalone legacy contexts remain reproducible.
         int tp = IdeaFamilyR27.Grow.pos(r);
         if(ctx!=null&&ctx.couplings!=null){
             var program=ctx.couplings.subsets.create(tp,r,null);

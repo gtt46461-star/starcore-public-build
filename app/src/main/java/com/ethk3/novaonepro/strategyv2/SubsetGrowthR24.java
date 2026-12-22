@@ -114,6 +114,23 @@ final class SubsetGrowthR24 {
         return p!=null&&p.meta!=null&&"I05".equals(p.meta.idea)&&valid(p.ast)
                 &&("GENERATE".equals(p.meta.operator)||REWIRE.equals(p.meta.operator));
     }
+    /** Whole-board counterpart. The probe and generator book their
+     * own actual work and follow ONE executable through the two ledgers. */
+    PolicySpecR27 joint(BoardGrowthR24 board,StatsR27.SplitMix rng){
+        int end=c.split.trainTo;
+        if(end-c.split.trainFrom<300||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
+        long cost=8192L*end+4194304L;
+        if(!budget.quoteR24(cost,cost,false)||!budget.reserveComparisonR24("I05",cost))return null;
+        var rec=new LinkedHashMap<String,Object>();
+        rec.put("generation",generation);rec.put("target",0);rec.put("units",cost);
+        rec.put("scope","H_TRAIN");rec.put("independent",false);rec.put("formal",false);
+        rec.put("domain",BoardCohortR24.OP);trials.add(rec);stats.put(KEY,trials);
+        int cue=CohortDiscoveryR24.propose(board,rec);
+        var p=board.cohort(rng,cue);
+        if(p==null){rec.put("state","NO_JOINT_PROGRAM");return null;}
+        rec.put("state","PROPOSED");submitted.put(p.ast,rec);
+        return p;
+    }
     PolicySpecR27 create(int target,StatsR27.SplitMix r,PolicySpecR27 parent){
         int from=c.split.trainFrom,end=c.split.trainTo;
         if(end-from<240||target<1||target>K||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;

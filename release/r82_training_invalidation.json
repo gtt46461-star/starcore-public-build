@@ -1077,11 +1077,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a017b2403ac5958d10678419b90ad2ffb6145b5d613bccd91eeeb989d66dbc1d",
+      "after_sha256": "1f3e4aa27e83a767109afcd6e8019022965fd47c8133d9a72f121ca6587f322f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaAccountsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: diversify whole-board exploration, learn graph transitions and link position charts (overlay 380)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1113,11 +1113,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4c85b7bb9fe7eb2861fa5588d62920f113a03cda6b6958221ffb4d3f7d916fce",
+      "after_sha256": "5cf7e8597ac87a283a6bc78b7bef009f9533a6adfbc40d46fa4739dd00d1b1aa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn conditional successful subsets on signal dates and seal position comparisons (overlay 382)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -1299,6 +1299,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/HotHistoryWindowR335.java",
       "rationale": "Measure consecutive missing intervals within the actual 5,000-issue calendar and point date recovery to those intervals.",
       "reviewer": "R34 B02"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f7eae5ed860a07284fd4c6032a6ada56c052a241c3e84ea856c2d49a9bff86d5",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/InputReadinessR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -5154,11 +5163,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6d8c76fbad9d1ce333cf27219a0f17945ed8d016efaa46218f8b2b9c558fbd7d",
+      "after_sha256": "bb9cd901c766550450913ba3f0e6c2a7226f8bc813a721babdcde5137ffe53bc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAssignmentR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5204,6 +5213,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCalibrationR24.java",
       "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "f648c1f7c820d92976a2e49dbae450286bb1a41080de940e81c02a3ac4bf053f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCohortR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5262,20 +5280,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ff0c09202e01b111120fc65677b9f5c685e3eb2bf241f601d492271dd08e5ea3",
+      "after_sha256": "a2b774fe7ffb79d5fbfab0e8ff2ac511c6d2e3031f63b96970cd13a0e5e257a2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e2a19c6cee48c3e8e74331b9cdf6ccdde5c53db77d1c55d564de26737b6b57b2",
+      "after_sha256": "19027be1328f517604c21d1ae7687d03d4fc5b4afa79e4dc0aafb4f2a3115131",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5388,20 +5406,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "82816c3116bcb95dae5f0bd8a6beedd401b3f2f761571460e036561e5652f159",
+      "after_sha256": "ed440dfacbbef4a41fe1a4f208aadd055ac160558e1ddd1c9d9849e28a346d81",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "84041157950bb64beef8f1a216906b5075bf1ce675ccc472c505c80f5bb2d699",
+      "after_sha256": "43d55ab54e8807f3a01eebe9fe70c365331b61eef90a4aa4712d976256b6f657",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: nominate ten-position formulas, pair K3 signals and show outcomes by position (overlay 379)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5415,11 +5433,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3f2d214ea9dd45b679f33474af3f8cd879981b2f98ae62bcb752140714657c63",
+      "after_sha256": "073c574372e9aba35cb727eb4321272312daff7b7f509452eea34bfc90df767d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6212,6 +6230,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ClosedSegmentR24.java",
       "rationale": "REV24 W09 Freeze calibration input and original version time across repeated checks, authenticate the consumed receipt prefix and block divergent republication",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a7daed3ed99a82a6a8e19db5b682c6c27c6e37e242e5a228d9984ad5b0b89cdd",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortDiscoveryR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7539,11 +7566,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b9a2e2e8a93b68805edbdbc0c8fd600ab42002be8130e3e731552a648d73fb22",
+      "after_sha256": "5ea148fc61bcdc6ba743dcc5d4a6846c5b62c716a5cf9908e3fcb706bbc6fa36",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7971,11 +7998,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6c0364c6bb229db5a8a923e93d4ea19162aa49bb2db5c7539dc9ffb2d0ec7dd1",
+      "after_sha256": "c60a2e6a33640ddc6d44a3b36590096b3e681173a73417e3711d1c454e5f9a70",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-position ingredient transfer, evaluate joint parent ablations and reopen research bodies lazily (overlay 381)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8025,11 +8052,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "13e30895842338db7a91fa9ccc58f42bf48e8b8f81a131f7a03f5407d8f54425",
+      "after_sha256": "501970dbef6183f1b23553f1becc087ea4829d5c175204875a11e94853d209cc",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI05PermutationConsistencyR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: infer exact joint rank marginals, learn whether position corrections pay and restore SELECT-only diagnostics (overlay 374)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10041,11 +10068,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a306f9bb96a0278443268104369082de7eebe88edd17117038e5f57ca6d668ac",
+      "after_sha256": "3b34e8775c9f3dd7fc6969879674c9703596852bff5783660173358d7c9b377f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn ten-site conditional intersections from composed draw permutations (overlay 378)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10104,11 +10131,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3c6e2d6f55bf25b867eba75d362c995b3629995ed25b5a024121f1b1d33e032b",
+      "after_sha256": "7ebd45cffa1864e209ee68f44568a6ffe9efe319aafd7b0601eba12d1015ddb7",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12498,11 +12525,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0d1ccdab1f2a321b730abf64865c43ee35ce0078fb1ce0d530c75bb5a83f235a",
+      "after_sha256": "e1413f55e93b1065866b46760833c9f0649eb4be9b34cab085faaa59dac37571",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SubsetGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: derive pair and triple transport, learn conditional roles and isolate regime breaks (overlay 365)",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13415,7 +13442,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "1b8703d35064c91177bde1d1bcca07c00534552000ebeed4bf3b5f411d5d6825",
+  "current_controlled_roles_sha256": "d27fbe000d17774c3bd8194667b05d6e33d7919678bac0d75aedcfb436f9734b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21001,11 +21028,29 @@
       "rationale": "REV24 W10 R34.4 rev24 learn ten-position exchanges against the intact original calendar and eligibility set (overlay 383)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/InputReadinessR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCohortR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortDiscoveryR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn pure pair and triple transports across every site and explain missing predraw inputs (overlay 384)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "8de6bf82f18da927f18d144c823b3526567456eb32ab84cea6f06f8b784daf5f",
+  "reviewed_input_provenance_sha256": "2baaf91b0acad7a1994e86030b9dadecba6aa2e5b2192c8db86cf3162a35259f",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -608,6 +608,45 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             close.run();plot.choose(i);
         }).setTag("formula_next_structure_r24");
     }
+    private void arrivalHistory(InputReadinessR24 input){
+        if(input==null)return;
+        if(input.size==0){
+            line(body,input.title(),13,MUTED).setTag("formula_input_wait_r24");
+            return;
+        }
+        var top=row(body);
+        var panel=stack(LinearLayout.VERTICAL);
+        panel.setBackground(background(CARD));
+        panel.setPadding(dp(10),dp(6),dp(10),dp(7));
+        panel.setTag("formula_input_panel_r24");panel.setVisibility(View.GONE);
+        body.addView(panel,new LinearLayout.LayoutParams(-1,-2));
+        var more=button(top,input.title()+"    展开",false,v->{
+            boolean show=panel.getVisibility()!=View.VISIBLE;
+            panel.setVisibility(show?View.VISIBLE:View.GONE);
+            ((Button)v).setText(input.title()+(show?"    收起":"    展开"));
+        });
+        more.setTag("formula_input_timing_r24");
+        line(panel,"连续可用期数    早期 → 最近    上限 32",14,INK);
+        View bars=new View(this){
+            final android.graphics.Paint paint=new android.graphics.Paint();
+            @Override protected void onDraw(android.graphics.Canvas canvas){
+                int h=getHeight();
+                float dx=getWidth()/(float)input.size;
+                for(int i=0;i<input.size;i++){
+                    int k=input.size-1-i;
+                    int n=input.length[k];
+                    paint.setColor(n>0?AQUA:input.reason[k]==InputReadinessR24.LATE?0xffffbb63:ROSE);
+                    float height=Math.max(dp(4),h*n/(float)InputReadinessR24.DEPTH);
+                    canvas.drawRect(i*dx,h-height,(i+1)*dx-Math.min(dp(1),dx/4),h,paint);
+                }
+            }
+        };
+        bars.setTag("formula_input_bars_r24");
+        bars.setContentDescription(input.title()+"    最近一期连续可用 "+input.length[0]+" 期");
+        panel.addView(bars,new LinearLayout.LayoutParams(-1,dp(54)));
+        line(panel,"青色  连续可用    橙色  迟到    红色  缺口或异常",12,MUTED);
+        line(panel,input.detail(),14,INK);
+    }
     private void render(){
         ui.removeCallbacks(refreshSummary);
         cancelStability();
@@ -695,6 +734,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(!curve&&progress!=null&&progress.impaired())
             line(body,progress.alert()+"。已保存的记录仍可查看。",14,ROSE)
                     .setTag("formula_quarantine_r24");
+        if(!curve&&domain==Domain.OBSERVE)arrivalHistory(page.input);
         if(page.exposure!=null)line(body,ExposureLedgerR24.summary(page.exposure),13,INK);
         if(page.items.isEmpty()){
             String why=domain.empty.equals(page.status)?"暂无样本 · "+domain.empty:

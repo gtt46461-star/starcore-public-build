@@ -12,9 +12,9 @@ public final class BoardWarmR24Test {
         var all=StateMatchR24Test.data(n+1,0,false,-1,-1).withDraws(PathTransferR24Test.lateral(n+1).draws);
         var d=subset(all,0,n,n-5,-1);
         int index=0;
-        var laws=new ArrayList<>(Arrays.asList(OPS));laws.add(BoardBlendR24.OP);laws.add(BoardPreferenceR24.OP);
+        var laws=new ArrayList<>(Arrays.asList(OPS));laws.add(BoardBlendR24.OP);laws.add(BoardPreferenceR24.OP);laws.add(BoardCohortR24.OP);
         for(String law:laws){
-            int mode=BoardBlendR24.OP.equals(law)||BoardPreferenceR24.OP.equals(law)?0:index++%3;
+            int mode=BoardCohortR24.OP.equals(law)||BoardBlendR24.OP.equals(law)||BoardPreferenceR24.OP.equals(law)?0:index++%3;
             var e=subset(all,1,n+1,n-5,mode==2?562:-1);
             var p=BoardPreferenceR24.OP.equals(law)?BoardRoutingR24Test.spec(BoardRoutingR24Test.GENE|BoardRoutingR24.MARK):
                     BoardBlendR24.OP.equals(law)?BoardBlendR24Test.mix():BoardFieldR24Test.contract(law,1,2);

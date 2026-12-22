@@ -13,7 +13,8 @@ final class BoardProcessNoteR24 {
         if(selected.stream.alignment instanceof BoardAssignmentR24){
             var model=(BoardAssignmentR24)selected.stream.alignment;
             trial.put("assignmentFit",model.updates);
-            trial.put("assignmentBasis",model instanceof BoardMotifR24?BoardMotifR24.ABI:
+            trial.put("assignmentBasis",model instanceof BoardCohortR24?BoardCohortR24.ABI:
+                    model instanceof BoardMotifR24?BoardMotifR24.ABI:
                     model instanceof BoardContrastR24?BoardContrastR24.ABI:
                     model instanceof BoardNeuralR24?BoardNeuralR24.ABI:BoardOrderR24.ABI);
             trial.put("jointCells",model.learned);
@@ -106,10 +107,10 @@ final class BoardProcessNoteR24 {
         var methods=row(m.get("outcomes"));
         int screened=0,survived=0,ordered=0;
         StringBuilder lines=new StringBuilder();
-        check(methods.size()<=BoardProgramR24.OPS.length+4);
+        check(methods.size()<=BoardProgramR24.OPS.length+5);
         for(var entry:methods.entrySet()){
             String op=entry.getKey();
-            check(BoardBlendR24.OP.equals(op)||BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op)||BoardMotifR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
+            check(BoardBlendR24.OP.equals(op)||BoardNeuralR24.OP.equals(op)||BoardContrastR24.OP.equals(op)||BoardCohortR24.OP.equals(op)||BoardMotifR24.OP.equals(op)||Arrays.asList(BoardProgramR24.OPS).contains(op));
             var a=list(entry.getValue(),7);check(a.size()==7);
             int n=val(a,0,100000),kept=val(a,1,n),proposals=val(a,2,100000);
             screened+=n;survived+=kept;
@@ -120,7 +121,8 @@ final class BoardProcessNoteR24 {
             if(BoardAssignmentR24.kind(op)){
                 check(fit<=10000L*proposals&&fit>=48L*proposals);
                 ordered+=n;
-                lines.append(BoardMotifR24.OP.equals(op)?"\n双路径交汇校正 · 送筛 ":
+                lines.append(BoardCohortR24.OP.equals(op)?"\n十位分组迁移 · 送筛 ":
+                        BoardMotifR24.OP.equals(op)?"\n双路径交汇校正 · 送筛 ":
                         BoardContrastR24.OP.equals(op)?"\n四尺度竞争网络 · 送筛 ":
                         BoardNeuralR24.OP.equals(op)?"\nAtomNet 十位联选 · 送筛 ":"\n行列联合分配 · 送筛 ").append(n).append(" · 通过 ").append(kept);
                 if(proposals>0)lines.append("\n形成本轮提案 ").append(proposals).append(" 条 · 累计拟合 ").append(fit).append(" 期次");

@@ -9773,6 +9773,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatchedR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/InputReadinessR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardCohortR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CohortDiscoveryR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

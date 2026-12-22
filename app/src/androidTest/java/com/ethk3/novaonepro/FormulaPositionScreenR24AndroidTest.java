@@ -31,6 +31,17 @@ public final class FormulaPositionScreenR24AndroidTest {
         }
         try(var screen=ActivityScenario.launch(FormulaStatisticsActivityR24.class)){
             loaded(screen,"十位联选");
+            screen.onActivity(a->{
+                View view=root(a).findViewWithTag("formula_input_timing_r24");
+                assertNotNull(view);
+                View panel=root(a).findViewWithTag("formula_input_panel_r24");
+                assertEquals(View.GONE,panel.getVisibility());
+                assertTrue(view.performClick());
+                assertTrue(panel.isShown());
+                assertTrue(root(a).findViewWithTag("formula_input_bars_r24").isShown());
+                assertTrue(view.performClick());
+                assertEquals(View.GONE,panel.getVisibility());
+            });
             click(screen,"位置图");
             loaded(screen,"本页可核对 6 期");
             var shown=new AtomicBoolean();
