@@ -25,6 +25,12 @@ final class CouplingFitR24 {
     int confirmed;
     double tailGain;
     int tailWins,tailLosses;
+    int fittedOnly,equalOnly;
+    // Compare the first-block ordering once on the second block.
+    // No later label is used to select the challenger or its inputs.
+    boolean unresolved(){
+        return fittedOnly+equalOnly>0&&fittedOnly-equalOnly<=StrictMath.sqrt(fittedOnly+equalOnly);
+    }
     Node nested,linear;
     double[] linearWeights,jointWeights;
     CouplingFitR24(Node[] inputs,double[][] x,int[] y,int start,int middle,int freeze,int end,boolean ranking){
@@ -164,6 +170,12 @@ final class CouplingFitR24 {
                 if(a.n<48||b.n<48)return null;
                 linearWeights=SystemFit.combine(a,b).fit(P);
                 linear=equation(linearWeights,-1);
+                double[] first=a.fit(P),equal={1.,1.,1.,0.};
+                for(int t=middle;t<freeze;t++)if(answer[t]>=0){
+                    if((t&31)==0)CooperativeContinuationR26.poll();
+                    boolean f=topThree(first,t),r=topThree(equal,t);
+                    if(f&&!r)fittedOnly++;if(!f&&r)equalOnly++;
+                }
             }
             double early=a.scoreAgainst(b.fit(P)),late=b.scoreAgainst(a.fit(P));
             queries++;

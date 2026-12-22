@@ -41,6 +41,27 @@ public final class ResearchProgressR24AndroidTest {
         assertTrue(FormulaStatisticsActivityR24.breakdown(view).endsWith("未核实 1"));
         assertFalse(missing.reference()||missing.control()||missing.structured());
     }
+    @Test public void structuralRowsUseOriginalIndicesAndNoUnsettledDenominator(){
+        var page=new FormulaAccountsR24.Page();
+        var a=observation(PolicyAstR27.leaf("trans1"),"OBSERVE_REPAIR1");
+        var b=observation(PolicyAstR27.leaf("receipt_orbit",3),"OBSERVE_REPAIR1");
+        a.window.hits=2;a.window.maxLosing=4;
+        b.window.acts=0;b.window.pending=3;
+        page.items.add(a);
+        page.items.add(observation(PolicyAstR27.leaf("gap",2),"OBSERVE_REPAIR1"));
+        page.items.add(observation(PolicyAstR27.leaf("trans1"),"CONTROL_NULL"));
+        page.items.add(b);
+        assertEquals(3,FormulaStatisticsActivityR24.nextStructural(page,0));
+        assertEquals(0,FormulaStatisticsActivityR24.nextStructural(page,3));
+        assertTrue(FormulaStatisticsActivityR24.comparisonLine(a,0).contains("2/7"));
+        assertTrue(FormulaStatisticsActivityR24.comparisonLine(a,0).contains("最长连挂 4"));
+        String waiting=FormulaStatisticsActivityR24.comparisonLine(b,3);
+        assertTrue(waiting.startsWith("4 "));assertTrue(waiting.contains("暂无已结样本"));
+        assertFalse(waiting.contains("%"));assertTrue(waiting.contains("待结 3"));
+        assertTrue(b.formula.learning.contains("4096"));assertEquals("",a.formula.learning);
+        page.items.remove(3);
+        assertEquals(-1,FormulaStatisticsActivityR24.nextStructural(page,0));
+    }
     @Test public void modelProgressOnlyFromSameCommittedPlanAndCheckpoint(){
         try(var db=SQLiteDatabase.create(null)){
             db.execSQL("CREATE TABLE r33_atomnet_progress_head(owner TEXT PRIMARY KEY,publication_id,dataset_hash,state_hash,"+

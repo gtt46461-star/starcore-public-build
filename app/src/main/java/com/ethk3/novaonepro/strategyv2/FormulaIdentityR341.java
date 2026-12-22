@@ -17,7 +17,8 @@ public final class FormulaIdentityR341 {
     private static final Set<String> COMMUTATIVE = new HashSet<>(Arrays.asList("add", "mul", "max", "min",RankTableR24.OP,SwitchTreeR24.OP,BoundaryRankR24.OP,PairedClockR24.OP,OpportunityClockR24.OP));
     private static final Set<String> POSITION_INPUT = new HashSet<>(Arrays.asList(
             "freq", "freqnb", "fdecay", "gap", "gaprank", "meangap", "oddeven", "bigsmall",
-            "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp","regime_transport","slot_match","path_lift","slot_word","slot_cycle",ReceiptMatrixR24.TRANSITION,ReceiptMatrixR24.ORBIT));
+            "cross", "crosscond", "model_surface", "neighbor","perm_route","renewal_odds","expert_share","route_mlp","regime_transport","slot_match","path_lift","slot_word","slot_cycle",ReceiptMatrixR24.TRANSITION,ReceiptMatrixR24.ORBIT,
+            ReceiptStreamR24.ROUTE,ReceiptStreamR24.NET,ReceiptStreamR24.MATCH,ReceiptStreamR24.PATH));
     private FormulaIdentityR341() {}
 
     public static final class Abi {

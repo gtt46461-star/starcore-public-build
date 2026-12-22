@@ -40,9 +40,9 @@ final class CouplingGrowthR24 {
             if(h<0)continue;
             if(n.ints.length!=1||sources[h]!=0&&sources[h]!=n.ints[0])return "";
             sources[h]=n.ints[0];
-            if(h==0&&PermutationLearnerR24.NET.equals(n.op))first="路由网络";
-            if(h==0&&PermutationLearnerR24.ROUTE.equals(n.op))first="位置迁移";
-            if(h==2)switch(n.op){
+            if(h==0&&PermutationLearnerR24.NET.equals(ReceiptStreamR24.underlying(n.op)))first="路由网络";
+            if(h==0&&PermutationLearnerR24.ROUTE.equals(ReceiptStreamR24.underlying(n.op)))first="位置迁移";
+            if(h==2)switch(ReceiptStreamR24.underlying(n.op)){
                 case "regime_transport":path="状态迁移";break;
                 case "slot_match":path="位置匹配";break;
                 case "path_lift":path="路径提升";break;
@@ -66,7 +66,7 @@ final class CouplingGrowthR24 {
         return best+1;
     }
     private static int family(String op){
-        switch(op){
+        switch(ReceiptStreamR24.underlying(op)){
             case ReceiptMatrixR24.TRANSITION:case PermutationLearnerR24.NET:case PermutationLearnerR24.ROUTE:return 0;
             case ReceiptMatrixR24.ORBIT:return 1;
             case "slot_match":case "path_lift":case "regime_transport":return 2;
@@ -89,7 +89,7 @@ final class CouplingGrowthR24 {
             for(Node n:nodes(m.spec.ast))if(family(n.op)==2){
                 int j=n.ints[0]-1;
                 if(transfer[j]==null){
-                    transfer[j]=n.op;
+                    transfer[j]=ReceiptStreamR24.underlying(n.op);
                     donor[j]=m.hash();
                 }
             }
@@ -121,6 +121,12 @@ final class CouplingGrowthR24 {
             in[2]=op("zscore",leaf(transfer[k],k+1));
             trial.put("structuralHint",donor[k]);
         }
+        // Rebuild an executable, never patch an already frozen parent.
+        for(int j=0;j<in.length;j++){
+            Node leaf=in[j].kids[0];
+            String timed=ReceiptStreamR24.timed(leaf.op);
+            if(!timed.equals(leaf.op))in[j]=op("zscore",leaf(timed,leaf.ints[0]));
+        }
         trial.put("axes",Arrays.asList(a.sources[0],a.sources[1],a.sources[2]));
         trial.put("agreement",Arrays.asList(a.effect[first][a.sources[0]-1],a.effect[CYCLE][a.sources[1]-1],a.effect[h][k]));
         trial.put("first",in[0].kids[0].op);
@@ -140,7 +146,7 @@ final class CouplingGrowthR24 {
         if(depth<5||len<240||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
         if(parent!=null&&(!owns(parent)||parent.position!=start||
                 parent.meta.generation>=generation||!family.equals(parent.meta.idea)))return null;
-        long units=Math.multiplyExact(ReceiptMatrixR24.WORK*2L+RegimeSwitchR24.WORK_PER_ROW+8192L,end);
+        long units=Math.multiplyExact(ReceiptMatrixR24.WORK*2L+2L*ReceiptStreamR24.WORK+RegimeSwitchR24.WORK_PER_ROW+SlateCreditR24.WORK+16384L,end);
         if(!budget.quoteR24(units,units,false)||!budget.reserveComparisonR24(family,units))return null;
         var req=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 (512L<<10)+256L*end,()->Thread.currentThread().isInterrupted());
@@ -174,12 +180,11 @@ final class CouplingGrowthR24 {
             double[] row=new double[K];
             for(int i=0;i<3;i++){
                 try(var scores=evalLabeledR24(in[i],c.cache,target,c.labels,end)){
-                    for(int t=from;t<end;t++){
+                    for(int t=0;t<end;t++){
                         if((t&31)==0)CooperativeContinuationR26.poll();
-                        if(y[t]<0)continue;
                         scores.copyRow(t,row);
                         for(double v:row)if(!Double.isFinite(v)){y[t]=-1;break;}
-                        if(y[t]>=0)System.arraycopy(row,0,x[i],K*t,K);
+                        System.arraycopy(row,0,x[i],K*t,K);
                     }
                 }
             }
@@ -199,16 +204,31 @@ final class CouplingGrowthR24 {
             int active=0;
             for(double w:beta)if(Double.isFinite(w)&&Math.abs(w)>1.e-10)active++;
             if(active<2&&fit.confirmed==0)return stop(trial,"NO_COMPLEMENT");
+            // Require enough post-freeze TRAIN calendar for the original
+            // output probe. The real gate still checks actual available
+            // observations. Never start the contest before the cut.
+            long first=c.data.ordinals[freeze];
+            boolean contest=fit.confirmed==0&&fit.unresolved()
+                    &&end-freeze>BirthGateR27.PROBE/2&&first>=0&&first<1_000_000_000L;
+            trial.put("fitVsEqual",Arrays.asList(fit.fittedOnly,fit.equalOnly));
+            if(contest){
+                var next=SlateCreditR24.make(in,beta,first);
+                contest=SlateChallengeR24.accept(c,target,next,ast,x,beta,y,freeze,end,trial);
+                if(contest)ast=next;
+            }
+            trial.put("creditStart",contest?first:null);
+            StringJoiner observed=new StringJoiner("、");
+            for(int window:a.support)if(window>0)observed.add(Integer.toString(window));
             String reason="跨期联立·"+(rank?"逐对排序":"十类分布")+" · "+
-                (fit.confirmed==1?"保留交互":"线性组合")+" · 来源位 "+a.sources[0]+"/"+a.sources[1]+"/"+a.sources[2]+
-                " · 训练 "+counts[0]+"+"+counts[1]+(counts[2]==0?"":" · 尾段比较 "+counts[2]);
+                (fit.confirmed==1?"保留交互":contest?"逐期分歧反馈":"线性组合")+" · 来源位 "+a.sources[0]+"/"+a.sources[1]+"/"+a.sources[2]+
+                " · 训练 "+counts[0]+"+"+counts[1]+(counts[2]==0?"":" · 尾段比较 "+counts[2])+
+                (observed.length()==0?"":" · 选轴窗口 "+observed+" 期");
             // Compare each new ordering on the same trailing calendar as
             // the circuit and matrix solvers. A replay gap does not extend
             // the calendar. This is a proposal, never a minimum act count.
-            var p=parent==null?
-                new PolicySpecR27(ast,target,PolicySpecR27.Rule.SCORE_QUANTILE,0.,.30,1.,true,.01,.01,
-                        IdeaFamilyR27.meta(family,"GENERATE",generation,r.state,reason)):
-                parent.withAst(ast,IdeaFamilyR27.meta(family,REBUILD,generation,r.state,reason,parent.policyHash()));
+            var p=SlateChallengeR24.policy(ast,target,parent==null?
+                    IdeaFamilyR27.meta(family,"GENERATE",generation,r.state,reason):
+                    IdeaFamilyR27.meta(family,REBUILD,generation,r.state,reason,parent.policyHash()));
             if(!BirthGateR27.candidateContract(p).ok||!FormulaMechanismR24.structural(p))
                 return stop(trial,"CONTRACT");
             if(parent!=null&&p.policyHash().equals(parent.policyHash()))return stop(trial,"UNCHANGED");

@@ -30,7 +30,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private boolean money=true;
     private String after="",only="",earlier="";
     private ArrayList<String> pages=new ArrayList<>(),windows=new ArrayList<>();
-    private LinearLayout body,domains;
+    private LinearLayout body,domains,comparison;
     private ScrollView scroll;
     private FormulaAccountsR24.Page page;
     private TextView detail,headline,recipe,identifiers;
@@ -39,7 +39,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private boolean showTasks,recent=true,boundRecent;
     private TextView stale;
     private boolean viewingDetails(){
-        if(showTasks||discoveryRead!=null||stabilityRead!=null||
+        if(showTasks||comparison!=null&&comparison.getVisibility()==View.VISIBLE||discoveryRead!=null||stabilityRead!=null||
                 identifiers!=null&&identifiers.getVisibility()==View.VISIBLE)return true;
         for(int i=0;i<4;i++){
             View open=body.findViewWithTag("training_expression_"+i);
@@ -154,6 +154,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     @Override protected void onStop(){retire();super.onStop();}
     @Override protected void onDestroy(){retire();reads.shutdownNow();super.onDestroy();}
     @Override public void onBackPressed(){
+        if(comparison!=null&&comparison.getVisibility()==View.VISIBLE){
+            View toggle=body.findViewWithTag("formula_compare_r24");
+            if(toggle!=null){toggle.performClick();return;}
+        }
         if(!only.isEmpty()){only=earlier="";windows.clear();selected=listSelection;load();}
         else if(!pages.isEmpty())previous();
         else super.onBackPressed();
@@ -516,6 +520,64 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         for(int i=0;i<result.items.size();i++)if(!result.items.get(i).control())return i;
         return result.items.isEmpty()?-1:0;
     }
+    static int nextStructural(FormulaAccountsR24.Page page,int current){
+        int n=page.items.size();
+        for(int j=0;j<n;j++){
+            int i=(Math.max(-1,current)+1+j)%n;
+            if(i!=current&&page.items.get(i).structured())return i;
+        }
+        return -1;
+    }
+    static String comparisonLine(FormulaAccountsR24.Item item,int index){
+        if(!item.structured())throw new IllegalArgumentException("STRUCTURE_REQUIRED");
+        var w=item.window;
+        String name=(index+1)+"  ·  第 "+item.formula.position+" 位  ·  "+item.formula.caption;
+        String result=w.acts==0?"暂无已结样本":w.hits+"/"+w.acts+"  ·  "+rate(w)+"  ·  最长连挂 "+w.maxLosing;
+        return name+"\n"+result+(w.pending>0?"  ·  待结 "+w.pending:"");
+    }
+    private void compare(FormulaPlotR24 plot){
+        int count=0;
+        for(var item:page.items)if(item.structured())count++;
+        if(count<2)return;
+        var controls=row(body);
+        String closed="对比结构公式 · "+count;
+        Button open=button(controls,closed,false,()->{});
+        open.setTag("formula_compare_r24");
+        var entries=stack(LinearLayout.VERTICAL);
+        entries.setBackground(background(CARD));entries.setTag("formula_compared_r24");
+        body.addView(entries,new LinearLayout.LayoutParams(-1,-2));
+        entries.setVisibility(View.GONE);comparison=entries;
+        Runnable close=()->{entries.setVisibility(View.GONE);open.setText(closed);};
+        open.setOnClickListener(v->{
+            if(entries.getVisibility()==View.VISIBLE){close.run();return;}
+            if(entries.getChildCount()==0){
+                line(entries,"仅列本页结构公式，按原顺序展示。命中数 / 出手数、胜率和最长连挂按各自区间计算。点选查看。",13,MUTED);
+                for(int i=0;i<page.items.size();i++){
+                    var item=page.items.get(i);
+                    if(!item.structured())continue;
+                    int index=i;
+                    var option=line(entries,comparisonLine(item,index),14,INK);
+                    option.setMinHeight(dp(56));option.setFocusable(true);
+                    option.setTag("formula_compare_"+i);
+                    option.setOnClickListener(view->{
+                        close.run();plot.choose(index);
+                        scroll.post(()->{if(headline!=null&&comparison==entries)
+                            scroll.smoothScrollTo(0,Math.max(0,headline.getTop()-dp(6)));});
+                    });
+                }
+            }
+            for(int i=0;i<page.items.size();i++){
+                View vRow=entries.findViewWithTag("formula_compare_"+i);
+                if(vRow!=null)vRow.setBackgroundColor(i==selected?0xff26445b:0x00000000);
+            }
+            open.setText("收起对比");entries.setVisibility(View.VISIBLE);
+        });
+        button(controls,"下一条结构公式",false,()->{
+            int i=nextStructural(page,selected);
+            if(i<0)return;
+            close.run();plot.choose(i);
+        }).setTag("formula_next_structure_r24");
+    }
     private void render(){
         ui.removeCallbacks(refreshSummary);
         cancelStability();
@@ -524,7 +586,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(page==null)return;
         body.removeAllViews();choices.clear();scroll.scrollTo(0,0);identifiers=null;sourceButton=null;
         boolean curve=!only.isEmpty();
-        entryDetail=null;
+        comparison=null;entryDetail=null;
         trainingJump();
         if(domain==Domain.SELECT&&!curve&&page.hasExecutions){
             var filters=row(body);
@@ -587,6 +649,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             headline.setTypeface(Typeface.DEFAULT_BOLD);
             FormulaPlotR24 plot=new FormulaPlotR24(this,page,money,curve,selected,i->{explicitSelection=true;highlight(i);});
             plot.setTag("formula_plot_r24");body.addView(plot,new LinearLayout.LayoutParams(-1,dp(206)));
+            if(!curve)compare(plot);
             if(!money)line(body,(curve?"":"白线为单项 95% Wilson 区间。")+"金色虚线为单注保本命中率 "+
                     format(false,AppConfig.BREAK_EVEN_PROBABILITY)+"。仅作描述，不决定资格。",12,MUTED);
             else if(domain!=Domain.REAL)line(body,"固定口径为每次命中 +"+AppConfig.WIN_PNL_K3+
@@ -675,19 +738,26 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaWindowR24 w=entry.window;
         if(headline==null)return;
         long acts=point!=null?point.n:w.acts;
+        String name=entry.structured()&&only.isEmpty()?(selected+1)+"  ·  第 "+entry.formula.position+" 位  ·  "+entry.formula.caption+"\n":"";
         if(acts==0){
-            headline.setText("暂无样本 · "+domain.unit+"未计入");
+            headline.setText(name+"暂无样本 · "+domain.unit+"未计入");
             return;
         }
         long hits=point!=null?point.hits:w.hits;
         long value=point!=null?point.cents:w.cents;
         String label=domain==Domain.REAL?"正式净额":domain==Domain.OBSERVE?"影子净值":"单注回算";
         String prefix=(entry.control()?"对照 · ":entry.reference()?"基础参考 · ":"")+(point==null?"命中 ":"截至该笔 ");
-        headline.setText(prefix+hits+"/"+acts+" · "+format(false,hits/(double)acts)+" · "+label+" "+format(true,value));
+        headline.setText(name+prefix+hits+"/"+acts+" · "+format(false,hits/(double)acts)+" · "+label+" "+format(true,value));
     }
     private void highlight(int index){
         selected=index;
         for(int i=0;i<choices.size();i++)choices.get(i).setBackgroundColor(index==i?0xff26445b:0x00000000);
+        if(comparison!=null&&comparison.getVisibility()==View.VISIBLE){
+            for(int i=0;i<page.items.size();i++){
+                View row=comparison.findViewWithTag("formula_compare_"+i);
+                if(row!=null)row.setBackgroundColor(i==index?0xff26445b:0x00000000);
+            }
+        }
         boolean curve=!only.isEmpty();
         FormulaAccountsR24.Item entry=page.items.get(curve?0:index);
         FormulaWindowR24 w=entry.window;
@@ -749,8 +819,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             else if(entry.formula.substantive)b.append("\n思路族 ").append(cut(entry.formula.idea))
                     .append("  ·  策略族 ").append(cut(entry.formula.strategy));
             else b.append("\n描述特征或对照 · 不新增家族");
-            String algorithm=entry.formula.recipe;
-            if(algorithm.length()>112)algorithm=algorithm.substring(0,112)+"…";
+            String algorithm=entry.formula.learning.isEmpty()?entry.formula.recipe:entry.formula.learning;
+            if(entry.formula.learning.isEmpty()&&algorithm.length()>112)algorithm=algorithm.substring(0,112)+"…";
             b.append("\n位置 ").append(entry.formula.position).append("  ·  ").append(originLabel(entry.formula.operator))
                     .append("\n").append(algorithm);
         }

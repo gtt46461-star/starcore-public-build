@@ -9509,6 +9509,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FragmentFieldsR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ReceiptStreamR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SlateChallengeR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/SlateCreditR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

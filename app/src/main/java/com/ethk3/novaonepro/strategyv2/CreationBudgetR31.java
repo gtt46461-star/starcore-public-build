@@ -116,12 +116,14 @@ public final class CreationBudgetR31 {
     /** Deterministic replay cost of one candidate. */
     public static long costUnits(PolicySpecR27 spec, int rows) {
         long size=Math.max(1,spec.ast.size());
-        if(RankTransportR24.present(spec.ast)||MatrixProgramR24.present(spec.ast)||TripleRuleR24.present(spec.ast)||LagWordR24.present(spec.ast)||RelationCircuitR24.present(spec.ast)||OrthogonalPathR24.uses(spec.ast)||MotionWordR24.present(spec.ast)||FlowPolicyR24.present(spec.ast)||RankSurfaceR24.present(spec.ast)||ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
+        if(RankTransportR24.present(spec.ast)||MatrixProgramR24.present(spec.ast)||TripleRuleR24.present(spec.ast)||LagWordR24.present(spec.ast)||RelationCircuitR24.present(spec.ast)||OrthogonalPathR24.uses(spec.ast)||MotionWordR24.present(spec.ast)||FlowPolicyR24.present(spec.ast)||RankSurfaceR24.present(spec.ast)||ActionSetR24.present(spec.ast)||RankTableR24.present(spec.ast)||SwitchTreeR24.present(spec.ast)||ReceiptMatrixR24.present(spec.ast)||ReceiptStreamR24.present(spec.ast)||SlateCreditR24.present(spec.ast)||BoundaryRankR24.present(spec.ast)||TrajectoryTreeR24.present(spec.ast)||OrbitSpectrumR24.present(spec.ast)||BondForecastR24.present(spec.ast)||ArrivalPathR24.present(spec.ast)||RankResponseR24.present(spec.ast)||EpisodeRankR24.present(spec.ast)){
             for(PolicyAstR27.Node node:PolicyAstR27.nodes(spec.ast)){
                 if(ActionSetR24.kind(node.op))size+=ActionSetR24.units(node.op);
                 if(RankTableR24.OP.equals(node.op))size+=RankTableR24.WORK;
                 if(SwitchTreeR24.OP.equals(node.op))size+=SwitchTreeR24.WORK;
                 if(ReceiptMatrixR24.supports(node.op))size+=ReceiptMatrixR24.WORK;
+                if(ReceiptStreamR24.kind(node.op))size+=ReceiptStreamR24.WORK;
+                if(SlateCreditR24.OP.equals(node.op))size+=SlateCreditR24.WORK;
                 if(BoundaryRankR24.kind(node.op))size+=BoundaryRankR24.WORK;
                 if(PairedClockR24.OP.equals(node.op)||OpportunityClockR24.OP.equals(node.op))size+=PairedClockR24.WORK;
                 if(OpportunityClockR24.OP.equals(node.op))size+=OpportunityClockR24.WORK;

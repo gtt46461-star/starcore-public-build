@@ -59,6 +59,7 @@ final class FormulaMechanismR24 {
         if(MatrixProgramR24.head(node.op))return MatrixProgramR24.valid(node);
         switch(node.op){
             case "perm_route":case "renewal_odds":case "expert_share":case "route_mlp":
+            case ReceiptStreamR24.ROUTE:case ReceiptStreamR24.NET:case ReceiptStreamR24.MATCH:case ReceiptStreamR24.PATH:
             case ReceiptMatrixR24.TRANSITION:case ReceiptMatrixR24.ORBIT:
             case OrbitSpectrumR24.MOMENTS:case OrbitSpectrumR24.MOVING:
             case OrbitSpectrumR24.KERNEL:case OrbitSpectrumR24.TRANSPORT:
@@ -88,6 +89,9 @@ final class FormulaMechanismR24 {
         if(n.leaf()){
             switch(n.op){
                 case "trans1":case "trans2":return "CONDITIONAL_TRANSITION";
+                // Updating the receipt clock alone never creates a family.
+                case ReceiptStreamR24.ROUTE:case ReceiptStreamR24.NET:case ReceiptStreamR24.MATCH:case ReceiptStreamR24.PATH:
+                    return ReceiptStreamR24.underlying(n.op);
                 case ReceiptMatrixR24.ORBIT:return "CYCLE_CONDITIONED_TRANSPORT";
                 // Better receipt handling alone cannot mint a new family.
                 case ReceiptMatrixR24.TRANSITION:
@@ -179,6 +183,8 @@ final class FormulaMechanismR24 {
                 String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);
                 return "SWITCH_CONTEXT("+ (a.compareTo(b)<0?a+","+b:b+","+a) +")";
             }
+            case SlateCreditR24.OP:return "SLATE_DISAGREEMENT("+describe(n.kids[0],broad)+","+
+                    describe(n.kids[1],broad)+","+describe(n.kids[2],broad)+")";
             case RankTableR24.OP:{
                 String a=describe(n.kids[0],broad),b=describe(n.kids[1],broad);
                 return "CONDITIONAL_RANK("+ (a.compareTo(b)<0?a+","+b:b+","+a) +")";

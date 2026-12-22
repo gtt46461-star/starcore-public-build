@@ -48,7 +48,7 @@ public final class TrainingReadR24 {
             return b.toString();
         }
         Row(PolicySpecR27 spec,FormulaExecutionR24.Record r,FormulaCurveR24 series,boolean damaged){
-            algorithm=PolicyAstR27.describe(spec.ast);expression=spec.ast.toString();
+            algorithm=FormulaDescriptionR24.training(spec);expression=spec.ast.toString();
             selection=rule(spec);origin=lineage(spec);
             if(series!=null&&series.complete()){
                 demand(r.proof.equals(series.execution)&&r.acts==series.acts&&r.hits==series.hits);
@@ -70,7 +70,7 @@ public final class TrainingReadR24 {
             train=r.train;fit=r.fit;changed=r.changed;scored=r.scored;actions=r.acts;hits=r.hits;skips=-1;
         }
         Row(PolicySpecR27 spec,ReplayEvaluatorR27.Trace trace,int selectFrom){
-            algorithm=PolicyAstR27.describe(spec.ast);expression=spec.ast.toString();
+            algorithm=FormulaDescriptionR24.training(spec);expression=spec.ast.toString();
             selection=rule(spec);origin=lineage(spec);
             first=last="";
             policy=spec.policyHash();

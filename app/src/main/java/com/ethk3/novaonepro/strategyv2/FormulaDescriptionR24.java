@@ -3,7 +3,7 @@ package com.ethk3.novaonepro.strategyv2;
 /** The formula visible in statistics must be the same executable object
  * that generated the forecast. Display labels never define a family. */
 public final class FormulaDescriptionR24 {
-    public final String policy,idea,strategy,expression,recipe,mechanism,operator,origin;
+    public final String policy,idea,strategy,expression,recipe,mechanism,operator,origin,caption,learning;
     public final int position;
     public final boolean substantive,learnedPermutation,pathWindow,responseWindow,assignmentWindow,kernelWindow,pairedWindow;
     private FormulaDescriptionR24(PolicySpecR27 p) {
@@ -22,9 +22,63 @@ public final class FormulaDescriptionR24 {
         learnedPermutation=learned;
         expression=p.ast.toString();
         String detail=CouplingGrowthR24.describe(p);
-        recipe=(detail.isEmpty()?"":detail+"\n")+PolicyAstR27.describe(p.ast)+(p.program==null?"":" · 选择条件 "+p.program.describe());
+        learning=learning(p,detail);
+        String description=PolicyAstR27.describe(p.ast);
+        caption=title(p,detail,description);
+        recipe=explain(detail,description,learning)+(p.program==null?"":" · 选择条件 "+p.program.describe());
         origin=p.meta==null?"":p.meta.idea;
         operator=p.meta==null?"":p.meta.operator;
+    }
+    // Display actual operators and their time scales. A decay constant
+    // does not imply that many rows were available on this phone.
+    static String windows(PolicyAstR27.Node root){
+        boolean matrix=false,credit=false,stream=false;
+        for(var n:PolicyAstR27.nodes(root)){
+            stream|=ReceiptStreamR24.kind(n.op);
+            matrix|=ReceiptMatrixR24.ORBIT.equals(n.op)||ReceiptMatrixR24.TRANSITION.equals(n.op);
+            credit|=SlateCreditR24.OP.equals(n.op);
+        }
+        if(!matrix&&!stream&&!credit)return "";
+        StringBuilder s=new StringBuilder("学习尺度（实际期数取决于已到数据）");
+        if(matrix)s.append("\n转移或循环矩阵 · 权重每 8、64、512、4096 期分别减半。按真实间隔学习，迟到记录从收到后才生效。");
+        if(stream)s.append("\n双路学习 · 比较完整记录和近期连续记录，按 10、100、1000 期三档速度调整比重。");
+        if(credit)s.append("\n前三名分歧 · 区分共同入选、拟合独有、等权独有和都未入选，回报权重分别按 10、100、1000 期减半。");
+        return s.toString();
+    }
+    private static String learning(PolicySpecR27 p,String detail){
+        String s=windows(p.ast);
+        if(detail.isEmpty()||p.meta==null)return s;
+        // The annotation describes the origin, not executable inputs.
+        String marker=" · 选轴窗口 ";
+        int i=p.meta.reason.indexOf(marker);
+        if(i<0)return s;
+        int b=i+marker.length(),end=p.meta.reason.indexOf(" 期",b);
+        if(end<=b||end-b>40)return s;
+        String lengths=p.meta.reason.substring(b,end);
+        int prior=0;
+        for(String v:lengths.split("、",-1)){
+            int found=-1;
+            for(int w:CouplingAxesR24.WIDTH)if(v.equals(Integer.toString(w)))found=w;
+            if(found<=prior)return s;
+            prior=found;
+        }
+        return "生成记录 · 选取来源使用 "+lengths+" 期窗口"+(s.isEmpty()?"":"\n"+s);
+    }
+    private static String explain(String detail,String description,String learning){
+        return (detail.isEmpty()?"":detail+"\n")+(learning.isEmpty()?"":learning+"\n")+description;
+    }
+    static String training(PolicySpecR27 p){
+        String detail=CouplingGrowthR24.describe(p);
+        return explain(detail,PolicyAstR27.describe(p.ast),learning(p,detail));
+    }
+    private static String title(PolicySpecR27 p,String link,String text){
+        if(!link.isEmpty()){
+            String method=SlateCreditR24.OP.equals(p.ast.op)?"分歧学习":
+                    "I02".equals(p.meta.idea)?"逐对排序":"十类分布";
+            return method+" · "+link.substring(link.indexOf('·')+1).trim();
+        }
+        if(SlateCreditR24.OP.equals(p.ast.op))return "前三名分歧学习";
+        return text.length()<=24?text:text.substring(0,24)+"…";
     }
     public static FormulaDescriptionR24 read(String policy,String original) {
         if(policy==null||original==null||original.length()>65536)throw new IllegalArgumentException("FORMULA_SIZE");

@@ -151,7 +151,8 @@ public final class FeatureCacheR27 implements AutoCloseable {
 
     /** Leaf kinds; the int parameters are documented per kind. Every kind is PREDRAW_HISTORY (rows &lt; t). */
     public static final String[] KINDS = {"freq", "fdecay", "freqnb", "gap", "gaprank", "meangap", "trans1", "trans2", "cross", "crosscond",
-            "repeat", "neighbor", "oddeven", "bigsmall", "sumbucket", "regime", "knn", "family", "model_surface", "set_intersection", "set_intersection_when_repeat", "randu", "perm_route", "renewal_odds", "expert_share", "route_mlp", "slot_match", "path_lift", "slot_word", "slot_cycle", "regime_transport", ReceiptMatrixR24.TRANSITION, ReceiptMatrixR24.ORBIT};
+            "repeat", "neighbor", "oddeven", "bigsmall", "sumbucket", "regime", "knn", "family", "model_surface", "set_intersection", "set_intersection_when_repeat", "randu", "perm_route", "renewal_odds", "expert_share", "route_mlp", "slot_match", "path_lift", "slot_word", "slot_cycle", "regime_transport", ReceiptMatrixR24.TRANSITION, ReceiptMatrixR24.ORBIT,
+            ReceiptStreamR24.ROUTE,ReceiptStreamR24.NET,ReceiptStreamR24.MATCH,ReceiptStreamR24.PATH};
 
     /** @param tp target position 1..10 the policy predicts. */
     public double[] leaf(String kind, int tp, int a, int b) {
@@ -260,6 +261,7 @@ public final class FeatureCacheR27 implements AutoCloseable {
             case "gap": return gap(a, false);
             case "gaprank": return gap(a, true);
             case "meangap": return meanGap(a, b);
+            case ReceiptStreamR24.ROUTE:case ReceiptStreamR24.NET:case ReceiptStreamR24.MATCH:case ReceiptStreamR24.PATH:
             case ReceiptMatrixR24.TRANSITION: case ReceiptMatrixR24.ORBIT:
             case "perm_route": case "renewal_odds": case "expert_share": case "regime_transport": case "slot_match": case "path_lift": case "route_mlp": {
                 if(ReplayEvaluatorR27.allowedRowsR24(t())!=t())throw new IllegalArgumentException("R24_SCOPED_LEARNER_REQUIRED");
@@ -301,11 +303,17 @@ public final class FeatureCacheR27 implements AutoCloseable {
                             boolean disabled,double[] scores,RegimeSwitchR24.Audit audit){
         MemoryBudgetR31.Admission state=memory.tryAcquire("permutation:"+kind+":"+target,
                 critical?MemoryBudgetR31.Kind.REALTIME:MemoryBudgetR31.Kind.MODEL,
+                ReceiptStreamR24.kind(kind)?ReceiptStreamR24.BYTES:
                 ReceiptMatrixR24.supports(kind)?ReceiptMatrixR24.bytes(to):
                 RegimeSwitchR24.OP.equals(kind)?RegimeSwitchR24.STATE_BYTES:32768,
                 ()->Thread.currentThread().isInterrupted());
         if(!state.acquired())throw leafCapacityWaitR31(state.reason,kind,target,source,0);
         try{
+            if(ReceiptStreamR24.kind(kind)){
+                ReceiptStreamR24.fill(data,kind,target,source,labels,to,scores,
+                        disabled?ReceiptStreamR24.Cut.NO_LEARNING:ReceiptStreamR24.Cut.FULL,null);
+                return;
+            }
             if(ReceiptMatrixR24.supports(kind)){
                 ReceiptMatrixR24.fill(data,kind,target,source,labels,to,scores,
                         disabled?ReceiptMatrixR24.Cut.FROZEN:ReceiptMatrixR24.Cut.FULL,null);

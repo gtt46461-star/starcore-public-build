@@ -100,6 +100,8 @@ public final class BirthGateR27 {
         for (PolicyAstR27.Node n : PolicyAstR27.nodes(ast)) if (RankTableR24.OP.equals(n.op)) state+=RankTableR24.BYTES;
             else if(SwitchTreeR24.OP.equals(n.op))state+=SwitchTreeR24.BYTES;
             else if(ReceiptMatrixR24.supports(n.op))state+=ReceiptMatrixR24.bytes(cache.data.size());
+            else if(ReceiptStreamR24.kind(n.op))state+=ReceiptStreamR24.BYTES;
+            else if(SlateCreditR24.OP.equals(n.op))state+=SlateCreditR24.bytes(cache.data.size());
             else if(TrajectoryTreeR24.kind(n.op))state+=TrajectoryTreeR24.BYTES;
             else if(OrbitSpectrumR24.kind(n.op))state+=OrbitMemoryR24.bytes(n);
             else if(DrawAlgebraR24.kind(n.op))state+=BondForecastR24.BYTES;

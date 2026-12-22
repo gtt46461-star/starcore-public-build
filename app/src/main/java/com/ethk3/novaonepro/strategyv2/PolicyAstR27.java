@@ -27,6 +27,8 @@ public final class PolicyAstR27 {
             {"perm_route",1,Type.PROB},{"renewal_odds",1,Type.PROB},
             {"expert_share",1,Type.PROB},{"route_mlp",1,Type.PROB},
             {"regime_transport",1,Type.PROB},
+            {ReceiptStreamR24.ROUTE,1,Type.PROB},{ReceiptStreamR24.NET,1,Type.PROB},
+            {ReceiptStreamR24.MATCH,1,Type.PROB},{ReceiptStreamR24.PATH,1,Type.PROB},
             {ReceiptMatrixR24.TRANSITION,1,Type.PROB},{ReceiptMatrixR24.ORBIT,1,Type.PROB},
             {"slot_match",1,Type.PROB},{"path_lift",1,Type.PROB},
             {LagWordR24.SYMMETRIC,2,Type.PROB},{LagWordR24.ALTERNATING,2,Type.PROB},
@@ -55,6 +57,7 @@ public final class PolicyAstR27 {
         ARITY.put(RankSurfaceR24.JOINT,2);ARITY.put(RankSurfaceR24.AREA,2);ARITY.put(RankSurfaceR24.TENSOR,3);
         ARITY.put(ArrivalPathR24.PATH,1);ARITY.put(ArrivalPathR24.WINDOW,1);
         ARITY.put(ActionSetR24.COVER,4);ARITY.put(ActionSetR24.EXCHANGE,4);ARITY.put(ActionSetR24.INNOVATION,4);ARITY.put(ActionSetR24.PARTITION,4);ARITY.put(ActionSetR24.RESPONSE,4);ARITY.put(ActionSetR24.ASSIGN,4);ARITY.put(ActionSetR24.RELATION,4);ARITY.put(ActionSetR24.PAIRED,4);
+        ARITY.put(SlateCreditR24.OP,9);
         ARITY.put(RankTransportR24.TENSOR,9);ARITY.put(RankTransportR24.WALK,9);
         ARITY.put(FlowPolicyR24.TREE,6);ARITY.put(FlowPolicyR24.PROJECTION,6);
         ARITY.put(ClockExchangeR24.NAME,4);
@@ -197,6 +200,11 @@ public final class PolicyAstR27 {
             if(problem!=null)throw new IllegalArgumentException(problem);
             return Type.PROB;
         }
+        if(SlateCreditR24.OP.equals(n.op)){
+            String problem=SlateCreditR24.invalid(n);
+            if(problem!=null)throw new IllegalArgumentException("TYPE:"+problem);
+            return Type.PROB;
+        }
         if(ArrivalPathR24.kind(n.op)){
             String problem=ArrivalPathR24.invalid(n);
             if(problem!=null)throw new IllegalArgumentException(problem);
@@ -290,6 +298,11 @@ public final class PolicyAstR27 {
                 if(problem!=null)return problem;
                 break;
             }
+            case SlateCreditR24.OP:{
+                String problem=SlateCreditR24.invalid(n);
+                if(problem!=null)return problem;
+                break;
+            }
             case ArrivalPathR24.PATH:case ArrivalPathR24.WINDOW:{
                 String problem=ArrivalPathR24.invalid(n);
                 if(problem!=null)return problem;
@@ -324,6 +337,7 @@ public final class PolicyAstR27 {
             case "ema": case "mix": if (n.param < 0 || n.param > 1) return "RANGE:ALPHA"; break;
             case "freq": case "freqnb": case "meangap": case "oddeven": case "bigsmall": if (!pos(n.ints[0]) || !window(n.ints[1])) return "RANGE:" + n.op; break;
             case "fdecay": if (!pos(n.ints[0]) || Arrays.binarySearch(FeatureCacheR27.HALF_LIVES, n.ints[1]) < 0) return "RANGE:fdecay"; break;
+            case ReceiptStreamR24.ROUTE:case ReceiptStreamR24.NET:case ReceiptStreamR24.MATCH:case ReceiptStreamR24.PATH:
             case "perm_route": case "renewal_odds": case "expert_share": case "regime_transport": case "slot_match": case "path_lift": case "route_mlp":
             case ReceiptMatrixR24.TRANSITION: case ReceiptMatrixR24.ORBIT:
             case "model_surface": case "gap": case "gaprank": case "crosscond": case "neighbor": if (!pos(n.ints[0])) return "RANGE:" + n.op; break;
@@ -558,7 +572,7 @@ public final class PolicyAstR27 {
                     ArrivalPathR24.evaluate(n,f,tp,labels,to,result.values,critical,freezeUpdates);
                     complete=true;return result;
                 }
-                int inputs = (RankTransportR24.kind(n.op)||ActionSetR24.kind(n.op))?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)||ClockExchangeR24.kind(n.op)) ? 1 : k.length;
+                int inputs = SlateCreditR24.OP.equals(n.op)?3:(RankTransportR24.kind(n.op)||ActionSetR24.kind(n.op))?2:(BranchUpdateR24.kind(n.op)||FlowPolicyR24.kind(n.op)||RankResponseR24.kind(n.op)||ClockExchangeR24.kind(n.op)) ? 1 : k.length;
                 boolean freezeChild=freezeUpdates||n.op.equals("adapt")&&n.kids[2].param==0;
                 for(int i=0;i<inputs;i++)k[i]=evalScopedR31(n.kids[i],f,tp,critical,labels,to,freezeChild);
                 result = f.scratchPoolR31().borrow(critical);
@@ -566,6 +580,10 @@ public final class PolicyAstR27 {
                 switch (n.op) {
                     case ActionSetR24.COVER:case ActionSetR24.EXCHANGE:case ActionSetR24.INNOVATION:case ActionSetR24.ASSIGN:case ActionSetR24.PAIRED:case ActionSetR24.RELATION:case ActionSetR24.RESPONSE:case ActionSetR24.PARTITION:
                         result.window=ActionSetR24.evaluate(n,f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
+                        break;
+                    case SlateCreditR24.OP:
+                        SlateCreditR24.evaluate(n,f,tp,k,labels,to,scores,critical,
+                                freezeUpdates?SlateCreditR24.Cut.FROZEN:SlateCreditR24.Cut.FULL,null);
                         break;
                     case RankTableR24.OP:
                         RankTableR24.evaluate(f,tp,k[0],k[1],labels,to,scores,critical,freezeUpdates);
@@ -867,6 +885,7 @@ public final class PolicyAstR27 {
                 case "freq": case "fdecay": case "freqnb": case "oddeven": case "bigsmall": c[0]++; break;
                 case "gap": case "gaprank": case "meangap": c[1]++; break;
                 case "trans1": case "trans2": case "repeat": case "sumbucket": c[2]++; break;
+                case ReceiptStreamR24.ROUTE:case ReceiptStreamR24.NET:case ReceiptStreamR24.MATCH:case ReceiptStreamR24.PATH:
                 case ReceiptMatrixR24.TRANSITION: case ReceiptMatrixR24.ORBIT:
                 case "cross": case "crosscond": case "neighbor": c[3]++; break;
                 case "regime": case "if": c[4]++; break;
@@ -898,6 +917,8 @@ public final class PolicyAstR27 {
                 return (ActionSetR24.COVER.equals(n.op)?"三号组合覆盖学习":ActionSetR24.PAIRED.equals(n.op)?"双轨排序贡献学习":ActionSetR24.RELATION.equals(n.op)?"双段位置关系核学习":ActionSetR24.ASSIGN.equals(n.op)?"十位置联合指派与窗口切换":ActionSetR24.RESPONSE.equals(n.op)?"十位置多期误差回归":ActionSetR24.INNOVATION.equals(n.op)?"十位置误差传递学习":ActionSetR24.PARTITION.equals(n.op)?"共同与分歧号码的条件分解":"入选边界换位学习")
                         +"（"+describe(n.kids[0])+" × "+describe(n.kids[1])+"，"
                         +OrbitSpectrumR24.explain(leaf(OrbitSpectrumR24.TRANSPORT,ActionSetR24.address(n,2),ActionSetR24.address(n,3)))+"）";
+            case SlateCreditR24.OP: return "前三名分歧学习（从序号 "+SlateCreditR24.first(n)+" 开始比较拟合、等权和分组结果）"
+                    +"\n"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，"+describe(n.kids[2]);
             case RankTableR24.OP: return "联合排序后验（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按已结误差加权）";
             case BranchUpdateR24.STATE:return "保留亲本内部逐期学习（"+describe(n.kids[0])+"）";
             case TrajectoryTreeR24.OFFSET:return "相对位移轨迹的条件选择树（"+describe(n.kids[0])+"）";
@@ -936,6 +957,10 @@ public final class PolicyAstR27 {
             case PairedClockR24.OP: return "逐期对照前三名（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，用已到达结果判断换号得失并修正置信度）";
             case BoundaryRankR24.OP: return "前三名分界学习（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，结算后学习漏选与误选之间的差异）";
             case SwitchTreeR24.OP: return "分支切换树（"+describe(n.kids[0])+"，"+describe(n.kids[1])+"，按两路逐期结算选择条件分支或回退总体）";
+            case ReceiptStreamR24.ROUTE:return "按到账顺序与近期连续段学习第"+n.ints[0]+"位的位置转移";
+            case ReceiptStreamR24.NET:return "第"+n.ints[0]+"位的双层路由网络，按已结预测更新长短模型权重";
+            case ReceiptStreamR24.MATCH:return "第"+n.ints[0]+"位的全排列匹配，比较补齐记录与连续段";
+            case ReceiptStreamR24.PATH:return "第"+n.ints[0]+"位的两步路径相对一步转移的增益，比较补齐记录与连续段";
             case ReceiptMatrixR24.TRANSITION: return "按到账时间学习第"+n.ints[0]+"位到本位的实际间隔转移";
             case ReceiptMatrixR24.ORBIT: return "按第"+n.ints[0]+"位所在排列循环长度学习本位落点与实际间隔";
             case "trans1": return "本位一阶转移";
