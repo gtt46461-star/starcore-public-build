@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='0ec4992f385860063b85d9f803791abb00c3c9d4'
-VERSION="R34.2-B12-2026-12-22-577311386"
-APK='8e2bbfb759b0434804098529de9148d9bec456bfd7cd6d9f1c29a790dcd59042'
+SOURCE='ce20f60dc0314ff62d1c482bc10f09cf884f2fb9'
+VERSION="R34.2-B12-2026-12-22-577311387"
+APK='09813db6ffc8f421572d35b4b4918b75139e77179a7dcd00209f6e92cd3af307'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -355,6 +355,7 @@ def snapshot(index,closing=False):
         if 'r27_generation' in names:
             census['questions']=allrows("SELECT generation,instr(detail_json,'boardActionR24')>0,instr(detail_json,'fieldFeedbackR24')>0,instr(detail_json,'jointMethods372')>0,instr(detail_json,'siteContest')>0,instr(detail_json,'jointCalibration')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
             census['axisDiscovery']=allrows("SELECT generation,instr(detail_json,'DISJOINT_FIELD_TRANSFER_1')>0,instr(detail_json,'CENTERED_TRANSPORT')>0,instr(detail_json,'ANTISYMMETRIC_CURRENT')>0,instr(detail_json,'CROSS_BLOCK_PAIR')>0,instr(detail_json,'pairedPaths')>0,instr(detail_json,'field_contrast')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
+            census['wholeBoardRepair']=allrows("SELECT generation,instr(detail_json,'boardParentsR24')>0,instr(detail_json,'TRAIN_EXPOSURE_DRIFT_1')>0,instr(detail_json,'I10Result')>0,instr(detail_json,'I11Result')>0,instr(detail_json,'I13Result')>0,instr(detail_json,'TRAIN_BOARD_AND_ACTION_1')>0,instr(detail_json,'field_innovation')>0 FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 24")
         if 'r24_formula_sites' in names:
             census['siteHistory']=allrows("SELECT COUNT(*),coalesce(SUM(n),0),SUM(CASE WHEN 2*n<>length(sites) THEN 1 ELSE 0 END) FROM r24_formula_sites")
         if 'r24_molecule_domain' in names:
@@ -611,7 +612,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311386,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311387,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -627,7 +628,7 @@ def run():
     print('CLICKED_START', flush=True)
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250)):
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311386,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311387,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -649,7 +650,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311386,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311387,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
