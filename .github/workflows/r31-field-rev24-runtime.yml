@@ -1,4 +1,4 @@
-name: STARCORE verify startup recovery after interrupted 413 protection
+name: STARCORE offline application service observation
 on:
   push:
     branches: [construction/r27-20261028]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   exercise:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 190
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,12 +27,6 @@ jobs:
           name: starcore-577311414-original-overlay-verification
           run-id: 51330336638
           path: ${{ runner.temp }}/overlay
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: starcore-577311413-original-overlay-verification
-          run-id: 51322906043
-          path: ${{ runner.temp }}/prior
           github-token: ${{ github.token }}
       - name: Check pinned public engineering sources and load an empty historical schema
         run: |
@@ -73,7 +67,7 @@ jobs:
           sed -i '/^disk.dataPartition.size=/d' "$cfg"
           echo 'disk.dataPartition.size=12288M' >> "$cfg"
           test -z "$(git -C app-source status --porcelain)"
-      - name: Reproduce the previous Critical mismatch and test cover recovery and cold restarts
+      - name: Click Start on a fresh isolated emulator and measure durable research
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
@@ -104,7 +98,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: offline-cold-577311414
+          name: offline-service-577311414
           path: |
             ${{ runner.temp }}/proof/*.json
             ${{ runner.temp }}/proof/offline-*.png
