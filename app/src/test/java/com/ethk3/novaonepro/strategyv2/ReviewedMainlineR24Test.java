@@ -250,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -337,6 +338,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -452,6 +454,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -621,6 +624,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -735,6 +739,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -776,6 +781,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -866,6 +872,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -926,6 +933,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -992,6 +1000,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1034,6 +1043,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1127,6 +1137,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1239,6 +1250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1329,6 +1341,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1393,6 +1406,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1425,6 +1439,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1466,6 +1481,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1556,6 +1572,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1606,6 +1623,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -1629,6 +1647,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -1671,6 +1690,26 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before392(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointArchiveGeneration392IsPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"AtomNetPublicationR31","f496373c1f7ce16c6deef481961c3e78fa0b7399e3613df54559cbbcad79e808"},
+                {"CheckpointArtifactsR26","296c238246994007bfb58c4dad7a7fde9f5c6374c042d45bb07ad80789040e3d"},
+                {"ChunkedCheckpointR26","29aecb2aef13bc673234ec3c0252fff4d3b58f30e8221860cac7ec7a848446e1"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -1699,6 +1738,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1744,6 +1784,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1785,6 +1826,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);
@@ -1824,6 +1866,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before392(x[0],source);
             source=before391(x[0],source);
             source=before390(x[0],source);
             source=before389(x[0],source);

@@ -48,12 +48,17 @@ public final class CheckpointArtifactsR26 {
         }
         synchronized(FILES_LOCK){if(!USAGE.containsKey(root.getPath())){Usage u=new Usage();File[] all=com.ethk3.novaonepro.DirectoryCursorR31.children(root,FILE_LIMIT*2);for(File file:all)if(file.isFile()){u.bytes+=file.length();u.files++;}USAGE.put(root.getPath(),u);}}
     }
+    CheckpointArtifactsR26(File directory,SQLiteDatabase reader,GcWriterR31 writer)throws IOException {
+        this(directory);
+        metadataReadR31=Objects.requireNonNull(reader);
+        metadataWriterR31=Objects.requireNonNull(writer);
+    }
     public static CheckpointArtifactsR26 forStore(DbStore store)throws IOException {
-        CheckpointArtifactsR26 files=new CheckpointArtifactsR26(new File(store.contextForR26().getFilesDir(),"r26-checkpoints"));
-        files.metadataReadR31=store.readable();
-        files.metadataWriterR31=(operation,mutation)->store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
-                com.ethk3.novaonepro.DatabaseCoordinator.WriteContext.of(com.ethk3.novaonepro.DatabaseCoordinator.WriteClass.RESEARCH_DATA,operation),mutation::run);
-        registerDatabaseRootR31(store.readable(),files.root);return files;
+        SQLiteDatabase read=store.readable();
+        CheckpointArtifactsR26 files=new CheckpointArtifactsR26(new File(store.contextForR26().getFilesDir(),"r26-checkpoints"),
+                read,(operation,mutation)->store.coordinatorForResearchR952().runAtomicWriteOrThrowF01(
+                com.ethk3.novaonepro.DatabaseCoordinator.WriteContext.of(com.ethk3.novaonepro.DatabaseCoordinator.WriteClass.RESEARCH_DATA,operation),mutation::run));
+        registerDatabaseRootR31(read,files.root);return files;
     }
     /** Same CAS/GC protocol, with an explicitly named exact-byte maintenance writer. No model or quality writes. */
     public static CheckpointArtifactsR26 forRecoveryR335(DbStore store)throws IOException {
@@ -110,7 +115,11 @@ public final class CheckpointArtifactsR26 {
     }
     public static boolean reference(byte[] value){return value!=null&&value.length==PREFIX.length()+64&&new String(value,0,PREFIX.length(),StandardCharsets.US_ASCII).equals(PREFIX);}
     private File path(String hash)throws IOException {if(hash==null||!hash.matches("[0-9a-f]{64}"))throw new IOException("R26_ARTIFACT_HASH");return new File(root,hash+".bin");}
+    private enum Registration { SINGLE, LEARNER_PART, LEARNER_MANIFEST }
     public Prepared prepareLease(byte[] bytes)throws IOException {
+        return prepareLease(bytes,Registration.SINGLE);
+    }
+    private Prepared prepareLease(byte[] bytes,Registration registration)throws IOException {
         if(bytes==null||bytes.length==0||bytes.length>MAX_BYTES)throw new IOException("R26_ARTIFACT_SIZE");
         spillColdR324(bytes.length);
         String hash=sha(bytes);Prepared lease=new Prepared(hash);
@@ -127,7 +136,18 @@ public final class CheckpointArtifactsR26 {
                 throw new IOException("DEPENDENCY:R31_CAS_ARTIFACT_DELETING");
             prepare(bytes);Set<String> children=ChunkedCheckpointR26.isManifest(bytes)?ChunkedCheckpointR26.children(bytes):Collections.emptySet();
             PREPARED_PROOFS_R31.put(root.getPath()+"/"+hash,new VerifiedFileR31(hash,bytes.length,ColdCheckpointR324.rawModified(root,hash),children));
-            if(metadataWriterR31!=null&&CheckpointGcStoreR31.ready(metadataReadR31))metadataWriterR31.write("R31_GC_REGISTER_PREPARED",db->{registerPreparedWithinR31(db,root.getPath(),hash,new HashSet<>());return 0;});
+            // The learner manifest already visits every pinned part before
+            // registering its own edges. Never expose a separate metadata
+            // transaction per part on that path. Other writers are unchanged.
+            if(registration!=Registration.LEARNER_PART){
+                if(metadataWriterR31!=null&&CheckpointGcStoreR31.ready(metadataReadR31)){
+                    metadataWriterR31.write("R31_GC_REGISTER_PREPARED",db->{
+                        registerPreparedWithinR31(db,root.getPath(),hash,new HashSet<>());
+                        return 0;
+                    });
+                }else if(registration==Registration.LEARNER_MANIFEST)
+                    throw new IOException("DEPENDENCY:R24_ATOM_CHECKPOINT_GRAPH_NOT_READY");
+            }
             return lease;
         }catch(IOException|RuntimeException failed){lease.close();throw failed;}
     }
@@ -235,11 +255,38 @@ public final class CheckpointArtifactsR26 {
         return prepareState(state::writeInflated);
     }
     public Prepared prepareState(ChunkedCheckpointR26.StateWriter state)throws IOException {
+        return prepareState(state,false);
+    }
+    // Only a fully encoded learner snapshot can take this path. The caller
+    // still publishes its state pointer in the ordinary guarded transaction.
+    Prepared prepareLearnerStateR24(byte[] encoded)throws IOException {
+        if(encoded==null||encoded.length==0)throw new IOException("R26_CHUNK_EMPTY_STATE");
+        boolean join=metadataWriterR31!=null&&CheckpointGcStoreR31.ready(metadataReadR31);
+        return prepareState(out->out.write(encoded),join);
+    }
+    private Prepared prepareState(ChunkedCheckpointR26.StateWriter state,boolean join)throws IOException {
         List<Prepared> parts=new ArrayList<>();boolean complete=false;
-        try{byte[] manifest=ChunkedCheckpointR26.write(state,new ChunkedCheckpointR26.Store(){
-            public String put(byte[] bytes)throws IOException{Prepared part=prepareLease(bytes);parts.add(part);return part.hash();}
-            public InputStream open(String hash)throws IOException{return new ByteArrayInputStream(readHash(hash));}
-        });Prepared result=prepareLease(manifest);result.children=new ArrayList<>(parts);complete=true;return result;
+        try{
+            byte[] manifest=ChunkedCheckpointR26.write(state,new ChunkedCheckpointR26.Store(){
+                public String put(byte[] bytes)throws IOException{
+                    Prepared part=prepareLease(bytes,join?Registration.LEARNER_PART:Registration.SINGLE);
+                    parts.add(part);
+                    return part.hash();
+                }
+                public InputStream open(String hash)throws IOException{return new ByteArrayInputStream(readHash(hash));}
+            });
+            if(join){
+                ExecutionBudgetR26.poll();
+                Set<String> pinned=new HashSet<>();
+                for(Prepared part:parts)pinned.add(part.hash());
+                if(!pinned.equals(ChunkedCheckpointR26.children(manifest)))
+                    throw new IOException("R24_ATOM_CHECKPOINT_PART_BINDING");
+            }
+            // Every lease stays live until the parent is closed. An aborted
+            // write leaves no owner pointer. Unreferenced durable files are
+            // subject to the same verified post-restart census as before.
+            Prepared result=prepareLease(manifest,join?Registration.LEARNER_MANIFEST:Registration.SINGLE);
+            result.children=parts;complete=true;return result;
         }finally{if(!complete)for(Prepared part:parts)part.close();}
     }
     public LegacyReplayStateR26 restoreLegacy(byte[] reference,String expectedStateHash)throws IOException {

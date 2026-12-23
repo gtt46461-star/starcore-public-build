@@ -65,6 +65,41 @@ public class AtomRestartR24Test {
                 " size="+reference.length+" encodeNs="+write[3]+" restoreNs="+read[3]+" sha="+StatsR27.sha256(reference));
     }
 
+    @Test public void streamedManifestPreservesScalarBoundariesAndResumeBytes()throws Exception{
+        class Store implements ChunkedCheckpointR26.Store{
+            final Map<String,byte[]> parts=new TreeMap<>();
+            public String put(byte[] b){
+                String id=StatsR27.sha256(b);parts.put(id,b);return id;
+            }
+            public InputStream open(String id){return new ByteArrayInputStream(parts.get(id));}
+        }
+        byte[] values=new byte[1_100_017];
+        new Random(42720).nextBytes(values);
+        Arrays.fill(values,3000,303000,(byte)0);
+        Store single=new Store(),group=new Store();
+        byte[] before=ChunkedCheckpointR26.write(out->{
+            for(int i=7;i<values.length-1;i++)out.writeByte(values[i]);
+        },single);
+        byte[] after=ChunkedCheckpointR26.write(out->{
+            // Interleaved odd fragments must preserve the same carry state.
+            int at=7;
+            for(int len:new int[]{1,4094,13005,262144,0,11,8192,68931}){
+                out.write(values,at,len);at+=len;
+                out.writeByte(values[at++]);
+            }
+            out.write(values,at,values.length-1-at);
+        },group);
+        assertArrayEquals(before,after);assertEquals(single.parts.keySet(),group.parts.keySet());
+        assertTrue(single.parts.size()>4);
+        for(String part:single.parts.keySet())assertArrayEquals(single.parts.get(part),group.parts.get(part));
+        try(var in=ChunkedCheckpointR26.open(after,group)){
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] page=new byte[997];
+            for(int n;(n=in.read(page))!=-1;)bytes.write(page,0,n);
+            assertArrayEquals(Arrays.copyOfRange(values,7,values.length-1),bytes.toByteArray());
+        }
+        assertThrows(IndexOutOfBoundsException.class,()->ChunkedCheckpointR26.write(out->
+                out.write(values,values.length-8,9),group));
+    }
     private static DataInputStream stream(byte[] src){return new DataInputStream(new ByteArrayInputStream(src));}
 
     @Test public void bulkDoublesAndHashMatchOriginalScalarEncodingAcrossPages()throws Exception{

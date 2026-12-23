@@ -4875,11 +4875,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "41c80fbdd35826b23c6d7c9387eeda420fb556e081153a2b926062ef4bdbaa1f",
+      "after_sha256": "f496373c1f7ce16c6deef481961c3e78fa0b7399e3613df54559cbbcad79e808",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
-      "rationale": "REV24 W06 Rebuild AtomNet from immutable as-of rows and publish ten indexed samples with source clock, optimizer and replay in one fenced generation",
+      "rationale": "REV24 W10 R34.4 rev24 register pinned AtomNet checkpoint parts once per graph and preserve scalar recovery boundaries (overlay 392)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6054,11 +6054,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c5b000be6fda3ed1e36d78cf24ff3b11d345d815eadbe3d24b8d3bb1565f4ae8",
+      "after_sha256": "296c238246994007bfb58c4dad7a7fde9f5c6374c042d45bb07ad80789040e3d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CheckpointArtifactsR26.java",
-      "rationale": "REV24 W08 Reopen paired confirmation traces neural surfaces and exact real trade paths as independently paginated read only charts",
+      "rationale": "REV24 W10 R34.4 rev24 register pinned AtomNet checkpoint parts once per graph and preserve scalar recovery boundaries (overlay 392)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6162,12 +6162,12 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "895208f671c33ed315f1e8c231f8bc268a664cba5378b6bbb90dc46c34932c40",
+      "after_sha256": "29aecb2aef13bc673234ec3c0252fff4d3b58f30e8221860cac7ec7a848446e1",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ChunkedCheckpointR26.java",
-      "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
-      "reviewer": "Codex SU1 source integration"
+      "rationale": "REV24 W10 R34.4 rev24 register pinned AtomNet checkpoint parts once per graph and preserve scalar recovery boundaries (overlay 392)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -21215,7 +21215,7 @@
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "52fedacb190b49ea457cf6de021d3346f4f16da7278dc5bad5725886599af069",
+  "reviewed_input_provenance_sha256": "1ff4f7abf8a1a206e471dde2d1a6e12a5a5c7979d52b80c0f4462f081d1c8ca5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -34,7 +34,31 @@ public final class ChunkedCheckpointR26 {
                 if(manifest.raw>=RAW_LIMIT)throw new IOException("R26_CHUNK_RAW_BOUND");if((used&4095)==0)ExecutionBudgetR26.poll();buffer[used++]=(byte)value;manifest.raw++;gear=(gear<<1)+GEAR[value&255];
                 if(used==MAX||used>=MIN&&(gear&65535)==0)flushPart();
             }
-            public void write(byte[] bytes,int offset,int length)throws IOException {if(offset<0||length<0||offset>bytes.length-length)throw new IndexOutOfBoundsException();for(int i=0;i<length;i++)write(bytes[offset+i]);}
+            public void write(byte[] bytes,int offset,int length)throws IOException {
+                if(offset<0||length<0||offset>bytes.length-length)throw new IndexOutOfBoundsException();
+                final int end=offset+length;
+                while(offset<end){
+                    if(manifest.raw>=RAW_LIMIT)throw new IOException("R26_CHUNK_RAW_BOUND");
+                    if((used&4095)==0)ExecutionBudgetR26.poll();
+                    // Never read past the next scalar poll, boundary or size
+                    // limit. Fold bytes in the original order, then transfer
+                    // the contiguous prefix in one copy.
+                    int count=(int)Math.min(RAW_LIMIT-manifest.raw,
+                            Math.min(Math.min(end-offset,MAX-used),4096-(used&4095)));
+                    int until=offset+count,j=offset;
+                    long h=gear;
+                    int minimum=MIN-used;
+                    while(j<until){
+                        h=(h<<1)+GEAR[bytes[j++]&255];
+                        if(j-offset>=minimum&&(h&65535)==0)break;
+                    }
+                    count=j-offset;
+                    System.arraycopy(bytes,offset,buffer,used,count);
+                    offset=j;
+                    used+=count;manifest.raw+=count;gear=h;
+                    if(used==MAX||used>=MIN&&(gear&65535)==0)flushPart();
+                }
+            }
             void flushPart()throws IOException {if(used==0)return;if(manifest.parts.size()>=MAX_PARTS)throw new IOException("R26_CHUNK_COUNT_BOUND");ExecutionBudgetR26.poll();sha.update(buffer,0,used);ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(GZIPOutputStream gzip=new GZIPOutputStream(bytes)){gzip.write(buffer,0,used);}String hash=store.put(bytes.toByteArray());if(!hash.matches("[0-9a-f]{64}"))throw new IOException("R26_CHUNK_STORE_HASH");manifest.parts.add(new Part(hash,used));used=0;gear=0;}
         }
         ChunkOutput out=new ChunkOutput();state.write(new DataOutputStream(out));out.flushPart();if(out.manifest.raw==0)throw new IOException("R26_CHUNK_EMPTY_STATE");ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(DataOutputStream manifest=new DataOutputStream(bytes)){manifest.writeInt(MAGIC);manifest.writeLong(out.manifest.raw);manifest.write(out.sha.digest());manifest.writeInt(out.manifest.parts.size());for(Part p:out.manifest.parts){manifest.writeUTF(p.hash);manifest.writeInt(p.raw);}}return bytes.toByteArray();
