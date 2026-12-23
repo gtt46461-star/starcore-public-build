@@ -5127,11 +5127,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5913e45224fdfb5c9d6e10922c8f1d5a4ef7acbb8ab627e0e8e9e9f5a02dd14f",
+      "after_sha256": "c984766e3a102152c6228bc2f7c625f60d8ba63cf7bfcc22d7065e30cf52338b",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BirthGateR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn assignment laws across all ten positions and preserve one auditable pre-draw choice (overlay 368)",
+      "rationale": "REV24 W10 R34.4 rev24 size feedback by actual pending predictions at each depth and charge the two fusion arms independently (overlay 398)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5316,11 +5316,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "29c59f2ae8d020daaee75bf64d763d34c6951fdf636b8e582da525dcd49836fe",
+      "after_sha256": "d0c9bf6d68daf17b330dab822b140b2a206d175ecceb23b2b4209cae30b9f6ff",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
+      "rationale": "REV24 W10 R34.4 rev24 size feedback by actual pending predictions at each depth and charge the two fusion arms independently (overlay 398)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5501,6 +5501,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPublicationR24.java",
       "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "231274b2be8f35b77dd4da2e776175bf3959fd411d5da3b8adbea472404bad19",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardQueueR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 size feedback by actual pending predictions at each depth and charge the two fusion arms independently (overlay 398)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13622,7 +13631,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "0bad085e0f8d578c7ce07e7a738a8c699e56b830010b4c46f75803509fd47341",
+  "current_controlled_roles_sha256": "cd66648b9ebc061a896cb4ce329c72328c831f559af56f7f071899c3af0876bc",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21346,11 +21355,17 @@
       "rationale": "REV24 W10 R34.4 rev24 train cold experts jointly from day one and schedule ready ten-position windows past oversized drafts (overlay 397)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardQueueR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 size feedback by actual pending predictions at each depth and charge the two fusion arms independently (overlay 398)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7612cf305855e073c3e7b3b09cf5dd498aa3695a11d6715dd7b5d522cfbcd861",
+  "reviewed_input_provenance_sha256": "e28d8a6b8ccb68b9446733569fd34670bd39325303a2287f35e1d279c8655934",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

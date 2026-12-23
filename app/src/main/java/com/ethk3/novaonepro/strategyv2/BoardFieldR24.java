@@ -353,7 +353,7 @@ final class BoardFieldR24 {
             if(t!=next++)throw new IllegalStateException("R24_BOARD_ORDER");
             chosen=-1;
             long cutoff=d.causal.before(t);
-            if(t>0&&(!d.consecutive(t,1)||!d.legacyIdentityR31&&(lastCutoff<=0||cutoff<=lastCutoff)))reset();
+            if(BoardQueueR24.reset(d,t,lastCutoff,cutoff))reset();
             lastCutoff=cutoff;
             if(!d.legacyIdentityR31&&cutoff<=0){
                 if(fusion!=null)fusion.skip(this,labels,t);
@@ -382,7 +382,7 @@ final class BoardFieldR24 {
                 coordinate(q,t);
                 if(receipts>=24)chosen=forecast(q);
             }
-            if(!collect||d.causal.placeholder(t)||!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(t,Long.MAX_VALUE)){
+            if(!collect||!BoardQueueR24.receivable(d,t)){
                 if(q.contrast!=null)q.contrast.issued=-1;
                 if(q.motif!=null)q.motif.issued=-1;
                 if(q.cohort!=null)q.cohort.issued=-1;
@@ -442,24 +442,31 @@ final class BoardFieldR24 {
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
         return new WindowCost(data,end).bytes(n);
     }
-    // All programs warmed for a particular immutable training prefix
-    // have the same schedule of outstanding labels. Compute it once.
+    // Compute the timing envelope once for every lag depth, independently
+    // of outcomes, then charge the actual child programs and merge state.
     static final class WindowCost {
-        private final int end,peak;
-        WindowCost(ReplayDatasetR27 d,int n){end=n;peak=outstanding(d,n);}
-        long bytes(PolicyAstR27.Node n){return programBytes(n,end,peak);}
-    }
-    private static long programBytes(PolicyAstR27.Node n,int end,int peak){
-        long base=(BoardBlendR24.blend(n)?3L:1L)*storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
-        if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
-        base+=PermutationCreditR24.arms(n)*PermutationCreditR24.HEAP;
-        base+=SiteContrastR24.arms(n)*(SiteContrastR24.HEAP+64L*(end+2));
-        if(BoardMatchedR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*((48L<<10)+10L*(end+2));
-        if(BoardSignalR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*(24L<<10);
-        if(!BoardRoutingR24.member(n))return base;
-        // Two competing parents may own disjoint histories. The per-ticket
-        // reserve already includes the stored keys, positions and centering.
-        return base+(BoardBlendR24.blend(n)?2L:1L)*(48L<<10);
+        private final int end;
+        private final BoardQueueR24 queue;
+        WindowCost(ReplayDatasetR27 d,int n){end=n;queue=new BoardQueueR24(d,n);}
+        long bytes(PolicyAstR27.Node n){
+            int peak=queue.peak(need(n));
+            if(BoardBlendR24.blend(n)){
+                // The combiner waits for both arms. It does not contain
+                // a third copy of either endpoint's learner. Each arm owns
+                // its own feedback queue, even when parents have different
+                // lag requirements. Keep a separate full combiner reserve.
+                return storage(end,peak,false,false,false)
+                        +bytes(BoardBlendR24.arm(n,0))+bytes(BoardBlendR24.arm(n,1));
+            }
+            long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
+            if(BoardAssignmentR24.covers(n))base+=8L*(end+2);
+            base+=PermutationCreditR24.arms(n)*PermutationCreditR24.HEAP;
+            base+=SiteContrastR24.arms(n)*(SiteContrastR24.HEAP+64L*(end+2));
+            if(BoardMatchedR24.member(n))base+=(48L<<10)+10L*(end+2);
+            if(BoardSignalR24.member(n))base+=24L<<10;
+            if(BoardRoutingR24.member(n))base+=48L<<10;
+            return base;
+        }
     }
     static long bytes(ReplayDatasetR27 data,int end){return bytes(data,end,false);}
     static long bytes(ReplayDatasetR27 data,int end,boolean motif){return bytes(data,end,motif,false);}
@@ -467,26 +474,8 @@ final class BoardFieldR24 {
         return bytes(data,end,motif,cohort,false);
     }
     static long bytes(ReplayDatasetR27 data,int end,boolean motif,boolean cohort,boolean innovation){
-        return storage(end,outstanding(data,end),motif,cohort,innovation);
-    }
-    private static int outstanding(ReplayDatasetR27 data,int end){
-        // Only one prediction can be formed before the next visible
-        // result when lag one is required. Additional outstanding rows
-        // with a late receipt receive a separate conservative charge.
-        // Count concurrent outstanding receipts, not every delay that
-        // ever occurred. Include the currently issuing ticket and the
-        // two rows added after a checked warm prefix.
-        int peak=0;
-        if(!data.legacyIdentityR31){
-            var delayed=new PriorityQueue<Long>();
-            for(int t=0;t<end;t++){
-                long cutoff=data.causal.before(t);
-                while(!delayed.isEmpty()&&delayed.peek()<=cutoff)delayed.remove();
-                if(data.recordedDrawKnownByR341(t,Long.MAX_VALUE))delayed.add(data.knownAtR31[t]);
-                peak=Math.max(peak,delayed.size());
-            }
-        }
-        return peak;
+        // Before a path is chosen assume the least restrictive lookback.
+        return storage(end,new BoardQueueR24(data,end).peak(1),motif,cohort,innovation);
     }
     private static long storage(int end,int peak,boolean motif,boolean cohort,boolean innovation){
         return (304L<<10)+21L*(end+2)+24576L*(peak+3)
