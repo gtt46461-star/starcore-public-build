@@ -58,6 +58,12 @@ public final class BoardReceiptR24 {
         return String.format(Locale.ROOT,"第 %d 位    %s%s%s\n评分 %+.5f    三号概率和 %.2f%%",
                 row+1,members(row),row+1==position?" · 原选":"",note,score[row],100.*total(row));
     }
+    /** Values copied from the frozen prediction, before this result.
+     * A timeline must not average them using the later hit or skip. */
+    public double horizonWeight(int index){
+        if(index<0||index>=4||scale.length!=4)throw new IllegalArgumentException("R24_SCALE_RANGE");
+        return scale[index];
+    }
     public String weights(){
         var text=new StringBuilder("当期学习权重");
         for(int h=0;h<scale.length;h++){

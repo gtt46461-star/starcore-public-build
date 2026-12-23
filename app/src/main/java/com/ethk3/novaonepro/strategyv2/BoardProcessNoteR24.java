@@ -70,6 +70,7 @@ final class BoardProcessNoteR24 {
         var note=new LinkedHashMap<String,Object>();
         BoardRaceR24.publish(note,studies);
         BoardTransferR24.publish(note,studies);
+        OrderedMovementR24.publish(note,studies);
         BoardActionPairR24.publish(note,studies);
         if(note.isEmpty()&&reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;
         note.put("abi",ABI);note.put("generation",gen);note.put("dataset",dataset);
@@ -144,6 +145,7 @@ final class BoardProcessNoteR24 {
         BoardOrderAuditR24.describe(out,m,ordered);
         BoardActionPairR24.append(out,m);
         BoardRaceR24.append(out,m);
+        OrderedMovementR24.append(out,m);
         BoardTurnR24.append(out,m,gen,source);
         if(m.containsKey(BoardTransferR24.KEY)){
             var p=BoardTransferR24.read(m.get(BoardTransferR24.KEY));

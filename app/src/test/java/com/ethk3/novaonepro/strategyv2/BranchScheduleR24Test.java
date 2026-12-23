@@ -225,6 +225,7 @@ public class BranchScheduleR24Test {
                 // pass has an independent price, including a rejected design.
                 var boards=(List<?>)stats.get(BoardGrowthR24.KEY);
                 assertNotNull(boards);
+                int orderedSearches=0;
                 Set<String> channels=new HashSet<>();
                 for(var x:boards){
                     var grant=(Map<?,?>)x;
@@ -251,6 +252,33 @@ public class BranchScheduleR24Test {
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
                     extra+=design;
+                    if(grant.containsKey("orderedDiscoveryUnits")){
+                        assertTrue(OrderedMovementR24.accepts(domain));
+                        assertEquals(1,++orderedSearches);
+                        // Derive the paid depth from the executable proposals,
+                        // even if sparse support shortened the fitted path.
+                        int reach=1;
+                        for(var rawLaw:(List<?>)grant.get("laws")){
+                            var node=PolicyAstR27.parse((String)((List<?>)rawLaw).get(0));
+                            reach=Math.max(reach,BoardProgramR24.need(node));
+                        }
+                        assertTrue(reach>=3&&reach<=BoardProgramR24.MAX_LAG+1);
+                        List<?> cut=(List<?>)grant.get("cuts");
+                        long prefix=(long)cut.get(1)-(long)cut.get(0);
+                        long width=2L*reach-1;
+                        long work=600L*width*width+prefix*(32L*width*width+200L*width+1000L);
+                        assertTrue(work>0&&work<=cfg.creationSliceUnits);
+                        assertEquals(work,grant.get("orderedDiscoveryUnits"));
+                        extra+=work;
+                    }
+                    if(grant.containsKey("wordReplayUnits")){
+                        assertTrue(OrderedMovementR24.accepts(domain));
+                        assertEquals(1,orderedSearches);
+                        long work=2L*32768L*split.trainSize();
+                        assertEquals(work,grant.get("wordReplayUnits"));
+                        assertTrue(work>0&&work<=cfg.creationSliceUnits);
+                        extra+=work;
+                    }
                     if(grant.containsKey("relationUnits")){
                         assertTrue(errors);
                         List<?> cut=(List<?>)grant.get("cuts"),lag=(List<?>)grant.get("paths");
@@ -287,6 +315,7 @@ public class BranchScheduleR24Test {
                     }
                 }
                 assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12"),channels);
+                assertEquals(1,orderedSearches);
                 assertEquals(original+induction+interaction+pairwise+motionCost+expected+extra,spent);
                 receipt.put("state","PARENT_SWAPPED");
                 assertThrows(IllegalArgumentException.class, () ->

@@ -68,6 +68,16 @@ public final class FormulaAccountsR24 {
         com.ethk3.novaonepro.strategyv2.BoardTimelineR24 sites;
         final List<com.ethk3.novaonepro.strategyv2.BoardReceiptR24> boards=new ArrayList<>();
         boolean executionOrder,hasObservationBoard;
+        String jointSource="";
+        String learningLine(){
+            if(!structured()||!formula.board)return "";
+            if(window.domain==Domain.SELECT){
+                if(training==null)return "缺少本次训练回执";
+                return "训练段 "+training.train+" 期 · 实际更新 "+training.changed+" 步"+
+                        (sites==null?" · 无选位原件":"\n筛选信号覆盖 "+sites.distinct+"/10 位 · 换位 "+sites.changes+" 次");
+            }
+            return jointSource.isEmpty()?"本页暂无可核对的十位原件":"本页最近原件 "+jointSource;
+        }
         boolean jointPlot(){
             return structured()&&formula.board&&(
                     window.domain==Domain.SELECT&&sites!=null&&hasCurve()||
@@ -402,6 +412,7 @@ public final class FormulaAccountsR24 {
             w.settle(r.issue,r.hit==1,null,"位 "+r.position+" · "+r.n1+" / "+r.n2+" / "+r.n3
                     +" · 开 "+r.actual+" · "+(r.hit==1?"中":"未中")+" · 结算凭据 "+r.rankReceipt);
         }
+        if(choices!=null)item.jointSource=choices.head();
         if(choices!=null)item.note=!detail||item.boards.isEmpty()?choices.detail():
                 "本页可核对 "+item.boards.size()+" 期十位原件，只有当期所选位置参与观察记账。";
         else if(!rows.isEmpty()&&item.formula.pathWindow){

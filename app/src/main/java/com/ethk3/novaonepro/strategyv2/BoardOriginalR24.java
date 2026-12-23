@@ -223,6 +223,13 @@ public final class BoardOriginalR24 {
             RankedResultR24 f=valid.get(x.issue);
             return f!=null&&x.position==f.pos&&x.n1==f.a&&x.n2==f.b&&x.n3==f.c&&x.acted==(f.act==1);
         }
+        /** Most recent authenticated selection in this page. Never guess
+         * a site from the policy's all-board domain or a settled winner. */
+        public String head(){
+            if(last==null)return "";
+            return latest+" 期 · 第 "+last.selected+" 位 · "+(valid.get(latest).act==1?"观察信号":"原定跳过")+
+                    "\n冻结前已用 "+last.settled+" 期反馈";
+        }
         public String detail(){
             if(last==null)return "暂无可核对的十位联选记录";
             StringBuilder s=new StringBuilder("开奖前选位 · ").append(latest).append(" 期\n选第 ")

@@ -46,6 +46,13 @@ public final class FormulaCurveR24AndroidTest {
                 assertTrue(page.items.get(0).jointPlot());
                 var item=r.load(SELECT,page.ceiling,"",target,"",recent,true).items.get(0);
                 assertEquals(page.items.get(0).sites.summary(),item.sites.summary());
+                String proof=page.items.get(0).learningLine();
+                assertTrue(proof,proof.contains("训练段 "+item.training.train+" 期"));
+                assertTrue(proof,proof.contains("实际更新 "+item.training.changed+" 步"));
+                assertTrue(proof,proof.contains(item.sites.distinct+"/10 位"));
+                assertTrue(item.formula.contextLength>=1);
+                assertTrue(item.formula.timeBasis().contains("4096"));
+                assertFalse(item.formula.mechanismTitle().contains("回溯"));
             }
         }
         try(var db=SQLiteDatabase.create(null)){
@@ -68,6 +75,18 @@ public final class FormulaCurveR24AndroidTest {
             var other=new FormulaAccountsR24.Item(OBSERVE,"fixture-"+fixed.policyHash(),
                     fixed.policyHash(),fixed.fullJson(),RuntimeR27.OBSERVE);
             assertTrue(other.structured());assertFalse(other.jointPlot());
+            assertTrue(other.learningLine().isEmpty());assertTrue(other.formula.timeBasis().isEmpty());
+            String receipt=page.items.get(0).learningLine();
+            assertEquals(detail.learningLine(),receipt);
+            var last=detail.boards.get(0);
+            assertTrue(receipt,receipt.contains(last.issue+" 期 · 第 10 位"));
+            assertTrue(receipt,receipt.contains("冻结前已用 46 期反馈"));
+            assertFalse(last.settled);assertTrue(last.acted);
+            assertFalse(receipt.contains("命中"));assertFalse(receipt.contains("未中"));
+            for(int k=0;k<4;k++)assertEquals(.25,last.horizonWeight(k),0.);
+            assertThrows(IllegalArgumentException.class,()->last.horizonWeight(-1));
+            assertThrows(IllegalArgumentException.class,()->last.horizonWeight(4));
+            assertEquals(base,writes(db));
             other.window.settle(detail.boards.get(0).issue,true,null,"isolated");
             mixed.items.add(other);mixed.items.add(page.items.get(0));
             assertEquals(1,FormulaStatisticsActivityR24.initialSelection(mixed,-1));

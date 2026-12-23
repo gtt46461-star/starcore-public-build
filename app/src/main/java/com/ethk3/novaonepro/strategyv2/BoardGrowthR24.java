@@ -52,6 +52,7 @@ final class BoardGrowthR24 {
     // relationships. No model, fitted readout or pending outcome is shared.
     private final Map<Long,List<Integer>> edgeOrders=new HashMap<>();
     private Cuts cuts;
+    private final OrderedMovementR24.Study ordered=new OrderedMovementR24.Study();
     private static final class Cuts {
         final int fit,freeze,late;
         final List<Object> audit;
@@ -254,6 +255,30 @@ final class BoardGrowthR24 {
             }
             int depth=1;
             for(var q:list)depth=Math.max(depth,need(q.n));
+            OrderedMovementR24.Plan composition=null;
+            String outcome="",attempt="";
+            if(parent==null&&extra==null&&pair==null&&cohortCue==0&&OrderedMovementR24.accepts(law)){
+                composition=ordered.obtain(this,family,start,fit,depth,trial);
+                if(composition!=null){
+                    if(composition.proposed==0)outcome=OrderedMovementR24.NO_PATH;
+                    else if(!composition.held())outcome=OrderedMovementR24.VETO;
+                    else if(depth(composition.proposed)>depth)outcome=OrderedMovementR24.DEPTH;
+                    else{
+                        int prior=list.size();
+                        submit(list,law,composition.proposed,0,null,null);
+                        if(list.size()==prior)outcome=OrderedMovementR24.DUPLICATE;
+                        else{
+                            long value=2L*work*n;
+                            if(!budget.quoteR24(value,value,false)||!budget.reserveComparisonR24(family,value)){
+                                list.remove(prior);outcome=OrderedMovementR24.BUDGET;
+                            }else{
+                                extra=list.get(prior);attempt=extra.n.toString();
+                                trial.put("wordReplayUnits",value);
+                            }
+                        }
+                    }
+                }
+            }
             for(var q:list)BoardRaceR24.measure(this,q,fit,freeze,late,end,depth);
             trial.put("paths",Arrays.asList(a,b));
             var report=new ArrayList<Object>();trial.put("laws",report);
@@ -267,8 +292,16 @@ final class BoardGrowthR24 {
                 boolean fresh=!laws.contains(q.n.op),oldFresh=best!=null&&!laws.contains(best.n.op);
                 if(best==null||fresh&&!oldFresh||fresh==oldFresh&&value>best.score())best=q;
             }
+            // Keep the ordinary same-date baseline. A new ordered word must
+            // additionally beat it on held-out full-field loss in both bands.
+            if(composition!=null&&extra!=null&&!OrderedMovementR24.improves(extra,best))
+                list.remove(extra);
             best=BoardRaceR24.select(list,best,laws,trial);
             if(best==null){trial.put("state","NOT_ENOUGH_CONNECTED_EDGES");return null;}
+            if(composition!=null){
+                if(extra!=null)outcome=best==extra?OrderedMovementR24.APPLIED:OrderedMovementR24.HELD;
+                trial.put(OrderedMovementR24.KEY,OrderedMovementR24.encode(composition,law,outcome,attempt));
+            }
             if(transfer!=null){
                 if(extra!=null)transfer.state=best==extra?"ACCEPT":"HOLD";
                 trial.put(BoardTransferR24.KEY,transfer.freeze());

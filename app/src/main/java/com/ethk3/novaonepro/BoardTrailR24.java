@@ -21,20 +21,25 @@ final class BoardTrailR24 extends View {
         final boolean signal;
         // -1 is a pre-draw signal with no training outcome attached.
         final int state;
+        final BoardReceiptR24 original;
         Sample(BoardTimelineR24 data,int i){
-            issue="历史筛选第 "+(i+1)+" 条";
+            original=null;issue="历史筛选第 "+(i+1)+" 条";
             position=data.site(i);state=data.state(i);
             signal=state==FormulaCurveR24.HIT||state==FormulaCurveR24.MISS;
         }
-        Sample(String issue,int position,boolean signal){
+        Sample(String issue,int position,boolean signal){this(issue,position,signal,null);}
+        private Sample(String issue,int position,boolean signal,BoardReceiptR24 original){
+            this.original=original;
             if(issue==null||issue.isEmpty()||position<1||position>10)
                 throw new IllegalArgumentException("R24_BOARD_TRAIL");
             this.issue=issue;this.position=position;this.signal=signal;state=-1;
         }
-        Sample(BoardReceiptR24 frame){this(frame.issue,frame.position,frame.acted);}
+        Sample(BoardReceiptR24 frame){this(frame.issue,frame.position,frame.acted,frame);}
     }
     final Sample[] points;
     private final IntConsumer selected;
+    private final boolean weighted;
+    private static final String[] LABEL={"10","100","1千","4096"};
     private final int slop;
     private final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float density;
@@ -50,6 +55,9 @@ final class BoardTrailR24 extends View {
         super(context);
         if(input.length==0||input.length>FormulaWindowR24.LIMIT)throw new IllegalArgumentException("R24_BOARD_COUNT");
         points=input.clone();this.selected=selected;
+        weighted=points[0].original!=null;
+        for(var point:points)if((point.original!=null)!=weighted)
+            throw new IllegalArgumentException("R24_MIXED_BOARD_ORIGINALS");
         slop=ViewConfiguration.get(context).getScaledTouchSlop();
         density=getResources().getDisplayMetrics().density;
         setFocusable(true);setClickable(true);
@@ -70,6 +78,7 @@ final class BoardTrailR24 extends View {
         String summary=s.state<0?s.issue+" 期，原选第 "+s.position+" 位，"+(s.signal?"发出信号":"跳过"):
                 s.issue+(s.state==FormulaCurveR24.GAP?"，无有效评分":"，第 "+s.position+" 位，"+
                 (s.state==FormulaCurveR24.PASS?"规则跳过":s.state==FormulaCurveR24.HIT?"命中":"未中"));
+        if(weighted)summary+="，冻结前反馈 "+s.original.feedback+" 期。"+s.original.weights();
         setContentDescription(summary+
                 "。按时间从左到右，左键查看较早记录，右键查看较新记录。");
         invalidate();
@@ -77,7 +86,8 @@ final class BoardTrailR24 extends View {
     @Override protected void onDraw(Canvas c){
         super.onDraw(c);
         if(getWidth()<dp(74)||getHeight()<dp(120))return;
-        float left=dp(26),right=getWidth()-dp(12),top=dp(7),height=(getHeight()-top-dp(19))/10;
+        float band=weighted&&getHeight()>=dp(192)?dp(72):0;
+        float left=dp(26),right=getWidth()-dp(12),top=dp(7),height=(getHeight()-top-dp(19)-band)/10;
         float x=center(index),half=Math.min(dp(8),pitch()*.47f);
         pen.setColor(0x603d698b);
         c.drawRect(x-half,top,x+half,top+10*height,pen);
@@ -109,9 +119,36 @@ final class BoardTrailR24 extends View {
                 pen.setStyle(Paint.Style.FILL);
             }
         }
+        if(band>0)drawWeights(c,top+10*height+dp(6),left);
         pen.setColor(MUTED);pen.setTextAlign(Paint.Align.LEFT);
         c.drawText(points.length==1?"本页仅一条":"较早",left,getHeight()-dp(3),pen);
         if(points.length>1){pen.setTextAlign(Paint.Align.RIGHT);c.drawText("较新",right,getHeight()-dp(3),pen);}
+    }
+    // Each column stays tied to the same sealed record as the marker
+    // above. Absent periods are not interpolated. Equal weights have equal
+    // colour, including for a pending or intentionally skipped decision.
+    static int hue(double share){
+        if(!Double.isFinite(share)||share<0||share>1)throw new IllegalArgumentException("R24_TRAIL_WEIGHT");
+        return android.graphics.Color.rgb(26+(int)(54*share),
+                52+(int)(177*share),76+(int)(130*share));
+    }
+    private void drawWeights(Canvas c,float y,float left){
+        pen.setTextAlign(Paint.Align.RIGHT);pen.setTextSize(dp(9));
+        float width=Math.min(dp(24),pitch()*.46f);
+        for(int k=0;k<4;k++){
+            pen.setColor(MUTED);
+            float top=y+dp(16)*k;
+            c.drawText(LABEL[k],left-dp(2),top+dp(10),pen);
+            for(int i=0;i<points.length;i++){
+                float mid=center(i);
+                pen.setColor(hue(points[i].original.horizonWeight(k)));
+                c.drawRect(mid-width,top,mid+width,top+dp(14),pen);
+            }
+        }
+        float x=center(index);
+        pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(1.3f));pen.setColor(INK);
+        c.drawRect(x-width,y,x+width,y+dp(62),pen);
+        pen.setStyle(Paint.Style.FILL);
     }
     @Override public boolean onTouchEvent(MotionEvent e){
         if(!isEnabled())return false;

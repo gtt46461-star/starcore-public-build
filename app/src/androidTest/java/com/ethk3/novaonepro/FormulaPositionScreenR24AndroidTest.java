@@ -32,6 +32,10 @@ public final class FormulaPositionScreenR24AndroidTest {
         try(var screen=ActivityScenario.launch(FormulaStatisticsActivityR24.class)){
             loaded(screen,"十位联选");
             screen.onActivity(a->{
+                TextView actual=root(a).findViewWithTag("formula_learning_source_r24");
+                assertNotNull(actual);assertTrue(actual.isShown());
+                assertTrue(actual.getText().toString().contains("冻结前已用 46 期反馈"));
+                assertTrue(actual.getText().toString().contains("第 10 位"));
                 View view=root(a).findViewWithTag("formula_input_timing_r24");
                 assertNotNull(view);
                 View panel=root(a).findViewWithTag("formula_input_panel_r24");

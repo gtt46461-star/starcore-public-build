@@ -5,6 +5,18 @@ package com.ethk3.novaonepro.strategyv2;
 public final class FormulaDescriptionR24 {
     public final String policy,idea,strategy,expression,recipe,mechanism,operator,origin,caption,learning;
     public final int position;
+    /** Number of consecutive visible permutations needed at prediction.
+     * This is neither the training sample count nor the longest memory. */
+    public final int contextLength;
+    public String mechanismTitle(){
+        int sep=caption.indexOf(" · ");
+        return board&&sep>0?caption.substring(0,sep):caption;
+    }
+    public String timeBasis(){
+        if(!board)return "";
+        return "输入需连续 "+contextLength+" 期 · 映射间隔只用于定位历史排列。"
+                +"\n学习按 10、100、1000、4096 期四个时间尺度更新。尺度不等于已有样本数。";
+    }
     public final boolean board;
     public String site(){return board?"十位联选":"第 "+position+" 位";}
     public final boolean substantive,learnedPermutation,pathWindow,responseWindow,assignmentWindow,kernelWindow,pairedWindow;
@@ -12,6 +24,7 @@ public final class FormulaDescriptionR24 {
         policy=p.policyHash();
         if(!BoardProgramR24.contract(p))throw new IllegalArgumentException("FORMULA_TARGET");
         board=BoardProgramR24.root(p);
+        contextLength=board?BoardProgramR24.need(p.ast):0;
         position=p.position;pathWindow=ForecastWindowR24.tracked(p.ast);
         pairedWindow=ActionSetR24.PAIRED.equals(p.ast.op);
         kernelWindow=ActionSetR24.RELATION.equals(p.ast.op);

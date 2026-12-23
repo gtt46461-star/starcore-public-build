@@ -28,6 +28,43 @@ public class FormulaPlotR24AndroidTest {
             try{assertTrue(v.onTouchEvent(e));}finally{e.recycle();}
         }
     }
+    @Test public void fourScaleChartSelectsThePredrawRecordEvenBelowThePositionRows()throws Exception{
+        BoardTrailR24.Sample[] frames;
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            String id=com.ethk3.novaonepro.strategyv2.BoardFeedReaderR24AndroidTest.chartWithPending(db);
+            var item=reader(db).load(OBSERVE,-1,"",id,"",false,true).items.get(0);
+            frames=BoardTrailR24.copy(item.boards);
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+            Context app=ApplicationProvider.getApplicationContext();
+            var picked=new AtomicInteger(-1);
+            var trail=new BoardTrailR24(app,frames,picked::set);
+            float d=app.getResources().getDisplayMetrics().density;
+            int w=Math.round(d*258),h=Math.round(d*240);
+            trail.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));
+            trail.layout(0,0,w,h);
+            var bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+            try{
+                trail.draw(new Canvas(bitmap));
+                for(int j=0;j<frames.length;j++){
+                    for(int k=0;k<4;k++){
+                        float x=trail.center(j),y=h-d*(78-16*k);
+                        assertEquals(BoardTrailR24.hue(.25),bitmap.getPixel((int)x,(int)y));
+                        tap(trail,x,y);
+                        assertEquals(j,picked.get());
+                        String label=trail.getContentDescription().toString();
+                        assertTrue(label,label.startsWith(frames[j].issue+" 期"));
+                        assertTrue(label,label.contains("冻结前反馈 "+(46-j)+" 期"));
+                    }
+                }
+                assertNotEquals(BoardTrailR24.hue(.25),BoardTrailR24.hue(.75));
+                assertThrows(IllegalArgumentException.class,()->BoardTrailR24.hue(Double.NaN));
+                var mixed=frames.clone();mixed[1]=new BoardTrailR24.Sample("other",2,false);
+                assertThrows(IllegalArgumentException.class,()->new BoardTrailR24(app,mixed,picked::set));
+            }finally{bitmap.recycle();}
+        });
+    }
     @Test public void allSitesAppearWithoutTurningPendingOrSkippedRowsIntoLosses()throws Exception{
         com.ethk3.novaonepro.strategyv2.BoardReceiptR24.Positions sites;
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){

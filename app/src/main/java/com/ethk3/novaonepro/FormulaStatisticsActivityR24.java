@@ -33,7 +33,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private LinearLayout body,domains,comparison;
     private ScrollView scroll;
     private FormulaAccountsR24.Page page;
-    private TextView detail,headline,recipe,identifiers;
+    private TextView detail,headline,recipe,identifiers,learningSource;
     private Button sourceButton,entryDetail,positionsButton;
     private String focusPosition="";
     private ResearchProgressR24.Snapshot progress;
@@ -777,10 +777,15 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(!curve)selected=initialSelection(page,selected);
         int count=curve?page.items.get(0).window.series.size():page.items.size();
         if(curve&&(selected<0||selected>=count))selected=count-1;
-        headline=null;
+        headline=null;learningSource=null;
         if(count>0&&!stageFirst){
             headline=line(body,"",15,INK);headline.setTag("formula_headline_r24");
             headline.setTypeface(Typeface.DEFAULT_BOLD);
+            if(!curve&&page.items.stream().anyMatch(i->i.structured()&&i.formula.board)){
+                learningSource=line(body,"",13,AQUA);
+                learningSource.setTag("formula_learning_source_r24");
+                learningSource.setVisibility(View.GONE);
+            }
             FormulaPlotR24 plot=new FormulaPlotR24(this,page,money,curve,selected,i->{explicitSelection=true;highlight(i);});
             plot.setTag("formula_plot_r24");body.addView(plot,new LinearLayout.LayoutParams(-1,dp(206)));
             if(!curve){navigation(false);compare(plot);}
@@ -874,8 +879,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             line(card,"十位联选 · 开奖前原件",16,AQUA).setTypeface(Typeface.DEFAULT_BOLD);
             trail=new BoardTrailR24(FormulaStatisticsActivityR24.this,BoardTrailR24.copy(data),this::show);
             trail.setTag("formula_board_trail_r24");
-            card.addView(trail,new LinearLayout.LayoutParams(-1,dp(168)));
-            line(card,"每列一条开奖前原件，纵轴为位置。青块为信号，短横为跳过。点选列查看当时的十位矩阵，记录间可能缺期。",12,MUTED);
+            card.addView(trail,new LinearLayout.LayoutParams(-1,dp(240)));
+            line(card,"每列一条开奖前原件，记录间可能缺期。上图标出原选位置，青块为观察信号，短横为跳过。下图依次为 10、100、1000、4096 期的权重，颜色越亮占比越高。点同一列核对当期权重与十位矩阵。",12,MUTED);
             var positions=com.ethk3.novaonepro.strategyv2.BoardReceiptR24.positions(data);
             line(card,positions.summary(),13,INK).setTag("formula_live_position_count_r24");
             var compare=row(card);
@@ -1066,7 +1071,12 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         FormulaWindowR24 w=entry.window;
         if(headline==null)return;
         long acts=point!=null?point.n:w.acts;
-        String name=entry.structured()&&only.isEmpty()?(selected+1)+ "  ·  "+entry.formula.site()+"  ·  "+entry.formula.caption+"\n":"";
+        String name=entry.structured()&&only.isEmpty()?(selected+1)+ "  ·  "+entry.formula.site()+"  ·  "+entry.formula.mechanismTitle()+"\n":"";
+        if(learningSource!=null){
+            String source=entry.learningLine();
+            learningSource.setText(source);
+            learningSource.setVisibility(source.isEmpty()?View.GONE:View.VISIBLE);
+        }
         if(acts==0){
             headline.setText(name+"暂无样本 · "+domain.unit+"未计入");
             return;
@@ -1159,6 +1169,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             else if(entry.formula.substantive)b.append("\n思路族 ").append(cut(entry.formula.idea))
                     .append("  ·  策略族 ").append(cut(entry.formula.strategy));
             else b.append("\n描述特征或对照 · 不新增家族");
+            if(entry.formula.board)b.append("\n").append(entry.formula.caption).append("\n").append(entry.formula.timeBasis());
             String algorithm=entry.formula.learning.isEmpty()?entry.formula.recipe:entry.formula.learning;
             if(entry.formula.learning.isEmpty()&&algorithm.length()>112)algorithm=algorithm.substring(0,112)+"…";
             b.append("\n").append(entry.formula.site()).append("  ·  ").append(originLabel(entry.formula.operator))
