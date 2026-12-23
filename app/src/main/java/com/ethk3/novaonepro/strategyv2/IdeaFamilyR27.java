@@ -25,7 +25,7 @@ public interface IdeaFamilyR27 {
                 ||this instanceof IdeaI04CrossPositionR27||this instanceof IdeaI05PermutationConsistencyR27
                 ||this instanceof IdeaI06RegimeSwitchR27||this instanceof IdeaI07FragmentRetrievalR27
                 ||this instanceof IdeaI08NeuralRepresentationR27||this instanceof IdeaI09SymbolicFormulaR27
-                ||this instanceof IdeaI12LegacyAssetR27))return null;
+                ||this instanceof IdeaI12LegacyAssetR27||this instanceof StructureGeneratorRegistryR30.Generator))return null;
         // Register the correct clock at birth only. An existing parent,
         // a directed repair and an imported receipt keep their own rule.
         if(spec!=null&&spec.meta!=null&&spec.rule==PolicySpecR27.Rule.QUANTILE
@@ -37,7 +37,9 @@ public interface IdeaFamilyR27 {
         catch (RuntimeException malformed) { throw new IllegalStateException("R30_GENERATOR_CONTRACT:" + id() + ":MALFORMED_PROGRAM", malformed); }
         if (!violations.isEmpty()) throw new IllegalStateException("R30_GENERATOR_CONTRACT:" + id() + ":" + violations);
         PolicySpecR27.Meta m = spec.meta;
-        return spec.withMeta(new PolicySpecR27.Meta(m.idea, m.operator, m.parents, m.generation, m.seed, m.reason + "；" + id() + "：" + coreIdea()));
+        String idea=this instanceof StructureGeneratorRegistryR30.Generator&&BoardProgramR24.root(spec)
+                ?BoardGeometryR24.describe(BoardPreferenceR24.base(spec.ast)):coreIdea();
+        return spec.withMeta(new PolicySpecR27.Meta(m.idea, m.operator, m.parents, m.generation, m.seed, m.reason + "；" + id() + "：" + idea));
     }
     /** Family-specific mutation; may return null to defer to the generic operators. */
     PolicySpecR27 mutate(PolicySpecR27 parent, StatsR27.SplitMix rng, Context ctx);

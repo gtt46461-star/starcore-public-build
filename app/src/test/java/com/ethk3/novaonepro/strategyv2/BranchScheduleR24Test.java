@@ -245,7 +245,9 @@ public class BranchScheduleR24Test {
                     // branching search. I05 likewise has two separate costs.
                     // Check the published opcode; never infer cost from debit.
                     boolean local=errors||Set.of("field_local","field_monodromy","field_contraction",
-                            "field_partition","field_composition","field_order","field_contrast","field_motif","field_cohort","field_atomnet").contains(domain);
+                            "field_partition","field_composition","field_order","field_contrast","field_motif","field_cohort","field_atomnet",
+                            "field_rectangle_odds","field_order_effect","field_first_passage","field_exchange_regret",
+                            "field_latent_mode","field_common_component").contains(domain);
                     assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment",
                             "field_compatible","field_exchange").contains(domain));
                     long design=2L*(shared?5L:3L)*(errors?65536L:32768L)*split.trainSize();
@@ -314,7 +316,7 @@ public class BranchScheduleR24Test {
                         }
                     }
                 }
-                assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12"),channels);
+                assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12","I15","I16","I17","I18","I19","I20"),channels);
                 assertEquals(1,orderedSearches);
                 assertEquals(original+induction+interaction+pairwise+motionCost+expected+extra,spent);
                 receipt.put("state","PARENT_SWAPPED");

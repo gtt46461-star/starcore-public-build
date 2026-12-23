@@ -460,6 +460,7 @@ final class BoardFieldR24 {
             }
             long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
             if(BoardAssignmentR24.covers(n))base+=8L*(end+2);
+            if(BoardGeometryR24.supports(BoardPreferenceR24.base(n)))base+=BoardGeometryR24.HEAP;
             base+=PermutationCreditR24.arms(n)*PermutationCreditR24.HEAP;
             base+=SiteContrastR24.arms(n)*(SiteContrastR24.HEAP+64L*(end+2));
             if(BoardMatchedR24.member(n))base+=(48L<<10)+10L*(end+2);

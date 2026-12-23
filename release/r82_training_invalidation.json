@@ -5172,11 +5172,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d55c88cc9cd6f1985069f770f064117c071ef3ef6f40532a604ba4e0a8f7ff55",
+      "after_sha256": "b980c03f7f543203a5e6bbea4f5afb5eac66d661ad1e4240e2feed0e3d1f7245",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAdaptiveR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn local joint assignments, feed sealed forecast errors back and inspect all ten sites (overlay 370)",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5334,11 +5334,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d0c9bf6d68daf17b330dab822b140b2a206d175ecceb23b2b4209cae30b9f6ff",
+      "after_sha256": "d76890cd08af101d03de509d11720e48063b5850516bd07208b80122cbb084ae",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 size feedback by actual pending predictions at each depth and charge the two fusion arms independently (overlay 398)",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5352,11 +5352,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3db4cf2cee099d5ced4acc9e967d214e22521dcf9d959ecd22405a27ef41c88e",
+      "after_sha256": "09fc22b2abaf7e714aebf578adc7fef372a69ad6b807288a9c0ed5760f38c6f1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGeometryR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "62a98db87f27020e8dc252c055e8abb0e92abe17081f76c6321a63afb1ec2f60",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 give ten-position experts executable training paths and verified whole-board R09 scores and selection maps (overlay 396)",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5514,11 +5523,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8762deb2d28387ceaa1c940953b84cf6032f56232d87bf90a8c986a7e85fc65c",
+      "after_sha256": "99323bb7d2eb280759f2328965697f57834187157327a3e757e2aebedc9db795",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8178,11 +8187,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "97e9a88118e00164fc513e60950360f51651efcc94a64ea040a847fdb3485dae",
+      "after_sha256": "e763d2bd651a0d8698ff4546a5fb6ca7f212b2793f49ad54ad69639f9c295ba4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaFamilyR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare whole-field transport and circulation challengers with prior paths, train ten-site neural proposals and show the sealed ranking (overlay 385)",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10275,11 +10284,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6529d15e4a859ae0dad49a7d53d895825934fe3568f140b11abde723d05999e4",
+      "after_sha256": "691db1ae63e7ff9112eac66a72e26b260b79d71a4140328f4c5f3421d27f036f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12606,11 +12615,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e03adf1f1747f753d9622ed00a26a6901f5c85d81340bfd9236f677769a5da4a",
+      "after_sha256": "d812d0969ff5e6e53e6f9081ab1833630fdb0f313bd91b23f039d8b75923aa70",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StructureGeneratorRegistryR30.java",
-      "rationale": "REV24 W10 Restore detached replay and supported causal proposals, register bounded writer lanes, retain original guards and chart absence facts",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13667,7 +13676,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "19c541b15904b715d4c176fc1d957f6bbf093eeaea3054a021433e87d8882f90",
+  "current_controlled_roles_sha256": "c76e8cd893dd3d0e4aad8d6a5b5331278a18315024f7aea59adaab61d0d9a40b",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21421,11 +21430,17 @@
       "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGeometryR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "71daa6e53cdc62ebd3a18cc040df55e8f8ea6c426c072ef38f33e59d1b7111fe",
+  "reviewed_input_provenance_sha256": "2806fa40970ae72aa79da3f41968d8d59330cbc0f8bb67ebd403833364b96686",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -16,7 +16,9 @@ final class BoardProgramR24 {
     static final String[] OPS={TRANSPORT,RELATION,POOL,EXCHANGE,COMPATIBLE,
             BoardSequenceR24.LINK,BoardSequenceR24.PATH,BoardSequenceR24.SWITCH,
             BoardAdaptiveR24.LOCAL,BoardAdaptiveR24.ORBIT,BoardAdaptiveR24.GRAPH,
-            BoardProcessR24.PRODUCT,BoardProcessR24.BRANCH,BoardOrderR24.OP};
+            BoardProcessR24.PRODUCT,BoardProcessR24.BRANCH,BoardOrderR24.OP,
+            BoardGeometryR24.ODDS,BoardGeometryR24.ORDER,BoardGeometryR24.PASSAGE,
+            BoardGeometryR24.REGRET,BoardGeometryR24.MODE,BoardGeometryR24.COMMON};
     static String family(String op){
         if(BoardBlendR24.OP.equals(op))return "I11";
         if(BoardCohortR24.OP.equals(op))return "I05";
@@ -87,7 +89,7 @@ final class BoardProgramR24 {
         if(!word(a)||!word(b))return false;
         if(BoardCohortR24.OP.equals(n.op)||BoardInnovationR24.OP.equals(n.op))return a!=b;
         if(BoardMotifR24.OP.equals(n.op))return a!=0&&b!=0&&a!=b;
-        if(BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op)||BoardOrderR24.OP.equals(n.op)||BoardContrastR24.OP.equals(n.op))return a!=b;
+        if(BoardGeometryR24.supports(n.op)||BoardSequenceR24.supports(n.op)||BoardAdaptiveR24.ORBIT.equals(n.op)||BoardProcessR24.supports(n.op)||BoardOrderR24.OP.equals(n.op)||BoardContrastR24.OP.equals(n.op))return a!=b;
         if(POOL.equals(n.op))return a!=0&&a!=b;
         return !RELATION.equals(n.op)||a!=0||b!=0;
     }

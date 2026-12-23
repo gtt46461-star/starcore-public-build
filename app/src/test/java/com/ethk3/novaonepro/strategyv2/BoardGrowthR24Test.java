@@ -81,7 +81,16 @@ public final class BoardGrowthR24Test {
         var stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(before)).get("genStats");
         var list=(List<?>)stats.get(BoardGrowthR24.KEY);
         assertNotNull(list);
-        assertEquals(10,list.stream().filter(x->((Map<?,?>)x).get("policy")!=null).count());
+        // Expert seeds and native seats can use the same mathematics. Bind
+        // the additional receipt by policy identity, never by family count.
+        var experts=new HashSet<String>();
+        for(Object item:(List<?>)((Map<?,?>)JsonR27.parse(before)).get("pending")){
+            var q=(Map<?,?>)item;
+            if(q.get(ExpertTraceR24.FIELD)==null)continue;
+            var child=PolicySpecR27.parse((String)q.get("spec"));
+            if(BoardProgramR24.root(child))assertTrue(experts.add(child.policyHash()));
+        }
+        assertEquals(16+experts.size(),list.stream().filter(x->((Map<?,?>)x).get("policy")!=null).count());
         Set<String> ids=new HashSet<>(),families=new HashSet<>();
         for(Object value:list){
             var row=(Map<?,?>)value;assertEquals(1023L,row.get("positions"));
@@ -90,7 +99,13 @@ public final class BoardGrowthR24Test {
                 assertEquals("ADDITIONAL_ONLY",row.get("pathRole"));
                 assertTrue(Set.of("I01","I02").contains(row.get("family")));continue;
             }
-            assertTrue(ids.add(id));assertTrue(families.add((String)row.get("family")));
+            assertTrue(ids.add(id));
+            assertEquals(false,row.get("formal"));assertEquals(false,row.get("independent"));
+            if(experts.remove(id))continue;
+            String family=(String)row.get("family");
+            assertTrue(family,families.add(family));
+            if(family.matches("I1[5-9]|I20"))
+                assertEquals(BoardGeometryR24.law(family),row.get("domain"));
             if("I01".equals(row.get("family"))||"I02".equals(row.get("family"))){
                 var records=(List<?>)stats.get(CouplingGrowthR24.KEY);
                 assertEquals(2,records.size());
@@ -116,7 +131,8 @@ public final class BoardGrowthR24Test {
                 assertEquals(false,row.get("formal"));assertEquals(false,row.get("independent"));
             }
         }
-        assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12"),families);
+        assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12","I15","I16","I17","I18","I19","I20"),families);
+        assertTrue(experts.isEmpty());
         try(var f=new FeatureCacheR27(d);var loop=EvolutionLoopR27.restore(before,cfg,f,sink,()->0L)){
             loop.step();loop.step();loop.step();assertEquals(6,loop.step);
             stats=(Map<?,?>)((Map<?,?>)JsonR27.parse(loop.snapshot())).get("genStats");

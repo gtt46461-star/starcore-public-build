@@ -76,12 +76,17 @@ public final class StructureGeneratorRegistryR30 {
         protected int position(StatsR27.SplitMix r, Context ctx) {int seed=Grow.pos(r);return ctx!=null&&ctx.research!=null?ctx.research.position(r,seed):seed;}
         protected abstract PolicyAstR27.Node program(int position, StatsR27.SplitMix r);
         public PolicySpecR27 generate(StatsR27.SplitMix r, Context ctx) {
+            // In the evolution loop these slots consume all ten sites. A missing
+            // comparison must never turn into an unmeasured fixed-site birth.
+            if(ctx!=null&&ctx.board!=null)return ctx.board.create(r,null,null,BoardGeometryR24.law(id()));
             int tp = position(r, ctx); PolicyAstR27.Node ast = program(tp, r);
             if(ctx!=null && ctx.research!=null) ast=ctx.research.applyWindowR23(r,ast,tp);
             return Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", ctx == null ? 0 : ctx.generation, r.state,
                     nameZh() + "：第" + tp + "位；" + ast.toString()));
         }
         public PolicySpecR27 mutate(PolicySpecR27 parent, StatsR27.SplitMix r, Context ctx) {
+            if(ctx!=null&&ctx.board!=null)return BoardProgramR24.root(parent)?ctx.board.create(r,parent,null):null;
+            if(BoardProgramR24.root(parent))return null;
             return Grow.swapLeaf(parent, kinds, id(), ctx == null ? 0 : ctx.generation, ctx, r);
         }
     }
@@ -140,6 +145,7 @@ public final class StructureGeneratorRegistryR30 {
             return best;
         }
         @Override public PolicySpecR27 generate(StatsR27.SplitMix r,Context ctx){
+            if(ctx!=null&&ctx.board!=null)return super.generate(r,ctx);
             int tp=position(r,ctx),shortIndex=r.nextInt(W.length-1);
             int longIndex=shortIndex+1+r.nextInt(W.length-shortIndex-1);
             int sw=W[shortIndex],lw=W[longIndex];
@@ -154,7 +160,9 @@ public final class StructureGeneratorRegistryR30 {
                     ctx==null?0:ctx.generation,r.state,
                     "Predeclared long-source-window repeat condition and exact short/neighbor K3 intersection; explicit abstention without fill"));
         }
-        @Override public PolicySpecR27 mutate(PolicySpecR27 parent,StatsR27.SplitMix r,Context ctx){PolicySpecR27 fresh=generate(r,ctx);return fresh.withMeta(new PolicySpecR27.Meta(id(),"SET_CONDITION_SOURCE",java.util.Collections.singletonList(parent.policyHash()),ctx==null?0:ctx.generation,r.state,"New conditional set identity, independent confirmation required"));}
+        @Override public PolicySpecR27 mutate(PolicySpecR27 parent,StatsR27.SplitMix r,Context ctx){
+            if(ctx!=null&&ctx.board!=null||BoardProgramR24.root(parent))return super.mutate(parent,r,ctx);
+            PolicySpecR27 fresh=generate(r,ctx);return fresh.withMeta(new PolicySpecR27.Meta(id(),"SET_CONDITION_SOURCE",java.util.Collections.singletonList(parent.policyHash()),ctx==null?0:ctx.generation,r.state,"New conditional set identity, independent confirmation required"));}
         protected PolicyAstR27.Node program(int tp, StatsR27.SplitMix r) {
             PolicyAstR27.Node intersect = PolicyAstR27.op("min", z(PolicyAstR27.leaf("freq", tp, 32)), z(PolicyAstR27.leaf("freqnb", tp, 128)));
             return PolicyAstR27.op("if", PolicyAstR27.leaf("regime", 128), PolicyAstR27.constant(0.1), intersect, z(PolicyAstR27.leaf("freq", tp, 128)));

@@ -13,20 +13,23 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
     static final String LOCAL="field_local",ORBIT="field_monodromy",GRAPH="field_contraction";
     static final int F=4,FEATURES=F*CELL,SHORT=FEATURES,LONG=SHORT+CELL,
             CHOSEN=LONG+CELL,PAYLOAD=CHOSEN+K;
-    static boolean supports(String law){return LOCAL.equals(law)||ORBIT.equals(law)||GRAPH.equals(law);}
+    static boolean supports(String law){return BoardGeometryR24.supports(law)||LOCAL.equals(law)||ORBIT.equals(law)||GRAPH.equals(law);}
     static String source(String law){
+        if(BoardGeometryR24.supports(law))return BoardGeometryR24.source(law);
         if(LOCAL.equals(law))return "I01";
         if(ORBIT.equals(law))return "I02";
         if(GRAPH.equals(law))return "I09";
         throw new IllegalArgumentException("ASSIGNMENT_RESPONSE");
     }
     static String name(String law){
+        if(BoardGeometryR24.supports(law))return BoardGeometryR24.title(law);
         if(LOCAL.equals(law))return "位置与路径的分层校准";
         if(ORBIT.equals(law))return "置换环路的回流";
         if(GRAPH.equals(law))return "跨尺度交替路径";
         throw new IllegalArgumentException("ASSIGNMENT_RESPONSE");
     }
     static String detail(String law){
+        if(BoardGeometryR24.supports(law))return BoardGeometryR24.describe(law);
         if(LOCAL.equals(law))return "把短、中、长和超长期分配差分别投影到位置与路径端点，学习局部反向或同向响应。";
         if(ORBIT.equals(law))return "比较沿置换环前进、回退及二次回流的分配变化，学习环路在哪些位置仍有预测力。";
         if(GRAPH.equals(law))return "跨三个时段计算位置到号码、号码到另一位置、另一位置到目标号码的路径合力，扣除重复边。";
@@ -42,7 +45,11 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
     final Bank fast=new Bank(SPANS[1]),slow=new Bank(SPANS[2]);
     final double[] odds=new double[K];
     int last=-1;
-    BoardAdaptiveR24(String op){source(op);law=op;}
+    final BoardGeometryR24 geometry;
+    BoardAdaptiveR24(String op){
+        source(op);law=op;
+        geometry=BoardGeometryR24.supports(law)?new BoardGeometryR24():null;
+    }
 
     // A and B are the two data-derived paths, expressed in the same
     // coordinate frame. M = B o inverse(A) is the observable relative map.
@@ -53,6 +60,7 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
         return q.predictions[h*CELL+i*K+j]-1./K;
     }
     void inputs(Ticket q,double[] x){
+        if(geometry!=null){geometry.inputs(law,q,x);return;}
         for(int i=0;i<K;i++){
             row[q.row[i]]=i;
             column[q.column[i]]=i;

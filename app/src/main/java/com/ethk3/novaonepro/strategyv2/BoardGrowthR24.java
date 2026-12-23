@@ -161,7 +161,7 @@ final class BoardGrowthR24 {
         // Run the arms sequentially. Reserve one full delayed stream
         // plus both receipts per candidate per scheduled draw.
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
-                (512L<<10)+40L*n+BoardFieldR24.bytes(c.data,end,BoardMotifR24.OP.equals(law),
+                (512L<<10)+40L*n+(BoardGeometryR24.supports(law)?BoardGeometryR24.HEAP:0)+BoardFieldR24.bytes(c.data,end,BoardMotifR24.OP.equals(law),
                     BoardCohortR24.OP.equals(law),BoardInnovationR24.OP.equals(law)),()->Thread.currentThread().isInterrupted());
         if(!claim.acquired())throw new MemoryBudgetR31.CapacityWait(claim.reason);
         try(var lease=claim.lease){
@@ -217,7 +217,7 @@ final class BoardGrowthR24 {
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
                 int w=other==null?x:other.ast.ints[0];
-                if(parent==null&&(pair!=null||BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law)||BoardAssignmentR24.kind(law))){
+                if(parent==null&&(pair!=null||BoardGeometryR24.supports(law)||BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law)||BoardAssignmentR24.kind(law))){
                     // Include a composed path induced from two distinct
                     // lags in addition to the one-sided transfer candidates.
                     submit(list,law,grow(0,a),grow(0,b),null,null);
