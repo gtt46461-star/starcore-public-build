@@ -18,7 +18,7 @@ public final class AtomNetRuntimeR30 {
             OnlineResearchWindowR30R1.register(w,saved.datasetHash);
             // Forecast before a training slice can yield, using only the last committed complete model.
             // Partial positions and validation do not prevent this independent read-only consumer.
-            if(forecastModelR32(rt,saved)!=null)forecast(rt,w,saved,StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64));
+            if(forecastModelR32(rt,saved)!=null)forecast(rt,w,saved);
         }
         // R32.5 archive maintenance has its own fenced task; an old damaged segment
         // must not become a prerequisite for restoring or training this learner.
@@ -113,14 +113,13 @@ public final class AtomNetRuntimeR30 {
                     "WAITING_EXACT_AUTHORITATIVE_SETTLEMENT:"+label.issue,next.trainer.onlineSteps,-1);
             long ordinal=TargetIssueResolver.sequenceOrdinalSU1(label.issue);
             label.window.require(ordinal,label.seen);
-            ReplayDatasetR27 recent=StoreR27.loadDatasetThrough(w.ro,AtomReplayR27.HISTORY+1,label.issue);
-            int t=recent.size()-1;
-            if(t<0||!label.issue.equals(recent.issues[t])||label.seen!=recent.knownAtR31[t]
-                    ||label.open!=recent.openTimeR31[t])return ResearchPoolR27.Outcome.idle("ONLINE_LABEL_SOURCE_CHANGED",next.trainer.onlineSteps,-1);
             if(label.settledAt>now||label.seen>now)return ResearchPoolR27.Outcome.idle(
                     "WAITING_SETTLEMENT_CLOCK:"+label.issue,next.trainer.onlineSteps,-1);
             final String dataset=next.datasetHash,window=label.window.id;
             AtomPredrawR24.Inputs frozen=AtomPredrawR24.load(w.ro,next,label);
+            ReplayDatasetR27 recent=AtomTrafficR24.labelRows(w.ro,label,frozen);
+            if(recent==null)return ResearchPoolR27.Outcome.idle("ONLINE_LABEL_SOURCE_CHANGED",next.trainer.onlineSteps,-1);
+            int t=recent.size()-1;
             if(frozen==null){
                 if(!next.partialIssue.isEmpty())return ResearchPoolR27.Outcome.idle(
                         "BLOCKED_PARTIAL_ISSUE_PIT_INPUT_MISSING",next.trainer.onlineSteps,-1);
@@ -164,7 +163,7 @@ public final class AtomNetRuntimeR30 {
             try{RuntimeR27.submit(w,"ATOMNET_R30_SLICE",publication.publicationBatch(b,next),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle("DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)",saved.trainer.onlineSteps,-1);throw changed;}
             rt.publishAtomStateR31(next,publication.model);
         }
-        if(forecastModelR32(rt,next)!=null)forecast(rt,w,next,StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64));
+        if(forecastModelR32(rt,next)!=null)forecast(rt,w,next);
         return ResearchPoolR27.Outcome.progress(n,++rt.atomUnitsR30);
         }
     }
@@ -350,21 +349,21 @@ public final class AtomNetRuntimeR30 {
         RuntimeR27.AtomPublicationR30 publication=rt.atomPublicationR30;
         return publication==null||publication.state!=state?null:publication.model;
     }
-    static void forecast(RuntimeR27 rt,ResearchPoolR27.Worker w,AtomNetSessionR30 state,ReplayDatasetR27 recent)throws Exception{
+    static void forecast(RuntimeR27 rt,ResearchPoolR27.Worker w,AtomNetSessionR30 state)throws Exception{
         // Only a model published after a complete issue may be consumed. The learner can independently be
         // training positions 1..9 or validating; its mutable network and watermark are not prediction inputs.
         ModelSurfaceProviderR30.FrozenModelRef modelRef=forecastModelR32(rt,state);
-        if(modelRef==null||recent.size()<AtomReplayR27.MIN_ROWS)return;
-        long targetOrdinal=recent.ordinals[recent.size()-1]+1,deadline=RuntimeR27.latestOpen(w.ro)+60_000L;
-        if(modelRef.trainedThroughOrdinal>=targetOrdinal||System.currentTimeMillis()>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS)return;
-        String target=TargetIssueResolver.fromSequenceOrdinalSU1(targetOrdinal);
-        try(Cursor c=w.ro.rawQuery("SELECT count(*) FROM r30_atomnet_forecast WHERE target_issue=?",new String[]{target})){if(c.moveToFirst()&&c.getLong(0)!=0)return;}
+        if(modelRef==null)return;
+        var pending=AtomTrafficR24.pending(w.ro,modelRef.trainedThroughOrdinal,System.currentTimeMillis());
+        if(pending==null)return;
+        long targetOrdinal=pending.ordinal,deadline=pending.deadline;
+        String target=pending.target;
         long revision=SchemaR27.liveSourceRevision(w.ro),schema=SchemaR27.liveSourceSchemaVersion(w.ro);
         if(revision<0||schema<0||!SchemaR27.liveSourceTriggersValid(w.ro))return;
-        recent=StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64);
-        if(recent.size()==0||recent.ordinals[recent.size()-1]+1!=targetOrdinal)return;
+        ReplayDatasetR27 recent=StoreR27.loadDataset(w.ro,AtomReplayR27.HISTORY+64);
+        if(!pending.sameSource(recent))return;
         long decision=System.currentTimeMillis();
-        if(decision>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS||modelRef.availableAt>decision||recent.rejectedRows!=0)return;
+        if(decision>=deadline-LiveShadowsR27.FREEZE_MARGIN_MS||modelRef.availableAt>decision)return;
         ReplayDatasetR27 slot=recent.append(new ReplayDatasetR27.Row(target,targetOrdinal,new int[]{1,2,3,4,5,6,7,8,9,10},
                 deadline,-1L,ReplayDatasetR27.READER_ABI_R31,"TARGET_UNOBSERVED"));
         AtomReplayR27.VisibleFrame visible=AtomReplayR27.buildAsOf(slot,slot.size()-1,decision);

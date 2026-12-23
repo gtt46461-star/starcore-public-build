@@ -18,6 +18,9 @@ import static com.ethk3.novaonepro.strategyv2.AtomLedgerR24AndroidTest.*;
 @RunWith(AndroidJUnit4.class)
 public final class NetworkBoardR24AndroidTest {
     public static String fill(SQLiteDatabase db,boolean live,int positions)throws Exception{
+        return fill(db,live,positions,positions>0);
+    }
+    static String fill(SQLiteDatabase db,boolean live,int positions,boolean opened)throws Exception{
         schema(db);
         for(String ddl:SchemaR27.sourceRevisionDefinitionsR31())db.execSQL(ddl);
         db.execSQL("INSERT INTO r30_live_source_revision VALUES(1,234)");
@@ -33,7 +36,7 @@ public final class NetworkBoardR24AndroidTest {
             new int[]{1,2,3,4,5,6,7,8,9,10},open,-1,ReplayDatasetR27.READER_ABI_R31,"TARGET_UNOBSERVED"));
         var window=new OnlineResearchWindowR30R1.Window(HashingSU1.text("card-window"),target,target+1439,cutoff-20000);
         var label=new OnlineResearchWindowR30R1.Label(issue,open,open+500,window,
-                HashingSU1.text("card-draw"),HashingSU1.text("card-settlement"),open+600,"COMPLETED");
+                HashingSU1.text("R815_DRAW_V2|"+issue+"|3|4|5|6|7|8|9|10|1|2"),HashingSU1.text("card-settlement"),open+600,"COMPLETED");
         var model=new ModelSurfaceProviderR30.FrozenModelRef(state.trainer.net.encode(),target-1,cutoff-1000);
         var frame=AtomReplayR27.buildAsOf(slot,82,cutoff);
         var inputs=AtomPredrawR24.Inputs.from(frame.frame);inputs.live=live;
@@ -54,7 +57,7 @@ public final class NetworkBoardR24AndroidTest {
         AtomPredrawR24.stage(b,state,slot,82,frame,inputs,cutoff,live?at:open+1000,open,234,1,
                 positions<0?null:window,live?model:null);
         apply(db,b);
-        if(live&&positions>0){
+        if(live&&opened){
             var original=AtomPredrawR24.load(db,state,label);
             var feedback=new ResearchWriteQueueR27.Batch();
             db.execSQL("INSERT INTO draws VALUES(?,?,?,0,3,4,5,6,7,8,9,10,1,2,?)",
@@ -102,6 +105,49 @@ public final class NetworkBoardR24AndroidTest {
             assertFalse(d.hit());assertEquals("待结",page.score("CALIBRATION"));
             db.execSQL("UPDATE r30_atomnet_forecast SET p_hit=2 WHERE position=10");
             assertEquals(1,read(db).invalid);assertTrue(read(db).draws.isEmpty());
+        }
+    }
+    @Test public void openingAndLearningClocksAreNotInterchangeable()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            fill(db,true,0);
+            var a=read(db).draws.get(0);
+            assertEquals("等待开奖结算",a.status());assertFalse(a.complete());
+        }
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            fill(db,true,0,true);
+            var p=read(db);
+            assertEquals("已开奖 · 等待十位反馈",p.draws.get(0).status());
+            assertEquals(0,p.draws.get(0).opened());assertEquals("待结",p.score("CALIBRATION"));
+            db.execSQL("UPDATE draws SET n9=2,n10=1");
+            assertEquals(1,read(db).invalid);
+        }
+    }
+    @Test public void olderBackfillsCannotPushARecentForecastOutOfThePage()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            String issue=fill(db,true,10);
+            // Intentionally invalid copies simulate 61 late older receipts.
+            // They must remain excluded and cannot hide a recent valid row.
+            long last=TargetIssueResolver.sequenceOrdinalSU1(issue);
+            for(int j=1;j<=61;j++){
+                db.execSQL("INSERT INTO r24_atom_predraw SELECT namespace,?,?,window_id,kind,model,through_ordinal,"
+                        +"model_at,revision,schema_revision,cutoff,latest_known,frozen_at,deadline,history,clock,"
+                        +"manifest,depth,chosen_position,inputs,receipt FROM r24_atom_predraw WHERE target=?",
+                        new Object[]{TargetIssueResolver.fromSequenceOrdinalSU1(last-j),last-j,issue});
+            }
+            var p=read(db);assertEquals(60,p.scans);assertEquals(59,p.invalid);
+            assertEquals(issue,p.draws.get(0).issue);assertEquals(1,p.draws.size());assertTrue(p.draws.get(0).complete());
+            db.execSQL("INSERT INTO r33_atomnet_progress_head VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    new Object[]{AtomNetSessionR30.OWNER,"pub",HashingSU1.text("new-batch"),"state","abi",
+                    "MATERIALIZE",0,10,0,0,0,0,"","",1,null,1000});
+            assertEquals(0,read(db).scans);assertTrue(read(db).draws.isEmpty());
+        }
+    }
+    @Test public void feedbackFromADifferentSettlementCannotReceivePartialCredit()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            fill(db,true,7);
+            db.execSQL("UPDATE "+DbHelper.TABLE_R36_SETTLEMENT_TASK+" SET settlement_hash=?",
+                    new Object[]{HashingSU1.text("different-completed-receipt")});
+            var p=read(db);assertEquals(1,p.invalid);assertTrue(p.draws.isEmpty());
         }
     }
     @Test public void rebuildNeverBecomesAnObservedForecast()throws Exception{

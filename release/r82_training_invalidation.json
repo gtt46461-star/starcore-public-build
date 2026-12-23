@@ -1122,11 +1122,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ef98a5147a983375465f9f8300cc684dcae23c3a75bdcc78b91d20acd86463e3",
+      "after_sha256": "36a8a868f8eea01ff4cc06f835cf809abab663ce0dd3d343e7d2af1a5b42b960",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4893,11 +4893,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "350f39b6c744d52b4d2700b80973658459265bd8a8fd9c690b1862f638d57458",
+      "after_sha256": "fb46127a4979d20c55f5ae9fe9753b377382cca9b18edcb706f74ba987e0d676",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "REV24 W10 R34.4 rev24 target whole-board parent drift, complementarity and action learning, coalesce evaluated pages without merging gradients (overlay 387)",
+      "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5007,6 +5007,15 @@
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomStreamSU2.java",
       "rationale": "User-authorized SU1 implementation and isolated install identity. Preserve old evidence bytes; invalidate all prior numerical qualification.",
       "reviewer": "Codex SU1 source integration"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "322108dd3e8084aea095cf31e7170a394c79a9bb8d5e9715ab4601e25134a5b6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomTrafficR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
+      "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
@@ -9582,11 +9591,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0094095fbd43d1540d99c5b1f4b70d1c4f56fca8b321cf233c63246a1c2ecd3b",
+      "after_sha256": "c24e1622a62fa3ea4d8fbfa9f8edfc1b31cb0f96ffe20e484b5f39190266c346",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/NetworkBoardR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13559,7 +13568,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "7bce79732d207b1de6647e62f27890a746a10cbf2db960878d4f6c1711410036",
+  "current_controlled_roles_sha256": "5cfe3810f70e196d19726174bcca5ad490ea34134b6ad18ad011228e44c53770",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21241,11 +21250,17 @@
       "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomTrafficR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "7e8c1fe808763a876e9249d143d8de89f3e02c72a2364b8ba1a12a6a845f226f",
+  "reviewed_input_provenance_sha256": "0d5f6cac613912d5c9e57b31e25da5c2ecf43885c658d0559d59566470c6631c",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

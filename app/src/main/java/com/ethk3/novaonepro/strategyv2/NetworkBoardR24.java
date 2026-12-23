@@ -26,7 +26,7 @@ public final class NetworkBoardR24 {
         public double mass(int i){return mass[i];}
         private int confirmed,observed;
         private String role="";
-        private boolean linked;
+        private boolean linked,resultKnown;
         public int feedback(){return confirmed;}
         public boolean complete(){return linked&&confirmed==10;}
         public int opened(){return complete()?observed:0;}
@@ -35,7 +35,7 @@ public final class NetworkBoardR24 {
         public String status(){
             if(role.isEmpty())return "登记窗外 · 仅展示预测";
             if(!linked)return "暂缺登记凭证";
-            if(confirmed==0)return "等待反馈";
+            if(confirmed==0)return resultKnown?"已开奖 · 等待十位反馈":"等待开奖结算";
             if(confirmed<10)return "已回写 "+confirmed+"/10 位";
             return "开出 "+observed+" · "+(hit()?"命中":"未中");
         }
@@ -73,6 +73,22 @@ public final class NetworkBoardR24 {
             return c.moveToFirst();
         }
     }
+    private static String namespace(SQLiteDatabase db,CancellationSignal signal){
+        // Loading a new training batch must not attribute an older model's results
+        // to that batch, even if an archive copy was written more recently.
+        if(table(db,"r33_atomnet_progress_head",signal)){
+            try(Cursor c=db.rawQuery("SELECT dataset_hash FROM r33_atomnet_progress_head WHERE owner=?",
+                    new String[]{AtomNetSessionR30.OWNER},signal)){
+                if(c.moveToFirst()){
+                    check(c.getString(0)!=null&&c.getString(0).matches("[0-9a-f]{64}"));
+                    return c.getString(0);
+                }
+            }
+        }
+        try(Cursor c=db.rawQuery("SELECT namespace FROM r24_atom_predraw ORDER BY rowid DESC LIMIT 1",null,signal)){
+            return c.moveToFirst()?c.getString(0):"";
+        }
+    }
     public static Page read(SQLiteDatabase db,CancellationSignal signal){
         signal.throwIfCanceled();
         List<Draw> out=new ArrayList<>();
@@ -81,13 +97,13 @@ public final class NetworkBoardR24 {
             if(!table(db,"r24_atom_predraw",signal))return null;
             String sql="SELECT namespace,target,ordinal,window_id,kind,model,through_ordinal,model_at,revision,schema_revision,"
                     +"cutoff,latest_known,frozen_at,deadline,history,clock,manifest,depth,chosen_position,"
-                    +"CASE WHEN length(inputs)<=20000 THEN inputs END,receipt FROM r24_atom_predraw ORDER BY rowid DESC LIMIT 60";
-            String owner=null;
-            try(Cursor c=db.rawQuery(sql,null,signal)){
+                    +"CASE WHEN length(inputs)<=20000 THEN inputs END,receipt FROM r24_atom_predraw "
+                    +"WHERE namespace=? ORDER BY ordinal DESC LIMIT 60";
+            String owner=namespace(db,signal);
+            try(Cursor c=db.rawQuery(sql,new String[]{owner},signal)){
                 while(c.moveToNext()){
                     signal.throwIfCanceled();
-                    if(owner==null)owner=c.getString(0);
-                    if(!Objects.equals(owner,c.getString(0)))continue;
+                    check(Objects.equals(owner,c.getString(0)));
                     scanned++;
                     try{
                         Draw r=readOne(db,signal,c);
@@ -124,7 +140,16 @@ public final class NetworkBoardR24 {
         if(window.isEmpty())return r;
         r.role="UNVERIFIED";
         var w=OnlineResearchWindowR30R1.find(db,ns,t);
-        if(w==null||!w.id.equals(window)||w.registeredAt>cutoff)return r;
+        if(w==null){
+            // A source correction can invalidate an entire registered run.
+            // Keep distinct the older installation that never stored the run.
+            try(Cursor absent=db.rawQuery("SELECT 1 FROM r30r1_analysis_run WHERE run_id=? LIMIT 1",
+                    new String[]{window},signal)){
+                check(!absent.moveToFirst());
+            }
+            return r;
+        }
+        check(w.id.equals(window)&&w.registeredAt<=cutoff);
         r.role=t<w.first+720?"CALIBRATION":"RESEARCH_CHECK";
         v.cutoff=cutoff;v.receipt=r.receipt;
         matchFeedback(db,signal,ns,w,r,v,deadline);
@@ -157,18 +182,32 @@ public final class NetworkBoardR24 {
                 r.confirmed++;
             }
         }
-        if(r.confirmed<10){r.linked=true;return;}
-        check(mask==1023);
-        try(Cursor c=db.rawQuery("SELECT first_seen_at,draw_hash_v2,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10 FROM draws "
-                +"WHERE dirty=0 AND issue=? AND open_time=?",new String[]{r.issue,""+deadline},signal)){
-            check(c.moveToFirst());
-            var label=new OnlineResearchWindowR30R1.Label(r.issue,deadline,c.getLong(0),w,c.getString(1),receipt,settled,
-                    SettlementTaskStoreR36.COMPLETED);
-            check(label.authoritative()&&OnlineResearchWindowR30R1.matchesSettledLabel(db,label));
-            for(int i=0;i<10;i++)check(opened[i]==c.getInt(i+2));
-            check(!c.moveToNext());
-            AtomCalibrationR24.restore(db,ns,label,v);
-            r.observed=opened[v.chosen];
+        String result="SELECT d.first_seen_at,d.draw_hash_v2,d.n1,d.n2,d.n3,d.n4,d.n5,d.n6,d.n7,d.n8,d.n9,d.n10,"
+                +"s.settlement_hash,s.completed_at,s.status FROM draws d JOIN "
+                +com.ethk3.novaonepro.DbHelper.TABLE_R36_SETTLEMENT_TASK+" s ON s.target_issue=d.issue AND s.draw_issue=d.issue "
+                +"AND s.draw_hash=d.draw_hash_v2 WHERE d.dirty=0 AND d.issue=? AND d.open_time=? AND s.status=?";
+        try(Cursor c=db.rawQuery(result,new String[]{r.issue,""+deadline,SettlementTaskStoreR36.COMPLETED},signal)){
+            if(!c.moveToFirst()){
+                check(r.confirmed==0);
+                r.linked=true;
+                return;
+            }
+            var label=new OnlineResearchWindowR30R1.Label(r.issue,deadline,c.getLong(0),w,c.getString(1),
+                    c.getString(12),c.getLong(13),c.getString(14));
+            check(label.authoritative()&&label.seen>w.registeredAt);
+            if(r.confirmed!=0)check(settled==label.settledAt&&label.settlementHash.equals(receipt));
+            for(int i=0;i<10;i++){
+                check(!c.isNull(i+2));
+                if(i<r.confirmed)check(opened[i]==c.getInt(i+2));
+                opened[i]=c.getInt(i+2);
+            }
+            check(!c.moveToNext()&&AtomTrafficR24.matches(label,opened));
+            if(r.confirmed==10){
+                check(mask==1023);
+                AtomCalibrationR24.restore(db,ns,label,v);
+                r.observed=opened[v.chosen];
+            }
+            r.resultKnown=true;
             r.linked=true;
         }
     }

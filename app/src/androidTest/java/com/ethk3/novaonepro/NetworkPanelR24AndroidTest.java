@@ -14,6 +14,13 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public final class NetworkPanelR24AndroidTest {
+    private File created;
+    @org.junit.After public void removeIsolatedFixture(){
+        if(created!=null&&created.exists()){
+            assertTrue(created.getPath().contains("/r30-instrumentation/"));
+            assertTrue(SQLiteDatabase.deleteDatabase(created));
+        }
+    }
     private static boolean includes(android.view.View view,String value){
         if(view==null||view.getVisibility()!=android.view.View.VISIBLE)return false;
         if(view instanceof android.widget.TextView)
@@ -41,7 +48,7 @@ public final class NetworkPanelR24AndroidTest {
         assertFalse("requires isolated instrumentation namespace",f.exists());
         String issue;
         try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){
-            issue=NetworkBoardR24AndroidTest.fill(db,true,10);
+            created=f;issue=NetworkBoardR24AndroidTest.fill(db,true,10);
         }
         try(ActivityScenario<FormulaStatisticsActivityR24> screen=ActivityScenario.launch(FormulaStatisticsActivityR24.class)){
             click(screen,"模型观察");shown(screen,"十位神经网络");shown(screen,"开奖前锁定 1 期");
@@ -57,6 +64,25 @@ public final class NetworkPanelR24AndroidTest {
             click(screen,"收起明细");click(screen,"正式出手");
             screen.onActivity(a->assertNull(root(a).findViewWithTag("network_panel_r24")));
             click(screen,"模型观察");shown(screen,issue);
+        }
+    }
+    @Test public void trainingRebuildHasAVisibleProgressCardButNoPredictionSeries()throws Exception{
+        Context app=ApplicationProvider.getApplicationContext();
+        File f=app.getDatabasePath(AppConfig.DB_NAME);
+        assertTrue(f.getPath().contains("/r30-instrumentation/"));
+        assertFalse("requires isolated instrumentation namespace",f.exists());
+        try(SQLiteDatabase db=SQLiteDatabase.openOrCreateDatabase(f,null)){
+            created=f;NetworkBoardR24AndroidTest.fill(db,false,0);
+        }
+        try(ActivityScenario<FormulaStatisticsActivityR24> screen=ActivityScenario.launch(FormulaStatisticsActivityR24.class)){
+            click(screen,"模型观察");
+            shown(screen,"十位神经网络");shown(screen,"训练补录 1");shown(screen,"网络训练");
+            shown(screen,"本批尚无已核对的十位预测");
+            screen.onActivity(a->{
+                assertNotNull(root(a).findViewWithTag("network_progress_r24"));
+                assertNull(root(a).findViewWithTag("network_sites_r24"));
+                assertNull(root(a).findViewWithTag("network_chosen_r24"));
+            });
         }
     }
 }

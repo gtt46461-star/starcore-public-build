@@ -681,10 +681,14 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                 line(card,"网络原件读取中断，请刷新。已登记模型另列。",14,ROSE);return;
             }
             int n=data.draws.size();
-            line(card,"本页核对 "+data.scans+" 条 · 开奖前锁定 "+n+" 期 · 训练补录 "+data.rebuilt,13,INK);
-            if(data.invalid>0)line(card,"原件或反馈不一致 "+data.invalid+" 条，已排除。",13,ROSE);
+            if(progress!=null&&!progress.modelSummary.isEmpty()){
+                line(card,progress.modelSummary,14,AQUA).setTag("network_progress_r24");
+                if(n==0&&!progress.modelDetail.isEmpty())line(card,progress.modelDetail,13,INK);
+            }
+            line(card,"本批核对 "+data.scans+" 条 · 开奖前锁定 "+n+" 期 · 训练补录 "+data.rebuilt,13,INK);
+            if(data.invalid>0)line(card,"原件、登记窗口或反馈未通过核对 "+data.invalid+" 条，已排除。",13,ROSE);
             if(n==0){
-                line(card,"等待十位预测。开奖后补录的输入只用于训练。",13,MUTED);return;
+                line(card,"本批尚无已核对的十位预测。开奖后补录的输入只用于训练。",13,MUTED);return;
             }
             line(card,"校准段 "+data.score("CALIBRATION")+"\n核对段 "+data.score("RESEARCH_CHECK"),14,INK)
                     .setTag("network_rates_r24");
@@ -692,7 +696,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
             for(int j=0;j<n;j++)samples[j]=new BoardTrailR24.Sample(data.draws.get(j));
             trail=new BoardTrailR24(FormulaStatisticsActivityR24.this,samples,this::show);
             trail.setTag("network_sites_r24");card.addView(trail,new LinearLayout.LayoutParams(-1,dp(154)));
-            line(card,"点列查看原选位。青块命中，红块未中，灰线未计分。近 60 条同批输入内的预测，可能缺期。",12,MUTED);
+            line(card,"点列查看原选位。青块命中，红块未中，灰线未计分。按期号读取本批最近 60 条输入，可能缺期。",12,MUTED);
             chosen=line(card,"",15,INK);chosen.setTag("network_chosen_r24");
             var actions=row(card);
             previous=button(actions,"较早",false,()->show(index+1));
