@@ -250,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -354,6 +355,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -486,6 +488,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -672,6 +675,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -803,6 +807,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -861,6 +866,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -968,6 +974,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1045,6 +1052,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1128,6 +1136,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1187,6 +1196,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1297,6 +1307,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1426,6 +1437,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1533,6 +1545,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1614,6 +1627,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1663,6 +1677,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1721,6 +1736,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1828,6 +1844,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1895,6 +1912,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1935,6 +1953,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -1994,6 +2013,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2030,6 +2050,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2124,6 +2145,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2174,6 +2196,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2273,6 +2296,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2314,6 +2338,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2375,6 +2400,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2411,6 +2437,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2491,6 +2518,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2530,6 +2558,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2587,6 +2616,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2655,6 +2685,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2687,6 +2718,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2720,6 +2752,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2802,6 +2835,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -2881,6 +2915,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -2932,6 +2967,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -3025,6 +3061,124 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before409(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("BoardAxisReceiptR24".equals(name)){
+            body=revert369(body,"                long price=BoardFieldR24.WORK;\n                price+=BoardScalePathR24.cost(PolicyAstR27.parse(p.attempt));\n                check(ResearchSignalR24.number(m.get(\"axisReplayUnits\"))==2L*price*(end-start));\n","                long price=BoardFieldR24.WORK;\n                if(BoardJourneyR24.direct(PolicyAstR27.parse(p.attempt)))price+=BoardJourneyR24.COST;\n                check(ResearchSignalR24.number(m.get(\"axisReplayUnits\"))==2L*price*(end-start));\n");
+            body=revert369(body,"        else check(PolicyAstR27.leaf(law,p.row,p.column).toString().equals(p.attempt)||\n                PolicyAstR27.leaf(law,BoardJourneyR24.TAG|p.row,p.column).toString().equals(p.attempt)||\n                PolicyAstR27.leaf(law,BoardJourneyR24.TAG|p.row,BoardJourneyR24.TAG|p.column).toString().equals(p.attempt));\n        return p;\n","        else check(PolicyAstR27.leaf(law,p.row,p.column).toString().equals(p.attempt)||\n                PolicyAstR27.leaf(law,BoardJourneyR24.TAG|p.row,p.column).toString().equals(p.attempt));\n        return p;\n");
+        }
+        if("BoardFieldR24".equals(name)){
+            body=revert369(body,"            if(BoardJourneyR24.direct(n))base+=BoardJourneyR24.bytes(peak);\n            if(BoardScalePathR24.active(n))base+=BoardScalePathR24.extra(peak);\n            if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);\n","            if(BoardJourneyR24.direct(n))base+=BoardJourneyR24.bytes(peak);\n            if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);\n");
+            body=revert369(body,"            if(BoardJourneyR24.direct(node)){\n                if(journey==null)journey=new BoardJourneyR24(BoardScalePathR24.active(node));\n                journey.history.advance(d,t);\n","            if(BoardJourneyR24.direct(node)){\n                if(journey==null)journey=new BoardJourneyR24();\n                journey.history.advance(d,t);\n");
+        }
+        if("BoardGrowthR24".equals(name)){
+            body=revert369(body,"            long units=(BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;\n            units+=BoardScalePathR24.cost(parent.ast)*n;\n            units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;\n","            long units=(BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;\n            units+=BoardJourneyR24.arms(parent.ast)*BoardJourneyR24.COST*n;\n            units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;\n");
+            body=revert369(body,"        // including the immutable equal-weight rival in the same pass.\n        long cost=(3L*(BoardEpochR24.units(origin)+BoardScalePathR24.cost(origin))+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+\n                (BoardMatchedR24.member(origin)?32768L:0)+PermutationCreditR24.arms(origin)*PermutationCreditR24.WORK)*n;\n","        // including the immutable equal-weight rival in the same pass.\n        long cost=(3L*(BoardEpochR24.units(origin)+BoardJourneyR24.arms(origin)*BoardJourneyR24.COST)+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+\n                (BoardMatchedR24.member(origin)?32768L:0)+PermutationCreditR24.arms(origin)*PermutationCreditR24.WORK)*n;\n");
+            body=revert369(body,"            // grant keeps the original, already measured assignment law.\n            long readoutCost=BoardScalePathR24.cost(best.n)*n+(BoardChoiceR24.OP.equals(best.n.op)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(best.n.op)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(best.n.op)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;\n            if(fromField)trial.put(\"observationPathWon\",BoardJourneyR24.raw(best.n.ints[0])==grow(0,a));\n","            // grant keeps the original, already measured assignment law.\n            long readoutCost=BoardJourneyR24.COST*n+(BoardChoiceR24.OP.equals(best.n.op)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(best.n.op)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(best.n.op)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;\n            if(fromField)trial.put(\"observationPathWon\",BoardJourneyR24.raw(best.n.ints[0])==grow(0,a));\n");
+            body=revert369(body,"                if(best==null||fresh&&!oldFresh||fresh==oldFresh&&value>best.score())best=q;\n            }\n            // One genuine paid, same-axis reference for the first native\n            // proposal. Further seats and structural descendants may\n            // explore the calendar model independently. No inherited hits.\n            if(incumbent&&best!=null){\n                Proposal before=best;\n                best=BoardScaleTrialR24.challenge(this,trial,family,before,start,fit,freeze,late,end,depth,work);\n                if(best!=before){\n                    int index=list.indexOf(before);\n                    list.set(index,best);\n                    report.set(index,Arrays.asList(best.n.toString(),best.train,best.count[0],\n                            best.count[1],best.gain[0],best.gain[1]));\n                }\n            }\n","                if(best==null||fresh&&!oldFresh||fresh==oldFresh&&value>best.score())best=q;\n            }\n");
+            body=revert369(body,"                    int prior=list.size();\n                    submit(list,incumbent,law,axis.row,axis.column,null,null);\n                    if(list.size()==prior)axis.end(BoardAxisStudyR24.DUP);\n","                    int prior=list.size();\n                    submit(list,law,axis.row,axis.column,null,null);\n                    if(list.size()==prior)axis.end(BoardAxisStudyR24.DUP);\n");
+            body=revert369(body,"                        int prior=list.size();\n                        submit(list,incumbent,law,composition.proposed,0,null,null);\n                        if(list.size()==prior)outcome=OrderedMovementR24.DUPLICATE;\n","                        int prior=list.size();\n                        submit(list,law,composition.proposed,0,null,null);\n                        if(list.size()==prior)outcome=OrderedMovementR24.DUPLICATE;\n");
+            body=revert369(body,"                    int prior=list.size();\n                    submit(list,incumbent,law,grow(0,transfer.lag),grow(0,b),null,null);\n                    if(list.size()==prior)transfer.state=\"DUPLICATE\";\n","                    int prior=list.size();\n                    submit(list,law,grow(0,transfer.lag),grow(0,b),null,null);\n                    if(list.size()==prior)transfer.state=\"DUPLICATE\";\n");
+            body=revert369(body,"                if(parent==null){\n                    submit(list,incumbent,TRANSPORT,0,0,null,null);\n                    submit(list,incumbent,TRANSPORT,0,u,null,null);\n                }\n                submit(list,incumbent,RELATION,grow(x,a),y,parent,null);\n                submit(list,incumbent,TRANSPORT,x,grow(grow(y,b),a),parent,null);\n                submit(list,incumbent,POOL,grow(x,a),grow(y,b),parent,null);\n            }else{\n                int j=BoardJourneyR24.raw(other.ast.ints[0]),k=BoardJourneyR24.raw(other.ast.ints[1]);\n                submit(list,incumbent,POOL,x,k,parent,other);\n                submit(list,incumbent,POOL,grow(x,a),k,parent,other);\n                submit(list,incumbent,RELATION,j,y,parent,other);\n                submit(list,incumbent,RELATION,grow(j,b),y,parent,other);\n                submit(list,incumbent,TRANSPORT,x,grow(k,b),parent,other);\n            }\n","                if(parent==null){\n                    submit(list,TRANSPORT,0,0,null,null);\n                    submit(list,TRANSPORT,0,u,null,null);\n                }\n                submit(list,RELATION,grow(x,a),y,parent,null);\n                submit(list,TRANSPORT,x,grow(grow(y,b),a),parent,null);\n                submit(list,POOL,grow(x,a),grow(y,b),parent,null);\n            }else{\n                int j=BoardJourneyR24.raw(other.ast.ints[0]),k=other.ast.ints[1];\n                submit(list,POOL,x,k,parent,other);\n                submit(list,POOL,grow(x,a),k,parent,other);\n                submit(list,RELATION,j,y,parent,other);\n                submit(list,RELATION,grow(j,b),y,parent,other);\n                submit(list,TRANSPORT,x,grow(k,b),parent,other);\n            }\n");
+            body=revert369(body,"                    // extension forms a legal motif. Offer a paired extension.\n                    if(expert)submit(list,incumbent,law,grow(x,a),grow(y,b),parent,null);\n                    submit(list,incumbent,law,grow(x,a),v,parent,other);\n                    submit(list,incumbent,law,w,grow(y,b),parent,other);\n                }\n","                    // extension forms a legal motif. Offer a paired extension.\n                    if(expert)submit(list,law,grow(x,a),grow(y,b),parent,null);\n                    submit(list,law,grow(x,a),v,parent,other);\n                    submit(list,law,w,grow(y,b),parent,other);\n                }\n");
+            body=revert369(body,"                    // both directed compositions with the two original arms.\n                    submit(list,incumbent,law,grow(u,b),grow(0,b),null,null);\n                    submit(list,incumbent,law,grow(0,a),grow(grow(0,b),a),null,null);\n                }else{\n","                    // both directed compositions with the two original arms.\n                    submit(list,law,grow(u,b),grow(0,b),null,null);\n                    submit(list,law,grow(0,a),grow(grow(0,b),a),null,null);\n                }else{\n");
+            body=revert369(body,"                    // lags in addition to the one-sided transfer candidates.\n                    submit(list,incumbent,law,grow(0,a),grow(0,b),null,null);\n                }else if(parent==null)submit(list,incumbent,law,0,0,null,null);\n                if(parent==null&&BoardMotifR24.OP.equals(law)){\n","                    // lags in addition to the one-sided transfer candidates.\n                    submit(list,law,grow(0,a),grow(0,b),null,null);\n                }else if(parent==null)submit(list,law,0,0,null,null);\n                if(parent==null&&BoardMotifR24.OP.equals(law)){\n");
+            body=revert369(body,"            if(law!=null){\n                int v=other==null?y:BoardJourneyR24.raw(other.ast.ints[1]);\n                int w=other==null?x:BoardJourneyR24.raw(other.ast.ints[0]);\n","            if(law!=null){\n                int v=other==null?y:other.ast.ints[1];\n                int w=other==null?x:BoardJourneyR24.raw(other.ast.ints[0]);\n");
+            body=revert369(body,"            int u=extend(0,a);\n            int x=parent==null?0:BoardJourneyR24.raw(parent.ast.ints[0]),y=parent==null?0:BoardJourneyR24.raw(parent.ast.ints[1]);\n            if(expert&&BoardBlendR24.blend(parent.ast)){\n                x=BoardJourneyR24.raw(BoardBlendR24.arm(parent.ast,0).ints[0]);\n                y=BoardJourneyR24.raw(BoardBlendR24.arm(parent.ast,1).ints[1]);\n            }\n","            int u=extend(0,a);\n            int x=parent==null?0:BoardJourneyR24.raw(parent.ast.ints[0]),y=parent==null?0:parent.ast.ints[1];\n            if(expert&&BoardBlendR24.blend(parent.ast)){\n                x=BoardJourneyR24.raw(BoardBlendR24.arm(parent.ast,0).ints[0]);\n                y=BoardBlendR24.arm(parent.ast,1).ints[1];\n            }\n");
+            body=revert369(body,"            trial.put(\"state\",\"RESERVED\");\n            trial.put(\"trajectoryStart\",incumbent?\"CONTIGUOUS\":\"ORDINAL\");\n            var links=relationships(start,fit);\n","            trial.put(\"state\",\"RESERVED\");\n            var links=relationships(start,fit);\n");
+            body=revert369(body,"            int fit=cuts.fit,freeze=cuts.freeze,late=cuts.late;\n            var trial=new LinkedHashMap<String,Object>();\n","            int fit=cuts.fit,freeze=cuts.freeze,late=cuts.late;\n            int slot=0;\n            for(var prior:trials)if(family.equals(prior.get(\"family\")))slot++;\n            var trial=new LinkedHashMap<String,Object>();\n");
+            body=revert369(body,"        // plus both receipts per candidate per scheduled draw.\n        int predictionPeak=new BoardQueueR24(c.data,end).peak(1);\n        var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,\n                BoardJourneyR24.bytes(predictionPeak)+BoardScalePathR24.extra(predictionPeak)+\n                (BoardEpochR24.kind(law)?BoardEpochR24.reserve(c.data,end):0L)+\n","        // plus both receipts per candidate per scheduled draw.\n        var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,\n                BoardJourneyR24.bytes(new BoardQueueR24(c.data,end).peak(1))+\n                (BoardEpochR24.kind(law)?BoardEpochR24.reserve(c.data,end):0L)+\n");
+            body=revert369(body,"                        parent.policyHash().equals(other.policyHash())))return null;\n        int slot=0;\n        for(var prior:trials)if(family.equals(prior.get(\"family\")))slot++;\n        // Rank the original axes with the original learner. Letting the\n        // challenger select the coordinate pair before the duel could\n        // change the eventual policy even after a failed challenge.\n        boolean incumbent=slot==0&&parent==null&&other==null&&!expert;\n        long work=(incumbent?BoardJourneyR24.COST:BoardScalePathR24.COST)+(BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardFieldR24.WORK);\n        long units=2L*(law==null?5L:3L)*work*n;\n","                        parent.policyHash().equals(other.policyHash())))return null;\n        long work=BoardJourneyR24.COST+(BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardFieldR24.WORK);\n        long units=2L*(law==null?5L:3L)*work*n;\n");
+            body=revert369(body,"    }\n    private void submit(List<Proposal> list,boolean incumbent,String law,int a,int b,PolicySpecR27 parent,PolicySpecR27 other){\n        if(a<0||b<0)return;\n        Node n=leaf(law,BoardJourneyR24.TAG|a,incumbent?BoardJourneyR24.raw(b):BoardJourneyR24.TAG|b);\n        if(!valid(n)||used.contains(n.toString())||parent!=null&&n.equals(underlying(parent.ast))\n","    }\n    private void submit(List<Proposal> list,String law,int a,int b,PolicySpecR27 parent,PolicySpecR27 other){\n        if(a<0||b<0)return;\n        Node n=leaf(law,BoardJourneyR24.TAG|a,b);\n        if(!valid(n)||used.contains(n.toString())||parent!=null&&n.equals(underlying(parent.ast))\n");
+        }
+        if("BoardJourneyR24".equals(name)){
+            body=revert369(body,"        if(history.last!=t||t<3||visible(d,t,3)<3)throw new IllegalStateException(\"R24_MOVEMENT_NODATA\");\n        if(q.travel==null)q.travel=new Stamp(path!=null);\n        q.travel.issued=t;\n        query=movement(d.draws[t-2],d.draws[t-1]);\n        for(int h=0;h<H;h++){\n            int offset=h*CELL*bank[h].dim;\n            history.windows[h].features(query,d.draws[t-1],q.travel.basis,offset,bank[h].dim);\n            if(path!=null&&h>0)path.features(history.windows[h],history.windows[h-1],\n                    d.draws[t-1],q.travel.basis,offset);\n        }\n        forecastCount++;\n","        if(history.last!=t||t<3||visible(d,t,3)<3)throw new IllegalStateException(\"R24_MOVEMENT_NODATA\");\n        if(q.travel==null)q.travel=new Stamp();\n        q.travel.issued=t;\n        query=movement(d.draws[t-2],d.draws[t-1]);\n        for(int h=0;h<H;h++)\n            history.windows[h].features(query,d.draws[t-1],q.travel.basis,h*CELL*F);\n        forecastCount++;\n");
+            body=revert369(body,"    int forecastCount;\n    BoardJourneyR24(){this(false);}\n    BoardJourneyR24(boolean cross){\n        history=new History(cross);path=cross?new BoardScalePathR24():null;\n        for(int i=0;i<H;i++)bank[i]=new Projection(WIDTH[i],cross);\n    }\n    void prepare(BoardFieldR24.Ticket q,ReplayDatasetR27 d){\n","    int forecastCount;\n    BoardJourneyR24(){for(int i=0;i<H;i++)bank[i]=new Projection(WIDTH[i]);}\n    void prepare(BoardFieldR24.Ticket q,ReplayDatasetR27 d){\n");
+            body=revert369(body,"    }\n    final History history;\n    final BoardScalePathR24 path;\n    final Projection[] bank=new Projection[H];\n","    }\n    final History history=new History();\n    final Projection[] bank=new Projection[H];\n");
+            body=revert369(body,"                double used=issued[k]-s.nativeP[k];\n                if(credit!=null){\n                    dot+=s.proposal[k]*delta;\n                    energy+=s.proposal[k]*s.proposal[k];\n                    usedEnergy+=used*used;\n                }\n                improvement+=w*used*delta;\n                magnitude+=w*used*used;\n                for(int i=0;i<dim;i++){\n                    double a=w*s.basis[k*dim+i];\n                    rhs[i]+=a*delta;\n                    for(int j=0;j<=i;j++)normal[i*dim+j]+=a*s.basis[k*dim+j];\n                }\n            }\n            if(credit!=null)credit.settle(dot,energy,usedEnergy,w);\n            weight+=w;updates++;\n","                double used=issued[k]-s.nativeP[k];\n                improvement+=w*used*delta;\n                magnitude+=w*used*used;\n                for(int i=0;i<F;i++){\n                    double a=w*s.basis[k*F+i];\n                    rhs[i]+=a*delta;\n                    for(int j=0;j<=i;j++)normal[i*F+j]+=a*s.basis[k*F+j];\n                }\n            }\n            weight+=w;updates++;\n");
+            body=revert369(body,"            double w=t==s.issued+1?1.:StrictMath.pow(retain,t-1-s.issued);\n            double dot=0.,energy=0.,usedEnergy=0.;\n            for(int k=h*CELL;k<(h+1)*CELL;k++){\n","            double w=t==s.issued+1?1.:StrictMath.pow(retain,t-1-s.issued);\n            for(int k=h*CELL;k<(h+1)*CELL;k++){\n");
+            body=revert369(body,"            }\n            if(credit==null){\n                for(int k=0;k<CELL;k++)p[off+k]+=scale*correction[k];\n            }else{\n                double use=credit.fraction();\n                for(int k=0;k<CELL;k++){\n                    double dx=scale*correction[k];\n                    s.proposal[off+k]=dx;p[off+k]+=use*dx;\n                }\n            }\n        }\n","            }\n            for(int k=0;k<CELL;k++)p[off+k]+=scale*correction[k];\n        }\n");
+            body=revert369(body,"        void apply(Stamp s,int h,double[] p){\n            int off=h*CELL,first=dim*off;\n            System.arraycopy(p,off,s.nativeP,off,CELL);\n            for(int j=0;j<dim;j++){\n                double norm=1.;\n                for(int k=first+j;k<first+dim*CELL;k+=dim)norm+=s.basis[k]*s.basis[k];\n                double w=1./StrictMath.sqrt(norm);\n                for(int k=first+j;k<first+dim*CELL;k+=dim)s.basis[k]*=w;\n            }\n            age(s.issued);\n            if(updates==0){\n                if(credit!=null)Arrays.fill(s.proposal,off,off+CELL,0.);\n                return;\n            }\n            fit();\n            // One scale for all 100 cells. No clipping a row in isolation.\n            double scale=credit==null?share():1.;\n            for(int k=0;k<CELL;k++){\n                double z=0.;\n                for(int j=0;j<dim;j++)z+=s.basis[first+k*dim+j]*beta[j];\n                correction[k]=z;\n","        void apply(Stamp s,int h,double[] p){\n            int off=h*CELL,first=F*off;\n            System.arraycopy(p,off,s.nativeP,off,CELL);\n            for(int j=0;j<F;j++){\n                double norm=1.;\n                for(int k=first+j;k<first+F*CELL;k+=F)norm+=s.basis[k]*s.basis[k];\n                double w=1./StrictMath.sqrt(norm);\n                for(int k=first+j;k<first+F*CELL;k+=F)s.basis[k]*=w;\n            }\n            age(s.issued);\n            if(updates==0)return;\n            fit();\n            // One scale for all 100 cells. No clipping a row in isolation.\n            double scale=share();\n            for(int k=0;k<CELL;k++){\n                double z=0.;\n                for(int j=0;j<F;j++)z+=s.basis[first+k*F+j]*beta[j];\n                correction[k]=z;\n");
+            body=revert369(body,"        void fit(){\n            for(int i=0;i<dim;i++){\n                for(int j=0;j<=i;j++){\n                    double v=normal[i*dim+j]+(i==j?K-1:0.);\n                    for(int k=0;k<j;k++)v-=lower[i*dim+k]*lower[j*dim+k];\n                    lower[i*dim+j]=i==j?StrictMath.sqrt(v):v/lower[j*dim+j];\n                }\n                double z=rhs[i];\n                for(int j=0;j<i;j++)z-=lower[i*dim+j]*beta[j];\n                beta[i]=z/lower[i*dim+i];\n            }\n            for(int i=dim-1;i>=0;i--){\n                double z=beta[i];\n                for(int j=i+1;j<dim;j++)z-=lower[j*dim+i]*beta[j];\n                beta[i]=z/lower[i*dim+i];\n            }\n","        void fit(){\n            for(int i=0;i<F;i++){\n                for(int j=0;j<=i;j++){\n                    double v=normal[i*F+j]+(i==j?K-1:0.);\n                    for(int k=0;k<j;k++)v-=lower[i*F+k]*lower[j*F+k];\n                    lower[i*F+j]=i==j?StrictMath.sqrt(v):v/lower[j*F+j];\n                }\n                double z=rhs[i];\n                for(int j=0;j<i;j++)z-=lower[i*F+j]*beta[j];\n                beta[i]=z/lower[i*F+i];\n            }\n            for(int i=F-1;i>=0;i--){\n                double z=beta[i];\n                for(int j=i+1;j<F;j++)z-=lower[j*F+i]*beta[j];\n                beta[i]=z/lower[i*F+i];\n            }\n");
+            body=revert369(body,"                double decay=t==last+1?retain:StrictMath.pow(retain,t-last);\n                for(int j=0;j<dim*dim;j++)normal[j]*=decay;\n                for(int j=0;j<dim;j++)rhs[j]*=decay;\n                improvement*=decay;magnitude*=decay;weight*=decay;\n                if(credit!=null)credit.age(decay);\n            }\n","                double decay=t==last+1?retain:StrictMath.pow(retain,t-last);\n                for(int j=0;j<F*F;j++)normal[j]*=decay;\n                for(int j=0;j<F;j++)rhs[j]*=decay;\n                improvement*=decay;magnitude*=decay;weight*=decay;\n            }\n");
+            body=revert369(body,"        int issued;\n        final double[] basis,nativeP=new double[H*CELL],proposal;\n        Stamp(){this(false);}\n        Stamp(boolean path){\n            basis=new double[path?H*CELL*BoardScalePathR24.DIM:LENGTH];\n            proposal=path?new double[H*CELL]:null;\n        }\n    }\n    static final class Projection {\n        final double[] normal,rhs,lower,beta,correction=new double[CELL];\n        final BoardScalePathR24.Credit credit;\n        final double retain;\n        final int dim;\n        int last=-1,updates;\n        double improvement,magnitude,weight;\n        Projection(int width){this(width,false);}\n        Projection(int width,boolean calendar){\n            retain=StrictMath.pow(.5,1./width);\n            credit=calendar?new BoardScalePathR24.Credit():null;\n            dim=calendar?BoardScalePathR24.DIM:F;\n            normal=new double[dim*dim];rhs=new double[dim];\n            lower=new double[dim*dim];beta=new double[dim];\n        }\n        void age(int t){\n","        int issued;\n        final double[] basis=new double[LENGTH],nativeP=new double[H*CELL];\n    }\n    static final class Projection {\n        final double[] normal=new double[F*F],rhs=new double[F];\n        final double[] lower=new double[F*F],beta=new double[F],correction=new double[CELL];\n        final double retain;\n        int last=-1,updates;\n        double improvement,magnitude,weight;\n        Projection(int width){retain=StrictMath.pow(.5,1./width);}\n        void age(int t){\n");
+            body=revert369(body,"                for(int h=0;h<H;h++){\n                    if(calendar&&!d.consecutive(t,1))throw new IllegalStateException(\"R24_PATH_RESET_REQUIRED\");\n                    int expired=t-1-WIDTH[h];if(!calendar&&expired<0)continue;\n                    int idx=calendar?(slot(d,t)-1-WIDTH[h])&(MAX-1):expired%MAX;\n                    if(first[idx]!=0)windows[h].add(first[idx],second[idx],-1);\n                }\n                if(t>0)first[slot(d,t-1)]=0;\n                while(!waiting.isEmpty()&&waiting.peek().due<=cutoff){\n","                for(int h=0;h<H;h++){\n                    int expired=t-1-WIDTH[h];if(expired<0)continue;\n                    int idx=expired%MAX;\n                    if(first[idx]!=0)windows[h].add(first[idx],second[idx],-1);\n                }\n                if(t>0)first[(t-1)%MAX]=0;\n                while(!waiting.isEmpty()&&waiting.peek().due<=cutoff){\n");
+            body=revert369(body,"                int from=Math.max(0,t-MAX-2);begin=t;\n                // A stream reset still discards predictive fits. Only fully\n                // observed triples within the actual issue horizon may\n                // be recovered from before the gap, never a bridge over it.\n                if(calendar){\n                    begin=from;\n                    while(begin+2<t&&elapsed(d,begin+2,t)>MAX)begin++;\n                }else while(begin>from&&d.consecutive(begin,1))begin--;\n                for(int i=begin+2;i<t;i++){\n","                int from=Math.max(0,t-MAX-2);begin=t;\n                while(begin>from&&d.consecutive(begin,1))begin--;\n                for(int i=begin+2;i<t;i++){\n");
+            body=revert369(body,"        private void schedule(ReplayDatasetR27 d,int end,int t){\n            if(end<begin+2||!d.consecutive(end,2)||elapsed(d,end,t)>MAX)return;\n            long due=0;\n","        private void schedule(ReplayDatasetR27 d,int end,int t){\n            if(end<begin+2||!d.consecutive(end,2))return;\n            long due=0;\n");
+            body=revert369(body,"            long a=movement(d.draws[end-2],d.draws[end-1]),b=movement(d.draws[end-1],d.draws[end]);\n            int i=slot(d,end);\n            if(first[i]!=0)throw new IllegalStateException(\"R24_MOVEMENT_TWICE\");\n","            long a=movement(d.draws[end-2],d.draws[end-1]),b=movement(d.draws[end-1],d.draws[end]);\n            int i=end%MAX;\n            if(first[i]!=0)throw new IllegalStateException(\"R24_MOVEMENT_TWICE\");\n");
+            body=revert369(body,"        long cutoff=-1;\n        final boolean calendar;\n        History(){this(false);}\n        History(boolean useOrdinal){calendar=useOrdinal;for(int i=0;i<H;i++)windows[i]=new Window();}\n        int elapsed(ReplayDatasetR27 d,int end,int t){\n            if(!calendar)return t-end;\n            long delta=d.ordinals[t]-d.ordinals[end];\n            return delta<1||delta>MAX?MAX+1:(int)delta;\n        }\n        int slot(ReplayDatasetR27 d,int t){return calendar?(int)(d.ordinals[t]&(MAX-1)):t%MAX;}\n        void enter(ReplayDatasetR27 d,int end,int t){\n            int age=elapsed(d,end,t);\n            if(age<1||age>MAX||end<begin+2)return;\n","        long cutoff=-1;\n        History(){for(int i=0;i<H;i++)windows[i]=new Window();}\n        void enter(ReplayDatasetR27 d,int end,int t){\n            int age=t-end;\n            if(age<1||age>MAX||end<begin+2)return;\n");
+            body=revert369(body,"                // Symbol now at source i arrives at target site j.\n                int out=offset+stride*(j*K+latest[i]-1);\n                x[out]=(flow[k]-.1*count)*inv;\n","                // Symbol now at source i arrives at target site j.\n                int out=offset+F*(j*K+latest[i]-1);\n                x[out]=(flow[k]-.1*count)*inv;\n");
+            body=revert369(body,"        void features(long query,int[] latest,double[] x,int offset){\n            features(query,latest,x,offset,F);\n        }\n        void features(long query,int[] latest,double[] x,int offset,int stride){\n            if(stride>F||count==0)Arrays.fill(x,offset,offset+stride*CELL,0.);\n            if(count==0)return;\n            Arrays.fill(here,0);Arrays.fill(there,0);\n","        void features(long query,int[] latest,double[] x,int offset){\n            if(count==0){Arrays.fill(x,offset,offset+F*CELL,0.);return;}\n            Arrays.fill(here,0);Arrays.fill(there,0);\n");
+        }
+        if("BoardProcessNoteR24".equals(name)){
+            body=revert369(body,"        JourneyReportR24.append(out,m);\n        BoardScaleTrialR24.append(out,m);\n        BoardAtomPriorR24.append(out,m,source,gen);\n        EpochFitNoteR24.append(out,m,segments,measurements);\n","        JourneyReportR24.append(out,m);\n        EpochFitNoteR24.append(out,m,segments,measurements);\n");
+            body=revert369(body,"        note.put(\"outcomes\",byLaw);\n        BoardAtomPriorR24.publish(note,studies);\n        order.publish(note);\n","        note.put(\"outcomes\",byLaw);\n        order.publish(note);\n");
+            body=revert369(body,"        JourneyReportR24.publish(note,studies);\n        BoardScaleTrialR24.publish(note,studies);\n        EpochFitNoteR24.publish(note,studies);\n","        JourneyReportR24.publish(note,studies);\n        EpochFitNoteR24.publish(note,studies);\n");
+        }
+        if("BoardProgramR24".equals(name)){
+            body=revert369(body,"                EXCHANGE.equals(n.op)?\"置换对比网络\":COMPATIBLE.equals(n.op)?\"双边分配协同\":\"双路径联合匹配\";\n        return \"十位联选 · \"+law+(BoardScalePathR24.active(n)?\" · 跨窗路径 · \":BoardJourneyR24.direct(n)?\" · 整盘迁移 · \":\" · \")+shape(n.ints[0],true)+\" / \"+shape(n.ints[1],true);\n    }\n","                EXCHANGE.equals(n.op)?\"置换对比网络\":COMPATIBLE.equals(n.op)?\"双边分配协同\":\"双路径联合匹配\";\n        return  \"十位联选 · \"+law+(BoardJourneyR24.direct(n)?\" · 整盘迁移 · \":\" · \")+shape(n.ints[0],true)+\" / \"+shape(n.ints[1],true);\n    }\n");
+            body=revert369(body,"        String a=shape(n.ints[0],false),b=shape(n.ints[1],false);\n        return (BoardScalePathR24.active(n)?\"TEN_CALENDAR_\":BoardJourneyR24.direct(n)?\"TEN_TRAJECTORY_\":\"TEN_\")+n.op.toUpperCase(Locale.ROOT)+\"(\"+a+\",\"+b+\n                (broad?\"\":BoardJourneyR24.raw(n.ints[0])==BoardJourneyR24.raw(n.ints[1])?\",COUPLED\":\",SEPARATE\")+\")\";\n    }\n","        String a=shape(n.ints[0],false),b=shape(n.ints[1],false);\n        return (BoardJourneyR24.direct(n)?\"TEN_TRAJECTORY_\":\"TEN_\")+n.op.toUpperCase(Locale.ROOT)+\"(\"+a+\",\"+b+\n                (broad?\"\":BoardJourneyR24.raw(n.ints[0])==n.ints[1]?\",COUPLED\":\",SEPARATE\")+\")\";\n    }\n");
+            body=revert369(body,"        if(n.ints.length!=2)return false;\n        // The second marker is defined only together with the first.\n        // It selects calendar windows and the paired correction learner.\n        if(n.ints[1]>=BoardJourneyR24.TAG&&!BoardJourneyR24.direct(n))return false;\n        int a=BoardJourneyR24.raw(n.ints[0]),b=BoardJourneyR24.raw(n.ints[1]);\n        if(!word(a)||!word(b))return false;\n","        if(n.ints.length!=2)return false;\n        int a=BoardJourneyR24.raw(n.ints[0]),b=n.ints[1];\n        if(!word(a)||!word(b))return false;\n");
+        }
+        if("BoardTransferR24".equals(name)){
+            body=revert369(body,"                var p=PolicyAstR27.parse(z.program);\n                check(valid(p)&&BoardInnovationR24.OP.equals(p.op)&&BoardJourneyR24.raw(p.ints[0])==lag&&BoardJourneyR24.raw(p.ints[1])!=0);\n            }\n","                var p=PolicyAstR27.parse(z.program);\n                check(valid(p)&&BoardInnovationR24.OP.equals(p.op)&&BoardJourneyR24.raw(p.ints[0])==lag&&p.ints[1]!=0);\n            }\n");
+        }
+        if("CreationBudgetR31".equals(name)){
+            body=revert369(body,"                if(BoardProgramR24.kind(node.op))size+=(BoardBlendR24.blend(node)?3L:1L)*\n                        (BoardEpochR24.units(node)+BoardScalePathR24.cost(node));\n                size+=SiteContrastR24.arms(node)*SiteContrastR24.WORK;\n","                if(BoardProgramR24.kind(node.op))size+=(BoardBlendR24.blend(node)?3L:1L)*\n                        (BoardEpochR24.units(node)+BoardJourneyR24.arms(node)*BoardJourneyR24.COST);\n                size+=SiteContrastR24.arms(node)*SiteContrastR24.WORK;\n");
+        }
+        if("FormulaDescriptionR24".equals(name)){
+            body=revert369(body,"        journey=board&&BoardJourneyR24.arms(p.ast)>0;\n        scalePath=board&&BoardScalePathR24.armsWithPath(p.ast)>0;\n        choice=board&&!BoardBlendR24.blend(p.ast)&&BoardChoiceR24.member(p.ast);\n","        journey=board&&BoardJourneyR24.arms(p.ast)>0;\n        choice=board&&!BoardBlendR24.blend(p.ast)&&BoardChoiceR24.member(p.ast);\n");
+            body=revert369(body,"    }\n    public final boolean board,choice,renewal,journey,scalePath;\n    public String site(){return board?\"十位联选\":\"第 \"+position+\" 位\";}\n","    }\n    public final boolean board,choice,renewal,journey;\n    public String site(){return board?\"十位联选\":\"第 \"+position+\" 位\";}\n");
+            body=revert369(body,"        if(!board)return \"\";\n        if(scalePath)return \"至少连续 \"+contextLength+\" 期可见。按实际期号回看 10、100、1,000 和 4,096 期，缺口两侧各自连续的三期都可用。\"\n                +\"\\n通过全部十个中间位置，对比近期和前段的整盘迁移。开奖后同时评估原始与修正预测，只有过去的改善超过误差波动才采用修正。\";\n        if(journey)return \"至少连续 \"+contextLength+\" 期可见。每三期跟踪十个号码在各位置的两次完整移动。\\n10、100、1,000、4,096 期滑动窗口分别比较去向、先后次序、同步移动和后续迁移。缺期不跨接，按已开奖样本学习。\";\n","        if(!board)return \"\";\n        if(journey)return \"至少连续 \"+contextLength+\" 期可见。每三期跟踪十个号码在各位置的两次完整移动。\\n10、100、1,000、4,096 期滑动窗口分别比较去向、先后次序、同步移动和后续迁移。缺期不跨接，按已开奖样本学习。\";\n");
+        }
+        if("IdeaI09SymbolicFormulaR27".equals(name)){
+            body=revert369(body,"        if(ctx!=null&&ctx.board!=null){\n            return BoardAtomPriorR24.propose(r,ctx);\n        }\n","        if(ctx!=null&&ctx.board!=null){\n            String law=(ctx.generation&1)==0?BoardProcessR24.PRODUCT:BoardAdaptiveR24.GRAPH;\n            return ctx.board.create(r,null,null,law);\n        }\n");
+        }
+        if("JourneyReportR24".equals(name)){
+            body=revert369(body,"            if(s.scale[h]>0.)out.append(\" · 误差改善 \").append(String.format(Locale.ROOT,\"%+.6f\",s.gain[h]/s.scale[h]));\n            if(s.pathRows>0&&!note.containsKey(BoardScaleTrialR24.KEY)){\n                out.append(\"\\n跨窗对照 · 已用 \").append(s.used[h]).append(\" / 可比较 \").append(s.proposed[h]);\n                if(s.exposure[h]>0.)out.append(\" · 若全用 \").append(String.format(Locale.ROOT,\"%+.6f\",s.alternatives[h]/s.exposure[h]));\n            }\n        }\n        out.append(\"\\n每组三期，重叠窗口不能相加。跨窗计算先分近期和较早两段，遇缺期不拼接。开奖后比较两份事前预测，按原始与修正后整盘平方误差之差加权，正值代表误差降低。仅计训练，不计胜率。\");\n    }\n","            if(s.scale[h]>0.)out.append(\" · 误差改善 \").append(String.format(Locale.ROOT,\"%+.6f\",s.gain[h]/s.scale[h]));\n        }\n        out.append(\"\\n每组三期。各窗口有重叠。开奖后比较两份事前预测，按原始与修正后整盘平方误差之差加权，正值代表误差降低。仅计训练，不计胜率。\");\n    }\n");
+            body=revert369(body,"    }\n    static void compared(StringBuilder out,Summary s){\n        check(s.rows>0&&s.rows==s.pathRows);\n        out.append(\"\\n跨窗对照 · 已用修正次数 / 可比较次数\");\n        for(int h=0;h<H;h++){\n            out.append(\"\\n近 \").append(WIDTH[h]).append(\" 期 · 有效迁移 \").append(s.lo[h]);\n            if(s.lo[h]!=s.hi[h])out.append(\" 至 \").append(s.hi[h]);\n            out.append(\" 组 · \").append(s.used[h]).append(\" / \").append(s.proposed[h]);\n            if(s.exposure[h]>0.)out.append(String.format(Locale.ROOT,\"\\n误差改善 %+.6f · 若全用 %+.6f\",\n                    s.gain[h]/s.exposure[h],s.alternatives[h]/s.exposure[h]));\n        }\n    }\n    static void append(StringBuilder out,Map<String,Object> note){\n","    }\n    static void append(StringBuilder out,Map<String,Object> note){\n");
+            body=revert369(body,"                scale[h]+=weight;gain[h]+=delta;\n                if(path){\n                    int full=val(a,4,paid),taken=val(a,5,full);\n                    double paired=EpochFitNoteR24.exact(a.get(6));\n                    check(Math.abs(paired)<=20.*weight+1e-8);\n                    if(full==0)check(paired==0.);\n                    if(taken==0)check(delta==0.);\n                    proposed[h]+=full;used[h]+=taken;\n                    alternatives[h]+=paired;exposure[h]+=weight;\n                }\n            }\n","                scale[h]+=weight;gain[h]+=delta;\n            }\n");
+            body=revert369(body,"            for(int h=0;h<H;h++){\n                var a=list(slots.get(h),path?7:4);\n                check(a.size()==(path?7:4)&&val(a,0,MAX)==WIDTH[h]);\n                int seen=val(a,1,Math.min(WIDTH[h],Math.max(0,cut-2)));\n","            for(int h=0;h<H;h++){\n                var a=list(slots.get(h),4);\n                check(a.size()==4&&val(a,0,MAX)==WIDTH[h]);\n                int seen=val(a,1,Math.min(WIDTH[h],Math.max(0,cut-2)));\n");
+            body=revert369(body,"        void add(List<?> v){\n            check(v.size()==6&&v.get(1) instanceof String);\n            var n=PolicyAstR27.parse((String)v.get(1));\n            check(BoardProgramR24.valid(n)&&direct(n)&&n.toString().equals(v.get(1)));\n            boolean path=BoardScalePathR24.active(n);\n            check((path?BoardScalePathR24.VERSION:ABI).equals(v.get(0)));\n            if(path)pathRows++;\n            int cut=val(v,2,Integer.MAX_VALUE-1),predicted=val(v,3,cut+1),paid=val(v,4,predicted);\n            var slots=list(v.get(5),H);\n","        void add(List<?> v){\n            check(v.size()==6&&ABI.equals(v.get(0))&&v.get(1) instanceof String);\n            var n=PolicyAstR27.parse((String)v.get(1));\n            check(BoardProgramR24.valid(n)&&direct(n)&&n.toString().equals(v.get(1)));\n            int cut=val(v,2,Integer.MAX_VALUE),predicted=val(v,3,cut+1),paid=val(v,4,predicted);\n            var slots=list(v.get(5),H);\n");
+            body=revert369(body,"            if(p.updates!=j.bank[0].updates)throw new IllegalStateException(\"R24_PARTIAL_MOTION\");\n            var x=new ArrayList<Object>(Arrays.asList(WIDTH[h],j.history.windows[h].count,\n                    p.weight,2.*p.improvement-p.magnitude));\n            var a=p.credit;\n            if(a!=null){\n                x.add(a.proposed);x.add(a.applied);x.add(2.*a.product-a.energy);\n            }\n            slots.add(x);\n        }\n        return Arrays.asList(j.path==null?ABI:BoardScalePathR24.VERSION,stream.node.toString(),j.history.last,j.forecastCount,j.bank[0].updates,slots);\n    }\n    static final class Summary {\n        int rows,feedback,pathRows;\n        final int[] proposed=new int[H],used=new int[H];\n        final double[] alternatives=new double[H],exposure=new double[H];\n        final int[] lo=new int[H],hi=new int[H];\n","            if(p.updates!=j.bank[0].updates)throw new IllegalStateException(\"R24_PARTIAL_MOTION\");\n            slots.add(Arrays.asList(WIDTH[h],j.history.windows[h].count,\n                    p.weight,2.*p.improvement-p.magnitude));\n        }\n        return Arrays.asList(ABI,stream.node.toString(),j.history.last,j.forecastCount,j.bank[0].updates,slots);\n    }\n    static final class Summary {\n        int rows,feedback;\n        final int[] lo=new int[H],hi=new int[H];\n");
+        }
+        if("OrderedMovementR24".equals(name)){
+            body=revert369(body,"                check(valid(q)&&(q.toString().equals(program)||\n                        PolicyAstR27.leaf(law,BoardJourneyR24.TAG|code,0).toString().equals(program)||\n                        PolicyAstR27.leaf(law,BoardJourneyR24.TAG|code,BoardJourneyR24.TAG).toString().equals(program)));\n            }else check((BUDGET.equals(state)||DEPTH.equals(state)||DUPLICATE.equals(state))&&program.isEmpty());\n","                check(valid(q)&&(q.toString().equals(program)||\n                        PolicyAstR27.leaf(law,BoardJourneyR24.TAG|code,0).toString().equals(program)));\n            }else check((BUDGET.equals(state)||DEPTH.equals(state)||DUPLICATE.equals(state))&&program.isEmpty());\n");
+        }
+        if("PolicySpecR27".equals(name)){
+            body=revert369(body,"                m.put(BoardJourneyR24.KEY,BoardJourneyR24.ABI);\n                if(BoardScalePathR24.armsWithPath(ast)>0)m.put(\"ordinalPath\",BoardScalePathR24.VERSION);\n                m.put(\"movementWindows\",java.util.Arrays.asList(10L,100L,1000L,4096L));\n","                m.put(BoardJourneyR24.KEY,BoardJourneyR24.ABI);\n                m.put(\"movementWindows\",java.util.Arrays.asList(10L,100L,1000L,4096L));\n");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointArchiveGeneration409IsPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"BoardAtomPriorR24","1a8b51a27bc2f341395237207a3fb566cc90d08feca858795daa54e91a4346f4"},
+                {"BoardAxisReceiptR24","22cc834fc97e9401c8b16245cd179c70f851d74e373048f9d723ced2474a7cb0"},
+                {"BoardFieldR24","c0a05cabb59d49737f049bd50fdb4e997a5186b4b94b3e2653084e00d51adc42"},
+                {"BoardGrowthR24","85df0a2ff890fc6abf00838752002fc53167f7d58d561d4c03b465244ccd9d25"},
+                {"BoardJourneyR24","d1e6233bb12789136e5bbbc70ed180338025ebab0a134478c59846026cf14997"},
+                {"BoardProcessNoteR24","bd9d181f4f192dfc58747732fcec0367b6a661132d68a85962a1fd9f2b0b59f5"},
+                {"BoardProgramR24","6117c69ae9d55cceea1fdfd1b6d8c52c4d47e992beb9061446435566c4615a76"},
+                {"BoardScalePathR24","a162d9f93dedec78aa07676f394c155640c81d6b288b426308d3387caccddc62"},
+                {"BoardScaleTrialR24","286544fc250c2b458fe59d9a977ef7cba83a0b0430c276d191376075e81942d6"},
+                {"BoardTransferR24","d864e8e5acdd97224db51b66524930a618ee6a9d0996bcf5fa5a0109a8a7a0d1"},
+                {"CreationBudgetR31","648ee99cfd527ea493067859c2f412f4ddf4520d2d8ec2b8a6e3f82ef733690b"},
+                {"FormulaDescriptionR24","5ffd3e278fff05722ca91d2630b2dd985921577ebaf274acfe86b2672d922228"},
+                {"IdeaI09SymbolicFormulaR27","7b279dea0194ffe0d559640a3c2f2e61c9e1dde41b9326a8551c3ec3f86ae50e"},
+                {"JourneyReportR24","916a0008d56334d68e57e1f77d57677592c1baf94ba9c40b98facdfcadd4251c"},
+                {"OrderedMovementR24","464108ad75661d51eed8ea52ecf8287a0a0aa62d4d70da41910e8d7d89b92f37"},
+                {"PolicySpecR27","f6091f77bd4a755730a62026d565bb3a7cdd59e99a81841d54f758ecd56da400"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -3053,6 +3207,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -3115,6 +3270,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -3173,6 +3329,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);
@@ -3229,6 +3386,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before409(x[0],source);
             source=before408(x[0],source);
             source=before407(x[0],source);
             source=before406(x[0],source);

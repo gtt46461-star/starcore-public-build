@@ -73,6 +73,7 @@ public final class PolicySpecR27 {
             m.put("requiredSuffix",(long)BoardProgramR24.need(ast));
             if(BoardJourneyR24.arms(ast)>0){
                 m.put(BoardJourneyR24.KEY,BoardJourneyR24.ABI);
+                if(BoardScalePathR24.armsWithPath(ast)>0)m.put("ordinalPath",BoardScalePathR24.VERSION);
                 m.put("movementWindows",java.util.Arrays.asList(10L,100L,1000L,4096L));
             }
             m.put("positions",1023L);

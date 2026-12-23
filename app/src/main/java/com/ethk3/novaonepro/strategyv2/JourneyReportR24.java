@@ -16,26 +16,36 @@ final class JourneyReportR24 {
         for(int h=0;h<H;h++){
             var p=j.bank[h];
             if(p.updates!=j.bank[0].updates)throw new IllegalStateException("R24_PARTIAL_MOTION");
-            slots.add(Arrays.asList(WIDTH[h],j.history.windows[h].count,
+            var x=new ArrayList<Object>(Arrays.asList(WIDTH[h],j.history.windows[h].count,
                     p.weight,2.*p.improvement-p.magnitude));
+            var a=p.credit;
+            if(a!=null){
+                x.add(a.proposed);x.add(a.applied);x.add(2.*a.product-a.energy);
+            }
+            slots.add(x);
         }
-        return Arrays.asList(ABI,stream.node.toString(),j.history.last,j.forecastCount,j.bank[0].updates,slots);
+        return Arrays.asList(j.path==null?ABI:BoardScalePathR24.VERSION,stream.node.toString(),j.history.last,j.forecastCount,j.bank[0].updates,slots);
     }
     static final class Summary {
-        int rows,feedback;
+        int rows,feedback,pathRows;
+        final int[] proposed=new int[H],used=new int[H];
+        final double[] alternatives=new double[H],exposure=new double[H];
         final int[] lo=new int[H],hi=new int[H];
         final double[] scale=new double[H],gain=new double[H];
         void add(List<?> v){
-            check(v.size()==6&&ABI.equals(v.get(0))&&v.get(1) instanceof String);
+            check(v.size()==6&&v.get(1) instanceof String);
             var n=PolicyAstR27.parse((String)v.get(1));
             check(BoardProgramR24.valid(n)&&direct(n)&&n.toString().equals(v.get(1)));
-            int cut=val(v,2,Integer.MAX_VALUE),predicted=val(v,3,cut+1),paid=val(v,4,predicted);
+            boolean path=BoardScalePathR24.active(n);
+            check((path?BoardScalePathR24.VERSION:ABI).equals(v.get(0)));
+            if(path)pathRows++;
+            int cut=val(v,2,Integer.MAX_VALUE-1),predicted=val(v,3,cut+1),paid=val(v,4,predicted);
             var slots=list(v.get(5),H);
             check(slots.size()==H);
             int previous=0;
             for(int h=0;h<H;h++){
-                var a=list(slots.get(h),4);
-                check(a.size()==4&&val(a,0,MAX)==WIDTH[h]);
+                var a=list(slots.get(h),path?7:4);
+                check(a.size()==(path?7:4)&&val(a,0,MAX)==WIDTH[h]);
                 int seen=val(a,1,Math.min(WIDTH[h],Math.max(0,cut-2)));
                 check(seen>=previous&&seen-previous<=WIDTH[h]-(h==0?0:WIDTH[h-1]));
                 previous=seen;
@@ -43,6 +53,15 @@ final class JourneyReportR24 {
                 check(weight>=0.&&weight<=paid+1e-8&&Math.abs(delta)<=20.*weight+1e-8);
                 lo[h]=rows==0?seen:Math.min(seen,lo[h]);hi[h]=Math.max(seen,hi[h]);
                 scale[h]+=weight;gain[h]+=delta;
+                if(path){
+                    int full=val(a,4,paid),taken=val(a,5,full);
+                    double paired=EpochFitNoteR24.exact(a.get(6));
+                    check(Math.abs(paired)<=20.*weight+1e-8);
+                    if(full==0)check(paired==0.);
+                    if(taken==0)check(delta==0.);
+                    proposed[h]+=full;used[h]+=taken;
+                    alternatives[h]+=paired;exposure[h]+=weight;
+                }
             }
             rows++;feedback+=paid;
         }
@@ -64,6 +83,17 @@ final class JourneyReportR24 {
         }
         if(!records.isEmpty())note.put(KEY,records);
     }
+    static void compared(StringBuilder out,Summary s){
+        check(s.rows>0&&s.rows==s.pathRows);
+        out.append("\n跨窗对照 · 已用修正次数 / 可比较次数");
+        for(int h=0;h<H;h++){
+            out.append("\n近 ").append(WIDTH[h]).append(" 期 · 有效迁移 ").append(s.lo[h]);
+            if(s.lo[h]!=s.hi[h])out.append(" 至 ").append(s.hi[h]);
+            out.append(" 组 · ").append(s.used[h]).append(" / ").append(s.proposed[h]);
+            if(s.exposure[h]>0.)out.append(String.format(Locale.ROOT,"\n误差改善 %+.6f · 若全用 %+.6f",
+                    s.gain[h]/s.exposure[h],s.alternatives[h]/s.exposure[h]));
+        }
+    }
     static void append(StringBuilder out,Map<String,Object> note){
         if(!note.containsKey(KEY))return;
         check(note.get(KEY) instanceof List);
@@ -77,7 +107,11 @@ final class JourneyReportR24 {
             if(s.lo[h]!=s.hi[h])out.append(" 至 ").append(s.hi[h]);
             out.append(" 组");
             if(s.scale[h]>0.)out.append(" · 误差改善 ").append(String.format(Locale.ROOT,"%+.6f",s.gain[h]/s.scale[h]));
+            if(s.pathRows>0&&!note.containsKey(BoardScaleTrialR24.KEY)){
+                out.append("\n跨窗对照 · 已用 ").append(s.used[h]).append(" / 可比较 ").append(s.proposed[h]);
+                if(s.exposure[h]>0.)out.append(" · 若全用 ").append(String.format(Locale.ROOT,"%+.6f",s.alternatives[h]/s.exposure[h]));
+            }
         }
-        out.append("\n每组三期。各窗口有重叠。开奖后比较两份事前预测，按原始与修正后整盘平方误差之差加权，正值代表误差降低。仅计训练，不计胜率。");
+        out.append("\n每组三期，重叠窗口不能相加。跨窗计算先分近期和较早两段，遇缺期不拼接。开奖后比较两份事前预测，按原始与修正后整盘平方误差之差加权，正值代表误差降低。仅计训练，不计胜率。");
     }
 }

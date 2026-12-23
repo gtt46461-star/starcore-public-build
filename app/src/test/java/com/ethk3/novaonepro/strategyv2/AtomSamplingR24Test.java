@@ -24,6 +24,53 @@ public class AtomSamplingR24Test {
         assertEquals(20,ctx.sampling.examples.size());assertEquals(200,ctx.sampling.sampled);
         assertEquals(reference.nextDouble(),recorded.nextDouble(),0);
     }
+    @Test public void onePublishedPriorCanChangeThePaidOperatorButCannotSpendAnExtraSeed(){
+        var d=ReplayDatasetR27.synthetic(1024,337,null);
+        try(var f=new FeatureCacheR27(d);var c=new EvalContextR27(f,SplitR27.of(d,null),null)){
+            var source=new AtomSamplingR24.Source("run",d.datasetHash,"operator",7,
+                    Map.of(20,"HARMFUL",60,"USEFUL"));
+            var ic=new IdeaFamilyR27.Context();ic.evaluation=c;
+            ic.board=new BoardGrowthR24(c,new CreationBudgetR31(6,1L<<40,1L<<32),0,new HashMap<>());
+            ic.sampling=new AtomSamplingR24(source);ic.leafWeight=source.weights;
+            // A fixed interval in the inverse CDF. Its equal-prior question
+            // is a graph and its weighted question is path composition.
+            int index=13;long original=0;
+            while(original<128){
+                double u=new StatsR27.SplitMix(BoardAtomPriorR24.seed(original,0,index)).nextDouble();
+                if(u>.51&&u<.58)break;
+                original++;
+            }
+            assertTrue(original<128);
+            ic.sampling.begin("I09",index);
+            var rng=new StatsR27.SplitMix(original);
+            var p=new IdeaI09SymbolicFormulaR27().propose(rng,ic);
+            ic.sampling.finish(p);
+            assertNotNull(p);
+            assertEquals(original,rng.state);
+            assertEquals(BoardProcessR24.PRODUCT,BoardPreferenceR24.base(p.ast));
+            assertEquals(0,p.position);assertTrue(BoardProgramR24.contract(p));
+            assertEquals(1,ic.sampling.sampled);assertEquals(1,ic.sampling.changed);
+            assertEquals(p.policyHash(),ic.sampling.examples.get(0).get("submitted"));
+            var grant=ic.board.issued.get(p.ast);
+            assertNotNull(grant);
+            assertTrue(((Number)grant.get("units")).longValue()>0);
+            var note=new LinkedHashMap<String,Object>();
+            note.put("generation",0);note.put("dataset",d.datasetHash);
+            BoardAtomPriorR24.publish(note,ic.board.trials);
+            var payload=InductionReadbackR24.row(JsonR27.parse(JsonR27.write(note)));
+            var text=new StringBuilder();
+            BoardAtomPriorR24.append(text,payload,d.datasetHash,0);
+            assertTrue(text.toString().contains("改变研究方向 1 次"));
+            assertThrows(RuntimeException.class,()->BoardAtomPriorR24.append(text,payload,d.datasetHash,1));
+            assertThrows(RuntimeException.class,()->BoardAtomPriorR24.append(text,payload,"other",0));
+            var forged=new ArrayList<Object>((List<?>)grant.get(BoardAtomPriorR24.KEY));
+            forged.set(11,BoardAdaptiveR24.GRAPH);
+            grant.put(BoardAtomPriorR24.KEY,forged);
+            assertThrows(RuntimeException.class,()->BoardAtomPriorR24.publish(note,ic.board.trials));
+            ic.sampling.begin("I09",index);ic.leafWeight=Map.of();
+            assertThrows(RuntimeException.class,()->new BoardAtomPriorR24(27,ic));
+        }
+    }
     @Test public void realGeneratorsWriteThePickRecordThroughTheEvolutionCursor(){
         EvolutionLoopR27.Config cfg=BranchScheduleR24Test.config();
         try(FeatureCacheR27 f=new FeatureCacheR27(BranchTrialR24Test.data(true));

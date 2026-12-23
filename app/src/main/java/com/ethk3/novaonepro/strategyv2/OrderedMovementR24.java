@@ -300,7 +300,8 @@ final class OrderedMovementR24 {
             else if(APPLIED.equals(state)||HELD.equals(state)){
                 var q=PolicyAstR27.leaf(law,code,0);
                 check(valid(q)&&(q.toString().equals(program)||
-                        PolicyAstR27.leaf(law,BoardJourneyR24.TAG|code,0).toString().equals(program)));
+                        PolicyAstR27.leaf(law,BoardJourneyR24.TAG|code,0).toString().equals(program)||
+                        PolicyAstR27.leaf(law,BoardJourneyR24.TAG|code,BoardJourneyR24.TAG).toString().equals(program)));
             }else check((BUDGET.equals(state)||DEPTH.equals(state)||DUPLICATE.equals(state))&&program.isEmpty());
         }
         return p;

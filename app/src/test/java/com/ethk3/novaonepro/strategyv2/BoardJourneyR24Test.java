@@ -160,7 +160,8 @@ public final class BoardJourneyR24Test {
         var old=contract(TRANSPORT,0,0);var model=contract(TRANSPORT,TAG,0);
         assertTrue(valid(model.ast));assertEquals(3,need(model.ast));
         assertFalse(valid(PolicyAstR27.leaf(POOL,TAG,1)));
-        assertFalse(valid(PolicyAstR27.leaf(TRANSPORT,TAG,TAG)));
+        assertFalse(valid(PolicyAstR27.leaf(TRANSPORT,0,TAG)));
+        assertTrue(BoardScalePathR24.active(PolicyAstR27.leaf(TRANSPORT,TAG,TAG)));
         assertFalse(valid(PolicyAstR27.leaf(RELATION,TAG,0)));
         assertFalse(valid(PolicyAstR27.leaf(RELATION,TAG|5,32)));
         assertNotEquals(model.policyHash(),old.policyHash());

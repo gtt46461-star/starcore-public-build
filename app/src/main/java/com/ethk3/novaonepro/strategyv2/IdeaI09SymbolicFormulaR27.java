@@ -15,8 +15,7 @@ public final class IdeaI09SymbolicFormulaR27 implements IdeaFamilyR27 {
             if(measured!=null)return measured;
         }
         if(ctx!=null&&ctx.board!=null){
-            String law=(ctx.generation&1)==0?BoardProcessR24.PRODUCT:BoardAdaptiveR24.GRAPH;
-            return ctx.board.create(r,null,null,law);
+            return BoardAtomPriorR24.propose(r,ctx);
         }
         int tp = IdeaFamilyR27.Grow.pos(r);
         PolicyAstR27.Node ast = IdeaFamilyR27.Grow.tree(KINDS, tp, 1 + r.nextInt(ctx == null ? 4 : Math.max(1, Math.min(4, ctx.maxDepth - 1))), r.chance(0.5), ctx, r);

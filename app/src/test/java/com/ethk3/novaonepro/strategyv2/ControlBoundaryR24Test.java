@@ -19,19 +19,31 @@ public final class ControlBoundaryR24Test {
         return EvolutionLoopR27.restore(text,cfg,cache,new R27BirthGateTest.Recorder(),()->0L);
     }
     @SuppressWarnings("unchecked")
-    private static String logical(NullEvolutionR27 run){
+    private static String logical(NullEvolutionR27 run,boolean hasReplays){
         var receipt=(Map<String,Object>)JsonR27.parseCursorR24(run.snapshot());
         var state=(Map<String,Object>)JsonR27.parseCursorR24((String)receipt.get("loopSnapshot"));
         var stats=(Map<String,Object>)state.get("genStats");
         // These two real timings are measured separately on each replay.
         // Keep every candidate, cost rejection, RNG, counter and result.
-        for(String key:List.of("candidateReplayP95Ms","replayMs"))
-            assertTrue(((Number)stats.remove(key)).longValue()>=0);
+        assertTrue(((Number)stats.remove("replayMs")).longValue()>=0);
+        assertTrue(stats.containsKey("candidateReplayP95Ms"));
+        Object percentile=stats.remove("candidateReplayP95Ms");
+        long n=((Number)stats.get("developmentReplayCompleted")).longValue();
+        assertTrue(n>=0);
+        assertEquals(hasReplays,n>0);
+        if(hasReplays)assertTrue(((Number)percentile).longValue()>=0);
+        else assertNull(percentile);
         receipt.put("loopSnapshot",state);
         return JsonR27.writeCursorR24(receipt);
     }
     @Test public void shuffledStudyUsesReservedSeedOnlyOnceEvenAfterColdRestore(){
-        var data=ReplayDatasetR27.synthetic(350,87,new int[]{132});
+        // An insufficient joint history must not invent a fallback child.
+        // Also exercise a long history that actually times the admitted set.
+        restoredControl(350,false);
+        restoredControl(1200,true);
+    }
+    private static void restoredControl(int size,boolean hasReplays){
+        var data=ReplayDatasetR27.synthetic(size,87,new int[]{132});
         var cfg=config();
         try(var cache=new FeatureCacheR27(data);var a=loop(cfg,cache)){
             for(int i=1;i<5;i++)a.step();
@@ -55,7 +67,7 @@ public final class ControlBoundaryR24Test {
                 assertFalse(a.controlDueR24());assertFalse(b.controlDueR24());
                 assertEquals(seed,a.nullEvolution.lastSeed);assertEquals(seed,b.nullEvolution.lastSeed);
                 assertEquals(end,a.rng.state);assertEquals(end,b.rng.state);
-                assertEquals(logical(a.nullEvolution),logical(b.nullEvolution));
+                assertEquals(logical(a.nullEvolution,hasReplays),logical(b.nullEvolution,hasReplays));
                 assertNotNull(a.nullEvolution.snapshot());
                 assertEquals(Boolean.FALSE,b.nullEvolution.json().get("canGrantREAL"));
                 assertEquals(1L,((Map<?,?>)b.nullEvolution.json().get("receipts")).get("completedGenerations"));

@@ -233,7 +233,7 @@ public final class BoardTransferR24 {
             else{
                 check("ACCEPT".equals(z.state)||"HOLD".equals(z.state));
                 var p=PolicyAstR27.parse(z.program);
-                check(valid(p)&&BoardInnovationR24.OP.equals(p.op)&&BoardJourneyR24.raw(p.ints[0])==lag&&p.ints[1]!=0);
+                check(valid(p)&&BoardInnovationR24.OP.equals(p.op)&&BoardJourneyR24.raw(p.ints[0])==lag&&BoardJourneyR24.raw(p.ints[1])!=0);
             }
         }
         return z;

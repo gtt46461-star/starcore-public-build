@@ -90,7 +90,10 @@ final class BoardProgramR24 {
             return valid(underlying(n));
         }
         if(n.ints.length!=2)return false;
-        int a=BoardJourneyR24.raw(n.ints[0]),b=n.ints[1];
+        // The second marker is defined only together with the first.
+        // It selects calendar windows and the paired correction learner.
+        if(n.ints[1]>=BoardJourneyR24.TAG&&!BoardJourneyR24.direct(n))return false;
+        int a=BoardJourneyR24.raw(n.ints[0]),b=BoardJourneyR24.raw(n.ints[1]);
         if(!word(a)||!word(b))return false;
         if(BoardCohortR24.OP.equals(n.op)||BoardInnovationR24.OP.equals(n.op))return a!=b;
         if(BoardMotifR24.OP.equals(n.op))return a!=0&&b!=0&&a!=b;
@@ -145,8 +148,8 @@ final class BoardProgramR24 {
             return broad?law:law+"/PAIRED("+BoardPreferenceR24.formula(n.ints[2])+")";
         }
         String a=shape(n.ints[0],false),b=shape(n.ints[1],false);
-        return (BoardJourneyR24.direct(n)?"TEN_TRAJECTORY_":"TEN_")+n.op.toUpperCase(Locale.ROOT)+"("+a+","+b+
-                (broad?"":BoardJourneyR24.raw(n.ints[0])==n.ints[1]?",COUPLED":",SEPARATE")+")";
+        return (BoardScalePathR24.active(n)?"TEN_CALENDAR_":BoardJourneyR24.direct(n)?"TEN_TRAJECTORY_":"TEN_")+n.op.toUpperCase(Locale.ROOT)+"("+a+","+b+
+                (broad?"":BoardJourneyR24.raw(n.ints[0])==BoardJourneyR24.raw(n.ints[1])?",COUPLED":",SEPARATE")+")";
     }
     static String explain(Node n){
         if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
@@ -162,7 +165,7 @@ final class BoardProgramR24 {
                 BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):
                 BoardSequenceR24.supports(n.op)?BoardSequenceR24.label(n.op):TRANSPORT.equals(n.op)?"双轴迁移":RELATION.equals(n.op)?"环路条件迁移":
                 EXCHANGE.equals(n.op)?"置换对比网络":COMPATIBLE.equals(n.op)?"双边分配协同":"双路径联合匹配";
-        return  "十位联选 · "+law+(BoardJourneyR24.direct(n)?" · 整盘迁移 · ":" · ")+shape(n.ints[0],true)+" / "+shape(n.ints[1],true);
+        return "十位联选 · "+law+(BoardScalePathR24.active(n)?" · 跨窗路径 · ":BoardJourneyR24.direct(n)?" · 整盘迁移 · ":" · ")+shape(n.ints[0],true)+" / "+shape(n.ints[1],true);
     }
     static void inverse(int[] map,int[] out){
         for(int i=0;i<K;i++)out[map[i]]=i;

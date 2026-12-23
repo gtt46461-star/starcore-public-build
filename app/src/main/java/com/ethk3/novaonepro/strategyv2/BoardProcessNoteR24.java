@@ -81,6 +81,7 @@ final class BoardProcessNoteR24 {
         var note=new LinkedHashMap<String,Object>();
         BoardRaceR24.publish(note,studies);
         JourneyReportR24.publish(note,studies);
+        BoardScaleTrialR24.publish(note,studies);
         EpochFitNoteR24.publish(note,studies);
         BoardTransferR24.publish(note,studies);
         OrderedMovementR24.publish(note,studies);
@@ -99,6 +100,7 @@ final class BoardProcessNoteR24 {
             byLaw.put(e.getKey(),a);
         }
         note.put("outcomes",byLaw);
+        BoardAtomPriorR24.publish(note,studies);
         order.publish(note);
         if(roles[0]>0){
             var summary=new ArrayList<Integer>();
@@ -180,6 +182,8 @@ final class BoardProcessNoteR24 {
         OrderedMovementR24.append(out,m);
         BoardAxisReceiptR24.append(out,m);
         JourneyReportR24.append(out,m);
+        BoardScaleTrialR24.append(out,m);
+        BoardAtomPriorR24.append(out,m,source,gen);
         EpochFitNoteR24.append(out,m,segments,measurements);
         EpochFitNoteR24.compare(out,m,choices,paired);
         BoardTurnR24.append(out,m,gen,source);

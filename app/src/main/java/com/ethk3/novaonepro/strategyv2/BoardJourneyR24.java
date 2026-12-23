@@ -65,7 +65,11 @@ final class BoardJourneyR24 {
         // E[(m-1)(A-U)]=(Q-U)/9. Remove this mechanical self-agreement.
         // The four tensor slices have zero row AND column sums.
         void features(long query,int[] latest,double[] x,int offset){
-            if(count==0){Arrays.fill(x,offset,offset+F*CELL,0.);return;}
+            features(query,latest,x,offset,F);
+        }
+        void features(long query,int[] latest,double[] x,int offset,int stride){
+            if(stride>F||count==0)Arrays.fill(x,offset,offset+stride*CELL,0.);
+            if(count==0)return;
             Arrays.fill(here,0);Arrays.fill(there,0);
             int equal=0;
             for(int r=0;r<K;r++){
@@ -80,7 +84,7 @@ final class BoardJourneyR24 {
             for(int i=0;i<K;i++)for(int j=0;j<K;j++){
                 int k=i*K+j;
                 // Symbol now at source i arrives at target site j.
-                int out=offset+F*(j*K+latest[i]-1);
+                int out=offset+stride*(j*K+latest[i]-1);
                 x[out]=(flow[k]-.1*count)*inv;
                 x[out+1]=order[k]*inv;
                 x[out+2]=(here[k]-previous[k]-avg-count*((at(query,i)==j?1.:0.)-.1)/(K-1))*inv;
@@ -101,20 +105,28 @@ final class BoardJourneyR24 {
         final PriorityQueue<Arrival> waiting=new PriorityQueue<>();
         int last=-1,begin=0;
         long cutoff=-1;
-        History(){for(int i=0;i<H;i++)windows[i]=new Window();}
+        final boolean calendar;
+        History(){this(false);}
+        History(boolean useOrdinal){calendar=useOrdinal;for(int i=0;i<H;i++)windows[i]=new Window();}
+        int elapsed(ReplayDatasetR27 d,int end,int t){
+            if(!calendar)return t-end;
+            long delta=d.ordinals[t]-d.ordinals[end];
+            return delta<1||delta>MAX?MAX+1:(int)delta;
+        }
+        int slot(ReplayDatasetR27 d,int t){return calendar?(int)(d.ordinals[t]&(MAX-1)):t%MAX;}
         void enter(ReplayDatasetR27 d,int end,int t){
-            int age=t-end;
+            int age=elapsed(d,end,t);
             if(age<1||age>MAX||end<begin+2)return;
             for(int k=end-2;k<=end;k++)if(!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(k,cutoff))
                 throw new IllegalStateException("R24_MOVEMENT_EARLY");
             long a=movement(d.draws[end-2],d.draws[end-1]),b=movement(d.draws[end-1],d.draws[end]);
-            int i=end%MAX;
+            int i=slot(d,end);
             if(first[i]!=0)throw new IllegalStateException("R24_MOVEMENT_TWICE");
             first[i]=a;second[i]=b;
             for(int h=0;h<H;h++)if(age<=WIDTH[h])windows[h].add(a,b,1);
         }
         private void schedule(ReplayDatasetR27 d,int end,int t){
-            if(end<begin+2||!d.consecutive(end,2))return;
+            if(end<begin+2||!d.consecutive(end,2)||elapsed(d,end,t)>MAX)return;
             long due=0;
             for(int j=end-2;j<=end;j++){
                 // An old row may have missed its own scoring cut. It is
@@ -135,18 +147,25 @@ final class BoardJourneyR24 {
             cutoff=d.causal.before(t);
             if(last<0){
                 int from=Math.max(0,t-MAX-2);begin=t;
-                while(begin>from&&d.consecutive(begin,1))begin--;
+                // A stream reset still discards predictive fits. Only fully
+                // observed triples within the actual issue horizon may
+                // be recovered from before the gap, never a bridge over it.
+                if(calendar){
+                    begin=from;
+                    while(begin+2<t&&elapsed(d,begin+2,t)>MAX)begin++;
+                }else while(begin>from&&d.consecutive(begin,1))begin--;
                 for(int i=begin+2;i<t;i++){
                     if((i&63)==0)CooperativeContinuationR26.poll();
                     schedule(d,i,t);
                 }
             }else{
                 for(int h=0;h<H;h++){
-                    int expired=t-1-WIDTH[h];if(expired<0)continue;
-                    int idx=expired%MAX;
+                    if(calendar&&!d.consecutive(t,1))throw new IllegalStateException("R24_PATH_RESET_REQUIRED");
+                    int expired=t-1-WIDTH[h];if(!calendar&&expired<0)continue;
+                    int idx=calendar?(slot(d,t)-1-WIDTH[h])&(MAX-1):expired%MAX;
                     if(first[idx]!=0)windows[h].add(first[idx],second[idx],-1);
                 }
-                if(t>0)first[(t-1)%MAX]=0;
+                if(t>0)first[slot(d,t-1)]=0;
                 while(!waiting.isEmpty()&&waiting.peek().due<=cutoff){
                     Arrival v=waiting.remove();enter(d,v.end,t);
                 }
@@ -157,22 +176,36 @@ final class BoardJourneyR24 {
     }
     static final class Stamp {
         int issued;
-        final double[] basis=new double[LENGTH],nativeP=new double[H*CELL];
+        final double[] basis,nativeP=new double[H*CELL],proposal;
+        Stamp(){this(false);}
+        Stamp(boolean path){
+            basis=new double[path?H*CELL*BoardScalePathR24.DIM:LENGTH];
+            proposal=path?new double[H*CELL]:null;
+        }
     }
     static final class Projection {
-        final double[] normal=new double[F*F],rhs=new double[F];
-        final double[] lower=new double[F*F],beta=new double[F],correction=new double[CELL];
+        final double[] normal,rhs,lower,beta,correction=new double[CELL];
+        final BoardScalePathR24.Credit credit;
         final double retain;
+        final int dim;
         int last=-1,updates;
         double improvement,magnitude,weight;
-        Projection(int width){retain=StrictMath.pow(.5,1./width);}
+        Projection(int width){this(width,false);}
+        Projection(int width,boolean calendar){
+            retain=StrictMath.pow(.5,1./width);
+            credit=calendar?new BoardScalePathR24.Credit():null;
+            dim=calendar?BoardScalePathR24.DIM:F;
+            normal=new double[dim*dim];rhs=new double[dim];
+            lower=new double[dim*dim];beta=new double[dim];
+        }
         void age(int t){
             if(last>=0&&last!=t){
                 if(last>t)throw new IllegalStateException("R24_MOVEMENT_TIME");
                 double decay=t==last+1?retain:StrictMath.pow(retain,t-last);
-                for(int j=0;j<F*F;j++)normal[j]*=decay;
-                for(int j=0;j<F;j++)rhs[j]*=decay;
+                for(int j=0;j<dim*dim;j++)normal[j]*=decay;
+                for(int j=0;j<dim;j++)rhs[j]*=decay;
                 improvement*=decay;magnitude*=decay;weight*=decay;
+                if(credit!=null)credit.age(decay);
             }
             last=t;
         }
@@ -180,76 +213,103 @@ final class BoardJourneyR24 {
         // unrelated regressions. Each observed permutation contributes
         // at most one unit of design energy per basis.
         void fit(){
-            for(int i=0;i<F;i++){
+            for(int i=0;i<dim;i++){
                 for(int j=0;j<=i;j++){
-                    double v=normal[i*F+j]+(i==j?K-1:0.);
-                    for(int k=0;k<j;k++)v-=lower[i*F+k]*lower[j*F+k];
-                    lower[i*F+j]=i==j?StrictMath.sqrt(v):v/lower[j*F+j];
+                    double v=normal[i*dim+j]+(i==j?K-1:0.);
+                    for(int k=0;k<j;k++)v-=lower[i*dim+k]*lower[j*dim+k];
+                    lower[i*dim+j]=i==j?StrictMath.sqrt(v):v/lower[j*dim+j];
                 }
                 double z=rhs[i];
-                for(int j=0;j<i;j++)z-=lower[i*F+j]*beta[j];
-                beta[i]=z/lower[i*F+i];
+                for(int j=0;j<i;j++)z-=lower[i*dim+j]*beta[j];
+                beta[i]=z/lower[i*dim+i];
             }
-            for(int i=F-1;i>=0;i--){
+            for(int i=dim-1;i>=0;i--){
                 double z=beta[i];
-                for(int j=i+1;j<F;j++)z-=lower[j*F+i]*beta[j];
-                beta[i]=z/lower[i*F+i];
+                for(int j=i+1;j<dim;j++)z-=lower[j*dim+i]*beta[j];
+                beta[i]=z/lower[i*dim+i];
             }
         }
         double share(){return Math.max(0.,Math.min(1.,(1.+improvement)/(1.+magnitude)));}
         void apply(Stamp s,int h,double[] p){
-            int off=h*CELL,first=F*off;
+            int off=h*CELL,first=dim*off;
             System.arraycopy(p,off,s.nativeP,off,CELL);
-            for(int j=0;j<F;j++){
+            for(int j=0;j<dim;j++){
                 double norm=1.;
-                for(int k=first+j;k<first+F*CELL;k+=F)norm+=s.basis[k]*s.basis[k];
+                for(int k=first+j;k<first+dim*CELL;k+=dim)norm+=s.basis[k]*s.basis[k];
                 double w=1./StrictMath.sqrt(norm);
-                for(int k=first+j;k<first+F*CELL;k+=F)s.basis[k]*=w;
+                for(int k=first+j;k<first+dim*CELL;k+=dim)s.basis[k]*=w;
             }
             age(s.issued);
-            if(updates==0)return;
+            if(updates==0){
+                if(credit!=null)Arrays.fill(s.proposal,off,off+CELL,0.);
+                return;
+            }
             fit();
             // One scale for all 100 cells. No clipping a row in isolation.
-            double scale=share();
+            double scale=credit==null?share():1.;
             for(int k=0;k<CELL;k++){
                 double z=0.;
-                for(int j=0;j<F;j++)z+=s.basis[first+k*F+j]*beta[j];
+                for(int j=0;j<dim;j++)z+=s.basis[first+k*dim+j]*beta[j];
                 correction[k]=z;
                 if(z<0.)scale=Math.min(scale,-.99*p[off+k]/z);
             }
-            for(int k=0;k<CELL;k++)p[off+k]+=scale*correction[k];
+            if(credit==null){
+                for(int k=0;k<CELL;k++)p[off+k]+=scale*correction[k];
+            }else{
+                double use=credit.fraction();
+                for(int k=0;k<CELL;k++){
+                    double dx=scale*correction[k];
+                    s.proposal[off+k]=dx;p[off+k]+=use*dx;
+                }
+            }
         }
         void learn(Stamp s,int h,int[] y,double[] issued,int t){
             age(t);
             if(s.issued>=t)throw new IllegalArgumentException("R24_MOVEMENT_PENDING");
             double w=t==s.issued+1?1.:StrictMath.pow(retain,t-1-s.issued);
+            double dot=0.,energy=0.,usedEnergy=0.;
             for(int k=h*CELL;k<(h+1)*CELL;k++){
                 double delta=(y[(k%CELL)/K]==k%K+1?1.:0.)-s.nativeP[k];
                 double used=issued[k]-s.nativeP[k];
+                if(credit!=null){
+                    dot+=s.proposal[k]*delta;
+                    energy+=s.proposal[k]*s.proposal[k];
+                    usedEnergy+=used*used;
+                }
                 improvement+=w*used*delta;
                 magnitude+=w*used*used;
-                for(int i=0;i<F;i++){
-                    double a=w*s.basis[k*F+i];
+                for(int i=0;i<dim;i++){
+                    double a=w*s.basis[k*dim+i];
                     rhs[i]+=a*delta;
-                    for(int j=0;j<=i;j++)normal[i*F+j]+=a*s.basis[k*F+j];
+                    for(int j=0;j<=i;j++)normal[i*dim+j]+=a*s.basis[k*dim+j];
                 }
             }
+            if(credit!=null)credit.settle(dot,energy,usedEnergy,w);
             weight+=w;updates++;
         }
     }
-    final History history=new History();
+    final History history;
+    final BoardScalePathR24 path;
     final Projection[] bank=new Projection[H];
     long query;
     int forecastCount;
-    BoardJourneyR24(){for(int i=0;i<H;i++)bank[i]=new Projection(WIDTH[i]);}
+    BoardJourneyR24(){this(false);}
+    BoardJourneyR24(boolean cross){
+        history=new History(cross);path=cross?new BoardScalePathR24():null;
+        for(int i=0;i<H;i++)bank[i]=new Projection(WIDTH[i],cross);
+    }
     void prepare(BoardFieldR24.Ticket q,ReplayDatasetR27 d){
         int t=q.issued;
         if(history.last!=t||t<3||visible(d,t,3)<3)throw new IllegalStateException("R24_MOVEMENT_NODATA");
-        if(q.travel==null)q.travel=new Stamp();
+        if(q.travel==null)q.travel=new Stamp(path!=null);
         q.travel.issued=t;
         query=movement(d.draws[t-2],d.draws[t-1]);
-        for(int h=0;h<H;h++)
-            history.windows[h].features(query,d.draws[t-1],q.travel.basis,h*CELL*F);
+        for(int h=0;h<H;h++){
+            int offset=h*CELL*bank[h].dim;
+            history.windows[h].features(query,d.draws[t-1],q.travel.basis,offset,bank[h].dim);
+            if(path!=null&&h>0)path.features(history.windows[h],history.windows[h-1],
+                    d.draws[t-1],q.travel.basis,offset);
+        }
         forecastCount++;
     }
     void reveal(BoardFieldR24.Ticket q,int[] y,int t){

@@ -373,7 +373,7 @@ final class BoardFieldR24 {
                 return null;
             }
             if(BoardJourneyR24.direct(node)){
-                if(journey==null)journey=new BoardJourneyR24();
+                if(journey==null)journey=new BoardJourneyR24(BoardScalePathR24.active(node));
                 journey.history.advance(d,t);
             }
             if(fusion!=null)fusion.tick();
@@ -479,6 +479,7 @@ final class BoardFieldR24 {
             }
             long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
             if(BoardJourneyR24.direct(n))base+=BoardJourneyR24.bytes(peak);
+            if(BoardScalePathR24.active(n))base+=BoardScalePathR24.extra(peak);
             if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);
             if(BoardAssignmentR24.covers(n))base+=8L*(end+2);
             if(BoardGeometryR24.supports(BoardPreferenceR24.base(n)))base+=BoardGeometryR24.HEAP;

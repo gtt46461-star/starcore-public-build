@@ -207,8 +207,19 @@ public class BranchScheduleR24Test {
                             assertEquals("H_TRAIN",duel.get("scope"));
                             assertNotEquals(duel.get("prior"),duel.get("proposal"));
                             if(duel.containsKey("units")){
-                                // Both competitors carry the complete movement field.
-                                long compare=(2L*(32768+32768+1)+64)*split.trainSize();
+                                // The endpoints can independently select either
+                                // version. Derive the debit from their sealed ASTs.
+                                long fee=0;int billed=0;
+                                for(Object entry:(List<?>)stats.get(BoardGrowthR24.KEY)){
+                                    var endpoint=(Map<?,?>)entry;
+                                    if(!source.get("family").equals(endpoint.get("family"))||
+                                            !endpoint.containsKey("pathRole"))continue;
+                                    var node=PolicyAstR27.parse((String)endpoint.get("program"));
+                                    assertTrue(node.ints[0]>=(1<<30));
+                                    fee+=node.ints[1]>=(1<<30)?49152L:32768L;billed++;
+                                }
+                                assertEquals(2,billed);
+                                long compare=(2L*(32768+1)+fee+64)*split.trainSize();
                                 assertEquals(compare,duel.get("units"));extra+=compare;
                                 var firstBlock=BoardActionPairR24.Window.read(duel.get("early"));
                                 var secondBlock=BoardActionPairR24.Window.read(duel.get("late"));
@@ -254,7 +265,18 @@ public class BranchScheduleR24Test {
                     boolean renew=domain.equals("field_pair_epochs"),k3=domain.equals("field_k3_paired");
                     if(k3||renew)assertEquals("I06",family);
                     // Four whole-field migration regressions in addition to the family operator.
-                    long unit=32768L+(k3?81920L:(errors||renew)?65536L:32768L);
+                    String initial=(String)grant.get("trajectoryStart");
+                    assertTrue(Set.of("CONTIGUOUS","ORDINAL").contains(initial));
+                    boolean first="CONTIGUOUS".equals(initial);
+                    long priorPrice=first?32768L:49152L;
+                    int switches=0;
+                    if(grant.containsKey("laws"))for(var law:(List<?>)grant.get("laws")){
+                        var program=PolicyAstR27.parse((String)((List<?>)law).get(0));
+                        assertTrue(program.ints[0]>=(1<<30));
+                        if((program.ints[1]>=(1<<30))==first)switches++;
+                    }
+                    assertEquals(first&&"NEW_PATH".equals(grant.get("ordinalControlState"))?1:0,switches);
+                    long unit=priorPrice+(k3?81920L:(errors||renew)?65536L:32768L);
                     long design=2L*(shared?5L:3L)*unit*split.trainSize();
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
@@ -324,8 +346,19 @@ public class BranchScheduleR24Test {
                         assertTrue(work>0&&work<=cfg.creationSliceUnits);
                         extra+=work;
                     }
+                    if(grant.containsKey("ordinalControlUnits")){
+                        assertTrue(first);
+                        long charge=2L*(unit-32768L+49152L)*split.trainSize();
+                        assertEquals(charge,grant.get("ordinalControlUnits"));
+                        assertTrue(charge>0&&charge<=cfg.creationSliceUnits);extra+=charge;
+                    }
                     if(grant.containsKey("readoutUnits")){
-                        long readout=(errors||renew||k3?unit:32768L+(shared?7168L:local?32768L:24576L))*split.trainSize();
+                        var reference=(Map<?,?>)grant.get(BoardRaceR24.KEY);
+                        var selectedNode=PolicyAstR27.parse((String)reference.get("selected"));
+                        assertTrue(selectedNode.ints[0]>=(1<<30));
+                        long movement=selectedNode.ints[1]>=(1<<30)?49152L:32768L;
+                        long selectedUnit=unit-priorPrice+movement;
+                        long readout=(errors||renew||k3?selectedUnit:movement+(shared?7168L:local?32768L:24576L))*split.trainSize();
                         assertEquals(readout,grant.get("readoutUnits"));
                         assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
                         assertTrue(grant.get("preferenceR24") instanceof Map);
@@ -333,7 +366,7 @@ public class BranchScheduleR24Test {
                         if(grant.get(BoardActionPairR24.KEY) instanceof Map){
                             var pair=(Map<?,?>)grant.get(BoardActionPairR24.KEY);
                             if(pair.containsKey("units")){
-                                long validation=(2L*(unit+1)+64)*split.trainSize();
+                                long validation=(2L*(selectedUnit+1)+64)*split.trainSize();
                                 assertEquals(validation,pair.get("units"));
                                 assertEquals("H_TRAIN",pair.get("scope"));
                                 assertNotEquals(pair.get("original"),pair.get("derived"));
