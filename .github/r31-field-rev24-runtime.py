@@ -3,9 +3,9 @@ import datetime,hashlib,json,os,random,re,shutil,sqlite3,subprocess,sys,time,tra
 from pathlib import Path
 
 BASE='8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78'
-SOURCE='3d6666bebe720756eaa533750910ab6022b5c654'
-VERSION="R34.2-B12-2026-12-23-577311409"
-APK='cf0b7b215c4522862a1de6ebbbe107e6303b66e3577539add5c24cfd30ced481'
+SOURCE='3b502138187057c44fdbd02ff3b763b7ab3090f0'
+VERSION="R34.2-B12-2026-12-23-577311410"
+APK='ce98ff6c5bc0bd80b67a53dfde2f23aa2591c2ccae9bd10c3fde0db1ad78d164'
 OLD='4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be'
 PACKAGE='com.starcore.research.r13'
 DB='binance_k3_nova_one_pro_v57.db'
@@ -351,6 +351,46 @@ def snapshot(index,closing=False):
         if 'r24_formula_execution'in names:out['receipts']=allrows("select count(*) from r24_formula_execution")[0][0]
         print('EVO_DB',index,{k:out[k]for k in ('evo','programs','roster','frozen','partial','claim','receipts','study','r27_live_shadow','r27_generation','r27_replay_score')if k in out},flush=True)
         census={}
+        # Summary from the closed, offline synthetic database only.
+        # Never export a trace or credit a selection result to a live account.
+        if closing and 'r27_generation' in names:
+            material=[]
+            for gen,body in db.execute("SELECT generation,detail_json FROM r27_generation WHERE loop='MAIN_REPAIR1' ORDER BY generation DESC LIMIT 18"):
+                doc=json.loads(body)
+                trials=doc.get('boardGrowthR24',[])
+                allocation=doc.get('generatedByFamilyR344',{})
+                row=dict(generation=gen,scheduled=allocation.get('I07'),attempts=len(trials),tree=[],studyStates={},proposed=0,origin=0)
+                for trial in trials:
+                    state=str(trial.get('state','UNKNOWN'))
+                    domain=str(trial.get('domain','UNKNOWN'))
+                    row['studyStates'][state]=1+row['studyStates'].get(state,0)
+                    row['proposed']+=int(state=='PROPOSED')
+                    row['origin']+=int(bool(trial.get('policy')))
+                    if domain!='field_motion_tree':continue
+                    info=dict(state=state,axes='conditionalTransportAxes' in trial,policy=bool(trial.get('policy')))
+                    t=trial.get('motionTreeR24')
+                    if t is not None:
+                        require(len(t)==20 and t[0]=='R24_CAUSAL_MOTION_TREE_1' and trial.get('scope')=='H_TRAIN' and trial.get('positions')==1023 and trial.get('formal') is False and trial.get('independent') is False,'TREE_STUDY_SCOPE')
+                        require(t[2]>=t[3]>=t[4]>=t[5]>=t[6]>=0 and 0<=t[11]<=min(t[9],t[10]),'TREE_STUDY_COUNTS')
+                        info.update(issued=t[2],settled=t[3],nominated=t[4],judged=t[5],passed=t[6],depth=t[7],forecasts=t[8],applied=t[9],graded=t[10],changed=t[11],stale=t[12],residualTicks=t[13],gaps=t[16],skipped=t[17],carried=t[18],late=t[19])
+                    row['tree'].append(info)
+                stability=doc.get('stableSelectionR24') or {}
+                if stability.get('scope')=='R24_SELECT_WALK_2':
+                    require(stability.get('formal') is False and stability.get('independent') is False,'STABILITY_SCOPE')
+                    row['counts']=stability['counts']
+                    require(sum(row['counts'][1:6])==row['counts'][0],'STABILITY_COUNTS')
+                    pair=stability.get('selected')
+                    if pair and pair[1] and len(pair[1])==14:
+                        seq=pair[1][-1]
+                        require(set(seq)<=set('HL') and len(seq)==min(2000,pair[1][1]),'STABILITY_TAPE')
+                        row['selectedCheckpoints']=max(0,len(seq)-249)
+                material.append(row)
+            census['conditionalStudies']=material
+        if closing and 'r24_tree_origin' in names:
+            census['conditionalOrigins']=allrows("SELECT count(*),count(DISTINCT t.policy_hash),count(DISTINCT t.target_ordinal),coalesce(sum(length(t.receipt)<>1696 OR b.frozen_at IS NULL OR f.frozen_at IS NULL OR b.frozen_at<>f.frozen_at),0),coalesce(sum(f.act=1),0),coalesce(sum(f.act=1 AND f.hit IN(0,1)),0) FROM r24_tree_origin t LEFT JOIN r24_board_predraw b USING(policy_hash,target_ordinal) LEFT JOIN r27_live_frozen f USING(policy_hash,target_ordinal)")
+        if closing and 'r27_lineage' in names:
+            census['lineageByGeneration']=allrows("SELECT generation,origin,role,operator,count(*),count(distinct child_hash),count(distinct parent_hash) FROM r27_lineage GROUP BY 1,2,3,4 ORDER BY generation DESC,origin,role,operator LIMIT 128")
+
         def count_group(table,sql):
             if table in names:
                 try:census[table]=allrows(sql)
@@ -361,7 +401,7 @@ def snapshot(index,closing=False):
         count_group("r27_generation","SELECT generation,loop,births,rejected,no_op,duplicates,survivors,retired,verified FROM r27_generation ORDER BY generation DESC LIMIT 48")
         # Only telemetry of executed programs. Never promote or replay them from a probe.
         def components(alias):
-            cases=[('field_k3_paired','BOARD_K3PAIRED'),('field_pair_epochs','BOARD_EPOCHS'),('field_order_effect','BOARD_SEQUENCE_EFFECT'),('field_exchange_regret','BOARD_REGRET'),('field_common_component','BOARD_COMMON'),('field_latent_mode','BOARD_MODE'),('field_first_passage','BOARD_PASSAGE'),('field_rectangle_odds','BOARD_ODDS'),('field_triplet_overlap','BOARD_TRIPLE'),('field_cohort','BOARD_COHORT'),('field_motif','BOARD_MOTIF'),('field_contrast','BOARD_CONTRAST'),('field_atomnet','BOARD_NEURAL'),('field_order','BOARD_ORDER'),('field_composition','BOARD_WORDS'),('field_partition','BOARD_BRANCH'),('field_local','BOARD_LOCAL'),('field_monodromy','BOARD_ORBIT'),('field_contraction','BOARD_CONTRACTION'),('field_blend','BOARD_MIX'),('field_preference','BOARD_LEARN_SITE'),('field_switch','BOARD_REGIME'),('field_transfer','BOARD_LINK'),('field_fragment','BOARD_PATH'),('field_transport','BOARD_TRANSFER'),('field_pool','BOARD_POOL'),('field_exchange','BOARD_EXCHANGE'),('field_relation','BOARD_CYCLE'),('field_compatible','BOARD_GRAPH'),('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
+            cases=[('field_motion_tree','BOARD_TREE'),('field_k3_paired','BOARD_K3PAIRED'),('field_pair_epochs','BOARD_EPOCHS'),('field_order_effect','BOARD_SEQUENCE_EFFECT'),('field_exchange_regret','BOARD_REGRET'),('field_common_component','BOARD_COMMON'),('field_latent_mode','BOARD_MODE'),('field_first_passage','BOARD_PASSAGE'),('field_rectangle_odds','BOARD_ODDS'),('field_triplet_overlap','BOARD_TRIPLE'),('field_cohort','BOARD_COHORT'),('field_motif','BOARD_MOTIF'),('field_contrast','BOARD_CONTRAST'),('field_atomnet','BOARD_NEURAL'),('field_order','BOARD_ORDER'),('field_composition','BOARD_WORDS'),('field_partition','BOARD_BRANCH'),('field_local','BOARD_LOCAL'),('field_monodromy','BOARD_ORBIT'),('field_contraction','BOARD_CONTRACTION'),('field_blend','BOARD_MIX'),('field_preference','BOARD_LEARN_SITE'),('field_switch','BOARD_REGIME'),('field_transfer','BOARD_LINK'),('field_fragment','BOARD_PATH'),('field_transport','BOARD_TRANSFER'),('field_pool','BOARD_POOL'),('field_exchange','BOARD_EXCHANGE'),('field_relation','BOARD_CYCLE'),('field_compatible','BOARD_GRAPH'),('rank_partition','MEMBERSHIP'),('slate_credit','SET_CREDIT'),('receipt_','TIMED_TRANSPORT'),('tensor_','TENSOR'),('remap_','REMAP'),('orbit_','ORBIT'),('model_surface','PREPARED_MODEL'),('subset_','SUBSET')]
             return "CASE "+" ".join("WHEN instr("+alias+".spec_json,'("+test+"')>0 THEN '"+label+"'" for test,label in cases)+" ELSE 'OTHER_OR_UNRESOLVED' END"
         if 'r27_policy' in names and 'r24_formula_execution' in names:
             category=components('p')
@@ -762,7 +802,7 @@ def run():
     time.sleep(25)
     shell('am','force-stop',PACKAGE)
     require('Success' in ui.adb('install','-r',str(current),timeout=180),'UPGRADE')
-    require(identity(577311409,APK)['uid']==uid,'COVER_IDENTITY')
+    require(identity(577311410,APK)['uid']==uid,'COVER_IDENTITY')
     shell('pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     shell('logcat','-c')
     require('Status: ok'in shell('am','start','-W','-n',ui.ACTIVITY),'NEW_LAUNCH')
@@ -781,7 +821,7 @@ def run():
     for i,t in enumerate((40,115,190,254,315,382,455,535,615,708,825,1035,1290,1510,1740,1990,2290,2590,2870,3140,3430,3740,4080,4460,4850,5240,5650,6060,6250,6600,7020,7440,7860,8280,8700,9120,9540,9900)):
         if finish_at is not None and t>finish_at:break
         time.sleep(max(0,mark+t-time.monotonic()))
-        require(identity(577311409,APK)['uid']==uid,'COVER_IDENTITY')
+        require(identity(577311410,APK)['uid']==uid,'COVER_IDENTITY')
         require(not errors,'CLOCK_FAILED')
         print('LIVE',t,shell('pidof',PACKAGE) if PACKAGE in shell('ps','-A') else 'EXIT',flush=True)
         log=ui.adb('logcat','-d','-v','brief',timeout=60)
@@ -809,7 +849,7 @@ def run():
     require(not ticker.is_alive() and not errors and len(TICKS)>=95,'UNCLOSED_TICKER')
     after=snapshot(99,True)
     require(5000<=after['draws']<=5000+len(TICKS) and after['check']==[('ok',)],'HISTORY')
-    save('summary',dict(source=SOURCE,code=577311409,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
+    save('summary',dict(source=SOURCE,code=577311410,original=OLD,installed=APK,trigger='btn_start',database='SYNTHETIC_5000_PLUS_OFFLINE_MINUTES',issues=len(TICKS),offline=True,handset=False,independent=False,formal=False))
 if __name__=='__main__':
     BOOK.mkdir()
     run()
