@@ -75,6 +75,7 @@ final class BoardProcessNoteR24 {
         BoardRaceR24.publish(note,studies);
         BoardTransferR24.publish(note,studies);
         OrderedMovementR24.publish(note,studies);
+        BoardAxisReceiptR24.publish(note,studies);
         BoardActionPairR24.publish(note,studies);
         if(stats.containsKey(BoardParentsR24.WAIT))note.put(BoardParentsR24.WAIT,
                 new LinkedHashMap<>(row(stats.get(BoardParentsR24.WAIT))));
@@ -161,6 +162,7 @@ final class BoardProcessNoteR24 {
         BoardActionPairR24.append(out,m);
         BoardRaceR24.append(out,m);
         OrderedMovementR24.append(out,m);
+        BoardAxisReceiptR24.append(out,m);
         BoardTurnR24.append(out,m,gen,source);
         if(m.containsKey(BoardTransferR24.KEY)){
             var p=BoardTransferR24.read(m.get(BoardTransferR24.KEY));

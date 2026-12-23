@@ -5217,6 +5217,24 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "e3f18b804efddbb4bc65ba11fd71464725cdd8e21e62f222a6af7306a9cd6ec6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAxisReceiptR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 induce distinct two-axis programs from orthogonal matrix responses and challenge same-date choices in seven all-site families (overlay 404)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "cfd26b1e75602a909ee057f23a5ea4e10fe35f50f329ad6c00f0798d92b9a4e6",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAxisStudyR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 induce distinct two-axis programs from orthogonal matrix responses and challenge same-date choices in seven all-site families (overlay 404)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "41ba68db405bddb75bae86c11410ab31835750719256469833a7bb4157e9bfda",
       "before_role": "",
       "before_sha256": "",
@@ -5361,11 +5379,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "62a98db87f27020e8dc252c055e8abb0e92abe17081f76c6321a63afb1ec2f60",
+      "after_sha256": "3a10cfa001a29ac77998a2679ae79f1f39a410c6d9137528a5a533f65bdd5c83",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 let all ten sites compete in six structural generators and learn their assignment laws on arrived draws (overlay 401)",
+      "rationale": "REV24 W10 R34.4 rev24 induce distinct two-axis programs from orthogonal matrix responses and challenge same-date choices in seven all-site families (overlay 404)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5505,11 +5523,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "584f6534d87d27d17dfeb6f8a8b144ae0e50a48f3b159bd243e574624c71a79f",
+      "after_sha256": "260f13e4d4fead401da3290e3ab7e961d3b9df9174bf700cd5b1cf596b659d06",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 project ten-site three-way support beyond all pairs, defer unsupported repairs and expose observed fit and screening counts (overlay 402)",
+      "rationale": "REV24 W10 R34.4 rev24 induce distinct two-axis programs from orthogonal matrix responses and challenge same-date choices in seven all-site families (overlay 404)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13694,7 +13712,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "9a16a152b7107c92eebd1dff44a32673952c666a503802e12e72dcbae4a4f3ad",
+  "current_controlled_roles_sha256": "893553fc33e8c80234faa8cd225686acfedba7ff3d0a1c9cc62aa411b4a2472c",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21466,11 +21484,23 @@
       "rationale": "REV24 W10 R34.4 rev24 reuse exact disclosed matrix expressions across paired controls and reject changed draws, clocks or program operands (overlay 403)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAxisReceiptR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 induce distinct two-axis programs from orthogonal matrix responses and challenge same-date choices in seven all-site families (overlay 404)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAxisStudyR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 induce distinct two-axis programs from orthogonal matrix responses and challenge same-date choices in seven all-site families (overlay 404)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "d102b0be1de6634f668758ad09423e006f774c6ea5bed12d919c4f640142d5c0",
+  "reviewed_input_provenance_sha256": "26a8779e2aef58495a3e45e7fbc412c192270303fa8bc4f335bfee8579f379c5",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

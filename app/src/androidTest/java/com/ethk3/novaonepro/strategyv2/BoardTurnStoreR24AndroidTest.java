@@ -68,9 +68,15 @@ public final class BoardTurnStoreR24AndroidTest {
             String info=DiscoverySummaryR24.recent(db,signal);
             assertTrue(info,info.contains(BoardTriplesR24.NAME)&&info.contains("训练反馈 "+measured+" 期次"));
             assertTrue(info,info.contains("缺少两个不同来源的十位父公式"));
+            assertTrue(info,info.contains("家族独立选路")&&info.contains("未计入正式结算"));
             stats.put("padding",new String(new char[DiscoverySummaryR24.BYTE_CAP+1]).replace('\0','a'));
             db.execSQL("UPDATE r27_generation SET detail_json=?",new Object[]{JsonR27.write(stats)});
             assertEquals(info,DiscoverySummaryR24.recent(db,signal));
+            db.execSQL("UPDATE r27_generation SET detail_json=replace(detail_json,?,?)",
+                    new Object[]{BoardAxisStudyR24.ABI,"ALIEN_AXIS"});
+            String altered=DiscoverySummaryR24.recent(db,signal);
+            assertTrue(altered,altered.contains("未通过核对")&&!altered.contains("家族独立选路"));
+            db.execSQL("UPDATE r27_generation SET detail_json=?",new Object[]{JsonR27.write(stats)});
             db.execSQL("UPDATE r27_generation SET detail_json=replace(detail_json,?,?)",
                     new Object[]{"PAIR_PARENT","RULE_PARENT"});
             String bad=DiscoverySummaryR24.recent(db,signal);

@@ -297,6 +297,27 @@ final class BoardGrowthR24 {
                     }
                 }
             }
+            // Let geometry-specific evidence challenge the ordinary
+            // arms on their original clock. Adding a path can never
+            // shorten the history available to the reference.
+            BoardAxisStudyR24.Plan axis=null;
+            if(parent==null&&extra==null&&pair==null&&cohortCue==0&&BoardGeometryR24.supports(law)){
+                axis=BoardAxisStudyR24.discover(this,law,start,fit,depth,a,b,trial);
+                if(axis!=null&&axis.ready()){
+                    int prior=list.size();
+                    submit(list,law,axis.row,axis.column,null,null);
+                    if(list.size()==prior)axis.end(BoardAxisStudyR24.DUP);
+                    else{
+                        long value=2L*work*n;
+                        if(!budget.quoteR24(value,value,false)||!budget.reserveComparisonR24(family,value)){
+                            list.remove(prior);axis.end(BoardAxisStudyR24.WAIT);
+                        }else{
+                            trial.put("axisReplayUnits",value);
+                            extra=list.get(prior);axis.attempt=extra.n.toString();
+                        }
+                    }
+                }
+            }
             for(var q:list)BoardRaceR24.measure(this,q,fit,freeze,late,end,depth);
             trial.put("paths",Arrays.asList(a,b));
             var report=new ArrayList<Object>();trial.put("laws",report);
@@ -314,7 +335,14 @@ final class BoardGrowthR24 {
             // additionally beat it on held-out full-field loss in both bands.
             if(composition!=null&&extra!=null&&!OrderedMovementR24.improves(extra,best))
                 list.remove(extra);
+            if(axis!=null&&extra!=null&&!OrderedMovementR24.improves(extra,best)){
+                list.remove(extra);axis.end(BoardAxisStudyR24.LOSS);
+            }
             best=BoardRaceR24.select(list,best,laws,trial);
+            if(axis!=null){
+                if(axis.ready())axis.end(best==extra?BoardAxisStudyR24.APPLIED:BoardAxisStudyR24.HOLD);
+                trial.put(BoardAxisStudyR24.KEY,BoardAxisReceiptR24.encode(axis,law));
+            }
             if(best==null){trial.put("state","NOT_ENOUGH_CONNECTED_EDGES");return null;}
             if(composition!=null){
                 if(extra!=null)outcome=best==extra?OrderedMovementR24.APPLIED:OrderedMovementR24.HELD;
