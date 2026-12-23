@@ -9069,11 +9069,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ba30ca874ccd24f5d956666c050eea131b1222556ea60a7fb179756d69e00214",
+      "after_sha256": "d6b9ebca8e637a0e448feaa668dfc5c0d37fd294ababbcc036e19b554ba62b02",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixCommonR24.java",
-      "rationale": "REV24 W10 W10 R24 363 learn executable cross-position interactions, repair stale selector transfer and distinguish action evidence",
+      "rationale": "REV24 W10 R34.4 rev24 reuse exact disclosed matrix expressions across paired controls and reject changed draws, clocks or program operands (overlay 403)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9119,6 +9119,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixCreditR24.java",
       "rationale": "REV24 W08 Require original parent matched credits and matrix semantics, slice publication at safe preparation boundaries",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "a6a7c3cb100e266a12b70185e5f3d8e4834a86a0d2f39fb957c75fde5711870d",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixDesignR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 reuse exact disclosed matrix expressions across paired controls and reject changed draws, clocks or program operands (overlay 403)",
       "reviewer": "Codex REV24"
     },
     {
@@ -9213,11 +9222,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c1659df2256b2b4ee0533ee9f04fdd7c0ba4d6cc42d479deca0f3075bc1114f0",
+      "after_sha256": "b05d08460e9abdfe3a9eb7b161c2692e786e8434ab075a5e0b84010a931bbe13",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixPolicyR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: bind complete AtomNet cohorts to joint ten-site assignment, verify frozen calls and resume proposal work (overlay 375)",
+      "rationale": "REV24 W10 R34.4 rev24 reuse exact disclosed matrix expressions across paired controls and reject changed draws, clocks or program operands (overlay 403)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13685,7 +13694,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "87bfde9fe27614ba3d9bf4fd2204634069988a0363b82784528b6c8dc8e1a5fb",
+  "current_controlled_roles_sha256": "9a16a152b7107c92eebd1dff44a32673952c666a503802e12e72dcbae4a4f3ad",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21451,11 +21460,17 @@
       "rationale": "REV24 W10 R34.4 rev24 project ten-site three-way support beyond all pairs, defer unsupported repairs and expose observed fit and screening counts (overlay 402)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixDesignR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 reuse exact disclosed matrix expressions across paired controls and reject changed draws, clocks or program operands (overlay 403)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "de8fe5b5ba1ac46970753d775eca13b4dd074b1d7b20db0aa779ef7f5e6e3c21",
+  "reviewed_input_provenance_sha256": "d102b0be1de6634f668758ad09423e006f774c6ea5bed12d919c4f640142d5c0",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -16,6 +16,7 @@ import static com.ethk3.novaonepro.strategyv2.PolicyAstR27.Node;
  */
 final class MatrixCommonR24 implements AutoCloseable {
     private static final int CLEAR=0,PREDICT=1,TRAIN=2,STEP=N+K;
+    final MatrixDesignR24 design;
     final MatrixFieldsR24 fields;
     final FragmentFieldsR24 fragments;
     private Cut mode;
@@ -33,7 +34,7 @@ final class MatrixCommonR24 implements AutoCloseable {
     // each of the H horizons once per clock step.
     static long bytes(int end){
         check(end>0&&end<=10000);
-        return 8192L+4L*(H+2)*end+16L*STEP*end;
+        return 8192L+4L*(H+2)*end+16L*STEP*end+MatrixDesignR24.bytes(end);
     }
 
     static MatrixCommonR24 open(MemoryBudgetR31 budget,Node root,ReplayDatasetR27 data,int position,int end){
@@ -61,6 +62,7 @@ final class MatrixCommonR24 implements AutoCloseable {
         values=new double[2*STEP*end];
         var arrays=new java.util.ArrayList<Object>();
         arrays.add(events);arrays.add(values);
+        design=new MatrixDesignR24(root,end,arrays);
         fields=level>1?new MatrixFieldsR24(data,position,end,arrays):null;
         fragments=level>0?new FragmentFieldsR24(end,arrays):null;
         lease.allocatedOwnedPrimitiveGraphR31(this,arrays);
@@ -96,10 +98,28 @@ final class MatrixCommonR24 implements AutoCloseable {
     void begin(Node n,ReplayDatasetR27 d,int tp,int[][] labels,int end,Cut cut,int omit){
         check(!closed&&!active&&n==root&&data==d&&tp==position&&end==limit
                 &&labels==data.draws&&omit==-1&&eligible(cut)&&((cut==Cut.FULL)!=sealed));
+        design.begin(n);
         mode=cut;writing=!sealed;active=true;pass++;seq=used=0;
+    }
+    void release(LagWordR24.Coordinates path,int i,int t,boolean label){
+        check(active&&!closed&&path.data==data);
+        design.release(writing,path,i,t,label);
+    }
+    void expression(LagWordR24.Coordinates path,MatrixExpressionR24 expr,int anchor,
+                    boolean history,int h,int rows){
+        check(active&&!closed&&path.data==data&&used%STEP==0&&h>=0&&h<H);
+        if(!writing){
+            check(seq<recorded&&used+STEP<=length);
+            int op=events[seq]-(rows*H+h)*3;
+            // A retrospective training row may have a prior forecast
+            // used only by the history fit. Its first input is identical.
+            check(op==PREDICT||history&&op==TRAIN);
+        }
+        design.next(writing,path,expr,anchor,history,used/STEP,values,used);
     }
     void end(){
         check(active&&!closed);
+        design.end(writing);
         if(writing){
             recorded=seq;length=used;sealed=true;
         }else check(seq==recorded&&used==length);

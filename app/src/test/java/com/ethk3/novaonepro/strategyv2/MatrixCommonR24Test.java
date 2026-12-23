@@ -35,6 +35,9 @@ public final class MatrixCommonR24Test {
                     comparisons++;
                 }
                 assertEquals(21,comparisons);
+                assertTrue(tape.design.computed>0);
+                assertEquals((comparisons-1)*tape.design.computed,tape.design.reused);
+                System.out.println("SHARED_MATRIX_INPUTS "+law+" full="+tape.design.computed+" reused="+tape.design.reused);
                 assertNotNull(tape.fields);assertTrue(tape.fields.writes>0);
                 assertTrue(tape.fields.reads>tape.fields.writes);
                 assertNotNull(tape.fragments);

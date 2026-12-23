@@ -72,6 +72,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
     }
     LagCalendarR24 clock;
     final MatrixExpressionR24 expr;
+    final MatrixCommonR24 designs;
     final MatrixBreakR24 detector;
     final ResponseShockR24 shock=new ResponseShockR24();
     final Fit[][] fits=new Fit[H][];
@@ -100,6 +101,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
                             Cut mode,int drop,Audit log,boolean stage,MatrixCommonR24 common){
         require(valid(n)&&end<=10000&&mode!=null);
         a=log==null?new Audit():log;cut=mode;omit=drop;
+        designs=common;
         expr=new MatrixExpressionR24(n.kids[0]);require(drop>=-1&&drop<expr.root);
         absent.set(0,end);
         waiting=new int[end];next=new int[end];Arrays.fill(waiting,-1);
@@ -146,6 +148,7 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         require(seen==(1<<K)-1);
     }
     @Override public void release(int i,int t,boolean label){
+        if(designs!=null)designs.release(clock.path,i,t,label);
         absent.clear(i);
         boolean ticket=id[i%width]==i;
         try{
@@ -190,7 +193,8 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
         if(pending>=j-1-expr.span){
             next[j]=waiting[pending];waiting[pending]=j;return;
         }
-        require(expr.complete(clock.path,j-1,omit));
+        if(designs==null)require(expr.complete(clock.path,j-1,omit));
+        else designs.expression(clock.path,expr,j-1,true,0,a.rows);
         require(j>clock.path.start&&clock.d.ordinals[j]-clock.d.ordinals[j-1]==1);
         // No ticket for a design reconstructed after the fact. It can
         // teach only the long-lived, one-step fit. It cannot pay a vote,
@@ -300,8 +304,9 @@ final class MatrixPolicyR24 implements LagCalendarR24.Listener {
                 ||absent.previousSetBit(anchor)>=anchor-expr.span){
             a.missing++;return;
         }
-        require(expr.complete(clock.path,anchor,omit));
         int h=LagPolicyR24.group(clock.horizon),index=M*r;
+        if(designs==null)require(expr.complete(clock.path,anchor,omit));
+        else designs.expression(clock.path,expr,anchor,false,h,a.rows);
         int who=h==0?choice:0;
         var family=fits[h];
         double[] x=expr.values[expr.root];
