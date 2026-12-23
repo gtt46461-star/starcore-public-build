@@ -207,7 +207,8 @@ public class BranchScheduleR24Test {
                             assertEquals("H_TRAIN",duel.get("scope"));
                             assertNotEquals(duel.get("prior"),duel.get("proposal"));
                             if(duel.containsKey("units")){
-                                long compare=(2L*(32768+1)+64)*split.trainSize();
+                                // Both competitors carry the complete movement field.
+                                long compare=(2L*(32768+32768+1)+64)*split.trainSize();
                                 assertEquals(compare,duel.get("units"));extra+=compare;
                                 var firstBlock=BoardActionPairR24.Window.read(duel.get("early"));
                                 var secondBlock=BoardActionPairR24.Window.read(duel.get("late"));
@@ -252,7 +253,8 @@ public class BranchScheduleR24Test {
                             "field_compatible","field_exchange").contains(domain));
                     boolean renew=domain.equals("field_pair_epochs"),k3=domain.equals("field_k3_paired");
                     if(k3||renew)assertEquals("I06",family);
-                    long unit=k3?81920L:(errors||renew)?65536L:32768L;
+                    // Four whole-field migration regressions in addition to the family operator.
+                    long unit=32768L+(k3?81920L:(errors||renew)?65536L:32768L);
                     long design=2L*(shared?5L:3L)*unit*split.trainSize();
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
@@ -300,7 +302,7 @@ public class BranchScheduleR24Test {
                     }
                     if(grant.containsKey("axisReplayUnits")){
                         assertTrue(grant.containsKey("axisStudyUnits"));
-                        long cost=2L*32768L*split.trainSize();
+                        long cost=2L*unit*split.trainSize();
                         assertEquals(cost,grant.get("axisReplayUnits"));
                         assertTrue(cost>0&&cost<=cfg.creationSliceUnits);
                         extra+=cost;
@@ -317,13 +319,13 @@ public class BranchScheduleR24Test {
                     }
                     if(grant.containsKey("relationReplayUnits")){
                         assertTrue(grant.containsKey("relationUnits"));
-                        long work=2L*65536L*split.trainSize();
+                        long work=2L*unit*split.trainSize();
                         assertEquals(work,grant.get("relationReplayUnits"));
                         assertTrue(work>0&&work<=cfg.creationSliceUnits);
                         extra+=work;
                     }
                     if(grant.containsKey("readoutUnits")){
-                        long readout=(errors||renew||k3?unit:shared?7168L:local?32768L:24576L)*split.trainSize();
+                        long readout=(errors||renew||k3?unit:32768L+(shared?7168L:local?32768L:24576L))*split.trainSize();
                         assertEquals(readout,grant.get("readoutUnits"));
                         assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
                         assertTrue(grant.get("preferenceR24") instanceof Map);
@@ -367,14 +369,13 @@ public class BranchScheduleR24Test {
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                 } else {
-                    // With the whole-board replacements in this fixed seed's
-                    // population, the fusion reaches the final round and loses.
-                    // Its only persisted result must be the full SELECT trace.
+                    // Whole-trajectory rivals now eliminate this fixed-seed
+                    // fusion in the first comparison. It cannot acquire a
+                    // completed SELECT tape from a partially evaluated row.
                     assertEquals("RETIRED",selected.get("selection"));
-                    assertEquals("R2:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
-                    assertEquals(Integer.valueOf(2),rec.lostRound.get(child+"@1"));
-                    assertEquals(List.of("S|"+child+"|"+SplitR27.SELECT),rec.events.stream()
-                            .filter(x->x.startsWith("S|"+child+"|")).toList());
+                    assertEquals("R0:BELOW_HALF_BY_PAIRED_U",selected.get("selectionReason"));
+                    assertEquals(Integer.valueOf(0),rec.lostRound.get(child+"@1"));
+                    assertFalse(rec.events.stream().anyMatch(x->x.startsWith("S|"+child+"|")));
                     assertTrue(rec.events.contains("P|"+child+"|RETIRED"));
                     // Include all final-round losses. Only a fully evaluated
                     // comparison is persisted, exactly once. No holdout credit.

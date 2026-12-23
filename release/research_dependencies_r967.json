@@ -9925,6 +9925,14 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardChoiceProofR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardJourneyR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/JourneyReportR24.java",
+      "role": "PRESENTATION"
     }
   ],
   "review_notes": {

@@ -49,7 +49,8 @@ final class BoardAxisReceiptR24 {
         if(stage<4)check(p.first==0.&&p.second==0.&&p.benchmark==0.);
         else check(p.benchmark>=0.&&holds(p)==(stage>=5));
         if(stage<7)check(p.attempt.isEmpty());
-        else check(PolicyAstR27.leaf(law,p.row,p.column).toString().equals(p.attempt));
+        else check(PolicyAstR27.leaf(law,p.row,p.column).toString().equals(p.attempt)||
+                PolicyAstR27.leaf(law,BoardJourneyR24.TAG|p.row,p.column).toString().equals(p.attempt));
         return p;
     }
     static void publish(Map<String,Object> note,Object studies){
@@ -71,7 +72,9 @@ final class BoardAxisReceiptR24 {
             else check(ResearchSignalR24.number(m.get("axisStudyUnits"))==work(fit-start,p.depth));
             if(p.attempt.isEmpty())check(!m.containsKey("axisReplayUnits"));
             else{
-                check(ResearchSignalR24.number(m.get("axisReplayUnits"))==2L*BoardFieldR24.WORK*(end-start));
+                long price=BoardFieldR24.WORK;
+                if(BoardJourneyR24.direct(PolicyAstR27.parse(p.attempt)))price+=BoardJourneyR24.COST;
+                check(ResearchSignalR24.number(m.get("axisReplayUnits"))==2L*price*(end-start));
                 var race=row(m.get(BoardRaceR24.KEY));
                 check(!p.attempt.equals(race.get("baseline"))&&p.attempt.equals(race.get("selected"))==APPLIED.equals(p.state));
                 int occurred=0;

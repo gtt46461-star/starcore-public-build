@@ -56,6 +56,7 @@ final class BoardFieldR24 {
     // A ticket contains only coordinates, submitted sets and probabilities.
     // It is sealed during prediction, before any access to that row's label.
     static final class Ticket {
+        BoardJourneyR24.Stamp travel;
         int issued;
         long due;
         final int[] row=new int[K],column=new int[K],context=new int[K],masks=new int[K];
@@ -186,6 +187,7 @@ final class BoardFieldR24 {
         final boolean relation,pool;
         BoardAlignmentR24 alignment;
         BoardEpochR24 epoch;
+        BoardJourneyR24 journey;
         BoardPreferenceR24 preference;
         BoardMatchedR24 match;
         BoardBlendR24 fusion;
@@ -208,7 +210,7 @@ final class BoardFieldR24 {
             reset();
         }
         void reset(){
-            receipts=prior=0;
+            receipts=prior=0;journey=null;
             if(BoardBlendR24.blend(node)){
                 if(fusion==null)fusion=new BoardBlendR24(node,d,input);
                 else fusion.reset();
@@ -272,6 +274,7 @@ final class BoardFieldR24 {
             if(fusion!=null){
                 fusion.learn(q,y,t);++receipts;LearningStepsR24.observed(t);return;
             }
+            if(journey!=null)journey.reveal(q,y,t);
             if(match!=null)match.settle(q,y,t);
             if(preference!=null)preference.settle(q,y,t);
             if(alignment instanceof BoardProcessR24)((BoardProcessR24)alignment).reveal(q,y,t);
@@ -303,9 +306,11 @@ final class BoardFieldR24 {
                     return -1;
                 }
             }
+            if(journey!=null)journey.prepare(q,d);
             Arrays.fill(p,0.);
             for(int h=0;h<bank.length;h++){
                 bank[h].distribution(q,relation,pool,h*CELL);
+                if(journey!=null)journey.bank[h].apply(q.travel,h,q.predictions);
                 for(int k=0;k<CELL;k++)p[k]+=alpha[h]*q.predictions[h*CELL+k];
             }
             if(alignment!=null)alignment.score(q,p);
@@ -366,6 +371,10 @@ final class BoardFieldR24 {
             if(!d.legacyIdentityR31&&cutoff<=0){
                 if(fusion!=null)fusion.skip(this,labels,t);
                 return null;
+            }
+            if(BoardJourneyR24.direct(node)){
+                if(journey==null)journey=new BoardJourneyR24();
+                journey.history.advance(d,t);
             }
             if(fusion!=null)fusion.tick();
             else for(View b:bank)b.tick();
@@ -469,6 +478,7 @@ final class BoardFieldR24 {
                         +bytes(BoardBlendR24.arm(n,0))+bytes(BoardBlendR24.arm(n,1));
             }
             long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
+            if(BoardJourneyR24.direct(n))base+=BoardJourneyR24.bytes(peak);
             if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);
             if(BoardAssignmentR24.covers(n))base+=8L*(end+2);
             if(BoardGeometryR24.supports(BoardPreferenceR24.base(n)))base+=BoardGeometryR24.HEAP;

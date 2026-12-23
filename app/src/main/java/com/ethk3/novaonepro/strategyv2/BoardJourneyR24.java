@@ -1,0 +1,259 @@
+package com.ethk3.novaonepro.strategyv2;
+
+import java.util.*;
+import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.*;
+import static com.ethk3.novaonepro.strategyv2.BoardFieldR24.CELL;
+
+/**
+ * An observation is an ordered pair of complete movements A and B on ten
+ * sites, from THREE disclosed permutations. Every movement sends the ten
+ * sites bijectively to their new locations. The numeric names of the ten
+ * members are used only to follow them, and to map destinations back to
+ * probabilities at the current origin.
+ *
+ * Each calendar window retains all directed movements and two 100-by-100
+ * second moments. They are sufficient for the simultaneous and one-step
+ * contractions against the ENTIRE current movement Q. An order-sensitive
+ * signed area distinguishes AB from BA even when their histograms coincide.
+ */
+final class BoardJourneyR24 {
+    static final String ABI="R24_TRAVEL_1", KEY="movementFieldR24";
+    static final int TAG=1<<30, H=4, F=4, LENGTH=H*CELL*F;
+    static final long COST=32768,BUFFER=704L<<10,TICKET=18L<<10;
+    static final int[] WIDTH={10,100,1000,4096};
+    static final int MAX=4096;
+    static boolean direct(PolicyAstR27.Node n){
+        return n!=null&&!BoardBlendR24.blend(n)&&BoardProgramR24.kind(n.op)&&n.ints.length>=2&&n.ints[0]>=TAG;
+    }
+    static int arms(PolicyAstR27.Node n){
+        if(BoardBlendR24.blend(n))return arms(BoardBlendR24.arm(n,0))+arms(BoardBlendR24.arm(n,1));
+        return direct(n)?1:0;
+    }
+    static int raw(int word){return word<0?word:word&~TAG;}
+    static long bytes(int pending){return BUFFER+TICKET*(pending+3L);}
+
+    /** A complete transition is a 40-bit permutation. Zero cannot be legal. */
+    static long movement(int[] earlier,int[] later){
+        long inverse=0,result=0;
+        for(int i=0;i<K;i++)inverse|=(long)i<<((later[i]-1)*4);
+        for(int i=0;i<K;i++)result|=((inverse>>>((earlier[i]-1)*4))&15L)<<(4*i);
+        return result;
+    }
+    static int at(long p,int i){return (int)(p>>>(4*i))&15;}
+
+    static final class Window {
+        // Each count lies in [0,4096], so no saturation or rounding.
+        final short[] same=new short[CELL*CELL],next=new short[CELL*CELL];
+        final int[] flow=new int[CELL],previous=new int[CELL],order=new int[CELL];
+        final int[] here=new int[CELL],there=new int[CELL];
+        int count;
+        void add(long a,long b,int sign){
+            count+=sign;
+            if(count<0||count>MAX)throw new IllegalStateException("R24_MOVEMENT_COUNT");
+            for(int i=0;i<K;i++){
+                int u=at(a,i),v=at(b,i),edge=(i*K+u)*CELL;
+                flow[i*K+v]+=sign;previous[i*K+u]+=sign;
+                order[i*K+at(b,u)]+=sign;order[i*K+at(a,v)]-=sign;
+                for(int k=0;k<K;k++){
+                    same[edge+k*K+at(a,k)]+=sign;
+                    next[edge+k*K+at(b,k)]+=sign;
+                }
+            }
+        }
+        // Let m be the number of positions transported identically by A and Q.
+        // For a uniform permutation E[m]=1 and
+        // E[(m-1)(A-U)]=(Q-U)/9. Remove this mechanical self-agreement.
+        // The four tensor slices have zero row AND column sums.
+        void features(long query,int[] latest,double[] x,int offset){
+            if(count==0){Arrays.fill(x,offset,offset+F*CELL,0.);return;}
+            Arrays.fill(here,0);Arrays.fill(there,0);
+            int equal=0;
+            for(int r=0;r<K;r++){
+                int edge=r*K+at(query,r);
+                equal+=previous[edge];
+                int start=edge*CELL;
+                for(int j=0;j<CELL;j++){
+                    here[j]+=same[start+j];there[j]+=next[start+j];
+                }
+            }
+            double inv=1./StrictMath.sqrt(count),avg=(equal-count)/(double)K;
+            for(int i=0;i<K;i++)for(int j=0;j<K;j++){
+                int k=i*K+j;
+                // Symbol now at source i arrives at target site j.
+                int out=offset+F*(j*K+latest[i]-1);
+                x[out]=(flow[k]-.1*count)*inv;
+                x[out+1]=order[k]*inv;
+                x[out+2]=(here[k]-previous[k]-avg-count*((at(query,i)==j?1.:0.)-.1)/(K-1))*inv;
+                x[out+3]=(there[k]-flow[k]-avg)*inv;
+            }
+        }
+    }
+
+    static final class Arrival implements Comparable<Arrival> {
+        final int end;
+        final long due;
+        Arrival(int i,long time){end=i;due=time;}
+        public int compareTo(Arrival b){int c=Long.compare(due,b.due);return c!=0?c:Integer.compare(end,b.end);}
+    }
+    static final class History {
+        final Window[] windows=new Window[H];
+        final long[] first=new long[MAX],second=new long[MAX];
+        final PriorityQueue<Arrival> waiting=new PriorityQueue<>();
+        int last=-1,begin=0;
+        long cutoff=-1;
+        History(){for(int i=0;i<H;i++)windows[i]=new Window();}
+        void enter(ReplayDatasetR27 d,int end,int t){
+            int age=t-end;
+            if(age<1||age>MAX||end<begin+2)return;
+            for(int k=end-2;k<=end;k++)if(!d.legacyIdentityR31&&!d.recordedDrawKnownByR341(k,cutoff))
+                throw new IllegalStateException("R24_MOVEMENT_EARLY");
+            long a=movement(d.draws[end-2],d.draws[end-1]),b=movement(d.draws[end-1],d.draws[end]);
+            int i=end%MAX;
+            if(first[i]!=0)throw new IllegalStateException("R24_MOVEMENT_TWICE");
+            first[i]=a;second[i]=b;
+            for(int h=0;h<H;h++)if(age<=WIDTH[h])windows[h].add(a,b,1);
+        }
+        private void schedule(ReplayDatasetR27 d,int end,int t){
+            if(end<begin+2||!d.consecutive(end,2))return;
+            long due=0;
+            for(int j=end-2;j<=end;j++){
+                // An old row may have missed its own scoring cut. It is
+                // still valid *input* after a recorded delayed arrival.
+                if(d.causal.placeholder(j))return;
+                if(!d.legacyIdentityR31){
+                    if(!d.recordedDrawKnownByR341(j,Long.MAX_VALUE))return;
+                    due=Math.max(due,d.knownAtR31[j]);
+                }
+            }
+            if(d.legacyIdentityR31||due<=cutoff)enter(d,end,t);
+            else waiting.add(new Arrival(end,due));
+        }
+        // Sequential callers may start at the beginning of a fit block.
+        // Rebuild only the past input features, not the supervised fit.
+        void advance(ReplayDatasetR27 d,int t){
+            if(t<0||t>=d.size()||last!=-1&&last+1!=t)throw new IllegalStateException("R24_MOVEMENT_ORDER");
+            cutoff=d.causal.before(t);
+            if(last<0){
+                int from=Math.max(0,t-MAX-2);begin=t;
+                while(begin>from&&d.consecutive(begin,1))begin--;
+                for(int i=begin+2;i<t;i++){
+                    if((i&63)==0)CooperativeContinuationR26.poll();
+                    schedule(d,i,t);
+                }
+            }else{
+                for(int h=0;h<H;h++){
+                    int expired=t-1-WIDTH[h];if(expired<0)continue;
+                    int idx=expired%MAX;
+                    if(first[idx]!=0)windows[h].add(first[idx],second[idx],-1);
+                }
+                if(t>0)first[(t-1)%MAX]=0;
+                while(!waiting.isEmpty()&&waiting.peek().due<=cutoff){
+                    Arrival v=waiting.remove();enter(d,v.end,t);
+                }
+                if(t>0)schedule(d,t-1,t);
+            }
+            last=t;
+        }
+    }
+    static final class Stamp {
+        int issued;
+        final double[] basis=new double[LENGTH],nativeP=new double[H*CELL];
+    }
+    static final class Projection {
+        final double[] normal=new double[F*F],rhs=new double[F];
+        final double[] lower=new double[F*F],beta=new double[F],correction=new double[CELL];
+        final double retain;
+        int last=-1,updates;
+        double improvement,magnitude,weight;
+        Projection(int width){retain=StrictMath.pow(.5,1./width);}
+        void age(int t){
+            if(last>=0&&last!=t){
+                if(last>t)throw new IllegalStateException("R24_MOVEMENT_TIME");
+                double decay=t==last+1?retain:StrictMath.pow(retain,t-last);
+                for(int j=0;j<F*F;j++)normal[j]*=decay;
+                for(int j=0;j<F;j++)rhs[j]*=decay;
+                improvement*=decay;magnitude*=decay;weight*=decay;
+            }
+            last=t;
+        }
+        // Solve one regularized fit for the complete field. Never ten
+        // unrelated regressions. Each observed permutation contributes
+        // at most one unit of design energy per basis.
+        void fit(){
+            for(int i=0;i<F;i++){
+                for(int j=0;j<=i;j++){
+                    double v=normal[i*F+j]+(i==j?K-1:0.);
+                    for(int k=0;k<j;k++)v-=lower[i*F+k]*lower[j*F+k];
+                    lower[i*F+j]=i==j?StrictMath.sqrt(v):v/lower[j*F+j];
+                }
+                double z=rhs[i];
+                for(int j=0;j<i;j++)z-=lower[i*F+j]*beta[j];
+                beta[i]=z/lower[i*F+i];
+            }
+            for(int i=F-1;i>=0;i--){
+                double z=beta[i];
+                for(int j=i+1;j<F;j++)z-=lower[j*F+i]*beta[j];
+                beta[i]=z/lower[i*F+i];
+            }
+        }
+        double share(){return Math.max(0.,Math.min(1.,(1.+improvement)/(1.+magnitude)));}
+        void apply(Stamp s,int h,double[] p){
+            int off=h*CELL,first=F*off;
+            System.arraycopy(p,off,s.nativeP,off,CELL);
+            for(int j=0;j<F;j++){
+                double norm=1.;
+                for(int k=first+j;k<first+F*CELL;k+=F)norm+=s.basis[k]*s.basis[k];
+                double w=1./StrictMath.sqrt(norm);
+                for(int k=first+j;k<first+F*CELL;k+=F)s.basis[k]*=w;
+            }
+            age(s.issued);
+            if(updates==0)return;
+            fit();
+            // One scale for all 100 cells. No clipping a row in isolation.
+            double scale=share();
+            for(int k=0;k<CELL;k++){
+                double z=0.;
+                for(int j=0;j<F;j++)z+=s.basis[first+k*F+j]*beta[j];
+                correction[k]=z;
+                if(z<0.)scale=Math.min(scale,-.99*p[off+k]/z);
+            }
+            for(int k=0;k<CELL;k++)p[off+k]+=scale*correction[k];
+        }
+        void learn(Stamp s,int h,int[] y,double[] issued,int t){
+            age(t);
+            if(s.issued>=t)throw new IllegalArgumentException("R24_MOVEMENT_PENDING");
+            double w=t==s.issued+1?1.:StrictMath.pow(retain,t-1-s.issued);
+            for(int k=h*CELL;k<(h+1)*CELL;k++){
+                double delta=(y[(k%CELL)/K]==k%K+1?1.:0.)-s.nativeP[k];
+                double used=issued[k]-s.nativeP[k];
+                improvement+=w*used*delta;
+                magnitude+=w*used*used;
+                for(int i=0;i<F;i++){
+                    double a=w*s.basis[k*F+i];
+                    rhs[i]+=a*delta;
+                    for(int j=0;j<=i;j++)normal[i*F+j]+=a*s.basis[k*F+j];
+                }
+            }
+            weight+=w;updates++;
+        }
+    }
+    final History history=new History();
+    final Projection[] bank=new Projection[H];
+    long query;
+    int forecastCount;
+    BoardJourneyR24(){for(int i=0;i<H;i++)bank[i]=new Projection(WIDTH[i]);}
+    void prepare(BoardFieldR24.Ticket q,ReplayDatasetR27 d){
+        int t=q.issued;
+        if(history.last!=t||t<3||visible(d,t,3)<3)throw new IllegalStateException("R24_MOVEMENT_NODATA");
+        if(q.travel==null)q.travel=new Stamp();
+        q.travel.issued=t;
+        query=movement(d.draws[t-2],d.draws[t-1]);
+        for(int h=0;h<H;h++)
+            history.windows[h].features(query,d.draws[t-1],q.travel.basis,h*CELL*F);
+        forecastCount++;
+    }
+    void reveal(BoardFieldR24.Ticket q,int[] y,int t){
+        if(q.travel==null||q.travel.issued!=q.issued||q.masks[0]==0)return;
+        for(int h=0;h<H;h++)bank[h].learn(q.travel,h,y,q.predictions,t);
+    }
+}

@@ -105,10 +105,11 @@ final class BoardGrowthR24 {
     static int grow(int w,int edge){
         int q=extend(w,edge);
         if(q<0)q=extend(w,-edge);
-        return q<0?extend(0,edge):q;
+        return q<0?extend(w>=BoardJourneyR24.TAG?BoardJourneyR24.TAG:0,edge):q;
     }
     private void submit(List<Proposal> list,String law,int a,int b,PolicySpecR27 parent,PolicySpecR27 other){
-        Node n=leaf(law,a,b);
+        if(a<0||b<0)return;
+        Node n=leaf(law,BoardJourneyR24.TAG|a,b);
         if(!valid(n)||used.contains(n.toString())||parent!=null&&n.equals(underlying(parent.ast))
                 ||other!=null&&n.equals(underlying(other.ast)))return;
         if(other!=null&&BoardBlendR24.reductions(n,parent.ast,other.ast)==null)return;
@@ -155,12 +156,13 @@ final class BoardGrowthR24 {
                 parent!=null&&(!root(parent)||parent.meta==null||parent.meta.generation>=generation)
                 ||other!=null&&(parent==null||!root(other)||other.meta==null||other.meta.generation>=generation||
                         parent.policyHash().equals(other.policyHash())))return null;
-        long work=BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardFieldR24.WORK;
+        long work=BoardJourneyR24.COST+(BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardFieldR24.WORK);
         long units=2L*(law==null?5L:3L)*work*n;
         if(!budget.quoteR24(units,units,false))return null;
         // Run the arms sequentially. Reserve one full delayed stream
         // plus both receipts per candidate per scheduled draw.
         var claim=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
+                BoardJourneyR24.bytes(new BoardQueueR24(c.data,end).peak(1))+
                 (BoardEpochR24.kind(law)?BoardEpochR24.reserve(c.data,end):0L)+
                 (512L<<10)+40L*n+(BoardGeometryR24.supports(law)?BoardGeometryR24.HEAP:0)+BoardFieldR24.bytes(c.data,end,BoardMotifR24.OP.equals(law),
                     BoardCohortR24.OP.equals(law),BoardInnovationR24.OP.equals(law)),()->Thread.currentThread().isInterrupted());
@@ -209,15 +211,15 @@ final class BoardGrowthR24 {
                 }
             }
             int u=extend(0,a);
-            int x=parent==null?0:parent.ast.ints[0],y=parent==null?0:parent.ast.ints[1];
+            int x=parent==null?0:BoardJourneyR24.raw(parent.ast.ints[0]),y=parent==null?0:parent.ast.ints[1];
             if(expert&&BoardBlendR24.blend(parent.ast)){
-                x=BoardBlendR24.arm(parent.ast,0).ints[0];
+                x=BoardJourneyR24.raw(BoardBlendR24.arm(parent.ast,0).ints[0]);
                 y=BoardBlendR24.arm(parent.ast,1).ints[1];
             }
             List<Proposal> list=new ArrayList<>();
             if(law!=null){
                 int v=other==null?y:other.ast.ints[1];
-                int w=other==null?x:other.ast.ints[0];
+                int w=other==null?x:BoardJourneyR24.raw(other.ast.ints[0]);
                 if(parent==null&&(pair!=null||BoardGeometryR24.supports(law)||BoardSequenceR24.supports(law)||BoardAdaptiveR24.ORBIT.equals(law)||BoardProcessR24.supports(law)||BoardAssignmentR24.kind(law))){
                     // Include a composed path induced from two distinct
                     // lags in addition to the one-sided transfer candidates.
@@ -245,7 +247,7 @@ final class BoardGrowthR24 {
                 submit(list,TRANSPORT,x,grow(grow(y,b),a),parent,null);
                 submit(list,POOL,grow(x,a),grow(y,b),parent,null);
             }else{
-                int j=other.ast.ints[0],k=other.ast.ints[1];
+                int j=BoardJourneyR24.raw(other.ast.ints[0]),k=other.ast.ints[1];
                 submit(list,POOL,x,k,parent,other);
                 submit(list,POOL,grow(x,a),k,parent,other);
                 submit(list,RELATION,j,y,parent,other);
@@ -261,7 +263,7 @@ final class BoardGrowthR24 {
                     submit(list,law,grow(0,transfer.lag),grow(0,b),null,null);
                     if(list.size()==prior)transfer.state="DUPLICATE";
                     else{
-                        long comparison=2L*BoardInnovationR24.COST*n;
+                        long comparison=2L*work*n;
                         if(!budget.quoteR24(comparison,comparison,false)||!budget.reserveComparisonR24(family,comparison)){
                             list.remove(prior);transfer.state="WAIT_BUDGET";
                         }else{
@@ -358,8 +360,8 @@ final class BoardGrowthR24 {
             String kind=parent==null?"GENERATE":other==null?CHANGE:JOIN;
             // Pay for one new TRAIN-only contrast path separately. A denied
             // grant keeps the original, already measured assignment law.
-            long readoutCost=(BoardChoiceR24.OP.equals(best.n.op)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(best.n.op)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(best.n.op)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
-            if(fromField)trial.put("observationPathWon",best.n.ints[0]==grow(0,a));
+            long readoutCost=BoardJourneyR24.COST*n+(BoardChoiceR24.OP.equals(best.n.op)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(best.n.op)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(best.n.op)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(best.n.op)||BoardAssignmentR24.kind(best.n.op)||BoardProcessR24.supports(best.n.op)?32768L:structured(best.n.op)?24576L:7168L)*n;
+            if(fromField)trial.put("observationPathWon",BoardJourneyR24.raw(best.n.ints[0])==grow(0,a));
             Node program=best.n;
             if(budget.quoteR24(readoutCost,readoutCost,false)&&budget.reserveComparisonR24(family,readoutCost)){
                 trial.put("readoutUnits",readoutCost);
@@ -394,7 +396,7 @@ final class BoardGrowthR24 {
         if(!mutation&&used.contains(origin.toString()))return null;
         // One forecast for each parent and one for the conditional mix,
         // including the immutable equal-weight rival in the same pass.
-        long cost=(3L*BoardEpochR24.units(origin)+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+
+        long cost=(3L*(BoardEpochR24.units(origin)+BoardJourneyR24.arms(origin)*BoardJourneyR24.COST)+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+
                 (BoardMatchedR24.member(origin)?32768L:0)+PermutationCreditR24.arms(origin)*PermutationCreditR24.WORK)*n;
         if(!budget.quoteR24(cost,cost,false))return null;
         var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
@@ -500,6 +502,7 @@ final class BoardGrowthR24 {
         if(diagnosed.add(id)){
             String law=BoardPreferenceR24.base(parent.ast);
             long units=(BoardChoiceR24.OP.equals(law)?BoardChoiceR24.COST:BoardEpochR24.OP.equals(law)?BoardEpochR24.COST:BoardInnovationR24.OP.equals(law)?BoardInnovationR24.COST:BoardAdaptiveR24.supports(law)||BoardAssignmentR24.kind(law)||BoardProcessR24.supports(law)?32768L:structured(law)?24576L:7168L)*n;
+            units+=BoardJourneyR24.arms(parent.ast)*BoardJourneyR24.COST*n;
             units+=(BoardSignalR24.member(parent.ast)?BoardSignalR24.WORK:512L)*n;
             boolean matched=BoardMatchedR24.supported(parent);
             // The matched trial plans the calendar here and charges both

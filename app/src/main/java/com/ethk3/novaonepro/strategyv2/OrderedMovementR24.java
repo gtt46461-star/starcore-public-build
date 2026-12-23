@@ -299,7 +299,8 @@ final class OrderedMovementR24 {
             if(!p.held())check(VETO.equals(state)&&program.isEmpty());
             else if(APPLIED.equals(state)||HELD.equals(state)){
                 var q=PolicyAstR27.leaf(law,code,0);
-                check(valid(q)&&q.toString().equals(program));
+                check(valid(q)&&(q.toString().equals(program)||
+                        PolicyAstR27.leaf(law,BoardJourneyR24.TAG|code,0).toString().equals(program)));
             }else check((BUDGET.equals(state)||DEPTH.equals(state)||DUPLICATE.equals(state))&&program.isEmpty());
         }
         return p;

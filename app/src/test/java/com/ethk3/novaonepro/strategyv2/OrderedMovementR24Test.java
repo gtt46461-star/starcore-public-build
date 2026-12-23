@@ -154,7 +154,7 @@ public class OrderedMovementR24Test {
             assertEquals(2,((Number)summary.get(2)).intValue());
             assertEquals(2,((Number)summary.get(3)).intValue());
             for(var child:List.of(a,b)){
-                assertTrue(child.ast.toString(),BoardProgramR24.underlying(child.ast).ints[0]==CODE);
+                assertEquals(child.ast.toString(),(1<<30)|CODE,BoardProgramR24.underlying(child.ast).ints[0]);
                 assertEquals(child.policyHash(),PolicySpecR27.parse(child.fullJson()).policyHash());
                 assertTrue(BoardProgramR24.contract(child));
             }

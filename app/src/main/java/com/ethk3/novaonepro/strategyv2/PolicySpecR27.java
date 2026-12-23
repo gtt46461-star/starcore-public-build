@@ -71,6 +71,10 @@ public final class PolicySpecR27 {
             m.put("windows",scales);
             m.put("windowBasis","EXPONENTIAL_HALF_LIVES");
             m.put("requiredSuffix",(long)BoardProgramR24.need(ast));
+            if(BoardJourneyR24.arms(ast)>0){
+                m.put(BoardJourneyR24.KEY,BoardJourneyR24.ABI);
+                m.put("movementWindows",java.util.Arrays.asList(10L,100L,1000L,4096L));
+            }
             m.put("positions",1023L);
             m.put("forecastWarmup",24L);
             if(BoardRoutingR24.member(ast))m.put("positionChoice",BoardMatchedR24.member(ast)?BoardMatchedR24.ABI:BoardSignalR24.member(ast)?BoardSignalR24.ABI:"PAIRED_ROLE_ROUTING_1");
@@ -90,7 +94,7 @@ public final class PolicySpecR27 {
     private boolean adaptiveFieldR24(){
         // New opcodes alone carry the richer schema. Previously frozen
         // formulas must continue to resolve to their original hashes.
-        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardEpochR24.member(ast)||BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast)||BoardAssignmentR24.covers(ast));
+        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardEpochR24.member(ast)||BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast)||BoardAssignmentR24.covers(ast)||BoardJourneyR24.arms(ast)>0);
     }
 
     public Map<String, Object> executable() {

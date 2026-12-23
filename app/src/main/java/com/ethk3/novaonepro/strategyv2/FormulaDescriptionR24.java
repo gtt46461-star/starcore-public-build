@@ -14,16 +14,18 @@ public final class FormulaDescriptionR24 {
     }
     public String timeBasis(){
         if(!board)return "";
+        if(journey)return "至少连续 "+contextLength+" 期可见。每三期跟踪十个号码在各位置的两次完整移动。\n10、100、1,000、4,096 期滑动窗口分别比较去向、先后次序、同步移动和后续迁移。缺期不跨接，按已开奖样本学习。";
         return "输入需连续 "+contextLength+" 期 · 映射间隔只用于定位历史排列。"
                 +"\n学习按 10、100、1000、4096 期四个时间尺度更新。尺度不等于已有样本数。";
     }
-    public final boolean board,choice,renewal;
+    public final boolean board,choice,renewal,journey;
     public String site(){return board?"十位联选":"第 "+position+" 位";}
     public final boolean substantive,learnedPermutation,pathWindow,responseWindow,assignmentWindow,kernelWindow,pairedWindow;
     private FormulaDescriptionR24(PolicySpecR27 p) {
         policy=p.policyHash();
         if(!BoardProgramR24.contract(p))throw new IllegalArgumentException("FORMULA_TARGET");
         board=BoardProgramR24.root(p);
+        journey=board&&BoardJourneyR24.arms(p.ast)>0;
         choice=board&&!BoardBlendR24.blend(p.ast)&&BoardChoiceR24.member(p.ast);
         renewal=board&&!BoardBlendR24.blend(p.ast)&&BoardEpochR24.member(p.ast);
         contextLength=board?BoardProgramR24.need(p.ast):0;

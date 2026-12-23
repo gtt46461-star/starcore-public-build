@@ -69,6 +69,13 @@ public final class BoardTurnStoreR24AndroidTest {
             assertTrue(info,info.contains(BoardChoiceR24.NAME)&&info.contains("训练反馈 "+measured+" 期次"));
             assertTrue(info,info.contains("缺少两个不同来源的十位父公式"));
             assertTrue(info,info.contains("重新组合")&&info.contains("各来源不可相加"));
+            assertTrue(info,info.contains("整盘迁移 · 历史提案 1 条")&&info.contains("十位共同反馈 "+measured+" 期次"));
+            for(int width:new int[]{10,100,1000,4096})assertTrue(info,info.contains("近 "+width+" 期 · 有效迁移 "));
+            assertTrue(info,info.contains("误差改善"));
+            db.execSQL("UPDATE r27_generation SET detail_json=replace(detail_json,?,?)",
+                    new Object[]{BoardJourneyR24.ABI,"OTHER_FIELD"});
+            String broken=DiscoverySummaryR24.recent(db,signal);
+            assertTrue(broken,broken.contains("未通过核对")&&!broken.contains("误差改善"));
             stats.put("padding",new String(new char[DiscoverySummaryR24.BYTE_CAP+1]).replace('\0','a'));
             db.execSQL("UPDATE r27_generation SET detail_json=?",new Object[]{JsonR27.write(stats)});
             assertEquals(info,DiscoverySummaryR24.recent(db,signal));

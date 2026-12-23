@@ -65,6 +65,10 @@ final class BoardBlendR24 {
     // a unique pair of donor axes and remove one donor at a time while
     // preserving the clock, readout and any appended symbol.
     static int replaceAxis(int inherited,int source,int alternative){
+        int x=substitute(BoardJourneyR24.raw(inherited),BoardJourneyR24.raw(source),BoardJourneyR24.raw(alternative));
+        return x>=0&&inherited>=BoardJourneyR24.TAG?BoardJourneyR24.TAG|x:x;
+    }
+    private static int substitute(int inherited,int source,int alternative){
         if(source==alternative)return -1;
         if(inherited==source)return alternative;
         if(symbols(inherited)!=symbols(source)+1)return -1;

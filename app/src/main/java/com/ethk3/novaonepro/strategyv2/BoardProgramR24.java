@@ -71,6 +71,10 @@ final class BoardProgramR24 {
         return true;
     }
     static int extend(int word,int symbol){
+        if(word>=BoardJourneyR24.TAG){
+            int x=extend(BoardJourneyR24.raw(word),symbol);
+            return x<0?x:BoardJourneyR24.TAG|x;
+        }
         if(!word(word)||symbol==0||Math.abs((long)symbol)>MAX_LAG)return -1;
         int count=0;
         for(int w=word;w>0;w>>>=6)count++;
@@ -86,7 +90,7 @@ final class BoardProgramR24 {
             return valid(underlying(n));
         }
         if(n.ints.length!=2)return false;
-        int a=n.ints[0],b=n.ints[1];
+        int a=BoardJourneyR24.raw(n.ints[0]),b=n.ints[1];
         if(!word(a)||!word(b))return false;
         if(BoardCohortR24.OP.equals(n.op)||BoardInnovationR24.OP.equals(n.op))return a!=b;
         if(BoardMotifR24.OP.equals(n.op))return a!=0&&b!=0&&a!=b;
@@ -98,11 +102,13 @@ final class BoardProgramR24 {
         return BoardPreferenceR24.OP.equals(n.op)?leaf(BoardPreferenceR24.base(n),n.ints[0],n.ints[1]):n;
     }
     static int depth(int w){
+        w=BoardJourneyR24.raw(w);
         int n=1;
         for(;w>0;w>>>=6)n=Math.max(n,(w&31)+1);
         return n;
     }
     static int symbols(int w){
+        w=BoardJourneyR24.raw(w);
         int n=0;for(;w>0;w>>>=6)n++;return n;
     }
     // Reconstruct the suffix at THIS cutoff. A delayed receipt may
@@ -117,11 +123,12 @@ final class BoardProgramR24 {
     }
     static int need(Node n){
         if(BoardBlendR24.blend(n))return Math.max(need(BoardBlendR24.arm(n,0)),need(BoardBlendR24.arm(n,1)));
-        return Math.max(depth(n.ints[0]),depth(n.ints[1]));
+        return Math.max(BoardJourneyR24.direct(n)?3:1,Math.max(depth(n.ints[0]),depth(n.ints[1])));
     }
     // Numeric lags do not manufacture new ideas. The two operation
     // sequences and their direction of composition do change the law.
     static String shape(int w,boolean text){
+        w=BoardJourneyR24.raw(w);
         if(w==0)return text?"原坐标":"I";
         StringJoiner s=new StringJoiner(text?" → ":"");
         for(;w>0;w>>>=6){
@@ -138,8 +145,8 @@ final class BoardProgramR24 {
             return broad?law:law+"/PAIRED("+BoardPreferenceR24.formula(n.ints[2])+")";
         }
         String a=shape(n.ints[0],false),b=shape(n.ints[1],false);
-        return "TEN_"+n.op.toUpperCase(Locale.ROOT)+"("+a+","+b+
-                (broad?"":n.ints[0]==n.ints[1]?",COUPLED":",SEPARATE")+")";
+        return (BoardJourneyR24.direct(n)?"TEN_TRAJECTORY_":"TEN_")+n.op.toUpperCase(Locale.ROOT)+"("+a+","+b+
+                (broad?"":BoardJourneyR24.raw(n.ints[0])==n.ints[1]?",COUPLED":",SEPARATE")+")";
     }
     static String explain(Node n){
         if(BoardBlendR24.blend(n))return BoardBlendR24.describe(n);
@@ -155,13 +162,14 @@ final class BoardProgramR24 {
                 BoardAdaptiveR24.supports(n.op)?BoardAdaptiveR24.name(n.op):
                 BoardSequenceR24.supports(n.op)?BoardSequenceR24.label(n.op):TRANSPORT.equals(n.op)?"双轴迁移":RELATION.equals(n.op)?"环路条件迁移":
                 EXCHANGE.equals(n.op)?"置换对比网络":COMPATIBLE.equals(n.op)?"双边分配协同":"双路径联合匹配";
-        return "十位联选 · "+law+" · "+shape(n.ints[0],true)+" / "+shape(n.ints[1],true);
+        return  "十位联选 · "+law+(BoardJourneyR24.direct(n)?" · 整盘迁移 · ":" · ")+shape(n.ints[0],true)+" / "+shape(n.ints[1],true);
     }
     static void inverse(int[] map,int[] out){
         for(int i=0;i<K;i++)out[map[i]]=i;
     }
     /** t is exclusive. Always construct maps from the complete permutation. */
     static void map(ReplayDatasetR27 d,int t,int word,int[] out,int[] scratch){
+        word=BoardJourneyR24.raw(word);
         for(int i=0;i<K;i++)out[i]=i;
         for(int w=word;w>0;w>>>=6){
             int[] later=d.draws[t-1],earlier=d.draws[t-1-(w&31)];

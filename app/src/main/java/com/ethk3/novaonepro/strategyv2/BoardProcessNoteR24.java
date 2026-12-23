@@ -10,6 +10,7 @@ final class BoardProcessNoteR24 {
     private BoardProcessNoteR24(){}
     static final String KEY="jointMethods372",ABI="R24_JOINT_PROCESS_RECEIPT_1";
     static void measured(Map<String,Object> trial,BoardFieldR24.Stream selected){
+        if(selected.journey!=null)trial.put(BoardJourneyR24.KEY,JourneyReportR24.record(selected));
         if(selected.epoch!=null){
             trial.put("assignmentFit",selected.epoch.filter.received);
             trial.put(EpochFitNoteR24.KEY,EpochFitNoteR24.report(selected.epoch));
@@ -79,6 +80,7 @@ final class BoardProcessNoteR24 {
         }
         var note=new LinkedHashMap<String,Object>();
         BoardRaceR24.publish(note,studies);
+        JourneyReportR24.publish(note,studies);
         EpochFitNoteR24.publish(note,studies);
         BoardTransferR24.publish(note,studies);
         OrderedMovementR24.publish(note,studies);
@@ -177,6 +179,7 @@ final class BoardProcessNoteR24 {
         BoardRaceR24.append(out,m);
         OrderedMovementR24.append(out,m);
         BoardAxisReceiptR24.append(out,m);
+        JourneyReportR24.append(out,m);
         EpochFitNoteR24.append(out,m,segments,measurements);
         EpochFitNoteR24.compare(out,m,choices,paired);
         BoardTurnR24.append(out,m,gen,source);

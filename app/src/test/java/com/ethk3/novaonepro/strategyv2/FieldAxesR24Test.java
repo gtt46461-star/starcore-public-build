@@ -73,7 +73,8 @@ public final class FieldAxesR24Test {
                     assertEquals(study.get("arguments"),election.get("pairedPaths"));
                     assertEquals(3,((List<?>)election.get("laws")).size());
                     assertEquals(supported,study.get("keptPair"));
-                    assertEquals(extend(0,2),proposed.ast.ints[0]);assertEquals(extend(0,-5),proposed.ast.ints[1]);
+                    assertEquals((1<<30)|extend(0,2),proposed.ast.ints[0]);
+                    assertEquals(extend(0,-5),proposed.ast.ints[1]);
                     var old=ids.putIfAbsent(family.id(),p.fullJson());
                     if(data==d||old==null)assertNull(old);else if(Arrays.deepEquals(changed,data.draws))assertEquals(old,p.fullJson());
                     if(data==d){
