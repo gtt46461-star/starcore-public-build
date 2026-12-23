@@ -44,7 +44,7 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
     final double[] buffer=new double[CELL],columns=new double[K];
     final Bank fast=new Bank(SPANS[1]),slow=new Bank(SPANS[2]);
     final double[] odds=new double[K];
-    int last=-1;
+    int last=-1,updates;
     final BoardGeometryR24 geometry;
     BoardAdaptiveR24(String op){
         source(op);law=op;
@@ -231,6 +231,6 @@ final class BoardAdaptiveR24 extends BoardAlignmentR24 {
             odds[i]=StrictMath.log((.995*z+.005)/(.005*z+.995));
         }
         last=arrival;
-        fast.update(q,y,arrival);slow.update(q,y,arrival);
+        fast.update(q,y,arrival);slow.update(q,y,arrival);updates++;
     }
 }

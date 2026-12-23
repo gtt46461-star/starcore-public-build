@@ -15,6 +15,62 @@ final class BoardParentsR24 {
     final BoardGrowthR24 growth;
     final Map<String,Object> entry=new LinkedHashMap<>();
     PolicySpecR27 repair,selector,left,right;
+    // Extra or unmatched parent seats. A deferral has no prediction, no
+    // synthetic parent and no monetary outcome. Keep it in the same sealed
+    // discovery record as the fit and select counts, including after resume.
+    static final String WAIT="jointParentWaitR24";
+    static final String[] CODES={"REPAIR_PARENT","REPAIR_STUDY","PAIR_PARENT","PAIR_STUDY","RULE_PARENT","RULE_STUDY","RULE_USED"};
+    static final String[] WHY={"缺少可修复的上代十位公式","修复比较未产生可执行子代",
+            "缺少两个不同来源的十位父公式","融合比较未产生可执行子代",
+            "缺少可评估出手时机的上代十位公式","时机比较未产生可执行规则","本轮已评估出手时机"};
+    static boolean parent(BoardGrowthR24 growth,PolicySpecR27 p){
+        return root(p)&&contract(p)&&!PolicyContractR30.controlOnly(p)&&p.meta!=null&&p.meta.generation<growth.generation;
+    }
+    static PolicySpecR27 defer(BoardGrowthR24 growth,String code){
+        var stats=growth.stats;
+        var wait=new LinkedHashMap<String,Object>();
+        if(stats.containsKey(WAIT))wait.putAll(row(stats.get(WAIT)));
+        long count=wait.containsKey(code)?((Number)wait.get(code)).longValue():0L;
+        wait.put(code,Math.addExact(count,1L));
+        stats.put(WAIT,wait);
+        return null;
+    }
+    static PolicySpecR27 ordinary(IdeaFamilyR27.Context ctx,String id,StatsR27.SplitMix rng){
+        var g=ctx.board;
+        if("I10".equals(id)){
+            if(!parent(g,ctx.champion))return defer(g,"REPAIR_PARENT");
+            PolicySpecR27 p=g.repair(rng,ctx.champion);
+            return p!=null?p:defer(g,"REPAIR_STUDY");
+        }
+        if("I11".equals(id)){
+            List<PolicySpecR27> possible=new ArrayList<>();
+            Set<PolicyAstR27.Node> independent=new HashSet<>();
+            for(var p:ctx.archive)if(parent(g,p)&&blendable(p)&&independent.add(underlying(p.ast)))possible.add(p);
+            if(possible.size()<2)return defer(g,"PAIR_PARENT");
+            PolicySpecR27 p=g.join(possible,rng);
+            return p!=null?p:defer(g,"PAIR_STUDY");
+        }
+        if(!"I13".equals(id))throw new IllegalArgumentException("R24_PARENT_SEAT");
+        if(g.stats.containsKey(BoardTimingR24.KEY))return defer(g,"RULE_USED");
+        PolicySpecR27 base=ctx.champion;
+        if(!parent(g,base)||BoardMatchedR24.root(base.ast)){
+            base=null;
+            for(var p:ctx.archive)if(parent(g,p)&&!BoardMatchedR24.root(p.ast)){base=p;break;}
+        }
+        if(base==null)return defer(g,"RULE_PARENT");
+        PolicySpecR27 p=BoardActionStudyR24.train(g,base);
+        return p!=null?p:defer(g,"RULE_STUDY");
+    }
+    static void explainWait(StringBuilder out,Map<String,Object> note){
+        if(!note.containsKey(WAIT))return;
+        var wait=row(note.get(WAIT));int seen=0;
+        out.append("\n十位研究暂缓 · 未计为新公式");
+        for(int i=0;i<CODES.length;i++)if(wait.containsKey(CODES[i])){
+            int n=count(wait,CODES[i],Integer.MAX_VALUE);check(n>0);seen++;
+            out.append("\n").append(WHY[i]).append(" · ").append(n).append(" 次");
+        }
+        check(seen>0&&seen==wait.size());
+    }
     static int[] widths(int n){
         // Never invent a long horizon from a partial block. Pair the
         // longest two disjoint samples available in addition to fixed scales.

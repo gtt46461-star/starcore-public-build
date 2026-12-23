@@ -9889,6 +9889,10 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGeometryR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardTriplesR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

@@ -5,7 +5,7 @@ import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.K;
 import static com.ethk3.novaonepro.strategyv2.BoardFieldR24.*;
 
 /**
- * Structural alternatives to the six position-bound generators. The two
+ * Structural alternatives to the position-bound generators. The two
  * learned transport words give the axes a common address space. The four
  * inputs are complete permutation estimates frozen before the target. No
  * actual result or selected position enters this class. BoardAdaptiveR24
@@ -18,6 +18,7 @@ final class BoardGeometryR24 {
             MODE="field_latent_mode",COMMON="field_common_component";
     static String law(String family){
         switch(family){
+            case "I14":return BoardTriplesR24.OP;
             case "I15":return ODDS;
             case "I16":return ORDER;
             case "I17":return PASSAGE;
@@ -28,10 +29,11 @@ final class BoardGeometryR24 {
         }
     }
     static boolean supports(String op){
-        return ODDS.equals(op)||ORDER.equals(op)||PASSAGE.equals(op)||REGRET.equals(op)||MODE.equals(op)||COMMON.equals(op);
+        return BoardTriplesR24.OP.equals(op)||ODDS.equals(op)||ORDER.equals(op)||PASSAGE.equals(op)||REGRET.equals(op)||MODE.equals(op)||COMMON.equals(op);
     }
     static String source(String op){
         switch(op){
+            case BoardTriplesR24.OP:return "I14";
             case ODDS:return "I15";
             case ORDER:return "I16";
             case PASSAGE:return "I17";
@@ -43,6 +45,7 @@ final class BoardGeometryR24 {
     }
     static String title(String op){
         switch(op){
+            case BoardTriplesR24.OP:return BoardTriplesR24.NAME;
             case ODDS:return "矩形配对赔率变化";
             case ORDER:return "跨期路径的顺序效应";
             case PASSAGE:return "多步首次到达";
@@ -54,6 +57,7 @@ final class BoardGeometryR24 {
     }
     static String describe(String op){
         switch(op){
+            case BoardTriplesR24.OP:return BoardTriplesR24.IDEA;
             case ODDS:return "比较每对位置与每对号码的两种配法，学习相邻时间尺度的配对优势变化。";
             case ORDER:return "比较两段迁移先后次序互换的结果，提取只能由先后次序解释的方向。";
             case PASSAGE:return "在十个角色间求首次到达的折扣权重，剔除一步直达和到达后的反复访问。";
@@ -79,6 +83,7 @@ final class BoardGeometryR24 {
                 // interactions. Its coefficient is learned independently.
                 System.arraycopy(table,a,out,0,CELL);
             }else switch(law){
+                case BoardTriplesR24.OP:BoardTriplesR24.shared(this,h);break;
                 case ODDS:rectangles(a,b);break;
                 case ORDER:commutator(a,b);break;
                 case PASSAGE:passage(a);break;

@@ -90,7 +90,7 @@ public final class BoardGrowthR24Test {
             var child=PolicySpecR27.parse((String)q.get("spec"));
             if(BoardProgramR24.root(child))assertTrue(experts.add(child.policyHash()));
         }
-        assertEquals(16+experts.size(),list.stream().filter(x->((Map<?,?>)x).get("policy")!=null).count());
+        assertEquals(17+experts.size(),list.stream().filter(x->((Map<?,?>)x).get("policy")!=null).count());
         Set<String> ids=new HashSet<>(),families=new HashSet<>();
         for(Object value:list){
             var row=(Map<?,?>)value;assertEquals(1023L,row.get("positions"));
@@ -104,7 +104,7 @@ public final class BoardGrowthR24Test {
             if(experts.remove(id))continue;
             String family=(String)row.get("family");
             assertTrue(family,families.add(family));
-            if(family.matches("I1[5-9]|I20"))
+            if(family.matches("I1[4-9]|I20"))
                 assertEquals(BoardGeometryR24.law(family),row.get("domain"));
             if("I01".equals(row.get("family"))||"I02".equals(row.get("family"))){
                 var records=(List<?>)stats.get(CouplingGrowthR24.KEY);
@@ -131,7 +131,7 @@ public final class BoardGrowthR24Test {
                 assertEquals(false,row.get("formal"));assertEquals(false,row.get("independent"));
             }
         }
-        assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12","I15","I16","I17","I18","I19","I20"),families);
+        assertEquals(Set.of("I01","I02","I03","I04","I05","I06","I07","I08","I09","I12","I14","I15","I16","I17","I18","I19","I20"),families);
         assertTrue(experts.isEmpty());
         try(var f=new FeatureCacheR27(d);var loop=EvolutionLoopR27.restore(before,cfg,f,sink,()->0L)){
             loop.step();loop.step();loop.step();assertEquals(6,loop.step);

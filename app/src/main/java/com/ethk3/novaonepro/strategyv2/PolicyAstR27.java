@@ -953,6 +953,7 @@ public final class PolicyAstR27 {
             case BoardAdaptiveR24.LOCAL:case BoardAdaptiveR24.ORBIT:case BoardAdaptiveR24.GRAPH:
             case BoardGeometryR24.ODDS:case BoardGeometryR24.ORDER:case BoardGeometryR24.PASSAGE:
             case BoardGeometryR24.REGRET:case BoardGeometryR24.MODE:case BoardGeometryR24.COMMON:
+            case BoardTriplesR24.OP:
             case BoardSequenceR24.LINK:case BoardSequenceR24.PATH:case BoardSequenceR24.SWITCH:
             case BoardBlendR24.OP:
             case BoardProgramR24.TRANSPORT:case BoardProgramR24.POOL:case BoardProgramR24.RELATION:

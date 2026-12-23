@@ -11,6 +11,7 @@ public final class IdeaI11ComplementaryEnsembleR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "多个弱且不相关策略的加权/门控组合"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(ctx!=null&&ctx.board!=null)return BoardParentsR24.ordinary(ctx,id(),r);
         int tp = IdeaFamilyR27.Grow.pos(r);
         if (ctx != null && ctx.archive.size() >= 2) {
             PolicySpecR27 a = ctx.archive.get(r.nextInt(ctx.archive.size())), b = ctx.archive.get(r.nextInt(ctx.archive.size()));
@@ -42,6 +43,7 @@ public final class IdeaI11ComplementaryEnsembleR27 implements IdeaFamilyR27 {
         return IdeaFamilyR27.Grow.spec(ast, tp, r, IdeaFamilyR27.meta(id(), "GENERATE", gen(ctx), r.state, "互补组合：基准特征与迁移或再现过程联合打分"));
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(BoardProgramR24.root(p))return ctx==null||ctx.board==null?null:ctx.board.create(r,p,null);
         return IdeaFamilyR27.Grow.swapLeaf(p, KINDS, id(), gen(ctx), ctx, r);
     }
 }

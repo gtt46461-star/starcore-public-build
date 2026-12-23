@@ -21,6 +21,10 @@ final class BoardProcessNoteR24 {
             trial.put("jointCells",model.learned);
             return;
         }
+        if(selected.alignment instanceof BoardAdaptiveR24){
+            trial.put("assignmentFit",((BoardAdaptiveR24)selected.alignment).updates);
+            return;
+        }
         if(!(selected.alignment instanceof BoardProcessR24))return;
         var learner=(BoardProcessR24)selected.alignment;
         trial.put("assignmentFit",learner.updates);
@@ -62,7 +66,7 @@ final class BoardProcessNoteR24 {
             Map<String,Object> m=row(o);
             if(!"PROPOSED".equals(m.get("state"))||m.get("policy")==null||!"H_TRAIN".equals(m.get("scope")))continue;
             String op=String.valueOf(m.get("domain"));
-            if((!supports(op)&&!BoardAssignmentR24.kind(op))||!m.containsKey("assignmentFit"))continue;
+            if((!supports(op)&&!BoardAdaptiveR24.supports(op)&&!BoardAssignmentR24.kind(op))||!m.containsKey("assignmentFit"))continue;
             int[] a=reached.computeIfAbsent(op,unused->new int[7]);
             a[2]++;a[3]+=value(m,"assignmentFit");a[4]+=value(m,"expanded");
             a[5]+=value(m,"replaced");a[6]+=value(m,"separated");
@@ -72,6 +76,8 @@ final class BoardProcessNoteR24 {
         BoardTransferR24.publish(note,studies);
         OrderedMovementR24.publish(note,studies);
         BoardActionPairR24.publish(note,studies);
+        if(stats.containsKey(BoardParentsR24.WAIT))note.put(BoardParentsR24.WAIT,
+                new LinkedHashMap<>(row(stats.get(BoardParentsR24.WAIT))));
         if(note.isEmpty()&&reached.isEmpty()&&!stats.containsKey(BoardFeedbackR24.KEY))return;
         note.put("abi",ABI);note.put("generation",gen);note.put("dataset",dataset);
         note.put("scope","H_TRAIN_AND_SELECT");note.put("positions",1023);
@@ -133,6 +139,14 @@ final class BoardProcessNoteR24 {
                 if(proposals>0)lines.append("\n形成本轮提案 ").append(proposals).append(" 条 · 累计拟合 ").append(fit).append(" 期次");
                 continue;
             }
+            if(BoardAdaptiveR24.supports(op)){
+                check(fit<=10000L*proposals);
+                lines.append("\n").append(BoardAdaptiveR24.name(op)).append(" · 送筛 ").append(n).append(" · 通过 ").append(kept);
+                // An earlier version reported only screening. Do not
+                // reconstruct its fit count from the end of the interval.
+                if(proposals>0)lines.append("\n已生成 ").append(proposals).append(" 条 · 训练反馈 ").append(fit).append(" 期次");
+                continue;
+            }
             if(!supports(op)){check(proposals==0&&fit==0);continue;}
             lines.append("\n").append(label(op)).append(" · 送筛 ").append(n).append(" · 通过 ").append(kept);
             if(proposals==0)continue;
@@ -142,6 +156,7 @@ final class BoardProcessNoteR24 {
         }
         out.append("\n十位联选 · 历史送筛 ").append(screened).append(" 条 · 通过三轮 ").append(survived)
                 .append(" 条").append(lines);
+        BoardParentsR24.explainWait(out,m);
         BoardOrderAuditR24.describe(out,m,ordered);
         BoardActionPairR24.append(out,m);
         BoardRaceR24.append(out,m);

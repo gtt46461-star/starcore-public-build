@@ -10,6 +10,7 @@ public final class IdeaI13SelectorOnlyR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "不改预测，只改何时出手、出哪个位置"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(ctx!=null&&ctx.board!=null)return BoardParentsR24.ordinary(ctx,id(),r);
         PolicySpecR27 base = null;
         if(ctx!=null && !ctx.archive.isEmpty()){
             int n=ctx.archive.size(), start=r.nextInt(n);
@@ -27,6 +28,7 @@ public final class IdeaI13SelectorOnlyR27 implements IdeaFamilyR27 {
         return selector(base, r, ctx);
     }
     public PolicySpecR27 mutate(PolicySpecR27 p, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(BoardProgramR24.root(p))return ctx==null||ctx.board==null?null:BoardActionStudyR24.train(ctx.board,p);
         return IdeaFamilyR27.Grow.scoreParent(p,0)?selector(p, r, ctx):null;
     }
     static PolicySpecR27 selector(PolicySpecR27 base, StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {

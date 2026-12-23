@@ -10,15 +10,11 @@ public final class IdeaI10FailureRepairR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "针对上一代冠军在 H_SELECT 的失败簇做局部结构修改"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
+        if(ctx!=null&&ctx.board!=null)return BoardParentsR24.ordinary(ctx,id(),r);
         PolicySpecR27 incumbent=ctx==null?null:ctx.champion;
         if(BoardProgramR24.root(incumbent)){
             if(!BoardProgramR24.contract(incumbent))throw new IllegalArgumentException("REPAIR_BOARD_SCOPE");
-            if(ctx.board!=null){
-                PolicySpecR27 repair=ctx.board.repair(r,incumbent);
-                if(repair!=null)return repair;
-            }
-            // An unfunded or unidentifiable repair cannot claim parentage.
-            // Keep the ordinary independent generator as a separate birth.
+            // Only the standalone historical comparator reaches this path.
             incumbent=null;
         }
         int tp = incumbent!=null ? incumbent.position : IdeaFamilyR27.Grow.pos(r);
