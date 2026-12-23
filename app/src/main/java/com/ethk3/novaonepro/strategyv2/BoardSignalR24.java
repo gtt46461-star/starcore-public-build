@@ -138,6 +138,10 @@ final class BoardSignalR24 {
         // An optional second calculation fits the model from the entire
         // revealed assignment. Only the former may add decision evidence.
         double update(int t,double[] x,Stamp s,int h,int hits,Conditional model,boolean allRows){
+            return update(t,x,s,h,hits,model,allRows,null);
+        }
+        double update(int t,double[] x,Stamp s,int h,int hits,Conditional model,boolean allRows,
+                PermutationCreditR24 joint){
             age(t);
             double f=StrictMath.exp(logKeep*(t-s.time-1));
             int i=s.picks[h];
@@ -149,16 +153,24 @@ final class BoardSignalR24 {
             int scope=s.design!=null?s.eligible:(1<<K)-1;
             int eligibleHits=hits&scope;
             if(s.reference&&eligibleHits!=0&&eligibleHits!=scope){
-                evidence+=f*model.score(s.logits,h*K,eligibleHits,scope);mass+=f;
+                if(joint==null){
+                    evidence+=f*model.score(s.logits,h*K,eligibleHits,scope);mass+=f;
+                }else if(joint.eligible.informative>0){
+                    // The action calendar is frozen. All-site training can never add
+                    // evidence from an ineligible position to this exchange.
+                    evidence+=f*joint.eligible.gain[h];mass+=f;
+                }
             }else if(!allRows)return 0.;
             double full=0.;
             if(allRows){
                 if(hits==0||hits==(1<<K)-1)return 0.;
-                full=model.score(s.logits,h*K,hits);
+                if(joint!=null&&joint.full.informative==0)return 0.;
+                full=joint==null?model.score(s.logits,h*K,hits):joint.full.gain[h];
             }else hits=eligibleHits;
             for(int j=0;j<WIDTH;j++){
                 double g=0.;
-                for(int k=0;k<K;k++)g+=x[j*K+k]*(((hits>>>k)&1)-model.marginal[k]);
+                for(int k=0;k<K;k++)g+=x[j*K+k]*(joint==null?
+                        ((hits>>>k)&1)-model.marginal[k]:joint.full.gradient[h*K+k]);
                 squares[j]+=f*g*g;
                 w[j]+=f*g/StrictMath.sqrt(WIDTH*(1.+squares[j]));
             }
@@ -178,9 +190,13 @@ final class BoardSignalR24 {
     int signals,switches,settled;
     final boolean allRows;
     final SiteContrastR24.Confidence confidence;
+    final PermutationCreditR24 permutations;
     int completeFits;
     BoardSignalR24(){this(false);}
-    BoardSignalR24(boolean whole){
+    BoardSignalR24(boolean whole){this(whole,false);}
+    BoardSignalR24(boolean whole,boolean credit){
+        if(credit&&!whole)throw new IllegalArgumentException("R24_CREDIT_SCOPE");
+        permutations=credit?new PermutationCreditR24():null;
         allRows=whole;
         confidence=whole?new SiteContrastR24.Confidence():null;
         for(int j=0;j<H;j++)scales[j]=new Scale(SPANS[j]);
@@ -250,16 +266,19 @@ final class BoardSignalR24 {
         if(s.chosen!=s.anchor&&(!s.reference||!s.submitted||((s.eligible>>>s.chosen)&1)==0))
             throw new IllegalStateException("R24_SIGNAL_CLOCK_MISMATCH");
     }
-    void settle(Ticket q,int hits,int t){
+    void settle(Ticket q,int hits,int t){settle(q,hits,t,null);}
+    void settle(Ticket q,int hits,int t,int[] y){
         var s=q.signal;
         if(s==null||s.time!=q.issued||t<=s.time)throw new IllegalStateException("R24_SIGNAL_RECEIPT");
+        if(permutations!=null)permutations.reveal(q,y,hits);
         if(s.reference||allRows){
             for(int h=0;h<H;h++){
-                double full=scales[h].update(t,s.design==null?q.duel.x:s.design,s,h,hits,conditional,allRows);
+                double full=scales[h].update(t,s.design==null?q.duel.x:s.design,s,h,hits,conditional,allRows,permutations);
                 if(allRows)confidence.logGain[h]=full;
             }
-            if(s.reference&&(s.design==null||Integer.bitCount(s.eligible)>=2))signals++;
-            if(allRows&&hits!=0&&hits!=(1<<K)-1){
+            if(s.reference&&(s.design==null||Integer.bitCount(s.eligible)>=2)&&
+                    (permutations==null||permutations.eligible.informative>0))signals++;
+            if(allRows&&hits!=0&&hits!=(1<<K)-1&&(permutations==null||permutations.full.informative>0)){
                 confidence.observe(t,s.time,s.siteBelief);
                 completeFits++;
             }

@@ -216,7 +216,7 @@ final class BoardFieldR24 {
                     BoardProcessR24.supports(law)?new BoardProcessR24(law):
                     BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
                     BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
-            match=BoardMatchedR24.root(node)?new BoardMatchedR24(SiteContrastR24.root(node)):null;
+            match=BoardMatchedR24.root(node)?new BoardMatchedR24(SiteContrastR24.root(node),PermutationCreditR24.root(node)):null;
             var source=match==null?node:BoardMatchedR24.restore(node);
             preference=BoardPreferenceR24.OP.equals(source.op)?new BoardPreferenceR24(source.ints[2]):null;
             for(int h=0;h<bank.length;h++)bank[h]=new View(SPANS[h]);
@@ -442,6 +442,7 @@ final class BoardFieldR24 {
     static long bytes(PolicyAstR27.Node n,ReplayDatasetR27 data,int end){
         long base=(BoardBlendR24.blend(n)?3L:1L)*bytes(data,end,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
         if(BoardAssignmentR24.covers(n)&&!BoardBlendR24.blend(n))base+=8L*(end+2);
+        base+=PermutationCreditR24.arms(n)*PermutationCreditR24.HEAP;
         base+=SiteContrastR24.arms(n)*(SiteContrastR24.HEAP+64L*(end+2));
         if(BoardMatchedR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*((48L<<10)+10L*(end+2));
         if(BoardSignalR24.member(n))base+=(BoardBlendR24.blend(n)?2L:1L)*(24L<<10);

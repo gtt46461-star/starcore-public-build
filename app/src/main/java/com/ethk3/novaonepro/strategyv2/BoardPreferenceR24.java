@@ -41,7 +41,7 @@ final class BoardPreferenceR24 {
     static int right(int gene){return (gene>>>7)&15;}
     static int mode(int gene){return (gene>>>11)&3;}
     static int law(int gene){
-        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.plain(gene)?gene&255:law(gene&BoardMatchedR24.RAW);
+        if(BoardMatchedR24.marked(gene))return BoardMatchedR24.plain(gene)?gene&255:law(BoardMatchedR24.parentGene(gene));
         return (gene&7)|((BoardRoutingR24.original(gene)>>>13)<<3);}
     static boolean validGene(int gene){
         if(BoardMatchedR24.marked(gene))return BoardMatchedR24.valid(gene);

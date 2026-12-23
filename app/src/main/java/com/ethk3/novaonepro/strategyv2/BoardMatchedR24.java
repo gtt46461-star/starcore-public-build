@@ -18,8 +18,10 @@ final class BoardMatchedR24 {
     static final int MARK=0x60000000,PLAIN=0x18000000,RAW=0x01ffffff;
     static boolean marked(int g){return (g&MARK)==MARK;}
     static boolean plain(int g){return (g&PLAIN)==PLAIN;}
+    static int parentGene(int g){return (g&RAW)&~PermutationCreditR24.FLAG;}
     static boolean valid(int g){
         if(!marked(g)||g<0)return false;
+        if(PermutationCreditR24.tagged(g))g^=PermutationCreditR24.FLAG;
         if(SiteContrastR24.enabled(g))g^=SiteContrastR24.FLAG;
         if(plain(g))return g==(MARK|PLAIN|(g&255))&&BoardPreferenceR24.registered(g&255);
         return g==(MARK|(g&RAW))&&BoardPreferenceR24.validGene(g&RAW);
@@ -37,11 +39,14 @@ final class BoardMatchedR24 {
                 !root(p.ast)&&!BoardSignalR24.member(p.ast);
     }
     static Node offer(PolicySpecR27 p){return offer(p,false);}
-    static Node offer(PolicySpecR27 p,boolean centered){
+    static Node offer(PolicySpecR27 p,boolean centered){return offer(p,centered,false);}
+    static Node offer(PolicySpecR27 p,boolean centered,boolean permutations){
+        if(permutations&&!centered)throw new IllegalArgumentException("R24_CREDIT_BASE");
         if(!supported(p))throw new IllegalArgumentException("R24_NOT_MATCHED_PARENT");
         Node n=p.ast;
         int g=BoardPreferenceR24.OP.equals(n.op)?n.ints[2]:PLAIN|BoardPreferenceR24.index(n.op);
         if(centered)g|=SiteContrastR24.FLAG;
+        if(permutations)g|=PermutationCreditR24.FLAG;
         Node out=leaf(BoardPreferenceR24.OP,n.ints[0],n.ints[1],MARK|g);
         if(!valid(MARK|g)||!restore(out).equals(n))throw new IllegalArgumentException("R24_MATCHED_PARENT");
         return out;
@@ -50,19 +55,20 @@ final class BoardMatchedR24 {
         if(!root(n)||!valid(n.ints[2]))throw new IllegalArgumentException("R24_MATCHED_IDENTITY");
         int g=n.ints[2];
         return plain(g)?leaf(BoardPreferenceR24.provider(g&255),n.ints[0],n.ints[1]):
-                leaf(BoardPreferenceR24.OP,n.ints[0],n.ints[1],g&RAW);
+                leaf(BoardPreferenceR24.OP,n.ints[0],n.ints[1],parentGene(g));
     }
     static String formula(int g){
         if(!valid(g))throw new IllegalArgumentException("R24_MATCHED_GENE");
-        String title=SiteContrastR24.enabled(g)?"同日换位 · 四窗位置偏差与跨位交换":"同日换位 · 互换压力与两步传导";
-        return title+(plain(g)?"":" · 保留"+BoardPreferenceR24.formula(g&RAW));
+        String title=PermutationCreditR24.tagged(g)?"十位换位 · 三位置合法分配":SiteContrastR24.enabled(g)?"同日换位 · 四窗位置偏差与跨位交换":"同日换位 · 互换压力与两步传导";
+        return title+(plain(g)?"":" · 保留"+BoardPreferenceR24.formula(parentGene(g)));
     }
 
     final SiteContrastR24 centered;
     BoardMatchedR24(){this(false);}
-    BoardMatchedR24(boolean use){
+    BoardMatchedR24(boolean use){this(use,false);}
+    BoardMatchedR24(boolean use,boolean permutations){
         centered=use?new SiteContrastR24():null;
-        model=new BoardSignalR24(use);
+        model=new BoardSignalR24(use,permutations);
     }
     final BoardSignalR24 model;
     final double[] edges=new double[CELL],next=new double[CELL],frontier=new double[K];
@@ -121,7 +127,7 @@ final class BoardMatchedR24 {
         if(q.masks[0]==0||q.signal==null)return;
         int seen=0;
         for(int i=0;i<K;i++)if((q.masks[i]&(1<<(y[i]-1)))!=0)seen|=1<<i;
-        model.settle(q,seen,t);
+        model.settle(q,seen,t,y);
     }
     static boolean choose(ReplayEvaluatorR27.SelectorStateR31 selector,long ordinal,double[] row,double mass,
                           double original){

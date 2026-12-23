@@ -159,6 +159,31 @@ final class BoardParentsR24 {
         // not an externally fitted timing rule. Never erase that rule.
         return !BoardBlendR24.blend(p.ast)&&!BoardMatchedR24.root(p.ast)&&p.program==null;
     }
+    // Compare only the submitted choices in the opening third of TRAIN.
+    // One crossing per date at most. Never inspect the realized numbers,
+    // later score bands, future labels or an observer's current position.
+    static int[] crossings(EvolutionLoopR27.Member selected,List<EvolutionLoopR27.Member> pool,int start,int end){
+        int[] n=new int[4];
+        int length=(end-start)/3;
+        for(int j=0;j<length;j++){
+            if((j&31)==0)CooperativeContinuationR26.poll();
+            int at=start+j,base=claim(selected,at);
+            if(base<=0)continue;
+            int best=-1;
+            for(var peer:pool){
+                if(peer==selected)continue;
+                int other=claim(peer,at);
+                if(other<=0||(base>>>11)==(other>>>11))continue;
+                best=Math.max(best,Integer.bitCount(base&other&1023));
+                if(best==3)break;
+            }
+            if(best<0)continue;
+            int i=j<length/2?0:2;
+            n[i]++;if(best>0)n[i+1]++;
+        }
+        return n;
+    }
+    boolean permutationStudy;
     BoardParentsR24(BoardGrowthR24 g,List<EvolutionLoopR27.Member> previous){
         growth=g;
         var c=g.c;
@@ -174,7 +199,7 @@ final class BoardParentsR24 {
         entry.put("scope","H_TRAIN");entry.put("formal",false);entry.put("independent",false);
         entry.put("positions",1023);entry.put("parents",candidates.size());
         entry.put("from",start);entry.put("to",end);entry.put("units",units);
-        Path anchor=null;double location=0.,pressure=0.;
+        Path anchor=null,changed=null;double location=0.,pressure=0.;
         for(var member:candidates){
             var p=member.spec;
             var path=new Path(member,c);
@@ -182,13 +207,19 @@ final class BoardParentsR24 {
             for(var w:path.windows)if(w.valid()){
                 double score=w.prior.relativeChange(w.recent);
                 if(score>location&&blendable(p)){
-                    repair=p;location=score;entry.put("I10",w.note(p));
+                    changed=path;repair=p;location=score;entry.put("I10",w.note(p));
                 }
                 double rate=w.prior.rateChange(w.recent);
                 if(rate>pressure&&!BoardMatchedR24.root(p.ast)){
                     selector=p;pressure=rate;entry.put("I13",w.note(p));
                 }
             }
+        }
+        if(changed!=null&&BoardMatchedR24.supported(repair)){
+            int[] overlap=crossings(changed.m,candidates,start,end);
+            permutationStudy=overlap[1]>0&&overlap[3]>0;
+            entry.put("I10Overlap",Arrays.asList(repair.policyHash(),overlap[0],overlap[1],overlap[2],overlap[3],
+                    permutationStudy?PermutationCreditR24.ABI:SiteContrastR24.ABI));
         }
         if(anchor!=null){
             double diversity=0.;
@@ -212,7 +243,7 @@ final class BoardParentsR24 {
     PolicySpecR27 propose(String id,StatsR27.SplitMix rng){
         if(!supports(id)||entry.containsKey(id+"Result"))throw new IllegalStateException("R24_PARENT_ROLE");
         PolicySpecR27 p;
-        if(id.equals("I10"))p=growth.repair(rng,repair,true);
+        if(id.equals("I10"))p=growth.repair(rng,repair,true,permutationStudy);
         else if(id.equals("I11"))p=growth.combine(rng,left,right);
         else if(id.equals("I13"))p=BoardActionStudyR24.train(growth,selector);
         else throw new IllegalArgumentException("R24_PARENT_ACTION");
@@ -240,6 +271,7 @@ final class BoardParentsR24 {
         text.append("\n\n十位父公式研究 · 训练段 ").append(n).append(" 期，比较 ").append(parents)
                 .append(" 条公式的选位和信号，未读取命中结果")
                 .append("\n每组用相邻的两个窗口比较，各取 ").append(Arrays.toString(widths(n))).append(" 期");
+        if(m.containsKey("I10Overlap"))check(m.containsKey("I10"));
         for(String id:new String[]{"I10","I11","I13"})if(m.containsKey(id)){
             var q=list(m.get(id),6);
             check(q.size()==6&&q.get(0) instanceof String&&q.get(0).toString().matches("[0-9a-f]{64}"));
@@ -264,6 +296,17 @@ final class BoardParentsR24 {
                     check(2*valid>=w);
                     text.append(i==0?"，信号 ":" → ").append(amount(q.get(3+2*i),valid)).append('/').append(valid);
                 }
+            }
+            if("I10".equals(id)&&m.containsKey("I10Overlap")){
+                var v=list(m.get("I10Overlap"),6);
+                check(v.size()==6&&q.get(0).equals(v.get(0)));
+                int a=amount(v.get(1),n/6),b=amount(v.get(2),a);
+                int c=amount(v.get(3),n/3-n/6),d=amount(v.get(4),c);
+                boolean crossed=b>0&&d>0;
+                check((crossed?PermutationCreditR24.ABI:SiteContrastR24.ABI).equals(v.get(5)));
+                text.append("\n训练前段 · 不同位置同日出号且重码 ").append(b).append('/').append(a)
+                        .append(" → ").append(d).append('/').append(c)
+                        .append(crossed?" · 提议按合法分配核对":" · 提议四窗偏差核对");
             }
             Object result=m.get(id+"Result");
             if(result==null)text.append(" · 未分配名额");

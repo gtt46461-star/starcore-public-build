@@ -126,6 +126,7 @@ public final class CreationBudgetR31 {
                 if(BoardProgramR24.kind(node.op))size+=(BoardBlendR24.blend(node)?3L:1L)*
                         (BoardInnovationR24.member(node)?BoardInnovationR24.COST:BoardFieldR24.WORK);
                 size+=SiteContrastR24.arms(node)*SiteContrastR24.WORK;
+                size+=PermutationCreditR24.arms(node)*PermutationCreditR24.WORK;
                 if(BoardMatchedR24.member(node))size+=(BoardBlendR24.blend(node)?2L:1L)*(BoardSignalR24.WORK+4096L);
                 if(BoardSignalR24.member(node))size+=(BoardBlendR24.blend(node)?2L:1L)*BoardSignalR24.WORK;
                 if(RankPartitionR24.OP.equals(node.op))size+=RankPartitionR24.WORK;

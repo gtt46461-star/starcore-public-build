@@ -5136,11 +5136,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c999f19440da629a45e9cf2cd0a0467c22dffe7267f015b6aa53d131203f6d34",
+      "after_sha256": "9a7aa896a48e41626a9394b6a208d8681c78479ff74929b765b6082924364980",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardActionPairR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5307,20 +5307,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "976b822e70a9858b0e898bf78dbc924c57fbd2e6356e374643c39f0d49da8bd4",
+      "after_sha256": "89f7e1737a9738d947211c60c22f941b258e6008c45d8622de9c152cba081caa",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "6013aa62877ef10b115d8a89a094d101ed6da96a50d468e639974532a3c0270d",
+      "after_sha256": "8608ffe79c8df7eb78c38fdeb09ed43789593f03fdbaa98de83287758228482e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5343,11 +5343,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "476258b5a56229f16eb43f48400d82b5267ff2007348713ab79a5ee594df1039",
+      "after_sha256": "a9be4644bbcb1ef19ef94725d7a9143ee42f02263022f324ab81453a52f5e4a9",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardMatchedR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5442,20 +5442,20 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "51f8a421cbc443054837aa2af5443d2726b67ab1f031987e603a0fb5174616ca",
+      "after_sha256": "43ce47a4abb1ebaf1ce1c4c85bed1f1ed120503f07516f2518a42f682722cbc2",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardParentsR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "df69b1cf897494477cc372d34aaefd927d35f731e33667e12027bd92fd80cd52",
+      "after_sha256": "6a9a287d27b58218627ff1d46f105306ab6edbe22793e9ea5f6c032b052733b5",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardPreferenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 compare causal ten-site action paths, incorporate delayed residual matrix transport and test both gradients (overlay 388)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5559,11 +5559,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "34ea125033955dec370166baade134da2b7b93b0e24ef5cd25ca80dabfbd37d6",
+      "after_sha256": "37b9729fdb1d8ded6f425f9c947911a4546499ecbb7df00f232667f8a74d5aad",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSignalR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6585,11 +6585,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5652268a4c1ae72e1d7e53933f686a65cbe76fc9a5da62bba5ce72f074a910f3",
+      "after_sha256": "b43e1d808ba63e0c19392f192b5c2d30d88937ce8450c2d902f32b77395e39d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CreationBudgetR31.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7665,11 +7665,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ff5a54b8187b6fa7f55a60b7b03b12cc3fdb541d88f8f22d2cd220d00913f025",
+      "after_sha256": "0a815dd91521d6157e160745f0f5f7417804e61d8e4f8208834babba3fbaff79",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/FormulaDescriptionR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10122,6 +10122,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "3c106513ccd4a2493170802195de4da0d12ff58de1e93c9e10270af86f3d89c1",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationCreditR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "98d1a8a96bddb58fe6d41122570b02032e08e10b3d1381abb1f665911cd3b32f",
       "before_role": "",
       "before_sha256": "",
@@ -10248,11 +10257,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "73963cc2ae7703d200ef83a6d197bbdbb006ae2b93a2e3a41f94d841151193e6",
+      "after_sha256": "cc06c96c18fa8dbaca7592a4c6cacdae61660d715662795be27bd1163d9f2f80",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn ten positions on every complete board, gate same-day switches and show immutable AtomNet predictions (overlay 393)",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13568,7 +13577,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5cfe3810f70e196d19726174bcca5ad490ea34134b6ad18ad011228e44c53770",
+  "current_controlled_roles_sha256": "4086638c79b2bd3ce3dd89098549651b9b7df62e253ad6aa1a8368234438820d",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21256,11 +21265,17 @@
       "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PermutationCreditR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 learn feasible three-site allocations on ten-position repair trials and retain original exposure (overlay 395)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "0d5f6cac613912d5c9e57b31e25da5c2ecf43885c658d0559d59566470c6631c",
+  "reviewed_input_provenance_sha256": "3022674fcf72d425693c3195cc1f3dc478db33ebc66371d0fc5122d413e57d3a",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

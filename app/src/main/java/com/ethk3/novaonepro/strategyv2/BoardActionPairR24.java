@@ -160,6 +160,7 @@ final class BoardActionPairR24 {
                 throw new IllegalArgumentException("R24_MATCHED_PAIR_IDENTITY");
             paired.put("sameDate",BoardMatchedR24.ABI);
             if(SiteContrastR24.root(chosen))paired.put("siteBaseline",SiteContrastR24.ABI);
+            if(PermutationCreditR24.root(chosen))paired.put(PermutationCreditR24.KEY,PermutationCreditR24.ABI);
         }
         boolean signal=BoardSignalR24.member(chosen);
         if(signal)paired.put("signalRepair",BoardSignalR24.ABI);
@@ -200,6 +201,7 @@ final class BoardActionPairR24 {
         int tested=0,accepted=0,wait=0,rescued=0,lost=0,added=0,removed=0,skipped=0,switched=0;
         int[] reasons=new int[5];int locked=0;
         int sites=0,approved=0,changes=0,gain=0,debit=0;
+        int assignments=0,retained=0,shift=0,saved=0,harm=0;
         for(Object raw:(List<?>)trials){
             if(!(raw instanceof Map)||!((Map<?,?>)raw).containsKey(KEY))continue;
             var trial=row(raw);var p=row(trial.get(KEY));
@@ -209,6 +211,10 @@ final class BoardActionPairR24 {
             check(centered==trial.containsKey("siteBaseline"));
             if(centered)check(SiteContrastR24.ABI.equals(p.get("siteBaseline"))&&
                     SiteContrastR24.ABI.equals(trial.get("siteBaseline"))&&BoardMatchedR24.ABI.equals(p.get("sameDate")));
+            boolean credit=p.containsKey(PermutationCreditR24.KEY);
+            check(credit==trial.containsKey(PermutationCreditR24.KEY));
+            if(credit)check(centered&&PermutationCreditR24.ABI.equals(p.get(PermutationCreditR24.KEY))&&
+                    PermutationCreditR24.ABI.equals(trial.get(PermutationCreditR24.KEY)));
             String state=String.valueOf(p.get("state"));
             if("WAIT_BUDGET".equals(state)||"NON_ORIGINAL_LABELS".equals(state)){
                 check(!p.containsKey("units")&&!p.containsKey("before")&&!p.containsKey("after"));wait++;continue;
@@ -225,6 +231,10 @@ final class BoardActionPairR24 {
             if(centered){
                 sites++;if(APPLIED.equals(state))approved++;
                 changes+=a.switched+b.switched;gain+=a.rescued+b.rescued;debit+=a.lost+b.lost;
+                if(credit){
+                    assignments++;if(APPLIED.equals(state))retained++;
+                    shift+=a.switched+b.switched;saved+=a.rescued+b.rescued;harm+=a.lost+b.lost;
+                }
             }
             if(matched){
                 a.unpack(p.get("earlyDecision"));b.unpack(p.get("lateDecision"));locked++;
@@ -237,11 +247,14 @@ final class BoardActionPairR24 {
                 added+=w.added;removed+=w.removed;skipped+=w.missing;
             }
         }
+        if(assignments>0)summary.put(PermutationCreditR24.KEY,
+                Arrays.asList(PermutationCreditR24.ABI,assignments,retained,shift,saved,harm));
         if(sites>0)summary.put(SITE,Arrays.asList(SiteContrastR24.ABI,sites,approved,changes,gain,debit));
         if(locked>0)summary.put(MATCHED,Arrays.asList(BoardMatchedR24.ABI,locked,reasons[0],reasons[1],reasons[2],reasons[3],reasons[4]));
         if(tested+wait>0)summary.put(KEY,Arrays.asList(ABI,tested,accepted,wait,switched,rescued,lost,added,removed,skipped));
     }
     static void append(StringBuilder text,Map<String,Object> summary){
+        check(!summary.containsKey(PermutationCreditR24.KEY)||summary.containsKey(SITE));
         if(!summary.containsKey(KEY)){check(!summary.containsKey(SITE));return;}
         check(!summary.containsKey(SITE)||summary.containsKey(MATCHED));
         var s=list(summary.get(KEY),10);
@@ -275,6 +288,20 @@ final class BoardActionPairR24 {
                         plus-up+minus-down<=switched-changed);
                 text.append("\n其中四窗位置修正 ").append(count).append(" 条 · 两段通过 ").append(kept)
                         .append("\n换位 ").append(changed).append(" 次 · 挽回 ").append(up).append(" · 丢失 ").append(down);
+                if(summary.containsKey(PermutationCreditR24.KEY)){
+                    var r=list(summary.get(PermutationCreditR24.KEY),6);
+                    check(PermutationCreditR24.ABI.equals(r.get(0)));
+                    int assessed=val(r,1,count),retained=val(r,2,Math.min(assessed,kept));
+                    int shift=val(r,3,Math.min(changed,assessed*10000));
+                    int saved=val(r,4,Math.min(up,shift)),harm=val(r,5,Math.min(down,shift-saved));
+                    check(assessed>0&&saved>=2*retained&&kept-retained<=count-assessed&&
+                            up-saved>=2*(kept-retained)&&up-saved+down-harm<=changed-shift&&
+                            changed-shift<=10000*(count-assessed));
+                    text.append("\n其中按号码唯一分配核对 ").append(assessed)
+                            .append(" 条 · 两段通过 ").append(retained)
+                            .append("\n换位 ").append(shift).append(" 次 · 挽回 ").append(saved)
+                            .append(" · 丢失 ").append(harm);
+                }
             }
         }
         if(deferred>0)text.append("\n未执行对照 ").append(deferred).append(" 条 · 沿用原选位");

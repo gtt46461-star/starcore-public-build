@@ -348,7 +348,7 @@ final class BoardGrowthR24 {
         // One forecast for each parent and one for the conditional mix,
         // including the immutable equal-weight rival in the same pass.
         long cost=(3L*(BoardInnovationR24.member(origin)?BoardInnovationR24.COST:BoardFieldR24.WORK)+(BoardSignalR24.member(origin)?2L*BoardSignalR24.WORK:0)+
-                (BoardMatchedR24.member(origin)?32768L:0))*n;
+                (BoardMatchedR24.member(origin)?32768L:0)+PermutationCreditR24.arms(origin)*PermutationCreditR24.WORK)*n;
         if(!budget.quoteR24(cost,cost,false))return null;
         var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                 BoardFieldR24.bytes(origin,c.data,end)+(512L<<10),()->Thread.currentThread().isInterrupted());
@@ -440,6 +440,11 @@ final class BoardGrowthR24 {
         return repair(rng,parent,false);
     }
     PolicySpecR27 repair(StatsR27.SplitMix rng,PolicySpecR27 parent,boolean diagnosedSite){
+        return repair(rng,parent,diagnosedSite,false);
+    }
+    PolicySpecR27 repair(StatsR27.SplitMix rng,PolicySpecR27 parent,boolean diagnosedSite,boolean permutations){
+        if(permutations&&(!diagnosedSite||!BoardMatchedR24.supported(parent)))
+            throw new IllegalArgumentException("R24_CREDIT_DIAGNOSIS");
         if(!root(parent)||!contract(parent)||parent.meta==null||parent.meta.generation>=generation)return null;
         int start=c.split.trainFrom,end=c.split.trainTo,n=end-start;
         if(n<300||ReplayEvaluatorR27.allowedRowsR24(end)!=end)return null;
@@ -453,7 +458,8 @@ final class BoardGrowthR24 {
             // The matched trial plans the calendar here and charges both
             // forecast streams exactly once in BoardActionPairR24.
             if(matched)units=128L*n;
-            else if(BoardMatchedR24.root(parent.ast))units+=(16384L+SiteContrastR24.arms(parent.ast)*SiteContrastR24.WORK)*n;
+            else if(BoardMatchedR24.root(parent.ast))units+=(16384L+SiteContrastR24.arms(parent.ast)*SiteContrastR24.WORK+
+                    PermutationCreditR24.arms(parent.ast)*PermutationCreditR24.WORK)*n;
             if(budget.quoteR24(units,units,false)){
                 var grant=c.cache.memoryBudgetR31().tryAcquire(KEY,MemoryBudgetR31.Kind.RESEARCH,
                         (768L<<10)+BoardFieldR24.bytes(parent.ast,c.data,end),()->Thread.currentThread().isInterrupted());
@@ -474,12 +480,16 @@ final class BoardGrowthR24 {
                         // persistent location effects. Do not retry the other design on veto.
                         boolean centered=matched&&(diagnosedSite||BoardNeuralR24.member(parent.ast));
                         if(centered)trial.put("siteBaseline",SiteContrastR24.ABI);
-                        var candidate=matched?BoardMatchedR24.offer(parent,centered):
+                        if(permutations)trial.put(PermutationCreditR24.KEY,PermutationCreditR24.ABI);
+                        var candidate=matched?BoardMatchedR24.offer(parent,centered,permutations):
                                 PreferenceDiscoveryR24.derive(c,parent.ast,start,fit,split,end,trial,true);
                         var program=BoardActionPairR24.challenge(this,parent.ast,candidate,parent,"I10",
                                 split,support.cut(5,6),trial);
                         if(!program.equals(parent.ast)&&used.add(program.toString())){
-                            String why=explain(program)+" · 仅用原评分产生信号的日期学习十位差异，两段分开核对父策略和新策略";
+                            String why=explain(program)+(permutations?
+                                    " · 十位训练按合法排列核对换位收益，两个分离时段均与原公式同日比较":
+                                    centered?" · 用全盘更新位置偏差，仅在同日过线位置间比较，两段分别核对":
+                                    " · 仅用原评分产生信号的日期学习十位差异，两段分开核对父策略和新策略");
                             var p=policy(program,IdeaFamilyR27.meta("I10","REPAIR",generation,rng.state,why,id));
                             trial.put("state","PROPOSED");trial.put("program",program.toString());
                             issued.put(program,trial);return p;
