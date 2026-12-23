@@ -24,6 +24,24 @@ final class MatrixBreakR24 {
         for(int i=1;i<r.length;i++)r[i]=StrictMath.log(i);
         return r;
     }
+    // The odd products in a matched pair are usually small, even when
+    // the trace is long. Reuse exact log ratios, never log(a)-log(b):
+    // the latter would alter rounding and could move a decision boundary.
+    private static final int HALF=64;
+    private static final double[] GAIN=pairTable();
+    private static double[] pairTable(){
+        var table=new double[HALF*HALF];
+        for(int i=0;i<HALF;i++)for(int j=0;j<HALF;j++){
+            int a=2*i+1,b=2*j+1;
+            table[i*HALF+j]=StrictMath.log((2.*a)/(a+b));
+        }
+        return table;
+    }
+    // Both factors are 2*count + 1, and each count is at most 8192.
+    static double logRatio(int left,int right){
+        return (left|right)<2*HALF?GAIN[(left>>>1)*HALF+(right>>>1)]:
+                StrictMath.log((2.*left)/(left+right));
+    }
     static final class Block {
         final short[] counts=new short[DIM];
         final int[] response=new int[8*K];
@@ -65,7 +83,7 @@ final class MatrixBreakR24 {
             if(a!=b){
                 int left=(2*old.counts[a]+1)*(2*now.counts[b]+1);
                 int right=(2*old.counts[b]+1)*(2*now.counts[a]+1);
-                if(left!=right)advantage[channel]+=StrictMath.log((2.*left)/(left+right));
+                if(left!=right)advantage[channel]+=logRatio(left,right);
             }
             old.counts[a]++;now.counts[b]++;
         }
@@ -177,7 +195,8 @@ final class MatrixBreakR24 {
             if(!w.ready(ordinal,last))continue;
             // A description cost for repeated examinations of one scale.
             // No formal error rate is inferred for dependent draw streams.
-            double look=StrictMath.log(++w.looks);
+            int index=++w.looks;
+            double look=index<LOG.length?LOG[index]:StrictMath.log(index);
             for(int k=0;k<TESTS;k++){
                 double net=w.advantage[k]-w.penalty-price-look;
                 if(net>gain){selected=w;span=w.width;channel=k;gain=net;}

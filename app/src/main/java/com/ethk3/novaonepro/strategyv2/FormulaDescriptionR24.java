@@ -20,7 +20,7 @@ public final class FormulaDescriptionR24 {
         return "输入需连续 "+contextLength+" 期 · 映射间隔只用于定位历史排列。"
                 +"\n学习按 10、100、1000、4096 期四个时间尺度更新。尺度不等于已有样本数。";
     }
-    public final boolean board,choice,renewal,journey,scalePath;
+    public final boolean board,choice,renewal,journey,scalePath,motion;
     public String site(){return board?"十位联选":"第 "+position+" 位";}
     public final boolean substantive,learnedPermutation,pathWindow,responseWindow,assignmentWindow,kernelWindow,pairedWindow;
     private FormulaDescriptionR24(PolicySpecR27 p) {
@@ -29,6 +29,7 @@ public final class FormulaDescriptionR24 {
         board=BoardProgramR24.root(p);
         journey=board&&BoardJourneyR24.arms(p.ast)>0;
         scalePath=board&&BoardScalePathR24.armsWithPath(p.ast)>0;
+        motion=board&&!BoardBlendR24.blend(p.ast)&&BoardMotionTreeR24.member(p.ast);
         choice=board&&!BoardBlendR24.blend(p.ast)&&BoardChoiceR24.member(p.ast);
         renewal=board&&!BoardBlendR24.blend(p.ast)&&BoardEpochR24.member(p.ast);
         contextLength=board?BoardProgramR24.need(p.ast):0;
@@ -73,6 +74,7 @@ public final class FormulaDescriptionR24 {
                 (BoardOrderR24.OP.equals(BoardPreferenceR24.base(root))?
                         "比较号码在本位的次序、各位置对同一号码的竞争，以及四个时间尺度间的变化。联合计算十个号码不重复的分配，揭晓后按整盘误差学习。先核对整盘分配能否优于等可能对照，逐期比较换位建议与原选，历史结果支持换位且近期没有转差时才采纳。":"")+
                 BoardProcessR24.detail(BoardPreferenceR24.base(root))+
+                (BoardMotionTreeR24.member(root)?BoardMotionTreeR24.DETAIL:"")+
                 BoardSequenceR24.explanation(BoardPreferenceR24.base(root))+
                 BoardAdaptiveR24.detail(BoardPreferenceR24.base(root))+
                 (BoardAdaptiveR24.supports(BoardPreferenceR24.base(root))?

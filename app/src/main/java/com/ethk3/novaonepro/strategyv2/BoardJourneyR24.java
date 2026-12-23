@@ -176,6 +176,7 @@ final class BoardJourneyR24 {
     }
     static final class Stamp {
         int issued;
+        boolean normalized;
         final double[] basis,nativeP=new double[H*CELL],proposal;
         Stamp(){this(false);}
         Stamp(boolean path){
@@ -230,15 +231,18 @@ final class BoardJourneyR24 {
             }
         }
         double share(){return Math.max(0.,Math.min(1.,(1.+improvement)/(1.+magnitude)));}
+        static void normalize(double[] x,int first,int dim){
+            for(int j=0;j<dim;j++){
+                double norm=1.;
+                for(int k=first+j;k<first+dim*CELL;k+=dim)norm+=x[k]*x[k];
+                double w=1./StrictMath.sqrt(norm);
+                for(int k=first+j;k<first+dim*CELL;k+=dim)x[k]*=w;
+            }
+        }
         void apply(Stamp s,int h,double[] p){
             int off=h*CELL,first=dim*off;
             System.arraycopy(p,off,s.nativeP,off,CELL);
-            for(int j=0;j<dim;j++){
-                double norm=1.;
-                for(int k=first+j;k<first+dim*CELL;k+=dim)norm+=s.basis[k]*s.basis[k];
-                double w=1./StrictMath.sqrt(norm);
-                for(int k=first+j;k<first+dim*CELL;k+=dim)s.basis[k]*=w;
-            }
+            if(!s.normalized)normalize(s.basis,first,dim);
             age(s.issued);
             if(updates==0){
                 if(credit!=null)Arrays.fill(s.proposal,off,off+CELL,0.);
@@ -288,14 +292,55 @@ final class BoardJourneyR24 {
             weight+=w;updates++;
         }
     }
+    /**
+     * One chronological pass of TRAIN contestants with the same input
+     * calendar. Keep only the CURRENT design. Pending receipts own copies,
+     * so neither advancing the calendar nor a different program's fit can
+     * change a forecast after it has been issued.
+     */
+    static final class Shared {
+        final ReplayDatasetR27 dataset;
+        final boolean calendar;
+        final double[] design;
+        private long cutoff;
+        private int next;
+        History history;
+        private boolean ready;
+        private long query;
+        int computed,reused;
+        Shared(ReplayDatasetR27 d,int from,boolean cross){
+            dataset=d;calendar=cross;next=from;
+            cutoff=from>0?d.causal.before(from-1):-1;
+            design=new double[H*CELL*(cross?BoardScalePathR24.DIM:F)];
+        }
+        void advance(int t){
+            if(t!=next)throw new IllegalStateException("R24_SHARED_ORDER");
+            long current=dataset.causal.before(t);
+            if(BoardQueueR24.reset(dataset,t,cutoff,current))history=null;
+            cutoff=current;ready=false;next++;
+            if(!dataset.legacyIdentityR31&&current<=0)return;
+            if(history==null)history=new History(calendar);
+            history.advance(dataset,t);
+        }
+        void verify(ReplayDatasetR27 d,int t,boolean cross){
+            if(d!=dataset||calendar!=cross||t+1!=next||history==null||history.last!=t
+                    ||history.cutoff!=d.causal.before(t))throw new IllegalStateException("R24_SHARED_INPUT");
+        }
+    }
+
     final History history;
+    private final Shared shared;
     final BoardScalePathR24 path;
     final Projection[] bank=new Projection[H];
     long query;
     int forecastCount;
     BoardJourneyR24(){this(false);}
-    BoardJourneyR24(boolean cross){
-        history=new History(cross);path=cross?new BoardScalePathR24():null;
+    BoardJourneyR24(boolean cross){this(cross,null);}
+    BoardJourneyR24(boolean cross,Shared input){
+        shared=input;
+        history=input==null?new History(cross):input.history;
+        if(history==null||history.calendar!=cross)throw new IllegalArgumentException("R24_SHARED_CALENDAR");
+        path=cross?new BoardScalePathR24():null;
         for(int i=0;i<H;i++)bank[i]=new Projection(WIDTH[i],cross);
     }
     void prepare(BoardFieldR24.Ticket q,ReplayDatasetR27 d){
@@ -303,12 +348,28 @@ final class BoardJourneyR24 {
         if(history.last!=t||t<3||visible(d,t,3)<3)throw new IllegalStateException("R24_MOVEMENT_NODATA");
         if(q.travel==null)q.travel=new Stamp(path!=null);
         q.travel.issued=t;
+        q.travel.normalized=shared!=null;
+        if(shared!=null){
+            shared.verify(d,t,path!=null);
+            if(shared.history!=history)throw new IllegalStateException("R24_SHARED_RESET");
+            if(shared.ready){
+                query=shared.query;
+                System.arraycopy(shared.design,0,q.travel.basis,0,shared.design.length);
+                forecastCount++;shared.reused++;
+                return;
+            }
+        }
         query=movement(d.draws[t-2],d.draws[t-1]);
         for(int h=0;h<H;h++){
             int offset=h*CELL*bank[h].dim;
             history.windows[h].features(query,d.draws[t-1],q.travel.basis,offset,bank[h].dim);
             if(path!=null&&h>0)path.features(history.windows[h],history.windows[h-1],
                     d.draws[t-1],q.travel.basis,offset);
+            if(shared!=null)Projection.normalize(q.travel.basis,offset,bank[h].dim);
+        }
+        if(shared!=null){
+            System.arraycopy(q.travel.basis,0,shared.design,0,shared.design.length);
+            shared.query=query;shared.ready=true;shared.computed++;
         }
         forecastCount++;
     }

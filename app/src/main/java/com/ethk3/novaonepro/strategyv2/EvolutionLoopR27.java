@@ -480,6 +480,7 @@ public final class EvolutionLoopR27 implements AutoCloseable {
                             "I02".equals(id)?BoardAdaptiveR24.ORBIT:
                             "I04".equals(id)?BoardInnovationR24.OP:
                             "I06".equals(id)?BoardProcessR24.BRANCH:
+                            "I07".equals(id)?BoardMotionTreeR24.OP:
                             "I09".equals(id)?(ordinary==2&&(generation&1)==1?BoardProcessR24.PRODUCT:BoardAdaptiveR24.GRAPH):
                             null;
                     if("I08".equals(id)){

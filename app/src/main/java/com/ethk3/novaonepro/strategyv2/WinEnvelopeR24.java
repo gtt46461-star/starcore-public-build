@@ -89,8 +89,9 @@ public final class WinEnvelopeR24 {
             default:throw new IllegalStateException("R24_ACTION_BAND_LABEL");
         }
         int prior=count(WIDTH,WIDTH),recent=count(0,WIDTH);
+        var path=new RollingBandR24(tape(),acts,hits);
         return reason+String.format(Locale.ROOT,"\n相邻两段各 %d 次    %.2f%% → %.2f%%    %+.2f 个百分点",
-                WIDTH,100.*prior/WIDTH,100.*recent/WIDTH,100.*(recent-prior)/WIDTH);
+                WIDTH,100.*prior/WIDTH,100.*recent/WIDTH,100.*(recent-prior)/WIDTH)+"\n"+path.describe();
     }
     /** Read-only chart text, subject to that chart's evidence limit. */
     public String description(){

@@ -26,6 +26,7 @@ final class BoardEpochR24 {
     }
     static long units(PolicyAstR27.Node n){
         if(BoardChoiceR24.member(n))return BoardChoiceR24.COST;
+        if(BoardMotionTreeR24.member(n))return BoardMotionTreeR24.COST;
         long cost=BoardInnovationR24.member(n)?BoardInnovationR24.COST:WORK;
         return member(n)?Math.max(COST,cost):cost;
     }

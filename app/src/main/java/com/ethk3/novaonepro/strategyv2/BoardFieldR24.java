@@ -36,6 +36,7 @@ final class BoardFieldR24 {
         final int[] masks;
         final BoardReferenceR24 reference;
         final BoardChoiceProofR24 comparison;
+        final BoardTreeProofR24 tree;
         Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a){
             this(t,o,chosen,count,p,rank,k,a,-1);
         }
@@ -48,7 +49,11 @@ final class BoardFieldR24 {
         }
         Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a,long session,
               BoardReferenceR24 prior,BoardChoiceProofR24 proof){
-            reference=prior;comparison=proof;
+            this(t,o,chosen,count,p,rank,k,a,session,prior,proof,null);
+        }
+        Frame(int t,long o,int chosen,int count,double[] p,double[] rank,int[] k,double[] a,long session,
+              BoardReferenceR24 prior,BoardChoiceProofR24 proof,BoardTreeProofR24 study){
+            reference=prior;comparison=proof;tree=study;
             index=t;ordinal=o;selected=chosen;settled=count;modelVersion=session;
             values=p.clone();merit=rank.clone();mixture=a.clone();masks=k.clone();
         }
@@ -57,6 +62,7 @@ final class BoardFieldR24 {
     // It is sealed during prediction, before any access to that row's label.
     static final class Ticket {
         BoardJourneyR24.Stamp travel;
+        BoardMotionTreeR24.Stamp tree;
         int issued;
         long due;
         final int[] row=new int[K],column=new int[K],context=new int[K],masks=new int[K];
@@ -188,6 +194,8 @@ final class BoardFieldR24 {
         BoardAlignmentR24 alignment;
         BoardEpochR24 epoch;
         BoardJourneyR24 journey;
+        BoardMotionTreeR24 motion;
+        BoardJourneyR24.Shared movement;
         BoardPreferenceR24 preference;
         BoardMatchedR24 match;
         BoardBlendR24 fusion;
@@ -209,13 +217,15 @@ final class BoardFieldR24 {
             relation=RELATION.equals(law);pool=POOL.equals(law);d=data;
             reset();
         }
-        void reset(){
+        void reset(){reset(false);}
+        private void reset(boolean carry){
             receipts=prior=0;journey=null;
             if(BoardBlendR24.blend(node)){
                 if(fusion==null)fusion=new BoardBlendR24(node,d,input);
                 else fusion.reset();
             }
             String law=BoardPreferenceR24.base(node);
+            if(!carry)motion=BoardMotionTreeR24.OP.equals(law)?new BoardMotionTreeR24():null;
             alignment=BoardInnovationR24.OP.equals(law)?new BoardInnovationR24():
                     BoardCohortR24.OP.equals(law)?new BoardCohortR24():
                     BoardMotifR24.OP.equals(law)?new BoardMotifR24():
@@ -237,7 +247,7 @@ final class BoardFieldR24 {
                 if(q.cohort!=null)q.cohort.issued=-1;
                 if(q.innovation!=null)q.innovation.issued=-1;
             }
-            reusable.addAll(wait);wait.clear();
+            if(!carry){reusable.addAll(wait);wait.clear();}
         }
         void coordinate(Ticket q,int t){
             q.issued=t;
@@ -267,6 +277,7 @@ final class BoardFieldR24 {
             if(alignment instanceof BoardAdaptiveR24)
                 ((BoardAdaptiveR24)alignment).context(q,d.draws[t-1]);
             Arrays.fill(q.masks,0);q.energy=0.;
+            if(q.tree!=null)q.tree.issued=-1;
             // This ticket has left the pending queue or never entered it.
             if(q.signal!=null)q.signal.time=-1;
         }
@@ -275,6 +286,7 @@ final class BoardFieldR24 {
                 fusion.learn(q,y,t);++receipts;LearningStepsR24.observed(t);return;
             }
             if(journey!=null)journey.reveal(q,y,t);
+            if(motion!=null)motion.reveal(q,y,t);
             if(match!=null)match.settle(q,y,t);
             if(preference!=null)preference.settle(q,y,t);
             if(alignment instanceof BoardProcessR24)((BoardProcessR24)alignment).reveal(q,y,t);
@@ -328,10 +340,11 @@ final class BoardFieldR24 {
                 q.energy+=delta*delta;
                 p[k]=1./K+slope*delta;
             }
+            if(motion!=null)motion.forecast(q,d,journey,p,alpha);
             for(int i=0;i<K;i++){
                 int mask=q.masks[i]=top(p,i*K);
                 double m=q.mass[i]=mass(p,i*K,mask),dispersion=0.,reliability=0.,consensus=m;
-                if(alignment!=null){
+                if(alignment!=null||motion!=null&&q.tree!=null&&q.tree.issued==q.issued&&q.tree.mix>0.){
                     consensus=0.;
                     for(int h=0;h<bank.length;h++)
                         consensus+=alpha[h]*(.3+slope*(mass(q.predictions,h*CELL+i*K,mask)-.3));
@@ -366,15 +379,22 @@ final class BoardFieldR24 {
             if(t!=next++)throw new IllegalStateException("R24_BOARD_ORDER");
             chosen=-1;
             long cutoff=d.causal.before(t);
-            if(BoardQueueR24.reset(d,t,lastCutoff,cutoff))reset();
+            if(BoardQueueR24.reset(d,t,lastCutoff,cutoff)){
+                boolean carry=motion!=null&&BoardMotionTreeR24.bridge(d,t,lastCutoff,cutoff);
+                if(carry)motion.resume(d,t);
+                reset(carry);
+            }
             lastCutoff=cutoff;
             if(!d.legacyIdentityR31&&cutoff<=0){
                 if(fusion!=null)fusion.skip(this,labels,t);
                 return null;
             }
             if(BoardJourneyR24.direct(node)){
-                if(journey==null)journey=new BoardJourneyR24(BoardScalePathR24.active(node));
-                journey.history.advance(d,t);
+                boolean cross=BoardScalePathR24.active(node);
+                if(movement!=null)movement.verify(d,t,cross);
+                if(journey==null)journey=new BoardJourneyR24(cross,movement);
+                if(movement==null)journey.history.advance(d,t);
+                else if(journey.history!=movement.history)throw new IllegalStateException("R24_SHARED_RESET");
             }
             if(fusion!=null)fusion.tick();
             else for(View b:bank)b.tick();
@@ -384,8 +404,12 @@ final class BoardFieldR24 {
                 if(wait.size()>1)CooperativeContinuationR26.poll();
                 Ticket q=wait.remove();
                 if(q.issued>=t)throw new IllegalStateException("R24_BOARD_EARLY");
-                learn(q,labels[q.issued],t);
-                reusable.addLast(q);consumed++;
+                if(motion!=null&&q.issued<motion.segment){
+                    int before=motion.settled;
+                    motion.pending(q,labels,t);
+                    consumed+=motion.settled-before;
+                }else{learn(q,labels[q.issued],t);consumed++;}
+                reusable.addLast(q);
             }
             Ticket q;
             if(fusion!=null){
@@ -443,8 +467,8 @@ final class BoardFieldR24 {
                         alignment instanceof BoardMotifR24?((BoardMotifR24)alignment).weight:
                         alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
                         alignment instanceof BoardProcessR24?((BoardProcessR24)alignment).shares(alpha):alpha;
-                tape.last=new Frame(t,d.ordinals[t],physical,receipts,p,rank,q.masks,shown,version,BoardReferenceR24.capture(q),
-                        BoardChoiceProofR24.capture(q,epoch));
+                tape.last=new Frame(t,d.ordinals[t],physical,receipts+(motion==null?0:motion.carried),p,rank,q.masks,shown,version,BoardReferenceR24.capture(q),
+                        BoardChoiceProofR24.capture(q,epoch),BoardTreeProofR24.capture(q,this));
             }
         }
         Tape run(int[][] labels,int end,double[] out,boolean frozen){
@@ -466,7 +490,9 @@ final class BoardFieldR24 {
     static final class WindowCost {
         private final int end;
         private final BoardQueueR24 queue;
-        WindowCost(ReplayDatasetR27 d,int n){end=n;queue=new BoardQueueR24(d,n);}
+        private final ReplayDatasetR27 source;
+        private BoardQueueR24 pending;
+        WindowCost(ReplayDatasetR27 d,int n){source=d;end=n;queue=new BoardQueueR24(d,n);}
         long bytes(PolicyAstR27.Node n){
             int peak=queue.peak(need(n));
             if(BoardBlendR24.blend(n)){
@@ -477,9 +503,14 @@ final class BoardFieldR24 {
                 return storage(end,peak,false,false,false)
                         +bytes(BoardBlendR24.arm(n,0))+bytes(BoardBlendR24.arm(n,1));
             }
+            if(BoardMotionTreeR24.member(n)){
+                if(pending==null)pending=new BoardQueueR24(source,end,true);
+                peak=pending.peak(need(n));
+            }
             long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
             if(BoardJourneyR24.direct(n))base+=BoardJourneyR24.bytes(peak);
             if(BoardScalePathR24.active(n))base+=BoardScalePathR24.extra(peak);
+            if(BoardMotionTreeR24.member(n))base+=BoardMotionTreeR24.reserve(end,peak);
             if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);
             if(BoardAssignmentR24.covers(n))base+=8L*(end+2);
             if(BoardGeometryR24.supports(BoardPreferenceR24.base(n)))base+=BoardGeometryR24.HEAP;
@@ -500,7 +531,7 @@ final class BoardFieldR24 {
         // Before a path is chosen assume the least restrictive lookback.
         return storage(end,new BoardQueueR24(data,end).peak(1),motif,cohort,innovation);
     }
-    private static long storage(int end,int peak,boolean motif,boolean cohort,boolean innovation){
+    static long storage(int end,int peak,boolean motif,boolean cohort,boolean innovation){
         return (304L<<10)+21L*(end+2)+24576L*(peak+3)
                 +(innovation?BoardInnovationR24.EXTRA+BoardInnovationR24.TICKET*(peak+3):0L)
                 +(cohort?BoardCohortR24.EXTRA+BoardCohortR24.TICKET*(peak+3):0L)

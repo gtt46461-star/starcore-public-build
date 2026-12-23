@@ -260,10 +260,12 @@ public class BranchScheduleR24Test {
                             "field_partition","field_composition","field_order","field_contrast","field_motif","field_cohort","field_atomnet",
                             "field_rectangle_odds","field_order_effect","field_first_passage","field_exchange_regret",
                             "field_latent_mode","field_common_component","field_triplet_overlap").contains(domain);
-                    assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment","field_pair_epochs","field_k3_paired",
+                    assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment","field_motion_tree","field_pair_epochs","field_k3_paired",
                             "field_compatible","field_exchange").contains(domain));
                     boolean renew=domain.equals("field_pair_epochs"),k3=domain.equals("field_k3_paired");
                     if(k3||renew)assertEquals("I06",family);
+                    boolean tree=domain.equals("field_motion_tree");
+                    if(tree)assertEquals("I07",family);
                     // Four whole-field migration regressions in addition to the family operator.
                     String initial=(String)grant.get("trajectoryStart");
                     assertTrue(Set.of("CONTIGUOUS","ORDINAL").contains(initial));
@@ -276,8 +278,12 @@ public class BranchScheduleR24Test {
                         if((program.ints[1]>=(1<<30))==first)switches++;
                     }
                     assertEquals(first&&"NEW_PATH".equals(grant.get("ordinalControlState"))?1:0,switches);
-                    long unit=priorPrice+(k3?81920L:(errors||renew)?65536L:32768L);
+                    long unit=priorPrice+(k3?81920L:(errors||renew||tree)?65536L:32768L);
                     long design=2L*(shared?5L:3L)*unit*split.trainSize();
+                    if(tree&&grant.containsKey("conditionalTransportAxes")){
+                        assertEquals(6,((List<?>)grant.get("conditionalTransportAxes")).size());
+                        design+=65536L*split.trainSize();
+                    }
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
                     extra+=design;
@@ -358,7 +364,7 @@ public class BranchScheduleR24Test {
                         assertTrue(selectedNode.ints[0]>=(1<<30));
                         long movement=selectedNode.ints[1]>=(1<<30)?49152L:32768L;
                         long selectedUnit=unit-priorPrice+movement;
-                        long readout=(errors||renew||k3?selectedUnit:movement+(shared?7168L:local?32768L:24576L))*split.trainSize();
+                        long readout=(errors||renew||k3||tree?selectedUnit:movement+(shared?7168L:local?32768L:24576L))*split.trainSize();
                         assertEquals(readout,grant.get("readoutUnits"));
                         assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
                         assertTrue(grant.get("preferenceR24") instanceof Map);

@@ -67,11 +67,37 @@ final class RemapStudyR24 {
         return req.lease;
     }
     static Trace cut(EvalContextR27 c,PolicySpecR27 s,int to,Cut mode,Audit a){
+        return cut(c,s,to,mode,a,null);
+    }
+    // One common feature ring plus ten independent receipt rings and
+    // score buffers. If the larger request fails we use the original
+    // serial implementation, keeping every control and its full budget.
+    private static MemoryBudgetR31.Lease parallelReadouts(EvalContextR27 c,int to){
+        long bytes=BYTES+80L*to+READOUTS.size()*((640L<<10)+80L*to);
+        var req=c.cache.memoryBudgetR31().tryAcquire(PLAN,MemoryBudgetR31.Kind.RESEARCH,
+                bytes,()->Thread.currentThread().isInterrupted());
+        if(req.acquired())return req.lease;
+        if(req.reason==MemoryBudgetR31.WaitReason.CANCELLED)
+            throw new MemoryBudgetR31.CapacityWait(req.reason);
+        return null;
+    }
+    private static Trace cut(EvalContextR27 c,PolicySpecR27 s,int to,Cut mode,Audit a,EnumMap<Cut,double[]> scores){
         need(c.data.draws==c.labels&&to>=c.split.trainTo&&to<=c.split.selectTo&&valid(s.ast)
                 &&s.temperature==1&&!s.fitTemperature);
-        try(var state=lease(c,BYTES+80L*to)){
-            var raw=new double[K*to];
-            RemapPolicyR24.fill(s.ast,c.data,s.position,c.labels,to,raw,mode,a);
+        try(var state=scores==null?lease(c,BYTES+80L*to):null){
+            double[] raw=null;
+            if(scores!=null){
+                if(mode==Cut.FULL){
+                    need(scores.isEmpty());
+                    scores.putAll(RemapPolicyR24.together(s.ast,c.data,s.position,to,a));
+                }
+                raw=scores.remove(mode);
+                need((raw!=null)==(mode==Cut.FULL||READOUTS.contains(mode)));
+            }
+            if(raw==null){
+                raw=new double[K*to];
+                RemapPolicyR24.fill(s.ast,c.data,s.position,c.labels,to,raw,mode,a);
+            }
             try(var in=PolicyAstR27.ScopedScoresR31.legacy(raw)){
                 return ReplayEvaluatorR27.runScopedR31(s,in,c.data,c.labels,1,c.split.trainFrom,to);
             }
@@ -201,9 +227,11 @@ final class RemapStudyR24 {
         var review=header(c,build,gen);
         review.put("plan",digest(plan));review.put("executed",actual!=null);
         review.put("scope","EXPOSED_SELECT");
-        try(var ignored=lease(c,(1024L<<10)+680L*c.data.size())){
+        try(var ignored=lease(c,(1024L<<10)+680L*c.data.size());
+            var shared=parallelReadouts(c,end)){
+            var scores=shared==null?null:new EnumMap<Cut,double[]>(Cut.class);
             var audit=new Audit();audit.reportFrom=start;
-            Trace original=cut(c,s,end,Cut.FULL,audit);
+            Trace original=cut(c,s,end,Cut.FULL,audit,scores);
             if(actual!=null)same(actual,original,start,end);
             var full=new PolicyContrastR24(original,c);
             review.put("result",full.summary());review.put("process",facts(audit));
@@ -215,7 +243,7 @@ final class RemapStudyR24 {
                     &&full.longestLoss<=CertificateGateR27.MAX_LOSS_STREAK;
             for(Cut mode:ARMS){
                 CooperativeContinuationR26.poll();
-                var alternative=cut(c,s,end,mode,null);
+                var alternative=cut(c,s,end,mode,null,scores);
                 if(mode==Cut.NO_WORD_A)withoutA=alternative;
                 if(mode==Cut.NO_WORD_B){
                     need(withoutA!=null);
@@ -263,6 +291,7 @@ final class RemapStudyR24 {
                 item.put("differences",x.record());item.put("reorders",reorders);item.put("retimed",clocks);
                 item.put("rankGain",better);item.put("timeGain",timing);controls.add(item);
             }
+            need(scores==null||scores.isEmpty());
             long attempts=2L*MASK*(1+ARMS.size())*(gen+1L);
             var calendar=ChronologyControlR24.run(c,original,attempts);
             review.put("calendar",calendar.audit);review.put("compared",changed);

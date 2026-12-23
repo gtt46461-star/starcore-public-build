@@ -11,7 +11,7 @@ import static com.ethk3.novaonepro.strategyv2.InductionReadbackR24.*;
  * windows inspect it. Neither a label nor a grade leaves SELECT.
  */
 final class StableSelectionR24 {
-    static final String KEY="stableSelectionR24",ABI="R24_SELECT_PAIRS_1";
+    static final String KEY="stableSelectionR24",ABI="R24_SELECT_WALK_2",EARLIER="R24_SELECT_PAIRS_1";
     static final String BELOW="BELOW_HALF_BY_STABLE_SELECTION";
     private StableSelectionR24(){}
     static final class Profile {
@@ -20,8 +20,11 @@ final class StableSelectionR24 {
         final double u,lower,brierGap,worst,guarded;
         private final int[] counts;
         final OrdinalDriftR24 elapsed;
+        final RollingBandR24 walk;
         private Profile(boolean structural,int rows,int acts,int hits,int streak,double u,double lower,
-                        double brierGap,double worst,int[] pairs,OrdinalDriftR24 elapsed){
+                        double brierGap,double worst,int[] pairs,OrdinalDriftR24 elapsed,RollingBandR24 walk){
+            this.walk=walk;
+            if(walk!=null)check(Arrays.equals(pairs,walk.last));
             this.elapsed=elapsed;
             this.structural=structural;this.rows=rows;this.acts=acts;this.hits=hits;this.streak=streak;
             this.u=u;this.lower=lower;this.brierGap=brierGap;this.worst=worst;
@@ -46,7 +49,11 @@ final class StableSelectionR24 {
             width=w;prior=first;recent=last;spread=gap;
             tier=pass?WinEnvelopeR24.tier(lo,den):0;
             double coverage=acts/(double)Math.max(1,rows);
-            guarded=Math.min(lower,coverage*(lo/(double)den-StatsR27.BASE));
+            // Compare like-for-like development utility per calendar row.
+            // Historical instability only reduces preference, and only
+            // among candidates that still pass every existing check.
+            guarded=Math.min(lower,coverage*(lo/(double)den-StatsR27.BASE))
+                    -coverage*(walk==null?0.:walk.shortfall);
             boolean sound=coverage>=.15&&coverage<=SuccessiveHalvingR27.MAX_ACT&&u>0.
                     &&brierGap<=SuccessiveHalvingR27.BRIER_SLACK
                     &&(worst<0.||worst>=SuccessiveHalvingR27.WORST_BLOCK_MIN);
@@ -61,8 +68,10 @@ final class StableSelectionR24 {
             List<Integer> list=new ArrayList<>(counts.length);
             for(int x:counts)list.add(x);
             List<Object> data=Arrays.asList(rows,acts,hits,streak,u,lower,brierGap,worst,list,tier,level,structural);
-            if(elapsed==null)return data;
-            var extra=new ArrayList<>(data);extra.add(elapsed.values());return extra;
+            if(elapsed==null&&walk==null)return data;
+            var extra=new ArrayList<>(data);extra.add(elapsed==null?null:elapsed.values());
+            if(walk!=null)extra.add(walk.history);
+            return extra;
         }
     }
     static Profile assess(PolicySpecR27 spec,ReplayEvaluatorR27.Trace r,int from,int to,ReplayScoreR27 score,double reference){
@@ -91,13 +100,13 @@ final class StableSelectionR24 {
         double lcb=Double.isFinite(score.pairedULcb)?score.pairedULcb:-1.;
         Profile initial=new Profile(FormulaMechanismR24.structural(spec),score.nSched,n,score.hits,score.maxLosingStreak,score.pairedUMean,
                 lcb,score.brier-reference,Double.isFinite(score.worstBlockHr)?score.worstBlockHr:-1.,
-                Arrays.copyOf(pairs,count),null);
+                Arrays.copyOf(pairs,count),null,RollingBandR24.suffix(suffix,n,score.hits));
         // A second calendar can remove the stability preference, never confer it.
         if(initial.level!=2||data==null)return initial;
         var elapsed=OrdinalDriftR24.inspect(data,from,to,r,n,score.hits);
         if(elapsed==null)return initial;
         return new Profile(initial.structural,initial.rows,n,initial.hits,initial.streak,initial.u,initial.lower,
-                initial.brierGap,initial.worst,initial.counts,elapsed);
+                initial.brierGap,initial.worst,initial.counts,elapsed,initial.walk);
     }
     /**
      * A 500-draw round often has fewer than 250 actions. Give an additional
@@ -206,9 +215,11 @@ final class StableSelectionR24 {
         return Arrays.asList(m.hash(),m.stabilityR24==null?null:m.stabilityR24.values());
     }
     private static int count(List<?> l,int i){return MatrixReceiptR24.n(l,i);}
-    private static Profile decode(Object raw){
+    private static Profile decode(Object raw,boolean rolling){
         if(raw==null)return null;
-        var data=list(raw,raw instanceof List&&((List<?>)raw).size()==13?13:12);
+        check(raw instanceof List);
+        var data=(List<?>)raw;
+        check(data.size()>=12&&data.size()<=14);
         int rows=count(data,0),n=count(data,1),hits=count(data,2),streak=count(data,3);
         check(rows>0&&n>0&&n<=rows&&hits<=n&&streak<=n-hits
                 &&(streak==0)==(n==hits)&&n-hits<=(long)(hits+1)*streak);
@@ -226,8 +237,16 @@ final class StableSelectionR24 {
         int[] values=new int[length];for(int i=0;i<length;i++)values[i]=count(array,i);
         for(int i=2;i<length;i+=2)check(values[i+1]==values[i-2]+values[i-1]);
         check(data.get(11) instanceof Boolean);
+        check((rolling&&n>=2*WIDTH)==(data.size()==14));
+        if(data.size()==13)check(!rolling&&data.get(12)!=null);
+        RollingBandR24 walk=null;
+        if(data.size()==14){
+            check(data.get(13) instanceof String);
+            walk=new RollingBandR24((String)data.get(13),n,hits);
+            check(walk.maxLoss<=streak&&(walk.limited||walk.maxLoss==streak));
+        }
         var p=new Profile((Boolean)data.get(11),rows,n,hits,streak,u,lb,gap,worst,values,
-                data.size()==13?OrdinalDriftR24.read(data.get(12)):null);
+                data.size()>12&&data.get(12)!=null?OrdinalDriftR24.read(data.get(12)):null,walk);
         check(p.tier==count(data,9)&&p.level==count(data,10));return p;
     }
     private static void line(StringBuilder text,String title,String id,Profile p){
@@ -246,13 +265,15 @@ final class StableSelectionR24 {
                 int a=p.counts[i],b=p.counts[i+1];
                 text.append(String.format(Locale.ROOT,"\n每段 %d 次 · %d → %d 次命中（%+.2f 个百分点）",k,a,b,100.*(b-a)/k));
             }
+            if(p.walk!=null)text.append("\n").append(p.walk.describe());
             if(p.elapsed!=null)p.elapsed.describe(text);
         }
     }
     static void append(StringBuilder text,Map<String,Object> stats,int gen,String data){
         if(!stats.containsKey(KEY))return;
         var record=row(stats.get(KEY));
-        check(record.size()==9&&ABI.equals(record.get("scope"))&&data.equals(record.get("dataset"))
+        boolean rolling=ABI.equals(record.get("scope"));
+        check(record.size()==9&&(rolling||EARLIER.equals(record.get("scope")))&&data.equals(record.get("dataset"))
                 &&gen==InductionReadbackR24.count(record,"generation",Integer.MAX_VALUE)
                 &&Boolean.FALSE.equals(record.get("formal"))&&Boolean.FALSE.equals(record.get("independent")));
         int previous=-1;
@@ -285,7 +306,7 @@ final class StableSelectionR24 {
         var choice=list(record.get("selected"),2);var other=list(record.get("utility"),2);
         String a=(String)choice.get(0),b=(String)other.get(0);
         check(a.matches("[0-9a-f]{64}")&&b.matches("[0-9a-f]{64}"));
-        Profile x=decode(choice.get(1)),y=decode(other.get(1));
+        Profile x=decode(choice.get(1),rolling),y=decode(other.get(1),rolling);
         check((level(x)==2)==(qualified>0));
         for(Profile p:new Profile[]{x,y})if(p!=null){
             check(p.structural?all>controls:controls>0);

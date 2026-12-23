@@ -13,6 +13,8 @@ public final class BoardReceiptR24 {
     private final int[] selected,permutation;
     private final BoardReferenceR24 reference;
     private final BoardChoiceProofR24 contrast;
+    private final BoardTreeProofR24 motion;
+    private final boolean treeExpected;
     BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact){
         this(board,fact,board.reference);
     }
@@ -21,7 +23,11 @@ public final class BoardReceiptR24 {
     }
     BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact,BoardReferenceR24 earlier,
                     BoardChoiceProofR24 frozen){
-        contrast=frozen;
+        this(board,fact,earlier,frozen,board.tree,board.tree!=null);
+    }
+    BoardReceiptR24(BoardFieldR24.Frame board,RankedResultR24.Observation fact,BoardReferenceR24 earlier,
+                    BoardChoiceProofR24 frozen,BoardTreeProofR24 tree,boolean expected){
+        contrast=frozen;motion=tree;treeExpected=expected;
         reference=earlier!=null&&earlier.valid(board.selected)?earlier:null;
         ordinal=board.ordinal;issue=fact.issue;position=board.selected;feedback=board.settled;
         scale=board.mixture.clone();values=board.values.clone();score=board.merit.clone();selected=board.masks.clone();
@@ -78,6 +84,7 @@ public final class BoardReceiptR24 {
             text.append(h%2==0?'\n':"      ").append(BoardFieldR24.SPANS[h]).append(" 期    ")
                     .append(pct<.05?"<0.05%":String.format(Locale.ROOT,"%.1f%%",pct));
         }
+        if(motion!=null)text.append("\n\n").append(motion.path());
         return text.toString();
     }
     public double probability(int row,int value){return values[row*10+value];}
@@ -100,11 +107,13 @@ public final class BoardReceiptR24 {
         return contrast==null?"":contrast.detail(position-1,selected,reveal&&settled?permutation:null);
     }
     public String prior(){
-        if(reference==null)return "";
+        String note=motion!=null?"\n"+motion.headline(position,selected):
+                treeExpected?"\n本期缺少可核实的条件树记录。":"";
+        if(reference==null)return note;
         String role=reference.kind==BoardReferenceR24.SIGNAL?"同日比较":
                 reference.kind==BoardReferenceR24.ROLE?"次序比较":
                 reference.kind==BoardReferenceR24.ORDER?"校正前":"配对前";
-        return "\n"+role+"    "+(reference.prior==position?"保留第 "+position+" 位":
+        return note+"\n"+role+"    "+(reference.prior==position?"保留第 "+position+" 位":
                 "第 "+reference.prior+" 位 → 第 "+position+" 位")+
                 (reference.kind==BoardReferenceR24.SIGNAL?"    同时过线 "+Integer.bitCount(reference.admissible)+" 位":"");
     }
@@ -244,6 +253,7 @@ public final class BoardReceiptR24 {
     public String describe(int row){
         return "第 "+(row+1)+" 位  "+members(row)+(row+1==position?"   已选":"   未选")+
                 String.format(Locale.ROOT,"\n三号概率和 %.2f%%    选位评分 %+.4f",
-                        100.*BoardFieldR24.mass(values,row*10,selected[row]),score[row]);
+                        100.*BoardFieldR24.mass(values,row*10,selected[row]),score[row])+
+                (motion==null?"":motion.row(row,selected[row]));
     }
 }

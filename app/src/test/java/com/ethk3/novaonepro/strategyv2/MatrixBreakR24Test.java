@@ -9,6 +9,14 @@ import static com.ethk3.novaonepro.strategyv2.TriplePolicyR24.*;
 
 public final class MatrixBreakR24Test {
     private static final byte[] ID={0,1,2,3,4,5,6,7,8,9};
+    @Test public void pairLogPreservesRoundingAcrossSparseAndDenseChannels(){
+        for(int a=1;a<=259;a+=2)for(int b=1;b<=259;b+=2)
+            assertEquals(Double.doubleToRawLongBits(StrictMath.log((2.*a)/(a+b))),
+                    Double.doubleToRawLongBits(MatrixBreakR24.logRatio(a,b)));
+        for(int a:new int[]{1,127,129,20001,16385*16385})
+            for(int b:new int[]{3,125,127,129,197*153,16383*16383})
+                assertEquals(StrictMath.log((2.*a)/(a+b)),MatrixBreakR24.logRatio(a,b),0.);
+    }
     static int[] permutation(int a,int b){
         int[] r=new int[K];
         for(int i=0;i<K;i++)r[i]=1+(a*i+b)%K;

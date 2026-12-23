@@ -84,32 +84,79 @@ final class BoardRaceR24 {
             return FieldDuelR24.accept(original.compare(this,0),original.compare(this,1));
         }
     }
-    static void measure(BoardGrowthR24 g,Proposal proposal,int start,int freeze,int cut,int end,int depth){
-        var c=g.c;
-        var d=c.data;
-        if(start<c.split.trainFrom||start>=freeze||end!=c.split.trainTo||end!=ReplayEvaluatorR27.allowedRowsR24(end)
+    private static void validate(BoardGrowthR24 g,Proposal proposal,int start,int freeze,int end,int depth){
+        if(start<g.c.split.trainFrom||start>=freeze||end!=g.c.split.trainTo||end!=ReplayEvaluatorR27.allowedRowsR24(end)
                 ||depth<need(proposal.n)||depth>MAX_LAG+1||proposal.fixed!=null)
             throw new IllegalArgumentException("FIELD_RACE_TRAIN");
-        proposal.fixed=run(g,proposal,start,freeze,cut,end,depth,false);
-        // Avoid a second fit when the unchanged whole-field support
-        // requirements already veto a path.
-        if(Double.isFinite(proposal.score()))proposal.lane=run(g,proposal,start,freeze,cut,end,depth,true);
     }
-    private static Lane run(BoardGrowthR24 g,Proposal proposal,int start,int freeze,int cut,int end,int depth,boolean feedback){
-        var c=g.c;
-        var d=c.data;
-        var lane=new Lane(freeze,cut,end);
-        var spec=policy(proposal.n,null);
-        var stream=new BoardFieldR24.Stream(proposal.n,d,c.cache);
-        var selector=new ReplayEvaluatorR27.SelectorStateR31(spec);
-        if(selector.calendar==null)throw new IllegalStateException("FIELD_RACE_CALENDAR");
-        var row=new double[K];var order=new int[K];var k3=new int[3];
-        // The preceding discovery segment supplied the path. Initialize
-        // a fresh learner at the start of the fitting segment.
-        stream.next=start;stream.lastCutoff=start==0?-1:d.causal.before(start-1);
-        int trained=-1;
+    static void measure(BoardGrowthR24 g,Proposal proposal,int start,int freeze,int cut,int end,int depth){
+        validate(g,proposal,start,freeze,end,depth);
+        var one=Collections.singletonList(proposal);
+        run(g,one,start,freeze,cut,end,depth,false);
+        if(Double.isFinite(proposal.score()))run(g,one,start,freeze,cut,end,depth,true);
+    }
+
+    // Only simultaneous TRAIN programs with identical physical input clocks.
+    // The first stream has already been reserved by the proposal owner.
+    // Use one independent stream at a time if a larger group does not fit.
+    static void train(BoardGrowthR24 g,List<Proposal> entries,int start,int freeze,int cut,int end,int depth,long bytes){
+        if(entries.isEmpty()||bytes<=0)throw new IllegalArgumentException("FIELD_RACE_BATCH");
+        boolean path=BoardScalePathR24.active(entries.get(0).n),together=entries.size()>1;
+        for(var q:entries){
+            validate(g,q,start,freeze,end,depth);
+            if(!BoardJourneyR24.direct(q.n)||BoardScalePathR24.active(q.n)!=path||q.n.modelPositions!=0)together=false;
+        }
+        if(together){
+            long extra=Math.addExact(32L<<10,Math.multiplyExact(entries.size()-1L,bytes));
+            var request=g.c.cache.memoryBudgetR31().tryAcquire(BoardGrowthR24.KEY,MemoryBudgetR31.Kind.RESEARCH,
+                    extra,()->Thread.currentThread().isInterrupted());
+            if(request.acquired()){
+                try(var ignored=request.lease){
+                    run(g,entries,start,freeze,cut,end,depth,false);
+                    var live=new ArrayList<Proposal>();
+                    for(var q:entries)if(Double.isFinite(q.score()))live.add(q);
+                    if(!live.isEmpty())run(g,live,start,freeze,cut,end,depth,true);
+                    return;
+                }
+            }
+            if(request.reason==MemoryBudgetR31.WaitReason.CANCELLED)
+                throw new MemoryBudgetR31.CapacityWait(request.reason);
+        }
+        for(var q:entries)measure(g,q,start,freeze,cut,end,depth);
+    }
+    private static void run(BoardGrowthR24 g,List<Proposal> entries,int start,int freeze,int cut,int end,int depth,boolean feedback){
+        var joint=entries.size()==1?null:new BoardJourneyR24.Shared(g.c.data,start,BoardScalePathR24.active(entries.get(0).n));
+        var all=new Run[entries.size()];
+        for(int i=0;i<all.length;i++)all[i]=new Run(g,entries.get(i),start,freeze,cut,end,joint);
         for(int t=start;t<end;t++){
             if((t&3)==0)CooperativeContinuationR26.poll();
+            if(joint!=null)joint.advance(t);
+            for(var one:all)one.observe(g,t,freeze,cut,end,depth,feedback);
+        }
+        for(var one:all)one.finish(feedback);
+    }
+    private static final class Run {
+        final Proposal proposal;
+        final Lane lane;
+        final PolicySpecR27 spec;
+        final BoardFieldR24.Stream stream;
+        final ReplayEvaluatorR27.SelectorStateR31 selector;
+        final double[] row=new double[K];
+        final int[] order=new int[K],k3=new int[3];
+        int trained=-1;
+        Run(BoardGrowthR24 g,Proposal q,int start,int freeze,int cut,int end,BoardJourneyR24.Shared shared){
+            var d=g.c.data;
+            proposal=q;lane=new Lane(freeze,cut,end);
+            spec=policy(q.n,null);
+            stream=new BoardFieldR24.Stream(q.n,d,g.c.cache);
+            selector=new ReplayEvaluatorR27.SelectorStateR31(spec);
+            if(selector.calendar==null)throw new IllegalStateException("FIELD_RACE_CALENDAR");
+            stream.movement=shared;
+            stream.next=start;stream.lastCutoff=start==0?-1:d.causal.before(start-1);
+        }
+        void observe(BoardGrowthR24 g,int t,int freeze,int cut,int end,int depth,boolean feedback){
+            var c=g.c;
+            var d=c.data;
             selector.beginRow(d,t);
             // advance first consumes strictly prior available receipts,
             // then fixes the current K3s. It never looks up the current
@@ -126,7 +173,7 @@ final class BoardRaceR24 {
                 else if(stream.alignment instanceof BoardProcessR24)proposal.train=((BoardProcessR24)stream.alignment).updates;
                 BoardProcessNoteR24.measured(proposal.training,stream);
             }
-            if(ticket==null)continue;
+            if(ticket==null)return;
             int chosen=stream.chosen;
             boolean issued=false,act=false;double m=Double.NaN;
             if(chosen>=0){
@@ -144,7 +191,7 @@ final class BoardRaceR24 {
             }
             // Apply the common-date filter only AFTER fixing the choice.
             // A valid pre-draw score may advance the ordinal ring even if its label arrives too late.
-            if(t<freeze||visible(d,t,depth)<depth||!g.allowed(t,t<cut?cut:end))continue;
+            if(t<freeze||visible(d,t,depth)<depth||!g.allowed(t,t<cut?cut:end))return;
             int part=t<cut?0:1;
             int[] truth=c.labels[t];
             if(!feedback){
@@ -153,10 +200,12 @@ final class BoardRaceR24 {
             }
             if(issued)lane.submit(t,act,chosen,ticket.masks,truth,m);
         }
-        if(!feedback&&(trained<0||stream.consumed!=trained||!stream.wait.isEmpty()))
-            throw new IllegalStateException("FIELD_RACE_REFIT");
-        if(!stream.current())throw new ModelSurfaceProviderR30.Blocked("FIELD_RACE_INPUT_CHANGED");
-        return lane;
+        void finish(boolean feedback){
+            if(!feedback&&(trained<0||stream.consumed!=trained||!stream.wait.isEmpty()))
+                throw new IllegalStateException("FIELD_RACE_REFIT");
+            if(!stream.current())throw new ModelSurfaceProviderR30.Blocked("FIELD_RACE_INPUT_CHANGED");
+            if(feedback)proposal.lane=lane;else proposal.fixed=lane;
+        }
     }
     static Proposal select(List<Proposal> list,Proposal original,Set<String> used,Map<String,Object> trial){
         if(original==null)return null;

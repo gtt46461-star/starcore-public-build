@@ -23,7 +23,8 @@ final class BoardQueueR24 {
         if(depth<=0||depth>DEPTH)throw new IllegalArgumentException("BOARD_QUEUE_DEPTH");
         return peak[depth];
     }
-    BoardQueueR24(ReplayDatasetR27 d,int end){
+    BoardQueueR24(ReplayDatasetR27 d,int end){this(d,end,false);}
+    BoardQueueR24(ReplayDatasetR27 d,int end,boolean motion){
         if(end<0||end>d.size())throw new IllegalArgumentException("BOARD_QUEUE_END");
         // Legacy controls release before each next step. The independent
         // issue-slot reserve in BoardFieldR24 already covers their one row.
@@ -38,7 +39,7 @@ final class BoardQueueR24 {
         for(int t=0;t<end;t++){
             if((t&255)==0)ExecutionBudgetR26.poll();
             long cutoff=d.causal.before(t);
-            if(reset(d,t,prior,cutoff)){
+            if(reset(d,t,prior,cutoff)&&!(motion&&BoardMotionTreeR24.bridge(d,t,prior,cutoff))){
                 if(delayed!=null)delayed.clear();
                 Arrays.fill(active,0);recent=-1;
             }

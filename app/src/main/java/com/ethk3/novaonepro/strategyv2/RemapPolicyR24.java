@@ -78,9 +78,14 @@ final class RemapPolicyR24 {
         }
     }
     private static final class Ticket {
-        final Frame inputs=new Frame();
-        final int[] versions=new int[MAX];
-        final double[] probabilities=new double[CELLS*MAX];
+        final Frame inputs;
+        final int[] versions;
+        final double[] probabilities;
+        Ticket(Ticket issued){
+            inputs=issued==null?new Frame():issued.inputs;
+            versions=issued==null?new int[MAX]:issued.versions;
+            probabilities=issued==null?new double[CELLS*MAX]:issued.probabilities;
+        }
         final RemapExchangeR24.Receipt alternatives=new RemapExchangeR24.Receipt();
         final RemapBalanceR24.Receipt receipt=new RemapBalanceR24.Receipt();
         int row,selection,mask,baseline,read,uncorrected;
@@ -88,7 +93,17 @@ final class RemapPolicyR24 {
     }
     private final RemapBalanceR24 balance;
     private final RemapExchangeR24 exchange;
-    private final Branch[] models=new Branch[MAX];
+    // These interventions change only the readout. They never alter the
+    // input words, revealed rows, lifetime fit, branch openings or revocation
+    // statistic. ONLY_TARGET, in contrast, changes the latter and must refit.
+    static final java.util.Set<Cut> READOUTS=java.util.Collections.unmodifiableSet(
+            java.util.EnumSet.of(Cut.ONLY_ORIGIN,Cut.NO_BALANCE,Cut.NO_DETAIL,Cut.GLOBAL,
+                    Cut.NO_PAIR,Cut.NO_CAL_RANK,Cut.NO_RANK,Cut.NO_SHAPE,Cut.NO_TARGET,Cut.STICKY));
+    private static final RemapPolicyR24[] NONE=new RemapPolicyR24[0];
+    private RemapPolicyR24[] readers=NONE;
+    private final boolean readOnly;
+    private final double[] output;
+    private final Branch[] models;
     private final Scratch scratch=new Scratch();
     private final Ticket[] pending=new Ticket[WAIT];
     private final int[] open=new int[WAIT],answer=new int[K],order=new int[K];
@@ -99,6 +114,12 @@ final class RemapPolicyR24 {
     private final Audit audit;
     private int count,trained,previous;
     RemapPolicyR24(Node n,int tp,Cut mode,Audit audit){
+        this(n,tp,mode,audit,null,null);
+    }
+    private RemapPolicyR24(Node n,int tp,Cut mode,Audit audit,RemapPolicyR24 issuer,double[] output){
+        readOnly=issuer!=null;
+        this.output=output;
+        if(readOnly)check(issuer.mode==Cut.FULL&&READOUTS.contains(mode)&&output!=null);
         check(valid(n)&&tp>=1&&tp<=K&&mode!=null);
         slot=tp-1;first=n.ints[0];last=n.ints[1];
         this.mode=mode;this.audit=audit!=null?audit:new Audit();
@@ -106,15 +127,19 @@ final class RemapPolicyR24 {
         balance=mode==Cut.NO_BALANCE||mode==Cut.LIFETIME||mode==Cut.ONLY_ORIGIN
                 ||mode==Cut.FROZEN?null:new RemapBalanceR24(slot,mode);
         exchange=balance==null?null:new RemapExchangeR24(slot,mode);
-        for(int j=0;j<MAX;j++)models[j]=new Branch(outer,mode);
-        for(int k=0;k<WAIT;k++)pending[k]=new Ticket();
+        models=readOnly?issuer.models:new Branch[MAX];
+        if(!readOnly)for(int j=0;j<MAX;j++)models[j]=new Branch(outer,mode);
+        for(int k=0;k<WAIT;k++)pending[k]=new Ticket(readOnly?issuer.pending[k]:null);
         clear(false);
     }
     private void clear(boolean reset){
         if(reset)audit.resets++;
         audit.dropped+=count;count=trained=previous=0;
-        models[0].begin();if(balance!=null){balance.clear();exchange.clear();}
+        if(balance!=null){balance.clear();exchange.clear();}
+        if(readOnly)return;
+        models[0].begin();
         for(int j=1;j<MAX;j++)models[j].alive=false;
+        for(var view:readers)view.clear(reset);
     }
     private void open(){
         if(mode==Cut.LIFETIME||trained==0||trained%K!=0)return;
@@ -178,7 +203,10 @@ final class RemapPolicyR24 {
         double best=0;
         for(int k=0;k<MAX;k++){
             if(!models[k].alive)continue;
-            forecast(f,k);
+            if(readOnly){
+                if(f.versions[k]!=models[k].version)throw new IllegalStateException("R24_REMAP_BRANCH");
+                f.read|=1<<k;
+            }else forecast(f,k);
             if(k==0||mode==Cut.ONLY_ORIGIN)continue;
             double value=models[k].value(mode);
             if(value>0) audit.eligible++;
@@ -246,6 +274,9 @@ final class RemapPolicyR24 {
             balance.learn(f.read,f.probabilities,f.selection,f.receipt,answer,mode!=Cut.STICKY);
             if(balance.resets!=epoch)exchange.clear();
         }
+        // Each reader has updated only its own calibration and ranker.
+        // The common tensor and branch lifetimes are updated exactly once.
+        if(readOnly)return;
         // Ten projections furnish one mean log score. The target
         // check is separately paired against exactly the same issue.
         // A reset fit cannot inherit tickets of the previous version.
@@ -288,7 +319,14 @@ final class RemapPolicyR24 {
         for(int k=0;k<count;k++){
             int index=open[k];Ticket f=pending[index];
             if(f.row>=t||t-f.row>WAIT)throw new IllegalStateException("R24_REMAP_RECEIPT");
-            if(clock.visible(f.row))settle(f,labels[f.row],t);
+            if(clock.visible(f.row)){
+                for(var view:readers){
+                    Ticket pf=view.pending[index];
+                    if(pf.row!=f.row||pf.read!=f.read)throw new IllegalStateException("R24_REMAP_PAIR");
+                    view.settle(pf,labels[f.row],t);
+                }
+                settle(f,labels[f.row],t);
+            }
             else if(mode==Cut.ON_TIME||t-f.row>=WAIT)audit.expired++;
             else open[left++]=index;
         }
@@ -305,6 +343,11 @@ final class RemapPolicyR24 {
         if(count>=WAIT)throw new IllegalStateException("R24_REMAP_PENDING");
         audit.ready++;open[count++]=t%WAIT;
         issue(f,t,out);
+        for(var view:readers){
+            Ticket pf=view.pending[t%WAIT];
+            view.issue(pf,t,view.output);
+            if(pf.read!=f.read)throw new IllegalStateException("R24_REMAP_PAIR");
+        }
     }
     private void finish(){
         if(balance!=null){
@@ -328,13 +371,37 @@ final class RemapPolicyR24 {
             throw new IllegalArgumentException("R24_REMAP_SCOPE");
         Arrays.fill(out,Double.NaN);
         var m=new RemapPolicyR24(n,tp,cut,audit);
+        m.scan(d,labels,end,out);
+    }
+    // One complete chronological stream. No replay of a recorded winner.
+    // Each arm has private masks, calibration fits, ranking, and a bounded
+    // pending ring. Scores can be released after the reader consumes them.
+    static java.util.EnumMap<Cut,double[]> together(Node n,ReplayDatasetR27 d,int tp,int end,Audit audit){
+        if(end<0||end>d.size()||end>RemapTensorR24.LIMIT)throw new IllegalArgumentException("R24_REMAP_SCOPE");
+        var scores=new java.util.EnumMap<Cut,double[]>(Cut.class);
+        var m=new RemapPolicyR24(n,tp,Cut.FULL,audit);
+        m.readers=new RemapPolicyR24[READOUTS.size()];
+        int i=0;
+        for(Cut mode:READOUTS){
+            var out=new double[K*end];
+            Arrays.fill(out,Double.NaN);
+            scores.put(mode,out);
+            m.readers[i++]=new RemapPolicyR24(n,tp,mode,null,m,out);
+        }
+        var out=new double[K*end];
+        Arrays.fill(out,Double.NaN);
+        scores.put(Cut.FULL,out);
+        m.scan(d,d.draws,end,out);
+        return scores;
+    }
+    private void scan(ReplayDatasetR27 d,int[][] labels,int end,double[] out){
         var clock=new OrbitSpectrumR24.Clock(d);
         for(int t=0;t<end;t++){
             if((t&3)==0)CooperativeContinuationR26.poll();
             boolean reset=clock.advance(t);
-            m.step(clock,reset,labels,out);
+            step(clock,reset,labels,out);
         }
-        m.finish();
+        finish();
     }
     static void evaluate(Node n,FeatureCacheR27 f,int tp,int[][] labels,int end,double[] out,
                          boolean critical,boolean freeze){
