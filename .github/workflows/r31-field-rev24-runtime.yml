@@ -1,4 +1,4 @@
-name: STARCORE offline application service observation
+name: STARCORE verify startup recovery after interrupted 413 protection
 on:
   push:
     branches: [construction/r27-20261028]
@@ -9,7 +9,7 @@ permissions:
 jobs:
   exercise:
     runs-on: ubuntu-latest
-    timeout-minutes: 190
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,14 +24,20 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
+          name: starcore-577311414-original-overlay-verification
+          run-id: 51330336638
+          path: ${{ runner.temp }}/overlay
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
           name: starcore-577311413-original-overlay-verification
           run-id: 51322906043
-          path: ${{ runner.temp }}/overlay
+          path: ${{ runner.temp }}/prior
           github-token: ${{ github.token }}
       - name: Check pinned public engineering sources and load an empty historical schema
         run: |
           set -euo pipefail
-          source='1626e33e8b115296b2c529c9087357e9339c6f3a'
+          source='e60d20a39ad3fcd6173761779d892e885d47242a'
           repo="https://github.com/$GITHUB_REPOSITORY.git"
           git init -q app-source
           git -C app-source remote add origin "$repo"
@@ -40,7 +46,7 @@ jobs:
           git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
           git -C app-source checkout -q --detach "$source"
           git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$source"
-          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "07219b2eb3521703a889f629e0dd962d2495cdc8"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "e74e2cb1300abb671ccfa4c1963b991132e9a1e7"
           test -z "$(git -C app-source status --porcelain)"
           policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
           git -C app-source fetch -q --no-tags origin "$policy"
@@ -48,7 +54,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
           git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
           version=$(jq -er .versionCode app-source/release/release_manifest.json)
-          test "$version" = 577311413
+          test "$version" = 577311414
           R344_PLAN="$RUNNER_TEMP/rev4/$plan"
           python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip" > "$RUNNER_TEMP/template.log"
           (cd app-source && python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/fixture.json")
@@ -67,7 +73,7 @@ jobs:
           sed -i '/^disk.dataPartition.size=/d' "$cfg"
           echo 'disk.dataPartition.size=12288M' >> "$cfg"
           test -z "$(git -C app-source status --porcelain)"
-      - name: Click Start on a fresh isolated emulator and measure durable research
+      - name: Reproduce the previous Critical mismatch and test cover recovery and cold restarts
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
@@ -98,7 +104,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: offline-service-577311413
+          name: offline-cold-577311414
           path: |
             ${{ runner.temp }}/proof/*.json
             ${{ runner.temp }}/proof/offline-*.png
