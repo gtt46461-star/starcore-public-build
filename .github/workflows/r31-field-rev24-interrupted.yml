@@ -1,0 +1,112 @@
+name: STARCORE restore interrupted generation on upgrade
+on:
+  push:
+    branches: [construction/r27-20261028]
+    paths: [.github/r31-field-rev24-interrupted.py, .github/workflows/r31-field-rev24-interrupted.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exercise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: dispatch
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: starcore-577311411-original-overlay-verification
+          run-id: 51308079921
+          path: ${{ runner.temp }}/overlay
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: starcore-577311410-original-overlay-verification
+          run-id: 51298176404
+          path: ${{ runner.temp }}/interrupted
+          github-token: ${{ github.token }}
+      - name: Check pinned public engineering sources and load an empty historical schema
+        run: |
+          set -euo pipefail
+          source='452c0aaf02f272cdddc18201af95fb95cc9bba96'
+          repo="https://github.com/$GITHUB_REPOSITORY.git"
+          git init -q app-source
+          git -C app-source remote add origin "$repo"
+          git -C app-source fetch -q --no-tags origin construction/r344-repair-20261128
+          git -C app-source merge-base --is-ancestor "$source" FETCH_HEAD
+          git -C app-source merge-base --is-ancestor 8999f58fab1e75e1bdcaa2412e2e11f35e7c5d78 "$source"
+          git -C app-source checkout -q --detach "$source"
+          git -C app-source merge-base --is-ancestor 3d1743718be7905fd700856f6a336e26afe9f7c9 "$source"
+          test "$(git -C app-source rev-parse 'HEAD^{tree}')" = "4ea6d192a7580fff0e116818ab792a107d5ab662"
+          test -z "$(git -C app-source status --porcelain)"
+          policy=7ae8bdc059bfc80d9abe71d00a57f677cdccf7b6
+          git -C app-source fetch -q --no-tags origin "$policy"
+          plan=construction/plans/STARCORE_R34_4_REPAIR_20261201_REV4
+          mkdir -p "$RUNNER_TEMP/rev4" "$RUNNER_TEMP/engineering" "$RUNNER_TEMP/public"
+          git -C app-source archive "$policy" "$plan" | tar -x -C "$RUNNER_TEMP/rev4"
+          version=$(jq -er .versionCode app-source/release/release_manifest.json)
+          test "$version" = 577311411
+          R344_PLAN="$RUNNER_TEMP/rev4/$plan"
+          python3 "$R344_PLAN/tools/restore_report.py" --output "$RUNNER_TEMP/report220.zip" > "$RUNNER_TEMP/template.log"
+          (cd app-source && python3 tools/r344/vivo_startup_fixture.py "$RUNNER_TEMP/report220.zip" "$RUNNER_TEMP/field.db" > "$RUNNER_TEMP/engineering/fixture.json")
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/field-startup-577311294-8999f58fab1e/STARCORE-577311294-8999f58fab1e-release.apk" -o "$RUNNER_TEMP/previous294.apk"
+          echo "4801b5db8315d55b284a1cb25765ed7040975f3bf51c08275c98270cfcd003be  $RUNNER_TEMP/previous294.apk" | sha256sum -c -
+          test -e /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm || sudo chown "$(id -u)" /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'emulator' 'system-images;android-34;default;x86_64' > "$RUNNER_TEMP/sdk.log"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n upgrade34 -p "$ANDROID_AVD_HOME/upgrade34.avd" -k 'system-images;android-34;default;x86_64' --device pixel_5
+          test -s "$ANDROID_AVD_HOME/upgrade34.ini"
+          cfg="$ANDROID_AVD_HOME/upgrade34.avd/config.ini"
+          test -s "$cfg"
+          sed -i '/^disk.dataPartition.size=/d' "$cfg"
+          echo 'disk.dataPartition.size=12288M' >> "$cfg"
+          test -z "$(git -C app-source status --porcelain)"
+      - name: Interrupt previous generation after creation, upgrade and observe readback
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_SERIAL=emulator-5554
+          adb start-server
+          emulator -avd upgrade34 -port 5554 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -accel on -cores 2 -memory 2560 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          emu=$!
+          trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
+          for j in {1..180}; do
+            kill -0 "$emu" || { grep -Ei 'error|fatal' "$RUNNER_TEMP/emu.log" |tail -4 |cut -c1-160 || :;exit 1; }
+            boot=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)
+            if test "$boot" = 1; then break; fi
+            sleep 2
+          done
+          test "$boot" = 1
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          adb shell getprop ro.build.version.sdk | grep -q 34
+          adb shell pm path android |grep -q package:
+          for tick in {1..60}; do
+            adb shell dumpsys user > "$RUNNER_TEMP/users"
+            if grep -q RUNNING_UNLOCKED "$RUNNER_TEMP/users"; then break; fi
+            sleep 1
+          done
+          grep -q RUNNING_UNLOCKED "$RUNNER_TEMP/users"
+          python3 -B -u dispatch/.github/r31-field-rev24-interrupted.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-interrupted-577311411
+          path: |
+            ${{ runner.temp }}/proof/*.json
+            ${{ runner.temp }}/proof/offline-*.png
+          retention-days: 7
+          if-no-files-found: warn
