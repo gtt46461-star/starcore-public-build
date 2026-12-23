@@ -124,7 +124,7 @@ public final class CreationBudgetR31 {
                 if(ReceiptMatrixR24.supports(node.op))size+=ReceiptMatrixR24.WORK;
                 if(ReceiptStreamR24.kind(node.op))size+=ReceiptStreamR24.WORK;
                 if(BoardProgramR24.kind(node.op))size+=(BoardBlendR24.blend(node)?3L:1L)*
-                        (BoardInnovationR24.member(node)?BoardInnovationR24.COST:BoardFieldR24.WORK);
+                        BoardEpochR24.units(node);
                 size+=SiteContrastR24.arms(node)*SiteContrastR24.WORK;
                 size+=PermutationCreditR24.arms(node)*PermutationCreditR24.WORK;
                 if(BoardMatchedR24.member(node))size+=(BoardBlendR24.blend(node)?2L:1L)*(BoardSignalR24.WORK+4096L);

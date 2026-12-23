@@ -12,18 +12,20 @@ import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.*;
 final class BoardSequenceR24 extends BoardAlignmentR24 {
     static final String LINK="field_transfer",PATH="field_fragment",SWITCH="field_switch";
     static boolean supports(String law){
-        return LINK.equals(law)||PATH.equals(law)||SWITCH.equals(law);
+        return LINK.equals(law)||PATH.equals(law)||SWITCH.equals(law)||BoardEpochR24.OP.equals(law);
     }
     static String source(String law){
         if(LINK.equals(law))return "I03";
         if(PATH.equals(law))return "I07";
-        if(SWITCH.equals(law))return "I06";
+        if(SWITCH.equals(law)||BoardEpochR24.OP.equals(law))return "I06";
         throw new IllegalArgumentException("SEQUENCE_LAW");
     }
     static String label(String law){
+        if(BoardEpochR24.OP.equals(law))return BoardEpochR24.NAME;
         return LINK.equals(law)?"跨期映射":PATH.equals(law)?"排列片段检索":"结构状态切换";
     }
     static String explanation(String law){
+        if(BoardEpochR24.OP.equals(law))return BoardEpochR24.DETAIL;
         if(LINK.equals(law))return "把先前十位的迁移边联立，学习它们与下一期全部 100 种分配的对应关系。";
         if(PATH.equals(law))return "按先前排列的两步路径检索已结算片段，证据少时回到一步路径和全局估计。";
         if(SWITCH.equals(law))return "记录三种分配模型在同期开奖前的概率，用完整排列的反馈更新模型之间的切换概率。";
@@ -32,6 +34,7 @@ final class BoardSequenceR24 extends BoardAlignmentR24 {
     final Transfer transfer;
     final Fragment fragment;
     final Regime regime;
+    final BoardEpochR24 epoch;
     final double[] next=new double[CELL];
     final int[] y=new int[K];
     BoardSequenceR24(String law){
@@ -39,6 +42,7 @@ final class BoardSequenceR24 extends BoardAlignmentR24 {
         transfer=PATH.equals(law)?null:new Transfer();
         fragment=LINK.equals(law)?null:new Fragment();
         regime=SWITCH.equals(law)?new Regime():null;
+        epoch=BoardEpochR24.OP.equals(law)?new BoardEpochR24():null;
     }
     void context(Ticket q,int[] previous,double[] mixture){
         double decay=0.;
@@ -49,7 +53,8 @@ final class BoardSequenceR24 extends BoardAlignmentR24 {
     static final double[] RETENTION=new double[SPANS.length];
     static {for(int h=0;h<SPANS.length;h++)RETENTION[h]=StrictMath.pow(.5,1./SPANS[h]);}
     @Override void score(Ticket q,double[] p){
-        if(regime!=null){
+        if(epoch!=null)epoch.predict(this,q,p);
+        else if(regime!=null){
             if(q.hidden==null)q.hidden=new double[Regime.PAYLOAD];
             System.arraycopy(p,0,q.hidden,0,CELL);
             transfer.predict(q,p,q.hidden,CELL);
@@ -63,6 +68,7 @@ final class BoardSequenceR24 extends BoardAlignmentR24 {
     }
     @Override void learn(Ticket q,int[] label){
         for(int i=0;i<K;i++)y[q.row[i]]=q.column[label[i]-1];
+        if(epoch!=null)epoch.reveal(q,label);
         if(regime!=null&&q.hidden!=null&&q.masks[0]!=0)regime.reveal(q,label);
         if(transfer!=null)transfer.add(q,y);
         if(fragment!=null)fragment.add(q,y);

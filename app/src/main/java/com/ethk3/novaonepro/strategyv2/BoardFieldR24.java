@@ -179,6 +179,7 @@ final class BoardFieldR24 {
         final PolicyAstR27.Node node;
         final boolean relation,pool;
         BoardAlignmentR24 alignment;
+        BoardEpochR24 epoch;
         BoardPreferenceR24 preference;
         BoardMatchedR24 match;
         BoardBlendR24 fusion;
@@ -216,6 +217,7 @@ final class BoardFieldR24 {
                     BoardProcessR24.supports(law)?new BoardProcessR24(law):
                     BoardAdaptiveR24.supports(law)?new BoardAdaptiveR24(law):
                     BoardSequenceR24.supports(law)?new BoardSequenceR24(law):BoardAlignmentR24.create(underlying(node));
+            epoch=alignment instanceof BoardSequenceR24?((BoardSequenceR24)alignment).epoch:null;
             match=BoardMatchedR24.root(node)?new BoardMatchedR24(SiteContrastR24.root(node),PermutationCreditR24.root(node)):null;
             var source=match==null?node:BoardMatchedR24.restore(node);
             preference=BoardPreferenceR24.OP.equals(source.op)?new BoardPreferenceR24(source.ints[2]):null;
@@ -307,7 +309,7 @@ final class BoardFieldR24 {
             // Applying the scalar calibration again would change the
             // marginals of the declared assignment distribution.
             boolean ordered=alignment instanceof BoardAssignmentR24;
-            boolean calibrated=local||ordered;
+            boolean calibrated=local||ordered||epoch!=null;
             double slope=calibrated?1.:0.;
             if(!calibrated)for(int h=0;h<bank.length;h++)slope+=alpha[h]*bank[h].retention();
             for(int k=0;k<CELL;k++){
@@ -329,7 +331,7 @@ final class BoardFieldR24 {
                     dispersion+=alpha[h]*delta*delta;
                     reliability+=alpha[h]*(b.good[i]-b.expected[i])*b.clock/(b.trials[i]*b.clock+32.);
                 }
-                double risk=local?BoardAdaptiveR24.disagreement(q,i,mask):StrictMath.sqrt(dispersion);
+                double risk=epoch!=null?epoch.uncertainty(i,mask,m):local?BoardAdaptiveR24.disagreement(q,i,mask):StrictMath.sqrt(dispersion);
                 if(ordered){
                     var s=q.order.calibration;
                     q.order.unadjusted[i]=m-s.share*risk;
@@ -389,6 +391,7 @@ final class BoardFieldR24 {
                 if(q.innovation!=null)q.innovation.issued=-1;
                 reusable.addLast(q);
             }else{
+                if(epoch!=null)epoch.seal(q);
                 q.due=d.legacyIdentityR31?t:d.knownAtR31[t];wait.add(q);
             }
             return receipts>=24&&(node.modelPositions==0||q.masks[0]!=0)?q:null;
@@ -420,7 +423,7 @@ final class BoardFieldR24 {
             prior=physical;
             System.arraycopy(p,chosen*K,out,t*K,K);
             if(capture){
-                double[] shown=alignment instanceof BoardInnovationR24?((BoardInnovationR24)alignment).share:
+                double[] shown=epoch!=null?epoch.durations:alignment instanceof BoardInnovationR24?((BoardInnovationR24)alignment).share:
                         alignment instanceof BoardCohortR24?((BoardCohortR24)alignment).weight:
                         alignment instanceof BoardMotifR24?((BoardMotifR24)alignment).weight:
                         alignment instanceof BoardContrastR24?((BoardContrastR24)alignment).weight:
@@ -459,6 +462,7 @@ final class BoardFieldR24 {
                         +bytes(BoardBlendR24.arm(n,0))+bytes(BoardBlendR24.arm(n,1));
             }
             long base=storage(end,peak,BoardMotifR24.member(n),BoardCohortR24.member(n),BoardInnovationR24.member(n));
+            if(BoardEpochR24.member(n))base+=BoardEpochR24.EXTRA+BoardEpochR24.TICKET*(peak+3L);
             if(BoardAssignmentR24.covers(n))base+=8L*(end+2);
             if(BoardGeometryR24.supports(BoardPreferenceR24.base(n)))base+=BoardGeometryR24.HEAP;
             base+=PermutationCreditR24.arms(n)*PermutationCreditR24.HEAP;

@@ -76,6 +76,7 @@ public final class PolicySpecR27 {
             if(BoardRoutingR24.member(ast))m.put("positionChoice",BoardMatchedR24.member(ast)?BoardMatchedR24.ABI:BoardSignalR24.member(ast)?BoardSignalR24.ABI:"PAIRED_ROLE_ROUTING_1");
             if(SiteContrastR24.arms(ast)>0)m.put("siteBaseline",SiteContrastR24.ABI);
             if(PermutationCreditR24.arms(ast)>0)m.put(PermutationCreditR24.KEY,PermutationCreditR24.ABI);
+            if(BoardEpochR24.member(ast))m.put("jointEpochs",BoardEpochR24.ABI);
             if(BoardNeuralR24.member(ast))m.put("jointAtomNet",BoardNeuralR24.ABI);
             if(BoardOrderR24.member(ast))m.put("jointRanks",BoardOrderR24.ABI);
             if(BoardInnovationR24.member(ast))m.put("jointInnovation",BoardInnovationR24.ABI);
@@ -88,7 +89,7 @@ public final class PolicySpecR27 {
     private boolean adaptiveFieldR24(){
         // New opcodes alone carry the richer schema. Previously frozen
         // formulas must continue to resolve to their original hashes.
-        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast)||BoardAssignmentR24.covers(ast));
+        return BoardProgramR24.root(this)&&BoardProgramR24.valid(ast)&&(BoardEpochR24.member(ast)||BoardAdaptiveR24.member(ast)||BoardProcessR24.member(ast)||BoardRoutingR24.member(ast)||BoardAssignmentR24.covers(ast));
     }
 
     public Map<String, Object> executable() {

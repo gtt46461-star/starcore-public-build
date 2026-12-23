@@ -18,7 +18,8 @@ final class BoardProgramR24 {
             BoardAdaptiveR24.LOCAL,BoardAdaptiveR24.ORBIT,BoardAdaptiveR24.GRAPH,
             BoardProcessR24.PRODUCT,BoardProcessR24.BRANCH,BoardOrderR24.OP,
             BoardGeometryR24.ODDS,BoardGeometryR24.ORDER,BoardGeometryR24.PASSAGE,
-            BoardGeometryR24.REGRET,BoardGeometryR24.MODE,BoardGeometryR24.COMMON,BoardTriplesR24.OP};
+            BoardGeometryR24.REGRET,BoardGeometryR24.MODE,BoardGeometryR24.COMMON,BoardTriplesR24.OP,
+            BoardEpochR24.OP};
     static String family(String op){
         if(BoardBlendR24.OP.equals(op))return "I11";
         if(BoardCohortR24.OP.equals(op))return "I05";

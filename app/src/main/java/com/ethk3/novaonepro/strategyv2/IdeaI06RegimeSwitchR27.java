@@ -10,7 +10,7 @@ public final class IdeaI06RegimeSwitchR27 implements IdeaFamilyR27 {
     public String coreIdea() { return "体制不同则规律不同：状态门控两个子打分"; }
     static int gen(IdeaFamilyR27.Context ctx) { return ctx == null ? 0 : ctx.generation; }
     public PolicySpecR27 generate(StatsR27.SplitMix r, IdeaFamilyR27.Context ctx) {
-        if(ctx!=null&&ctx.board!=null)return ctx.board.induce(r,BoardSequenceR24.SWITCH);
+        if(ctx!=null&&ctx.board!=null)return ctx.board.induce(r,BoardEpochR24.OP);
         int tp = IdeaFamilyR27.Grow.pos(r);
         PolicyAstR27.Node gate = PolicyAstR27.leaf("regime", IdeaFamilyR27.Grow.window(r));
         PolicyAstR27.Node a = IdeaFamilyR27.Grow.tree(KINDS, tp, 2 + r.nextInt(2), false, ctx, r), b = IdeaFamilyR27.Grow.tree(KINDS, tp, 2 + r.nextInt(2), false, ctx, r);

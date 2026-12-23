@@ -9905,6 +9905,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardAxisStudyR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardEpochR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EpochFilterR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EpochFitNoteR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {
