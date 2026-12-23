@@ -250,6 +250,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -345,6 +346,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -468,6 +470,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -645,6 +648,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -767,6 +771,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -816,6 +821,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -914,6 +920,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -982,6 +989,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1056,6 +1064,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1106,6 +1115,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1207,6 +1217,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1327,6 +1338,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1425,6 +1437,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1497,6 +1510,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1537,6 +1551,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1586,6 +1601,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1684,6 +1700,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1742,6 +1759,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1773,6 +1791,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1823,6 +1842,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1850,6 +1870,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1935,6 +1956,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -1976,6 +1998,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -2066,6 +2089,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -2098,6 +2122,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -2150,6 +2175,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
@@ -2177,6 +2203,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
@@ -2248,6 +2275,37 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
+            assertEquals(x[0],x[1],StatsR27.sha256(source));
+            source[source.length/2]^=1;
+            assertNotEquals(x[1],StatsR27.sha256(source));
+        }
+    }
+
+    private static byte[] before400(String name,byte[] src){
+        String body=new String(src,UTF_8);
+        if("AtomNetPublicationR31".equals(name)){
+            body=revert369(body,"        public void verifyPrepared(SQLiteDatabase ro){requireReady(ro);if(!stateHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,stateRef))))throw new IllegalStateException(\"R31_ATOM_STAGED_STATE_CHECKSUM\");if(model!=null&&!model.weightsHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,modelRef))))throw new IllegalStateException(\"R31_ATOM_STAGED_MODEL_CHECKSUM\");if(datasetRef!=null&&!datasetPayloadHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,datasetRef))))throw new IllegalStateException(\"R31_ATOM_STAGED_DATASET_CHECKSUM\");StringBuilder hashes=new StringBuilder(VERSION);int count=0;try(Cursor c=ro.rawQuery(\"SELECT sample_index,issue,position,features,hit,number_class,payload_hash FROM r31_atomnet_sample_stage WHERE publication_id=? ORDER BY sample_index\",new String[]{id})){while(c.moveToNext()){String actual=sampleHash(new Object[]{datasetHash,c.getInt(0),c.getString(1),c.getInt(2),c.getBlob(3),c.getInt(4),c.getInt(5)});if(count>=samples.size()||c.getInt(0)!=first+count||!samples.get(count).hash.equals(actual)||!actual.equals(c.getString(6)))throw new IllegalStateException(\"R31_ATOM_SAMPLE_STAGING_MISMATCH\");hashes.append('|').append(actual);count++;}}if(count!=samples.size()||!sampleDigest.equals(StatsR27.sha256(hashes.toString())))throw new Dependency(\"SAMPLE_STAGING_INCOMPLETE\");}\n        // A pre-training step publishes one new optimizer checkpoint. It\n        // has no sample rows, model, online label, or input dataset to\n        // stage. Its manifest and parent comparison can therefore share\n        // one writer transaction. All files are still durable and read\n        // back outside the writer; no gradient or epoch is coalesced.\n        boolean trainingOnly(AtomNetSessionR30 state){\n            return state.denseR24()&&state.cachePeriod==state.cacheEndR24()&&state.completeIssue.isEmpty()\n                    &&state.partialIssue.isEmpty()&&state.trainer.onlineSteps==0&&TrainingSamplesR24.preparing(state.phase)\n                    &&!previousStateHash.isEmpty()&&samples.isEmpty()&&model==null&&datasetRef==null;\n        }\n        private int checkManifest(SQLiteDatabase db){\n            try(Cursor manifest=db.rawQuery(\"SELECT state_hash,sample_digest,sample_count,state_ref,model_hash,weights_ref,model_available_at,through_ordinal,materialized_samples,previous_state_hash,dataset_hash,dataset_ref,dataset_payload_hash,owner,operator_version,first_sample,sample_bytes,created_at FROM r31_atomnet_publication WHERE publication_id=?\",new String[]{id})){if(!manifest.moveToFirst()||!stateHash.equals(manifest.getString(0))||!sampleDigest.equals(manifest.getString(1))||samples.size()!=manifest.getInt(2)||!Arrays.equals(stateRef,manifest.getBlob(3))||!Objects.equals(model==null?null:model.modelHash,manifest.getString(4))||!Arrays.equals(modelRef,manifest.getBlob(5))||model!=null&&model.availableAt!=manifest.getLong(6)||through!=manifest.getLong(7)||materialized!=manifest.getLong(8)||!previousStateHash.equals(manifest.getString(9))||!datasetHash.equals(manifest.getString(10))||!Arrays.equals(datasetRef,manifest.getBlob(11))||!Objects.equals(datasetPayloadHash,manifest.getString(12))\n                    ||!AtomNetSessionR30.OWNER.equals(manifest.getString(13))||!VERSION.equals(manifest.getString(14))\n                    ||first!=manifest.getLong(15)||sampleBytes!=manifest.getLong(16)||now!=manifest.getLong(17))return -1;}\n            try(Cursor count=db.rawQuery(\"SELECT count(*) FROM r31_atomnet_sample_stage WHERE publication_id=?\",new String[]{id})){\n                if(!count.moveToFirst()||count.getInt(0)!=samples.size())return -1;\n            }\n            return 0;\n        }\n        public ResearchWriteQueueR27.Batch publicationBatch(ResearchWriteQueueR27.Batch control,AtomNetSessionR30 state){\n            return publicationBatch(control,state,false);\n        }\n        ResearchWriteQueueR27.Batch publicationBatch(ResearchWriteQueueR27.Batch control,AtomNetSessionR30 state,boolean inline){\n            if(closed)throw new IllegalStateException(\"R31_ATOM_PREPARED_CLOSED\");\n            if(inline){\n                if(!trainingOnly(state))throw new IllegalArgumentException(\"R24_ATOM_INLINE_SCOPE\");\n                var staged=stagingBatches();\n                if(staged.size()!=1)throw new IllegalStateException(\"R24_ATOM_INLINE_STAGE\");\n                TrainingSamplesR24.join(control,staged.get(0),id,stateHash,this::checkManifest);\n            }\n            control.guardBefore(db->{\n                requireReady(db);\n                String current=currentStateHash(db);\n                if(!previousStateHash.equals(current)&&!stateHash.equals(current))return -1;\n                return inline?0:checkManifest(db);\n            });\n            if(state.denseR24())AtomInputStoreR24.guard(control,state);\n","        public void verifyPrepared(SQLiteDatabase ro){requireReady(ro);if(!stateHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,stateRef))))throw new IllegalStateException(\"R31_ATOM_STAGED_STATE_CHECKSUM\");if(model!=null&&!model.weightsHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,modelRef))))throw new IllegalStateException(\"R31_ATOM_STAGED_MODEL_CHECKSUM\");if(datasetRef!=null&&!datasetPayloadHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,datasetRef))))throw new IllegalStateException(\"R31_ATOM_STAGED_DATASET_CHECKSUM\");StringBuilder hashes=new StringBuilder(VERSION);int count=0;try(Cursor c=ro.rawQuery(\"SELECT sample_index,issue,position,features,hit,number_class,payload_hash FROM r31_atomnet_sample_stage WHERE publication_id=? ORDER BY sample_index\",new String[]{id})){while(c.moveToNext()){String actual=sampleHash(new Object[]{datasetHash,c.getInt(0),c.getString(1),c.getInt(2),c.getBlob(3),c.getInt(4),c.getInt(5)});if(count>=samples.size()||c.getInt(0)!=first+count||!samples.get(count).hash.equals(actual)||!actual.equals(c.getString(6)))throw new IllegalStateException(\"R31_ATOM_SAMPLE_STAGING_MISMATCH\");hashes.append('|').append(actual);count++;}}if(count!=samples.size()||!sampleDigest.equals(StatsR27.sha256(hashes.toString())))throw new Dependency(\"SAMPLE_STAGING_INCOMPLETE\");}\n        public ResearchWriteQueueR27.Batch publicationBatch(ResearchWriteQueueR27.Batch control,AtomNetSessionR30 state){\n            if(closed)throw new IllegalStateException(\"R31_ATOM_PREPARED_CLOSED\");control.guardBefore(db->{requireReady(db);String current=currentStateHash(db);if(!previousStateHash.equals(current)&&!stateHash.equals(current))return -1;\n                try(Cursor manifest=db.rawQuery(\"SELECT state_hash,sample_digest,sample_count,state_ref,model_hash,weights_ref,model_available_at,through_ordinal,materialized_samples,previous_state_hash,dataset_hash,dataset_ref,dataset_payload_hash FROM r31_atomnet_publication WHERE publication_id=?\",new String[]{id})){if(!manifest.moveToFirst()||!stateHash.equals(manifest.getString(0))||!sampleDigest.equals(manifest.getString(1))||samples.size()!=manifest.getInt(2)||!Arrays.equals(stateRef,manifest.getBlob(3))||!Objects.equals(model==null?null:model.modelHash,manifest.getString(4))||!Arrays.equals(modelRef,manifest.getBlob(5))||model!=null&&model.availableAt!=manifest.getLong(6)||through!=manifest.getLong(7)||materialized!=manifest.getLong(8)||!previousStateHash.equals(manifest.getString(9))||!datasetHash.equals(manifest.getString(10))||!Arrays.equals(datasetRef,manifest.getBlob(11))||!Objects.equals(datasetPayloadHash,manifest.getString(12)))return -1;}\n                try(Cursor count=db.rawQuery(\"SELECT count(*) FROM r31_atomnet_sample_stage WHERE publication_id=?\",new String[]{id})){if(!count.moveToFirst()||count.getInt(0)!=samples.size())return -1;}return 0;});\n            if(state.denseR24())AtomInputStoreR24.guard(control,state);\n");
+            body=revert369(body,"    }\n    public static String[][] schemaObjectsR31(){List<String[]> objects=new ArrayList<>(Arrays.asList(new String[][]{{\"table\",FutureModelRegistrationR34.TABLE},{\"trigger\",FutureModelRegistrationR34.TRIGGER},{\"table\",\"r34_atomnet_optimizer_step\"},{\"table\",\"r34_atomnet_unavailable_label\"},{\"table\",\"r33_atomnet_progress_head\"},{\"table\",\"r31_atomnet_publication\"},{\"table\",\"r31_atomnet_sample_stage\"},{\"index\",TrainingSamplesR24.INDEX},{\"index\",\"r31_atomnet_publication_samples\"},{\"index\",\"r32_atomnet_active_material\"},{\"index\",\"r32_atomnet_pending_parent\"},{\"index\",\"r32_atomnet_complete_recovery\"},{\"trigger\",\"r31_atomnet_stage_no_update\"},{\"trigger\",\"r31_atomnet_stage_published_no_delete\"}}));Collections.addAll(objects,AtomNetSampleArchiveR324.schemaObjects());return objects.toArray(new String[0][]);}\n    public static void requireReady(SQLiteDatabase db){DatabaseCoordinator.requireSchemaObjectsR31(db,\"R31_ATOMNET_PUBLICATION\",TABLES,new String[][]{{\"trigger\",FutureModelRegistrationR34.TRIGGER},{\"index\",TrainingSamplesR24.INDEX},{\"index\",\"r31_atomnet_publication_samples\"},{\"index\",\"r32_atomnet_active_material\"},{\"index\",\"r32_atomnet_pending_parent\"},{\"index\",\"r32_atomnet_complete_recovery\"},{\"trigger\",\"r31_atomnet_stage_no_update\"},{\"trigger\",\"r31_atomnet_stage_published_no_delete\"}});AtomNetSampleArchiveR324.requireReady(db);}\n    static void requireConsumerSchemaR342(SQLiteDatabase db) {\n","    }\n    public static String[][] schemaObjectsR31(){List<String[]> objects=new ArrayList<>(Arrays.asList(new String[][]{{\"table\",FutureModelRegistrationR34.TABLE},{\"trigger\",FutureModelRegistrationR34.TRIGGER},{\"table\",\"r34_atomnet_optimizer_step\"},{\"table\",\"r34_atomnet_unavailable_label\"},{\"table\",\"r33_atomnet_progress_head\"},{\"table\",\"r31_atomnet_publication\"},{\"table\",\"r31_atomnet_sample_stage\"},{\"index\",\"r31_atomnet_publication_samples\"},{\"index\",\"r32_atomnet_active_material\"},{\"index\",\"r32_atomnet_pending_parent\"},{\"index\",\"r32_atomnet_complete_recovery\"},{\"trigger\",\"r31_atomnet_stage_no_update\"},{\"trigger\",\"r31_atomnet_stage_published_no_delete\"}}));Collections.addAll(objects,AtomNetSampleArchiveR324.schemaObjects());return objects.toArray(new String[0][]);}\n    public static void requireReady(SQLiteDatabase db){DatabaseCoordinator.requireSchemaObjectsR31(db,\"R31_ATOMNET_PUBLICATION\",TABLES,new String[][]{{\"trigger\",FutureModelRegistrationR34.TRIGGER},{\"index\",\"r31_atomnet_publication_samples\"},{\"index\",\"r32_atomnet_active_material\"},{\"index\",\"r32_atomnet_pending_parent\"},{\"index\",\"r32_atomnet_complete_recovery\"},{\"trigger\",\"r31_atomnet_stage_no_update\"},{\"trigger\",\"r31_atomnet_stage_published_no_delete\"}});AtomNetSampleArchiveR324.requireReady(db);}\n    static void requireConsumerSchemaR342(SQLiteDatabase db) {\n");
+            body=revert369(body,"        \"CREATE TABLE IF NOT EXISTS r31_atomnet_sample_stage(publication_id TEXT NOT NULL,sample_index INTEGER NOT NULL,issue TEXT NOT NULL,position INTEGER NOT NULL,features BLOB NOT NULL,hit INTEGER NOT NULL,number_class INTEGER NOT NULL,payload_hash TEXT NOT NULL,PRIMARY KEY(publication_id,sample_index))\",\n        TrainingSamplesR24.DDL,\n        \"CREATE INDEX IF NOT EXISTS r31_atomnet_publication_samples ON r31_atomnet_publication(dataset_hash,status,first_sample)\",\n","        \"CREATE TABLE IF NOT EXISTS r31_atomnet_sample_stage(publication_id TEXT NOT NULL,sample_index INTEGER NOT NULL,issue TEXT NOT NULL,position INTEGER NOT NULL,features BLOB NOT NULL,hit INTEGER NOT NULL,number_class INTEGER NOT NULL,payload_hash TEXT NOT NULL,PRIMARY KEY(publication_id,sample_index))\",\n        \"CREATE INDEX IF NOT EXISTS r31_atomnet_publication_samples ON r31_atomnet_publication(dataset_hash,status,first_sample)\",\n");
+            body=revert369(body,"    public static final String VERSION=\"R32_ATOMNET_COMPLETE_PUBLICATION_2\";\n    public static final int REVISION=8,MAX_SAMPLES=120,MAX_STAGE_ROWS=32;\n    public static final long MAX_STAGE_BINDS=65536,MAX_RESERVED_SAMPLE_BYTES=128L<<20;\n","    public static final String VERSION=\"R32_ATOMNET_COMPLETE_PUBLICATION_2\";\n    public static final int REVISION=7,MAX_SAMPLES=120,MAX_STAGE_ROWS=32;\n    public static final long MAX_STAGE_BINDS=65536,MAX_RESERVED_SAMPLE_BYTES=128L<<20;\n");
+        }
+        if("AtomNetRuntimeR30".equals(name)){
+            body=revert369(body,"        try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(w.store(),w.ro,b,next,System.currentTimeMillis(),expectedCheckpointR31)){\n            boolean inline=publication.trainingOnly(next);\n            if(!inline)stage(w,publication);\n            publication.verifyPrepared(w.ro);\n            ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);\n            appendOptimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);\n            try{RuntimeR27.submit(w,\"ATOMNET_R30_SLICE\",publication.publicationBatch(b,next,inline),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle(\"DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)\",saved.trainer.onlineSteps,-1);throw changed;}\n            rt.publishAtomStateR31(next,publication.model);\n","        try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(w.store(),w.ro,b,next,System.currentTimeMillis(),expectedCheckpointR31)){\n            stage(w,publication);publication.verifyPrepared(w.ro);ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);\n            appendOptimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);\n            try{RuntimeR27.submit(w,\"ATOMNET_R30_SLICE\",publication.publicationBatch(b,next),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle(\"DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)\",saved.trainer.onlineSteps,-1);throw changed;}\n            rt.publishAtomStateR31(next,publication.model);\n");
+        }
+        return body.getBytes(UTF_8);
+    }
+    @Test public void jointArchiveGeneration400IsPinned() throws Exception {
+        Path root=R27TestSupport.root().toPath().resolve(ROOT+"strategyv2");
+        String[][] reviewed={
+                {"AtomNetPublicationR31","00447cda3db3dc0fee4710801fe7db07855950142019c12e5a5dc6e643837c4f"},
+                {"AtomNetRuntimeR30","59ae00c324b842c9b75a68b61aaf170e5ab79c61804f17ef2f98c30add1a7f0d"},
+                {"AtomNetSampleArchiveR324","ef3d1ee81d72ccb441753b904bb54f2ae79dea981c06371cd0492757d28193e4"},
+                {"AtomNetStoreR30","2c9f2fb95cc92dd50cf2abb0fc58326e6b25a959ddeb592ef84554828a7ac283"},
+                {"TrainingSamplesR24","748e5c4407af45eaf28292cb1e2e9c968065e223abe1748cdfe752eeca9c5530"}
+        };
+        for(String[] x:reviewed){
+            byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
             assertEquals(x[0],x[1],StatsR27.sha256(source));
             source[source.length/2]^=1;
             assertNotEquals(x[1],StatsR27.sha256(source));
@@ -2276,6 +2334,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -2329,6 +2388,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -2378,6 +2438,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:reviewed){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);
@@ -2425,6 +2486,7 @@ public final class ReviewedMainlineR24Test {
         };
         for(String[] x:deps){
             byte[] source=Files.readAllBytes(root.resolve(x[0]+".java"));
+            source=before400(x[0],source);
             source=before399(x[0],source);
             source=before398(x[0],source);
             source=before397(x[0],source);

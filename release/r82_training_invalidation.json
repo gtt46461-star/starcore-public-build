@@ -4884,11 +4884,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "f496373c1f7ce16c6deef481961c3e78fa0b7399e3613df54559cbbcad79e808",
+      "after_sha256": "00447cda3db3dc0fee4710801fe7db07855950142019c12e5a5dc6e643837c4f",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetPublicationR31.java",
-      "rationale": "REV24 W10 R34.4 rev24 register pinned AtomNet checkpoint parts once per graph and preserve scalar recovery boundaries (overlay 392)",
+      "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4902,11 +4902,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "fb46127a4979d20c55f5ae9fe9753b377382cca9b18edcb706f74ba987e0d676",
+      "after_sha256": "59ae00c324b842c9b75a68b61aaf170e5ab79c61804f17ef2f98c30add1a7f0d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetRuntimeR30.java",
-      "rationale": "REV24 W10 R34.4 rev24 avoid repeated history assembly on settled ten-position inputs, verify draw permutations and scope network results (overlay 394)",
+      "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4920,11 +4920,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "b9457c5f2d578ec34868c11bbf178e402d0cbeea8e41bc012b9a819b2db13d3e",
+      "after_sha256": "ef3d1ee81d72ccb441753b904bb54f2ae79dea981c06371cd0492757d28193e4",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetSampleArchiveR324.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
       "reviewer": "Codex REV24"
     },
     {
@@ -4938,11 +4938,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "1880735cf85f618bd48fcce0e1e07456cf4ad47e5ea45e7b1cc4569e211eb0ea",
+      "after_sha256": "2c9f2fb95cc92dd50cf2abb0fc58326e6b25a959ddeb592ef84554828a7ac283",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/AtomNetStoreR30.java",
-      "rationale": "REV24 W10 W10 R24 361: protect stable SELECT histories, resume network evaluation and expose committed training progress",
+      "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13083,6 +13083,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "748e5c4407af45eaf28292cb1e2e9c968065e223abe1748cdfe752eeca9c5530",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingSamplesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "d24c0da1a68bd37b075679951dd4b9feb07b1217733c1e86e9abefbec6c3dfe1",
       "before_role": "",
       "before_sha256": "",
@@ -13658,7 +13667,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "52b8a9c5016f3d75239568f36ef5ac22200cdca86e9ab04809dc0c37daa87c61",
+  "current_controlled_roles_sha256": "19c541b15904b715d4c176fc1d957f6bbf093eeaea3054a021433e87d8882f90",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21406,11 +21415,17 @@
       "rationale": "REV24 W10 R34.4 rev24 decompose changes in ten-position accuracy, retain joint drift receipts and pair neural rules on a single publication (overlay 399)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingSamplesR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 retain current neural working rows through training, seek sampled positions by index and atomically journal single-step checkpoints (overlay 400)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "51ff240f2f4aeb7f593cbb2974f2b24f81c0c8c6677d43115f278c23eb5d0d89",
+  "reviewed_input_provenance_sha256": "71daa6e53cdc62ebd3a18cc040df55e8f8ea6c426c072ef38f33e59d1b7111fe",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

@@ -158,9 +158,12 @@ public final class AtomNetRuntimeR30 {
         if(!verifiedEvaluation)AtomNetProgressR33.validate(progressBeforeR33,progressFrameR33(next),n);
         AtomNetProgressR33.validatePlan(saved,next,plan,n);
         try(AtomNetPublicationR31.Prepared publication=AtomNetPublicationR31.prepare(w.store(),w.ro,b,next,System.currentTimeMillis(),expectedCheckpointR31)){
-            stage(w,publication);publication.verifyPrepared(w.ro);ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);
+            boolean inline=publication.trainingOnly(next);
+            if(!inline)stage(w,publication);
+            publication.verifyPrepared(w.ro);
+            ModelReplayStudyR30R1.recordReplayDecision(b,next,replayDecision,publication.stateHash);
             appendOptimizer(b,next,publication,expectedCheckpointR31,trainingSource,onlineWindow,now);
-            try{RuntimeR27.submit(w,"ATOMNET_R30_SLICE",publication.publicationBatch(b,next),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle("DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)",saved.trainer.onlineSteps,-1);throw changed;}
+            try{RuntimeR27.submit(w,"ATOMNET_R30_SLICE",publication.publicationBatch(b,next,inline),false,publication.id);}catch(IllegalStateException changed){if(QualificationInboxR29.precondition(changed))return ResearchPoolR27.Outcome.idle("DEPENDENCY(NEURAL_SOURCE_CHANGED_PREPARED_RETRY)",saved.trainer.onlineSteps,-1);throw changed;}
             rt.publishAtomStateR31(next,publication.model);
         }
         if(forecastModelR32(rt,next)!=null)forecast(rt,w,next);

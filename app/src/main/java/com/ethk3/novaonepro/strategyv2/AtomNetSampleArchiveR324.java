@@ -125,13 +125,14 @@ public final class AtomNetSampleArchiveR324 {
         Candidate(String id,long attempts,long last){this.id=id;this.attempts=attempts;this.last=last;}
     }
     private static Candidate next(SQLiteDatabase db,long now){
+        String active=TrainingSamplesR24.working(db);
         // Enumerate the hot sample identities, not the unbounded publication history.
         // DISTINCT preserves this as a bounded current-working-set subquery.
         // A due retry orders by its persisted deadline, while new work orders by
         // its publication time. Old failed IDs cannot repeatedly monopolize LIMIT 1.
         // A backwards wall clock permits one fresh bounded claim, not an endless wait.
-        String query="SELECT p.publication_id,coalesce(a.attempts,0),coalesce(a.last_attempt_at,0) FROM (SELECT DISTINCT publication_id FROM r31_atomnet_sample_stage) hot JOIN r31_atomnet_publication p ON p.publication_id=hot.publication_id LEFT JOIN "+ATTEMPTS+" a ON a.publication_id=p.publication_id WHERE p.status='PUBLISHED' AND p.operator_version IN (?,?) AND p.sample_count>0 AND NOT EXISTS(SELECT 1 FROM r324_atomnet_sample_archive a WHERE a.publication_id=p.publication_id) AND NOT EXISTS(SELECT 1 FROM r29_model_checkpoint c WHERE c.state_hash=p.state_hash AND c.owner=p.owner) AND (a.publication_id IS NULL OR a.next_attempt_at<=CAST(? AS INTEGER) OR a.last_attempt_at>CAST(? AS INTEGER)) ORDER BY coalesce(a.next_attempt_at,p.published_at,p.created_at),p.publication_id LIMIT 1";
-        try(Cursor c=db.rawQuery(query,new String[]{SUPPORTED_OPERATORS[0],SUPPORTED_OPERATORS[1],Long.toString(now),Long.toString(now)})){
+        String query="SELECT p.publication_id,coalesce(a.attempts,0),coalesce(a.last_attempt_at,0) FROM (SELECT DISTINCT publication_id FROM r31_atomnet_sample_stage) hot JOIN r31_atomnet_publication p ON p.publication_id=hot.publication_id LEFT JOIN "+ATTEMPTS+" a ON a.publication_id=p.publication_id WHERE p.status='PUBLISHED' AND p.operator_version IN (?,?) AND p.sample_count>0 AND (p.dataset_hash<>? OR a.publication_id IS NOT NULL) AND NOT EXISTS(SELECT 1 FROM r324_atomnet_sample_archive a WHERE a.publication_id=p.publication_id) AND NOT EXISTS(SELECT 1 FROM r29_model_checkpoint c WHERE c.state_hash=p.state_hash AND c.owner=p.owner) AND (a.publication_id IS NULL OR a.next_attempt_at<=CAST(? AS INTEGER) OR a.last_attempt_at>CAST(? AS INTEGER)) ORDER BY coalesce(a.next_attempt_at,p.published_at,p.created_at),p.publication_id LIMIT 1";
+        try(Cursor c=db.rawQuery(query,new String[]{SUPPORTED_OPERATORS[0],SUPPORTED_OPERATORS[1],active,Long.toString(now),Long.toString(now)})){
             if(!c.moveToFirst())return null;String id=c.getString(0);long attempts=c.getLong(1),last=c.getLong(2);
             if(id==null||!id.matches("[0-9a-f]{64}")||attempts<0||last<0)throw new IllegalStateException("R325_ARCHIVE_ATTEMPT_IDENTITY");
             return new Candidate(id,attempts,last);

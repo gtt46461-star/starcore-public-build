@@ -68,7 +68,7 @@ public final class AtomNetStoreR30 {
                 StringBuilder slots=new StringBuilder();for(int i:unique){if(slots.length()>0)slots.append(',');slots.append('?');}
                 StringBuilder sql=new StringBuilder("SELECT sample_index,issue,position,features,hit,number_class,NULL FROM r30_atomnet_sample WHERE dataset_hash=? AND sample_index IN (");
                 boolean publishedSource=publicationSchemaPresentR31(ro);String[] args=new String[(publishedSource?2:1)*(unique.size()+1)];args[0]=session.datasetHash;int at=1;
-                for(int i:unique){if(at>1)sql.append(',');sql.append('?');args[at++]=Integer.toString(i);}sql.append(')');if(publishedSource){sql.append(" UNION ALL SELECT s.sample_index,s.issue,s.position,s.features,s.hit,s.number_class,s.payload_hash FROM r31_atomnet_sample_stage s JOIN r31_atomnet_publication p ON p.publication_id=s.publication_id WHERE p.dataset_hash=? AND p.status='PUBLISHED' AND s.sample_index IN (").append(slots).append(')');args[at++]=session.datasetHash;for(int i:unique)args[at++]=Integer.toString(i);}
+                for(int i:unique){if(at>1)sql.append(',');sql.append('?');args[at++]=Integer.toString(i);}sql.append(')');if(publishedSource){sql.append(TrainingSamplesR24.PICK).append(slots).append(')');args[at++]=session.datasetHash;for(int i:unique)args[at++]=Integer.toString(i);}
                 Set<Integer> verified=new HashSet<>();
                 try(Cursor c=ro.rawQuery(sql.toString(),args)){
                     while(c.moveToNext()){

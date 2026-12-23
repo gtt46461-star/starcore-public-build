@@ -12,12 +12,13 @@ import java.util.*;
 public final class AtomNetPublicationR31 {
     private AtomNetPublicationR31() {}
     public static final String VERSION="R32_ATOMNET_COMPLETE_PUBLICATION_2";
-    public static final int REVISION=7,MAX_SAMPLES=120,MAX_STAGE_ROWS=32;
+    public static final int REVISION=8,MAX_SAMPLES=120,MAX_STAGE_ROWS=32;
     public static final long MAX_STAGE_BINDS=65536,MAX_RESERVED_SAMPLE_BYTES=128L<<20;
     private static final String[] BASE_DDL={
         "CREATE TABLE IF NOT EXISTS r33_atomnet_progress_head(owner TEXT PRIMARY KEY,publication_id TEXT NOT NULL,dataset_hash TEXT NOT NULL,state_hash TEXT NOT NULL,numerical_abi TEXT NOT NULL,effective_phase TEXT NOT NULL,materialized_samples INTEGER NOT NULL,materialization_required_samples INTEGER NOT NULL,pretrain_samples INTEGER NOT NULL,online_position_updates INTEGER NOT NULL,epoch INTEGER NOT NULL,phase_offset INTEGER NOT NULL,complete_issue TEXT NOT NULL,partial_issue TEXT NOT NULL,next_position INTEGER NOT NULL,model_hash TEXT,published_at INTEGER NOT NULL)",
         "CREATE TABLE IF NOT EXISTS r31_atomnet_publication(publication_id TEXT PRIMARY KEY,operator_version TEXT NOT NULL,owner TEXT NOT NULL,dataset_hash TEXT NOT NULL,previous_state_hash TEXT NOT NULL,state_hash TEXT NOT NULL,state_ref BLOB NOT NULL,model_hash TEXT,weights_hash TEXT,weights_ref BLOB,model_available_at INTEGER,through_ordinal INTEGER NOT NULL,materialized_samples INTEGER NOT NULL,first_sample INTEGER NOT NULL,sample_count INTEGER NOT NULL,sample_bytes INTEGER NOT NULL,sample_digest TEXT NOT NULL,dataset_ref BLOB,dataset_payload_hash TEXT,status TEXT NOT NULL CHECK(status IN ('PREPARED','PUBLISHED')),created_at INTEGER NOT NULL,published_at INTEGER)",
         "CREATE TABLE IF NOT EXISTS r31_atomnet_sample_stage(publication_id TEXT NOT NULL,sample_index INTEGER NOT NULL,issue TEXT NOT NULL,position INTEGER NOT NULL,features BLOB NOT NULL,hit INTEGER NOT NULL,number_class INTEGER NOT NULL,payload_hash TEXT NOT NULL,PRIMARY KEY(publication_id,sample_index))",
+        TrainingSamplesR24.DDL,
         "CREATE INDEX IF NOT EXISTS r31_atomnet_publication_samples ON r31_atomnet_publication(dataset_hash,status,first_sample)",
         "CREATE INDEX IF NOT EXISTS r32_atomnet_active_material ON r31_atomnet_publication(owner,dataset_hash,sample_count,sample_bytes) WHERE status='PUBLISHED' AND sample_count>0",
         "CREATE INDEX IF NOT EXISTS r32_atomnet_pending_parent ON r31_atomnet_publication(owner,dataset_hash,previous_state_hash,sample_count,sample_bytes) WHERE status='PREPARED'",
@@ -48,8 +49,8 @@ public final class AtomNetPublicationR31 {
         if(replace)db.execSQL("DROP TRIGGER r31_atomnet_stage_published_no_delete");
         for(String ddl:DDL)db.execSQL(ddl);requireReady(db);
     }
-    public static String[][] schemaObjectsR31(){List<String[]> objects=new ArrayList<>(Arrays.asList(new String[][]{{"table",FutureModelRegistrationR34.TABLE},{"trigger",FutureModelRegistrationR34.TRIGGER},{"table","r34_atomnet_optimizer_step"},{"table","r34_atomnet_unavailable_label"},{"table","r33_atomnet_progress_head"},{"table","r31_atomnet_publication"},{"table","r31_atomnet_sample_stage"},{"index","r31_atomnet_publication_samples"},{"index","r32_atomnet_active_material"},{"index","r32_atomnet_pending_parent"},{"index","r32_atomnet_complete_recovery"},{"trigger","r31_atomnet_stage_no_update"},{"trigger","r31_atomnet_stage_published_no_delete"}}));Collections.addAll(objects,AtomNetSampleArchiveR324.schemaObjects());return objects.toArray(new String[0][]);}
-    public static void requireReady(SQLiteDatabase db){DatabaseCoordinator.requireSchemaObjectsR31(db,"R31_ATOMNET_PUBLICATION",TABLES,new String[][]{{"trigger",FutureModelRegistrationR34.TRIGGER},{"index","r31_atomnet_publication_samples"},{"index","r32_atomnet_active_material"},{"index","r32_atomnet_pending_parent"},{"index","r32_atomnet_complete_recovery"},{"trigger","r31_atomnet_stage_no_update"},{"trigger","r31_atomnet_stage_published_no_delete"}});AtomNetSampleArchiveR324.requireReady(db);}
+    public static String[][] schemaObjectsR31(){List<String[]> objects=new ArrayList<>(Arrays.asList(new String[][]{{"table",FutureModelRegistrationR34.TABLE},{"trigger",FutureModelRegistrationR34.TRIGGER},{"table","r34_atomnet_optimizer_step"},{"table","r34_atomnet_unavailable_label"},{"table","r33_atomnet_progress_head"},{"table","r31_atomnet_publication"},{"table","r31_atomnet_sample_stage"},{"index",TrainingSamplesR24.INDEX},{"index","r31_atomnet_publication_samples"},{"index","r32_atomnet_active_material"},{"index","r32_atomnet_pending_parent"},{"index","r32_atomnet_complete_recovery"},{"trigger","r31_atomnet_stage_no_update"},{"trigger","r31_atomnet_stage_published_no_delete"}}));Collections.addAll(objects,AtomNetSampleArchiveR324.schemaObjects());return objects.toArray(new String[0][]);}
+    public static void requireReady(SQLiteDatabase db){DatabaseCoordinator.requireSchemaObjectsR31(db,"R31_ATOMNET_PUBLICATION",TABLES,new String[][]{{"trigger",FutureModelRegistrationR34.TRIGGER},{"index",TrainingSamplesR24.INDEX},{"index","r31_atomnet_publication_samples"},{"index","r32_atomnet_active_material"},{"index","r32_atomnet_pending_parent"},{"index","r32_atomnet_complete_recovery"},{"trigger","r31_atomnet_stage_no_update"},{"trigger","r31_atomnet_stage_published_no_delete"}});AtomNetSampleArchiveR324.requireReady(db);}
     static void requireConsumerSchemaR342(SQLiteDatabase db) {
         requireReady(db);
         com.ethk3.novaonepro.SchemaDomainCoordinatorR926.requireExactR31Definitions(db, "R342_ATOMNET_PUBLICATION", DDL);
@@ -189,10 +190,42 @@ public final class AtomNetPublicationR31 {
         }
         /** Full staging verification/codec read is deliberately outside the writer. Final CAS only rechecks bounded identities/counts. */
         public void verifyPrepared(SQLiteDatabase ro){requireReady(ro);if(!stateHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,stateRef))))throw new IllegalStateException("R31_ATOM_STAGED_STATE_CHECKSUM");if(model!=null&&!model.weightsHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,modelRef))))throw new IllegalStateException("R31_ATOM_STAGED_MODEL_CHECKSUM");if(datasetRef!=null&&!datasetPayloadHash.equals(StatsR27.sha256(CheckpointArtifactsR26.resolveSerializedR31(ro,datasetRef))))throw new IllegalStateException("R31_ATOM_STAGED_DATASET_CHECKSUM");StringBuilder hashes=new StringBuilder(VERSION);int count=0;try(Cursor c=ro.rawQuery("SELECT sample_index,issue,position,features,hit,number_class,payload_hash FROM r31_atomnet_sample_stage WHERE publication_id=? ORDER BY sample_index",new String[]{id})){while(c.moveToNext()){String actual=sampleHash(new Object[]{datasetHash,c.getInt(0),c.getString(1),c.getInt(2),c.getBlob(3),c.getInt(4),c.getInt(5)});if(count>=samples.size()||c.getInt(0)!=first+count||!samples.get(count).hash.equals(actual)||!actual.equals(c.getString(6)))throw new IllegalStateException("R31_ATOM_SAMPLE_STAGING_MISMATCH");hashes.append('|').append(actual);count++;}}if(count!=samples.size()||!sampleDigest.equals(StatsR27.sha256(hashes.toString())))throw new Dependency("SAMPLE_STAGING_INCOMPLETE");}
+        // A pre-training step publishes one new optimizer checkpoint. It
+        // has no sample rows, model, online label, or input dataset to
+        // stage. Its manifest and parent comparison can therefore share
+        // one writer transaction. All files are still durable and read
+        // back outside the writer; no gradient or epoch is coalesced.
+        boolean trainingOnly(AtomNetSessionR30 state){
+            return state.denseR24()&&state.cachePeriod==state.cacheEndR24()&&state.completeIssue.isEmpty()
+                    &&state.partialIssue.isEmpty()&&state.trainer.onlineSteps==0&&TrainingSamplesR24.preparing(state.phase)
+                    &&!previousStateHash.isEmpty()&&samples.isEmpty()&&model==null&&datasetRef==null;
+        }
+        private int checkManifest(SQLiteDatabase db){
+            try(Cursor manifest=db.rawQuery("SELECT state_hash,sample_digest,sample_count,state_ref,model_hash,weights_ref,model_available_at,through_ordinal,materialized_samples,previous_state_hash,dataset_hash,dataset_ref,dataset_payload_hash,owner,operator_version,first_sample,sample_bytes,created_at FROM r31_atomnet_publication WHERE publication_id=?",new String[]{id})){if(!manifest.moveToFirst()||!stateHash.equals(manifest.getString(0))||!sampleDigest.equals(manifest.getString(1))||samples.size()!=manifest.getInt(2)||!Arrays.equals(stateRef,manifest.getBlob(3))||!Objects.equals(model==null?null:model.modelHash,manifest.getString(4))||!Arrays.equals(modelRef,manifest.getBlob(5))||model!=null&&model.availableAt!=manifest.getLong(6)||through!=manifest.getLong(7)||materialized!=manifest.getLong(8)||!previousStateHash.equals(manifest.getString(9))||!datasetHash.equals(manifest.getString(10))||!Arrays.equals(datasetRef,manifest.getBlob(11))||!Objects.equals(datasetPayloadHash,manifest.getString(12))
+                    ||!AtomNetSessionR30.OWNER.equals(manifest.getString(13))||!VERSION.equals(manifest.getString(14))
+                    ||first!=manifest.getLong(15)||sampleBytes!=manifest.getLong(16)||now!=manifest.getLong(17))return -1;}
+            try(Cursor count=db.rawQuery("SELECT count(*) FROM r31_atomnet_sample_stage WHERE publication_id=?",new String[]{id})){
+                if(!count.moveToFirst()||count.getInt(0)!=samples.size())return -1;
+            }
+            return 0;
+        }
         public ResearchWriteQueueR27.Batch publicationBatch(ResearchWriteQueueR27.Batch control,AtomNetSessionR30 state){
-            if(closed)throw new IllegalStateException("R31_ATOM_PREPARED_CLOSED");control.guardBefore(db->{requireReady(db);String current=currentStateHash(db);if(!previousStateHash.equals(current)&&!stateHash.equals(current))return -1;
-                try(Cursor manifest=db.rawQuery("SELECT state_hash,sample_digest,sample_count,state_ref,model_hash,weights_ref,model_available_at,through_ordinal,materialized_samples,previous_state_hash,dataset_hash,dataset_ref,dataset_payload_hash FROM r31_atomnet_publication WHERE publication_id=?",new String[]{id})){if(!manifest.moveToFirst()||!stateHash.equals(manifest.getString(0))||!sampleDigest.equals(manifest.getString(1))||samples.size()!=manifest.getInt(2)||!Arrays.equals(stateRef,manifest.getBlob(3))||!Objects.equals(model==null?null:model.modelHash,manifest.getString(4))||!Arrays.equals(modelRef,manifest.getBlob(5))||model!=null&&model.availableAt!=manifest.getLong(6)||through!=manifest.getLong(7)||materialized!=manifest.getLong(8)||!previousStateHash.equals(manifest.getString(9))||!datasetHash.equals(manifest.getString(10))||!Arrays.equals(datasetRef,manifest.getBlob(11))||!Objects.equals(datasetPayloadHash,manifest.getString(12)))return -1;}
-                try(Cursor count=db.rawQuery("SELECT count(*) FROM r31_atomnet_sample_stage WHERE publication_id=?",new String[]{id})){if(!count.moveToFirst()||count.getInt(0)!=samples.size())return -1;}return 0;});
+            return publicationBatch(control,state,false);
+        }
+        ResearchWriteQueueR27.Batch publicationBatch(ResearchWriteQueueR27.Batch control,AtomNetSessionR30 state,boolean inline){
+            if(closed)throw new IllegalStateException("R31_ATOM_PREPARED_CLOSED");
+            if(inline){
+                if(!trainingOnly(state))throw new IllegalArgumentException("R24_ATOM_INLINE_SCOPE");
+                var staged=stagingBatches();
+                if(staged.size()!=1)throw new IllegalStateException("R24_ATOM_INLINE_STAGE");
+                TrainingSamplesR24.join(control,staged.get(0),id,stateHash,this::checkManifest);
+            }
+            control.guardBefore(db->{
+                requireReady(db);
+                String current=currentStateHash(db);
+                if(!previousStateHash.equals(current)&&!stateHash.equals(current))return -1;
+                return inline?0:checkManifest(db);
+            });
             if(state.denseR24())AtomInputStoreR24.guard(control,state);
             AtomNetStoreR30.checkpointReferenceR31(control,state,stateHash,stateRef,now);
             // Same fenced CAS and SQLite commit as the checkpoint; rollback cannot advance this head.

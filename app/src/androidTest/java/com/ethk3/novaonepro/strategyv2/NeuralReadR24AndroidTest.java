@@ -10,6 +10,100 @@ import static org.junit.Assert.*;
 /** A trained network is actually run for each input. Target, freeze, and outcomes are controlled. */
 @RunWith(AndroidJUnit4.class)
 public final class NeuralReadR24AndroidTest {
+    private static final String ACTIVE=sha("active dataset"),OLD=sha("retired dataset"),OWNER=AtomNetSessionR30.OWNER;
+    private static final String ADD="INSERT OR IGNORE INTO r31_atomnet_publication VALUES(?,?,?,?,?,?,?,"
+            +"NULL,NULL,NULL,NULL,100,10,0,?,?,?,NULL,NULL,?,10,?)";
+    private static Object[] manifest(String id,String dataset,String head,int count){
+        return new Object[]{id,AtomNetPublicationR31.VERSION,OWNER,dataset,PRIOR,head,
+                new byte[]{5,2},count,count*1400,KEY,count>0?"PUBLISHED":"PREPARED",count>0?20:null};
+    }
+    private static final String MOVE="INSERT OR REPLACE INTO r33_atomnet_progress_head VALUES(?,?,?,?,?,"
+            +"'TRAIN',10,10,10,0,0,10,'','',1,NULL,20)";
+    static void learnerDb(SQLiteDatabase db){
+        db.execSQL("CREATE TABLE r29_model_checkpoint(owner TEXT PRIMARY KEY,state_hash TEXT NOT NULL)");
+        // Start on the older schema without the lookup index.
+        for(String ddl:AtomNetPublicationR31.DDL)if(!ddl.equals(TrainingSamplesR24.DDL))db.execSQL(ddl);
+        db.execSQL("INSERT INTO r29_model_checkpoint VALUES(?,?)",new Object[]{OWNER,PRIOR});
+        String seed=sha("first block");
+        db.execSQL(ADD,manifest(seed,ACTIVE,sha("first state"),10));
+        for(int i=0;i<10;i++)db.execSQL("INSERT INTO r31_atomnet_sample_stage VALUES(?,?,?,?,?,?,?,?)",
+                new Object[]{seed,i,"202612230001",i+1,new byte[]{1,2},i%2,i,KEY});
+        db.beginTransaction();
+        try{AtomNetPublicationR31.ensureSchemaR31(db);db.setTransactionSuccessful();}
+        finally{db.endTransaction();}
+    }
+    static boolean advance(SQLiteDatabase db,String id,String next,boolean reject)throws Exception{
+        var stage=new ResearchWriteQueueR27.Batch();
+        stage.guardBefore(tx->PRIOR.equals(AtomNetPublicationR31.currentStateHash(tx))?0:-1);
+        stage.add(ADD,manifest(id,ACTIVE,next,0));
+        var control=new ResearchWriteQueueR27.Batch();
+        control.add("UPDATE r29_model_checkpoint SET state_hash=? WHERE owner=?",next,OWNER);
+        control.add(MOVE,OWNER,id,ACTIVE,next,"fixture");
+        control.add("UPDATE r31_atomnet_publication SET status='PUBLISHED',published_at=20 WHERE publication_id=?",id);
+        TrainingSamplesR24.join(control,stage,id,next,tx->reject?-1:0);
+        db.beginTransaction();
+        try{
+            if(control.before.call(db)<0)return false;
+            run(db,control);
+            if(control.after.call(db)<0)return false;
+            db.setTransactionSuccessful();return true;
+        }finally{db.endTransaction();}
+    }
+    private static int count(SQLiteDatabase db,String table){
+        try(var c=db.rawQuery("SELECT count(*) FROM "+table,null)){assertTrue(c.moveToFirst());return c.getInt(0);}
+    }
+    @Test public void emptyManifestAndOptimizerHeadCommitTogetherOrNeither()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            learnerDb(db);
+            String next=sha("training checkpoint");
+            assertFalse(advance(db,PUB,next,true));
+            assertEquals(PRIOR,AtomNetPublicationR31.currentStateHash(db));assertEquals(0,count(db,"r33_atomnet_progress_head"));
+            assertEquals(1,count(db,"r31_atomnet_publication"));
+            assertTrue(advance(db,PUB,next,false));
+            assertEquals(next,AtomNetPublicationR31.currentStateHash(db));assertEquals(1,count(db,"r33_atomnet_progress_head"));
+            assertEquals(2,count(db,"r31_atomnet_publication"));
+            assertFalse(advance(db,sha("racing id"),sha("stale checkpoint"),false));
+            assertEquals(next,AtomNetPublicationR31.currentStateHash(db));assertEquals(2,count(db,"r31_atomnet_publication"));
+        }
+    }
+    @Test public void migratedDatasetReadsEveryPositionByIndexAndDefersOnlyActiveArchive()throws Exception{
+        try(SQLiteDatabase db=SQLiteDatabase.create(null)){
+            learnerDb(db);
+            assertTrue(advance(db,PUB,sha("trained"),false));
+            assertEquals(ACTIVE,TrainingSamplesR24.working(db));
+            String sql=TrainingSamplesR24.PICK.substring(" UNION ALL ".length())+"0,5,9) ORDER BY 1";
+            try(var c=db.rawQuery(sql,new String[]{ACTIVE})){
+                for(int j:new int[]{0,5,9}){
+                    assertTrue(c.moveToNext());assertEquals(j,c.getInt(0));assertEquals(j+1,c.getInt(2));assertEquals(KEY,c.getString(6));
+                }
+                assertFalse(c.moveToNext());
+            }
+            try(var c=db.rawQuery("EXPLAIN QUERY PLAN "+sql,new String[]{ACTIVE})){
+                boolean indexed=false;
+                while(c.moveToNext())indexed|=c.getString(3).contains(TrainingSamplesR24.INDEX);
+                assertTrue(indexed);
+            }
+            assertTrue(attempt(db).isEmpty());
+            String old=sha("retired run");
+            db.execSQL(ADD,manifest(old,OLD,sha("old head"),1));
+            db.execSQL("INSERT INTO r31_atomnet_sample_stage VALUES(?,0,'202612230001',1,?,0,1,?)",new Object[]{old,new byte[]{2},KEY});
+            assertEquals(old,attempt(db));
+            db.execSQL("UPDATE r33_atomnet_progress_head SET complete_issue='202612230001',effective_phase='ONLINE'");
+            assertEquals("",TrainingSamplesR24.working(db));
+            assertEquals(10+1,count(db,"r31_atomnet_sample_stage"));
+        }
+    }
+    private static String attempt(SQLiteDatabase db)throws Exception{
+        String[] seen={""};
+        try{AtomNetSampleArchiveR324.maintenance(db,()->{throw new AssertionError("no file access");},
+                (op,b,key)->{
+                    assertEquals("ATOMNET_R325_ARCHIVE_ATTEMPT",op);
+                    seen[0]=key.substring(0,64);
+                    throw new java.io.InterruptedIOException("stop at claim");
+                },100);}
+        catch(java.io.InterruptedIOException end){assertEquals("stop at claim",end.getMessage());}
+        return seen[0];
+    }
     static String sha(String x){return StatsR27.sha256(x);}
     static final String PUB=sha("fixture publication"),PRIOR=sha("fixture parent"),KEY=sha("fixture input");
     static void run(SQLiteDatabase db,ResearchWriteQueueR27.Batch b){
