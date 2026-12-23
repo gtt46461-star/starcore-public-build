@@ -98,6 +98,10 @@ public final class OperatorGoldenR27 {
                 PolicyAstR27.leaf(BoardProgramR24.TRANSPORT,0,0),
                 PolicyAstR27.leaf(BoardSequenceR24.PATH,1,3),true);
         if(BoardPreferenceR24.OP.equals(kind))return PolicyAstR27.leaf(kind,1,3,BoardPreferenceR24.code(0,1,5,3));
+        // Both learned split operators require two distinct, calendar-aware
+        // paths. Keep the established, untagged probes of every earlier law.
+        if(BoardMotionTreeR24.kind(kind))return PolicyAstR27.leaf(kind,
+                BoardJourneyR24.TAG|1,BoardJourneyR24.TAG|3);
         if(BoardProgramR24.kind(kind))return PolicyAstR27.leaf(kind,1,3);
         if(MatrixProgramR24.kind(kind))return MatrixProgramR24.sample(kind);
         // Use a legal source distinct from the fingerprint target (3).

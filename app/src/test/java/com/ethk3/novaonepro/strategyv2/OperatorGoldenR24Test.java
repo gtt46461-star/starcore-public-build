@@ -27,6 +27,19 @@ public class OperatorGoldenR24Test {
                 PolicyAstR27.op(ArrivalPathR24.WINDOW,PolicyAstR27.leaf("crosscond",2))));
     }
 
+    @Test public void treeWitnessesUseTheSameCalendarContractAsGeneratedPrograms(){
+        for(String op:new String[]{BoardMotionTreeR24.OP,BoardInteractionR24.OP}){
+            var witness=OperatorGoldenR27.sample(op);
+            assertTrue(BoardJourneyR24.direct(witness));
+            assertTrue(BoardProgramR24.valid(witness));
+            assertNull(PolicyAstR27.rangeAndCausality(witness));
+            OperatorGoldenR27.verifySampleRanges(witness);
+            assertThrows(IllegalArgumentException.class,()->OperatorGoldenR27.verifySampleRanges(
+                    PolicyAstR27.leaf(op,1,3)));
+        }
+        assertArrayEquals(new int[]{1,3},OperatorGoldenR27.sample(BoardProgramR24.TRANSPORT).ints);
+    }
+
     @Test public void startupCoversInducedLawsAndCausalBranchReadout()throws Exception{
         File assets=new File("app/src/main/assets");
         if(!assets.isDirectory())assets=new File("src/main/assets");

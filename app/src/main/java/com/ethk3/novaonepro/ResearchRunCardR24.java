@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 import android.os.*;
 import android.widget.*;
 import com.ethk3.novaonepro.strategyv2.TrainingReadR24;
+import com.ethk3.novaonepro.strategyv2.DraftReadR24;
 import static com.ethk3.novaonepro.FormulaPlotR24.*;
 
 final class ResearchRunCardR24 {
@@ -46,18 +47,47 @@ final class ResearchRunCardR24 {
         return read(ctx,db,stop,ui,false);
     }
     static ResearchProgressR24.Snapshot read(Context ctx,SQLiteDatabase db,CancellationSignal stop,Handler ui,boolean joint){
+        return read(ctx,db,stop,ui,joint,null);
+    }
+    static ResearchProgressR24.Snapshot read(Context ctx,SQLiteDatabase db,CancellationSignal stop,Handler ui,
+            boolean joint,DraftReadR24 previous){
+        ResearchProgressR24.Snapshot v;
         try{
-            return ChartPageReadR34.read(stop,ui,4200,s->FormulaReadR24.snapshot(db,s,()->ResearchProgressR24.current(ctx,db,s,joint)));
+            v=ChartPageReadR34.read(stop,ui,4200,s->FormulaReadR24.snapshot(db,s,()->ResearchProgressR24.current(ctx,db,s,joint)));
         }catch(RuntimeException failed){
             stop.throwIfCanceled();
-            var v=new ResearchProgressR24.Snapshot();
+            v=new ResearchProgressR24.Snapshot();
             v.problem="进度暂不可读 · "+failed.getClass().getSimpleName();return v;
         }
+        if(v.phase!=3&&v.phase!=4||!v.problem.isEmpty())return v;
+        if(v.cursor.isEmpty()){
+            if(v.batch==null)v.savedProblem="此断点暂无可核验的候选清单。";
+            return v;
+        }
+        // An unreadable draft must never suppress or delay a posted score
+        // beyond its own read budget. Decode only after releasing the read transaction.
+        final ResearchProgressR24.Snapshot observed=v;
+        try{
+            v.saved=ChartPageReadR34.read(stop,ui,3600,s->{
+                DraftReadR24.Source verified=FormulaReadR24.snapshot(db,s,()->DraftReadR24.read(db,
+                        observed.cursor,observed.dataset,observed.generation,observed.phase,
+                        observed.cursorAt,previous,s::throwIfCanceled));
+                return verified.decode(s::throwIfCanceled);
+            });
+            v.batch=v.saved.batch;
+            v.drafts=(v.home?"上次保存 · ":"")+v.batch.summary();
+        }catch(OperationCanceledException timeout){
+            stop.throwIfCanceled();v.savedProblem="候选明细读取超时，刷新后重试。";
+        }catch(RuntimeException unavailable){
+            stop.throwIfCanceled();
+            v.savedProblem="候选断点已变化或无法核对，请刷新。";
+        }
+        return v;
     }
     static void open(Context c){
         c.startActivity(new Intent(c,FormulaStatisticsActivityR24.class).putExtra("openTrainingR24",true));
     }
-    private static TextView line(LinearLayout parent,String value,int size,int color){
+    static TextView line(LinearLayout parent,String value,int size,int color){
         TextView t=new TextView(parent.getContext());
         t.setText(value);t.setTextSize(size);t.setTextColor(color);
         int x=Math.round(5*t.getResources().getDisplayMetrics().density);
@@ -212,7 +242,7 @@ final class ResearchRunCardR24 {
     }
     static void preview(LinearLayout card,ResearchProgressR24.Snapshot s,int count,
             java.util.function.Consumer<TrainingReadR24.Row> onOpen){
-        if(s.batch!=null&&s.batch.slots>0&&!s.home){
+        if(s.batch!=null&&s.batch.slots>0&&(!s.home||s.saved!=null)){
             var counts=s.batch;
             String legend="草稿构成 · 十位联选 "+counts.joint+"  其他 "+(counts.candidates-counts.joint)+"  空项 "+counts.empty;
             line(card,legend,13,INK).setTag("candidate_legend_r24");

@@ -12,20 +12,35 @@ public final class CandidateBatchR24 {
     public final int slots,candidates,joint,born,bornJoint,families,empty;
     public final String distribution;
     CandidateBatchR24(String key,long gen,long phase,long clock,List<EvolutionLoopR27.Pending> pending){
-        dataset=key;generation=gen;step=phase;updated=clock;
-        slots=pending.size();
-        int n=0,b=0,kept=0,all=0;
-        Map<String,Integer> sources=new TreeMap<>();
-        for(var p:pending){
-            if(p.spec==null)continue;
-            n++;
-            boolean board=BoardProgramR24.root(p.spec);
-            if(board)b++;
-            if(phase==4&&"BORN".equals(p.state)){kept++;if(board)all++;}
-            String idea=EvolutionLoopR27.familyR31(p.spec);
+        this(count(pending),key,gen,phase,clock);
+    }
+    private static Count count(List<EvolutionLoopR27.Pending> pending){
+        Count count=new Count();
+        for(var p:pending)count.add(p.spec,p.state);
+        return count;
+    }
+    // Both the live owner and the detached, read-only presentation use
+    // identical slot, family and birth definitions.
+    static final class Count {
+        final Map<String,Integer> sources=new TreeMap<>();
+        int slots,candidates,joint,passed,passedJoint;
+        void add(PolicySpecR27 spec,String state){
+            slots++;
+            if(spec==null)return;
+            candidates++;
+            boolean board=BoardProgramR24.root(spec);
+            if(board)joint++;
+            if("BORN".equals(state)){passed++;if(board)passedJoint++;}
+            String idea=EvolutionLoopR27.familyR31(spec);
             if(idea.matches("I[0-9]{2}"))sources.put(idea,sources.getOrDefault(idea,0)+1);
         }
-        candidates=n;joint=b;born=kept;bornJoint=all;empty=slots-n;families=sources.size();
+    }
+    CandidateBatchR24(Count count,String key,long gen,long phase,long clock){
+        dataset=key;generation=gen;step=phase;updated=clock;
+        slots=count.slots;candidates=count.candidates;joint=count.joint;
+        born=phase==4?count.passed:0;bornJoint=phase==4?count.passedJoint:0;
+        empty=slots-candidates;families=count.sources.size();
+        Map<String,Integer> sources=count.sources;
         StringBuilder text=new StringBuilder();
         for(var e:sources.entrySet()){
             if(text.length()>0)text.append("  ");

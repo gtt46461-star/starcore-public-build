@@ -40,6 +40,8 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private boolean showTasks,recent=true,boundRecent,fieldOnly;
     private TextView stale;
     private boolean viewingDetails(){
+        View drafts=body.findViewWithTag(DraftPanelR24.OPEN);
+        if(drafts!=null&&drafts.getVisibility()==View.VISIBLE)return true;
         if(showTasks||comparison!=null&&comparison.getVisibility()==View.VISIBLE||discoveryRead!=null||stabilityRead!=null||
                 identifiers!=null&&identifiers.getVisibility()==View.VISIBLE)return true;
         View network=body.findViewWithTag("network_detail_r24");
@@ -354,6 +356,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         final File file=getApplicationContext().getDatabasePath(AppConfig.DB_NAME);
         final Domain scope=domain;
         final boolean joint=fieldOnly;
+        final var previousDrafts=quiet&&progress!=null?progress.saved:null;
         final String position=after,chosen=only,cut=earlier;
         final long max=quiet?-1:ceiling;
         final boolean newest=scope==Domain.SELECT&&(max<0?recent:boundRecent);
@@ -373,7 +376,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
                             FormulaReadR24.snapshot(db,item,()->new FormulaAccountsR24(db,item)
                                     .load(scope,max,position,chosen,cut,newest,joint)));
                     final ResearchProgressR24.Snapshot update=chosen.isEmpty()?
-                            ResearchRunCardR24.read(getApplicationContext(),db,request,ui,joint):null;
+                            ResearchRunCardR24.read(getApplicationContext(),db,request,ui,joint,previousDrafts):null;
                     ui.post(()->{if(ticket==epoch&&!isFinishing()){
                         if(quiet&&page!=null&&viewingDetails()){
                             ui.removeCallbacks(refreshSummary);ui.postDelayed(refreshSummary,5000);return;
@@ -453,6 +456,7 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         });
         if(domain!=Domain.SELECT&&!fieldOnly)button(row(card),"查看历史训练与已生成公式",false,()->reset(Domain.SELECT));
         if(expanded||domain==Domain.SELECT)ResearchRunCardR24.preview(card,snap,expanded?2:3,this::openRecent);
+        if(snap.saved!=null)DraftPanelR24.add(card,snap.saved,fieldOnly);
         TextView trace=line(card,snap.details(),13,MUTED);
         trace.setTextIsSelectable(true);trace.setTag("formula_tasks_r24");
         trace.setVisibility(showTasks?View.VISIBLE:View.GONE);

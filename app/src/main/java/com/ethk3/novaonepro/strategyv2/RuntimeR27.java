@@ -1312,14 +1312,19 @@ public final class RuntimeR27 implements AutoCloseable {
         final ReplayDatasetR27 prepared;
         try (InputStream in = store.contextForR26().getAssets().open(SemanticAbiR27.GOLDEN_ASSET)) { prepared = SemanticAbiR27.readGolden(in, true); }
         FeatureCacheR27 cache = new FeatureCacheR27(prepared, 64);
-        Map<String,String> abi = OperatorGoldenR27.fingerprints(cache);
-        String hash = SemanticAbiR27.operatorSetHash(abi);
-        store.setState("r27_operator_abi", hash);
-        synchronized(this) { goldenCache=cache;operatorAbi=abi;operatorAbiHash=hash;golden=prepared; }
-        // Fingerprints above were computed in instance isolation. Only the resulting real operator
-        // identity may authorize sharing with other dataset caches.
-        for(FeatureCacheR27 existing:new FeatureCacheR27[]{cache,evoCache,pendingCache,liveCache})
-            if(existing!=null)existing.bindSharedFeaturesR31(hash);
+        boolean adopted=false;
+        try{
+            Map<String,String> abi = OperatorGoldenR27.fingerprints(cache);
+            String hash = SemanticAbiR27.operatorSetHash(abi);
+            store.setState("r27_operator_abi", hash);
+            synchronized(this) { goldenCache=cache;operatorAbi=abi;operatorAbiHash=hash;golden=prepared;adopted=true; }
+            // Fingerprints above were computed in instance isolation. Only the resulting real operator
+            // identity may authorize sharing with other dataset caches.
+            for(FeatureCacheR27 existing:new FeatureCacheR27[]{cache,evoCache,pendingCache,liveCache})
+                if(existing!=null)existing.bindSharedFeaturesR31(hash);
+        }finally{
+            if(!adopted)cache.close();
+        }
     }
 
     // ------------------------------------------------------------------ r27-atoms (R27-043/044) and r27-atomnet (R27-033/034/036)

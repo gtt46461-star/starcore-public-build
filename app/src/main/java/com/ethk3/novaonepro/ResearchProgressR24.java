@@ -22,6 +22,8 @@ final class ResearchProgressR24 {
         int generation=-1,phase=-1,rows=-1,probes=-1,replays=-1,observers=-1;
         long updated,cursorAt;
         com.ethk3.novaonepro.strategyv2.CandidateBatchR24 batch;
+        com.ethk3.novaonepro.strategyv2.DraftReadR24 saved;
+        String savedProblem="";
         String modelSummary="",modelDetail="",creation="",startup="",drafts="";
         boolean home;
         final List<String> paused=new ArrayList<>();
@@ -65,7 +67,8 @@ final class ResearchProgressR24 {
                 if(distance>=RuntimeR27.REFRESH_NEW_ROWS)
                     s.append("\n训练批次与最新开奖相隔 ").append(distance).append(" 个期号，未计作实时训练。");
             }
-            if(!drafts.isEmpty()&&!home&&(phase==3||phase==4))s.append("\n").append(drafts);
+            if(!drafts.isEmpty()&&(!home||saved!=null)&&(phase==3||phase==4))s.append("\n").append(drafts);
+            if(!savedProblem.isEmpty())s.append("\n").append(savedProblem);
             if(!creation.isEmpty()&&phase==2&&!home&&!evolutionPaused&&problem.isEmpty())
                 s.append("\n").append(creation);
             if(probes>=0&&phase==3)s.append("\n本批已保存 ").append(probes).append(" 份出生校验");
@@ -150,11 +153,12 @@ final class ResearchProgressR24 {
         if(table("r27_replay_dataset"))try(var c=read("SELECT rows,to_issue FROM r27_replay_dataset WHERE dataset_hash=?",v.dataset)){
             if(c.moveToFirst()){v.rows=c.getInt(0);v.through=c.getString(1);}
         }
-        if(!compact||v.phase<3||v.phase>4||!table("r24_evolution_calculation"))return;
+        if(!compact||v.phase<3||v.phase>4)return;
         var owner=com.ethk3.novaonepro.strategyv2.EvolutionPublicationStoreR31.CursorState.capture(db,RuntimeR27.LOOP);
         if(!owner.exists||owner.generation!=v.generation||owner.step!=v.phase||owner.updatedAt!=v.updated
                 ||!owner.dataset.equals(v.dataset))return;
         v.cursor=owner.hash();
+        if(!table("r24_evolution_calculation"))return;
         try(var c=read("SELECT count(DISTINCT program),max(completed) FROM r24_evolution_calculation "+
                 "WHERE dataset=? AND phase=? AND owner_cursor=?",v.dataset,Integer.toString(v.phase),owner.hash())){
             if(c.moveToFirst()){

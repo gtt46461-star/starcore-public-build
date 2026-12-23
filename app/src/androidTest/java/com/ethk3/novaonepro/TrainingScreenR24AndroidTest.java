@@ -55,6 +55,37 @@ public final class TrainingScreenR24AndroidTest {
             assertNull(root(a).findViewWithTag("formula_plot_r24"));
         });
     }
+    @Test public void savedBatchOpensDuringColdStartupWithoutAnyScore()throws Exception{
+        Context context=ApplicationProvider.getApplicationContext();
+        var file=java.io.File.createTempFile("offline-saved-drafts-",".db",context.getCacheDir());
+        try{
+            try(var writer=SQLiteDatabase.openOrCreateDatabase(file,null)){
+                com.ethk3.novaonepro.strategyv2.DraftReadR24AndroidTest.installSavedProposals(writer);
+            }
+            try(var read=SQLiteDatabase.openDatabase(file.getAbsolutePath(),null,SQLiteDatabase.OPEN_READONLY)){
+                var handler=new android.os.Handler(android.os.Looper.getMainLooper());
+                var snapshot=ResearchRunCardR24.read(context,read,new android.os.CancellationSignal(),handler,true);
+                assertNotNull(snapshot.top(),snapshot.saved);
+                assertTrue(snapshot.samples.isEmpty());assertEquals(0,snapshot.history.size());
+                assertTrue(snapshot.top(),snapshot.top().contains("候选草稿 2 条"));
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{
+                    var box=new android.widget.LinearLayout(context);
+                    DraftPanelR24.add(box,snapshot.saved,true);
+                    TextView status=box.findViewWithTag("draft_structure_r24");
+                    assertTrue(status.getText().toString().contains("策略族 1"));
+                    android.view.View toggle=box.findViewWithTag("draft_open_r24");
+                    assertTrue(toggle.performClick());
+                    android.view.View row=box.findViewWithTag("draft_slot_r24_3");
+                    assertNotNull(row);assertTrue(row.performClick());
+                    TextView detail=box.findViewWithTag("draft_more_r24_3");
+                    String text=detail.getText().toString();
+                    assertTrue(text,text.contains("表达式")&&text.contains("思路族")&&text.contains("field_interaction_tree"));
+                    assertTrue(toggle.performClick());
+                    assertNull(box.findViewWithTag("draft_slot_r24_3"));
+                });
+            }
+        }finally{SQLiteDatabase.deleteDatabase(file);}
+    }
     @Test public void jointStageProvidesScrollableChoicesWithoutAnyFinalOrFutureReceipt()throws Exception{
         Context context=ApplicationProvider.getApplicationContext();
         try(SQLiteDatabase db=SQLiteDatabase.create(null)){

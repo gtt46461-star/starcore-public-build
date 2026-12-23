@@ -843,6 +843,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "72f48f12c03dc5c7adf6341dad306182118013916af0b463680527dd90ba8727",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/DraftPanelR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "ce41fa07f57cfaf2936039df78113de60e84578ed10a940ded280e07cb3ccbec",
       "before_role": "NUMERIC",
       "before_sha256": "db275fa25d74aedb3a6138ba68ccf302c4367015cc23046bb7eff7f63544cca0",
@@ -1131,11 +1140,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "2d8b8c8d6794614dacfe797fe6246c26394645e4a4ea8de94ca4071f3616bdb3",
+      "after_sha256": "f7daaa977bb38ee7cd45038016a5849d8c06409c4b0de42fa952cc3225a6a4be",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/FormulaStatisticsActivityR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2436,11 +2445,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "74d31133778801db43af54daac45cd5754ea138d841a844bf53fd348ab00023f",
+      "after_sha256": "715ddf0c4d9588334cbdd484c44dd5d9ef2d237af1446e8e2f2e5963431410af",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchProgressR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -2454,11 +2463,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "d10a66527af82b8da4ad21d1193183d39727697c13d234f7637fc65d0da97c17",
+      "after_sha256": "ec698b99b45b6bdebe657b0c7857e54536bdb1aa48dd081de1c54dfa5f2d3466",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/ResearchRunCardR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6054,11 +6063,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "db35ea096a00cb5a05e7e5e7f5990f2be757f48cb261aa9e54c8e9feb138970d",
+      "after_sha256": "ab647e47604867f6f16231cc4ee0fabe7ac45041490fa8038e8101ba42da2c5a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CandidateBatchR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -6765,11 +6774,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "c38e831bcd6e2b41b5a3e99bbe6f9ab66a4f2e14299eb6e6266bcabd4864046d",
+      "after_sha256": "f25844df7aa11ad98081f7b777fcb8c5226c2885a4b4998ca7f8b5538ab64c0d",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/CorrectedInputR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7121,6 +7130,15 @@
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DistillationFamilyR26.java",
       "rationale": "REV24 W07 Bind the archived F23 owner and trace exact student gradients and restored predictions with paired hard-label controls",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
+      "after_sha256": "73cc8439ac196ac250785b688a8de2785704788d37b8b7d49c962fa86c125a44",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DraftReadR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10050,11 +10068,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a2bf826f623c707777e7212d82a3c08de092801781587ac18d3d23e0a9d0d099",
+      "after_sha256": "5f58df5844f38e3a88c54d461cb7d854ef720d8a034b272c282a814829a7e410",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/OperatorGoldenR27.java",
-      "rationale": "REV24 W10 R34.4 rev24: evolve ten-position programs across delayed regimes, repair restart and bind chart evidence (overlay 369)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12210,11 +12228,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "934a0f3d2938b291bb0bb6578e5403d419572da3be14d8e77f4970342b60f55b",
+      "after_sha256": "c903dba7dc30df7ff3a4b1292b7a2061da5d38d6d353fcb7a0545c3813b61235",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/RuntimeR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -12894,11 +12912,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3dd46d53ed274ea41bc75632198d0ce2da4248982ffa2547beb98e8ca8ad034f",
+      "after_sha256": "e9120fb2433f7ec702d65d1b042f4953b6c837d2d3b44ab9b4b5f1909dda9d0a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/StudyRecoveryR24.java",
-      "rationale": "REV24 W10 R34.4 rev24: learn changing position roles, compare decisions on the same board and resume verified pre-upgrade study faults (overlay 373)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13317,11 +13335,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "0f8bb5d3ff498a5fab65ba3ec1ef4683cbff2c6c11189c7e3f169e097fc8503b",
+      "after_sha256": "3bc7404293128b13353a23cedac25c6fddf03998075f099a8b740ca4454f2431",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainingReadR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 surface sealed ten-position trajectories while training and reuse only paired lag order within generation (overlay 386)",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13910,7 +13928,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "f4e506f46123ddd184ff3e8eec2cb00957e94b8e5b5243dfa2ea89bf33f627b3",
+  "current_controlled_roles_sha256": "4e20a6bb6b19ad1ecdb76ca15a7a7e0d5e60985352b65780a9968b4a6e1e7667",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21826,11 +21844,23 @@
       "rationale": "REV24 W10 R34.4 rev24 recover contended research startup and corrected mid-generation inputs, display pending board proposals and discover paired movement factors (overlay 411)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/DraftPanelR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/DraftReadR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 restore calendar operator verification and fenced recovery with read-only draft lineage and expression pages (overlay 412)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "285071781ab03ffe5283be123cc490770fc241c37e38cdf296a57361167a82d5",
+  "reviewed_input_provenance_sha256": "e6fc197e708ad4da86aee0cb45816dab3f85011f5c7b3072cb9ad408da7f2322",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

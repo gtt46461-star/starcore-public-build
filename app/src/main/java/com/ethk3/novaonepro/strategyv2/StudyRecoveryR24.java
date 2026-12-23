@@ -8,13 +8,28 @@ import android.database.sqlite.SQLiteDatabase;
 /**
  * A terminal failure is not eligible for the normal half-open circuit.
  * Two legacy call sites treated position 0 (whole board) as a one-based
- * site. Re-admit only these exact old failures to the SAME quarantine
+ * site. Two builds also used an unmarked calendar witness for the
+ * operator census. Re-admit only these exact failures to quarantine
  * after a package upgrade. No lease, grant, cursor or result is created.
  */
 final class StudyRecoveryR24 {
     private StudyRecoveryR24(){}
     static final String STUDY="r27-study-r1",EVOLUTION="r27-evolution";
     static final String DETAIL="R24_MOVING_SITE_FIX_AWAIT_FENCED_REVIEW";
+    static final String ABI="r27-abi",ABI_DETAIL="R24_CALENDAR_GOLDEN_AWAIT_FENCED_REVIEW";
+    // Both affected binaries used these exact operator witness locations.
+    // Do not reopen arbitrary range errors or ordinary birth rejections.
+    private static boolean calendar(String type,String message,String stack,String fingerprint){
+        if(!"java.lang.IllegalArgumentException".equals(type)||stack==null)return false;
+        boolean ordinary="R27_GOLDEN_SAMPLE:field_motion_tree:RANGE:BOARD_WORD".equals(message);
+        if(!ordinary&&!"R27_GOLDEN_SAMPLE:field_interaction_tree:RANGE:BOARD_WORD".equals(message))return false;
+        String prefix=type+": "+message+"\n"+top("OperatorGoldenR27","verifySampleRanges",143)
+                +top("OperatorGoldenR27","hash",148)+top("OperatorGoldenR27","fingerprints",19);
+        if(!stack.startsWith(prefix+top("RuntimeR27","ensureGolden",1315))
+                &&!(ordinary&&stack.startsWith(prefix+top("RuntimeR27","ensureGolden",1282))))return false;
+        var original=RuntimeFaultEvidenceR31.capture(new IllegalArgumentException(message),"TASK");
+        return "FAULT".equals(original.category)&&original.fingerprint.equals(fingerprint);
+    }
     private static final String TYPE="java.lang.ArrayIndexOutOfBoundsException";
     static long updated(Context context){
         try{
@@ -26,6 +41,7 @@ final class StudyRecoveryR24 {
         return "  at com.ethk3.novaonepro.strategyv2."+name+"."+method+"("+name+".java:"+line+")\n";
     }
     static boolean legacy(String task,String type,String message,String stack,String fingerprint){
+        if(ABI.equals(task))return calendar(type,message,stack,fingerprint);
         if(!TYPE.equals(type)||stack==null||!("length=10; index=-1".equals(message)||
                 "Index -1 out of bounds for length 10".equals(message)))return false;
         String path;
@@ -40,7 +56,7 @@ final class StudyRecoveryR24 {
     }
     static int register(SQLiteDatabase db,long installed,long now){
         if(installed<=0||installed>now)return 0;
-        return admit(db,STUDY,installed)+admit(db,EVOLUTION,installed);
+        return admit(db,STUDY,installed)+admit(db,EVOLUTION,installed)+admit(db,ABI,installed);
     }
     private static int admit(SQLiteDatabase db,String task,long installed){
         final String owner,fingerprint;final long fence;
@@ -65,7 +81,7 @@ final class StudyRecoveryR24 {
         db.execSQL("UPDATE r26_task SET status='QUARANTINED',wait_kind='QUARANTINED',wait_detail=? "+
                         "WHERE task_id=? AND lane='R27' AND status='NEEDS_FIX' AND owner=? AND fence=? "+
                         "AND wait_kind='NEEDS_FIX' AND lease_until=0 AND blocked_reason=?",
-                new Object[]{DETAIL,task,owner,fence,"FAULT:FAULT:"+fingerprint});
+                new Object[]{ABI.equals(task)?ABI_DETAIL:DETAIL,task,owner,fence,"FAULT:FAULT:"+fingerprint});
         try(Cursor c=db.rawQuery("SELECT changes()",null)){
             if(!c.moveToFirst()||c.getInt(0)>1)throw new IllegalStateException("R24_UPGRADE_TASK_CONFLICT");
             return c.getInt(0);

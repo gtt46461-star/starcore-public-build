@@ -72,13 +72,14 @@ final class CorrectedInputR24 {
     }
     void archive(ResearchWriteQueueR27.Batch b){
         b.guardBefore(db->{requireRetired(db);return 0;});
-        String id=StatsR27.sha256("INVALID_INPUT_CURSOR|"+original);
+        // Compute once outside the writer. A retired inline cursor can span many pages.
+        String id=StatsR27.sha256("INVALID_INPUT_CURSOR|"+original),digest=StatsR27.sha256(original);
         b.add("INSERT OR IGNORE INTO r30r1_analysis_run VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                 id,dataset,StatsR27.sha256("RECOVERY_CURSOR"),"SELECT",BuildConfig.SOURCE_COMMIT_R26,0,first,last,
-                StatsR27.sha256(original),"INVALID_INPUT_CURSOR_PRESERVED",original,System.currentTimeMillis());
+                digest,"INVALID_INPUT_CURSOR_PRESERVED",original,System.currentTimeMillis());
         b.guardAfter(db->{
             try(Cursor row=db.rawQuery("SELECT 1 FROM r30r1_analysis_run WHERE run_id=? AND dataset_hash=? "+
-                    "AND status='INVALID_INPUT_CURSOR_PRESERVED' AND contract_hash=?",new String[]{id,dataset,StatsR27.sha256(original)})){
+                    "AND status='INVALID_INPUT_CURSOR_PRESERVED' AND contract_hash=?",new String[]{id,dataset,digest})){
                 if(!row.moveToFirst())throw new IllegalStateException("R24_REVOKED_INPUT_NOT_PRESERVED");
             }
             return 0;

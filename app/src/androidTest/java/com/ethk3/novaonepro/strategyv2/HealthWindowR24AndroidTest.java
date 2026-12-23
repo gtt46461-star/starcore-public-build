@@ -58,6 +58,46 @@ public final class HealthWindowR24AndroidTest {
                 new Object[]{id,fault.getClass().getName(),fault.getMessage(),record.stack,12200L});
         return db;
     }
+    private static SQLiteDatabase calendarFailure(String name,int line){
+        String id="r27-abi";
+        var db=legacyFault(id);
+        String message="R27_GOLDEN_SAMPLE:"+name+":RANGE:BOARD_WORD";
+        var ex=new IllegalArgumentException(message);
+        String p="com.ethk3.novaonepro.strategyv2.",o=p+"OperatorGoldenR27",file="OperatorGoldenR27.java";
+        ex.setStackTrace(new StackTraceElement[]{
+                new StackTraceElement(o,"verifySampleRanges",file,143),
+                new StackTraceElement(o,"hash",file,148),
+                new StackTraceElement(o,"fingerprints",file,19),
+                new StackTraceElement(p+"RuntimeR27","ensureGolden","RuntimeR27.java",line)});
+        var rec=RuntimeFaultEvidenceR31.capture(ex,"TASK");
+        db.execSQL("UPDATE r26_task SET blocked_reason=?",new Object[]{"FAULT:"+rec.category+":"+rec.fingerprint});
+        db.execSQL("UPDATE r31_task_control SET fingerprint=?",new Object[]{rec.fingerprint});
+        db.execSQL("UPDATE r27_task_error SET error_class=?,message=?,stack=?",
+                new Object[]{ex.getClass().getName(),message,rec.stack});
+        return db;
+    }
+    @Test public void calendarProbeFaultOfPreviousPackageOnlyOpensQuarantine(){
+        for(int line:new int[]{1282,1315})try(var db=calendarFailure(BoardMotionTreeR24.OP,line)){
+            assertEquals(0,StudyRecoveryR24.register(db,12200,15500));
+            assertEquals(1,StudyRecoveryR24.register(db,12500,15500));
+            assertEquals(0,StudyRecoveryR24.register(db,12500,15500));
+            try(var c=db.rawQuery("SELECT status,wait_detail,fence,owner,cursor,steps FROM r26_task",null)){
+                assertTrue(c.moveToFirst());
+                assertEquals("QUARANTINED",c.getString(0));assertEquals(StudyRecoveryR24.ABI_DETAIL,c.getString(1));
+                assertEquals(5,c.getLong(2));assertEquals("old",c.getString(3));
+                assertEquals(42,c.getLong(4));assertEquals(175,c.getLong(5));
+            }
+        }
+        try(var db=calendarFailure(BoardInteractionR24.OP,1315)){
+            assertEquals(1,StudyRecoveryR24.register(db,12500,15500));
+        }
+        for(String other:new String[]{"field_transport",BoardInteractionR24.OP})try(var db=calendarFailure(other,1282)){
+            assertEquals(0,StudyRecoveryR24.register(db,12500,15500));
+        }
+        try(var db=calendarFailure(BoardMotionTreeR24.OP,1316)){
+            assertEquals(0,StudyRecoveryR24.register(db,12500,15500));
+        }
+    }
     @Test public void fixedVersionAuthorizesOnlyQuarantineAfterTheTwoOriginalBoardFaults(){
         for(String task:new String[]{"r27-study-r1","r27-evolution"})try(var db=legacyFault(task)){
             db.beginTransaction();

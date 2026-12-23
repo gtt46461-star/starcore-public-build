@@ -24,7 +24,7 @@ public final class TrainingReadR24 {
         private final String actionsInOrder;
         public final BoardTimelineR24 sites;
         public String actionsInOrder(){return actionsInOrder;}
-        private static String rule(PolicySpecR27 spec){
+        static String rule(PolicySpecR27 spec){
             if(spec.program!=null)return spec.program.describe();
             switch(spec.rule){
                 case ALWAYS:return "有有效预测时按固定规则参与评估";
@@ -36,7 +36,9 @@ public final class TrainingReadR24 {
             }
         }
         private static String lineage(PolicySpecR27 spec){
-            var family=new FormulaMechanismR24(spec);
+            return lineage(spec,new FormulaMechanismR24(spec));
+        }
+        static String lineage(PolicySpecR27 spec,FormulaMechanismR24 family){
             var b=new StringBuilder(family.substantive?
                     "思路族 "+family.idea.substring(0,10)+" · 策略族 "+family.strategy.substring(0,10):
                     "基础特征或对照 · 不计为独立思路族");
