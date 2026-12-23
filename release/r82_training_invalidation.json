@@ -5271,6 +5271,15 @@
     },
     {
       "after_role": "NUMERIC",
+      "after_sha256": "f713ab31bac7e970e67861c3a541d09d8212d6a1c0372eead4c3bbf07509178f",
+      "before_role": "",
+      "before_sha256": "",
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardChoiceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
+      "reviewer": "Codex REV24"
+    },
+    {
+      "after_role": "NUMERIC",
       "after_sha256": "f648c1f7c820d92976a2e49dbae450286bb1a41080de940e81c02a3ac4bf053f",
       "before_role": "",
       "before_sha256": "",
@@ -5334,11 +5343,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "5b23240ee8bc21fe6d1d645e0ab420b37b628f8a1e73b66858b2236f738b5e4c",
+      "after_sha256": "87c74d4d7b6097992e5a814da8fc5efea8cbcfd5b28941be577de1da3d7fcf9a",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardEpochR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5361,11 +5370,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "36a8e40d6e7e74c4f53a69c011f316494cb66888440f3265ffe37f8adeb5242d",
+      "after_sha256": "2e45ccbaea22ab6d85fb1b45bae4c7ee59d3fb0a1c2c13b72ebe570b08c71925",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardFieldR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5388,11 +5397,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "27abf84103f18c0dca215fe720838e77b61f482e1814f57301931b8438f87c3b",
+      "after_sha256": "f64429f4c408762e2a8df3560f704da567dc40a08ac89e070e36ff3c2a23b338",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardGrowthR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5532,11 +5541,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "a5527e43768ac5218f1d72708995212c5042cbb2c9bb870edfb8676658d33f9b",
+      "after_sha256": "ceda05a1e41eca47e0f21d1a272b16aaa28a3d6e4628d4dd6e39472a58cdaf57",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProcessNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5550,11 +5559,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "e09205a7ef52d6e7481a67dd51137ca937bfb59db2d56f002c4d8469e7409dcc",
+      "after_sha256": "1a1c3f7dc2a238fbd55a6a33e5cdadc850fa9116a45ab071a83e416d6a5d9e4e",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardProgramR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -5631,11 +5640,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "3619e4ff7165a9e758a58fc38a98e8588791813ad0023a85caef5bee7bb77ff8",
+      "after_sha256": "3659a7e6cfe4abfc51e50749b8314992757c4c3cd1f5616d8276c81140ced096",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardSequenceR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -7044,11 +7053,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "ebda9909815bb3d983a8070de3b1bb10e75a9578c9097e143ee81445b69b9eca",
+      "after_sha256": "8266004d05a3fdc78fa7f42fc238b474b068ced7fe0975b1abd7b4afd0c71a1c",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/EpochFitNoteR24.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -8304,11 +8313,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "9637a87fcd3f12f45b3e1fa8ea9f5e3f1b9fb9230a588ed1eddd851c4da1a3ce",
+      "after_sha256": "fafcae4d149a3a7feb22c7a54a7f4c4176b984185cedfbe6e73fb4d14d54e5ca",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/IdeaI06RegimeSwitchR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10347,11 +10356,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "4a1c16ceb2a0d64dd835290ca2e57962da190e2b0f379e2de5a4e116d02989b8",
+      "after_sha256": "dceb381772a0811bfe73f2f5f7ff899de8b2822227f0e4203568148ddf3c77d8",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicyAstR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -10410,11 +10419,11 @@
     },
     {
       "after_role": "NUMERIC",
-      "after_sha256": "8279541b800340520e370d19a7e6b583f5d4caa809f87e32f7ae418da67759a6",
+      "after_sha256": "253e82c60d6daccd6a04b80eeea36874863381a932c59892aaacfbf3dda36eb3",
       "before_role": "",
       "before_sha256": "",
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/PolicySpecR27.java",
-      "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
       "reviewer": "Codex REV24"
     },
     {
@@ -13739,7 +13748,7 @@
       "reviewer": "Codex SU1 source integration"
     }
   ],
-  "current_controlled_roles_sha256": "5e3ff1f1a57e0f3d03a8509081bc0bd5f8d1f67266e0b4b9a04bd87ad6a6e776",
+  "current_controlled_roles_sha256": "c9ad21155e29aa8b3ac09002f8981fb847c20ba55c44ffc3cd7973d6d1b35a3e",
   "decision": "INVALIDATE_OLD_RULE",
   "new_role_reviews": [
     {
@@ -21541,11 +21550,17 @@
       "rationale": "REV24 W10 R34.4 rev24 learn renewal across seven assignment sources, resolve late observations chronologically and persist family training (overlay 405)",
       "reviewer": "Codex REV24",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/BoardChoiceR24.java",
+      "rationale": "REV24 W10 R34.4 rev24 adapt to actual changes in three-number membership across all ten sites and verify the separate feedback ledgers (overlay 406)",
+      "reviewer": "Codex REV24",
+      "role": "NUMERIC"
     }
   ],
   "old_training_rule_sha256": "8cb79ed71b7ac30d55b85123071c6b1e951c16323eed3047b35c7543d93f657f",
   "predecessors": [],
-  "reviewed_input_provenance_sha256": "1b109c826480699161b064fd23bcdf3d3a62012ba2d17de10662b10c636ac46c",
+  "reviewed_input_provenance_sha256": "86c9956c28fa6bf97715f700d3f462d1ec36d10c56dc81ebf426f265e9832a34",
   "revision": "R82_NUMERIC_SEMANTICS_INVALIDATION_V1",
   "runtime_contract_sha256": "205ac5eaa6c913855cc89f6a0b6f11c3cdc5374e0749f1348e49720b24039004",
   "scope": "INVALIDATE_OLD_RULE_PRESERVE_DEV_MODELS_LABELS_NO_QUALIFICATION_MIGRATION"

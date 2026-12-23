@@ -12,19 +12,21 @@ import static com.ethk3.novaonepro.strategyv2.BoardProgramR24.*;
 final class BoardSequenceR24 extends BoardAlignmentR24 {
     static final String LINK="field_transfer",PATH="field_fragment",SWITCH="field_switch";
     static boolean supports(String law){
-        return LINK.equals(law)||PATH.equals(law)||SWITCH.equals(law)||BoardEpochR24.OP.equals(law);
+        return LINK.equals(law)||PATH.equals(law)||SWITCH.equals(law)||BoardEpochR24.kind(law);
     }
     static String source(String law){
         if(LINK.equals(law))return "I03";
         if(PATH.equals(law))return "I07";
-        if(SWITCH.equals(law)||BoardEpochR24.OP.equals(law))return "I06";
+        if(SWITCH.equals(law)||BoardEpochR24.kind(law))return "I06";
         throw new IllegalArgumentException("SEQUENCE_LAW");
     }
     static String label(String law){
+        if(BoardChoiceR24.OP.equals(law))return BoardChoiceR24.NAME;
         if(BoardEpochR24.OP.equals(law))return BoardEpochR24.NAME;
         return LINK.equals(law)?"跨期映射":PATH.equals(law)?"排列片段检索":"结构状态切换";
     }
     static String explanation(String law){
+        if(BoardChoiceR24.OP.equals(law))return BoardChoiceR24.DETAIL;
         if(BoardEpochR24.OP.equals(law))return BoardEpochR24.DETAIL;
         if(LINK.equals(law))return "把先前十位的迁移边联立，学习它们与下一期全部 100 种分配的对应关系。";
         if(PATH.equals(law))return "按先前排列的两步路径检索已结算片段，证据少时回到一步路径和全局估计。";
@@ -42,7 +44,7 @@ final class BoardSequenceR24 extends BoardAlignmentR24 {
         transfer=PATH.equals(law)?null:new Transfer();
         fragment=LINK.equals(law)?null:new Fragment();
         regime=SWITCH.equals(law)?new Regime():null;
-        epoch=BoardEpochR24.OP.equals(law)?new BoardEpochR24():null;
+        epoch=BoardEpochR24.kind(law)?new BoardEpochR24(BoardChoiceR24.OP.equals(law)):null;
     }
     void context(Ticket q,int[] previous,double[] mixture){
         double decay=0.;

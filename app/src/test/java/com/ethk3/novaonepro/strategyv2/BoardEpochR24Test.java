@@ -100,7 +100,7 @@ public final class BoardEpochR24Test {
         try(var cache=new FeatureCacheR27(d);var c=new EvalContextR27(cache,SplitR27.of(d,null),null)){
             var ctx=new IdeaFamilyR27.Context();ctx.evaluation=c;
             var g=ctx.board=new BoardGrowthR24(c,new CreationBudgetR31(71,1L<<40,1L<<32),0,new LinkedHashMap<>());
-            var p=new IdeaI06RegimeSwitchR27().propose(new StatsR27.SplitMix(2340),ctx);
+            var p=ctx.board.induce(new StatsR27.SplitMix(2340),BoardEpochR24.OP);
             assertNotNull(p);assertEquals(DOMAIN,p.position);assertEquals(OP,BoardPreferenceR24.base(p.ast));
             assertEquals(p.policyHash(),PolicySpecR27.parse(p.fullJson()).policyHash());
             g.bind(Collections.singletonList(p));

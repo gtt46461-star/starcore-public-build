@@ -2,10 +2,10 @@ package com.ethk3.novaonepro;
 
 /** GENERATED from release/release_manifest.json by scripts/r926_release_manifest.py. */
 public final class ReleaseManifestR926 {
-    public static final String MANIFEST_SHA256 = "3ccff4201788500bc8c70f10c7af235e6ddf08d8219f22509e7fc4249707e107";
+    public static final String MANIFEST_SHA256 = "281ff3e7130a330d8fee1abb12bdc08c504e667d579f0fd5b5ee7467b0f0593d";
     public static final String APPLICATION_ID = "com.starcore.research.r13";
-    public static final String VERSION_NAME = "R34.2-B12-2026-12-23-577311405";
-    public static final int VERSION_CODE = 577311405;
+    public static final String VERSION_NAME = "R34.2-B12-2026-12-23-577311406";
+    public static final int VERSION_CODE = 577311406;
     public static final int COMPILE_SDK = 36;
     public static final int MIN_SDK = 21;
     public static final int TARGET_SDK = 28;

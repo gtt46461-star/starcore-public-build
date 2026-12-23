@@ -57,6 +57,7 @@ final class BoardFieldR24 {
         final double[] mass=new double[K],predictions=new double[SPANS.length*CELL],delta=new double[CELL];
         double energy,retention;
         double[] hidden;
+        BoardChoiceR24.Receipt choice;
         BoardPreferenceR24.Receipt duel;
         BoardRoutingR24.Ballot ballot;
         BoardSignalR24.Stamp signal;

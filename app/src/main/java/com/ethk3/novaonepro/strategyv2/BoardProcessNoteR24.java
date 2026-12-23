@@ -13,6 +13,7 @@ final class BoardProcessNoteR24 {
         if(selected.epoch!=null){
             trial.put("assignmentFit",selected.epoch.filter.received);
             trial.put(EpochFitNoteR24.KEY,EpochFitNoteR24.report(selected.epoch));
+            if(selected.epoch.choice!=null)trial.put(EpochFitNoteR24.PAIRS,EpochFitNoteR24.record(selected.epoch));
             return;
         }
         if(selected.alignment instanceof BoardAssignmentR24){
@@ -71,7 +72,7 @@ final class BoardProcessNoteR24 {
             Map<String,Object> m=row(o);
             if(!"PROPOSED".equals(m.get("state"))||m.get("policy")==null||!"H_TRAIN".equals(m.get("scope")))continue;
             String op=String.valueOf(m.get("domain"));
-            if((!BoardEpochR24.OP.equals(op)&&!supports(op)&&!BoardAdaptiveR24.supports(op)&&!BoardAssignmentR24.kind(op))||!m.containsKey("assignmentFit"))continue;
+            if((!BoardEpochR24.kind(op)&&!supports(op)&&!BoardAdaptiveR24.supports(op)&&!BoardAssignmentR24.kind(op))||!m.containsKey("assignmentFit"))continue;
             int[] a=reached.computeIfAbsent(op,unused->new int[7]);
             a[2]++;a[3]+=value(m,"assignmentFit");a[4]+=value(m,"expanded");
             a[5]+=value(m,"replaced");a[6]+=value(m,"separated");
@@ -122,7 +123,7 @@ final class BoardProcessNoteR24 {
                 &&count(m,"generation",Integer.MAX_VALUE)==gen&&count(m,"positions",1023)==1023
                 &&Boolean.FALSE.equals(m.get("independent"))&&Boolean.FALSE.equals(m.get("formal")));
         var methods=row(m.get("outcomes"));
-        int screened=0,survived=0,ordered=0,segments=0,measurements=0;
+        int screened=0,survived=0,ordered=0,segments=0,measurements=0,choices=0,paired=0;
         StringBuilder lines=new StringBuilder();
         check(methods.size()<=BoardProgramR24.OPS.length+6);
         for(var entry:methods.entrySet()){
@@ -146,10 +147,11 @@ final class BoardProcessNoteR24 {
                 if(proposals>0)lines.append("\n形成本轮提案 ").append(proposals).append(" 条 · 累计拟合 ").append(fit).append(" 期次");
                 continue;
             }
-            if(BoardEpochR24.OP.equals(op)){
+            if(BoardEpochR24.kind(op)){
                 check(fit<=10000L*proposals&&expanded==0&&partitions==0);
-                segments=proposals;measurements=fit;
-                lines.append("\n").append(BoardEpochR24.NAME).append(" · 送筛 ").append(n).append(" · 通过 ").append(kept);
+                segments+=proposals;measurements+=fit;
+                if(BoardChoiceR24.OP.equals(op)){choices=proposals;paired=fit;}
+                lines.append("\n").append(BoardSequenceR24.label(op)).append(" · 送筛 ").append(n).append(" · 通过 ").append(kept);
                 continue;
             }
             if(BoardAdaptiveR24.supports(op)){
@@ -176,6 +178,7 @@ final class BoardProcessNoteR24 {
         OrderedMovementR24.append(out,m);
         BoardAxisReceiptR24.append(out,m);
         EpochFitNoteR24.append(out,m,segments,measurements);
+        EpochFitNoteR24.compare(out,m,choices,paired);
         BoardTurnR24.append(out,m,gen,source);
         if(m.containsKey(BoardTransferR24.KEY)){
             var p=BoardTransferR24.read(m.get(BoardTransferR24.KEY));

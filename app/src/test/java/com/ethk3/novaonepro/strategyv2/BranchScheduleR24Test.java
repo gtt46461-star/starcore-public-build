@@ -248,9 +248,12 @@ public class BranchScheduleR24Test {
                             "field_partition","field_composition","field_order","field_contrast","field_motif","field_cohort","field_atomnet",
                             "field_rectangle_odds","field_order_effect","field_first_passage","field_exchange_regret",
                             "field_latent_mode","field_common_component","field_triplet_overlap").contains(domain);
-                    assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment",
+                    assertTrue(local||shared||Set.of("field_transfer","field_switch","field_fragment","field_pair_epochs","field_k3_paired",
                             "field_compatible","field_exchange").contains(domain));
-                    long design=2L*(shared?5L:3L)*(errors?65536L:32768L)*split.trainSize();
+                    boolean renew=domain.equals("field_pair_epochs"),k3=domain.equals("field_k3_paired");
+                    if(k3||renew)assertEquals("I06",family);
+                    long unit=k3?81920L:(errors||renew)?65536L:32768L;
+                    long design=2L*(shared?5L:3L)*unit*split.trainSize();
                     assertEquals(design,grant.get("units"));
                     assertTrue(design>0&&design<=cfg.creationSliceUnits);
                     extra+=design;
@@ -276,10 +279,31 @@ public class BranchScheduleR24Test {
                     if(grant.containsKey("wordReplayUnits")){
                         assertTrue(OrderedMovementR24.accepts(domain));
                         assertEquals(1,orderedSearches);
-                        long work=2L*32768L*split.trainSize();
+                        long work=2L*unit*split.trainSize();
                         assertEquals(work,grant.get("wordReplayUnits"));
                         assertTrue(work>0&&work<=cfg.creationSliceUnits);
                         extra+=work;
+                    }
+                    if(grant.containsKey("axisStudyUnits")){
+                        assertTrue(BoardGeometryR24.supports(domain));
+                        List<?> axis=(List<?>)grant.get("geometryPathsR24");
+                        assertNotNull(axis);
+                        assertEquals(domain,axis.get(1));
+                        long height=(long)axis.get(3);
+                        assertTrue(height>=3&&height<=32);
+                        var boundaries=(List<?>)grant.get("cuts");
+                        long rows=(long)boundaries.get(1)-(long)boundaries.get(0);
+                        long cost=(8*(height-1)+8*8+12)*(98304L+256L*rows);
+                        assertEquals(cost,grant.get("axisStudyUnits"));
+                        assertTrue(cost>0&&cost<=cfg.creationSliceUnits);
+                        extra+=cost;
+                    }
+                    if(grant.containsKey("axisReplayUnits")){
+                        assertTrue(grant.containsKey("axisStudyUnits"));
+                        long cost=2L*32768L*split.trainSize();
+                        assertEquals(cost,grant.get("axisReplayUnits"));
+                        assertTrue(cost>0&&cost<=cfg.creationSliceUnits);
+                        extra+=cost;
                     }
                     if(grant.containsKey("relationUnits")){
                         assertTrue(errors);
@@ -299,7 +323,7 @@ public class BranchScheduleR24Test {
                         extra+=work;
                     }
                     if(grant.containsKey("readoutUnits")){
-                        long readout=(errors?65536L:shared?7168L:local?32768L:24576L)*split.trainSize();
+                        long readout=(errors||renew||k3?unit:shared?7168L:local?32768L:24576L)*split.trainSize();
                         assertEquals(readout,grant.get("readoutUnits"));
                         assertTrue(readout>0&&readout<=cfg.creationSliceUnits);
                         assertTrue(grant.get("preferenceR24") instanceof Map);
@@ -307,7 +331,7 @@ public class BranchScheduleR24Test {
                         if(grant.get(BoardActionPairR24.KEY) instanceof Map){
                             var pair=(Map<?,?>)grant.get(BoardActionPairR24.KEY);
                             if(pair.containsKey("units")){
-                                long validation=(2L*((errors?65536:32768)+1)+64)*split.trainSize();
+                                long validation=(2L*(unit+1)+64)*split.trainSize();
                                 assertEquals(validation,pair.get("units"));
                                 assertEquals("H_TRAIN",pair.get("scope"));
                                 assertNotEquals(pair.get("original"),pair.get("derived"));

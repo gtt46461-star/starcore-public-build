@@ -18,12 +18,14 @@ final class BoardEpochR24 {
     static final String NAME="成对分配与在线分段";
     static final String DETAIL="四个时间尺度、跨期迁移和两步片段共同预测十位分配，保留均匀对照。比较 45 对位置的合法分配，按整期开奖更新模型和分段速度，下一期重新选位。";
     static final int PAIRS=K*(K-1)/2,FLAT=N-1,OFFSET=FLAT*CELL;
-    static final long EXTRA=48L<<10,TICKET=10L<<10,COST=65536L;
+    static final long EXTRA=56L<<10,TICKET=14L<<10,COST=65536L;
+    static boolean kind(String law){return OP.equals(law)||BoardChoiceR24.OP.equals(law);}
     static boolean member(PolicyAstR27.Node n){
         if(BoardBlendR24.blend(n))return member(BoardBlendR24.arm(n,0))||member(BoardBlendR24.arm(n,1));
-        return OP.equals(BoardPreferenceR24.base(n));
+        return kind(BoardPreferenceR24.base(n));
     }
     static long units(PolicyAstR27.Node n){
+        if(BoardChoiceR24.member(n))return BoardChoiceR24.COST;
         long cost=BoardInnovationR24.member(n)?BoardInnovationR24.COST:WORK;
         return member(n)?Math.max(COST,cost):cost;
     }
@@ -79,7 +81,12 @@ final class BoardEpochR24 {
     final double[] total=new double[N],clock=new double[H];
     int forecasts;
     double evidence;
-    BoardEpochR24(){Arrays.fill(fields,OFFSET,fields.length,1./K);}
+    final BoardChoiceR24 choice;
+    BoardEpochR24(){this(false);}
+    BoardEpochR24(boolean paired){
+        choice=paired?new BoardChoiceR24():null;
+        Arrays.fill(fields,OFFSET,fields.length,1./K);
+    }
     void predict(BoardSequenceR24 model,Ticket q,double[] p){
         if(q.hidden==null)q.hidden=new double[OFFSET+N];
         var f=q.hidden;
@@ -96,6 +103,7 @@ final class BoardEpochR24 {
             double w=f[OFFSET+h]=weights[h];
             for(int j=0;j<CELL;j++)p[j]+=w*fields[h*CELL+j];
         }
+        if(choice!=null)choice.propose(q,fields,weights,p);
     }
     // Risk must use each source's probability of the CURRENT proposed
     // set. A competing method's own top three may be completely different.
@@ -110,6 +118,7 @@ final class BoardEpochR24 {
     void seal(Ticket q){
         if(q.masks[0]==0)return;
         filter.register(q.issued);
+        if(choice!=null)choice.seal(q);
         for(int h=0;h<N;h++)total[h]+=q.hidden[OFFSET+h];
         for(int h=0;h<H;h++)clock[h]+=durations[h];
         forecasts++;
@@ -123,6 +132,7 @@ final class BoardEpochR24 {
             x+=q.hidden[OFFSET+i]*v;
         }
         filter.reveal(q.issued,likelihood);
+        if(choice!=null)choice.reveal(q,y);
         // Log the mixture actually issued, even on a delayed result.
         evidence+=StrictMath.log(x);
     }
