@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.content.ContentValues;
+import com.ethk3.novaonepro.strategyv2.SourceWitnessR24;
 import com.ethk3.novaonepro.r952.FeatureProofR24;
 import com.ethk3.novaonepro.r952.WindowClockR24;
 import com.ethk3.novaonepro.r952.TaskBirthR24;
@@ -1406,6 +1407,71 @@ public final class SchemaDomainCoordinatorR926 {
         }finally{if(own)db.endTransaction();}
     }
 
+    static final String FEEDBACK_WITNESS_STEP="R24_FEEDBACK_READ_WITNESS_V1_";
+
+    /** A contended historical read also changes Critical's catalog. Only
+     * the witness writer may add the next canonical trigger. DDL, receipt
+     * and compare-and-set of the prior READY stamp share that transaction. */
+    public static void migrateFeedbackWitnessR24(SQLiteDatabase db,int index){
+        if(!db.inTransaction())throw new IllegalStateException("R24_WITNESS_WRITER_REQUIRED");
+        String ddl=SourceWitnessR24.feedbackDdl(index);
+        Contract contract=criticalContract();
+        Set<String> installed=SourceWitnessR24.feedbackPrefix(db);
+        if(installed.size()!=index-1)throw new IllegalStateException("R24_WITNESS_OUT_OF_ORDER");
+        String before=fingerprint(db,contract,false);
+        if(!"MATCH".equals(matchReason(db,contract,before))||!completeCriticalJournal(db,contract))
+            throw new IllegalStateException("R24_WITNESS_UNVERIFIED_CRITICAL");
+        db.execSQL(ddl);
+        Set<String> delta=SourceWitnessR24.feedbackPrefix(db);
+        if(delta.size()!=index||!delta.containsAll(installed))
+            throw new IllegalStateException("R24_WITNESS_CATALOG");
+        delta.removeAll(installed);
+        if(delta.size()!=1||!before.equals(fingerprint(db,contract,false,null,delta)))
+            throw new IllegalStateException("R24_WITNESS_OTHER_CHANGE");
+        sealFeedbackWitnessR24(db,contract,before,"INSTALL_"+index,index);
+    }
+
+    private static void sealFeedbackWitnessR24(SQLiteDatabase db,Contract contract,String before,String action,int count){
+        verifyObjects(db,contract);
+        String after=fingerprint(db,contract,false);
+        if(before.equals(after))throw new IllegalStateException("R24_WITNESS_NO_DELTA");
+        String step=FEEDBACK_WITNESS_STEP+action;
+        long now=System.currentTimeMillis();
+        db.execSQL("INSERT INTO "+TABLE_JOURNAL
+                +"(domain,revision,step_id,status,attempt,cursor,before_hash,after_hash,started_at,completed_at,error_code)"
+                +" VALUES(?,?,?,'COMPLETED',1,?,?,?,?,?,'')",
+                new Object[]{contract.domain,contract.revision,step,"EXACT_PREFIX_"+count,before,after,now,now});
+        db.execSQL("UPDATE "+TABLE_DOMAIN+" SET fingerprint=?,updated_at=? WHERE domain=? AND revision=?"
+                +" AND contract_hash=? AND state='READY' AND fingerprint=?",
+                new Object[]{after,now,contract.domain,contract.revision,contract.contractHash,before});
+        if(!stepComplete(db,contract,step)||!"MATCH".equals(matchReason(db,contract,fingerprint(db,contract,false))))
+            throw new IllegalStateException("R24_WITNESS_SEAL_READBACK");
+    }
+
+    /** 411-413 could stop after any of the three ordered additions. The
+     * previously sealed, entire Critical catalog must be reproducible by
+     * subtracting exactly those definitions. No replay after a seal. */
+    private static boolean recoverFeedbackWitnessR24(SQLiteDatabase db,Contract contract){
+        boolean own=!db.inTransaction();
+        if(own)db.beginTransaction();
+        try{
+            Set<String> prefix;
+            try{prefix=SourceWitnessR24.feedbackPrefix(db);}
+            catch(IllegalStateException invalid){return false;}
+            if(prefix.isEmpty()||!completeCriticalJournal(db,contract)
+                    ||!stepComplete(db,contract,LEGACY_PREDRAW_CRITICAL_STEP_R341))return false;
+            try(Cursor c=db.rawQuery("SELECT 1 FROM "+TABLE_JOURNAL+" WHERE domain=? AND revision=? AND step_id GLOB ? LIMIT 1",
+                    new String[]{contract.domain,String.valueOf(contract.revision),FEEDBACK_WITNESS_STEP+"*"})){
+                if(c.moveToFirst())return false;
+            }
+            String before=fingerprint(db,contract,false,null,prefix);
+            if(!"MATCH".equals(matchReason(db,contract,before)))return false;
+            sealFeedbackWitnessR24(db,contract,before,"RECOVER",prefix.size());
+            if(own)db.setTransactionSuccessful();
+            return true;
+        }finally{if(own)db.endTransaction();}
+    }
+
     private static boolean recoverMeterSeal(SQLiteDatabase db,Contract contract) {
         if (!RetentionRevisionSchemaCP12.GROWTH_SCHEMA.equals(
                 RetentionRevisionSchemaCP12.definition(db,RetentionRevisionSchemaCP12.GROWTH))) return false;
@@ -1483,7 +1549,8 @@ public final class SchemaDomainCoordinatorR926 {
     static void migrateLegacyPredrawCriticalFromVerifiedStampR341(SQLiteDatabase db) throws Exception {
         Contract current = criticalContract();
         String currentReason = matchReason(db, current);
-        if (currentReason.startsWith("MATCH") || "FINGERPRINT_MISMATCH".equals(currentReason) && (recoverEvidenceInputsR24(db,current)||recoverMeterSeal(db,current))) return;
+        if (currentReason.startsWith("MATCH") || "FINGERPRINT_MISMATCH".equals(currentReason) && (recoverFeedbackWitnessR24(db,current)
+                ||recoverEvidenceInputsR24(db,current)||recoverMeterSeal(db,current))) return;
         Contract previous = previousCriticalContractR341();
         String previousReason = matchReason(db, previous);
         if ("FINGERPRINT_MISMATCH".equals(previousReason) && recoverMeterSeal(db,previous)) previousReason="MATCH";

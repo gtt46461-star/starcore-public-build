@@ -40,6 +40,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
     private boolean showTasks,recent=true,boundRecent,fieldOnly;
     private TextView stale;
     private boolean viewingDetails(){
+        for(String tag:new String[]{ObservationBandR24.OPEN,"formula_input_panel_r24"}){
+            View panel=body.findViewWithTag(tag);
+            if(panel!=null&&panel.getVisibility()==View.VISIBLE)return true;
+        }
         View drafts=body.findViewWithTag(DraftPanelR24.OPEN);
         if(drafts!=null&&drafts.getVisibility()==View.VISIBLE)return true;
         if(showTasks||comparison!=null&&comparison.getVisibility()==View.VISIBLE||discoveryRead!=null||stabilityRead!=null||
@@ -824,7 +828,10 @@ public final class FormulaStatisticsActivityR24 extends Activity {
         if(!curve&&progress!=null&&progress.impaired())
             line(body,progress.alert()+"。已保存的记录仍可查看。",14,ROSE)
                     .setTag("formula_quarantine_r24");
-        if(!curve&&domain==Domain.OBSERVE)arrivalHistory(page.input);
+        if(!curve&&domain==Domain.OBSERVE){
+            arrivalHistory(page.input);
+            ObservationBandR24.add(body,page.trail);
+        }
         if(!curve&&domain==Domain.FROZEN&&page.network!=null){
             new NetworkPanel(page.network);
             line(body,"登记模型 · 逐期回算",16,AQUA).setTag("network_other_r24");

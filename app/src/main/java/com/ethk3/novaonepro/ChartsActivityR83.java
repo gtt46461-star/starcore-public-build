@@ -1,6 +1,7 @@
 package com.ethk3.novaonepro;
 
 import android.app.Activity;
+import com.ethk3.novaonepro.strategyv2.ObservationTrailR24;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -37,6 +38,16 @@ public final class ChartsActivityR83 extends Activity {
     private ResearchProgressR24.Snapshot run;
     private boolean dataOnly;
     private InputReadinessR24 arrivals;
+    private ObservationTrailR24 trail;
+    private ObservationTrailR24 readTrail(SQLiteDatabase db,CancellationSignal request){
+        try{
+            return ChartPageReadR34.read(request,ui,1800,s->FormulaReadR24.snapshot(db,s,()->
+                    ObservationTrailR24.read(db,s)));
+        }catch(RuntimeException problem){
+            request.throwIfCanceled();
+            return ObservationTrailR24.unavailable(problem);
+        }
+    }
     private int oldGraphs;
     private final Map<String,Boolean> visibleGraphs=new LinkedHashMap<>();
     private void controls(LinearLayout card){
@@ -48,6 +59,7 @@ public final class ChartsActivityR83 extends Activity {
             progress.setTag("charts_progress_r24");card.addView(progress);
             if(arrivals!=null&&arrivals.size>0&&run.samples.isEmpty())
                 ResearchRunCardR24.arrivals(card,arrivals);
+            ObservationBandR24.add(card,trail);
             ResearchRunCardR24.preview(card,run,2);
         }
         LinearLayout controls=new LinearLayout(this);
@@ -251,6 +263,7 @@ public final class ChartsActivityR83 extends Activity {
                      SQLiteDatabase db = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null, SQLiteDatabase.OPEN_READONLY)) {
                     ChartsRepositoryR27.Page page = new ChartsRepositoryR27.Page(db,browse);
                     ResearchProgressR24.Snapshot observed=ResearchRunCardR24.read(getApplicationContext(),db,cancel,ui);
+                    ObservationTrailR24 localTrail=readTrail(db,cancel);
                     InputReadinessR24 localArrivals=observed.samples.isEmpty()&&observed.problem.isEmpty()?
                             InputReadinessR24.read(db,cancel):null;
                     int count = 0;
@@ -269,7 +282,7 @@ public final class ChartsActivityR83 extends Activity {
                             if (epoch != generation || isFinishing()) return;
                             if (n == 1) {
                                 charts.removeAllViews();
-                                drawablePanels = 0;oldGraphs=0;arrivals=localArrivals;run=observed;visibleGraphs.clear();
+                                drawablePanels = 0;oldGraphs=0;arrivals=localArrivals;run=observed;trail=localTrail;visibleGraphs.clear();
                             }
                             try {
                                 addPanel(id,panel,session,signature,pageInfo,-1);

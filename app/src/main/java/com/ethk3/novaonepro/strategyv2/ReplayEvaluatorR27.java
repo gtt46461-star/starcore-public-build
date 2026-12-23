@@ -237,6 +237,20 @@ public final class ReplayEvaluatorR27 {
             if(calendar!=null)calendar.beforeResume(head,filled,d,cursor);
         }
         boolean step(long ordinal,double mass){return step(ordinal,mass,null);}
+        private static double rankMass(double mass){
+            if(!Double.isFinite(mass)||mass<0||mass>1+1e-12)throw new IllegalArgumentException("R24_SCORE_DOMAIN");
+            return Math.min(1,mass);
+        }
+        private void append(double mass){
+            ring[head]=mass;head=(head+1)%QUANTILE_WINDOW;filled=Math.min(QUANTILE_WINDOW,filled+1);
+        }
+        void scorePrefix(long ordinal,double mass){
+            if(spec.rule!=PolicySpecR27.Rule.SCORE_QUANTILE||BoardMatchedR24.root(spec.ast)||spec.program!=null)
+                throw new IllegalArgumentException("R24_DEPENDENT_SCORE_PREFIX");
+            mass=rankMass(mass);
+            calendar.stampOnly(ordinal,mass,head,filled);
+            append(mass);
+        }
         boolean step(long ordinal,double mass,double[] probabilities){
             boolean act;
             switch(spec.rule){
@@ -264,14 +278,13 @@ public final class ReplayEvaluatorR27 {
                             &&(!spec.program.needsDraws()||frame.available(ordinal))&&spec.program.choose(frame.x,original);
                     break;
                 case SCORE_QUANTILE:
-                    if(!Double.isFinite(mass)||mass<0||mass>1+1e-12)throw new IllegalArgumentException("R24_SCORE_DOMAIN");
-                    mass=Math.min(1,mass);
+                    mass=rankMass(mass);
                     act=calendar.decide(ordinal,mass,ring,head,filled,spec.rate);
                     break;
                 case QUANTILE:int below=0;for(int i=0;i<filled;i++)if(ring[i]<mass)below++;act=filled>=50&&below>=(1-spec.rate)*filled;break;
                 default:act=mass-StatsR27.BASE>=spec.threshold;break;
             }
-            if(RuleProgramR24.ring(spec)){ring[head]=mass;head=(head+1)%QUANTILE_WINDOW;filled=Math.min(QUANTILE_WINDOW,filled+1);}
+            if(RuleProgramR24.ring(spec))append(mass);
             return act;
         }
         Map<String,Object> snapshot(){
@@ -416,6 +429,12 @@ public final class ReplayEvaluatorR27 {
         double[] z = new double[10], p = new double[10]; int[] order = new int[10],sortedK3=new int[3],guardK3=new int[3];
         SelectorStateR31 selector=new SelectorStateR31(spec);
         if(selector.origin!=null)selector.joint=new BoardTimingR24(spec.program.joint,data,labels,field);
+        // Only the last live row is observable here. Scores before it
+        // still run the complete model, causal clock, probability and PIT
+        // checks. Their unused quantile votes have no feedback edge.
+        final boolean singleVote=field!=null&&from==to-1&&to==data.size()&&data.causal.placeholder(from)
+                &&spec.rule==PolicySpecR27.Rule.SCORE_QUANTILE&&spec.program==null&&!BoardMatchedR24.root(spec.ast)
+                &&trainingEnd<0&&!capture&&!average&&third==null;
         for (int t = 0; t < to; t++) {
             if((t&31)==0)CooperativeContinuationR26.poll();
             selector.beginRow(data,t);
@@ -446,7 +465,8 @@ public final class ReplayEvaluatorR27 {
                     if(!pitReplaySampleR30(spec,data,t,guardK3,p,pos))continue;
                 }
                 double k3mass=p[order[0]]+p[order[1]]+p[order[2]];
-                selected=BoardMatchedR24.root(spec.ast)?
+                if(singleVote&&t<from)selector.scorePrefix(data.ordinals[t],k3mass);
+                else selected=BoardMatchedR24.root(spec.ast)?
                         BoardMatchedR24.choose(selector,data.ordinals[t],p,k3mass,field.parentScore[t]):
                         selector.step(data.ordinals[t],k3mass,p);
             }

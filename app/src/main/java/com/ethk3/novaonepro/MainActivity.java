@@ -560,6 +560,46 @@ public final class MainActivity extends Activity {
         }
     }
 
+    // Older layouts have an unbound, static LIVE chip. Bind it within
+    // this header only. The heartbeat is the only source of live status.
+    private TextView liveHeaderR24;
+    private void bindLiveHeaderR24(){
+        if(txtServiceBadge==null||!(txtServiceBadge.getParent() instanceof View))return;
+        View column=(View)txtServiceBadge.getParent();
+        if(!(column.getParent() instanceof android.view.ViewGroup))return;
+        android.view.ViewGroup header=(android.view.ViewGroup)column.getParent();
+        for(int i=0;i<header.getChildCount();i++){
+            View child=header.getChildAt(i);
+            if(child instanceof TextView&&TextUtils.equals(((TextView)child).getText(),getString(R.string.label_live))){
+                liveHeaderR24=(TextView)child;
+                liveHeaderR24.setVisibility(View.INVISIBLE);
+                break;
+            }
+        }
+    }
+    private boolean startupBlockedR24(){
+        return !startupDbReady&&!TextUtils.isEmpty(startupDbError);
+    }
+    static String startupNoticeR24(String error){
+        String marker="R341_INTEGRITY_UNRECOGNIZED_CRITICAL_STAMP:";
+        int offset=error.indexOf(marker);
+        if(offset>=0){
+            String[] pair=error.substring(offset+marker.length()).split("[^A-Z0-9_]+",3);
+            String cause=pair.length>1?pair[1]:"";
+            String detail="FINGERPRINT_MISMATCH".equals(cause)?"表或触发器与校验记录不符":
+                    "CONTRACT_MISMATCH".equals(cause)?"数据库结构版本不匹配":"数据库未通过启动校验";
+            return "启动保护 · R341\n"+detail+"\n"+cause+"\n保留原数据，正在自动重试。请勿清除数据。";
+        }
+        return "数据库启动失败，正在重试\n"+error.substring(0,Math.min(160,error.length()));
+    }
+    private void showStartupBlockR24(){
+        if(liveHeaderR24!=null)liveHeaderR24.setVisibility(View.INVISIBLE);
+        if(txtServiceBadge!=null){
+            txtServiceBadge.setText("数据库未就绪 · 自动重试中");
+            setTextColor(txtServiceBadge,R.color.colorWarn);
+        }
+        if(txtRuntimeStatus!=null)txtRuntimeStatus.setText(startupNoticeR24(startupDbError));
+    }
     private int startupDbConsecutiveFailures;
     private void initUiDataLayerAsync() {
         if (destroyed || startupDbInitRunning || startupDbReady || uiReadHandler == null) return;
@@ -613,11 +653,12 @@ public final class MainActivity extends Activity {
                                         readStore = result;
                                         startupDbReady = result != null;
                                         startupDbError = resultError == null ? "" : resultError;
-                                        if (!startupDbReady && txtRuntimeStatus != null)
-                                            txtRuntimeStatus.setText(
-                                                    "启动保护：数据库初始化失败，界面保持可用。\n"
-                                                            + limitText(startupDbError, 320));
+                                        if (!startupDbReady) showStartupBlockR24();
                                         if (startupDbReady) {
+                                            if(startupDbConsecutiveFailures>0){
+                                                setText(txtRuntimeStatus,"数据库已就绪，正在读取最新状态");
+                                                renderHeartbeatTruthR323();
+                                            }
                                             startupDbConsecutiveFailures=0;
                                             suggestBatteryIgnoreIfNeeded();
                                         } else if (!destroyed && uiHandler != null) {
@@ -850,6 +891,7 @@ public final class MainActivity extends Activity {
         setText(findText(R.id.txt_build_badge),releaseLabel+" · 双接口 / 完整报告");
 
         txtServiceBadge = findText(R.id.txt_service_badge);
+        bindLiveHeaderR24();
         txtCountdown = findText(R.id.txt_countdown);
         txtCurrentIssue = findText(R.id.txt_current_issue);
         txtTargetIssue = findText(R.id.txt_target_issue);
@@ -1399,6 +1441,7 @@ public final class MainActivity extends Activity {
     private volatile boolean heartbeatReadR963;
     private void renderHeartbeatTruthR323() {
         if(txtServiceBadge==null||destroyed||heartbeatReadR963)return;
+        if(startupBlockedR24()){showStartupBlockR24();return;}
         heartbeatReadR963=true;
         final String badgeCurrentR71=uiLockedCurrentIssue, badgeTargetR71=uiLockedTargetIssue;
         final LightSnapshot badgeSnapshotR71=lastLightSnapshot;
@@ -1427,6 +1470,9 @@ public final class MainActivity extends Activity {
                 heartbeatReadR963=false;if(destroyed||!r941UiResumed)return;
                 if(!safeText(badgeTargetR71).equals(safeText(uiLockedTargetIssue))
                         ||!safeText(badgeCurrentR71).equals(safeText(uiLockedCurrentIssue)))return;
+                if(startupBlockedR24()){showStartupBlockR24();return;}
+                if(liveHeaderR24!=null)liveHeaderR24.setVisibility(
+                        startupDbReady&&tint==R.color.colorWin?View.VISIBLE:View.INVISIBLE);
                 setText(txtServiceBadge,value);setTextColor(txtServiceBadge,tint);
             }}))heartbeatReadR963=false;
         }}))heartbeatReadR963=false;
@@ -7628,6 +7674,7 @@ public final class MainActivity extends Activity {
     }
 
     private void setText(TextView tv, String text) {
+        if(tv!=null&&(tv==txtServiceBadge||tv==txtRuntimeStatus)&&startupBlockedR24())return;
         if (tv == null) {
             return;
         }

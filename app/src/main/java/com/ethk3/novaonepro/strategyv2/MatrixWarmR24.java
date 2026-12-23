@@ -21,7 +21,8 @@ final class MatrixWarmR24 implements AutoCloseable {
     static final class Request {
         final Node node;
         final int position;
-        Request(PolicySpecR27 p){node=p.ast;position=p.position;}
+        final MatrixTurnsR24.Cost cost;
+        Request(PolicySpecR27 p){node=p.ast;position=p.position;cost=new MatrixTurnsR24.Cost(p);}
     }
     private static boolean isolated(Node node){
         if(node.modelPositions!=0||"family".equals(node.op)||"model_surface".equals(node.op))return false;
@@ -232,6 +233,12 @@ final class MatrixWarmR24 implements AutoCloseable {
     private String key(PolicySpecR27 spec){
         return spec.position+"|"+spec.ast.toString();
     }
+    // Invoked only after the existing live consumer has asked for this key.
+    // Never fabricate a request for a formula the owner did not evaluate.
+    void serving(PolicySpecR27 spec){
+        Request r=requests.get(key(spec));
+        if(r!=null)r.cost.first=true;
+    }
     PolicyAstR27.ScopedScoresR31 input(PolicySpecR27 p,FeatureCacheR27 cache){
         if(p.ast.modelPositions!=0||cache!=frame||scope==null||(!(BoardProgramR24.root(p)&&BoardProgramR24.contract(p))&&!destination(p.ast)&&!transport(p.ast)&&!OrthogonalPathR24.legal(p.ast)&&(!head(p.ast.op)||!valid(p.ast)))||LearningStepsR24.measuring()
                 ||!cache.data.causal.placeholder(cache.data.size()-1))
@@ -305,56 +312,64 @@ final class MatrixWarmR24 implements AutoCloseable {
         }
         int n=prefix.size(),done=0;
 
-        for(var entry:requests.entrySet()){
-            String k=entry.getKey();
+        var turns=new MatrixTurnsR24(requests,actual.ordinals[actual.size()-1]+1);
+        while(done<maxRows){
+            String k=turns.next();
+            if(k==null)break;
             Draft draft=building.get(k);
-            if(draft!=null&&draft.done==n)continue;
-            if(done>=maxRows||stop.getAsBoolean())break;
-            Node root=entry.getValue().node;
-            if(BoardProgramR24.kind(root.op)&&windowCost==null)
-                windowCost=new BoardFieldR24.WindowCost(prefix,n);
-            long bytes=(BoardProgramR24.kind(root.op)?windowCost.bytes(root)+80L*(n+2):
-                    transport(root)?ActionSetR24.bytes(root.op,n+2)+252L*(n+2):
-                    destination(root)?RankDestinationR24.bytes(root)+160L*(n+2):
-                    (OrthogonalPathR24.legal(root)?PathMarketR24.storage(root):MatrixPolicyR24.BYTES)
-                            +80L*(n+2))+(512L<<10);
-            if(draft==null){
-                // This is a cache, not a claim on critical-path capacity.
-                // A large blend can exceed the remaining cache allowance
-                // while a later single program still fits. Keep insertion
-                // priority, but don't strand that row or a partial draft.
-                if(bytes>budget.heapLimitR24()/8-spent){denied++;continue;}
-                var admit=budget.tryAcquire("live-matrix-fit",MemoryBudgetR31.Kind.FEATURE_CACHE,
-                        bytes,()->Thread.currentThread().isInterrupted());
-                if(!admit.acquired()){
-                    denied++;
-                    if(admit.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)continue;
-                    break;
-                }
-                boolean retained=false;
-                try{
-                    draft=new Draft(entry.getValue(),prefix,frame,admit.lease,stop);
-                    building.put(k,draft);retained=true;spent+=bytes;
-                }catch(CooperativeContinuationR26.EndSpareR24 timeout){
-                    denied++;break;
-                }catch(MemoryBudgetR31.CapacityWait pressure){
-                    denied++;continue;
-                }finally{if(!retained)admit.lease.close();}
-            }
-            boolean clean=false;
+            if(draft!=null&&draft.done==n){turns.close(0,false);continue;}
+            if(stop.getAsBoolean())break;
+            Node root=requests.get(k).node;
+            long begin=System.nanoTime();
+            boolean more=false;
             try{
-                while(draft.done<n&&done<maxRows){
-                    if((done&7)==0){
-                        CooperativeContinuationR26.poll();
-                        if(stop.getAsBoolean()){clean=true;return done;}
+                if(BoardProgramR24.kind(root.op)&&windowCost==null)
+                    windowCost=new BoardFieldR24.WindowCost(prefix,n);
+                long bytes=(BoardProgramR24.kind(root.op)?windowCost.bytes(root)+80L*(n+2):
+                        transport(root)?ActionSetR24.bytes(root.op,n+2)+252L*(n+2):
+                        destination(root)?RankDestinationR24.bytes(root)+160L*(n+2):
+                        (OrthogonalPathR24.legal(root)?PathMarketR24.storage(root):MatrixPolicyR24.BYTES)
+                                +80L*(n+2))+(512L<<10);
+                if(draft==null){
+                    // This is a cache, not a claim on critical-path capacity.
+                    // A large blend can exceed the remaining cache allowance
+                    // while a later single program still fits. Defer it
+                    // only for this call and keep the other turns.
+                    if(bytes>budget.heapLimitR24()/8-spent){denied++;continue;}
+                    var admit=budget.tryAcquire("live-matrix-fit",MemoryBudgetR31.Kind.FEATURE_CACHE,
+                            bytes,()->Thread.currentThread().isInterrupted());
+                    if(!admit.acquired()){
+                        denied++;
+                        if(admit.reason==MemoryBudgetR31.WaitReason.DECLARED_CAPACITY)continue;
+                        break;
                     }
-                    draft.advance(prefix);
-                    done++;staged++;
+                    boolean retained=false;
+                    try{
+                        draft=new Draft(requests.get(k),prefix,frame,admit.lease,stop);
+                        building.put(k,draft);retained=true;spent+=bytes;
+                    }catch(CooperativeContinuationR26.EndSpareR24 timeout){
+                        denied++;break;
+                    }catch(MemoryBudgetR31.CapacityWait pressure){
+                        denied++;continue;
+                    }finally{if(!retained)admit.lease.close();}
                 }
-                clean=true;
-            }finally{
-                if(!clean){building.remove(k);draft.close();spent-=bytes;}
-            }
+                boolean clean=false;
+                try{
+                    int end=Math.min(n,draft.done+MatrixTurnsR24.PAGE);
+                    while(draft.done<end&&done<maxRows){
+                        if((done&7)==0){
+                            CooperativeContinuationR26.poll();
+                            if(stop.getAsBoolean()){clean=true;return done;}
+                        }
+                        draft.advance(prefix);
+                        done++;staged++;
+                    }
+                    more=draft.done<n;
+                    clean=true;
+                }finally{
+                    if(!clean){building.remove(k);draft.close();spent-=bytes;}
+                }
+            }finally{turns.close(System.nanoTime()-begin,more);}
         }
         if(building.isEmpty()){prefix=null;spent=0;windowCost=null;releaseInput();}
         return done;

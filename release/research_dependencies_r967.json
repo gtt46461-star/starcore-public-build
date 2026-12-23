@@ -10033,6 +10033,18 @@
     {
       "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/TrainPagesR24.java",
       "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/ObservationBandR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/MatrixTurnsR24.java",
+      "role": "NUMERIC"
+    },
+    {
+      "path": "app/src/main/java/com/ethk3/novaonepro/strategyv2/ObservationTrailR24.java",
+      "role": "NUMERIC"
     }
   ],
   "review_notes": {

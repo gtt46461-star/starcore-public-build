@@ -43,10 +43,19 @@ final class ScoreCalendarR24 {
         at[head]=issue;
         return accept;
     }
-    boolean preview(long issue,double mass,double[] ring,int head,int count,double rate){
+    private void validScore(long issue,double mass,int head,int count){
         if(issue<0||!Double.isFinite(mass)||mass<0||mass>1.0+1e-12||
                 (count>0&&issue<=at[(head+at.length-1)%at.length]))
             throw new IllegalArgumentException("R24_SCORE_CLOCK");
+    }
+    // When the caller needs only a later decision, the vote on this
+    // particular date is unobserved. Stamp it under the exact same clock.
+    void stampOnly(long issue,double mass,int head,int count){
+        validScore(issue,mass,head,count);
+        at[head]=issue;
+    }
+    boolean preview(long issue,double mass,double[] ring,int head,int count,double rate){
+        validScore(issue,mass,head,count);
         int eligible=0,below=0;
         for(int n=1;n<=count;n++){
             int i=(head+at.length-n)%at.length;

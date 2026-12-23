@@ -129,6 +129,7 @@ public final class FormulaAccountsR24 {
         ExposureReportR24 exposure;
         com.ethk3.novaonepro.strategyv2.NetworkBoardR24.Page network;
         InputReadinessR24 input;
+        com.ethk3.novaonepro.strategyv2.ObservationTrailR24 trail;
         boolean historicalOnly,hasExecutions,recent;
         String next="",status="";
     }
@@ -163,7 +164,11 @@ public final class FormulaAccountsR24 {
         if(byExecution&&domain!=Domain.SELECT)throw new IllegalArgumentException("ACCOUNT_TRAINING_DOMAIN");
         cancel.throwIfCanceled();
         Page page=new Page();
-        if(domain==Domain.OBSERVE&&only.isEmpty())page.input=InputReadinessR24.read(db,cancel);
+        if(domain==Domain.OBSERVE&&only.isEmpty()){
+            page.input=InputReadinessR24.read(db,cancel);
+            if(after.isEmpty()&&!field&&table("r29_opportunity_member_r24"))
+                page.trail=com.ethk3.novaonepro.strategyv2.ObservationTrailR24.read(db,cancel);
+        }
         if(domain==Domain.FROZEN){
             Page selected=FrozenAccountR24.load(db,cancel,ceiling,after,only,olderThan);
             if(after.isEmpty()&&only.isEmpty()&&olderThan.isEmpty())

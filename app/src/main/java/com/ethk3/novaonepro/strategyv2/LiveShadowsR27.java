@@ -308,6 +308,8 @@ public final class LiveShadowsR27 {
                 var windows=ForecastWindowR24.tracked(s.spec.ast)?new ForecastWindowR24.Capture():null;
                 var board=BoardProgramR24.root(s.spec)?new BoardFieldR24.Frame[1]:null;
                 double[] out = ReplayEvaluatorR27.predictNext(s.spec,cache,s.tau,pair?null:rt.warmMatrices,windows,board);
+                if(opportunity&&!pair&&OpportunityR24.LIVE.equals(OpportunityR24.role(s.status)))
+                    rt.warmMatrices.serving(s.spec);
                 if(pair)pairCost.put(s.id,measuredPairCpu(startCpu,android.os.Debug.threadCpuTimeNanos()));
                 boolean ok = Double.isFinite(out[0]);
                 if(ok&&board!=null&&BoardNeuralR24.member(s.spec.ast)&&

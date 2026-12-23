@@ -4,6 +4,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.os.SystemClock;
 import com.ethk3.novaonepro.DatabaseCoordinator;
+import com.ethk3.novaonepro.SchemaDomainCoordinatorR926;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -14,7 +17,8 @@ import java.util.UUID;
  * invalidates this attempt inside that very transaction, on any connection.
  * Neither a row count nor a prior digest is accepted as proof.
  */
-final class SourceWitnessR24 {
+public final class SourceWitnessR24 {
+    private static final String FEEDBACK="r26_feedback";
     static final String OP="R34_RETENTION_SOURCE_WITNESS";
     static final String TABLE="r24_retention_read_epoch";
     private static final String CREATE="CREATE TABLE "+TABLE+
@@ -46,10 +50,32 @@ final class SourceWitnessR24 {
     private void verified(SQLiteDatabase db){
         for(int i=0;i<=EVENTS.length;i++)
             if(!present(db,i))throw new IllegalStateException("R24_WITNESS_MISSING");
+        verifyEpoch(db);
+    }
+    private static void verifyEpoch(SQLiteDatabase db){
         try(Cursor c=db.rawQuery("SELECT 1 FROM main.sqlite_master WHERE tbl_name=? COLLATE NOCASE "+
                 "AND (type='trigger' OR type='index' AND sql IS NOT NULL) LIMIT 1",new String[]{TABLE})){
             if(c.moveToFirst())throw new IllegalStateException("R24_WITNESS_ATTACHMENT");
         }
+    }
+    /** Also used by startup. 411-413 committed these statements in order,
+     * one per writer grant, before assigning the first per-source token.
+     * Never infer the SQL or the set of removable names from a name pattern. */
+    public static Set<String> feedbackPrefix(SQLiteDatabase db){
+        SourceWitnessR24 guard=new SourceWitnessR24(FEEDBACK);
+        Set<String> exact=new LinkedHashSet<>();
+        if(!guard.present(db,0))return exact;
+        verifyEpoch(db);
+        for(int i=1;i<=EVENTS.length;i++){
+            if(!guard.present(db,i))continue;
+            if(i!=exact.size()+1)throw new IllegalStateException("R24_WITNESS_GAP");
+            exact.add(guard.name(i));
+        }
+        return exact;
+    }
+    public static String feedbackDdl(int index){
+        if(index<1||index>EVENTS.length)throw new IllegalArgumentException("R24_WITNESS_INDEX");
+        return new SourceWitnessR24(FEEDBACK).sql(index);
     }
     private static DatabaseCoordinator.WriteContext unit(boolean ddl){
         return DatabaseCoordinator.WriteContext.of(DatabaseCoordinator.WriteClass.MIGRATION,OP)
@@ -61,9 +87,15 @@ final class SourceWitnessR24 {
         for(int i=0;i<=EVENTS.length;i++){
             if(guard.present(read,i))continue;
             final int which=i;
-            writer.write(unit(true),db->{
+            boolean critical=which!=0&&FEEDBACK.equals(source);
+            DatabaseCoordinator.WriteContext work=unit(true);
+            if(critical)work=work.withWorkload(2,2048L,3,1,true);
+            writer.write(work,db->{
                 if(!db.inTransaction())throw new IllegalStateException("R24_WITNESS_OWNER");
-                if(!guard.present(db,which))db.execSQL(guard.sql(which));
+                if(!guard.present(db,which)){
+                    if(critical)SchemaDomainCoordinatorR926.migrateFeedbackWitnessR24(db,which);
+                    else db.execSQL(guard.sql(which));
+                }
                 if(!guard.present(db,which))throw new IllegalStateException("R24_WITNESS_DDL");
             });
         }
